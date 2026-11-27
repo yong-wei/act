@@ -68,7 +68,7 @@ $$
 L_h(s)=K_hP_h(s)=\frac{0.0385875}{s(s+0.1)(s+2.14375)}
 $$
 
-#### 2.1.2 跨域 `2 \times 2` 图
+#### 2.1.2 跨域 $2 \times 2$ 图
 
 ![客船航向控制 2x2 跨域图](../media/processed/4-1-ship-heading-quad.png){width=100%}
 

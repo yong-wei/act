@@ -8,7 +8,9 @@ import {
   classroomAuthenticationResponse,
   openClassroomSessionStreamUseCase,
 } from '@/features/classroom/session';
+import { isClassroomTeacherOrAdmin } from '@/features/classroom/session/access-policy';
 import { openClassroomSessionStreamAdapter } from '@/features/classroom/session/adapters/sse';
+import { openTeacherTelemetryStreamAdapter } from '@/features/classroom/session/adapters/teacher-telemetry';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +38,13 @@ export async function GET(request: NextRequest, props: { params: Promise<{ sessi
       },
       sessionId: params.sessionId,
     });
+    const scope = request.nextUrl.searchParams.get('scope');
+    if (scope === 'teacher') {
+      if (!isClassroomTeacherOrAdmin(session.user.role)) {
+        return new Response('Forbidden', { status: 403 });
+      }
+      return openTeacherTelemetryStreamAdapter(request, classSession.id);
+    }
     return openClassroomSessionStreamAdapter(request, classSession.id);
   } catch (error) {
     rethrowIfNextDynamicError(error);

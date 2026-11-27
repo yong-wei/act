@@ -1,19 +1,25 @@
 {
-  "contract_version": "2.0",
+  "contract_version": 2,
   "lesson_id": "2-1",
   "course_title": "2-1：建模与变换语言——从真实对象到统一分析对象",
   "course_route_segment": "unit-2-1-modeling-language",
   "preview_mode": {
     "default_entry": "student_demo",
-    "student_demo_base_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo",
-    "teacher_preview_panel_note": "教师端模板弹窗仅用于看 BOPPPS 骨架；默认页面预览必须打开学生演示页，保持所见即所得。"
+    "student_demo_base_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo"
+  },
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
   },
   "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -24,966 +30,2664 @@
   ],
   "steps": {
     "step-01": {
-      "title": "回到地图——为什么模块 2 先从建模语言开始",
+      "id": "step-01",
+      "title": "回到地图：模块 2 为何先讲建模",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "map_hero_slide",
+        "template": "hero-media-bridge",
         "regions": [
-          { "id": "header", "width": "full", "order": 1 },
-          { "id": "lead", "width": "full", "order": 2 },
-          { "id": "summary", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "map-banner", "region": "lead", "kind": "content.stageMap", "must_be_visible": true , "payload": { "legacyKind": "stage-map", "presentation": "single" }},
-        { "id": "today-task", "region": "summary", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "key-task-card", "presentation": "single", "semanticRole": "keyTask" }}
-      ],
-      "content_blocks": [
         {
-          "id": "map-banner",
-          "type": "plain_text",
-          "title": "模块定位",
-          "body": "模块 1 停留在现象直觉层，2-1 要正式建立对象语言，2-2 才在这些对象上讨论时间响应。"
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "课程情境导入矢量图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "quad-waveforms",
+              "cards": [
+                {
+                  "id": "c1",
+                  "title": "微分方程起点",
+                  "badge": "物理定律",
+                  "tag": "联立繁琐",
+                  "tone": "amber",
+                  "focusBeats": [
+                    0,
+                    2
+                  ],
+                  "formula": "Jθ̈ + Bθ̇ = Ku(t)",
+                  "caption": "忠实但难直接化简多回路系统"
+                },
+                {
+                  "id": "c2",
+                  "title": "零初值拉氏变换",
+                  "badge": "代数引擎",
+                  "tag": "d/dt → s",
+                  "tone": "accent",
+                  "focusBeats": [
+                    0,
+                    2
+                  ],
+                  "formula": "G(s) = Y(s) / U(s)",
+                  "caption": "彻底剥离外部输入与非零初值"
+                },
+                {
+                  "id": "c3",
+                  "title": "典型环节积木库",
+                  "badge": "六大元件",
+                  "tag": "可复用拼装",
+                  "tone": "violet",
+                  "focusBeats": [
+                    1,
+                    2
+                  ],
+                  "formula": "K · 1/s · 1/(Ts+1) · ωn²/(...)",
+                  "caption": "复杂船舶与电机皆可拆为标准环节"
+                },
+                {
+                  "id": "c4",
+                  "title": "结构图与梅森公式",
+                  "badge": "多回路求总传函",
+                  "tag": "一步闭环",
+                  "tone": "stable",
+                  "focusBeats": [
+                    1,
+                    2
+                  ],
+                  "formula": "Φ = Σ PkΔk / Δ",
+                  "caption": "从方框图与信号流图直接直达总传函"
+                }
+              ]
+            }
+          }
         },
         {
-          "id": "today-task",
-          "type": "bullet_list",
-          "title": "今天的任务",
-          "items": [
-            "不是继续看快慢、稳不稳的表面现象。",
-            "而是把对象怎样被写出来、连起来、收束起来这条链真正立住。"
-          ]
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "核心追问",
+          "payload": {
+            "headline": "模块 1 停留在现象直觉层，2-1 要正式建立对象语言，2-2 才在这些对象上讨论时间响应。",
+            "subtext": "系统建立拉氏变换、零初值传递函数、典型环节库、方框图化简与信号流图梅森公式的完整建模语言。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "不是继续看快慢、稳不稳的表面现象。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "而是把对象怎样被写出来、连起来、收束起来这条链真正立住。"
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "先浏览左侧动态图解，建立对《2-1：建模与变换语言——从真实对象到统一分析…》的直观物理印象。"
+        },
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：模块 1 停留在现象直觉层，2-1 要正式建立对象语言，2-2 才在这些对象上讨论时间响应。"
+        },
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 回到地图——为什么模块 2 先从建模语言开始 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "模块 1 停留在现象直觉层，2-1 要正式建立对象语言，2-2 才在这些对象上讨论时间响应。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-map-banner",
+            "title": "模块定位",
+            "body": "模块 1 停留在现象直觉层，2-1 要正式建立对象语言，2-2 才在这些对象上讨论时间响应。"
+          },
+          {
+            "id": "h-today-task",
+            "title": "今天的任务",
+            "bullets": [
+              "不是继续看快慢、稳不稳的表面现象。",
+              "而是把对象怎样被写出来、连起来、收束起来这条链真正立住。"
+            ]
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none"
+        "activity_cards": []
       },
-      "teacher_controls": [
-        "推进到下一页",
-        "强调模块 1 -> 模块 2 的语言层切换"
-      ],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["viewed", "timeOnStep", "teacherFollowSync"],
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
         "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["view_count", "sync_status"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "帮助学生理解 2-1 在整门课中的入口作用。",
-        "allowed_scope": ["模块1现象直觉", "模块2对象语言任务"],
-        "forbidden_scope": ["提前展开传递函数推导", "提前进入 2-2 时域指标"],
-        "canonical_facts": [
-          "2-1 的职责是建立统一分析对象。",
-          "2-2 的职责是研究这些对象在时间中的运动。"
+        "allowed_scope": [
+          "模块1现象直觉",
+          "模块2对象语言任务"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-01",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "学生演示页首屏能看到模块地图与今天任务。",
-        "本页没有作答区或简化占位卡。"
-      ]
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "2-1-intro-video.mp4",
+        "caption": "系统建立拉氏变换、零初值传递函数、典型环节库、方框图化简与信号流图梅森公式的完…"
+      },
+      "subtitle": "从整课鸟瞰切入，先统一物理对象的数学表达语言"
     },
     "step-02": {
+      "id": "step-02",
       "title": "情境引入——为什么光有微分方程还不够",
+      "boppps_stage": "B",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "cover_top_formula_then_judge",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "comic", "width": "full", "order": 1 },
-          { "id": "equation", "width": "full", "order": 2 },
-          { "id": "interaction", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "core-equation", "region": "equation", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "three-questions", "region": "equation", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "question-list", "presentation": "single", "semanticRole": "question" }},
-        { "id": "cover-comic", "region": "comic", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "image-card", "presentation": "single", "semanticRole": "media" }},
-        { "id": "binary-judge", "region": "interaction", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "binary-choice", "presentation": "single", "interactionKind": "binary-choice", "responseKind": "choice.binary" }}
-      ],
-      "content_blocks": [
         {
-          "id": "core-equation",
-          "type": "formula",
-          "title": "船舶航向动力学方程",
-          "value": "J\\ddot{\\theta}(t)+B\\dot{\\theta}(t)=Ku(t)"
+          "id": "step-02-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "情境引入——为什么光有微分方程还不够",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：情境引入——为什么光有微分方程还不够",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "关键要点 1",
+                      "sub": "能不能一眼判断它属于什么对…",
+                      "tone": "amber"
+                    },
+                    {
+                      "label": "关键要点 2",
+                      "sub": "它以后怎么接控制器和传感器？",
+                      "tone": "stable"
+                    },
+                    {
+                      "label": "关键要点 3",
+                      "sub": "它进入反馈后，整体对象怎么…",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "J\\ddot(\\theta)(t)+B\\dot(\\theta)(t…",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "关键要点 3"
+                }
+              ]
+            }
+          }
         },
         {
-          "id": "three-questions",
-          "type": "bullet_list",
-          "title": "只拿着这条方程还不够的三件事",
-          "items": [
-            "能不能一眼判断它属于什么对象？",
-            "它以后怎么接控制器和传感器？",
-            "它进入反馈后，整体对象怎么写？"
-          ]
-        },
-        {
-          "id": "cover-comic",
-          "type": "media",
-          "asset": "2-1-cover-comic.png"
+          "id": "step-02-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "情境引入——为什么光有微分方程还不够",
+          "payload": {
+            "summary": "让学生意识到微分方程不是后续分析的终点。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "能不能一眼判断它属于什么对象？"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "它以后怎么接控制器和传感器？"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "它进入反馈后，整体对象怎么写？"
+              }
+            ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "binary_choice",
-        "student_task": "在 A/B 两个判断中选择“微分方程只是起点，还需要统一对象语言”。",
-        "correct_answer": "B",
-        "failure_feedback": "只提示“还缺少统一对象语言”线索，不直接解释三问答案。",
-        "answer_reveal": "teacher_toggle"
-      },
-      "teacher_controls": [
-        "释放二选一判断",
-        "显示正确选项及一句点评"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "关键要点 1",
+          "cue": "关键要点 1：能不能一眼判断它属于什么对象？"
+        },
+        {
+          "id": "b2",
+          "label": "关键要点 2",
+          "cue": "关键要点 2：它以后怎么接控制器和传感器？"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：它进入反馈后，整体对象怎么写？"
+        }
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《情境引入——为什么光有微分方程还不够》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "情境引入——为什么光有微分方程还不够",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-three-questions",
+            "title": "只拿着这条方程还不够的三件事",
+            "bullets": [
+              "能不能一眼判断它属于什么对象？",
+              "它以后怎么接控制器和传感器？",
+              "它进入反馈后，整体对象怎么写？"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["selectedOption", "resultState", "teacherRevealSeen", "timeOnStep"],
-        "misconception_tags": ["equation_is_enough"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["option_distribution", "reveal_correction_rate"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "让学生意识到微分方程不是后续分析的终点。",
-        "allowed_scope": ["微分方程的物理意义", "统一对象语言的必要性"],
-        "forbidden_scope": ["完整拉氏推导", "复杂反馈公式"],
-        "canonical_facts": [
-          "这一页要解决的是“为什么需要语言切换”。"
+        "allowed_scope": [
+          "微分方程的物理意义",
+          "统一对象语言的必要性"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-02",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "公式和三条追问必须在不展开互动时仍然可见。",
-        "演示页与学生页使用同一判断组件。"
-      ]
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-svg",
+        "step-02-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-03": {
+      "id": "step-03",
       "title": "学习目标——今天要建哪条对象链",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "center_chain_slide",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "chain", "width": "full", "order": 1 },
-          { "id": "cards", "width": "full", "order": 2 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "object-chain", "region": "chain", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-chain", "presentation": "single" }},
-        { "id": "goal-cards", "region": "cards", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "goal-card-row", "presentation": "row", "semanticRole": "goal" }}
-      ],
-      "content_blocks": [
         {
-          "id": "object-chain",
-          "type": "formula",
-          "title": "本课主线",
-          "value": "\\text{微分方程} \\rightarrow \\text{拉氏变换} \\rightarrow \\text{传递函数} \\rightarrow \\text{典型环节} \\rightarrow \\text{结构表达} \\rightarrow \\text{总体对象}"
+          "id": "step-03-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "本讲演进路线图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "环节 1",
+                  "name": "零初值定义",
+                  "sub": "拉氏与传函",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "环节 2",
+                  "name": "典型环节库",
+                  "sub": "惯性/积分/二阶",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "环节 3",
+                  "name": "方框图连接",
+                  "sub": "串并反馈",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "title": "环节 4",
+                  "name": "信号流图",
+                  "sub": "梅森公式",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "title": "环节 5",
+                  "name": "余子式辨析",
+                  "sub": "多回路求总传函",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "定义守边界",
+                  "desc": "零初值隔离外部响应",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "结构会化简",
+                  "desc": "方框图 ↔ 信号流图",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "label": "公式算得准",
+                  "desc": "梅森公式直出 Φ(s)",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "模块 2 建模基石：把任意多回路线性定常系统规范化为标准传递函数对象",
+              "beforeLabel": "手解联立微分方程",
+              "afterLabel": "梅森公式一步求 Φ(s)"
+            }
+          }
+        },
+        {
+          "id": "step-03-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心学习目标",
+          "payload": {
+            "summary": "系统建立拉氏变换、零初值传递函数、典型环节库、方框图化简与信号流图梅森公式的完整建模语言。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心视角",
+                "text": "学习目标——今天要建哪条对象链"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程落地",
+                "text": "让学生先看到整条对象建立链。"
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "核心视角：学习目标——今天要建哪条对象链"
+        },
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "工程落地：让学生先看到整条对象建立链。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "学习目标——今天要建哪条对象链",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "学习目标——今天要建哪条对象链"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只建立整体预期，不提交。",
-        "answer_reveal": "none"
+        "activity_cards": []
       },
-      "teacher_controls": ["逐段讲解对象链"],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["viewed", "timeOnStep"],
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
         "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["view_count"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "让学生先看到整条对象建立链。",
-        "allowed_scope": ["六段对象链", "先认对象再做连接"],
-        "forbidden_scope": ["任一单段的完整推导"],
-        "canonical_facts": ["整课围绕对象建立链展开。"]
+        "allowed_scope": [
+          "六段对象链",
+          "先认对象再做连接"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-03",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-03"
       },
       "acceptance_checks": [
-        "六段对象链必须作为页面主视觉。",
-        "目标卡片只能补充，不得替代主链。"
-      ]
+        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-roadmap",
+        "step-03-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-04": {
+      "id": "step-04",
       "title": "前测——对象、初值与结构的三个误区",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "question_stack",
+        "template": "live-poll-arena",
         "regions": [
-          { "id": "question-stack", "width": "full", "order": 1 },
-          { "id": "submit-bar", "width": "full", "order": 2 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "misconception-q1", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }},
-        { "id": "misconception-q2", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }},
-        { "id": "misconception-q3", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }}
-      ],
-      "content_blocks": [
         {
-          "id": "question-stems",
-          "type": "plain_text",
-          "title": "三道误区题必须完整落页",
-          "body": "传递函数中的零初值能不能省略；遇到复杂分式先认对象还是直接化简；信号流图是不是方框图换个名字。"
+          "id": "step-04-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "传递函数中的零初值能不能省略；遇到复杂分式先认对象还是直接化简；信号流图是不是方框图换个名字。"
+          }
+        },
+        {
+          "id": "step-04-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前测——对象、初值与结构的三个误区",
+          "payload": {}
         }
       ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前测——对象、初值与结构的三个误区》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "传递函数中的零初值能不能省略；遇到复杂分式先认对象还是直接化简；信号流图是不是方框图换个名字。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-question-stems",
+            "title": "三道误区题必须完整落页",
+            "body": "传递函数中的零初值能不能省略；遇到复杂分式先认对象还是直接化简；信号流图是不是方框图换个名字。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "quiz_group",
-        "student_task": "完成三道客观题。",
-        "attempt_model": "允许重提一次，但教师端只看首答/重提分布。",
-        "answer_reveal": "teacher_toggle"
+        "student_task": "完成《前测——对象、初值与结构的三个误区》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "pre-2-1-q1",
+            "prompt": "定义系统传递函数 $G(s) = Y(s)/U(s)$ 时，对初始条件的要求是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "必须假设系统全部初始条件为零（零初值）"
+              },
+              {
+                "value": "B",
+                "label": "初始条件越大传递函数越准确"
+              },
+              {
+                "value": "C",
+                "label": "传递函数会随输入信号幅值而改变"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "pre-2-1-q2",
+            "prompt": "两个串联环节 $G_1(s)$ 与 $G_2(s)$ 等效为一个整体时，总传递函数等于？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "$G_1(s) + G_2(s)$"
+              },
+              {
+                "value": "B",
+                "label": "$G_1(s) \\cdot G_2(s)$"
+              },
+              {
+                "value": "C",
+                "label": "$G_1(s) / (1 + G_2(s))$"
+              }
+            ],
+            "reference_answer": "B",
+            "submit_scope": "per_step"
+          }
+        ]
       },
-      "teacher_controls": ["释放前测", "显示统计", "显示答案"],
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "errorBucket", "teacherRevealSeen"],
-        "misconception_tags": ["omit_zero_initial_state", "calculate_before_identify", "block_equals_sfg"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["question_distribution", "top_misconceptions"],
+        "widgets": [
+          "option_distribution"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "解释学生为何在对象、初值和结构三件事上混淆。",
-        "allowed_scope": ["误区解释", "错因归类"],
-        "forbidden_scope": ["代替作答", "超出本页的推导"],
-        "canonical_facts": ["本页目的是暴露混淆，而不是讲完答案。"]
+        "allowed_scope": [
+          "误区解释",
+          "错因归类"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-04",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "三题题干在未答题时全部可读。",
-        "教师端能看到题目分布，不记录逐次点击轨迹。"
-      ]
+        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-scenario",
+        "step-04-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
     },
     "step-05": {
+      "id": "step-05",
       "title": "拉氏变换的工程动机",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "table_plus_formula_plus_short_response",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "contrast", "width": "full", "order": 1 },
-          { "id": "formula-strip", "width": "full", "order": 2 },
-          { "id": "reflection", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "language-contrast", "region": "contrast", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "comparison-table", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "minimum-formulas", "region": "formula-strip", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-strip", "presentation": "strip" }},
-        { "id": "one-line-reflection", "region": "reflection", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "short-response", "presentation": "single", "responseKind": "text.short" }}
-      ],
-      "content_blocks": [
         {
-          "id": "minimum-formulas",
-          "type": "formula_group",
-          "values": [
-            "F(s)=\\mathcal{L}\\{f(t)\\}",
-            "\\mathcal{L}\\{\\dot f(t)\\}=sF(s)",
-            "\\mathcal{L}\\{\\ddot f(t)\\}=s^2F(s)"
-          ]
+          "id": "step-05-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "拉氏变换的工程动机",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：拉氏变换的工程动机",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "核心视角",
+                      "sub": "拉氏变换的工程动机",
+                      "tone": "accent"
+                    },
+                    {
+                      "label": "工程落地",
+                      "sub": "把拉氏变换讲成课程中的工程…",
+                      "tone": "amber"
+                    },
+                    {
+                      "label": "工程结论",
+                      "sub": "性能判据",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "核心视角 → 工程落地 → 工程结论",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "工程结论"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-05-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "拉氏变换的工程动机",
+          "payload": {
+            "summary": "把拉氏变换讲成课程中的工程语言切换。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心视角",
+                "text": "拉氏变换的工程动机"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程落地",
+                "text": "把拉氏变换讲成课程中的工程语言切换。"
+              }
+            ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "short_response",
-        "student_task": "补全一句话：拉氏变换在本课里的核心价值，是把什么改写成什么。",
-        "answer_reveal": "teacher_toggle"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心视角",
+          "cue": "核心视角：拉氏变换的工程动机"
+        },
+        {
+          "id": "b2",
+          "label": "工程落地",
+          "cue": "工程落地：把拉氏变换讲成课程中的工程语言切换。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《拉氏变换的工程动机》的核心逻辑。"
+        ]
       },
-      "teacher_controls": ["显示参考表达", "点评关键词"],
+      "handout_drawer": {
+        "summary": "拉氏变换的工程动机",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "拉氏变换的工程动机"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["submitted", "aiUsed", "resultState", "durationBand"],
-        "misconception_tags": ["laplace_as_integration_trick"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["keyword_cloud", "ai_usage_rate"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "把拉氏变换讲成课程中的工程语言切换。",
-        "allowed_scope": ["微分变代数", "统一对象"],
-        "forbidden_scope": ["积分技巧训练", "复杂拉氏表推导"],
-        "canonical_facts": ["这一页只讲工程动机，不讲技巧训练。"]
+        "allowed_scope": [
+          "微分变代数",
+          "统一对象"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-05",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-05"
       },
       "acceptance_checks": [
-        "两种语言对照和最小公式组必须同时出现。",
-        "答题区是短答，不是单选。"
-      ]
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-svg",
+        "step-05-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-06": {
+      "id": "step-06",
       "title": "零初值下传递函数怎样形成",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
       "layout": {
-        "template": "formula_explain_checklist",
+        "template": "formula-assembly-theater",
         "regions": [
-          { "id": "formula-card", "width": "full", "order": 1 },
-          { "id": "explain-cards", "width": "full", "order": 2 },
-          { "id": "reason-checklist", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "transfer-definition", "region": "formula-card", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "object-separation", "region": "explain-cards", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "conclusion-cards", "presentation": "single", "semanticRole": "conclusion" }},
-        { "id": "checklist", "region": "reason-checklist", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "multi-check", "presentation": "single", "interactionKind": "multi-select", "responseKind": "choice.multi" }}
-      ],
-      "content_blocks": [
         {
-          "id": "transfer-definition",
-          "type": "formula",
-          "value": "G(s)=\\frac{Y(s)}{U(s)}\\bigg|_{\\text{零初值}}"
+          "id": "step-06-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "零初值下拉氏变换导出标准传递函数",
+          "payload": {
+            "insight": "只有令全部初始条件为零，输出与输入之比才成为仅取决于系统参数的固有传递函数 G(s)！",
+            "formulaLines": [
+              {
+                "id": "l1",
+                "label": "① 典型 n 阶线性定常微分方程",
+                "note": "系数 a_i, b_j 均为常实数",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "a_2\\ddot{y}+a_1\\dot{y}+a_0 y = b_1\\dot{u}+b_0 u",
+                    "colorRole": "known"
+                  }
+                ]
+              },
+              {
+                "id": "l2",
+                "label": "② 零初值条件消去全部初值项",
+                "note": "y(0)=0, ẏ(0)=0, u(0)=0 ⇒ 微分直接化为乘 s",
+                "tokens": [
+                  {
+                    "id": "t2",
+                    "latex": "(a_2 s^2 + a_1 s + a_0)Y(s) = (b_1 s + b_0)U(s)",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "l3",
+                "label": "③ 形成固有传递函数 G(s)",
+                "note": "分子多项式根 = 零点，分母多项式根 = 极点",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "G(s) = \\frac{Y(s)}{U(s)} = \\frac{b_1 s + b_0}{a_2 s^2 + a_1 s + a_0}",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "multi_check",
-        "student_task": "勾选“对象与输入分离”的三个理由。",
-        "answer_reveal": "teacher_toggle"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "列写微分方程",
+          "formulaLineIds": [
+            "l1"
+          ],
+          "formulaActiveLineId": "l1",
+          "cue": "系数 a_i, b_j 均为常实数"
+        },
+        {
+          "id": "b2",
+          "label": "零初值拉氏变",
+          "formulaLineIds": [
+            "l1",
+            "l2"
+          ],
+          "formulaActiveLineId": "l2",
+          "cue": "y(0)=0, ẏ(0)=0, u(0)=0 ⇒ 微分直接化为乘 s"
+        },
+        {
+          "id": "b3",
+          "label": "得出 G(s)",
+          "formulaLineIds": [
+            "l1",
+            "l2",
+            "l3"
+          ],
+          "formulaActiveLineId": "l3",
+          "cue": "分子多项式根 = 零点，分母多项式根 = 极点"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "分拍展示《零初值下拉氏变换导出标准传递函数》核心推导，强调每一项符号的物理意义。"
+        ]
       },
-      "teacher_controls": ["释放勾选题", "显示答案与点评"],
+      "handout_drawer": {
+        "summary": "零初值下传递函数怎样形成",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "零初值下传递函数怎样形成"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随分步公式动态组装理解核心数学机理。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "teacherRevealSeen"],
-        "misconception_tags": ["transfer_function_is_rewritten_equation"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["checklist_accuracy", "reveal_correction_rate"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "把对象和具体输入彻底分开。",
-        "allowed_scope": ["零初值定义", "对象可复用"],
-        "forbidden_scope": ["超出本页的完整一般式推导"],
-        "canonical_facts": ["传递函数不是原方程简单改写。"]
+        "allowed_scope": [
+          "零初值定义",
+          "对象可复用"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-06",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-06"
       },
       "acceptance_checks": [
-        "公式与两条结论必须在作答前已经可见。"
-      ]
+        "step-06 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-07": {
+      "id": "step-07",
       "title": "非零初值为什么不能混进对象定义",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "compare_then_ai",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "compare-table", "width": "full", "order": 1 },
-          { "id": "self-judgment", "width": "full", "order": 2 },
-          { "id": "ai-panel", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "object-state-compare", "region": "compare-table", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "two-column-compare", "presentation": "column", "semanticRole": "comparison" }},
-        { "id": "reflection-form", "region": "self-judgment", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "three-field-form", "presentation": "single", "responseKind": "text.structured" }},
-        { "id": "bounded-ai", "region": "ai-panel", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "ai-assistant", "presentation": "single", "interactionKind": "ai-assisted" }}
-      ],
-      "content_blocks": [
         {
-          "id": "compare-formulas",
-          "type": "formula_group",
-          "values": [
-            "Y(s)=G(s)U(s)",
-            "Y(s)=G(s)U(s)+\\text{初值项}"
-          ]
+          "id": "step-07-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "非零初值为什么不能混进对象定义",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：非零初值为什么不能混进对象定义",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "核心视角",
+                      "sub": "非零初值为什么不能混进对象…",
+                      "tone": "stable"
+                    },
+                    {
+                      "label": "工程落地",
+                      "sub": "只围绕对象项和初值项的边界…",
+                      "tone": "violet"
+                    },
+                    {
+                      "label": "工程结论",
+                      "sub": "性能判据",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "核心视角 → 工程落地 → 工程结论",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "工程结论"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "非零初值为什么不能混进对象定义",
+          "payload": {
+            "summary": "只围绕对象项和初值项的边界解释。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心视角",
+                "text": "非零初值为什么不能混进对象定义"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程落地",
+                "text": "只围绕对象项和初值项的边界解释。"
+              }
+            ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "reflection_form",
-        "student_task": "先写个人判断，再用页内 AI 对照。",
-        "answer_reveal": "teacher_toggle"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心视角",
+          "cue": "核心视角：非零初值为什么不能混进对象定义"
+        },
+        {
+          "id": "b2",
+          "label": "工程落地",
+          "cue": "工程落地：只围绕对象项和初值项的边界解释。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《非零初值为什么不能混进对象定义》的核心逻辑。"
+        ]
       },
-      "teacher_controls": ["释放 AI 对照", "显示参考答案"],
+      "handout_drawer": {
+        "summary": "非零初值为什么不能混进对象定义",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "非零初值为什么不能混进对象定义"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["submitted", "aiUsed", "resultState", "teacherRevealSeen"],
-        "misconception_tags": ["mix_object_and_state"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["ai_usage_rate", "misconception_tags", "keyword_cloud"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "只围绕对象项和初值项的边界解释。",
-        "allowed_scope": ["对象项与初值项差别", "非零初值为何额外带出状态项"],
-        "forbidden_scope": ["代替学生完成三段文字", "跳到时域响应分析"],
-        "canonical_facts": ["AI 只能核对推理链，不能替代第一步自判。"]
+        "allowed_scope": [
+          "对象项与初值项差别",
+          "非零初值为何额外带出状态项"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-07",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-07"
       },
       "acceptance_checks": [
-        "先自判再 AI 的流程必须显式可见。",
-        "对象项 / 初值项双列对照不能被 AI 面板替代。"
-      ]
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-08": {
+      "id": "step-08",
       "title": "典型环节对象库：先看清对象由什么组成",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
       "layout": {
-        "template": "courseware_top_game_stage_bottom",
+        "template": "compute-lab-stage",
         "regions": [
-          { "id": "table-zone", "width": "full", "order": 1 },
-          { "id": "map-zone", "width": "full", "order": 2 },
-          { "id": "game-stage", "width": "full", "order": 3 },
-          { "id": "submit-zone", "width": "full", "order": 4 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "elements-table", "region": "table-zone", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "table-card", "presentation": "single" }},
-        { "id": "elements-map", "region": "map-zone", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "image-or-table-fallback", "presentation": "fallback", "semanticRole": "media" }},
-        { "id": "drag-board", "region": "game-stage", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "drag-match-board", "presentation": "board", "interactionKind": "drag-match", "responseKind": "matching.pairs" }},
-        { "id": "result-bar", "region": "submit-zone", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "submit-feedback-bar", "presentation": "single", "semanticRole": "feedback" }}
-      ],
-      "content_blocks": [
         {
-          "id": "elements-table",
-          "type": "table",
-          "title": "五类典型环节及其第一判断",
-          "headers": ["典型环节", "传递函数形式", "你应先抓住的物理或工程含义", "第一眼判断"],
-          "rows": [
-            ["比例环节", "G(s)=K", "只有比例放大或缩小，不引入动态记忆", "改变强弱，不改变动态阶次"],
-            ["积分环节", "G(s)=1/s", "输出是输入随时间的累积", "引入记忆，常使系统慢慢积累"],
-            ["微分环节", "G(s)=s", "输出更敏感于输入变化率", "强调变化趋势，对快变化敏感"],
-            ["一阶惯性环节", "G(s)=1/(Ts+1)", "存在滞后，响应不会立刻到位", "不振荡，主要体现快慢差异"],
-            ["振荡环节", "G(s)=\\omega_n^2/(s^2+2\\zeta\\omega_n s+\\omega_n^2)", "同时包含快慢与振荡特征", "可能超调、振荡、再稳定"]
-          ]
+          "id": "step-08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "典型一阶惯性环节 K/(Ts+1) 参数直觉实验",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "first_order_anchor",
+            "title": "典型一阶惯性环节 K/(Ts+1) 参数直觉实验",
+            "initialParams": {
+              "K": 1.2,
+              "T": 1.5
+            }
+          }
         },
         {
-          "id": "elements-map",
-          "type": "media",
-          "asset": "2-1-md-01-typical-elements-map.png",
-          "fallback": "若媒体未到位，仍必须完整保留上方总表，不得删成简表。"
-        },
-        {
-          "id": "game-rules",
-          "type": "plain_text",
-          "title": "互动舞台规则",
-          "body": "先看上方总表，再进入下方拖拽舞台。学生要把公式卡、名称卡、第一眼工程判断卡拖到同一对象槽位中；舞台允许加入干扰项，但不能把拖拽题降级成单选或文本表单。"
+          "id": "step-08-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "拖动增益 $K$ 与时间常数 $T$，直观感受最常用典型环节（一阶惯性）的稳态幅值与响应快慢！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "增益 K 管稳态高度",
+                "text": "增大 $K$ 直接拉高稳态终值，但到达 $63.2\\%$ 的时间不变。"
+              },
+              {
+                "id": "g2",
+                "title": "时间常数 T 管惯性快慢",
+                "text": "$T$ 越大，曲线爬升越平缓，极点 $p=-1/T$ 越靠近虚轴。"
+              }
+            ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "drag_match",
-        "game_shell": "三列拖拽配对舞台",
-        "student_task": "把公式卡、名称卡、第一眼工程判断卡拖到五个对象槽位中，形成正确配对。",
-        "draggables": [
-          "G(s)=K",
-          "G(s)=1/s",
-          "G(s)=s",
-          "G(s)=1/(Ts+1)",
-          "G(s)=\\omega_n^2/(s^2+2\\zeta\\omega_n s+\\omega_n^2)",
-          "比例环节",
-          "积分环节",
-          "微分环节",
-          "惯性环节",
-          "振荡环节",
-          "改变强弱，不改变动态阶次",
-          "引入记忆，常使系统慢慢积累",
-          "强调变化趋势，对快变化敏感",
-          "不振荡，主要体现快慢差异",
-          "可能超调、振荡、再稳定"
-        ],
-        "targets": [
-          "比例对象槽位",
-          "积分对象槽位",
-          "微分对象槽位",
-          "惯性对象槽位",
-          "振荡对象槽位"
-        ],
-        "distractors": [
-          "G(s)=1/(s(Ts+1))",
-          "先直接算总式",
-          "所有对象都先看稳态误差"
-        ],
-        "attempt_model": "允许重试；每次提交仅指出错位槽位数量和位置类型，不直接给答案。",
-        "success_feedback": "锁定正确槽位，播放成功描边和对象亮牌反馈。",
-        "failure_feedback": "高亮错位槽位，并提示“先回到上方对象总表核对”。",
-        "answer_reveal": "teacher_toggle_stepwise"
-      },
-      "teacher_controls": [
-        "释放拖拽配对舞台",
-        "逐行揭示正确映射",
-        "显示高错对象槽位"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plotState": {
+            "K": 1.2,
+            "T": 1.5
+          },
+          "cue": "拖动增益 $K$ 与时间常数 $T$，直观感受最常用典型环节（一阶惯性）的稳态幅值与响应快慢！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《典型一阶惯性环节 K/(Ts+1) 参数直觉实验》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先看上方总表，再进入下方拖拽舞台。学生要把公式卡、名称卡、第一眼工程判断卡拖到同一对象槽位中；舞台允许加入干扰项，但不能把拖拽题降级成单选或文本表单。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-elements-table",
+            "title": "五类典型环节及其第一判断",
+            "bullets": [
+              "比例环节 | G(s)=K | 只有比例放大或缩小，不引入动态记忆 | 改变强弱，不改变动态阶次",
+              "积分环节 | G(s)=1/s | 输出是输入随时间的累积 | 引入记忆，常使系统慢慢积累",
+              "微分环节 | G(s)=s | 输出更敏感于输入变化率 | 强调变化趋势，对快变化敏感",
+              "一阶惯性环节 | G(s)=1/(Ts+1) | 存在滞后，响应不会立刻到位 | 不振荡，主要体现快慢差异",
+              "振荡环节 | G(s)=\\omega_n^2/(s^2+2\\zeta\\omega_n s+\\omega_n^2) | 同时包含快慢与振荡特征 | 可能超调、振荡、再稳定"
+            ]
+          },
+          {
+            "id": "h-game-rules",
+            "title": "互动舞台规则",
+            "body": "先看上方总表，再进入下方拖拽舞台。学生要把公式卡、名称卡、第一眼工程判断卡拖到同一对象槽位中；舞台允许加入干扰项，但不能把拖拽题降级成单选或文本表单。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动增益 $K$ 与时间常数 $T$，直观感受最常用典型环节（一阶惯性）的稳态幅值与响应快慢！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "durationBand", "hintUsed", "teacherRevealSeen", "misconceptionTags"],
-        "misconception_tags": ["identify_after_calculation", "integral_meaning_missing", "inertia_vs_oscillation_confusion"],
-        "high_frequency_events_disabled": ["drag_pointer_trace", "every_slot_hover"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["first_pass_rate", "retry_rate", "error_hotspots", "misconception_tag_distribution"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "帮助学生建立典型环节第一眼识别能力。",
-        "allowed_scope": ["典型环节第一眼识别", "先认对象再做运算", "五类对象的最小判断"],
-        "forbidden_scope": ["提前展开2-2时域响应分析", "直接替学生完成拖拽答案", "讲复杂组合对象化简技巧"],
-        "canonical_facts": [
-          "典型环节对象库是后续全课的标准对象库。",
-          "这一步的重点是识别，不是化简。"
+        "allowed_scope": [
+          "典型环节第一眼识别",
+          "先认对象再做运算",
+          "五类对象的最小判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-08",
-        "must_match_student_page": true,
-        "preview_note": "默认预览必须打开学生演示页并直接显示拖拽舞台。"
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-08"
       },
       "acceptance_checks": [
-        "上方总表必须完整落页，不得只剩缩略卡。",
-        "学生演示页必须看到真实拖拽舞台，而不是文本问答替代品。",
-        "教师端汇总只展示首过率、重试率和错因标签，不保存逐拖动轨迹。"
-      ]
+        "step-08 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-lab",
+        "step-08-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
     },
     "step-09": {
+      "id": "step-09",
       "title": "结构图三类基本连接",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "formula_strip_plus_rule_check",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "formula-strip", "width": "full", "order": 1 },
-          { "id": "rule-cards", "width": "full", "order": 2 },
-          { "id": "judge-zone", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "three-formulas", "region": "formula-strip", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-strip", "presentation": "strip" }},
-        { "id": "rule-cards", "region": "rule-cards", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "rule-card-row", "presentation": "row", "semanticRole": "rule" }},
-        { "id": "judge-zone", "region": "judge-zone", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "judge-form", "presentation": "single", "interactionKind": "quiz", "responseKind": "text.structured" }}
-      ],
-      "content_blocks": [
         {
-          "id": "three-formulas",
-          "type": "formula_group",
-          "values": [
-            "G(s)=G_1(s)G_2(s)",
-            "G(s)=G_1(s)+G_2(s)",
-            "\\frac{Y(s)}{R(s)}=\\frac{G(s)}{1+G(s)H(s)}"
-          ]
+          "id": "step-09-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "结构图三类基本连接",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：结构图三类基本连接",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "核心视角",
+                      "sub": "结构图三类基本连接",
+                      "tone": "accent"
+                    },
+                    {
+                      "label": "工程落地",
+                      "sub": "把串联、并联、反馈三类规则…",
+                      "tone": "amber"
+                    },
+                    {
+                      "label": "工程结论",
+                      "sub": "性能判据",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "核心视角 → 工程落地 → 工程结论",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "工程结论"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-09-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "结构图三类基本连接",
+          "payload": {
+            "summary": "把串联、并联、反馈三类规则立住。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心视角",
+                "text": "结构图三类基本连接"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程落地",
+                "text": "把串联、并联、反馈三类规则立住。"
+              }
+            ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "rule_judge",
-        "student_task": "判断串联、并联、反馈分别对应哪条规则，并写一句反馈为何关键。",
-        "answer_reveal": "teacher_toggle"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心视角",
+          "cue": "核心视角：结构图三类基本连接"
+        },
+        {
+          "id": "b2",
+          "label": "工程落地",
+          "cue": "工程落地：把串联、并联、反馈三类规则立住。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《结构图三类基本连接》的核心逻辑。"
+        ]
       },
-      "teacher_controls": ["释放判断任务", "显示答案"],
+      "handout_drawer": {
+        "summary": "结构图三类基本连接",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "结构图三类基本连接"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "misconceptionTags"],
-        "misconception_tags": ["feedback_as_sum", "parallel_as_product"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["option_distribution", "feedback_explanation_keywords"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "把串联、并联、反馈三类规则立住。",
-        "allowed_scope": ["三类基本连接", "反馈的核心意义"],
-        "forbidden_scope": ["复杂结构图比较点移动"],
-        "canonical_facts": ["今天只保三类主工具，不展开复杂化简。"]
+        "allowed_scope": [
+          "三类基本连接",
+          "反馈的核心意义"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-09",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-09"
       },
       "acceptance_checks": [
-        "三条公式在作答前必须完整可见。"
-      ]
+        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-svg",
+        "step-09-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-10": {
+      "id": "step-10",
       "title": "船舶航向系统：把对象真正连成系统",
+      "boppps_stage": "P2",
+      "stage_layout": "diagram-topology-stage",
       "layout": {
-        "template": "engineering_block_diagram",
+        "template": "diagram-topology-stage",
         "regions": [
-          { "id": "diagram", "width": "full", "order": 1 },
-          { "id": "role-cards", "width": "full", "order": 2 },
-          { "id": "feedback-task", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "ship-diagram", "region": "diagram", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "engineering-diagram", "presentation": "single" }},
-        { "id": "role-cards", "region": "role-cards", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "role-card-row", "presentation": "row", "semanticRole": "role" }},
-        { "id": "feedback-task", "region": "feedback-task", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "short-response", "presentation": "single", "responseKind": "text.short" }}
-      ],
-      "content_blocks": [
         {
-          "id": "ship-diagram",
-          "type": "media",
-          "asset": "2-1-md-05-ship-heading-physical-blocks.png"
+          "id": "step-10-topo",
+          "region": "stage",
+          "kind": "visual.blockDiagram",
+          "must_be_visible": true,
+          "title": "船舶航向系统：把对象真正连成系统",
+          "payload": {
+            "nodes": [
+              {
+                "id": "ref",
+                "label": "期望航向 R(s)",
+                "formula": "指令输入",
+                "role": "input"
+              },
+              {
+                "id": "ctrl",
+                "label": "舵机与控制器 Gc(s)",
+                "formula": "K_c / (T_r s + 1)",
+                "role": "controller"
+              },
+              {
+                "id": "plant",
+                "label": "船舶本体 Gp(s)",
+                "formula": "K_s / [s(T_s s + 1)]",
+                "role": "plant"
+              },
+              {
+                "id": "out",
+                "label": "实际航向 Ψ(s)",
+                "formula": "闭环输出",
+                "role": "output"
+              }
+            ],
+            "feedbackLabel": "陀螺罗经反馈 H(s)",
+            "takeaway": "串联放大与滞后环节合成前向通路 $G(s)=G_c(s)G_p(s)$，经罗经负反馈构成完整船舶航向闭环 $\\Phi(s)=\\frac{G}{1+GH}$！"
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "hotspot_labeling",
-        "student_task": "指出反馈信号，并说明传感器怎样把闭环关上。",
-        "answer_reveal": "teacher_toggle"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "前向主通道",
+          "highlightGraphIds": [
+            "ref",
+            "ctrl",
+            "plant",
+            "out"
+          ],
+          "cue": "先沿着前向主通道观察信号如何依次通过控制器与被控对象。"
+        },
+        {
+          "id": "b2",
+          "label": "反馈闭合机制",
+          "highlightGraphIds": [
+            "feedback"
+          ],
+          "cue": "再看下方反馈通道如何采集输出并构成误差闭合。"
+        },
+        {
+          "id": "b3",
+          "label": "整环协同工作",
+          "highlightGraphIds": [
+            "ref",
+            "ctrl",
+            "plant",
+            "out",
+            "feedback"
+          ],
+          "cue": "串联放大与滞后环节合成前向通路 $G(s)=G_c(s)G_p(s)$，经罗经负反馈构成完整船舶航向闭环…"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合动态信号流拓扑图讲解《船舶航向系统：把对象真正连成系统》的闭环连接结构。"
+        ]
       },
-      "teacher_controls": ["显示反馈信号高亮", "显示参考答案"],
+      "handout_drawer": {
+        "summary": "船舶航向系统：把对象真正连成系统",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "船舶航向系统：把对象真正连成系统"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "teacherRevealSeen"],
-        "misconception_tags": ["sensor_role_unclear"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["hotspot_accuracy", "common_feedback_errors"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "让学生把抽象对象放回真实工程结构。",
-        "allowed_scope": ["控制器/舵机/船体/传感器分工", "反馈信号"],
-        "forbidden_scope": ["超出当前系统的复杂建模细节"],
-        "canonical_facts": ["结构图是在表达对象怎样组成系统。"]
+        "allowed_scope": [
+          "控制器/舵机/船体/传感器分工",
+          "反馈信号"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-10",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-10"
       },
       "acceptance_checks": [
-        "结构图和四个角色说明必须同屏可见。"
-      ]
+        "step-10 采用已注册 16:9 版式 diagram-topology-stage 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-topo"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-11": {
+      "id": "step-11",
       "title": "方框图为什么还不够：信号流图补位",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "comparison_slide",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "left-diagram", "width": "1/2", "order": 1 },
-          { "id": "right-diagram", "width": "1/2", "order": 2 },
-          { "id": "comparison-table", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "diagram-comparison", "region": "left-diagram", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "dual-diagram", "presentation": "single" }},
-        { "id": "task-table", "region": "comparison-table", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "comparison-table", "presentation": "single", "semanticRole": "comparison" }}
-      ],
-      "content_blocks": [
         {
-          "id": "diagram-comparison",
-          "type": "media",
-          "asset": "2-1-md-06-block-vs-sfg.png"
+          "id": "step-11-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "方框图为什么还不够：信号流图补位",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：方框图为什么还不够：信号流图补位",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "核心视角",
+                      "sub": "方框图为什么还不够：信号流…",
+                      "tone": "stable"
+                    },
+                    {
+                      "label": "工程落地",
+                      "sub": "把两种图形语言的分工说清。",
+                      "tone": "violet"
+                    },
+                    {
+                      "label": "工程结论",
+                      "sub": "性能判据",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "核心视角 → 工程落地 → 工程结论",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "工程结论"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-11-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "方框图为什么还不够：信号流图补位",
+          "payload": {
+            "summary": "把两种图形语言的分工说清。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心视角",
+                "text": "方框图为什么还不够：信号流图补位"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程落地",
+                "text": "把两种图形语言的分工说清。"
+              }
+            ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "bucket_sort",
-        "student_task": "把“看模块连接”“看路径回路”等任务拖到方框图或信号流图栏目中。",
-        "answer_reveal": "teacher_toggle"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心视角",
+          "cue": "核心视角：方框图为什么还不够：信号流图补位"
+        },
+        {
+          "id": "b2",
+          "label": "工程落地",
+          "cue": "工程落地：把两种图形语言的分工说清。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《方框图为什么还不够：信号流图补位》的核心逻辑。"
+        ]
       },
-      "teacher_controls": ["释放任务分工拖拽", "显示答案"],
+      "handout_drawer": {
+        "summary": "方框图为什么还不够：信号流图补位",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "方框图为什么还不够：信号流图补位"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "misconceptionTags"],
-        "misconception_tags": ["block_equals_sfg"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["task_assignment_accuracy"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "把两种图形语言的分工说清。",
-        "allowed_scope": ["模块连接", "路径与回路"],
-        "forbidden_scope": ["梅森公式细算"],
-        "canonical_facts": ["信号流图不是方框图换个名字。"]
+        "allowed_scope": [
+          "模块连接",
+          "路径与回路"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-11",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-11"
       },
       "acceptance_checks": [
-        "至少保留一张方框图/信号流图对照图。"
-      ]
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-svg",
+        "step-11-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-12": {
+      "id": "step-12",
       "title": "梅森公式的最小使用集",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
       "layout": {
-        "template": "formula_then_term_match",
+        "template": "formula-assembly-theater",
         "regions": [
-          { "id": "formula-zone", "width": "full", "order": 1 },
-          { "id": "term-cards", "width": "full", "order": 2 },
-          { "id": "match-stage", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "mason-formula", "region": "formula-zone", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "term-defs", "region": "term-cards", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "definition-cards", "presentation": "single", "semanticRole": "definition" }},
-        { "id": "term-match", "region": "match-stage", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "drag-match-board", "presentation": "board", "interactionKind": "drag-match", "responseKind": "matching.pairs" }}
-      ],
-      "content_blocks": [
         {
-          "id": "mason-formula",
-          "type": "formula",
-          "value": "\\frac{Y(s)}{R(s)}=\\frac{\\sum P_k\\Delta_k}{\\Delta}"
+          "id": "step-12-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "梅森公式（Mason Gain Formula）最小核心集",
+          "payload": {
+            "insight": "面对交叉多回路系统，不必反复移动引出点——直接数清前向通路 P_k 与独立回路 L_i 一步写出总传函！",
+            "formulaLines": [
+              {
+                "id": "m1",
+                "label": "① 梅森总增益公式",
+                "note": "P_k 为第 k 条前向通路增益，Δ 为特征式，Δ_k 为对应余子式",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "\\Phi(s) = \\frac{Y(s)}{R(s)} = \\frac{1}{\\Delta}\\sum_{k} P_k \\Delta_k",
+                    "colorRole": "target",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "m2",
+                "label": "② 系统特征式 Δ 展开规律",
+                "note": "1 − (所有单回路和) + (所有两两不接触回路乘积和) − …",
+                "tokens": [
+                  {
+                    "id": "t2",
+                    "latex": "\\Delta = 1 - \\sum L_a + \\sum L_b L_c - \\cdots",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "m3",
+                "label": "③ 余子式 Δ_k 的构造法",
+                "note": "从 Δ 中删去所有与前向通路 P_k 接触的回路，剩余项即 Δ_k（若有不接触回路则 Δ_k ≠ 1！）",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "\\Delta_k = \\Delta\\big|_{\\text{去掉与 } P_k \\text{ 接触的全部回路}}",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "drag_match",
-        "student_task": "把前向通路、回路、互不接触回路、余子式四个术语拖到对应定义与图中高亮部位。",
-        "distractors": ["局部模块", "传感器噪声"],
-        "answer_reveal": "teacher_toggle_stepwise"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "①梅森总公式",
+          "formulaLineIds": [
+            "m1"
+          ],
+          "formulaActiveLineId": "m1",
+          "cue": "P_k 为第 k 条前向通路增益，Δ 为特征式，Δ_k 为对应余子式"
+        },
+        {
+          "id": "b2",
+          "label": "展开特征式 Δ",
+          "formulaLineIds": [
+            "m1",
+            "m2"
+          ],
+          "formulaActiveLineId": "m2",
+          "cue": "1 − (所有单回路和) + (所有两两不接触回路乘积和) − …"
+        },
+        {
+          "id": "b3",
+          "label": "求余子式 Δk",
+          "formulaLineIds": [
+            "m1",
+            "m2",
+            "m3"
+          ],
+          "formulaActiveLineId": "m3",
+          "cue": "从 Δ 中删去所有与前向通路 P_k 接触的回路，剩余项即 Δ_k（若有不接触回路则 Δ_k ≠ 1！）"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "分拍展示《梅森公式（Mason Gain Formula）最小核心集》核心推导，强调每一项符号的物理意义。"
+        ]
       },
-      "teacher_controls": ["释放术语配对", "逐项揭示正确关系"],
+      "handout_drawer": {
+        "summary": "梅森公式的最小使用集",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "梅森公式的最小使用集"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随分步公式动态组装理解核心数学机理。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "misconceptionTags", "teacherRevealSeen"],
-        "misconception_tags": ["delta_as_loop", "touching_definition_blur"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["term_accuracy", "common_term_confusions"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "只保留梅森公式最小使用集。",
-        "allowed_scope": ["前向通路", "回路", "互不接触回路", "余子式"],
-        "forbidden_scope": ["复杂多回路数值代入技巧"],
-        "canonical_facts": ["本页是术语理解，不是技巧堆叠。"]
+        "allowed_scope": [
+          "前向通路",
+          "回路",
+          "互不接触回路",
+          "余子式"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-12",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-12"
       },
       "acceptance_checks": [
-        "公式本体必须先可见，再进入术语配对。",
-        "互动不能退化为文本选择题。"
-      ]
+        "step-12 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-13": {
+      "id": "step-13",
       "title": "例题一：单回路闭环对象如何收束",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
       "layout": {
-        "template": "prompt_image_then_worked_example",
+        "template": "compute-lab-stage",
         "regions": [
-          { "id": "diagram-zone", "width": "full", "order": 1 },
-          { "id": "step-cards", "width": "full", "order": 2 },
-          { "id": "check-zone", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "example-steps", "region": "step-cards", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "worked-example-cards", "presentation": "single", "semanticRole": "example" }},
-        { "id": "loop-diagram", "region": "diagram-zone", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "diagram-pair", "presentation": "single" }},
-        { "id": "channel-check", "region": "check-zone", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "choice-check", "presentation": "single", "interactionKind": "quiz", "responseKind": "choice.single" }}
-      ],
-      "content_blocks": [
         {
-          "id": "forward-formula",
-          "type": "formula",
-          "value": "G(s)=\\frac{K_cK_p}{s(T_as+1)(T_ps+1)}"
+          "id": "step-13-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "单回路船舶航向闭环总传函实时验证",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "three_domain_ship",
+            "title": "单回路船舶航向闭环总传函实时验证",
+            "initialParams": {
+              "gain": 1.8
+            }
+          }
         },
         {
-          "id": "closed-loop-formula",
-          "type": "formula",
-          "value": "\\Phi(s)=\\frac{K_cK_p}{s(T_as+1)(T_ps+1)+K_cK_pK_h}"
-        },
-        {
-          "id": "diagrams",
-          "type": "media_group",
-          "assets": ["2-1-md-07-example-ship-loop.png", "2-1-md-08-example-ship-sfg.png"]
+          "id": "step-13-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "滑动控制器增益 $K$，验证由梅森公式收束出的船舶闭环总传函 $\\Phi(s)$ 的实际动态表现！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "单回路收束",
+                "text": "单前向通路 $P_1=KG_p$，单回路 $L_1=-KG_p$，得 $\\Phi=P_1/(1-L_1)$。"
+              },
+              {
+                "id": "g2",
+                "title": "闭环检验",
+                "text": "调大增益后闭环特征分母 $1+KG_p(s)=0$ 推动极点演化。"
+              }
+            ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "choice_check",
-        "student_task": "确认哪一项是前向通道、哪一项是反馈通道，以及为什么真正分析对象是闭环对象。",
-        "answer_reveal": "teacher_toggle"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plotState": {
+            "gain": 1.8
+          },
+          "cue": "滑动控制器增益 $K$，验证由梅森公式收束出的船舶闭环总传函 $\\Phi(s)$ 的实际动态表现！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《单回路船舶航向闭环总传函实时验证》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
       },
-      "teacher_controls": ["释放例题判断", "显示答案"],
+      "handout_drawer": {
+        "summary": "例题一：单回路闭环对象如何收束",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "例题一：单回路闭环对象如何收束"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "滑动控制器增益 $K$，验证由梅森公式收束出的船舶闭环总传函 $\\Phi(s)$ 的实际动态表现！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "misconceptionTags"],
-        "misconception_tags": ["local_module_as_final_object"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["choice_distribution", "closed_loop_focus_rate"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "把例题组织顺序和闭环对象结论讲清。",
-        "allowed_scope": ["对象识别", "前向通路", "闭环对象", "信号流图验证"],
-        "forbidden_scope": ["展开无关的参数讨论"],
-        "canonical_facts": ["例题最终分析的是闭环对象。"]
+        "allowed_scope": [
+          "对象识别",
+          "前向通路",
+          "闭环对象",
+          "信号流图验证"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-13",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-13"
       },
       "acceptance_checks": [
-        "前向通路总式和闭环总式都必须显式写出。"
-      ]
+        "step-13 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-lab",
+        "step-13-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
     },
     "step-14": {
+      "id": "step-14",
       "title": "补充辨析：余子式为什么不一定等于 1",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "prompt_image_then_path_reasoning",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "highlight-stage", "width": "full", "order": 1 },
-          { "id": "formula-chain", "width": "full", "order": 2 },
-          { "id": "explain-box", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "formula-chain", "region": "formula-chain", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-strip", "presentation": "strip" }},
-        { "id": "sfg-stage", "region": "highlight-stage", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "path-highlight-stage", "presentation": "single" }},
-        { "id": "reason-box", "region": "explain-box", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-reason-response", "presentation": "single", "responseKind": "text.structured" }}
-      ],
-      "content_blocks": [
         {
-          "id": "formula-chain",
-          "type": "formula_group",
-          "values": [
-            "P_1=\\frac{K_cK_p}{s(T_as+1)(T_ps+1)}",
-            "L_1=-\\frac{K_cK_pK_h}{s(T_as+1)(T_ps+1)}",
-            "\\Delta=1-L_1",
-            "\\Delta_1=1"
-          ]
+          "id": "step-14-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "补充辨析：余子式为什么不一定等于 1",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：补充辨析：余子式为什么不一定等于 1",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "核心视角",
+                      "sub": "补充辨析：余子式为什么不一…",
+                      "tone": "amber"
+                    },
+                    {
+                      "label": "工程落地",
+                      "sub": "帮助学生把“回路之间互不接…",
+                      "tone": "stable"
+                    },
+                    {
+                      "label": "工程结论",
+                      "sub": "性能判据",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "核心视角 → 工程落地 → 工程结论",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "工程结论"
+                }
+              ]
+            }
+          }
         },
         {
-          "id": "sfg-stage",
-          "type": "media",
-          "asset": "2-1-md-14-example2-sfg.png"
+          "id": "step-14-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "补充辨析：余子式为什么不一定等于 1",
+          "payload": {
+            "summary": "帮助学生把“回路之间互不接触”和“回路不接触该前向通路”分开。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心视角",
+                "text": "补充辨析：余子式为什么不一定等于 1"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程落地",
+                "text": "帮助学生把“回路之间互不接触”和“回路不接触该前向通路”分开。"
+              }
+            ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "path_highlight",
-        "student_task": "点击或拖选当前前向通路，再判断它是否接触局部回路，并写一句为什么会或不会保留 Delta_k。",
-        "answer_reveal": "teacher_toggle_stepwise"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心视角",
+          "cue": "核心视角：补充辨析：余子式为什么不一定等于 1"
+        },
+        {
+          "id": "b2",
+          "label": "工程落地",
+          "cue": "工程落地：帮助学生把“回路之间互不接触”和“回路不接触该前向通路”分开。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《补充辨析：余子式为什么不一定等于 1》的核心逻辑。"
+        ]
       },
-      "teacher_controls": ["逐层高亮前向通路", "逐层高亮局部回路", "显示参考解释"],
+      "handout_drawer": {
+        "summary": "补充辨析：余子式为什么不一定等于 1",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "补充辨析：余子式为什么不一定等于 1"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "misconceptionTags", "teacherRevealSeen"],
-        "misconception_tags": ["non_touching_loops_vs_non_touching_path"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["highlight_accuracy", "common_contact_confusions"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "帮助学生把“回路之间互不接触”和“回路不接触该前向通路”分开。",
-        "allowed_scope": ["接触关系", "何时出现 Delta_k"],
-        "forbidden_scope": ["跳过接触判定直接给结论"],
-        "canonical_facts": ["只有存在不接触该前向通路的局部回路时，才讨论 Delta_k 保留。"]
+        "allowed_scope": [
+          "接触关系",
+          "何时出现 Delta_k"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-14",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-14"
       },
       "acceptance_checks": [
-        "前向通路、局部回路与接触判定必须具备可视化高亮。",
-        "不能只剩一句口头结论。"
-      ]
+        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-svg",
+        "step-14-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-15": {
+      "id": "step-15",
       "title": "后测——会不会用对象语言复述本课",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "post_quiz_stack",
+        "template": "live-poll-arena",
         "regions": [
-          { "id": "quiz-stack", "width": "full", "order": 1 },
-          { "id": "distribution", "width": "full", "order": 2 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "post-quiz", "region": "quiz-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "quiz-group", "presentation": "single", "interactionKind": "quiz" }},
-        { "id": "distribution", "region": "distribution", "kind": "analytics.summary", "must_be_visible": false , "payload": { "legacyKind": "teacher-only-distribution", "presentation": "single", "semanticRole": "teacherHint", "interactionKind": "teacher-only" }}
-      ],
-      "content_blocks": [
         {
-          "id": "post-quiz",
-          "type": "plain_text",
-          "body": "三题分别检查零初值、典型环节识别和余子式判断。"
+          "id": "step-15-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "三题分别检查零初值、典型环节识别和余子式判断。"
+          }
+        },
+        {
+          "id": "step-15-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测——会不会用对象语言复述本课",
+          "payload": {}
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成后测三题。",
-        "answer_reveal": "teacher_toggle"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测——会不会用对象语言复述本课》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
       },
-      "teacher_controls": ["释放后测", "显示全班分布", "显示答案"],
+      "handout_drawer": {
+        "summary": "三题分别检查零初值、典型环节识别和余子式判断。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-post-quiz",
+            "title": "要点阐释",
+            "body": "三题分别检查零初值、典型环节识别和余子式判断。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《后测——会不会用对象语言复述本课》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "post-2-1-q1",
+            "prompt": "在使用梅森增益公式 $\\Phi = \\frac{1}{\\Delta}\\sum P_k\\Delta_k$ 时，余子式 $\\Delta_k$ 何时不等于 $1$？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "当系统中存在与第 $k$ 条前向通路 $P_k$ 完全不接触的独立回路时"
+              },
+              {
+                "value": "B",
+                "label": "只要系统含负反馈，$\\Delta_k$ 永远等于 $0$"
+              },
+              {
+                "value": "C",
+                "label": "$\\Delta_k$ 在任何信号流图中都恒等于 $1$"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "errorBucket", "teacherRevealSeen"],
-        "misconception_tags": ["zero_initial_state", "typical_element_identification", "delta_k_judgment"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["question_distribution", "top_error_question"],
+        "widgets": [
+          "option_distribution"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "帮助学生定位自己仍卡在对象定义、结构表达还是余子式判断。",
-        "allowed_scope": ["错因定位", "对象语言复述"],
-        "forbidden_scope": ["代替学生完成后测"],
-        "canonical_facts": ["本页以错因定位为主。"]
+        "allowed_scope": [
+          "错因定位",
+          "对象语言复述"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-15",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-15"
       },
       "acceptance_checks": [
-        "后测分布只在教师端显示聚合结果。"
-      ]
+        "step-15 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-scenario",
+        "step-15-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
     },
     "step-16": {
-      "title": "总结——对象语言已建立，下一课进入响应分析",
+      "id": "step-16",
+      "title": "全课总结：对象语言与下讲预告",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
       "layout": {
-        "template": "summary_infographic",
+        "template": "summary-infograph-hub",
         "regions": [
-          { "id": "summary-chain", "width": "full", "order": 1 },
-          { "id": "finished-steps", "width": "full", "order": 2 },
-          { "id": "next-lesson", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "summary-chain", "region": "summary-chain", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "summary-chain", "presentation": "single", "semanticRole": "summary" }},
-        { "id": "summary-image", "region": "finished-steps", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "summary-image", "presentation": "single", "semanticRole": "summary" }}
-      ],
-      "content_blocks": [
         {
-          "id": "summary-chain",
-          "type": "plain_text",
-          "body": "对象建立 -> 对象识别 -> 结构表达 -> 总体对象"
+          "id": "step-16-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "全课原生矢量知识总览",
+          "payload": {
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "建模与",
+              "hubBottom": "变换语言",
+              "quadrants": [
+                {
+                  "title": "① 零初值传函铁律",
+                  "formula": "G(s) = Y(s)/U(s) | 初值=0",
+                  "desc": "剥离初值自由响应，只留系统固有特性",
+                  "tone": "accent"
+                },
+                {
+                  "title": "② 典型环节对象库",
+                  "formula": "比例 · 积分 · 惯性 · 振荡",
+                  "desc": "复杂物理系统均可分解为基本环节积木",
+                  "tone": "violet"
+                },
+                {
+                  "title": "③ 结构图三连接",
+                  "formula": "串联× · 并联+ · 反馈 G/(1+GH)",
+                  "desc": "方框图看部件，信号流图看变量因果",
+                  "tone": "amber"
+                },
+                {
+                  "title": "④ 梅森增益公式",
+                  "formula": "Φ(s) = Σ P_k Δ_k / Δ",
+                  "desc": "不接触回路乘积与余子式 Δ_k 不必总为 1",
+                  "tone": "stable"
+                }
+              ]
+            }
+          }
         },
         {
-          "id": "summary-image",
-          "type": "media",
-          "asset": "2-1-info.png"
+          "id": "step-16-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 2-2《时域响应基础》：带着建好的传递函数进入时域，亲手拖拽 s 平面极点解锁四大动态指标！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心视角",
+                "text": "对象建立 -> 对象识别 -> 结构表达 -> 总体对象"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程落地",
+                "text": "用四个关键词收束本课，并把视角推进到下一课。"
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 2-2《时域响应基础》：带着建好的传递函数进入时域，亲手拖拽 s 平面极点解锁四大动态指标！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "对象建立 -> 对象识别 -> 结构表达 -> 总体对象",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary-chain",
+            "title": "要点阐释",
+            "body": "对象建立 -> 对象识别 -> 结构表达 -> 总体对象"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读收束与下一课过渡。",
-        "answer_reveal": "none"
+        "activity_cards": []
       },
-      "teacher_controls": ["口头收束并过渡到 2-2"],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["viewed", "timeOnStep"],
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
         "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["session_finalize_ready"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "用四个关键词收束本课，并把视角推进到下一课。",
-        "allowed_scope": ["对象建立", "对象识别", "结构表达", "总体对象", "2-2 过渡"],
-        "forbidden_scope": ["提前展开时域响应具体公式"],
-        "canonical_facts": ["对象已立住，下一课开始看对象怎样在时间里运动。"]
+        "allowed_scope": [
+          "对象建立",
+          "对象识别",
+          "结构表达",
+          "总体对象",
+          "2-2 过渡"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-16",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-16"
       },
       "acceptance_checks": [
-        "总结页必须显式写出四段主线结论和下一课入口。"
-      ]
+        "step-16 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-16-infograph",
+        "step-16-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "收束传函与结构图建模语言，下一讲进入时域响应分析"
     }
   }
 }

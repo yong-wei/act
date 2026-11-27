@@ -121,6 +121,7 @@ export function GlobalAISidebar() {
     quickQuestions,
     clearUnread,
     pathname,
+    isAuthenticated,
     pendingAssistantRequest,
     completeAssistantRequest,
     failAssistantRequest,
@@ -151,6 +152,7 @@ export function GlobalAISidebar() {
   const isResourceCoachEntry = assistantEntryPoint?.mode === 'resource-coach';
   const isPathAdvisorEntry = assistantEntryPoint?.mode === 'path-advisor'
     || pageContext?.stepId === 'adaptive-path-center';
+  const isGuestPreview = isAuthenticated === false;
   const {
     conversations,
     activeConversationId,
@@ -172,7 +174,7 @@ export function GlobalAISidebar() {
     setConversationPinned,
     deleteConversation,
   } = useKonlingConversationLibrary({
-    enabled: mounted && enabled,
+    enabled: mounted && enabled && !isGuestPreview,
     courseId: pageContext?.courseId,
     pageId: conversationPageId,
     pageContext: pageContext ?? undefined,
@@ -801,6 +803,10 @@ export function GlobalAISidebar() {
   const handleQuickQuestion = useCallback(
     async (question: string) => {
       if (isLoading || isConversationLoading || isConversationMutating) return;
+      if (isGuestPreview) {
+        setActionStatus('当前为演示访客模式，登录后即可向控灵发送实时提问并保存对话记录。');
+        return;
+      }
       if (coachSubmissionBlocked) {
         setActionStatus(coachResolution?.state === 'unavailable'
           ? '该教材版本已不可用，无法继续辅导。'
@@ -818,11 +824,11 @@ export function GlobalAISidebar() {
         setActionStatus(cause instanceof Error ? cause.message : '无法发送控灵问题。');
       }
     },
-    [append, chatBody, clearUnread, coachResolution, coachSubmissionBlocked, ensureConversation, isConversationLoading, isConversationMutating, isLoading]
+    [append, chatBody, clearUnread, coachResolution, coachSubmissionBlocked, ensureConversation, isConversationLoading, isConversationMutating, isGuestPreview, isLoading]
   );
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!isOpen || isGuestPreview) {
       setContinuitySnapshot(null);
       return;
     }
@@ -836,7 +842,7 @@ export function GlobalAISidebar() {
       })
       .catch(() => undefined);
     return () => controller.abort();
-  }, [isOpen]);
+  }, [isGuestPreview, isOpen]);
 
   async function reExplainContinuity(snapshot: KonlingContinuitySnapshot) {
     const response = await fetch('/api/ai/konling-continuity', { cache: 'no-store' });
@@ -863,6 +869,10 @@ export function GlobalAISidebar() {
   const handleConversationSubmit = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isLoading || isConversationLoading || isConversationMutating) return;
+    if (isGuestPreview) {
+      setActionStatus('当前为演示访客模式，登录后即可向控灵发送实时提问并保存对话记录。');
+      return;
+    }
     if (coachSubmissionBlocked) {
       setActionStatus(coachResolution?.state === 'unavailable'
         ? '该教材版本已不可用，无法继续辅导。'
@@ -881,9 +891,13 @@ export function GlobalAISidebar() {
     } catch (cause) {
       setActionStatus(cause instanceof Error ? cause.message : '无法发送控灵问题。');
     }
-  }, [chatBody, clearUnread, coachResolution, coachSubmissionBlocked, ensureConversation, handleSubmit, isConversationLoading, isConversationMutating, isLoading, sendAssistantBinding]);
+  }, [chatBody, clearUnread, coachResolution, coachSubmissionBlocked, ensureConversation, handleSubmit, isConversationLoading, isConversationMutating, isGuestPreview, isLoading, sendAssistantBinding]);
 
   const handleNewConversation = useCallback(async () => {
+    if (isGuestPreview) {
+      setActionStatus('当前为演示访客模式，登录后即可新建并保存控灵对话。');
+      return;
+    }
     supersedeCoachResolution();
     try {
       await createConversation(assistantEntryPoint?.mode === 'path-advisor' ? requestedAssistantBinding : null);
@@ -893,7 +907,7 @@ export function GlobalAISidebar() {
     } catch (cause) {
       setActionStatus(cause instanceof Error ? cause.message : '新建控灵会话失败。');
     }
-  }, [assistantEntryPoint?.mode, createConversation, requestedAssistantBinding, setMessages, supersedeCoachResolution]);
+  }, [assistantEntryPoint?.mode, createConversation, isGuestPreview, requestedAssistantBinding, setMessages, supersedeCoachResolution]);
 
   const handleSelectConversation = useCallback((conversationId: string) => {
     if (isLoading) return;
@@ -1053,27 +1067,35 @@ export function GlobalAISidebar() {
       >
         {/* 头部 */}
         <div className={`flex items-center justify-between border-b px-4 py-3 ${styles.header}`}>
-          <div className="flex items-center gap-3">
-            <KonlingAvatar size="md" />
-            <div>
-              <h3 className={`font-semibold ${styles.text.primary}`}>
-                {KONLING_BRAND.name}
-              </h3>
-              <p className={`text-xs ${styles.text.secondary}`}>
+          <div className="flex min-w-0 items-center gap-3">
+            <KonlingAvatar size="md" showStatus status="online" />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className={`text-sm font-bold tracking-tight ${styles.text.primary}`}>
+                  {KONLING_BRAND.name}
+                </h3>
+                <span className="rounded-full border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-300">
+                  页面感知
+                </span>
+              </div>
+              <p
+                className={`mt-0.5 truncate text-xs font-medium ${styles.text.secondary}`}
+                title={pageContext?.topic || KONLING_BRAND.subtitle}
+              >
                 {pageContext?.topic
-                  ? `当前: ${pageContext.topic.slice(0, 15)}${pageContext.topic.length > 15 ? '...' : ''}`
+                  ? `当前: ${pageContext.topic.slice(0, 18)}${pageContext.topic.length > 18 ? '...' : ''}`
                   : KONLING_BRAND.subtitle}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               ref={historyControlRef}
               type="button"
               onClick={() => setLibraryOpen((current) => !current)}
               aria-label="打开控灵会话库"
               aria-expanded={libraryOpen}
-              className={`rounded p-2 transition-colors ${styles.text.muted} hover:bg-slate-700/30 ${isMaximized ? 'md:hidden' : ''}`}
+              className={`rounded-lg p-2 transition-colors ${styles.text.muted} hover:bg-slate-200/75 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 ${isMaximized ? 'md:hidden' : ''}`}
               title="会话库"
             >
               <History className="h-4 w-4" />
@@ -1083,7 +1105,7 @@ export function GlobalAISidebar() {
               onClick={() => void handleNewConversation()}
               aria-label="新建控灵对话"
               disabled={isLoading || isConversationMutating}
-              className={`rounded p-2 transition-colors ${styles.text.muted} hover:bg-slate-700/30 disabled:opacity-40`}
+              className={`rounded-lg p-2 transition-colors ${styles.text.muted} hover:bg-slate-200/75 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 disabled:opacity-40`}
               title="新建对话"
             >
               <Plus className="h-4 w-4" />
@@ -1100,7 +1122,7 @@ export function GlobalAISidebar() {
                 setIsMaximized(true);
               }}
               aria-label={isMaximized ? '恢复控灵侧栏' : '最大化控灵工作区'}
-              className={`rounded p-2 transition-colors ${styles.text.muted} hover:bg-slate-700/30`}
+              className={`rounded-lg p-2 transition-colors ${styles.text.muted} hover:bg-slate-200/75 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100`}
               title={isMaximized ? '恢复侧栏' : '最大化'}
               data-konling-presentation-control={isMaximized ? 'restore' : 'maximize'}
             >
@@ -1109,7 +1131,7 @@ export function GlobalAISidebar() {
             <button type="button"
               onClick={handleClose}
               aria-label="关闭 AI 侧栏"
-              className={`rounded p-2 transition-colors ${styles.text.muted} hover:bg-slate-700/30`}
+              className={`rounded-lg p-2 transition-colors ${styles.text.muted} hover:bg-slate-200/75 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100`}
               title="关闭 (ESC)"
             >
               <X className="h-5 w-5" />
@@ -1174,8 +1196,10 @@ export function GlobalAISidebar() {
                   <div
                     key={conversation.id}
                     className={[
-                      'group flex items-center gap-1 rounded-lg border px-2 py-1.5',
-                      isActive ? 'border-amber-500/50 bg-amber-500/10' : `${styles.border} bg-transparent`,
+                      'group flex items-center gap-1 rounded-lg border px-2 py-1.5 transition-colors',
+                      isActive
+                        ? 'border-sky-500/45 bg-sky-500/10 dark:border-sky-400/45 dark:bg-sky-400/15'
+                        : `${styles.border} bg-transparent hover:bg-slate-100/70 dark:hover:bg-slate-800/60`,
                     ].join(' ')}
                     data-konling-conversation-active={isActive ? 'true' : 'false'}
                   >
@@ -1222,7 +1246,7 @@ export function GlobalAISidebar() {
                           }}
                           disabled={actionsDisabled}
                           aria-label={`重命名对话：${conversation.title}`}
-                          className={`rounded p-1.5 ${styles.text.muted} hover:bg-slate-700/30 disabled:opacity-40`}
+                          className={`rounded-md p-1.5 ${styles.text.muted} hover:bg-slate-200/75 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 disabled:opacity-40`}
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -1231,7 +1255,7 @@ export function GlobalAISidebar() {
                           onClick={() => void handleToggleConversationPinned(conversation.id, !conversation.pinned)}
                           disabled={actionsDisabled}
                           aria-label={`${conversation.pinned ? '取消置顶' : '置顶'}对话：${conversation.title}`}
-                          className={`rounded p-1.5 ${styles.text.muted} hover:bg-slate-700/30 disabled:opacity-40`}
+                          className={`rounded-md p-1.5 ${styles.text.muted} hover:bg-slate-200/75 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 disabled:opacity-40`}
                         >
                           <Pin className={`h-3.5 w-3.5 ${conversation.pinned ? 'fill-current' : ''}`} />
                         </button>
@@ -1240,7 +1264,7 @@ export function GlobalAISidebar() {
                           onClick={() => void handleDeleteConversation(conversation.id)}
                           disabled={actionsDisabled}
                           aria-label={`删除对话：${conversation.title}`}
-                          className="rounded p-1.5 text-red-400 hover:bg-red-500/10 disabled:opacity-40"
+                          className="rounded-md p-1.5 text-rose-600 hover:bg-rose-500/10 dark:text-rose-400 disabled:opacity-40"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -1251,7 +1275,7 @@ export function GlobalAISidebar() {
               })}
             </div>
             {conversationError && (
-              <p className="mt-2 text-xs text-red-400" role="alert">{conversationError.message}</p>
+              <p className="mt-2 text-xs text-rose-600 dark:text-rose-400" role="alert">{conversationError.message}</p>
             )}
           </section>
         )}
@@ -1322,10 +1346,31 @@ export function GlobalAISidebar() {
                 </div>
               </div>
 
+              {/* 未登录演示访客引导卡片 */}
+              {isGuestPreview && (
+                <div
+                  data-konling-guest-login-banner
+                  className="rounded-xl border border-sky-200/90 bg-sky-50/85 p-4 text-xs text-slate-700 shadow-2xs dark:border-sky-400/30 dark:bg-sky-950/40 dark:text-slate-200"
+                >
+                  <p className="font-semibold text-sky-900 dark:text-sky-200">
+                    登录账号后即可与控灵实时对话
+                  </p>
+                  <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
+                    当前为课程演示访客模式，控灵已同步本幕教学上下文与推荐追问；登录后可发起多轮辅导并保存学习会话。
+                  </p>
+                  <a
+                    href={`/login?callbackUrl=${encodeURIComponent(pathname || '/')}`}
+                    className="mt-3 inline-flex items-center rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+                  >
+                    前往登录启用控灵
+                  </a>
+                </div>
+              )}
+
               {/* 快捷问题 */}
               <div className="space-y-3">
-                <p className={`text-xs ${styles.text.muted} flex items-center gap-1`}>
-                  <MessageSquare className="h-3 w-3" />
+                <p className={`text-xs font-medium ${styles.text.muted} flex items-center gap-1.5`}>
+                  <MessageSquare className="h-3.5 w-3.5" />
                   你可以问我:
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -1335,10 +1380,10 @@ export function GlobalAISidebar() {
                       onClick={() => handleQuickQuestion(q.question)}
                       disabled={isLoading || isConversationLoading || isConversationMutating}
                       className={`
-                        rounded-lg px-3 py-2 text-left text-xs transition-all
+                        rounded-xl px-3.5 py-2 text-left text-xs font-medium transition-all
                         ${styles.buttonSecondary}
                         border
-                        hover:border-amber-500/50 disabled:opacity-40
+                        hover:border-sky-500/50 dark:hover:border-sky-400/55 disabled:opacity-40
                       `}
                     >
                       {q.label}
@@ -1359,7 +1404,7 @@ export function GlobalAISidebar() {
             </div>
           )}
           {chatFailure && (
-            <div className="rounded-lg bg-red-900/30 p-3 text-sm text-red-300" role="alert">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 dark:border-rose-500/35 dark:bg-rose-950/50 dark:text-rose-200" role="alert">
               <p>{chatFailure.message}</p>
               <KonlingChatFailureActions
                 category={chatFailure.category}

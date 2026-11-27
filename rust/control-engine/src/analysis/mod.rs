@@ -104,6 +104,13 @@ enum ResponseType {
     Ramp,
 }
 
+#[derive(Debug, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum FeedbackMode {
+    UnityFeedback,
+    OpenLoop,
+}
+
 fn default_response_type() -> ResponseType {
     ResponseType::Step
 }
@@ -119,6 +126,10 @@ pub(crate) struct ControlAnalysisRequest {
     pub(crate) outputs: Vec<String>,
     #[serde(default = "default_response_type")]
     response_type: ResponseType,
+    #[serde(default)]
+    feedback_mode: Option<FeedbackMode>,
+    #[serde(default)]
+    include_teaching_annotations: Option<bool>,
     time_range: TimeRangeConfig,
     frequency_range: FrequencyRangeConfig,
     #[serde(default)]
@@ -505,6 +516,27 @@ struct RootLocusData {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+struct TeachingTimeAnnotations {
+    first_crossing_rise_time_sec: Option<f64>,
+    anchor_632_time_sec: Option<f64>,
+    anchor_632_value: Option<f64>,
+    tolerance_band_ratio: f64,
+    tolerance_upper: f64,
+    tolerance_lower: f64,
+    closed_loop_poles: Vec<ComplexPoint>,
+    dominant_sigma: Option<f64>,
+    dominant_natural_freq: Option<f64>,
+    dominant_damped_freq: Option<f64>,
+    dominant_damping_ratio: Option<f64>,
+    asymptotically_stable: bool,
+    envelope_upper: Vec<CurvePoint>,
+    envelope_lower: Vec<CurvePoint>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    feasible_region_satisfied: Option<bool>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct ControlAnalysisResult {
     metrics: ControlMetrics,
     step_response: StepResponseData,
@@ -513,6 +545,8 @@ pub(crate) struct ControlAnalysisResult {
     frequency_readings: Vec<FrequencyResponseReading>,
     nyquist: NyquistData,
     root_locus: RootLocusData,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    teaching_annotations: Option<TeachingTimeAnnotations>,
 }
 
 #[derive(Debug, Serialize)]
@@ -680,20 +714,36 @@ pub(crate) fn compute_analysis_inner(request: &ControlAnalysisRequest) -> Contro
     let needs_step = output_requested(request, &["step_response"]);
     let needs_frequency = output_requested(request, &["magnitude", "phase", "nyquist", "bode"]);
     let needs_root_locus = output_requested(request, &["root_locus"]);
-    let (step_points, mut metrics) = if needs_step {
-        let closed_tf = tf_unity_feedback(&loop_tf);
+    let (step_points, mut metrics, teaching_annotations) = if needs_step {
+        let evaluated_tf = match request.feedback_mode.unwrap_or(FeedbackMode::UnityFeedback) {
+            FeedbackMode::UnityFeedback => tf_unity_feedback(&loop_tf),
+            FeedbackMode::OpenLoop => loop_tf.clone(),
+        };
         let settling_band_ratio = request
             .settling_band_ratio
             .filter(|ratio| ratio.is_finite() && *ratio > 0.0 && *ratio < 1.0)
             .unwrap_or(0.02);
-        step_response(
-            &closed_tf,
+        let (points, computed_metrics) = step_response(
+            &evaluated_tf,
             &request.time_range,
             request.response_type,
             settling_band_ratio,
-        )
+        );
+        let annotations = if request.include_teaching_annotations == Some(true) {
+            Some(compute_teaching_time_annotations(
+                &evaluated_tf,
+                &points,
+                &computed_metrics,
+                request.response_type,
+                settling_band_ratio,
+                request.feasible_region.as_ref(),
+            ))
+        } else {
+            None
+        };
+        (points, computed_metrics, annotations)
     } else {
-        (Vec::new(), default_control_metrics())
+        (Vec::new(), default_control_metrics(), None)
     };
     let (magnitude, phase, nyquist) = if needs_frequency {
         frequency_response(&loop_tf, &request.frequency_range, request.nyquist.as_ref())
@@ -799,6 +849,7 @@ pub(crate) fn compute_analysis_inner(request: &ControlAnalysisRequest) -> Contro
         frequency_readings,
         nyquist,
         root_locus: root_locus_data,
+        teaching_annotations,
     }
 }
 
@@ -835,6 +886,8 @@ mod tests {
             }],
             outputs: vec!["step_response".to_string()],
             response_type: ResponseType::Step,
+            feedback_mode: None,
+            include_teaching_annotations: None,
             time_range: TimeRangeConfig {
                 start: 0.0,
                 end: 5.0,
@@ -863,6 +916,77 @@ mod tests {
         assert!(!result.step_response.points.is_empty());
         assert!(result.metrics.final_value > 0.4);
         assert!(result.metrics.final_value < 0.6);
+    }
+
+    #[test]
+    fn computes_open_loop_first_order_632_anchor_and_teaching_annotations() {
+        let request: ControlAnalysisRequest = serde_json::from_value(serde_json::json!({
+            "runtimeMode": "analysis",
+            "plant": {
+                "numerator": [2.0],
+                "denominator": [1.5, 1.0],
+                "coefficientOrder": "descending"
+            },
+            "structures": [],
+            "outputs": ["step_response"],
+            "responseType": "step",
+            "feedbackMode": "open_loop",
+            "includeTeachingAnnotations": true,
+            "settlingBandRatio": 0.02,
+            "timeRange": { "start": 0.0, "end": 8.0, "samples": 400 },
+            "frequencyRange": { "min": 0.1, "max": 10.0, "samples": 32 },
+            "rootLocus": { "minGain": 0.0, "maxGain": 2.0, "samples": 2, "currentGain": 1.0 }
+        }))
+        .expect("first-order open-loop request should deserialize");
+
+        let result = compute_analysis_inner(&request);
+        assert!((result.metrics.final_value - 2.0).abs() < 1e-4);
+        let annotations = result
+            .teaching_annotations
+            .expect("teaching annotations should be present");
+        let anchor_t = annotations
+            .anchor_632_time_sec
+            .expect("63.2% anchor time should be computed");
+        assert!((anchor_t - 1.5).abs() < 0.03, "expected anchor_t ≈ 1.5, got {anchor_t}");
+        assert!(annotations.asymptotically_stable);
+    }
+
+    #[test]
+    fn computes_second_order_underdamped_metrics_envelopes_and_feasible_region() {
+        let request: ControlAnalysisRequest = serde_json::from_value(serde_json::json!({
+            "runtimeMode": "analysis",
+            "plant": {
+                "numerator": [16.0],
+                "denominator": [1.0, 4.0, 16.0],
+                "coefficientOrder": "descending"
+            },
+            "structures": [],
+            "outputs": ["step_response"],
+            "responseType": "step",
+            "feedbackMode": "open_loop",
+            "includeTeachingAnnotations": true,
+            "settlingBandRatio": 0.02,
+            "timeRange": { "start": 0.0, "end": 6.0, "samples": 600 },
+            "frequencyRange": { "min": 0.1, "max": 10.0, "samples": 32 },
+            "rootLocus": { "minGain": 0.0, "maxGain": 2.0, "samples": 2, "currentGain": 1.0 },
+            "feasibleRegion": { "zetaMin": 0.45, "sigmaMin": 1.5 }
+        }))
+        .expect("second-order request should deserialize");
+
+        let result = compute_analysis_inner(&request);
+        let mp = result.metrics.overshoot_pct.expect("overshoot should exist");
+        assert!((mp - 16.303).abs() < 0.25, "expected Mp ≈ 16.3%, got {mp}");
+        let annotations = result
+            .teaching_annotations
+            .expect("teaching annotations should exist");
+        let tr = annotations
+            .first_crossing_rise_time_sec
+            .expect("first-crossing tr should exist");
+        assert!((tr - 0.6046).abs() < 0.02, "expected tr ≈ 0.605s, got {tr}");
+        assert!((annotations.dominant_damping_ratio.unwrap() - 0.5).abs() < 1e-4);
+        assert!((annotations.dominant_natural_freq.unwrap() - 4.0).abs() < 1e-4);
+        assert_eq!(annotations.envelope_upper.len(), result.step_response.points.len());
+        assert_eq!(annotations.feasible_region_satisfied, Some(true));
     }
 
     #[test]
@@ -1103,6 +1227,8 @@ mod tests {
                 "bode".to_string(),
             ],
             response_type: ResponseType::Step,
+            feedback_mode: None,
+            include_teaching_annotations: None,
             time_range: TimeRangeConfig {
                 start: 0.0,
                 end: 160.0,
@@ -1162,6 +1288,8 @@ mod tests {
                 "bode".to_string(),
             ],
             response_type: ResponseType::Step,
+            feedback_mode: None,
+            include_teaching_annotations: None,
             time_range: TimeRangeConfig {
                 start: 0.0,
                 end: 2.0,
@@ -1207,6 +1335,8 @@ mod tests {
             }],
             outputs: vec!["root_locus".to_string()],
             response_type: ResponseType::Step,
+            feedback_mode: None,
+            include_teaching_annotations: None,
             time_range: TimeRangeConfig {
                 start: 0.0,
                 end: 8.0,

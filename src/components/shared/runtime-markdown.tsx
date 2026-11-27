@@ -5,6 +5,11 @@ import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { createGovernedRehypeKatexOptions } from '@/lib/governed-math';
+import {
+  escapeTableMathPipesForGfm,
+  normalizeDisplayMathBlocks,
+  numberDisplayEquationsInMarkdown,
+} from '@/lib/interactive-handout/math-normalization';
 
 import { TEXTBOOK_READER_MARKDOWN_ANCHOR_PREFIX } from '@/lib/textbook-reader-markdown';
 
@@ -12,6 +17,7 @@ export interface RuntimeMarkdownContentProps {
   markdown: string;
   resolveAssetHref: (href: string) => string;
   mode?: 'handout' | 'textbook-citation';
+  lessonId?: string;
   /** Stable ids for `##`/`###` headings keyed by 1-based source line (see handout-heading-anchors). */
   headingIdsByLine?: ReadonlyMap<number, string>;
 }
@@ -88,8 +94,8 @@ function createRuntimeMarkdownComponents(
     ? 'rounded bg-slate-100 px-1.5 py-0.5 text-[13px] text-slate-900 dark:bg-zinc-800 dark:text-zinc-100'
     : 'rounded bg-slate-100 px-1.5 py-0.5 text-[13px] text-slate-900';
   const codeBlockClassName = citationMode
-    ? 'block overflow-x-auto rounded-2xl bg-slate-950 p-4 text-[13px] text-slate-100'
-    : 'block overflow-x-auto rounded-2xl border border-slate-200 bg-slate-100 p-4 text-[13px] text-slate-900';
+    ? 'block overflow-x-auto whitespace-pre rounded-2xl bg-slate-950 p-4 font-mono text-[13px] leading-6 text-slate-100'
+    : 'block overflow-x-auto whitespace-pre rounded-2xl border border-slate-200 bg-slate-50 p-4 font-mono text-[12.5px] leading-6 text-slate-900';
 
   return {
     h1: ({ node, children, ...props }) => (
@@ -196,7 +202,11 @@ function createRuntimeMarkdownComponents(
         </code>
       );
     },
-    pre: ({ node, children }) => <>{children}</>,
+    pre: ({ node, children, ...props }) => (
+      <pre className="my-4 overflow-hidden rounded-2xl" {...props}>
+        {children}
+      </pre>
+    ),
   };
 }
 
@@ -204,15 +214,20 @@ export function RuntimeMarkdownContent({
   markdown,
   resolveAssetHref,
   mode = 'handout',
+  lessonId,
   headingIdsByLine,
 }: RuntimeMarkdownContentProps) {
+  let prepared = normalizeDisplayMathBlocks(escapeTableMathPipesForGfm(markdown));
+  if (mode === 'handout' && lessonId) {
+    prepared = numberDisplayEquationsInMarkdown(prepared, lessonId).markdown;
+  }
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm, remarkMath]}
       rehypePlugins={[[rehypeKatex, createGovernedRehypeKatexOptions()]]}
       components={createRuntimeMarkdownComponents(resolveAssetHref, mode, headingIdsByLine)}
     >
-      {markdown}
+      {prepared}
     </ReactMarkdown>
   );
 }

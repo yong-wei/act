@@ -55,7 +55,7 @@ export function KonlingAvatar({
       {showStatus && (
         <span
           className={`
-            absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white
+            absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white dark:border-slate-900
             ${statusColors[status]}
           `}
         />

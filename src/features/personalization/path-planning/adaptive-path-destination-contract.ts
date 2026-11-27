@@ -226,6 +226,15 @@ export function isGovernedHandoutPrintTarget(target: string): boolean {
   }
 }
 
+export function isGovernedInteractiveHandoutTarget(target: string): boolean {
+  try {
+    const parsed = new URL(target, 'https://act.local');
+    return /^\/interactive-learning\/handouts\/[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(parsed.pathname);
+  } catch {
+    return false;
+  }
+}
+
 function hasIntegratedJourneyDestination(
   resourceType: string,
   target: string,
@@ -244,7 +253,7 @@ function hasIntegratedJourneyDestination(
       || (resourceType === 'textbook_section' && pathname.startsWith('/textbooks/'))
       || (resourceType === 'quiz' && pathname === '/assessment/adaptive-practice')
       || (resourceType === 'lesson_step' && isGovernedCourseStudentDemoStep(target))
-      || (resourceType === 'handout' && isGovernedHandoutPrintTarget(target));
+      || (resourceType === 'handout' && (isGovernedHandoutPrintTarget(target) || isGovernedInteractiveHandoutTarget(target)));
   }
   if (resourceType === 'video' || resourceType === 'audio') {
     const courseSegment = pathname.split('/')[3];

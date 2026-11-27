@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { Sparkles, X } from 'lucide-react';
+import { platformLayerStyle } from '@/components/platform/platform-layers';
 
 const AUTO_DISMISS_MS = 12_000;
 const LEASE_PREFIX = 'konling-companion-lease:';
@@ -86,7 +87,8 @@ export function KonlingCompanionBubble({
       role="status"
       aria-live="polite"
       data-konling-companion-bubble
-      className="fixed bottom-6 right-6 z-50 max-w-xs rounded-xl border border-border bg-card p-4 shadow-lg"
+      style={platformLayerStyle('floatingDock')}
+      className="fixed bottom-18 right-6 max-w-xs rounded-2xl border border-sky-200/90 bg-white/95 p-4 text-slate-900 shadow-2xl backdrop-blur-xl dark:border-sky-400/35 dark:bg-slate-900/95 dark:text-slate-100"
     >
       <div className="flex items-start gap-3">
         <Sparkles className="mt-0.5 h-4 w-4 flex-none text-sky-500 dark:text-sky-300" aria-hidden="true" />

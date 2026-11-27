@@ -50,7 +50,8 @@ AI-OBE 船舶智控平台是面向“自动控制原理”和船舶智能控制�
 - `/interactive-learning/courses`：精品互动课列表，课程入口提供讲义、知识图谱、知识卡、媒体资源和课堂入口。
 - `/interactive-learning/control-workbench`：综合仿真工作台，承载经典四视图、复合校正、预测控制、黑箱辨识等控制设计流程。嵌入分析区在工作台范围内把精品课主题变量映射为平台 token，学生可见文案不出现内部工作区用语。
 - `/interactive-learning/pid-simulator` 与 `/interactive-learning/control-map`：已迁入 `InteractiveLearningShell`（不再登记为遗留演示豁免）。PID 仿真器在参数变化后自动预览阶跃响应，展示超调量、稳态误差与终值；末段振幅仍在增长或峰值越界时提示闭环发散。仅当宿主传入回调时显示“记录本次结果”，预览本身不写学习证据。控制理论地图按知识区域着色，每个筛选组至少保留一项，搜索给出命中数，回车定位首个命中，Esc 关闭详情；画布 `colorMode` 跟随应用主题。
-- `/classroom/student/[sessionId]` 与课程私有 student 路由：真实课堂学生页，承载教师同步进度、学生提交、答案揭示、知识卡抽屉和 AI 上下文。
+- `/interactive-learning/handouts` 与 `/interactive-learning/handouts/[lessonId]`：全互动 HTML 电子书讲义系统（与课堂右侧「深读讲义」伴读栏、滑出抽屉同源）：支持全书目录定位与 `Cmd+K` 检索、瓷白日间/护眼纸感/深色三套阅读主题、正文章节/小节目录/符号表全覆盖 KaTeX 渲染及逐讲编号、文内与实时 Rust/WASM 实验台联动的 `{{param}}` 参数触发器和 `{{tip}}` 浮层注释、阅读进度（`/api/handout-progress`）与课堂笔记（`/api/learning-notes`）持久化、A4 Web-Print 视图与 31 讲出版级 XeLaTeX PDF（含 31 讲公式编号与零泄漏出版门禁）。当前卷一（`1-1` 至 `1-5`）已全量升级为全互动精装版（均通过 Codex + Cursor 独立双审），卷二至卷五共 26 讲保持 `compat` 过渡接入。
+- `/classroom/student/[sessionId]` 与课程私有 student 路由：真实课堂学生页，承载教师同步进度、学生提交、答案揭示、知识卡抽屉和 AI 上下文。全 5 卷 31 门互动课已完成 Classroom 2.0（Manifest v2）全量迁移：采用 `1600×900` 16:9 整幅自适应舞台（含上下工具条下全屏适配与边框防截断门禁）、标题/任务提示字数门禁、深浅双色精密工程出版风令牌、`motion` 节拍分镜与 Manim 风格公式组装、Rust/WASM 共享 `control-stage-lab` 直接操控画布、教师主屏投影窗 + `/teacher/[sessionId]/console` 双屏演讲者控制台（同机 `BroadcastChannel` 与跨设备 500ms 节流聚合 SSE、Redis 滑动窗口懂惑脉冲）、全平台明暗主题自适应「控灵」悬浮窗、学生端桌面/竖屏手机异构自适应与防剧透提交，以及 `FINISHED` 会话自动转入只读复盘态。
 - `/simulations` 与 `/simulations/supporting`：虚拟仿真目录与支撑材料页。支撑材料页提供实验指导书汇编、平台功能与操作说明、产业对接证明材料（上海外高桥造船有限公司出具并盖章）以及七个实验的单独指导书；PDF 均存于 `public/supporting/`，每个实验页在场景下方提供本实验指导书入口。
 - `/arena` 与 `/arena/challenges/[taskId]`：控制竞技场大厅、挑战详情、官方评测与榜单。
 - `/assessment/adaptive-practice`：自适应题库与诊断入口。

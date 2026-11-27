@@ -15,6 +15,11 @@ const INTERACTIVE_LEARNING_BREADCRUMBS: Record<string, readonly AppBreadcrumbIte
     { label: '互动学习', href: '/interactive-learning' },
     { label: '互动课程' },
   ],
+  '/interactive-learning/handouts': [
+    { label: '首页', href: '/' },
+    { label: '互动学习', href: '/interactive-learning' },
+    { label: '互动讲义' },
+  ],
   '/interactive-learning/chapter-components': [
     { label: '首页', href: '/' },
     { label: '互动学习', href: '/interactive-learning' },

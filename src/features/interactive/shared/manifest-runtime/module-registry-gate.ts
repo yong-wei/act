@@ -34,6 +34,7 @@ export type InteractiveModuleRegistryGateViolationCode =
   | 'compute-missing-capability-ref'
   | 'compute-generic-control-analysis-carrier'
   | 'compute-control-migration-exception-invalid'
+  | 'compute-control-stage-lab-payload-invalid'
   | 'compute-static-surface-payload-invalid'
   | 'compute-unregistered-capability-ref'
   | 'course-private-control-panel-duplicate'
@@ -212,7 +213,6 @@ const CONTROL_ANALYSIS_INTERACTIVE_FIGURE_MIGRATION_EXCEPTIONS: Record<string, C
 };
 
 const COURSE_PRIVATE_CONTROL_PANEL_SOURCE_MIGRATION_EXCEPTIONS: Record<string, ControlWorkbenchMigrationException> = {
-  'src/features/interactive/unit-1-1-see-the-full-picture/step-panels.tsx': migrationException('560', 'interactive-course-visual-components', 'replace course-local control visuals with shared workbench capability modules'),
   'src/features/interactive/unit-2-3-frequency-response/step-panels.tsx': migrationException('560', 'interactive-course-visual-components', 'replace course-local frequency visuals with control-frequency-reading-workbench'),
   'src/features/interactive/unit-2-4-nyquist-margin-entry/step-panels.tsx': migrationException('560', 'interactive-course-visual-components', 'replace course-local Nyquist visuals with control-frequency-reading-workbench'),
   'src/features/interactive/unit-2-4-nyquist-margin-entry/workspace.ts': migrationException('560', 'interactive-course-visual-components', 'replace course-local Nyquist workspace with control-frequency-reading-workbench'),
@@ -671,6 +671,27 @@ function evaluateRuntimeModule({
           canonicalClass: resolution.canonicalClass,
           capabilityRef,
           message: `${lessonId} ${step.id} ${module.id} static-surface-3d payload is missing ${missingFields.join(', ')}.`,
+        }));
+      }
+    } else if (capabilityRef === 'control-stage-lab') {
+      const validScenes = new Set([
+        'first_order_anchor',
+        'second_order_spectrum',
+        'feasible_region_challenge',
+        'three_domain_ship',
+        'curve_hotspot_quiz',
+      ]);
+      const scene = module.payload.scene ?? module.payload.labMode ?? module.payload.lab_mode ?? module.payload.preset;
+      if (typeof scene !== 'string' || !validScenes.has(scene.trim())) {
+        violations.push(violation({
+          lessonId,
+          manifestPath,
+          step,
+          module,
+          code: 'compute-control-stage-lab-payload-invalid',
+          canonicalClass: resolution.canonicalClass,
+          capabilityRef,
+          message: `${lessonId} ${step.id} ${module.id} control-stage-lab payload requires a registered scene.`,
         }));
       }
     }

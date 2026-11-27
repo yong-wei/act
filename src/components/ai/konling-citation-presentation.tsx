@@ -527,7 +527,7 @@ function TextbookCitationLink({
       <a
         href={href}
         onClick={onClick}
-        className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] text-emerald-100 hover:border-emerald-400"
+        className="rounded-md border border-emerald-500/35 bg-emerald-50 px-2 py-1 text-[11px] text-emerald-900 hover:border-emerald-500 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-100 dark:hover:border-emerald-400"
         data-konling-citation-chip
         data-citation-key={citationKey}
         data-citation-target={href}
@@ -568,7 +568,7 @@ function TeachingResourceCitationChip({
     <a
       href={href}
       onClick={onClick}
-      className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] text-emerald-100 hover:border-emerald-400"
+      className="rounded-md border border-emerald-500/35 bg-emerald-50 px-2 py-1 text-[11px] text-emerald-900 hover:border-emerald-500 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-100 dark:hover:border-emerald-400"
       data-konling-citation-chip
       data-konling-resource-citation-chip
       data-citation-key={citationKey}
@@ -592,11 +592,11 @@ export function KonlingCitationPanel({ metadata }: { metadata: unknown }) {
 
   return (
     <div
-      className="mt-3 border-t border-slate-700/70 pt-2"
+      className="mt-3 border-t border-slate-200 pt-2 dark:border-slate-700/70"
       data-konling-citation-panel
       data-konling-citation-status={presentation.summary.status}
     >
-      <div className="mb-1 text-[11px] font-medium text-slate-400">{citationPanelTitle(presentation.summary.status)}</div>
+      <div className="mb-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">{citationPanelTitle(presentation.summary.status)}</div>
       {presentation.items.length > 0 ? (
         <div className="flex flex-wrap gap-1.5">
           {presentation.items.map((citation) => {
@@ -604,10 +604,10 @@ export function KonlingCitationPanel({ metadata }: { metadata: unknown }) {
             const body = (
               <>
                 <span className="font-medium">{label}</span>
-                <span className="text-slate-400"> · {sourceTypeLabel(citation.sourceType)}</span>
-                <span className="text-slate-500"> · {citation.confidence}</span>
+                <span className="text-slate-500 dark:text-slate-400"> · {sourceTypeLabel(citation.sourceType)}</span>
+                <span className="text-slate-400 dark:text-slate-500"> · {citation.confidence}</span>
                 {citation.limitation ? (
-                  <span className="text-amber-300"> · {limitationLabel(citation.limitation)}</span>
+                  <span className="text-amber-700 dark:text-amber-300"> · {limitationLabel(citation.limitation)}</span>
                 ) : null}
               </>
             );
@@ -637,7 +637,7 @@ export function KonlingCitationPanel({ metadata }: { metadata: unknown }) {
             return (
               <span
                 key={citation.key}
-                className="rounded border border-slate-600 bg-slate-800/80 px-2 py-1 text-[11px] text-slate-300"
+                className="rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-[11px] text-slate-700 dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-300"
                 aria-disabled="true"
                 data-konling-citation-chip
                 data-citation-key={citation.key}
@@ -649,7 +649,7 @@ export function KonlingCitationPanel({ metadata }: { metadata: unknown }) {
           })}
         </div>
       ) : (
-        <div className="text-[11px] text-amber-200" data-konling-citation-missing>
+        <div className="text-[11px] text-amber-700 dark:text-amber-200" data-konling-citation-missing>
           {presentation.summary.status === 'unverified' ? '引用未能核验' : '未找到可验证引用'}
           {process.env.NODE_ENV !== 'production' && presentation.summary.missingReasons.length > 0
             ? `：${presentation.summary.missingReasons.slice(0, 3).join('；')}`

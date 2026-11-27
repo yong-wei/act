@@ -27,6 +27,7 @@ import {
 import { composeManifestPluginRegistry, type ManifestPluginRegistry } from './plugins/plugin-contract';
 import { staticSurface3DPluginSet } from './plugins/static-surface-3d-module';
 import { controlWorkbenchPluginSet } from './plugins/control-workbench-module';
+import { controlStageLabPluginSet } from './plugins/control-stage-lab-module';
 import { interactiveFigurePluginSet } from './plugins/interactive-figure-module';
 
 type ContentRecord = Record<string, unknown>;
@@ -4349,7 +4350,7 @@ const defaultManifestPluginRegistrySingleton: { registry?: ManifestPluginRegistr
 
 function defaultManifestPluginRegistry(): ManifestPluginRegistry {
   if (!defaultManifestPluginRegistrySingleton.registry) {
-    defaultManifestPluginRegistrySingleton.registry = composeManifestPluginRegistry([staticSurface3DPluginSet, controlWorkbenchPluginSet, interactiveFigurePluginSet]);
+    defaultManifestPluginRegistrySingleton.registry = composeManifestPluginRegistry([staticSurface3DPluginSet, controlWorkbenchPluginSet, controlStageLabPluginSet, interactiveFigurePluginSet]);
   }
   return defaultManifestPluginRegistrySingleton.registry;
 }

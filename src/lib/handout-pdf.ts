@@ -46,6 +46,11 @@ export function resolveHandoutAssetUrl(
     return `${normalizedOrigin}${source}`;
   }
 
+  if (source.startsWith('../media/processed/')) {
+    const filename = source.slice('../media/processed/'.length);
+    return `${normalizedOrigin}/course-runtime/lessons/${lessonId}/media/${filename}`;
+  }
+
   const normalizedSource = source.replace(/^\.?\//, '');
   return `${normalizedOrigin}/course-runtime/lessons/${lessonId}/${normalizedSource}`;
 }

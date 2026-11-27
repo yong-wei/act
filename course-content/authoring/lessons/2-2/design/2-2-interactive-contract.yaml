@@ -1,16 +1,22 @@
 {
-  "contract_version": "2.0",
+  "contract_version": 2,
   "lesson_id": "2-2",
   "course_title": "2-2：时域响应基础——从响应曲线到动态性能指标",
   "course_route_segment": "unit-2-2-time-domain-response",
   "preview_mode": {
     "default_entry": "student_demo",
-    "student_demo_base_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo",
-    "teacher_preview_panel_note": "教师端模板弹窗仅用于查看课堂骨架；默认页面预览必须打开学生演示页，保持所见即所得。"
+    "student_demo_base_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "media_policy": {
+    "runtime_media_base": "/course-runtime/lessons/2-2/media"
+  },
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
+    "stage_layout",
+    "beats",
+    "handout_drawer",
+    "speaker_notes",
     "layout",
     "modules",
     "content_blocks",
@@ -24,1208 +30,1955 @@
   ],
   "steps": {
     "step-01": {
-      "title": "回到地图——从传函走向响应曲线",
-      "layout": {
-        "template": "map_hero_slide",
-        "regions": [
-          { "id": "header", "width": "full", "order": 1 },
-          { "id": "lead", "width": "full", "order": 2 },
-          { "id": "summary", "width": "full", "order": 3 }
-        ]
-      },
-      "modules": [
-        { "id": "stage-map", "region": "lead", "kind": "content.stageMap", "must_be_visible": true , "payload": { "legacyKind": "stage-map", "presentation": "single" }},
-        { "id": "today-task", "region": "summary", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "key-task-card", "presentation": "single", "semanticRole": "keyTask" }}
-      ],
-      "content_blocks": [
+      "title": "情景导入：同为稳定，响应为何迥异",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 240,
+      "stage_layout": "hero-media-bridge",
+      "beats": [
         {
-          "id": "stage-map",
-          "type": "plain_text",
-          "title": "路径定位",
-          "body": "固定高亮 2-1 -> 2-2 -> 3-3/4-1，明确本课位于对象语言与设计语言之间。"
+          "id": "b1",
+          "label": "情景视频导入",
+          "cue": "观看三艘船同受 30° 阶跃改向指令后的截然不同表现"
         },
         {
-          "id": "today-task",
-          "type": "bullet_list",
-          "title": "本课任务",
-          "items": [
-            "从传函进入响应曲线。",
-            "建立描述快、冲、稳的指标语言。",
-            "把指标继续翻译到参数与极点趋势。"
+          "id": "b2",
+          "label": "抛出核心问题",
+          "cue": "最终都稳在 30°，工程上怎样用精确数字区分“好”与“坏”？",
+          "text_reveal_ids": [
+            "g1",
+            "g2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "明确本讲目标",
+          "cue": "掌握一/二阶典型响应、四大指标与 s 平面极点可行域设计",
+          "text_reveal_ids": [
+            "g1",
+            "g2",
+            "g3"
           ]
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none"
-      },
-      "teacher_controls": [
-        "推进到下一页",
-        "高亮课程路径中的当前节点"
-      ],
-      "telemetry_spec": {
-        "summary_fields": ["viewed", "timeOnStep", "teacherFollowSync"],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": ["view_count", "sync_status"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "帮助学生理解 2-2 在模块 2 中的位置。",
-        "allowed_scope": ["课程路径", "对象语言到时间语言的切换"],
-        "forbidden_scope": ["提前展开指标公式", "提前进入例题计算"],
-        "canonical_facts": [
-          "2-1 解决对象怎么写。",
-          "2-2 解决对象如何在时间中表现。"
+      "handout_drawer": {
+        "title": "深读讲义：从传函语言走向时间语言",
+        "summary": "2-2 全课核心架构与教材对应章节",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "本讲承上启下的位置",
+            "body": "2-1 解决了“系统怎么用传递函数写出来”，2-2 解决“这个传递函数在时间轴上怎么动、好不好用”，并为后续根轨迹（3-3）与频域校正（4-1）提供核心评价标准。"
+          }
         ]
       },
+      "speaker_notes": {
+        "talking_points": [
+          "先放 3 分钟短片，暂停在三条响应曲线同屏画面，追问学生：如果你是船长，你会选哪一条？"
+        ],
+        "board_cues": [
+          "板书写出三个关键词：快（tr）、冲（Mp）、稳（ts）"
+        ],
+        "timing_hint": "5 分钟"
+      },
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "hero-2-2",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "headline": "最终都能稳住的系统，工程上怎样精确刻画“快、冲、稳”？",
+            "subtext": "上一讲我们把对象写成了传递函数；今天我们把传递函数“放进时间里跑起来”，用波形与指标直接对话工程需求。",
+            "items": [
+              {
+                "id": "g1",
+                "title": "掌握一阶锚点规律",
+                "text": "牢记一阶惯性系统在 $t=T$ 处恒达 63.2% 的时间尺度意义。"
+              },
+              {
+                "id": "g2",
+                "title": "看穿二阶阻尼谱与四大指标",
+                "text": "把 $(\\zeta,\\omega_n)$、s 平面极点与 $t_r, t_p, M_p, t_s$ 彻底打通。"
+              },
+              {
+                "id": "g3",
+                "title": "学会反向极点可行域设计",
+                "text": "能把工程指标上限直接翻译成 s 平面上的绿色可行域楔形区。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "display",
+        "student_task": "观看 2-2 导入短片，思考如何量化响应品质。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "confusion_pulse"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "以三船竞赛场景导入时域响应品质评价问题。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-01",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "学生演示页首屏能看到路径图与任务卡。",
-        "本页没有作答区或简化占位卡。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "media_bridge": {
+        "intro_video_filename": "2-2-intro-video.mp4",
+        "fallback_comic_src": "2-2-ship-01-three-case-time-response-gallery.png",
+        "caption": "3 分钟情景短片：三艘船同受阶跃航向指令的时域响应竞赛",
+        "default_view": "video"
+      },
+      "subtitle": "同样最终稳在 30°，为何有的船慢如蜗牛、有的猛烈震荡？"
     },
     "step-02": {
-      "title": "情境引入——稳定并不等于表现一样",
+      "title": "课前投票：船舶改向的理想波形",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 180,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "快速投票",
+          "cue": "选出在“快速转向”与“船体平稳”间最平衡的曲线"
+        },
+        {
+          "id": "b2",
+          "label": "讨论收束",
+          "cue": "引出“适度欠阻尼（ζ ≈ 0.5~0.7）”的工程黄金区"
+        }
+      ],
+      "handout_drawer": {
+        "title": "为什么工程上常偏好轻微超调的欠阻尼？",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "快与稳的黄金折中",
+            "body": "完全无超调（临界/过阻尼）往往牺牲较多响应速度；工程上常允许 5%~16% 的轻微超调（对应 ζ ≈ 0.5~0.707），以换取更短的上升时间与调节时间。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "大概率会有不少同学选 A（零超调但很慢），顺势引出工程上“用一点点可控超调换取大幅提速”的核心权衡。"
+        ],
+        "timing_hint": "3 分钟"
+      },
       "layout": {
-        "template": "dual_response_vote",
+        "template": "live-poll-arena",
         "regions": [
-          { "id": "chart", "width": "full", "order": 1 },
-          { "id": "questions", "width": "full", "order": 2 },
-          { "id": "interaction", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "response-compare", "region": "chart", "kind": "content.rich", "must_be_visible": true , "payload": { "legacyKind": "dual-chart" }},
-        { "id": "core-questions", "region": "questions", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "question-list", "presentation": "single", "semanticRole": "question" }},
-        { "id": "binary-vote", "region": "interaction", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "binary-choice", "presentation": "single", "interactionKind": "binary-choice", "responseKind": "choice.binary" }}
-      ],
-      "content_blocks": [
         {
-          "id": "core-questions",
-          "type": "bullet_list",
-          "title": "本页要回答的三问",
-          "items": [
-            "谁更快？",
-            "谁更容易让操作者觉得不稳当？",
-            "为什么最终稳定还不够？"
-          ]
+          "id": "pre-2-2-text",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "假设船舶需要尽快改向 30° 避让航道障碍，同时不能剧烈超调导致货物倾覆。以下四类响应中哪一类最常成为工程折中目标？"
+          }
         },
         {
-          "id": "result-line",
-          "type": "plain_text",
-          "title": "本页结论",
-          "body": "稳定是底线，动态过程也是评价对象。"
+          "id": "pre-2-2-card",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "cardId": "q-2-2-pre"
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "binary_choice",
-        "student_task": "在“只看最终稳定”和“必须纳入动态过程”之间做判断。",
-        "correct_answer": "B",
-        "options": {
-          "A": "只要最终稳定，控制品质就足够好",
-          "B": "动态过程也必须纳入评价"
-        },
-        "failure_feedback": "只提示“动态过程本身也是品质信息”，不提前展开指标公式。",
-        "answer_reveal": "teacher_toggle"
-      },
-      "teacher_controls": [
-        "释放二选一判断",
-        "显示正确选项与一句点评"
-      ],
-      "telemetry_spec": {
-        "summary_fields": ["selectedOption", "resultState", "teacherRevealSeen", "timeOnStep"],
-        "misconception_tags": ["stability_equals_good_performance"]
-      },
-      "teacher_insight_spec": {
-        "widgets": ["option_distribution", "reveal_correction_rate"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把稳定和动态品质区分开。",
-        "allowed_scope": ["稳定", "快慢", "超调", "平稳性"],
-        "forbidden_scope": ["完整指标公式", "极点解释"],
-        "canonical_facts": [
-          "最终收敛并不等于动态品质相同。"
+        "interaction_kind": "single_choice",
+        "student_task": "凭工程直觉选出最平衡的响应曲线类型。",
+        "activity_cards": [
+          {
+            "id": "q-2-2-pre",
+            "title": "响应品质直觉投票",
+            "prompt": "在兼顾响应速度与航行平稳的前提下，工程上通常追求哪类响应？",
+            "response_kind": "choice.single",
+            "submit_scope": "step",
+            "layout_span": "full",
+            "reference_answer": "B",
+            "options": [
+              {
+                "value": "A",
+                "label": "完全无超调但耗时极长的缓慢单调上升曲线"
+              },
+              {
+                "value": "B",
+                "label": "快速到达目标附近、仅有轻微超调并迅速平息的适度欠阻尼曲线"
+              },
+              {
+                "value": "C",
+                "label": "冲过目标 60% 并来回摆动十几次的剧烈震荡曲线"
+              },
+              {
+                "value": "D",
+                "label": "永远在目标值上下等幅来回摆动、永不衰减的曲线"
+              }
+            ]
+          }
         ]
       },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "submissionCount"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "confusion_pulse"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "暴露学生对“零超调一定最好”的直觉误区。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-02",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "双曲线与三问在未作答状态下完整可见。",
-        "学生页与演示页共用同一二选一组件。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "在三类典型阶跃响应中，哪一种最符合船舶工程需求？"
     },
     "step-03": {
-      "title": "学习目标——本课要建立哪套语言",
+      "title": "典型测试输入：为何首选单位阶跃",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "阶跃最严苛",
+          "cue": "t=0 瞬间跳变，一次性激发系统全部高频与低频动态模态"
+        },
+        {
+          "id": "b2",
+          "label": "三类输入分工",
+          "cue": "脉冲看惯性本质、阶跃看快冲稳、斜坡看跟踪速度误差"
+        },
+        {
+          "id": "b3",
+          "label": "拉氏对应关系",
+          "cue": "1(t) ↔ 1/s，让输出 C(s) = G(s)/s 计算极其简洁"
+        }
+      ],
+      "handout_drawer": {
+        "title": "深读讲义：典型输入信号与拉普拉斯变换表",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "四种典型输入信号对照",
+            "table": {
+              "columns": [
+                "输入信号",
+                "时域表达式",
+                "拉氏变换 R(s)",
+                "物理测试目的"
+              ],
+              "rows": [
+                [
+                  "单位脉冲",
+                  "δ(t)",
+                  "1",
+                  "揭示系统固有脉冲权重函数"
+                ],
+                [
+                  "单位阶跃",
+                  "1(t)",
+                  "1/s",
+                  "检验突变指令下的动态与稳态品质"
+                ],
+                [
+                  "单位斜坡",
+                  "t·1(t)",
+                  "1/s²",
+                  "检验等速跟踪能力"
+                ],
+                [
+                  "正弦信号",
+                  "sin(ωt)",
+                  "ω/(s²+ω²)",
+                  "通往频域特性测试"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用“汽车静止一脚地板油”类比阶跃输入，指出系统能扛住阶跃突变，通常也能从容应对平缓指令。"
+        ],
+        "timing_hint": "5 分钟"
+      },
       "layout": {
-        "template": "goal_chain_slide",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "goals", "width": "full", "order": 1 },
-          { "id": "chain", "width": "full", "order": 2 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "goal-cards", "region": "goals", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "goal-card-row", "presentation": "row", "semanticRole": "goal" }},
-        { "id": "method-chain", "region": "chain", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-chain", "presentation": "single" }}
-      ],
-      "content_blocks": [
         {
-          "id": "goal-cards",
-          "type": "bullet_list",
-          "title": "三项目标",
-          "items": [
-            "会看曲线。",
-            "会算指标。",
-            "会连参数与极点趋势。"
-          ]
+          "id": "inputs-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "src": "2-2-td-01-time-domain-input-response-overview.svg",
+            "imageSrc": "2-2-td-01-time-domain-input-response-overview.svg"
+          }
         },
         {
-          "id": "method-chain",
-          "type": "formula",
-          "title": "本课主链",
-          "value": "\\text{曲线} \\rightarrow \\text{指标} \\rightarrow \\text{参数} \\rightarrow \\text{极点趋势}"
+          "id": "inputs-explain",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "如同体检需要标准心电测试，控制系统需要统一标准输入信号才能横向对比优劣。",
+            "items": [
+              {
+                "id": "in1",
+                "title": "单位阶跃 $1(t)$",
+                "tag": "最常用",
+                "text": "突变指令最严苛且易实现，直接暴露系统的上升快慢、超调与稳态精度。"
+              },
+              {
+                "id": "in2",
+                "title": "单位脉冲 $\\delta(t)$",
+                "tag": "理论基石",
+                "text": "响应即系统传递函数的拉普拉斯反变换 $g(t)=\\mathcal{L}^{-1}[G(s)]$。"
+              },
+              {
+                "id": "in3",
+                "title": "单位斜坡 $t\\cdot 1(t)$",
+                "tag": "跟踪测试",
+                "text": "用于检验雷达、导弹或自驾车跟踪匀速移动目标的能力。"
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "只建立整体预期，不提交。",
-        "answer_reveal": "none"
+        "interaction_kind": "display",
+        "student_task": "区分阶跃、脉冲、斜坡三类典型输入信号的测试目的。",
+        "activity_cards": []
       },
-      "teacher_controls": [
-        "逐条强调三项目标",
-        "高亮主链中的当前学习层次"
-      ],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["viewed", "timeOnStep"],
-        "result_policy": "no_submission"
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
-        "widgets": ["view_count"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "建立本课能力边界。",
-        "allowed_scope": ["三项目标", "曲线到极点趋势的主链"],
-        "forbidden_scope": ["提前解释具体公式"],
-        "canonical_facts": [
-          "本课不只会算公式，还要会把结果翻译成工程语言。"
+        "widgets": [
+          "view_count",
+          "confusion_pulse"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "理解单位阶跃响应作为时域性能基准的原因。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-03",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-03"
       },
       "acceptance_checks": [
-        "目标卡与主链同页可见。",
-        "本页不出现新增公式推导。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "对比阶跃、脉冲、斜坡与正弦，理解阶跃体检的工程价值"
     },
     "step-04": {
-      "title": "前测——快、稳、冲分别看什么",
+      "title": "一阶惯性系统：$t=T$ 恒达 63.2%",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察初始基准",
+          "cue": "在 K=1, T=1.5s 下锁定黄色 63.2% 锚点",
+          "plot_state": {
+            "K": 1.0,
+            "T": 1.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节时间常数",
+          "cue": "将 T 拖到 3.0s：曲线整体横向拉长，但 t=T 仍精准落在 63.2%",
+          "plot_state": {
+            "K": 1.0,
+            "T": 3.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "记住工程口诀",
+          "cue": "一阶系统无超调：t=T 达 63.2%，tr≈2.2T，ts(±2%)≈4T",
+          "plot_state": {
+            "K": 2.0,
+            "T": 1.2
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "深读讲义：一阶系统阶跃响应完整解析解",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "解析推导与关键节点",
+            "formulas": [
+              "G(s) = \\frac{K}{Ts+1},\\quad C(s) = \\frac{K}{s(Ts+1)} = K\\left(\\frac{1}{s} - \\frac{T}{Ts+1}\\right)",
+              "c(t) = K\\left(1 - e^{-t/T}\\right),\\quad t \\ge 0"
+            ],
+            "bullets": [
+              "t = T 时：c(T) = 0.632K（工程上可直接从实验曲线反测时间常数 T）。",
+              "t = 3T 时：c(3T) = 0.950K（±5% 调节时间）。",
+              "t = 4T 时：c(4T) = 0.982K（±2% 调节时间）。"
+            ]
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "拖动 T 滑块演示：提醒学生 63.2% 是工程现场“测黑箱时间常数”的绝招，不用拆开设备，给个阶跃量到 63.2% 的时间就是 T！"
+        ],
+        "board_cues": [
+          "写出 1 - e^(-1) = 0.632，标出 3T(95%) / 4T(98%)"
+        ],
+        "timing_hint": "7 分钟"
+      },
       "layout": {
-        "template": "question_stack",
+        "template": "compute-lab-stage",
         "regions": [
-          { "id": "question-stack", "width": "full", "order": 1 },
-          { "id": "submit-bar", "width": "full", "order": 2 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "pretest-q1", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }},
-        { "id": "pretest-q2", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }},
-        { "id": "pretest-q3", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }}
-      ],
-      "content_blocks": [
         {
-          "id": "misconception-note",
-          "type": "bullet_list",
-          "title": "三类常见混淆",
-          "items": [
-            "稳定不等于无超调",
-            "快不等于稳",
-            "指标名称不能混用"
-          ]
+          "id": "first-order-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "first_order_anchor",
+            "title": "一阶系统 G(s) = K / (Ts + 1) 实时锚点实验",
+            "initialParams": {
+              "K": 1.0,
+              "T": 1.5
+            }
+          }
+        },
+        {
+          "id": "first-order-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "任意拖动增益 $K$ 与时间常数 $T$，验证黄色锚点在 $t=T$ 处是否始终锁定在终值的 $63.2\\%$！",
+            "items": [
+              {
+                "id": "fo1",
+                "title": "为什么恒为 63.2%？",
+                "text": "$c(t)=K(1-e^{-t/T})$，令 $t=T$ 得 $1-e^{-1}\\approx 0.632$，与 $T$ 大小无关。"
+              },
+              {
+                "id": "fo2",
+                "title": "初始斜率即 $K/T$",
+                "text": "按 $t=0$ 处的初始切线匀速上升，恰好在 $t=T$ 时冲到终值 $K$。"
+              },
+              {
+                "id": "fo3",
+                "title": "调节时间速算",
+                "text": "进入 $\\pm 5\\%$ 误差带约需 $3T$，进入 $\\pm 2\\%$ 误差带约需 $4T$。"
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成三道客观题。",
-        "attempt_model": "允许重提一次，教师端区分首答与重提。",
-        "answer_reveal": "teacher_toggle"
+        "interaction_kind": "display",
+        "student_task": "拖动 K 与 T，验证 63.2% 锚点与 4T 调节时间规律。",
+        "activity_cards": []
       },
-      "teacher_controls": [
-        "释放前测",
-        "显示统计",
-        "显示答案"
-      ],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "errorBucket", "teacherRevealSeen"],
-        "misconception_tags": [
-          "time_constant_direction_confusion",
-          "overshoot_metric_confusion",
-          "stability_vs_no_overshoot"
-        ]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
-        "widgets": ["question_distribution", "top_misconceptions"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "暴露概念混淆。",
-        "allowed_scope": ["误区解释", "错因归类"],
-        "forbidden_scope": ["替代作答"],
-        "canonical_facts": [
-          "前测的作用是暴露混淆，不是拉开成绩差距。"
+        "widgets": [
+          "view_count",
+          "confusion_pulse"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "建立一阶系统时间常数 T 的几何与工程测量直觉。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-04",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "三题题干在未作答状态下全部可见。",
-        "教师端能看到首答与重提分布。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "无论时间常数 $T$ 多大，63.2% 锚点如何标定响应尺度？"
     },
     "step-05": {
-      "title": "时域分析对象与典型输入",
+      "title": "二阶系统连续谱：拖拽极点看阻尼",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "无阻尼边界",
+          "cue": "极点贴在虚轴上：能量永不耗散，等幅持续振荡",
+          "plot_state": {
+            "zeta": 0.0,
+            "wn": 2.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "欠阻尼主战场",
+          "cue": "共轭复极点在左半平面：衰减振荡，包络线按 e^(-ζωnt) 收敛",
+          "plot_state": {
+            "zeta": 0.35,
+            "wn": 2.5
+          }
+        },
+        {
+          "id": "b3",
+          "label": "临界阻尼态",
+          "cue": "二重实极点重合：无超调中最快的临界分界线",
+          "plot_state": {
+            "zeta": 1.0,
+            "wn": 2.5
+          }
+        },
+        {
+          "id": "b4",
+          "label": "过阻尼响应",
+          "cue": "两不等负实极点分裂，慢极点拖累整体速度",
+          "plot_state": {
+            "zeta": 1.4,
+            "wn": 2.5
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "深读讲义：标准二阶系统传函与四种阻尼态",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "标准形式与极点几何",
+            "formulas": [
+              "\\Phi(s) = \\frac{\\omega_n^2}{s^2 + 2\\zeta\\omega_n s + \\omega_n^2}",
+              "s_{1,2} = -\\zeta\\omega_n \\pm j\\omega_n\\sqrt{1-\\zeta^2} = -\\sigma \\pm j\\omega_d"
+            ],
+            "symbols": [
+              {
+                "symbol": "\\omega_n",
+                "meaning": "无阻尼自然振荡频率（极点到原点距离）",
+                "unit": "rad/s"
+              },
+              {
+                "symbol": "\\zeta",
+                "meaning": "阻尼比（极点与负实轴夹角余弦 cos θ）",
+                "unit": "无量纲"
+              },
+              {
+                "symbol": "\\sigma=\\zeta\\omega_n",
+                "meaning": "衰减系数（决定包络线收敛快慢）",
+                "unit": "s⁻¹"
+              },
+              {
+                "symbol": "\\omega_d=\\omega_n\\sqrt{1-\\zeta^2}",
+                "meaning": "阻尼振荡频率",
+                "unit": "rad/s"
+              }
+            ]
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "这是整堂课最惊艳的互动高潮！教师直接在屏幕上抓住蓝色 × 极点画圆、水平拉、斜线拉，让学生眼睁睁看到“极点几何就是波形基因”。"
+        ],
+        "board_cues": [
+          "在 s 平面画出直角三角形：底边 σ=ζωn，高 ωd，斜边 ωn，夹角 θ"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "学生常以为 ωn 越大超调越大，拖着极点沿固定夹角射线向外拉即可当场证伪：同射线超调完全不变！"
+        ]
+      },
       "layout": {
-        "template": "table_plus_formula_plus_short_response",
+        "template": "compute-lab-stage",
         "regions": [
-          { "id": "formula-strip", "width": "full", "order": 1 },
-          { "id": "contrast-table", "width": "full", "order": 2 },
-          { "id": "reflection", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "entry-formulas", "region": "formula-strip", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "input-contrast", "region": "contrast-table", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "comparison-table", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "short-response", "region": "reflection", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "short-response", "presentation": "single", "responseKind": "text.short" }}
-      ],
-      "content_blocks": [
         {
-          "id": "entry-formulas",
-          "type": "formula_group",
-          "title": "时域分析的起点公式",
-          "values": [
-            "C(s)=G(s)R(s)",
-            "c(t)=\\mathcal{L}^{-1}\\{C(s)\\}"
-          ]
+          "id": "second-order-spectrum-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "second_order_spectrum",
+            "title": "标准二阶系统 s 平面极点 ↔ 时域波形双联直拖实验",
+            "initialParams": {
+              "zeta": 0.35,
+              "wn": 2.5
+            }
+          }
         },
         {
-          "id": "step-response-note",
-          "type": "plain_text",
-          "title": "本课默认输入",
-          "body": "本课默认围绕单位阶跃响应展开，因为它最接近命令值突然变化的工程场景。"
+          "id": "second-order-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "用鼠标或手指直接**拖拽左侧 s 平面上的 × 极点**：上下拖看振荡频率 $\\omega_d$，左右拖看衰减速度 $\\sigma$，沿射线拖看阻尼比 $\\zeta$！",
+            "items": [
+              {
+                "id": "so1",
+                "title": "距虚轴越远 ($\\sigma$ 越大)",
+                "text": "黄色衰减包络线收得越急，调节时间 $t_s$ 越短。"
+              },
+              {
+                "id": "so2",
+                "title": "极点与负实轴夹角 $\\theta$",
+                "text": "$\\cos\\theta = \\zeta$，夹角越小，超调 $M_p$ 越小！"
+              },
+              {
+                "id": "so3",
+                "title": "极点纵坐标 $\\omega_d$",
+                "text": "直接决定振荡快慢，离实轴越高，波动频率越密。"
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "short_response",
-        "student_task": "补全“本课默认用单位阶跃，是因为 ________”。",
-        "answer_reveal": "save_only"
+        "interaction_kind": "display",
+        "student_task": "直接拖拽 s 平面极点，探索四种阻尼态与包络线变化。",
+        "activity_cards": []
       },
-      "teacher_controls": [
-        "显示典型输入对照表",
-        "查看短答摘要"
-      ],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["responseSubmitted", "responseLength", "timeOnStep"],
-        "result_policy": "text_capture_only"
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
-        "widgets": ["response_word_cloud", "common_reason_tags"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "从对象语言切到时间语言。",
-        "allowed_scope": ["时域分析任务", "典型输入的选择理由"],
-        "forbidden_scope": ["把短答改写成统一标准答案"],
-        "canonical_facts": [
-          "本课默认单位阶跃响应。",
-          "时域分析关心的是输出如何随时间展开。"
+        "widgets": [
+          "view_count",
+          "confusion_pulse"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "建立 s 平面极点几何位置与二阶时域波形的肌肉记忆。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-05",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-05"
       },
       "acceptance_checks": [
-        "起点公式、输入对照表与短答栏同页可见。",
-        "静态区先完整出现，再开放短答栏。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "亲手拖拽 s 平面极点，贯通过阻尼到无阻尼四种阻尼态"
     },
     "step-06": {
-      "title": "一阶系统阶跃响应与时间常数",
+      "title": "热区定位：标出峰值时间 $t_p$",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "读图找标尺",
+          "cue": "仔细辨认曲线首次穿越 1.0（tr）与首次到达最高峰（tp）的区别"
+        },
+        {
+          "id": "b2",
+          "label": "全班热区点击",
+          "cue": "发题后直接点击曲线上对应的峰值点并提交"
+        },
+        {
+          "id": "b3",
+          "label": "热力图揭晓",
+          "cue": "一键揭晓精确标尺，对比全班点击聚集区"
+        }
+      ],
+      "handout_drawer": {
+        "title": "深读讲义：四大时域性能指标严格定义",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "容易混淆的辨析要点",
+            "bullets": [
+              "欠阻尼系统的 tr 定义为 0→100% 首次达到稳态值时间；过阻尼系统定义为 10%→90% 上升时间。",
+              "ts 必须是“最后一次进入且此后永不再越出误差带”的时刻，中间短暂穿过不算！"
+            ]
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "按 R 键放行热区点击，实时在画布上看橙色热力圈聚集在哪里；若有人点在 tr 或第一次进误差带处，正好当场辨析！"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "高频误区：把首次穿过 1.0 的 tr 与最高峰 tp 混淆。"
+        ]
+      },
       "layout": {
-        "template": "courseware_top_slider_bottom",
+        "template": "compute-lab-stage",
         "regions": [
-          { "id": "formula-card", "width": "full", "order": 1 },
-          { "id": "media", "width": "full", "order": 2 },
-          { "id": "workspace", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "first-order-formulas", "region": "formula-card", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "time-constant-figure", "region": "media", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "image-card", "presentation": "single", "semanticRole": "media" }},
-        { "id": "time-constant-slider", "region": "workspace", "kind": "content.rich", "must_be_visible": true , "payload": { "legacyKind": "parameter-slider" }}
-      ],
-      "content_blocks": [
         {
-          "id": "first-order-formulas",
-          "type": "formula_group",
-          "title": "一阶系统公式组",
-          "values": [
-            "G(s)=\\frac{K}{Ts+1}",
-            "c(t)=K(1-e^{-t/T})",
-            "c(T)=K(1-e^{-1})\\approx0.632K",
-            "t_r\\approx2.2T,\\quad t_s\\approx4T"
-          ]
+          "id": "hotspot-quiz-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "curve_hotspot_quiz",
+            "title": "图上热区挑战：请点击阶跃响应的峰值位置 (tp, c_max)",
+            "initialParams": {
+              "zeta": 0.35,
+              "wn": 2.5
+            },
+            "targetHotspotId": "tp",
+            "allowSubmit": true,
+            "submitLabel": "提交我的曲线标记点"
+          }
         },
         {
-          "id": "key-claim",
-          "type": "plain_text",
-          "title": "关键结论",
-          "body": "T 改变时间尺度，不改变最终高度。"
-        },
-        {
-          "id": "time-constant-figure",
-          "type": "media",
-          "asset": "2-2-td-02-first-order-step-time-constant.svg"
+          "id": "hotspot-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "直接在左侧曲线上点击**峰值时间 $t_p$** 对应的特征点并提交，避免与上升时间 $t_r$ 或调节时间 $t_s$ 混淆！",
+            "items": [
+              {
+                "id": "ht1",
+                "title": "上升时间 $t_r$",
+                "text": "欠阻尼系统首次穿越稳态值 1.0 的时刻。"
+              },
+              {
+                "id": "ht2",
+                "title": "峰值时间 $t_p$",
+                "text": "响应首次冲到最高峰顶的时刻。"
+              },
+              {
+                "id": "ht3",
+                "title": "超调量 $M_p$",
+                "text": "最高峰高出稳态值的百分比。"
+              },
+              {
+                "id": "ht4",
+                "title": "调节时间 $t_s$",
+                "text": "最后进入并再也不离开 $\\pm 2\\%$ 绿色误差带的时刻。"
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "拖动 T，观察曲线、63.2% 锚点和近似时域指标变化。",
-        "parameters": ["timeConstant"],
-        "answer_reveal": "no_single_correct_answer"
-      },
-      "teacher_controls": [
-        "应用 T 的预设值",
-        "锁定滑块",
-        "点亮 63.2% 锚点"
-      ],
-      "telemetry_spec": {
-        "summary_fields": ["sliderChanged", "anchorViewed", "predictionSubmitted"],
-        "result_policy": "trend_capture"
-      },
-      "teacher_insight_spec": {
-        "widgets": ["time_constant_distribution", "prediction_summary"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把时间常数与整体拉长绑定。",
-        "allowed_scope": ["时间常数", "63.2% 锚点", "近似时域指标"],
-        "forbidden_scope": ["AI 直接替代趋势判断"],
-        "canonical_facts": [
-          "一个时间常数对应 63.2% 锚点。",
-          "时间常数增大，响应整体变慢。"
+        "interaction_kind": "interactive_figure_submit",
+        "student_task": "在阶跃响应曲线上点击峰值时间 tp 对应的特征点并提交。",
+        "activity_cards": [
+          {
+            "id": "hotspot-tp",
+            "title": "峰值时间热区标记",
+            "prompt": "请在欠阻尼阶跃曲线上标出峰值时间 tp 对应的最高峰位置。",
+            "response_kind": "parameter.set",
+            "submit_scope": "step",
+            "layout_span": "full",
+            "reference_answer": "tp",
+            "options": []
+          }
         ]
       },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "submissionCount"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "confusion_pulse"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "通过曲线图上热区定位消除四大指标定义混淆。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-06",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-06"
       },
       "acceptance_checks": [
-        "公式卡与滑块工作区同屏。",
-        "滑块不可替代公式卡。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "在时域阶跃响应波形上亲手点出四大指标的精确几何位置"
     },
     "step-07": {
-      "title": "二阶系统标准型：ωn、ζ、ωd",
+      "title": "公式推导剧场：极点导出四大指标",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "欠阻尼解析式",
+          "cue": "指数衰减包络 e^(-ζωnt) 乘以正弦振荡项",
+          "formula_line_ids": [
+            "f2-1"
+          ],
+          "formula_active_line_id": "f2-1"
+        },
+        {
+          "id": "b2",
+          "label": "推导峰值时间",
+          "cue": "令 dc/dt = 0，首次驻点恰好发生在 ωd·tp = π",
+          "formula_line_ids": [
+            "f2-1",
+            "f2-2"
+          ],
+          "formula_active_line_id": "f2-2"
+        },
+        {
+          "id": "b3",
+          "label": "推导超调量",
+          "cue": "把 tp=π/ωd 代回解析解，ωn 约分消去，Mp 只取决于阻尼比 ζ！",
+          "formula_line_ids": [
+            "f2-1",
+            "f2-2",
+            "f2-3"
+          ],
+          "formula_active_line_id": "f2-3"
+        },
+        {
+          "id": "b4",
+          "label": "估调节时间",
+          "cue": "令衰减包络进入 ±2% 误差带，得到工程速算式 ts ≈ 4 / (ζωn)",
+          "formula_line_ids": [
+            "f2-1",
+            "f2-2",
+            "f2-3",
+            "f2-4"
+          ],
+          "formula_active_line_id": "f2-4"
+        }
+      ],
+      "handout_drawer": {
+        "title": "深读讲义：四大时域指标完整微积分推导",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "上升时间 tr 精确表达式",
+            "formulas": [
+              "t_r = \\frac{\\pi - \\beta}{\\omega_d},\\quad \\beta = \\arccos\\zeta"
+            ],
+            "body": "将 c(t)=1 代入欠阻尼解析解得 sin(ωd·tr + β) = 0，最小正根即 ωd·tr + β = π。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "第 3 拍红色划掉 ωn/ωn 时停顿 3 秒，问全班：这就是刚才我们沿射线拉极点时超调纹丝不动的数学真相！"
+        ],
+        "board_cues": [
+          "框出三条黄金对应：Mp ↔ ζ，tp ↔ ωd，ts ↔ σ"
+        ],
+        "timing_hint": "7 分钟"
+      },
       "layout": {
-        "template": "parameter_role_match",
+        "template": "formula-assembly-theater",
         "regions": [
-          { "id": "formula-card", "width": "full", "order": 1 },
-          { "id": "role-table", "width": "full", "order": 2 },
-          { "id": "match-zone", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "second-order-standard-form", "region": "formula-card", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "parameter-role-table", "region": "role-table", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "comparison-table", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "triple-match", "region": "match-zone", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "triple-match", "presentation": "single", "interactionKind": "drag-match", "responseKind": "matching.pairs" }}
-      ],
-      "content_blocks": [
         {
-          "id": "second-order-standard-form",
-          "type": "formula_group",
-          "title": "标准二阶系统公式组",
-          "values": [
-            "\\Phi(s)=\\frac{\\omega_n^2}{s^2+2\\zeta\\omega_n s+\\omega_n^2}",
-            "\\omega_d=\\omega_n\\sqrt{1-\\zeta^2}"
-          ]
-        },
-        {
-          "id": "parameter-role-table",
-          "type": "table",
-          "title": "三参数分工",
-          "rows": [
-            ["ωn", "时间尺度"],
-            ["ζ", "阻尼品质"],
-            ["ωd", "波峰节奏"]
-          ]
+          "id": "second-order-formulas",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "formula": "M_p = e^{-\\pi\\zeta / \\sqrt{1-\\zeta^2}},\\quad t_p = \\frac{\\pi}{\\omega_d},\\quad t_s \\approx \\frac{4}{\\zeta\\omega_n}",
+            "insight": "记住黄金因果：$M_p$ **只看 $\\zeta$**（夹角），$t_p$ **只看 $\\omega_d$**（纵坐标），$t_s$ **只看 $\\sigma=\\zeta\\omega_n$**（横坐标）！",
+            "formulaLines": [
+              {
+                "id": "f2-1",
+                "label": "① 欠阻尼阶跃响应",
+                "note": "衰减包络 × 正弦项",
+                "tokens": [
+                  {
+                    "id": "t2-c",
+                    "latex": "c(t) = 1 -",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2-env",
+                    "latex": "\\frac{e^{-\\zeta\\omega_n t}}{\\sqrt{1-\\zeta^2}}",
+                    "colorRole": "transform",
+                    "emphasis": "focus"
+                  },
+                  {
+                    "id": "t2-sin",
+                    "latex": "\\sin(\\omega_d t + \\beta)",
+                    "colorRole": "known"
+                  }
+                ]
+              },
+              {
+                "id": "f2-2",
+                "label": "② 峰值时间",
+                "note": "仅由阻尼振荡频率 ωd 决定",
+                "tokens": [
+                  {
+                    "id": "t2-tp",
+                    "latex": "t_p =",
+                    "colorRole": "target"
+                  },
+                  {
+                    "id": "t2-tpres",
+                    "latex": "\\frac{\\pi}{\\omega_d} = \\frac{\\pi}{\\omega_n\\sqrt{1-\\zeta^2}}",
+                    "colorRole": "result",
+                    "emphasis": "focus"
+                  }
+                ]
+              },
+              {
+                "id": "f2-3",
+                "label": "③ 最大超调量",
+                "note": "ωn 分子分母抵消！只依赖 ζ",
+                "tokens": [
+                  {
+                    "id": "t2-mp",
+                    "latex": "M_p =",
+                    "colorRole": "target"
+                  },
+                  {
+                    "id": "t2-wn-cancel",
+                    "latex": "\\frac{\\omega_n}{\\omega_n}",
+                    "colorRole": "cancel",
+                    "strikeThrough": true
+                  },
+                  {
+                    "id": "t2-mpres",
+                    "latex": "e^{-\\pi\\zeta / \\sqrt{1-\\zeta^2}} \\times 100\\%",
+                    "colorRole": "result",
+                    "emphasis": "focus"
+                  }
+                ]
+              },
+              {
+                "id": "f2-4",
+                "label": "④ 调节时间 (±2%)",
+                "note": "由衰减实部 σ = ζωn 主导",
+                "tokens": [
+                  {
+                    "id": "t2-ts",
+                    "latex": "t_s \\approx",
+                    "colorRole": "target"
+                  },
+                  {
+                    "id": "t2-tsres",
+                    "latex": "\\frac{4}{\\zeta\\omega_n} = \\frac{4}{\\sigma}",
+                    "colorRole": "result",
+                    "emphasis": "focus"
+                  },
+                  {
+                    "id": "t2-ts5",
+                    "latex": "\\quad (\\pm 5\\%:\\ \\frac{3}{\\sigma})",
+                    "colorRole": "known"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "triple_match",
-        "student_task": "把参数名、数学式、主控现象对应起来。",
-        "answer_reveal": "instant_feedback"
+        "interaction_kind": "display",
+        "student_task": "掌握四大指标公式与极点几何坐标的一一对应。",
+        "activity_cards": []
       },
-      "teacher_controls": [
-        "高亮当前参数",
-        "显示正确对应"
-      ],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["matchAttempted", "matchCorrected", "timeOnStep"],
-        "result_policy": "score_with_retries"
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
-        "widgets": ["common_mismatch_pairs", "completion_rate"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "分清三个参数的职责。",
-        "allowed_scope": ["标准型结构", "参数角色说明"],
-        "forbidden_scope": ["提前进入指标公式"],
-        "canonical_facts": [
-          "ωn 管时间尺度。",
-          "ζ 管阻尼品质。",
-          "ωd 管真实波峰节奏。"
+        "widgets": [
+          "view_count",
+          "confusion_pulse"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "用动态公式组装揭示四大指标与极点几何坐标的深层对应。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-07",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-07"
       },
       "acceptance_checks": [
-        "公式卡与三列表先落页。",
-        "对应区只强化角色，不替代静态内容。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "由复平面极点坐标逐步推导出 $t_r, t_p, M_p, t_s$ 解析公式"
     },
     "step-08": {
-      "title": "四种响应家族对比",
+      "title": "例题一：三步算清二阶全部指标",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "①读标准参数",
+          "cue": "比对标准式立刻读出 ωn = 4 rad/s，ζ = 0.5"
+        },
+        {
+          "id": "b2",
+          "label": "②算ωd与σ",
+          "cue": "σ = ζωn = 2.0，ωd = 4√(1-0.25) = 3.464 rad/s"
+        },
+        {
+          "id": "b3",
+          "label": "③核四大指标",
+          "cue": "tr=0.605s，tp=0.907s，Mp=16.3%，ts(±2%)=2.0s"
+        },
+        {
+          "id": "b4",
+          "label": "画布实时印证",
+          "cue": "核对左侧 Rust 实时波形标尺与手算完全吻合"
+        }
+      ],
+      "handout_drawer": {
+        "title": "深读讲义：例题一完整规范答题步骤",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "考试规范书写范本",
+            "formulas": [
+              "\\omega_n = \\sqrt{16} = 4\\,\\text{rad/s},\\quad \\zeta = \\frac{4}{2\\times 4} = 0.5",
+              "t_p = \\frac{\\pi}{3.464} \\approx 0.907\\,\\text{s},\\quad M_p = e^{-\\pi\\cdot 0.5/\\sqrt{0.75}} \\approx 16.3\\%",
+              "t_s(\\pm 2\\%) \\approx \\frac{4}{\\zeta\\omega_n} = \\frac{4}{2} = 2.0\\,\\text{s}"
+            ]
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "记住 ζ=0.5 对应的超调量 16.3% 是自控第一常客数字，例题二反向设计马上就会用到它！"
+        ],
+        "timing_hint": "6 分钟"
+      },
       "layout": {
-        "template": "family_compare_switcher",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "family-summary", "width": "full", "order": 1 },
-          { "id": "shared-chart", "width": "full", "order": 2 },
-          { "id": "switcher", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "family-spectrum-card", "region": "family-summary", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "summary-card", "presentation": "single", "semanticRole": "summary" }},
-        { "id": "family-chart", "region": "shared-chart", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "image-card", "presentation": "single", "semanticRole": "media" }},
-        { "id": "family-switcher", "region": "switcher", "kind": "content.rich", "must_be_visible": true , "payload": { "legacyKind": "tab-switch" }}
-      ],
-      "content_blocks": [
         {
-          "id": "family-spectrum-card",
-          "type": "bullet_list",
-          "title": "四类响应与阻尼比区间",
-          "items": [
-            "无阻尼：ζ = 0",
-            "欠阻尼：0 < ζ < 1",
-            "临界阻尼：ζ = 1",
-            "过阻尼：ζ > 1"
-          ]
+          "id": "ex1-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "second_order_spectrum",
+            "title": "例题一实时校验：ωn = 4, ζ = 0.5",
+            "initialParams": {
+              "zeta": 0.5,
+              "wn": 4.0
+            }
+          }
         },
         {
-          "id": "family-spectrum-note",
-          "type": "plain_text",
-          "title": "连续谱提醒",
-          "body": "四类响应是阻尼比连续变化形成的一条谱，不是四张孤立图片。"
-        },
-        {
-          "id": "family-chart",
-          "type": "media",
-          "asset": "2-2-td-03-second-order-response-families.svg"
+          "id": "ex1-steps",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "解题铁律：永远先读 $(\\omega_n, \\zeta)$，再算 $\\sigma, \\omega_d$，最后一口气写出四大指标！",
+            "items": [
+              {
+                "id": "e1",
+                "title": "1. 识别标准参数",
+                "tag": "读系数",
+                "text": "$\\omega_n^2=16\\Rightarrow \\omega_n=4$；$2\\zeta\\omega_n=4\\Rightarrow \\zeta=0.5$。"
+              },
+              {
+                "id": "e2",
+                "title": "2. 求出极点坐标",
+                "tag": "算实虚部",
+                "text": "$\\sigma=\\zeta\\omega_n=2.0\\text{ s}^{-1}$，$\\omega_d=4\\sqrt{0.75}\\approx 3.464\\text{ rad/s}$。"
+              },
+              {
+                "id": "e3",
+                "title": "3. 代入四大指标",
+                "tag": "零误差核对",
+                "text": "$t_r\\approx 0.605\\text{ s}$，$t_p\\approx 0.907\\text{ s}$，$M_p=16.3\\%$，$t_s(\\pm 2\\%)\\approx 2.0\\text{ s}$。"
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "tab_switch",
-        "student_task": "切换不同响应家族，观察曲线与工程语言的对应关系。",
-        "answer_reveal": "none"
+        "interaction_kind": "display",
+        "student_task": "核对例题一三步手算结果与左侧实时仿真标尺。",
+        "activity_cards": []
       },
-      "teacher_controls": [
-        "按顺序轮播四类响应",
-        "切换单图 / 总览模式"
-      ],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["familySwitched", "compareViewToggled"],
-        "result_policy": "interaction_trace"
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
-        "widgets": ["family_focus_distribution"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把看图认形态升级为看阻尼比认家族。",
-        "allowed_scope": ["四类响应区间", "工程语言"],
-        "forbidden_scope": ["把临界阻尼绝对化为永远最好"],
-        "canonical_facts": [
-          "临界阻尼通常是“不振荡前提下最快”的情形。"
+        "widgets": [
+          "view_count",
+          "confusion_pulse"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "示范标准二阶系统时域指标的规范正向计算与验证流程。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-08",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-08"
       },
       "acceptance_checks": [
-        "统一坐标图始终可见。",
-        "切换器不单独占一页。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "已知 $\\Phi(s)=\\frac{16}{s^2+4s+16}$，读参数、求极点、核指标"
     },
     "step-09": {
-      "title": "动态性能指标总览",
+      "title": "例题二：POE 绿色可行域实战",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "约束转几何域",
+          "cue": "Mp≤16.3% 划出射线夹角 ζ≥0.5；ts≤2s 划出竖线 σ≥2.0"
+        },
+        {
+          "id": "b2",
+          "label": "动手整定提交",
+          "cue": "拖动 s 平面极点落入绿色楔形可行域，提交你的设计方案！"
+        },
+        {
+          "id": "b3",
+          "label": "散点同屏点评",
+          "cue": "教师屏展示全班绿/红散点分布，对比激进与保守方案"
+        }
+      ],
+      "handout_drawer": {
+        "title": "深读讲义：例题二反向指标到极点可行域设计",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "反向设计三步法",
+            "formulas": [
+              "M_p \\le 16.3\\% \\Rightarrow \\zeta \\ge 0.5 \\Rightarrow \\theta = \\arccos\\zeta \\le 60^\\circ",
+              "t_s(\\pm 2\\%) \\approx \\frac{4}{\\zeta\\omega_n} \\le 2.0 \\Rightarrow \\sigma = \\zeta\\omega_n \\ge 2.0"
+            ],
+            "body": "两条不等式的交集在左半 s 平面围成一个向右开口截断的楔形区域。这正是第 3 章根轨迹极点配置与第 5 章校正设计的共同目标区！"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "按 R 发题后给 90 秒，让全班把极点拖进绿色区域并提交；随着全班绿点、红点实时浮现在 s 平面上，直接挑最靠左的绿点讨论执行器带宽代价！"
+        ],
+        "timing_hint": "8 分钟"
+      },
       "layout": {
-        "template": "metric_overview_overlay",
+        "template": "compute-lab-stage",
         "regions": [
-          { "id": "summary-table", "width": "full", "order": 1 },
-          { "id": "overlay-chart", "width": "full", "order": 2 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "metric-overview-table", "region": "summary-table", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "comparison-table", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "metric-overlay", "region": "overlay-chart", "kind": "content.rich", "must_be_visible": true , "payload": { "legacyKind": "metric-overlay", "semanticRole": "metric" }}
-      ],
-      "content_blocks": [
         {
-          "id": "metric-overview-table",
-          "type": "table",
-          "title": "四指标总览",
-          "rows": [
-            ["tr", "系统起步快不快", "第一次到达终值有多快"],
-            ["tp", "第一个峰出现得多快", "什么时候第一次冲到最高点"],
-            ["Mp", "第一次冲过头多少", "峰值相对终值高出多少"],
-            ["ts", "多久真正稳定下来", "何时进入并保持在误差带内"]
-          ]
+          "id": "ex2-feasible-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "feasible_region_challenge",
+            "title": "例题二反向设计：s 平面极点可行域挑战",
+            "initialParams": {
+              "zeta": 0.3,
+              "wn": 2.2
+            },
+            "feasibleRegion": {
+              "maxOvershootPercent": 16.3,
+              "maxSettlingTimeSec": 2.0,
+              "minZeta": 0.5,
+              "minSigma": 2.0
+            },
+            "allowSubmit": true,
+            "submitLabel": "提交我的极点整定方案"
+          }
         },
         {
-          "id": "metric-chart",
-          "type": "media",
-          "asset": "2-2-td-04-time-domain-indices-annotated.svg"
+          "id": "ex2-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "工程设计要求：$M_p \\le 16.3\\%$ 且 $t_s(\\pm 2\\%) \\le 2.0\\text{ s}$。拖动极点进入绿色楔形区后点击提交！",
+            "items": [
+              {
+                "id": "fr1",
+                "title": "约束 1（超调上限）",
+                "text": "$M_p \\le 16.3\\% \\iff \\zeta \\ge 0.5$（极点位于 $\\pm 60^\\circ$ 扇形内）。"
+              },
+              {
+                "id": "fr2",
+                "title": "约束 2（速度下限）",
+                "text": "$t_s \\le 2.0\\text{ s} \\iff \\sigma=\\zeta\\omega_n \\ge 2.0$（极点位于竖线 $-2$ 左侧）。"
+              },
+              {
+                "id": "fr3",
+                "title": "为什么解不唯一？",
+                "text": "整个绿色楔形区内无穷多组 $(\\zeta,\\omega_n)$ 都达标，但越往左能耗/带宽代价越高！"
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "metric_overlay",
-        "student_task": "切换四个指标的标注层。",
-        "answer_reveal": "none"
-      },
-      "teacher_controls": [
-        "逐个揭示指标",
-        "隐藏全部标记，只留裸曲线"
-      ],
-      "telemetry_spec": {
-        "summary_fields": ["metricToggled", "timeOnStep"],
-        "result_policy": "interaction_trace"
-      },
-      "teacher_insight_spec": {
-        "widgets": ["metric_attention_distribution"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先建全景，再进入分项推导。",
-        "allowed_scope": ["四指标定义", "问题映射"],
-        "forbidden_scope": ["跳过总览直接引用单项公式"],
-        "canonical_facts": [
-          "四指标回答的是四个不同的问题。"
+        "interaction_kind": "interactive_figure_submit",
+        "student_task": "拖动 s 平面极点或滑块使系统同时满足 Mp≤16.3% 与 ts≤2.0s 并提交参数。",
+        "activity_cards": [
+          {
+            "id": "feasible-tune",
+            "title": "极点可行域整定",
+            "prompt": "请整定一组满足 Mp≤16.3% 且 ts≤2.0s 的 (ζ, ωn) 参数并提交。",
+            "response_kind": "parameter.set",
+            "submit_scope": "step",
+            "layout_span": "full",
+            "reference_answer": "zeta>=0.5, sigma>=2.0",
+            "options": []
+          }
         ]
       },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "submissionCount"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "confusion_pulse"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "把性能指标约束转化为 s 平面可行域并完成全班整定实践。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-09",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-09"
       },
       "acceptance_checks": [
-        "总览表完整落页。",
-        "叠加器只负责切换标注，不替代总览表。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "把极点拖进 $M_p\\le 16.3\\%$ 且 $t_s\\le 2\\text{ s}$ 绿色可行域"
     },
     "step-10": {
-      "title": "上升时间的定义与推导",
+      "title": "工程权衡：零超调 vs $\\zeta=0.707$",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 240,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "高阻尼稳健派",
+          "cue": "ζ ≥ 1 杜绝一切超调，适合精密加工与防碰撞场景"
+        },
+        {
+          "id": "b2",
+          "label": "最佳阻尼派",
+          "cue": "ζ = 0.707 仅 4.3% 超调，却换来近乎最快的综合收敛速度"
+        },
+        {
+          "id": "b3",
+          "label": "按场景选指标",
+          "cue": "不存在放之四海而皆准的参数，只有匹配任务边界的最优解"
+        }
+      ],
+      "handout_drawer": {
+        "title": "深读讲义：为什么 ζ = 0.707 被称为“最佳阻尼比”？",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "时域与频域双重最优",
+            "body": "ζ = √2/2 ≈ 0.707 在时域中对应 ITAE 性能指标极小、超调仅 4.3%；在下一讲频域中恰好是闭环幅频特性不出现谐振峰的临界点。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用电梯平层（绝不能冲过楼层再弹回来）vs 船舶改向（允许微幅超调换敏捷）做对比，学生立刻理解工程指标来自物理任务。"
+        ],
+        "timing_hint": "4 分钟"
+      },
       "layout": {
-        "template": "formula_explain_checklist",
+        "template": "dual-compare-stage",
         "regions": [
-          { "id": "definition-card", "width": "full", "order": 1 },
-          { "id": "formula-card", "width": "full", "order": 2 },
-          { "id": "reason-check", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "rise-time-definition", "region": "definition-card", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "definition-card", "presentation": "single" }},
-        { "id": "rise-time-formula", "region": "formula-card", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "rise-time-reason-check", "region": "reason-check", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "reason-check", "responseKind": "text.structured" }}
-      ],
-      "content_blocks": [
         {
-          "id": "rise-time-definition",
-          "type": "plain_text",
-          "title": "定义",
-          "body": "欠阻尼标准二阶系统的 tr 取第一次达到终值的时刻。"
-        },
-        {
-          "id": "rise-time-formula",
-          "type": "formula",
-          "title": "上升时间公式",
-          "value": "t_r=\\frac{\\pi-\\arccos\\zeta}{\\omega_n\\sqrt{1-\\zeta^2}}"
+          "id": "tradeoff-compare",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "left": {
+              "title": "临界 / 过阻尼策略 ($\\zeta \\ge 1.0$)",
+              "badge": "绝对零超调",
+              "summary": "响应绝不越过目标值，但靠近终值时收尾变慢。",
+              "points": [
+                "典型场景：机械臂贴近工件、电梯平层、精密温控防过烧",
+                "优势：安全边界清晰，不产生反向应力冲击",
+                "代价：上升时间较长，面对急变指令显得迟钝"
+              ],
+              "metric": "Mp = 0%，ts(±2%) ≈ 5.8 / ωn (ζ=1)"
+            },
+            "right": {
+              "title": "工程最佳阻尼比 ($\\zeta = 0.707$)",
+              "badge": "速度与平稳最优折中",
+              "summary": "极点位于左半平面 $\\pm 45^\\circ$ 射线，是经典二阶综合性能最优解。",
+              "points": [
+                "典型场景：船舶自驾仪、无人机姿态、伺服云台跟踪",
+                "优势：超调仅 4.3%，几乎看不出振荡却大幅缩短调节时间",
+                "延伸：对应频域零谐振峰值边界，天然衔接下一讲 Bode 图"
+              ],
+              "metric": "Mp = 4.3%，tr ≈ 3.3 / ωn，ts ≈ 4.2 / ωn"
+            },
+            "text": "工程口诀：怕撞车选 ζ≥1，要敏捷选 ζ≈0.707，绝不放任 ζ<0.3 剧烈震荡！",
+            "verdict": "工程口诀：怕撞车选 ζ≥1，要敏捷选 ζ≈0.707，绝不放任 ζ<0.3 剧烈震荡！"
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "reason_check",
-        "student_task": "判断固定 ζ 时增大 ωn 对 tr 的影响，并提交一句理由。",
-        "answer_reveal": "teacher_toggle"
+        "interaction_kind": "display",
+        "student_task": "理解不同工程场景下阻尼比选择的权衡逻辑。",
+        "activity_cards": []
       },
-      "teacher_controls": [
-        "显示参考解释",
-        "强调参数变化方向"
-      ],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["predictionSubmitted", "reasonLength", "teacherRevealSeen"],
-        "result_policy": "prediction_with_reason"
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
-        "widgets": ["prediction_distribution", "reason_tag_cloud"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把公式读成参数趋势。",
-        "allowed_scope": ["定义", "公式", "参数变化方向"],
-        "forbidden_scope": ["只给对错，不要求解释"],
-        "canonical_facts": [
-          "ωn 和 ζ 都会影响 tr。"
+        "widgets": [
+          "view_count",
+          "confusion_pulse"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "建立按工程任务边界选定阻尼比的折中观。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-10",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-10"
       },
       "acceptance_checks": [
-        "定义、公式、判断区三者同屏。",
-        "判断区不能只收 A/B 选项，必须能记录理由。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "对比过阻尼平稳派与最佳阻尼快速派的适用边界"
     },
     "step-11": {
-      "title": "峰值时间与超调量",
+      "title": "代码演进：MATLAB 扫描阻尼比族",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "设阻尼参数族",
+          "cue": "固定 ωn = 4，对比 ζ = 0.2 / 0.5 / 0.707 / 1.2",
+          "code_highlight_lines": [
+            1,
+            2
+          ],
+          "plot_state": {
+            "zeta": 0.2,
+            "wn": 4.0
+          }
+        },
+        {
+          "id": "b2",
+          "label": "循环仿真绘图",
+          "cue": "用 tf(wn^2, [1 2*z*wn wn^2]) 一行生成标准二阶系统",
+          "code_highlight_lines": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "plot_state": {
+            "zeta": 0.71,
+            "wn": 4.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "提取指标报表",
+          "cue": "stepinfo() 自动校验手算 tr、tp、Mp、ts",
+          "code_highlight_lines": [
+            7,
+            8
+          ],
+          "plot_state": {
+            "zeta": 0.5,
+            "wn": 4.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "附录完整 MATLAB 复现脚本",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "课后可运行脚本（含图例与网格）",
+            "code": {
+              "language": "MATLAB",
+              "source": "wn = 4; zetas = [0.2, 0.5, 0.707, 1.0, 1.4];\nfigure; hold on; grid on;\nfor z = zetas\n    G = tf(wn^2, [1, 2*z*wn, wn^2]);\n    step(G, 5);\nend\nlegend('z=0.2','z=0.5','z=0.707','z=1.0','z=1.4');\ntitle('不同阻尼比下的标准二阶单位阶跃响应');"
+            }
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐拍点亮代码，提醒学生以后写实验报告或毕设，这 8 行就是最通用的二阶参数扫描模板。"
+        ],
+        "timing_hint": "5 分钟"
+      },
       "layout": {
-        "template": "dual_formula_reason_check",
+        "template": "code-walkthrough-stage",
         "regions": [
-          { "id": "formula-pair", "width": "full", "order": 1 },
-          { "id": "key-claim", "width": "full", "order": 2 },
-          { "id": "check-zone", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "peak-time-formula", "region": "formula-pair", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "overshoot-formula", "region": "formula-pair", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "main-claim-card", "region": "key-claim", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "key-claim-card", "presentation": "single" }},
-        { "id": "formula-pair-check", "region": "check-zone", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-pair-check" }}
-      ],
-      "content_blocks": [
         {
-          "id": "peak-time-formula",
-          "type": "formula",
-          "title": "峰值时间公式",
-          "value": "t_p=\\frac{\\pi}{\\omega_n\\sqrt{1-\\zeta^2}}"
+          "id": "matlab-2-2-code",
+          "region": "stage",
+          "kind": "content.code",
+          "must_be_visible": true,
+          "title": "二阶系统阻尼比扫描（精简 8 行）",
+          "payload": {
+            "language": "MATLAB",
+            "code": "wn = 4;\nzetas = [0.2, 0.5, 0.707, 1.2];\nfigure; hold on;\nfor z = zetas\n    G = tf(wn^2, [1, 2*z*wn, wn^2]);\n    step(G, 5);\nend\nstepinfo(tf(wn^2, [1, 2*0.5*wn, wn^2]))",
+            "source": "wn = 4;\nzetas = [0.2, 0.5, 0.707, 1.2];\nfigure; hold on;\nfor z = zetas\n    G = tf(wn^2, [1, 2*z*wn, wn^2]);\n    step(G, 5);\nend\nstepinfo(tf(wn^2, [1, 2*0.5*wn, wn^2]))"
+          }
         },
         {
-          "id": "overshoot-formula",
-          "type": "formula",
-          "title": "超调量公式",
-          "value": "M_p=e^{-\\frac{\\zeta\\pi}{\\sqrt{1-\\zeta^2}}}\\times100\\%"
-        },
-        {
-          "id": "main-claim-card",
-          "type": "plain_text",
-          "title": "本页最重要的一句话",
-          "body": "Mp 主要由 ζ 决定。"
+          "id": "matlab-2-2-preview",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "second_order_spectrum",
+            "title": "代码对应实时二阶波形校验",
+            "initialParams": {
+              "zeta": 0.5,
+              "wn": 4.0
+            }
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "formula_pair_check",
-        "student_task": "区分“什么时候冲顶”和“冲了多少”。",
-        "answer_reveal": "instant_feedback"
+        "interaction_kind": "display",
+        "student_task": "对照聚光灯代码与右侧波形理解二阶参数扫描脚本。",
+        "activity_cards": []
       },
-      "teacher_controls": [
-        "显示正确配对",
-        "高亮主控结论"
-      ],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["formulaMatched", "claimViewed"],
-        "result_policy": "score_with_retry"
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
-        "widgets": ["formula_confusion_rate"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "拆开两个常被混淆的指标。",
-        "allowed_scope": ["峰值时间", "超调量", "主控参数"],
-        "forbidden_scope": ["把 ωn 误写成 Mp 主控量"],
-        "canonical_facts": [
-          "tp 看什么时候冲顶。",
-          "Mp 看冲了多少。"
+        "widgets": [
+          "view_count",
+          "confusion_pulse"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "掌握用极简 MATLAB 脚本验证二阶系统阻尼比影响。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-11",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-11"
       },
       "acceptance_checks": [
-        "两条公式与主控结论必须先完整出现。",
-        "配对区只强化概念分工。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "8 行脚本批量生成二阶系统阻尼比族曲线并提取指标"
     },
     "step-12": {
-      "title": "调节时间与误差带",
+      "title": "当堂检测：$\\omega_n$ 加倍的指标变化",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 240,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "反向几何诊断",
+          "cue": "在脑海里把极点沿固定射线向外拉远一倍，判断 Mp 与 ts"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓解析",
+          "cue": "检验学生是否彻底打破“ωn 越大超调越大”的经典误区"
+        }
+      ],
+      "handout_drawer": {
+        "title": "当堂检测解析：沿等阻尼射线拉伸的本质",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "几何与公式双验证",
+            "body": "ζ 不变意味着超调量 Mp = exp(-πζ/√(1-ζ²)) 严格保持 16.3% 不变；而 ωn 翻倍使衰减实部 σ = ζωn 翻倍，因此调节时间 ts ≈ 4/σ 与峰值时间 tp 均缩短为原来的一半！"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "这是自控期中/考研最高频概念题！用这道题作为本讲压轴检测，正确率立刻反映课堂是否真正打通极点几何。"
+        ],
+        "timing_hint": "4 分钟"
+      },
       "layout": {
-        "template": "error_band_workspace",
+        "template": "live-poll-arena",
         "regions": [
-          { "id": "definition-card", "width": "full", "order": 1 },
-          { "id": "formula-card", "width": "full", "order": 2 },
-          { "id": "workspace", "width": "full", "order": 3 },
-          { "id": "summary", "width": "full", "order": 4 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "settling-definition", "region": "definition-card", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "definition-card", "presentation": "single" }},
-        { "id": "settling-formulas", "region": "formula-card", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "settling-workspace", "region": "workspace", "kind": "activity.workspace", "must_be_visible": true , "payload": { "legacyKind": "parameter-workspace" }},
-        { "id": "settling-summary", "region": "summary", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "summary-card", "presentation": "single", "semanticRole": "summary" }}
-      ],
-      "content_blocks": [
         {
-          "id": "settling-definition",
-          "type": "plain_text",
-          "title": "定义",
-          "body": "调节时间是进入并保持在允许误差带内所需的最短时间。"
+          "id": "post-2-2-text",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "一个标准欠阻尼二阶系统，若保持阻尼比 $\\zeta = 0.5$ 严格不变，将自然频率 $\\omega_n$ 从 $2\\text{ rad/s}$ 提高到 $4\\text{ rad/s}$，其超调量 $M_p$ 与调节时间 $t_s$ 将如何变化？"
+          }
         },
         {
-          "id": "settling-formulas",
-          "type": "formula_group",
-          "title": "近似公式组",
-          "values": [
-            "t_s\\approx\\frac{4}{\\zeta\\omega_n}\\quad (2\\%\\text{误差带})",
-            "t_s\\approx\\frac{3}{\\zeta\\omega_n}\\quad (5\\%\\text{误差带})",
-            "t_s\\approx\\frac{4}{\\sigma},\\quad \\sigma=\\zeta\\omega_n"
-          ]
+          "id": "post-2-2-card",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "cardId": "q-2-2-post-wn"
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "parameter_workspace",
-        "student_task": "切换误差带并调整参数，观察调节时间估算变化。",
-        "parameters": ["settleBand", "zeta", "omega_n"],
-        "answer_reveal": "no_single_correct_answer"
-      },
-      "teacher_controls": [
-        "切换 2% / 5% 误差带",
-        "隐藏全部标记，只留定义说明"
-      ],
-      "telemetry_spec": {
-        "summary_fields": ["bandChanged", "parameterChanged", "teacherRevealAdvanced"],
-        "result_policy": "interaction_trace"
-      },
-      "teacher_insight_spec": {
-        "widgets": ["band_selection_distribution", "common_reason_tags"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把误差带定义与极点实部联系起来。",
-        "allowed_scope": ["2% / 5% 误差带", "sigma = zeta*omega_n"],
-        "forbidden_scope": ["把近似公式当作精确无条件结论"],
-        "canonical_facts": [
-          "误差带越严格，系统越晚满足稳定判定。"
+        "interaction_kind": "single_choice",
+        "student_task": "完成当堂核心指标诊断题并提交。",
+        "activity_cards": [
+          {
+            "id": "q-2-2-post-wn",
+            "title": "极点射线伸缩诊断",
+            "prompt": "保持阻尼比 ζ 不变、将自然频率 ωn 增大一倍时，Mp 与 ts 如何变化？",
+            "response_kind": "choice.single",
+            "submit_scope": "step",
+            "layout_span": "full",
+            "reference_answer": "B",
+            "options": [
+              {
+                "value": "A",
+                "label": "超调量 Mp 增大一倍，调节时间 ts 缩短一半"
+              },
+              {
+                "value": "B",
+                "label": "超调量 Mp 保持不变，调节时间 ts 缩短为原来的一半"
+              },
+              {
+                "value": "C",
+                "label": "超调量 Mp 减小一半，调节时间 ts 保持不变"
+              },
+              {
+                "value": "D",
+                "label": "超调量 Mp 与调节时间 ts 均保持不变"
+              }
+            ]
+          }
         ]
       },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "submissionCount"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "confusion_pulse"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "检验学生对极点等阻尼射线缩放与四大指标关系的掌握。",
+        "delivery_mode": "classroom-stage-v2"
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-12",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-12"
       },
       "acceptance_checks": [
-        "定义卡与公式卡必须先落页。",
-        "工作区联动误差带与结果摘要。"
-      ]
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
+      ],
+      "subtitle": "保持 $\\zeta$ 不变而将 $\\omega_n$ 增大一倍，四大指标怎样变？"
     },
     "step-13": {
-      "title": "例题一——已知参数求指标",
+      "title": "全课收束：时域响应一图总览与下讲预告",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 240,
+      "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "全课知识总览",
+          "cue": "一图串联一阶锚点、二阶连续谱、四大指标与可行域"
+        },
+        {
+          "id": "b2",
+          "label": "四条核心口诀",
+          "cue": "带走工程现场最常用的速算锚点与几何映射"
+        },
+        {
+          "id": "b3",
+          "label": "下讲预告",
+          "cue": "下一讲走进频域世界：Bode 图入门"
+        }
+      ],
+      "handout_drawer": {
+        "title": "课后复盘与巩固建议",
+        "sections": [
+          {
+            "id": "h1",
+            "title": "复盘提示",
+            "bullets": [
+              "课后可回到第 5 幕和第 9 幕继续拖拽 s 平面极点，巩固极点与波形的直觉联系。",
+              "背熟两个关键锚点：ζ=0.5 ↔ Mp=16.3%，ζ=0.707 ↔ Mp=4.3%。"
+            ]
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用 3 分钟收口四条口诀，布置课后作业前提醒学生结课后即可在复盘页查看刚才的热区与可行域提交记录。"
+        ],
+        "timing_hint": "4 分钟"
+      },
       "layout": {
-        "template": "worked_example_workspace",
+        "template": "summary-infograph-hub",
         "regions": [
-          { "id": "problem", "width": "full", "order": 1 },
-          { "id": "method", "width": "full", "order": 2 },
-          { "id": "workspace", "width": "full", "order": 3 },
-          { "id": "chart", "width": "full", "order": 4 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "example-problem", "region": "problem", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "three-step-method", "region": "method", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "step-card-list", "presentation": "single" }},
-        { "id": "metric-workspace", "region": "workspace", "kind": "activity.workspace", "must_be_visible": true , "payload": { "legacyKind": "worked-example-workspace", "presentation": "single", "semanticRole": "example", "responseKind": "text.structured" }},
-        { "id": "example-chart", "region": "chart", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "image-card", "presentation": "single", "semanticRole": "media" }}
-      ],
-      "content_blocks": [
         {
-          "id": "example-problem",
-          "type": "formula",
-          "title": "题面",
-          "value": "\\Phi(s)=\\frac{25}{s^2+4s+25}"
+          "id": "summary-2-2-info",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "src": "2-2-info.png",
+            "infographSrc": "2-2-info.png"
+          }
         },
         {
-          "id": "three-step-method",
-          "type": "numbered_list",
-          "title": "推荐三步法",
-          "items": [
-            "读出 ωn 与 ζ",
-            "求 ωd",
-            "顺推四指标"
-          ]
-        },
-        {
-          "id": "example-chart",
-          "type": "media",
-          "asset": "2-2-td-05-example-response-with-indices.svg"
+          "id": "summary-2-2-takeaways",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "nextLessonHint": "下一讲《2-3 频域响应与 Bode 图入门》：把正弦激励送进系统，看看极点位置如何在频域幅频/相频曲线上留下指纹。",
+            "items": [
+              {
+                "id": "tk1",
+                "title": "一阶系统铁律",
+                "text": "无超调；$t=T$ 恒达 63.2%，$t_s(\\pm 2\\%)\\approx 4T$。"
+              },
+              {
+                "id": "tk2",
+                "title": "极点几何三重映射",
+                "text": "夹角决定超调 $M_p(\\zeta)$，纵坐标决定 $t_p(\\omega_d)$，横坐标决定 $t_s(\\sigma)$。"
+              },
+              {
+                "id": "tk3",
+                "title": "反向设计思维",
+                "text": "把性能指标上限画成 s 平面绿色楔形可行域，设计不再靠盲猜。"
+              },
+              {
+                "id": "tk4",
+                "title": "工程黄金阻尼",
+                "text": "允许微幅超调时首选 $\\zeta\\approx 0.707$（$M_p\\approx 4.3\\%$），怕碰撞选 $\\zeta\\ge 1$。"
+              }
+            ]
+          }
         }
       ],
+      "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "worked_example_workspace",
-        "student_task": "先填写解题顺序，再填写中间量与结果。",
-        "answer_reveal": "stepwise_feedback"
+        "interaction_kind": "summary",
+        "student_task": "复盘 2-2 知识信息图与四条核心规律。",
+        "activity_cards": []
       },
-      "teacher_controls": [
-        "按三步法逐段释放",
-        "显示中间量参考值"
-      ],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["methodCompleted", "intermediateValueEdited", "resultChecked"],
-        "result_policy": "score_with_intermediate_steps"
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
-        "widgets": ["wrong_step_distribution", "common_error_fields"],
-        "aggregation": "step_level"
+        "widgets": [
+          "view_count",
+          "confusion_pulse"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "固定四指标顺推流程。",
-        "allowed_scope": ["参数识别", "中间量", "曲线对应关系"],
-        "forbidden_scope": ["跳过三步法只给答案"],
-        "canonical_facts": [
-          "数值结果必须与曲线位置一一对应。"
-        ]
+        "page_goal": "完成 2-2 时域响应全课收束并引出 2-3 频域入门。",
+        "delivery_mode": "classroom-stage-v2"
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-13",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-13"
       },
       "acceptance_checks": [
-        "题面、三步法、结果图同页并列。",
-        "工作区不能在没有三步法的情况下单独出现。"
-      ]
-    },
-    "step-14": {
-      "title": "例题二——由指标反推参数区域 + AI 对照",
-      "layout": {
-        "template": "compare_then_ai",
-        "regions": [
-          { "id": "method", "width": "full", "order": 1 },
-          { "id": "constraints", "width": "full", "order": 2 },
-          { "id": "ai-panel", "width": "full", "order": 3 },
-          { "id": "pole-region", "width": "full", "order": 4 }
-        ]
-      },
-      "modules": [
-        { "id": "reverse-design-method", "region": "method", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "step-card-list", "presentation": "single" }},
-        { "id": "constraint-formulas", "region": "constraints", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "ai-compare-workspace", "region": "ai-panel", "kind": "activity.workspace", "must_be_visible": true , "payload": { "legacyKind": "ai-compare-workspace" }},
-        { "id": "pole-region-card", "region": "pole-region", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "image-card", "presentation": "single", "semanticRole": "media" }}
-      ],
-      "content_blocks": [
-        {
-          "id": "reverse-design-method",
-          "type": "numbered_list",
-          "title": "逆向设计三步法",
-          "items": [
-            "由超调量约束求阻尼比下界",
-            "由调节时间约束求 zeta*omega_n 下界",
-            "合并为参数范围并说明其在 s 平面中的意义"
-          ]
-        },
-        {
-          "id": "constraint-formulas",
-          "type": "formula_group",
-          "title": "两条约束与边界结论",
-          "values": [
-            "M_p=e^{-\\frac{\\zeta\\pi}{\\sqrt{1-\\zeta^2}}}\\le0.1",
-            "t_s\\approx\\frac{4}{\\zeta\\omega_n}\\le2",
-            "\\zeta\\ge0.591,\\qquad \\zeta\\omega_n\\ge2"
-          ]
-        },
-        {
-          "id": "pole-region-card",
-          "type": "media",
-          "asset": "2-2-td-06-time-spec-to-pole-region.svg"
-        }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "ai_compare_workspace",
-        "student_task": "先提交自己的约束翻译，再开启 AI 对照。",
-        "draft_required_before_ai": true,
-        "answer_reveal": "draft_gate"
-      },
-      "teacher_controls": [
-        "释放 AI 对照区",
-        "切换 AI 为逻辑核验模式",
-        "切换 AI 为反思追问模式"
-      ],
-      "telemetry_spec": {
-        "summary_fields": ["draftSubmitted", "aiOpened", "aiRoundCompleted", "revisionConfirmed"],
-        "result_policy": "draft_plus_ai_trace"
-      },
-      "teacher_insight_spec": {
-        "widgets": ["draft_completion_rate", "ai_usage_rate", "common_logic_gaps"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "坚持先做再问 AI，再根据提示修正。",
-        "allowed_scope": ["约束翻译", "方向判断", "漏项提醒"],
-        "forbidden_scope": ["直接返回完整数值解", "替代完成反推"],
-        "canonical_facts": [
-          "AI 第一轮只指出逻辑缺口，不给最终答案。"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-14",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "三步法、公式区、AI 对照区与区域图在同一页结构内。",
-        "未提交草稿前 AI 面板不能直接开放。"
-      ]
-    },
-    "step-15": {
-      "title": "方法总结与轻量桥接——从时域指标走向参数与极点趋势",
-      "layout": {
-        "template": "mapping_table_with_plane",
-        "regions": [
-          { "id": "method-links", "width": "full", "order": 1 },
-          { "id": "mapping-table", "width": "full", "order": 2 },
-          { "id": "highlight-plane", "width": "full", "order": 3 }
-        ]
-      },
-      "modules": [
-        { "id": "method-links", "region": "method-links", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "step-card-list", "presentation": "single" }},
-        { "id": "metric-parameter-pole-table", "region": "mapping-table", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "comparison-table", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "metric-to-pole-highlight", "region": "highlight-plane", "kind": "content.rich", "must_be_visible": true , "payload": { "legacyKind": "mapping-highlight" }}
-      ],
-      "content_blocks": [
-        {
-          "id": "method-links",
-          "type": "bullet_list",
-          "title": "三条方法链",
-          "items": [
-            "正向分析：已知参数 -> 求指标",
-            "逆向设计：已知指标 -> 反推参数区域",
-            "跨域迁移：参数区域 -> 极点与后续设计语言"
-          ]
-        },
-        {
-          "id": "metric-parameter-pole-table",
-          "type": "table",
-          "title": "时域语言 / 参数语言 / 极点语言",
-          "rows": [
-            ["更快", "ωn 更大、sigma 更大", "极点整体更靠左"],
-            ["更小超调", "ζ 更大", "阻尼角度约束更强"],
-            ["更短调节时间", "ζωn 更大", "实部边界继续左移"]
-          ]
-        }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "mapping_highlight",
-        "student_task": "点击单行映射，观察对应的参数语和极点趋势。",
-        "answer_reveal": "none"
-      },
-      "teacher_controls": [
-        "逐行高亮映射关系",
-        "只显示单条映射"
-      ],
-      "telemetry_spec": {
-        "summary_fields": ["mappingRowSelected", "hoverFormula"],
-        "result_policy": "interaction_trace"
-      },
-      "teacher_insight_spec": {
-        "widgets": ["mapping_focus_distribution"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把时域语言翻译到参数与极点趋势。",
-        "allowed_scope": ["映射关系", "趋势说明"],
-        "forbidden_scope": ["扩展成完整设计器", "扩展成完整根轨迹教学"],
-        "canonical_facts": [
-          "本页只做轻量桥接，不进入完整设计面板。"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-15",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "映射表必须是主视觉。",
-        "高亮区只做单条翻译强化。"
-      ]
-    },
-    "step-16": {
-      "title": "后测——公式会算，更要会解释",
-      "layout": {
-        "template": "post_quiz_stack",
-        "regions": [
-          { "id": "quiz-stack", "width": "full", "order": 1 },
-          { "id": "submit-bar", "width": "full", "order": 2 }
-        ]
-      },
-      "modules": [
-        { "id": "posttest-q1", "region": "quiz-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }},
-        { "id": "posttest-q2", "region": "quiz-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }},
-        { "id": "posttest-q3", "region": "quiz-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "short-response-card", "presentation": "single", "responseKind": "text.short" }}
-      ],
-      "content_blocks": [
-        {
-          "id": "posttest-note",
-          "type": "plain_text",
-          "title": "后测关注点",
-          "body": "本页同时检查“会不会算”和“会不会解释”。"
-        }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成两题客观题和一题解释题。",
-        "answer_reveal": "teacher_toggle"
-      },
-      "teacher_controls": [
-        "释放后测",
-        "显示统计",
-        "显示答案与解释样例"
-      ],
-      "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "teacherRevealSeen"],
-        "result_policy": "objective_plus_explanation"
-      },
-      "teacher_insight_spec": {
-        "widgets": ["question_distribution", "explanation_tag_summary"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "检验是否能把结果说回工程语言。",
-        "allowed_scope": ["后测结果解释"],
-        "forbidden_scope": ["AI 代答解释题"],
-        "canonical_facts": [
-          "解释题用于检查是否理解了极点实部与调节时间的关系。"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-16",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "两题客观题与一题解释题必须同页可见。",
-        "教师端能看到解释题标签汇总。"
-      ]
-    },
-    "step-17": {
-      "title": "总结与后续预告",
-      "layout": {
-        "template": "summary_infographic",
-        "regions": [
-          { "id": "takeaways", "width": "full", "order": 1 },
-          { "id": "cheatsheet", "width": "full", "order": 2 },
-          { "id": "next-links", "width": "full", "order": 3 }
-        ]
-      },
-      "modules": [
-        { "id": "five-takeaways", "region": "takeaways", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "bullet-card", "presentation": "single" }},
-        { "id": "quick-reference-card", "region": "cheatsheet", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "image-card", "presentation": "single", "semanticRole": "media" }},
-        { "id": "next-course-links", "region": "next-links", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "link-card-row", "presentation": "row" }}
-      ],
-      "content_blocks": [
-        {
-          "id": "five-takeaways",
-          "type": "numbered_list",
-          "title": "五条必须带走的结论",
-          "items": [
-            "一阶系统快慢首先看时间常数 T",
-            "标准二阶系统的核心参数是 ωn 与 ζ",
-            "四个动态指标共同描述快、冲、稳",
-            "指标要求可以转成参数约束",
-            "参数约束又可以继续转成极点与后续设计语言"
-          ]
-        },
-        {
-          "id": "quick-reference-card",
-          "type": "media",
-          "asset": "2-2-info.png"
-        },
-        {
-          "id": "next-course-links",
-          "type": "bullet_list",
-          "title": "后续去向",
-          "items": [
-            "2-3：频率响应基础",
-            "3-3：根轨迹机制与法则",
-            "4-1：性能指标与工程约束"
-          ]
-        }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "只阅读与保存速查卡。",
-        "answer_reveal": "none"
-      },
-      "teacher_controls": [
-        "高亮任一结论",
-        "展开后续课程去向"
-      ],
-      "telemetry_spec": {
-        "summary_fields": ["viewed", "quickReferenceOpened"],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": ["quick_reference_open_rate"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把本课收束成可复习结构。",
-        "allowed_scope": ["本课结论", "后续课程去向"],
-        "forbidden_scope": ["新增讲义未出现的新知识点"],
-        "canonical_facts": [
-          "本页负责收束，不负责新增内容。"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-17",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "五条结论、速查卡、后续去向卡同页完成收束。",
-        "本页不出现新的作答区。"
+        "16:9 舞台零内部滚动溢出",
+        "浅色与深色模式对比度清晰可读"
       ]
     }
   }

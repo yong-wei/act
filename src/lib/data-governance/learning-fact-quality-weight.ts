@@ -20,7 +20,9 @@ export type LearningFactProfilePolicyReason =
   | 'unmanaged_learning_fact_context_only'
   | 'micro_intervention_context_only'
   | 'micro_intervention_validation_bounded'
-  | 'micro_intervention_validation_shadow';
+  | 'micro_intervention_validation_shadow'
+  | 'handout_self_check_bounded'
+  | 'handout_exploration_context_only';
 
 export interface LearningFactEvidenceGovernance {
   evidenceQuality: SubmissionEvidenceQuality;
@@ -239,6 +241,26 @@ export function resolveLearningFactEvidenceGovernance(
       profileWeight: 0,
       skipProfileContribution: true,
       policyReason: 'arena_client_evaluation_context_only',
+    });
+  }
+
+  if (actionType === 'handout_quickcheck_submit' || actionType === 'handout_lab_checkpoint') {
+    const verifiedResult = typeof payload.isCorrect === 'boolean' || typeof payload.passed === 'boolean';
+    const selfStudySurface =
+      payload.sourceSurface === 'handout_reader' || payload.sourceSurface === 'handout_drawer';
+    if (verifiedResult && selfStudySurface) {
+      return toJsonObject({
+        evidenceQuality: 'partial',
+        profileWeight: PARTIAL_EVIDENCE_PROFILE_WEIGHT,
+        skipProfileContribution: false,
+        policyReason: 'handout_self_check_bounded',
+      });
+    }
+    return toJsonObject({
+      evidenceQuality: 'missing',
+      profileWeight: 0,
+      skipProfileContribution: true,
+      policyReason: 'handout_exploration_context_only',
     });
   }
 

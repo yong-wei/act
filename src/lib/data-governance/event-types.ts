@@ -406,6 +406,48 @@ export const CORE_EVENTS: EventTypeMetadata[] = [
       selfDirectedLearning: 0.2,
     },
   },
+  {
+    eventType: 'handout_quickcheck_submit',
+    category: 'assessment',
+    priority: 'core',
+    description: '互动讲义行内微自测提交（与随堂正式交卷严格隔离）',
+    schema: {
+      type: 'object',
+      properties: {
+        lessonId: { type: 'string' },
+        cardId: { type: 'string' },
+        sectionAnchor: { type: 'string' },
+        sourceSurface: { type: 'string' },
+        isCorrect: { type: 'boolean' },
+      },
+      required: ['lessonId', 'cardId'],
+    },
+    competencyMapping: {
+      controlModeling: 0.3,
+      selfDirectedLearning: 0.3,
+    },
+  },
+  {
+    eventType: 'handout_lab_checkpoint',
+    category: 'simulation',
+    priority: 'core',
+    description: '互动讲义行内仿真探索里程碑（与随堂正式交卷严格隔离）',
+    schema: {
+      type: 'object',
+      properties: {
+        lessonId: { type: 'string' },
+        widgetId: { type: 'string' },
+        scene: { type: 'string' },
+        sourceSurface: { type: 'string' },
+        passed: { type: 'boolean' },
+      },
+      required: ['lessonId', 'widgetId'],
+    },
+    competencyMapping: {
+      parameterDesign: 0.3,
+      selfDirectedLearning: 0.3,
+    },
+  },
 ];
 
 // ============================================
@@ -565,6 +607,57 @@ export const SECONDARY_EVENTS: EventTypeMetadata[] = [
     category: 'interaction',
     priority: 'secondary',
     description: '打开跨域互动模块',
+  },
+  {
+    eventType: 'handout_open',
+    category: 'navigation',
+    priority: 'secondary',
+    description: '打开互动讲义章节或课堂伴随讲义',
+  },
+  {
+    eventType: 'handout_section_read',
+    category: 'interaction',
+    priority: 'secondary',
+    description: '完成互动讲义小节有效阅读',
+    competencyMapping: {
+      selfDirectedLearning: 0.1,
+    },
+  },
+  {
+    eventType: 'handout_popover_open',
+    category: 'interaction',
+    priority: 'secondary',
+    description: '展开互动讲义行内细节微浮窗',
+  },
+  {
+    eventType: 'handout_deepdive_expand',
+    category: 'interaction',
+    priority: 'secondary',
+    description: '展开互动讲义深度推导或代码折页',
+    competencyMapping: {
+      inquiryReflection: 0.1,
+    },
+  },
+  {
+    eventType: 'handout_param_trigger',
+    category: 'interaction',
+    priority: 'secondary',
+    description: '点击互动讲义正文参数联动词条驱动实验图',
+    competencyMapping: {
+      controlModeling: 0.1,
+    },
+  },
+  {
+    eventType: 'handout_lab_interact',
+    category: 'interaction',
+    priority: 'secondary',
+    description: '操作互动讲义嵌入式仿真实验室参数',
+  },
+  {
+    eventType: 'handout_note_activity',
+    category: 'interaction',
+    priority: 'secondary',
+    description: '在讲义或课堂小节记笔记或切换疑问标签（仅匿名锚点元数据）',
   },
 ];
 

@@ -1,440 +1,1848 @@
-contract_version: '2.1'
-lesson_id: '4-6'
-course_title: '4-6：场景迁移与方案比较：固定结构优化边界与结构编码入口'
-course_route_segment: 'unit-4-6-fixed-structure-boundary-structural-encoding'
-preview_mode:
-  default_entry: 'student_demo'
-  student_demo_base_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo'
-media_policy:
-  runtime_only: true
-  runtime_media_base: '/course-runtime/lessons/4-6/media'
-teacher_insight_strategy: 'step_level_aggregation_only'
-telemetry_strategy: 'lightweight_high_value'
-steps:
-  step-01:
-    title: '从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”'
-    layout:
-      template: 'migration_boundary_hero_board'
-      regions:
-        - { id: 'evidence', width: 'full', order: 1 }
-        - { id: 'comparison', width: 'full', order: 2 }
-        - { id: 'figure', width: 'half', order: 3 }
-        - { id: 'bridge', width: 'full', order: 4 }
-    modules:
-      - { id: 'plant-card', region: 'evidence', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single', "title":"客船对象","formula_key":"key_formulas","formula_index":0} }
-      - { id: 'recovered-solution-card', region: 'evidence', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single', "title":"4-5 固定超前可用解","formula_key":"key_formulas","formula_index":1} }
-      - { id: 'problem-focus', region: 'evidence', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"问题聚焦","text":"同一对象族进入驱逐舰快速机动任务后，为什么“继续微调参数”已经不足以描述问题。"} }
-      - { id: 'scenario-reorder-note', region: 'comparison', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"表后迁移判断","text":"对象模型、任务语义、参考轨迹、动作筛选线和优先判断共同改写了问题。驱逐舰不是更快一点的客船，而是进入多段快速机动、动作边界分开筛选、任务质量并列比较的新场景。"} }
-      - { id: 'mismatch-figure', region: 'figure', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media', "title":"驱逐舰失配证据","block_key":"mismatch_figure"} }
-      - { id: 'figure-reading-cue', region: 'figure', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"读图口令","text":"左图看方波切换段拖尾，右图看航迹偏离如何被积分放大。"} }
-      - { id: 'bridge-conclusion', region: 'bridge', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"本页结论","text":"本课不是先换算法，而是先检查原来的问题写法为什么失效。"} }
-    content_blocks:
-      key_formulas:
-        - '$P_p(s)=\\dfrac{0.01715}{s(s+0.1)(s+2.14375)}$'
-        - '$C_p(s)=1.7679\\dfrac{10.4676s+1}{2.6452s+1}$'
-      mismatch_figure:
-        runtime_media: '/course-runtime/lessons/4-6/media/4-6-destroyer-mismatch-evidence.png'
-      scenario_table:
-        columns: ['配置项', '客船航向保持', '驱逐舰快速机动航向控制']
-        rows:
-          - ['对象模型', '$P_p(s)=\\dfrac{0.01715}{s(s+0.1)(s+2.14375)}$', '$P_d(s)=\\dfrac{0.0216}{s(s+0.16)(s+2.85)}$']
-          - ['任务语义', '单次航向保持，强调平顺和储备', '多段快速机动，强调关键时段跟踪与动作分配']
-          - ['参考轨迹', '单次保持参考', '分段机动参考：起始转向、加深机动、回收再调整']
-          - ['动作筛选线', '峰值动作、总能量只要不逼近边界即可', '峰值动作与控制能量都单独设线，不允许互相挤占']
-          - ['优先判断', '速度、超调、稳健性、动作代价协调', '机动完成时间、跟踪误差、峰值动作、控制能量、稳健性并列比较']
-    evidence_sequence: ['客船对象', '4-5 可用解', '问题句', '表 1 场景配置对比', '驱逐舰失配图', '图后阅读口令', '收束句']
-    interaction_spec: { interaction_kind: 'none', student_task: '只阅读，不提交。' }
-    teacher_controls: { release_activity: 'not_applicable', open_browse: 'not_applicable', teacher_step_reveal: 'not_applicable', reveal_reference_answer: 'not_applicable' }
-    student_access: { default_visibility: 'visible', release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: false, can_submit_without_browse: false }
-    teacher_insight_spec: { widgets: ['view_count', 'sync_status'] }
-    telemetry_spec: { summary_fields: ['viewed', 'timeOnStep'], misconception_tags: [] }
-    ai_context_spec: { page_goal: '用表 1、旧解回收和新证据钉住“问题写法失效”的入口。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-01' }
-    acceptance_checks: ['表 1、旧解与失配图必须同页常显。']
-
-  step-02:
-    title: '本次课程目标：完成这轮迁移判断后应能做到什么'
-    layout:
-      template: 'objective_chain_board'
-      regions:
-        - { id: 'header', width: 'full', order: 1 }
-        - { id: 'goals', width: 'full', order: 2 }
-        - { id: 'bridge', width: 'full', order: 3 }
-    modules:
-      - { id: 'objective-header', region: 'header', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"本次课程目标","text":"完成这轮迁移判断后，我们应能做到什么。"} }
-      - { id: 'objective-list', region: 'goals', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"完成这轮迁移判断后应能做到","block_key":"objective_list","bullets_key":"bullets"} }
-      - { id: 'objective-bridge', region: 'bridge', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"主线桥接","text":"本课承接 4-5 的固定结构可用解，正式把结构边界显性化。"} }
-    content_blocks:
-      objective_list:
-        bullets:
-          - '说明客船与驱逐舰任务中为什么会发生任务重排。'
-          - '指出固定结构迁移后首先暴露出的失配信号。'
-          - '解释驱逐舰专用代价函数为什么不是旧指标换名。'
-          - '读懂五类结构的统一编码、有效槽位和逐槽映射。'
-          - '用四类方案比较说明目标与结构是两道独立判断。'
-    evidence_sequence: ['标题', '五条课程目标', '桥接句']
-    interaction_spec: { interaction_kind: 'none', student_task: '阅读课程目标。' }
-    teacher_controls: { release_activity: 'not_applicable', open_browse: 'not_applicable', teacher_step_reveal: 'not_applicable', reveal_reference_answer: 'not_applicable' }
-    student_access: { default_visibility: 'visible', release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: false, can_submit_without_browse: false }
-    teacher_insight_spec: { widgets: ['view_count'] }
-    telemetry_spec: { summary_fields: ['viewed', 'timeOnStep'], misconception_tags: [] }
-    ai_context_spec: { page_goal: '独立呈现本课布鲁姆能力目标。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-02' }
-    acceptance_checks: ['只允许出现本课目标，不暴露单元编排口径。']
-
-  step-03:
-    title: '迁移场景任务重排：客船与驱逐舰到底换了什么'
-    layout:
-      template: 'scenario_reorder_compare_board'
-      regions:
-        - { id: 'formula', width: 'full', order: 1 }
-        - { id: 'comparison', width: 'full', order: 2 }
-        - { id: 'summary', width: 'full', order: 3 }
-        - { id: 'interaction', width: 'full', order: 4 }
-    modules:
-      - { id: 'migration-formula', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single', "title":"迁移判断式","block_key":"migration_formula","field":"latex"} }
-      - { id: 'scenario-compare-table', region: 'comparison', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single', "title":"场景配置对比表","columns":["配置项","客船航向保持对象","驱逐舰快速机动对象"],"rows":[["对象模型","客船航向保持对象","驱逐舰快速机动对象"],["任务语义","稳定、平顺、能量协调","快速转向、航迹贴合、动作边界并列检查"],["参考轨迹","相对平缓的航向保持输入","连续快速机动的方波与航迹约束"],["动作筛选线","控制峰值和能量作为综合复核","峰值动作与控制能量分开筛选"],["优先判断","先看综合可接受性","先判断目标是否对题，再判断结构是否够用"]]} }
-      - { id: 'priority-summary', region: 'summary', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"优先判断","text":"驱逐舰不是“更快一点的客船”，而是对象、参考和筛选线同时改写后的新任务。"} }
-      - { id: 'task-change-card', region: 'interaction', kind: 'activity.panel', must_be_visible: false , payload: { legacyKind: 'activity-card', presentation: 'single' }}
-      - { id: 'boundary-split-card', region: 'interaction', kind: 'activity.panel', must_be_visible: false , payload: { legacyKind: 'activity-card', presentation: 'single' }}
-    content_blocks:
-      migration_formula:
-        latex: '$\\text{迁移判断}=\\text{对象变化}+\\text{任务变化}+\\text{筛选线重排}$'
-      scenario_reorder_note:
-        text: '回看 step-01 的表 1：对象模型、任务语义、参考轨迹、动作筛选线和优先判断共同改写了问题。驱逐舰不是更快一点的客船，而是进入多段快速机动、动作边界分开筛选、任务质量并列比较的新场景。'
-    evidence_sequence: ['迁移判断式', '表 1 后的迁移判断说明', '优先判断总结', '两张判断卡']
-    interaction_spec:
-      interaction_kind: 'activity_card_set'
-      student_task: '指出任务重排不仅包含对象参数变化。'
-      activity_cards:
-        - { id: 'task-change-card', prompt: '除了对象参数变化，本页还要求你至少指出哪两类任务语义变化？', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'half' }
-        - { id: 'boundary-split-card', prompt: '为什么驱逐舰场景必须把峰值动作和控制能量分开筛选？', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'half' }
-    teacher_controls: { release_activity: 'teacher_toggle', open_browse: 'page_load_open', teacher_step_reveal: 'not_applicable', reveal_reference_answer: 'teacher_toggle' }
-    student_access: { default_visibility: 'visible', activity_visibility: 'hidden', release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: true }
-    teacher_insight_spec: { widgets: ['card_completion_rate', 'error_bucket_distribution'] }
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'timeOnStep'], misconception_tags: ['migration_as_speedup_only'] }
-    ai_context_spec: { page_goal: '把对象、任务和筛选线的重排写实。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-03' }
-    acceptance_checks: ['本页基于 step-01 的表 1 完成判断，不重复渲染完整表格。']
-
-  step-04:
-    title: '固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现'
-    layout:
-      template: 'mismatch_evidence_board'
-      regions:
-        - { id: 'formula', width: 'full', order: 1 }
-        - { id: 'figure', width: 'half', order: 2 }
-        - { id: 'reveal', width: 'half', order: 3 }
-        - { id: 'summary', width: 'full', order: 4 }
-    modules:
-      - { id: 'legacy-weight-card', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single', "title":"客船平衡权重","formula_key":"key_formulas","formula_index":0} }
-      - { id: 'legacy-objective-card', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single', "title":"沿用旧总代价","formula_key":"key_formulas","formula_index":1} }
-      - { id: 'legacy-symbol-table', region: 'formula', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single', "title":"旧总代价符号说明","block_key":"legacy_symbol_table"} }
-      - { id: 'mismatch-figure', region: 'figure', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media', "title":"驱逐舰失配证据","block_key":"mismatch_figure"} }
-      - { id: 'mismatch-reveal', region: 'reveal', kind: 'content.reveal', must_be_visible: true, payload: { legacyKind: 'step-reveal', presentation: 'single', interactionKind: 'progressive-reveal', "title":"三类失配信号","items":["客船语言把首段收敛和总体能量看得比连续快速机动更重。","固定超前结构只有三项有效参数，低频恢复、中频提速和动作边界只能互相挤占。","当验证换成“方波跟踪 + 航迹积分”后，旧写法的缺口被持续放大。"]} }
-      - { id: 'mismatch-conclusion', region: 'summary', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"结论","text":"这里暴露的不是某一组参数偶然失败，而是固定超前结构和旧判断链一起迁移后已经不再对题。"} }
-    content_blocks:
-      key_formulas:
-        - '$B=[0.30,0.30,0.20,0.20]$'
-        - '$J_p(\\theta)=0.30\\bar t_s+0.30\\overline{\\mathrm{ITAE}}+0.20\\overline{\\mathrm{ITSE}}+0.20\\bar E_u$'
-      legacy_symbol_table:
-        columns: ['符号', '计算方法', '含义']
-        rows:
-          - ['$\\bar t_s$', '调节时间除以客船基准调节时间 $t_{s,0}$', '衡量保持任务的收敛速度。']
-          - ['$\\overline{\\mathrm{ITAE}}$', '$\\mathrm{ITAE}(\\theta)/\\mathrm{ITAE}_0$', '时间加权绝对误差，用来惩罚后期仍拖尾的误差。']
-          - ['$\\overline{\\mathrm{ITSE}}$', '$\\mathrm{ITSE}(\\theta)/\\mathrm{ITSE}_0$', '时间加权平方误差，用来压低较大的持续误差。']
-          - ['$\\bar E_u$', '$E_u(\\theta)/E_{u,0}$', '控制能量归一化结果，用来约束持续动作代价。']
-      mismatch_figure:
-        runtime_media: '/course-runtime/lessons/4-6/media/4-6-destroyer-mismatch-evidence.png'
-    evidence_sequence: ['旧权重', '旧总代价', '旧总代价符号说明', '失配图', '三类失配信号显影', '结论']
-    interaction_spec:
-      interaction_kind: 'teacher_reveal_only'
-      student_task: '理解三类失配信号如何共同指向旧问题写法失效。'
-      step_reveal_policy: { min_layers: 3, local_click_to_continue: true }
-    teacher_controls: { release_activity: 'not_applicable', open_browse: 'not_applicable', teacher_step_reveal: 'teacher_only', reveal_reference_answer: 'not_applicable' }
-    student_access: { default_visibility: 'visible', release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: false, can_submit_without_browse: false }
-    teacher_insight_spec: { widgets: ['step_reveal_progress'] }
-    telemetry_spec: { summary_fields: ['stepRevealCount', 'timeOnStep'], misconception_tags: ['parameter_tuning_is_enough'] }
-    ai_context_spec: { page_goal: '把三类失配信号落成可读可见的证据链。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-04' }
-    acceptance_checks: ['旧总代价公式的每个符号必须有计算方法和含义说明。', '失配图与三类失配信号必须同页联动。']
-
-  step-05:
-    title: '驱逐舰专用代价函数：为什么比较对象必须重写'
-    layout:
-      template: 'objective_rewrite_board'
-      regions:
-        - { id: 'formula', width: 'full', order: 1 }
-        - { id: 'table', width: 'full', order: 2 }
-        - { id: 'interaction', width: 'full', order: 3 }
-        - { id: 'summary', width: 'full', order: 4 }
-    modules:
-      - { id: 'legacy-objective', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single', "title":"客船总代价","formula":"$J_p(\\theta)=0.30\\bar t_s+0.30\\overline{\\mathrm{ITAE}}+0.20\\overline{\\mathrm{ITSE}}+0.20\\bar E_u$"} }
-      - { id: 'destroyer-objective', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single', "title":"驱逐舰专用代价函数","block_key":"destroyer_objective","field":"latex"} }
-      - { id: 'metric-duty-table', region: 'table', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single', "title":"五项职责表","block_key":"metric_duty_table"} }
-      - { id: 'trajectory-duty-card', region: 'interaction', kind: 'activity.panel', must_be_visible: false , payload: { legacyKind: 'activity-card', presentation: 'single' }}
-      - { id: 'action-duty-card', region: 'interaction', kind: 'activity.panel', must_be_visible: false , payload: { legacyKind: 'activity-card', presentation: 'single' }}
-      - { id: 'objective-summary', region: 'summary', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"目标重排结论","text":"驱逐舰场景改写的不是一组权重，而是整张比较对象清单。"} }
-    content_blocks:
-      destroyer_objective:
-        latex: '$J_d(\\theta)=\\lambda_1\\bar E_{\\mathrm{trans}}+\\lambda_2\\bar E_{\\psi}+\\lambda_3\\bar E_{\\mathrm{traj}}+\\lambda_4\\bar u_{\\mathrm{peak}}+\\lambda_5\\bar E_u$'
-      metric_duty_table:
-        columns: ['职责', '符号', '计算方法', '含义']
-        rows:
-          - ['切换段误差', '$\\bar E_{\\mathrm{trans}}$', '$E_{\\mathrm{trans}}(\\theta)/E_{\\mathrm{trans},0}$', '统计方波切换后短时间窗口内的误差面积，衡量变向后能否尽快跟上。']
-          - ['全程跟踪误差', '$\\bar E_{\\psi}$', '$E_{\\psi}(\\theta)/E_{\\psi,0}$', '覆盖整个 120s 机动过程，防止只把少数切换段做好。']
-          - ['航迹偏离', '$\\bar E_{\\mathrm{traj}}$', '$E_{\\mathrm{traj}}(\\theta)/E_{\\mathrm{traj},0}$', '将期望航向与实际航向按固定航速积分成平面轨迹后累计偏差，回答船是否真正走到位。']
-          - ['峰值动作', '$\\bar u_{\\mathrm{peak}}$', '$u_{\\mathrm{peak}}(\\theta)/u_{\\mathrm{lim}}$', '检查执行机构瞬时最大操纵量是否越界。']
-          - ['控制能量', '$\\bar E_u$', '$E_u(\\theta)/E_{u,\\mathrm{lim}}$', '统计全程控制量平方积分，检查持续动作代价。']
-    evidence_sequence: ['旧目标与新目标对照', '五项职责表', '两张判断卡', '收束句']
-    interaction_spec:
-      interaction_kind: 'activity_card_set'
-      student_task: '区分五项量各自承担的判断职责。'
-      activity_cards:
-        - { id: 'trajectory-duty-card', prompt: '哪一项指标直接回答“船是否真正走到位”？', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'half' }
-        - { id: 'action-duty-card', prompt: '为什么峰值动作与控制能量必须继续分开接受比较？', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'half' }
-    teacher_controls: { release_activity: 'teacher_toggle', open_browse: 'page_load_open', teacher_step_reveal: 'not_applicable', reveal_reference_answer: 'teacher_toggle' }
-    student_access: { default_visibility: 'visible', activity_visibility: 'hidden', release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: true }
-    teacher_insight_spec: { widgets: ['card_completion_rate', 'response_bucket_distribution'] }
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'timeOnStep'], misconception_tags: ['metric_rename_only'] }
-    ai_context_spec: { page_goal: '把五项比较对象写成清楚的职责表。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-05' }
-    acceptance_checks: ['五项职责必须明确写出对应符号、计算方法和含义，不得退化为摘要句。']
-
-  step-06:
-    title: '何时把结构选择正式抬成问题本身'
-    layout:
-      template: 'structure_entry_board'
-      regions:
-        - { id: 'chain', width: 'full', order: 1 }
-        - { id: 'reveal', width: 'full', order: 2 }
-        - { id: 'structures', width: 'full', order: 3 }
-        - { id: 'summary', width: 'full', order: 4 }
-    modules:
-      - { id: 'overload-chain', region: 'chain', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single', "title":"结构职责过载链","block_key":"overload_chain","field":"latex"} }
-      - { id: 'search-condition-reveal', region: 'reveal', kind: 'content.reveal', must_be_visible: true, payload: { legacyKind: 'step-reveal', presentation: 'single', interactionKind: 'progressive-reveal', "title":"何时抬成结构搜索","items":["固定结构已无法同时解释速度收益、动作边界和稳健性余量。","同一组参数同时承担低频、中频和高频职责。","继续调参只会在同一小块可用域里交换代价。"]} }
-      - { id: 'candidate-structures', region: 'structures', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single', "title":"候选结构表","block_key":"candidate_structures"} }
-      - { id: 'structure-decode-example', region: 'structures', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"结构解码例","block_key":"structure_decode_example","field":"text"} }
-      - { id: 'entry-conclusion', region: 'summary', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"结构搜索入口","text":"引入结构搜索不是因为算法更复杂，而是因为固定结构已经不能完整承接当前任务。"} }
-    content_blocks:
-      overload_chain:
-        latex: '$\\text{对象变换}\\rightarrow\\text{任务变换}\\rightarrow\\text{筛选线重排}\\rightarrow\\text{固定结构职责过载}$'
-      candidate_structures:
-        columns: ['编号', '结构', '表达式', '有效参数', '参数范围']
-        rows:
-          - ['1', 'PI', '$C(s)=K\\dfrac{T_i s+1}{T_i s}$', '$K,T_i$', '$K\\in[0.90,2.20],\\ T_i\\in[8.00,28.00]$']
-          - ['2', '超前', '$C(s)=K\\dfrac{T_z s+1}{T_p s+1}$', '$K,T_z,T_p$', '$K\\in[1.00,2.73],\\ T_z\\in[8.00,17.585],\\ T_p\\in[4.00,7.33]$']
-          - ['3', 'PI + 超前', '$C(s)=K\\dfrac{T_i s+1}{T_i s}\\dfrac{T_z s+1}{T_p s+1}$', '$K,T_i,T_z,T_p$', '$K\\in[1.00,2.20],\\ T_i\\in[6.00,48.00],\\ T_z\\in[5.00,22.00],\\ T_p\\in[1.80,6.00]$']
-          - ['4', '滞后 + 超前', '$C(s)=K\\dfrac{\\beta T_{\\mathrm{lag}}s+1}{T_{\\mathrm{lag}}s+1}\\dfrac{T_{\\mathrm{lead}}s+1}{T_p s+1}$', '$K,T_{\\mathrm{lag}},\\beta,T_{\\mathrm{lead}},T_p$', '$K\\in[0.90,2.10],\\ T_{\\mathrm{lag}}\\in[6.00,18.00],\\ \\beta\\in[0.65,0.96],\\ T_{\\mathrm{lead}}\\in[6.00,18.00],\\ T_p\\in[2.50,6.20]$']
-          - ['5', '带微分滤波的 PID', '$C(s)=K_p\\left(1+\\dfrac{1}{T_i s}+\\dfrac{T_d s}{T_f s+1}\\right)$', '$K_p,T_i,T_d,T_f$', '$K_p\\in[0.90,2.50],\\ T_i\\in[8.00,22.00],\\ T_d\\in[0.50,3.80],\\ T_f\\in[0.04,0.20]$']
-      structure_decode_example:
-        text: '解码例：z=[0.50,0.28,0.93,0.78,0.16,0.62]，先由 z_0=0.50 得到 ceil(5z_0)=3，选择 PI + 超前；随后只解释 z_1 到 z_4，得到 $K=1.336$、$T_i=45.06$、$T_z=18.26$、$T_p=2.472$，z_5 在该结构下被忽略。'
-    evidence_sequence: ['固定结构可用域收缩链', '结构搜索引入条件显影', '五类候选结构码本预览', '解码映射例子', '收束句']
-    interaction_spec:
-      interaction_kind: 'teacher_reveal_only'
-      student_task: '理解结构搜索是在什么条件下才成为合理入口。'
-      step_reveal_policy: { min_layers: 3, local_click_to_continue: true }
-    teacher_controls: { release_activity: 'not_applicable', open_browse: 'not_applicable', teacher_step_reveal: 'teacher_only', reveal_reference_answer: 'not_applicable' }
-    student_access: { default_visibility: 'visible', release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: false, can_submit_without_browse: false }
-    teacher_insight_spec: { widgets: ['step_reveal_progress'] }
-    telemetry_spec: { summary_fields: ['stepRevealCount', 'timeOnStep'], misconception_tags: ['structure_search_as_algorithm_upgrade'] }
-    ai_context_spec: { page_goal: '把结构搜索引入条件钉成显性判断链。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-06' }
-    acceptance_checks: ['五类候选结构必须列出表达式、有效参数和参数范围。', '必须给出至少一个解码映射例子。']
-
-  step-07:
-    title: '五类结构的统一编码：先判结构，再解释参数'
-    layout:
-      template: 'structural_encoding_workspace'
-      regions:
-        - { id: 'encoding', width: 'full', order: 1 }
-        - { id: 'codebook', width: 'full', order: 2 }
-        - { id: 'examples', width: 'full', order: 3 }
-        - { id: 'interaction', width: 'full', order: 4 }
-    modules:
-      - { id: 'encoding-formula', region: 'encoding', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single', "title":"统一编码公式","block_key":"encoding_formula","field":"latex"} }
-      - { id: 'structure-codebook', region: 'codebook', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single', "title":"结构码本","columns":["结构","有效槽位","忽略槽位","参数允许范围"],"rows":[["PI","$z_1,z_2$","$z_3,z_4,z_5$","比例增益与积分时间常数"],["超前","$z_1,z_2,z_3$","$z_4,z_5$","增益、时间常数与超前系数"],["PI + 超前","$z_1,z_2,z_3,z_4$","$z_5$","低频消差与中频提速共同生效"],["滞后 + 超前","$z_1,z_2,z_3,z_4,z_5$","无","低频修正与相位提升同时编码"],["带微分滤波的 PID","$z_1,z_2,z_3,z_4$","$z_5$","比例、积分、微分与滤波常数"]]} }
-      - { id: 'decode-reveal', region: 'examples', kind: 'content.reveal', must_be_visible: true, payload: { legacyKind: 'step-reveal', presentation: 'single', interactionKind: 'progressive-reveal', "title":"解码三步","items":["先根据 $z_0$ 判结构编号。","再列出有效槽位与忽略槽位。","最后把有效槽位映射回工程参数。"]} }
-      - { id: 'structure-first-card', region: 'interaction', kind: 'activity.panel', must_be_visible: false , payload: { legacyKind: 'activity-card', presentation: 'single' }}
-      - { id: 'active-slots-card', region: 'interaction', kind: 'activity.panel', must_be_visible: false , payload: { legacyKind: 'activity-card', presentation: 'single' }}
-    content_blocks:
-      encoding_formula:
-        latex:
-          - '$[z_0,z_1,\\ldots,z_5]\\in[0,1]^6$'
-          - '$k=\\max(1,\\lceil 5z_0\\rceil)$'
-      codebook_table:
-        columns: ['结构', '有效槽位', '忽略槽位', '参数允许范围']
-        rows: ['PI', '超前', 'PI + 超前', '滞后 + 超前', '带微分滤波的 PID']
-      decode_examples:
-        vectors:
-          - 'z=[0.50,0.28,0.93,0.78,0.16,0.62]'
-          - 'z=[0.33,0.44,0.82,0.18,0.91,0.73]'
-    evidence_sequence: ['六维编码定义', '五类结构码本', '解码示例显影', '两张判断卡']
-    interaction_spec:
-      interaction_kind: 'teacher_reveal_only'
-      student_task: '掌握结构编号、有效槽位与逐槽映射的最小链路。'
-      step_reveal_policy: { min_layers: 3, local_click_to_continue: true }
-      activity_cards:
-        - { id: 'structure-first-card', prompt: '给定一个编码向量时，哪一步必须先做，为什么？', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'half' }
-        - { id: 'active-slots-card', prompt: '为什么不能把 z_1 到 z_5 永远当作同时生效的五个参数？', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'half' }
-    teacher_controls: { release_activity: 'teacher_toggle', open_browse: 'not_applicable', teacher_step_reveal: 'teacher_only', reveal_reference_answer: 'teacher_toggle' }
-    student_access: { default_visibility: 'visible', activity_visibility: 'hidden', release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: false, can_submit_without_browse: true }
-    teacher_insight_spec: { widgets: ['step_reveal_progress', 'card_completion_rate'] }
-    telemetry_spec: { summary_fields: ['stepRevealCount', 'cardSubmitted', 'timeOnStep'], misconception_tags: ['all_slots_active', 'decode_order_confusion'] }
-    ai_context_spec: { page_goal: '把统一编码稳定落成“结构优先”的解码链。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-07' }
-    acceptance_checks: ['五类结构、两组示例与编码公式必须同页出现。']
-
-  step-08:
-    title: '四类方案比较矩阵：先问目标是否对题，再问结构是否够用'
-    layout:
-      template: 'four_scheme_compare_board'
-      regions:
-        - { id: 'matrix', width: 'full', order: 1 }
-        - { id: 'figure', width: 'full', order: 2 }
-        - { id: 'table', width: 'full', order: 3 }
-        - { id: 'summary', width: 'full', order: 4 }
-    modules:
-      - { id: 'scheme-matrix', region: 'matrix', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"四类方案矩阵","bullets":["驱逐舰采用客船代价函数但是固定结构。","驱逐舰采用客船代价函数但是变结构搜索。","驱逐舰采用专用代价函数但是固定结构。","驱逐舰采用专用代价函数和变结构搜索。"]} }
-      - { id: 'comparison-figure', region: 'figure', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media', "title":"四类方案比较图","block_key":"comparison_figure"} }
-      - { id: 'question-table', region: 'table', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single', "title":"方案问题表","columns":["方案","它回答的问题","读图重点"],"rows":[["旧目标 + 旧结构","目标和结构都沿用客船语言","直接暴露目标错位和拖尾。"],["旧目标 + 变结构","只放开结构","检查结构搜索是否能弥补错误目标。"],["新目标 + 旧结构","只改写比较对象","检查固定结构的边界是否仍在。"],["新目标 + 变结构","目标与结构同时打开","检查可用域是否重新打开。"]]} }
-      - { id: 'comparison-reveal', region: 'summary', kind: 'content.reveal', must_be_visible: true, payload: { legacyKind: 'step-reveal', presentation: 'single', interactionKind: 'progressive-reveal', "title":"四类方案读图","items":["旧目标 + 旧结构：直接暴露目标错位。","旧目标 + 变结构：只放开结构无法弥补错误目标。","新目标 + 旧结构 / 新目标 + 变结构：进一步暴露结构边界与重新打开的可用域。"]} }
-      - { id: 'comparison-conclusion', region: 'summary', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"比较结论","text":"四类方案存在的意义，是把“目标是否对题”和“结构是否够用”拆开，而不是只给出一个看起来最好的结果。"} }
-    content_blocks:
-      comparison_figure:
-        runtime_media: '/course-runtime/lessons/4-6/media/4-6-ship-heading-hybrid-search-comparison.png'
-      question_table:
-        columns: ['方案', '它回答的问题', '读图重点']
-        rows:
-          - '旧目标 + 旧结构'
-          - '旧目标 + 变结构'
-          - '新目标 + 旧结构'
-          - '新目标 + 变结构'
-    evidence_sequence: ['四类方案矩阵', '主比较图', '问题矩阵表', '比较结论显影', '收束句']
-    interaction_spec:
-      interaction_kind: 'teacher_reveal_only'
-      student_task: '理解四类方案为什么能把目标与结构拆成独立判断。'
-      step_reveal_policy: { min_layers: 3, local_click_to_continue: true }
-    teacher_controls: { release_activity: 'not_applicable', open_browse: 'not_applicable', teacher_step_reveal: 'teacher_only', reveal_reference_answer: 'not_applicable' }
-    student_access: { default_visibility: 'visible', release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: false, can_submit_without_browse: false }
-    teacher_insight_spec: { widgets: ['step_reveal_progress'] }
-    telemetry_spec: { summary_fields: ['stepRevealCount', 'timeOnStep'], misconception_tags: ['just_pick_best_row'] }
-    ai_context_spec: { page_goal: '把目标错位和结构边界拆成两道判断。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-08' }
-    acceptance_checks: ['主比较图与问题矩阵表必须同页常显。']
-
-  step-09:
-    title: '结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付'
-    layout:
-      template: 'boundary_probe_board'
-      regions:
-        - { id: 'convergence', width: 'full', order: 1 }
-        - { id: 'probe', width: 'full', order: 2 }
-        - { id: 'control', width: 'full', order: 3 }
-        - { id: 'summary', width: 'full', order: 4 }
-        - { id: 'interaction', width: 'full', order: 5 }
-    modules:
-      - { id: 'convergence-figure', region: 'convergence', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media', "title":"搜索收敛证据","block_key":"convergence_figure"} }
-      - { id: 'probe-figure', region: 'probe', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media', "title":"组合结构专项探针","block_key":"probe_figure"} }
-      - { id: 'control-formulas', region: 'control', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single', "title":"实现控制律","block_key":"control_formulas","field":"latex"} }
-      - { id: 'control-effects-figure', region: 'control', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media', "title":"控制效果专项验证","block_key":"control_effects_figure"} }
-      - { id: 'boundary-reveal', region: 'summary', kind: 'content.reveal', must_be_visible: true, payload: { legacyKind: 'step-reveal', presentation: 'single', interactionKind: 'progressive-reveal', "title":"总代价与交付边界","items":["收敛图只说明搜索会把结果推向哪一类结构家族。","组合结构候选虽然总代价更低，但前馈与测速反馈最终收缩成零增益。","只要筛选线没有写成真正硬约束，优化器就会继续沿总代价允许的方向下降。"]} }
-      - { id: 'boundary-task', region: 'interaction', kind: 'activity.panel', must_be_visible: false , payload: { legacyKind: 'activity-card', presentation: 'single' }}
-    content_blocks:
-      convergence_figure:
-        runtime_media: '/course-runtime/lessons/4-6/media/4-6-ship-heading-hybrid-search-convergence.png'
-      probe_figure:
-        runtime_media: '/course-runtime/lessons/4-6/media/4-6-ship-heading-combo-probe.png'
-      control_effects_figure:
-        runtime_media: '/course-runtime/lessons/4-6/media/4-6-ship-heading-combo-control-effects.png'
-      control_formulas:
-        latex:
-          - '$u(s)=C_{fb}(s)(r(s)-\\psi(s))+F_r(s)r(s)-H_r(s)\\dot{\\psi}(s)$'
-          - '$C_{fb}(s)=1.9727\\dfrac{47.0266s+1}{47.0266s}\\dfrac{20.6218s+1}{5.8952s+1}$'
-          - '$F_r(s)=0\\cdot\\dfrac{0.9735s+1}{0.3286s+1}=0$'
-          - '$H_r(s)=\\dfrac{0}{0.02s+1}=0$'
-    evidence_sequence: ['收敛图', '专项验证图', '控制器表达式', '控制效果曲线', '边界判断显影', '判断卡']
-    interaction_spec:
-      interaction_kind: 'teacher_reveal_only'
-      student_task: '理解总代价更低与工程可交付之间仍有边界判断。'
-      step_reveal_policy: { min_layers: 3, local_click_to_continue: true }
-      activity_cards:
-        - { id: 'boundary-task', prompt: '为什么“总代价更低”与“工程可交付”不能直接画等号？', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: { release_activity: 'teacher_toggle', open_browse: 'not_applicable', teacher_step_reveal: 'teacher_only', reveal_reference_answer: 'teacher_toggle' }
-    student_access: { default_visibility: 'visible', activity_visibility: 'hidden', release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: false, can_submit_without_browse: true }
-    teacher_insight_spec: { widgets: ['step_reveal_progress', 'card_completion_rate'] }
-    telemetry_spec: { summary_fields: ['stepRevealCount', 'cardSubmitted', 'timeOnStep'], misconception_tags: ['lower_cost_equals_delivery'] }
-    ai_context_spec: { page_goal: '把专项验证的真正结论固定为边界判断。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-09' }
-    acceptance_checks: ['收敛图、专项验证图和控制器表达式必须同页出现。']
-
-  step-10:
-    title: '后测：目标错位、结构边界与统一编码是否已经连成链'
-    layout:
-      template: 'posttest_board'
-      regions:
-        - { id: 'header', width: 'full', order: 1 }
-        - { id: 'quiz', width: 'full', order: 2 }
-        - { id: 'note', width: 'full', order: 3 }
-    modules:
-      - { id: 'posttest-header', region: 'header', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"后测说明","block_key":"posttest_header","field":"text"} }
-      - { id: 'posttest-q1', region: 'quiz', kind: 'activity.panel', must_be_visible: false , payload: { legacyKind: 'activity-card', presentation: 'single' }}
-      - { id: 'posttest-q2', region: 'quiz', kind: 'activity.panel', must_be_visible: false , payload: { legacyKind: 'activity-card', presentation: 'single' }}
-      - { id: 'posttest-q3', region: 'quiz', kind: 'activity.panel', must_be_visible: false , payload: { legacyKind: 'activity-card', presentation: 'single' }}
-      - { id: 'posttest-note', region: 'note', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"后测提交说明","block_key":"posttest_note","field":"text"} }
-    content_blocks:
-      posttest_header:
-        text: '阶段后测：把目标、结构与编码重新连成一条判断链。'
-      posttest_note:
-        text: '三题独立提交，不与总结页合并。'
-    evidence_sequence: ['后测标题', '三题后测卡', '提交说明']
-    interaction_spec:
-      interaction_kind: 'quiz_group'
-      student_task: '用三题后测复述完整判断链。'
-      activity_cards:
-        - { id: 'posttest-q1', prompt: '为什么本课不能继续把问题写成“在原结构里微调参数”？', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'full' }
-        - { id: 'posttest-q2', prompt: '驱逐舰专用代价函数比客船代价函数多回答了什么？', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'full' }
-        - { id: 'posttest-q3', prompt: '给定一个统一编码向量时，为什么必须先判结构编号再解释参数？', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: { release_activity: 'teacher_toggle', open_browse: 'page_load_open', teacher_step_reveal: 'not_applicable', reveal_reference_answer: 'teacher_toggle' }
-    student_access: { default_visibility: 'visible', activity_visibility: 'hidden', release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: true }
-    teacher_insight_spec: { widgets: ['card_completion_rate', 'response_bucket_distribution'] }
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'timeOnStep'], misconception_tags: ['algorithm_name_over_chain'] }
-    ai_context_spec: { page_goal: '检查学生是否已把目标、结构与编码连成链。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-10' }
-    acceptance_checks: ['后测必须独立成页，不能与总结合并。']
-
-  step-11:
-    title: '总结：从任务重排到结构编码入口的完整判断链'
-    layout:
-      template: 'summary_exit_board'
-      regions:
-        - { id: 'summary', width: 'full', order: 1 }
-        - { id: 'info', width: 'full', order: 2 }
-        - { id: 'chain', width: 'full', order: 3 }
-        - { id: 'next', width: 'full', order: 4 }
-    modules:
-      - { id: 'summary-list', region: 'summary', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"总结清单","block_key":"summary_list","bullets_key":"bullets"} }
-      - { id: 'lesson-info-figure', region: 'info', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media', "title":"课程总结图","block_key":"lesson_info_figure"} }
-      - { id: 'main-chain', region: 'chain', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"主线回收","block_key":"main_chain","field":"text"} }
-      - { id: 'next-step-card', region: 'next', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary', "title":"后续指向","text":"4-7 将把结构编码、目标函数、约束建立和结果解释并入完整工程设计闭环。"} }
-    content_blocks:
-      summary_list:
-        bullets:
-          - '场景迁移会同时改写对象、任务和筛选线。'
-          - '固定结构迁移的价值在于把结构边界暴露出来。'
-          - '驱逐舰专用代价函数改写的是比较对象，而不只是权重。'
-          - '统一编码让结构选择和参数搜索进入同一判断框架。'
-          - '四类方案比较把目标是否对题与结构是否够用拆成独立判断。'
-      main_chain:
-        text: '任务重排 -> 固定结构失配 -> 目标重排 -> 结构编码入口 -> 四类方案比较 -> 边界判断'
-      lesson_info_figure:
-        runtime_media: '/course-runtime/lessons/4-6/media/4-6-info.png'
-    evidence_sequence: ['五条总结', '本讲信息图', '主线链条', '4-7 去向卡']
-    interaction_spec: { interaction_kind: 'none', student_task: '阅读总结并进入下一课。' }
-    teacher_controls: { release_activity: 'not_applicable', open_browse: 'not_applicable', teacher_step_reveal: 'not_applicable', reveal_reference_answer: 'not_applicable' }
-    student_access: { default_visibility: 'visible', release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: false, can_submit_without_browse: false }
-    teacher_insight_spec: { widgets: ['view_count'] }
-    telemetry_spec: { summary_fields: ['viewed', 'timeOnStep'], misconception_tags: [] }
-    ai_context_spec: { page_goal: '收束本课并移交 4-7。' }
-    preview_contract: { demo_path: '/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-11' }
-    acceptance_checks: ['总结页必须补充运行态信息图。', '总结页只负责收束与移交，不再引入新判断。']
+{
+  "contract_version": 2,
+  "lesson_id": "4-6",
+  "course_title": "4-6：场景迁移与方案比较：固定结构优化边界与结构编码入口",
+  "course_route_segment": "unit-4-6-fixed-structure-boundary-structural-encoding",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo"
+  },
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
+  "telemetry_strategy": "lightweight_high_value",
+  "teacher_insight_strategy": "step_level_aggregation_only",
+  "required_step_fields": [
+    "layout",
+    "stage_layout",
+    "modules",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "id": "step-01",
+      "title": "场景迁移：为何不能只说再调参数",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "课程情境导入矢量图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "lim",
+                  "header": "① 当固定结构参数调到极限仍无解：不是算法不行，是结构受限！",
+                  "tone": "unstable",
+                  "nodes": [
+                    {
+                      "label": "纯 P 无可行解",
+                      "sub": "缺阻尼"
+                    },
+                    {
+                      "label": "PI 仍慢冲",
+                      "sub": "缺中频相角"
+                    },
+                    {
+                      "label": "结构升级!",
+                      "sub": "换 PID/超前滞后",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "enc",
+                  "header": "② 结构编码视角：把“选结构 + 调参数”纳入统一离散-连续决策空间",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "结构位编码",
+                      "sub": "P/PI/Lead/PID"
+                    },
+                    {
+                      "label": "连续参数 θ",
+                      "sub": "各结构可行域"
+                    },
+                    {
+                      "label": "跨场景比选",
+                      "sub": "按复杂-性能比拍板",
+                      "tone": "violet"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "核心追问",
+          "payload": {
+            "headline": "从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”",
+            "subtext": "认清固定控制器结构的性能天花板：学会通过不可行边界诊断何时必须跨结构升级，建立结构编码与跨场景迁移能力。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心机理",
+                "text": "从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程判据",
+                "text": "用表 1、旧解回收和新证据钉住“问题写法失效”的入口。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "先浏览左侧动态图解，建立对《4-6：场景迁移与方案比较：固定结构优化边界与…》的直观物理印象。"
+        },
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”"
+        },
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数” 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用表 1、旧解回收和新证据钉住“问题写法失效”的入口。",
+        "allowed_scope": [
+          "从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-01"
+      },
+      "acceptance_checks": [
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "4-6-intro-video.mp4",
+        "caption": "认清固定控制器结构的性能天花板：学会通过不可行边界诊断何时必须跨结构升级，建立…"
+      },
+      "subtitle": "从客船迁移到高机动驱逐舰，剖析固定结构失配的根源"
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "本次课程目标：完成结构迁移判断",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-02-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "本讲演进路线图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "诊断",
+                  "name": "识别结构天花板",
+                  "sub": "可行域为空",
+                  "group": 0,
+                  "tone": "unstable"
+                },
+                {
+                  "title": "升级",
+                  "name": "结构阶梯演进",
+                  "sub": "P→PI→Lead→PID",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "编码",
+                  "name": "结构+参数编码",
+                  "sub": "统一表达空间",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "title": "迁移",
+                  "name": "跨对象场景比选",
+                  "sub": "复杂换收益",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "title": "拍板",
+                  "name": "奥卡姆简洁原则",
+                  "sub": "够用且最稳健",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "先查结构瓶颈",
+                  "desc": "调参无解先问是不是自由度不够",
+                  "group": 0,
+                  "tone": "unstable"
+                },
+                {
+                  "label": "再看结构编码",
+                  "desc": "离散拓扑选择 × 连续参数寻优",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "label": "拒绝过度复杂",
+                  "desc": "高阶结构必须用可验证收益买单",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "高阶工程判断力：既知道何时因参数触顶而升级结构，也知道不盲目堆叠复杂控制器",
+              "beforeLabel": "死磕单一结构不放手",
+              "afterLabel": "按边界证据理性换结构"
+            }
+          }
+        },
+        {
+          "id": "step-02-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心学习目标",
+          "payload": {
+            "summary": "认清固定控制器结构的性能天花板：学会通过不可行边界诊断何时必须跨结构升级，建立结构编码与跨场景迁移能力。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心机理",
+                "text": "本次课程目标：完成这轮迁移判断后应能做到什么"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程判据",
+                "text": "独立呈现本课布鲁姆能力目标。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "核心机理：本次课程目标：完成这轮迁移判断后应能做到什么"
+        },
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "工程判据：独立呈现本课布鲁姆能力目标。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "本次课程目标：完成这轮迁移判断后应能做到什么",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "本次课程目标：完成这轮迁移判断后应能做到什么"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "独立呈现本课布鲁姆能力目标。",
+        "allowed_scope": [
+          "本次课程目标：完成这轮迁移判断后应能做到什么"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-roadmap",
+        "step-02-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "掌握场景重排、代价重写与五类控制器结构的统一编码"
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "迁移任务重排：客船与驱逐舰之异",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-03-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《迁移场景任务重排：客船与驱逐舰到底换了什么》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-03-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "迁移场景任务重排：客船与驱逐舰到底换了什么",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《迁移场景任务重排：客船与驱逐舰到底换了什么》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "迁移场景任务重排：客船与驱逐舰到底换了什么",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "迁移场景任务重排：客船与驱逐舰到底换了什么"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《迁移场景任务重排：客船与驱逐舰到底换了什么》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "pre-4-6-q1",
+            "prompt": "在纯比例结构上遍历全部正增益 $K$ 均无法同时满足 $M_p\\le 10\\%$ 与 $t_s\\le 3\\text{ s}$，根本原因与正确对策是？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "单参数结构自由度不足导致可行域为空，应升级结构（如引入超前/PD）"
+              },
+              {
+                "value": "B",
+                "label": "继续缩小优化步长一定能找到纯比例解"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把对象、任务和筛选线的重排写实。",
+        "allowed_scope": [
+          "迁移场景任务重排：客船与驱逐舰到底换了什么"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-scenario",
+        "step-03-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "逐项对比两类舰船的航速、舵机带宽与机动任务优先级"
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "固定结构失配：拖尾、偏离与过载",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载…",
+                  "tone": "violet",
+                  "nodes": [
+                    {
+                      "label": "关键要点 1",
+                      "sub": "客船语言把首段收敛和总体能…",
+                      "tone": "violet"
+                    },
+                    {
+                      "label": "关键要点 2",
+                      "sub": "固定超前结构只有三项有效参…",
+                      "tone": "accent"
+                    },
+                    {
+                      "label": "关键要点 3",
+                      "sub": "当验证换成“方波跟踪 +…",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "关键要点 3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-04-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现",
+          "payload": {
+            "summary": "把三类失配信号落成可读可见的证据链。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "客船语言把首段收敛和总体能量看得比连续快速机动更重。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "固定超前结构只有三项有效参数，低频恢复、中频提速和动作边界只能互相挤占。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "当验证换成“方波跟踪 + 航迹积分”后，旧写法的缺口被持续放大。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "关键要点 1",
+          "cue": "关键要点 1：客船语言把首段收敛和总体能量看得比连续快速机动更重。"
+        },
+        {
+          "id": "b2",
+          "label": "关键要点 2",
+          "cue": "关键要点 2：固定超前结构只有三项有效参数，低频恢复、中频提速和动作边界只能互相挤占。"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：当验证换成“方波跟踪 + 航迹积分”后，旧写法的缺口被持续放大。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把三类失配信号落成可读可见的证据链。",
+        "allowed_scope": [
+          "固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-svg",
+        "step-04-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "诊断沿用旧结构后为何拖尾、航迹偏离与舵机过载同现"
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "驱逐舰专用代价：为何必须重写",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "突破纯 P 天花板：切换超前校正拓展可行域",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "突破纯 P 天花板：切换超前校正拓展可行域",
+            "initialParams": {
+              "gain": 3.5,
+              "tau": 0.6,
+              "alpha": 0.2
+            },
+            "controllerKind": "lead"
+          }
+        },
+        {
+          "id": "step-05-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "感受把纯 P 升级为超前校正后，原本不可达的“快且小超调”区域如何瞬间打开！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心机理",
+                "text": "驱逐舰专用代价函数：为什么比较对象必须重写"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程判据",
+                "text": "把五项比较对象写成清楚的职责表。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plotState": {
+            "gain": 3.5,
+            "tau": 0.6,
+            "alpha": 0.2
+          },
+          "cue": "感受把纯 P 升级为超前校正后，原本不可达的“快且小超调”区域如何瞬间打开！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《突破纯 P 天花板：切换超前校正拓展可行域》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "驱逐舰专用代价函数：为什么比较对象必须重写",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "驱逐舰专用代价函数：为什么比较对象必须重写"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "感受把纯 P 升级为超前校正后，原本不可达的“快且小超调”区域如何瞬间打开！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把五项比较对象写成清楚的职责表。",
+        "allowed_scope": [
+          "驱逐舰专用代价函数：为什么比较对象必须重写"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-lab",
+        "step-05-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "依据高机动任务重设目标项与硬约束，建立正确比较基准"
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "何时把结构选择正式抬成问题本身",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "何时把结构选择正式抬成问题本身",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：何时把结构选择正式抬成问题本身",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "关键要点 1",
+                      "sub": "固定结构已无法同时解释速度…",
+                      "tone": "amber"
+                    },
+                    {
+                      "label": "关键要点 2",
+                      "sub": "同一组参数同时承担低频、中…",
+                      "tone": "stable"
+                    },
+                    {
+                      "label": "关键要点 3",
+                      "sub": "继续调参只会在同一小块可用…",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "关键要点 3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-06-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "何时把结构选择正式抬成问题本身",
+          "payload": {
+            "summary": "把结构搜索引入条件钉成显性判断链。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "固定结构已无法同时解释速度收益、动作边界和稳健性余量。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "同一组参数同时承担低频、中频和高频职责。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "继续调参只会在同一小块可用域里交换代价。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "关键要点 1",
+          "cue": "关键要点 1：固定结构已无法同时解释速度收益、动作边界和稳健性余量。"
+        },
+        {
+          "id": "b2",
+          "label": "关键要点 2",
+          "cue": "关键要点 2：同一组参数同时承担低频、中频和高频职责。"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：继续调参只会在同一小块可用域里交换代价。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《何时把结构选择正式抬成问题本身》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "何时把结构选择正式抬成问题本身",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "何时把结构选择正式抬成问题本身"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把结构搜索引入条件钉成显性判断链。",
+        "allowed_scope": [
+          "何时把结构选择正式抬成问题本身"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-svg",
+        "step-06-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "五类结构统一编码：先结构再参数",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "五类结构的统一编码：先判结构，再解释参数",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：五类结构的统一编码：先判结构，再解释参数",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "关键要点 1",
+                      "sub": "先根据 $z_0$ 判结构…",
+                      "tone": "stable"
+                    },
+                    {
+                      "label": "关键要点 2",
+                      "sub": "再列出有效槽位与忽略槽位。",
+                      "tone": "violet"
+                    },
+                    {
+                      "label": "关键要点 3",
+                      "sub": "最后把有效槽位映射回工程参…",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "关键要点 3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "五类结构的统一编码：先判结构，再解释参数",
+          "payload": {
+            "summary": "把统一编码稳定落成“结构优先”的解码链。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "先根据 $z_0$ 判结构编号。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "再列出有效槽位与忽略槽位。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "最后把有效槽位映射回工程参数。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "关键要点 1",
+          "cue": "关键要点 1：先根据 $z_0$ 判结构编号。"
+        },
+        {
+          "id": "b2",
+          "label": "关键要点 2",
+          "cue": "关键要点 2：再列出有效槽位与忽略槽位。"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：最后把有效槽位映射回工程参数。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《五类结构的统一编码：先判结构，再解释参数》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "五类结构的统一编码：先判结构，再解释参数",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "五类结构的统一编码：先判结构，再解释参数"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把统一编码稳定落成“结构优先”的解码链。",
+        "allowed_scope": [
+          "五类结构的统一编码：先判结构，再解释参数"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "用统一编码空间表达五类控制器，先判结构再解释参数"
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "四类方案矩阵：先问目标再问结构",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "多自由度 PID 结构跨场景验证台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "多自由度 PID 结构跨场景验证台",
+            "initialParams": {
+              "kp": 2.2,
+              "ki": 0.2,
+              "kd": 1.2
+            },
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              3,
+              2,
+              0
+            ],
+            "controllerKind": "pid"
+          }
+        },
+        {
+          "id": "step-08-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "在更难控的三阶对象上调校 PID，验证高自由度结构如何驯服原本极易失稳的高阶系统！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "旧目标 + 旧结构",
+                "text": "直接暴露目标错位。"
+              },
+              {
+                "id": "pt-2",
+                "title": "旧目标 + 变结构",
+                "text": "只放开结构无法弥补错误目标。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "新目标 + 旧结构 / 新目标 + 变结构：进一步暴露结构边界与重新打开的可用域。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plotState": {
+            "kp": 2.2,
+            "ki": 0.2,
+            "kd": 1.2
+          },
+          "cue": "在更难控的三阶对象上调校 PID，验证高自由度结构如何驯服原本极易失稳的高阶系统！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《多自由度 PID 结构跨场景验证台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "四类方案比较矩阵：先问目标是否对题，再问结构是否够用",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "四类方案比较矩阵：先问目标是否对题，再问结构是否够用"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "在更难控的三阶对象上调校 PID，验证高自由度结构如何驯服原本极易失稳的高阶系统！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把目标错位和结构边界拆成两道判断。",
+        "allowed_scope": [
+          "四类方案比较矩阵：先问目标是否对题，再问结构是否够用"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-lab",
+        "step-08-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "横向对比四类候选方案，确认目标对题且结构能力够用"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "结构搜索验证：低代价≠自动交付",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：结构搜索证据与专项验证：总代价更低为什么仍不自动等…",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "关键要点 1",
+                      "sub": "收敛图只说明搜索会把结果推…",
+                      "tone": "accent"
+                    },
+                    {
+                      "label": "关键要点 2",
+                      "sub": "组合结构候选虽然总代价更低…",
+                      "tone": "amber"
+                    },
+                    {
+                      "label": "关键要点 3",
+                      "sub": "只要筛选线没有写成真正硬约…",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "关键要点 3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-09-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付",
+          "payload": {
+            "summary": "把专项验证的真正结论固定为边界判断。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "收敛图只说明搜索会把结果推向哪一类结构家族。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "组合结构候选虽然总代价更低，但前馈与测速反馈最终收缩成零增益。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "只要筛选线没有写成真正硬约束，优化器就会继续沿总代价允许的方向下降。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "关键要点 1",
+          "cue": "关键要点 1：收敛图只说明搜索会把结果推向哪一类结构家族。"
+        },
+        {
+          "id": "b2",
+          "label": "关键要点 2",
+          "cue": "关键要点 2：组合结构候选虽然总代价更低，但前馈与测速反馈最终收缩成零增益。"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：只要筛选线没有写成真正硬约束，优化器就会继续沿总代价允许的方向下降。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把专项验证的真正结论固定为边界判断。",
+        "allowed_scope": [
+          "结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-svg",
+        "step-09-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "结合专项边界验证说明总代价更低仍须通过全工况核验"
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "当堂后测：迁移判断与统一编码",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《后测：目标错位、结构边界与统一编码是否已经连成链》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-10-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：目标错位、结构边界与统一编码是否已经连成链",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：目标错位、结构边界与统一编码是否已经连成链》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "后测：目标错位、结构边界与统一编码是否已经连成链",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "后测：目标错位、结构边界与统一编码是否已经连成链"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《后测：目标错位、结构边界与统一编码是否已经连成链》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "post-4-6-q1",
+            "prompt": "两种控制器结构都完全满足任务书的全部硬约束，其中简单结构鲁棒裕度相近、仅稳态快 0.1s 弱于高阶结构，工程上通常应？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "优先选择结构更简洁、易维护、参数敏感度低的方案（工程简洁原则）"
+              },
+              {
+                "value": "B",
+                "label": "阶次越高越先进，无条件选最复杂结构"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检查学生是否已把目标、结构与编码连成链。",
+        "allowed_scope": [
+          "后测：目标错位、结构边界与统一编码是否已经连成链"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-scenario",
+        "step-10-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "检验目标错位识别、结构边界与统一编码是否连成闭环"
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "总结：从任务重排到结构编码链",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "全课原生矢量知识总览",
+          "payload": {
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "结构边界",
+              "hubBottom": "编码迁移",
+              "quadrants": [
+                {
+                  "title": "① 固定结构天花板",
+                  "formula": "可行域 ∅ ⇒ 自由度不足",
+                  "desc": "再强的数值优化器也无法在错误结构里变出可行解",
+                  "tone": "unstable"
+                },
+                {
+                  "title": "② 结构升级阶梯",
+                  "formula": "P → PI/滞后 → 超前 → PID/2-DOF",
+                  "desc": "每增加一个零点或积分器都对应明确的频段物理能力",
+                  "tone": "accent"
+                },
+                {
+                  "title": "③ 混合编码视角",
+                  "formula": "决策变量 = (结构码 s, 参数向量 θ)",
+                  "desc": "把选型与整定抽象为统一混合优化框架",
+                  "tone": "violet"
+                },
+                {
+                  "title": "④ 工程简洁性原则",
+                  "formula": "同等合规下优先低阶可解释结构",
+                  "desc": "复杂度上升必须以显著裕度或抗扰收益为证据",
+                  "tone": "stable"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-11-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 4-7《高保真辨识、设计验证与扰动边界》：进入驱逐舰高保真综合验收闭环！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心机理",
+                "text": "总结：从任务重排到结构编码入口的完整判断链"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程判据",
+                "text": "收束本课并移交 4-7。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 4-7《高保真辨识、设计验证与扰动边界》：进入驱逐舰高保真综合验收闭环！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "总结：从任务重排到结构编码入口的完整判断链",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "总结：从任务重排到结构编码入口的完整判断链"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "收束本课并移交 4-7。",
+        "allowed_scope": [
+          "总结：从任务重排到结构编码入口的完整判断链"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-infograph",
+        "step-11-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "收束跨场景迁移设计方法论，衔接下一讲全流程综合对比"
+    }
+  }
+}

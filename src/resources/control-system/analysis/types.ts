@@ -89,6 +89,8 @@ export interface ControlAnalysisRequest {
   structures: StructureSpec[];
   outputs: AnalysisOutputKind[];
   responseType?: 'step' | 'impulse' | 'ramp';
+  feedbackMode?: 'unity_feedback' | 'open_loop';
+  includeTeachingAnnotations?: boolean;
   timeRange: TimeRangeConfig;
   frequencyRange: FrequencyRangeConfig;
   frequencyProbesRadPerSec?: number[];
@@ -366,6 +368,24 @@ export interface RootLocusData {
   feasibleRegion?: FeasibleRegionConfig;
 }
 
+export interface TeachingTimeAnnotations {
+  firstCrossingRiseTimeSec: number | null;
+  anchor632TimeSec: number | null;
+  anchor632Value: number | null;
+  toleranceBandRatio: number;
+  toleranceUpper: number;
+  toleranceLower: number;
+  closedLoopPoles: ComplexPoint[];
+  dominantSigma: number | null;
+  dominantNaturalFreq: number | null;
+  dominantDampedFreq: number | null;
+  dominantDampingRatio: number | null;
+  asymptoticallyStable: boolean;
+  envelopeUpper: CurvePoint[];
+  envelopeLower: CurvePoint[];
+  feasibleRegionSatisfied?: boolean;
+}
+
 export interface ControlAnalysisResult {
   metrics: ControlMetrics;
   stepResponse: StepResponseData;
@@ -374,6 +394,7 @@ export interface ControlAnalysisResult {
   frequencyReadings?: FrequencyResponseReading[];
   nyquist: NyquistData;
   rootLocus: RootLocusData;
+  teachingAnnotations?: TeachingTimeAnnotations;
   isFallback?: boolean;
   fallbackMessage?: string;
   source?: 'fallback' | 'runtime';

@@ -1,531 +1,3198 @@
-contract_version: '2.2'
-lesson_id: '4-3'
-course_title: '4-3：经典复合控制的初始方案落地'
-course_route_segment: 'unit-4-3-initial-scheme-practice-first-validation'
-preview_mode:
-  default_entry: 'student_demo'
-  student_demo_base_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo'
-media_policy:
-  runtime_only: true
-  runtime_export_required: true
-  runtime_media_base: '/course-runtime/lessons/4-3/media'
-telemetry_strategy: 'lightweight_high_value'
-teacher_insight_strategy: 'step_level_aggregation_only'
-required_step_fields: ['layout', 'modules', 'content_blocks', 'evidence_sequence', 'interaction_spec', 'teacher_controls', 'student_access', 'teacher_insight_spec', 'telemetry_spec', 'ai_context_spec', 'preview_contract', 'acceptance_checks']
-x_controls:
-  visible_access: &visible_access { default_visibility: 'visible', activity_visibility: 'hidden', release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: false }
-  released_access: &released_access { default_visibility: 'visible', activity_visibility: 'hidden', release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: true }
-  reveal_access: &reveal_access { default_visibility: 'visible', activity_visibility: 'hidden', release_required: false, browse_required: true, can_view_problem_statement: true, can_view_derivation_steps: false, can_submit_without_browse: false }
-  no_controls: &no_controls { release_activity: 'not_applicable', open_browse: 'not_applicable', teacher_step_reveal: 'not_applicable', reveal_reference_answer: 'not_applicable' }
-  quiz_controls: &quiz_controls { release_activity: 'teacher_toggle', open_browse: 'page_load_open', teacher_step_reveal: 'not_applicable', reveal_reference_answer: 'teacher_toggle' }
-  reveal_controls: &reveal_controls { release_activity: 'not_applicable', open_browse: 'teacher_toggle', teacher_step_reveal: 'teacher_direct', reveal_reference_answer: 'teacher_toggle' }
-  figure_controls: &figure_controls { release_activity: 'teacher_toggle', open_browse: 'page_load_open', teacher_step_reveal: 'not_applicable', reveal_reference_answer: 'teacher_toggle' }
-  static_insight: &static_insight { widgets: ['view_count', 'sync_status'], aggregation: 'step_level' }
-  activity_insight: &activity_insight { widgets: ['submission_rate', 'answer_distribution', 'error_bucket_distribution'], aggregation: 'step_level' }
-  figure_insight: &figure_insight { widgets: ['parameter_distribution', 'observation_keywords', 'submission_rate'], aggregation: 'step_level' }
-
-steps:
-  step-01:
-    title: '单结构候选走向工程复合方案'
-    layout: { template: 'cover_problem_slide', regions: [{ id: 'media', width: 'full', order: 1 }, { id: 'lead', width: 'full', order: 2 }] }
-    modules:
-      - { id: 'cover-comic', title: '工程复合方案导入漫画', region: 'media', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media',  src: '/course-runtime/lessons/4-3/media/4-3-cover-comic.png', alt: '从单结构候选走向可运行复合控制方案' } }
-      - { id: 'opening-problem', title: '可运行方案问题', region: 'lead', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  block_key: 'problem' } }
-    content_blocks:
-      problem: { type: 'plain_text', body: '单结构候选已经能改善一部分指标，但执行器限制、可测扰动、参考突变和积分饱和会让方案仍然不能直接运行。本课把候选结构推进为可运行的经典复合控制初始方案。' }
-    evidence_sequence: ['导入漫画', '工程缺口句', '本课主问题']
-    interaction_spec: { interaction_kind: 'none', student_task: '阅读导入场景。', activity_cards: [] }
-    teacher_controls: *no_controls
-    student_access: *visible_access
-    teacher_insight_spec: *static_insight
-    telemetry_spec: { summary_fields: ['viewed', 'timeOnStep'], misconception_tags: [] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '把 4-3 固定为从单结构候选进入工程复合方案。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-01', must_match_student_page: true }
-    acceptance_checks: ['导入漫画常显。', '页面提出可运行复合控制方案问题。']
-
-  step-02:
-    title: '本次课程目标'
-    layout: { template: 'goal_card_board', regions: [{ id: 'goals', width: 'full', order: 1 }] }
-    modules:
-      - { id: 'course-goals', title: '本次课程目标', region: 'goals', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'goal-card-row', presentation: 'row', semanticRole: 'goal',  block_key: 'goals' } }
-    content_blocks:
-      goals:
-        type: 'list'
-        items: ['区分狭义复合控制与广义复合控制。', '写出参考前馈和扰动前馈的基本表达。', '解释 Bode 主环路分析在复合控制中的适用边界。', '形成反馈主结构、前馈通道和实现保护组成的初始方案。', '用首轮验证记录说明收益、代价和下一轮优先项。']
-    evidence_sequence: ['课程目标', '后测对应提示']
-    interaction_spec: { interaction_kind: 'none', student_task: '阅读课程目标。', activity_cards: [] }
-    teacher_controls: *no_controls
-    student_access: *visible_access
-    teacher_insight_spec: *static_insight
-    telemetry_spec: { summary_fields: ['viewed', 'timeOnStep'], misconception_tags: [] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '目标只描述本次课程能力。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-02', must_match_student_page: true }
-    acceptance_checks: ['目标使用能力动词。', '不出现单元边界管理口吻。']
-
-  step-03:
-    title: '前置基础读图与信号判断'
-    layout: { template: 'pretest_quiz_board', regions: [{ id: 'intro', width: 'full', order: 1 }, { id: 'activity', width: 'full', order: 2 }] }
-    modules:
-      - { id: 'pretest-intro', title: '前测说明', region: 'intro', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  text: '前测只检查进入本课所需的反馈、扰动通道和约束读图基础。' } }
-      - { id: 'pretest-quiz', title: '前置基础题组', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'quiz-group', presentation: 'single', interactionKind: 'quiz',  activity_card_ids: ['q-loop', 'q-disturbance', 'q-time', 'q-order'] } }
-    content_blocks:
-      intro: { type: 'plain_text', body: '本页不考察本课新概念。' }
-    evidence_sequence: ['前测说明', '客观题组']
-    interaction_spec:
-      interaction_kind: 'quiz_group'
-      student_task: '完成四道前置基础题。'
-      activity_cards:
-        - { id: 'q-loop', prompt: '$L(s)=C(s)G(s)$ 主要表示哪条分析主环路？', response_kind: 'choice.single', options: ['反馈主环路', '扰动前馈通道', '执行器限幅环节'], reference_answer: '反馈主环路。', submit_scope: 'per_card', layout_span: 'half' }
-        - { id: 'q-disturbance', prompt: '扰动加入点不同会改变扰动到输出通道。', response_kind: 'choice.binary', options: ['正确', '错误'], reference_answer: '正确。', submit_scope: 'per_card', layout_span: 'half' }
-        - { id: 'q-time', prompt: '哪些量可从时域响应直接读取？', response_kind: 'choice.multi', options: ['调节时间', '超调量', '舵角峰值', '开环相角裕度'], reference_answer: '调节时间、超调量、舵角峰值。', submit_scope: 'per_card', layout_span: 'half' }
-        - { id: 'q-order', prompt: '读复合方案时的合理顺序是对象通道、控制律、验证指标。', response_kind: 'choice.binary', options: ['正确', '错误'], reference_answer: '正确。', submit_scope: 'per_card', layout_span: 'half' }
-    teacher_controls: *quiz_controls
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'attemptCount', 'resultState'], misconception_tags: ['loop_channel_confusion', 'disturbance_path_confusion'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '检查前置读图能力。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-03', must_match_student_page: true }
-    acceptance_checks: ['前测均为客观题。', '不考本课前馈推导结论。']
-
-  step-04:
-    title: '单结构候选留下的设计缺口'
-    layout: { template: 'candidate_gap_board', regions: [{ id: 'table', width: 'full', order: 1 }, { id: 'summary', width: 'full', order: 2 }, { id: 'activity', width: 'full', order: 3 }] }
-    modules:
-      - { id: 'candidate-gap-table', title: '单结构候选留下的设计缺口', region: 'table', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single',  block_key: 'table' } }
-      - { id: 'engineering-gap', title: '复合控制入口', region: 'summary', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  block_key: 'gap' } }
-      - { id: 'candidate-gap-activity', title: '设计缺口判断', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'quiz-group', presentation: 'single', interactionKind: 'quiz',  activity_card_ids: ['main-start', 'gap-select'] } }
-    content_blocks:
-      table: { type: 'native_table', columns: ['候选结构', '已经改善的方面', '暴露出的缺口', '进入 4-3 后的动作'], rows: [['滞后', '低频灵敏度略有改善', '相角裕度下降，超调和调节时间变差', '不再把低频补偿单独推强'], ['PI', '具备消除静差的能力', '响应过慢，扰动峰值没有改善', '积分只作为基本结构的一部分进入工程实现'], ['超前', '超调和调节时间明显改善', '控制量增大，低频抗扰仍需复核', '可作为反馈主结构的起点'], ['超前-滞后', '动态指标较优，兼顾一定低频补偿', '参数之间互相牵动', '可作为基本串联结构，但需要额外通道'], ['前馈', '可提前补偿参考或可测扰动', '不改变反馈闭环稳定性，依赖模型与测量', '与反馈主结构复合使用']] }
-      gap: { type: 'plain_text', body: '继续重复选结构没有足够增量。要处理参考规划、可测扰动、执行器限制、噪声和积分饱和。' }
-    evidence_sequence: ['候选缺口表', '工程场景问题', '设计缺口判断']
-    interaction_spec:
-      interaction_kind: 'quiz_group'
-      student_task: '判断反馈主结构起点和需要复合处理的问题。'
-      activity_cards:
-        - { id: 'main-start', prompt: '哪类候选最适合作为本案例反馈主结构起点？', response_kind: 'choice.single', options: ['滞后', '超前或超前-滞后', '单独前馈'], reference_answer: '超前或超前-滞后。', submit_scope: 'per_card', layout_span: 'half' }
-        - { id: 'gap-select', prompt: '哪些问题需要复合控制或工程保护？', response_kind: 'choice.multi', options: ['可测扰动补偿', '参考突变', '执行器限幅和斜率限制', '积分饱和'], reference_answer: '四项都需要。', submit_scope: 'per_card', layout_span: 'half' }
-    teacher_controls: *quiz_controls
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'resultState'], misconception_tags: ['repeat_single_structure', 'ignore_actuator_boundary'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '从单结构候选缺口进入复合控制。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-04', must_match_student_page: true }
-    acceptance_checks: ['表 1 先于作答。', '候选收益和缺口完整可见。']
-
-  step-05:
-    title: '狭义复合控制与广义复合控制边界'
-    layout: { template: 'classification_table_board', regions: [{ id: 'table', width: 'full', order: 1 }, { id: 'scope', width: 'full', order: 2 }, { id: 'activity', width: 'full', order: 3 }] }
-    modules:
-      - { id: 'compound-boundary-table', title: '两种复合控制口径', region: 'table', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single',  block_key: 'table' } }
-      - { id: 'lesson-scope', title: '本讲处理范围', region: 'scope', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  block_key: 'scope' } }
-      - { id: 'compound-classify', title: '复合控制分类', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'card-sort', presentation: 'single', interactionKind: 'card-sort', responseKind: 'ordering.sequence',  activity_card_ids: ['classify'] } }
-    content_blocks:
-      table: { type: 'native_table', columns: ['口径', '核心含义', '本讲的用法'], rows: [['狭义复合控制', '开环前馈与闭环反馈并用', '重点讨论反馈主结构与参考/扰动前馈组合'], ['广义复合控制', '引入额外信息通道、局部回路、模型补偿或工程保护', '只取微分滤波、给定滤波、抗饱和、限幅和斜率限制']] }
-      scope: { type: 'plain_text', body: '串级控制、解耦控制、Smith 预估、扰动观测器和 MPC 不在本课展开。' }
-    evidence_sequence: ['概念表', '本讲范围', '分类题']
-    interaction_spec:
-      interaction_kind: 'card_sort'
-      student_task: '把结构放入狭义复合、实现层复合或复杂工程控制结构。'
-      activity_cards:
-        - { id: 'classify', prompt: '分类：扰动前馈、给定滤波、抗积分饱和、串级控制、MPC。', response_kind: 'ordering.sequence', options: ['狭义复合控制', '实现层复合', '复杂工程控制结构'], reference_answer: '扰动前馈属于狭义复合；给定滤波和抗积分饱和属于实现层复合；串级控制和 MPC 属于复杂工程控制结构。', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: *quiz_controls
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'sortResult'], misconception_tags: ['scope_overexpand'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '固定本课复合控制范围。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-05', must_match_student_page: true }
-    acceptance_checks: ['两种口径完整可见。', '复杂结构明确标记为暂不展开。']
-
-  step-06:
-    title: '反馈主结构与复合控制总表达'
-    layout: { template: 'formula_reveal_figure_board', regions: [{ id: 'problem', width: 'full', order: 1 }, { id: 'reveal', width: 'full', order: 2 }, { id: 'media', width: 'full', order: 3 }] }
-    modules:
-      - { id: 'feedback-problem', title: '反馈主结构起点', region: 'problem', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  block_key: 'problem' } }
-      - { id: 'compound-formula-reveal', title: '复合控制总表达显影', region: 'reveal', kind: 'content.reveal', must_be_visible: true, payload: { legacyKind: 'step-reveal-chain', presentation: 'single', interactionKind: 'progressive-reveal',  block_key: 'reveal_layers' } }
-      - { id: 'compound-structure', title: '经典复合控制基本结构', region: 'media', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media',  src: '/course-runtime/lessons/4-3/media/4-3-classic-compound-control-structure.png', block_key: 'figure_reading' } }
-    content_blocks:
-      problem: { type: 'plain_text', body: '基本串联结构先作为反馈主结构，前馈、滤波和限幅在此基础上加入。' }
-      reveal_layers:
-        - { title: '反馈主结构', body: '$u_f=C(s)(r-y)$，反馈负责稳定性、鲁棒性和残余误差修正。' }
-        - { title: '开环主环路', body: '$L(s)=C(s)G(s)$，用于分析反馈通道裕度。' }
-        - { title: '复合控制律', body: '$u=\\operatorname{sat}(C(s)(r_f-y)+F_r(s)r+F_d(s)d)$。' }
-      figure_reading: { type: 'plain_text', body: '先看参考滤波与参考前馈，再看扰动前馈，最后看反馈主结构与执行器限幅。' }
-    evidence_sequence: ['反馈主结构说明', '公式显影', '符号关系', '结构图']
-    interaction_spec: { interaction_kind: 'step_reveal', student_task: '跟随教师逐层查看复合控制总表达。', step_reveal_policy: { default_state: 'collapsed', teacher_step_reveal: true, open_browse_required: true }, activity_cards: [] }
-    teacher_controls: *reveal_controls
-    student_access: *reveal_access
-    teacher_insight_spec: *static_insight
-    telemetry_spec: { summary_fields: ['revealProgress', 'timeOnStep'], misconception_tags: ['long_controller_only'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '复合控制不是简单把 C(s) 写长。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-06', must_match_student_page: true }
-    acceptance_checks: ['公式先于结构图。', '显影链不少于三层。']
-
-  step-07:
-    title: '扰动前馈与反馈的分工关系'
-    layout: { template: 'feedforward_derivation_board', regions: [{ id: 'problem', width: 'full', order: 1 }, { id: 'reveal', width: 'full', order: 2 }, { id: 'media', width: 'full', order: 3 }, { id: 'activity', width: 'full', order: 4 }] }
-    modules:
-      - { id: 'disturbance-problem', title: '扰动前馈题面', region: 'problem', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  block_key: 'problem' } }
-      - { id: 'disturbance-reveal', title: '扰动前馈抵消条件', region: 'reveal', kind: 'content.reveal', must_be_visible: true, payload: { legacyKind: 'step-reveal-chain', presentation: 'single', interactionKind: 'progressive-reveal',  block_key: 'reveal_layers' } }
-      - { id: 'disturbance-structure', title: '扰动前馈复合结构', region: 'media', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media',  src: '/course-runtime/lessons/4-3/media/4-3-disturbance-feedforward-structure.png', block_key: 'figure_reading' } }
-      - { id: 'disturbance-role', title: '反馈保底判断', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'activity-card', presentation: 'single',  activity_card_ids: ['disturbance-role-card'] } }
-    content_blocks:
-      problem: { type: 'plain_text', body: '输出由控制输入和可测扰动共同决定，前馈提前补偿扰动，反馈保留稳定和残余修正职责。' }
-      reveal_layers:
-        - { title: '对象方程', body: '$y=G_u(s)u+G_d(s)d$。' }
-        - { title: '加入扰动前馈', body: '$u=C(s)(r-y)+F_d(s)d$。' }
-        - { title: '扰动通道', body: '$y/d=(G_uF_d+G_d)/(1+G_uC)$。' }
-        - { title: '理想前馈', body: '$F_d^\\ast(s)=-G_d(s)/G_u(s)$。' }
-      figure_reading: { type: 'plain_text', body: '扰动前馈在误差出现前给出补偿；反馈仍处理模型误差和未测扰动。' }
-    evidence_sequence: ['对象方程', '前馈控制律', '扰动通道', '理想前馈', '结构图', '判断卡']
-    interaction_spec:
-      interaction_kind: 'activity_card_set'
-      student_task: '判断扰动前馈加入后反馈仍承担哪些任务。'
-      step_reveal_policy: { default_state: 'collapsed', teacher_step_reveal: true, open_browse_required: true }
-      activity_cards:
-        - { id: 'disturbance-role-card', prompt: '扰动前馈加入后，反馈环节仍负责哪些任务？', response_kind: 'choice.multi', options: ['稳定闭环', '鲁棒修正', '残余误差修正', '完全替代前馈'], reference_answer: '稳定闭环、鲁棒修正和残余误差修正。', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: { release_activity: 'teacher_toggle', open_browse: 'teacher_toggle', teacher_step_reveal: 'teacher_direct', reveal_reference_answer: 'teacher_toggle' }
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['revealProgress', 'cardSubmitted'], misconception_tags: ['feedforward_replaces_feedback'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '扰动前馈提前补偿但不替代反馈。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-07', must_match_student_page: true }
-    acceptance_checks: ['题面常显。', '公式显影完整。', '作答区默认隐藏。']
-
-  step-08:
-    title: '参考前馈与给定通道塑形'
-    layout: { template: 'reference_feedforward_derivation_board', regions: [{ id: 'problem', width: 'full', order: 1 }, { id: 'reveal', width: 'full', order: 2 }, { id: 'media', width: 'full', order: 3 }, { id: 'activity', width: 'full', order: 4 }] }
-    modules:
-      - { id: 'reference-problem', title: '参考前馈题面', region: 'problem', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  block_key: 'problem' } }
-      - { id: 'reference-reveal', title: '参考前馈推导链', region: 'reveal', kind: 'content.reveal', must_be_visible: true, payload: { legacyKind: 'step-reveal-chain', presentation: 'single', interactionKind: 'progressive-reveal',  block_key: 'reveal_layers' } }
-      - { id: 'reference-structure', title: '参考前馈复合结构', region: 'media', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media',  src: '/course-runtime/lessons/4-3/media/4-3-reference-feedforward-structure.png', block_key: 'figure_reading' } }
-      - { id: 'inverse-risk-card', title: '逆模型风险判断', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'activity-card', presentation: 'single',  activity_card_ids: ['inverse-risk'] } }
-    content_blocks:
-      problem: { type: 'plain_text', body: '参考轨迹已知时，参考前馈在反馈之外提前给出操纵趋势，但完美逆模型需要低通修正。' }
-      reveal_layers:
-        - { title: '参考前馈控制律', body: '$u=C(s)(r-y)+F_r(s)r$。' }
-        - { title: '参考到输出关系', body: '$y/r=G_u(s)(C(s)+F_r(s))/(1+G_u(s)C(s))$。' }
-        - { title: '逆模型近似', body: '$F_r(s)\\approx G_u^{-1}(s)$。' }
-        - { title: '低通修正', body: '$F_r(s)=Q(s)G_u^{-1}(s)$，$Q(s)$ 限制高频和控制峰值。' }
-      figure_reading: { type: 'plain_text', body: '参考前馈处理参考变化阶段的滞后，不改变反馈主环路裕度。' }
-    evidence_sequence: ['参考前馈控制律', '参考到输出关系', '逆模型近似', '低通修正', '结构图', '判断卡']
-    interaction_spec:
-      interaction_kind: 'activity_card_set'
-      student_task: '判断完美逆模型的工程风险。'
-      step_reveal_policy: { default_state: 'collapsed', teacher_step_reveal: true, open_browse_required: true }
-      activity_cards:
-        - { id: 'inverse-risk', prompt: '完美逆模型在工程实现中可能带来哪些风险？', response_kind: 'choice.multi', options: ['非最小相位零点', '纯滞后', '高频噪声放大', '执行器限制'], reference_answer: '四项都可能使完美逆模型不可实现或过于激进。', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: { release_activity: 'teacher_toggle', open_browse: 'teacher_toggle', teacher_step_reveal: 'teacher_direct', reveal_reference_answer: 'teacher_toggle' }
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['revealProgress', 'cardSubmitted'], misconception_tags: ['inverse_model_overclaim'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '参考前馈提前处理参考变化，低通限制逆模型风险。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-08', must_match_student_page: true }
-    acceptance_checks: ['低通修正公式必须出现。', '结构图位于公式链之后。']
-
-  step-09:
-    title: 'Bode 主环路分析的适用边界'
-    layout: { template: 'bode_boundary_table_board', regions: [{ id: 'intro', width: 'full', order: 1 }, { id: 'table', width: 'full', order: 2 }, { id: 'activity', width: 'full', order: 3 }] }
-    modules:
-      - { id: 'bode-boundary-intro', title: '主环路分析边界', region: 'intro', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  block_key: 'intro' } }
-      - { id: 'bode-boundary-table', title: '单一 Bode 分析难以覆盖的内容', region: 'table', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single',  block_key: 'table' } }
-      - { id: 'validation-evidence-card', title: '首轮验证证据选择', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'activity-card', presentation: 'single',  activity_card_ids: ['validation-evidence'] } }
-    content_blocks:
-      intro: { type: 'plain_text', body: '$L(s)=C(s)G(s)$ 仍服务反馈主环路，但不能单独覆盖前馈抵消、限幅、斜率限制和积分饱和。' }
-      table: { type: 'native_table', columns: ['新增结构', 'Bode 主环路能说明什么', '还需要额外检查什么'], rows: [['扰动前馈', '反馈环路稳定性和裕度', '$G_uF_d+G_d$ 是否抵消'], ['参考前馈', '反馈通道鲁棒性', '给定变化是否造成控制尖峰'], ['给定滤波', '滤波后反馈环路仍稳定', '跟踪速度和平顺性'], ['限幅与斜率限制', '线性范围内频域性能', '饱和、windup 和贴边时间'], ['微分滤波', '中频相位改善趋势', '高频噪声和量化误差']] }
-    evidence_sequence: ['主环路边界句', '表 3', '四类验证证据', '多选题']
-    interaction_spec:
-      interaction_kind: 'activity_card_set'
-      student_task: '选择复合控制首轮验证至少应同时观察的证据。'
-      activity_cards:
-        - { id: 'validation-evidence', prompt: '复合控制首轮验证至少应同时看哪些证据？', response_kind: 'choice.multi', options: ['反馈主环路裕度', '参考响应', '扰动响应', '控制量轨迹'], reference_answer: '四项都需要。', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: *quiz_controls
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'resultState'], misconception_tags: ['bode_only_validation'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '只看 Bode 主环路不足以验证复合控制方案。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-09', must_match_student_page: true }
-    acceptance_checks: ['表 3 完整可见。', '作答区不重复正文题面。']
-
-  step-10:
-    title: '微分滤波与输出微分实现'
-    layout: { template: 'formula_match_board', regions: [{ id: 'formula', width: 'full', order: 1 }, { id: 'activity', width: 'full', order: 2 }] }
-    modules:
-      - { id: 'derivative-formulas', title: '微分滤波与输出微分公式', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single',  block_key: 'formulas' } }
-      - { id: 'derivative-match', title: '实现作用配对', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'card-sort', presentation: 'single', interactionKind: 'card-sort', responseKind: 'ordering.sequence',  activity_card_ids: ['derivative-match-card'] } }
-    content_blocks:
-      formulas: { type: 'formula_set', items: ['$C_D(s)=K_pT_ds/(1+T_ds/N)$', '$u_D=-K_pT_ds/(1+T_ds/N)y$'], body: '$N$ 越大越接近理想微分，噪声风险也越高；输出微分避免给定阶跃直接进入微分通道。' }
-    evidence_sequence: ['理想微分风险', '滤波微分公式', '输出微分公式', '配对题']
-    interaction_spec:
-      interaction_kind: 'card_sort'
-      student_task: '匹配微分实现环节与其作用。'
-      activity_cards:
-        - { id: 'derivative-match-card', prompt: '将微分滤波、输出微分、理想微分与限制噪声、避免设定值冲击、高频风险匹配。', response_kind: 'ordering.sequence', options: ['限制噪声', '避免设定值冲击', '高频风险'], reference_answer: '微分滤波 -> 限制噪声；输出微分 -> 避免设定值冲击；理想微分 -> 高频风险。', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: *quiz_controls
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'sortResult'], misconception_tags: ['ideal_derivative_safe'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '微分项必须经过工程实现处理。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-10', must_match_student_page: true }
-    acceptance_checks: ['两个微分公式常显。', '配对项完整。']
-
-  step-11:
-    title: '给定滤波与二自由度结构'
-    layout: { template: 'setpoint_filter_concept_board', regions: [{ id: 'formula', width: 'full', order: 1 }, { id: 'media', width: 'full', order: 2 }, { id: 'activity', width: 'full', order: 3 }] }
-    modules:
-      - { id: 'setpoint-formula', title: '给定滤波与二自由度控制律', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single',  block_key: 'formula' } }
-      - { id: 'setpoint-structure', title: '给定滤波复合结构', region: 'media', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media',  src: '/course-runtime/lessons/4-3/media/4-3-setpoint-filter-structure.png', block_key: 'figure_reading' } }
-      - { id: 'setpoint-judgment', title: '平顺性判断', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'activity-card', presentation: 'single',  activity_card_ids: ['setpoint-smooth'] } }
-    content_blocks:
-      formula: { type: 'formula_set', items: ['$r_f(s)=1/(T_fs+1)r(s)$', '$u=C(s)(r_f-y)+F_r(s)r$'], body: '反馈看到更平滑的 $r_f$，参考前馈仍使用原始 $r$ 的可预测信息。' }
-      figure_reading: { type: 'plain_text', body: '先看给定滤波进入反馈误差，再看参考前馈仍从原始给定进入控制输入。' }
-    evidence_sequence: ['给定滤波公式', '复合控制律', '信号分工', '结构图', '判断题']
-    interaction_spec:
-      interaction_kind: 'activity_card_set'
-      student_task: '判断给定滤波的主要效果。'
-      activity_cards:
-        - { id: 'setpoint-smooth', prompt: '给定滤波主要让响应更快还是更平滑？', response_kind: 'choice.single', options: ['更快', '更平滑', '提高反馈裕度'], reference_answer: '更平滑；代价通常是跟踪速度下降。', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: *quiz_controls
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'resultState'], misconception_tags: ['setpoint_filter_speedup'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '给定滤波体现二自由度信号分工。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-11', must_match_student_page: true }
-    acceptance_checks: ['公式先于结构图。', '明确 r_f 与 r 的分工。']
-
-  step-12:
-    title: '限幅斜率限制与抗积分饱和'
-    layout: { template: 'antiwindup_reveal_board', regions: [{ id: 'formula', width: 'full', order: 1 }, { id: 'reveal', width: 'full', order: 2 }, { id: 'media', width: 'full', order: 3 }, { id: 'activity', width: 'full', order: 4 }] }
-    modules:
-      - { id: 'actuator-limits', title: '执行器限制条件', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single',  block_key: 'limits' } }
-      - { id: 'antiwindup-reveal', title: '抗积分饱和反算链', region: 'reveal', kind: 'content.reveal', must_be_visible: true, payload: { legacyKind: 'step-reveal-chain', presentation: 'single', interactionKind: 'progressive-reveal',  block_key: 'reveal_layers' } }
-      - { id: 'antiwindup-structure', title: '限幅斜率限制与抗饱和结构', region: 'media', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media',  src: '/course-runtime/lessons/4-3/media/4-3-antiwindup-implementation-structure.png', block_key: 'figure_reading' } }
-      - { id: 'antiwindup-judgment', title: '抗饱和作用判断', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'activity-card', presentation: 'single',  activity_card_ids: ['antiwindup-effect'] } }
-    content_blocks:
-      limits: { type: 'formula_set', items: ['$u_{\\min}\\le u\\le u_{\\max}$', '$|\\dot u|\\le \\dot u_{\\max}$', '$u_{\\text{act}}=\\operatorname{sat}(u)$'], body: '执行器同时存在幅值限制和变化率限制。' }
-      reveal_layers:
-        - { title: '积分状态', body: '$x_i$ 是积分状态，若饱和时继续累积会产生 windup。' }
-        - { title: '反算修正', body: '$\\dot x_i=e+(u_{\\text{act}}-u)/T_{aw}$。' }
-        - { title: '工程解释', body: '饱和时 $u_{\\text{act}}-u$ 与原误差推动方向相反，积分作用被削弱。' }
-      figure_reading: { type: 'plain_text', body: '先看限幅和斜率限制，再看实际控制量如何回算到积分状态。' }
-    evidence_sequence: ['限制条件', '实际控制量', '抗饱和反算', '结构图', '判断卡']
-    interaction_spec:
-      interaction_kind: 'activity_card_set'
-      student_task: '判断反算项为何能削弱饱和时的积分累积。'
-      step_reveal_policy: { default_state: 'collapsed', teacher_step_reveal: true, open_browse_required: true }
-      activity_cards:
-        - { id: 'antiwindup-effect', prompt: '执行器饱和时，$u_{act}-u$ 为什么会削弱积分继续累积？', response_kind: 'text.short', reference_answer: '$u_{act}$ 小于控制器原始需求，差额反馈到积分通道后抵消部分误差推动，使积分状态不再追逐不可实现控制量。', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: { release_activity: 'teacher_toggle', open_browse: 'teacher_toggle', teacher_step_reveal: 'teacher_direct', reveal_reference_answer: 'teacher_toggle' }
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['revealProgress', 'cardSubmitted'], misconception_tags: ['antiwindup_as_limit_only'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '抗饱和处理的是饱和后的恢复问题。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-12', must_match_student_page: true }
-    acceptance_checks: ['限制条件和反算公式常显或显影完整。', '教师显影与作答释放分离。']
-
-  step-13:
-    title: '客船对象扰动加入点与反馈主结构'
-    layout: { template: 'ship_channel_problem_board', regions: [{ id: 'problem', width: 'full', order: 1 }, { id: 'table', width: 'full', order: 2 }, { id: 'activity', width: 'full', order: 3 }] }
-    modules:
-      - { id: 'ship-problem', title: '客船航向控制题面', region: 'problem', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single',  block_key: 'problem' } }
-      - { id: 'channel-table', title: '控制输入与扰动通道', region: 'table', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single',  block_key: 'channel_table' } }
-      - { id: 'disturbance-path-task', title: '扰动加入点判断', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'activity-card', presentation: 'single',  activity_card_ids: ['disturbance-path'] } }
-    content_blocks:
-      problem: { type: 'formula_set', items: ['$G_u(s)=0.01715/[s(s+0.1)(s+2.14375)]$', '$C_b(s)=1.338(13.91s+1)(109.05s+1)/[(5.94s+1)(196.29s+1)]$', '$d(t)=0.004+0.003\\sin(0.08t)$'], body: '海浪和洋流在执行器之后、对象之前进入被控过程。' }
-      channel_table: { type: 'native_table', columns: ['通道', '表达式', '含义'], rows: [['执行器', '$G_a(s)=0.01715/(s+2.14375)$', '舵机动态'], ['被控对象', '$G_p(s)=1/[s(s+0.1)]$', '航向慢过程'], ['控制输入通道', '$G_u=G_aG_p$', '舵角到航向'], ['扰动通道', '$G_d=G_p$', '扰动不经过舵机']] }
-    evidence_sequence: ['客船题面', '执行器与对象拆分', '扰动路径', '反馈主结构', '作答卡']
-    interaction_spec:
-      interaction_kind: 'activity_card_set'
-      student_task: '解释扰动为什么不经过舵机动态。'
-      activity_cards:
-        - { id: 'disturbance-path', prompt: '扰动为什么不经过舵机动态 $G_a(s)$？', response_kind: 'text.short', reference_answer: '扰动在执行器之后、对象之前进入，因此扰动通道为 $G_p(s)$，不包含舵机动态 $G_a(s)$。', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: *quiz_controls
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'timeOnStep'], misconception_tags: ['wrong_disturbance_path'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '固定客船控制输入通道和扰动通道的差异。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-13', must_match_student_page: true }
-    acceptance_checks: ['客船题面完整常显。', 'G_a、G_p、G_u、G_d 全部出现。']
-
-  step-14:
-    title: '客船扰动前馈的参数补偿'
-    layout: { template: 'feedforward_parameter_panel', regions: [{ id: 'formula', width: 'full', order: 1 }, { id: 'media', width: 'full', order: 2 }, { id: 'activity', width: 'full', order: 3 }] }
-    modules:
-      - { id: 'disturbance-ff-formula', title: '扰动前馈参数化表达', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single',  block_key: 'formula' } }
-      - { id: 'disturbance-ff-panel', title: '扰动前馈动态补偿面板', region: 'media', kind: 'compute.panel', must_be_visible: true, payload: { legacyKind: 'interactive-figure-panel', presentation: 'single', semanticRole: 'media', capabilityRef: 'interactive-figure',  panel_id: 'unit43_disturbance_feedforward_panel', fallback_image: '/course-runtime/lessons/4-3/media/4-3-disturbance-feedforward-comparison.png', block_key: 'figure_reading' } }
-      - { id: 'disturbance-ff-submit', title: '扰动前馈参数提交', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'activity-card', presentation: 'single',  activity_card_ids: ['disturbance-params'] } }
-    content_blocks:
-      formula: { type: 'formula_set', items: ['$F_d^\\ast(s)=-(s+2.14375)/0.01715$', '$F_d(s)=\\lambda_d\\,k_z(s+z_d)/(s+p_d)$'], body: '扰动前馈零点来自执行器逆近似；一阶低通截止频率对应惯性环节极点；前馈强度范围为 0% 到 200%。' }
-      figure_reading: { type: 'plain_text', body: '航向响应中扰动、给定和无扰动前馈基准常显；动态曲线显示当前扰动前馈补偿后的航向响应和舵角。' }
-    evidence_sequence: ['控制律', '理想扰动前馈', '参数化前馈', '动态曲线面板', '参数提交']
-    interactive_figure_spec:
-      kind: 'unit43_disturbance_feedforward_panel'
-      baseline_media: '/course-runtime/lessons/4-3/media/4-3-disturbance-feedforward-comparison.png'
-      layout_mirror: 'heading_response_and_rudder_angle'
-      feasible_region_policy: 'not_applicable'
-      controls: { placement: 'below_figures', collapsed_by_default: false }
-      parameter_controls: [{ id: 'feedforward_zero', label: '扰动前馈零点', range: [0.02, 4.0], unit: 'rad/s' }, { id: 'lowpass_cutoff', label: '一阶低通截止频率', range: [0.02, 1.0], unit: 'rad/s' }, { id: 'feedforward_strength', label: '前馈强度', range: [0, 200], unit: '%' }]
-      persistent_series: ['disturbance_signal', 'reference_signal', 'no_disturbance_feedforward']
-      dynamic_series: ['compensated_heading_response', 'rudder_angle']
-      parameter_submit_spec: { submit_fields: ['feedforward_zero', 'lowpass_cutoff', 'feedforward_strength'] }
-    interaction_spec:
-      interaction_kind: 'interactive_figure_submit'
-      student_task: '调节扰动前馈零点、一阶低通截止频率和前馈强度，提交全部设定参数。'
-      activity_cards:
-        - { id: 'disturbance-params', title: '扰动前馈参数记录', prompt: '提交当前扰动前馈零点、低通截止频率和前馈强度。', response_kind: 'parameter.set', submit_scope: 'per_card', layout_span: 'full', reference_answer: '关注扰动偏移是否下降，同时检查舵角补偿是否过大。' }
-    teacher_controls: *figure_controls
-    student_access: *released_access
-    teacher_insight_spec: *figure_insight
-    telemetry_spec: { summary_fields: ['figureSubmitted', 'parameterSet', 'timeOnStep'], misconception_tags: ['overstrong_disturbance_feedforward'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '扰动前馈参数同时改变扰动偏移和舵角补偿。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-14', must_match_student_page: true }
-    acceptance_checks: ['三个控件必须出现。', '扰动、给定和无扰动前馈基准常显。', '提交字段包含全部设定参数。']
-
-  step-15:
-    title: '客船参考前馈的参数补偿'
-    layout: { template: 'reference_feedforward_parameter_panel', regions: [{ id: 'formula', width: 'full', order: 1 }, { id: 'media', width: 'full', order: 2 }, { id: 'activity', width: 'full', order: 3 }] }
-    modules:
-      - { id: 'reference-ff-formula', title: '参考前馈低频近似', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single',  block_key: 'formula' } }
-      - { id: 'reference-ff-panel', title: '参考前馈动态补偿面板', region: 'media', kind: 'compute.panel', must_be_visible: true, payload: { legacyKind: 'interactive-figure-panel', presentation: 'single', semanticRole: 'media', capabilityRef: 'interactive-figure',  panel_id: 'unit43_reference_feedforward_panel', fallback_image: '/course-runtime/lessons/4-3/media/4-3-reference-feedforward-comparison.png', block_key: 'figure_reading' } }
-      - { id: 'reference-ff-submit', title: '参考前馈参数提交', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'activity-card', presentation: 'single',  activity_card_ids: ['reference-params'] } }
-    content_blocks:
-      formula: { type: 'formula_set', items: ['$G_u(s)\\approx0.08/s$', '$F_r(s)=9.375s/(8s+1)$'], body: '本页以 75% 扰动前馈为基准，只研究参考前馈本身，不混入给定滤波。' }
-      figure_reading: { type: 'plain_text', body: '扰动、给定和无参考前馈基准常显；动态曲线在 75% 扰动前馈基准上更新参考前馈效果。' }
-    evidence_sequence: ['低频近似', '参考前馈表达式', '动态曲线面板', '参数提交']
-    interactive_figure_spec:
-      kind: 'unit43_reference_feedforward_panel'
-      baseline_media: '/course-runtime/lessons/4-3/media/4-3-reference-feedforward-comparison.png'
-      layout_mirror: 'heading_response_and_rudder_angle'
-      feasible_region_policy: 'not_applicable'
-      controls: { placement: 'below_figures', collapsed_by_default: false }
-      baseline_assumptions: { disturbance_feedforward_strength: '75%', setpoint_filter: 'off' }
-      parameter_controls: [{ id: 'reference_lowpass_cutoff', label: '参考前馈低通截止频率', range: [0.02, 1.0], unit: 'rad/s' }, { id: 'reference_feedforward_strength', label: '参考前馈强度', range: [0, 200], unit: '%' }]
-      persistent_series: ['disturbance_signal', 'reference_signal', 'no_reference_feedforward']
-      dynamic_series: ['reference_feedforward_heading_response', 'rudder_angle']
-      parameter_submit_spec: { submit_fields: ['reference_lowpass_cutoff', 'reference_feedforward_strength'] }
-    interaction_spec:
-      interaction_kind: 'interactive_figure_submit'
-      student_task: '调节参考前馈低通截止频率和前馈强度，提交当前参数。'
-      activity_cards:
-        - { id: 'reference-params', title: '参考前馈参数记录', prompt: '提交参考前馈低通截止频率和前馈强度。', response_kind: 'parameter.set', submit_scope: 'per_card', layout_span: 'full', reference_answer: '关注给定变化阶段的跟随滞后和舵角峰值。' }
-    teacher_controls: *figure_controls
-    student_access: *released_access
-    teacher_insight_spec: *figure_insight
-    telemetry_spec: { summary_fields: ['figureSubmitted', 'parameterSet', 'timeOnStep'], misconception_tags: ['reference_ff_setpoint_filter_confusion'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '参考前馈单独减少变化给定阶段的跟随滞后。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-15', must_match_student_page: true }
-    acceptance_checks: ['给定滤波不得混入本页。', '前馈强度范围为 0%-200%。', '基准包含 75% 扰动前馈。']
-
-  step-16:
-    title: '客船给定滤波的平顺性权衡'
-    layout: { template: 'setpoint_filter_parameter_panel', regions: [{ id: 'explain', width: 'full', order: 1 }, { id: 'media', width: 'full', order: 2 }, { id: 'activity', width: 'full', order: 3 }] }
-    modules:
-      - { id: 'setpoint-filter-explain', title: '给定滤波完整讲解', region: 'explain', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single',  block_key: 'formula' } }
-      - { id: 'setpoint-filter-panel', title: '给定滤波平顺性观察面板', region: 'media', kind: 'compute.panel', must_be_visible: true, payload: { legacyKind: 'interactive-figure-panel', presentation: 'single', semanticRole: 'media', capabilityRef: 'interactive-figure',  panel_id: 'unit43_setpoint_filter_panel', fallback_image: '/course-runtime/lessons/4-3/media/4-3-setpoint-filter-comparison.png', block_key: 'figure_reading' } }
-      - { id: 'setpoint-filter-submit', title: '给定滤波观察提交', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'activity-card', presentation: 'single',  activity_card_ids: ['setpoint-filter-observation'] } }
-    content_blocks:
-      formula: { type: 'formula_set', items: ['$r_f=Q_f(s)r$', '$Q_f(s)=1/(16s+1)$', '$u=C_b(s)(r_f-y)+F_r(s)r+F_d(s)d$'], body: '反馈主结构看到更平滑的 $r_f$，参考前馈仍使用原始 $r$。' }
-      figure_reading: { type: 'plain_text', body: '无给定滤波曲线以 75% 参考前馈和 75% 扰动前馈为基准；面板动态改变有给定滤波的航向响应和舵角。' }
-    evidence_sequence: ['给定滤波公式', 'r_f 与 r 分工', '动态曲线面板', '观察提交']
-    interactive_figure_spec:
-      kind: 'unit43_setpoint_filter_panel'
-      baseline_media: '/course-runtime/lessons/4-3/media/4-3-setpoint-filter-comparison.png'
-      layout_mirror: 'heading_response_and_rudder_angle'
-      feasible_region_policy: 'not_applicable'
-      controls: { placement: 'below_figures', collapsed_by_default: false }
-      baseline_assumptions: { reference_feedforward_strength: '75%', disturbance_feedforward_strength: '75%', setpoint_filter: 'off' }
-      parameter_controls: [{ id: 'setpoint_filter_cutoff', label: '给定滤波截止频率', range: [0.01, 0.5], unit: 'rad/s' }]
-      persistent_series: ['no_setpoint_filter_heading', 'reference_signal', 'disturbance_signal']
-      dynamic_series: ['setpoint_filtered_heading', 'rudder_angle']
-      parameter_submit_spec: { submit_fields: ['setpoint_filter_cutoff', 'smoothness_observation'] }
-    interaction_spec:
-      interaction_kind: 'interactive_figure_submit'
-      student_task: '调节给定滤波截止频率，提交观察记录。'
-      activity_cards:
-        - { id: 'setpoint-filter-observation', title: '给定滤波观察记录', prompt: '提交当前给定滤波截止频率，并说明航向平顺性和跟踪速度怎样变化。', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'full', reference_answer: '截止频率降低通常使响应更平滑、舵角更温和，但跟踪速度下降。' }
-    teacher_controls: *figure_controls
-    student_access: *released_access
-    teacher_insight_spec: *figure_insight
-    telemetry_spec: { summary_fields: ['figureSubmitted', 'parameterSet', 'timeOnStep'], misconception_tags: ['setpoint_filter_free_speed'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '给定滤波牺牲跟踪速度换取更平滑控制量。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-16', must_match_student_page: true }
-    acceptance_checks: ['给定滤波独立成页。', '无给定滤波、给定信号和扰动常显。']
-
-  step-17:
-    title: '客船执行器保护与抗饱和验证'
-    layout: { template: 'antiwindup_parameter_panel', regions: [{ id: 'formula', width: 'full', order: 1 }, { id: 'media', width: 'full', order: 2 }, { id: 'table', width: 'full', order: 3 }, { id: 'activity', width: 'full', order: 4 }] }
-    modules:
-      - { id: 'actuator-protection-formula', title: '执行器保护与抗饱和公式', region: 'formula', kind: 'content.formula', must_be_visible: true, payload: { legacyKind: 'formula-card', presentation: 'single',  block_key: 'formula' } }
-      - { id: 'antiwindup-panel', title: '抗饱和动态验证面板', region: 'media', kind: 'compute.panel', must_be_visible: true, payload: { legacyKind: 'interactive-figure-panel', presentation: 'single', semanticRole: 'media', capabilityRef: 'interactive-figure',  panel_id: 'unit43_antiwindup_panel', fallback_image: '/course-runtime/lessons/4-3/media/4-3-antiwindup-comparison.png', block_key: 'figure_reading' } }
-      - { id: 'validation-table', title: '经典复合方案首轮记录', region: 'table', kind: 'content.table', must_be_visible: true, payload: { legacyKind: 'native-table', presentation: 'single',  block_key: 'validation_table' } }
-      - { id: 'issue-list-submit', title: '首轮问题清单提交', region: 'activity', kind: 'activity.panel', must_be_visible: false, payload: { legacyKind: 'activity-card', presentation: 'single',  activity_card_ids: ['issue-list'] } }
-    content_blocks:
-      formula: { type: 'formula_set', items: ['$u_{raw}=C_{PIDf}(r_f-y)+F_r r+F_d d$', '$u_{act}=\\operatorname{rateLimit}(\\operatorname{sat}(u_{raw}))$', '$-2.4\\le u_{act}\\le2.4$', '$|\\dot u_{act}|\\le0.045$', '$\\dot x_i=e+(u_{act}-u_{raw})/T_{aw}$'], body: '抗饱和与基准两种情况都必须包含扰动前馈、参考前馈、给定滤波、限幅与斜率限制。' }
-      figure_reading: { type: 'plain_text', body: '比较抗饱和与基准两种情况的航向响应和舵角变化，重点看恢复速度和舵角贴边时间。' }
-      validation_table: { type: 'native_table', columns: ['记录项', '本例写法', '需要观察的证据'], rows: [['反馈主结构', '$C_b(s)$', '稳定性、超调、调节时间和残余误差'], ['扰动前馈', '$F_d(s)$', '扰动偏移是否下降，舵角补偿是否过大'], ['参考前馈', '$F_r(s)$', '变化给定下的滞后和舵角峰值'], ['给定滤波', '$Q_f(s)$', '航向是否更平滑，跟踪是否过慢'], ['执行器保护', '$u_{act}$ 限幅与斜率限制', '舵角是否长期贴边'], ['抗积分饱和', '$T_{aw}$', '饱和解除后是否拖尾或反向冲击']] }
-    evidence_sequence: ['未受限控制量', '实际执行器控制量', '抗饱和反算', '动态对比面板', '表 5', '问题清单']
-    interactive_figure_spec:
-      kind: 'unit43_antiwindup_panel'
-      baseline_media: '/course-runtime/lessons/4-3/media/4-3-antiwindup-comparison.png'
-      layout_mirror: 'heading_response_and_rudder_angle'
-      feasible_region_policy: 'not_applicable'
-      controls: { placement: 'below_figures', collapsed_by_default: false }
-      baseline_assumptions: { all_previous_compound_devices: true, compare_cases: ['without_antiwindup', 'with_antiwindup'] }
-      parameter_controls: [{ id: 'antiwindup_time_constant', label: '抗饱和时间常数', range: [0.3, 6.0], unit: 's' }]
-      dynamic_series: ['heading_with_antiwindup', 'heading_baseline', 'rudder_with_antiwindup', 'rudder_baseline']
-      parameter_submit_spec: { submit_fields: ['antiwindup_time_constant', 'recovery_speed', 'rudder_saturation_time', 'next_adjustment'] }
-    interaction_spec:
-      interaction_kind: 'interactive_figure_submit'
-      student_task: '调节抗饱和时间常数，并提交恢复速度、舵角贴边时间和下一轮优先项。'
-      activity_cards:
-        - { id: 'issue-list', title: '首轮问题清单', prompt: '记录当前 $T_{aw}$、恢复速度、舵角贴边时间和下一轮优先调整项。', response_kind: 'text.short', submit_scope: 'per_card', layout_span: 'full', reference_answer: '抗饱和应缩短饱和解除后的拖尾；下一轮优先项应来自响应、舵角和贴边时间的共同证据。' }
-    teacher_controls: *figure_controls
-    student_access: *released_access
-    teacher_insight_spec: *figure_insight
-    telemetry_spec: { summary_fields: ['figureSubmitted', 'parameterSet', 'timeOnStep'], misconception_tags: ['antiwindup_without_full_compound_context'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '含全部复合装置的抗饱和验证形成下一轮优化入口。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-17', must_match_student_page: true }
-    acceptance_checks: ['两种对比情况都包含前述复合装置。', '控件仅调抗饱和时间常数。', '表 5 常显。']
-
-  step-18:
-    title: '复合控制初始方案后测'
-    layout: { template: 'posttest_quiz_board', regions: [{ id: 'intro', width: 'full', order: 1 }, { id: 'activity', width: 'full', order: 2 }] }
-    modules:
-      - { id: 'posttest-intro', title: '后测任务', region: 'intro', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  text: '用本课形成的判断链检查复合控制初始方案是否成立。' } }
-      - { id: 'posttest-quiz', title: '复合控制后测题组', region: 'activity', kind: 'activity.panel', must_be_visible: true, payload: { legacyKind: 'quiz-group', presentation: 'single', interactionKind: 'quiz',  activity_card_ids: ['post-q1', 'post-q2', 'post-q3'] } }
-    content_blocks:
-      intro: { type: 'plain_text', body: '后测检查前馈、Bode 边界和问题清单表达，不做复杂综合推导。' }
-    evidence_sequence: ['后测标题卡', '三题后测']
-    interaction_spec:
-      interaction_kind: 'quiz_group'
-      student_task: '完成三题后测。'
-      activity_cards:
-        - { id: 'post-q1', prompt: '扰动前馈的主要作用是什么？', response_kind: 'choice.single', options: ['提前补偿可测扰动', '替代反馈稳定闭环', '提高开环相角裕度'], reference_answer: '提前补偿可测扰动。', submit_scope: 'per_card', layout_span: 'half' }
-        - { id: 'post-q2', prompt: '只看 Bode 主环路会漏掉哪些问题？', response_kind: 'choice.multi', options: ['前馈抵消效果', '执行器限幅', '斜率限制', '积分饱和'], reference_answer: '四项都可能被漏掉。', submit_scope: 'per_card', layout_span: 'half' }
-        - { id: 'post-q3', prompt: '给出一条首轮问题清单句子，包含已满足目标、已暴露代价和下一轮优先项。', response_kind: 'text.short', reference_answer: '示例：调节时间已接近目标，但舵角贴边时间偏长，下一轮优先调整前馈强度或抗饱和时间常数。', submit_scope: 'per_card', layout_span: 'full' }
-    teacher_controls: *quiz_controls
-    student_access: *released_access
-    teacher_insight_spec: *activity_insight
-    telemetry_spec: { summary_fields: ['cardSubmitted', 'resultState', 'posttestScore'], misconception_tags: ['feedforward_replaces_feedback', 'bode_only_validation', 'issue_list_missing_cost'] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '后测检查本课目标达成。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-18', must_match_student_page: true }
-    acceptance_checks: ['后测不超过三题。', '最多一题主观题。']
-
-  step-19:
-    title: '经典复合控制方案总结'
-    layout: { template: 'summary_infograph_board', regions: [{ id: 'media', width: 'full', order: 1 }, { id: 'summary', width: 'full', order: 2 }, { id: 'stats', width: 'full', order: 3 }] }
-    modules:
-      - { id: 'summary-infograph', title: '经典复合控制信息图', region: 'media', kind: 'content.figure', must_be_visible: true, payload: { legacyKind: 'image-panel', presentation: 'single', semanticRole: 'media',  src: '/course-runtime/lessons/4-3/media/4-3-info.png', alt: '经典复合控制初始方案总结' } }
-      - { id: 'summary-takeaways', title: '本课结论', region: 'summary', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  block_key: 'takeaways' } }
-      - { id: 'lesson-statistics', title: '课堂表现统计', region: 'stats', kind: 'content.cardSet', must_be_visible: true, payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary',  block_key: 'statistics' } }
-    content_blocks:
-      takeaways: { type: 'list', items: ['狭义复合控制主要指前馈与反馈并用。', '4-3 在单结构候选基础上处理更复杂的控制场景。', 'PID、超前和超前-滞后在这里作为反馈主结构。', '前馈提前利用参考或可测扰动，反馈负责稳定和残余修正。', '微分滤波、给定滤波、限幅、斜率限制和抗饱和决定方案能否落地。', 'Bode 分析不能单独覆盖前馈、限幅、斜率限制和积分饱和。'] }
-      statistics: { type: 'plain_text', body: '学生页显示个人浏览、参数提交、后测和观察记录统计；教师页显示提交率、后测分布、常见误判和问题清单标签。' }
-    evidence_sequence: ['信息图', '六条总结', '课堂表现统计', '后续指向']
-    interaction_spec: { interaction_kind: 'none', student_task: '阅读总结并查看课堂表现统计。', activity_cards: [] }
-    teacher_controls: *no_controls
-    student_access: *visible_access
-    teacher_insight_spec: { widgets: ['completion_summary', 'posttest_distribution', 'misconception_tags'], aggregation: 'lesson_level' }
-    telemetry_spec: { summary_fields: ['viewed', 'completionState', 'posttestScore', 'parameterSubmissionCount'], misconception_tags: [] }
-    ai_context_spec: { delivery_mode: 'hidden_page_context', page_goal: '总结经典复合控制初始方案并指向下一轮权衡优化。' }
-    preview_contract: { route_kind: 'student_demo', demo_path: '/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-19', must_match_student_page: true }
-    acceptance_checks: ['总结页顶部必须显示信息图。', '学生与教师统计语义分离。']
+{
+  "contract_version": 2,
+  "lesson_id": "4-3",
+  "course_title": "4-3：经典复合控制的初始方案落地",
+  "course_route_segment": "unit-4-3-initial-scheme-practice-first-validation",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo"
+  },
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
+  "telemetry_strategy": "lightweight_high_value",
+  "teacher_insight_strategy": "step_level_aggregation_only",
+  "required_step_fields": [
+    "layout",
+    "stage_layout",
+    "modules",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "id": "step-01",
+      "title": "单结构候选走向工程复合方案",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "课程情境导入矢量图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "ff",
+                  "header": "① 前馈通道（开环预判）：抢在误差产生之前直接抵消！",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "可测扰动 D(s)",
+                      "sub": "风浪前馈"
+                    },
+                    {
+                      "label": "参考指令 R(s)",
+                      "sub": "参考前馈"
+                    },
+                    {
+                      "label": "提前补偿",
+                      "sub": "不改变闭环极点",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "fb",
+                  "header": "② 反馈主环 + 工程防护：保稳定、抗失配、护舵机",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "2-DOF 滤波",
+                      "sub": "柔化阶跃冲击"
+                    },
+                    {
+                      "label": "不完全微分",
+                      "sub": "1/(Tf s+1) 滤噪"
+                    },
+                    {
+                      "label": "抗积分饱和",
+                      "sub": "防舵角限幅爆冲",
+                      "tone": "violet"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "核心追问",
+          "payload": {
+            "headline": "单结构候选已经能改善一部分指标，但执行器限制、可测扰动、参考突变和积分饱和会让方案仍然不能直接运行。本课把候选…",
+            "subtext": "将单回路初选方案升级为工程可落地的经典复合控制：扰动前馈、参考前馈、微分滤波、二自由度与抗积分饱和。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心机理",
+                "text": "单结构候选已经能改善一部分指标，但执行器限制、可测扰动、参考突变和积分饱和会让方案仍然不能直接运行。本课把候选结构推进为可…"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程判据",
+                "text": "把 4-3 固定为从单结构候选进入工程复合方案。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "先浏览左侧动态图解，建立对《4-3：经典复合控制的初始方案落地》的直观物理印象。"
+        },
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：单结构候选已经能改善一部分指标，但执行器限制、可测扰动、参考突变和积分饱和会让方案仍然不能直接运行。本课把候选…"
+        },
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 单结构候选走向工程复合方案 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "单结构候选已经能改善一部分指标，但执行器限制、可测扰动、参考突变和积分饱和会让方案仍然不能直接运行。本课把候选结构推进为可运行的经典复合控制初始方案。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "单结构候选已经能改善一部分指标，但执行器限制、可测扰动、参考突变和积分饱和会让方案仍然不能直接运行。本课把候选结构推进为可运行的经典复合控制初始方案。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把 4-3 固定为从单结构候选进入工程复合方案。",
+        "allowed_scope": [
+          "单结构候选走向工程复合方案"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-01"
+      },
+      "acceptance_checks": [
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "4-3-intro-video.mp4",
+        "caption": "将单回路初选方案升级为工程可落地的经典复合控制：扰动前馈、参考前馈、微分滤波…"
+      }
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "本次课程目标",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-02-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "本讲演进路线图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "找缺口",
+                  "name": "单回路局限",
+                  "sub": "跟踪与抗扰拉扯",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "前馈",
+                  "name": "扰动与参考前馈",
+                  "sub": "提前抵消误差",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2-DOF",
+                  "name": "给定滤波解耦",
+                  "sub": "快抗扰 · 柔转向",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "护执行",
+                  "name": "微分滤波抗饱和",
+                  "sub": "防噪防舵机卡死",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "title": "落地",
+                  "name": "客船复合方案",
+                  "sub": "工程全栈验证",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "反馈守底线",
+                  "desc": "决定稳定性与鲁棒性",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "前馈抢先机",
+                  "desc": "不改特征方程却大幅降差",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "label": "防护保实船",
+                  "desc": "限幅 · 斜率 · 抗积分饱和",
+                  "group": 2,
+                  "tone": "violet"
+                }
+              ],
+              "bottomTitle": "从教科书框图走向实船代码：反馈 + 前馈 + 二自由度 + 抗饱和 = 真正可部署的经典复合控制",
+              "beforeLabel": "纯单回路处处妥协",
+              "afterLabel": "复合结构各司其职"
+            }
+          }
+        },
+        {
+          "id": "step-02-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心学习目标",
+          "payload": {
+            "summary": "将单回路初选方案升级为工程可落地的经典复合控制：扰动前馈、参考前馈、微分滤波、二自由度与抗积分饱和。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "区分狭义复合控制与广义复合控制。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "写出参考前馈和扰动前馈的基本表达。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "解释 Bode 主环路分析在复合控制中的适用边界。"
+              },
+              {
+                "id": "pt-4",
+                "title": "关键要点 4",
+                "text": "形成反馈主结构、前馈通道和实现保护组成的初始方案。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "关键要点 1：区分狭义复合控制与广义复合控制。"
+        },
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "关键要点 2：写出参考前馈和扰动前馈的基本表达。"
+        },
+        {
+          "id": "b3",
+          "label": "目标 3",
+          "cue": "关键要点 3：解释 Bode 主环路分析在复合控制中的适用边界。"
+        },
+        {
+          "id": "b4",
+          "label": "目标 4",
+          "cue": "关键要点 4：形成反馈主结构、前馈通道和实现保护组成的初始方案。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "本次课程目标",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-goals",
+            "title": "核心要点",
+            "bullets": [
+              "区分狭义复合控制与广义复合控制。",
+              "写出参考前馈和扰动前馈的基本表达。",
+              "解释 Bode 主环路分析在复合控制中的适用边界。",
+              "形成反馈主结构、前馈通道和实现保护组成的初始方案。",
+              "用首轮验证记录说明收益、代价和下一轮优先项。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "目标只描述本次课程能力。",
+        "allowed_scope": [
+          "本次课程目标"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-roadmap",
+        "step-02-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "前置基础读图与信号判断",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-03-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "本页不考察本课新概念。"
+          }
+        },
+        {
+          "id": "step-03-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前置基础读图与信号判断",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前置基础读图与信号判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "本页不考察本课新概念。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-intro",
+            "title": "要点阐释",
+            "body": "本页不考察本课新概念。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《前置基础读图与信号判断》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "q-loop",
+            "prompt": "$L(s)=C(s)G(s)$ 主要表示哪条分析主环路？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "反馈主环路"
+              },
+              {
+                "value": "B",
+                "label": "扰动前馈通道"
+              },
+              {
+                "value": "C",
+                "label": "执行器限幅环节"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "q-disturbance",
+            "prompt": "扰动加入点不同会改变扰动到输出通道。",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "正确"
+              },
+              {
+                "value": "B",
+                "label": "错误"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "q-time",
+            "prompt": "哪些量可从时域响应直接读取？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "调节时间"
+              },
+              {
+                "value": "B",
+                "label": "超调量"
+              },
+              {
+                "value": "C",
+                "label": "舵角峰值"
+              },
+              {
+                "value": "D",
+                "label": "开环相角裕度"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "q-order",
+            "prompt": "读复合方案时的合理顺序是对象通道、控制律、验证指标。",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "正确"
+              },
+              {
+                "value": "B",
+                "label": "错误"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检查前置读图能力。",
+        "allowed_scope": [
+          "前置基础读图与信号判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-scenario",
+        "step-03-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "单结构候选留下的设计缺口",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "继续重复选结构没有足够增量。要处理参考规划、可测扰动、执行器限制、噪声和积分饱和。"
+          }
+        },
+        {
+          "id": "step-04-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "单结构候选留下的设计缺口",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《单结构候选留下的设计缺口》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "继续重复选结构没有足够增量。要处理参考规划、可测扰动、执行器限制、噪声和积分饱和。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-gap",
+            "title": "要点阐释",
+            "body": "继续重复选结构没有足够增量。要处理参考规划、可测扰动、执行器限制、噪声和积分饱和。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《单结构候选留下的设计缺口》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "main-start",
+            "prompt": "哪类候选最适合作为本案例反馈主结构起点？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "滞后"
+              },
+              {
+                "value": "B",
+                "label": "超前或超前-滞后"
+              },
+              {
+                "value": "C",
+                "label": "单独前馈"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "gap-select",
+            "prompt": "哪些问题需要复合控制或工程保护？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "可测扰动补偿"
+              },
+              {
+                "value": "B",
+                "label": "参考突变"
+              },
+              {
+                "value": "C",
+                "label": "执行器限幅和斜率限制"
+              },
+              {
+                "value": "D",
+                "label": "积分饱和"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "从单结构候选缺口进入复合控制。",
+        "allowed_scope": [
+          "单结构候选留下的设计缺口"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-scenario",
+        "step-04-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "狭义复合控制与广义复合控制边界",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "串级控制、解耦控制、Smith 预估、扰动观测器和 MPC 不在本课展开。"
+          }
+        },
+        {
+          "id": "step-05-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "狭义复合控制与广义复合控制边界",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《狭义复合控制与广义复合控制边界》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "串级控制、解耦控制、Smith 预估、扰动观测器和 MPC 不在本课展开。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-scope",
+            "title": "要点阐释",
+            "body": "串级控制、解耦控制、Smith 预估、扰动观测器和 MPC 不在本课展开。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《狭义复合控制与广义复合控制边界》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "classify",
+            "prompt": "分类：扰动前馈、给定滤波、抗积分饱和、串级控制、MPC。",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "狭义复合控制"
+              },
+              {
+                "value": "B",
+                "label": "实现层复合"
+              },
+              {
+                "value": "C",
+                "label": "复杂工程控制结构"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "固定本课复合控制范围。",
+        "allowed_scope": [
+          "狭义复合控制与广义复合控制边界"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-scenario",
+        "step-05-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "反馈主结构与复合控制总表达",
+      "boppps_stage": "P2",
+      "stage_layout": "diagram-topology-stage",
+      "layout": {
+        "template": "diagram-topology-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-topo",
+          "region": "stage",
+          "kind": "visual.blockDiagram",
+          "must_be_visible": true,
+          "title": "反馈主结构与复合控制总表达",
+          "payload": {
+            "nodes": [
+              {
+                "id": "ref",
+                "label": "2-DOF 滤波 R(s)",
+                "formula": "参考前馈 + 滤波",
+                "role": "input"
+              },
+              {
+                "id": "ctrl",
+                "label": "抗饱和 PID 控制器",
+                "formula": "Kp+Ki/s+Kds/(Tfs+1)",
+                "role": "controller"
+              },
+              {
+                "id": "plant",
+                "label": "限幅舵机+客船 Gp",
+                "formula": "含风浪扰动 D(s)",
+                "role": "plant"
+              },
+              {
+                "id": "out",
+                "label": "实际航向 Y(s)",
+                "formula": "平稳精准输出",
+                "role": "output"
+              }
+            ],
+            "feedbackLabel": "主负反馈 + 扰动前馈测量",
+            "takeaway": "复合控制铁律：**主反馈环管稳定与抗失配，前馈管抢先抵消，给定滤波与抗饱和保护实船执行器！**"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "前向主通道",
+          "highlightGraphIds": [
+            "ref",
+            "ctrl",
+            "plant",
+            "out"
+          ],
+          "cue": "先沿着前向主通道观察信号如何依次通过控制器与被控对象。"
+        },
+        {
+          "id": "b2",
+          "label": "反馈闭合机制",
+          "highlightGraphIds": [
+            "feedback"
+          ],
+          "cue": "再看下方反馈通道如何采集输出并构成误差闭合。"
+        },
+        {
+          "id": "b3",
+          "label": "整环协同工作",
+          "highlightGraphIds": [
+            "ref",
+            "ctrl",
+            "plant",
+            "out",
+            "feedback"
+          ],
+          "cue": "复合控制铁律：**主反馈环管稳定与抗失配，前馈管抢先抵消，给定滤波与抗饱和保护实船执行器！**"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合动态信号流拓扑图讲解《反馈主结构与复合控制总表达》的闭环连接结构。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "基本串联结构先作为反馈主结构，前馈、滤波和限幅在此基础上加入。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "基本串联结构先作为反馈主结构，前馈、滤波和限幅在此基础上加入。"
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "先看参考滤波与参考前馈，再看扰动前馈，最后看反馈主结构与执行器限幅。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "复合控制不是简单把 C(s) 写长。",
+        "allowed_scope": [
+          "反馈主结构与复合控制总表达"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 diagram-topology-stage 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-topo"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "扰动前馈与反馈的分工关系",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "输出由控制输入和可测扰动共同决定，前馈提前补偿扰动，反馈保留稳定和残余修正职责。"
+          }
+        },
+        {
+          "id": "step-07-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "扰动前馈与反馈的分工关系",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《扰动前馈与反馈的分工关系》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "输出由控制输入和可测扰动共同决定，前馈提前补偿扰动，反馈保留稳定和残余修正职责。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "输出由控制输入和可测扰动共同决定，前馈提前补偿扰动，反馈保留稳定和残余修正职责。"
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "扰动前馈在误差出现前给出补偿；反馈仍处理模型误差和未测扰动。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《扰动前馈与反馈的分工关系》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "disturbance-role-card",
+            "prompt": "扰动前馈加入后，反馈环节仍负责哪些任务？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "稳定闭环"
+              },
+              {
+                "value": "B",
+                "label": "鲁棒修正"
+              },
+              {
+                "value": "C",
+                "label": "残余误差修正"
+              },
+              {
+                "value": "D",
+                "label": "完全替代前馈"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "扰动前馈提前补偿但不替代反馈。",
+        "allowed_scope": [
+          "扰动前馈与反馈的分工关系"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-scenario",
+        "step-07-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "参考前馈与给定通道塑形",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "参考轨迹已知时，参考前馈在反馈之外提前给出操纵趋势，但完美逆模型需要低通修正。"
+          }
+        },
+        {
+          "id": "step-08-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "参考前馈与给定通道塑形",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《参考前馈与给定通道塑形》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "参考轨迹已知时，参考前馈在反馈之外提前给出操纵趋势，但完美逆模型需要低通修正。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "参考轨迹已知时，参考前馈在反馈之外提前给出操纵趋势，但完美逆模型需要低通修正。"
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "参考前馈处理参考变化阶段的滞后，不改变反馈主环路裕度。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《参考前馈与给定通道塑形》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "inverse-risk",
+            "prompt": "完美逆模型在工程实现中可能带来哪些风险？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "非最小相位零点"
+              },
+              {
+                "value": "B",
+                "label": "纯滞后"
+              },
+              {
+                "value": "C",
+                "label": "高频噪声放大"
+              },
+              {
+                "value": "D",
+                "label": "执行器限制"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "参考前馈提前处理参考变化，低通限制逆模型风险。",
+        "allowed_scope": [
+          "参考前馈与给定通道塑形"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-scenario",
+        "step-08-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "Bode 主环路分析的适用边界",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "$L(s)=C(s)G(s)$ 仍服务反馈主环路，但不能单独覆盖前馈抵消、限幅、斜率限制和积分饱和。"
+          }
+        },
+        {
+          "id": "step-09-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "Bode 主环路分析的适用边界",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《Bode 主环路分析的适用边界》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "$L(s)=C(s)G(s)$ 仍服务反馈主环路，但不能单独覆盖前馈抵消、限幅、斜率限制和积分饱和。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-intro",
+            "title": "要点阐释",
+            "body": "$L(s)=C(s)G(s)$ 仍服务反馈主环路，但不能单独覆盖前馈抵消、限幅、斜率限制和积分饱和。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《Bode 主环路分析的适用边界》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "validation-evidence",
+            "prompt": "复合控制首轮验证至少应同时看哪些证据？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "反馈主环路裕度"
+              },
+              {
+                "value": "B",
+                "label": "参考响应"
+              },
+              {
+                "value": "C",
+                "label": "扰动响应"
+              },
+              {
+                "value": "D",
+                "label": "控制量轨迹"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "只看 Bode 主环路不足以验证复合控制方案。",
+        "allowed_scope": [
+          "Bode 主环路分析的适用边界"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-scenario",
+        "step-09-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "微分滤波与输出微分实现",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《微分滤波与输出微分实现》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-10-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "微分滤波与输出微分实现",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《微分滤波与输出微分实现》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "微分滤波与输出微分实现",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-formulas",
+            "title": "核心要点",
+            "bullets": [
+              "$C_D(s)=K_pT_ds/(1+T_ds/N)$",
+              "$u_D=-K_pT_ds/(1+T_ds/N)y$"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《微分滤波与输出微分实现》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "derivative-match-card",
+            "prompt": "将微分滤波、输出微分、理想微分与限制噪声、避免设定值冲击、高频风险匹配。",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "限制噪声"
+              },
+              {
+                "value": "B",
+                "label": "避免设定值冲击"
+              },
+              {
+                "value": "C",
+                "label": "高频风险"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "微分项必须经过工程实现处理。",
+        "allowed_scope": [
+          "微分滤波与输出微分实现"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-scenario",
+        "step-10-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "给定滤波与二自由度结构",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "先看给定滤波进入反馈误差，再看参考前馈仍从原始给定进入控制输入。"
+          }
+        },
+        {
+          "id": "step-11-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "给定滤波与二自由度结构",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《给定滤波与二自由度结构》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先看给定滤波进入反馈误差，再看参考前馈仍从原始给定进入控制输入。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-formula",
+            "title": "核心要点",
+            "bullets": [
+              "$r_f(s)=1/(T_fs+1)r(s)$",
+              "$u=C(s)(r_f-y)+F_r(s)r$"
+            ]
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "先看给定滤波进入反馈误差，再看参考前馈仍从原始给定进入控制输入。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《给定滤波与二自由度结构》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "setpoint-smooth",
+            "prompt": "给定滤波主要让响应更快还是更平滑？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "更快"
+              },
+              {
+                "value": "B",
+                "label": "更平滑"
+              },
+              {
+                "value": "C",
+                "label": "提高反馈裕度"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "给定滤波体现二自由度信号分工。",
+        "allowed_scope": [
+          "给定滤波与二自由度结构"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-scenario",
+        "step-11-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "限幅斜率限制与抗积分饱和",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "限幅斜率限制与抗积分饱和",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：限幅斜率限制与抗积分饱和",
+                  "tone": "violet",
+                  "nodes": [
+                    {
+                      "label": "关键要点 1",
+                      "sub": "$u_{\\\\min}\\\\l…",
+                      "tone": "violet"
+                    },
+                    {
+                      "label": "关键要点 2",
+                      "sub": "$|\\\\dot u|\\\\l…",
+                      "tone": "accent"
+                    },
+                    {
+                      "label": "关键要点 3",
+                      "sub": "$u_{\\\\text{ac…",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "关键要点 3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-12-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "限幅斜率限制与抗积分饱和",
+          "payload": {
+            "summary": "先看限幅和斜率限制，再看实际控制量如何回算到积分状态。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "$u_{\\\\min}\\\\le u\\\\le u_{\\\\max}$"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "$|\\\\dot u|\\\\le \\\\dot u_{\\\\max}$"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "$u_{\\\\text{act}}=\\\\operatorname{sat}(u)$"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "关键要点 1",
+          "cue": "关键要点 1：$u_{\\\\min}\\\\le u\\\\le u_{\\\\max}$"
+        },
+        {
+          "id": "b2",
+          "label": "关键要点 2",
+          "cue": "关键要点 2：$|\\\\dot u|\\\\le \\\\dot u_{\\\\max}$"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：$u_{\\\\text{act}}=\\\\operatorname{sat}(u)$"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《限幅斜率限制与抗积分饱和》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先看限幅和斜率限制，再看实际控制量如何回算到积分状态。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-limits",
+            "title": "核心要点",
+            "bullets": [
+              "$u_{\\\\min}\\\\le u\\\\le u_{\\\\max}$",
+              "$|\\\\dot u|\\\\le \\\\dot u_{\\\\max}$",
+              "$u_{\\\\text{act}}=\\\\operatorname{sat}(u)$"
+            ]
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "先看限幅和斜率限制，再看实际控制量如何回算到积分状态。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "抗饱和处理的是饱和后的恢复问题。",
+        "allowed_scope": [
+          "限幅斜率限制与抗积分饱和"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-svg",
+        "step-12-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "客船对象扰动加入点与反馈主结构",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "客船对象扰动加入点与反馈主结构",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：客船对象扰动加入点与反馈主结构",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "关键要点 1",
+                      "sub": "$G_u(s)=0.017…",
+                      "tone": "accent"
+                    },
+                    {
+                      "label": "关键要点 2",
+                      "sub": "$C_b(s)=1.338…",
+                      "tone": "amber"
+                    },
+                    {
+                      "label": "关键要点 3",
+                      "sub": "$d(t)=0.004+0…",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "关键要点 3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-13-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "客船对象扰动加入点与反馈主结构",
+          "payload": {
+            "summary": "固定客船控制输入通道和扰动通道的差异。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "$G_u(s)=0.01715/[s(s+0.1)(s+2.14375)]$"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "$C_b(s)=1.338(13.91s+1)(109.05s+1)/[(5.94s+1)(196.29s+1)]$"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "$d(t)=0.004+0.003\\\\sin(0.08t)$"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "关键要点 1",
+          "cue": "关键要点 1：$G_u(s)=0.01715/[s(s+0.1)(s+2.14375)]$"
+        },
+        {
+          "id": "b2",
+          "label": "关键要点 2",
+          "cue": "关键要点 2：$C_b(s)=1.338(13.91s+1)(109.05s+1)/[(5.94s+1)(196.29s+1)]$"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：$d(t)=0.004+0.003\\\\sin(0.08t)$"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《客船对象扰动加入点与反馈主结构》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "客船对象扰动加入点与反馈主结构",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "核心要点",
+            "bullets": [
+              "$G_u(s)=0.01715/[s(s+0.1)(s+2.14375)]$",
+              "$C_b(s)=1.338(13.91s+1)(109.05s+1)/[(5.94s+1)(196.29s+1)]$",
+              "$d(t)=0.004+0.003\\\\sin(0.08t)$"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "固定客船控制输入通道和扰动通道的差异。",
+        "allowed_scope": [
+          "客船对象扰动加入点与反馈主结构"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-svg",
+        "step-13-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "客船扰动前馈的参数补偿",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "客船复合控制主反馈环与微分滤波联调台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "客船复合控制主反馈环与微分滤波联调台",
+            "initialParams": {
+              "kp": 2.6,
+              "ki": 0.35,
+              "kd": 1.1
+            },
+            "controllerKind": "pid"
+          }
+        },
+        {
+          "id": "step-14-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "在含滤波常数 $T_f=0.05$ 的实用 PID 上微调三参，验证反馈主环如何稳住相角裕度 $\\gamma \\ge 50^\\circ$！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "$F_d^\\\\ast(s)=-(s+2.14375)/0.01715$"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "$F_d(s)=\\\\lambda_d\\\\,k_z(s+z_d)/(s+p_d)$"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plotState": {
+            "kp": 2.6,
+            "ki": 0.35,
+            "kd": 1.1
+          },
+          "cue": "在含滤波常数 $T_f=0.05$ 的实用 PID 上微调三参，验证反馈主环如何稳住相角裕度 $\\gamma \\ge 50^\\circ$！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《客船复合控制主反馈环与微分滤波联调台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "航向响应中扰动、给定和无扰动前馈基准常显；动态曲线显示当前扰动前馈补偿后的航向响应和舵角。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-formula",
+            "title": "核心要点",
+            "bullets": [
+              "$F_d^\\\\ast(s)=-(s+2.14375)/0.01715$",
+              "$F_d(s)=\\\\lambda_d\\\\,k_z(s+z_d)/(s+p_d)$"
+            ]
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "航向响应中扰动、给定和无扰动前馈基准常显；动态曲线显示当前扰动前馈补偿后的航向响应和舵角。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "在含滤波常数 $T_f=0.05$ 的实用 PID 上微调三参，验证反馈主环如何稳住相角裕度 $\\gamma \\ge 50^\\circ$！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "扰动前馈参数同时改变扰动偏移和舵角补偿。",
+        "allowed_scope": [
+          "客船扰动前馈的参数补偿"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-lab",
+        "step-14-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-15": {
+      "id": "step-15",
+      "title": "客船参考前馈的参数补偿",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-15-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "客船参考前馈的参数补偿",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：客船参考前馈的参数补偿",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "关键要点 1",
+                      "sub": "$G_u(s)\\\\appr…",
+                      "tone": "stable"
+                    },
+                    {
+                      "label": "关键要点 2",
+                      "sub": "$F_r(s)=9.375…",
+                      "tone": "violet"
+                    },
+                    {
+                      "label": "工程结论",
+                      "sub": "性能判据",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "关键要点 1 → 关键要点 2 → 工程结论",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "工程结论"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-15-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "客船参考前馈的参数补偿",
+          "payload": {
+            "summary": "扰动、给定和无参考前馈基准常显；动态曲线在 75% 扰动前馈基准上更新参考前馈效果。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "$G_u(s)\\\\approx0.08/s$"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "$F_r(s)=9.375s/(8s+1)$"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "关键要点 1",
+          "cue": "关键要点 1：$G_u(s)\\\\approx0.08/s$"
+        },
+        {
+          "id": "b2",
+          "label": "关键要点 2",
+          "cue": "关键要点 2：$F_r(s)=9.375s/(8s+1)$"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《客船参考前馈的参数补偿》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "扰动、给定和无参考前馈基准常显；动态曲线在 75% 扰动前馈基准上更新参考前馈效果。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-formula",
+            "title": "核心要点",
+            "bullets": [
+              "$G_u(s)\\\\approx0.08/s$",
+              "$F_r(s)=9.375s/(8s+1)$"
+            ]
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "扰动、给定和无参考前馈基准常显；动态曲线在 75% 扰动前馈基准上更新参考前馈效果。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "参考前馈单独减少变化给定阶段的跟随滞后。",
+        "allowed_scope": [
+          "客船参考前馈的参数补偿"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-15"
+      },
+      "acceptance_checks": [
+        "step-15 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-svg",
+        "step-15-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-16": {
+      "id": "step-16",
+      "title": "客船给定滤波的平顺性权衡",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-16-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "客船给定滤波的平顺性权衡",
+          "payload": {
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-1",
+                  "header": "① 核心逻辑拆解：客船给定滤波的平顺性权衡",
+                  "tone": "violet",
+                  "nodes": [
+                    {
+                      "label": "关键要点 1",
+                      "sub": "$r_f=Q_f(s)r$",
+                      "tone": "violet"
+                    },
+                    {
+                      "label": "关键要点 2",
+                      "sub": "$Q_f(s)=1/(16…",
+                      "tone": "accent"
+                    },
+                    {
+                      "label": "关键要点 3",
+                      "sub": "$u=C_b(s)(r_f…",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-2",
+                  "header": "② 工程表达与判据锚点",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
+                  "badgeTitle": "核心抓手",
+                  "badgeValue": "关键要点 3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-16-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "客船给定滤波的平顺性权衡",
+          "payload": {
+            "summary": "无给定滤波曲线以 75% 参考前馈和 75% 扰动前馈为基准；面板动态改变有给定滤波的航向响应和舵角。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "$r_f=Q_f(s)r$"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "$Q_f(s)=1/(16s+1)$"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "$u=C_b(s)(r_f-y)+F_r(s)r+F_d(s)d$"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "关键要点 1",
+          "cue": "关键要点 1：$r_f=Q_f(s)r$"
+        },
+        {
+          "id": "b2",
+          "label": "关键要点 2",
+          "cue": "关键要点 2：$Q_f(s)=1/(16s+1)$"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：$u=C_b(s)(r_f-y)+F_r(s)r+F_d(s)d$"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《客船给定滤波的平顺性权衡》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "无给定滤波曲线以 75% 参考前馈和 75% 扰动前馈为基准；面板动态改变有给定滤波的航向响应和舵角。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-formula",
+            "title": "核心要点",
+            "bullets": [
+              "$r_f=Q_f(s)r$",
+              "$Q_f(s)=1/(16s+1)$",
+              "$u=C_b(s)(r_f-y)+F_r(s)r+F_d(s)d$"
+            ]
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "无给定滤波曲线以 75% 参考前馈和 75% 扰动前馈为基准；面板动态改变有给定滤波的航向响应和舵角。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "给定滤波牺牲跟踪速度换取更平滑控制量。",
+        "allowed_scope": [
+          "客船给定滤波的平顺性权衡"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-16"
+      },
+      "acceptance_checks": [
+        "step-16 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-16-svg",
+        "step-16-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-17": {
+      "id": "step-17",
+      "title": "客船执行器保护与抗饱和验证",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-17-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "客船执行器平顺性与抗饱和参数保护台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "客船执行器平顺性与抗饱和参数保护台",
+            "initialParams": {
+              "gain": 2.2,
+              "tau": 0.8,
+              "alpha": 0.3
+            },
+            "controllerKind": "lead"
+          }
+        },
+        {
+          "id": "step-17-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "适度放宽超前比 $\\alpha$（控制高频增益上限），避免舵机高频剧烈抽动与打满饱和！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "$u_{raw}=C_{PIDf}(r_f-y)+F_r r+F_d d$"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "$u_{act}=\\\\operatorname{rateLimit}(\\\\operatorname{sat}(u_{raw…"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "$-2.4\\\\le u_{act}\\\\le2.4$"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plotState": {
+            "gain": 2.2,
+            "tau": 0.8,
+            "alpha": 0.3
+          },
+          "cue": "适度放宽超前比 $\\alpha$（控制高频增益上限），避免舵机高频剧烈抽动与打满饱和！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《客船执行器平顺性与抗饱和参数保护台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "比较抗饱和与基准两种情况的航向响应和舵角变化，重点看恢复速度和舵角贴边时间。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-formula",
+            "title": "核心要点",
+            "bullets": [
+              "$u_{raw}=C_{PIDf}(r_f-y)+F_r r+F_d d$",
+              "$u_{act}=\\\\operatorname{rateLimit}(\\\\operatorname{sat}(u_{raw}))$",
+              "$-2.4\\\\le u_{act}\\\\le2.4$",
+              "$|\\\\dot u_{act}|\\\\le0.045$",
+              "$\\\\dot x_i=e+(u_{act}-u_{raw})/T_{aw}$"
+            ]
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "比较抗饱和与基准两种情况的航向响应和舵角变化，重点看恢复速度和舵角贴边时间。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "适度放宽超前比 $\\alpha$（控制高频增益上限），避免舵机高频剧烈抽动与打满饱和！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "含全部复合装置的抗饱和验证形成下一轮优化入口。",
+        "allowed_scope": [
+          "客船执行器保护与抗饱和验证"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-17"
+      },
+      "acceptance_checks": [
+        "step-17 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-17 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-17-lab",
+        "step-17-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-18": {
+      "id": "step-18",
+      "title": "复合控制初始方案后测",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-18-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "后测检查前馈、Bode 边界和问题清单表达，不做复杂综合推导。"
+          }
+        },
+        {
+          "id": "step-18-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "复合控制初始方案后测",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《复合控制初始方案后测》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "后测检查前馈、Bode 边界和问题清单表达，不做复杂综合推导。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-intro",
+            "title": "要点阐释",
+            "body": "后测检查前馈、Bode 边界和问题清单表达，不做复杂综合推导。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《复合控制初始方案后测》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "post-q1",
+            "prompt": "扰动前馈的主要作用是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "提前补偿可测扰动"
+              },
+              {
+                "value": "B",
+                "label": "替代反馈稳定闭环"
+              },
+              {
+                "value": "C",
+                "label": "提高开环相角裕度"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "post-q2",
+            "prompt": "只看 Bode 主环路会漏掉哪些问题？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "前馈抵消效果"
+              },
+              {
+                "value": "B",
+                "label": "执行器限幅"
+              },
+              {
+                "value": "C",
+                "label": "斜率限制"
+              },
+              {
+                "value": "D",
+                "label": "积分饱和"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "后测检查本课目标达成。",
+        "allowed_scope": [
+          "复合控制初始方案后测"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-18"
+      },
+      "acceptance_checks": [
+        "step-18 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-18 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-18-scenario",
+        "step-18-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-19": {
+      "id": "step-19",
+      "title": "经典复合控制方案总结",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-19-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "全课原生矢量知识总览",
+          "payload": {
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "经典复合",
+              "hubBottom": "工程落地",
+              "quadrants": [
+                {
+                  "title": "① 扰动前馈分工",
+                  "formula": "可测扰动提前抵消 · 反馈兜底残差",
+                  "desc": "不改变闭环特征方程，却成倍降低已知海风冲击",
+                  "tone": "amber"
+                },
+                {
+                  "title": "② 二自由度 (2-DOF)",
+                  "formula": "反馈管抗扰 · 给定滤波管跟踪平顺",
+                  "desc": "打破单自由度“快抗扰必然高超调”的魔咒",
+                  "tone": "stable"
+                },
+                {
+                  "title": "③ 不完全微分滤波",
+                  "formula": "Kd s / (Tf s + 1) + 输出微分",
+                  "desc": "消除阶跃微分冲击并拦住高频传感器噪声",
+                  "tone": "accent"
+                },
+                {
+                  "title": "④ 抗积分饱和",
+                  "formula": "舵角达限幅时冻结/回算积分",
+                  "desc": "防止执行器饱和后积分持续累爆引发巨幅退饱和超调",
+                  "tone": "violet"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step-19-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 4-4《多目标权衡与控制器优化设计》：当手调多个目标互相拉扯时，引入代价函数与 Pareto 前沿搜索！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "狭义复合控制主要指前馈与反馈并用。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "4-3 在单结构候选基础上处理更复杂的控制场景。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "PID、超前和超前-滞后在这里作为反馈主结构。"
+              },
+              {
+                "id": "pt-4",
+                "title": "关键要点 4",
+                "text": "前馈提前利用参考或可测扰动，反馈负责稳定和残余修正。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 4-4《多目标权衡与控制器优化设计》：当手调多个目标互相拉扯时，引入代价函数与 Pareto 前沿搜索！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "学生页显示个人浏览、参数提交、后测和观察记录统计；教师页显示提交率、后测分布、常见误判和问题清单标签。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-takeaways",
+            "title": "核心要点",
+            "bullets": [
+              "狭义复合控制主要指前馈与反馈并用。",
+              "4-3 在单结构候选基础上处理更复杂的控制场景。",
+              "PID、超前和超前-滞后在这里作为反馈主结构。",
+              "前馈提前利用参考或可测扰动，反馈负责稳定和残余修正。",
+              "微分滤波、给定滤波、限幅、斜率限制和抗饱和决定方案能否落地。",
+              "Bode 分析不能单独覆盖前馈、限幅、斜率限制和积分饱和。"
+            ]
+          },
+          {
+            "id": "h-statistics",
+            "title": "要点阐释",
+            "body": "学生页显示个人浏览、参数提交、后测和观察记录统计；教师页显示提交率、后测分布、常见误判和问题清单标签。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "总结经典复合控制初始方案并指向下一轮权衡优化。",
+        "allowed_scope": [
+          "经典复合控制方案总结"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-19"
+      },
+      "acceptance_checks": [
+        "step-19 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-19 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-19-infograph",
+        "step-19-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    }
+  }
+}
