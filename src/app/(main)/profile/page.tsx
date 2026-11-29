@@ -15,6 +15,7 @@ import { UserMenu } from '@/components/shared/user-menu';
 import { buildLearnerDataRouteShell } from '@/features/personalization/experience/adaptive-learning-center-contracts';
 import type { ArenaStudentPortfolio } from '@/features/arena/profile';
 import { buildLoginRedirectForPath } from '@/lib/auth-redirect';
+import { hasActivePlatformSession } from '@/lib/client-session-auth';
 import type { RecommendationRationale } from '@/features/personalization/recommendations/types';
 import { getCommercialStudentEntryIntentGroups, getPlatformCockpitHref, getPlatformRoleNavigation } from '@/lib/platform-role-navigation';
 
@@ -212,6 +213,7 @@ export default function ProfilePage() {
   const sessionData = useSession();
   const session = sessionData?.data;
   const status = sessionData?.status ?? 'loading';
+  const hasPlatformSession = hasActivePlatformSession(status, session);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -223,7 +225,7 @@ export default function ProfilePage() {
   );
 
   useEffect(() => {
-    if (status === 'authenticated' && session?.user?.role) {
+    if (hasPlatformSession && session?.user?.role) {
       if (session.user.role !== 'STUDENT') {
         const redirectPath = getPlatformCockpitHref(session.user.role);
         router.replace(redirectPath);
@@ -231,7 +233,7 @@ export default function ProfilePage() {
       }
       void fetchProfile();
     }
-  }, [status, session, router]);
+  }, [hasPlatformSession, session, router]);
 
   const fetchProfile = async () => {
     try {
@@ -262,12 +264,17 @@ export default function ProfilePage() {
     }
   };
 
-  if (status === 'unauthenticated') {
+  if (status !== 'loading' && !hasPlatformSession) {
+    const fallbackTitle = session?.error === 'ACT_ACCESS_DENIED'
+      ? '登录状态已失效，请重新登录'
+      : session?.error === 'ACT_ACCESS_UNAVAILABLE'
+        ? '统一身份服务暂时不可用，请稍后重试或重新登录'
+        : '请先登录';
     return (
       <ProfileFallback nextAction="login">
         <div className="text-center">
           <p className="mb-2 text-xs font-medium uppercase tracking-[0.24em] text-primary">学习入口 · 账号与画像</p>
-          <p className="text-xl text-subtle">请先登录</p>
+          <p className="text-xl text-subtle">{fallbackTitle}</p>
           <Link href={buildLoginRedirectForPath('/profile')} className="cta-primary mt-4 inline-block rounded-lg px-6 py-2">
             前往登录
           </Link>

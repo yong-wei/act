@@ -256,7 +256,9 @@ export function CruiseCourseControls({
 
   const settingsError = validateCruiseCourseSettings(settings);
   const primaryDisabledReason = !course.ready
-    ? '仿真初态正在加载，请稍候再点击「开始」。'
+    ? course.recoveryFailed
+      ? '实验进度恢复失败，请刷新页面或前往登录页重新登录后重试。'
+      : '仿真初态正在加载，请稍候再点击「开始」。'
     : step.stepKind === 'analysis'
       ? '本步为离线分析或报告整理步骤，无需运行新仿真，请前往下方或右侧完成提交。'
       : course.completed

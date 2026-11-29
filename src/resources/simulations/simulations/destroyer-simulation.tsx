@@ -19,6 +19,7 @@ import { UnderwaterAtmosphere } from '../scene/water/underwater-atmosphere';
 import { resolveExperimentWaveVisual, type ExperimentWaveVisual } from '../scene/water/experiment-wave-sync';
 import { resolveStepVisualLinkage } from '../scene';
 import { stableStringify } from '@/lib/control-engine/envelope';
+import { describeClientSessionError, hasActivePlatformSession } from '@/lib/client-session-auth';
 import { SimulationClock } from '@/lib/simulation';
 import {
   advanceAttainment,
@@ -1229,7 +1230,9 @@ function ControlPanel({
 export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }) {
   const ai = useOptionalGlobalAI();
   const { data: session, status: sessionStatus, update: updateSession } = useSession();
-  const adminStepBypass = useLocalAdminStepBypass(session?.user?.role);
+  const hasPlatformSession = hasActivePlatformSession(sessionStatus, session);
+  const authenticatedUserId = hasPlatformSession ? session?.user?.id ?? undefined : undefined;
+  const adminStepBypass = useLocalAdminStepBypass(hasPlatformSession ? session?.user?.role : undefined);
   const [ilabUserId, setIlabUserId] = useState<string | null>(null);
   const [verifiedTicket, setVerifiedTicket] = useState('');
   const [ilabConnectionStatus, setIlabConnectionStatus] = useState('');
@@ -1237,7 +1240,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   const stepDraftsRef = useRef<Record<string, Record<string, string>>>({});
   const sessionUserIdRef = useRef<string | null>(null);
   const updateSessionRef = useRef(updateSession);
-  sessionUserIdRef.current = session?.user?.id ?? null;
+  sessionUserIdRef.current = authenticatedUserId ?? null;
   updateSessionRef.current = updateSession;
   const [isRunning, setIsRunning] = useState(false);
   const [controlMode, setControlMode] = useState<ControlMode>('pid');
@@ -1365,10 +1368,10 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   // 数值仿真时间（#2097 提升）：引擎逐 fixed-step 写入，帧快照 simulationTime 只读消费。
   const simTimeRef = useRef(0);
 
-  const effectiveUserId = ilabUserId ?? session?.user?.id;
+  const effectiveUserId = ilabUserId ?? authenticatedUserId;
   const awaitingIlabIdentity = Boolean(ticket && ticket !== verifiedTicket);
-  const canUseCloudEvidence = !awaitingIlabIdentity && sessionStatus === 'authenticated'
-    && (!ilabUserId || session?.user?.id === ilabUserId);
+  const canUseCloudEvidence = !awaitingIlabIdentity && hasPlatformSession
+    && (!ilabUserId || authenticatedUserId === ilabUserId);
   const accountReady = !awaitingIlabIdentity && (!ilabUserId || canUseCloudEvidence);
   const baseScopeKey = `${effectiveUserId ? `account:${effectiveUserId}` : originId ? `ilab:${originId}` : 'local'}:destroyer:${experimentVersion}`;
   const scopeKey = selectedRound?.base === baseScopeKey ? selectedRound.scope : baseScopeKey;
@@ -2071,7 +2074,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   }, [ticket, verifiedTicket, handleRuntimeFailure]);
 
   useEffect(() => {
-    if (sessionStatus !== 'authenticated') {
+    if (!hasPlatformSession) {
       setPastReports(null);
       return;
     }
@@ -2085,7 +2088,17 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     return () => {
       cancelled = true;
     };
-  }, [sessionStatus, reportRevision]);
+  }, [hasPlatformSession, reportRevision]);
+
+  useEffect(() => {
+    if (hasPlatformSession || !session?.error || originId || ticket || !draftReady || message) {
+      return;
+    }
+    const hint = describeClientSessionError(session);
+    if (hint) {
+      setMessage(hint);
+    }
+  }, [hasPlatformSession, session, originId, ticket, draftReady, message]);
 
   const updatePageContext = ai?.updatePageContext;
   const clearDynamicPageContext = ai?.clearDynamicPageContext;
@@ -2521,7 +2534,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   }
 
   async function saveAccountReport(html: string, stored: typeof records): Promise<boolean> {
-    if (sessionStatus !== 'authenticated') return false;
+    if (!hasPlatformSession) return false;
     const response = await fetch('/api/simulations/destroyer/reports', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -3142,7 +3155,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
                   </button>)}</div>
                 </SimPanelSection> : null}
                 {!courseStep ? <DestroyerReportHistory
-                  signedIn={sessionStatus === 'authenticated'}
+                  signedIn={hasPlatformSession}
                   reports={pastReports ?? []}
                   onOpen={(id) => { void openStoredReport(id); }}
                 /> : null}

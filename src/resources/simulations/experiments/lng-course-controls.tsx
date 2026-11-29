@@ -181,7 +181,9 @@ export function LngCourseControls({
   const stepNotice = LNG_CONTROL_NOTICES[seq];
   const settingsError = validateLngCourseSettings(settings);
   const primaryDisabledReason = !course.ready
-    ? '仿真初态正在加载，请稍候再点击「开始」。'
+    ? course.recoveryFailed
+      ? '实验进度恢复失败，请刷新页面或前往登录页重新登录后重试。'
+      : '仿真初态正在加载，请稍候再点击「开始」。'
     : definition.stepKind === 'analysis'
       ? '本步为离线分析步骤，无需运行新仿真，请前往右侧「评估」页签辨识模型并在下方提交。'
       : course.completed
@@ -340,7 +342,9 @@ export function LngCourseControls({
               : timeS > 0 || course.running
                 ? '本次运行已开始，请先点击「重置」回到 0 s 后再冻结预测。'
                 : !course.ready
-                  ? '仿真初态正在加载，请稍候。'
+                  ? course.recoveryFailed
+                    ? '实验进度恢复失败，请刷新页面或前往登录页重新登录后重试。'
+                    : '仿真初态正在加载，请稍候。'
                   : '';
             const btn = (
               <Button

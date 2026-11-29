@@ -1720,7 +1720,7 @@ export function VesselExperimentDocks<Settings extends object>({
             content: (
               <div className="w-full min-w-0 space-y-4">
                 <VesselReportHistory
-                  signedIn={session.sessionStatus === 'authenticated'}
+                  signedIn={session.signedIn}
                   reports={session.pastReports ?? []}
                   onOpen={handleOpenPastReport}
                   defaultExpanded={session.step.seq === experiment.steps.length}
