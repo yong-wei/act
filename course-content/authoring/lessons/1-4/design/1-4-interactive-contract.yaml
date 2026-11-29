@@ -83,9 +83,9 @@
                 },
                 {
                   "id": "high-freq",
-                  "title": "高频快海浪扰动",
+                  "title": "高频快指令 / 抖动",
                   "badge": "幅值大幅衰减",
-                  "tag": "天然滤除",
+                  "tag": "低通抑振",
                   "tone": "amber",
                   "focusBeats": [
                     1,
@@ -840,6 +840,13 @@
               4,
               0
             ],
+            "gainRange": [
+              0.5,
+              12,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 15,
             "initialParams": {
               "gain": 4.0
             },
@@ -854,17 +861,17 @@
           "must_be_visible": true,
           "title": "建立对照基线",
           "payload": {
-            "mission": "滑动增益 $K$（如 $K=2, 4, 8$），记住当前闭环极点与阶跃超调，下步立即看它的频域化身！",
+            "mission": "滑动增益 $K$（如 $K=1, 4, 8$），记住当前闭环极点与 $\\pm 5\\%$ 阶跃指标，下步立即看它的频域化身！",
             "items": [
               {
                 "id": "p1",
                 "title": "K = 4 临界基准",
-                "text": "极点重于 $-2$，无超调、上升平稳，作为参照锚点。"
+                "text": "极点重于 $-2$，无超调、$\\pm 5\\%$ 调节时间约 $2.37\\,\\text{s}$，作为参照锚点。"
               },
               {
                 "id": "p2",
                 "title": "K = 8 轻微超调",
-                "text": "极点 $-2\\pm 2j$，超调约 $4.3\\%$，记下这个状态供后文频域联读！"
+                "text": "极点 $-2\\pm 2j$，超调约 $4.32\\%$、$t_s(5\\%)\\approx 1.04\\,\\text{s}$，供后文频域联读！"
               }
             ]
           }
@@ -878,7 +885,7 @@
           "plotState": {
             "gain": 4.0
           },
-          "cue": "先锁定临界阻尼 K=4 作为我们的共同实验对象。"
+          "cue": "先锁定临界阻尼 K=4 作为我们的共同实验对象（ts(5%)≈2.37 s）。"
         },
         {
           "id": "b2",
@@ -886,7 +893,7 @@
           "plotState": {
             "gain": 8.0
           },
-          "cue": "调到 K=8：记下极点 -2±2j 与约 4.3% 的超调，接下来我们用频域镜头再拍同一条船！"
+          "cue": "调到 K=8：记下极点 -2±2j、超调约 4.32% 与 ts(5%)≈1.04 s，接下来我们用频域镜头再拍同一条船！"
         }
       ],
       "speaker_notes": {
@@ -1221,11 +1228,25 @@
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "bode_nyquist_lab",
-            "title": "Bode 幅相图与 Nyquist 极坐标同源联动",
+            "title": "L(s)=K/[s(s+4)] 的 Bode 幅相图与 Nyquist 同源联动",
             "showNyquist": true,
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              4,
+              0
+            ],
+            "gainRange": [
+              1,
+              10,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 15,
             "initialParams": {
-              "gain": 2.0,
-              "T": 1.0
+              "gain": 8.0
             }
           }
         },
@@ -1236,22 +1257,22 @@
           "must_be_visible": true,
           "title": "双图同源互译法则",
           "payload": {
-            "mission": "切换左上角 **Bode / Nyquist** 并拖动 $K$ 与 $T$，体会同一复数 $G(j\\omega)$ 的两种画法！",
+            "mission": "切换左上角 **Bode / Nyquist** 并调节开环增益 $K \\in [1, 10]$（对比 $K=1, 4, 8$），观察同一环路 $L(j\\omega)=K/[j\\omega(j\\omega+4)]$ 的两种画法！",
             "items": [
               {
                 "id": "bn1",
-                "title": "Bode（极坐标拆两张）",
-                "text": "横轴是频率 $\\omega$，把模长 $|G(j\\omega)|$（dB）与相角 $\\angle G(j\\omega)$ 拆成上下两图。"
+                "title": "Bode（对数频率轴幅相两图）",
+                "text": "横轴是频率 $\\omega$，把对数幅值 $20\\lg|L(j\\omega)|$ 与相角 $\\angle L(j\\omega)$ 拆成上下两图；增大 $K$ 只整条抬高幅频而不改相频！"
               },
               {
                 "id": "bn2",
                 "title": "Nyquist（复平面合一张）",
-                "text": "把 $\\omega$ 作为轨迹参数，直接把复数点 $(\\text{Re}, \\text{Im})$ 连成复平面曲线！"
+                "text": "把 $\\omega$ 作为轨迹参数，直接画进第三象限复平面坐标 $(\\text{Re}\\,L, \\text{Im}\\,L)$；增大 $K$ 使轨迹等比例外扩！"
               },
               {
                 "id": "bn3",
-                "title": "关键锚点 (-1, j0)",
-                "text": "Bode 过 $0\\text{ dB}$ 且接近 $-180^\\circ$，正好对应 Nyquist 轨迹逼近 $(-1, j0)$ 危险点！"
+                "title": "K=1/4/8 穿越与裕度联动",
+                "text": "$K=1\\to 4\\to 8$ 时穿越频率 $\\omega_c$ 由 $0.25\\to 0.97\\to 1.82\\,\\text{rad/s}$，相位裕度 $\\gamma$ 由 $86.43^\\circ\\to 76.35^\\circ\\to 65.53^\\circ$ 同步收缩！"
               }
             ]
           }
@@ -1261,30 +1282,27 @@
       "beats": [
         {
           "id": "b1",
-          "label": "读 Nyquist",
+          "label": "K=1 宽松裕度",
           "plotState": {
-            "gain": 2.0,
-            "T": 1.0
+            "gain": 1.0
           },
-          "cue": "先看左侧 Nyquist 极坐标图：每个频率 ω 对应复平面上的一个向量点，注意红色 (-1, j0)！"
+          "cue": "K=1 时穿越频率仅 ωc ≈ 0.25 rad/s、相位裕度高达 86.43°，Nyquist 正频率轨迹贴近虚轴且远离 (-1, j0)。"
         },
         {
           "id": "b2",
-          "label": "增K逼近危险",
+          "label": "K=4 临界基准",
           "plotState": {
-            "gain": 5.2,
-            "T": 1.0
+            "gain": 4.0
           },
-          "cue": "调大增益 K：Nyquist 轨迹向外膨胀逼近 (-1, j0)，同时右侧阶跃振荡剧烈加剧！"
+          "cue": "K 升至 4：环路 ωc ≈ 0.97 rad/s、相位裕度 76.35°，右侧闭环阶跃恰好临界无超调！"
         },
         {
           "id": "b3",
-          "label": "读Bode裕度",
+          "label": "K=8 同源互译",
           "plotState": {
-            "gain": 1.8,
-            "T": 0.7
+            "gain": 8.0
           },
-          "cue": "点击左上角 Bode 按钮对比：两者画的是同一份 G(jω) 数据，相角裕度 γ 同步联动！"
+          "cue": "K=8 时 ωc ≈ 1.82 rad/s、相位裕度 65.53°，切换左上角 Bode / Nyquist 核对同一组 G(jω) 数据（闭环微超调 4.32%）！"
         }
       ],
       "speaker_notes": {
@@ -1380,6 +1398,7 @@
           "must_be_visible": true,
           "title": "闭环时域与环路频域四图分工图",
           "payload": {
+            "diagramRef": "1-4-four-views",
             "diagramSpec": {
               "kind": "pipeline",
               "rows": [
@@ -1461,7 +1480,7 @@
                 "id": "f3",
                 "title": "通过 1+L(s)=0 跨域联结",
                 "tag": "桥梁",
-                "text": "环路接近 $(-1, j0)$ 即 $1+L\\approx 0$，闭环极点必逼近虚轴、阶跃必猛烈振荡！"
+                "text": "环路轨迹逼近 $(-1, j0)$ 即提示该频段闭环响应可能显著放大；结合完整轨迹、闭环极点与阶跃响应可共同判断稳定性与振荡程度！"
               }
             ]
           }
@@ -1728,7 +1747,7 @@
             "e4"
           ],
           "formulaActiveLineId": "e4",
-          "cue": "结合伴随栏例题确认：低频慢指令忠实跟踪，高频快海浪被衰减掉 96%！"
+          "cue": "结合伴随栏例题确认：低频慢指令忠实跟踪，高频 4 rad/s 周期指令被闭环低通衰减掉约 96%！"
         }
       ],
       "speaker_notes": {
@@ -1857,6 +1876,13 @@
               4,
               0
             ],
+            "gainRange": [
+              0.5,
+              12,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 15,
             "initialParams": {
               "gain": 4.0
             },
@@ -1871,22 +1897,22 @@
           "must_be_visible": true,
           "title": "三域联读清单",
           "payload": {
-            "mission": "拉动比例增益 $K$ 观察左侧 s 平面、左下 Bode 与右侧阶跃曲线如何步调一致！",
+            "mission": "拉动比例增益 $K$（对比 $K=1, 4, 8$）观察左侧 s 平面、左下 Bode 与右侧 $\\pm 5\\%$ 阶跃曲线如何步调一致！",
             "items": [
               {
                 "id": "e1",
                 "title": "复平面证据",
-                "text": "极点离开实轴越远，阻尼角越大、振荡倾向越强。"
+                "text": "极点离开实轴越远，阻尼比减小、振荡倾向越强（$K=8$ 时 $-2\\pm 2j$）。"
               },
               {
                 "id": "e2",
                 "title": "时域证据",
-                "text": "阶跃曲线同步抬起超调 $M_p$，波动次数随之增加。"
+                "text": "$K=8$ 阶跃同步抬起 $4.32\\%$ 微超调，$\\pm 5\\%$ 调节时间约 $1.04\\,\\text{s}$。"
               },
               {
                 "id": "e3",
                 "title": "频域证据",
-                "text": "左下 Bode 穿越频率升高而相角裕度 $\\gamma$ 收缩，三域结论完全自洽！"
+                "text": "左下 Bode 穿越频率 $\\omega_c$ 升至 $1.82\\,\\text{rad/s}$ 而相角裕度 $\\gamma$ 缩为 $65.53^\\circ$，三域结论完全自洽！"
               }
             ]
           }
@@ -1896,19 +1922,27 @@
       "beats": [
         {
           "id": "b1",
-          "label": "适中增益平稳",
+          "label": "K=1 稳健单调",
           "plotState": {
-            "gain": 2.0
+            "gain": 1.0
           },
-          "cue": "低增益下三域齐声报“稳”：实极点、无超调、大相角裕度。"
+          "cue": "K=1 下三域齐声报“高裕度慢收”：双实极点、零超调、相位裕度高达 86.4°。"
         },
         {
           "id": "b2",
-          "label": "三域同步共振",
+          "label": "K=4 临界无超调",
           "plotState": {
-            "gain": 5.8
+            "gain": 4.0
           },
-          "cue": "加大增益 K：极点抬高、超调涌现、Bode 相角裕度收窄，三张图讲同一个故事！"
+          "cue": "K=4 下两极点重合于 s=-2，临界无超调，相位裕度约 76.4°。"
+        },
+        {
+          "id": "b3",
+          "label": "K=8 三域锚点",
+          "plotState": {
+            "gain": 8.0
+          },
+          "cue": "调至讲义基准 K=8：极点 -2±2j、超调 4.32%、γ≈65.5°，三张图讲同一个故事！"
         }
       ],
       "speaker_notes": {
@@ -2170,6 +2204,7 @@
           "must_be_visible": true,
           "title": "1-4 时域与频域双视角知识总览",
           "payload": {
+            "diagramRef": "1-4-interactive-overview",
             "diagramSpec": {
               "kind": "infograph",
               "hubTop": "时域过程",
@@ -2257,7 +2292,7 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "收束本课边界：本课聚焦概念与单点互译，手绘 Bode 骨架与 Nyquist 判稳将在模块 2-3、2-4 展开。"
+          "收束本课边界：本课聚焦概念与单点互译，手绘 Bode 骨架与 Nyquist 判稳将在第 2-3、2-4 讲展开。"
         ]
       },
       "handout_drawer": {

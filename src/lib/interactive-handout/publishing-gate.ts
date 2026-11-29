@@ -23,7 +23,7 @@ const LATEX_COMMAND_LEAK_RE =
   /\\(?:frac|sigma|omega|zeta|Phi|alpha|beta|gamma|delta|Delta|theta|tau|lambda|mu|xi|pm|cdot|times|le|ge|approx|neq|infty|sqrt|left|right|begin|end|tag|text|mathrm|operatorname|lim|int|sum|partial|nabla|dot|ddot|hat|bar|vec)(?![A-Za-z])/gu;
 
 const RAW_DIRECTIVE_RE =
-  /(:::(?:lab|compare-loop|derivation|deepdive|quickcheck|callout|symbols)|\{\{(?:tip|param)\|)/u;
+  /(:::(?:lab|compare-loop|derivation|deepdive|quickcheck|callout|symbols|diagram)|\{\{(?:tip|param)\|)/u;
 
 export interface PublishingGateOptions {
   rootDir?: string;

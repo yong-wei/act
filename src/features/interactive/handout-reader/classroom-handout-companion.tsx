@@ -225,6 +225,18 @@ export function ClassroomHandoutCompanion({
                   widgetOverrides={widgetOverrides}
                   antiSpoiler={antiSpoiler}
                   compact={!isDrawer}
+                  onJumpToAnchor={(anchorId) => {
+                    setFollowStep(false);
+                    setTimeout(() => {
+                      const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+                        ? CSS.escape(anchorId)
+                        : anchorId.replace(/"/g, '\\"');
+                      const target =
+                        scrollContainerRef.current?.querySelector(`[data-companion-anchor="${escaped}"]`) ??
+                        document.getElementById(anchorId);
+                      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 60);
+                  }}
                   onTriggerParam={(widgetId, params) => {
                     setWidgetOverrides((prev) => ({
                       ...prev,

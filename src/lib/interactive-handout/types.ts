@@ -74,6 +74,14 @@ export type InteractiveHandoutBlock =
     }
   | {
       id: string;
+      type: 'diagram';
+      diagramRef: string;
+      title?: string;
+      caption?: string;
+      stepIds: string[];
+    }
+  | {
+      id: string;
       type: 'hr';
       stepIds: string[];
     }
@@ -90,6 +98,14 @@ export type InteractiveHandoutBlock =
       gainRange?: [number, number, number];
       settlingBandRatio?: number;
       timeHorizonSec?: number;
+      showNyquist?: boolean;
+      controllerKind?: 'pid' | 'lead' | 'lag';
+      feasibleRegion?: {
+        maxOvershootPercent: number;
+        maxSettlingTimeSec: number;
+        minZeta: number;
+        minSigma: number;
+      };
       presets: Array<{ label: string; params: Record<string, number>; note?: string }>;
       printFigures?: Array<{ src: string; caption: string }>;
       stepIds: string[];

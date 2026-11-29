@@ -65,8 +65,19 @@ describe('unit 1-2 modeling from object to system course (Classroom 2.0)', () =>
         }),
       ),
     );
-    expect(html).toContain('data-native-diagram="declarative-infograph"');
+    expect(html).toContain('data-live-diagram-ref="1-2-interactive-overview"');
     expect(html).not.toContain('<img');
+
+    const step11 = manifest!.steps.find((s) => s.id === 'step-11');
+    const step11Lab = step11?.modules.find((m) => m.id === 'three-ships-lab');
+    expect(step11Lab?.payload.plantDenominator).toEqual([1, 3, 2, 0]);
+    expect(step11?.beats?.map((b) => b.plotState?.gain)).toEqual([0.2, 3.2, 7.5]);
+
+    const contractRaw = readFileSync(
+      join(repoRoot, 'course-content/authoring/lessons/1-2/design/1-2-interactive-contract.yaml'),
+      'utf8',
+    );
+    expect(contractRaw).toBe(readFileSync(manifestPath, 'utf8'));
 
     const studentProjection = stripTeacherOnlyManifestFields(manifest!);
     expect(studentProjection.steps.every((s) => s.speakerNotes === undefined)).toBe(true);

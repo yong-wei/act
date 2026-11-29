@@ -4,6 +4,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { chromium, type Browser } from 'playwright';
 
 import {
   escapeTableMathPipesForGfm,
@@ -11,6 +12,7 @@ import {
 } from '../../src/lib/interactive-handout/math-normalization';
 import { stripInteractiveDirectivesForPrint } from '../../src/lib/interactive-handout/parser';
 import { HANDOUT_LESSON_META } from '../../src/lib/interactive-handout/volumes';
+import { renderLessonLiveDiagramsToVectorPdf } from './render-live-diagrams-for-pdf';
 
 const execFileAsync = promisify(execFile);
 
@@ -49,13 +51,18 @@ async function resolvePythonWithPillow(): Promise<string> {
 }
 
 function parseArgs(argv: string[]) {
-  const lessonFlagIdx = argv.indexOf('--lesson');
-  const targetLesson = lessonFlagIdx >= 0 ? argv[lessonFlagIdx + 1] : undefined;
+  const targetLessons: string[] = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--lesson' && argv[i + 1]) {
+      targetLessons.push(argv[i + 1]!);
+      i += 1;
+    }
+  }
   const missingEq = argv.includes('--missing-eq');
   const all = argv.includes('--all');
   const concIdx = argv.indexOf('--concurrency');
   const concurrency = Math.max(1, Math.min(8, Number(concIdx >= 0 ? argv[concIdx + 1] : 4) || 4));
-  return { targetLesson, missingEq, all, concurrency };
+  return { targetLessons, missingEq, all, concurrency };
 }
 
 function extractTitle(markdown: string, fallback: string): string {
@@ -127,7 +134,10 @@ async function writePublicationStyleFile(
   return tempLogoPdf;
 }
 
-async function buildLessonPdf(lessonId: string): Promise<{ lessonId: string; pdfBytes: number; edition: string }> {
+async function buildLessonPdf(
+  lessonId: string,
+  diagramBrowser?: Browser,
+): Promise<{ lessonId: string; pdfBytes: number; edition: string }> {
   const designDir = path.join(AUTHORING_LESSONS, lessonId, 'design');
   const authoringMdPath = path.join(designDir, `${lessonId}-handout.md`);
   const authoringPdfPath = path.join(designDir, `${lessonId}-handout.pdf`);
@@ -138,7 +148,14 @@ async function buildLessonPdf(lessonId: string): Promise<{ lessonId: string; pdf
   const isInteractive =
     /<!--\s*handout-edition:\s*interactive\s*-->/u.test(rawMarkdown) ||
     /\{\{(tip|param)\|/u.test(rawMarkdown) ||
-    /^:::(lab|compare-loop|derivation|deepdive|quickcheck|callout|symbols)/mu.test(rawMarkdown);
+    /^:::(lab|compare-loop|derivation|deepdive|quickcheck|callout|symbols|diagram)/mu.test(rawMarkdown);
+
+  await renderLessonLiveDiagramsToVectorPdf({
+    lessonId,
+    markdown: rawMarkdown,
+    runtimeLessonDir: runtimeDir,
+    browser: diagramBrowser,
+  });
 
   const title = extractTitle(rawMarkdown, `${lessonId} 讲义`);
   const pythonBin = await resolvePythonWithPillow();
@@ -214,11 +231,11 @@ async function buildLessonPdf(lessonId: string): Promise<{ lessonId: string; pdf
 }
 
 async function main() {
-  const { targetLesson, missingEq, all, concurrency } = parseArgs(process.argv.slice(2));
+  const { targetLessons, missingEq, all, concurrency } = parseArgs(process.argv.slice(2));
   const candidates: string[] = [];
 
-  if (targetLesson) {
-    candidates.push(targetLesson);
+  if (targetLessons.length > 0) {
+    candidates.push(...targetLessons);
   } else {
     for (const meta of HANDOUT_LESSON_META) {
       const authoringPath = path.join(
@@ -258,20 +275,25 @@ async function main() {
   console.log(`Building ${candidates.length} publication XeLaTeX PDF(s) [concurrency=${concurrency}]: ${candidates.join(', ')}`);
   let cursor = 0;
   const results: Array<{ lessonId: string; pdfBytes: number; edition: string }> = [];
+  const sharedBrowser = await chromium.launch({ headless: true });
 
   async function worker() {
     while (cursor < candidates.length) {
       const id = candidates[cursor];
       cursor += 1;
       const started = Date.now();
-      const res = await buildLessonPdf(id);
+      const res = await buildLessonPdf(id, sharedBrowser);
       const sec = ((Date.now() - started) / 1000).toFixed(1);
       console.log(`  ✓ ${res.lessonId} (${res.edition}) -> ${(res.pdfBytes / 1024).toFixed(0)} KB in ${sec}s`);
       results.push(res);
     }
   }
 
-  await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  try {
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  } finally {
+    await sharedBrowser.close();
+  }
   console.log(`Completed ${results.length} publication handout PDF(s).`);
 }
 

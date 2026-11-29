@@ -259,7 +259,7 @@ export function FormulaAssemblyStage({
           className="text-[20px] font-bold tracking-wider uppercase"
           style={{ color: 'var(--stage-accent)' }}
         >
-          {title}
+          <StageRichText text={title} />
         </div>
       )}
       <div className="flex flex-col gap-3.5">
@@ -312,7 +312,7 @@ export function FormulaAssemblyStage({
                   )}
                   {line.note && (
                     <span className="text-[19px] font-semibold" style={{ color: 'var(--stage-ink-muted)' }}>
-                      {line.note}
+                      <StageRichText text={line.note} />
                     </span>
                   )}
                 </div>

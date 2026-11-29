@@ -25,7 +25,7 @@ import type { RuntimeLessonEntryBundle } from '@/lib/course-bundle';
 import type { InteractiveRuntimeManifest } from '@/lib/interactive-lesson-manifest';
 
 import { buildClassroomEntryKonlingContext } from './konling-context';
-import { ClassroomMotionRoot } from './motion-primitives';
+import { ClassroomMotionRoot, StageRichText } from './motion-primitives';
 import {
   isNativeDiagramSpec,
   NativeStageDiagram,
@@ -426,7 +426,7 @@ export function UnifiedCourseEntry({
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     <div className="min-w-0">
-                      <div className="line-clamp-2 text-sm font-bold">{step.title}</div>
+                      <div className="line-clamp-2 text-sm font-bold"><StageRichText text={step.title} /></div>
                       <div className="mt-1 text-xs" style={{ color: 'var(--stage-ink-subtle)' }}>
                         {step.beats?.length ? `${step.beats.length} 拍动态演播` : '单幕精讲'}
                       </div>

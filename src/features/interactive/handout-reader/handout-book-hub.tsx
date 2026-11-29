@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import type { InteractiveHandoutBookIndex } from '@/lib/interactive-handout/types';
+import { PlainMathMarkdownText } from './handout-inline-renderer';
 import { HandoutSearchModal } from './handout-search-modal';
 import { readLocalRecentHandout, type HandoutProgressSnapshot } from './handout-telemetry';
 
@@ -144,7 +145,9 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
               </div>
               <div>
                 <h2 className="text-xl font-bold text-foreground">{recentLessonMeta.title}</h2>
-                <p className="mt-1.5 line-clamp-2 text-sm text-subtle">{recentLessonMeta.summary}</p>
+                <p className="mt-1.5 line-clamp-2 text-sm text-subtle">
+                  <PlainMathMarkdownText text={recentLessonMeta.summary} />
+                </p>
               </div>
               <div className="flex items-center justify-between text-xs text-subtle">
                 <span>
@@ -244,7 +247,9 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
                       </div>
 
                       <h3 className="text-base font-bold leading-snug text-foreground">{lesson.title}</h3>
-                      <p className="line-clamp-2 text-xs leading-5 text-subtle">{lesson.summary}</p>
+                      <p className="line-clamp-2 text-xs leading-5 text-subtle">
+                        <PlainMathMarkdownText text={lesson.summary} />
+                      </p>
                     </div>
 
                     <div className="space-y-3">

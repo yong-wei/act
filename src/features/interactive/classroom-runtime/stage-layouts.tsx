@@ -315,12 +315,15 @@ function HeroMediaBridgeLayout({
 }) {
   const bridge = step.mediaBridge;
   const videoUrl = resolveAssetUrl(mediaBaseUrl, bridge?.introVideoFilename);
-  const diagramMod = step.modules.find((mod) => isNativeDiagramSpec(mod.payload?.diagramSpec));
+  const diagramMod = step.modules.find((mod) => Boolean(mod.payload?.diagramRef || isNativeDiagramSpec(mod.payload?.diagramSpec)));
+  const diagramRef = diagramMod && typeof diagramMod.payload?.diagramRef === 'string'
+    ? diagramMod.payload.diagramRef
+    : null;
   const diagramSpec = diagramMod && isNativeDiagramSpec(diagramMod.payload.diagramSpec)
     ? diagramMod.payload.diagramSpec
     : null;
   const nativeDiagramId = resolveNativeDiagramId(bridge?.fallbackComicSrc, lessonId, step.id);
-  const hasNativeDiagram = Boolean(diagramSpec || nativeDiagramId);
+  const hasNativeDiagram = Boolean(diagramRef || diagramSpec || nativeDiagramId);
   const [viewMode, setViewMode] = useState<'video' | 'diagram'>(
     hasNativeDiagram ? 'diagram' : videoUrl ? 'video' : 'diagram',
   );
@@ -397,7 +400,7 @@ function HeroMediaBridgeLayout({
               className="h-full w-full object-contain"
             />
           ) : hasNativeDiagram ? (
-            <NativeStageDiagram diagramId={nativeDiagramId} spec={diagramSpec} beatIndex={beatState.beatIndex} />
+            <NativeStageDiagram diagramId={nativeDiagramId} diagramRef={diagramRef} spec={diagramSpec} beatIndex={beatState.beatIndex} />
           ) : (
             <div className="flex flex-col items-center gap-3 p-8 text-center">
               <Sparkles className="h-10 w-10" style={{ color: 'var(--stage-accent)' }} />
@@ -497,11 +500,14 @@ function SplitVisualExplainLayout({
 }) {
   const labMod = step.modules.find((mod) => mod.kind === 'compute.panel');
   const formulaData = extractFormulaLines(step);
-  const mediaMod = step.modules.find((mod) => Boolean(mod.payload?.diagramSpec || mod.payload?.imageSrc || mod.payload?.src));
+  const mediaMod = step.modules.find((mod) => Boolean(mod.payload?.diagramRef || mod.payload?.diagramSpec || mod.payload?.imageSrc || mod.payload?.src));
   const explainMod = step.modules.find((mod) => mod !== labMod && mod !== mediaMod) ?? step.modules[0];
   const points = extractBullets(explainMod);
   const summaryText = asString(explainMod?.payload?.summary ?? explainMod?.payload?.text);
 
+  const diagramRef = mediaMod && typeof mediaMod.payload?.diagramRef === 'string'
+    ? mediaMod.payload.diagramRef
+    : null;
   const diagramSpec = mediaMod && isNativeDiagramSpec(mediaMod.payload.diagramSpec)
     ? mediaMod.payload.diagramSpec
     : null;
@@ -541,9 +547,9 @@ function SplitVisualExplainLayout({
             visibleLineIds={beatState.formulaLineIds}
             activeLineId={beatState.formulaActiveLineId}
           />
-        ) : diagramSpec || nativeDiagramId ? (
+        ) : diagramRef || diagramSpec || nativeDiagramId ? (
           <div className="flex h-full w-full items-center justify-center p-3">
-            <NativeStageDiagram diagramId={nativeDiagramId} spec={diagramSpec} beatIndex={beatState.beatIndex} />
+            <NativeStageDiagram diagramId={nativeDiagramId} diagramRef={diagramRef} spec={diagramSpec} beatIndex={beatState.beatIndex} />
           </div>
         ) : mediaMod ? (
           <div className="flex h-full flex-col items-center justify-center p-5">
@@ -556,7 +562,7 @@ function SplitVisualExplainLayout({
         ) : (
           <div className="flex h-full flex-col justify-center gap-4 p-8">
             <span className="text-[20px] font-bold" style={{ color: 'var(--stage-accent)' }}>
-              {explainMod?.title ?? step.title}
+              <StageRichText text={explainMod?.title ?? step.title} />
             </span>
             <p className="text-2xl leading-relaxed font-semibold">
               <StageRichText text={summaryText || step.title} />
@@ -876,7 +882,10 @@ function DiagramTopologyStageLayout({
   step: InteractiveRuntimeStepManifest;
   beatState: ResolvedBeatVisualState;
 }) {
-  const specMod = step.modules.find((mod) => isNativeDiagramSpec(mod.payload?.diagramSpec));
+  const specMod = step.modules.find((mod) => Boolean(mod.payload?.diagramRef || isNativeDiagramSpec(mod.payload?.diagramSpec)));
+  const diagramRef = specMod && typeof specMod.payload?.diagramRef === 'string'
+    ? specMod.payload.diagramRef
+    : null;
   const diagramSpec = specMod && isNativeDiagramSpec(specMod.payload.diagramSpec)
     ? specMod.payload.diagramSpec
     : null;
@@ -885,11 +894,11 @@ function DiagramTopologyStageLayout({
   const takeaway = asString(diagMod?.payload?.takeaway ?? diagMod?.payload?.summary, beatState.beat?.cue ?? '');
   const feedbackLabel = asString(diagMod?.payload?.feedbackLabel ?? diagMod?.payload?.feedback_label, 'H(s) 传感器负反馈');
 
-  if (diagramSpec) {
+  if (diagramRef || diagramSpec) {
     return (
       <div className="flex h-full flex-col justify-between gap-5 p-8">
         <div className="classroom-stage-surface flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl p-4">
-          <NativeStageDiagram spec={diagramSpec} beatIndex={beatState.beatIndex} />
+          <NativeStageDiagram diagramRef={diagramRef} spec={diagramSpec} beatIndex={beatState.beatIndex} />
         </div>
         {takeaway && (
           <div
@@ -1328,8 +1337,11 @@ function SummaryInfographHubLayout({
   beatState: ResolvedBeatVisualState;
   mediaBaseUrl: string;
 }) {
-  const infoMod = step.modules.find((mod) => Boolean(mod.payload?.diagramSpec || mod.payload?.infographSrc || mod.payload?.imageSrc));
+  const infoMod = step.modules.find((mod) => Boolean(mod.payload?.diagramRef || mod.payload?.diagramSpec || mod.payload?.infographSrc || mod.payload?.imageSrc));
   const summaryMod = step.modules.find((mod) => mod !== infoMod) ?? step.modules[0];
+  const diagramRef = infoMod && typeof infoMod.payload?.diagramRef === 'string'
+    ? infoMod.payload.diagramRef
+    : null;
   const diagramSpec = infoMod && isNativeDiagramSpec(infoMod.payload.diagramSpec)
     ? infoMod.payload.diagramSpec
     : null;
@@ -1361,8 +1373,8 @@ function SummaryInfographHubLayout({
           </span>
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl" style={{ backgroundColor: 'var(--stage-bg)' }}>
-          {diagramSpec || nativeDiagramId ? (
-            <NativeStageDiagram diagramId={nativeDiagramId} spec={diagramSpec} beatIndex={beatState.beatIndex} />
+          {diagramRef || diagramSpec || nativeDiagramId ? (
+            <NativeStageDiagram diagramId={nativeDiagramId} diagramRef={diagramRef} spec={diagramSpec} beatIndex={beatState.beatIndex} />
           ) : infoUrl ? (
             <img src={infoUrl} alt={step.title} className="max-h-full max-w-full object-contain" />
           ) : (

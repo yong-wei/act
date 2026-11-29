@@ -30,6 +30,7 @@ import {
   type ControlStageLabLiveSummary,
   type ControlStageLabScene,
 } from '../classroom-runtime/control-stage-lab';
+import { LiveDiagramRenderer } from '../live-diagrams/live-diagram-renderer';
 import { HandoutInlineRenderer, PlainMathMarkdownText } from './handout-inline-renderer';
 
 export interface HandoutBlockHydratorProps {
@@ -41,6 +42,7 @@ export interface HandoutBlockHydratorProps {
   onLabInteract?: (widgetId: string, summary: ControlStageLabLiveSummary) => void;
   onQuickCheckSubmit?: (cardId: string, selectedValue: string, isCorrect: boolean) => void;
   onJumpToStep?: (stepId: string) => void;
+  onJumpToAnchor?: (anchorId: string) => void;
   /** True during an active live class session before teacher reveals answers. */
   antiSpoiler?: boolean;
   /** Compact mode used inside classroom narrow side rail. */
@@ -198,7 +200,7 @@ function CompareLoopWasmLab({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-bold" style={{ color: 'var(--handout-ink-strong, var(--stage-ink-strong))' }}>
           <FlaskConical className="h-4 w-4" style={{ color: 'var(--handout-accent, var(--stage-accent))' }} />
-          <span>{block.title}</span>
+          <span><PlainMathMarkdownText text={block.title} /></span>
         </div>
         <span
           className="rounded-full px-2.5 py-0.5 text-xs font-bold"
@@ -302,7 +304,7 @@ function CompareLoopWasmLab({
       </div>
       {block.caption && (
         <p className="mt-2.5 text-xs leading-5" style={{ color: 'var(--handout-ink-muted, var(--stage-ink-muted))' }}>
-          {block.caption}
+          <PlainMathMarkdownText text={block.caption} />
         </p>
       )}
     </div>
@@ -347,16 +349,22 @@ function InteractiveLabCard({
       gainRange: block.gainRange,
       settlingBandRatio: block.settlingBandRatio,
       timeHorizonSec: block.timeHorizonSec,
+      showNyquist: block.showNyquist,
+      controllerKind: block.controllerKind,
+      feasibleRegion: block.feasibleRegion,
       outputLabel: '输出 y(t)',
       allowSubmit: false,
     }),
     [
       block.caption,
+      block.controllerKind,
+      block.feasibleRegion,
       block.gainRange,
       block.plantDenominator,
       block.plantNumerator,
       block.scene,
       block.settlingBandRatio,
+      block.showNyquist,
       block.timeHorizonSec,
       block.title,
       mappedParams,
@@ -432,7 +440,7 @@ function InteractiveLabCard({
       </div>
       {block.caption && (
         <p className="mt-2.5 text-xs leading-5" style={{ color: 'var(--handout-ink-muted, var(--stage-ink-muted))' }}>
-          {block.caption}
+          <PlainMathMarkdownText text={block.caption} />
         </p>
       )}
     </div>
@@ -458,7 +466,7 @@ function DerivationTheaterCard({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-bold" style={{ color: 'var(--handout-ink-strong, var(--stage-ink-strong))' }}>
           <Sparkles className="h-4 w-4" style={{ color: 'var(--handout-accent, var(--stage-accent))' }} />
-          <span>{block.title}</span>
+          <span><PlainMathMarkdownText text={block.title} /></span>
         </div>
         <div className="flex items-center gap-2 text-xs">
           {visibleSteps < block.steps.length ? (
@@ -507,10 +515,7 @@ function DerivationTheaterCard({
             }}
           >
             <div className="mb-1 flex items-center justify-between text-xs font-bold" style={{ color: 'var(--handout-accent, var(--stage-accent))' }}>
-              <span>{step.label}</span>
-              {step.equationNumber && (
-                <span className="font-mono text-[11px] opacity-75">({step.equationNumber})</span>
-              )}
+              <span><PlainMathMarkdownText text={step.label} /></span>
             </div>
             <div className="overflow-x-auto text-base">
               <PlainMathMarkdownText
@@ -519,7 +524,7 @@ function DerivationTheaterCard({
             </div>
             {step.note && (
               <div className="mt-1 text-xs leading-5" style={{ color: 'var(--handout-ink-muted, var(--stage-ink-muted))' }}>
-                {step.note}
+                <PlainMathMarkdownText text={step.note} />
               </div>
             )}
           </div>
@@ -628,11 +633,11 @@ function DeepDiveAccordion({
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-sm font-bold" style={{ color: 'var(--handout-ink-strong, var(--stage-ink-strong))' }}>
             {open ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
-            <span>{block.title}</span>
+            <span><PlainMathMarkdownText text={block.title} /></span>
           </div>
           {!open && block.summary && (
             <p className="mt-0.5 pl-6 text-xs" style={{ color: 'var(--handout-ink-muted, var(--stage-ink-muted))' }}>
-              {block.summary}
+              <PlainMathMarkdownText text={block.summary} />
             </p>
           )}
         </div>
@@ -674,7 +679,7 @@ function QuickCheckCard({
     >
       <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider uppercase" style={{ color: 'var(--handout-accent, var(--stage-accent))' }}>
         <HelpCircle className="h-3.5 w-3.5" />
-        <span>{block.title || '行内微自测 · 即点即判'}</span>
+        <span><PlainMathMarkdownText text={block.title || '行内微自测 · 即点即判'} /></span>
       </div>
       <p className="mb-3 text-[15.5px] font-semibold leading-7" style={{ color: 'var(--handout-ink-strong, var(--stage-ink-strong))' }}>
         <PlainMathMarkdownText text={block.prompt} />
@@ -823,6 +828,7 @@ export function HandoutBlockHydrator({
   onExpandDeepDive,
   onLabInteract,
   onQuickCheckSubmit,
+  onJumpToAnchor,
   antiSpoiler = false,
   compact = false,
 }: HandoutBlockHydratorProps) {
@@ -841,7 +847,7 @@ export function HandoutBlockHydrator({
         className="mt-6 mb-2 text-base font-bold"
         style={{ color: 'var(--handout-ink-strong, var(--stage-ink-strong))' }}
       >
-        {block.title}
+        <PlainMathMarkdownText text={block.title} />
       </h4>
     );
   }
@@ -970,10 +976,33 @@ export function HandoutBlockHydrator({
             className="mt-2.5 text-center text-xs leading-5"
             style={{ color: 'var(--handout-ink-muted, var(--stage-ink-muted))' }}
           >
-            {block.caption || block.alt}
+            <PlainMathMarkdownText text={block.caption || block.alt} />
           </figcaption>
         )}
       </figure>
+    );
+  }
+
+  if (block.type === 'diagram') {
+    return (
+      <LiveDiagramRenderer
+        diagramRef={block.diagramRef}
+        title={block.title}
+        caption={block.caption}
+        compact={compact}
+        onJumpToAnchor={(anchorId) => {
+          if (onJumpToAnchor) {
+            onJumpToAnchor(anchorId);
+            return;
+          }
+          if (typeof document === 'undefined') return;
+          const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+            ? CSS.escape(anchorId)
+            : anchorId.replace(/"/g, '\\"');
+          const el = document.getElementById(anchorId) ?? document.querySelector(`[data-companion-anchor="${escaped}"]`);
+          el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
     );
   }
 
@@ -1049,7 +1078,7 @@ export function HandoutBlockHydrator({
       >
         <div className="mb-2 flex items-center gap-2 text-sm font-bold" style={{ color: borderCol }}>
           {icon}
-          <span>{block.title}</span>
+          <span><PlainMathMarkdownText text={block.title} /></span>
         </div>
         <div className="space-y-2 text-[15px] leading-7" style={{ color: 'var(--handout-ink, var(--stage-ink))' }}>
           {block.markdown.split(/\n{2,}/u).map((para, idx) => (
@@ -1081,7 +1110,7 @@ export function HandoutBlockHydrator({
           }}
         >
           <Eye className="h-4 w-4" style={{ color: 'var(--handout-accent, var(--stage-accent))' }} />
-          <span>{block.title}</span>
+          <span><PlainMathMarkdownText text={block.title} /></span>
         </div>
         <table className="w-full border-collapse text-sm" style={{ color: 'var(--handout-ink, var(--stage-ink))' }}>
           <tbody>

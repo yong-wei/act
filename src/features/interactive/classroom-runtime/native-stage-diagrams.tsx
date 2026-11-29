@@ -7,6 +7,7 @@ import {
   isNativeDiagramSpec,
   type NativeDiagramSpec,
 } from './declarative-stage-diagrams';
+import { LiveDiagramRenderer } from '../live-diagrams/live-diagram-renderer';
 import { STAGE_EASE_OUT, STAGE_SPRING } from './motion-primitives';
 
 export { isNativeDiagramSpec, type NativeDiagramSpec };
@@ -855,13 +856,22 @@ function Unit22InfographDiagram({ beatIndex }: { beatIndex: number }) {
 
 export function NativeStageDiagram({
   diagramId,
+  diagramRef,
   spec,
   beatIndex = 0,
 }: {
   diagramId?: NativeStageDiagramId | null;
+  diagramRef?: string | null;
   spec?: NativeDiagramSpec | null;
   beatIndex?: number;
 }) {
+  if (diagramRef) {
+    return (
+      <div data-native-diagram={diagramRef} className="h-full w-full overflow-y-auto px-1">
+        <LiveDiagramRenderer diagramRef={diagramRef} beatIndex={beatIndex} compact />
+      </div>
+    );
+  }
   if (spec) {
     return <DeclarativeNativeDiagram spec={spec} beatIndex={beatIndex} />;
   }

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isClassroom2MigratedRoute } from '@/features/interactive/classroom-runtime/course-catalog';
 import { COURSE_AI_CONTEXT_REGISTRY } from '@/lib/course-ai-contexts';
+import { VOL1_AND_2_1_DIAGRAMS } from '@/lib/interactive-handout/diagrams/vol1-and-2-1';
 import {
   isRegisteredClassroomStageLayout,
   normalizeInteractiveRuntimeManifest,
@@ -35,6 +36,39 @@ describe('unit 1-4 time & frequency views course (Classroom 2.0)', () => {
       .filter((m) => m.kind === 'compute.panel' && m.payload.capabilityRef === 'control-stage-lab')
       .map((m) => m.payload.scene);
     expect(labScenes).toEqual(expect.arrayContaining(['root_locus_lab', 'bode_nyquist_lab', 'three_domain_ship']));
+
+    const step05Lab = manifest!.steps.find((s) => s.id === 'step-05')?.modules.find((m) => m.id === 'ref-lab-1-4');
+    expect(step05Lab?.payload.plantDenominator).toEqual([1, 4, 0]);
+    expect(step05Lab?.payload.settlingBandRatio).toBe(0.05);
+
+    const step07Lab = manifest!.steps.find((s) => s.id === 'step-07')?.modules.find((m) => m.id === 'bode-nyquist-1-4-lab');
+    expect(step07Lab?.payload.plantDenominator).toEqual([1, 4, 0]);
+    expect(step07Lab?.payload.settlingBandRatio).toBe(0.05);
+    expect(step07Lab?.payload.initialParams).toEqual({ gain: 8.0 });
+
+    const step08Fig = manifest!.steps.find((s) => s.id === 'step-08')?.modules.find((m) => m.id === 'four-views-pipeline');
+    expect(step08Fig?.payload.diagramRef).toBe('1-4-four-views');
+
+    const step10Lab = manifest!.steps.find((s) => s.id === 'step-10')?.modules.find((m) => m.id === 'ship-1-4-lab');
+    expect(step10Lab?.payload.plantDenominator).toEqual([1, 4, 0]);
+    expect(step10Lab?.payload.settlingBandRatio).toBe(0.05);
+
+    const threeDomSpec = VOL1_AND_2_1_DIAGRAMS['1-4-three-domain-reading'];
+    expect(threeDomSpec.kind).toBe('live-plot');
+    if (threeDomSpec.kind === 'live-plot') {
+      const tMag = threeDomSpec.panels?.find((p) => p.id === 'td-bode-mag')?.curves[0]?.request;
+      expect(tMag?.feedbackMode).toBe('open_loop');
+      expect(tMag?.plant.denominator).toEqual([1, 4, 8]);
+    }
+
+    const step12Fig = manifest!.steps.find((s) => s.id === 'step-12')?.modules.find((m) => m.id === 'sum-1-4-svg');
+    expect(step12Fig?.payload.diagramRef).toBe('1-4-interactive-overview');
+
+    const contractRaw = readFileSync(
+      join(process.cwd(), 'course-content/authoring/lessons/1-4/design/1-4-interactive-contract.yaml'),
+      'utf8',
+    );
+    expect(contractRaw).toBe(readFileSync(manifestPath, 'utf8'));
 
     const studentProjection = stripTeacherOnlyManifestFields(manifest!);
     expect(studentProjection.steps.every((s) => s.speakerNotes === undefined)).toBe(true);

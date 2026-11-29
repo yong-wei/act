@@ -36,6 +36,22 @@ describe('unit 1-3 parameter & pole migration course (Classroom 2.0)', () => {
       .map((m) => m.payload.scene);
     expect(labScenes).toContain('root_locus_lab');
 
+    const step06Lab = manifest!.steps.find((s) => s.id === 'step-06')?.modules.find((m) => m.id === 'rl-1-3-lab');
+    expect(step06Lab?.payload.settlingBandRatio).toBe(0.05);
+    expect(step06Lab?.payload.gainRange).toEqual([0.5, 25, 0.5]);
+
+    const step07Fig = manifest!.steps.find((s) => s.id === 'step-07')?.modules.find((m) => m.id === 'rl-sketch-svg');
+    expect(step07Fig?.payload.diagramRef).toBe('1-3-root-locus-anatomy');
+
+    const step11Fig = manifest!.steps.find((s) => s.id === 'step-11')?.modules.find((m) => m.id === 'sum-1-3-svg');
+    expect(step11Fig?.payload.diagramRef).toBe('1-3-interactive-overview');
+
+    const contractRaw = readFileSync(
+      join(process.cwd(), 'course-content/authoring/lessons/1-3/design/1-3-interactive-contract.yaml'),
+      'utf8',
+    );
+    expect(contractRaw).toBe(readFileSync(manifestPath, 'utf8'));
+
     const studentProjection = stripTeacherOnlyManifestFields(manifest!);
     expect(studentProjection.steps.every((s) => s.speakerNotes === undefined)).toBe(true);
   });

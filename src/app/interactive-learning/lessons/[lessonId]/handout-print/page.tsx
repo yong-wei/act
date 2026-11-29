@@ -4,12 +4,46 @@ import { notFound } from 'next/navigation';
 import 'katex/dist/katex.min.css';
 
 import { RuntimeMarkdownContent } from '@/components/shared/runtime-markdown';
+import { PlainMathMarkdownText } from '@/features/interactive/handout-reader/handout-inline-renderer';
+import { LiveDiagramRenderer } from '@/features/interactive/live-diagrams/live-diagram-renderer';
 import { loadLessonRuntimeEntry } from '@/lib/course-bundle';
 import { buildLessonHandoutPdfAssetPath, resolveHandoutAssetUrl } from '@/lib/handout-pdf';
 import { handoutHeadingIdByLine } from '@/lib/handout-heading-anchors';
+import { precomputeDiagramWasmResults } from '@/lib/interactive-handout/diagrams/precompute-wasm';
 import { stripInteractiveDirectivesForPrint } from '@/lib/interactive-handout/parser';
 import { readReadableContentText } from '@/lib/runtime-content-path';
 import { HandoutHashScroll } from './handout-hash-scroll';
+
+type PrintChunk =
+  | { kind: 'md'; content: string }
+  | { kind: 'diagram'; ref: string; title: string; caption: string };
+
+const LIVE_DIAGRAM_MARKER_RE = /<!--\s*LIVE_DIAGRAM:([^|\n]+)\|([^|\n]*)\|([^\n]*?)\s*-->/gu;
+
+function splitPrintMarkdownWithDiagrams(markdown: string): { chunks: PrintChunk[]; diagramRefs: string[] } {
+  const chunks: PrintChunk[] = [];
+  const refs: string[] = [];
+  let lastIndex = 0;
+  for (const match of markdown.matchAll(LIVE_DIAGRAM_MARKER_RE)) {
+    const start = match.index ?? 0;
+    if (start > lastIndex) {
+      const mdPart = markdown.slice(lastIndex, start).trim();
+      if (mdPart) chunks.push({ kind: 'md', content: mdPart });
+    }
+    const ref = match[1]!.trim();
+    refs.push(ref);
+    chunks.push({
+      kind: 'diagram',
+      ref,
+      title: match[2]?.trim() ?? '',
+      caption: match[3]?.trim() ?? '',
+    });
+    lastIndex = start + match[0].length;
+  }
+  const tail = markdown.slice(lastIndex).trim();
+  if (tail) chunks.push({ kind: 'md', content: tail });
+  return { chunks, diagramRefs: refs };
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -87,6 +121,8 @@ export default async function LessonHandoutPrintPage(
     const resolveAssetHref = (href: string) => resolveHandoutAssetUrl(href, { lessonId: params.lessonId });
     const headingIdsByLine = handoutHeadingIdByLine(markdown);
     const pdfHref = buildLessonHandoutPdfAssetPath(params.lessonId);
+    const { chunks, diagramRefs } = splitPrintMarkdownWithDiagrams(markdown);
+    const precomputed = await precomputeDiagramWasmResults(diagramRefs);
 
     return (
       <main className="min-h-screen bg-white text-slate-900" data-handout-print-ready="true">
@@ -110,16 +146,32 @@ export default async function LessonHandoutPrintPage(
               <span>出版级打印版对照页</span>
             </div>
             <h1 className="mt-3 text-[28px] font-bold leading-tight text-slate-950">{runtime.lesson.title}</h1>
-            <p className="mt-3 text-[14.5px] leading-7 text-slate-600">{runtime.handoutSummary}</p>
+            <p className="mt-3 text-[14.5px] leading-7 text-slate-600">
+              <PlainMathMarkdownText text={runtime.handoutSummary} />
+            </p>
           </header>
 
           <article className="space-y-4">
-            <RuntimeMarkdownContent
-              markdown={markdown}
-              resolveAssetHref={resolveAssetHref}
-              lessonId={params.lessonId}
-              headingIdsByLine={headingIdsByLine}
-            />
+            {chunks.map((chunk, idx) =>
+              chunk.kind === 'diagram' ? (
+                <LiveDiagramRenderer
+                  key={`diag-${idx}-${chunk.ref}`}
+                  diagramRef={chunk.ref}
+                  title={chunk.title || undefined}
+                  caption={chunk.caption || undefined}
+                  theme="print"
+                  precomputedResults={precomputed}
+                />
+              ) : (
+                <RuntimeMarkdownContent
+                  key={`md-${idx}`}
+                  markdown={chunk.content}
+                  resolveAssetHref={resolveAssetHref}
+                  lessonId={params.lessonId}
+                  headingIdsByLine={headingIdsByLine}
+                />
+              ),
+            )}
           </article>
         </div>
       </main>

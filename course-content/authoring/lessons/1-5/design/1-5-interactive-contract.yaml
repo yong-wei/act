@@ -133,7 +133,7 @@
               },
               {
                 "id": "q3",
-                "title": "模块 1 收官",
+                "title": "卷一收官",
                 "text": "把复平面、时域与频域锻造成一条完整且自洽的工程证据链。"
               }
             ]
@@ -315,7 +315,7 @@
                   "tone": "stable"
                 }
               ],
-              "bottomTitle": "模块 1 收官标准：拿到任意增益 K，按“复平面 → 时域 → 频域”给出自洽稳定性诊断",
+              "bottomTitle": "卷一收官标准：拿到任意增益 K，按“复平面 → 时域 → 频域”给出自洽稳定性诊断",
               "beforeLabel": "单图盲猜是否安全",
               "afterLabel": "三域联证量化余量"
             }
@@ -378,13 +378,13 @@
         {
           "id": "b4",
           "label": "掌握迁移边界",
-          "cue": "课末通过 MATLAB 与新对象迁移，把模块 1 的全局视野彻底固化。"
+          "cue": "课末通过 MATLAB 与新对象迁移，把卷一《看见系统》的全局视野彻底固化。"
         }
       ],
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "说明本讲是模块 1 五讲的压轴综合，把 1-1 到 1-4 的所有工具合为一剑。"
+          "说明本讲是卷一五讲的压轴综合，把 1-1 到 1-4 的所有工具合为一剑。"
         ]
       },
       "handout_drawer": {
@@ -427,7 +427,7 @@
         "page_goal": "阐明本课三域联动与稳定性演化的四项学习目标。",
         "allowed_scope": [
           "学习目标",
-          "模块 1 收官定位"
+          "卷一收官定位"
         ],
         "forbidden_scope": [
           "不要泄露尚未揭晓的参考答案"
@@ -638,6 +638,7 @@
           "must_be_visible": true,
           "title": "三阶单位负反馈共同实验对象拓扑",
           "payload": {
+            "diagramRef": "1-5-three-order-protocol",
             "nodes": [
               {
                 "id": "ref",
@@ -814,6 +815,8 @@
               48,
               1
             ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 24,
             "initialParams": {
               "gain": 3
             }
@@ -836,7 +839,7 @@
               {
                 "id": "l2",
                 "title": "② 看阶跃曲线",
-                "text": "$K=3$ 时几乎无剧烈超调，很快稳住，上升时间约 $2.8\\text{ s}$。"
+                "text": "$K=3$ 时超调仅 $7.05\\%$，经典 $10\\%\\text{–}90\\%$ 上升时间约 $2.83\\,\\text{s}$（注：实验台顶栏 $t_r$ 显示首次穿越终值时刻约 $4.41\\,\\text{s}$）。"
               },
               {
                 "id": "l3",
@@ -869,7 +872,7 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "记住 K=3 的基准数据（tr≈2.83s, ts≈7.38s, γ≈61.3°），下一步立刻对比 K=12！"
+          "记住 K=3 的基准数据（10%–90% tr≈2.83 s [台面首次穿越 tr≈4.41 s], ts(5%)≈7.38 s, γ≈61.26°），下一步立刻对比 K=12！"
         ]
       },
       "handout_drawer": {
@@ -880,7 +883,7 @@
             "id": "s5",
             "title": "低增益基线锚点 (K=3)",
             "bullets": [
-              "上升时间约 2.83 s，5% 调节时间约 7.38 s，相位裕度约 61.26°。"
+              "10%–90% 上升时间约 2.83 s（顶栏 tr 为首次穿越终值时刻，约 4.41 s），5% 调节时间约 7.38 s，相位裕度约 61.26°。"
             ]
           }
         ]
@@ -978,6 +981,8 @@
               48,
               1
             ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 24,
             "initialParams": {
               "gain": 12
             }
@@ -995,7 +1000,7 @@
               {
                 "id": "m1",
                 "title": "起步确实更快",
-                "text": "随 $K$ 增至 $12$，上升时间 $t_r$ 明显缩短，系统冲得更早。"
+                "text": "随 $K$ 增至 $12$，$10\\%\\text{–}90\\%$ 上升时间由 $2.83\\,\\text{s}$ 急缩至 $0.94\\,\\text{s}$（顶栏首次穿越终值 $t_r$ 亦同步提前），系统冲得更早。"
               },
               {
                 "id": "m2",
@@ -1143,6 +1148,8 @@
               48,
               1
             ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 24,
             "initialParams": {
               "gain": 36
             }
@@ -1409,7 +1416,7 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "用这四行代数完美连接模块 1 的直觉探索与模块 3-2 的劳斯稳定判据！"
+          "用这四行代数完美连接卷一的直觉探索与卷三的劳斯稳定判据！"
         ]
       },
       "handout_drawer": {
@@ -1518,6 +1525,8 @@
               50,
               1
             ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 24,
             "initialParams": {
               "gain": 42
             },
@@ -1699,7 +1708,7 @@
                 "若同时牺牲了相角裕度 $\\gamma$，闭环反而陷入剧烈久振",
                 "必须把 $\\omega_c$（快慢尺度）与 $\\gamma$（阻尼余量）成对合看！"
               ],
-              "metric": "健康快系统 = 高 ωc ∩ 充足 γ"
+              "metric": "健康快系统 = 高 ωc 且 充足 γ"
             },
             "verdict": "黄金辨析：**上升快（$t_r$ 短）、收敛快（$t_s$ 短）与环路频宽高（$\\omega_c$ 大）是三种不同速度，缺了充足阻尼余量就全线背离！**"
           }
@@ -2006,7 +2015,7 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "换对象 / 调增益实时对照",
+          "title": "标准对象 G₀(s)=1/[s(s+1)(s+6)] 增益扫描实时验证",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "three_domain_ship",
@@ -2025,6 +2034,8 @@
               46,
               1
             ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 24,
             "initialParams": {
               "gain": 18
             }
@@ -2073,7 +2084,7 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "强调：若在分子加入零点 (s+2)，特征方程 7(6+K)>2K 恒成立，临界失稳红线甚至会被彻底消除——这就是模块 3 校正的魅力！"
+          "强调：若在分子加入零点 (s+2)，特征方程 7(6+K)>2K 恒成立，临界失稳红线甚至会被彻底消除——这就是后续超前/比例微分校正的魅力！"
         ]
       },
       "handout_drawer": {
@@ -2191,7 +2202,7 @@
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "模块 1 收官验收",
+          "title": "卷一收官验收",
           "payload": {
             "text": "综合检验三域状态精确命名与速度指标因果辨析。"
           }
@@ -2221,7 +2232,7 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "总结全班后测表现，宣告模块 1《全局认知》顺利收官！"
+          "总结全班后测表现，宣告卷一《看见系统》顺利收官！"
         ]
       },
       "handout_drawer": {
@@ -2339,7 +2350,7 @@
     },
     "step-14": {
       "id": "step-14",
-      "title": "全课总结：三域证据链与模块 2",
+      "title": "全课总结：三域证据链与卷二预告",
       "boppps_stage": "S",
       "stage_layout": "summary-infograph-hub",
       "layout": {
@@ -2360,6 +2371,7 @@
           "must_be_visible": true,
           "title": "1-5 三域联动与稳定性边界知识总览",
           "payload": {
+            "diagramRef": "1-5-interactive-overview",
             "diagramSpec": {
               "kind": "infograph",
               "hubTop": "一个增益",
@@ -2398,9 +2410,9 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "模块 1 收官带走清单",
+          "title": "卷一收官带走清单",
           "payload": {
-            "nextLessonHint": "恭喜完成模块 1！下一讲开启模块 2《基础建模与分析语言》——2-1《建模与变换语言》带你系统掌握典型环节与梅森公式！",
+            "nextLessonHint": "恭喜完成卷一《看见系统》！下一讲开启卷二《建模与时间域分析》——2-1《微分方程与线性化》带你系统掌握物理建模语言与典型环节！",
             "items": [
               {
                 "id": "k1",
@@ -2430,8 +2442,8 @@
       "beats": [
         {
           "id": "b1",
-          "label": "模块 1 收官",
-          "cue": "看左侧四象限矢量总览：一个比例增益 K 串起了整个模块 1 的全部精华！"
+          "label": "卷一收官",
+          "cue": "看左侧全景总览：一个比例增益 K 串起了整个卷一《看见系统》的全部精华！"
         },
         {
           "id": "b2",
@@ -2447,16 +2459,16 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "祝贺全班圆满走完模块 1（1-1 至 1-5），激发进入模块 2 系统深挖的期待。"
+          "祝贺全班圆满走完卷一（1-1 至 1-5），激发进入卷二《建模与时间域分析》深挖的期待。"
         ]
       },
       "handout_drawer": {
-        "summary": "收束 1-5 及整个模块 1 的三域联动证据链，衔接模块 2-1 建模与变换语言。",
+        "summary": "收束 1-5 及整个卷一的三域联动证据链，衔接第 2-1 讲微分方程与线性化。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "s14",
-            "title": "模块 1 全局回顾",
+            "title": "卷一全局回顾",
             "body": "1-1 看全景 → 1-2 建模型读极点 → 1-3 看极点迁移 → 1-4 开频域视角 → 1-5 聚三域判稳定边界。"
           }
         ]
@@ -2485,10 +2497,10 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "总结三域联动稳定性证据链并完成模块 1 到模块 2 的教学衔接。",
+        "page_goal": "总结三域联动稳定性证据链并完成卷一到卷二的教学衔接。",
         "allowed_scope": [
-          "全课四象限总结",
-          "模块 2-1 衔接预告"
+          "全课知识总览",
+          "第 2-1 讲衔接预告"
         ],
         "forbidden_scope": [
           "不要泄露尚未揭晓的参考答案"
@@ -2511,7 +2523,7 @@
         "release_required": false,
         "browse_required": false
       },
-      "subtitle": "收束单个增益的完整三域闭环证据，开启模块 2 深入学习"
+      "subtitle": "收束单个增益的完整三域闭环证据，开启卷二深入学习"
     }
   }
 }

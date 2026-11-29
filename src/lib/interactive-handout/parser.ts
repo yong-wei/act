@@ -30,7 +30,7 @@ const EDITION_COMMENT_RE = /<!--\s*handout-edition:\s*(interactive|compat)\s*-->
 const SUBTITLE_COMMENT_RE = /<!--\s*handout-subtitle:\s*([^>]+?)\s*-->/u;
 const PANDOC_IMAGE_ATTR_RE = /(!\[[^\]]*\]\([^)]+\))\{[^}\n]+\}/gu;
 const CENTER_CAPTION_HTML_RE = /^<p\s+align=["']center["']>\s*(?:<strong>)?([^<\n]+?)(?:<\/strong>)?\s*<\/p>\s*$/gmu;
-const FENCE_OPEN_RE = /^:::(lab|compare-loop|derivation|deepdive|quickcheck|callout|symbols)\s*(?:\{(.*)\})?\s*$/u;
+const FENCE_OPEN_RE = /^:::(lab|compare-loop|derivation|deepdive|quickcheck|callout|symbols|diagram)\s*(?:\{(.*)\})?\s*$/u;
 
 export type HandoutInlineSegment =
   | { kind: 'text'; value: string }
@@ -216,6 +216,41 @@ function isTableSeparatorLine(line: string): boolean {
   return /^\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?$/u.test(trimmed);
 }
 
+function latexMathToReadableUnicode(expr: string): string {
+  return expr
+    .replace(/\^\s*\\circ/gu, '°')
+    .replace(/\\circ/gu, '°')
+    .replace(/\\text\{([^{}]*)\}/gu, '$1')
+    .replace(/\\mathrm\{([^{}]*)\}/gu, '$1')
+    .replace(/\\operatorname\{([^{}]*)\}/gu, '$1')
+    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/gu, '$1/$2')
+    .replace(/\\le(?![A-Za-z])/gu, '≤')
+    .replace(/\\ge(?![A-Za-z])/gu, '≥')
+    .replace(/\\ne(?![A-Za-z])/gu, '≠')
+    .replace(/\\approx(?![A-Za-z])/gu, '≈')
+    .replace(/\\sim(?![A-Za-z])/gu, '~')
+    .replace(/\\times(?![A-Za-z])/gu, '×')
+    .replace(/\\cdot(?![A-Za-z])/gu, '·')
+    .replace(/\\pm(?![A-Za-z])/gu, '±')
+    .replace(/\\infty(?![A-Za-z])/gu, '∞')
+    .replace(/\\rightarrow|\\to(?![A-Za-z])/gu, '→')
+    .replace(/\\theta(?![A-Za-z])/gu, 'θ')
+    .replace(/\\omega(?![A-Za-z])/gu, 'ω')
+    .replace(/\\varphi|\\phi(?![A-Za-z])/gu, 'φ')
+    .replace(/\\sigma(?![A-Za-z])/gu, 'σ')
+    .replace(/\\zeta(?![A-Za-z])/gu, 'ζ')
+    .replace(/\\gamma(?![A-Za-z])/gu, 'γ')
+    .replace(/\\tau(?![A-Za-z])/gu, 'τ')
+    .replace(/\\Delta(?![A-Za-z])/gu, 'Δ')
+    .replace(/\\Phi(?![A-Za-z])/gu, 'Φ')
+    .replace(/\\Theta(?![A-Za-z])/gu, 'Θ')
+    .replace(/\\%/gu, '%')
+    .replace(/\\[,;:! ]/gu, ' ')
+    .replace(/\\([A-Za-z]+)/gu, '$1')
+    .replace(/[{}]/gu, '')
+    .replace(/_([A-Za-z0-9])/gu, '$1');
+}
+
 function stripMarkdownForSearch(text: string): string {
   const withoutDirectives = replaceInlineDirectives(text, {
     onTip: (seg) => seg.term,
@@ -228,7 +263,7 @@ function stripMarkdownForSearch(text: string): string {
     .replace(/```[\s\S]*?```/gu, ' ')
     .replace(/`([^`]+)`/gu, '$1')
     .replace(/\$\$[\s\S]*?\$\$/gu, ' ')
-    .replace(/\$([^$\n]+)\$/gu, '$1')
+    .replace(/\$([^$\n]+)\$/gu, (_match, expr: string) => latexMathToReadableUnicode(expr))
     .replace(/!\[([^\]]*)\]\([^)]+\)/gu, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1')
     .replace(/[#>*_~|-]+/gu, ' ')
@@ -303,6 +338,23 @@ function buildFenceBlock(
     const timeHorizonNum = Number(attrs.timeHorizon ?? kv.timeHorizon);
     const timeHorizonSec =
       Number.isFinite(timeHorizonNum) && timeHorizonNum > 0 ? timeHorizonNum : undefined;
+    const rawShowNyquist = String(attrs.showNyquist ?? kv.showNyquist ?? '').trim().toLowerCase();
+    const showNyquist = rawShowNyquist === 'true' ? true : undefined;
+    const rawControllerKind = String(attrs.controllerKind ?? kv.controllerKind ?? '').trim().toLowerCase();
+    const controllerKind =
+      rawControllerKind === 'pid' || rawControllerKind === 'lead' || rawControllerKind === 'lag'
+        ? rawControllerKind
+        : undefined;
+    const feasibleNums = parseNumberList(attrs.feasibleRegion ?? kv.feasibleRegion);
+    const feasibleRegion =
+      feasibleNums && feasibleNums.length >= 4
+        ? {
+            maxOvershootPercent: feasibleNums[0],
+            maxSettlingTimeSec: feasibleNums[1],
+            minZeta: feasibleNums[2],
+            minSigma: feasibleNums[3],
+          }
+        : undefined;
 
     return {
       id: blockId,
@@ -317,8 +369,23 @@ function buildFenceBlock(
       gainRange,
       settlingBandRatio,
       timeHorizonSec,
+      showNyquist,
+      controllerKind,
+      feasibleRegion,
       presets,
       printFigures: parsePrintFiguresAttr(attrs.printFigures ?? kv.printFigures),
+      stepIds,
+    };
+  }
+
+  if (kind === 'diagram') {
+    const kv = parseStructuredListOrKv(bodyLines);
+    return {
+      id: blockId,
+      type: 'diagram',
+      diagramRef: attrs.ref || attrs.id || kv.ref || blockId,
+      title: attrs.title || kv.title,
+      caption: attrs.caption || kv.caption || body.trim() || undefined,
       stepIds,
     };
   }
@@ -827,6 +894,8 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
       } else if (blk.type === 'lab' || blk.type === 'compare-loop') {
         labCount += 1;
         parts.push(blk.title);
+      } else if (blk.type === 'diagram') {
+        parts.push([blk.title, blk.caption].filter(Boolean).join(' '));
       } else if (blk.type === 'derivation') {
         for (const step of blk.steps) {
           displayEquationCount += 1;
@@ -950,7 +1019,15 @@ export function stripInteractiveDirectivesForPrint(
     seq += 1;
     const block = buildFenceBlock(kind, attrs, bodyLines, `print-${seq}`, []);
 
-    if (block.type === 'deepdive') {
+    if (block.type === 'diagram') {
+      const cap = block.caption || block.title || block.diagramRef;
+      if (options?.forLatexPdf && options.lessonId) {
+        const cleanCap = cap.replace(/^图\s*\d+(?:-\d+)+\s*/u, '');
+        outLines.push('', `![${cleanCap}](../../../../runtime/lessons/${options.lessonId}/media/rendered/${block.diagramRef}.pdf)`, '');
+      } else {
+        outLines.push('', `<!-- LIVE_DIAGRAM:${block.diagramRef}|${(block.title ?? '').replace(/\|/g, ' ')}|${cap.replace(/\|/g, ' ')} -->`, '');
+      }
+    } else if (block.type === 'deepdive') {
       outLines.push('', `#### 拓展推导：${block.title}`, '');
       outLines.push(block.markdown, '');
     } else if (block.type === 'callout') {

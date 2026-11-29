@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { validateAllHandoutPublishingGates } from '../../src/lib/interactive-handout/publishing-gate';
+import { getLiveDiagramSpec } from '../../src/lib/interactive-handout/diagrams';
 import type {
   InteractiveHandoutBookIndex,
   InteractiveHandoutDocument,
@@ -136,6 +137,23 @@ async function main() {
       for (const blk of sec.blocks) {
         if (blk.type === 'lab' && !ALLOWED_LAB_SCENES.has(blk.scene)) {
           errors.push(`[${lessonId}] Lab "${blk.widgetId}" uses unknown scene "${blk.scene}"`);
+        }
+        if (blk.type === 'diagram') {
+          if (!getLiveDiagramSpec(blk.diagramRef)) {
+            errors.push(`[${lessonId}] Diagram "${blk.diagramRef}" has no registered LiveDiagramSpec`);
+          } else {
+            const pdfAssetPath = path.join(
+              RUNTIME_LESSONS,
+              lessonId,
+              'media',
+              'rendered',
+              `${blk.diagramRef}.pdf`,
+            );
+            const stat = await fs.stat(pdfAssetPath).catch(() => null);
+            if (!stat || stat.size === 0) {
+              errors.push(`[${lessonId}] Missing vector PDF export for live diagram "${blk.diagramRef}" at ${pdfAssetPath}`);
+            }
+          }
         }
         if (blk.type === 'quickcheck') {
           if (!blk.prompt || blk.options.length < 2 || !blk.referenceAnswer) {

@@ -103,4 +103,25 @@ describe('interactive-handout parser & print degradation', () => {
     expect(printMd).toContain('| $\\tau$（或 $T$） | 时间常数 | $\\text{s}$ |');
     expect(printMd).toContain('\\tag{9-9-1}');
   });
+
+  it('parses :::diagram blocks and degrades cleanly for web print and XeLaTeX vector PDF', () => {
+    const sample = [
+      '## 一、测试方框图',
+      '',
+      ':::diagram{id="diag-test" ref="2-1-block-vs-sfg-mason" caption="方框图与信号流图对照"}',
+      ':::',
+    ].join('\n');
+
+    const doc = parseInteractiveHandoutMarkdown({ lessonId: '2-1', markdown: sample });
+    const diagBlock = doc.sections.flatMap((s) => s.blocks).find((b) => b.type === 'diagram');
+    expect(diagBlock).toBeDefined();
+    expect(diagBlock?.type === 'diagram' && diagBlock.diagramRef).toBe('2-1-block-vs-sfg-mason');
+    expect(diagBlock?.type === 'diagram' && diagBlock.caption).toBe('方框图与信号流图对照');
+
+    const webPrintMd = stripInteractiveDirectivesForPrint(sample, { lessonId: '2-1' });
+    expect(webPrintMd).toContain('<!-- LIVE_DIAGRAM:2-1-block-vs-sfg-mason||方框图与信号流图对照 -->');
+
+    const latexMd = stripInteractiveDirectivesForPrint(sample, { lessonId: '2-1', forLatexPdf: true });
+    expect(latexMd).toContain('![方框图与信号流图对照](../../../../runtime/lessons/2-1/media/rendered/2-1-block-vs-sfg-mason.pdf)');
+  });
 });

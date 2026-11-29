@@ -87,7 +87,7 @@
           "按第二拍时把全班注意力收拢到右侧核心问题：没有测量反馈，再准的预设舵角也会被侧风吹偏。"
         ],
         "board_cues": [
-          "板书中央画一条小船，标注“期望航向 r(t)”与“实际航向 c(t)”"
+          "板书中央画一条小船，标注“期望航向 r(t)”与“实际航向 y(t)”"
         ],
         "timing_hint": "5 分钟",
         "misconception_watch": [
@@ -329,7 +329,7 @@
         {
           "id": "b3",
           "label": "对象传函定型",
-          "cue": "得到贯穿本课的船舶对象模型 Gp(s) = 1 / [s(1.2s+1)]"
+          "cue": "得到贯穿第一卷的船舶对象模型 G(s) = 1 / [s(s+2)] = 0.5 / [s(0.5s+1)]"
         }
       ],
       "handout_drawer": {
@@ -340,8 +340,8 @@
             "title": "微分方程与传递函数",
             "body": "忽略横摇与纵荡耦合，船舶转艏运动满足一阶 Nomoto 微分方程：",
             "formulas": [
-              "T\\ddot{\\psi}(t) + \\dot{\\psi}(t) = K_0 \\delta(t)",
-              "G_p(s) = \\frac{\\Psi(s)}{\\Delta(s)} = \\frac{K_0}{s(Ts+1)}"
+              "0.5\\ddot{\\psi}(t) + \\dot{\\psi}(t) = 0.5\\delta(t)",
+              "G(s) = \\frac{\\Psi(s)}{\\Delta(s)} = \\frac{1}{s(s+2)}"
             ],
             "symbols": [
               {
@@ -356,7 +356,7 @@
               },
               {
                 "symbol": "T",
-                "meaning": "追随性时间常数（船体惯性滞后）",
+                "meaning": "等效追随性时间常数（s+2 对应 T = 0.5 s，静态比例因子 0.5）",
                 "unit": "s"
               }
             ]
@@ -368,7 +368,7 @@
           "强调为什么分母一定有一个单独的 s：因为舵角决定“转弯快慢（角速度）”，而我们要控的是“朝向（角度）”，角度是角速度的积分。"
         ],
         "board_cues": [
-          "写出 1/(s(1.2s+1))，圈出 1/s 标“积分器”"
+          "写出 1/[s(s+2)]，圈出 1/s 标“角度积分器”，圈出 1/(s+2) 标“惯性时间常数 0.5 s”"
         ],
         "timing_hint": "6 分钟"
       },
@@ -390,7 +390,8 @@
           "must_be_visible": true,
           "payload": {
             "src": "1-1-open-loop-block.png",
-            "imageSrc": "1-1-open-loop-block.png"
+            "imageSrc": "1-1-open-loop-block.png",
+            "diagramRef": "1-1-ship-nomoto-block"
           }
         },
         {
@@ -411,13 +412,13 @@
                 "id": "m2",
                 "title": "两步级联结构",
                 "tag": "核心机理",
-                "text": "舵角经时间常数 $T=1.2\\text{ s}$ 的惯性产生角速度，再经 $1/s$ 积分得到航向角。"
+                "text": "舵角经时间常数 $T=0.5\\text{ s}$ 的惯性环节 $\\frac{1}{s+2}$ 产生转艏角速度，再经 $\\frac{1}{s}$ 积分得到航向角。"
               },
               {
                 "id": "m3",
                 "title": "标准对象传递函数",
                 "tag": "本课模型",
-                "text": "记作 $G_p(s)=\\frac{1}{s(1.2s+1)}$，开环自带一个位于原点的积分极点。"
+                "text": "记作 $G(s)=\\frac{1}{s(s+2)}$，开环自带积分极点 $0$ 与惯性极点 $-2$。"
               }
             ]
           }
@@ -470,7 +471,7 @@
         {
           "id": "b1",
           "label": "前向控制通道",
-          "cue": "控制器 Gc(s) 放大信号，推动船舶 Gp(s) 转向",
+          "cue": "控制器 C(s) 按增益放大偏差，推动船舶对象 G(s) 转向",
           "highlight_graph_ids": [
             "ref",
             "ctrl",
@@ -481,7 +482,7 @@
         {
           "id": "b2",
           "label": "罗经测量反馈",
-          "cue": "电罗经 H(s)=1 把实际航向实时送回比较点",
+          "cue": "电罗经 H(s)=1 把实际航向 Y(s) 实时送回比较点相减",
           "highlight_graph_ids": [
             "out",
             "feedback"
@@ -490,7 +491,7 @@
         {
           "id": "b3",
           "label": "误差驱动闭环",
-          "cue": "只要 e(t)=r(t)-c(t) 不为零，舵机就自动继续纠偏直至归零",
+          "cue": "只要偏差 e(t)=r(t)-y(t) 不为零，舵机就自动继续纠偏直至归零",
           "highlight_graph_ids": [
             "ref",
             "ctrl",
@@ -501,16 +502,16 @@
         }
       ],
       "handout_drawer": {
-        "title": "深读讲义：负反馈回路的四要素",
+        "title": "深读讲义：闭环系统的五要素与负反馈边界",
         "sections": [
           {
             "id": "h1",
-            "title": "闭环四要素与正/负反馈区别",
+            "title": "闭环五要素与正/负反馈区别",
             "bullets": [
               "给定输入 R(s)：驾驶员设定的期望航向。",
-              "比较环节 Σ：计算偏差 E(s) = R(s) - C(s)。",
-              "控制与执行 Gc(s)：将微小误差转化为舵角指令。",
-              "负反馈极性：若误接成正反馈，偏航越大打舵越偏，系统立即发散失控。"
+              "比较环节 Σ：计算偏差 E(s) = R(s) - Y(s)。",
+              "控制器与执行器 C(s)：将偏差转为控制指令，驱动对象 G(s)=1/[s(s+2)]（本简化模型将舵机与船体合并记为 G(s)）。",
+              "传感器反馈 H(s)：电罗经采样 Y(s) 送回比较点；负反馈保证纠偏，误接正反馈则会越偏越猛。"
             ]
           }
         ]
@@ -538,6 +539,7 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
+            "diagramRef": "1-1-ship-closed-loop",
             "feedbackLabel": "电罗经单位负反馈 H(s) = 1",
             "takeaway": "负反馈把“开环盲走”改造成“边走边看、按偏差纠偏”的自稳定回路。",
             "nodes": [
@@ -548,18 +550,18 @@
               },
               {
                 "id": "ctrl",
-                "label": "航向控制器 Gc(s)",
+                "label": "航向控制器 C(s)",
                 "formula": "K"
               },
               {
                 "id": "plant",
-                "label": "船舶对象 Gp(s)",
-                "formula": "1 / [s(1.2s+1)]"
+                "label": "船舶对象 G(s)",
+                "formula": "1 / [s(s+2)]"
               },
               {
                 "id": "out",
-                "label": "实际航向 C(s)",
-                "formula": "c(t)"
+                "label": "实际航向 Y(s)",
+                "formula": "y(t)"
               }
             ]
           }
@@ -612,7 +614,7 @@
         {
           "id": "b1",
           "label": "列误差与前向",
-          "cue": "闭环只有两条出发式：E = R - C 与 C = G·E",
+          "cue": "闭环只有两条出发式：E(s) = R(s) - Y(s) 与 Y(s) = C(s)G(s)E(s)",
           "formula_line_ids": [
             "fl-1"
           ],
@@ -631,7 +633,7 @@
         {
           "id": "b3",
           "label": "移项合并项",
-          "cue": "把含 C(s) 的项移到等号左侧提取公因式 (1 + G)",
+          "cue": "把含 Y(s) 的项移到等号左侧提取公因式 (1 + C(s)G(s))",
           "formula_line_ids": [
             "fl-1",
             "fl-2",
@@ -642,7 +644,7 @@
         {
           "id": "b4",
           "label": "锁定闭环传函",
-          "cue": "分母 1 + G(s) = 0 决定全系统生死（闭环特征方程）",
+          "cue": "分母 1 + C(s)G(s) = 0 决定全系统生死（闭环特征方程）",
           "formula_line_ids": [
             "fl-1",
             "fl-2",
@@ -657,18 +659,19 @@
         "sections": [
           {
             "id": "h1",
-            "title": "代入船舶模型 G(s) = K / [s(1.2s+1)]",
+            "title": "代入控制器 C(s)=K 与船舶对象 G(s)=1/[s(s+2)]",
             "formulas": [
-              "\\Phi(s) = \\frac{K}{1.2s^2 + s + K}",
-              "1.2s^2 + s + K = 0"
+              "L(s) = C(s)G(s) = \\frac{K}{s(s+2)}",
+              "\\Phi(s) = \\frac{C(s)G(s)}{1 + C(s)G(s)} = \\frac{K}{s^2 + 2s + K}",
+              "s^2 + 2s + K = 0"
             ],
-            "body": "可见调整控制器比例增益 K 会直接改写闭环特征方程的常数项，从而推动闭环极点在 s 平面上移动！"
+            "body": "由 C(s)=K 与 G(s)=1/[s(s+2)] 串联得到前向通道 L(s)=K/[s(s+2)]，闭合单位负反馈后增益 K 直接进入特征方程常数项，推动闭环极点在 s 平面上移动！"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "逐拍点击，重点停在第 4 拍的 1+G(s)：告诉学生后面整整 10 周的根轨迹、劳斯判据、奈奎斯特判据，全部围绕这一项展开。"
+          "逐拍点击，重点停在第 4 拍的 1+C(s)G(s)=0：明确 C(s) 是控制器、G(s) 是对象、Y(s) 是输出，后面整门课的根轨迹、劳斯判据与频域裕度都围绕 1+C(s)G(s)=0 展开。"
         ],
         "timing_hint": "6 分钟"
       },
@@ -689,22 +692,22 @@
           "kind": "content.formula",
           "must_be_visible": true,
           "payload": {
-            "formula": "\\Phi(s) = \\frac{G(s)}{1 + G(s)}",
-            "insight": "整门经典控制理论（时域、根轨迹、奈奎斯特）归根结底都在研究分母 $1+G(s)=0$ 的根在哪里！",
+            "formula": "\\Phi(s) = \\frac{C(s)G(s)}{1 + C(s)G(s)}",
+            "insight": "整门经典控制理论（时域、根轨迹、频域裕度）归根结底都在研究闭环特征方程 $1+C(s)G(s)=0$ 的根在哪里！",
             "formulaLines": [
               {
                 "id": "fl-1",
                 "label": "① 回路基本关系",
-                "note": "单位负反馈（H=1）",
+                "note": "单位负反馈 H(s)=1，输出为 Y(s)",
                 "tokens": [
                   {
                     "id": "t-e",
-                    "latex": "E(s) = R(s) - C(s),",
+                    "latex": "E(s) = R(s) - Y(s),",
                     "colorRole": "known"
                   },
                   {
                     "id": "t-c",
-                    "latex": "C(s) = G(s)E(s)",
+                    "latex": "Y(s) = C(s)G(s)E(s)",
                     "colorRole": "known"
                   }
                 ]
@@ -712,11 +715,11 @@
               {
                 "id": "fl-2",
                 "label": "② 代入消去误差",
-                "note": "展开右端",
+                "note": "展开右端前向信号",
                 "tokens": [
                   {
                     "id": "t-c2",
-                    "latex": "C(s)",
+                    "latex": "Y(s)",
                     "colorRole": "target"
                   },
                   {
@@ -725,12 +728,12 @@
                   },
                   {
                     "id": "t-g",
-                    "latex": "G(s)",
+                    "latex": "C(s)G(s)",
                     "colorRole": "known"
                   },
                   {
                     "id": "t-rc",
-                    "latex": "\\bigl(R(s) - C(s)\\bigr)",
+                    "latex": "\\bigl(R(s) - Y(s)\\bigr)",
                     "colorRole": "transform"
                   }
                 ]
@@ -738,17 +741,17 @@
               {
                 "id": "fl-3",
                 "label": "③ 移项合并同类项",
-                "note": "提取公因式",
+                "note": "提取公因式 1 + C(s)G(s)",
                 "tokens": [
                   {
                     "id": "t-1g",
-                    "latex": "\\bigl(1 + G(s)\\bigr)",
+                    "latex": "\\bigl(1 + C(s)G(s)\\bigr)",
                     "colorRole": "transform",
                     "emphasis": "focus"
                   },
                   {
                     "id": "t-c3",
-                    "latex": "C(s)",
+                    "latex": "Y(s)",
                     "colorRole": "target"
                   },
                   {
@@ -757,7 +760,7 @@
                   },
                   {
                     "id": "t-gr",
-                    "latex": "G(s)R(s)",
+                    "latex": "C(s)G(s)R(s)",
                     "colorRole": "known"
                   }
                 ]
@@ -765,16 +768,16 @@
               {
                 "id": "fl-4",
                 "label": "④ 闭环传递函数",
-                "note": "特征方程 1+G(s)=0",
+                "note": "特征方程 1+C(s)G(s)=0",
                 "tokens": [
                   {
                     "id": "t-phi",
-                    "latex": "\\Phi(s) = \\frac{C(s)}{R(s)} =",
+                    "latex": "\\Phi(s) = \\frac{Y(s)}{R(s)} =",
                     "colorRole": "target"
                   },
                   {
                     "id": "t-res",
-                    "latex": "\\frac{G(s)}{1 + G(s)}",
+                    "latex": "\\frac{C(s)G(s)}{1 + C(s)G(s)}",
                     "colorRole": "result",
                     "emphasis": "focus"
                   }
@@ -787,7 +790,7 @@
       "content_blocks": {},
       "interaction_spec": {
         "interaction_kind": "display",
-        "student_task": "跟随公式四拍组装过程，记住闭环特征方程 1+G(s)=0。",
+        "student_task": "跟随公式四拍组装过程，记住闭环特征方程 1+C(s)G(s)=0。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -830,24 +833,24 @@
       "beats": [
         {
           "id": "b1",
-          "label": "低增益保守态",
-          "cue": "先观察 K=0.4：几乎无超调，但转向缓慢",
+          "label": "低增益过阻尼",
+          "cue": "先看 K=0.5：两负实极点 -0.29 与 -1.71，无超调、5% 调节时间约 10.87 s",
           "plot_state": {
-            "gain": 0.4
+            "gain": 0.5
           }
         },
         {
           "id": "b2",
-          "label": "中增益平衡态",
-          "cue": "将 K 推至 1.5：响应明显变快，伴随温和超调",
+          "label": "阻尼折中态",
+          "cue": "调到 K=2.0（ζ=0.707）：极点 -1±j1，超调 4.32%，5% 调节时间缩至约 2.07 s",
           "plot_state": {
-            "gain": 1.5
+            "gain": 2.0
           }
         },
         {
           "id": "b3",
-          "label": "高增益警戒态",
-          "cue": "继续拉大到 K=5.0：极点向虚轴靠拢、超调猛增、相角裕度收缩",
+          "label": "高增益强振荡",
+          "cue": "继续拉到 K=5.0：实部仍锁在 -1、虚部拉高到 ±j2，超调跳至 20.79%、相角裕度降至 47.4°",
           "plot_state": {
             "gain": 5.0
           }
@@ -869,7 +872,7 @@
       },
       "speaker_notes": {
         "talking_points": [
-          "课堂上老师先自己拖一遍 K 从 0.4 到 5.0，让学生眼睛同时扫三块图；再留 1 分钟给学生自己拖滑块验证。"
+          "课堂上老师依次演示 K=0.5 → K=2.0 → K=5.0，让学生眼睛同时扫三块图；重点点明 K>=1 后实部永远停在 -1，继续加 K 只会升高超调，最后留 1 分钟给学生自己拖滑块验证。"
         ],
         "timing_hint": "8 分钟"
       },
@@ -892,11 +895,26 @@
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "three_domain_ship",
-            "title": "船舶航向三域实时联动实验室",
+            "title": "船舶航向三域实时联动实验室 G(s)=1/[s(s+2)]",
             "initialParams": {
-              "gain": 1.5
+              "gain": 2.0
             },
-            "showBode": true
+            "showBode": true,
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              2,
+              0
+            ],
+            "gainRange": [
+              0.5,
+              8,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 12
           }
         },
         {
@@ -905,7 +923,7 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "mission": "拖动下方比例增益 $K$ 滑块（0.2 → 6.0），同时盯住左上 s 平面极点、左下 Bode 相角裕度和右侧航向阶跃曲线！",
+            "mission": "拖动下方比例增益 $K$ 滑块（0.5 → 8.0），同时盯住 s 平面极点、Bode 相角裕度与航向阶跃曲线（$\\pm 5\\%$ 误差带）！",
             "items": [
               {
                 "id": "lg1",
@@ -987,7 +1005,7 @@
           {
             "id": "h1",
             "title": "因果链条",
-            "body": "对于该二阶闭环系统，阻尼比 ζ = 1 / (2√(1.2K))。K 增大导致 ζ 减小，于是时域超调 Mp 增大、上升时间缩短，同时频域相角裕度 γ 减小。"
+            "body": "对单位负反馈闭环 Φ(s)=K/(s²+2s+K)，自然频率 ωn=√K、阻尼比 ζ=1/√K。当 K 从 1（临界重极点 s=-1，零超调，γ=76.3°）增至 5（极点 -1±j2，ζ=0.447）时，上升加快但超调升至 20.79%、相角裕度跌至 47.4°。"
           }
         ]
       },
@@ -1014,7 +1032,7 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "text": "针对船舶闭环系统 $G(s)=\\frac{K}{s(1.2s+1)}$，当增益 $K$ 从 1 增大到 5 时，以下哪一项完整正确地描述了三域同步变化？"
+            "text": "对船舶对象 $G(s)=\\frac{1}{s(s+2)}$ 接入比例控制器 $C(s)=K$ 构成单位负反馈闭环 $\\Phi(s)=\\frac{K}{s^2+2s+K}$，当增益 $K$ 从 1 增大到 5 时，以下哪一项完整正确地描述了三域同步变化？"
           }
         },
         {
@@ -1171,8 +1189,8 @@
               ],
               "metric": "兼顾快速响应与 ≥45° 相角裕度"
             },
-            "text": "结论：分析（2-4章）告诉我们“病在哪”，校正（第5章）教我们“怎么开药方”。",
-            "verdict": "结论：分析（2-4章）告诉我们“病在哪”，校正（第5章）教我们“怎么开药方”。"
+            "text": "结论：卷一二揭示动态规律并建立时频量尺，卷三四系统重塑极点骨架并完成硬约束校正设计。",
+            "verdict": "结论：卷一二揭示动态规律并建立时频量尺，卷三四系统重塑极点骨架并完成硬约束校正设计。"
           }
         }
       ],
@@ -1229,7 +1247,7 @@
             2
           ],
           "plot_state": {
-            "gain": 0.6
+            "gain": 0.5
           }
         },
         {
@@ -1247,7 +1265,7 @@
         {
           "id": "b3",
           "label": "绘制阶跃响应",
-          "cue": "step() 与 stepinfo() 直接给出动态指标读数",
+          "cue": "step() 画出响应，stepinfo 默认 ±2%，设为 ±5% 后即可精确核对本课调节时间读数",
           "code_highlight_lines": [
             5,
             6
@@ -1265,7 +1283,7 @@
             "title": "课后复现完整脚本",
             "code": {
               "language": "MATLAB",
-              "source": "clear; clc;\nGp = tf(1, [1.2 1 0]);\nKp1 = 0.5; Kp2 = 2.0; Kp3 = 5.0;\nfigure; hold on;\nstep(feedback(Kp1*Gp, 1), 12);\nstep(feedback(Kp2*Gp, 1), 12);\nstep(feedback(Kp3*Gp, 1), 12);\nlegend('K=0.5','K=2.0','K=5.0'); grid on;"
+              "source": "clear; clc;\nGp = tf(1, [1 2 0]);\nKp1 = 0.5; Kp2 = 2.0; Kp3 = 5.0;\nfigure; hold on;\nstep(feedback(Kp1*Gp, 1), 12);\nstep(feedback(Kp2*Gp, 1), 12);\nstep(feedback(Kp3*Gp, 1), 12);\nlegend('K=0.5','K=2.0','K=5.0'); grid on;"
             }
           }
         ]
@@ -1295,8 +1313,8 @@
           "title": "船舶建模与闭环阶跃（精简 6 行）",
           "payload": {
             "language": "MATLAB",
-            "code": "Gp = tf(1, [1.2 1 0]);      % 船舶航向传递函数\nKp2 = 2.0;                  % 选定比例增益\nT_cl = feedback(Kp2*Gp, 1); % 构建单位负反馈闭环\nisstable(T_cl)              % 校验闭环稳定性\nstep(T_cl, 12); grid on;    % 绘制 12 秒阶跃响应\nstepinfo(T_cl)              % 读取上升/超调/调节时间",
-            "source": "Gp = tf(1, [1.2 1 0]);      % 船舶航向传递函数\nKp2 = 2.0;                  % 选定比例增益\nT_cl = feedback(Kp2*Gp, 1); % 构建单位负反馈闭环\nisstable(T_cl)              % 校验闭环稳定性\nstep(T_cl, 12); grid on;    % 绘制 12 秒阶跃响应\nstepinfo(T_cl)              % 读取上升/超调/调节时间"
+            "code": "Gp = tf(1, [1 2 0]);        % 船舶航向传递函数\nKp2 = 2.0;                  % 选定比例增益\nT_cl = feedback(Kp2*Gp, 1); % 构建单位负反馈闭环\nisstable(T_cl)              % 校验闭环稳定性\nstep(T_cl, 12); grid on;    % 绘制 12 秒阶跃响应\nstepinfo(T_cl, 'SettlingTimeThreshold', 0.05) % 按 ±5% 读取指标",
+            "source": "Gp = tf(1, [1 2 0]);        % 船舶航向传递函数\nKp2 = 2.0;                  % 选定比例增益\nT_cl = feedback(Kp2*Gp, 1); % 构建单位负反馈闭环\nisstable(T_cl)              % 校验闭环稳定性\nstep(T_cl, 12); grid on;    % 绘制 12 秒阶跃响应\nstepinfo(T_cl, 'SettlingTimeThreshold', 0.05) % 按 ±5% 读取指标"
           }
         },
         {
@@ -1310,7 +1328,22 @@
             "title": "代码对应实时闭环仿真输出",
             "initialParams": {
               "gain": 2.0
-            }
+            },
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              2,
+              0
+            ],
+            "gainRange": [
+              0.5,
+              8,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 12
           }
         }
       ],
@@ -1367,7 +1400,7 @@
             2
           ],
           "plot_state": {
-            "gain": 1.2
+            "gain": 1.0
           }
         },
         {
@@ -1463,8 +1496,8 @@
           "title": "根轨迹与频域裕度诊断（精简 6 行）",
           "payload": {
             "language": "MATLAB",
-            "code": "Gp = tf(1, [1.2 1 0]);\nrlocus(Gp); grid on;        % 观察极点随 K 迁移\nKp = 3.5;\nmargin(Kp * Gp);            % 自动标注相角/幅值裕度\n[Gm, Pm] = margin(Kp * Gp); % 提取数值稳定裕度\ndisp(['相角裕度(度): ', num2str(Pm)]);",
-            "source": "Gp = tf(1, [1.2 1 0]);\nrlocus(Gp); grid on;        % 观察极点随 K 迁移\nKp = 3.5;\nmargin(Kp * Gp);            % 自动标注相角/幅值裕度\n[Gm, Pm] = margin(Kp * Gp); % 提取数值稳定裕度\ndisp(['相角裕度(度): ', num2str(Pm)]);"
+            "code": "Gp = tf(1, [1 2 0]);\nrlocus(Gp); grid on;        % 观察极点从 0,-2 在 -1 会合分岔\nKp = 3.5;\nmargin(Kp * Gp);            % 自动标注相角/幅值裕度\n[Gm, Pm] = margin(Kp * Gp); % K=3.5 时 Pm ≈ 54.5°\ndisp(['相角裕度(度): ', num2str(Pm)]);",
+            "source": "Gp = tf(1, [1 2 0]);\nrlocus(Gp); grid on;        % 观察极点从 0,-2 在 -1 会合分岔\nKp = 3.5;\nmargin(Kp * Gp);            % 自动标注相角/幅值裕度\n[Gm, Pm] = margin(Kp * Gp); % K=3.5 时 Pm ≈ 54.5°\ndisp(['相角裕度(度): ', num2str(Pm)]);"
           }
         },
         {
@@ -1479,7 +1512,22 @@
             "initialParams": {
               "gain": 3.5
             },
-            "showBode": true
+            "showBode": true,
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              2,
+              0
+            ],
+            "gainRange": [
+              0.5,
+              8,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 12
           }
         }
       ],
@@ -1522,25 +1570,25 @@
       "subtitle": "6 行 MATLAB 打通根轨迹与 Bode 稳定裕度诊断"
     },
     "step-11": {
-      "title": "全学期路线图：五大模块层层递进",
+      "title": "全书路线图：五卷体系层层递进",
       "boppps_stage": "Participatory",
       "stage_duration_sec": 240,
       "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "模块1-2奠基",
-          "cue": "先建全局观，再用微分方程/传函与时域曲线描述系统"
+          "label": "卷一–二 · 看见与量测",
+          "cue": "先用真对象建立三域直觉，再系统掌握传函、时域指标、Bode 与 Nyquist 量具"
         },
         {
           "id": "b2",
-          "label": "模块3-4展开",
-          "cue": "用劳斯、根轨迹与频域法透视稳定性与鲁棒裕度"
+          "label": "卷三–四 · 重塑与设计",
+          "cue": "掌握劳斯、根轨迹与 PID/超前滞后校正，并在饱和与噪声约束下完成总体权衡"
         },
         {
           "id": "b3",
-          "label": "模块 5 进阶",
-          "cue": "从经典 PID/超前校正延伸到非线性与智能控制"
+          "label": "卷五 · 走出温室",
+          "cue": "突破线性边界，认识非线性极限环、MPC 与安全策略学习"
         }
       ],
       "handout_drawer": {
@@ -1550,15 +1598,15 @@
             "id": "h1",
             "title": "如何高效学好自动控制原理",
             "bullets": [
-              "每学一个数学工具，先问它解决“快、准、稳”中的哪一个问题。",
-              "勤用本平台交互画布拖动参数，把抽象公式变成肌肉记忆。"
+              "先按“卷一–二：看见与量尺 → 卷三–四：重塑与约束设计 → 卷五：边界突破”的主线搭建全局地图。",
+              "每学一个数学工具，先问它解决“快、冲、稳、抗扰”中的哪一维问题，并用交互实验台亲手验证。"
             ]
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "用 4 分钟帮学生建立整学期的心理坐标，以后每开新章都能回指这张图。"
+          "用 4 分钟帮学生建立全书五卷的知识坐标，说明卷二即开启拉氏与频域量具，卷三四做结构重塑与总师设计，卷五跨越线性温室。"
         ],
         "timing_hint": "4 分钟"
       },
@@ -1580,7 +1628,8 @@
           "must_be_visible": true,
           "payload": {
             "src": "1-1-example-correction-triptych.png",
-            "imageSrc": "1-1-example-correction-triptych.png"
+            "imageSrc": "1-1-example-correction-triptych.png",
+            "diagramRef": "1-1-course-roadmap"
           }
         },
         {
@@ -1589,25 +1638,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "整门课不是零散公式堆砌，而是围绕「建模 → 分析 → 设计」三条主线展开。",
+            "summary": "整门课围绕「真实对象 → 统一模型 → 多域表征 → 骨架重塑 → 约束设计 → 边界突破」递进为五卷体系：",
             "items": [
               {
                 "id": "rm1",
-                "title": "模块 1-2：建模与时域基础",
-                "tag": "第 1-4 周",
-                "text": "把物理系统写成传递函数，用 $t_r, t_p, M_p, t_s$ 评价快、冲、稳。"
+                "title": "卷一–二：看见系统与定量标尺",
+                "tag": "直觉 + 量具",
+                "text": "用船舶对象打通三域直觉，系统掌握传函、方框图/梅森公式、$M_p/t_s$ 可行域与 Bode/Nyquist 量具。"
               },
               {
                 "id": "rm2",
-                "title": "模块 3：稳定性与根轨迹",
-                "tag": "第 5-8 周",
-                "text": "劳斯判据判生死，根轨迹画出参数变化下的极点迁徙图。"
+                "title": "卷三–四：重塑骨架与总师设计",
+                "tag": "判据 + 综合",
+                "text": "用劳斯判据、根轨迹与 PID/超前滞后重塑极点，并在执行器饱和、噪声约束下做多目标总体权衡。"
               },
               {
                 "id": "rm3",
-                "title": "模块 4-5：频域分析与校正",
-                "tag": "第 9-16 周",
-                "text": "用 Bode/Nyquist 量化稳定裕度，设计校正器并衔接现代智能控制。"
+                "title": "卷五：走出温室的非线性与前沿",
+                "tag": "跨出线性",
+                "text": "分析饱和/死区诱导的极限环振荡，并衔接模型预测控制（MPC）与安全策略学习。"
               }
             ]
           }
@@ -1649,7 +1698,7 @@
         "16:9 舞台零内部滚动溢出",
         "浅色与深色模式对比度清晰可读"
       ],
-      "subtitle": "从模型建立、三域分析到校正设计与智能前沿"
+      "subtitle": "从看见系统、定量标尺、重塑骨架，到总师设计与走出温室"
     },
     "step-12": {
       "title": "当堂检测：闭环控制的核心法则",
@@ -1841,7 +1890,8 @@
           "must_be_visible": true,
           "payload": {
             "src": "1-1-info.png",
-            "infographSrc": "1-1-info.png"
+            "infographSrc": "1-1-info.png",
+            "diagramRef": "1-1-interactive-overview"
           }
         },
         {

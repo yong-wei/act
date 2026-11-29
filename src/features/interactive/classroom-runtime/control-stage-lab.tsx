@@ -259,8 +259,12 @@ export function buildControlStageLabRequest(
       outputs: ['step_response', 'root_locus', 'magnitude', 'phase'],
       feedbackMode: 'unity_feedback',
       includeTeachingAnnotations: true,
-      settlingBandRatio: 0.02,
-      timeRange: { start: 0, end: 16, samples: 220 },
+      settlingBandRatio: config?.settlingBandRatio ?? 0.02,
+      timeRange: {
+        start: 0,
+        end: config?.timeHorizonSec ?? 16,
+        samples: Math.max(220, Math.round((config?.timeHorizonSec ?? 16) * 20) + 1),
+      },
       frequencyRange: { min: 0.05, max: 30, samples: 100 },
       rootLocus: { minGain: 0.05, maxGain: Math.max(16, maxG * 1.15), samples: 120, currentGain: k },
     };
@@ -1132,7 +1136,7 @@ function SPlaneInteractiveSvg({
 
       {draggable && (
         <text x={24} y={H - 6} fontSize="16" fontWeight="700" fill="var(--stage-accent)">
-          拖拽 × 极点 · ζ={zeta.toFixed(2)}, ωn={wn.toFixed(1)}
+          拖拽 × 极点 · ζ={zeta.toFixed(2)}, ωn={wn.toFixed(2)}
         </text>
       )}
     </svg>
@@ -1557,7 +1561,7 @@ export function ControlStageLab({
           <span data-testid="lab-metric-ts" className="rounded-lg px-2.5 py-0.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
             t<sub>s</sub>(±{bandPct}%): <strong>{stabilityStatus === 'stable' ? fmt(result?.metrics.settlingTimeSec, 2, 's') : '—'}</strong>
           </span>
-          {(config.scene === 'bode_nyquist_lab' || config.scene === 'compensator_design_lab' || config.scene === 'three_domain_ship') && (
+          {(config.scene === 'bode_nyquist_lab' || config.scene === 'compensator_design_lab' || config.scene === 'three_domain_ship' || config.scene === 'routh_stability_lab') && (
             <span data-testid="lab-metric-pm" className="rounded-lg px-2.5 py-0.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
               γ: <strong>{fmt(result?.metrics.phaseMarginDeg, 1, '°')}</strong>
             </span>
@@ -1629,7 +1633,7 @@ export function ControlStageLab({
               </div>
             ) : (
               <>
-                <div className={config.scene === 'three_domain_ship' ? 'min-h-0 flex-[1.2]' : 'min-h-0 flex-1'}>
+                <div className={config.scene === 'three_domain_ship' || config.scene === 'routh_stability_lab' ? 'min-h-0 flex-[1.2]' : 'min-h-0 flex-1'}>
                   <SPlaneInteractiveSvg
                     result={result}
                     zeta={effectiveZeta}
@@ -1643,7 +1647,7 @@ export function ControlStageLab({
                     }}
                   />
                 </div>
-                {config.scene === 'three_domain_ship' && (
+                {(config.scene === 'three_domain_ship' || config.scene === 'routh_stability_lab') && (
                   <div
                     className="h-[144px] shrink-0 rounded-lg border p-1"
                     style={{ borderColor: 'var(--stage-border)', backgroundColor: 'var(--stage-surface)' }}

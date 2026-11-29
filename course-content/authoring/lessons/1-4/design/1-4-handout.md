@@ -29,7 +29,8 @@ $$T(s) = \frac{Y(s)}{R(s)} = \frac{K}{s^2 + 4s + K}$$
 
 第 1-3 讲已经给出三组标杆工况的阶跃响应对比：
 
-![K=1, 4, 8 三组增益下的单位负反馈闭环阶跃响应](../media/processed/1-4-fig-01-step-responses.png)
+:::diagram{id="diag-1-4-step" ref="1-4-step-responses" caption="K=1, 4, 8 三组增益下的单位负反馈闭环阶跃响应（点击图例开关工况）"}
+:::
 
 蓝色 $K=1$ 单调缓慢，绿色 $K=4$ 临界无超调，红色 $K=8$ 先微冲 $4.32\%$ 后在约 $1.04\,\text{s}$ 落稳进 $\pm 5\%$ 误差带。
 
@@ -101,11 +102,13 @@ explanation: 增益穿越频率由环路开环幅值等于 1（0 dB）定义，�
 
 现在把 $K=8$ 这一条船放进四个窗口并排对照：左上和右上读取闭环系统 $\Phi(s)=\frac{8}{s^2+4s+8}$（极点 $-2\pm j2$ 预示微幅衰减振荡，阶跃曲线精准给出 $4.32\%$ 超调与 $1.04\,\text{s}$ 调节时间）；左下和右下则画出环路开环 $L(s)=8G_0(s)$ 的 Bode 与 Nyquist 图——正因反馈特征方程是 $1+L(s)=0$，环路开环频率特性才能替闭环稳定性把关。注意此处 $L(s)$ 在原点存在极点 $1/s$，完整 {{tip|Nyquist 稳定性判据|用完整闭合围线映射绕 $(-1,0)$ 临界点的圈数配合开环右半平面极点数判定闭环稳定性（第 2-4 讲详述）；原点处有积分极点时须沿右半小圆弧绕行，切勿只凭开环正频率支离 $(-1,0)$ 的直线距离下结论。|2-4}} 将在卷二系统展开。
 
-![K=8 时闭环极点、阶跃响应、环路开环 Bode 幅频和 Nyquist 轨迹四图并置](../media/processed/1-4-fig-05-four-views.png)
+:::diagram{id="diag-1-4-four" ref="1-4-four-views" caption="K=8 时闭环极点、阶跃响应、环路开环 Bode 与 Nyquist 四图并置（实时仿真计算）"}
+:::
 
 再看一张同闭环三域证据对比：当指令以 $0.3\,\text{rad/s}$ 慢节奏变化时，$|T(j0.3)| \approx 1.000$、滞后仅 $8.63^\circ$，船头几乎无损跟随；而指令加速到 $3\,\text{rad/s}$ 时，$|T(j3)| \approx 0.664$、相位滞后拉大到 $94.76^\circ$，船体明显跟不上节拍。
 
-![K=8 时闭环极点、阶跃响应与闭环指令频率响应 T(jω) 的三域互证](../media/processed/1-4-fig-06-three-domain-reading.png)
+:::diagram{id="diag-1-4-three" ref="1-4-three-domain-reading" caption="K=8 时闭环极点、阶跃响应与闭环指令频响 T(jω) 的三域互证"}
+:::
 
 :::deepdive{id="dd-1-4-example-and-matlab" title="例题 1-4-1 多域数据核对与 K=8 四联图 MATLAB/Octave 验证脚本" summary="展开核对 Te(s)=0.64/(s²+0.88s+0.64) 的时频指标并生成 K=8 四联对照图"}
 **例题 1-4-1**：已知标准无零点二阶闭环系统 $T_e(s)=\frac{0.64}{s^2+0.88s+0.64}$（$\omega_n=0.80\,\text{rad/s},\ \zeta=0.55$）。数值测试得：
@@ -166,7 +169,8 @@ $$M_r = \frac{1}{2\zeta\sqrt{1-\zeta^2}}\ (0<\zeta<1/\sqrt{2}), \qquad M_p = e^{
 3. **习题 3**：（1）归一化后，指令频段 $0$–$1.3\,\text{rad/s}$ 希望 $|T_r(j\omega)| \approx 1$（约 $0\,\text{dB}$）且相移小；扰动频段 $3$–$30\,\text{rad/s}$ 希望 $|T_d(j\omega)| \ll 1$。（2）夹在中间的 $1.3$–$3\,\text{rad/s}$ 过渡区是值得重点检查的候选频段，具体是否存在明显跟随与抗扰权衡还取决于扰动入口与系统结构；且 $T_r$ 与 $T_d$ 的输入入口不同、分子不同，不注明输入—输出通道的频域曲线无法同时回答两项指标。
 :::
 
-![单元总结信息图：时域与频域——同一个系统的两张面孔](../media/processed/1-4-info.png)
+:::diagram{id="diag-1-4-overview" ref="1-4-interactive-overview" caption="单元 1-4 交互式全景总览：点击卡片跳转对应小节"}
+:::
 
 :::symbols{title="本讲核心符号与物理量速查"}
 $G(j\omega)$ | 频率响应函数（取 $s = j\omega$），含模与相角两项信息 | —
