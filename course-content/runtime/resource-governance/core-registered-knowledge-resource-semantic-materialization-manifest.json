@@ -1,13 +1,13 @@
 {
   "artifactVersion": "core-registered-knowledge-resource-semantic-materialization-manifest.v1",
   "legacyAuditSha256": "sha256:92bbd8d5aaaa414ae42795f5ed5c908bf2c24a9bb4dcdc9e82b95a836a2bd664",
-  "legacySummaryMetadataSha256": "sha256:694e9027765110d75ce604204b221b92e0e3b818eac9f14f1893ddfea3fccfa0",
-  "nonScopeRowsCanonicalSha256": "sha256:6bc9aed567ff893936f7103bc65bd01b6dfe5e6a5008680484a7b17ffdb1b9bd",
-  "scopeRowsInvariantCanonicalSha256": "sha256:7a9712532612fe80b29fba03b60d7ace8ddc8dddad380d9baac6b3705d02eb03",
-  "runtimeScopeRowsInvariantCanonicalSha256": "sha256:1329cfc674b6135f17afe2a2061686b0a85e518277776eac8151286002e44ea6",
+  "legacySummaryMetadataSha256": "sha256:49948052879b8c9f19aae40f1cbb245067b7b9e3fb12736b59b91bf678896ba4",
+  "nonScopeRowsCanonicalSha256": "sha256:5da67d95ebdbd012ae97ce7b720e2303f208c19f9fce001c52c0ebd1182953a0",
+  "scopeRowsInvariantCanonicalSha256": "sha256:ae6d0e11b6dc224772a97507c5ee6a5c91d19895c37b25cabc35e22838281785",
+  "runtimeScopeRowsInvariantCanonicalSha256": "sha256:b582b6ed0ab4dc83f8e0ae1f6619970f293e822c4ee4bd7bc271a7422bfa8517",
   "reviewSourceFileSha256": "sha256:280d1289d5237334eb6bdefb72439d38d60956dba2746b7f502ce8c7f9620f75",
-  "denominator": 7050,
+  "denominator": 6489,
   "scopeRows": 1165,
-  "runtimeScopeRows": 2801,
+  "runtimeScopeRows": 2240,
   "nonScopeRows": 3084
 }

@@ -1,6 +1,6 @@
 {
   "artifactVersion": "runtime-resource-projections.v1",
-  "generatedAt": "2026-07-23T08:30:00.000Z",
+  "generatedAt": "2026-11-29T08:55:17.138Z",
   "versionRefs": {
     "artifactVersioningVersion": "kaq-artifact-versioning.v1",
     "learningGoalPackageVersion": "learning-goal-package/v1",
@@ -13,21 +13,21 @@
     "groundingVersion": "konling-graph-grounding.v1"
   },
   "totals": {
-    "rows": 6882,
-    "resourceNodeCandidates": 766,
-    "segmentOnly": 6116,
+    "rows": 6321,
+    "resourceNodeCandidates": 760,
+    "segmentOnly": 5561,
     "registryPathEligible": 2,
     "planningUnitEligible": 0,
-    "humanConfirmed": 2939,
+    "humanConfirmed": 2652,
     "agentReviewed": 3082,
     "reviewConcluded": 3082,
     "semanticReviewed": 3063,
     "provisional": 541,
-    "stale": 1834
+    "stale": 29
   },
   "byFamily": {
-    "runtime-lesson-step": 487,
-    "runtime-lesson-module": 1487,
+    "runtime-lesson-step": 481,
+    "runtime-lesson-module": 932,
     "runtime-lesson-media": 788,
     "runtime-handout": 39,
     "knowledge-card": 838,
@@ -41,8 +41,8 @@
     "authoring-textbook-caption": 535
   },
   "byProjectionLevel": {
-    "ResourceNode": 766,
-    "ResourceSegment": 6116,
+    "ResourceNode": 760,
+    "ResourceSegment": 5561,
     "CitationTarget": 0,
     "RetrievalChunk": 0,
     "PlanningUnit": 0

@@ -1,5 +1,5 @@
 {
-  "contract_version": "2.2",
+  "contract_version": 2,
   "lesson_id": "5-1",
   "course_title": "5-1：线性主干的边界：饱和、死区、滞回、切换与模型失配",
   "course_route_segment": "unit-5-1-linear-backbone-boundaries",
@@ -8,19 +8,20 @@
     "student_demo_base_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo"
   },
   "media_policy": {
-    "runtime_only": true,
-    "runtime_media_base": "/course-runtime/lessons/5-1/media"
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
   },
-  "telemetry_strategy": "step_level_learning_evidence",
+  "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
-    "evidence_sequence",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
-    "student_access",
     "telemetry_spec",
     "teacher_insight_spec",
     "ai_context_spec",
@@ -29,146 +30,114 @@
   ],
   "steps": {
     "step-01": {
+      "id": "step-01",
       "title": "舵机大角度响应中的线性边界显现",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "bridge_scene_observation",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "title",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "cover",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "scene",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "overview",
-            "width": "full",
-            "order": 4
-          },
-          {
-            "id": "explanation",
-            "width": "full",
-            "order": 5
           }
         ]
       },
       "modules": [
         {
-          "id": "page-title",
-          "title": "线性边界显现场景",
-          "region": "title",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "title_text",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "cover-comic",
-          "title": "导入漫画",
-          "region": "cover",
+          "id": "step-01-hero-svg",
+          "region": "stage",
           "kind": "content.figure",
+          "title": "线性边界识别全局路线图",
           "must_be_visible": true,
           "payload": {
-            "src": "/course-runtime/lessons/5-1/media/5-1-cover-comic.png",
-            "caption_key": "cover_caption",
-            "legacyKind": "image-panel",
-            "presentation": "single"
+            "diagramRef": "5-1-boundary-roadmap"
           }
         },
         {
-          "id": "scene-text",
-          "title": "舵机场景文案",
-          "region": "scene",
-          "kind": "content.cardSet",
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
+          "title": "核心追问",
           "must_be_visible": true,
           "payload": {
-            "block_key": "scene_text",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "boundary-overview",
-          "title": "非线性边界现象总览",
-          "region": "overview",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/5-1/media/5-1非线性边界总览插图.png",
-            "caption_key": "overview_caption",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "bridge-text",
-          "title": "工作范围桥接",
-          "region": "explanation",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "bridge_text",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
+            "headline": "局部有效、全局失真：先标定线性假设在哪条物理边界停止成立",
+            "subtext": "大角度指令撞上限幅、微小误差落入死区、开关阈值引起往复摆动，都会令同一条线性信号路径与现场曲线分离。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "局部有效价值",
+                "text": "未触及限幅与微隙的小信号范围内，传函极点与裕度计算依然成立，不必全盘否定线性主干。"
+              },
+              {
+                "id": "pt-2",
+                "title": "典型失效信号",
+                "text": "大指令前段爬坡变慢、死区缩水稳态输出、滞环引发极限环以及舵速限幅延迟避障。"
+              },
+              {
+                "id": "pt-3",
+                "title": "先查假设再选工具",
+                "text": "按五步核查拿到日志证据后，精准决定留在线性补裕度、转入 5-2 描述函数还是升级协同与 MPC。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "title_text": {
-          "type": "plain_text",
-          "body": "同一条线性信号路径进入真实执行机构后，预测曲线和实际曲线会在边界处产生分离。"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察大舵角分叉",
+          "cue": "先看左侧路线图：从 5° 小信号温室进入大指令限幅与非理想边界的临界切换。"
         },
-        "cover_caption": "封面漫画用于建立舵机大角度响应场景。",
-        "overview_caption": "执行器限位、死区、继电器、滞回、摩擦、速率限制和量化共同提示线性主干的工作范围。",
-        "scene_text": {
-          "type": "plain_text",
-          "body": "舵机小角度修航时响应正常；大角度转向时，控制指令继续增大，实际舵角停在最大允许角附近，航向响应前段变慢。"
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：模型小信号局部有效，为何放大指令或换海况后会与预测分道扬镳？"
         },
-        "bridge_text": {
-          "type": "plain_text",
-          "body": "这个场景把线性主干的有效范围显露出来：模型在小范围内仍有价值，但执行器、路径和工况会限定它的使用边界。"
+        {
+          "id": "b3",
+          "label": "明确五步诊断脉络",
+          "cue": "确立“先标定破了哪条线性假设，再决定留在线性修参还是切入 5-2~5-6 工具”的主线。"
         }
+      ],
+      "speaker_notes": {
+        "talking_points": [
+          "以舵机小角度贴合、25° 大角度打满限幅的真实反差切入“局部有效、全局失真”思想。",
+          "需要导学情景时，可按需打开课堂导学视频播放 3 分钟情景短片。"
+        ]
       },
-      "evidence_sequence": [
-        "页面标题",
-        "封面漫画",
-        "舵机场景说明",
-        "边界总览图",
-        "工作范围桥接"
-      ],
+      "handout_drawer": {
+        "summary": "同一条线性信号路径进入真实执行机构后，预测曲线和实际曲线会在边界处产生分离。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-title_text",
+            "title": "要点阐释",
+            "body": "同一条线性信号路径进入真实执行机构后，预测曲线和实际曲线会在边界处产生分离。"
+          },
+          {
+            "id": "h-scene_text",
+            "title": "要点阐释",
+            "body": "舵机小角度修航时响应正常；大角度转向时，控制指令继续增大，实际舵角停在最大允许角附近，航向响应前段变慢。"
+          },
+          {
+            "id": "h-bridge_text",
+            "title": "要点阐释",
+            "body": "这个场景把线性主干的有效范围显露出来：模型在小范围内仍有价值，但执行器、路径和工况会限定它的使用边界。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读导入场景，不提交。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
       },
       "telemetry_spec": {
         "summary_fields": [
@@ -184,25 +153,46 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "从舵机大角度响应场景进入线性主干边界识别。"
+        "page_goal": "从舵机大角度响应场景进入线性主干边界识别。",
+        "allowed_scope": [
+          "舵机大角度响应中的线性边界显现"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-01",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "导入页不设置作答题；漫画和总览图只服务场景桥接。"
-      ]
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "5-1-intro-video.mp4",
+        "caption": "认清经典线性理论的真实边界：解剖执行器饱和、死区、滞回间隙、切换与模型失配如何"
+      }
     },
     "step-02": {
+      "id": "step-02",
       "title": "本次课程目标",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "objective_cards",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "main",
+            "id": "stage",
             "width": "full",
             "order": 1
           }
@@ -210,53 +200,103 @@
       },
       "modules": [
         {
-          "id": "objective-list",
-          "title": "完成本次课程后，学习者能够",
-          "region": "main",
-          "kind": "content.cardSet",
+          "id": "step-02-roadmap",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "5-1 边界识别演进路线图",
           "must_be_visible": true,
           "payload": {
-            "block_key": "objectives",
-            "legacyKind": "objective-list",
-            "presentation": "single",
-            "semanticRole": "objective"
+            "diagramRef": "5-1-boundary-roadmap"
+          }
+        },
+        {
+          "id": "step-02-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心学习目标",
+          "payload": {
+            "summary": "认清经典线性理论的真实边界：解剖执行器饱和、死区、滞回间隙、切换与模型失配如何打破叠加原理。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "说明线性定常主干默认依赖哪些工程假设。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "识别饱和、死区、继电器、滞回、间隙、摩擦、速率限制、量化、分段增益、模型失配和强扰动破坏的假设。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "判断非线性环节能否在工作点附近合理线性化，并写出对应微分方程和传递函数。"
+              },
+              {
+                "id": "pt-4",
+                "title": "关键要点 4",
+                "text": "比较忽略非线性和含非线性响应的差异，说明线性预测低估的风险。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "objectives": {
-          "type": "bullet_list",
-          "items": [
-            "说明线性定常主干默认依赖哪些工程假设。",
-            "识别饱和、死区、继电器、滞回、间隙、摩擦、速率限制、量化、分段增益、模型失配和强扰动破坏的假设。",
-            "判断非线性环节能否在工作点附近合理线性化，并写出对应微分方程和传递函数。",
-            "比较忽略非线性和含非线性响应的差异，说明线性预测低估的风险。",
-            "写出方法迁移前的最小边界说明。"
-          ]
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "关键要点 1：说明线性定常主干默认依赖哪些工程假设。"
+        },
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "关键要点 2：识别饱和、死区、继电器、滞回、间隙、摩擦、速率限制、量化、分段增益、模型失配和强扰动破坏的假设。"
+        },
+        {
+          "id": "b3",
+          "label": "目标 3",
+          "cue": "关键要点 3：判断非线性环节能否在工作点附近合理线性化，并写出对应微分方程和传递函数。"
+        },
+        {
+          "id": "b4",
+          "label": "目标 4",
+          "cue": "关键要点 4：比较忽略非线性和含非线性响应的差异，说明线性预测低估的风险。"
         }
-      },
-      "evidence_sequence": [
-        "布鲁姆能力目标单列表"
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "本次课程目标",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-objectives",
+            "title": "核心要点",
+            "bullets": [
+              "说明线性定常主干默认依赖哪些工程假设。",
+              "识别饱和、死区、继电器、滞回、间隙、摩擦、速率限制、量化、分段增益、模型失配和强扰动破坏的假设。",
+              "判断非线性环节能否在工作点附近合理线性化，并写出对应微分方程和传递函数。",
+              "比较忽略非线性和含非线性响应的差异，说明线性预测低估的风险。",
+              "写出方法迁移前的最小边界说明。"
+            ]
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读本次课程目标。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
       },
       "telemetry_spec": {
         "summary_fields": [
@@ -272,2799 +312,1886 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "呈现 5-1 的五项目标。"
+        "page_goal": "呈现 5-1 的五项目标。",
+        "allowed_scope": [
+          "本次课程目标"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-02",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "目标页只出现本次课程目标。"
-      ]
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-roadmap",
+        "step-02-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-03": {
+      "id": "step-03",
       "title": "前测：线性模型的预备判断",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "pretest_quiz_group",
+        "template": "live-poll-arena",
         "regions": [
           {
-            "id": "header",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "pretest-bridge",
-          "title": "前测桥接",
-          "region": "header",
-          "kind": "content.cardSet",
+          "id": "step-03-scenario",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
+          "title": "作答引导",
           "payload": {
-            "block_key": "bridge",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
+            "text": "以下题目检验关于线性比例关系、传递函数适用范围和叠加原理的理解。"
           }
         },
         {
-          "id": "pretest-quiz",
-          "title": "预备判断题组",
-          "region": "quiz",
+          "id": "step-03-poll",
+          "region": "stage",
           "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "model-range",
-              "superposition-check",
-              "parameter-reuse"
-            ],
-            "legacyKind": "quiz-group",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
+          "must_be_visible": true,
+          "title": "前测：线性模型的预备判断",
+          "payload": {}
         }
       ],
-      "content_blocks": {
-        "bridge": {
-          "type": "plain_text",
-          "body": "以下题目检验关于线性比例关系、传递函数适用范围和叠加原理的理解。"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前测：线性模型的预备判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
       },
-      "evidence_sequence": [
-        "前测桥接文案",
-        "三道客观题"
-      ],
+      "handout_drawer": {
+        "summary": "以下题目检验关于线性比例关系、传递函数适用范围和叠加原理的理解。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-bridge",
+            "title": "要点阐释",
+            "body": "以下题目检验关于线性比例关系、传递函数适用范围和叠加原理的理解。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "quiz_group",
-        "student_task": "完成三道预备判断题。",
+        "student_task": "完成《前测：线性模型的预备判断》课堂实时作答。",
         "activity_cards": [
           {
             "id": "model-range",
-            "title": "传递函数适用范围",
             "prompt": "某一工作范围内辨识得到的传递函数，能否不加验证地外推到任意输入幅值？",
             "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
             "options": [
               {
-                "value": "a",
-                "label": "能，传递函数一旦建立就全范围有效。"
+                "value": "A",
+                "label": "不能，必须核验模型辨识时的工作范围与输入幅值边界。"
               },
               {
-                "value": "b",
-                "label": "不能，还要检查模型建立时的工作范围和输入幅值。"
+                "value": "B",
+                "label": "能，线性传递函数一旦建立就全范围无条件有效。"
               },
               {
-                "value": "c",
-                "label": "只要稳态值接近就可以。"
+                "value": "C",
+                "label": "只要最终稳态值接近就可以任意放大输入。"
               }
             ],
-            "reference_answer": "选 B。线性模型的适用范围需要由建模范围和验证证据支持。"
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "传递函数依赖工作点与小信号线性假设；一旦输入超出限幅或跨入不同工况区，前段动态与等效增益均可能偏离。"
           },
           {
             "id": "superposition-check",
-            "title": "叠加原理判断",
             "prompt": "在线性定常模型中，两个输入同时作用时，响应通常如何由单独响应得到？",
             "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
             "options": [
               {
-                "value": "a",
+                "value": "A",
                 "label": "两个单独响应相加。"
               },
               {
-                "value": "b",
+                "value": "B",
                 "label": "只保留幅值更大的那一个响应。"
               },
               {
-                "value": "c",
+                "value": "C",
                 "label": "必须重新更换模型结构。"
               }
             ],
-            "reference_answer": "选 A。叠加原理是线性模型的基本前提。"
+            "reference_answer": "A",
+            "submit_scope": "per_step"
           },
           {
             "id": "parameter-reuse",
-            "title": "参数复用条件",
             "prompt": "同一对象在两组工况下阶跃响应系统性不同，是否还能不加说明地共用同一组模型参数？",
             "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
             "options": [
               {
-                "value": "a",
-                "label": "可以，参数和工况无关。"
+                "value": "A",
+                "label": "不宜直接共用，应说明参数适用工况范围或重新辨识校准。"
               },
               {
-                "value": "b",
-                "label": "不宜直接共用，应说明参数复用范围或重新辨识。"
+                "value": "B",
+                "label": "可以无条件共用，模型参数与海况载荷完全无关。"
               },
               {
-                "value": "c",
-                "label": "只需要改变输入单位。"
+                "value": "C",
+                "label": "只需要更换绘图单位即可直接套用。"
               }
             ],
-            "reference_answer": "选 B。固定参数模型需要稳定工况或重新辨识证据。"
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "船舶主惯性与增益会随航速、吃水及风浪载荷漂移，跨工况必须核验模型失配或留足裕度储备。"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "quizSubmitted",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "model_range_overgeneralization",
-          "superposition_error",
-          "parameter_reuse_error"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "quiz_completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "检查线性模型使用前的预备判断。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-03",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "前测全部为客观题，不考察本课新分类。"
-      ]
-    },
-    "step-04": {
-      "title": "线性主干依赖的五个默认条件",
-      "layout": {
-        "template": "concept_table_match",
-        "regions": [
-          {
-            "id": "concept",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "concept-note",
-          "title": "线性主干的使用范围",
-          "region": "concept",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "concept_note",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "assumption-table",
-          "title": "默认条件与失效信号",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "assumption_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "assumption-match",
-          "title": "失效信号匹配",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "assumption-match"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "concept_note": {
-          "type": "plain_text",
-          "body": "线性主干不要求真实世界完全线性，它要求在当前任务范围内，非线性因素没有主导响应。"
-        },
-        "assumption_table": {
-          "type": "native_table",
-          "columns": [
-            "默认条件",
-            "在分析中的作用",
-            "常见失效信号"
-          ],
-          "rows": [
-            [
-              "比例关系近似成立",
-              "输入放大多少，输出趋势也按比例变化",
-              "大输入下输出被压平、分段或动作受限"
-            ],
-            [
-              "叠加原理近似成立",
-              "多个输入或扰动的影响可以分开分析再相加",
-              "两个作用叠加后出现额外状态、突跳或额外振荡"
-            ],
-            [
-              "输入输出关系单值连续",
-              "同一输入对应同一输出，路径不影响结果",
-              "上行和下行路径不同，回程后存在残差"
-            ],
-            [
-              "模型参数在短时内稳定",
-              "同一对象可以用同一组参数解释",
-              "载荷、航速、温度或工况改变后响应系统性偏离"
-            ],
-            [
-              "工作模式不发生突变",
-              "结构、控制律和执行逻辑保持同一形式",
-              "阈值触发、保护逻辑介入、控制模式切换"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "使用范围说明",
-        "默认条件表",
-        "失效信号匹配"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "把失效信号匹配到被破坏的线性默认条件。",
-        "activity_cards": [
-          {
-            "id": "assumption-match",
-            "title": "失效信号匹配",
-            "prompt": "把三条现象拖入对应的线性默认条件空槽：输出被压平、路径回程残差、保护逻辑介入。",
-            "response_kind": "matching.pairs",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "flattened-output",
-                "label": "输出被压平 -> 比例关系近似成立"
-              },
-              {
-                "value": "return-residual",
-                "label": "路径回程残差 -> 输入输出关系单值连续"
-              },
-              {
-                "value": "protection-logic",
-                "label": "保护逻辑介入 -> 工作模式不发生突变"
-              }
-            ],
-            "reference_answer": "正确顺序为：输出被压平 -> 比例关系；路径回程残差 -> 单值连续；保护逻辑介入 -> 工作模式不突变。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "assumption_mapping_error"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "common_mismatch"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把线性主干的默认条件转化为可检查假设。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-04",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "五个默认条件与失效信号必须完整出现。"
-      ]
-    },
-    "step-05": {
-      "title": "典型非线性环节的假设破坏类型",
-      "layout": {
-        "template": "nonlinear_characteristic_board",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "catalog",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "risk",
-            "width": "full",
-            "order": 4
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 5
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "figure-role",
-          "title": "图的用途",
-          "region": "intro",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "figure_role",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "static-characteristics",
-          "title": "典型非线性环节的边界特性对照",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/5-1/media/5-1-boundary-static-characteristics.png",
-            "caption_key": "figure_caption",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "nonlinear-catalog",
-          "title": "非线性类型、表达式与风险",
-          "region": "catalog",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "nonlinear_catalog",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "risk-summary",
-          "title": "假设破坏风险说明",
-          "region": "risk",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "risk_summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "boundary-classify",
-          "title": "假设破坏分类",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "boundary-classify"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "figure_role": {
-          "type": "plain_text",
-          "body": "这张图用于识别输入输出特性和被破坏的线性假设，不是完整动态模型。"
-        },
-        "figure_caption": "从饱和、死区、继电器、滞回、间隙、摩擦、速率限制、量化、分段增益、模式切换和模型失配中识别边界类型。",
-        "nonlinear_catalog": {
-          "type": "native_table",
-          "columns": [
-            "类型",
-            "代表表达或特征",
-            "主要破坏的默认条件",
-            "线性预测低估的风险"
-          ],
-          "rows": [
-            [
-              "饱和",
-              "$u=\\\\operatorname{sat}(v)$，输出存在最大幅值",
-              "比例关系近似成立",
-              "高估执行器能力和大幅动作速度"
-            ],
-            [
-              "死区",
-              "$|v|\\\\le\\\\Delta$ 时 $u=0$",
-              "小信号比例灵敏度",
-              "高估稳态附近连续修正能力"
-            ],
-            [
-              "继电器",
-              "$u=M\\\\operatorname{sgn}(v)$",
-              "小幅比例关系和单值连续",
-              "掩盖阈值切换与开关幅值"
-            ],
-            [
-              "滞回、间隙、回差",
-              "同一输入值的输出依赖上行或下行路径",
-              "输入输出关系单值连续",
-              "忽略路径记忆、回程残差和周期摆动"
-            ],
-            [
-              "摩擦",
-              "小作用先被静摩擦抵消，超过起动条件后才运动",
-              "小信号比例灵敏度和参数稳定",
-              "把间歇起动误判为连续微调"
-            ],
-            [
-              "速率限制",
-              "$|\\\\dot u|$ 受最大变化率约束",
-              "比例关系和动态跟随假设",
-              "高估初段跟随速度和安全裕度"
-            ],
-            [
-              "量化",
-              "连续输入输出被分成离散档位",
-              "输入输出连续性",
-              "忽略台阶误差、极限环和分辨率边界"
-            ],
-            [
-              "平滑非线性",
-              "$u=\\\\tanh v$ 等局部可导但斜率随幅值变",
-              "固定增益近似",
-              "把局部小扰动结论误推到全幅值"
-            ],
-            [
-              "分段增益与模式切换",
-              "$\\\\dot x=f_1(x,u)$ 或 $f_2(x,u)$",
-              "工作模式不发生突变",
-              "把结构改变误看成同一传函参数变化"
-            ],
-            [
-              "模型失配与强扰动",
-              "载荷、航速、海况、老化等改变对象参数或工作点",
-              "模型参数稳定和工作范围固定",
-              "把跨工况系统性偏差误判为普通误差"
-            ]
-          ]
-        },
-        "risk_summary": {
-          "type": "plain_text",
-          "body": "典型非线性不是同一种“曲线弯曲”。有的截断大幅动作，有的吞掉小信号，有的引入路径记忆、档位、切换或工况漂移。识别时要同时写出特性、被破坏的线性默认条件和线性预测会低估的工程风险。"
-        }
-      },
-      "evidence_sequence": [
-        "图的用途说明",
-        "静态特性图",
-        "逐类表达与风险表",
-        "分类判断"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "把典型非线性现象归类到被破坏的线性默认条件。",
-        "activity_cards": [
-          {
-            "id": "boundary-classify",
-            "title": "假设破坏分类",
-            "prompt": "把七类非线性环节拖入对应的主要破坏假设空槽。",
-            "response_kind": "matching.pairs",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "saturation",
-                "label": "饱和 -> 比例近似"
-              },
-              {
-                "value": "rate_limit",
-                "label": "速率限制 -> 固定增益近似"
-              },
-              {
-                "value": "deadzone",
-                "label": "死区 -> 小信号灵敏度"
-              },
-              {
-                "value": "hysteresis",
-                "label": "滞回 -> 单值"
-              },
-              {
-                "value": "quantization",
-                "label": "量化 -> 连续"
-              },
-              {
-                "value": "mode_switch",
-                "label": "模式切换 -> 结构固定"
-              },
-              {
-                "value": "model_mismatch",
-                "label": "模型失配 -> 参数稳定"
-              }
-            ],
-            "reference_answer": "饱和破坏比例近似；速率限制破坏固定增益近似；死区破坏小信号灵敏度；滞回破坏单值；量化破坏连续；模式切换破坏结构固定；模型失配破坏参数稳定。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "all_nonlinear_same",
-          "hysteresis_as_delay"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "common_mismatch"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "识别典型非线性边界环节及其假设破坏类型。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-05",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "图片不得早于图的用途说明；静态图不要求 Rust 面板。"
-      ]
-    },
-    "step-06": {
-      "title": "合理局部线性化：平滑非线性的小扰动模型",
-      "layout": {
-        "template": "worked_example_curve_compare",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "smooth-problem",
-          "title": "平滑非线性题面",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "smooth-reveal",
-          "title": "局部线性化公式链",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reveal_layers",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "smooth-panel",
-          "title": "时域与频域对比面板",
-          "region": "figure",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "rust_panel",
-            "text": "左侧显示小阶跃、大阶跃、正弦三类信号的时域对比，右侧显示线性模型与原非线性系统一次谐波 Bode 对比。",
-            "items": [
-              "默认模型：2dy/dt=-y+u, u=tanh(v)",
-              "线性化模型：Glin(s)=1/(2s+1)",
-              "控件位于图形下方。"
-            ],
-            "legacyKind": "rust-analysis-panel",
-            "presentation": "single",
-            "capabilityRef": "rust-analysis"
-          }
-        }
-      ],
-      "content_blocks": {
-        "problem": {
-          "type": "plain_text",
-          "body": "考虑 $2\\\\dot y(t)=-y(t)+u(t)$，$u(t)=\\\\tanh v(t)$。在 $v_0=0,y_0=0,u_0=0$ 附近写出小扰动模型和传递函数。"
-        },
-        "reveal_layers": {
-          "type": "reveal",
-          "layers": [
-            "局部线性化基本式使用一阶导数：$y\\\\approx f(x_0)+f^{\\\\prime}(x_0)(x-x_0)$。",
-            "$\\\\tanh v\\\\approx \\\\tanh 0+(1-\\\\tanh^2 0)(v-0)=v$。",
-            "$2\\\\Delta\\\\dot y(t)=-\\\\Delta y(t)+\\\\Delta v(t)$。",
-            "$G_{lin}(s)=\\\\Delta Y(s)/\\\\Delta V(s)=1/(2s+1)$。",
-            "小阶跃和小幅正弦接近；大幅输入时 $\\\\tanh v$ 等效增益下降。"
-          ]
-        },
-        "rust_panel": {
-          "type": "interactive_figure",
-          "model_id": "smooth_tanh_first_order",
-          "model_equations": [
-            "2 dy/dt = -y + u",
-            "u = tanh(v)",
-            "linearized: 2 dDelta_y/dt = -Delta_y + Delta_v"
-          ],
-          "default_parameters": {
-            "operating_point_v": 0,
-            "operating_point_y": 0,
-            "input_amplitude": 0.2,
-            "large_input_amplitude": 1.5
-          },
-          "time_domain_series": [
-            "small_step_original",
-            "small_step_linearized",
-            "large_step_original",
-            "large_step_linearized",
-            "sine_original",
-            "sine_linearized"
-          ],
-          "frequency_series": [
-            "Glin_bode",
-            "small_signal_first_harmonic",
-            "large_signal_first_harmonic"
-          ],
-          "axis_policy": {
-            "time": "shared_y_axis_by_signal_type",
-            "bode": "log_frequency_shared_axes"
-          },
-          "controls": [
-            {
-              "id": "input_type",
-              "label": "输入类型",
-              "kind": "segmented",
-              "default": "small_step",
-              "options": [
-                "small_step",
-                "large_step",
-                "sine"
-              ]
-            },
-            {
-              "id": "input_amplitude",
-              "label": "输入幅值",
-              "kind": "slider",
-              "default": 0.2,
-              "min": 0.05,
-              "max": 2,
-              "step": 0.05
-            }
-          ],
-          "submit_fields": [
-            "input_amplitude",
-            "separation_observed",
-            "gain_bias"
-          ],
-          "baseline": "复现左侧三类信号时域对比与右侧 Bode 对比"
-        }
-      },
-      "evidence_sequence": [
-        "例题题面",
-        "工作点",
-        "线性化公式链",
-        "三类信号对比",
-        "Bode 对比",
-        "适用范围结论"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "curve_compare_panel",
-        "student_task": "调节曲线面板参数后提交当前参数和观察结论。",
-        "step_reveal_policy": {
-          "mode": "teacher_or_open_browse",
-          "min_layers": 4
-        },
-        "activity_cards": [
-          {
-            "id": "step-06-activity",
-            "title": "调节曲线面板参数后提交当前参数和观察结论。",
-            "prompt": "调节曲线面板参数后提交当前参数和观察结论。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "engine": "rust",
-        "model_id": "smooth_tanh_first_order",
-        "layout_mirror": "two_panel_time_bode",
-        "baseline_media": "/course-runtime/lessons/5-1/media/5-1-local-linearization-smooth-compare.png",
-        "default_parameters": {
-          "operating_point_v": 0,
-          "input_amplitude": 0.2,
-          "large_input_amplitude": 1.5
-        },
-        "curve_series": [
-          "small_step_original",
-          "small_step_linearized",
-          "large_step_original",
-          "large_step_linearized",
-          "sine_original",
-          "sine_linearized",
-          "Glin_bode",
-          "first_harmonic_bode"
-        ],
-        "feasible_region_policy": "not_applicable",
-        "controls_position": "below_figure"
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "parameterSubmitted",
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "globalizing_local_linearization"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "parameter_submission_count",
-          "step_reveal_progress"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "用平滑非线性例子说明合理局部线性化。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-06",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "题面常显；公式链先于曲线图；曲线控件在图形下方。"
-      ]
-    },
-    "step-07": {
-      "title": "继电器切换的伪线性化失真",
-      "layout": {
-        "template": "bad_linearization_compare",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "boundary",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "relay-problem",
-          "title": "继电器题面",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "relay-reveal",
-          "title": "伪线性化链与反证",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reveal_layers",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "relay-panel",
-          "title": "继电器响应与伪线性 Bode",
-          "region": "figure",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "rust_panel",
-            "text": "左侧显示小阶跃、大阶跃、正弦时域反证，右侧显示伪线性 Bode 与继电器一次谐波估计。",
-            "items": [
-              "默认模型：2dy/dt=-y+u, u=sgn(v)",
-              "伪模型：Gfake(s)=1/(2s+1)",
-              "右侧 Bode 标注为一次谐波近似。"
-            ],
-            "legacyKind": "rust-analysis-panel",
-            "presentation": "single",
-            "capabilityRef": "rust-analysis"
-          }
-        },
-        {
-          "id": "linearization-boundary-table",
-          "title": "局部线性化使用边界",
-          "region": "boundary",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "linearization_boundary_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "problem": {
-          "type": "plain_text",
-          "body": "同一阶对象前接继电器：$2\\\\dot y(t)=-y(t)+u(t)$，$u(t)=\\\\operatorname{sgn}v(t)$。在 $v=0$ 附近考察伪线性化的失真。"
-        },
-        "reveal_layers": {
-          "type": "reveal",
-          "layers": [
-            "$\\\\operatorname{sgn}v$ 在零点不连续，没有普通意义下的有限导数。",
-            "强行写 $u\\\\approx k_fv, k_f=1$ 只能得到形式相似的伪模型。",
-            "$2\\\\Delta\\\\dot y=-\\\\Delta y+\\\\Delta v,\\\\ G_{fake}(s)=1/(2s+1)$ 不是合法局部线性化。",
-            "小阶跃已经触发继电器输出，原系统朝 $1$ 收敛，伪模型只朝 $0.2$ 收敛。",
-            "右侧 Bode 是一次谐波近似，用于暴露伪模型掩盖的切换和高次谐波。"
-          ]
-        },
-        "rust_panel": {
-          "type": "interactive_figure",
-          "model_id": "relay_bad_linearization_first_order",
-          "model_equations": [
-            "2 dy/dt = -y + u",
-            "u = sgn(v)",
-            "fake: 2 dDelta_y/dt = -Delta_y + Delta_v"
-          ],
-          "default_parameters": {
-            "relay_amplitude": 1,
-            "fake_gain": 1,
-            "small_step_amplitude": 0.2,
-            "large_step_amplitude": 1.2
-          },
-          "time_domain_series": [
-            "small_step_relay",
-            "small_step_fake_linear",
-            "large_step_relay",
-            "large_step_fake_linear",
-            "sine_relay",
-            "sine_fake_linear"
-          ],
-          "frequency_series": [
-            "Gfake_bode",
-            "relay_first_harmonic_estimate"
-          ],
-          "axis_policy": {
-            "time": "shared_y_axis_by_signal_type",
-            "bode": "log_frequency_shared_axes"
-          },
-          "controls": [
-            {
-              "id": "input_amplitude",
-              "label": "输入幅值",
-              "kind": "slider",
-              "default": 0.2,
-              "min": 0.05,
-              "max": 2,
-              "step": 0.05
-            },
-            {
-              "id": "relay_amplitude",
-              "label": "继电器幅值",
-              "kind": "slider",
-              "default": 1,
-              "min": 0.2,
-              "max": 2,
-              "step": 0.1
-            }
-          ],
-          "submit_fields": [
-            "input_amplitude",
-            "invalid_reason",
-            "counter_evidence"
-          ],
-          "baseline": "复现继电器三类信号时域对比与一次谐波 Bode 对比"
-        },
-        "linearization_boundary_table": {
-          "type": "native_table",
-          "columns": [
-            "情况",
-            "线性近似的有效性",
-            "判断依据"
-          ],
-          "rows": [
-            [
-              "平滑非线性的小扰动围绕同一工作点变化",
-              "通常有效",
-              "函数可导，输入幅值小，执行器未触边"
-            ],
-            [
-              "同一对象在相邻工况运行",
-              "可能有效",
-              "参数变化可被重新辨识或裕度覆盖"
-            ],
-            [
-              "大幅指令触碰执行器限制",
-              "明显不足",
-              "控制量被限幅，输出过程与线性预测分离"
-            ],
-            [
-              "系统出现路径记忆、继电器切换或量化",
-              "不能直接用单一传函替代",
-              "同一输入下响应依赖历史、阈值或档位"
-            ],
-            [
-              "强扰动推动系统跨工作区",
-              "单一模型不足",
-              "模型参数、边界环节和外部扰动共同变化"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "继电器题面",
-        "不连续说明",
-        "伪传函",
-        "时域反证",
-        "频域近似反证",
-        "局部线性化使用边界表"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "curve_compare_panel",
-        "student_task": "调节曲线面板参数后提交当前参数和观察结论。",
-        "step_reveal_policy": {
-          "mode": "teacher_or_open_browse",
-          "min_layers": 4
-        },
-        "activity_cards": [
-          {
-            "id": "step-07-activity",
-            "title": "调节曲线面板参数后提交当前参数和观察结论。",
-            "prompt": "调节曲线面板参数后提交当前参数和观察结论。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "engine": "rust",
-        "model_id": "relay_bad_linearization_first_order",
-        "layout_mirror": "two_panel_time_bode",
-        "baseline_media": "/course-runtime/lessons/5-1/media/5-1-local-linearization-relay-bad-compare.png",
-        "default_parameters": {
-          "relay_amplitude": 1,
-          "fake_gain": 1,
-          "small_step_amplitude": 0.2
-        },
-        "curve_series": [
-          "small_step_relay",
-          "small_step_fake_linear",
-          "large_step_relay",
-          "large_step_fake_linear",
-          "sine_relay",
-          "sine_fake_linear",
-          "Gfake_bode",
-          "relay_first_harmonic_estimate"
-        ],
-        "feasible_region_policy": "not_applicable",
-        "controls_position": "below_figure"
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "parameterSubmitted",
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "relay_as_linear_gain"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "parameter_submission_count",
-          "step_reveal_progress"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "用继电器例子说明伪线性化的失真。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-07",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "标题为陈述式；题面常显；Bode 标注为一次谐波近似。"
-      ]
-    },
-    "step-08": {
-      "title": "饱和执行器：大指令下前段响应变慢",
-      "layout": {
-        "template": "nonlinear_response_compare",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "case-problem",
-          "title": "场景与模型",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "case-reveal",
-          "title": "表达式与风险显影",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reveal_layers",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "case-panel",
-          "title": "忽略预测与实际响应对比",
-          "region": "figure",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "rust_panel",
-            "text": "按本页模型生成忽略非线性预测和实际非线性响应对比，控件位于图形下方。",
-            "items": [
-              "左侧为时域响应或控制量对比。",
-              "默认参数复现讲义基线图。",
-              "提交当前参数和风险判断。"
-            ],
-            "legacyKind": "rust-analysis-panel",
-            "presentation": "single",
-            "capabilityRef": "rust-analysis"
-          }
-        }
-      ],
-      "content_blocks": {
-        "problem": {
-          "type": "plain_text",
-          "body": "航向舵机角度存在上限。对象 $2\\\\dot y=-y+u$，控制律 $v=2(r-y)$。比较小阶跃 $r=0.3$ 与大阶跃 $r=1.2$。"
-        },
-        "reveal_layers": {
-          "type": "reveal",
-          "layers": [
-            "忽略饱和时取 $u=v$。",
-            "考虑舵机上限时 $u=\\\\operatorname{sat}(v), |u|\\\\le1.2$。",
-            "小阶跃初始 $v(0)=0.6$ 未触边；大阶跃初始 $v(0)=2.4$ 已越过上限。",
-            "线性预测高估执行器能力，实际输出前段变慢。"
-          ]
-        },
-        "baseline_media": "/course-runtime/lessons/5-1/media/5-1-saturation-response-compare.png",
-        "rust_panel": {
-          "type": "interactive_figure",
-          "model_id": "saturation_actuator_first_order",
-          "model_equations": [
-            "2 dy/dt = -y + u",
-            "v = 2(r-y)",
-            "linear: u = v",
-            "nonlinear: u = sat(v), |u| <= u_max"
-          ],
-          "default_parameters": {
-            "small_reference_r": 0.3,
-            "large_reference_r": 1.2,
-            "u_max": 1.2
-          },
-          "curve_series": [
-            "small_step_linear",
-            "small_step_saturated",
-            "large_step_linear",
-            "large_step_saturated",
-            "control_v",
-            "actual_u"
-          ],
-          "controls": [
-            {
-              "id": "reference_r",
-              "label": "参考输入 r",
-              "kind": "slider",
-              "default": 1.2,
-              "min": 0.1,
-              "max": 1.5,
-              "step": 0.05
-            },
-            {
-              "id": "u_max",
-              "label": "饱和上限",
-              "kind": "slider",
-              "default": 1.2,
-              "min": 0.4,
-              "max": 2,
-              "step": 0.1
-            }
-          ],
-          "submit_fields": [
-            "reference_r",
-            "boundary_touched",
-            "risk_statement"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "对象与控制律",
-        "忽略饱和",
-        "饱和表达",
-        "小/大阶跃对比",
-        "风险结论"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "curve_compare_panel",
-        "student_task": "调节曲线面板参数后提交当前参数和观察结论。",
-        "step_reveal_policy": {
-          "mode": "teacher_or_open_browse",
-          "min_layers": 4
-        },
-        "activity_cards": [
-          {
-            "id": "step-08-activity",
-            "title": "调节曲线面板参数后提交当前参数和观察结论。",
-            "prompt": "调节曲线面板参数后提交当前参数和观察结论。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "engine": "rust",
-        "model_id": "saturation_actuator_first_order",
-        "layout_mirror": "two_step_response_compare",
-        "baseline_media": "/course-runtime/lessons/5-1/media/5-1-saturation-response-compare.png",
-        "default_parameters": {
-          "small_reference_r": 0.3,
-          "large_reference_r": 1.2,
-          "u_max": 1.2
-        },
-        "curve_series": [
-          "small_step_linear",
-          "small_step_saturated",
-          "large_step_linear",
-          "large_step_saturated",
-          "control_v",
-          "actual_u"
-        ],
-        "feasible_region_policy": "not_applicable",
-        "controls_position": "below_figure"
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "parameterSubmitted",
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "final_value_only"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "parameter_submission_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "比较饱和执行器下线性预测与实际响应差异。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-08",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "先给对象和饱和表达，再出现响应图。"
-      ]
-    },
-    "step-09": {
-      "title": "死区执行机构：小误差附近连续修正失效",
-      "layout": {
-        "template": "nonlinear_response_compare",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "case-problem",
-          "title": "场景与模型",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "case-reveal",
-          "title": "表达式与风险显影",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reveal_layers",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "case-panel",
-          "title": "忽略预测与实际响应对比",
-          "region": "figure",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "rust_panel",
-            "text": "按本页模型生成忽略非线性预测和实际非线性响应对比，控件位于图形下方。",
-            "items": [
-              "左侧为时域响应或控制量对比。",
-              "默认参数复现讲义基线图。",
-              "提交当前参数和风险判断。"
-            ],
-            "legacyKind": "rust-analysis-panel",
-            "presentation": "single",
-            "capabilityRef": "rust-analysis"
-          }
-        }
-      ],
-      "content_blocks": {
-        "problem": {
-          "type": "plain_text",
-          "body": "阀控执行机构在小开度附近存在死区。对象 $2\\\\dot y=-y+u$，$v=2(r-y)$，小参考输入 $r=0.12$，死区宽度 $\\\\Delta=0.2$。"
-        },
-        "reveal_layers": {
-          "type": "reveal",
-          "layers": [
-            "忽略死区时 $u=v$，闭环为 $2\\\\dot y=-y+2(r-y)$。",
-            "考虑死区时 $|v|\\\\le\\\\Delta$ 区间内 $u=0$，死区外按 $v\\\\mp0.2$ 输出。",
-            "线性预测最终输出约 $0.08$，实际响应约 $0.013$。",
-            "主要风险是小信号连续修正被执行机构吞掉。"
-          ]
-        },
-        "baseline_media": "/course-runtime/lessons/5-1/media/5-1-deadzone-feedback-compare.png",
-        "rust_panel": {
-          "type": "interactive_figure",
-          "model_id": "deadzone_feedback_first_order",
-          "model_equations": [
-            "2 dy/dt = -y + u",
-            "v = 2(r-y)",
-            "linear: u = v",
-            "deadzone: u = 0 when |v| <= Delta; u = v - Delta when v > Delta; u = v + Delta when v < -Delta"
-          ],
-          "default_parameters": {
-            "reference_r": 0.12,
-            "deadzone_delta": 0.2,
-            "outer_slope": 1
-          },
-          "curve_series": [
-            "linear_response",
-            "deadzone_response",
-            "controller_command_v",
-            "actual_u"
-          ],
-          "controls": [
-            {
-              "id": "reference_r",
-              "label": "参考输入 r",
-              "kind": "slider",
-              "default": 0.12,
-              "min": 0.02,
-              "max": 0.5,
-              "step": 0.01
-            },
-            {
-              "id": "deadzone_delta",
-              "label": "死区宽度 Delta",
-              "kind": "slider",
-              "default": 0.2,
-              "min": 0,
-              "max": 0.4,
-              "step": 0.02
-            },
-            {
-              "id": "outer_slope",
-              "label": "死区外斜率",
-              "kind": "slider",
-              "default": 1,
-              "min": 0.5,
-              "max": 2,
-              "step": 0.1
-            }
-          ],
-          "submit_fields": [
-            "reference_r",
-            "deadzone_delta",
-            "effective_action"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "对象与控制律",
-        "忽略死区闭环",
-        "死区表达",
-        "响应图",
-        "风险结论"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "curve_compare_panel",
-        "student_task": "调节曲线面板参数后提交当前参数和观察结论。",
-        "step_reveal_policy": {
-          "mode": "teacher_or_open_browse",
-          "min_layers": 4
-        },
-        "activity_cards": [
-          {
-            "id": "step-09-activity",
-            "title": "调节曲线面板参数后提交当前参数和观察结论。",
-            "prompt": "调节曲线面板参数后提交当前参数和观察结论。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "engine": "rust",
-        "model_id": "deadzone_feedback_first_order",
-        "layout_mirror": "response_compare",
-        "baseline_media": "/course-runtime/lessons/5-1/media/5-1-deadzone-feedback-compare.png",
-        "default_parameters": {
-          "reference_r": 0.12,
-          "deadzone_delta": 0.2,
-          "outer_slope": 1
-        },
-        "curve_series": [
-          "linear_response",
-          "deadzone_response",
-          "controller_command_v",
-          "actual_u"
-        ],
-        "feasible_region_policy": "not_applicable",
-        "controls_position": "below_figure"
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "parameterSubmitted",
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "deadzone_as_slow_large_motion"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "parameter_submission_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "比较死区执行机构下小信号线性预测与实际响应差异。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-09",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "突出小修正失效，不写成大动作变慢。"
-      ]
-    },
-    "step-10": {
-      "title": "滞环继电器：阈值附近的切换和周期摆动",
-      "layout": {
-        "template": "nonlinear_response_compare",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "case-problem",
-          "title": "场景与模型",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "case-reveal",
-          "title": "表达式与风险显影",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reveal_layers",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "case-panel",
-          "title": "忽略预测与实际响应对比",
-          "region": "figure",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "rust_panel",
-            "text": "按本页模型生成忽略非线性预测和实际非线性响应对比，控件位于图形下方。",
-            "items": [
-              "左侧为时域响应或控制量对比。",
-              "默认参数复现讲义基线图。",
-              "提交当前参数和风险判断。"
-            ],
-            "legacyKind": "rust-analysis-panel",
-            "presentation": "single",
-            "capabilityRef": "rust-analysis"
-          }
-        }
-      ],
-      "content_blocks": {
-        "problem": {
-          "type": "plain_text",
-          "body": "开关控制对象取 $2\\\\dot y=-y+u$，目标 $r=0.5$。忽略继电器时 $u_{lin}=2(r-y)$；实际采用滞环宽度 $h=0.05$、输出幅值 $1$ 的继电器。"
-        },
-        "reveal_layers": {
-          "type": "reveal",
-          "layers": [
-            "线性预测给出连续控制量和平滑收敛。",
-            "滞环继电器满足 $r-y>h$ 输出 $1$，$r-y<-h$ 输出 $-1$，保持区内取 $u(t^-)$。",
-            "$u(t^-)$ 表示路径记忆，当前输出依赖上一时刻状态。",
-            "实际系统在目标附近形成周期摆动，线性预测掩盖切换与阈值穿越。"
-          ]
-        },
-        "baseline_media": "/course-runtime/lessons/5-1/media/5-1-relay-hysteresis-feedback-compare.png",
-        "rust_panel": {
-          "type": "interactive_figure",
-          "model_id": "hysteresis_relay_feedback_first_order",
-          "model_equations": [
-            "2 dy/dt = -y + u",
-            "linear: u_lin = 2(r-y)",
-            "relay: u = 1 if r-y > h; u = -1 if r-y < -h; otherwise u(t-)"
-          ],
-          "default_parameters": {
-            "reference_r": 0.5,
-            "hysteresis_h": 0.05,
-            "relay_amplitude": 1
-          },
-          "curve_series": [
-            "linear_response",
-            "relay_response",
-            "linear_control",
-            "relay_switching_u"
-          ],
-          "controls": [
-            {
-              "id": "hysteresis_h",
-              "label": "滞环宽度 h",
-              "kind": "slider",
-              "default": 0.05,
-              "min": 0,
-              "max": 0.2,
-              "step": 0.01
-            },
-            {
-              "id": "relay_amplitude",
-              "label": "继电器幅值",
-              "kind": "slider",
-              "default": 1,
-              "min": 0.2,
-              "max": 2,
-              "step": 0.1
-            },
-            {
-              "id": "reference_r",
-              "label": "目标 r",
-              "kind": "slider",
-              "default": 0.5,
-              "min": 0.1,
-              "max": 1,
-              "step": 0.05
-            }
-          ],
-          "submit_fields": [
-            "hysteresis_h",
-            "switching_observed",
-            "risk_statement"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "对象与目标",
-        "伪比例预测",
-        "滞环表达",
-        "路径记忆",
-        "周期摆动风险"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "curve_compare_panel",
-        "student_task": "调节曲线面板参数后提交当前参数和观察结论。",
-        "step_reveal_policy": {
-          "mode": "teacher_or_open_browse",
-          "min_layers": 4
-        },
-        "activity_cards": [
-          {
-            "id": "step-10-activity",
-            "title": "调节曲线面板参数后提交当前参数和观察结论。",
-            "prompt": "调节曲线面板参数后提交当前参数和观察结论。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "engine": "rust",
-        "model_id": "hysteresis_relay_feedback_first_order",
-        "layout_mirror": "response_compare_with_switching",
-        "baseline_media": "/course-runtime/lessons/5-1/media/5-1-relay-hysteresis-feedback-compare.png",
-        "default_parameters": {
-          "reference_r": 0.5,
-          "hysteresis_h": 0.05,
-          "relay_amplitude": 1
-        },
-        "curve_series": [
-          "linear_response",
-          "relay_response",
-          "linear_control",
-          "relay_switching_u"
-        ],
-        "feasible_region_policy": "not_applicable",
-        "controls_position": "below_figure"
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "parameterSubmitted",
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "relay_as_smooth_control"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "parameter_submission_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "比较滞环继电器下平滑预测与实际切换响应。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-10",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "必须同时解释路径记忆和周期摆动。"
-      ]
-    },
-    "step-11": {
-      "title": "速率限制舵机：快速指令下动作被拖慢",
-      "layout": {
-        "template": "nonlinear_response_compare",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "case-problem",
-          "title": "场景与模型",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "case-reveal",
-          "title": "表达式与风险显影",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reveal_layers",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "case-panel",
-          "title": "忽略预测与实际响应对比",
-          "region": "figure",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "rust_panel",
-            "text": "按本页模型生成忽略非线性预测和实际非线性响应对比，控件位于图形下方。",
-            "items": [
-              "左侧为时域响应或控制量对比。",
-              "默认参数复现讲义基线图。",
-              "提交当前参数和风险判断。"
-            ],
-            "legacyKind": "rust-analysis-panel",
-            "presentation": "single",
-            "capabilityRef": "rust-analysis"
-          }
-        }
-      ],
-      "content_blocks": {
-        "problem": {
-          "type": "plain_text",
-          "body": "舵机角度没有越界，但角速度受限。对象 $2\\\\dot y=-y+u$，$v=2(r-y)$，$r=1.0$，执行器 $T_a=0.2$，最大变化率 $0.35$。"
-        },
-        "reveal_layers": {
-          "type": "reveal",
-          "layers": [
-            "忽略速率限制时 $u=v$。",
-            "考虑速率限制时 $\\\\dot u=\\\\operatorname{sat}((v-u)/T_a)$，且 $|\\\\dot u|\\\\le0.35$。",
-            "实际执行器输出只能按最大变化率爬升。",
-            "后段稳态可能接近，但初段差异会影响调节时间和安全裕度。"
-          ]
-        },
-        "baseline_media": "/course-runtime/lessons/5-1/media/5-1-rate-limit-feedback-compare.png",
-        "rust_panel": {
-          "type": "interactive_figure",
-          "model_id": "rate_limited_servo_first_order",
-          "model_equations": [
-            "2 dy/dt = -y + u",
-            "v = 2(r-y)",
-            "linear: u = v",
-            "rate_limited: du/dt = sat((v-u)/Ta), |du/dt| <= rate_limit"
-          ],
-          "default_parameters": {
-            "reference_r": 1,
-            "actuator_Ta": 0.2,
-            "rate_limit": 0.35
-          },
-          "curve_series": [
-            "linear_response",
-            "rate_limited_response",
-            "desired_v",
-            "actual_u"
-          ],
-          "controls": [
-            {
-              "id": "rate_limit",
-              "label": "最大变化率",
-              "kind": "slider",
-              "default": 0.35,
-              "min": 0.1,
-              "max": 1.2,
-              "step": 0.05
-            },
-            {
-              "id": "actuator_Ta",
-              "label": "执行器时间常数 Ta",
-              "kind": "slider",
-              "default": 0.2,
-              "min": 0.05,
-              "max": 0.6,
-              "step": 0.05
-            },
-            {
-              "id": "reference_r",
-              "label": "参考输入 r",
-              "kind": "slider",
-              "default": 1,
-              "min": 0.2,
-              "max": 1.5,
-              "step": 0.05
-            }
-          ],
-          "submit_fields": [
-            "rate_limit",
-            "initial_lag",
-            "risk_statement"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "对象与参考",
-        "忽略速率限制",
-        "速率限制表达",
-        "响应图",
-        "初段风险"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "curve_compare_panel",
-        "student_task": "调节曲线面板参数后提交当前参数和观察结论。",
-        "step_reveal_policy": {
-          "mode": "teacher_or_open_browse",
-          "min_layers": 4
-        },
-        "activity_cards": [
-          {
-            "id": "step-11-activity",
-            "title": "调节曲线面板参数后提交当前参数和观察结论。",
-            "prompt": "调节曲线面板参数后提交当前参数和观察结论。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "engine": "rust",
-        "model_id": "rate_limited_servo_first_order",
-        "layout_mirror": "response_compare",
-        "baseline_media": "/course-runtime/lessons/5-1/media/5-1-rate-limit-feedback-compare.png",
-        "default_parameters": {
-          "reference_r": 1,
-          "actuator_Ta": 0.2,
-          "rate_limit": 0.35
-        },
-        "curve_series": [
-          "linear_response",
-          "rate_limited_response",
-          "desired_v",
-          "actual_u"
-        ],
-        "feasible_region_policy": "not_applicable",
-        "controls_position": "below_figure"
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "parameterSubmitted",
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "rate_limit_as_amplitude_limit"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "parameter_submission_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "比较速率限制舵机下线性预测与实际初段响应。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-11",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "必须区分速率限制和幅值饱和。"
-      ]
-    },
-    "step-12": {
-      "title": "边界识别五步与方法迁移前说明",
-      "layout": {
-        "template": "boundary_statement_workspace",
-        "regions": [
-          {
-            "id": "framework",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "directions",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "structure",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 4
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 5
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "five-step-table",
-          "title": "边界识别五步框架",
-          "region": "framework",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "five_step_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "direction-cards",
-          "title": "三类处理方向",
-          "region": "directions",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "directions",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "boundary-structure",
-          "title": "边界说明结构式",
-          "region": "structure",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "boundary_structure",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "boundary-example-reveal",
-          "title": "边界说明样例显影",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reveal_layers",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "boundary-activity",
-          "title": "边界说明提交",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "evidence-select",
-              "boundary-statement"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "five_step_table": {
-          "type": "native_table",
-          "columns": [
-            "步骤",
-            "要回答的问题",
-            "典型证据"
-          ],
-          "rows": [
-            [
-              "现象定位",
-              "异常出现在输出、控制量、误差、频域响应还是模式状态中",
-              "响应曲线、控制量曲线、Bode 对比、切换日志"
-            ],
-            [
-              "假设回查",
-              "哪个线性默认条件被破坏",
-              "比例、叠加、单值连续、参数稳定、结构固定"
-            ],
-            [
-              "范围判断",
-              "问题只出现在局部还是跨越多个工况",
-              "小/大输入对比、工况切换对比"
-            ],
-            [
-              "风险说明",
-              "继续沿用线性主干会低估什么风险",
-              "执行器越界、尾段误差、振荡、误判裕度"
-            ],
-            [
-              "处理方向",
-              "继续线性修正还是进入边界工具或系统视角迁移",
-              "重新线性化、分段建模、非线性分析、链路重构"
-            ]
-          ]
-        },
-        "directions": {
-          "type": "bullet_list",
-          "items": [
-            "继续留在线性主干内修正：参数偏差、工作点小幅移动或裕度不足。",
-            "进入边界工具分析：饱和、死区、滞回、继电器、量化或切换主导响应。",
-            "更换系统视角：感知、估计、规划、执行器约束和环境扰动同时耦合。"
-          ]
-        },
-        "boundary_structure": {
-          "type": "formula_card",
-          "formula": "$\\\\text{边界说明}=\\\\text{证据}+\\\\text{假设破坏}+\\\\text{线性内处理}+\\\\text{迁移理由}$",
-          "fields": [
-            "证据",
-            "假设破坏",
-            "线性内处理",
-            "迁移理由"
-          ],
-          "explanation": "边界说明先写观察证据，再说明哪条线性默认条件被破坏，随后判断能否留在线性主干内修正，最后给出是否进入边界工具或系统视角的理由。"
-        },
-        "reveal_layers": {
-          "type": "reveal",
-          "layers": [
-            "证据：海试响应持续拖尾，控制量比试验池中更频繁触碰限幅。",
-            "假设破坏：执行器能力边界和载荷、海况变化使比例关系、参数稳定或固定工作范围假设不再充分。",
-            "线性内处理：先检查限幅参考、重新辨识参数、增加裕度或重设控制器参数能否解释主要差异。",
-            "迁移理由：若大范围运行中限幅和环境扰动持续主导响应，应进入边界工具分析或把对象放回复杂系统链路。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "五步框架",
-        "三类处理方向",
-        "边界说明结构式",
-        "说明样例显影",
-        "两张作答卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "完成证据选择和边界说明。",
-        "activity_cards": [
-          {
-            "id": "evidence-select",
-            "title": "五步证据选择",
-            "prompt": "给定“海试拖尾 + 控制量频繁限幅”，选出应进入边界说明的证据。",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              {
-                "value": "a",
-                "label": "控制量频繁限幅。"
-              },
-              {
-                "value": "b",
-                "label": "载荷和海况变化。"
-              },
-              {
-                "value": "c",
-                "label": "只看最终稳态值。"
-              }
-            ],
-            "reference_answer": "选 A、B。"
-          },
-          {
-            "id": "boundary-statement",
-            "title": "方法迁移前边界说明",
-            "prompt": "用 80 到 120 字写出证据、假设破坏、线性内处理和迁移理由。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "reference_answer": "参考口径：先说明控制量限幅和工况变化，再指出比例关系、参数稳定或执行器能力假设被破坏，随后给出线性内修正与迁移理由。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "migration_without_evidence",
-          "risk_missing"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "short_answer_tags"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把边界识别五步转化为可提交说明。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-12",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "必须同时出现五步表、三类方向、边界说明结构式、样例显影和边界说明作答。"
-      ]
-    },
-    "step-13": {
-      "title": "后测：边界类型、线性化与风险说明",
-      "layout": {
-        "template": "posttest_quiz_group",
-        "regions": [
-          {
-            "id": "header",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "posttest-header",
-          "title": "后测任务",
-          "region": "header",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "header",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "posttest-cards",
-          "title": "后测题组",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "boundary-type-match",
-              "linearization-judgment",
-              "boundary-note"
-            ],
-            "legacyKind": "quiz-group",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        }
-      ],
-      "content_blocks": {
-        "header": {
-          "type": "plain_text",
-          "body": "用最少题目检查能否识别边界、判断线性化、说明风险并写出边界说明。"
-        }
-      },
-      "evidence_sequence": [
-        "后测说明",
-        "两道客观题",
-        "一道边界说明短答",
-        "提交统计"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成 2 道客观题和 1 道主观题。",
-        "activity_cards": [
-          {
-            "id": "boundary-type-match",
-            "title": "边界类型匹配",
-            "prompt": "把两个现象拖入对应的边界类型空槽：大角度舵机触碰上限；小修正长期落在执行机构无动作区间内而误差不减。",
-            "response_kind": "matching.pairs",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              {
-                "value": "rudder_limit",
-                "label": "大角度舵机触碰上限 -> 饱和"
-              },
-              {
-                "value": "small_error_no_action",
-                "label": "小修正长期落在无动作区间内而误差不减 -> 死区"
-              }
-            ],
-            "reference_answer": "大角度舵机触碰上限对应饱和；小修正落在无动作区间内对应死区。"
-          },
-          {
-            "id": "linearization-judgment",
-            "title": "局部线性化判断",
-            "prompt": "关于 $u=\\\\tanh v$ 与 $u=\\\\operatorname{sgn}v$ 的局部线性化判断，哪些说法成立？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              {
-                "value": "a",
-                "label": "$\\\\tanh v$ 在 $v=0$ 附近可用切线近似。"
-              },
-              {
-                "value": "b",
-                "label": "$\\\\operatorname{sgn}v$ 在零点可以直接写成固定比例增益。"
-              },
-              {
-                "value": "c",
-                "label": "合理线性化必须说明工作点和扰动范围。"
-              }
-            ],
-            "reference_answer": "选 A、C。"
-          },
-          {
-            "id": "boundary-note",
-            "title": "边界说明短答",
-            "prompt": "根据“海试拖尾 + 控制量频繁限幅”写不超过 150 字的边界说明，包含证据、假设破坏、线性内处理和迁移理由。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "reference_answer": "教师查看四字段完整性：证据、假设破坏、线性内处理、迁移理由。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "quizSubmitted",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "boundary_type_error",
-          "linearization_rule_error",
-          "boundary_note_incomplete"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "quiz_completion_rate",
-          "choice_distribution",
-          "short_answer_field_completeness"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "用三道题检查 5-1 目标达成。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-13",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "后测共 3 题，客观题 2 个，主观题 1 个。"
-      ]
-    },
-    "step-14": {
-      "title": "总结：局部有效、全局失真与方法去向",
-      "layout": {
-        "template": "summary_with_infographic",
-        "regions": [
-          {
-            "id": "media",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "stats",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "info-graphic",
-          "title": "线性主干边界识别框架",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/5-1/media/5-1-info.png",
-            "caption_key": "info_caption",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "summary-text",
-          "title": "本课收束",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "practice-review",
-          "title": "分层练习回看",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "practice_review",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "extension-thought",
-          "title": "扩展思考",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "extension_thought",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "personal-stats",
-          "title": "个人课堂表现统计",
-          "region": "stats",
-          "kind": "analytics.summary",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "personal_stats",
-            "role_visibility": "student_only",
-            "data_source": "telemetry.current_student_lesson_attempt",
-            "resolver": "lesson_summary.current_student",
-            "metrics": [
-              {
-                "id": "viewed_steps",
-                "source_field": "step_viewed_count",
-                "aggregation": "count_distinct_step",
-                "format": "integer"
-              },
-              {
-                "id": "submitted_cards",
-                "source_field": "card_submission_count",
-                "aggregation": "count",
-                "format": "integer"
-              },
-              {
-                "id": "pre_post_completion",
-                "source_field": "quiz_completion_state",
-                "aggregation": "completion_pair",
-                "format": "status_text"
-              },
-              {
-                "id": "parameter_submission_count",
-                "source_field": "parameterSubmitted",
-                "aggregation": "count",
-                "format": "integer"
-              },
-              {
-                "id": "competency_summary",
-                "source_field": "competency_evidence",
-                "aggregation": "rubric_summary",
-                "format": "short_text"
-              }
-            ],
-            "legacyKind": "stat-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "class-stats",
-          "title": "班级整体表现统计",
-          "region": "stats",
-          "kind": "analytics.summary",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "class_stats",
-            "role_visibility": "teacher_only",
-            "data_source": "teacher_insight.lesson_level_class_aggregation",
-            "resolver": "lesson_summary.class_dashboard",
-            "metrics": [
-              {
-                "id": "submission_rate",
-                "source_field": "cardSubmitted",
-                "aggregation": "submitted_students_over_enrolled",
-                "format": "percent"
-              },
-              {
-                "id": "objective_accuracy",
-                "source_field": "objective_quiz_correct",
-                "aggregation": "mean_accuracy",
-                "format": "percent"
-              },
-              {
-                "id": "short_answer_completeness",
-                "source_field": "boundary_note_fields",
-                "aggregation": "four_field_completeness_rate",
-                "format": "percent"
-              },
-              {
-                "id": "parameter_coverage",
-                "source_field": "parameterSubmitted",
-                "aggregation": "students_with_parameter_submission_rate",
-                "format": "percent"
-              },
-              {
-                "id": "misconception_tags",
-                "source_field": "misconception_tags",
-                "aggregation": "top_tags",
-                "format": "tag_list"
-              }
-            ],
-            "legacyKind": "stat-panel",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "info_caption": "封底信息图回收“证据、假设破坏、线性内处理、迁移理由”的判断链。",
-        "summary": {
-          "type": "bullet_list",
-          "items": [
-            "线性主干通常局部有效，成立依赖比例、叠加、单值连续、参数稳定和结构固定等条件。",
-            "工程对象触碰饱和、死区、继电器、滞回、间隙、摩擦、速率限制、量化、切换、模型失配或强扰动时，单一线性预测会失真。",
-            "局部线性化必须说明工作点、平滑性和扰动范围。",
-            "方法迁移前先写边界证据，再选择线性内修正、边界工具或系统视角。"
-          ]
-        },
-        "practice_review": {
-          "type": "bullet_list",
-          "items": [
-            "练习 1：大角度舵机控制量继续增大而实际舵角停在最大允许角附近，判断边界类型、被破坏假设和只看最终值的风险。",
-            "练习 2：执行机构存在 Delta=0.2 的死区，稳态附近修正指令长期落在 [-0.15,0.15] 内，解释线性模型为何高估小信号修正能力。",
-            "练习 3：比较 u=tanh v 与 u=sgn v 接同一一阶对象时，哪一个能在 v=0 附近合理线性化，并写出对应微分方程和传递函数。",
-            "练习 4：海试载荷变化和海况扰动导致持续拖尾且控制量频繁限幅，写出证据、假设破坏、线性内处理和迁移理由。"
-          ]
-        },
-        "extension_thought": {
-          "type": "plain_text",
-          "body": "数据驱动方法、强化学习和复杂自主系统架构的价值通常出现在边界之后；方法迁移建立在已有线性主干的边界证据之上，目标是选择更能解释当前对象的语言。"
-        },
-        "personal_stats": {
-          "type": "stat_panel",
-          "note": "学生端显示个人课堂表现统计。",
-          "fields": [
-            "已浏览页面数：来自 step_viewed_count。",
-            "已提交互动数：来自 card_submission_count。",
-            "前后测完成情况：来自 quiz_completion_state。",
-            "参数探索提交次数：来自 parameterSubmitted。",
-            "关键能力达成摘要：来自 competency_evidence。"
-          ]
-        },
-        "class_stats": {
-          "type": "stat_panel",
-          "note": "教师端显示班级整体表现统计。",
-          "fields": [
-            "提交率：已提交学生数 / 班级人数。",
-            "客观题正确率：后测客观题平均正确率。",
-            "主观题四字段完整率：证据、假设破坏、线性内处理、迁移理由完整率。",
-            "参数探索覆盖：完成参数提交的学生比例。",
-            "常见误判标签：按 misconception_tags 聚合。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "课程信息图",
-        "主要内容",
-        "局限性",
-        "重点难点",
-        "分层练习回看",
-        "拓展思考",
-        "课堂表现统计"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "阅读总结并查看课堂表现统计。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep",
-          "summaryViewed"
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检查线性模型使用前的预备判断。",
+        "allowed_scope": [
+          "前测：线性模型的预备判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-scenario",
+        "step-03-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "线性主干依赖的五个默认条件",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "表 5-1-1｜五项线性默认条件破坏对照图谱",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-boundary-overview"
+          }
+        },
+        {
+          "id": "step-04-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "线性主干依赖的五个默认条件",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "把现象日志按表 5-1-1 一一核回五项线性默认假设：比例、叠加、单值连续、参数稳定与模式不变。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "比例与叠加边界",
+                "text": "输出随幅值被压平或下降违背比例性；继电/保护切换打破叠加原理。"
+              },
+              {
+                "id": "pt-2",
+                "title": "单值连续与回程差",
+                "text": "滞环继电器、机械间隙与静摩擦令同一输入在去程与回程给出不同记忆输出。"
+              },
+              {
+                "id": "pt-3",
+                "title": "参数定常与工作模式",
+                "text": "载荷海况改变引起参数漂移，限速与量化台阶改写原平滑控制模式。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《线性主干依赖的五个默认条件》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "线性主干不要求真实世界完全线性，它要求在当前任务范围内，非线性因素没有主导响应。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-concept_note",
+            "title": "要点阐释",
+            "body": "线性主干不要求真实世界完全线性，它要求在当前任务范围内，非线性因素没有主导响应。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《线性主干依赖的五个默认条件》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "assumption-match",
+            "prompt": "当实测出现“大输入时输出被压平、去程与回程存在路径残差、保护逻辑在阈值介入”三条信号时，依次打破了哪三条线性默认条件？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "依次打破“比例关系近似成立”、“输入输出关系单值连续”与“工作模式固定不变”。"
+              },
+              {
+                "value": "B",
+                "label": "全部只由传感器高频噪声导致，与线性模型假设无关。"
+              },
+              {
+                "value": "C",
+                "label": "只需将控制器比例增益翻倍即可同时恢复比例性与单值连续性。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把线性主干的默认条件转化为可检查假设。",
+        "allowed_scope": [
+          "线性主干依赖的五个默认条件"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-svg",
+        "step-04-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "典型非线性环节的假设破坏类型",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "典型非理想环节静/准静态特征归类",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-boundary-static-characteristics"
+          }
+        },
+        {
+          "id": "step-05-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "十类典型非线性边界的特征与动静区分",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "精准区分增益压缩型（饱和/tanh）、零点盲区与跳变型（死区/继电）、多值记忆型（滞环/间隙）与速率/量化限制。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "死区 vs 理想继电",
+                "text": "死区在 |v|≤Δ 内输出为零吞没小调；sgn(v) 在零点两侧立刻跳变输出 ±M。"
+              },
+              {
+                "id": "pt-2",
+                "title": "多值记忆支路",
+                "text": "滞环继电按历史记忆保值，机械间隙在反向瞬间经历一段空程后再切入回程支线。"
+              },
+              {
+                "id": "pt-3",
+                "title": "速率限幅非静态削顶",
+                "text": "实际限速约束的是导数 |u̇|≤r_max（动态斜坡滞后），不能仅用静态 0.70 削顶概括。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《典型非线性环节的假设破坏类型》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "这张图用于识别输入输出特性和被破坏的线性假设，不是完整动态模型。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-figure_role",
+            "title": "要点阐释",
+            "body": "这张图用于识别输入输出特性和被破坏的线性假设，不是完整动态模型。"
+          },
+          {
+            "id": "h-risk_summary",
+            "title": "要点阐释",
+            "body": "典型非线性不是同一种“曲线弯曲”。有的截断大幅动作，有的吞掉小信号，有的引入路径记忆、档位、切换或工况漂移。识别时要同时写出特性、被破坏的线性默认条件和线性预测会低估的工程风险。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《典型非线性环节的假设破坏类型》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "boundary-classify",
+            "prompt": "关于典型工程非理想环节破坏的主要假设类型，哪一项归纳准确？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "饱和破坏比例近似，死区削弱小信号灵敏度，滞回/间隙破坏单值连续，速率限幅锁定变化率 |u̇|。"
+              },
+              {
+                "value": "B",
+                "label": "饱和仅截断微小误差，死区只作用于超高速大幅值指令。"
+              },
+              {
+                "value": "C",
+                "label": "滞回继电器与平滑 tanh(v) 均在零点可微且无状态记忆。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "识别典型非线性边界环节及其假设破坏类型。",
+        "allowed_scope": [
+          "典型非线性环节的假设破坏类型"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-svg",
+        "step-05-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "合理局部线性化：平滑非线性的小扰动模型",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "饱和等效增益跌落与模型失配裕度敏感度实测",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "title": "饱和等效增益跌落与模型失配裕度敏感度实测",
+            "initialParams": {
+              "gain": 3.0,
+              "T": 1.3
+            }
+          }
+        },
+        {
+          "id": "step-06-guide",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "实验观察任务",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "对照“合法小信号泰勒线性化 u=tanh(v)→Glin=1/(2s+1)”与“高幅值等效增益下移/海况参数 T,K 漂移对裕度与 Nyquist 临界点的冲击”。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "小信号切线严格有效",
+                "text": "v=0 处 tanh 可微且斜率为 1，小阶跃 v=0.20 下 Glin(s)=1/(2s+1) 几乎完美重合。"
+              },
+              {
+                "id": "pt-2",
+                "title": "大振幅与参数漂移敏感",
+                "text": "大振幅饱和使等效增益下移，而三阶替代试验台显示 gain=0.6→3.0→5.0 时 PM 从 49.89° 骤跌至 -0.99° 失稳。"
+              },
+              {
+                "id": "pt-3",
+                "title": "Nyquist 包围临界核查",
+                "text": "切至 Nyquist 视图核对 gain=5.0 (>4.769 临界增益) 如何越过并包围 (-1,0) 点。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "拉大时间常数 $T$ 与增益 $K$ 模拟模型失配与大信号等效增益变化，核查裕度边界！",
+          "plot_state": {
+            "gain": 3.0,
+            "T": 1.3
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《饱和等效增益跌落与模型失配裕度敏感度实测》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "考虑 $2\\dot y(t)=-y(t)+u(t)$，$u(t)=\\tanh v(t)$。在 $v_0=0,y_0=0,u_0=0$ 附近写出小扰动模型和传递函数。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "考虑 $2\\dot y(t)=-y(t)+u(t)$，$u(t)=\\tanh v(t)$。在 $v_0=0,y_0=0,u_0=0$ 附近写出小扰动模型和传递函数。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拉大时间常数 $T$ 与增益 $K$ 模拟模型失配与大信号等效增益变化，核查裕度边界！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用平滑非线性例子说明合理局部线性化。",
+        "allowed_scope": [
+          "合理局部线性化：平滑非线性的小扰动模型"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-lab",
+        "step-06-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "在平衡点附近建立小扰动线性化模型并划定有效适用区间"
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "继电器切换的伪线性化失真",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "平滑非线性 u=tanh(v) 合法近似",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-local-linearization-smooth"
+          }
+        },
+        {
+          "id": "step-07-relay-ref",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "开关 u=sgn(v) 伪线性失真",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-local-linearization-relay"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "局部线性化的分水岭：可微函数 vs 硬开关环节",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "对象 2ẏ=-y+u 揭示：只有在工作点可微且偏离受限于小邻域时，一阶导数线性化才成立；零点间断的 sgn(v) 绝不能套用斜率 k_f=1。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "零点不可导→小信号暴涨 400%",
+                "text": "G_fake=1/(2s+1) 对 v=0.20 误测终值 0.20，而真实继电器立刻全幅输出 +1.00 驱动。"
+              },
+              {
+                "id": "pt-2",
+                "title": "幅值依赖等效增益 4M/(πA)",
+                "text": "A=0.20 时低频极限 +16.08 dB，A=1.20 跌至 +0.51 dB，与固定增益传函完全背道而驰。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "平滑 tanh(v) 可微有效域",
+          "cue": "先看首张实时图：tanh(v) 小阶跃 0.20 与 Glin 完全贴合，大阶跃 1.35 因增益萎缩落于 0.874。"
+        },
+        {
+          "id": "b2",
+          "label": "切至继电器伪线性失真",
+          "cue": "点击左上方标签切到“继电器伪线性化对比”：小阶跃 0.20 真实稳态为 +1.00（高出伪线性预测 400%！）。"
+        },
+        {
+          "id": "b3",
+          "label": "一次谐波反转警示",
+          "cue": "Bode 实证 A=0.20（+15.91 dB @ 0.1 rad/s）远高于 A=1.20（+0.34 dB），证明输入越小等效增益越大。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《继电器切换的伪线性化失真》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "同一阶对象前接继电器：$2\\dot y(t)=-y(t)+u(t)$，$u(t)=\\operatorname{sgn}v(t)$。在 $v=0$ 附近考察伪线性化的失真。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "同一阶对象前接继电器：$2\\dot y(t)=-y(t)+u(t)$，$u(t)=\\operatorname{sgn}v(t)$。在 $v=0$ 附近考察伪线性化的失真。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
         ],
         "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "class_submission_rate",
-          "objective_accuracy",
-          "short_answer_completeness",
-          "parameter_coverage",
-          "misconception_tags"
+          "view_count"
         ],
-        "aggregation": "lesson_level"
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "总结线性主干边界识别并展示个人或班级表现统计。"
+        "page_goal": "用继电器例子说明伪线性化的失真。",
+        "allowed_scope": [
+          "继电器切换的伪线性化失真"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-14",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-07"
       },
       "acceptance_checks": [
-        "总结页顶部必须放信息图；学生端和教师端统计模块必须同时声明。"
-      ]
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "饱和执行器：大指令下前段响应变慢",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "饱和 |u|≤1.2 响应与控制峰越限对照",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-saturation-response-compare"
+          }
+        },
+        {
+          "id": "step-08-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "饱和执行器：大指令下高估前段机动能力",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "在闭环 2ẏ=-y+u, v=2(r-y), |u|≤1.2 下比较 r=0.3 与 r=1.2：稳态虽然未坏，前段驱动能力已被严重高估。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "阈值内线性预测精确",
+                "text": "当 |v(t)| 全程小于 1.20（r=0.30, 峰值 0.60），饱和环节退化为恒等增益，与线性预测分毫不差。"
+              },
+              {
+                "id": "pt-2",
+                "title": "越限段持续 1.386 s 平顶截断",
+                "text": "r=1.20 初段控制需求 u(0)=2.40，物理执行被切平于 1.20 约 1.39 s，实际航向上升滞后于虚线预期。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "小指令完全落在直线性内",
+          "cue": "r=0.30 时线性控制峰值仅 0.60 ≤ 1.20，含饱和与纯线性曲线完全重合于稳态 0.200。"
+        },
+        {
+          "id": "b2",
+          "label": "大指令前段越限 1.386 s",
+          "cue": "r=1.20 时无约束线性需求 u(0)=2.40 突破 ±1.20 墙，实际舵量被锁死在 1.20 约 2 ln 2 ≈ 1.386 s。"
+        },
+        {
+          "id": "b3",
+          "label": "高估前段加速的风险",
+          "cue": "二者稳态虽同收于 0.8000，但饱和拉长前段上升与调节时间，并易进一步诱发积分饱和。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《饱和执行器：大指令下前段响应变慢》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "航向舵机角度存在上限。对象 $2\\dot y=-y+u$，控制律 $v=2(r-y)$。比较小阶跃 $r=0.3$ 与大阶跃 $r=1.2$。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "航向舵机角度存在上限。对象 $2\\dot y=-y+u$，控制律 $v=2(r-y)$。比较小阶跃 $r=0.3$ 与大阶跃 $r=1.2$。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "比较饱和执行器下线性预测与实际响应差异。",
+        "allowed_scope": [
+          "饱和执行器：大指令下前段响应变慢"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-svg",
+        "step-08-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "死区执行机构：小误差附近连续修正失效",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "死区 Δ=0.20 小信号输出缩水 5/6 实证",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-deadzone-feedback-compare"
+          }
+        },
+        {
+          "id": "step-09-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "死区执行机构：小误差附近消差近乎失效",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "以小阶跃 r=0.12 对比 Δ=0.20：表面看控制指令仍位于死区正向导通支路（负反馈闭环有效），实则稳态输出跌落至线性预期的六分之一。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "初控 0.24 骤降为 0.04",
+                "text": "由于全时段 v(t)=0.24-2y(t) ≥ 0.2133 > 0.20，执行量沿正支路线性减损 Δ=0.20。"
+              },
+              {
+                "id": "pt-2",
+                "title": "稳态残差扩大隐藏失控",
+                "text": "输出停在 0.0133 而非 0.0800，当 r≤0.10 时舵机甚至彻底静止，需靠死区补偿或消隙缓解。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "小误差落入死区代价",
+          "cue": "r=0.12、Δ=0.20 时线性预期终值 0.0800；计入死区仅剩 0.0133，实际输出缩水整整 5/6！"
+        },
+        {
+          "id": "b2",
+          "label": "更小指令直接完全静音",
+          "cue": "若参考缩至 r≤0.10（使 |v(0)|≤0.20），控制器发出的修正令将全程停在死区内致 u(t)≡0。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《死区执行机构：小误差附近连续修正失效》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "阀控执行机构在小开度附近存在死区。对象 $2\\dot y=-y+u$，$v=2(r-y)$，小参考输入 $r=0.12$，死区宽度 $\\Delta=0.2$。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "阀控执行机构在小开度附近存在死区。对象 $2\\dot y=-y+u$，$v=2(r-y)$，小参考输入 $r=0.12$，死区宽度 $\\Delta=0.2$。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "比较死区执行机构下小信号线性预测与实际响应差异。",
+        "allowed_scope": [
+          "死区执行机构：小误差附近连续修正失效"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-svg",
+        "step-09-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "滞环继电器：阈值附近的切换和周期摆动",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "留足鲁棒相角裕度抵御滞回相位滞后实测台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "留足鲁棒相角裕度抵御滞回相位滞后实测台",
+            "initialParams": {
+              "gain": 2.5,
+              "tau": 0.7,
+              "alpha": 0.25
+            },
+            "controllerKind": "lead"
+          }
+        },
+        {
+          "id": "step-10-guide",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "实验观察任务",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "比较保守低峰值 (PM=59.85°, 峰值 2.00) 与强超前高冲击 (PM=65.98°, 峰值 16.67)：如何在留足相角储备抵御滞环相位滞后与避免触及舵饱和间取得平衡！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "保守超前守住控制峰",
+                "text": "gain=1.0, τ=0.7, α=0.5 既保持 PM=59.85° 裕度，控制峰值也仅 2.00（Eu=1.43 s），远离饱和上限。"
+              },
+              {
+                "id": "pt-2",
+                "title": "过强超前放大饱和风险",
+                "text": "gain=2.5, τ=0.7, α=0.15 虽把 PM 推高至 65.98°，初始控制峰值却暴涨至 16.67（Eu=17.04 s），极易先撞满限幅。"
+              },
+              {
+                "id": "pt-3",
+                "title": "弱超前触发裕度风险",
+                "text": "若 α=0.8 仅得 PM=36.99° 与 Mp=33.09%，叠加执行器滞回相位滞后极易滑入周期自振。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "为抵御机械间隙额外引入的 $-15^\\circ$ 相角滞后，用超前校正把标称 $\\gamma$ 留足到 $60^\\circ$！",
+          "plot_state": {
+            "gain": 2.5,
+            "tau": 0.7,
+            "alpha": 0.25
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《留足鲁棒相角裕度抵御滞回相位滞后实测台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "开关控制对象取 $2\\dot y=-y+u$，目标 $r=0.5$。忽略继电器时 $u_{lin}=2(r-y)$；实际采用滞环宽度 $h=0.05$、输出幅值 $1$ 的继电器。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "开关控制对象取 $2\\dot y=-y+u$，目标 $r=0.5$。忽略继电器时 $u_{lin}=2(r-y)$；实际采用滞环宽度 $h=0.05$、输出幅值 $1$ 的继电器。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "为抵御机械间隙额外引入的 $-15^\\circ$ 相角滞后，用超前校正把标称 $\\gamma$ 留足到 $60^\\circ$！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "比较滞环继电器下平滑预测与实际切换响应。",
+        "allowed_scope": [
+          "滞环继电器：阈值附近的切换和周期摆动"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-lab",
+        "step-10-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "速率限制舵机：快速指令下动作被拖慢",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "速率限制 |u̇|≤0.35/s 响应拖慢对比",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-rate-limit-feedback-compare"
+          }
+        },
+        {
+          "id": "step-11-hyst-ref",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "滞环继电器 [0.45, 0.55] 极限环机理",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-relay-hysteresis-feedback-compare"
+          }
+        },
+        {
+          "id": "step-11-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "速率限制滞后与滞环继电器周期摆动",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "即使幅值限位未触发，舵速爬坡瓶颈与误差滞环切换也会彻底改写闭环瞬态与稳态行为。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "速率限幅前 3 s 滞后",
+                "text": "r=1.0 时线性预设瞬时 u(0)=2.0；受 0.35/s 斜率限制后前 3 s 航向滞后，终值同归 0.6667。"
+              },
+              {
+                "id": "pt-2",
+                "title": "滞环误差带触发自振",
+                "text": "r=0.5, h=0.05 令 y 在 [0.45, 0.55] 间循环切换（0.01 s 欧拉约 [0.4462, 0.5513]），非单调停稳。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "舵速限幅拖慢前 3 s 响应",
+          "cue": "先看速率限幅曲线：|u̇|≤0.35/s 迫使控制量从 0 缓慢爬坡，虽仍趋向稳态 0.6667，但前 3 s 严重滞后。"
+        },
+        {
+          "id": "b2",
+          "label": "切至滞环继电器极限环",
+          "cue": "点击左上方标签切换“滞环继电器闭环”：h=0.05 作用于误差 e=r-y 导致输出停在 [0.45, 0.55] 永续往复！"
+        },
+        {
+          "id": "b3",
+          "label": "限幅延误与振荡双重隐患",
+          "cue": "线性预测既会低估窄水道避障初段延时，又会忽略开关类执行机构引发的持续周期磨损。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《速率限制舵机：快速指令下动作被拖慢》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "舵机角度没有越界，但角速度受限。对象 $2\\dot y=-y+u$，$v=2(r-y)$，$r=1.0$，执行器 $T_a=0.2$，最大变化率 $0.35$。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "舵机角度没有越界，但角速度受限。对象 $2\\dot y=-y+u$，$v=2(r-y)$，$r=1.0$，执行器 $T_a=0.2$，最大变化率 $0.35$。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "比较速率限制舵机下线性预测与实际初段响应。",
+        "allowed_scope": [
+          "速率限制舵机：快速指令下动作被拖慢"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-svg",
+        "step-11-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "边界识别五步与方法迁移前说明",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "五步边界核查与三类处置去向",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-boundary-roadmap"
+          }
+        },
+        {
+          "id": "step-12-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "边界识别五步与方法迁移前说明",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "把“现象→假设→范围→风险→去向”五步框架落地为工程边界说明，按证据选择留在主干还是升级工具。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "继续留在线性主干内修正",
+                "text": "仅因参数小漂移、工作点小移动或裕度偏紧导致时，重辨识并留足 PM≥60° 与抗饱和。"
+              },
+              {
+                "id": "pt-2",
+                "title": "进入非线性边界工具分析",
+                "text": "由饱和、死区、滞环、继电器或开关切换主导周期自振时，转入 5-2 雅可比/相平面/描述函数。"
+              },
+              {
+                "id": "pt-3",
+                "title": "更换复杂系统与前沿视角",
+                "text": "当感知延迟、规划半径可行性与执行硬约束跨链耦合时，由 5-3~5-6 MASS 协同、MPC 与学习控制接管。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "线性主干修正",
+          "cue": "继续留在线性主干内修正：参数偏差、工作点小幅移动或裕度不足。"
+        },
+        {
+          "id": "b2",
+          "label": "边界工具分析",
+          "cue": "进入边界工具分析：饱和、死区、滞回、继电器、量化或切换主导响应。"
+        },
+        {
+          "id": "b3",
+          "label": "更换系统视角",
+          "cue": "更换系统视角：感知、估计、规划、执行器约束和环境扰动同时耦合。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《边界识别五步与方法迁移前说明》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "边界识别五步与方法迁移前说明",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-directions",
+            "title": "核心要点",
+            "bullets": [
+              "继续留在线性主干内修正：参数偏差、工作点小幅移动或裕度不足。",
+              "进入边界工具分析：饱和、死区、滞回、继电器、量化或切换主导响应。",
+              "更换系统视角：感知、估计、规划、执行器约束和环境扰动同时耦合。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "activity_cards": [
+          {
+            "id": "evidence-select",
+            "prompt": "给定海试日志出现“响应持续拖尾 + 控制量频繁触碰限幅”，边界迁移说明首先应明确写出哪些核心证据？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "控制量频繁打满限幅且伴随载荷/海况变化，说明大指令已违背线性比例与定常假定。"
+              },
+              {
+                "value": "B",
+                "label": "只抄录最后稳态误差数字，无需提及控制量是否曾打满限幅。"
+              },
+              {
+                "value": "C",
+                "label": "认为海试拖尾仅与绘图线宽有关，保持原参数直接推广全海况。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "按五步诊断框架，须先把“舵角饱和截断”和“外海工况偏移原线性设计点”写成可复核证据，再去选抗饱和或 5-2/5-4 工具。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把边界识别五步转化为可提交说明。",
+        "allowed_scope": [
+          "边界识别五步与方法迁移前说明"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-svg",
+        "step-12-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "后测：边界类型、线性化与风险说明",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "用最少题目检查能否识别边界、判断线性化、说明风险并写出边界说明。"
+          }
+        },
+        {
+          "id": "step-13-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：边界类型、线性化与风险说明",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：边界类型、线性化与风险说明》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用最少题目检查能否识别边界、判断线性化、说明风险并写出边界说明。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-header",
+            "title": "要点阐释",
+            "body": "用最少题目检查能否识别边界、判断线性化、说明风险并写出边界说明。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《后测：边界类型、线性化与风险说明》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "boundary-type-match",
+            "prompt": "“大角度舵机指令撞上物理上限”与“小误差长期落在执行器无动作区间内导致稳态残差不减”，依次属于哪两类边界？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "依次属于“执行器幅值饱和”与“执行器死区”。"
+              },
+              {
+                "value": "B",
+                "label": "依次属于“死区盲区”与“理想比例线性叠加”。"
+              },
+              {
+                "value": "C",
+                "label": "两者均仅属于“高频传感测量白噪声”。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "linearization-judgment",
+            "prompt": "关于 $u=\\tanh v$ 与 $u=\\operatorname{sgn}v$ 的工作点局部线性化判断，下列哪一项准确？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "$\\tanh v$ 在 $v=0$ 可微可用切线近似，且须说明工作点与输入范围；$\\operatorname{sgn}v$ 不可写为固定比例增益。"
+              },
+              {
+                "value": "B",
+                "label": "$\\operatorname{sgn}v$ 在零点可以直接写成固定比例增益 $k_f=1$ 做小信号精准等效。"
+              },
+              {
+                "value": "C",
+                "label": "只要函数叫作局部线性化，任何幅值的阶跃与正弦输入都无需验证偏离范围。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用三道题检查 5-1 目标达成。",
+        "allowed_scope": [
+          "后测：边界类型、线性化与风险说明"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-scenario",
+        "step-13-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "总结：局部有效、全局失真与方法去向",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "title": "单元 5-1 全景原生矢量知识总览",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-interactive-overview"
+          }
+        },
+        {
+          "id": "step-14-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 5-2《非线性系统的最小分析入口》：用局部线性化、相平面轨迹与描述函数剖析非线性自振与极限环！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "线性主干通常局部有效，成立依赖比例、叠加、单值连续、参数稳定和结构固定等条件。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "工程对象触碰饱和、死区、继电器、滞回、间隙、摩擦、速率限制、量化、切换、模型失配或强扰动时，单一线性预测会失真。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "局部线性化必须说明工作点、平滑性和扰动范围。"
+              },
+              {
+                "id": "pt-4",
+                "title": "关键要点 4",
+                "text": "方法迁移前先写边界证据，再选择线性内修正、边界工具或系统视角。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 5-2《非线性系统的最小分析入口》：用局部线性化、相平面轨迹与描述函数剖析非线性自振与极限环！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "数据驱动方法、强化学习和复杂自主系统架构的价值通常出现在边界之后；方法迁移建立在已有线性主干的边界证据之上，目标是选择更能解释当前对象的语言。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "核心要点",
+            "bullets": [
+              "线性主干通常局部有效，成立依赖比例、叠加、单值连续、参数稳定和结构固定等条件。",
+              "工程对象触碰饱和、死区、继电器、滞回、间隙、摩擦、速率限制、量化、切换、模型失配或强扰动时，单一线性预测会失真。",
+              "局部线性化必须说明工作点、平滑性和扰动范围。",
+              "方法迁移前先写边界证据，再选择线性内修正、边界工具或系统视角。"
+            ]
+          },
+          {
+            "id": "h-practice_review",
+            "title": "核心要点",
+            "bullets": [
+              "练习 1：大角度舵机控制量继续增大而实际舵角停在最大允许角附近，判断边界类型、被破坏假设和只看最终值的风险。",
+              "练习 2：执行机构存在 Delta=0.2 的死区，稳态附近修正指令长期落在 [-0.15,0.15] 内，解释线性模型为何高估小信号修正能力。",
+              "练习 3：比较 u=tanh v 与 u=sgn v 接同一一阶对象时，哪一个能在 v=0 附近合理线性化，并写出对应微分方程和传递函数。",
+              "练习 4：海试载荷变化和海况扰动导致持续拖尾且控制量频繁限幅，写出证据、假设破坏、线性内处理和迁移理由。"
+            ]
+          },
+          {
+            "id": "h-extension_thought",
+            "title": "要点阐释",
+            "body": "数据驱动方法、强化学习和复杂自主系统架构的价值通常出现在边界之后；方法迁移建立在已有线性主干的边界证据之上，目标是选择更能解释当前对象的语言。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "总结线性主干边界识别并展示个人或班级表现统计。",
+        "allowed_scope": [
+          "总结：局部有效、全局失真与方法去向"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-infograph",
+        "step-14-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     }
   }
 }

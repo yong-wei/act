@@ -2626,7 +2626,7 @@
           }
         },
         {
-          "id": "step-18-takeaways",
+          "id": "engineering-focus",
           "region": "stage",
           "kind": "content.cardSet",
           "title": "本讲核心带走清单",
@@ -2735,7 +2735,7 @@
       ],
       "evidence_sequence": [
         "step-18-infograph",
-        "step-18-takeaways"
+        "engineering-focus"
       ],
       "student_access": {
         "default_visibility": "visible",

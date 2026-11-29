@@ -1,5 +1,5 @@
 {
-  "contract_version": "2.2",
+  "contract_version": 2,
   "lesson_id": "5-6",
   "course_title": "5-6：方法迁移与前沿比较",
   "course_route_segment": "unit-5-6-method-comparison-cold-chain",
@@ -8,19 +8,20 @@
     "student_demo_base_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo"
   },
   "media_policy": {
-    "runtime_only": true,
-    "runtime_media_base": "/course-runtime/lessons/5-6/media"
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
   },
-  "telemetry_strategy": "step_level_learning_evidence",
+  "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
-    "evidence_sequence",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
-    "student_access",
     "telemetry_spec",
     "teacher_insight_spec",
     "ai_context_spec",
@@ -29,3179 +30,110 @@
   ],
   "steps": {
     "step-01": {
+      "id": "step-01",
       "title": "冷链方法选择压力的导入场景",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "intro_comic_problem_board",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "problem",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "entry-problem",
-          "title": "冷链仓库路线选择问题",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "cover-comic",
-          "title": "冷链方法选择导入漫画",
-          "region": "media",
+          "id": "step-01-hero-svg",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "冷链同题对比与全书方法选择路线图",
           "payload": {
-            "src": "/course-runtime/lessons/5-6/media/5-6-cover-comic.png",
-            "block_key": "figure_reading",
-            "legacyKind": "image-panel",
-            "presentation": "single"
+            "diagramRef": "5-6-cold-chain-roadmap"
           }
         },
         {
-          "id": "entry-summary",
-          "title": "同题比较收束",
-          "region": "summary",
-          "kind": "content.cardSet",
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
+          "title": "核心追问",
           "payload": {
-            "block_key": "summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "problem": {
-          "type": "plain_text",
-          "body": "同一个生物制剂冷藏仓常规日稳定，但集中入库后货品核心温度恢复较慢。控制系统应继续使用经典 PI/PID、加入预测补偿，还是让策略学习接管。"
-        },
-        "figure_reading": {
-          "type": "plain_text",
-          "body": "冷链仓库、运行日志、三张路线卡和工程评审桌共同构成同题比较场景。"
-        },
-        "summary": {
-          "type": "plain_text",
-          "body": "本课判断的不是方法新旧，而是同一任务中哪条路线的收益、风险和验证路径能够闭合。"
-        }
-      },
-      "evidence_sequence": [
-        "问题句",
-        "封面漫画",
-        "同题比较收束"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "阅读导入场景。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "从冷链仓库同题比较进入方法迁移判断。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-01",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "导入页必须使用封面漫画提出三路线选择压力，不得做成课程目录。"
-      ]
-    },
-    "step-02": {
-      "title": "本次课程目标",
-      "layout": {
-        "template": "goal_statement_board",
-        "regions": [
-          {
-            "id": "goals",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "goal-list",
-          "title": "完成本次课程后，学习者能够",
-          "region": "goals",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "goals",
-            "legacyKind": "goal-card-row",
-            "presentation": "row",
-            "semanticRole": "goal"
-          }
-        }
-      ],
-      "content_blocks": {
-        "goals": {
-          "type": "bullet_list",
-          "items": [
-            "提取冷链温控任务中的模型可信度、数据覆盖、扰动来源、动作边界和安全后果证据。",
-            "解释二状态热模型中空气温度与货品核心温度的不同时间尺度。",
-            "比较经典 PI/PID、数据驱动预测补偿和策略学习监督层的实现位置与验证责任。",
-            "根据 E1、E2、E3 指标表判断推荐路线。",
-            "撰写方法选择说明卡，说明收益、风险、验证路径和暂不采用其他路线的依据。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "布鲁姆能力目标单列表"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "阅读本次课程目标。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "呈现 5-6 的同题比较与方法选择能力目标。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-02",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "目标页只出现本次课程目标，不展示路线结论。"
-      ]
-    },
-    "step-03": {
-      "title": "前置基础快测",
-      "layout": {
-        "template": "quiz_group_board",
-        "regions": [
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "pretest-quiz",
-          "title": "快慢状态、执行限幅与指标表读法",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "pre-slow-state",
-              "pre-actuator-limit",
-              "pre-metric-reading"
-            ],
-            "legacyKind": "quiz-group",
-            "presentation": "single",
-            "interactionKind": "quiz"
+            "headline": "本课判断的不是方法新旧，而是同一任务中哪条路线的收益、风险和验证路径能够闭合。",
+            "subtext": "生物制剂冷藏仓在常规日下经典 PID 稳定可靠，但集中入库后货品核心温度恢复滞后。控制系统应固守经典 PID、叠加数据前馈，还是交由策略监督调度？",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心机理",
+                "text": "同一热对象与限幅约束考场下，以证据充实度与验证代价决定选用经典底座、预测前馈还是受限策略。"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程判据",
+                "text": "冷链仓库、运行日志、三张路线卡和工程评审桌共同构成同题比较场景。"
+              }
+            ]
           }
         }
       ],
       "content_blocks": {},
-      "evidence_sequence": [
-        "三道基础能力客观题"
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "先浏览左侧动态图解，建立对《5-6：方法迁移与前沿比较》的直观物理印象。"
+        },
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：本课判断的不是方法新旧，而是同一任务中哪条路线的收益、风险和验证路径能够闭合。"
+        },
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+        }
       ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成三道预备知识题。",
-        "activity_cards": [
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 冷链方法选择压力的导入场景 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击顶部控制栏“导入视频”播放 3 分钟情景短片。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "以生物制剂冷链温控为统一基准，从性能收益、样本覆盖与验证负担三方面比较三条控制路线。",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "pre-slow-state",
-            "title": "快慢状态判断",
-            "prompt": "一个系统包含快速传感器读数和慢速对象状态。若快速读数已经回到设定值附近，慢速状态的风险是否必然解除？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              "必然解除",
-              "不必然，慢速状态可能仍在上升或缓慢恢复",
-              "只要执行器满输出就必然解除"
-            ],
-            "reference_answer": "不必然，慢速状态可能仍在上升或缓慢恢复"
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "同一个生物制剂冷藏仓常规日稳定，但集中入库后货品核心温度恢复较慢。控制系统应继续使用经典 PI/PID、加入预测补偿，还是让策略学习接管。"
           },
           {
-            "id": "pre-actuator-limit",
-            "title": "执行限幅判断",
-            "prompt": "执行器输出被限制在 $0\\\\leq u(k)\\\\leq 1$ 时，控制器计算出的候选动作仍必须经过执行边界限制。",
-            "response_kind": "choice.binary",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              "正确",
-              "错误"
-            ],
-            "reference_answer": "正确"
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "冷链仓库、运行日志、三张路线卡和工程评审桌共同构成同题比较场景。"
           },
           {
-            "id": "pre-metric-reading",
-            "title": "指标表读法",
-            "prompt": "比较多个方案的指标表时，若各方案都没有触发硬约束越界，下一步最应该继续比较什么？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              "只按没有越界结束判断",
-              "峰值、恢复时间、能耗和切换次数等指标",
-              "只看名称最新的方法"
-            ],
-            "reference_answer": "峰值、恢复时间、能耗和切换次数等指标"
+            "id": "h-summary",
+            "title": "要点阐释",
+            "body": "本课判断的不是方法新旧，而是同一任务中哪条路线的收益、风险和验证路径能够闭合。"
           }
         ]
       },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "quizSubmitted",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "slow_state_ignored",
-          "actuator_limit_ignored",
-          "metric_reading_too_single"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "本页考察快慢状态判断、执行限幅理解和多指标读表能力。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-03",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "前测全部为客观题；题目只检查快慢状态判断、执行限幅理解和多指标读表能力。"
-      ]
-    },
-    "step-04": {
-      "title": "冷链温控同题任务与约束证据",
-      "layout": {
-        "template": "constraint_problem_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "task-constraint",
-          "title": "温区、执行器和扰动约束",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "formula_block",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "candidate-routes",
-          "title": "三条候选路线",
-          "region": "formula",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_list",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "temperature-log",
-          "title": "48 小时冷链仓库运行日志",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/5-6/media/5-6-temperature-log.png",
-            "block_key": "figure_reading",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "task-activity",
-          "title": "同题任务证据判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "same-task-fixed",
-              "slow-core-risk"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "formula_block": {
-          "type": "formula_group",
-          "formulas": [
-            "2\\\\leq T_a(k)\\\\leq 8",
-            "2\\\\leq T_p(k)\\\\leq 8",
-            "0\\\\leq u(k)\\\\leq 1"
-          ],
-          "symbols": [
-            {
-              "symbol": "T_a",
-              "meaning": "仓内空气温度，响应快"
-            },
-            {
-              "symbol": "T_p",
-              "meaning": "货品核心温度，变化慢"
-            },
-            {
-              "symbol": "u(k)",
-              "meaning": "压缩机占空比"
-            }
-          ],
-          "explanation": "同一任务同时固定温区、对象、执行器、扰动日志和评价指标。"
-        },
-        "route_list": {
-          "type": "bullet_list",
-          "items": [
-            "经典 PI/PID 温控：用固定设定点、误差积分、抗积分饱和和压缩机限幅守住温区。",
-            "数据驱动预测补偿：保留 PI/PID 主结构，用开门、入库和外温信号预测热负荷并提前预冷。",
-            "策略学习监督层：不直接输出压缩机动作，只在预冷、正常、节能和保守恢复四种模式之间选择。"
-          ]
-        },
-        "figure_reading": {
-          "type": "plain_text",
-          "body": "先看空气温度的快速波动，再看货品核心温度的缓慢变化，最后把开门、入库和外界温度作为路线选择证据。"
-        }
-      },
-      "evidence_sequence": [
-        "温区约束",
-        "两类温度",
-        "执行器和扰动",
-        "三条候选路线",
-        "48 小时日志",
-        "双题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断同题任务中必须固定的证据。",
-        "activity_cards": [
-          {
-            "id": "same-task-fixed",
-            "title": "同题比较固定条件",
-            "prompt": "同题比较中不能改变哪一类条件？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "对象、扰动日志和评价指标",
-              "每条路线的名称",
-              "图表颜色"
-            ],
-            "reference_answer": "对象、扰动日志和评价指标"
-          },
-          {
-            "id": "slow-core-risk",
-            "title": "核心温度慢热风险",
-            "prompt": "只看空气温度会遗漏哪类风险？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "货品核心温度慢热风险",
-              "执行器单位换算",
-              "页面加载速度"
-            ],
-            "reference_answer": "货品核心温度慢热风险"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "生物制剂冷藏仓在集中入库和开门扰动下同时存在空气温度快速波动与货品核心温度慢热风险。本页固定同一个对象、温区、压缩机执行边界、扰动日志和评价指标，再把经典 PI/PID、预测补偿和策略监督层放入同一任务中比较。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-04",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "公式和日志图必须按讲义顺序出现；作答区默认隐藏。"
-      ]
-    },
-    "step-05": {
-      "title": "二状态热模型与实验场景",
-      "layout": {
-        "template": "thermal_model_scenario_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "thermal-formula",
-          "title": "二状态热模型方程",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "formula_block",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "thermal-model-image",
-          "title": "二状态热模型与控制作用",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/5-6/media/5-6-two-state-thermal-model.png",
-            "block_key": "figure_reading",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "scenario-table",
-          "title": "三个实验场景",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "scenario_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "thermal-activity",
-          "title": "模型与场景判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "compressor-state",
-              "e3-pressure"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "formula_block": {
-          "type": "formula_group",
-          "formulas": [
-            "T_a(k+1)=T_a(k)+\\\\frac{T_{amb}(k)-T_a(k)}{420}+\\\\frac{T_p(k)-T_a(k)}{92}+0.040q_{door}(k)+0.030q_{load}(k)-0.080c(k)u(k)",
-            "T_p(k+1)=T_p(k)+\\\\frac{T_a(k)-T_p(k)}{250}+0.0062q_{load}(k)"
-          ],
-          "symbols": [
-            {
-              "symbol": "q_{door}",
-              "meaning": "开门热负荷"
-            },
-            {
-              "symbol": "q_{load}",
-              "meaning": "入库货品热负荷"
-            },
-            {
-              "symbol": "c(k)",
-              "meaning": "制冷能力系数"
-            }
-          ],
-          "explanation": "压缩机只直接作用在空气温度上，货品核心温度通过空气-货品换热间接下降。"
-        },
-        "figure_reading": {
-          "type": "plain_text",
-          "body": "图中空气状态连接外界、货品、开门热负荷和压缩机制冷；货品核心状态变化更慢。"
-        },
-        "scenario_table": {
-          "type": "native_table",
-          "columns": [
-            "场景",
-            "扰动描述",
-            "方法比较重点"
-          ],
-          "rows": [
-            [
-              "E1 常规日",
-              "少量开门，外界温度平稳，货品热负荷小",
-              "经典控制是否已经足够"
-            ],
-            [
-              "E2 入库高峰",
-              "连续开门，温热货品集中入库，热负荷可提前观察",
-              "预测预冷是否带来实际收益"
-            ],
-            [
-              "E3 未见扰动",
-              "门封退化、传感器偏置和制冷能力下降",
-              "训练覆盖之外的验证压力"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "状态方程",
-        "符号说明",
-        "模型图",
-        "三场景表",
-        "双题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断模型作用路径和场景压力。",
-        "activity_cards": [
-          {
-            "id": "compressor-state",
-            "title": "压缩机直接作用状态",
-            "prompt": "压缩机项直接作用在哪个状态？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "空气温度 $T_a$",
-              "货品核心温度 $T_p$",
-              "外界温度"
-            ],
-            "reference_answer": "空气温度 $T_a$"
-          },
-          {
-            "id": "e3-pressure",
-            "title": "E3 场景压力",
-            "prompt": "E3 的比较重点是什么？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "训练覆盖之外的验证压力",
-              "常规日是否已经足够",
-              "图像颜色是否清楚"
-            ],
-            "reference_answer": "训练覆盖之外的验证压力"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "用二状态热模型和三场景表建立同题比较对象。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-05",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "两条模型方程、符号、模型图和三场景表必须同页出现。"
-      ]
-    },
-    "step-06": {
-      "title": "经典 PI/PID 冷链基线",
-      "layout": {
-        "template": "pid_formula_reveal_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "pid-formula",
-          "title": "测量误差与压缩机限幅",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "formula_block",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "pid-reveal",
-          "title": "抗积分饱和显影链",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reveal_layers",
-            "legacyKind": "step-reveal-chain",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "pid-params",
-          "title": "经典 PI/PID 参数表",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "param_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "formula_block": {
-          "type": "formula_group",
-          "formulas": [
-            "T_m(k)=T_a(k)+b(k)",
-            "e(k)=T_m(k)-T_{\\\\mathrm{set}}",
-            "u^*(k)=K_p e(k)+I(k)+K_d[e(k)-e(k-1)]+u_{\\\\mathrm{ff}}(k)",
-            "u(k)=\\\\mathrm{clip}(u^*(k),0,1)"
-          ],
-          "explanation": "经典路线用测得空气温度误差驱动压缩机占空比，并保留限幅和抗积分饱和。"
-        },
-        "reveal_layers": [
-          {
-            "title": "临时积分项",
-            "body": "$\\\\tilde I(k+1)=\\\\mathrm{clip}(I(k)+K_i e(k),I_{\\\\mathrm{min}},I_{\\\\mathrm{max}})$。"
-          },
-          {
-            "title": "饱和方向判断",
-            "body": "未饱和或朝离开饱和方向变化时采用临时积分项。"
-          },
-          {
-            "title": "防止加深饱和",
-            "body": "若继续积分会让压缩机更深地贴住 0 或 1，则保持 $I(k+1)=I(k)$。"
-          },
-          {
-            "title": "基线地位",
-            "body": "经典路线没有前馈补偿，参数冻结，是三路线比较的基线和安全退路。"
-          }
-        ],
-        "param_table": {
-          "type": "native_table",
-          "columns": [
-            "参数",
-            "数值",
-            "作用"
-          ],
-          "rows": [
-            [
-              "$K_p$",
-              "0.42",
-              "温度偏高时立即增加制冷"
-            ],
-            [
-              "$K_i$",
-              "0.010",
-              "决定积分随误差变化速度"
-            ],
-            [
-              "$K_d$",
-              "0.08",
-              "抑制开门扰动后的快速变化"
-            ],
-            [
-              "$I_{\\\\mathrm{min}},I_{\\\\mathrm{max}}$",
-              "-0.35, 0.70",
-              "抗积分饱和边界"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "测量温度",
-        "误差",
-        "候选输出",
-        "限幅",
-        "抗饱和显影",
-        "参数表"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "跟随教师逐层查看抗积分饱和链。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "enabled",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": true,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "revealProgress",
-          "timeOnStep"
-        ],
-        "result_policy": "teacher_reveal"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "reveal_progress"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "展开经典 PI/PID 的误差、限幅和抗饱和证据。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-06",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "逐步显影只隐藏抗饱和步骤，不隐藏公式起点和参数表。"
-      ]
-    },
-    "step-07": {
-      "title": "热负荷预测补偿路线",
-      "layout": {
-        "template": "prediction_compensation_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "prediction-formula",
-          "title": "热负荷预测与前馈补偿",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "formula_block",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "prediction-fit",
-          "title": "E2 入库高峰适用性",
-          "region": "formula",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "e2_fit",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "input-table",
-          "title": "预测输入来源",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "input_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "prediction-params",
-          "title": "预测补偿 PI/PID 参数表",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "param_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "prediction-activity",
-          "title": "预测补偿责任判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "e2-evidence",
-              "retained-responsibility"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "formula_block": {
-          "type": "formula_group",
-          "formulas": [
-            "\\\\hat H_{60}=0.16\\\\sum q_{\\\\mathrm{door}}+0.09\\\\sum q_{\\\\mathrm{load}}+0.35\\\\mathrm{max}(0,\\\\bar T_{\\\\mathrm{amb},60}-22)",
-            "\\\\hat H_{60}>7.8 \\\\Rightarrow T_{\\\\mathrm{set}}=4.25",
-            "u_{\\\\mathrm{ff}}=\\\\mathrm{clip}(0.030\\\\hat H_{60}+0.020\\\\mathrm{max}(0,T_{\\\\mathrm{amb}}-23),0,0.52)"
-          ],
-          "explanation": "数据模块预测未来一小时热负荷等级，再用于预冷设定点和受限前馈；它不直接预测压缩机占空比。"
-        },
-        "e2_fit": {
-          "type": "plain_text",
-          "body": "这条路线适合 E2 的原因是入库高峰并非随机噪声，开门、入库和外温信号可以提前观察；它解决的是热量进入仓库后再追赶会慢的问题。"
-        },
-        "input_table": {
-          "type": "native_table",
-          "columns": [
-            "输入量",
-            "获取方式",
-            "作用"
-          ],
-          "rows": [
-            [
-              "开门记录",
-              "仓门开关或入库计划",
-              "短时热空气冲击"
-            ],
-            [
-              "入库热负荷",
-              "入库批次和货品初温折算",
-              "温热货品慢释放"
-            ],
-            [
-              "未来一小时平均外温",
-              "温度传感器和短时天气预报",
-              "仓体换热背景"
-            ]
-          ]
-        },
-        "param_table": {
-          "type": "native_table",
-          "columns": [
-            "参数",
-            "数值"
-          ],
-          "rows": [
-            [
-              "$K_p$",
-              "0.48"
-            ],
-            [
-              "$K_i$",
-              "0.011"
-            ],
-            [
-              "$K_d$",
-              "0.08"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "预测公式",
-        "输入来源表",
-        "预冷阈值",
-        "前馈公式",
-        "参数表",
-        "E2 适用性句",
-        "双题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断预测补偿的适用证据和保留责任。",
-        "activity_cards": [
-          {
-            "id": "e2-evidence",
-            "title": "E2 适用证据",
-            "prompt": "预测补偿适合 E2 的关键证据是什么？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "开门、入库和外温信号可提前观察",
-              "策略名称更新",
-              "告警次数为 0"
-            ],
-            "reference_answer": "开门、入库和外温信号可提前观察"
-          },
-          {
-            "id": "retained-responsibility",
-            "title": "保留责任",
-            "prompt": "这条路线必须保留哪些显式责任？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "PI/PID 主结构",
-              "限幅",
-              "温区检查",
-              "异常回退",
-              "直接学习占空比"
-            ],
-            "reference_answer": [
-              "PI/PID 主结构",
-              "限幅",
-              "温区检查",
-              "异常回退"
-            ]
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "说明预测补偿只补足热负荷预判，不替代底层控制责任。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-07",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "不得把数据驱动写成直接预测压缩机动作。"
-      ]
-    },
-    "step-08": {
-      "title": "策略学习监督层调度边界",
-      "layout": {
-        "template": "policy_supervision_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "policy-state",
-          "title": "监督层状态向量",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "formula_block",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "mode-table",
-          "title": "四模式监督策略",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "mode_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "mode-match",
-          "title": "模式与边界匹配",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "mode-match"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "formula_block": {
-          "type": "formula_group",
-          "formulas": [
-            "x(k)=[T_m(k),T_p(k),\\\\hat H_{60}(k),T_{amb}(k)]^T"
-          ],
-          "explanation": "策略监督层只能读取可观测量并选择模式，不直接输出压缩机占空比。"
-        },
-        "mode_table": {
-          "type": "native_table",
-          "columns": [
-            "模式",
-            "触发条件",
-            "输出边界"
-          ],
-          "rows": [
-            [
-              "保守恢复",
-              "$T_m>6.7$ 或 $T_p>6.3$",
-              "降低设定点并加强 PI/PID"
-            ],
-            [
-              "预冷",
-              "$\\\\hat H_{60}>9.0$",
-              "提前降低设定点并加入受限前馈"
-            ],
-            [
-              "节能",
-              "$\\\\hat H_{60}<1.2$ 且温度余量充足",
-              "减少制冷但保留温区监测"
-            ],
-            [
-              "正常",
-              "其他情况",
-              "回到经典 PI/PID 参数"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "状态向量",
-        "四模式表",
-        "开发覆盖说明",
-        "模式匹配"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "drag_match",
-        "student_task": "把监督模式匹配到触发条件与输出边界。",
-        "activity_cards": [
-          {
-            "id": "mode-match",
-            "title": "监督模式匹配",
-            "prompt": "将监督模式匹配到对应边界。",
-            "response_kind": "matching.pairs",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "match_items": [
-              {
-                "value": "recover",
-                "label": "保守恢复"
-              },
-              {
-                "value": "precool",
-                "label": "预冷"
-              },
-              {
-                "value": "energy",
-                "label": "节能"
-              },
-              {
-                "value": "normal",
-                "label": "正常"
-              }
-            ],
-            "match_options": [
-              {
-                "value": "high-temp",
-                "label": "温度偏高时快速恢复并可回退经典控制"
-              },
-              {
-                "value": "future-load",
-                "label": "热负荷到来前提前降低设定点"
-              },
-              {
-                "value": "low-risk",
-                "label": "热风险低时减少制冷动作但保留监测"
-              },
-              {
-                "value": "pid-base",
-                "label": "回到经典 PI/PID 参数"
-              }
-            ],
-            "reference_matches": [
-              {
-                "item": "recover",
-                "option": "high-temp"
-              },
-              {
-                "item": "precool",
-                "option": "future-load"
-              },
-              {
-                "item": "energy",
-                "option": "low-risk"
-              },
-              {
-                "item": "normal",
-                "option": "pid-base"
-              }
-            ],
-            "reference_answer": "保守恢复 -> 温度偏高快速恢复；预冷 -> 热负荷到来前降低设定点；节能 -> 低风险减少制冷；正常 -> 经典 PI/PID。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "match_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "限定策略学习为上层模式调度，保留底层 PI/PID 和安全壳。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-08",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "策略学习不能被写成直接控机；模式表和安全边界必须常显。"
-      ]
-    },
-    "step-09": {
-      "title": "同题实验数据与指标口径",
-      "layout": {
-        "template": "experiment_metric_board",
-        "regions": [
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "experiment-flow",
-          "title": "同题实验执行顺序",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "flow",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "metric-formula",
-          "title": "恢复时间与能耗指标",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "formula_block",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "metric-activity",
-          "title": "指标口径判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "alarm-zero",
-              "burden-meaning"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "flow": {
-          "type": "plain_text",
-          "body": "先生成 48 小时扰动日志，再让三条路线分别在同一扰动日志上闭环运行，最后从轨迹中计算越界分钟、峰值温度、恢复时间、能耗、切换次数和验证负担。"
-        },
-        "formula_block": {
-          "type": "formula_group",
-          "formulas": [
-            "E=\\\\sum_k u(k)/60",
-            "t_{\\\\mathrm{rec}}=\\\\min\\\\{t-t_e:T_a(t)\\\\leq 5.8^\\\\circ C,\\\\ T_p(t)\\\\leq 5.8^\\\\circ C\\\\}"
-          ],
-          "symbols": [
-            {
-              "symbol": "E",
-              "meaning": "归一化能耗，按 48 小时内压缩机占空比累加并换算为小时量。"
-            },
-            {
-              "symbol": "t_{\\\\mathrm{rec}}",
-              "meaning": "主要热负荷结束后，空气温度与货品核心温度同时回到恢复阈值以下所需时间。"
-            },
-            {
-              "symbol": "t_e",
-              "meaning": "主要热负荷结束时刻。"
-            }
-          ],
-          "explanation": "路线验证负担不是温度轨迹直接计算值，而是方法选择还需补充多少证据。"
-        }
-      },
-      "evidence_sequence": [
-        "仿真顺序",
-        "轨迹字段",
-        "恢复时间定义",
-        "能耗公式",
-        "验证负担说明",
-        "双题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断指标口径。",
-        "activity_cards": [
-          {
-            "id": "alarm-zero",
-            "title": "告警次数读法",
-            "prompt": "告警次数本轮全为 0 时应如何处理？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "不作为主要差异证据",
-              "证明三条路线完全等价",
-              "证明最复杂路线最好"
-            ],
-            "reference_answer": "不作为主要差异证据"
-          },
-          {
-            "id": "burden-meaning",
-            "title": "验证负担含义",
-            "prompt": "路线验证负担是否由温度轨迹直接计算？",
-            "response_kind": "choice.binary",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "是",
-              "否"
-            ],
-            "reference_answer": "否"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "固定三路线同题实验的指标口径，避免只看单一结果。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-09",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "恢复时间、能耗和验证负担定义必须常显。"
-      ]
-    },
-    "step-10": {
-      "title": "常规日与经典控制优先判断",
-      "layout": {
-        "template": "scenario_metric_reading_board",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "e1-table",
-          "title": "E1 常规日指标表",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "e1_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "e1-choice",
-          "title": "常规日优先路线判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "e1-route"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "e1_table": {
-          "type": "native_table",
-          "columns": [
-            "路线",
-            "越界/min",
-            "空气峰值/°C",
-            "核心峰值/°C",
-            "恢复/min",
-            "能耗",
-            "切换",
-            "负担"
-          ],
-          "rows": [
-            [
-              "经典",
-              "0",
-              "5.46",
-              "5.15",
-              "0",
-              "23.97",
-              "0",
-              "低"
-            ],
-            [
-              "预测补偿",
-              "0",
-              "5.43",
-              "5.13",
-              "0",
-              "23.97",
-              "0",
-              "中"
-            ],
-            [
-              "策略监督",
-              "0",
-              "5.47",
-              "5.20",
-              "0",
-              "23.53",
-              "0",
-              "高"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "E1 场景句",
-        "E1 指标表",
-        "读表口令",
-        "单选题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "判断常规日优先路线。",
-        "activity_cards": [
-          {
-            "id": "e1-route",
-            "title": "E1 优先路线",
-            "prompt": "E1 常规日的优先路线是：",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "options": [
-              "经典 PI/PID",
-              "数据驱动预测补偿",
-              "策略监督层主闭环"
-            ],
-            "reference_answer": "经典 PI/PID"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "用 E1 指标表判断经典控制已经足够。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-10",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "必须同时比较性能差异和验证负担，不能按方法新旧排序。"
-      ]
-    },
-    "step-11": {
-      "title": "入库高峰与预测补偿收益判断",
-      "layout": {
-        "template": "three_route_rust_compare_board",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "panel",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "e2-table",
-          "title": "E2 入库高峰指标表",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "e2_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "route-panel",
-          "title": "入库高峰三路线比较面板",
-          "region": "panel",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "panel_id": "rust_cold_chain_route_compare_panel",
-            "src": "/course-runtime/lessons/5-6/media/5-6-three-route-comparison.png",
-            "block_key": "figure_reading",
-            "legacyKind": "interactive-figure-panel",
-            "presentation": "single",
-            "capabilityRef": "interactive-figure"
-          }
-        },
-        {
-          "id": "route-observation",
-          "title": "路线比较观察提交",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "e2-observation"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "e2_table": {
-          "type": "native_table",
-          "columns": [
-            "路线",
-            "越界/min",
-            "空气峰值/°C",
-            "核心峰值/°C",
-            "恢复/min",
-            "能耗",
-            "切换",
-            "负担"
-          ],
-          "rows": [
-            [
-              "经典",
-              "0",
-              "6.93",
-              "7.44",
-              "22",
-              "29.78",
-              "8",
-              "低"
-            ],
-            [
-              "预测补偿",
-              "0",
-              "6.77",
-              "7.27",
-              "0",
-              "29.85",
-              "6",
-              "中"
-            ],
-            [
-              "策略监督",
-              "0",
-              "6.94",
-              "7.45",
-              "17",
-              "29.51",
-              "8",
-              "高"
-            ]
-          ]
-        },
-        "figure_reading": {
-          "type": "plain_text",
-          "body": "先比较恢复时间从 22 min 到 0 min，再看空气峰值和核心峰值略降，最后检查能耗和验证负担是否同步增加。"
-        }
-      },
-      "evidence_sequence": [
-        "E2 指标表",
-        "三路线比较图",
-        "图后读图口令",
-        "观察提交"
-      ],
-      "interactive_figure_spec": {
-        "kind": "rust_cold_chain_route_compare_panel",
-        "baseline_media": "/course-runtime/lessons/5-6/media/5-6-three-route-comparison.png",
-        "feasible_region_policy": "not_applicable",
-        "controls_position": "below_figures",
-        "parameter_controls": [
-          {
-            "id": "route_visibility",
-            "label": "路线曲线",
-            "options": [
-              "经典",
-              "预测补偿",
-              "策略监督"
-            ]
-          },
-          {
-            "id": "temperature_channel",
-            "label": "温度通道",
-            "options": [
-              "空气温度",
-              "货品核心温度"
-            ]
-          },
-          {
-            "id": "metric_view",
-            "label": "指标视图",
-            "options": [
-              "恢复时间",
-              "能耗",
-              "切换次数",
-              "验证负担"
-            ]
-          }
-        ],
-        "parameter_submit_spec": {
-          "submit_fields": [
-            "route",
-            "recovery_time",
-            "benefit_judgment",
-            "boundary_judgment"
-          ]
-        }
-      },
-      "interaction_spec": {
-        "interaction_kind": "interactive_figure_submit",
-        "student_task": "提交路线、恢复时间读数、收益判断和证据边界判断。",
-        "activity_cards": [
-          {
-            "id": "e2-observation",
-            "title": "入库高峰观察记录",
-            "prompt": "记录一条路线、恢复时间读数、一个收益判断和一个证据边界判断。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "reference_answer": "预测补偿组合路线在 E2 中缩短恢复时间并略降峰值，但不能单独证明某一个机制贡献全部改善，也不能证明未见扰动可部署。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "figureSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "figure_observation"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "observation_keywords",
-          "submission_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "读 E2 三路线图，判断预测补偿组合路线的收益与边界。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-11",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "互动图形默认状态复现讲义图；控件在图形下方；本页不另设普通问答题。"
-      ]
-    },
-    "step-12": {
-      "title": "未见扰动与覆盖风险判断",
-      "layout": {
-        "template": "scenario_metric_reading_board",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "e3-table",
-          "title": "E3 未见扰动指标表",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "e3_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "e3-summary",
-          "title": "覆盖风险说明",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "e3-activity",
-          "title": "覆盖风险判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "policy-risk",
-              "verification-needed"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "e3_table": {
-          "type": "native_table",
-          "columns": [
-            "路线",
-            "越界/min",
-            "空气峰值/°C",
-            "核心峰值/°C",
-            "恢复/min",
-            "能耗",
-            "切换",
-            "负担"
-          ],
-          "rows": [
-            [
-              "经典",
-              "0",
-              "7.32",
-              "6.94",
-              "0",
-              "38.50",
-              "5",
-              "低"
-            ],
-            [
-              "预测补偿",
-              "0",
-              "7.13",
-              "6.78",
-              "0",
-              "38.89",
-              "7",
-              "中"
-            ],
-            [
-              "策略监督",
-              "0",
-              "7.31",
-              "6.94",
-              "0",
-              "38.78",
-              "9",
-              "高"
-            ]
-          ]
-        },
-        "summary": {
-          "type": "plain_text",
-          "body": "三条路线都没有越界，不等于策略学习监督层可以进入主闭环；E3 检查的是开发覆盖之外的风险。"
-        }
-      },
-      "evidence_sequence": [
-        "E3 场景句",
-        "E3 指标表",
-        "覆盖风险说明",
-        "双题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断 E3 中的覆盖风险。",
-        "activity_cards": [
-          {
-            "id": "policy-risk",
-            "title": "策略监督层风险",
-            "prompt": "E3 中策略监督层不能进入主闭环的主要理由是什么？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "未覆盖门封退化、传感器偏置和制冷能力下降",
-              "名称不够前沿",
-              "告警次数不是 1"
-            ],
-            "reference_answer": "未覆盖门封退化、传感器偏置和制冷能力下降"
-          },
-          {
-            "id": "verification-needed",
-            "title": "追加验证证据",
-            "prompt": "E3 中应追加哪些验证证据？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "故障注入",
-              "独立日志",
-              "安全壳",
-              "拒绝条件",
-              "运行监控",
-              "更换图表配色"
-            ],
-            "reference_answer": [
-              "故障注入",
-              "独立日志",
-              "安全壳",
-              "拒绝条件",
-              "运行监控"
-            ]
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "用 E3 指标表说明没有越界不等于可部署。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-12",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "E3 的结论必须指向训练覆盖和部署验证，不得只停留在温度指标。"
-      ]
-    },
-    "step-13": {
-      "title": "路线选择的证据结构",
-      "layout": {
-        "template": "evidence_structure_board",
-        "regions": [
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "evidence-summary",
-          "title": "三类路线证据责任",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "risk-matrix",
-          "title": "风险验证矩阵",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/5-6/media/5-6-risk-verification-matrix.png",
-            "block_key": "figure_reading",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "evidence-activity",
-          "title": "证据责任判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "data-responsibility",
-              "policy-responsibility"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "body": "经典控制说明模型和边界；数据驱动还要说明数据来源、覆盖、误差和漂移；策略学习还要说明状态动作标签、训练覆盖、安全壳和部署审计。"
-        },
-        "figure_reading": {
-          "type": "plain_text",
-          "body": "证据要求等级用于比较方法迁移代价，不是标准控制性能指标。"
-        }
-      },
-      "evidence_sequence": [
-        "三类路线证据",
-        "风险验证矩阵",
-        "双题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断数据驱动和策略学习新增证据责任。",
-        "activity_cards": [
-          {
-            "id": "data-responsibility",
-            "title": "数据驱动证据责任",
-            "prompt": "数据驱动路线新增的证据责任包括什么？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "数据来源",
-              "覆盖范围",
-              "预测误差",
-              "漂移监控",
-              "异常回退",
-              "取消 PI/PID"
-            ],
-            "reference_answer": [
-              "数据来源",
-              "覆盖范围",
-              "预测误差",
-              "漂移监控",
-              "异常回退"
-            ]
-          },
-          {
-            "id": "policy-responsibility",
-            "title": "策略监督层证据责任",
-            "prompt": "策略监督层新增的证据责任包括什么？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "状态-动作标签",
-              "训练覆盖",
-              "故障注入",
-              "安全壳",
-              "部署审计",
-              "只看回报曲线"
-            ],
-            "reference_answer": [
-              "状态-动作标签",
-              "训练覆盖",
-              "故障注入",
-              "安全壳",
-              "部署审计"
-            ]
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把路线选择放回性能、验证负担和责任边界。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-13",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "风险矩阵图下说明不能复述标题，必须解释证据等级含义。"
-      ]
-    },
-    "step-14": {
-      "title": "方法选择说明卡工作区",
-      "layout": {
-        "template": "method_card_workspace",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "case",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "method-fields",
-          "title": "方法选择说明卡字段",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "field_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "method-case",
-          "title": "集中入库冷链案例任务书",
-          "region": "case",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "case_text",
-            "legacyKind": "problem-statement",
-            "presentation": "single",
-            "semanticRole": "problem"
-          }
-        },
-        {
-          "id": "method-workspace",
-          "title": "说明卡填写区",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "object-evidence",
-              "route-reason",
-              "benefit-risk",
-              "verification-reject"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "field_table": {
-          "type": "native_table",
-          "columns": [
-            "栏位",
-            "需要填写的内容"
-          ],
-          "rows": [
-            [
-              "任务对象",
-              "冷藏对象、温区要求、采样周期、执行器、扰动来源和安全后果"
-            ],
-            [
-              "主要证据",
-              "模型可信度、数据覆盖、热负荷来源、故障迹象、动作边界"
-            ],
-            [
-              "推荐路线",
-              "经典控制 / 数据驱动预测补偿 / 策略学习监督层候选 / 混合路线"
-            ],
-            [
-              "选择理由",
-              "为什么这条路线最匹配当前证据"
-            ],
-            [
-              "主要收益",
-              "解决了哪个具体缺口，例如入库热负荷预判或恢复时间缩短"
-            ],
-            [
-              "关键风险",
-              "新增的数据覆盖、泛化、安全壳、解释和部署监控负担"
-            ],
-            [
-              "验证路径",
-              "本地仿真、压力工况、独立日志、故障注入、上线前监控"
-            ],
-            [
-              "暂不采用其他路线",
-              "其他路线缺少什么条件，或为什么代价超过收益"
-            ]
-          ]
-        },
-        "case_text": {
-          "type": "plain_text",
-          "body": "某生物制剂冷藏仓每天上午集中入库，当前 PI/PID 在常规日稳定，但入库高峰后货品核心温度接近 7.6°C，恢复较慢。仓库已有两个月开门记录、入库批次和环境温度日志，没有系统记录门封退化、传感器偏置和压缩机故障。"
-        }
-      },
-      "evidence_sequence": [
-        "字段表",
-        "案例任务书",
-        "四张填写卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "填写方法选择说明卡。",
-        "activity_cards": [
-          {
-            "id": "object-evidence",
-            "title": "任务对象与主要证据",
-            "prompt": "写出任务对象和主要证据。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "reference_answer": "对象为生物制剂冷藏仓；证据包括温区、入库热负荷、开门记录、环境温度、恢复慢和缺少故障覆盖。"
-          },
-          {
-            "id": "route-reason",
-            "title": "推荐路线与选择理由",
-            "prompt": "写出推荐路线和选择理由。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "reference_answer": "推荐 PI/PID + 数据驱动预测预冷 + 前馈补偿，因为入库热负荷可提前观察，经典基线仍保留安全责任。"
-          },
-          {
-            "id": "benefit-risk",
-            "title": "主要收益与关键风险",
-            "prompt": "写出主要收益和关键风险。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "reference_answer": "收益是缩短恢复时间和降低峰值；风险是数据覆盖、能耗、冻伤风险和故障覆盖不足。"
-          },
-          {
-            "id": "verification-reject",
-            "title": "验证路径与暂不采用理由",
-            "prompt": "写出验证路径和暂不采用其他路线的原因。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "reference_answer": "验证路径包括压力工况、独立日志、故障注入和上线监控；策略学习因训练覆盖和安全壳不足暂不进入主闭环。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "textKeywords",
-          "timeOnStep"
-        ],
-        "result_policy": "text_workspace"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "keyword_cloud",
-          "submission_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把路线选择写成可审查的工程说明卡。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-14",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "字段表和案例任务书常显；填写区默认隐藏；四卡单独提交。"
-      ]
-    },
-    "step-15": {
-      "title": "分层实践与评审陈述",
-      "layout": {
-        "template": "practice_review_board",
-        "regions": [
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "practice-summary",
-          "title": "实践任务与评审结构",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "review-sort",
-          "title": "三分钟评审陈述排序",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "review-order"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "body": "实践任务从证据辨析、定量判断、说明卡复核进入三分钟评审陈述。陈述应先说关键控制风险，再说经典 PI/PID 解决范围、数据驱动补足缺口、策略学习进入层级，最后给出推荐路线和最小验证路径。"
-        }
-      },
-      "evidence_sequence": [
-        "实践目标",
-        "证据辨析",
-        "定量判断",
-        "评审结构",
-        "排序题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "card_sort",
-        "student_task": "排列三分钟评审陈述顺序。",
-        "activity_cards": [
-          {
-            "id": "review-order",
-            "title": "评审陈述顺序",
-            "prompt": "将评审陈述结构排序。",
-            "response_kind": "ordering.sequence",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "options": [
-              "关键控制风险",
-              "经典 PI/PID 解决范围",
-              "数据驱动补足缺口",
-              "策略学习进入层级",
-              "推荐路线和最小验证路径"
-            ],
-            "reference_answer": [
-              "关键控制风险",
-              "经典 PI/PID 解决范围",
-              "数据驱动补足缺口",
-              "策略学习进入层级",
-              "推荐路线和最小验证路径"
-            ]
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "sort_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把说明卡压缩成可陈述的证据链。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-15",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "排序题不得替代说明卡工作区，只训练评审表达顺序。"
-      ]
-    },
-    "step-16": {
-      "title": "边界情况与常见误判",
-      "layout": {
-        "template": "misjudgment_boundary_board",
-        "regions": [
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "misjudgment-summary",
-          "title": "四类常见误判",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "misjudgment-match",
-          "title": "误判与证据要求匹配",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "misjudgment-match"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "body": "常见误判包括只看温度曲线更低、把数据量大当作覆盖充分、认为策略学习更前沿所以优先、用更复杂路线替代说明责任。每一类误判都需要追加对应证据。"
-        }
-      },
-      "evidence_sequence": [
-        "四类误判",
-        "证据缺口",
-        "匹配题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "drag_match",
-        "student_task": "把误判匹配到应追加的证据要求。",
-        "activity_cards": [
-          {
-            "id": "misjudgment-match",
-            "title": "误判证据匹配",
-            "prompt": "将四类误判匹配到对应证据要求。",
-            "response_kind": "matching.pairs",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "match_items": [
-              {
-                "value": "lower-temp",
-                "label": "温度曲线更低"
-              },
-              {
-                "value": "more-data",
-                "label": "数据量更大"
-              },
-              {
-                "value": "newer-policy",
-                "label": "策略学习更前沿"
-              },
-              {
-                "value": "complex-route",
-                "label": "路线更复杂"
-              }
-            ],
-            "match_options": [
-              {
-                "value": "frost-energy",
-                "label": "检查冻伤风险、能耗和恢复条件"
-              },
-              {
-                "value": "coverage",
-                "label": "检查集中入库、故障和边界工况覆盖"
-              },
-              {
-                "value": "safety-shell",
-                "label": "检查训练覆盖、安全壳和回退路线"
-              },
-              {
-                "value": "responsibility",
-                "label": "说明新增解释、监控和部署责任"
-              }
-            ],
-            "reference_matches": [
-              {
-                "item": "lower-temp",
-                "option": "frost-energy"
-              },
-              {
-                "item": "more-data",
-                "option": "coverage"
-              },
-              {
-                "item": "newer-policy",
-                "option": "safety-shell"
-              },
-              {
-                "item": "complex-route",
-                "option": "responsibility"
-              }
-            ],
-            "reference_answer": "温度更低 -> 冻伤与能耗；数据量更大 -> 覆盖；策略更前沿 -> 安全壳；路线更复杂 -> 说明责任。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "result_policy": "card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "match_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把常见误判转化为追加证据要求。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-16",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "误判页面必须落到证据要求，不写成边界管理口号。"
-      ]
-    },
-    "step-17": {
-      "title": "后测：方法迁移与证据责任判断",
-      "layout": {
-        "template": "posttest_board",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "posttest-title",
-          "title": "后测任务",
-          "region": "intro",
-          "kind": "layout.support",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "post_quiz_title",
-            "legacyKind": "title-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "posttest-quiz",
-          "title": "方法迁移后测题组",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "post-e2-meaning",
-              "post-policy-evidence",
-              "post-route-card"
-            ],
-            "legacyKind": "quiz-group",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        }
-      ],
-      "content_blocks": {
-        "post_quiz_title": {
-          "type": "plain_text",
-          "body": "本页检查同题比较、路线推荐和证据责任判断。"
-        }
-      },
-      "evidence_sequence": [
-        "后测标题卡",
-        "三题后测"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成后测题组。",
-        "activity_cards": [
-          {
-            "id": "post-e2-meaning",
-            "title": "E2 结论边界",
-            "prompt": "E2 中预测补偿恢复时间从 22 min 降到 0 min，最稳妥说明什么？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              "当前组合实现更适合该入库高峰",
-              "任何数据驱动方法都可部署",
-              "策略学习已经可直接控机"
-            ],
-            "reference_answer": "当前组合实现更适合该入库高峰"
-          },
-          {
-            "id": "post-policy-evidence",
-            "title": "策略监督层进入证据",
-            "prompt": "策略监督层进入真实冷链前至少需要哪些证据？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              "训练覆盖",
-              "故障注入",
-              "安全壳",
-              "拒绝条件",
-              "回退控制",
-              "运行监控",
-              "只看训练回报"
-            ],
-            "reference_answer": [
-              "训练覆盖",
-              "故障注入",
-              "安全壳",
-              "拒绝条件",
-              "回退控制",
-              "运行监控"
-            ]
-          },
-          {
-            "id": "post-route-card",
-            "title": "推荐路线短答",
-            "prompt": "给出一个集中入库冷链仓的推荐路线，并同时写出一个收益、一个关键风险和一个验证路径。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "reference_answer": "推荐 PI/PID + 数据驱动预测预冷 + 前馈补偿；收益是缩短恢复时间；风险是覆盖不足或冻伤/能耗；验证路径包括压力工况、故障注入和监控。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "quizSubmitted",
-          "cardSubmitted",
-          "textKeywords",
-          "timeOnStep"
-        ],
-        "result_policy": "posttest"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "quiz_completion_rate",
-          "choice_distribution",
-          "keyword_cloud"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "检查方法迁移判断、策略证据责任和说明卡表达。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-17",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "后测不超过三题；最多一题短答；不得并入总结页。"
-      ]
-    },
-    "step-18": {
-      "title": "总结：同题比较的方法选择证据",
-      "layout": {
-        "template": "summary_infograph_board",
-        "regions": [
-          {
-            "id": "media",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "stats",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "info-graphic",
-          "title": "方法选择证据信息图",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/5-6/media/5-6-info.png",
-            "block_key": "figure_reading",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "summary-content",
-          "title": "主要内容与边界",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "limitation-content",
-          "title": "局限性",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "limitations",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "difficulty-content",
-          "title": "重点难点",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "difficulties",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "extension-content",
-          "title": "拓展思考",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "extensions",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "student-stats",
-          "title": "学生个人课堂表现统计",
-          "region": "stats",
-          "kind": "analytics.summary",
-          "must_be_visible": true,
-          "payload": {
-            "items": [
-              "已浏览页面",
-              "已提交互动",
-              "前测完成情况",
-              "后测完成情况",
-              "说明卡提交状态"
-            ],
-            "legacyKind": "learning-stat-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "teacher-stats",
-          "title": "班级整体表现统计",
-          "region": "stats",
-          "kind": "analytics.summary",
-          "must_be_visible": true,
-          "payload": {
-            "items": [
-              "班级提交率",
-              "题目正确率",
-              "说明卡关键词分布",
-              "常见误判标签",
-              "目标达成概况"
-            ],
-            "legacyKind": "learning-stat-panel",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "figure_reading": {
-          "type": "plain_text",
-          "body": "信息图回收经典控制、预测补偿、策略监督层和方法选择说明卡之间的证据关系。"
-        },
-        "summary": {
-          "type": "bullet_list",
-          "items": [
-            "常规日优先经典 PI/PID，并作为安全退路。",
-            "入库高峰中，预测补偿的价值来自可提前观察的热负荷信号。",
-            "策略学习更适合作为监督层候选，训练覆盖、安全壳和独立测试不足时不进入主闭环。",
-            "方法选择必须同时报告收益、风险和验证路径。",
-            "本课仿真参数只用于同题比较，不代表真实药品仓库设计参数。"
-          ]
-        },
-        "limitations": {
-          "type": "plain_text",
-          "body": "本课仿真参数只用于同题比较，不代表真实药品仓库设计参数；外部资料只支撑温区与责任背景。"
-        },
-        "difficulties": {
-          "type": "plain_text",
-          "body": "重点难点是区分性能改善、部署可用和责任可审查，不能用单一指标替代路线选择。"
-        },
-        "extensions": {
-          "type": "bullet_list",
-          "items": [
-            "若预冷降低核心温度峰值却提高能耗，应如何重写说明卡。",
-            "若传感器偏置导致测得空气温度偏低，三条路线分别会暴露什么风险。",
-            "若策略监督层没有测试门封退化，它能否进入真实仓库运行控制。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "信息图",
-        "四条核心结论",
-        "局限性",
-        "重点难点",
-        "拓展思考",
-        "学生个人统计",
-        "教师班级统计"
-      ],
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读总结并查看课堂表现统计。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
       },
       "telemetry_spec": {
         "summary_fields": [
@@ -3212,23 +144,2783 @@
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count",
-          "summary_stats"
+          "view_count"
         ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "收束同题比较的方法选择证据、局限和课堂表现。"
+        "page_goal": "从冷链仓库同题比较进入方法迁移判断。",
+        "allowed_scope": [
+          "冷链方法选择压力的导入场景"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-18",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "总结页顶部必须是信息图；学生统计和教师统计必须分离呈现。"
-      ]
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "5-6-intro-video.mp4",
+        "caption": "全课程收官同题比较：在 2~8°C 冷链温控考场客观比较经典 PI/PID、热负荷预测补偿与策略学习调度。"
+      }
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "本次课程目标",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-02-roadmap",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "本讲演进路线图",
+          "payload": {
+            "diagramRef": "5-6-cold-chain-roadmap"
+          }
+        },
+        {
+          "id": "step-02-goals",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心学习目标",
+          "payload": {
+            "summary": "全课程收官同题比较：围绕二状态冷链热模型，客观比较经典 PI/PID、热负荷预测补偿与策略监督调度，形成可辩护工程选型结论。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "提取冷链温控任务中的模型可信度、数据覆盖、扰动来源、动作边界和安全后果证据。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "解释二状态热模型中空气温度与货品核心温度的不同时间尺度。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "比较经典 PI/PID、数据驱动预测补偿和策略学习监督层的实现位置与验证责任。"
+              },
+              {
+                "id": "pt-4",
+                "title": "关键要点 4",
+                "text": "根据 E1、E2、E3 指标表判断推荐路线。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "关键要点 1：提取冷链温控任务中的模型可信度、数据覆盖、扰动来源、动作边界和安全后果证据。"
+        },
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "关键要点 2：解释二状态热模型中空气温度与货品核心温度的不同时间尺度。"
+        },
+        {
+          "id": "b3",
+          "label": "目标 3",
+          "cue": "关键要点 3：比较经典 PI/PID、数据驱动预测补偿和策略学习监督层的实现位置与验证责任。"
+        },
+        {
+          "id": "b4",
+          "label": "目标 4",
+          "cue": "关键要点 4：根据 E1、E2、E3 指标表判断推荐路线。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "围绕冷链同题基准系统掌握经典 PI/PID、预测前馈与策略监督层的选型与验证边界。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-goals",
+            "title": "核心要点",
+            "bullets": [
+              "提取冷链温控任务中的模型可信度、数据覆盖、扰动来源、动作边界和安全后果证据。",
+              "解释二状态热模型中空气温度与货品核心温度的不同时间尺度。",
+              "比较经典 PI/PID、数据驱动预测补偿和策略学习监督层的实现位置与验证责任。",
+              "根据 E1、E2、E3 指标表判断推荐路线。",
+              "撰写方法选择说明卡，说明收益、风险、验证路径和暂不采用其他路线的依据。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "呈现 5-6 的同题比较与方法选择能力目标。",
+        "allowed_scope": [
+          "本次课程目标"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-roadmap",
+        "step-02-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "前置基础快测",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-03-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《前置基础快测》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-03-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前置基础快测",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前置基础快测》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "前置基础快测",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "前置基础快测"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《前置基础快测》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "pre-slow-state",
+            "prompt": "一个系统包含快速传感器读数和慢速对象状态。若快速读数已经回到设定值附近，慢速状态的风险是否必然解除？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "必然解除"
+              },
+              {
+                "value": "B",
+                "label": "不必然，慢速状态可能仍在上升或缓慢恢复"
+              },
+              {
+                "value": "C",
+                "label": "只要执行器满输出就必然解除"
+              }
+            ],
+            "reference_answer": "B",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "pre-actuator-limit",
+            "prompt": "执行器输出被限制在 $0 \\leq u(k) \\leq 1$ 时，控制器计算出的候选动作仍必须经过执行边界限制。",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "正确"
+              },
+              {
+                "value": "B",
+                "label": "错误"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "pre-metric-reading",
+            "prompt": "比较多个方案的指标表时，若各方案都没有触发硬约束越界，下一步最应该继续比较什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "只按没有越界结束判断"
+              },
+              {
+                "value": "B",
+                "label": "峰值、恢复时间、能耗和切换次数等指标"
+              },
+              {
+                "value": "C",
+                "label": "只看名称最新的方法"
+              }
+            ],
+            "reference_answer": "B",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "本页考察快慢状态判断、执行限幅理解和多指标读表能力。",
+        "allowed_scope": [
+          "前置基础快测"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-scenario",
+        "step-03-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "冷链温控同题任务与约束证据",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "冷链温控同题任务与约束证据",
+          "payload": {
+            "insight": "先看空气温度的快速波动，再看货品核心温度的缓慢变化，最后把开门、入库和外界温度作为路线选择证据。",
+            "formulaLines": [
+              {
+                "id": "fl-1",
+                "label": "第 1 步关键关系",
+                "note": "经典 PI/PID 温控：用固定设定点、误差积分、抗积分饱和和压缩机限幅守住温区。",
+                "tokens": [
+                  {
+                    "id": "tk-1",
+                    "latex": "2\\leq T_a(k)\\leq 8",
+                    "colorRole": "known",
+                    "emphasis": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "fl-2",
+                "label": "第 2 步关键关系",
+                "note": "数据驱动预测补偿：保留 PI/PID 主结构，用开门、入库和外温信号预测热负荷并提前预冷。",
+                "tokens": [
+                  {
+                    "id": "tk-2",
+                    "latex": "2\\leq T_p(k)\\leq 8",
+                    "colorRole": "transform",
+                    "emphasis": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "fl-3",
+                "label": "第 3 步关键关系",
+                "note": "策略学习监督层：不直接输出压缩机动作，只在预冷、正常、节能和保守恢复四种模式之间选择。",
+                "tokens": [
+                  {
+                    "id": "tk-3",
+                    "latex": "0\\leq u(k)\\leq 1",
+                    "colorRole": "target",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "公式步 1",
+          "formulaLineIds": [
+            "fl-1"
+          ],
+          "formulaActiveLineId": "fl-1",
+          "cue": "经典 PI/PID 温控：用固定设定点、误差积分、抗积分饱和和压缩机限幅守住温区。"
+        },
+        {
+          "id": "b2",
+          "label": "公式步 2",
+          "formulaLineIds": [
+            "fl-1",
+            "fl-2"
+          ],
+          "formulaActiveLineId": "fl-2",
+          "cue": "数据驱动预测补偿：保留 PI/PID 主结构，用开门、入库和外温信号预测热负荷并提前预冷。"
+        },
+        {
+          "id": "b3",
+          "label": "公式步 3",
+          "formulaLineIds": [
+            "fl-1",
+            "fl-2",
+            "fl-3"
+          ],
+          "formulaActiveLineId": "fl-3",
+          "cue": "策略学习监督层：不直接输出压缩机动作，只在预冷、正常、节能和保守恢复四种模式之间选择。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "逐行拆解《冷链温控同题任务与约束证据》公式的物理含义与代数变形逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先看空气温度的快速波动，再看货品核心温度的缓慢变化，最后把开门、入库和外界温度作为路线选择证据。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-route_list",
+            "title": "核心要点",
+            "bullets": [
+              "经典 PI/PID 温控：用固定设定点、误差积分、抗积分饱和和压缩机限幅守住温区。",
+              "数据驱动预测补偿：保留 PI/PID 主结构，用开门、入库和外温信号预测热负荷并提前预冷。",
+              "策略学习监督层：不直接输出压缩机动作，只在预冷、正常、节能和保守恢复四种模式之间选择。"
+            ]
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "先看空气温度的快速波动，再看货品核心温度的缓慢变化，最后把开门、入库和外界温度作为路线选择证据。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "activity_cards": [
+          {
+            "id": "same-task-fixed",
+            "prompt": "同题比较中不能改变哪一类条件？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "对象、扰动日志和评价指标"
+              },
+              {
+                "value": "B",
+                "label": "每条路线的名称"
+              },
+              {
+                "value": "C",
+                "label": "图表颜色"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "slow-core-risk",
+            "prompt": "只看空气温度会遗漏哪类风险？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "货品核心温度慢热风险"
+              },
+              {
+                "value": "B",
+                "label": "执行器单位换算"
+              },
+              {
+                "value": "C",
+                "label": "页面加载速度"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ],
+        "student_task": "完成同题比较固定条件与慢热货品风险两道课堂判断并核对解析。"
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "固定同一冷链热对象、温区、执行限幅与评价指标，将经典 PI/PID、预测补偿与策略监督放入同题对照。",
+        "allowed_scope": [
+          "冷链温控同题任务与约束证据"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "二状态热模型与实验场景",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "冷链一阶热滞后 Bode 对比",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-6-temperature-log"
+          }
+        },
+        {
+          "id": "step-05-blk",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "二状态热耦合与偏置方框图",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-6-two-state-thermal-model"
+          }
+        },
+        {
+          "id": "step-05-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "二状态热模型与实验场景",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "空气 T_a 受制冷项直接控制，而货品核心 T_p 隔着 250 min 热惯性间接冷却；E1 检验充分性、E2 检验前馈收益、E3 检验未覆盖故障压力。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "三组关键时间常数",
+                "text": "外墙 420 min、空品换热 92 min 与货芯热容 250 min 决定“空气先回稳而货芯仍后升”的物理根源。"
+              },
+              {
+                "id": "pt-2",
+                "title": "稳态平衡与效率衰退",
+                "text": "正常 c=1.0 时基准占空比 0.4911，当 E3 衰退至 c=0.62 时升至 0.7921，严重挤压调节裕量。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对照图谱与方框图",
+          "cue": "先对照左侧一阶热滞后频域图谱与二状态热耦合方框图，辨明空气状态 T_a 与货品核心 T_p 的作用路径。"
+        },
+        {
+          "id": "b2",
+          "label": "逐题提交与复盘",
+          "cue": "逐一提交同屏两组热通道判断，结合 E1/E2/E3 工况差异核对解析。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "先切换左侧两幅实时图解（Bode 与二状态方框图）讲透空气直接受控、货芯慢变的机理，再引导学生依次提交本步 2 道热通道与 E3 工况选择题并对照解析讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "图中空气状态连接外界、货品、开门热负荷和压缩机制冷；货品核心状态变化更慢。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "图中空气状态连接外界、货品、开门热负荷和压缩机制冷；货品核心状态变化更慢。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《二状态热模型与实验场景》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "compressor-state",
+            "prompt": "压缩机项直接作用在哪个状态？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "空气温度 $T_a$"
+              },
+              {
+                "value": "B",
+                "label": "货品核心温度 $T_p$"
+              },
+              {
+                "value": "C",
+                "label": "外界温度"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "e3-pressure",
+            "prompt": "E3 的比较重点是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "训练覆盖之外的验证压力"
+              },
+              {
+                "value": "B",
+                "label": "常规日是否已经足够"
+              },
+              {
+                "value": "C",
+                "label": "图像颜色是否清楚"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用一阶冷链热滞后频域图谱与二状态热模型方框图建立同题比较对象。",
+        "allowed_scope": [
+          "二状态热模型与实验场景"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-svg",
+        "step-05-blk",
+        "step-05-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "经典 PI/PID 冷链基线",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "冷链热惯性一阶开环锚点台（线性替代模型）",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "first_order_anchor",
+            "title": "冷链热惯性一阶开环锚点台（线性替代模型）",
+            "initialParams": {
+              "K": 1.0,
+              "T": 2.4
+            }
+          }
+        },
+        {
+          "id": "step-06-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "调节一阶环节 G(s)=K/(Ts+1) 的 K 与 T，体验大时间常数 T=4.0 s 引发的滞后，对比纯反馈 PID 条件抗积分饱和机制（本台作一阶热滞后类比，不替代 48 h 限幅冷链模型）。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "快空气 vs 高热容滞后",
+                "text": "T=0.8 s (tr=1.76 s) 对应快空气通道，T=4.0 s (tr=8.79 s, ts=15.65 s) 对应慢核心，解释仅增加增益 K 不能加速时间常数。"
+              },
+              {
+                "id": "pt-2",
+                "title": "经典 PID 抗饱和锁底",
+                "text": "实际冷链经典基线取 Kp=0.42, Ki=0.010, Kd=0.08，积分限 [-0.35, 0.70] 并配合条件冻结防退出饱和迟滞。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "感受冷库热容对应的大时间常数 $T$：温度变化缓慢滞后，是冷链控制既要稳又要抢先预判的物理根源！",
+          "plot_state": {
+            "K": 1.0,
+            "T": 2.4
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《冷链热惯性一阶核心响应基线（温度时间常数 T）》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "体验一阶开环热惯性时间常数 T 对响应快慢的硬约束，并理解经典 PID 条件抗积分饱和与 [0, 1] 占空比限幅机制。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "对比 T=0.8 / 2.4 / 4.0 s 的爬升差异，厘清经典 PI/PID 靠 I(k) 条件冻结避免满载退出滞后的工程底线。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "感受冷库热容对应的大时间常数 $T$：温度变化缓慢滞后，是冷链控制既要稳又要抢先预判的物理根源！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "在一阶线性开环热惯性替代台调节 T 与 K 理解大时间常数滞后机理，并结合抗饱和界定经典基线。",
+        "allowed_scope": [
+          "经典 PI/PID 冷链基线"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-lab",
+        "step-06-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "热负荷预测补偿路线",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "这条路线适合 E2 的原因是入库高峰并非随机噪声，开门、入库和外温信号可以提前观察；它解决的是热量进入仓库后再追赶会慢的问题。"
+          }
+        },
+        {
+          "id": "step-07-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "热负荷预测补偿路线",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《热负荷预测补偿路线》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "这条路线适合 E2 的原因是入库高峰并非随机噪声，开门、入库和外温信号可以提前观察；它解决的是热量进入仓库后再追赶会慢的问题。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-e2_fit",
+            "title": "要点阐释",
+            "body": "这条路线适合 E2 的原因是入库高峰并非随机噪声，开门、入库和外温信号可以提前观察；它解决的是热量进入仓库后再追赶会慢的问题。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《热负荷预测补偿路线》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "e2-evidence",
+            "prompt": "预测补偿适合 E2 的关键证据是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "开门、入库和外温信号可提前观察"
+              },
+              {
+                "value": "B",
+                "label": "策略名称更新"
+              },
+              {
+                "value": "C",
+                "label": "告警次数为 0"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "retained-responsibility",
+            "prompt": "在冷链 E2 入库高峰下引入未来 60 分钟热负荷预测补偿与预冷时，闭环仍必须显式保留哪一组底层责任？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "条件抗积分饱和 PI/PID 主闭环 + [0, 1] 占空比限幅 + 温区监控与异常回退"
+              },
+              {
+                "value": "B",
+                "label": "只要有未来 60 分钟入库排程预测，即可拆除底层反馈与占空比限幅"
+              },
+              {
+                "value": "C",
+                "label": "仅靠前馈项 u_ff 开环制冷，无需再检测实测温度反馈信号"
+              },
+              {
+                "value": "D",
+                "label": "只要不触发超温告警即可关闭一切冷库安全保护联锁"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "预测补偿只提供基于可观作业日志的前馈预冷补缺，底层抗饱和 PI/PID、硬限幅与异常退化通道永远不可或缺。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "说明预测补偿只补足热负荷预判，不替代底层控制责任。",
+        "allowed_scope": [
+          "热负荷预测补偿路线"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-scenario",
+        "step-07-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "策略学习监督层调度边界",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "二状态闭环与抗饱和架构底座",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-6-two-state-thermal-model"
+          }
+        },
+        {
+          "id": "step-08-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "策略学习监督层调度边界",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "策略监督层绝不直接输出连续占空比，而是收缩为“保守恢复/预冷/节能/正常”四档设定点与增益调度，外包显式限幅保护。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "四模式阈值基于 E1/E2",
+                "text": "设定点切换阈值完全依据 E1/E2 制定；当 E3 出现 -0.78°C 负偏置时空气温度触发延迟，本压力测试另人为叠加 0.78 倍前馈衰减。"
+              },
+              {
+                "id": "pt-2",
+                "title": "保留抗积分饱和 PID 底座",
+                "text": "无论上层采用预测补偿还是策略监督调度，底层条件抗饱和与 [0, 1] 硬限幅始终锁死。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：策略学习监督层调度边界"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：限定策略学习为上层模式调度，保留底层 PI/PID 和安全壳。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《策略学习监督层调度边界》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "策略监督层仅在经典抗饱和 PID 与物理限幅底座之上承担四模式有限状态调度，受测温偏置盲区影响。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "展示保守恢复 (4.10°C)、预冷 (4.35°C)、节能 (5.65°C) 与正常 (5.00°C) 四档模式边界及 E3 负偏置 -0.78°C 造成的触发滞后。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "限定策略学习为上层模式调度，保留底层 PI/PID 和安全壳。",
+        "allowed_scope": [
+          "策略学习监督层调度边界"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-svg",
+        "step-08-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "同题实验数据与指标口径",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "先生成 48 小时扰动日志，再让三条路线分别在同一扰动日志上闭环运行，最后从轨迹中计算越界分钟、峰值温度、恢复时间、能耗与切换次数，并依据工程证据审查确定验证负担。"
+          }
+        },
+        {
+          "id": "step-09-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "同题实验数据与指标口径",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《同题实验数据与指标口径》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先生成 48 小时扰动日志，再让三条路线分别在同一扰动日志上闭环运行，最后从轨迹中计算越界分钟、峰值温度、恢复时间、能耗与切换次数，并依据工程证据审查确定验证负担。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-flow",
+            "title": "要点阐释",
+            "body": "先生成 48 小时扰动日志，再让三条路线分别在同一扰动日志上闭环运行，最后从轨迹中计算越界分钟、峰值温度、恢复时间、能耗与切换次数，并依据工程证据审查确定验证负担。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《同题实验数据与指标口径》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "alarm-zero",
+            "prompt": "告警次数本轮全为 0 时应如何处理？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "不作为主要差异证据"
+              },
+              {
+                "value": "B",
+                "label": "证明三条路线完全等价"
+              },
+              {
+                "value": "C",
+                "label": "证明最复杂路线最好"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "burden-meaning",
+            "prompt": "路线验证负担是否由温度轨迹直接计算？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "是"
+              },
+              {
+                "value": "B",
+                "label": "否"
+              }
+            ],
+            "reference_answer": "B",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "固定三路线同题实验的指标口径，避免只看单一结果。",
+        "allowed_scope": [
+          "同题实验数据与指标口径"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-scenario",
+        "step-09-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "常规日与经典控制优先判断",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《常规日与经典控制优先判断》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-10-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "常规日与经典控制优先判断",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《常规日与经典控制优先判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "常规日与经典控制优先判断",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "常规日与经典控制优先判断"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《常规日与经典控制优先判断》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "e1-route",
+            "prompt": "E1 常规日的优先路线是：",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "经典 PI/PID"
+              },
+              {
+                "value": "B",
+                "label": "数据驱动预测补偿"
+              },
+              {
+                "value": "C",
+                "label": "策略监督层主闭环"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用 E1 指标表判断经典控制已经足够。",
+        "allowed_scope": [
+          "常规日与经典控制优先判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-scenario",
+        "step-10-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "入库高峰与预测补偿收益判断",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "入库高峰类比：二阶热对象线性 PID 对比台（线性替代模型）",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "入库高峰类比：二阶热对象线性 PID 对比台（线性替代模型）",
+            "initialParams": {
+              "kp": 2.6,
+              "ki": 0.55,
+              "kd": 0.9
+            },
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              2.4,
+              1.4,
+              1
+            ],
+            "controllerKind": "pid"
+          }
+        },
+        {
+          "id": "step-11-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "在 1/(2.4s^2+1.4s+1) 线性替代对象上同时切换预设 (kp, ki, kd) 观察相位裕度与归一化能耗 Eu 的权衡（无 48 h 限幅与前馈；收益请对照表 5-6-2 E2 结果）。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "组合改善 vs 代价升幅",
+                "text": "表 5-6-2 E2 中预测预冷+前馈+调参整组实现把恢复时间从 22 降至 0 min、核心峰降至 7.27°C、切换减为 6 次。"
+              },
+              {
+                "id": "pt-2",
+                "title": "线性替代台能耗权衡",
+                "text": "线性替代台中提速至 (3.6, 0.65, 1.60) 使归一化峰值跳至 35.60、Eu=47.47 s，激进 (4.6, 1.20, 0.80) 致 PM 跌至 30.46°、Mp 飙至 31.05%。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "调节 $K_p, K_i, K_d$ 对比单纯缓慢积分与加入预判项后的温漂压制速度，体会何时值得升级预测补偿！",
+          "plot_state": {
+            "kp": 2.6,
+            "ki": 0.55,
+            "kd": 0.9
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《冷链入库高峰：经典 PI 与带微分/前馈提速响应对比台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先比较恢复时间从 22 min 到 0 min，再看空气峰值和核心峰值略降，最后检查能耗和验证负担是否同步增加。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "先比较恢复时间从 22 min 到 0 min，再看空气峰值和核心峰值略降，最后检查能耗和验证负担是否同步增加。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "调节 $K_p, K_i, K_d$ 对比单纯缓慢积分与加入预判项后的温漂压制速度，体会何时值得升级预测补偿！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "在二阶线性热滞后替代实验台观察微分预判增益对调节速度与能耗 Eu 的权衡，并对照 E2 收益与边界。",
+        "allowed_scope": [
+          "入库高峰与预测补偿收益判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-lab",
+        "step-11-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "未见扰动与覆盖风险判断",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "E1~E3 三路线全定量对照",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-6-three-route-comparison"
+          }
+        },
+        {
+          "id": "step-12-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "未见扰动与覆盖风险判断",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "E3 复合故障下漏热延续至第 2880 min 终点，三路线虽告警为 0 但终点 T_p 仍在 6.36~6.52°C（未低于 5.8°C），策略层切换升至 9 次。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "解释 E3 恢复时间 0* min",
+                "text": "门封漏热持续至仿真结束按末点差记 0* min，绝非已降温达标；终点核心温度仍高达 6.36~6.52°C。"
+              },
+              {
+                "id": "pt-2",
+                "title": "策略监督为何暂不接管主环",
+                "text": "遭遇未覆盖测温负偏置与制冷衰减时，策略层高频切换至 9 次且能耗 38.78 h 高于经典基线 38.50 h。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《未见扰动与覆盖风险判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "三条路线都没有越界，不等于策略学习监督层可以进入主闭环；E3 检查的是开发覆盖之外的风险。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "要点阐释",
+            "body": "三条路线都没有越界，不等于策略学习监督层可以进入主闭环；E3 检查的是开发覆盖之外的风险。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《未见扰动与覆盖风险判断》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "policy-risk",
+            "prompt": "E3 中策略监督层不能进入主闭环的主要理由是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "未覆盖门封退化、传感器偏置和制冷能力下降"
+              },
+              {
+                "value": "B",
+                "label": "名称不够前沿"
+              },
+              {
+                "value": "C",
+                "label": "告警次数不是 1"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "verification-needed",
+            "prompt": "面对 E3 未见扰动（门封退化 + 制冷衰减 + 测温负偏置）的警示结果，策略监督层上线前必须追加哪一组完整证据？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "传感器偏置/门封故障注入 + 独立压力日志 + 显式安全外壳 + 异常拒绝与回退条件"
+              },
+              {
+                "value": "B",
+                "label": "只要 E3 告警次数统计为 0，即可无须任何故障注入直接上线"
+              },
+              {
+                "value": "C",
+                "label": "只需要继续调高 E1/E2 正常日仿真采样率，不必测试探头漂移"
+              },
+              {
+                "value": "D",
+                "label": "只要缩小恢复阈值字面数值即可消去末点滞留温度"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "E3 虽因 2~8°C 告警次数为 0 看似无越界，但终点核心仍达 6.36~6.52°C 且策略切换升至 9 次，必须补齐故障注入、独立日志与拒绝回退边界。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用 E3 三工况对比图谱与指标表说明零越界告警不等于可安全部署。",
+        "allowed_scope": [
+          "未见扰动与覆盖风险判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-svg",
+        "step-12-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "路线选择的证据结构",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "经典控制说明模型和边界；数据驱动还要说明数据来源、覆盖、误差和漂移；策略学习还要说明状态动作标签、训练覆盖、安全壳和部署审计。"
+          }
+        },
+        {
+          "id": "step-13-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "路线选择的证据结构",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《路线选择的证据结构》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "经典控制说明模型和边界；数据驱动还要说明数据来源、覆盖、误差和漂移；策略学习还要说明状态动作标签、训练覆盖、安全壳和部署审计。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "要点阐释",
+            "body": "经典控制说明模型和边界；数据驱动还要说明数据来源、覆盖、误差和漂移；策略学习还要说明状态动作标签、训练覆盖、安全壳和部署审计。"
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "证据要求等级用于比较方法迁移代价，不是标准控制性能指标。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《路线选择的证据结构》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "data-responsibility",
+            "prompt": "对照五维证据深度矩阵，相比经典 PI/PID，数据驱动热负荷预测补偿额外增加的核心证明责任是哪一项？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "作业/外温数据来源可信度 + 工况覆盖范围 + 预测误差界定 + 传感器/模型漂移监控"
+              },
+              {
+                "value": "B",
+                "label": "免除全部模型与温区约束审查，只需公布单一曲线颜色"
+              },
+              {
+                "value": "C",
+                "label": "只要算法名称包含预测二字即可自动覆盖未知门封破损"
+              },
+              {
+                "value": "D",
+                "label": "仅需核对训练期平均功耗，无须设定防过度预冷冻伤阈值"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "预测前馈引入了外部作业流与外温预报输入，因此必须额外证明数据来源可靠、覆盖完整、预测误差受控并监控漂移。"
+          },
+          {
+            "id": "policy-responsibility",
+            "prompt": "若进一步评估让策略学习监督层接入安全关键冷链控制，它还必须在数据路线基础上追加哪组高门槛证明？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "状态—动作边界可查标签 + 极端场景训练覆盖 + 复合故障注入测试 + 可回退安全外壳"
+              },
+              {
+                "value": "B",
+                "label": "只需要训练平均奖励高于随机策略即可免去安全外壳"
+              },
+              {
+                "value": "C",
+                "label": "只需要用 E1 常规日 48 小时晴天日志训练一轮即可"
+              },
+              {
+                "value": "D",
+                "label": "允许策略监督层绕过 [0, 1] 压缩机占空比限制自主决定越界动作"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "策略监督层具有黑箱试错边界盲区，因此需要状态—动作可追溯标注、充分边界训练、故障注入检验以及硬性安全外壳回退保证。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把路线选择放回性能、验证负担和责任边界。",
+        "allowed_scope": [
+          "路线选择的证据结构"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-scenario",
+        "step-13-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "方法选择说明卡工作区",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "方法选择说明卡与五维证据矩阵",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-6-risk-verification-matrix"
+          }
+        },
+        {
+          "id": "step-14-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "方法选择说明卡工作区",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "面向生物制剂冷藏仓（2~8°C，E2 入库高峰经典核心峰 7.44°C）：常规日用经典 PID、入库高峰用预测预冷+前馈，策略监督留作离线候选。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "收益、风险与保底通道",
+                "text": "预测补偿靠可观测作业日志把 E2 恢复由 22 min 压至 0 min，但上线前须校验防冻伤阈值与探头负偏置注入。"
+              },
+              {
+                "id": "pt-2",
+                "title": "暂不升为主控制器的依据",
+                "text": "策略监督缺少全故障覆盖证明且 E3 切换高达 9 次，无法用未经充分压力验证的模式调度替代显式底座。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "锚定高峰风险与基线",
+          "cue": "明确入库高峰后经典 PI/PID 货品核心峰值 7.44°C、恢复 22 min 的问题定位，同时守住日常 5.15°C 稳健底线。"
+        },
+        {
+          "id": "b2",
+          "label": "落盘方法选择说明卡",
+          "cue": "依表 5-6-3 完整填写推荐路线、防冻伤与负偏置注入校验清单，以及暂不启用策略主闭环的拒绝依据。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《方法选择说明卡工作区》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "围绕生物制剂冷藏仓真实任务，撰写包含推荐路线、峰值指标（7.44°C→7.27°C）、核查清单与拒绝理由的工程说明卡。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-case_text",
+            "title": "要点阐释",
+            "body": "以表 5-6-3 为示范：定稿方案为“常规日用经典控制、入库高峰用经典反馈+预测预冷+前馈”，并锁定门封老化/探头负偏置注入验证要求。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把路线选择写成可审查的工程说明卡。",
+        "allowed_scope": [
+          "方法选择说明卡工作区"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-svg",
+        "step-14-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-15": {
+      "id": "step-15",
+      "title": "分层实践与评审陈述",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-15-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "基于方法选择说明卡完成三分钟架构评审陈述：请严格按照“关键控制风险 → 经典充分范围 → 数据补偿缺口 → 策略受限边界”顺序展开。"
+          }
+        },
+        {
+          "id": "step-15-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "分层实践与评审陈述",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《分层实践与评审陈述》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "实践任务从证据辨析、定量判断、说明卡复核进入三分钟评审陈述。陈述应先说关键控制风险，再说经典 PI/PID 解决范围、数据驱动补足缺口、策略学习进入层级，最后给出推荐路线和最小验证路径。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "要点阐释",
+            "body": "实践任务从证据辨析、定量判断、说明卡复核进入三分钟评审陈述。陈述应先说关键控制风险，再说经典 PI/PID 解决范围、数据驱动补足缺口、策略学习进入层级，最后给出推荐路线和最小验证路径。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《分层实践与评审陈述》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "review-order",
+            "prompt": "代表控制团队向安全审查委员会作 3 分钟冷链控制路线汇报时，最合乎安全关键工程逻辑的陈述顺序是哪一项？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "关键控制风险与约束 → 经典 PI/PID 充分区间与底线角色 → 数据预测补足缺口 → 策略监督受限入口与降级条件"
+              },
+              {
+                "value": "B",
+                "label": "策略网络参数规模 → 文献最新发表年份 → 省略故障测试的理由 → 最后才提温区指标"
+              },
+              {
+                "value": "C",
+                "label": "直接按算法复杂度从高到低淘汰经典控制律与数据前馈"
+              },
+              {
+                "value": "D",
+                "label": "仅展示 0 次超温告警截图，不再说明 E3 终点核心滞留与验证负担"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "工程架构评审必须从关键温区与慢热风险出发，依次论证经典底座、预测前馈的明确补缺，以及复杂策略的准入限制与回退护栏。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把说明卡压缩成可陈述的证据链。",
+        "allowed_scope": [
+          "分层实践与评审陈述"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-15"
+      },
+      "acceptance_checks": [
+        "step-15 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-scenario",
+        "step-15-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-16": {
+      "id": "step-16",
+      "title": "边界情况与常见误判",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-16-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "五维证据深度与误判防范矩阵",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-6-risk-verification-matrix"
+          }
+        },
+        {
+          "id": "step-16-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "边界情况与常见误判",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "严防四类落地认知误区：温度更低不等于更安全（严防 2°C 冻伤风险）、日志多不等于覆盖故障样本、绝不可撤除安全壳或免除责任说明书。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "避开低设定点与长日志假象",
+                "text": "过低设定点不仅推高压缩机电耗且掩盖负偏置探头；两年晴天正常日志内可能为零条故障样本。"
+              },
+              {
+                "id": "pt-2",
+                "title": "复杂度升高须同步加证据",
+                "text": "机器学习不能减少工程论证责任，反而要求提交覆盖边界、故障注入回放与可解释安全退路清单。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "拆解四大表面陷阱",
+          "cue": "重点辨析“设定点更低更好”“正常日志天数多等同于覆盖充分”两类隐蔽上线错觉。"
+        },
+        {
+          "id": "b2",
+          "label": "转化为追加验证账单",
+          "cue": "坚持安全外壳与说明责任绝不撤除，把每种潜在盲区落成明确故障注入与拒止准则。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《边界情况与常见误判》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "逐条拆解冷链选型中的四类典型误判，把每一类表面指标陷阱转化为必须补齐的工程追加证据。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "要点阐释",
+            "body": "对比“盲目压低设定点”“日志多当覆盖全”“去掉保护外壳”“算法越新越省事”四类错误直觉及其对应工程防线。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把常见误判转化为追加证据要求。",
+        "allowed_scope": [
+          "边界情况与常见误判"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-16"
+      },
+      "acceptance_checks": [
+        "step-16 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-16-svg",
+        "step-16-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-17": {
+      "id": "step-17",
+      "title": "后测：方法迁移与证据责任判断",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-17-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "本页检查同题比较、路线推荐和证据责任判断。"
+          }
+        },
+        {
+          "id": "step-17-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：方法迁移与证据责任判断",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：方法迁移与证据责任判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "本页检查同题比较、路线推荐和证据责任判断。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-post_quiz_title",
+            "title": "要点阐释",
+            "body": "本页检查同题比较、路线推荐和证据责任判断。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《后测：方法迁移与证据责任判断》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "post-e2-meaning",
+            "prompt": "E2 中预测补偿恢复时间从 22 min 降到 0 min，最稳妥说明什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "当前组合实现更适合该入库高峰"
+              },
+              {
+                "value": "B",
+                "label": "任何数据驱动方法都可部署"
+              },
+              {
+                "value": "C",
+                "label": "策略学习已经可直接控机"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "post-policy-evidence",
+            "prompt": "在策略监督层真正被允许跨入实仓冷链主控制考场之前，评审前至少必须补齐哪一组强制性证据？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "边界样本训练覆盖声明 + 复合故障注入实证 + 硬边界安全外壳 + 明确的拒绝与回退条件"
+              },
+              {
+                "value": "B",
+                "label": "只要在 E2 单一入库高峰中节能略有下降即可撤销全部回退条件"
+              },
+              {
+                "value": "C",
+                "label": "只需在常规日 E1 测试一次零告警即可接管全部冷库主闭环"
+              },
+              {
+                "value": "D",
+                "label": "用更高的奖励权重系数直接替换经典抗积分饱和逻辑"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "进入安全关键冷链主闭环必须拿出边界覆盖、故障注入、硬边界安全外壳及异常退回条件四重完整证据。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检查方法迁移判断、策略证据责任和说明卡表达。",
+        "allowed_scope": [
+          "后测：方法迁移与证据责任判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-17"
+      },
+      "acceptance_checks": [
+        "step-17 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-17 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-17-scenario",
+        "step-17-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-18": {
+      "id": "step-18",
+      "title": "总结：同题比较的方法选择证据",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-18-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 5-6 全景知识总览",
+          "payload": {
+            "diagramRef": "5-6-interactive-overview"
+          }
+        },
+        {
+          "id": "step-18-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "恭喜你圆满完成《自动控制原理》全 31 讲！你已完整贯通建模、时域、根轨迹、频域、校正优化与前沿智能控制全栈体系！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "常规日优先经典 PI/PID，并作为安全退路。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "入库高峰中，预测补偿的价值来自可提前观察的热负荷信号。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "策略学习更适合作为监督层候选，训练覆盖、安全壳和独立测试不足时不进入主闭环。"
+              },
+              {
+                "id": "pt-4",
+                "title": "关键要点 4",
+                "text": "方法选择必须同时报告收益、风险和验证路径。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "恭喜你圆满完成《自动控制原理》全 31 讲！你已完整贯通建模、时域、根轨迹、频域、校正优化与前沿智能控制全栈体系！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "信息图回收经典控制、预测补偿、策略监督层和方法选择说明卡之间的证据关系。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "信息图回收经典控制、预测补偿、策略监督层和方法选择说明卡之间的证据关系。"
+          },
+          {
+            "id": "h-summary",
+            "title": "核心要点",
+            "bullets": [
+              "常规日优先经典 PI/PID，并作为安全退路。",
+              "入库高峰中，预测补偿的价值来自可提前观察的热负荷信号。",
+              "策略学习更适合作为监督层候选，训练覆盖、安全壳和独立测试不足时不进入主闭环。",
+              "方法选择必须同时报告收益、风险和验证路径。",
+              "本课仿真参数只用于同题比较，不代表真实药品仓库设计参数。"
+            ]
+          },
+          {
+            "id": "h-limitations",
+            "title": "要点阐释",
+            "body": "本课仿真参数只用于同题比较，不代表真实药品仓库设计参数；外部资料只支撑温区与责任背景。"
+          },
+          {
+            "id": "h-difficulties",
+            "title": "要点阐释",
+            "body": "重点难点是区分性能改善、部署可用和责任可审查，不能用单一指标替代路线选择。"
+          },
+          {
+            "id": "h-extensions",
+            "title": "核心要点",
+            "bullets": [
+              "若预冷降低核心温度峰值却提高能耗，应如何重写说明卡。",
+              "若传感器偏置导致测得空气温度偏低，三条路线分别会暴露什么风险。",
+              "若策略监督层没有测试门封退化，它能否进入真实仓库运行控制。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "收束同题比较的方法选择证据、局限和课堂表现。",
+        "allowed_scope": [
+          "总结：同题比较的方法选择证据"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-18"
+      },
+      "acceptance_checks": [
+        "step-18 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-18 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-18-infograph",
+        "step-18-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "contract_version": "2.0",
+  "contract_version": 2,
   "lesson_id": "1-4",
   "course_title": "1-4：时域与频域——同一个系统的两种观察视角",
   "course_route_segment": "unit-1-4-time-frequency-views",
@@ -7,13 +7,19 @@
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo"
   },
-  "media_policy": {},
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
   "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -24,2905 +30,2331 @@
   ],
   "steps": {
     "step-01": {
-      "title": "船舶航向中的过程与节律",
+      "id": "step-01",
+      "title": "船舶航向中的“过程”与“节律”",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "cover_top_dual_column",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "lead",
-            "width": "half",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "half",
-            "order": 2
-          },
-          {
-            "id": "closing",
+            "id": "stage",
             "width": "full",
-            "order": 3
+            "order": 1
           }
         ]
       },
       "modules": [
         {
-          "id": "page-intro",
-          "region": "lead",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "船舶航向中的过程与节律"
-          }
-        },
-        {
-          "id": "cover-comic",
-          "region": "media",
+          "id": "intro-1-4-svg",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "时域过程 vs 频域节律四象限图",
           "payload": {
-            "block_key": "cover-comic",
-            "title": "船舶航向控制场景"
-          }
-        },
-        {
-          "id": "observation-questions",
-          "region": "closing",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "observation-questions",
-            "title": "两类观察问题"
-          }
-        },
-        {
-          "id": "bridge-question",
-          "region": "closing",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "bridge-question",
-            "title": "核心追问"
-          }
-        }
-      ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "自动舵既要完成一次转向指令，也要面对持续的周期海浪。同一套系统因此出现两种不同的观察任务。"
-        },
-        "cover-comic": {
-          "type": "media",
-          "asset": "1-4-cover-comic.png",
-          "caption": "驾驶员关注转向后的全过程，工程师同时关注不同海浪节律传到航向输出的程度。"
-        },
-        "observation-questions": {
-          "type": "bullet_list",
-          "items": [
-            "指令刚发出后，航向是否超调、多久稳定？",
-            "海浪持续作用时，哪些节律容易传到输出、哪些节律被削弱？"
-          ]
-        },
-        "bridge-question": {
-          "type": "plain_text",
-          "body": "同一个系统，为什么既要沿时间轴看过程，又要沿频率轴看节律？"
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "cover-comic",
-        "observation-questions",
-        "bridge-question"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "阅读场景并区分过程问题与节律问题。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "区分一次变化的全过程与持续节律问题。",
-        "allowed_scope": [
-          "解释时域与频域问题的差别",
-          "追问观察对象"
-        ],
-        "forbidden_scope": [
-          "代替学生作答",
-          "生成提交内容"
-        ]
-      },
-      "acceptance_checks": [
-        "导入漫画与两类问题常显",
-        "本页无提交模块",
-        "T_r与T_d与L对象语义不提前混用"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-01"
-      }
-    },
-    "step-02": {
-      "title": "课程目标",
-      "layout": {
-        "template": "goal_focus_slide",
-        "regions": [
-          {
-            "id": "goals",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "page-intro",
-          "region": "goals",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "课程目标"
-          }
-        },
-        {
-          "id": "lesson-goals",
-          "region": "goals",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "lesson-goals",
-            "title": "完成本次课程后能够"
-          }
-        }
-      ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "本页列出读图、通道区分和多域联读的五项学习目标。"
-        },
-        "lesson-goals": {
-          "type": "bullet_list",
-          "items": [
-            "区分复平面、时域和频域分别呈现的系统信息。",
-            "标明频率响应的输入输出通道，区分闭环指令、扰动和环路对象。",
-            "读取 Bode 图的低频、高频趋势与闭环 -3 dB 带宽。",
-            "解释 Bode 与 Nyquist 的同源关系，完成单个频点的幅值—相位—复平面互译。",
-            "联读闭环极点、阶跃响应、Bode 与 Nyquist 图，形成有对象标签的定性判断。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "lesson-goals"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "阅读五项课程目标。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "解释本次课程五项能力目标。",
-        "allowed_scope": [
-          "解释目标中的学科动词和对象"
-        ],
-        "forbidden_scope": [
-          "代替学生作答",
-          "生成提交内容",
-          "增加课程外目标"
-        ]
-      },
-      "acceptance_checks": [
-        "五项目标均使用能力动词",
-        "目标只覆盖本次课程",
-        "本页无提交模块"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-02"
-      }
-    },
-    "step-03": {
-      "title": "复平面、正弦信号与反馈结构前测",
-      "layout": {
-        "template": "quiz_group_with_intro",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "page-intro",
-          "region": "intro",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "复平面、正弦信号与反馈结构前测"
-          }
-        },
-        {
-          "id": "precheck",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "title": "三项前置能力检查",
-            "responseContractId": "choice.single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "三道客观题只检查极点位置、正弦频率和单位负反馈结构，不考查本次课程的新概念。"
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "precheck"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "三题分别提交，检查进入频域学习所需的基础能力。",
-        "activity_cards": [
-          {
-            "id": "pole-trend",
-            "title": "左半平面极点对应的响应趋势",
-            "prompt": "极点 -2±j2 位于左半平面，对应自然响应的总体趋势是？",
-            "response_kind": "choice.single",
-            "options": [
-              "收敛",
-              "等幅振荡",
-              "发散",
-              "仅凭极点无法判断"
-            ],
-            "reference_answer": "收敛",
-            "submit_scope": "per_card",
-            "layout_span": "one_third"
-          },
-          {
-            "id": "sine-frequency",
-            "title": "周期与频率的关系",
-            "prompt": "正弦信号周期缩短为原来的一半，频率变为原来的多少倍？",
-            "response_kind": "choice.single",
-            "options": [
-              "一半",
-              "不变",
-              "两倍",
-              "四倍"
-            ],
-            "reference_answer": "两倍",
-            "submit_scope": "per_card",
-            "layout_span": "one_third"
-          },
-          {
-            "id": "feedback-denominator",
-            "title": "单位负反馈闭环分母",
-            "prompt": "单位负反馈闭环传递函数的分母来自 1+L(s)。",
-            "response_kind": "choice.binary",
-            "options": [
-              "正确",
-              "错误"
-            ],
-            "reference_answer": "正确",
-            "submit_scope": "per_card",
-            "layout_span": "one_third"
-          }
-        ],
-        "reveal_answer": "after_all_submitted_or_teacher_reveal"
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "submittedCards",
-          "objectiveAccuracy"
-        ],
-        "result_policy": "per_card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "submission_rate",
-          "response_summary"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "检查进入本次课程所需的三项前置能力。",
-        "allowed_scope": [
-          "提交后的概念提示",
-          "解释错误选项"
-        ],
-        "forbidden_scope": [
-          "提交前给出答案",
-          "代替学生作答",
-          "引入Bode或Nyquist新知识"
-        ]
-      },
-      "acceptance_checks": [
-        "三题均为客观题",
-        "不考查本次课程新知识",
-        "每题独立提交且答案揭示分离"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-03"
-      }
-    },
-    "step-04": {
-      "title": "观察域与输入输出通道",
-      "layout": {
-        "template": "table_formula_dual_activity",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "evidence",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "closing",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "page-intro",
-          "region": "intro",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "观察域与输入输出通道"
-          }
-        },
-        {
-          "id": "domain-table",
-          "region": "evidence",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "domain-table",
-            "title": "三种表征的观察对象"
-          }
-        },
-        {
-          "id": "channel-formulas",
-          "region": "evidence",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "channel-formulas",
-            "title": "三类输入输出通道"
-          }
-        },
-        {
-          "id": "channel-classification",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "title": "表征与通道分类",
-            "responseContractId": "matching.pairs"
-          }
-        },
-        {
-          "id": "conclusion",
-          "region": "closing",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "conclusion",
-            "title": "判断顺序"
-          }
-        }
-      ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "先区分复平面、时域和频域的观察对象，再为工程问题标明输入与输出。"
-        },
-        "domain-table": {
-          "type": "table",
-          "columns": [
-            "表征",
-            "横向对象",
-            "典型问题",
-            "主要证据"
-          ],
-          "rows": [
-            [
-              "复平面",
-              "极点位置",
-              "模态收敛发散或振荡倾向",
-              "实部与虚部"
-            ],
-            [
-              "时域",
-              "时间 t",
-              "一次输入后过程怎样展开",
-              "超调调节时间与波形"
-            ],
-            [
-              "频域",
-              "频率 ω",
-              "不同节律如何传到输出",
-              "幅值比与相位差"
-            ]
-          ]
-        },
-        "channel-formulas": {
-          "type": "formula",
-          "formula": "T_r(s)=Y(s)/R(s),\\quad T_d(s)=Y(s)/D(s),\\quad L(s)=C(s)G(s)H(s)",
-          "body": "指令跟随、扰动抑制和环路分析对应不同传递对象。"
-        },
-        "conclusion": {
-          "type": "plain_text",
-          "body": "频域读图必须先标明输入和输出；未标通道的“系统 Bode 图”不足以支持工程判断。"
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "domain-table",
-        "channel-formulas",
-        "channel-classification",
-        "conclusion"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "分别完成表征归类和扰动通道选择。",
-        "activity_cards": [
-          {
-            "id": "domain-match",
-            "title": "证据归入对应表征",
-            "prompt": "将阶跃超调、周期扰动幅值、闭环极点向左移动分别归入时域、频域、复平面。",
-            "response_kind": "matching.pairs",
-            "pairs": [
-              {
-                "left": "阶跃超调",
-                "right": "时域"
-              },
-              {
-                "left": "周期扰动幅值",
-                "right": "频域"
-              },
-              {
-                "left": "闭环极点向左移动",
-                "right": "复平面"
-              }
-            ],
-            "reference_answer": "时域—阶跃超调；频域—周期扰动幅值；复平面—闭环极点向左移动",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          },
-          {
-            "id": "disturbance-channel",
-            "title": "阵风抑制对应的通道",
-            "prompt": "判断阵风抑制能力时，应优先明确哪一个传递对象？",
-            "response_kind": "choice.single",
-            "options": [
-              "T_r(s)",
-              "T_d(s)",
-              "L(s)"
-            ],
-            "reference_answer": "T_d(s)",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          }
-        ],
-        "reveal_answer": "after_submit_or_teacher_reveal"
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "submittedCards",
-          "objectiveAccuracy"
-        ],
-        "result_policy": "per_card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "submission_rate",
-          "response_summary"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "先区分观察域，再为工程任务标明输入输出通道。",
-        "allowed_scope": [
-          "提示输入和输出的识别方法",
-          "提交后解释T_r与T_d与L"
-        ],
-        "forbidden_scope": [
-          "代替学生配对",
-          "直接给出选项答案"
-        ]
-      },
-      "acceptance_checks": [
-        "仅包含两张作答卡",
-        "T_r与T_d与L标签常显",
-        "两题分别提交"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-04"
-      }
-    },
-    "step-05": {
-      "title": "闭环极点与阶跃响应的时域参照",
-      "layout": {
-        "template": "formula_compute_table",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "compute",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "evidence",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "page-intro",
-          "region": "intro",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "闭环极点与阶跃响应的时域参照"
-          }
-        },
-        {
-          "id": "model-formulas",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "model-formulas",
-            "title": "对象与闭环传递函数"
-          }
-        },
-        {
-          "id": "time-domain-workbench",
-          "region": "compute",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "capabilityRef": "control-linked-comparison",
-            "panel_id": "unit-1-4-time-domain-reference",
-            "spec_key": "control_linked_comparison",
-            "title": "增益、闭环极点与阶跃响应",
-            "visiblePanelIds": [
-              "step-response",
-              "root-locus",
-              "performance"
-            ],
-            "responseContractId": "step-05.time-domain-observation.parameter.set",
-            "releaseState": "released",
-            "fallbackState": "supported",
-            "request": {
-              "runtimeMode": "analysis",
-              "caseId": "unit-1-4-gain-family",
-              "plant": {
-                "numerator": [
-                  1
-                ],
-                "denominator": [
-                  1,
-                  4,
-                  0
-                ],
-                "coefficientOrder": "descending",
-                "label": "G_0(s)=1/[s(s+4)]"
-              },
-              "structures": [
+            "diagramSpec": {
+              "kind": "quad-waveforms",
+              "cards": [
                 {
-                  "kind": "gain",
-                  "enabled": true,
-                  "params": {
-                    "k": 8
-                  },
-                  "label": "K"
-                }
-              ],
-              "outputs": [
-                "step_response",
-                "root_locus",
-                "magnitude",
-                "phase",
-                "bode",
-                "nyquist"
-              ],
-              "responseType": "step",
-              "timeRange": {
-                "start": 0,
-                "end": 15,
-                "samples": 160
-              },
-              "frequencyRange": {
-                "min": 0.05,
-                "max": 20,
-                "samples": 128
-              },
-              "rootLocus": {
-                "minGain": 0,
-                "maxGain": 12,
-                "samples": 160,
-                "currentGain": 8
-              }
-            },
-            "parameterPresets": [
-              1,
-              4,
-              8
-            ],
-            "submissionFields": [
-              {
-                "key": "k",
-                "label": "增益 K",
-                "input": "slider",
-                "min": 0.5,
-                "max": 12,
-                "step": 0.5,
-                "defaultValue": 8,
-                "presets": [
-                  1,
-                  4,
-                  8
-                ]
-              },
-              {
-                "key": "pole_type",
-                "label": "极点类型",
-                "input": "select",
-                "options": [
-                  "两个实极点",
-                  "重实极点",
-                  "共轭复极点"
-                ]
-              },
-              {
-                "key": "response_shape",
-                "label": "响应形态",
-                "input": "text"
-              },
-              {
-                "key": "numeric_observation",
-                "label": "一项数值观察",
-                "input": "text"
-              }
-            ],
-            "fallbackMedia": {
-              "src": "/course-runtime/lessons/1-4/media/1-4-fig-01-step-responses.png",
-              "alt": "K=1、4、8 的闭环阶跃响应后备图"
-            }
-          }
-        }
-      ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "在进入频域前，先用同一对象回看增益、闭环极点与阶跃响应之间的联系。"
-        },
-        "model-formulas": {
-          "type": "formula",
-          "formula": "G_0(s)=1/[s(s+4)],\\qquad T_K(s)=K/(s^2+4s+K)",
-          "body": "K 改变闭环特征方程，因此极点形态与阶跃过程同步变化。"
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "model-formulas",
-        "time-domain-workbench"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "interactive_figure_submit",
-        "submit_fields": [
-          "k",
-          "pole_type",
-          "response_shape",
-          "numeric_observation"
-        ],
-        "student_task": "选择一个非预设 K，提交极点类型、响应形态和一项数值观察。",
-        "activity_cards": [
-          {
-            "id": "gain-observation",
-            "title": "增益变化下的时域观察",
-            "prompt": "选择一个非预设 K，记录极点类型、响应形态和一项超调量或调节时间数值。",
-            "response_kind": "parameter.set",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "reference_answer": "按当前计算状态核对对象、极点和阶跃指标的一致性。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "parameterChanges",
-          "submittedParameterSet"
-        ],
-        "result_policy": "explicit_parameter_submission_only"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "submission_rate",
-          "response_summary"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "建立K变化、闭环极点和阶跃响应之间的时域参照。",
-        "allowed_scope": [
-          "解释参数变化后的图形证据",
-          "提交后检查观察链"
-        ],
-        "forbidden_scope": [
-          "替学生选择K",
-          "代写观察结论",
-          "直接生成提交内容"
-        ]
-      },
-      "acceptance_checks": [
-        "参数字段key为k且范围0.5到12",
-        "预设包含1与4与8",
-        "极点曲线指标同页联动",
-        "本页不增加选择题"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-05"
-      }
-    },
-    "step-06": {
-      "title": "闭环 Bode 图、带宽与环路穿越频率",
-      "layout": {
-        "template": "formula_dual_compute_definition",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "compute",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "definitions",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "page-intro",
-          "region": "intro",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "闭环 Bode 图、带宽与环路穿越频率"
-          }
-        },
-        {
-          "id": "sinusoid-formula",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "sinusoid-formula",
-            "title": "正弦稳态的幅值与相位"
-          }
-        },
-        {
-          "id": "closed-loop-bode",
-          "region": "compute",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "capabilityRef": "control-frequency-reading-workbench",
-            "panel_id": "unit-1-4-closed-loop-bode",
-            "spec_key": "control_frequency_reading_workbench",
-            "title": "闭环指令传递 T(s) 的 Bode 图",
-            "visiblePanelIds": [
-              "bode"
-            ],
-            "responseContractId": "step-06.closed-loop-bandwidth.parameter.set",
-            "releaseState": "released",
-            "fallbackState": "supported",
-            "focusFrequencyField": "closed_loop_bandwidth_rad_s",
-            "sharedFrequencyAnchors": [
-              {
-                "id": "low_frequency_reference",
-                "frequencyRadPerSec": 0.05,
-                "role": "low_frequency_baseline"
-              }
-            ],
-            "request": {
-              "runtimeMode": "analysis",
-              "caseId": "unit-1-4-closed-loop-frequency",
-              "plant": {
-                "numerator": [
-                  8
-                ],
-                "denominator": [
-                  1,
-                  4,
-                  8
-                ],
-                "coefficientOrder": "descending",
-                "label": "T(s)=8/(s^2+4s+8)"
-              },
-              "structures": [
-                {
-                  "kind": "gain",
-                  "enabled": true,
-                  "params": {
-                    "k": 1
-                  },
-                  "label": "固定闭环对象"
-                }
-              ],
-              "outputs": [
-                "step_response",
-                "root_locus",
-                "magnitude",
-                "phase",
-                "bode",
-                "nyquist"
-              ],
-              "responseType": "step",
-              "timeRange": {
-                "start": 0,
-                "end": 8,
-                "samples": 160
-              },
-              "frequencyRange": {
-                "min": 0.05,
-                "max": 30,
-                "samples": 160
-              },
-              "rootLocus": {
-                "minGain": 0,
-                "maxGain": 1,
-                "samples": 80,
-                "currentGain": 0
-              }
-            },
-            "submissionFields": [
-              {
-                "key": "closed_loop_bandwidth_rad_s",
-                "label": "相对低频下降 3 dB 的频点",
-                "input": "number"
-              }
-            ],
-            "fallbackMedia": {
-              "src": "/course-runtime/lessons/1-4/media/1-4-fig-02-closed-loop-bode.png",
-              "alt": "闭环指令传递 T(s) 的 Bode 后备图"
-            }
-          }
-        },
-        {
-          "id": "loop-bode",
-          "region": "compute",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "capabilityRef": "control-frequency-reading-workbench",
-            "panel_id": "unit-1-4-loop-bode",
-            "spec_key": "control_frequency_reading_workbench",
-            "title": "环路 L(s) 的增益穿越频率对照",
-            "visiblePanelIds": [
-              "bode"
-            ],
-            "responseContractId": "step-06.loop-gain-crossover.parameter.set",
-            "releaseState": "course-controlled",
-            "fallbackState": "supported",
-            "focusFrequencyField": "loop_gain_crossover_rad_s",
-            "sharedFrequencyAnchors": [],
-            "request": {
-              "runtimeMode": "analysis",
-              "caseId": "unit-1-4-gain-family",
-              "plant": {
-                "numerator": [
-                  1
-                ],
-                "denominator": [
-                  1,
-                  4,
-                  0
-                ],
-                "coefficientOrder": "descending",
-                "label": "G_0(s)=1/[s(s+4)]"
-              },
-              "structures": [
-                {
-                  "kind": "gain",
-                  "enabled": true,
-                  "params": {
-                    "k": 8
-                  },
-                  "label": "K"
-                }
-              ],
-              "outputs": [
-                "step_response",
-                "root_locus",
-                "magnitude",
-                "phase",
-                "bode",
-                "nyquist"
-              ],
-              "responseType": "step",
-              "timeRange": {
-                "start": 0,
-                "end": 15,
-                "samples": 160
-              },
-              "frequencyRange": {
-                "min": 0.05,
-                "max": 20,
-                "samples": 128
-              },
-              "rootLocus": {
-                "minGain": 0,
-                "maxGain": 12,
-                "samples": 160,
-                "currentGain": 8
-              }
-            },
-            "submissionFields": [
-              {
-                "key": "loop_gain_crossover_rad_s",
-                "label": "环路 0 dB 穿越频率",
-                "input": "number"
-              }
-            ],
-            "fallbackMedia": {
-              "src": "/course-runtime/lessons/1-4/media/1-4-fig-03b-loop-k8-bode.png",
-              "alt": "环路 L(s)=8G0(s) 的 Bode 后备图，标出 0 dB 线与增益穿越频率 ωc≈1.820 rad/s"
-            }
-          }
-        },
-        {
-          "id": "definition-cards",
-          "region": "definitions",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "definition-cards",
-            "title": "带宽与增益穿越频率"
-          }
-        },
-        {
-          "id": "definition-check",
-          "region": "definitions",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "title": "两个频率标志的关系",
-            "responseContractId": "choice.binary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "先读取闭环指令通道的幅值与相位，再用环路对象辨析另一种频率标志。"
-        },
-        "sinusoid-formula": {
-          "type": "formula",
-          "formula": "r(t)=A\\sin\\omega t,\\qquad y_{ss}(t)=A|T(j\\omega)|\\sin(\\omega t+\\angle T(j\\omega))",
-          "body": "该关系成立于稳定线性定常系统的正弦稳态。"
-        },
-        "definition-cards": {
-          "type": "bullet_list",
-          "items": [
-            "闭环带宽满足 |T(jω_b)|=|T(j0)|/√2。",
-            "环路增益穿越频率满足 |L(jω_c)|=1。",
-            "两个频率相关，但定义不同，读图时必须保留传递对象标签。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "sinusoid-formula",
-        "closed-loop-bode",
-        "loop-bode",
-        "definition-cards",
-        "definition-check"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "submit_fields": [
-          "closed_loop_bandwidth_rad_s",
-          "loop_gain_crossover_rad_s"
-        ],
-        "student_task": "分别在两个计算面板提交闭环带宽与环路增益穿越频率读数，再判断二者的定义关系。",
-        "activity_cards": [
-          {
-            "id": "bandwidth-crossover-relation",
-            "title": "两种频率标志的定义关系",
-            "prompt": "闭环带宽与环路增益穿越频率的定义相同。",
-            "response_kind": "choice.binary",
-            "options": [
-              "正确",
-              "错误"
-            ],
-            "reference_answer": "错误",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "bandwidthSubmission",
-          "definitionChoice"
-        ],
-        "result_policy": "explicit_submission_only"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "submission_rate",
-          "response_summary"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "从闭环T与环路L分别读取带宽和增益穿越频率。",
-        "allowed_scope": [
-          "解释读图顺序",
-          "提交后核对对象标签和定义"
-        ],
-        "forbidden_scope": [
-          "代替学生读数",
-          "直接给出二选一答案",
-          "混用T与L"
-        ]
-      },
-      "acceptance_checks": [
-        "两个频率面板常显",
-        "两项数值只从各自计算面板提交",
-        "focusFrequencyField与提交字段一致",
-        "T与L对象标签常显",
-        "精确读数仅在确认提交或教师揭示后显著显示",
-        "参考答案单独揭示"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-06"
-      }
-    },
-    "step-07": {
-      "title": "Bode 与 Nyquist 的同频点表达",
-      "layout": {
-        "template": "formula_compute_reading",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "compute",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "closing",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "page-intro",
-          "region": "intro",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "Bode 与 Nyquist 的同频点表达"
-          }
-        },
-        {
-          "id": "same-source-formula",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "same-source-formula",
-            "title": "幅相形式与复数形式"
-          }
-        },
-        {
-          "id": "bode-nyquist-workbench",
-          "region": "compute",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "capabilityRef": "control-frequency-reading-workbench",
-            "panel_id": "unit-1-4-bode-nyquist-link",
-            "spec_key": "control_frequency_reading_workbench",
-            "title": "G0(s) 的 Bode 与 Nyquist 同频点联读",
-            "visiblePanelIds": [
-              "bode",
-              "nyquist"
-            ],
-            "responseContractId": "step-07.frequency-reading.parameter.set",
-            "releaseState": "released",
-            "fallbackState": "supported",
-            "focusFrequencyField": "focus_frequency_rad_s",
-            "sharedFrequencyAnchors": [
-              {
-                "id": "translation_point",
-                "frequencyRadPerSec": 2,
-                "role": "bode_nyquist_translation"
-              }
-            ],
-            "request": {
-              "runtimeMode": "analysis",
-              "caseId": "unit-1-4-open-loop-frequency",
-              "plant": {
-                "numerator": [
-                  1
-                ],
-                "denominator": [
-                  1,
-                  4,
-                  0
-                ],
-                "coefficientOrder": "descending",
-                "label": "G_0(s)=1/[s(s+4)]"
-              },
-              "structures": [
-                {
-                  "kind": "gain",
-                  "enabled": true,
-                  "params": {
-                    "k": 1
-                  },
-                  "label": "固定对象"
-                }
-              ],
-              "outputs": [
-                "step_response",
-                "root_locus",
-                "magnitude",
-                "phase",
-                "bode",
-                "nyquist"
-              ],
-              "responseType": "step",
-              "timeRange": {
-                "start": 0,
-                "end": 15,
-                "samples": 160
-              },
-              "frequencyRange": {
-                "min": 0.05,
-                "max": 30,
-                "samples": 180
-              },
-              "rootLocus": {
-                "minGain": 0,
-                "maxGain": 8,
-                "samples": 120,
-                "currentGain": 1
-              }
-            },
-            "submissionFields": [
-              {
-                "key": "focus_frequency_rad_s",
-                "label": "频率 ω",
-                "input": "slider",
-                "min": 0.05,
-                "max": 30,
-                "step": 0.05,
-                "defaultValue": 2
-              },
-              {
-                "key": "magnitude_db",
-                "label": "幅值 dB",
-                "input": "number"
-              },
-              {
-                "key": "phase_deg",
-                "label": "相位角",
-                "input": "number"
-              },
-              {
-                "key": "nyquist_quadrant",
-                "label": "Nyquist 象限",
-                "input": "select",
-                "options": [
-                  "第一象限",
-                  "第二象限",
-                  "第三象限",
-                  "第四象限"
-                ]
-              }
-            ],
-            "fallbackMedia": {
-              "src": "/course-runtime/lessons/1-4/media/1-4-fig-04-open-loop-nyquist.png",
-              "alt": "G0(s) 的 Nyquist 正频率支后备图"
-            }
-          }
-        },
-        {
-          "id": "conclusion",
-          "region": "closing",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "conclusion",
-            "title": "同一频点的两种坐标"
-          }
-        }
-      ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "同一个频率点在 Bode 图中拆成幅值与相位，在 Nyquist 图中合成复平面上的一个点。"
-        },
-        "same-source-formula": {
-          "type": "formula",
-          "formula": "G(j\\omega)=|G(j\\omega)|e^{j\\angle G(j\\omega)}=\\operatorname{Re}G(j\\omega)+j\\operatorname{Im}G(j\\omega)",
-          "body": "两种图形组织的是同一套频率响应数据。"
-        },
-        "conclusion": {
-          "type": "plain_text",
-          "body": "同一频点的 Bode 幅值与相位共同确定 Nyquist 复增益点；具体读数由学生观察后提交。"
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "same-source-formula",
-        "bode-nyquist-workbench",
-        "conclusion"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "interactive_figure_submit",
-        "submit_fields": [
-          "focus_frequency_rad_s",
-          "magnitude_db",
-          "phase_deg",
-          "nyquist_quadrant"
-        ],
-        "student_task": "将频率设为 2 rad/s，提交幅值、相位和 Nyquist 象限。",
-        "activity_cards": [
-          {
-            "id": "frequency-point-translation",
-            "title": "ω=2 rad/s 的双图互译",
-            "prompt": "将频率设为 2 rad/s，记录 Bode 幅值、相位和 Nyquist 象限。",
-            "response_kind": "parameter.set",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "reference_answer": "-19.031 dB；-116.565°；第三象限"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "submittedParameterSet"
-        ],
-        "result_policy": "explicit_parameter_submission_only"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "submission_rate",
-          "response_summary"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "将同一频点在Bode与Nyquist两种图形中互译。",
-        "allowed_scope": [
-          "解释幅相形式与复数形式的关系",
-          "提交后检查计算步骤"
-        ],
-        "forbidden_scope": [
-          "代替学生提交读数",
-          "直接给出象限答案"
-        ]
-      },
-      "acceptance_checks": [
-        "Bode与Nyquist共享同一频率滑块",
-        "focusFrequencyField与提交字段一致",
-        "三项观察保持空白起始",
-        "精确读数仅在确认提交或教师揭示后显著显示",
-        "对象始终为G0"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-07"
-      }
-    },
-    "step-08": {
-      "title": "闭环时域与环路频域的四图联读",
-      "layout": {
-        "template": "compute_table_dual_activity",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "compute",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "evidence",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "page-intro",
-          "region": "intro",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "闭环时域与环路频域的四图联读"
-          }
-        },
-        {
-          "id": "object-labels",
-          "region": "intro",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "object-labels",
-            "title": "四张图的传递对象"
-          }
-        },
-        {
-          "id": "four-view-workbench",
-          "region": "compute",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "capabilityRef": "control-workbench",
-            "panel_id": "unit-1-4-classic-four-view",
-            "spec_key": "control_workbench",
-            "title": "闭环极点、闭环阶跃、环路 Bode 与环路 Nyquist",
-            "visiblePanelIds": [
-              "root-locus",
-              "step-response",
-              "bode",
-              "nyquist"
-            ],
-            "responseContractId": "parameter.set",
-            "releaseState": "released",
-            "fallbackState": "supported",
-            "request": {
-              "runtimeMode": "analysis",
-              "caseId": "unit-1-4-gain-family",
-              "plant": {
-                "numerator": [
-                  1
-                ],
-                "denominator": [
-                  1,
-                  4,
-                  0
-                ],
-                "coefficientOrder": "descending",
-                "label": "G_0(s)=1/[s(s+4)]"
-              },
-              "structures": [
-                {
-                  "kind": "gain",
-                  "enabled": true,
-                  "params": {
-                    "k": 8
-                  },
-                  "label": "K"
-                }
-              ],
-              "outputs": [
-                "step_response",
-                "root_locus",
-                "magnitude",
-                "phase",
-                "bode",
-                "nyquist"
-              ],
-              "responseType": "step",
-              "timeRange": {
-                "start": 0,
-                "end": 15,
-                "samples": 160
-              },
-              "frequencyRange": {
-                "min": 0.05,
-                "max": 20,
-                "samples": 128
-              },
-              "rootLocus": {
-                "minGain": 0,
-                "maxGain": 12,
-                "samples": 160,
-                "currentGain": 8
-              }
-            },
-            "parameterPresets": [
-              1,
-              4,
-              8
-            ],
-            "submissionFields": [
-              {
-                "key": "k",
-                "label": "增益 K",
-                "input": "select",
-                "options": [
-                  "1",
-                  "4",
-                  "8"
-                ],
-                "defaultValue": "8"
-              }
-            ],
-            "fallbackMedia": {
-              "src": "/course-runtime/lessons/1-4/media/1-4-fig-05-four-views.png",
-              "alt": "K=8 时闭环极点、闭环阶跃、环路 Bode 与环路 Nyquist 后备图"
-            }
-          }
-        },
-        {
-          "id": "object-information-table",
-          "region": "evidence",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "object-information-table",
-            "title": "对象、图形与信息"
-          }
-        },
-        {
-          "id": "four-view-match",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "title": "四图对象与证据配对",
-            "responseContractId": "matching.pairs"
-          }
-        },
-        {
-          "id": "judgment-boundary",
-          "region": "evidence",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "judgment-boundary",
-            "title": "多域联读的判断边界"
-          }
-        }
-      ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "四张图随 K 同步变化，但闭环极点与阶跃、环路 Bode 与 Nyquist 分别属于不同对象。"
-        },
-        "object-labels": {
-          "type": "bullet_list",
-          "items": [
-            "闭环对象：极点分布与阶跃响应。",
-            "环路对象 L(s)=KG0(s)：Bode 与 Nyquist 频率响应。"
-          ]
-        },
-        "object-information-table": {
-          "type": "table",
-          "columns": [
-            "图形",
-            "传递对象",
-            "主要信息"
-          ],
-          "rows": [
-            [
-              "闭环极点",
-              "闭环特征方程",
-              "振荡模态与衰减趋势"
-            ],
-            [
-              "闭环阶跃",
-              "闭环指令通道",
-              "超调与调节时间"
-            ],
-            [
-              "环路 Bode",
-              "L(jω)",
-              "逐频幅值与相位"
-            ],
-            [
-              "环路 Nyquist",
-              "L(jω)",
-              "复增益轨迹"
-            ]
-          ]
-        },
-        "judgment-boundary": {
-          "type": "plain_text",
-          "body": "环路频率图通过反馈特征方程与闭环行为相联系，环路幅值不能当作闭环指令输出幅值。"
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "object-labels",
-        "four-view-workbench",
-        "object-information-table",
-        "four-view-match",
-        "judgment-boundary"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "完成图形信息配对，再选择可以直接互证的一组证据。",
-        "activity_cards": [
-          {
-            "id": "figure-information-match",
-            "title": "四张图对应的主要信息",
-            "prompt": "将振荡模态、过程超调、逐频幅值与相位、复增益轨迹分别配到闭环极点、闭环阶跃、环路 Bode、环路 Nyquist。",
-            "response_kind": "matching.pairs",
-            "pairs": [
-              {
-                "left": "振荡模态",
-                "right": "闭环极点"
-              },
-              {
-                "left": "过程超调",
-                "right": "闭环阶跃"
-              },
-              {
-                "left": "逐频幅值与相位",
-                "right": "环路 Bode"
-              },
-              {
-                "left": "复增益轨迹",
-                "right": "环路 Nyquist"
-              }
-            ],
-            "reference_answer": "闭环极点—振荡模态；闭环阶跃—过程超调；环路 Bode—逐频幅值与相位；环路 Nyquist—复增益轨迹",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          },
-          {
-            "id": "direct-cross-check",
-            "title": "可以直接互证的证据",
-            "prompt": "选择可以直接互证的一组证据。",
-            "response_kind": "choice.single",
-            "options": [
-              "闭环极点—闭环阶跃",
-              "闭环阶跃—未标通道的任意 Bode",
-              "Nyquist 单点—闭环超调"
-            ],
-            "reference_answer": "闭环极点—闭环阶跃",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "gainChanges",
-          "submittedCards",
-          "objectiveAccuracy"
-        ],
-        "result_policy": "per_card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "submission_rate",
-          "response_summary"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "联读闭环极点和阶跃与环路Bode和Nyquist。",
-        "allowed_scope": [
-          "提示先看对象标签",
-          "提交后解释反馈特征方程的联系"
-        ],
-        "forbidden_scope": [
-          "代替学生配对",
-          "把环路幅值解释为闭环输出幅值"
-        ]
-      },
-      "acceptance_checks": [
-        "参数字段key为k且选项为1与4与8",
-        "四张图对象标签常显",
-        "两道题分别提交"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-08"
-      }
-    },
-    "step-09": {
-      "title": "多域数据与双图互译例题",
-      "layout": {
-        "template": "worked_examples_derivation_activity",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "example_one",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "example_two",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "page-intro",
-          "region": "intro",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "多域数据与双图互译例题"
-          }
-        },
-        {
-          "id": "example-one-problem",
-          "region": "example_one",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "example-one-problem",
-            "title": "标准二阶系统的多域数据"
-          }
-        },
-        {
-          "id": "example-one-reveal",
-          "region": "example_one",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "example-one-reveal",
-            "title": "多域证据的四层解释"
-          }
-        },
-        {
-          "id": "example-one-check",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "title": "更容易跟随的输入频率",
-            "responseContractId": "choice.single"
-          }
-        },
-        {
-          "id": "example-two-problem",
-          "region": "example_two",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "example-two-problem",
-            "title": "ω=2 rad/s 的双图互译"
-          }
-        },
-        {
-          "id": "example-two-derivation",
-          "region": "example_two",
-          "kind": "visual.derivationStage",
-          "must_be_visible": true,
-          "payload": {
-            "stageId": "unit-1-4-frequency-point-derivation",
-            "aspectRatio": "16:9",
-            "releaseState": "released",
-            "activeRevealStepId": "substitution",
-            "title": "从 G0(j2) 到 Bode 读数和 Nyquist 点",
-            "formulas": [
-              {
-                "id": "complex-value",
-                "latex": "G_0(j2)=1/(-4+j8)",
-                "region": {
-                  "x": 0.08,
-                  "y": 0.12,
-                  "width": 0.34,
-                  "height": 0.16
+                  "id": "step-proc",
+                  "title": "时域：转向阶跃过程",
+                  "badge": "看一次响应",
+                  "tag": "超调·调节时间",
+                  "tone": "accent",
+                  "focusBeats": [
+                    0,
+                    2
+                  ],
+                  "inputPath": "M 46 184 L 94 184 L 94 98 L 368 98",
+                  "respPath": "M 94 184 C 130 176, 166 76, 220 84 C 272 92, 310 104, 368 98"
                 },
-                "blocks": [
-                  {
-                    "id": "substitution-block",
-                    "latex": "G_0(j2)=1/(-4+j8)",
-                    "colorRole": "known"
-                  }
-                ]
-              },
-              {
-                "id": "magnitude-value",
-                "latex": "|G_0(j2)|=1/\\sqrt{80}\\approx0.1118",
-                "region": {
-                  "x": 0.08,
-                  "y": 0.38,
-                  "width": 0.38,
-                  "height": 0.16
+                {
+                  "id": "low-freq",
+                  "title": "低频慢节律输入",
+                  "badge": "幅值比 ≈ 1",
+                  "tag": "忠实跟随",
+                  "tone": "stable",
+                  "focusBeats": [
+                    0,
+                    2
+                  ],
+                  "inputPath": "M 56 134 Q 134 74, 212 134 T 368 134",
+                  "respPath": "M 56 134 Q 144 78, 224 134 T 372 134"
                 },
-                "blocks": [
-                  {
-                    "id": "magnitude-block",
-                    "latex": "|G_0(j2)|=1/\\sqrt{80}\\approx0.1118",
-                    "colorRole": "transform"
-                  }
-                ]
-              },
-              {
-                "id": "bode-value",
-                "latex": "20\\log_{10}|G_0(j2)|\\approx-19.031\\,\\mathrm{dB}",
-                "region": {
-                  "x": 0.54,
-                  "y": 0.22,
-                  "width": 0.4,
-                  "height": 0.16
+                {
+                  "id": "high-freq",
+                  "title": "高频快指令 / 抖动",
+                  "badge": "幅值大幅衰减",
+                  "tag": "低通抑振",
+                  "tone": "amber",
+                  "focusBeats": [
+                    1,
+                    2
+                  ],
+                  "inputPath": "M 56 134 Q 76 76, 96 134 T 136 134 T 176 134 T 216 134 T 256 134 T 296 134 T 336 134",
+                  "respPath": "M 56 134 Q 82 122, 108 134 T 160 134 T 212 134 T 264 134 T 316 134 T 368 134"
                 },
-                "blocks": [
-                  {
-                    "id": "db-block",
-                    "latex": "20\\log_{10}|G_0(j2)|\\approx-19.031\\,\\mathrm{dB}",
-                    "colorRole": "result"
-                  }
-                ]
-              },
-              {
-                "id": "phase-value",
-                "latex": "\\angle G_0(j2)\\approx-116.565^\\circ",
-                "region": {
-                  "x": 0.54,
-                  "y": 0.5,
-                  "width": 0.34,
-                  "height": 0.16
-                },
-                "blocks": [
-                  {
-                    "id": "phase-block",
-                    "latex": "\\angle G_0(j2)\\approx-116.565^\\circ",
-                    "colorRole": "result"
-                  }
-                ]
-              }
-            ],
-            "textBlocks": [
-              {
-                "id": "quadrant-result",
-                "text": "幅值与相位合成的复数点位于第三象限。",
-                "region": {
-                  "x": 0.3,
-                  "y": 0.76,
-                  "width": 0.4,
-                  "height": 0.12
+                {
+                  "id": "dual-view",
+                  "title": "同一套系统的双面镜",
+                  "badge": "Bode ↔ Nyquist",
+                  "tag": "先标通道",
+                  "tone": "violet",
+                  "focusBeats": [
+                    1,
+                    2
+                  ],
+                  "formula": "G(jω) = |G(jω)| ∠φ(ω)",
+                  "caption": "频率响应把不同节奏的通过能力画成一张全景滤镜图"
                 }
-              }
-            ],
-            "revealSteps": [
-              {
-                "id": "substitution",
-                "targetIds": [
-                  "substitution-block"
-                ]
-              },
-              {
-                "id": "magnitude",
-                "targetIds": [
-                  "magnitude-block"
-                ]
-              },
-              {
-                "id": "bode-reading",
-                "targetIds": [
-                  "db-block",
-                  "phase-block"
-                ]
-              },
-              {
-                "id": "nyquist-location",
-                "targetIds": [
-                  "quadrant-result"
-                ]
-              }
-            ],
-            "connectors": [
-              {
-                "id": "complex-to-magnitude",
-                "kind": "arrow",
-                "from": "substitution-block",
-                "to": "magnitude-block",
-                "fromAnchor": "S",
-                "toAnchor": "N",
-                "revealStepIds": [
-                  "magnitude"
-                ]
-              },
-              {
-                "id": "magnitude-to-db",
-                "kind": "arrow",
-                "from": "magnitude-block",
-                "to": "db-block",
-                "fromAnchor": "E",
-                "toAnchor": "W",
-                "revealStepIds": [
-                  "bode-reading"
-                ]
-              },
-              {
-                "id": "phase-to-quadrant",
-                "kind": "therefore",
-                "from": "phase-block",
-                "to": "quadrant-result",
-                "fromAnchor": "S",
-                "toAnchor": "N",
-                "revealStepIds": [
-                  "nyquist-location"
-                ]
-              }
-            ],
-            "cognitiveLoad": {
-              "maxNewFormulaBlocksPerStep": 2,
-              "maxSimultaneousColorRoles": 2,
-              "longFormulaSplitStrategy": "semantic_terms",
-              "teachingLoadException": "worked-example"
-            },
-            "teacherControls": {
-              "enabled": [
-                "next",
-                "previous",
-                "jump",
-                "highlight",
-                "answerReveal",
-                "reset"
               ]
             }
           }
         },
         {
-          "id": "example-two-check",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "title": "双图互译数值定位",
-            "responseContractId": "parameter.set"
-          }
-        }
-      ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "两道题面始终可见；求解内容按例题一到例题二的单一顺序显影，查看显影不计作掌握证据。"
-        },
-        "example-one-problem": {
-          "type": "plain_text",
-          "body": "已知 T_e(s)=0.64/(s²+0.88s+0.64)。单位阶跃超调约 12.63%，5% 调节时间约 6.62 s；ω=0.2 rad/s 时输出幅值比约 1.024、相位 -16.35°；ω=4 rad/s 时输出幅值比约 0.0406、相位 -167.09°。判断哪个频率更容易被系统跟随，并说明三组数据的表征归属。"
-        },
-        "example-one-reveal": {
-          "type": "reveal_list",
-          "items": [
-            "时域证据：超调量和调节时间描述一次输入后的全过程。",
-            "低频证据：ω=0.2 rad/s 时幅值接近 1、相位滞后较小，慢节律基本通过。",
-            "高频证据：ω=4 rad/s 时输出幅值仅为输入约 4.06%，且相位接近反相。",
-            "结构联系：同一对共轭闭环极点同时影响阶跃超调和自然频率附近的幅相变化，单个频点不能独立确定超调量。"
-          ]
-        },
-        "example-two-problem": {
-          "type": "plain_text",
-          "body": "对 G0(s)=1/[s(s+4)]，计算 ω=2 rad/s 时的幅值、dB、相位，并在 Nyquist 图中定位对应点。"
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "example-one-problem",
-        "example-one-check",
-        "example-one-reveal",
-        "example-two-problem",
-        "example-two-derivation",
-        "example-two-check"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "worked_example_reveal",
-        "student_task": "先完成判断与数值定位，再按教师控制查看有序解答链。",
-        "step_reveal_policy": {
-          "problem_statement_always_visible": true,
-          "sequence": [
-            "example-one-reveal",
-            "example-two-derivation"
-          ],
-          "student_browse_requires_open_browse": true,
-          "teacher_reveal_unrestricted": true
-        },
-        "activity_cards": [
-          {
-            "id": "easier-frequency",
-            "title": "更容易被跟随的频率",
-            "prompt": "根据幅值比与相位，选择更容易被 T_e(s) 跟随的输入频率。",
-            "response_kind": "choice.single",
-            "options": [
-              "0.2 rad/s",
-              "4 rad/s"
-            ],
-            "reference_answer": "0.2 rad/s",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          },
-          {
-            "id": "point-location",
-            "title": "ω=2 rad/s 的幅相与象限",
-            "prompt": "提交 G0(j2) 的幅值 dB、相位和 Nyquist 象限。",
-            "response_kind": "parameter.set",
-            "reference_answer": "-19.031 dB；-116.565°；第三象限",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": true,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "after_open_browse",
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "submittedCards",
-          "revealProgress"
-        ],
-        "result_policy": "submission_only_not_reveal"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "submission_rate",
-          "response_summary"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "完成标准二阶多域解释和G0在ω等于2处的双图互译。",
-        "allowed_scope": [
-          "解释已显影步骤",
-          "提交后检查公式链和对象"
-        ],
-        "forbidden_scope": [
-          "隐藏题面",
-          "代替学生选择或计算",
-          "直接生成提交内容"
-        ]
-      },
-      "acceptance_checks": [
-        "两道例题题面始终可见",
-        "解答按单一顺序显影",
-        "例题一与例题二分别提交"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-09"
-      }
-    },
-    "step-10": {
-      "title": "船舶航向闭环的三域证据",
-      "layout": {
-        "template": "dual_compute_structured_workspace",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "compute",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "closing",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "page-intro",
-          "region": "intro",
+          "id": "intro-1-4-hook",
+          "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
+          "title": "核心追问",
           "payload": {
-            "block_key": "page-intro",
-            "title": "船舶航向闭环的三域证据"
-          }
-        },
-        {
-          "id": "closed-loop-formula",
-          "region": "intro",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "closed-loop-formula",
-            "title": "航向闭环对象"
-          }
-        },
-        {
-          "id": "pole-step-workbench",
-          "region": "compute",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "capabilityRef": "control-linked-comparison",
-            "panel_id": "unit-1-4-ship-pole-step",
-            "spec_key": "control_linked_comparison",
-            "title": "闭环极点与阶跃过程",
-            "visiblePanelIds": [
-              "root-locus",
-              "step-response"
-            ],
-            "hidePerformanceMetricsMeta": true,
-            "responseContractId": "step-10.pole-step.parameter.set",
-            "releaseState": "released",
-            "fallbackState": "supported",
-            "request": {
-              "runtimeMode": "analysis",
-              "caseId": "unit-1-4-gain-family",
-              "plant": {
-                "numerator": [
-                  1
-                ],
-                "denominator": [
-                  1,
-                  4,
-                  0
-                ],
-                "coefficientOrder": "descending",
-                "label": "G_0(s)=1/[s(s+4)]"
-              },
-              "structures": [
-                {
-                  "kind": "gain",
-                  "enabled": true,
-                  "params": {
-                    "k": 8
-                  },
-                  "label": "K"
-                }
-              ],
-              "outputs": [
-                "step_response",
-                "root_locus",
-                "magnitude",
-                "phase",
-                "bode",
-                "nyquist"
-              ],
-              "responseType": "step",
-              "timeRange": {
-                "start": 0,
-                "end": 15,
-                "samples": 160
-              },
-              "frequencyRange": {
-                "min": 0.05,
-                "max": 20,
-                "samples": 128
-              },
-              "rootLocus": {
-                "minGain": 0,
-                "maxGain": 12,
-                "samples": 160,
-                "currentGain": 8
-              }
-            },
-            "submissionFields": [
+            "headline": "同一个自动舵系统，为什么既要沿时间轴看“过程”，又要沿频率轴看“节律”？",
+            "subtext": "转向指令是一次突变过程，而周期海浪是持续节律——**频域视角**直接回答哪些节律会穿过系统！",
+            "items": [
               {
-                "key": "gain_k",
-                "label": "固定增益 K",
-                "input": "select",
-                "options": [
-                  "8"
-                ],
-                "defaultValue": "8"
-              }
-            ],
-            "fallbackMedia": {
-              "src": "/course-runtime/lessons/1-4/media/1-4-fig-06-three-domain-reading.png",
-              "alt": "航向闭环三域联读后备图"
-            }
-          }
-        },
-        {
-          "id": "closed-loop-frequency-workbench",
-          "region": "compute",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "capabilityRef": "control-frequency-reading-workbench",
-            "panel_id": "unit-1-4-ship-closed-loop-frequency",
-            "spec_key": "control_frequency_reading_workbench",
-            "title": "闭环指令通道 T(s) 的慢频与快频响应",
-            "visiblePanelIds": [
-              "bode"
-            ],
-            "responseContractId": "step-10.closed-loop-frequency.parameter.set",
-            "releaseState": "released",
-            "fallbackState": "supported",
-            "focusFrequencyField": "focus_frequency_rad_s",
-            "sharedFrequencyAnchors": [
-              {
-                "id": "slow_command",
-                "frequencyRadPerSec": 0.3,
-                "role": "slow_command_tracking"
+                "id": "q1",
+                "title": "时域追问",
+                "text": "转向指令发出后，船会不会冲过头、几秒后稳住？"
               },
               {
-                "id": "fast_command",
-                "frequencyRadPerSec": 3,
-                "role": "fast_command_attenuation"
-              }
-            ],
-            "request": {
-              "runtimeMode": "analysis",
-              "caseId": "unit-1-4-closed-loop-frequency",
-              "plant": {
-                "numerator": [
-                  8
-                ],
-                "denominator": [
-                  1,
-                  4,
-                  8
-                ],
-                "coefficientOrder": "descending",
-                "label": "T(s)=8/(s^2+4s+8)"
+                "id": "q2",
+                "title": "频域追问",
+                "text": "持续周期海浪拍打船身，哪些频率被放大、哪些频率被削弱？"
               },
-              "structures": [
-                {
-                  "kind": "gain",
-                  "enabled": true,
-                  "params": {
-                    "k": 1
-                  },
-                  "label": "固定闭环对象"
-                }
-              ],
-              "outputs": [
-                "step_response",
-                "root_locus",
-                "magnitude",
-                "phase",
-                "bode",
-                "nyquist"
-              ],
-              "responseType": "step",
-              "timeRange": {
-                "start": 0,
-                "end": 8,
-                "samples": 160
-              },
-              "frequencyRange": {
-                "min": 0.05,
-                "max": 30,
-                "samples": 160
-              },
-              "rootLocus": {
-                "minGain": 0,
-                "maxGain": 1,
-                "samples": 80,
-                "currentGain": 0
-              }
-            },
-            "submissionFields": [
               {
-                "key": "focus_frequency_rad_s",
-                "label": "共享频率锚点",
-                "input": "select",
-                "options": [
-                  "0.3",
-                  "3"
-                ],
-                "defaultValue": "0.3"
+                "id": "q3",
+                "title": "先标通道",
+                "text": "同一艘船有指令通道 $T_r(s)$、扰动通道 $T_d(s)$ 与环路 $L(s)$，读图前必先标明对象！"
               }
-            ],
-            "fallbackMedia": {
-              "src": "/course-runtime/lessons/1-4/media/1-4-fig-06-three-domain-reading.png",
-              "alt": "航向闭环三域联读后备图"
-            }
-          }
-        },
-        {
-          "id": "evidence-workspace",
-          "region": "activity",
-          "kind": "activity.workspace",
-          "must_be_visible": true,
-          "payload": {
-            "title": "极点—阶跃—慢指令—快指令四格记录",
-            "responseContractId": "table.builder"
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "极点、阶跃和闭环指令频率响应都围绕同一个 T(s)，用于形成有对象标签的三域判断。"
-        },
-        "closed-loop-formula": {
-          "type": "formula",
-          "formula": "T(s)=8/(s^2+4s+8)",
-          "body": "三张图统一使用闭环指令传递对象；极点、读数与判断由学生观察后提交。"
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "closed-loop-formula",
-        "pole-step-workbench",
-        "closed-loop-frequency-workbench",
-        "evidence-workspace"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "table_builder",
-        "submit_fields": [
-          "gain_k",
-          "focus_frequency_rad_s",
-          "poles",
-          "step",
-          "slow",
-          "fast",
-          "chain"
-        ],
-        "student_task": "填写极点结构、阶跃过程、慢指令响应、快指令响应，并写出一条相互支撑的判断链。",
-        "activity_cards": [
-          {
-            "id": "four-cell-evidence",
-            "title": "航向闭环四格证据链",
-            "prompt": "填写四格观察并写出一条多域证据相互支撑的判断。",
-            "response_kind": "table.builder",
-            "fields": [
-              {
-                "key": "poles",
-                "label": "极点结构"
-              },
-              {
-                "key": "step",
-                "label": "阶跃过程"
-              },
-              {
-                "key": "slow",
-                "label": "慢指令响应"
-              },
-              {
-                "key": "fast",
-                "label": "快指令响应"
-              },
-              {
-                "key": "chain",
-                "label": "证据链判断"
-              }
-            ],
-            "reference_answer": "-2±j2；约 4.321% 超调并收敛；0.3 rad/s 近似等幅且相位滞后小；3 rad/s 幅值降至约 0.664 且相位滞后约 94.76°。",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "workspaceSubmission"
-        ],
-        "result_policy": "explicit_workspace_submission_only"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "submission_rate",
-          "response_summary"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "用闭环T的极点、阶跃、慢指令和快指令证据形成判断链。",
-        "allowed_scope": [
-          "仅在提交后检查通道名称",
-          "仅在提交后检查因果链完整性",
-          "指出缺失证据"
-        ],
-        "forbidden_scope": [
-          "提交前生成四格答案",
-          "代替学生作答",
-          "把环路L或扰动Td混入闭环T证据"
-        ]
-      },
-      "acceptance_checks": [
-        "闭环T对象标签常显",
-        "focusFrequencyField与共享快慢锚点一致",
-        "快慢频点精确读数仅在确认提交或教师揭示后显著显示",
-        "AI仅在提交后检查通道和因果链",
-        "四格记录独立提交"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-10"
-      }
-    },
-    "step-11": {
-      "title": "通道、双图与多域联读后测",
-      "layout": {
-        "template": "post_quiz_with_intro",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "feedback",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
+      "content_blocks": {},
+      "beats": [
         {
-          "id": "page-intro",
-          "region": "intro",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "通道、双图与多域联读后测"
-          }
+          "id": "b1",
+          "label": "过程节律并存",
+          "cue": "看左图：自动舵同时面对两种任务——快速跟上转向指令，又不能跟着高频海浪乱晃。"
         },
         {
-          "id": "postcheck",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "title": "三项目标检验",
-            "responseContractId": "choice.single"
-          }
+          "id": "b2",
+          "label": "双视角追问",
+          "cue": "光看一次阶跃响应很难看清不同频率海浪的穿透率，所以我们要打开频域之眼！"
         },
         {
-          "id": "scoring-note",
-          "region": "feedback",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "scoring-note",
-            "title": "作答提醒"
-          }
+          "id": "b3",
+          "label": "树立通道意识",
+          "cue": "记住本课第一条铁律：任何频域图，未标明输入输出通道就绝不下结论。"
         }
       ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "三道题分别检查闭环带宽对象、双图同源关系和扰动通道判断。"
-        },
-        "scoring-note": {
-          "type": "plain_text",
-          "body": "独立作答，评价口径将在全部提交或教师揭示后显示。"
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "postcheck",
-        "scoring-note"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "三题独立提交，完成本次课程目标检验。",
-        "activity_cards": [
-          {
-            "id": "bandwidth-object",
-            "title": "闭环带宽的读取对象",
-            "prompt": "闭环 -3 dB 带宽应从哪一对象读取？",
-            "response_kind": "choice.single",
-            "options": [
-              "T(jω)",
-              "L(jω)",
-              "任意 Nyquist 图",
-              "闭环极点实部"
-            ],
-            "reference_answer": "T(jω)",
-            "submit_scope": "per_card",
-            "layout_span": "one_third"
-          },
-          {
-            "id": "same-frequency-translation",
-            "title": "Bode 与 Nyquist 的同源关系",
-            "prompt": "对同一个传递函数，Bode 与 Nyquist 的每个频点可以互相翻译。",
-            "response_kind": "choice.binary",
-            "options": [
-              "正确",
-              "错误"
-            ],
-            "reference_answer": "正确",
-            "submit_scope": "per_card",
-            "layout_span": "one_third"
-          },
-          {
-            "id": "disturbance-missing-information",
-            "title": "阵风抑制判断缺少的信息",
-            "prompt": "某同学用闭环指令通道 T_r(s) 的高频衰减证明阵风扰动被抑制。指出缺少的关键信息。",
-            "response_kind": "text.short",
-            "reference_answer": "需要明确阵风注入位置并建立扰动到输出的传递函数 T_d(s)。",
-            "scoring_rubric": "同时提及扰动注入位置与扰动到输出通道为完整回答。",
-            "submit_scope": "per_card",
-            "layout_span": "one_third"
-          }
-        ],
-        "reveal_answer": "after_all_submitted_or_teacher_reveal"
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "submittedCards",
-          "objectiveAccuracy",
-          "shortAnswerSubmitted"
-        ],
-        "result_policy": "per_card_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "submission_rate",
-          "response_summary"
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用“转向指令（过程）+ 周期海浪（节律）”自然引出时域与频域的互补定位。"
         ]
       },
-      "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "检验通道区分、双图互译和多域判断目标。",
-        "allowed_scope": [
-          "提交后解释错误原因",
-          "提示短答缺失的信息类别"
-        ],
-        "forbidden_scope": [
-          "提交前给出答案",
-          "代写短答",
-          "用单一关键词自动判定掌握"
-        ]
-      },
-      "acceptance_checks": [
-        "后测不超过三题",
-        "最多一道主观题",
-        "T与Td与L对象保持区分",
-        "答案揭示与发放分离"
-      ],
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-11"
-      }
-    },
-    "step-12": {
-      "title": "先标通道、再读图、最后联读",
-      "layout": {
-        "template": "summary_figure_cards",
-        "regions": [
+      "handout_drawer": {
+        "summary": "通过船舶转向过程与海浪节律的双重任务，引出时域与频域两种互补观察视角。",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "closing",
-            "width": "full",
-            "order": 4
+            "id": "s1",
+            "title": "为什么需要两种观察视角？",
+            "bullets": [
+              "时域直接展现一次输入后的超调、上升与调节过程。",
+              "频域直接揭示系统对从慢到快全频段正弦节律的放大/衰减与相位滞后。"
+            ]
           }
         ]
       },
-      "modules": [
-        {
-          "id": "page-intro",
-          "region": "intro",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page-intro",
-            "title": "先标通道、再读图、最后联读"
-          }
-        },
-        {
-          "id": "summary-infographic",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "summary-infographic",
-            "title": "时域与频域的多表征地图"
-          }
-        },
-        {
-          "id": "takeaways",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "takeaways",
-            "title": "三条判断"
-          }
-        },
-        {
-          "id": "boundaries",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "boundaries",
-            "title": "局限、重点难点与拓展思考"
-          }
-        },
-        {
-          "id": "lesson-summary",
-          "region": "closing",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "lesson-summary",
-            "title": "课程总结与提交回看"
-          }
-        }
-      ],
-      "content_blocks": {
-        "page-intro": {
-          "type": "plain_text",
-          "body": "回顾时域与频域的对象、读图顺序和多域证据可以互相支撑的条件。"
-        },
-        "summary-infographic": {
-          "type": "media",
-          "asset": "1-4-info.png",
-          "caption": "先标明输入输出通道，再读取对应图形，最后检查多域证据是否围绕同一对象或明确的反馈关系。"
-        },
-        "takeaways": {
-          "type": "bullet_list",
-          "items": [
-            "时域看过程，频域看节律；两者描述同一输入输出关系的不同侧面。",
-            "闭环带宽属于闭环通道，环路增益穿越频率属于环路对象；先标通道，指标才有意义。",
-            "Bode 与 Nyquist 同源，多域证据只有在对象一致或联系被明确说明时才能互相支撑。"
-          ]
-        },
-        "boundaries": {
-          "type": "bullet_list",
-          "items": [
-            "局限：本次课程不使用 Nyquist 围绕数判稳，不展开 Bode 渐近线绘制，也不把标准二阶换算推广到含零点或高阶系统。",
-            "重点难点：通道区分、双图同源，以及四图联读时持续保留对象标签。",
-            "拓展思考：两套系统的阶跃响应都满足要求，但其中一套对某段周期扰动更敏感，任务规范应怎样同时表达过程指标与频段指标？"
-          ]
-        },
-        "lesson-summary": {
-          "type": "bullet_list",
-          "items": [
-            "按“先标通道、再读图、最后联读”的顺序复述本课三条判断。",
-            "已提交响应可在课堂活动记录中回看；教师可在共享教师端查看实际提交分布。",
-            "本页不新增个人画像、答案性指标或频率原始轨迹采集。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "page-intro",
-        "summary-infographic",
-        "takeaways",
-        "boundaries",
-        "lesson-summary"
-      ],
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "回看三条判断、适用边界与已提交响应。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": "not_applicable",
-        "can_submit_without_browse": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_new_submission"
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ]
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "guided",
-        "page_goal": "回顾先标通道再读图最后联读的完整判断链。",
+        "page_goal": "从船舶过程与海浪节律引出时域与频域互补视角。",
         "allowed_scope": [
-          "解释总结卡",
-          "引导口头复述",
-          "说明已提交响应的回看入口"
+          "时域与频域观察问题对比",
+          "通道意识引入"
         ],
         "forbidden_scope": [
-          "新增作答任务",
-          "代替学生复述",
-          "生成提交内容",
-          "声明未实现的学习分析"
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-01"
+      },
       "acceptance_checks": [
-        "信息图位于总结内容顶部",
-        "课程总结与提交回看口径真实",
-        "T与Td与L边界保留",
-        "本页无新增提交"
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
+      "evidence_sequence": [
+        "intro-1-4-svg",
+        "intro-1-4-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "1-4-intro-video.mp4",
+        "caption": "同一个自动舵：一次转向看时域过程，持续海浪看频域节律"
+      }
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "学习目标：标通道、读双图、联多域",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "obj-1-4-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "1-4 学习路线图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "步骤 1",
+                  "name": "标明通道",
+                  "sub": "Tr / Td / L",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "步骤 2",
+                  "name": "时域参照",
+                  "sub": "极点与阶跃",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "步骤 3",
+                  "name": "Bode 读图",
+                  "sub": "带宽 ωb 与 ωc",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "title": "步骤 4",
+                  "name": "双图互译",
+                  "sub": "Bode ↔ Nyquist",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "title": "步骤 5",
+                  "name": "多域联读",
+                  "sub": "三域证据互证",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "对象先对齐",
+                  "desc": "不混用闭环与开环通道",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "图形会互译",
+                  "desc": "幅值相位 ↔ 复平面点",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "label": "证据成闭环",
+                  "desc": "极点 · 阶跃 · 频域一致",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "核心素养：拿到任何控制图谱，先核对传递对象标签，再跨时域/频域交叉印证",
+              "beforeLabel": "只看孤立单图",
+              "afterLabel": "有标签多域联读"
+            }
+          }
+        },
+        {
+          "id": "obj-1-4-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲四项核心目标",
+          "payload": {
+            "summary": "建立跨复平面、时域与频域的严谨读图规范。",
+            "items": [
+              {
+                "id": "o1",
+                "title": "严格区分通道对象",
+                "tag": "规范",
+                "text": "分清指令通道 $T_r(s)$、扰动通道 $T_d(s)$ 与环路对象 $L(s)$。"
+              },
+              {
+                "id": "o2",
+                "title": "辨析两个关键频率",
+                "tag": "核心",
+                "text": "区分闭环 $-3\\text{ dB}$ 带宽 $\\omega_b$ 与环路增益穿越频率 $\\omega_c$。"
+              },
+              {
+                "id": "o3",
+                "title": "掌握双图同源互译",
+                "tag": "互译",
+                "text": "将同一频率点的 Bode 幅值/相位与 Nyquist 复平面坐标互相转换。"
+              },
+              {
+                "id": "o4",
+                "title": "形成多域互证判断",
+                "tag": "综合",
+                "text": "联读极点、阶跃、Bode 与 Nyquist，在对象一致前提下做出严谨工程结论。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "先标传递对象",
+          "cue": "第一步学会先贴通道标签，绝不把指令响应与阵风抑制混为一谈。"
+        },
+        {
+          "id": "b2",
+          "label": "辨带宽与穿越",
+          "cue": "搞清闭环带宽 ωb 与环路穿越频率 ωc 的定义对象差别。"
+        },
+        {
+          "id": "b3",
+          "label": "打通双图翻译",
+          "cue": "理解 Bode 与 Nyquist 装的是同一套频率响应数据 G(jω)。"
+        },
+        {
+          "id": "b4",
+          "label": "多域证据联读",
+          "cue": "最终做到把复平面、时域与频域三套证据拼成无懈可击的工程判断！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "强调“对象标签”是整个 1-4 最核心的工程思维纪律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "确立通道区分、Bode 带宽与穿越频率辨析、Bode-Nyquist 互译及多域联读四项目标。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s2",
+            "title": "三类传递对象速记",
+            "bullets": [
+              "$T_r(s)=Y/R$：指令跟踪。",
+              "$T_d(s)=Y/D$：扰动抑制。",
+              "$L(s)=C(s)G(s)H(s)$：开环环路分析。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "阐明本课关于时域与频域读图及通道规范的学习目标。",
+        "allowed_scope": [
+          "学习目标",
+          "三域对象分工"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "obj-1-4-roadmap",
+        "obj-1-4-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "建立时域响应与频域特性的同源对应与工程读图纪律"
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "课前诊断：复平面、正弦与反馈",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "pre-1-4-txt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "热身说明",
+          "payload": {
+            "text": "三道客观题只检查极点收敛直觉、正弦频率换算与单位负反馈特征方程基础。"
+          }
+        },
+        {
+          "id": "pre-1-4-panel",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前测题组",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "提交前测热身",
+          "cue": "30 秒内完成三道热身题，为进入频域正弦分析做好准备。"
+        },
+        {
+          "id": "b2",
+          "label": "确认频域前置",
+          "cue": "周期越短频率越高（f = 1/T），左半极点是讨论稳定正弦稳态响应的前提！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "强调：只有稳定系统（极点全在左半平面）才存在稳定的正弦稳态响应。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "核对左半极点收敛、周期频率倒数关系及 1+L(s) 闭环分母基础。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s3",
+            "title": "前置基石",
+            "bullets": [
+              "角频率 $\\omega = 2\\pi / T$，周期减半则频率翻倍。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成 3 道热身基础题，核对左半极点趋势、周期与频率倒数关系以及闭环分母结构。",
+        "activity_cards": [
+          {
+            "id": "pole-trend",
+            "prompt": "极点 $s = -2 \\pm 2j$ 位于左半平面，对应自然响应的总体趋势是？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "稳定收敛"
+              },
+              {
+                "value": "B",
+                "label": "等幅振荡"
+              },
+              {
+                "value": "C",
+                "label": "发散失稳"
+              },
+              {
+                "value": "D",
+                "label": "仅凭极点无法判断"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "sine-frequency",
+            "prompt": "正弦信号的周期缩短为原来的一半，其频率变为原来的多少倍？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "一半"
+              },
+              {
+                "value": "B",
+                "label": "不变"
+              },
+              {
+                "value": "C",
+                "label": "两倍"
+              },
+              {
+                "value": "D",
+                "label": "四倍"
+              }
+            ],
+            "reference_answer": "C",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "feedback-denominator",
+            "prompt": "单位负反馈闭环传递函数的分母来自 $1 + L(s)$。",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "正确"
+              },
+              {
+                "value": "B",
+                "label": "错误"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检验进入频域视角前的复平面与正弦频率基础。",
+        "allowed_scope": [
+          "极点收敛性",
+          "频率与周期关系",
+          "单位负反馈分母"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "pre-1-4-txt",
+        "pre-1-4-panel"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "核对复平面坐标、正弦频率响应与负反馈结构基础"
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "观察域分工与“先标通道”铁律",
+      "boppps_stage": "P2",
+      "stage_layout": "dual-compare-stage",
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "domain-channel-compare",
+          "region": "stage",
+          "kind": "content.compare",
+          "must_be_visible": true,
+          "title": "两大观察视角与三类传递通道",
+          "payload": {
+            "left": {
+              "title": "三大观察域（看什么证据）",
+              "badge": "同一系统三侧面",
+              "summary": "复平面、时域与频域分别回答不同维度的工程问题。",
+              "points": [
+                "复平面（极点）：看模态收敛/发散与振荡固有倾向",
+                "时域（时间 $t$）：看一次阶跃后的超调 $M_p$、上升与调节时间 $t_s$",
+                "频域（频率 $\\omega$）：看从低频到高频的幅值放大比与相位滞后"
+              ],
+              "metric": "互补而不替代：过程看时域，节律看频域"
+            },
+            "right": {
+              "title": "三类传递通道（谁进谁出）",
+              "badge": "读图前必标对象",
+              "summary": "同一个闭环系统内部，输入输出端口不同，传递函数完全不同！",
+              "points": [
+                "指令通道 $T_r(s) = Y(s)/R(s)$：决定能否跟稳转向指令",
+                "扰动通道 $T_d(s) = Y(s)/D(s)$：决定能否顶住周期海浪与阵风",
+                "开环环路 $L(s) = C(s)G(s)H(s)$：决定稳定裕度 $\\gamma, G_m$ 与穿越频率 $\\omega_c$"
+              ],
+              "metric": "未标通道的“系统 Bode 图”不能下工程结论"
+            },
+            "verdict": "工程铁律：**先写清 $Y/R$、$Y/D$ 还是 $L(s)$，再去读 Bode 或 Nyquist 图上的任何数字！**"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "三域分工明确",
+          "cue": "左侧总结三域分工：极点定固有模态，时域看过程，频域看各频率通过率。"
+        },
+        {
+          "id": "b2",
+          "label": "标明三类通道",
+          "cue": "右侧是新手最易踩坑处：看抗风能力必须看 Td(s)=Y/D，不能拿指令通道 Tr(s) 硬套！"
+        },
+        {
+          "id": "b3",
+          "label": "牢记通道铁律",
+          "cue": "读频域图第一步永远是“先贴传递对象标签”！请在伴随栏完成扰动通道判断。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "强调工程中经常有人把闭环指令带宽直接当成抗风能力，忽略了扰动注入点位置。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "明确复平面/时域/频域的证据分工，以及 Tr(s)、Td(s)、L(s) 三类通道标签规范。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s4",
+            "title": "三类通道对照",
+            "bullets": [
+              "$T_r(s)$：指令跟随与带宽。",
+              "$T_d(s)$：抗阵风与海浪扰动。",
+              "$L(s)$：画环路 Bode/Nyquist 判稳定裕度。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "对比时域/频域观察对象及三类传递通道，并完成伴随栏阵风扰动通道判断。",
+        "activity_cards": [
+          {
+            "id": "disturbance-channel",
+            "prompt": "要定量判断船舶对侧向阵风扰动的抑制能力，应优先建立并读取哪一个传递对象？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "指令通道 $T_r(s) = Y(s)/R(s)$"
+              },
+              {
+                "value": "B",
+                "label": "扰动通道 $T_d(s) = Y(s)/D(s)$"
+              },
+              {
+                "value": "C",
+                "label": "未标注端口的任意曲线"
+              }
+            ],
+            "reference_answer": "B",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "建立三域观察分工与“先标输入输出通道再读频域图”的规范。",
+        "allowed_scope": [
+          "三域分工",
+          "指令/扰动/环路通道区分"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 dual-compare-stage 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "domain-channel-compare"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "时域基准：固定同一船舶对象",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "ref-lab-1-4",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "同一对象闭环极点与时域阶跃参照实验",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "root_locus_lab",
+            "title": "锁定对象 G₀(s) = 1/[s(s+4)] 的时域基准",
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              4,
+              0
+            ],
+            "gainRange": [
+              0.5,
+              12,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 15,
+            "initialParams": {
+              "gain": 4.0
+            },
+            "allowSubmit": true,
+            "submitLabel": "记录当前时域参照状态"
+          }
+        },
+        {
+          "id": "ref-guide-1-4",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "建立对照基线",
+          "payload": {
+            "mission": "滑动增益 $K$（如 $K=1, 4, 8$），记住当前闭环极点与 $\\pm 5\\%$ 阶跃指标，下步立即看它的频域化身！",
+            "items": [
+              {
+                "id": "p1",
+                "title": "K = 4 临界基准",
+                "text": "极点重于 $-2$，无超调、$\\pm 5\\%$ 调节时间约 $2.37\\,\\text{s}$，作为参照锚点。"
+              },
+              {
+                "id": "p2",
+                "title": "K = 8 轻微超调",
+                "text": "极点 $-2\\pm 2j$，超调约 $4.32\\%$、$t_s(5\\%)\\approx 1.04\\,\\text{s}$，供后文频域联读！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "K=4 基准态",
+          "plotState": {
+            "gain": 4.0
+          },
+          "cue": "先锁定临界阻尼 K=4 作为我们的共同实验对象（ts(5%)≈2.37 s）。"
+        },
+        {
+          "id": "b2",
+          "label": "K=8 对照态",
+          "plotState": {
+            "gain": 8.0
+          },
+          "cue": "调到 K=8：记下极点 -2±2j、超调约 4.32% 与 ts(5%)≈1.04 s，接下来我们用频域镜头再拍同一条船！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "保持同一对象贯穿时域与频域，让学生体会“变的是镜头，不变的是系统本身”。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在进入频域前以 G0(s)=1/[s(s+4)] 的闭环极点与阶跃曲线建立共同参照基准。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s5",
+            "title": "共同实验对象",
+            "body": "$G_0(s)=\\frac{1}{s(s+4)}$，闭环指令传递函数 $T_K(s)=\\frac{K}{s^2+4s+K}$。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "interactive_figure_submit",
+        "student_task": "进入频域前，先在同一对象 G0(s)=1/[s(s+4)] 上滑动 K，确认闭环极点与阶跃响应的时域参照。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "在共同控制对象上锚定时域极点与阶跃响应基准。",
+        "allowed_scope": [
+          "G0(s)=1/[s(s+4)] 闭环基准"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "ref-lab-1-4",
+        "ref-guide-1-4"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "锚定对象 $G_0(s)=1/[s(s+4)]$，对比不同增益的时域表现"
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "正弦稳态与 Bode 关键频率",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "bode-freq-theater",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "正弦稳态定理与两大核心频率指标辨析",
+          "payload": {
+            "insight": "对稳定线性定常系统输入正弦波，稳态输出仍是同频正弦波，只改幅度 $|G(j\\omega)|$ 与相位 $\\angle G(j\\omega)$！",
+            "formulaLines": [
+              {
+                "id": "bf-1",
+                "label": "① 正弦稳态映射（频率响应的物理来源）",
+                "note": "频率 ω 保持不变，输出幅值乘 |T(jω)|，相位平移 ∠T(jω)",
+                "tokens": [
+                  {
+                    "id": "a1",
+                    "latex": "r(t) = A\\sin(\\omega t)",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "a2",
+                    "latex": "\\xrightarrow{\\;\\text{稳定 LTI}\\;}",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "a3",
+                    "latex": "y_{ss}(t) = A|T(j\\omega)|\\sin(\\omega t + \\angle T(j\\omega))",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "bf-2",
+                "label": "② Bode 图对数幅值（分贝 dB）换算",
+                "note": "幅值比 1 → 0 dB；幅值比 1/√2 ≈ 0.707 → −3 dB",
+                "tokens": [
+                  {
+                    "id": "a4",
+                    "latex": "L(\\omega) = 20\\lg |G(j\\omega)|\\;(\\text{dB})",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "bf-3",
+                "label": "③ 闭环 −3 dB 带宽 ωb（属于闭环通道 T）",
+                "note": "闭环幅值降到直流增益 0.707 倍时的频率，衡量闭环能跟住多快的指令",
+                "tokens": [
+                  {
+                    "id": "a5",
+                    "latex": "|T(j\\omega_b)| = \\frac{|T(j0)|}{\\sqrt{2}}",
+                    "colorRole": "target",
+                    "emphasis": "highlight"
+                  },
+                  {
+                    "id": "a6",
+                    "latex": "\\;(-3\\text{ dB 下降点})",
+                    "colorRole": "known"
+                  }
+                ]
+              },
+              {
+                "id": "bf-4",
+                "label": "④ 环路增益穿越频率 ωc（属于开环环路 L）",
+                "note": "开环幅频穿过 0 dB（幅值=1）的频率，用于读取相角裕度 γ！",
+                "tokens": [
+                  {
+                    "id": "a7",
+                    "latex": "|L(j\\omega_c)| = 1\\;(0\\text{ dB})",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  },
+                  {
+                    "id": "a8",
+                    "latex": "\\neq \\text{闭环 } \\omega_b",
+                    "colorRole": "cancel"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "正弦稳态映射",
+          "formulaLineIds": [
+            "bf-1"
+          ],
+          "formulaActiveLineId": "bf-1",
+          "cue": "稳定系统像一个节律调音台：进去什么频率，稳态出来还是同频率，只变大小和相位！"
+        },
+        {
+          "id": "b2",
+          "label": "分贝对数压缩",
+          "formulaLineIds": [
+            "bf-1",
+            "bf-2"
+          ],
+          "formulaActiveLineId": "bf-2",
+          "cue": "Bode 图用 20lg|G| 把跨几个数量级的倍率压缩到一张整齐坐标纸上。"
+        },
+        {
+          "id": "b3",
+          "label": "闭环带宽 ωb",
+          "formulaLineIds": [
+            "bf-1",
+            "bf-2",
+            "bf-3"
+          ],
+          "formulaActiveLineId": "bf-3",
+          "cue": "闭环带宽 ωb 看的是 T(jω) 的 -3dB 点，反映系统能忠实跟随的最高指令频率。"
+        },
+        {
+          "id": "b4",
+          "label": "辨穿越频率",
+          "formulaLineIds": [
+            "bf-1",
+            "bf-2",
+            "bf-3",
+            "bf-4"
+          ],
+          "formulaActiveLineId": "bf-4",
+          "cue": "穿越频率 ωc 看的是开环 L(jω) 过 0dB 的位置——两个频率相关但定义对象绝不同！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "引导学生完成伴随栏 bandwidth-crossover-relation 判断。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "推导正弦稳态频率响应公式，严格辨析闭环带宽 ωb（属于 T）与环路穿越频率 ωc（属于 L）。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s6",
+            "title": "高频易错提醒",
+            "bullets": [
+              "$|T(j\\omega_b)|=|T(j0)|/\\sqrt{2}$ → 闭环指标。",
+              "$|L(j\\omega_c)|=1$ → 环路指标。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "理解正弦稳态频域映射公式，分清闭环带宽 ωb 与环路穿越频率 ωc 的定义差别并作答。",
+        "activity_cards": [
+          {
+            "id": "bandwidth-crossover-relation",
+            "prompt": "“闭环 $-3\\text{ dB}$ 带宽 $\\omega_b$”与“开环环路增益穿越频率 $\\omega_c$”的定义完全相同。",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "正确"
+              },
+              {
+                "value": "B",
+                "label": "错误（两者分属闭环 $T(j\\omega)$ 与环路 $L(j\\omega)$，定义对象不同）"
+              }
+            ],
+            "reference_answer": "B",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "建立正弦稳态频率响应概念并区分 ωb 与 ωc 的所属对象。",
+        "allowed_scope": [
+          "正弦稳态公式",
+          "分贝换算",
+          "ωb 与 ωc 区分"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "bode-freq-theater"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "厘清闭环带宽 $\\omega_b$ 与开环截止频率 $\\omega_c$ 的本质区别"
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "同源双图实验：Bode 与 Nyquist",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "bode-nyquist-1-4-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "Bode ↔ Nyquist 同源频域与阶跃实时实验室",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "title": "L(s)=K/[s(s+4)] 的 Bode 幅相图与 Nyquist 同源联动",
+            "showNyquist": true,
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              4,
+              0
+            ],
+            "gainRange": [
+              1,
+              10,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 15,
+            "initialParams": {
+              "gain": 8.0
+            }
+          }
+        },
+        {
+          "id": "bode-nyquist-1-4-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "双图同源互译法则",
+          "payload": {
+            "mission": "切换左上角 **Bode / Nyquist** 并调节开环增益 $K \\in [1, 10]$（对比 $K=1, 4, 8$），观察同一环路 $L(j\\omega)=K/[j\\omega(j\\omega+4)]$ 的两种画法！",
+            "items": [
+              {
+                "id": "bn1",
+                "title": "Bode（对数频率轴幅相两图）",
+                "text": "横轴是频率 $\\omega$，把对数幅值 $20\\lg|L(j\\omega)|$ 与相角 $\\angle L(j\\omega)$ 拆成上下两图；增大 $K$ 只整条抬高幅频而不改相频！"
+              },
+              {
+                "id": "bn2",
+                "title": "Nyquist（复平面合一张）",
+                "text": "把 $\\omega$ 作为轨迹参数，直接画进第三象限复平面坐标 $(\\text{Re}\\,L, \\text{Im}\\,L)$；增大 $K$ 使轨迹等比例外扩！"
+              },
+              {
+                "id": "bn3",
+                "title": "K=1/4/8 穿越与裕度联动",
+                "text": "$K=1\\to 4\\to 8$ 时穿越频率 $\\omega_c$ 由 $0.25\\to 0.97\\to 1.82\\,\\text{rad/s}$，相位裕度 $\\gamma$ 由 $86.43^\\circ\\to 76.35^\\circ\\to 65.53^\\circ$ 同步收缩！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "K=1 宽松裕度",
+          "plotState": {
+            "gain": 1.0
+          },
+          "cue": "K=1 时穿越频率仅 ωc ≈ 0.25 rad/s、相位裕度高达 86.43°，Nyquist 正频率轨迹贴近虚轴且远离 (-1, j0)。"
+        },
+        {
+          "id": "b2",
+          "label": "K=4 临界基准",
+          "plotState": {
+            "gain": 4.0
+          },
+          "cue": "K 升至 4：环路 ωc ≈ 0.97 rad/s、相位裕度 76.35°，右侧闭环阶跃恰好临界无超调！"
+        },
+        {
+          "id": "b3",
+          "label": "K=8 同源互译",
+          "plotState": {
+            "gain": 8.0
+          },
+          "cue": "K=8 时 ωc ≈ 1.82 rad/s、相位裕度 65.53°，切换左上角 Bode / Nyquist 核对同一组 G(jω) 数据（闭环微超调 4.32%）！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场点击 Bode / Nyquist 按钮演示同源双图切换，让学生直观看懂“拆开画 vs 合起来画”。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "掌握 Bode 幅相图与 Nyquist 极坐标图的同源复数关系 G(jω)=|G|e^(jφ)=Re+jIm。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s7",
+            "title": "同源互译公式",
+            "body": "$G(j\\omega) = |G(j\\omega)| e^{j\\angle G(j\\omega)} = \\text{Re}\\,G(j\\omega) + j\\,\\text{Im}\\,G(j\\omega)$。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "点击左侧 Bode / Nyquist 切换按钮并滑动增益 K，观察同一套频率响应如何在双图中同步变形。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "在实时频域实验中掌握 Bode 与 Nyquist 的同源互译关系。",
+        "allowed_scope": [
+          "Bode 与 Nyquist 同源关系",
+          "(-1, j0) 与 0dB/-180° 对应"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "bode-nyquist-1-4-lab",
+        "bode-nyquist-1-4-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "同一频率特性：Bode 图拆开看，Nyquist 图合起来看"
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "四图联读规范：哪些证据可以直接互证？",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "four-views-pipeline",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "闭环时域与环路频域四图分工图",
+          "payload": {
+            "diagramRef": "1-4-four-views",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r-cl",
+                  "header": "① 闭环对象家族：直接刻画系统最终对外表现",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "闭环特征方程",
+                      "sub": "1 + L(s) = 0"
+                    },
+                    {
+                      "label": "闭环极点分布",
+                      "sub": "振荡模态与衰减"
+                    },
+                    {
+                      "label": "闭环阶跃响应",
+                      "sub": "超调 Mp 与 ts",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "r-ol",
+                  "header": "② 开环环路家族 L(s)=K G₀(s)：诊断反馈余量",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "环路对象 L(jω)",
+                      "sub": "逐频响应"
+                    },
+                    {
+                      "label": "环路 Bode 图",
+                      "sub": "ωc 与相角裕度 γ"
+                    },
+                    {
+                      "label": "环路 Nyquist 图",
+                      "sub": "距 (-1,j0) 距离",
+                      "tone": "violet"
+                    }
+                  ]
+                },
+                {
+                  "id": "r-bridge",
+                  "header": "③ 桥梁纽带：两大家族经由反馈方程 1 + L(s) = 0 紧密联结",
+                  "tone": "stable",
+                  "nodes": [],
+                  "formula": "T(s) = L(s) / [1 + L(s)]",
+                  "badgeTitle": "联读原则",
+                  "badgeValue": "标清对象再互证"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "four-views-bullets",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "四图联读三大守则",
+          "payload": {
+            "summary": "四张图随 $K$ 同步变动，但千万不要混淆“闭环图”与“环路图”！",
+            "items": [
+              {
+                "id": "f1",
+                "title": "同属闭环直接互证",
+                "tag": "闭环",
+                "text": "闭环极点与闭环阶跃共享同一分母，左移收快、虚部抬高超调增。"
+              },
+              {
+                "id": "f2",
+                "title": "环路幅值 ≠ 输出幅值",
+                "tag": "边界",
+                "text": "环路 Bode 测的是开环增益 $L(j\\omega)$，不能直接当成闭环指令输出大小！"
+              },
+              {
+                "id": "f3",
+                "title": "通过 1+L(s)=0 跨域联结",
+                "tag": "桥梁",
+                "text": "环路轨迹逼近 $(-1, j0)$ 即提示该频段闭环响应可能显著放大；结合完整轨迹、闭环极点与阶跃响应可共同判断稳定性与振荡程度！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "闭环家族直证",
+          "cue": "第一行：闭环极点与闭环阶跃同属闭环对象，彼此最直接互证。"
+        },
+        {
+          "id": "b2",
+          "label": "环路家族守界",
+          "cue": "第二行：环路 Bode 和 Nyquist 画的是 L(jω)，切忌把开环幅值当闭环输出！"
+        },
+        {
+          "id": "b3",
+          "label": "反馈桥梁联通",
+          "cue": "第三行：T = L/(1+L) 把开环频域余量与闭环时域震荡紧紧锁在一起！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "引导学生完成伴随栏 direct-cross-check 选择题。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "建立闭环时域（极点/阶跃）与环路频域（Bode/Nyquist）四图联读的对象边界与桥梁公式。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s8",
+            "title": "四图对象速查表",
+            "bullets": [
+              "闭环极点 + 闭环阶跃 → 闭环对象。",
+              "环路 Bode + 环路 Nyquist → 环路对象 L(jω)。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "读懂四张图各自归属的传递对象，并在伴随栏选出可以直接互证的证据组合。",
+        "activity_cards": [
+          {
+            "id": "direct-cross-check",
+            "prompt": "以下哪一组图形证据因为对应同一闭环对象而可以最直接地互相印证？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "闭环极点分布 — 闭环阶跃响应"
+              },
+              {
+                "value": "B",
+                "label": "闭环阶跃响应 — 未标通道的任意 Bode 图"
+              },
+              {
+                "value": "C",
+                "label": "Nyquist 单个孤立频点 — 精确闭环超调量"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "厘清四图联读中闭环对象与环路对象的分工和互证条件。",
+        "allowed_scope": [
+          "四图对象分工",
+          "跨图互证边界"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "four-views-pipeline",
+        "four-views-bullets"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "例题精讲：多域判读与双图互译",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "example-1-4-theater",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "例题：计算 $G_0(s)=\\frac{1}{s(s+4)}$ 在 $\\omega = 2\\text{ rad/s}$ 处的双图坐标",
+          "payload": {
+            "insight": "同一频点：Bode 报出 (−19.03 dB, −116.6°)，Nyquist 直接落点于第三象限！",
+            "formulaLines": [
+              {
+                "id": "e1",
+                "label": "① 令 s = jω = j2 代入传递函数",
+                "note": "分别写出两项因子的模长与相角",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "G_0(j2) = \\frac{1}{j2\\,(4 + j2)}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2",
+                    "latex": "= \\frac{1}{(2\\angle 90^\\circ)\\cdot(\\sqrt{20}\\angle 26.57^\\circ)}",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "e2",
+                "label": "② 算出 Bode 幅值（分贝 dB）",
+                "note": "模长相乘在分母：|G₀(j2)| = 1 / (2√20) ≈ 0.1118",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "|G_0(j2)| = \\frac{1}{\\sqrt{80}} \\approx 0.1118",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "\\Rightarrow\\; 20\\lg(0.1118) \\approx -19.03\\text{ dB}",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "e3",
+                "label": "③ 算出 Bode 相角并定位 Nyquist 象限",
+                "note": "相角在分母相减：−(90° + 26.57°) = −116.57° ∈ (−180°, −90°)",
+                "tokens": [
+                  {
+                    "id": "t5",
+                    "latex": "\\angle G_0(j2) = -90^\\circ - \\arctan(0.5) \\approx -116.57^\\circ",
+                    "colorRole": "target",
+                    "emphasis": "highlight"
+                  },
+                  {
+                    "id": "t6",
+                    "latex": "\\Rightarrow\\; \\text{Nyquist 第三象限}",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "e4",
+                "label": "④ 延伸对照：低频通、高频阻的物理直觉",
+                "note": "对 Te(s)=0.64/(s²+0.88s+0.64)：ω=0.2 幅值比 1.024 顺利通过；ω=4 衰减至 4.06% 被滤除",
+                "tokens": [
+                  {
+                    "id": "t7",
+                    "latex": "\\omega=0.2: |T|\\approx 1.02\\;(\\text{跟随})",
+                    "colorRole": "result"
+                  },
+                  {
+                    "id": "t8",
+                    "latex": "\\quad\\text{vs}\\quad",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t9",
+                    "latex": "\\omega=4: |T|\\approx 0.04\\;(\\text{衰减})",
+                    "colorRole": "cancel"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "代入 s = j2",
+          "formulaLineIds": [
+            "e1"
+          ],
+          "formulaActiveLineId": "e1",
+          "cue": "求任意频点的频率响应，第一步永远是把 s 替换成 jω！"
+        },
+        {
+          "id": "b2",
+          "label": "计算幅值 dB",
+          "formulaLineIds": [
+            "e1",
+            "e2"
+          ],
+          "formulaActiveLineId": "e2",
+          "cue": "模长 0.1118 换算成对数幅值约 -19.03 dB，这就是 Bode 幅频曲线上 ω=2 的纵坐标。"
+        },
+        {
+          "id": "b3",
+          "label": "定相位落象限",
+          "formulaLineIds": [
+            "e1",
+            "e2",
+            "e3"
+          ],
+          "formulaActiveLineId": "e3",
+          "cue": "相位 -116.57° 落在 -90° 与 -180° 之间，立刻知道它在 Nyquist 图的第三象限！"
+        },
+        {
+          "id": "b4",
+          "label": "低频通高频阻",
+          "formulaLineIds": [
+            "e1",
+            "e2",
+            "e3",
+            "e4"
+          ],
+          "formulaActiveLineId": "e4",
+          "cue": "结合伴随栏例题确认：低频慢指令忠实跟踪，高频 4 rad/s 周期指令被闭环低通衰减掉约 96%！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "完整演示从 s=j2 代入到 Bode (dB, deg) 再到 Nyquist 第三象限的翻译全过程。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "精讲单频点 G0(j2) 从模长/相角到 Bode dB 与 Nyquist 第三象限的完整互译计算。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s9",
+            "title": "双图互译三步法",
+            "bullets": [
+              "令 $s=j\\omega$。",
+              "算模长取 $20\\lg|G|$ 得 Bode 幅值，算相角 $\\angle G$ 得相位。",
+              "按极坐标 $(|G|, \\angle G)$ 落点即得 Nyquist 象限。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "跟读两道典型例题，掌握低频通过/高频衰减判读及单频点 Bode-Nyquist 精确换算。",
+        "activity_cards": [
+          {
+            "id": "easier-frequency",
+            "prompt": "已知系统在 $\\omega=0.2\\text{ rad/s}$ 时幅值比约 $1.024$（滞后 $16.4^\\circ$），在 $\\omega=4\\text{ rad/s}$ 时幅值比仅 $0.041$（滞后 $167.1^\\circ$）。哪一个频率更容易被系统跟随？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "低频 $\\omega = 0.2\\text{ rad/s}$"
+              },
+              {
+                "value": "B",
+                "label": "高频 $\\omega = 4\\text{ rad/s}$"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "掌握单频点 Bode 幅值/相位与 Nyquist 复平面坐标的定量互译。",
+        "allowed_scope": [
+          "G0(j2) 定量计算",
+          "低频跟随与高频衰减对比"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "example-1-4-theater"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "结合数值算例完成 $G_0(j2)$ 在 Bode 与 Nyquist 间的互译"
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "综合实证：船舶闭环的三域证据",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "ship-1-4-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "船舶航向三域实时联合验证台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "three_domain_ship",
+            "title": "船舶航向闭环三域同步证据",
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              4,
+              0
+            ],
+            "gainRange": [
+              0.5,
+              12,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 15,
+            "initialParams": {
+              "gain": 4.0
+            },
+            "allowSubmit": true,
+            "submitLabel": "提交三域一致证据判断"
+          }
+        },
+        {
+          "id": "ship-1-4-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "三域联读清单",
+          "payload": {
+            "mission": "拉动比例增益 $K$（对比 $K=1, 4, 8$）观察左侧 s 平面、左下 Bode 与右侧 $\\pm 5\\%$ 阶跃曲线如何步调一致！",
+            "items": [
+              {
+                "id": "e1",
+                "title": "复平面证据",
+                "text": "极点离开实轴越远，阻尼比减小、振荡倾向越强（$K=8$ 时 $-2\\pm 2j$）。"
+              },
+              {
+                "id": "e2",
+                "title": "时域证据",
+                "text": "$K=8$ 阶跃同步抬起 $4.32\\%$ 微超调，$\\pm 5\\%$ 调节时间约 $1.04\\,\\text{s}$。"
+              },
+              {
+                "id": "e3",
+                "title": "频域证据",
+                "text": "左下 Bode 穿越频率 $\\omega_c$ 升至 $1.82\\,\\text{rad/s}$ 而相角裕度 $\\gamma$ 缩为 $65.53^\\circ$，三域结论完全自洽！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "K=1 稳健单调",
+          "plotState": {
+            "gain": 1.0
+          },
+          "cue": "K=1 下三域齐声报“高裕度慢收”：双实极点、零超调、相位裕度高达 86.4°。"
+        },
+        {
+          "id": "b2",
+          "label": "K=4 临界无超调",
+          "plotState": {
+            "gain": 4.0
+          },
+          "cue": "K=4 下两极点重合于 s=-2，临界无超调，相位裕度约 76.4°。"
+        },
+        {
+          "id": "b3",
+          "label": "K=8 三域锚点",
+          "plotState": {
+            "gain": 8.0
+          },
+          "cue": "调至讲义基准 K=8：极点 -2±2j、超调 4.32%、γ≈65.5°，三张图讲同一个故事！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "为下一讲 1-5《三域联动——一个增益如何改变稳定性》做好完美热身！"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在船舶航向三域同步仿真台上综合验证极点、阶跃超调与频域裕度的一致性。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s10",
+            "title": "案例核对锚点 ($K=8$)",
+            "bullets": [
+              "闭环极点：$-2 \\pm 2j$。",
+              "阶跃超调：约 $4.32\\%$ 并快速收敛。",
+              "频域低频 $\\omega=0.3$ 近似等幅跟随，高频 $\\omega=3$ 明显衰减。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "interactive_figure_submit",
+        "student_task": "在实时三域实验室中核对船舶航向闭环 K=8 的极点、阶跃超调与频域响应，体会三域证据的一致性。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "在船舶航向三域联合实验中验证时域与频域证据的自洽性。",
+        "allowed_scope": [
+          "船舶三域证据联读",
+          "极点/阶跃/Bode 一致性"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "ship-1-4-lab",
+        "ship-1-4-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "以 $T(s)=\\frac{8}{s^2+4s+8}$ 为例互证极点、时域与频域指标"
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "当堂后测：双图同源与多域联读",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "post-1-4-txt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "当堂验收",
+          "payload": {
+            "text": "检验对闭环带宽对象标签与 Bode/Nyquist 逐频互译关系的掌握。"
+          }
+        },
+        {
+          "id": "post-1-4-panel",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测题组",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "当堂独立作答",
+          "cue": "核对 ωb 所属传递对象与双图同源结论，完成后立即提交。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓核心守则",
+          "cue": "牢记：闭环带宽一定读 T(jω)，任何抗风结论必须回到 Td(s)=Y/D！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "顺便口头追问：如果同学拿 Tr(s) 的高频衰减证明能抗阵风，少了什么？——少了扰动注入点对应的 Td(s)！"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "当堂检测闭环带宽对象识别与 Bode/Nyquist 同源互译原理。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s11",
+            "title": "常见误区纠偏",
+            "body": "用指令通道 $T_r(s)$ 的高频衰减并不能直接证明抗阵风有效，必须明确扰动注入位置并建立 $T_d(s)=Y(s)/D(s)$。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成 2 道核心检测题，验证闭环带宽所属对象与双图同源互译规律。",
+        "activity_cards": [
+          {
+            "id": "bandwidth-object",
+            "prompt": "闭环 $-3\\text{ dB}$ 带宽 $\\omega_b$ 应当从哪一个传递对象的频域图中读取？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "闭环指令通道 $T(j\\omega)$"
+              },
+              {
+                "value": "B",
+                "label": "开环环路 $L(j\\omega)$"
+              },
+              {
+                "value": "C",
+                "label": "任意未标通道的 Nyquist 图"
+              },
+              {
+                "value": "D",
+                "label": "闭环极点实部数值"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "same-frequency-translation",
+            "prompt": "对于同一个传递函数，Bode 图与 Nyquist 图上的每一个频率点都可以互相精确翻译。",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "正确"
+              },
+              {
+                "value": "B",
+                "label": "错误"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检验学生对频域通道标签与双图同源关系的理解。",
+        "allowed_scope": [
+          "闭环带宽对象",
+          "Bode-Nyquist 同源性"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "post-1-4-txt",
+        "post-1-4-panel"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "检验通道区分、Bode/Nyquist 互译与频域指标判读"
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "总结——先标通道、再读图、最后联读",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "sum-1-4-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "1-4 时域与频域双视角知识总览",
+          "payload": {
+            "diagramRef": "1-4-interactive-overview",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "时域过程",
+              "hubBottom": "频域节律",
+              "quadrants": [
+                {
+                  "title": "① 过程 vs 节律",
+                  "formula": "t 轴看过渡 ↔ ω 轴看滤波",
+                  "desc": "同一系统的两面互补镜子",
+                  "tone": "accent"
+                },
+                {
+                  "title": "② 先标通道铁律",
+                  "formula": "Tr(s) · Td(s) · L(s)",
+                  "desc": "不标输入输出端口就不下频域结论",
+                  "tone": "amber"
+                },
+                {
+                  "title": "③ 双图同源互译",
+                  "formula": "Bode (dB, φ) ↔ Nyquist (Re, Im)",
+                  "desc": "同一复数 G(jω) 的两种画法",
+                  "tone": "violet"
+                },
+                {
+                  "title": "④ 辨析两频率",
+                  "formula": "闭环 ωb (-3dB) ≠ 环路 ωc (0dB)",
+                  "desc": "各自忠于所属传递对象，通过 1+L 联结",
+                  "tone": "stable"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "sum-1-4-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 1-5《三域联动——一个增益如何改变稳定性》：把三阶船舶对象的增益 K 一路扫到临界失稳，看三域如何同时亮起红灯！",
+            "items": [
+              {
+                "id": "k1",
+                "title": "双域互补",
+                "text": "时域看一次转向的过渡过程，频域看各频段节律的通过与衰减。"
+              },
+              {
+                "id": "k2",
+                "title": "先贴标签再读图",
+                "text": "闭环带宽读 $T(j\\omega)$，抗扰动读 $T_d(j\\omega)$，穿越与裕度读 $L(j\\omega)$。"
+              },
+              {
+                "id": "k3",
+                "title": "双图同源",
+                "text": "Bode 与 Nyquist 承载同一份 $G(j\\omega)$ 数据，单频点可精确互译。"
+              },
+              {
+                "id": "k4",
+                "title": "对象一致才互证",
+                "text": "多域证据只有围绕同一对象或明确的 $1+L(s)=0$ 反馈关系时才能互相支撑。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "双视角总览",
+          "cue": "回顾左侧四象限知识总览：时域看过程，频域看节律，通道标清晰！"
+        },
+        {
+          "id": "b2",
+          "label": "三条读图纪律",
+          "cue": "记住右侧“先标通道、再读图、最后联读”的严谨工程工作流。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲预告",
+          "cue": "下讲 1-5 我们把增益一路拧过失稳红线，看复平面、时域、频域三灯齐闪！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "收束本课边界：本课聚焦概念与单点互译，手绘 Bode 骨架与 Nyquist 判稳将在第 2-3、2-4 讲展开。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "收束时域与频域双视角知识总览及“先标通道、再读图、最后联读”工程规范。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s12",
+            "title": "本课边界与拓展思考",
+            "body": "两套系统的阶跃响应都满足超调与调节时间要求，但其中一套对海浪某频段特别敏感，工程任务规范应怎样同时约束时域与频域指标？"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "总结时域与频域双视角读图规范并预告 1-5 三域联动。",
+        "allowed_scope": [
+          "全课四象限总结",
+          "下讲 1-5 预告"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
       "preview_contract": {
         "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-1-4-time-frequency-views/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "sum-1-4-svg",
+        "sum-1-4-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
       }
     }
   }

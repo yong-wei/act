@@ -1,20 +1,25 @@
 {
-  "contract_version": "2.0",
+  "contract_version": 2,
   "lesson_id": "3-4",
   "course_title": "3-4：根轨迹读图与对象化验证——把法则真正用到主图、参数窗口与工程后果上",
   "course_route_segment": "unit-3-4-root-locus-reading-validation",
   "preview_mode": {
     "default_entry": "student_demo",
-    "student_demo_base_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo",
-    "teacher_preview_panel_note": "教师端模板弹窗只用于查看课堂骨架；默认页面预览必须打开学生演示页。"
+    "student_demo_base_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo"
   },
-  "media_policy": {},
-  "telemetry_strategy": "manifest-submission-v2",
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
+  "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -25,1892 +30,2177 @@
   ],
   "steps": {
     "step-01": {
-      "title": "回到地图：从 `3-3` 法则走向 `3-4` 判断",
+      "id": "step-01",
+      "title": "回到地图：从 3-3 法则到 3-4 判断",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "map_hero_slide",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "header",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "lead",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "step-01:summary",
-          "region": "lead",
-          "kind": "content.rich",
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "回到地图：从 `3-3` 法则走向 `3-4` 判断",
+          "title": "航向控制根轨迹全局与 A/B/C 三版本分域图",
           "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "回到地图：从 `3-3` 法则走向 `3-4` 判断",
-          "body": "先标定本课在模块 3 里的位置，不重讲法则证明，只负责按图判断。"
-        }
-      },
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none",
-        "activity_cards": [],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "sync_status"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "先标定本课在模块 3 里的位置，不重讲法则证明，只负责按图判断。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-01"
-      },
-      "acceptance_checks": [
-        "本页不产生学生提交。"
-      ]
-    },
-    "step-02": {
-      "title": "问题提出与三张记录表：稳定之后还要回答什么",
-      "layout": {
-        "template": "goal_chain_slide",
-        "regions": [
-          {
-            "id": "question",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "outputs",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02:summary",
-          "region": "summary",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "问题提出与三张记录表：稳定之后还要回答什么",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "问题提出与三张记录表：稳定之后还要回答什么",
-          "body": "把关键节点、参数窗口、三域验证与广义参数记录成完整判断链。"
-        }
-      },
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none",
-        "activity_cards": [],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把关键节点、参数窗口、三域验证与广义参数记录成完整判断链。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "本页不产生学生提交。"
-      ]
-    },
-    "step-03": {
-      "title": "固定对象与三个版本：先暴露“稳定=可用”的第一误判",
-      "layout": {
-        "template": "version_overview_quiz",
-        "regions": [
-          {
-            "id": "object",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "versions",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-03:summary",
-          "region": "object",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "固定对象与三个版本：先暴露“稳定=可用”的第一误判",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
+            "diagramRef": "3-4-root-locus-summary"
           }
         },
         {
-          "id": "step-03:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "对象、版本和误判要同页出现，不能先把证据链抽空。",
-          "payload": {
-            "response_kind": "choice.single",
-            "interaction_kind": "quiz_group",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "quiz_group",
-              "activity_card_ids": [
-                "step-03:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "固定对象与三个版本：先暴露“稳定=可用”的第一误判",
-          "body": "对象、版本和误判要同页出现，不能先把证据链抽空。"
-        }
-      },
-      "evidence_sequence": [
-        "step-03:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "对象、版本和误判要同页出现，不能先把证据链抽空。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-03:response",
-            "title": "固定对象与三个版本：先暴露“稳定=可用”的第一误判",
-            "prompt": "对象、版本和误判要同页出现，不能先把证据链抽空。",
-            "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "A",
-                "label": "A"
-              },
-              {
-                "value": "B",
-                "label": "B"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest does not encode the original answer key yet"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "stable_means_usable",
-          "ignore_object_formula",
-          "no_version_context"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "对象、版本和误判要同页出现，不能先把证据链抽空。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-03"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-04": {
-      "title": "固定读图顺序：先骨架，再关键节点，再窗口，再后果",
-      "layout": {
-        "template": "workflow_sort_board",
-        "regions": [
-          {
-            "id": "workflow",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "feedback",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-04:summary",
-          "region": "workflow",
+          "id": "step-01-hook",
+          "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "固定读图顺序：先骨架，再关键节点，再窗口，再后果",
+          "title": "核心追问",
           "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-04:response",
-          "region": "feedback",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "先定住读图动作链，后续版本判断才不会串层。",
-          "payload": {
-            "response_kind": "ordering.sequence",
-            "interaction_kind": "card_sort",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "card_sort",
-              "activity_card_ids": [
-                "step-04:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "固定读图顺序：先骨架，再关键节点，再窗口，再后果",
-          "body": "先定住读图动作链，后续版本判断才不会串层。"
-        }
-      },
-      "evidence_sequence": [
-        "step-04:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "card_sort",
-        "student_task": "先定住读图动作链，后续版本判断才不会串层。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-04:response",
-            "title": "固定读图顺序：先骨架，再关键节点，再窗口，再后果",
-            "prompt": "先定住读图动作链，后续版本判断才不会串层。",
-            "response_kind": "ordering.sequence",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
+            "headline": "本讲衔接第三卷 3-3 的九大绘制法则，回答“画出根轨迹之后如何做工程读图与增益决策”。",
+            "subtext": "围绕航向控制对象，从只问稳定跨向“稳定窗口 vs 可接受性能窗口”的量化筛选与三域互证。",
+            "items": [
               {
-                "value": "first",
-                "label": "First"
+                "id": "pt-1",
+                "title": "为什么会画还不够",
+                "text": "稳定区间 (0, 28.05) 内部存在响应拖沓的 A(0.2) 与险近失稳的 C(20)，必须用阻尼角与调节时间切割子窗口。"
               },
               {
-                "value": "second",
-                "label": "Second"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest records ordered evidence without original rubric expansion"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState"
-        ],
-        "misconception_tags": [
-          "judge_before_read",
-          "skip_keynodes"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "sort_success_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "先定住读图动作链，后续版本判断才不会串层。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-05": {
-      "title": "关键节点证据板：分离点、虚轴交点与参考工作点 `B`",
-      "layout": {
-        "template": "evidence_reading_board",
-        "regions": [
-          {
-            "id": "evidence",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05:summary",
-          "region": "evidence",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "关键节点证据板：分离点、虚轴交点与参考工作点 `B`",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-05:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "关键节点必须回到主图证据和工程问题，不只是会背名称。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-05:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "关键节点证据板：分离点、虚轴交点与参考工作点 `B`",
-          "body": "关键节点必须回到主图证据和工程问题，不只是会背名称。"
-        }
-      },
-      "evidence_sequence": [
-        "step-05:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "关键节点必须回到主图证据和工程问题，不只是会背名称。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-05:response",
-            "title": "关键节点证据板：分离点、虚轴交点与参考工作点 `B`",
-            "prompt": "关键节点必须回到主图证据和工程问题，不只是会背名称。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "errorBucket"
-        ],
-        "misconception_tags": [
-          "separation_equals_boundary",
-          "cannot_locate_B",
-          "node_name_only"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "hotspot_accuracy",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "关键节点必须回到主图证据和工程问题，不只是会背名称。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-06": {
-      "title": "关键节点读图记录：把主图证据写成一句工程判断",
-      "layout": {
-        "template": "record_workspace",
-        "regions": [
-          {
-            "id": "record",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06:summary",
-          "region": "record",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "关键节点读图记录：把主图证据写成一句工程判断",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-06:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-06:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "关键节点读图记录：把主图证据写成一句工程判断",
-          "body": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。"
-        }
-      },
-      "evidence_sequence": [
-        "step-06:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-06:response",
-            "title": "关键节点读图记录：把主图证据写成一句工程判断",
-            "prompt": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "errorBucket",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "position_without_consequence",
-          "adjective_only"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "error_bucket_distribution",
-          "card_completion_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-07": {
-      "title": "稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧",
-      "layout": {
-        "template": "comparison_judgement_board",
-        "regions": [
-          {
-            "id": "definition",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07:summary",
-          "region": "definition",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-07:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "稳定窗口不等于可接受窗口，必须保留代价语言。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-07:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧",
-          "body": "稳定窗口不等于可接受窗口，必须保留代价语言。"
-        }
-      },
-      "evidence_sequence": [
-        "step-07:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "稳定窗口不等于可接受窗口，必须保留代价语言。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-07:response",
-            "title": "稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧",
-            "prompt": "稳定窗口不等于可接受窗口，必须保留代价语言。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "resultState",
-          "errorBucket"
-        ],
-        "misconception_tags": [
-          "stable_equals_acceptable",
-          "no_cost_language"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "稳定窗口不等于可接受窗口，必须保留代价语言。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-08": {
-      "title": "增益换算链：从图上的 `k` 落回工程参数 `K`",
-      "layout": {
-        "template": "worked_example_reveal",
-        "regions": [
-          {
-            "id": "principle",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "reference",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08:summary",
-          "region": "principle",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "增益换算链：从图上的 `k` 落回工程参数 `K`",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-08:response",
-          "region": "activity",
-          "kind": "activity.workspace",
-          "must_be_visible": true,
-          "title": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。",
-          "payload": {
-            "response_kind": "parameter.set",
-            "interaction_kind": "parameter_slider",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "parameter_slider",
-              "activity_card_ids": [
-                "step-08:response"
-              ],
-              "submit_fields": [
-                "response"
-              ]
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "增益换算链：从图上的 `k` 落回工程参数 `K`",
-          "body": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。"
-        }
-      },
-      "evidence_sequence": [
-        "step-08:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-08:response",
-            "title": "增益换算链：从图上的 `k` 落回工程参数 `K`",
-            "prompt": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。",
-            "response_kind": "parameter.set",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "parameter_fields": [
-              {
-                "key": "response",
-                "label": "Submitted parameter or workspace evidence"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: parameter evidence is preserved for review rather than auto-scored"
-          }
-        ],
-        "submit_fields": [
-          "response"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_toggle",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepRevealCount",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "copy_result_only",
-          "k_equals_K"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "step_reveal_progress",
-          "card_completion_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-09": {
-      "title": "为什么必须三域互证：主图、时域、频域先并排对齐",
-      "layout": {
-        "template": "evidence_matrix_slide",
-        "regions": [
-          {
-            "id": "roles",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "matrix",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09:summary",
-          "region": "roles",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "为什么必须三域互证：主图、时域、频域先并排对齐",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-09:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "先认清三域各回答什么，再进入局部验证。",
-          "payload": {
-            "response_kind": "matching.pairs",
-            "interaction_kind": "triple_match",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "triple_match",
-              "activity_card_ids": [
-                "step-09:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "为什么必须三域互证：主图、时域、频域先并排对齐",
-          "body": "先认清三域各回答什么，再进入局部验证。"
-        }
-      },
-      "evidence_sequence": [
-        "step-09:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "triple_match",
-        "student_task": "先认清三域各回答什么，再进入局部验证。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-09:response",
-            "title": "为什么必须三域互证：主图、时域、频域先并排对齐",
-            "prompt": "先认清三域各回答什么，再进入局部验证。",
-            "response_kind": "matching.pairs",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "a",
-                "label": "A"
-              },
-              {
-                "value": "b",
-                "label": "B"
-              },
-              {
-                "value": "c",
-                "label": "C"
-              }
-            ],
-            "match_items": [
-              {
-                "value": "item-a",
-                "label": "Item A"
-              },
-              {
-                "value": "item-b",
-                "label": "Item B"
-              },
-              {
-                "value": "item-c",
-                "label": "Item C"
-              }
-            ],
-            "match_options": [
-              {
-                "value": "a",
-                "label": "A"
-              },
-              {
-                "value": "b",
-                "label": "B"
-              },
-              {
-                "value": "c",
-                "label": "C"
-              }
-            ],
-            "reference_matches": [
-              {
-                "item": "item-a",
-                "option": "a"
-              },
-              {
-                "item": "item-b",
-                "option": "b"
-              },
-              {
-                "item": "item-c",
-                "option": "c"
+                "id": "pt-2",
+                "title": "固定读图动作链",
+                "text": "先定骨架（起始点、渐近线、分离点与虚轴交点），再切出可用窗口并换算为工程增益，最后用时域/频域/航迹三域闭环互证。"
               }
             ]
           }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState"
-        ],
-        "misconception_tags": [
-          "new_course_branch",
-          "no_domain_role"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "match_success_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "先认清三域各回答什么，再进入局部验证。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-10": {
-      "title": "时域验证：版本 `B` 为什么能够作为参考工作点",
-      "layout": {
-        "template": "comparison_panel_with_toggle",
-        "regions": [
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "analysis",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
         {
-          "id": "step-10:summary",
-          "region": "figure",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "时域验证：版本 `B` 为什么能够作为参考工作点",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "先标定本课在第三卷中的工程读图定位：从会画曲线走向会挑参数、会算代价。"
         },
         {
-          "id": "step-10:response",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "图后继续读近似说明与局限，不把时域图当作单独结论。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-10:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "时域验证：版本 `B` 为什么能够作为参考工作点",
-          "body": "图后继续读近似说明与局限，不把时域图当作单独结论。"
-        }
-      },
-      "evidence_sequence": [
-        "step-10:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "图后继续读近似说明与局限，不把时域图当作单独结论。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-10:response",
-            "title": "时域验证：版本 `B` 为什么能够作为参考工作点",
-            "prompt": "图后继续读近似说明与局限，不把时域图当作单独结论。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "B_is_best_without_cost",
-          "graph_only_no_explanation"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "error_bucket_distribution",
-          "card_completion_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "图后继续读近似说明与局限，不把时域图当作单独结论。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-11": {
-      "title": "频域代价：版本 `C` 为什么不能只看跟踪收益",
-      "layout": {
-        "template": "table_figure_workspace",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-11:summary",
-          "region": "table",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "频域代价：版本 `C` 为什么不能只看跟踪收益",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "对照主图识别过阻尼慢区、可用窗口与近虚轴高危区，建立“稳定不等于可用”的主轴。"
         },
         {
-          "id": "step-11:response",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-11:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "可按需播放 3 分钟情景短片，切入本讲航向控制工程问题。"
         }
       ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "频域代价：版本 `C` 为什么不能只看跟踪收益",
-          "body": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。"
-        }
-      },
-      "evidence_sequence": [
-        "step-11:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-11:response",
-            "title": "频域代价：版本 `C` 为什么不能只看跟踪收益",
-            "prompt": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "faster_only_no_cost",
-          "frequency_cost_omitted"
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 回到地图：从 `3-3` 法则走向 `3-4` 判断 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击工具栏“导入视频”播放 3 分钟情景短片。"
         ]
       },
-      "teacher_insight_spec": {
-        "widgets": [
-          "error_bucket_distribution"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-12": {
-      "title": "斜坡响应与航迹对照：连续跟踪中的收益与代价",
-      "layout": {
-        "template": "dual_evidence_compare_workspace",
-        "regions": [
+      "handout_drawer": {
+        "summary": "衔接 3-3 根轨迹法则，以航向控制对象为主线建立“稳定窗口 ≠ 可用窗口”的四步读图流程。",
+        "estimated_minutes": 4,
+        "sections": [
           {
-            "id": "track-b",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "track-c",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
+            "id": "h-b",
+            "title": "稳定不等于可用",
+            "body": "即使 K 位于稳定区间 (0, 28.05) 内，近虚轴高增益虽快却伴随剧烈振荡与极低相角裕度；唯有把极点锁入可接受性能区域才有工程意义。"
           }
         ]
       },
-      "modules": [
-        {
-          "id": "step-12:summary",
-          "region": "track-b",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "斜坡响应与航迹对照：连续跟踪中的收益与代价",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-12:response",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-12:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "斜坡响应与航迹对照：连续跟踪中的收益与代价",
-          "body": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。"
-        }
-      },
-      "evidence_sequence": [
-        "step-12:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-12:response",
-            "title": "斜坡响应与航迹对照：连续跟踪中的收益与代价",
-            "prompt": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "resultState"
-        ],
-        "misconception_tags": [
-          "track_gain_without_cost",
-          "window_misjudge"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-13": {
-      "title": "广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”",
-      "layout": {
-        "template": "worked_example_reveal",
-        "regions": [
-          {
-            "id": "principle",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "reference",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13:summary",
-          "region": "principle",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-13:response",
-          "region": "activity",
-          "kind": "activity.workspace",
-          "must_be_visible": true,
-          "title": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。",
-          "payload": {
-            "response_kind": "parameter.set",
-            "interaction_kind": "parameter_slider",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "parameter_slider",
-              "activity_card_ids": [
-                "step-13:response"
-              ],
-              "submit_fields": [
-                "response"
-              ]
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”",
-          "body": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。"
-        }
-      },
-      "evidence_sequence": [
-        "step-13:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-13:response",
-            "title": "广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”",
-            "prompt": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。",
-            "response_kind": "parameter.set",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "parameter_fields": [
-              {
-                "key": "response",
-                "label": "Submitted parameter or workspace evidence"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: parameter evidence is preserved for review rather than auto-scored"
-          }
-        ],
-        "submit_fields": [
-          "response"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_toggle",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepRevealCount",
-          "cardSubmitted"
-        ],
-        "misconception_tags": [
-          "a_equals_gain",
-          "no_rewrite_needed",
-          "wrong_locus_type"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "step_reveal_progress",
-          "card_completion_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-14": {
-      "title": "非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点",
-      "layout": {
-        "template": "parameter_window_compare_board",
-        "regions": [
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14:summary",
-          "region": "figure",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-14:response",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "要同时写出比较基线、窗口建议与边界提醒。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-14:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点",
-          "body": "要同时写出比较基线、窗口建议与边界提醒。"
-        }
-      },
-      "evidence_sequence": [
-        "step-14:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "要同时写出比较基线、窗口建议与边界提醒。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-14:response",
-            "title": "非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点",
-            "prompt": "要同时写出比较基线、窗口建议与边界提醒。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "resultState"
-        ],
-        "misconception_tags": [
-          "bigger_a_is_better",
-          "no_window_language"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "error_bucket_distribution"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "要同时写出比较基线、窗口建议与边界提醒。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-14"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-15": {
-      "title": "后测：读图、换算、三域与广义参数是否已经成链",
-      "layout": {
-        "template": "posttest_board",
-        "regions": [
-          {
-            "id": "title",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "questions",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "feedback",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-15:summary",
-          "region": "title",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "后测：读图、换算、三域与广义参数是否已经成链",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-15:response",
-          "region": "feedback",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "后测只检查是否形成完整判断链，不混入新的设计任务。",
-          "payload": {
-            "response_kind": "choice.single",
-            "interaction_kind": "quiz_group",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "quiz_group",
-              "activity_card_ids": [
-                "step-15:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "后测：读图、换算、三域与广义参数是否已经成链",
-          "body": "后测只检查是否形成完整判断链，不混入新的设计任务。"
-        }
-      },
-      "evidence_sequence": [
-        "step-15:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "后测只检查是否形成完整判断链，不混入新的设计任务。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-15:response",
-            "title": "后测：读图、换算、三域与广义参数是否已经成链",
-            "prompt": "后测只检查是否形成完整判断链，不混入新的设计任务。",
-            "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "A",
-                "label": "A"
-              },
-              {
-                "value": "B",
-                "label": "B"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest does not encode the original answer key yet"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "stable_is_enough",
-          "k_not_converted",
-          "a_as_gain"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "accuracy_summary",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "后测只检查是否形成完整判断链，不混入新的设计任务。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-15"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-16": {
-      "title": "收束与去向：沿既有结构分析的能力与边界",
-      "layout": {
-        "template": "summary_exit_board",
-        "regions": [
-          {
-            "id": "takeaways",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "final",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "boundary",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "next",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-16:summary",
-          "region": "takeaways",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "收束与去向：沿既有结构分析的能力与边界",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "收束与去向：沿既有结构分析的能力与边界",
-          "body": "把本课能力边界收束到 3-5 的结构改变入口。"
-        }
-      },
-      "evidence_sequence": [],
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none",
-        "activity_cards": [],
-        "submit_fields": []
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
       },
-      "student_access": {},
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "衔接第三卷 3-3 法则，把焦点从画曲线转向工程读图与可接受参数窗口筛选。",
+        "allowed_scope": [
+          "回到地图：从 `3-3` 法则走向 `3-4` 判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
         ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-01"
+      },
+      "acceptance_checks": [
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "3-4-intro-video.mp4",
+        "caption": "从画根轨迹升级到读根轨迹工程决策：区分“稳定窗口”与“可接受性能窗口”，量化分…"
+      },
+      "subtitle": "不重讲作图证明，聚焦按根轨迹主图做出工程决策"
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "问题提出：稳定之后还要答什么",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-02-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "A(0.2) / B(0.6064) / C(20) 三版本阶跃响应实时对比",
+          "payload": {
+            "diagramRef": "3-4-step-compare"
+          }
+        },
+        {
+          "id": "step-02-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "同一艘船在相同阶跃舵令下，A、B、C 均收敛却呈现三种截然不同的工程命运。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "稳定区间内的分化",
+                "text": "A 稳定但慢如蜗牛（ts≈153s）；C 上升极快却反复剧震、调节时间高达 268s 且裕度仅 4°。"
+              },
+              {
+                "id": "pt-2",
+                "title": "B 点的均衡基准",
+                "text": "工作点 B(K=0.6064) 在约 86.3s 内以 4.5% 极低超调稳妥收口，是兼顾敏捷与余量的参考工作点。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对比波形分化",
+          "cue": "并排比较 A/B/C 三条稳定阶跃曲线的快慢与超调悬殊差异。"
+        },
+        {
+          "id": "b2",
+          "label": "立住决策靶标",
+          "cue": "明确本讲核心任务：用关键节点、可用窗口与三域记录表筛选真正可用的 B 点。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《问题提出与三张记录表：稳定之后还要回答什么》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把关键节点、参数窗口、三域验证与广义参数记录成完整判断链。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "问题提出与三张记录表：稳定之后还要回答什么",
+            "body": "把关键节点、参数窗口、三域验证与广义参数记录成完整判断链。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把关键节点、参数窗口、三域验证与广义参数记录成完整判断链。",
+        "allowed_scope": [
+          "问题提出与三张记录表：稳定之后还要回答什么"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-svg",
+        "step-02-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "引入三张证据记录表，从“是否稳定”推进到“是否可用”"
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "固定对象三版本：破除稳定即可用",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-03-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "对象、版本和误判要同页出现，不能先把证据链抽空。"
+          }
+        },
+        {
+          "id": "step-03-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "固定对象与三个版本：先暴露“稳定=可用”的第一误判",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《固定对象与三个版本：先暴露“稳定=可用”的第一误判》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "对象、版本和误判要同页出现，不能先把证据链抽空。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "固定对象与三个版本：先暴露“稳定=可用”的第一误判",
+            "body": "对象、版本和误判要同页出现，不能先把证据链抽空。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "判断“只要工作点落在左半平面闭环稳定区间内，就一定能直接投入实际工程控制”是否正确。",
+        "activity_cards": [
+          {
+            "id": "step-03:response",
+            "prompt": "航向控制对象在 0 < K < 28.05 时均闭环稳定，其中方案 C(K=20) 的特征值仍全在左半平面（-2.217, -0.0135±j0.3931）。关于方案 C，下列判断正确的是：",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "稳定但工程不可用：超调达 88.4%、相角裕度仅 4.04°，稳定裕度较小，遇模型摄动极易振荡甚至失稳"
+              },
+              {
+                "value": "B",
+                "label": "完全可用：只要实部为负且带宽越高，转向速度就越理想"
+              },
+              {
+                "value": "C",
+                "label": "已闭环发散：K=20 时共轭极点已进入右半平面"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "对象、版本和误判要同页出现，不能先把证据链抽空。",
+        "allowed_scope": [
+          "固定对象与三个版本：先暴露“稳定=可用”的第一误判"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-scenario",
+        "step-03-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "对比 A/B/C 三个工作点，暴露“稳定等于可用”的第一误判"
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "固定读图顺序：骨架到工程后果",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "先定住读图动作链，后续版本判断才不会串层。"
+          }
+        },
+        {
+          "id": "step-04-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "固定读图顺序：先骨架，再关键节点，再窗口，再后果",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《固定读图顺序：先骨架，再关键节点，再窗口，再后果》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先定住读图动作链，后续版本判断才不会串层。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "固定读图顺序：先骨架，再关键节点，再窗口，再后果",
+            "body": "先定住读图动作链，后续版本判断才不会串层。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "辨析根轨迹工程读图的规范四步顺序。",
+        "activity_cards": [
+          {
+            "id": "step-04:response",
+            "prompt": "面对一张给定对象的根轨迹主图，规范的工程读图与决策顺序应为：",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "先骨架定走向 → 再标分离点与虚轴边界 → 再切出可用增益窗 → 最后时频互证工程后果"
+              },
+              {
+                "value": "B",
+                "label": "直接把 K 调大到逼近虚轴临界增益 K_cr，再反推分离点坐标"
+              },
+              {
+                "value": "C",
+                "label": "只看开环静态放大倍数，无需核验主导极点阻尼角与高频裕度"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先定住读图动作链，后续版本判断才不会串层。",
+        "allowed_scope": [
+          "固定读图顺序：先骨架，再关键节点，再窗口，再后果"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-scenario",
+        "step-04-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "遵循“先骨架 → 关键节点 → 参数窗口 → 时域后果”四步"
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "关键节点证据板：分离点与工作点 B",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "关键节点与推荐工作点 B 实测验证台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "root_locus_lab",
+            "title": "关键节点与推荐工作点 B 实测验证台",
+            "initialParams": {
+              "gain": 1.2
+            },
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              3,
+              2,
+              0
+            ],
+            "gainRange": [
+              0.2,
+              7.0,
+              0.2
+            ]
+          }
+        },
+        {
+          "id": "step-05-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "当前课堂实时仿真台使用教学三极点模型 K/[s(s+1)(s+2)]（12s 观察窗，K_cr=6.0；讲义航向船舶主线则以 0.01715K/[s(s+0.1)(s+2.14375)] 对应 K_cr=28.05，180s 窗）。依次把课堂增益 K 调至最接近分离点 0.385 的滑块栅格 0.4、参考点 1.2 与近虚轴 4.8，对照超调与振荡次数差异。",
+            "items": [
+              {
+                "id": "g1",
+                "title": "典型可用工作点 (K=1.2)",
+                "text": "课堂对象下 K=1.2 位于分离点 0.385 与临界 6.0 的早段，阻尼适中、超调可控且调节迅速。"
+              },
+              {
+                "id": "g2",
+                "title": "近虚轴高危区 (K=4.8)",
+                "text": "仍满足 K < K_cr=6.0 而保持理论稳定，但主导极点紧贴虚轴，持续多轮剧烈振荡。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plotState": {
+            "gain": 1.2
+          },
+          "cue": "设置课堂教学模型 K=1.2，观察共轭早段的适中阻尼与迅速收敛过程。"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "把增益推进至 K=4.8 靠近虚轴边界（< K_cr=6.0），直观验证“稳定不等于可用”。",
+          "plot_state": {
+            "gain": 4.8
+          }
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《关键节点与推荐工作点 B 实测验证台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "关键节点必须回到主图证据和工程问题，不只是会背名称。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "关键节点证据板：分离点、虚轴交点与参考工作点 `B`",
+            "body": "关键节点必须回到主图证据和工程问题，不只是会背名称。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "依次把 $K$ 调至分离点、工作点 $B$（$K\\approx 1.2$）与近虚轴高危区（$K\\approx 4.8$），对比波形差异！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "关键节点必须回到主图证据和工程问题，不只是会背名称。",
+        "allowed_scope": [
+          "关键节点证据板：分离点、虚轴交点与参考工作点 `B`"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-lab",
+        "step-05-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "汇集分离点、虚轴交点与参考工作点 B 的定量坐标证据"
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "关键节点记录：图证据转工程判断",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "关键节点放大图：分离点 sd、工作点 A/B 与近虚轴 C",
+          "payload": {
+            "diagramRef": "3-4-root-locus-keynodes"
+          }
+        },
+        {
+          "id": "step-06-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "主图局部放大后，分离点把“过阻尼慢收敛”与“适度欠阻尼共轭响应”清晰切开。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "分离点是分水岭",
+                "text": "实轴分离点 sd ≈ -0.0494（对应 K_d=0.3053）；此前如 A(K=0.2) 仅沿实轴缓爬，此后才进入共轭加速段。"
+              },
+              {
+                "id": "pt-2",
+                "title": "B 点的几何落位",
+                "text": "B(K=0.6064) 主导极点为 -0.0488 ± j0.0496，阻尼比约 0.701，正好落在 45° 等阻尼线附近兼顾平顺与速度。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "定位关键节点",
+          "cue": "在放大主图上读出分离点 sd=-0.0494 与工作点 A/B 的实部与虚部坐标。"
+        },
+        {
+          "id": "b2",
+          "label": "关联响应形态",
+          "cue": "说明实轴两极点对应慢爬过阻尼，分离后的共轭早段 B 兼具平滑与速度。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《关键节点读图记录：把主图证据写成一句工程判断》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "关键节点读图记录：把主图证据写成一句工程判断",
+            "body": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。",
+        "allowed_scope": [
+          "关键节点读图记录：把主图证据写成一句工程判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-svg",
+        "step-06-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "训练把根轨迹主图坐标翻译成简洁准确的工程结论"
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "稳定窗口 vs 可接受窗口",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "双层窗口对照：理论稳定范围 (0, 28.05) vs 工程可用子窗",
+          "payload": {
+            "diagramRef": "3-4-reference-b-window"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "虚轴交点 K_cr=28.05 只给出不发散的生死底线，双指标约束把可用范围缩窄到早段狭小区间。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "稳定边界只是底线",
+                "text": "在 (0, 28.05) 内所有根都留在左半平面，但这只保证 t→∞ 不发散，不约束超调、耗时或裕度。"
+              },
+              {
+                "id": "pt-2",
+                "title": "可接受窗口的留白",
+                "text": "推荐点 B(0.6064) 与其左邻域提供充足稳定裕度与低超调，并远离 K_d=0.3053 的慢响应侧及高 K 振荡区。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "区分双层窗口",
+          "cue": "把 (0, K_cr) 全稳定域和由 ζ_min、σ_min 切出的可接受子窗口明确分开。"
+        },
+        {
+          "id": "b2",
+          "label": "锚定工作点 B",
+          "cue": "确认 B(K=0.6064) 位于可用子窗中部且保留充足参数摄动缓冲。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "稳定窗口不等于可接受窗口，必须保留代价语言。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧",
+            "body": "稳定窗口不等于可接受窗口，必须保留代价语言。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "稳定窗口不等于可接受窗口，必须保留代价语言。",
+        "allowed_scope": [
+          "稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "定位 A/B/C 三点各自处在稳定边界与可行域的哪一侧"
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "增益换算链：根轨迹 $k$ 落回 $K$",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "根轨迹几何增益 k 与控制器工程增益 K 双向换算链",
+          "payload": {
+            "diagramRef": "3-4-gain-conversion-flow"
+          }
+        },
+        {
+          "id": "step-08-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "必须把首一传递函数标准型里的根轨迹增益 k，严格除以对象前向常系数 0.01715 得到控制器刻度 K。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "首一缩放系数从哪来",
+                "text": "对象 G_p(s) 与舵机串接后前向常系数为 0.005 × 3.43 = 0.01715，因此特征方程中的根轨迹增益 k = 0.01715 K。"
+              },
+              {
+                "id": "pt-2",
+                "title": "量级错位防踩坑",
+                "text": "图上读到 B 点几何增益 k=0.01040 时，换算得控制器增益 K=0.6064；若漏除 0.01715 会造成近 58 倍刻度偏差。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "提取首一系数",
+          "cue": "拆解 Gp(s)G1(s) 首一化过程中的常系数 0.005×3.43 = 0.01715。"
+        },
+        {
+          "id": "b2",
+          "label": "闭环双向换算",
+          "cue": "完成 k = 0.01040 ⇄ K = 0.6064 的严格往返核验，杜绝量级误设。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《增益换算链：从图上的 `k` 落回工程参数 `K`》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "增益换算链：从图上的 `k` 落回工程参数 `K`",
+            "body": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。",
+        "allowed_scope": [
+          "增益换算链：从图上的 `k` 落回工程参数 `K`"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-svg",
+        "step-08-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "打通图上根轨迹增益 $k$ 到实际工程控制器增益 $K$ 的换算"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "三域互证：主图、时域与频域对齐",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "先认清三域各回答什么，再进入局部验证。"
+          }
+        },
+        {
+          "id": "step-09-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "为什么必须三域互证：主图、时域、频域先并排对齐",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《为什么必须三域互证：主图、时域、频域先并排对齐》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先认清三域各回答什么，再进入局部验证。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "为什么必须三域互证：主图、时域、频域先并排对齐",
+            "body": "先认清三域各回答什么，再进入局部验证。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "建立主图极点位置、时域阶跃波形与频域 Bode 裕度之间的三域对应关系。",
+        "activity_cards": [
+          {
+            "id": "step-09:response",
+            "prompt": "为什么不能单凭根轨迹带宽或阶跃上升时间拍板工作点，而必须做“根轨迹-时域-频域”三域互证？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "高增益版本虽能缩减上升时间与斜坡稳态误差，但在频域往往伴随着极低相角裕度与尖锐谐振峰"
+              },
+              {
+                "value": "B",
+                "label": "时域指标与频域裕度完全互相独立，根轨迹上看不出阻尼比大小"
+              },
+              {
+                "value": "C",
+                "label": "频域谐振峰 Mr 越高说明系统抑制高频扰动与测量噪声的能力越强"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先认清三域各回答什么，再进入局部验证。",
+        "allowed_scope": [
+          "为什么必须三域互证：主图、时域、频域先并排对齐"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-scenario",
+        "step-09-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "将根轨迹工作点与时域波形、频域裕度并排对齐核验"
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "时域验证：为何选 B 作参考工作点",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "用等阻尼线与等实部线锁定可用参数窗口",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "feasible_region_challenge",
+            "title": "用等阻尼线与等实部线锁定可用参数窗口",
+            "initialParams": {
+              "zeta": 0.55,
+              "wn": 3.2
+            }
+          }
+        },
+        {
+          "id": "step-10-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "在可行域画布中调节 (ζ, ω_n) 验证双边界约束：以 Mp ≤ 16.3%（对应 ζ ≥ 0.50）与 ts(2%) ≈ 4/(ζω_n) ≤ 2s（对应 σ = ζω_n ≥ 2.0 s⁻¹）为界；当前初值 (0.55, 3.2) 给出 σ = 1.76，右移增大 ω_n 至 σ ≥ 2.0 即可跨入可行域。",
+            "items": [
+              {
+                "id": "g1",
+                "title": "等实部竖线管调节时间",
+                "text": "σ = ζω_n 越靠左（越大），调节时间越短；跨过 σ_min = 2.0 s⁻¹ 才满足快速收敛约束。"
+              },
+              {
+                "id": "g2",
+                "title": "射线扇角管超调量",
+                "text": "保持在 ζ ≥ 0.50 扇形内侧，才能把二阶主导模态的超调压在 16.3% 以内。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plotState": {
+            "zeta": 0.55,
+            "wn": 3.2
+          },
+          "cue": "在可行域画布中亲手拖动极点验证：只有同时满足 $M_p \\le 16.3\\%$ 与 $t_s \\le 2\\text{ s}$ 才算进入可用窗口！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《用等阻尼线与等实部线锁定可用参数窗口》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "图后继续读近似说明与局限，不把时域图当作单独结论。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "时域验证：版本 `B` 为什么能够作为参考工作点",
+            "body": "图后继续读近似说明与局限，不把时域图当作单独结论。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "在可行域画布中亲手拖动极点验证：只有同时满足 $M_p \\le 16.3\\%$ 与 $t_s \\le 2\\text{ s}$ 才算进入可用窗口！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "图后继续读近似说明与局限，不把时域图当作单独结论。",
+        "allowed_scope": [
+          "时域验证：版本 `B` 为什么能够作为参考工作点"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-lab",
+        "step-10-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "用超调量与调节时间证据说明工作点 B 的综合平衡优势"
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "频域代价：工作点 C 的隐藏风险",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "闭环 Bode 频率特性对比（配开环相角裕度对照）",
+          "payload": {
+            "diagramRef": "3-4-bode-compare"
+          }
+        },
+        {
+          "id": "step-11-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "方案 C 把截止频率推高到 0.391 rad/s，代价比优势更残酷：相角裕度跌至 4.04° 且闭环冒出 23.2 dB 尖峰。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "B 点的稳健频域轮廓",
+                "text": "B 的相角裕度高达 64.9°、闭环谐振峰 Mr = 0 dB，对船舶载荷与舵机延迟变化保留充裕防线。"
+              },
+              {
+                "id": "pt-2",
+                "title": "高阶极点的隐蔽耗损",
+                "text": "仅用主导二阶极点估算会高估高频段相角；真实舵机极点 -2.14375 在高频段仍持续吃掉相角裕度。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "读取频域对比",
+          "cue": "比较 A/B/C 的截止频率、相角裕度 γ 与闭环谐振峰值 Mr。"
+        },
+        {
+          "id": "b2",
+          "label": "揭示高阶损耗",
+          "cue": "指出方案 C 虽然带宽翻倍却丢失相角防御，且高频舵机极点不能忽视。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《频域代价：版本 `C` 为什么不能只看跟踪收益》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "频域代价：版本 `C` 为什么不能只看跟踪收益",
+            "body": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。",
+        "allowed_scope": [
+          "频域代价：版本 `C` 为什么不能只看跟踪收益"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-svg",
+        "step-11-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "解释为何工作点 C 不能只看跟踪收益而忽视裕度收缩"
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "斜坡响应与航迹：跟踪收益与代价",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "6°/s 等角速率斜坡转向航迹对照：B 稳健外扩 vs C 贴线险震",
+          "payload": {
+            "diagramRef": "3-4-turning-track-compare"
+          }
+        },
+        {
+          "id": "step-12-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "连续斜坡转向同时考验“稳态跟踪角差”与“舵机指令摆动余量”，必须把收益与风险并排对照。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "B 点的滞后代价",
+                "text": "因系统为 I 型且速度误差系数偏小（Kv=0.0485 s⁻¹），B 在 6°/s 斜坡下存在 123.7° 稳态滞后（60s 处达 130.2°），15 节平面回转轨迹明显外扩。"
+              },
+              {
+                "id": "pt-2",
+                "title": "C 点紧贴的假象",
+                "text": "C 把稳态滞后压低到 3.75° 并紧贴理想航线，但极低相角裕度使其在转向初段与海况干扰下持续高频振荡。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对照斜坡航迹",
+          "cue": "观测 6°/s 连续转向指令下 B 的大滞后外扩与 C 的小滞后紧贴。"
+        },
+        {
+          "id": "b2",
+          "label": "对齐风险结论",
+          "cue": "把 B 的大稳态滞后作为结构缺陷，成为 3-5 引入零点重塑系统的直接动因。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《斜坡响应与航迹对照：连续跟踪中的收益与代价》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "斜坡响应与航迹对照：连续跟踪中的收益与代价",
+            "body": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。",
+        "allowed_scope": [
+          "斜坡响应与航迹对照：连续跟踪中的收益与代价"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-svg",
+        "step-12-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "对照连续斜坡跟踪误差与航迹摆动代价的工程取舍"
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "广义根轨迹：局部反馈系数 $a$",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "局部负反馈系数 a 的方框图等值折叠与广义方程分离",
+          "payload": {
+            "diagramRef": "3-4-local-feedback-block"
+          }
+        },
+        {
+          "id": "step-13-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "当变化参数不是前向总增益 K，而是舵机局部负反馈系数 a 时，先等价改写对象再按广义开环套用九大法则。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "等价内环折叠",
+                "text": "先将舵机支路折叠为 G1,eq(s) = 3.43/(s + 2.14375 + 3.43a)，看出 a 本质上在左移舵机极点。"
+              },
+              {
+                "id": "pt-2",
+                "title": "分离出 1+aGe(s)=0",
+                "text": "固定 K=0.6064 后，把含 a 项集中写为 1 + a · 3.43s(s+0.1)/B(s) = 0，便能直接对参数 a 绘制广义根轨迹。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "折叠局部内环",
+          "cue": "点击方框图折叠开关，观察局部反馈 a 如何改变等效舵机执行器极点。"
+        },
+        {
+          "id": "b2",
+          "label": "构造广义开环",
+          "cue": "在特征方程中把非增益参数 a 隔离为 1+aGe(s)=0，继承全部九大法则。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”",
+            "body": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。",
+        "allowed_scope": [
+          "广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-svg",
+        "step-13-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "等效改写特征方程，说明调局部系数 $a$ 不同于再调增益 $K$"
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "非增益窗口：$a$ 怎样改写主导极点",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "非增益参数 a 从 0 到 1.0 的广义根轨迹主导极点迁徙",
+          "payload": {
+            "diagramRef": "3-4-generalized-root-locus"
+          }
+        },
+        {
+          "id": "step-14-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "局部反馈 a=0.2 能把调节时间从 86.3s 缩至 64.2s，但过度增大至 a=1.0 反而拖慢回 173.0s！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "a=0.2 改善阻尼与收敛",
+                "text": "在 a=0.2 处主导极点虚部由 0.0496 明显收敛至 0.0352（实部微调至 -0.0493），等效阻尼比提升使 ts 从 86.3s 缩至 64.2s（缩短约 25%）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "过度反馈的反向惩罚",
+                "text": "当 a 增至 1.0，分支并回实轴并贴向原开环极点 0，产生慢衰实根 -0.0250，调节时间大幅恶化到 173s。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "追踪极点迁徙",
+          "cue": "读出广义轨迹随 a 由 0→0.2→1.0 时的共轭聚拢与再度并回实轴趋势。"
+        },
+        {
+          "id": "b2",
+          "label": "设定窗口边界",
+          "cue": "指出局部反馈存在最优中等窗，盲目加大只会迫使另一极点滑向原点。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "要同时写出比较基线、窗口建议与边界提醒。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点",
+            "body": "要同时写出比较基线、窗口建议与边界提醒。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "要同时写出比较基线、窗口建议与边界提醒。",
+        "allowed_scope": [
+          "非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-svg",
+        "step-14-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "记录参数 $a$ 从 0 变化到 1 时主导极点与阻尼比的移动"
+    },
+    "step-15": {
+      "id": "step-15",
+      "title": "当堂后测：读图、换算与三域成链",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-15-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "后测只检查是否形成完整判断链，不混入新的设计任务。"
+          }
+        },
+        {
+          "id": "step-15-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：读图、换算、三域与广义参数是否已经成链",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：读图、换算、三域与广义参数是否已经成链》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "后测只检查是否形成完整判断链，不混入新的设计任务。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "后测：读图、换算、三域与广义参数是否已经成链",
+            "body": "后测只检查是否形成完整判断链，不混入新的设计任务。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "综合检验增益换算、三域互斥指标与广义根轨迹调优边界。",
+        "activity_cards": [
+          {
+            "id": "step-15:response",
+            "prompt": "基于本讲航向控制系统的全部三域与广义参数证据，下列工程结论完全成立的是：",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "只靠单调调高前向增益 K 或局部反馈 a 仍无法同时根治斜坡滞后与振荡，需要引入零点重塑轨迹骨架"
+              },
+              {
+                "value": "B",
+                "label": "既然广义参数 a=0.2 能加速收敛，把局部反馈继续加到 a=5 一定能把 ts 压到 10 秒以内"
+              },
+              {
+                "value": "C",
+                "label": "首一型特征方程读出的根轨迹增益 k 等于控制器刻度 K，不需要除以对象常系数 0.01715"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "后测只检查是否形成完整判断链，不混入新的设计任务。",
+        "allowed_scope": [
+          "后测：读图、换算、三域与广义参数是否已经成链"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-15"
+      },
+      "acceptance_checks": [
+        "step-15 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-scenario",
+        "step-15-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "检验根轨迹读图、增益换算、三域验证与广义参数分析"
+    },
+    "step-16": {
+      "id": "step-16",
+      "title": "收束与去向：沿既有结构分析边界",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-16-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 3-4 知识收束与通往 3-5 的结构设计入口",
+          "payload": {
+            "diagramRef": "3-4-interactive-overview"
+          }
+        },
+        {
+          "id": "step-16-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 3-5《零点引入与动态改善》：当只调增益 K 与局部反馈 a 仍受限于原骨架时，如何借助引入左半平面零点重塑根轨迹、同时推高阻尼与带宽？",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "参数调节的双重极限",
+                "text": "单改前向增益 K 只能在既定曲线上滑动（高速与低振荡互斥）；局部反馈 a 过大又会把主根逼回实轴原点附近。"
+              },
+              {
+                "id": "pt-2",
+                "title": "下一讲 3-5 的破局工具",
+                "text": "若要从根本上把根轨迹整体向左上方弯折，下一讲 3-5 将引入左半平面零点改善动态品质。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "收束四步判断链",
+          "cue": "串联“节点→双层窗→k↔K换算→三域互证→广义边界”五大工程要点。"
+        },
+        {
+          "id": "b2",
+          "label": "指明调参极限",
+          "cue": "强调仅调增益 K 或局部反馈 a 仍无法消除航迹滞后与裕度矛盾。"
+        },
+        {
+          "id": "b3",
+          "label": "过渡至 3-5 零点",
+          "cue": "点亮下一讲 3-5 入口：通过引入零点改写轨迹骨架与阻尼。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把本课能力边界收束到 3-5 的结构改变入口。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "收束与去向：沿既有结构分析的能力与边界",
+            "body": "把本课能力边界收束到 3-5 的结构改变入口。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "把本课能力边界收束到 3-5 的结构改变入口。",
-        "delivery_mode": "hidden_page_context"
+        "allowed_scope": [
+          "收束与去向：沿既有结构分析的能力与边界"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-16"
       },
       "acceptance_checks": [
-        "本页不产生学生提交。"
-      ]
+        "step-16 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-16-infograph",
+        "step-16-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "总结不改结构仅调参的能力上限，引出下一讲加零极点校正"
     }
   }
 }

@@ -38,18 +38,18 @@
     "to": "2026-07-17T03:48:10.000Z"
   },
   "totals": {
-    "scopedRows": 2801,
-    "formalSourceRows": 2773,
+    "scopedRows": 2240,
+    "formalSourceRows": 2212,
     "dedicatedClearanceRows": 28,
-    "workqueueItems": 2801,
-    "reviewedRows": 2527,
-    "pendingRereviewRows": 274,
+    "workqueueItems": 2240,
+    "reviewedRows": 828,
+    "pendingRereviewRows": 1412,
     "machinePendingRows": 28,
     "historyBlobBaselines": {
-      "hit": 751,
-      "missing": 0
+      "hit": 685,
+      "missing": 59
     },
-    "remaining": 302,
+    "remaining": 1440,
     "unexplainedUnreviewed": 0,
     "promotedPlanningUnits": 0,
     "residualFormalBlockers": null
@@ -57,33 +57,31 @@
   "bySourceFamily": {
     "runtime-handout": 39,
     "runtime-lesson-media": 788,
-    "runtime-lesson-module": 1487,
-    "runtime-lesson-step": 487
+    "runtime-lesson-module": 932,
+    "runtime-lesson-step": 481
   },
   "byDisposition": {
     "embedded-asset": 647,
     "evidence-producing": 2,
-    "excluded-with-rationale": 1945,
-    "planning-unit": 16,
-    "supporting-citation": 163
+    "excluded-with-rationale": 1384,
+    "supporting-citation": 179
   },
   "byAssetStatus": {
     "external-http-runtime-asset": 89,
     "missing-local-runtime-asset": 27,
-    "not-applicable": 2010,
+    "not-applicable": 1449,
     "tracked-local-runtime-asset": 647
   },
   "startingBlockers": {
     "blocked-by-dependency": 4,
-    "missing-capability-target": 2574,
-    "missing-citation-target": 1875,
+    "missing-capability-target": 2008,
+    "missing-citation-target": 1361,
     "missing-content-hash": 152,
-    "missing-evidence-contract": 2134,
-    "missing-evidence-instrumentation": 2134,
-    "missing-human-review": 250,
-    "missing-knowledge-binding": 2243,
-    "missing-path-profile": 2564,
-    "missing-path-target": 1487
+    "missing-evidence-contract": 1579,
+    "missing-evidence-instrumentation": 1579,
+    "missing-knowledge-binding": 1685,
+    "missing-path-profile": 2008,
+    "missing-path-target": 932
   },
   "guardrails": {
     "onlyRuntimeLessonStepModuleMediaHandoutFamilies": true,

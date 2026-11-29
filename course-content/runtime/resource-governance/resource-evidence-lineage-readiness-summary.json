@@ -1,29 +1,29 @@
 {
   "artifactVersion": "resource-evidence-lineage-readiness.v1",
   "layerTotals": {
-    "auditRows": 7050,
-    "pathRelevantRows": 5137,
-    "evidenceProducingRows": 5112,
+    "auditRows": 6489,
+    "pathRelevantRows": 4576,
+    "evidenceProducingRows": 4551,
     "evidenceLineageBlockers": 0,
-    "reviewedLimitations": 1512,
-    "readyRows": 3625
+    "reviewedLimitations": 957,
+    "readyRows": 3619
   },
   "findingCounts": {
-    "missing-evidence-contract": 1512,
-    "missing-evidence-instrumentation": 1512
+    "missing-evidence-contract": 957,
+    "missing-evidence-instrumentation": 957
   },
   "contractFieldGaps": {
-    "attemptKey": 1512,
-    "clientEventIdPolicy": 1512,
-    "confidencePolicy": 1512,
-    "eventType": 1512,
-    "learningFactMaterializationPolicy": 1512,
-    "learningFactPolicy": 1512,
-    "sourceLogId": 1512,
-    "timestamps": 1512
+    "attemptKey": 957,
+    "clientEventIdPolicy": 957,
+    "confidencePolicy": 957,
+    "eventType": 957,
+    "learningFactMaterializationPolicy": 957,
+    "learningFactPolicy": 957,
+    "sourceLogId": 957,
+    "timestamps": 957
   },
   "followupBuckets": {
-    "complete-evidence-lineage-bindings": 1512,
+    "complete-evidence-lineage-bindings": 957,
     "none": 22
   },
   "evidenceLineageBlockerCount": 0,
@@ -31,7 +31,7 @@
     "blocked": false,
     "blockerCount": 0,
     "scopedBlockerCount": 0,
-    "globalLimitationCount": 1512,
+    "globalLimitationCount": 957,
     "blockerFamilies": {},
     "reason": "Canonical learner fixture generation has scoped resource readiness; unrelated global resource backlog remains a limited-coverage diagnostic.",
     "scopePolicy": "yangfan-fixture-readiness-scope.v1"

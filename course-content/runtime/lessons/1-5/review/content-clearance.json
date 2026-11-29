@@ -11,7 +11,7 @@
     {
       "resourceId": "runtime-handout:1-5",
       "sourcePath": "course-content/runtime/lessons/1-5/1-5-handout.md",
-      "sourceHash": "sha256:5c369d346a34ea118e793b05738f2ae5a5b1dd0617023c04c652666873aeb2b3",
+      "sourceHash": "sha256:ca1b12f535d03ff21cec8e1c137ac3148dd257333dd987f5a46833c2df466ad1",
       "sourceVersionRef": "runtime-handout.v1",
       "graphNodeRefs": {
         "knowledge": [

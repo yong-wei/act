@@ -3,6 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { CLASSROOM_2_COURSES } from '../../src/features/interactive/classroom-runtime/course-catalog';
+
 const PROJECT_ROOT = process.cwd();
 const RUNTIME_LESSONS_ROOT = path.join(PROJECT_ROOT, 'course-content/runtime/lessons');
 
@@ -623,9 +625,14 @@ function assertAssetObservation(
 function routeFileForPathTarget(pathTarget: string | null): string | null {
   if (!pathTarget || !pathTarget.startsWith('/interactive-learning/courses/')) return null;
   const pathname = pathTarget.split('?', 1)[0];
+  const segment = /^\/interactive-learning\/courses\/([^/]+)/.exec(pathname)?.[1] ?? '';
   const routePath = pathname.replace(/\/student\/[^/]+$/, '/student/[sessionId]');
   const candidate = `src/app${routePath}/page.tsx`;
-  return existsSync(projectPath(candidate)) ? candidate : null;
+  if (existsSync(projectPath(candidate))) return candidate;
+  if (!Object.hasOwn(CLASSROOM_2_COURSES, segment) && segment !== 'cruise-comfort-boppps') return null;
+  const dynamicRoutePath = routePath.replace(/^\/interactive-learning\/courses\/[^/]+/, '/interactive-learning/courses/[routeSegment]');
+  const dynamicCandidate = `src/app${dynamicRoutePath}/page.tsx`;
+  return existsSync(projectPath(dynamicCandidate)) ? dynamicCandidate : null;
 }
 
 export function buildRuntimeLessonSemanticEvidence(
