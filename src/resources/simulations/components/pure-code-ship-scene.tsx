@@ -6,7 +6,7 @@ import * as THREE from 'three';
 
 import type { SimulationModelId } from '@/lib/browser-delivery/types';
 import { createPureCodeMarinePropulsors } from '../model-packages/marine-propulsors';
-import { loadPureCodeShip, type PureCodeShipAssembly } from '../pure-code-ships/loader';
+import { loadPureCodeShip, type PureCodeShipAssembly, type PureShipTelemetryPatch } from '../pure-code-ships/loader';
 import {
   ACTUATOR_NAME_RE,
   SHELL_NAME_RE,
@@ -77,6 +77,8 @@ export function PureCodeShipScene({
   tierRef.current = tier;
   const onAssemblyReadyRef = useRef(onAssemblyReady);
   onAssemblyReadyRef.current = onAssemblyReady;
+  const telemetryPayloadRef = useRef<PureShipTelemetryPatch>({});
+  const thrustersBufferRef = useRef<Array<{ id: number; azimuthDeg: number; rpm: number }>>([]);
   const elapsedRef = useRef(0);
   const lastAttainedRef = useRef(0);
   const showcaseRef = useRef<{ id: string; elapsed: number; duration: number } | null>(null);
@@ -96,12 +98,22 @@ export function PureCodeShipScene({
           return;
         }
         loaded.root.traverse((obj) => {
-          if (obj instanceof THREE.Mesh) {
-            const policy = classifyShipMeshRenderPolicy(obj);
+          const mesh = obj as THREE.Mesh;
+          if (obj instanceof THREE.Mesh || mesh.isMesh === true) {
+            const policy = classifyShipMeshRenderPolicy(mesh);
             obj.userData.__baseCastShadow = policy.castShadow;
-            obj.castShadow = policy.castShadow;
-            obj.receiveShadow = true;
-            obj.frustumCulled = false;
+            mesh.castShadow = policy.castShadow;
+            mesh.receiveShadow = true;
+            const isBatchedStatic = /^Batched(?:Static|Shell)\./.test(mesh.name || '');
+            if (isBatchedStatic && mesh.geometry && !mesh.geometry.boundingSphere) {
+              mesh.geometry.computeBoundingSphere();
+            }
+            const sphere = mesh.geometry?.boundingSphere;
+            if (isBatchedStatic && sphere && Number.isFinite(sphere.radius) && sphere.radius > 0) {
+              mesh.frustumCulled = true;
+            } else {
+              mesh.frustumCulled = false;
+            }
             if (policy.skipReflection) {
               obj.userData.marineSkipReflection = true;
             } else {
@@ -137,8 +149,9 @@ export function PureCodeShipScene({
     const saved = savedMatStateRef.current;
     const touched = new Set<THREE.Material>();
     assembly.root.traverse((obj) => {
-      if (!(obj instanceof THREE.Mesh) || !isNodeShellCandidate(obj)) return;
-      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const mesh = obj as THREE.Mesh;
+      if (!(obj instanceof THREE.Mesh || mesh.isMesh === true) || !isNodeShellCandidate(mesh)) return;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const mat of mats) {
         if (!mat || touched.has(mat)) continue;
         touched.add(mat);
@@ -256,53 +269,69 @@ export function PureCodeShipScene({
       ? THREE.MathUtils.radToDeg(sim.ladderAngleRad)
       : undefined;
 
-    assembly.rig.applyTelemetry({
-      dtSec: dt,
-      elapsedSec: elapsedRef.current,
-      advancing: sim.advancing,
-      speedMps: sim.speedMps,
-      shipSpeedNorm: designSpeedMps > 0 ? THREE.MathUtils.clamp(sim.speedMps / designSpeedMps, 0, 1.2) : 0,
-      rudderDeg: sim.rudderDeg,
-      rudderPortDeg: sim.rudderPortDeg,
-      rudderStarboardDeg: sim.rudderStarboardDeg,
-      propPortRpm: sim.propPortRpm ?? podPort?.rpm,
-      propStarboardRpm: sim.propStarboardRpm ?? podStbd?.rpm,
-      ambientActive: sim.ambientActive ?? true,
-      faultComponentIds: sim.faultComponentIds,
-      podPortDeg: podPort ? THREE.MathUtils.radToDeg(podPort.azimuthRad) : undefined,
-      podStarboardDeg: podStbd ? THREE.MathUtils.radToDeg(podStbd.azimuthRad) : undefined,
-      podPortRpm: podPort?.rpm,
-      podStarboardRpm: podStbd?.rpm,
-      thrusters: sim.thrusters?.map((t) => ({
-        id: t.id,
-        azimuthDeg: THREE.MathUtils.radToDeg(t.azimuthRad),
-        rpm: t.rpm,
-      })),
-      finPortDeg: sim.finPortDeg,
-      finStarboardDeg: sim.finStarboardDeg,
-      finPortFault: sim.finPortFault,
-      finStarboardFault: sim.finStarboardFault,
-      cutterRpm: sim.cutterRpm,
-      cutterPhaseRad: sim.cutterPhaseRad,
-      ladderPitchDeg: ladderDeg,
-      spudPortTravelM: sim.spudPortTravelM,
-      spudStarboardTravelM: sim.spudStarboardTravelM,
-      carriageTravelM: sim.carriageTravelM,
-      winchPortRad: sim.winchPortRad,
-      winchStarboardRad: sim.winchStarboardRad,
-      winchCableBrokenPort: sim.winchCableBrokenPort,
-      winchCableBrokenStarboard: sim.winchCableBrokenStarboard,
-      heliRotorActive: sim.heliRotorActive,
-      topDriveTravelM: sim.topDriveTravelM,
-      edsActive: sim.edsActive,
-      cargoLoadRatio: sim.cargoLoadRatio,
-      tankFillRatio: sim.tankFillRatio,
-      sloshHeightM: sim.sloshHeightM,
-      tankSloshTiltRad: sim.tankSloshTiltRad,
-      faultThrusterIds: sim.faultThrusterIds,
-      weaponShowcaseId: sim.weaponShowcaseId ?? showcaseRef.current?.id ?? null,
-      weaponShowcaseTimeSec: sim.weaponShowcaseId ? elapsedRef.current : showcaseRef.current?.elapsed,
-    });
+    let mappedThrusters: Array<{ id: number; azimuthDeg: number; rpm: number }> | undefined;
+    if (sim.thrusters) {
+      const buf = thrustersBufferRef.current;
+      buf.length = sim.thrusters.length;
+      for (let i = 0; i < sim.thrusters.length; i += 1) {
+        const src = sim.thrusters[i]!;
+        let item = buf[i];
+        if (!item) {
+          item = { id: src.id, azimuthDeg: 0, rpm: 0 };
+          buf[i] = item;
+        } else {
+          item.id = src.id;
+        }
+        item.azimuthDeg = THREE.MathUtils.radToDeg(src.azimuthRad);
+        item.rpm = src.rpm;
+      }
+      mappedThrusters = buf;
+    }
+
+    const patch = telemetryPayloadRef.current;
+    patch.dtSec = dt;
+    patch.elapsedSec = elapsedRef.current;
+    patch.advancing = sim.advancing;
+    patch.speedMps = sim.speedMps;
+    patch.shipSpeedNorm = designSpeedMps > 0 ? THREE.MathUtils.clamp(sim.speedMps / designSpeedMps, 0, 1.2) : 0;
+    patch.rudderDeg = sim.rudderDeg;
+    patch.rudderPortDeg = sim.rudderPortDeg;
+    patch.rudderStarboardDeg = sim.rudderStarboardDeg;
+    patch.propPortRpm = sim.propPortRpm ?? podPort?.rpm;
+    patch.propStarboardRpm = sim.propStarboardRpm ?? podStbd?.rpm;
+    patch.ambientActive = sim.ambientActive ?? true;
+    patch.faultComponentIds = sim.faultComponentIds;
+    patch.podPortDeg = podPort ? THREE.MathUtils.radToDeg(podPort.azimuthRad) : undefined;
+    patch.podStarboardDeg = podStbd ? THREE.MathUtils.radToDeg(podStbd.azimuthRad) : undefined;
+    patch.podPortRpm = podPort?.rpm;
+    patch.podStarboardRpm = podStbd?.rpm;
+    patch.thrusters = mappedThrusters;
+    patch.finPortDeg = sim.finPortDeg;
+    patch.finStarboardDeg = sim.finStarboardDeg;
+    patch.finPortFault = sim.finPortFault;
+    patch.finStarboardFault = sim.finStarboardFault;
+    patch.cutterRpm = sim.cutterRpm;
+    patch.cutterPhaseRad = sim.cutterPhaseRad;
+    patch.ladderPitchDeg = ladderDeg;
+    patch.spudPortTravelM = sim.spudPortTravelM;
+    patch.spudStarboardTravelM = sim.spudStarboardTravelM;
+    patch.carriageTravelM = sim.carriageTravelM;
+    patch.winchPortRad = sim.winchPortRad;
+    patch.winchStarboardRad = sim.winchStarboardRad;
+    patch.winchCableBrokenPort = sim.winchCableBrokenPort;
+    patch.winchCableBrokenStarboard = sim.winchCableBrokenStarboard;
+    patch.heliRotorActive = sim.heliRotorActive;
+    patch.topDriveTravelM = sim.topDriveTravelM;
+    patch.edsActive = sim.edsActive;
+    patch.cargoLoadRatio = sim.cargoLoadRatio;
+    patch.tankFillRatio = sim.tankFillRatio;
+    patch.sloshHeightM = sim.sloshHeightM;
+    patch.tankSloshTiltRad = sim.tankSloshTiltRad;
+    patch.faultThrusterIds = sim.faultThrusterIds;
+    patch.weaponShowcaseId = sim.weaponShowcaseId ?? showcaseRef.current?.id ?? null;
+    patch.weaponShowcaseTimeSec = sim.weaponShowcaseId ? elapsedRef.current : showcaseRef.current?.elapsed;
+
+    assembly.rig.applyTelemetry(patch);
 
     focusSessionRef.current?.applyPulse(state.clock.elapsedTime, sim.faultThrusterIds);
   });

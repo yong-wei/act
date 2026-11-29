@@ -6,7 +6,7 @@ import { createPureMscTessaShip as s } from "./msc-tessa.mjs";
 import { createPureTianjingShip as n } from "./tianjing.mjs";
 import { createPureHysy981Ship as h } from "./hysy981-blender.mjs";
 import "three";
-import { e as A } from "./chunks/exporter-QiBPEHdg.mjs";
+import { e as A } from "./chunks/exporter-_lmffOkI.mjs";
 import "three/examples/jsm/utils/BufferGeometryUtils.js";
 const m = [
   { shipId: "type055", title: "055型南昌舰 (101)", create: o },

@@ -1277,6 +1277,7 @@ function VisualizationLayer(props: {
 }) {
   return (
     <MarineCanvas
+      preloadShipId="luxury-liner"
       shadows={{ type: THREE.PCFShadowMap }}
       camera={{ position: [-500, 300, 800], fov: 60, near: 1, far: 50000 }}
     >

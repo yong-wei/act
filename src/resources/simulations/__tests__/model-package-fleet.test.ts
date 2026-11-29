@@ -257,7 +257,7 @@ describe('homepage posters follow the activated package', () => {
     expect(getShipModelPosterPath('/assets/model-releases/dredger-tianjing/v1.3.0/models/dredger-tianjing-ship-lod2.glb')).toBe(
       '/assets/dredger-tianjing.webp',
     );
-    expect(getShipModelPosterPath('pure-code://tianjing@v2.0.0')).toBe('/assets/dredger-tianjing.webp');
+    expect(getShipModelPosterPath('pure-code://tianjing@v2.1.0')).toBe('/assets/dredger-tianjing.webp');
     const preview = readFileSync(path.join(process.cwd(), 'src/resources/simulations/ship-model-preview.tsx'), 'utf8');
     expect(preview).toContain('loadPureCodeShip');
     expect(preview).toContain('preloadPureCodeShipModule');

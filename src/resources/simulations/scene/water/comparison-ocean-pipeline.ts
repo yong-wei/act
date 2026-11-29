@@ -5,10 +5,10 @@ import { marineBackendName } from '../marine-backend';
  * 常规 run 不读回；独立 QA 才调用 readField。
  */
 import {
-  DataTexture, FloatType, NearestFilter, RGBAFormat, RenderTarget,
+  DataTexture, FloatType, HalfFloatType, LinearFilter, NearestFilter, RepeatWrapping, RGBAFormat, RenderTarget,
   MeshBasicNodeMaterial, QuadMesh, type WebGPURenderer, type Node,
 } from 'three/webgpu';
-import { Fn, vec2, vec4, uv, texture, uniform } from 'three/tsl';
+import { Fn, vec2, vec3, vec4, uv, texture, uniform, cross, normalize } from 'three/tsl';
 import { FFT_OCEAN_CHOP_LAMBDA, type ComplexGrid } from './fft-ocean';
 import { createOceanGpuTransform } from './ocean-gpu-transform';
 
@@ -39,6 +39,12 @@ export function createComparisonOceanPipeline(
   const evolved = makeTarget();
   const height = makeTarget();
   const dxz = makeTarget();
+  const makePackedTarget = () => new RenderTarget(n, n, {
+    type: HalfFloatType, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter,
+    wrapS: RepeatWrapping, wrapT: RepeatWrapping, depthBuffer: false, stencilBuffer: false,
+  });
+  const packedSurface = makePackedTarget();
+  const packedNormal = makePackedTarget();
   const sourceData = (sourceTexture as unknown as { image?: { data?: ArrayLike<number> } }).image?.data;
   let isZeroSpectrum = Boolean(sourceData && sourceData.length >= 4);
   if (sourceData) {
@@ -59,6 +65,7 @@ export function createComparisonOceanPipeline(
     return result;
   };
   const clearZero = material(vec4(0, 0, 0, 1));
+  const clearUp = material(vec4(0, 1, 0, 1));
   const evolve = material(Fn(() => {
     const bin = texture(sourceTexture, uv(), 0);
     const angle = bin.z.mul(t);
@@ -72,6 +79,29 @@ export function createComparisonOceanPipeline(
     const h = sample(uv()).xy;
     const base = vec2(h.y.negate(), h.x).mul(FFT_OCEAN_CHOP_LAMBDA).div(k.length().max(1e-6));
     return vec4(base.mul(k.x), base.mul(k.y));
+  })());
+  const packSurface = material(Fn(() => {
+    const h = texture(height.texture, uv(), 0).r;
+    const d = texture(dxz.texture, uv(), 0);
+    return vec4(d.x, h, d.z, 1);
+  })());
+  const fftCell = domain / n;
+  const fftStepUv = 1 / n;
+  const sampleGridSurf = (du: number, dv: number) => {
+    const u = uv().add(vec2(du, dv)).fract();
+    const h = texture(height.texture, u, 0).r;
+    const d = texture(dxz.texture, u, 0);
+    return vec3(d.x, h, d.z);
+  };
+  const packNormal = material(Fn(() => {
+    const sR = sampleGridSurf(fftStepUv, 0);
+    const sL = sampleGridSurf(-fftStepUv, 0);
+    const sF = sampleGridSurf(0, fftStepUv);
+    const sB = sampleGridSurf(0, -fftStepUv);
+    const dRight = vec3(sR.x.sub(sL.x).add(2 * fftCell), sR.y.sub(sL.y), sR.z.sub(sL.z));
+    const dFront = vec3(sF.x.sub(sB.x), sF.y.sub(sB.y), sF.z.sub(sB.z).add(2 * fftCell));
+    const rawN = normalize(cross(dFront, dRight));
+    return vec4(rawN.y.lessThan(0).select(rawN.negate(), rawN), 1);
   })());
   const quad = new QuadMesh(evolve);
   let disposed = false;
@@ -92,6 +122,8 @@ export function createComparisonOceanPipeline(
     displacementXTexture: dxz.texture,
     displacementZTexture: dxz.texture,
     displacementXZTexture: dxz.texture,
+    packedSurfaceTexture: packedSurface.texture,
+    packedNormalTexture: packedNormal.texture,
     isZeroSpectrum,
     resolution: n,
     inverse,
@@ -104,6 +136,8 @@ export function createComparisonOceanPipeline(
           if (!zeroCleared) {
             pass(clearZero, height);
             pass(clearZero, dxz);
+            pass(clearZero, packedSurface);
+            pass(clearUp, packedNormal);
             zeroCleared = true;
           }
           lastTime = timeSeconds;
@@ -115,6 +149,8 @@ export function createComparisonOceanPipeline(
         inverse(evolved, height);
         pass(chopXZ, ping, evolved);
         inverse(ping, dxz);
+        pass(packSurface, packedSurface);
+        pass(packNormal, packedNormal);
         lastTime = timeSeconds;
         frames += 1;
       } finally {
@@ -150,8 +186,8 @@ export function createComparisonOceanPipeline(
       disposed = true;
       sourceTexture.dispose();
       transform.dispose();
-      for (const target of [ping, evolved, height, dxz]) target.dispose();
-      for (const mat of [clearZero, evolve, chopXZ]) mat.dispose();
+      for (const target of [ping, evolved, height, dxz, packedSurface, packedNormal]) target.dispose();
+      for (const mat of [clearZero, clearUp, evolve, chopXZ, packSurface, packNormal]) mat.dispose();
     },
   };
 }

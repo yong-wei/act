@@ -63,9 +63,13 @@ function probeClientSignals() {
     try {
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl') as WebGLRenderingContext | null;
-      const debugInfo = gl?.getExtension('WEBGL_debug_renderer_info');
-      const renderer = debugInfo ? String(gl?.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) ?? '') : '';
-      softwareRenderer = /swiftshader|llvmpipe|software|basic render/i.test(renderer);
+      try {
+        const debugInfo = gl?.getExtension('WEBGL_debug_renderer_info');
+        const renderer = debugInfo ? String(gl?.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) ?? '') : '';
+        softwareRenderer = /swiftshader|llvmpipe|software|basic render/i.test(renderer);
+      } finally {
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      }
     } catch {
       softwareRenderer = false;
     }

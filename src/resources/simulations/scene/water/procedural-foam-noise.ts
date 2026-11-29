@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 let cachedFoamNoiseTexture: THREE.DataTexture | null = null;
+let cachedWaterTileNoiseTexture: THREE.DataTexture | null = null;
 
 function hash2Periodic(ix: number, iy: number, period: number, seed: number): number {
   const px = ((ix % period) + period) % period;
@@ -58,5 +59,41 @@ export function getProceduralFoamNoiseTexture(): THREE.DataTexture {
   tex.generateMipmaps = true;
   tex.needsUpdate = true;
   cachedFoamNoiseTexture = tex;
+  return tex;
+}
+
+/**
+ * 为水面片元微法线、泡沫细节块与反射波纹提供 256×256 四通道无缝周期噪声贴图，
+ * 以硬件线性滤波替代逐像素多层 `mx_noise_float` 计算。
+ */
+export function getWaterTileNoiseTexture(): THREE.DataTexture {
+  if (cachedWaterTileNoiseTexture) return cachedWaterTileNoiseTexture;
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  for (let row = 0; row < size; row += 1) {
+    const v = row / size;
+    for (let col = 0; col < size; col += 1) {
+      const u = col / size;
+      const low = periodicNoise(u, v, 4, 3) * 0.65 + periodicNoise(u, v, 8, 11) * 0.35;
+      const mid = periodicNoise(u, v, 16, 17) * 0.6 + periodicNoise(u, v, 32, 29) * 0.4;
+      const ridgeA = 1 - Math.abs(periodicNoise(u, v, 12, 41) * 2 - 1);
+      const ridgeB = 1 - Math.abs(periodicNoise(u, v, 24, 59) * 2 - 1);
+      const web = ridgeA * 0.65 + ridgeB * 0.35;
+      const detail = periodicNoise(u, v, 32, 71) * 0.5 + periodicNoise(u, v, 48, 83) * 0.5;
+      const idx = (row * size + col) * 4;
+      data[idx] = Math.round(Math.min(1, Math.max(0, low)) * 255);
+      data[idx + 1] = Math.round(Math.min(1, Math.max(0, mid)) * 255);
+      data[idx + 2] = Math.round(Math.min(1, Math.max(0, web)) * 255);
+      data[idx + 3] = Math.round(Math.min(1, Math.max(0, detail)) * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  cachedWaterTileNoiseTexture = tex;
   return tex;
 }

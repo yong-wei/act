@@ -74,7 +74,7 @@ describe('type055 production activation keeps legacy fallback', () => {
   it('applies pure-code heading basis once at DestroyerModel group mount', () => {
     const source = read(DESTROYER);
     expect(source).toContain('modelHeadingBasis');
-    expect(source).toContain('pure-code://type055@v2.0.0');
+    expect(source).toContain('pure-code://type055@v2.1.0');
     expect(source).not.toMatch(/rotation\.set\([^)]*Math\.PI \/ 4/);
   });
 

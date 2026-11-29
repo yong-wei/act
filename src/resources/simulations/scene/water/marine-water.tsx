@@ -157,6 +157,9 @@ export function MarineWater(
     if (!surface.current) return;
     surface.current.setSources(wakeVisible, true);
     if (config.calmWater) return;
+    if (latest.current.advancingSampler?.() === false || Math.abs(latest.current.worldSpeedSampler()) < 0.45) {
+      return;
+    }
     const nowMs = performance.now();
     if (nowMs - lastSurfaceSampleMsRef.current < 500) return;
     lastSurfaceSampleMsRef.current = nowMs;

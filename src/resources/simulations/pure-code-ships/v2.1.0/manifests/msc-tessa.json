@@ -1,6 +1,6 @@
 {
   "schema": "pure-code-ship-manifest/1",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "shipId": "msc-tessa",
   "title": "地中海泰莎轮 MSC Tessa",
   "metadata": {
@@ -37,8 +37,8 @@
     ]
   },
   "stats": {
-    "uniqueTriangles": 414723,
-    "effectiveTriangles": 4777125,
+    "uniqueTriangles": 305763,
+    "effectiveTriangles": 4668165,
     "meshCount": 91,
     "instancedMeshCount": 33,
     "instancedTotalCount": 3697,
@@ -71,7 +71,7 @@
       "id": "cargo",
       "label": "舱盖、绑扎桥与 3,525 箱位集装箱",
       "category": "detail",
-      "triangleCount": 4611580,
+      "triangleCount": 4502620,
       "explodeOffset": [
         0,
         0,

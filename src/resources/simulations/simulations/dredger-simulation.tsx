@@ -619,7 +619,7 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
       {/* 3D 场景 */}
-      <MarineCanvas shadows={{ type: THREE.PCFShadowMap }}>
+      <MarineCanvas preloadShipId="dredger" shadows={{ type: THREE.PCFShadowMap }}>
         <DredgerCanvasContent
           controlsRef={controlsRef}
           poseRef={poseRef}

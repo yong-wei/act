@@ -1,10 +1,11 @@
 import { marineBackendName } from '../marine-backend';
 /** 世界空间的局部船行波与两层泡沫历史，两种 API 共用 GPU 节点。 */
-import { FloatType, RGBAFormat, NearestFilter, RenderTarget, MeshBasicNodeMaterial, QuadMesh, Vector2, Vector4, type WebGPURenderer, type Node } from 'three/webgpu';
+import { DataUtils } from 'three';
+import { ClampToEdgeWrapping, FloatType, HalfFloatType, LinearFilter, NearestFilter, RGBAFormat, RenderTarget, MeshBasicNodeMaterial, QuadMesh, Vector2, Vector4, type WebGPURenderer, type Node } from 'three/webgpu';
 import { Fn, uv, uniform, texture, vec2, vec4, float, dot, exp, smoothstep, max, abs, mix } from 'three/tsl';
 import { SimulationClock } from '@/lib/simulation/clock';
 import { SIMULATION_FIXED_STEP_SECONDS, SIMULATION_MAX_SUB_STEPS } from '../../lib/simulation-timing';
-import { sampleBilinearHistory } from './comparison-texture-sampling';
+import { sampleLinearHistory } from './comparison-texture-sampling';
 import { FOAM_HALF_LIFE_SECONDS } from './foam-history';
 import { createOceanGpuTransform } from './ocean-gpu-transform';
 import { SHIP_WAVE_DOMAIN_METERS, SHIP_WAVE_RESOLUTION, SHIP_WAVE_MIN_WAVELENGTH_METERS, SHIP_PRESSURE_SPEED_HEAD_SCALE, shipPressureShape } from './ship-wave-config';
@@ -22,19 +23,24 @@ export function createComparisonSurfaceHistory(
   renderer: WebGPURenderer, background: ComparisonOceanPipeline,
   water: ReturnType<typeof createComparisonWaterMaterial>, domain: number,
   poseAt: (time: number) => SurfaceHistoryPose, updateBase: (time: number) => void,
-  options: { followFoam?: boolean; lengthMeters?: number; beamMeters?: number; waveResolution?: number; foamEmitters?: (pose: SurfaceHistoryPose) => readonly MarineFoamEmitter[] } = {},
+  options: { followFoam?: boolean; lengthMeters?: number; beamMeters?: number; waveResolution?: number; foamResolution?: number; foamEmitters?: (pose: SurfaceHistoryPose) => readonly MarineFoamEmitter[] } = {},
 ) {
   const n = options.waveResolution ?? SHIP_WAVE_RESOLUTION, localDomain = SHIP_WAVE_DOMAIN_METERS, cell = localDomain / n;
   const shape = shipPressureShape(options.lengthMeters ?? 180, options.beamMeters ?? 20);
   const transform = createOceanGpuTransform(renderer, n);
   const { foamOrigin, wakeOrigin, washOrigin } = water;
   const previousFoamOrigin = uniform(new Vector2()), shift = uniform(new Vector2());
-  const foamN = SURFACE_FOAM_RESOLUTION;
+  const _prevWakeOrigin = new Vector2();
+  const foamN = options.foamResolution ?? SURFACE_FOAM_RESOLUTION;
   const target = (size: number) => new RenderTarget(size, size, {
     type: FloatType, format: RGBAFormat, minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: false, stencilBuffer: false,
   });
-  const spectral = [target(n), target(n)], foam = [target(foamN), target(foamN)], wash = [target(n), target(n)];
-  const wake = target(n), absorbed = target(n);
+  const halfTarget = (size: number) => new RenderTarget(size, size, {
+    type: HalfFloatType, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter,
+    wrapS: ClampToEdgeWrapping, wrapT: ClampToEdgeWrapping, depthBuffer: false, stencilBuffer: false,
+  });
+  const spectral = [target(n), target(n)], foam = [halfTarget(foamN), halfTarget(foamN)], wash = [halfTarget(n), halfTarget(n)];
+  const wake = halfTarget(n), absorbed = target(n);
   const waveInput = texture(spectral[0].texture), foamInput = texture(foam[0].texture), washInput = texture(wash[0].texture);
   const boat = uniform(new Vector4()), vesselSource = uniform(1), naturalSource = uniform(1), pulse = uniform(new Vector4(0, 0, 8, 0));
   const emitters = Array.from({ length: 8 }, () => ({ pose: uniform(new Vector4()), geometry: uniform(new Vector2(3, 2)) }));
@@ -75,10 +81,10 @@ export function createComparisonSurfaceHistory(
   const absorb = material(texture(wake.texture).sample(uv()).mul(exp(smoothstep(256, localDomain / 2,
     max(abs(uv().x.sub(0.5)), abs(uv().y.sub(0.5))).mul(localDomain)).mul(-6))));
   const advect = (input: ReturnType<typeof texture>, at: Node<'vec2'>, size: number, fieldCell: number, diffusivity: number) => {
-    const bilinear = (p: Node<'vec2'>) => sampleBilinearHistory(input, p, size);
-    const history = bilinear(at), unit = 1 / size;
-    const average = bilinear(at.add(vec2(unit, 0))).add(bilinear(at.sub(vec2(unit, 0))))
-      .add(bilinear(at.add(vec2(0, unit)))).add(bilinear(at.sub(vec2(0, unit)))).mul(0.25);
+    const linear = (p: Node<'vec2'>) => sampleLinearHistory(input, p);
+    const history = linear(at), unit = 1 / size;
+    const average = linear(at.add(vec2(unit, 0))).add(linear(at.sub(vec2(unit, 0))))
+      .add(linear(at.add(vec2(0, unit)))).add(linear(at.sub(vec2(0, unit)))).mul(0.25);
     return mix(history, average, 4 * diffusivity * FOAM_DT / (fieldCell * fieldCell));
   };
   const foamStep = material(Fn(() => {
@@ -189,9 +195,9 @@ export function createComparisonSurfaceHistory(
           const pose = poseAt((steps + 0.5) * dt);
           boat.value.set(pose.x, pose.z, pose.headingRad, pose.speedMps);
           if (Math.max(Math.abs(pose.x - wakeOrigin.value.x), Math.abs(pose.z - wakeOrigin.value.y)) > 48) {
-            const old = wakeOrigin.value.clone();
+            _prevWakeOrigin.copy(wakeOrigin.value);
             wakeOrigin.value.set(Math.round(pose.x / 48) * 48, Math.round(pose.z / 48) * 48);
-            shift.value.copy(wakeOrigin.value).sub(old);
+            shift.value.copy(wakeOrigin.value).sub(_prevWakeOrigin);
           } else shift.value.set(0, 0);
           lastEmitters = options.foamEmitters?.(pose) ?? [];
           emitters.forEach((emitter, index) => {
@@ -240,16 +246,20 @@ export function createComparisonSurfaceHistory(
         renderer.readRenderTargetPixelsAsync(wash[washIndex], 0, 0, n, n),
       ]);
       const flip = marineBackendName(renderer.backend) === 'WebGLBackend';
+      const decodeChannel = (values: ArrayLike<number>, index: number) =>
+        values instanceof Uint16Array ? DataUtils.fromHalfFloat(values[index]!) : values[index]!;
       let minHeight = Infinity, maxHeight = -Infinity, energy = 0, mass = 0, cx = 0, cz = 0, variance = 0;
       let naturalFoamArea = 0, washFoamArea = 0, shipBreakingFoamArea = 0;
       for (let i = 0; i < w.length; i += 4) {
-        minHeight = Math.min(minHeight, w[i]); maxHeight = Math.max(maxHeight, w[i]); energy += w[i] ** 2;
+        const hVal = decodeChannel(w, i);
+        minHeight = Math.min(minHeight, hVal); maxHeight = Math.max(maxHeight, hVal); energy += hVal ** 2;
       }
       const accumulate = (values: ArrayLike<number>, size: number, width: number, origin: Vector2, isLocal: boolean) => {
         const area = (width / size) ** 2;
         for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
           const offset = ((flip ? size - 1 - j : j) * size + i) * 4;
-          const primary = values[offset] * area, crest = isLocal ? values[offset + 2] * area : 0;
+          const primary = decodeChannel(values, offset) * area;
+          const crest = isLocal ? decodeChannel(values, offset + 2) * area : 0;
           if (isLocal) { washFoamArea += primary; shipBreakingFoamArea += crest; } else naturalFoamArea += primary;
           const value = primary + crest, x = ((i + 0.5) / size - 0.5) * width + origin.x, z = ((j + 0.5) / size - 0.5) * width + origin.y;
           mass += value; cx += x * value; cz += z * value; variance += (x * x + z * z) * value;

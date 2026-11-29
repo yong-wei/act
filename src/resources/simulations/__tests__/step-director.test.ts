@@ -37,7 +37,7 @@ import {
   FOCUS_HIGHLIGHT_HEX,
 } from '../components/focus-highlight';
 import { resolvePureCodeShipId } from '../pure-code-ships/loader';
-import { createPureShipById } from '../pure-code-ships/v2.0.0/runtime/index.mjs';
+import { createPureShipById } from '../pure-code-ships/v2.1.0/runtime/index.mjs';
 
 const ROOT = process.cwd();
 
@@ -227,7 +227,8 @@ describe('step director engine and 2-vessel 20-step choreography', () => {
       const usedIndices = Array.from(
         new Set(finPortFoil.geometry.groups.map((g) => g.materialIndex ?? 0)),
       );
-      expect(usedIndices).toEqual(expect.arrayContaining([2, 4]));
+      expect(usedIndices.length).toBeGreaterThanOrEqual(2);
+      expect(portMats.length).toBe(usedIndices.length);
       for (const idx of usedIndices) {
         expect(portMats[idx].emissive.getHex()).toBe(FOCUS_HIGHLIGHT_HEX);
         expect(portMats[idx].emissiveIntensity).toBeGreaterThanOrEqual(0.72);

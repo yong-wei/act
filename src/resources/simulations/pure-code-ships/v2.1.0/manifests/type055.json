@@ -1,6 +1,6 @@
 {
   "schema": "pure-code-ship-manifest/1",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "shipId": "type055",
   "title": "055型南昌舰 (101)",
   "metadata": {
@@ -39,9 +39,9 @@
   "stats": {
     "uniqueTriangles": 75856,
     "effectiveTriangles": 81768,
-    "meshCount": 836,
-    "instancedMeshCount": 0,
-    "instancedTotalCount": 0,
+    "meshCount": 588,
+    "instancedMeshCount": 5,
+    "instancedTotalCount": 248,
     "materialCount": 19
   },
   "components": [

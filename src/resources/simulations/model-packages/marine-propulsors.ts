@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { BindingTelemetrySource } from '../components/semantic-bindings-rig';
 import type { LiveSpinBinding, VersionedModelPackageDescriptor } from './types';
 import type { MarineFoamEmitter, SurfaceHistoryPose } from '../scene/water/comparison-surface-history';
-import type { PureShipPropulsionAnchor } from '../pure-code-ships/v2.0.0/runtime/index';
+import type { PureShipPropulsionAnchor } from '../pure-code-ships/v2.1.0/runtime/index';
 
 /** 只读取已显示模型的语义锚点。演示 clip 只用于确定轴，不能充当推进遥测。 */
 export function createMarinePropulsors(model: THREE.Object3D, animations: readonly THREE.AnimationClip[],

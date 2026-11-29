@@ -1,6 +1,21 @@
 import type { Node } from 'three/webgpu';
 import { If, float, texture, textureLevel, vec2, mix, vec4 } from 'three/tsl';
 
+/** 同源单次硬件线性插值（显式 LOD 0）：在 WebGPU 非一致 If 控制流中安全跳过域外采样。域外历史为零。 */
+export function sampleLinearHistory(source: ReturnType<typeof texture>, at: Node<'vec2'>): Node<'vec4'> {
+  const out = vec4(0).toVar();
+  const inside = at.x.greaterThan(0).and(at.x.lessThan(1)).and(at.y.greaterThan(0)).and(at.y.lessThan(1));
+  If(inside, () => {
+    out.assign(textureLevel(source, at, float(0)) as Node<'vec4'>);
+  });
+  return out;
+}
+
+/** 背景 FFT 的硬件周期线性采样（显式 LOD 0，HalfFloatType + LinearFilter + RepeatWrapping）。 */
+export function sampleLinearPeriodic(source: ReturnType<typeof texture>, at: Node<'vec2'>): Node<'vec4'> {
+  return textureLevel(source, at.fract(), float(0)) as Node<'vec4'>;
+}
+
 /** 同源四点插值（显式 LOD 0）：在 WebGPU 非一致 If 控制流中安全跳过域外采样。域外历史为零。 */
 export function sampleBilinearHistory(source: ReturnType<typeof texture>, at: Node<'vec2'>, size: number): Node<'vec4'> {
   const out = vec4(0).toVar();

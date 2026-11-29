@@ -32,7 +32,7 @@ function identity(overrides: Partial<ComparisonLabIdentity> = {}): ComparisonLab
     farFieldInnerHalfExtent: farField.innerHalfExtent,
     farFieldOuterHalfExtent: farField.outerHalfExtent,
     vesselPackageId: 'type055-nanchang-101',
-    vesselUrl: 'pure-code://type055@v2.0.0',
+    vesselUrl: 'pure-code://type055@v2.1.0',
     vesselFallback: false,
     vesselLoaded: true,
     vesselLoadFailed: false,

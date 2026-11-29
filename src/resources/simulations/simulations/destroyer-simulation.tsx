@@ -613,7 +613,7 @@ function DestroyerModel({
 
   const manifest = getPureCodeShipManifest('destroyer');
   const scale = shipDimensions.length / (manifest.metadata.loaM || shipDimensions.length);
-  const modelUrl = 'pure-code://type055@v2.0.0';
+  const modelUrl = 'pure-code://type055@v2.1.0';
   const designSpeedMps = TYPE055_NANCHANG_101_V2.telemetryScale?.designSpeedMps ?? 15;
 
   const handleAssemblyReady = useCallback((assembly: PureCodeShipAssembly | null) => {
@@ -2701,7 +2701,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     <SceneQualityProvider>
     <div className={simulationUi.root} data-sim-ui data-course-version={experimentVersion}>
       <SceneQualityAttributes />
-      <MarineCanvas shadows={{ type: THREE.PCFShadowMap }}>
+      <MarineCanvas preloadShipId="destroyer" shadows={{ type: THREE.PCFShadowMap }}>
         <DestroyerCanvasContent
           simRef={simRef}
           shipRef={shipRef}

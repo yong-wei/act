@@ -659,4 +659,148 @@ describe('Marine visual quality & performance upgrade', () => {
     expect(waterMatSrc).toContain('foamSignal.greaterThan(0.002)');
     expect(waterMatSrc).toContain('textureLevel(planarTexture, clampedUv, float(0))');
   });
+
+  it('Waves P0/P1/P2 perf: verifies packed water pipeline, v2.1.0 ship reductions & instancing, and sky/readback/preload optimizations', async () => {
+    const { resolve } = await import('node:path');
+    const { readFileSync } = await import('node:fs');
+    const THREE = await import('three');
+    const { loadPureCodeShip } = await import('../pure-code-ships/loader');
+    const { getWaterTileNoiseTexture } = await import('../scene/water/procedural-foam-noise');
+    const {
+      SCENE_ENVIRONMENT_PRESETS,
+    } = await import('../scene/environment/environment-presets');
+    const {
+      createProceduralCloudMaterial,
+      createProceduralSkyRadianceTexture,
+      disposeProceduralSkyTextureCache,
+      getProceduralCloudNoiseTexture,
+    } = await import('../scene/environment/procedural-sky');
+
+    // Wave P0 contracts
+    const waterDir = resolve(__dirname, '../scene/water');
+    const pipelineSrc = readFileSync(resolve(waterDir, 'comparison-ocean-pipeline.ts'), 'utf8');
+    const historySrc = readFileSync(resolve(waterDir, 'comparison-surface-history.ts'), 'utf8');
+    const waterMatSrc = readFileSync(resolve(waterDir, 'comparison-water-material.ts'), 'utf8');
+    const sharedSurfaceSrc = readFileSync(resolve(waterDir, 'shared-ocean-surface.tsx'), 'utf8');
+    expect(pipelineSrc).toContain('packedSurfaceTexture');
+    expect(pipelineSrc).toContain('packedNormalTexture');
+    expect(historySrc).toContain('foamResolution');
+    expect(historySrc).toContain('HalfFloatType');
+    expect(historySrc).toContain('sampleLinearHistory');
+    expect(waterMatSrc).toContain('packedSurfaceTex');
+    expect(waterMatSrc).toContain('packedNormalTex');
+    expect(waterMatSrc).toContain('farColorNode');
+    expect(waterMatSrc).toContain('getWaterTileNoiseTexture');
+    expect(sharedSurfaceSrc).toContain('getCachedProceduralSkyTexture');
+
+    const tileNoise = getWaterTileNoiseTexture();
+    expect(getWaterTileNoiseTexture()).toBe(tileNoise);
+    expect(tileNoise.image.width).toBe(256);
+    expect(tileNoise.image.height).toBe(256);
+
+    // Wave P1 runtime verification on v2.1.0 pure-code ships
+    const countTris = (root: THREE.Object3D): number => {
+      let total = 0;
+      root.traverse((obj) => {
+        const inst = obj as THREE.InstancedMesh;
+        const mesh = obj as THREE.Mesh;
+        if (obj instanceof THREE.InstancedMesh || inst.isInstancedMesh === true) {
+          const base = inst.geometry.index
+            ? inst.geometry.index.count / 3
+            : (inst.geometry.getAttribute('position')?.count ?? 0) / 3;
+          total += base * inst.count;
+        } else if (obj instanceof THREE.Mesh || mesh.isMesh === true) {
+          total += mesh.geometry.index
+            ? mesh.geometry.index.count / 3
+            : (mesh.geometry.getAttribute('position')?.count ?? 0) / 3;
+        }
+      });
+      return total;
+    };
+
+    const destroyer = await loadPureCodeShip('destroyer', { qualityTier: 'high' });
+    try {
+      let instancedCount = 0;
+      let batchedCount = 0;
+      destroyer.root.traverse((obj) => {
+        const inst = obj as THREE.InstancedMesh;
+        const mesh = obj as THREE.Mesh;
+        if (obj instanceof THREE.InstancedMesh || inst.isInstancedMesh === true) instancedCount += 1;
+        if ((obj instanceof THREE.Mesh || mesh.isMesh === true) && /^Batched(?:Static|Shell)\./.test(mesh.name)) {
+          batchedCount += 1;
+          expect(mesh.frustumCulled).toBe(true);
+          expect(mesh.geometry.boundingSphere).not.toBeNull();
+          expect(mesh.geometry.boundingSphere!.radius).toBeGreaterThan(0);
+        }
+      });
+      expect(instancedCount).toBeGreaterThanOrEqual(5);
+      expect(batchedCount).toBeGreaterThan(0);
+      expect(() => destroyer.rig.applyTelemetry({
+        dtSec: 0.016,
+        elapsedSec: 1.0,
+        weaponShowcaseId: 'vls_forward_ripple',
+        weaponShowcaseTimeSec: 0.4,
+      })).not.toThrow();
+    } finally {
+      destroyer.dispose();
+    }
+
+    const adora = await loadPureCodeShip('luxury-liner', { qualityTier: 'high' });
+    try {
+      expect(countTris(adora.root)).toBeLessThan(950_000);
+    } finally {
+      adora.dispose();
+    }
+
+    const container = await loadPureCodeShip('container', { qualityTier: 'high' });
+    try {
+      expect(countTris(container.root)).toBeLessThan(350_000);
+    } finally {
+      container.dispose();
+    }
+
+    const lng = await loadPureCodeShip('lng-carrier', { qualityTier: 'high' });
+    try {
+      expect(countTris(lng.root)).toBeLessThan(360_000);
+    } finally {
+      lng.dispose();
+    }
+
+    const policySrc = readFileSync(resolve(__dirname, '../pure-code-ships/ship-mesh-policy.ts'), 'utf8');
+    const envSrc = readFileSync(resolve(__dirname, '../scene/environment/environment-scene.tsx'), 'utf8');
+    expect(policySrc).toContain('FINE_OUTFITTING_NAME_RE');
+    expect(envSrc).toContain('shadowMap.autoUpdate = false');
+
+    // Wave P2 contracts & runtime verification
+    const skySrc = readFileSync(resolve(__dirname, '../scene/environment/procedural-sky.ts'), 'utf8');
+    const marineWaterSrc = readFileSync(resolve(waterDir, 'marine-water.tsx'), 'utf8');
+    const qualitySrc = readFileSync(resolve(__dirname, '../scene/quality/quality-state.tsx'), 'utf8');
+    const canvasSrc = readFileSync(resolve(__dirname, '../scene/marine-canvas.tsx'), 'utf8');
+
+    expect(skySrc).not.toContain('mx_fractal_noise_float');
+    expect(skySrc).not.toContain('mx_noise_float');
+    expect(skySrc).toContain('getProceduralCloudNoiseTexture');
+    expect(marineWaterSrc).toContain('advancingSampler?.() === false');
+    expect(qualitySrc).toContain('WEBGL_lose_context');
+    expect(canvasSrc).toContain('preloadShipId');
+    expect(canvasSrc).toContain('preloadPureCodeShipModule');
+
+    const cloudNoise1 = getProceduralCloudNoiseTexture();
+    expect(cloudNoise1.image.width).toBe(256);
+    expect(cloudNoise1.image.height).toBe(256);
+    expect(getProceduralCloudNoiseTexture()).toBe(cloudNoise1);
+
+    const skyTex = createProceduralSkyRadianceTexture(SCENE_ENVIRONMENT_PRESETS[0]!, 32, 16);
+    expect(skyTex.image.data.length).toBe(32 * 16 * 4);
+    skyTex.dispose();
+
+    const cloudMat = createProceduralCloudMaterial(SCENE_ENVIRONMENT_PRESETS[0]!);
+    expect(cloudMat.material.transparent).toBe(true);
+    cloudMat.material.dispose();
+
+    disposeProceduralSkyTextureCache();
+    const cloudNoise2 = getProceduralCloudNoiseTexture();
+    expect(cloudNoise2).not.toBe(cloudNoise1);
+    disposeProceduralSkyTextureCache();
+  }, 30_000);
 });

@@ -8,12 +8,11 @@ import {
   float,
   max,
   mix,
-  mx_fractal_noise_float,
-  mx_noise_float,
   normalize,
   positionLocal,
   pow,
   smoothstep,
+  texture,
   uniform,
   vec2,
   vec3,
@@ -24,7 +23,87 @@ import type { SceneEnvironmentPreset } from './environment-presets';
 import { worldSunDirection } from './environment-radiance';
 
 const proceduralSkyTextureCache = new Map<string, THREE.DataTexture>();
+let proceduralCloudNoiseTexture: THREE.DataTexture | null = null;
 let proceduralSkyCacheRefCount = 0;
+const _skyColorScratch = new THREE.Color();
+
+function hexToLinearRgb(hex: number | string): [number, number, number] {
+  _skyColorScratch.set(hex);
+  return [_skyColorScratch.r, _skyColorScratch.g, _skyColorScratch.b];
+}
+
+function periodicHash2D(ix: number, iz: number, period: number, seed: number): number {
+  const px = ((ix % period) + period) % period;
+  const pz = ((iz % period) + period) % period;
+  const n = Math.sin(px * 127.1 + pz * 311.7 + seed * 74.7) * 43758.5453123;
+  return n - Math.floor(n);
+}
+
+function periodicValueNoise2D(x: number, z: number, period: number, seed: number): number {
+  const ix = Math.floor(x);
+  const iz = Math.floor(z);
+  const fx = x - ix;
+  const fz = z - iz;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uz = fz * fz * (3 - 2 * fz);
+  const a = periodicHash2D(ix, iz, period, seed);
+  const b = periodicHash2D(ix + 1, iz, period, seed);
+  const c = periodicHash2D(ix, iz + 1, period, seed);
+  const d = periodicHash2D(ix + 1, iz + 1, period, seed);
+  return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+}
+
+function periodicFbm2D(
+  u: number,
+  v: number,
+  basePeriod: number,
+  octaves: number,
+  seed: number,
+  gain = 0.52,
+): number {
+  let sum = 0;
+  let amp = 1;
+  let norm = 0;
+  let period = basePeriod;
+  for (let i = 0; i < octaves; i += 1) {
+    sum += periodicValueNoise2D(u * period, v * period, period, seed + i * 31) * amp;
+    norm += amp;
+    amp *= gain;
+    period *= 2;
+  }
+  return sum / Math.max(norm, 1e-6);
+}
+
+export function getProceduralCloudNoiseTexture(): THREE.DataTexture {
+  if (proceduralCloudNoiseTexture) return proceduralCloudNoiseTexture;
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    const v = y / size;
+    for (let x = 0; x < size; x += 1) {
+      const u = x / size;
+      const cumulus = periodicFbm2D(u, v, 6, 4, 17, 0.52);
+      const detail = periodicFbm2D(u, v, 16, 2, 83, 0.5);
+      const warp = periodicValueNoise2D(u * 5, v * 5, 5, 149);
+      const cirrus = periodicFbm2D(u, v, 8, 3, 223, 0.5);
+      const idx = (y * size + x) * 4;
+      data[idx] = Math.round(Math.min(1, Math.max(0, cumulus)) * 255);
+      data[idx + 1] = Math.round(Math.min(1, Math.max(0, detail)) * 255);
+      data[idx + 2] = Math.round(Math.min(1, Math.max(0, warp)) * 255);
+      data[idx + 3] = Math.round(Math.min(1, Math.max(0, cirrus)) * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.needsUpdate = true;
+  proceduralCloudNoiseTexture = tex;
+  return tex;
+}
 
 function srgbFloatToByte(linear: number): number {
   const clamped = Math.min(1, Math.max(0, linear));
@@ -68,46 +147,6 @@ function ridgedNoise1D(angle: number, seed: number, octaves = 4): number {
   return sum / Math.max(norm, 1e-6);
 }
 
-function evalAtmosphereRgb(
-  dx: number,
-  dy: number,
-  dz: number,
-  preset: SceneEnvironmentPreset,
-  sunDir: THREE.Vector3,
-): [number, number, number] {
-  const { sky } = preset;
-  const zenith = new THREE.Color(sky.zenithColor);
-  const mid = new THREE.Color(sky.midSkyColor);
-  const horizon = new THREE.Color(sky.horizonColor);
-  const nadir = new THREE.Color(sky.nadirColor);
-  const mieCol = new THREE.Color(sky.mieColor);
-
-  const up = Math.max(0, dy);
-  const upperBand = mid.clone().lerp(zenith, Math.pow(up, sky.rayleighPower * 1.6));
-  const skyCol = horizon.clone().lerp(upperBand, Math.pow(up, sky.rayleighPower));
-
-  if (dy < 0) {
-    const belowT = THREE.MathUtils.smoothstep(-dy, 0, 0.35);
-    skyCol.lerp(nadir, belowT);
-  }
-
-  const hazeGlow = Math.exp(-Math.abs(dy) * sky.hazeFalloff);
-  skyCol.lerp(horizon, hazeGlow * 0.42);
-
-  const mu = Math.max(0, dx * sunDir.x + dy * sunDir.y + dz * sunDir.z);
-  const mie = sky.mieIntensity * Math.pow(mu, sky.mieExponent) * (0.35 + 0.65 * hazeGlow);
-
-  const cosInner = Math.cos(sky.sunDiskSize);
-  const cosOuter = Math.cos(sky.sunDiskSize * 2.4);
-  const disk = THREE.MathUtils.smoothstep(mu, cosOuter, cosInner) * sky.sunDiskIntensity;
-  const solarBoost = mie + disk;
-  skyCol.r += mieCol.r * solarBoost;
-  skyCol.g += mieCol.g * solarBoost;
-  skyCol.b += mieCol.b * solarBoost;
-
-  return [skyCol.r, skyCol.g, skyCol.b];
-}
-
 /**
  * 合成与 TSL 天空半球同源的等距柱状程序化天空辐射贴图，供 PMREM IBL 与水体反射复用（零外部 .webp）。
  */
@@ -116,23 +155,62 @@ export function createProceduralSkyRadianceTexture(
   width = 256,
   height = 128,
 ): THREE.DataTexture {
+  const { sky } = preset;
   const sunDir = worldSunDirection(preset);
+  const [zr, zg, zb] = hexToLinearRgb(sky.zenithColor);
+  const [mr, mg, mb] = hexToLinearRgb(sky.midSkyColor);
+  const [hr, hg, hb] = hexToLinearRgb(sky.horizonColor);
+  const [nr, ng, nb] = hexToLinearRgb(sky.nadirColor);
+  const [mer, meg, meb] = hexToLinearRgb(sky.mieColor);
+
+  const cosInner = Math.cos(sky.sunDiskSize);
+  const cosOuter = Math.cos(sky.sunDiskSize * 2.4);
+  const rayleighPowerUpper = sky.rayleighPower * 1.6;
   const data = new Uint8Array(width * height * 4);
+
   for (let row = 0; row < height; row += 1) {
     const v = (row + 0.5) / height;
     const elev = (v - 0.5) * Math.PI;
     const dy = Math.sin(elev);
     const cosElev = Math.cos(elev);
+
+    const up = dy > 0 ? dy : 0;
+    const tUpper = Math.pow(up, rayleighPowerUpper);
+    const tBase = Math.pow(up, sky.rayleighPower);
+    const upperR = mr + (zr - mr) * tUpper;
+    const upperG = mg + (zg - mg) * tUpper;
+    const upperB = mb + (zb - mb) * tUpper;
+    let baseR = hr + (upperR - hr) * tBase;
+    let baseG = hg + (upperG - hg) * tBase;
+    let baseB = hb + (upperB - hb) * tBase;
+
+    if (dy < 0) {
+      const belowT = THREE.MathUtils.smoothstep(-dy, 0, 0.35);
+      baseR += (nr - baseR) * belowT;
+      baseG += (ng - baseG) * belowT;
+      baseB += (nb - baseB) * belowT;
+    }
+
+    const hazeGlow = Math.exp(-Math.abs(dy) * sky.hazeFalloff);
+    const hazeWeight = hazeGlow * 0.42;
+    baseR += (hr - baseR) * hazeWeight;
+    baseG += (hg - baseG) * hazeWeight;
+    baseB += (hb - baseB) * hazeWeight;
+    const mieBase = sky.mieIntensity * (0.35 + 0.65 * hazeGlow);
+
     for (let col = 0; col < width; col += 1) {
       const u = (col + 0.5) / width;
       const phi = (u - 0.5) * Math.PI * 2;
       const dx = cosElev * Math.cos(phi);
       const dz = cosElev * Math.sin(phi);
-      const [r, g, b] = evalAtmosphereRgb(dx, dy, dz, preset, sunDir);
+      const mu = Math.max(0, dx * sunDir.x + dy * sunDir.y + dz * sunDir.z);
+      const mie = mieBase * Math.pow(mu, sky.mieExponent);
+      const disk = THREE.MathUtils.smoothstep(mu, cosOuter, cosInner) * sky.sunDiskIntensity;
+      const solarBoost = mie + disk;
       const idx = (row * width + col) * 4;
-      data[idx] = srgbFloatToByte(r);
-      data[idx + 1] = srgbFloatToByte(g);
-      data[idx + 2] = srgbFloatToByte(b);
+      data[idx] = srgbFloatToByte(baseR + mer * solarBoost);
+      data[idx + 1] = srgbFloatToByte(baseG + meg * solarBoost);
+      data[idx + 2] = srgbFloatToByte(baseB + meb * solarBoost);
       data[idx + 3] = 255;
     }
   }
@@ -173,6 +251,10 @@ export function disposeProceduralSkyTextureCache(): void {
     tex.dispose();
   }
   proceduralSkyTextureCache.clear();
+  if (proceduralCloudNoiseTexture) {
+    proceduralCloudNoiseTexture.dispose();
+    proceduralCloudNoiseTexture = null;
+  }
 }
 
 /**
@@ -239,6 +321,7 @@ export function createProceduralCloudMaterial(preset: SceneEnvironmentPreset) {
   const sunVec = worldSunDirection(preset);
   const lit = new THREE.Color(clouds.litColor);
   const shadow = new THREE.Color(clouds.shadowColor);
+  const cloudNoise = getProceduralCloudNoiseTexture();
   const uTime = uniform(0);
 
   const material = new MeshBasicNodeMaterial();
@@ -257,20 +340,19 @@ export function createProceduralCloudMaterial(preset: SceneEnvironmentPreset) {
     const driftMain = vec2(uTime.mul(clouds.windSpeed), uTime.mul(clouds.windSpeed * 0.28));
     const driftCirrus = vec2(uTime.mul(clouds.windSpeed * 1.65), uTime.mul(-clouds.windSpeed * 0.18));
 
-    const warpX = mx_noise_float(skyCoord.mul(0.55).add(driftMain.mul(0.4)));
-    const warpZ = mx_noise_float(skyCoord.mul(0.55).add(vec2(13.7, 7.1)).add(driftMain.mul(0.4)));
-    const pMain = skyCoord.mul(1.15).add(driftMain).add(vec2(warpX, warpZ).mul(0.32));
+    const warpSample = texture(cloudNoise, skyCoord.mul(0.085).add(driftMain.mul(0.06)));
+    const warpOffset = warpSample.br.sub(0.5).mul(2.0);
+    const pMainUv = skyCoord.mul(0.14).add(driftMain.mul(0.12)).add(warpOffset.mul(0.045));
 
-    const fbmMain = mx_fractal_noise_float(vec3(pMain.x, pMain.y, 0.35), 4, 2.05, 0.52).mul(0.5).add(0.5);
-    const detailMain = mx_noise_float(pMain.mul(3.4).add(vec2(4.2, -1.9))).mul(0.5).add(0.5);
-    const cumulusRaw = mix(fbmMain, detailMain, 0.25);
+    const mainSample = texture(cloudNoise, pMainUv);
+    const cumulusRaw = mix(mainSample.r, mainSample.g, 0.25);
 
     const lowThresh = Math.max(0.05, 1.0 - clouds.coverage - clouds.softness * 0.5);
     const highThresh = Math.min(0.98, 1.0 - clouds.coverage + clouds.softness * 0.65);
     const cumulusAlpha = smoothstep(lowThresh, highThresh, cumulusRaw).mul(clouds.density);
 
-    const pCirrus = skyCoord.mul(vec2(2.6, 0.85)).add(driftCirrus);
-    const cirrusRaw = mx_fractal_noise_float(vec3(pCirrus.x, pCirrus.y, 1.8), 3, 2.1, 0.5).mul(0.5).add(0.5);
+    const pCirrusUv = skyCoord.mul(vec2(0.32, 0.11)).add(driftCirrus.mul(0.12));
+    const cirrusRaw = texture(cloudNoise, pCirrusUv).a;
     const cirrusAlpha = smoothstep(0.48, 0.88, cirrusRaw).mul(clouds.cirrusWeight);
 
     const horizonFade = smoothstep(0.015, 0.19, dir.y);

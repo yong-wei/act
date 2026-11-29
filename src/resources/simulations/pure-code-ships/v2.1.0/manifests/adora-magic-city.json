@@ -1,6 +1,6 @@
 {
   "schema": "pure-code-ship-manifest/1",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "shipId": "adora-magic-city",
   "title": "爱达·魔都号 Adora Magic City",
   "metadata": {
@@ -37,12 +37,12 @@
     ]
   },
   "stats": {
-    "uniqueTriangles": 555109,
-    "effectiveTriangles": 1014969,
+    "uniqueTriangles": 554993,
+    "effectiveTriangles": 903033,
     "meshCount": 305,
     "instancedMeshCount": 25,
     "instancedTotalCount": 2300,
-    "materialCount": 67
+    "materialCount": 51
   },
   "components": [
     {
@@ -93,7 +93,7 @@
       "id": "amenities",
       "label": "露天泳池、太阳椅与阳光休闲甲板",
       "category": "deck",
-      "triangleCount": 365044,
+      "triangleCount": 253108,
       "explodeOffset": [
         -6,
         0,

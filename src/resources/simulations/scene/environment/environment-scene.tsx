@@ -89,6 +89,7 @@ export function EnvironmentScene({ subjectPositionSampler }: EnvironmentScenePro
   const marineVisualTime = useMarineVisualTime();
   const skyGroupRef = useRef<THREE.Group>(null);
   const camera = useThree((state) => state.camera);
+  const shadowStateRef = useRef({ lastX: Number.NaN, lastZ: Number.NaN, lastUpdateMs: -Infinity });
 
   // 环境辐射（#2099 + 纯代码天空）：WebGPU 与 WebGL2 统一走 PMREMGenerator.fromScene(skyScene)，
   // 按 (renderer, preset) 缓存，不逐帧重生成，切换与卸载严格释放资源。
@@ -154,6 +155,22 @@ export function EnvironmentScene({ subjectPositionSampler }: EnvironmentScenePro
     };
   }, [gl]);
 
+  useEffect(() => {
+    shadowStateRef.current.lastX = Number.NaN;
+    shadowStateRef.current.lastZ = Number.NaN;
+    shadowStateRef.current.lastUpdateMs = -Infinity;
+    if (params.shadowsEnabled) {
+      gl.shadowMap.autoUpdate = false;
+      gl.shadowMap.needsUpdate = true;
+    } else {
+      gl.shadowMap.autoUpdate = true;
+    }
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+      gl.shadowMap.needsUpdate = true;
+    };
+  }, [gl, preset, params.shadowsEnabled, params.shadowMapSize]);
+
   useFrame((state, delta) => {
     if (skyGroupRef.current) {
       skyGroupRef.current.position.set(camera.position.x, 0, camera.position.z);
@@ -161,14 +178,28 @@ export function EnvironmentScene({ subjectPositionSampler }: EnvironmentScenePro
     cloudBundle.uTime.value = marineVisualTime(state, delta);
     const sunLight = sunLightRef.current;
     const sunTarget = sunTargetRef.current;
+    const subject = subjectPositionSamplerRef.current?.() ?? { x: 0, z: 0 };
     if (sunLight && sunTarget) {
-      const subject = subjectPositionSamplerRef.current?.() ?? { x: 0, z: 0 };
       const frame = marineSunFrameForSubject(preset, subject, {
         shadowMapSize: params.shadowsEnabled ? params.shadowMapSize : undefined,
       });
       sunLight.position.copy(frame.lightPosition);
       sunTarget.position.copy(frame.targetPosition);
       sunLight.target = sunTarget;
+    }
+    if (params.shadowsEnabled && gl.shadowMap.enabled) {
+      if (gl.shadowMap.autoUpdate) gl.shadowMap.autoUpdate = false;
+      const shadowState = shadowStateRef.current;
+      const movedDist = Number.isNaN(shadowState.lastX)
+        ? Infinity
+        : Math.hypot(subject.x - shadowState.lastX, subject.z - shadowState.lastZ);
+      const nowMs = performance.now();
+      if (movedDist > 0.35 || nowMs - shadowState.lastUpdateMs >= 120) {
+        gl.shadowMap.needsUpdate = true;
+        shadowState.lastX = subject.x;
+        shadowState.lastZ = subject.z;
+        shadowState.lastUpdateMs = nowMs;
+      }
     }
   });
 

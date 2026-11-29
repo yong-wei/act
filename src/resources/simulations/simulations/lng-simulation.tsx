@@ -861,7 +861,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
     <SceneQualityProvider>
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
-      <MarineCanvas shadows={{ type: THREE.PCFShadowMap }}>
+      <MarineCanvas preloadShipId="lng-carrier" shadows={{ type: THREE.PCFShadowMap }}>
         <Scene
           state={state}
           activeSeq={session.activeSeq}

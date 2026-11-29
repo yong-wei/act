@@ -4,7 +4,7 @@
  * 055 型驱逐舰（101 南昌舰）纯代码 QA 验收页。
  *
  * 不进入任何导航；仅供 Playwright / 人工验收：
- * - 加载纯代码 `type055@v2.0.0` 并按 `?lod=0|1|2` 映射至 `high|medium|low`；
+ * - 加载纯代码 `type055@v2.1.0` 并按 `?lod=0|1|2` 映射至 `high|medium|low`；
  * - 首屏不自动启动武器/弹药演示，仅通过 `window.__type055Qa` 按需触发；
  * - 完整保持包围盒入镜检查、语义关节采样、程序化标识材质检查与零 GLB 模型请求。
  */
@@ -147,7 +147,7 @@ function QaPureCodeShip({
   const activeClipRef = useRef<string | null>(null);
   const activeDemoRef = useRef<string | null>(null);
   const elapsedRef = useRef(0);
-  const shipUrl = `pure-code://type055@v2.0.0?tier=${tier}`;
+  const shipUrl = `pure-code://type055@v2.1.0?tier=${tier}`;
 
   useEffect(() => {
     let cancelled = false;

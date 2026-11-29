@@ -1,6 +1,6 @@
 {
   "schema": "pure-code-ship-manifest/1",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "shipId": "lng-changheng",
   "title": "长恒号 174,000 m³ LNG 船",
   "metadata": {
@@ -37,8 +37,8 @@
     ]
   },
   "stats": {
-    "uniqueTriangles": 404146,
-    "effectiveTriangles": 404182,
+    "uniqueTriangles": 331442,
+    "effectiveTriangles": 331478,
     "meshCount": 90,
     "instancedMeshCount": 0,
     "instancedTotalCount": 0,
@@ -93,7 +93,7 @@
       "id": "equipment",
       "label": "前桅、吊机、系泊与全封闭救生艇",
       "category": "detail",
-      "triangleCount": 160514,
+      "triangleCount": 87810,
       "explodeOffset": [
         0,
         10,

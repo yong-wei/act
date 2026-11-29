@@ -1,5 +1,5 @@
 import * as y from "three";
-import { a as yt, T as P, p as dt, m as gt, b as At, j as Dt, o as Ot, s as bt, f as It, q as Pt, d as ht, g as qt, S as Ht, P as Ft, h as Vt, e as Gt } from "./chunks/exporter-QiBPEHdg.mjs";
+import { a as yt, T as P, p as dt, m as gt, b as At, k as Dt, o as Ot, u as bt, g as It, s as Pt, f as ht, h as qt, S as Ht, P as Ft, i as Vt, e as Gt } from "./chunks/exporter-_lmffOkI.mjs";
 import { toCreasedNormals as Bt } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import "three/examples/jsm/exporters/GLTFExporter.js";
 const zt = { loa: { value: 122.5 }, moulded_beam: { value: 22.32 } }, Ut = { hull: { x: [-61.25, -59, -54, -50, -47, -35, -20, 0, 20, 28, 38, 46, 52, 57, 60, 61.25], half_breadth: [9, 9.4, 10.2, 10.65, 10.9, 11.16, 11.16, 11.16, 11.16, 11.16, 10.9, 9.8, 8.1, 5.35, 2.4, 0.06], bottom: [1.5, 0.2, -2.7, -3.05, -4.6, -7.85, -7.85, -7.85, -7.85, -7.8, -6.5, -4.2, -2.4, 0.1, 4.3, 9.25], deck: [4.55, 4.48, 4.4, 4.39, 4.38, 4.35, 4.35, 4.35, 4.5, 7.35, 7.5, 7.8, 8.15, 8.8, 9.5, 9.6] }, levels: { main: 4.35, D2: 7.85, D3: 11.25, helideck: 13.55 }, funnel: { x: 8.1, z0: 21.15, top: 33.3 }, cranes: [{ id: "FORE", anchor: [49.8, 0, 8.35], boom_length: 22, home_yaw: 180, color: "orange", max_load: "50t at 4-15m; 25t at 4-24m visible plate" }, { id: "AFT", anchor: [-47, -3.5, 4.45], boom_length: 16, home_yaw: 180, color: "orange", max_load: "24t at 5.1-12m; 6t at 5.1-23m visible plate" }, { id: "RESEARCH", anchor: [-44.5, 7.8, 4.45], boom_length: 9, home_yaw: 180, color: "orange", max_load: "UNKNOWN" }], pods: [{ id: "P", anchor: [-55, 5, -2.7], spin_sign: 1 }, { id: "S", anchor: [-55, -5, -2.7], spin_sign: -1 }], boats: [{ id: "P", anchor: [7.8, 10.15, 5] }, { id: "S", anchor: [7.8, -10.15, 5] }], stern_w: { x_fade: [-61.25, -43], transverse_amplitude: 1.05, end_recess: 1.1 }, propeller: { axis_z_local: -3.15, forward_offset: 2.35 } }, Wt = {
@@ -269,16 +269,16 @@ class R {
   }
   v = [];
   f = [];
-  add(r, s) {
-    const c = Ot(r, s), l = this.v.length;
-    for (const e of r) this.v.push([e[0], e[1], e[2]]);
-    for (const e of c) this.f.push(e.map((n) => l + n));
+  add(r, s, c = !1) {
+    const l = c ? s : Ot(r, s), e = this.v.length;
+    for (const n of r) this.v.push([n[0], n[1], n[2]]);
+    for (const n of l) this.f.push(n.map((a) => e + a));
   }
   box(r, s) {
     const [c, l, e] = r, n = s[0] / 2, a = s[1] / 2, f = s[2] / 2, _ = [];
     for (const h of [-1, 1])
       for (const [S, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) _.push([c + S * n, l + b * a, e + h * f]);
-    this.add(_, [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]);
+    this.add(_, [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], !0);
   }
   loft(r, s = !0) {
     if (r.length < 2) return;

@@ -1,5 +1,5 @@
 import * as f from "three";
-import { m as S1, b as o1, a as C1, o as P1, k as F1, T as D, p as q1, f as O1, q as G1, s as B1, c as v1, d as _1, u as L1, v as g1, g as $1, S as N1, P as E1, h as j1, e as H1 } from "./chunks/exporter-QiBPEHdg.mjs";
+import { m as S1, b as o1, a as C1, o as P1, l as F1, T as D, p as q1, g as O1, s as G1, u as B1, d as v1, f as _1, v as L1, w as g1, h as $1, S as N1, P as E1, i as j1, e as H1 } from "./chunks/exporter-_lmffOkI.mjs";
 import { toCreasedNormals as D1 } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import "three/examples/jsm/exporters/GLTFExporter.js";
 const V1 = { loa: { value: 399.99 }, beam: { value: 61.5 } }, k1 = { deck_z: 16.7, house_x: 82, bridge_floor_z: 56.2, bridge_roof_z: 59.6, bridge_span: 59, funnel_x: -125, funnel_top_z: 58.5, cargo_base_z: 18.25 }, U1 = {
@@ -52,8 +52,8 @@ function I1() {
   const i = 128, n = new Uint8Array(i * i * 4);
   for (let t = 0; t < i; t++)
     for (let r = 0; r < i; r++) {
-      const a = Math.sin(r * 0.31 + t * 0.17) * Math.cos(t * 0.43 - r * 0.11), e = Math.sin(r * 0.67 - t * 0.53), o = (t * i + r) * 4;
-      n[o] = Math.round(128 + a * 12), n[o + 1] = Math.round(128 + e * 12), n[o + 2] = 255, n[o + 3] = 255;
+      const a = Math.sin(r * 0.31 + t * 0.17) * Math.cos(t * 0.43 - r * 0.11), o = Math.sin(r * 0.67 - t * 0.53), e = (t * i + r) * 4;
+      n[e] = Math.round(128 + a * 12), n[e + 1] = Math.round(128 + o * 12), n[e + 2] = 255, n[e + 3] = 255;
     }
   const y = new f.DataTexture(n, i, i, f.RGBAFormat);
   return y.wrapS = f.RepeatWrapping, y.wrapT = f.RepeatWrapping, y.repeat.set(8, 8), y.needsUpdate = !0, y;
@@ -87,21 +87,21 @@ class J1 {
     const a = new f.Group();
     return a.name = n, a.position.set(t[0], t[1], t[2]), (r ?? this.group(y)).add(a), a;
   }
-  meshObject(n, y, t, r, a, e = !1, o, d) {
+  meshObject(n, y, t, r, a, o = !1, e, d) {
     const m = Array.isArray(r) ? r : r ? [r] : ["steel"], w = o1(y, t, {
-      smooth: e,
-      matIndices: o,
+      smooth: o,
+      matIndices: e,
       surfaceTileM: [12, 12]
     }), v = m.map((R) => this.mats[R] ?? this.mats.steel), x = new f.Mesh(w, v.length === 1 ? v[0] : v);
     return x.name = n, x.castShadow = !0, x.receiveShadow = !0, (d ?? this.group(a)).add(x), x;
   }
-  box(n, y, t, r, a = "equipment", e) {
-    const o = new u(this, n, r, a, e);
-    return o.box(y, t), o.finish();
+  box(n, y, t, r, a = "equipment", o) {
+    const e = new u(this, n, r, a, o);
+    return e.box(y, t), e.finish();
   }
-  addPlaneText(n, y, t, r, a, e, o, d, m) {
+  addPlaneText(n, y, t, r, a, o, e, d, m) {
     const w = C1(1024, Math.max(128, Math.round(1024 * a / r)), (S, F, T) => {
-      S.clearRect(0, 0, F, T), S.fillStyle = o, S.textAlign = "center", S.textBaseline = "middle";
+      S.clearRect(0, 0, F, T), S.fillStyle = e, S.textAlign = "center", S.textBaseline = "middle";
       for (const q of y) {
         const N = Math.max(14, Math.round(q.sizePx / a * T));
         S.font = `${q.weight ?? "700"} ${N}px "Arial","Helvetica Neue",sans-serif`, S.fillText(q.text, F / 2, q.yFrac * T);
@@ -123,7 +123,7 @@ class J1 {
     const x = new f.Mesh(new f.PlaneGeometry(r, a), v);
     x.name = n, x.position.set(t[0], t[1], t[2]);
     const R = new f.Matrix4();
-    return e === "+X" ? R.set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1) : e === "-X" ? R.set(0, 0, -1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1) : e === "+Y" ? R.set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1) : R.set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1), x.quaternion.setFromRotationMatrix(R), (m ?? this.group(d)).add(x), x;
+    return o === "+X" ? R.set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1) : o === "-X" ? R.set(0, 0, -1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1) : o === "+Y" ? R.set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1) : R.set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1), x.quaternion.setFromRotationMatrix(R), (m ?? this.group(d)).add(x), x;
   }
 }
 class u {
@@ -133,28 +133,28 @@ class u {
   v = [];
   f = [];
   smoothFlags = [];
-  add(n, y, t = !1) {
-    const r = P1(n, y), a = this.v.length;
+  add(n, y, t = !1, r = !1) {
+    const a = r ? y : P1(n, y), o = this.v.length;
     for (const e of n) this.v.push([e[0], e[1], e[2]]);
-    for (const e of r)
-      this.f.push(e.map((o) => a + o)), this.smoothFlags.push(t);
+    for (const e of a)
+      this.f.push(e.map((d) => o + d)), this.smoothFlags.push(t);
   }
   box(n, y) {
-    const [t, r, a] = n, e = y[0] / 2, o = y[1] / 2, d = y[2] / 2, m = [
-      [t - e, r - o, a - d],
-      [t + e, r - o, a - d],
-      [t + e, r + o, a - d],
-      [t - e, r + o, a - d],
-      [t - e, r - o, a + d],
-      [t + e, r - o, a + d],
-      [t + e, r + o, a + d],
-      [t - e, r + o, a + d]
+    const [t, r, a] = n, o = y[0] / 2, e = y[1] / 2, d = y[2] / 2, m = [
+      [t - o, r - e, a - d],
+      [t + o, r - e, a - d],
+      [t + o, r + e, a - d],
+      [t - o, r + e, a - d],
+      [t - o, r - e, a + d],
+      [t + o, r - e, a + d],
+      [t + o, r + e, a + d],
+      [t - o, r + e, a + d]
     ];
-    this.add(m, [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]);
+    this.add(m, [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], !1, !0);
   }
   beam(n, y, t, r = 6, a = !1) {
-    const { verts: e, faces: o } = F1(n, y, t, t, r);
-    e.length && this.add(e, o, a);
+    const { verts: o, faces: e } = F1(n, y, t, t, r);
+    o.length && this.add(o, e, a);
   }
   sphere(n, y, t = 20, r = 12) {
     const a = [[n[0], n[1], n[2] + y[2]]];
@@ -169,28 +169,28 @@ class u {
         ]);
       }
     }
-    const e = a.length;
+    const o = a.length;
     a.push([n[0], n[1], n[2] - y[2]]);
-    const o = [];
-    for (let m = 0; m < t; m++) o.push([0, 1 + m, 1 + (m + 1) % t]);
+    const e = [];
+    for (let m = 0; m < t; m++) e.push([0, 1 + m, 1 + (m + 1) % t]);
     for (let m = 0; m < r - 2; m++) {
       const w = 1 + m * t, v = 1 + (m + 1) * t;
       for (let x = 0; x < t; x++)
-        o.push([w + x, v + x, v + (x + 1) % t, w + (x + 1) % t]);
+        e.push([w + x, v + x, v + (x + 1) % t, w + (x + 1) % t]);
     }
     const d = 1 + (r - 2) * t;
-    for (let m = 0; m < t; m++) o.push([d + m, e, d + (m + 1) % t]);
-    this.add(a, o, !0);
+    for (let m = 0; m < t; m++) e.push([d + m, o, d + (m + 1) % t]);
+    this.add(a, e, !0);
   }
   rail(n, y = 1.05, t = 2.5, r = 0.035) {
     for (let a = 0; a < n.length - 1; a++) {
-      const e = new f.Vector3(...n[a]), o = new f.Vector3(...n[a + 1]), d = Math.max(1, Math.ceil(o.distanceTo(e) / t));
+      const o = new f.Vector3(...n[a]), e = new f.Vector3(...n[a + 1]), d = Math.max(1, Math.ceil(e.distanceTo(o) / t));
       for (let m = 0; m <= d; m++) {
-        const w = e.clone().lerp(o, m / d);
+        const w = o.clone().lerp(e, m / d);
         this.beam([w.x, w.y, w.z], [w.x, w.y, w.z + y], r);
       }
       for (const m of [y * 0.5, y])
-        this.beam([e.x, e.y, e.z + m], [o.x, o.y, o.z + m], r);
+        this.beam([o.x, o.y, o.z + m], [e.x, e.y, e.z + m], r);
     }
   }
   buildGeometry(n = !1) {
@@ -210,19 +210,19 @@ const K1 = [[-199.995, 7.8, 7, 22.6, 25.5, 16.7], [-195, 2, 5, 23.8, 27, 16.7], 
 }, y1 = Y1, z1 = y1.stations, K = [1, 2, 3, 4, 5].map((i) => q1(z1.map((n) => n[0]), z1.map((n) => n[i]))), t1 = (i) => K[3](i), W = (i) => K[4](i);
 function n1(i, n, y = 1) {
   let t = -199.995 + 399.99 * i;
-  const r = K[0](t), a = K[1](t), e = K[2](t), o = K[3](t), d = K[4](t), m = Math.min(r + y1.bilge_radius_z, d - 1);
+  const r = K[0](t), a = K[1](t), o = K[2](t), e = K[3](t), d = K[4](t), m = Math.min(r + y1.bilge_radius_z, d - 1);
   let w, v;
   if (n <= 0.18)
     w = a * n / 0.18, v = r;
   else if (n <= 0.48) {
     const x = (n - 0.18) / 0.3 * (Math.PI / 2);
-    w = a + (e - a) * Math.sin(x), v = r + (m - r) * (1 - Math.cos(x));
+    w = a + (o - a) * Math.sin(x), v = r + (m - r) * (1 - Math.cos(x));
   } else if (n <= 0.7) {
     const x = (n - 0.48) / 0.22;
-    w = e, v = m + (Math.max(0, m) - m) * x;
+    w = o, v = m + (Math.max(0, m) - m) * x;
   } else {
     const x = (n - 0.7) / 0.3;
-    w = e + (o - e) * B1(x), v = Math.max(0, m) + (d - Math.max(0, m)) * x;
+    w = o + (e - o) * B1(x), v = Math.max(0, m) + (d - Math.max(0, m)) * x;
   }
   if (t > 175) {
     const x = v < 0 ? 185 + 13.599999999999994 * Math.max(0, Math.min(1, (v + 16.5) / 16.5)) : 198.6 + 1.3950000000000102 * Math.min(1, v / 19.35);
@@ -233,29 +233,29 @@ function n1(i, n, y = 1) {
 function e1(i, n, y) {
   let t = Math.max(0, Math.min(1, (i + 199.995) / 399.99)), r = [i, 0, n];
   for (let a = 0; a < 3; a++) {
-    let e = 0, o = 1;
+    let o = 0, e = 1;
     for (let d = 0; d < 22; d++) {
-      const m = (e + o) * 0.5;
-      n1(t, m, 1)[2] < n ? e = m : o = m;
+      const m = (o + e) * 0.5;
+      n1(t, m, 1)[2] < n ? o = m : e = m;
     }
-    r = n1(t, (e + o) * 0.5, 1), t = Math.max(0, Math.min(1, t + (i - r[0]) / 399.99));
+    r = n1(t, (o + e) * 0.5, 1), t = Math.max(0, Math.min(1, t + (i - r[0]) / 399.99));
   }
   return [r[0], y * r[1], r[2]];
 }
 function Z1(i) {
-  const n = y1.sampling.lod0_x, y = y1.sampling.lod0_section, t = [.../* @__PURE__ */ new Set([...Array.from({ length: y + 1 }, (L, G) => G / y), 0.18, 0.48, 0.7])].sort((L, G) => L - G), r = t.length, a = 2 * r - 1, e = [], o = [];
+  const n = y1.sampling.lod0_x, y = y1.sampling.lod0_section, t = [.../* @__PURE__ */ new Set([...Array.from({ length: y + 1 }, (L, G) => G / y), 0.18, 0.48, 0.7])].sort((L, G) => L - G), r = t.length, a = 2 * r - 1, o = [], e = [];
   for (let L = 0; L <= n; L++) {
     const G = L / n;
-    for (const E of t) e.push(n1(G, E, 1));
-    for (let E = t.length - 1; E >= 1; E--) e.push(n1(G, t[E], -1));
+    for (const E of t) o.push(n1(G, E, 1));
+    for (let E = t.length - 1; E >= 1; E--) o.push(n1(G, t[E], -1));
   }
   for (let L = 0; L < n; L++)
     for (let G = 0; G < a; G++) {
       const E = L * a + G, J = L * a + (G + 1) % a, X = (L + 1) * a + (G + 1) % a, Y = (L + 1) * a + G;
-      G === r - 1 ? o.push([E, J, X, Y]) : G < r - 1 ? o.push([E, J, X], [E, X, Y]) : o.push([E, J, Y], [J, X, Y]);
+      G === r - 1 ? e.push([E, J, X, Y]) : G < r - 1 ? e.push([E, J, X], [E, X, Y]) : e.push([E, J, Y], [J, X, Y]);
     }
-  o.push(Array.from({ length: a }, (L, G) => a - 1 - G)), o.push(Array.from({ length: a }, (L, G) => n * a + G));
-  const d = o1(e, o, { smooth: !0 }), m = new u(i, "Hull.bulb-tool", "antifouling", "hull");
+  e.push(Array.from({ length: a }, (L, G) => a - 1 - G)), e.push(Array.from({ length: a }, (L, G) => n * a + G));
+  const d = o1(o, e, { smooth: !0 }), m = new u(i, "Hull.bulb-tool", "antifouling", "hull");
   m.sphere([186, 0, -10.5], [12, 3.4, 3.8], 32, 20);
   const w = o1(m.v, m.f, { smooth: !0 }), v = O1(d, w, "union");
   d.dispose(), w.dispose();
@@ -291,14 +291,14 @@ function Z1(i) {
   return r1.name = "Hull.shell", r1.castShadow = !0, r1.receiveShadow = !0, i.group("hull").add(r1), r1;
 }
 function a1(i, n, y, t, r = "superstructure", a = !1) {
-  const e = y.flat(), o = y[0].length, d = [
-    Array.from({ length: o }, (m, w) => o - 1 - w),
-    Array.from({ length: o }, (m, w) => (y.length - 1) * o + w)
+  const o = y.flat(), e = y[0].length, d = [
+    Array.from({ length: e }, (m, w) => e - 1 - w),
+    Array.from({ length: e }, (m, w) => (y.length - 1) * e + w)
   ];
   for (let m = 0; m < y.length - 1; m++)
-    for (let w = 0; w < o; w++)
-      d.push([m * o + w, m * o + (w + 1) % o, (m + 1) * o + (w + 1) % o, (m + 1) * o + w]);
-  i.meshObject(n, e, d, t, r, a);
+    for (let w = 0; w < e; w++)
+      d.push([m * e + w, m * e + (w + 1) % e, (m + 1) * e + (w + 1) % e, (m + 1) * e + w]);
+  i.meshObject(n, o, d, t, r, a);
 }
 function H(i, n, y, t, r = 1) {
   return [
@@ -310,40 +310,40 @@ function H(i, n, y, t, r = 1) {
     [-n / 2 + r, y / 2],
     [-n / 2, y / 2 - r],
     [-n / 2, -y / 2 + r]
-  ].map(([e, o]) => [i + e, o, t]);
+  ].map(([o, e]) => [i + o, e, t]);
 }
 function Q1(i, n, y) {
   const t = [[14, 45.3], [28.8, 55.9], [14, 55.9], [15.2, 48], [24.9, 54.7], [15.2, 54.7]], r = [];
-  for (const e of [n - 0.24, n + 0.24])
-    for (const [o, d] of t) r.push([e, y * o, d]);
+  for (const o of [n - 0.24, n + 0.24])
+    for (const [e, d] of t) r.push([o, y * e, d]);
   const a = [];
-  for (let e = 0; e < 3; e++) {
-    const o = (e + 1) % 3;
-    a.push([e, o, o + 3, e + 3], [e + 6, e + 9, o + 9, o + 6], [e, e + 6, o + 6, o], [e + 3, o + 3, o + 9, e + 9]);
+  for (let o = 0; o < 3; o++) {
+    const e = (o + 1) % 3;
+    a.push([o, e, e + 3, o + 3], [o + 6, o + 9, e + 9, e + 6], [o, o + 6, e + 6, e], [o + 3, e + 3, e + 9, o + 9]);
   }
   i.add(r, a);
 }
 function t2(i) {
   const n = V.house_x, y = V.deck_z, t = V.bridge_floor_z, r = V.bridge_roof_z, a = V.bridge_span;
   i.box("House.main", [n, 0, (y + t - 0.25) / 2], [17, 28, t - 0.25 - y], "ivory", "superstructure"), i.box("House.plinth", [n, 0, y + 1.2], [19, 30, 2.4], "ivory", "superstructure");
-  const e = new u(i, "House.wing-open-webs", "ivory", "superstructure");
+  const o = new u(i, "House.wing-open-webs", "ivory", "superstructure");
   for (const B of [-1, 1])
-    for (const c of [n + 5.7, n - 4.7]) Q1(e, c, B);
-  e.finish(), a1(i, "Bridge.lower-ledge", [H(n, 17, a + 1, t - 0.5, 1.2), H(n, 17, a + 1, t, 1.2)], "ivory"), a1(i, "Bridge.panoramic", [H(n, 16.4, a, t + 0.25, 1.5), H(n + 0.4, 16.8, a, r - 0.65, 1.5)], "glass"), a1(i, "Bridge.roof", [H(n + 0.1, 17.8, a + 1.1, r - 0.65, 1.5), H(n + 0.1, 17.8, a + 1.1, r, 1.5)], "brow"), i.box("Bridge.roof-deck", [n, 0, r + 0.075], [14, a - 3, 0.13], "trim", "superstructure");
-  const o = new u(i, "Bridge.mullions", "trim", "superstructure");
+    for (const c of [n + 5.7, n - 4.7]) Q1(o, c, B);
+  o.finish(), a1(i, "Bridge.lower-ledge", [H(n, 17, a + 1, t - 0.5, 1.2), H(n, 17, a + 1, t, 1.2)], "ivory"), a1(i, "Bridge.panoramic", [H(n, 16.4, a, t + 0.25, 1.5), H(n + 0.4, 16.8, a, r - 0.65, 1.5)], "glass"), a1(i, "Bridge.roof", [H(n + 0.1, 17.8, a + 1.1, r - 0.65, 1.5), H(n + 0.1, 17.8, a + 1.1, r, 1.5)], "brow"), i.box("Bridge.roof-deck", [n, 0, r + 0.075], [14, a - 3, 0.13], "trim", "superstructure");
+  const e = new u(i, "Bridge.mullions", "trim", "superstructure");
   for (const B of [-1, 1]) {
     for (let c = 0; c < 43; c++) {
       const h = -a / 2 + 1.9 + c * (a - 3.8) / 42;
-      o.beam([n + B * 8.23, h, t + 0.23], [n + 0.4 + B * 8.42, h, r - 0.65], 0.055, 6);
+      e.beam([n + B * 8.23, h, t + 0.23], [n + 0.4 + B * 8.42, h, r - 0.65], 0.055, 6);
     }
     for (const c of [t + 0.3, r - 0.7])
-      o.beam([n + B * 8.28, -a / 2 + 1.6, c], [n + B * 8.28, a / 2 - 1.6, c], 0.08, 6);
+      e.beam([n + B * 8.28, -a / 2 + 1.6, c], [n + B * 8.28, a / 2 - 1.6, c], 0.08, 6);
     for (let c = 0; c < 9; c++) {
       const h = n - 6.5 + c * 1.62;
-      o.box([h, B * (a / 2 + 0.02), (t + r - 0.65) / 2], [0.09, 0.08, r - t - 0.8]);
+      e.box([h, B * (a / 2 + 0.02), (t + r - 0.65) / 2], [0.09, 0.08, r - t - 0.8]);
     }
   }
-  o.finish();
+  e.finish();
   const d = new u(i, "House.windows", "glass", "superstructure"), m = new u(i, "House.window-sills", "trim", "superstructure");
   for (const B of [25.2, 29.1, 33, 36.9, 40.8, 44.7, 48.6, 52.5]) {
     for (let c = 0; c < 10; c++) {
@@ -436,42 +436,42 @@ const n2 = [12.192, 2.438, 2.896], r2 = 2.46, a2 = 24, i2 = [-181, -167.5, -154,
   slots: o2
 }, k = e2;
 function y2(i, n, y) {
-  const t = k.container_external_m[1], r = k.container_external_m[2], a = n, e = new u(i, `Container.master.${a}.${y ? "reefer" : "dry"}`, "cargo00", "cargo");
-  e.box([0, 0, 0], [a - 0.085, t - 0.065, r - 0.09]);
+  const t = k.container_external_m[1], r = k.container_external_m[2], a = n, o = new u(i, `Container.master.${a}.${y ? "reefer" : "dry"}`, "cargo00", "cargo");
+  o.box([0, 0, 0], [a - 0.085, t - 0.065, r - 0.09]);
   for (const d of [-t / 2 + 0.06, t / 2 - 0.06]) {
-    for (const m of [-r / 2 + 0.055, r / 2 - 0.055]) e.box([0, d, m], [a, 0.12, 0.11]);
-    for (const m of [-a / 2 + 0.06, a / 2 - 0.06]) e.box([m, d, 0], [0.12, 0.12, r]);
+    for (const m of [-r / 2 + 0.055, r / 2 - 0.055]) o.box([0, d, m], [a, 0.12, 0.11]);
+    for (const m of [-a / 2 + 0.06, a / 2 - 0.06]) o.box([m, d, 0], [0.12, 0.12, r]);
   }
   for (const d of [-a / 2 + 0.06, a / 2 - 0.06])
-    for (const m of [-r / 2 + 0.055, r / 2 - 0.055]) e.box([d, 0, m], [0.12, t, 0.11]);
-  const o = Math.round(a / 0.28);
+    for (const m of [-r / 2 + 0.055, r / 2 - 0.055]) o.box([d, 0, m], [0.12, t, 0.11]);
+  const e = Math.round(a / 0.28);
   for (const d of [-1, 1]) {
     const m = [];
-    for (let v = 0; v <= o * 4; v++) {
-      const x = -a / 2 + 0.16 + (a - 0.32) * v / (o * 4), R = [0, 0.025, 0.025, 0][v % 4];
+    for (let v = 0; v <= e * 4; v++) {
+      const x = -a / 2 + 0.16 + (a - 0.32) * v / (e * 4), R = [0, 0.025, 0.025, 0][v % 4];
       for (const S of [-r / 2 + 0.15, r / 2 - 0.15]) m.push([x, d * (t / 2 - 0.04 + R), S]);
     }
     const w = [];
-    for (let v = 0; v < o * 4; v++) {
+    for (let v = 0; v < e * 4; v++) {
       const x = [v * 2, v * 2 + 1, v * 2 + 3, v * 2 + 2];
       w.push(d === 1 ? x : [...x].reverse());
     }
-    e.add(m, w);
+    o.add(m, w);
   }
   for (let d = 0; d < Math.round(a / 0.55); d++)
-    e.box([-a / 2 + 0.2 + d * 0.55, 0, r / 2 - 0.024], [0.065, t - 0.3, 0.036]);
-  for (const d of [-t * 0.245, t * 0.245]) e.box([-a / 2 + 0.04, d, 0], [0.025, t * 0.465, r - 0.26]);
-  for (const d of [-0.84, -0.38, 0.38, 0.84]) e.box([-a / 2 + 0.026, d, 0], [0.032, 0.042, r - 0.39]);
+    o.box([-a / 2 + 0.2 + d * 0.55, 0, r / 2 - 0.024], [0.065, t - 0.3, 0.036]);
+  for (const d of [-t * 0.245, t * 0.245]) o.box([-a / 2 + 0.04, d, 0], [0.025, t * 0.465, r - 0.26]);
+  for (const d of [-0.84, -0.38, 0.38, 0.84]) o.box([-a / 2 + 0.026, d, 0], [0.032, 0.042, r - 0.39]);
   for (const d of [-t / 2 + 0.1, t / 2 - 0.1])
-    for (const m of [-r * 0.31, 0, r * 0.31]) e.box([-a / 2 + 0.025, d, m], [0.035, 0.16, 0.1]);
+    for (const m of [-r * 0.31, 0, r * 0.31]) o.box([-a / 2 + 0.025, d, m], [0.035, 0.16, 0.1]);
   if (y) {
-    e.box([a / 2 - 0.04, 0, 0], [0.055, t - 0.2, r - 0.25]);
-    for (let d = 0; d < 13; d++) e.box([a / 2 - 0.02, 0, -r / 2 + 0.2 + d * 0.13], [0.035, t - 0.38, 0.038]);
+    o.box([a / 2 - 0.04, 0, 0], [0.055, t - 0.2, r - 0.25]);
+    for (let d = 0; d < 13; d++) o.box([a / 2 - 0.02, 0, -r / 2 + 0.2 + d * 0.13], [0.035, t - 0.38, 0.038]);
   }
-  return e.buildGeometry();
+  return o.buildGeometry();
 }
 function l2(i) {
-  const [n, y] = k.container_external_m, t = V.cargo_base_z, r = new u(i, "Cargo.hatch-covers", "lashing", "cargo"), a = new u(i, "Cargo.hatch-seams", "dark", "cargo"), e = new u(i, "Cargo.twistlock-seats", "steel", "cargo");
+  const [n, y] = k.container_external_m, t = V.cargo_base_z, r = new u(i, "Cargo.hatch-covers", "lashing", "cargo"), a = new u(i, "Cargo.hatch-seams", "dark", "cargo"), o = new u(i, "Cargo.twistlock-seats", "steel", "cargo");
   for (let l = 0; l < k.bay_centers_x.length; l++) {
     const b = k.bay_centers_x[l], z = Math.min(t1(b - n / 2), t1(b + n / 2)) - 1, P = Array.from({ length: k.rows }, ($, j) => j).filter(($) => Math.abs(($ - 11.5) * k.row_pitch) + y / 2 < z);
     if (!P.length) continue;
@@ -483,11 +483,11 @@ function l2(i) {
     for (const $ of P) {
       const j = ($ - 11.5) * k.row_pitch;
       for (const i1 of [-n / 2 + 0.1, n / 2 - 0.1])
-        for (const I of [-y / 2 + 0.1, y / 2 - 0.1]) e.box([b + i1, j + I, t - 0.035], [0.2, 0.2, 0.12]);
+        for (const I of [-y / 2 + 0.1, y / 2 - 0.1]) o.box([b + i1, j + I, t - 0.035], [0.2, 0.2, 0.12]);
     }
   }
-  r.finish(), a.finish(), e.finish();
-  const o = /* @__PURE__ */ new Map(), d = T1.slots.map((l) => ({
+  r.finish(), a.finish(), o.finish();
+  const e = /* @__PURE__ */ new Map(), d = T1.slots.map((l) => ({
     len: l.length_m,
     variant: l.variant,
     bay: l.bay,
@@ -511,8 +511,8 @@ function l2(i) {
   const x = [], R = i.group("cargo");
   for (const [l, b] of m.entries()) {
     const z = `${b.len}|${b.variant === 12 ? 1 : 0}`;
-    let P = o.get(z);
-    P || (P = y2(i, b.len, b.variant === 12), o.set(z, P));
+    let P = e.get(z);
+    P || (P = y2(i, b.len, b.variant === 12), e.set(z, P));
     const M = b.variant === 12 ? "reefer" : `cargo${String(b.variant).padStart(2, "0")}`, A = v1(`Cargo.instances.${l}`, P, i.mats[M] ?? i.mats.cargo00, b.matrices);
     R.add(A), x.push({ mesh: A, matrices: b.matrices, ranks: b.ranks });
   }
@@ -554,14 +554,14 @@ function l2(i) {
     for (const M of [-z, -20, -10, 0, 10, 20, z])
       if (!(Math.abs(M) > z + 0.01)) {
         p.box([b, M, t + P / 2], [0.34, 0.24, P]);
-        for (const A of [M - 0.1, M + 0.1]) c.beam([b + 0.22, A, t], [b + 0.22, A, t + P], 0.022, 5);
-        for (let A = 0; A < Math.round(P / 0.32); A++)
-          c.beam([b + 0.24, M - 0.2, t + A * 0.32], [b + 0.24, M + 0.2, t + A * 0.32], 0.02, 5);
+        for (const A of [M - 0.1, M + 0.1]) c.beam([b + 0.22, A, t], [b + 0.22, A, t + P], 0.022, 3);
+        for (let A = 0; A < Math.round(P / 0.55); A++)
+          c.beam([b + 0.24, M - 0.2, t + A * 0.55], [b + 0.24, M + 0.2, t + A * 0.55], 0.02, 3);
       }
     for (const M of [t + 3, t + 6, t + 9, t + P])
       if (!(M > t + P + 0.01)) {
         O.box([b, 0, M], [0.62, 2 * z, 0.14]), p.box([b, 0, M - 0.25], [0.22, 2 * z, 0.45]);
-        for (const A of [-0.32, 0.32]) B.rail([[b + A, -z, M + 0.08], [b + A, z, M + 0.08]], 0.93, 2.5, 0.023);
+        for (const A of [-0.32, 0.32]) B.rail([[b + A, -z, M + 0.08], [b + A, z, M + 0.08]], 0.93, 4, 0.023);
       }
     for (const M of [-25, -15, -5, 5, 15, 25])
       Math.abs(M) + 4 < z && p.beam([b, M - 4, t], [b, M + 4, t + 3], 0.065, 6);
@@ -584,8 +584,8 @@ function l2(i) {
 }
 function h2(i, n, y = 0.024) {
   return i.map(([t, r, a]) => {
-    const e = e1(t, a, n);
-    return [e[0], e[1] + n * y, e[2]];
+    const o = e1(t, a, n);
+    return [o[0], o[1] + n * y, o[2]];
   });
 }
 function m2(i) {
@@ -621,13 +621,13 @@ function m2(i) {
       )
     );
     for (const r of [-176, -148, -117, -86, -53, -22, 20, 50, 112]) {
-      const a = new u(i, `Hull.loading-mark${t}.${r}`, "marking", "equipment"), e = t1(r) + 0.035;
-      a.add([[r - 0.21, t * e, 4], [r + 0.21, t * e, 4], [r, t * e, 5.1]], [[0, 1, 2]]), a.finish();
+      const a = new u(i, `Hull.loading-mark${t}.${r}`, "marking", "equipment"), o = t1(r) + 0.035;
+      a.add([[r - 0.21, t * o, 4], [r + 0.21, t * o, 4], [r, t * o, 5.1]], [[0, 1, 2]]), a.finish();
     }
     for (let r = 0; r < 3; r++) {
-      const a = 16.8 - r * 1.2, e = 182.5 + r * 1, o = 196 - r * 0.5, d = 64, m = [];
+      const a = 16.8 - r * 1.2, o = 182.5 + r * 1, e = 196 - r * 0.5, d = 64, m = [];
       for (let x = 0; x <= d; x++) {
-        const R = e + (o - e) * x / d;
+        const R = o + (e - o) * x / d;
         for (const S of [-0.2, 0, 0.19, 0.38]) m.push([R, t * 25, a + S]);
       }
       const w = h2(m, t, 0.024), v = [];
@@ -652,7 +652,7 @@ function m2(i) {
             weight: "700",
             color: "#e9e6ce"
           })),
-          (a, e) => e1(a, e, t)[1] * t,
+          (a, o) => e1(a, o, t)[1] * t,
           0.025,
           6,
           14
@@ -705,14 +705,14 @@ function d2(i) {
   );
   for (let h = -18; h <= 18; h += 3) r.beam([178, h, t + 0.05], [174.15, h, t + 5.4], 0.12, 6);
   r.finish();
-  const a = new u(i, "Forecastle.mast", "ivory", "equipment"), e = new u(i, "Forecastle.mast-rails", "rail", "equipment"), o = 183, d = W(o);
-  a.beam([o, 0, d], [o, 0, d + 19.8], 0.34, 16);
-  for (const h of [-3, 3]) a.beam([o + 1, h, d], [o, 0, d + 8], 0.2, 10);
+  const a = new u(i, "Forecastle.mast", "ivory", "equipment"), o = new u(i, "Forecastle.mast-rails", "rail", "equipment"), e = 183, d = W(e);
+  a.beam([e, 0, d], [e, 0, d + 19.8], 0.34, 16);
+  for (const h of [-3, 3]) a.beam([e + 1, h, d], [e, 0, d + 8], 0.2, 10);
   for (const [h, g] of [[6.8, 4.5], [13.2, 3.4]])
-    a.box([o, 0, d + h], [3.2, g, 0.2]), e.rail([[o - 1.6, -g / 2, d + h], [o + 1.6, -g / 2, d + h], [o + 1.6, g / 2, d + h], [o - 1.6, g / 2, d + h]], 0.95, 1.6, 0.035);
-  a.beam([o, -3.8, d + 10.5], [o, 3.8, d + 10.5], 0.11, 10);
-  for (const h of [11, 16, 19.8]) a.box([o + 0.3, 0, d + h], [0.8, 0.8, 0.25]);
-  a.finish(), e.finish();
+    a.box([e, 0, d + h], [3.2, g, 0.2]), o.rail([[e - 1.6, -g / 2, d + h], [e + 1.6, -g / 2, d + h], [e + 1.6, g / 2, d + h], [e - 1.6, g / 2, d + h]], 0.95, 1.6, 0.035);
+  a.beam([e, -3.8, d + 10.5], [e, 3.8, d + 10.5], 0.11, 10);
+  for (const h of [11, 16, 19.8]) a.box([e + 0.3, 0, d + h], [0.8, 0.8, 0.25]);
+  a.finish(), o.finish();
   const m = new u(i, "Mooring.foundations", "deck", "equipment"), w = new u(i, "Mooring.machines", "ivory", "equipment"), v = new u(i, "Mooring.rope-drums", "dark", "equipment"), x = new u(i, "Mooring.ropes", "rail", "equipment");
   for (const [h, g] of [[186, -6], [186, 6], [179, -11], [179, 11], [-190, -11], [-190, 11], [-180, -22], [-180, 22]]) {
     const C = W(h) + 0.25;
@@ -775,21 +775,21 @@ function g2(i) {
   n.beam([-169, 0, -9.2], [-189.5, 0, -9.2], 0.74, 24), n.finish();
   const y = _1("ACT.Propeller", i.group("propulsion"), [-189.5, 0, -9.2]), t = y.joint, r = new u(i, "Propulsion.hub", "bronze", "propulsion", y.content);
   r.sphere([0, 0, 0], [1.5, 1.05, 1.05], 24, 14), r.finish(!0);
-  const a = 14, e = [], o = [];
+  const a = 14, o = [], e = [];
   for (let R = 0; R < 5; R++) {
-    const S = e.length;
+    const S = o.length;
     for (let F = 0; F <= a; F++) {
       const T = F / a, q = 0.9 + 4.3 * T, N = R * D / 5 + 0.46 * T, _ = (0.48 + 1.4 * Math.sin(Math.PI * T) ** 0.7) * (T > 0.9 ? 0.9 : 1);
       for (let p = 0; p < 7; p++) {
         const O = p / 6 - 0.5, B = N + O * _ / q, c = O * (1.4 - 1 * T) + 0.22 * Math.sin(Math.PI * (O + 0.5));
-        e.push([c, q * Math.cos(B), q * Math.sin(B)]);
+        o.push([c, q * Math.cos(B), q * Math.sin(B)]);
       }
     }
     for (let F = 0; F < a; F++)
       for (let T = 0; T < 6; T++)
-        o.push([S + F * 7 + T, S + (F + 1) * 7 + T, S + (F + 1) * 7 + T + 1, S + F * 7 + T + 1]);
+        e.push([S + F * 7 + T, S + (F + 1) * 7 + T, S + (F + 1) * 7 + T + 1, S + F * 7 + T + 1]);
   }
-  const d = L1(e, o, 0.09);
+  const d = L1(o, e, 0.09);
   i.meshObject("Propulsion.screw", d.verts, d.faces, "bronze", "propulsion", !0, void 0, y.content);
   const m = _1("ACT.Rudder", i.group("propulsion"), [-195.3, 0, -8.5]), w = m.joint, v = [];
   for (const [R, S] of [[-5.1, 0.74], [5.1, 1]])
@@ -817,12 +817,12 @@ function v2(i) {
   Z1(t), t2(t);
   const r = l2(t);
   d2(t);
-  const { propNode: a, rudderNode: e } = g2(t);
+  const { propNode: a, rudderNode: o } = g2(t);
   n.updateMatrixWorld(!0);
-  const o = new N1();
+  const e = new N1();
   for (const _ of b2) {
     const p = t.componentGroups.get(_.id);
-    p && o.register(_.id, _.label, _.category, p, _.explode);
+    p && e.register(_.id, _.label, _.category, p, _.explode);
   }
   const d = [
     { id: "rudderDeg", label: "舵角", min: -30, max: 30, step: 1, defaultValue: 0, unit: "°" },
@@ -833,9 +833,9 @@ function v2(i) {
     propRpmScale: 1,
     cargoLoadRatio: 1
   }, w = () => {
-    e.rotation.y = f.MathUtils.degToRad(m.rudderDeg), r.setLoadRatio(m.cargoLoadRatio);
+    o.rotation.y = f.MathUtils.degToRad(m.rudderDeg), r.setLoadRatio(m.cargoLoadRatio);
   }, v = () => {
-    a.rotation.set(0, 0, 0), e.rotation.set(0, 0, 0), w();
+    a.rotation.set(0, 0, 0), o.rotation.set(0, 0, 0), w();
   }, x = new E1(m, v);
   x.register({
     id: "ACT.Propeller",
@@ -853,7 +853,7 @@ function v2(i) {
     loop: !0,
     apply: (_) => {
       const p = 30 * Math.sin(_ / 5 * D);
-      e.rotation.y = f.MathUtils.degToRad(p);
+      o.rotation.y = f.MathUtils.degToRad(p);
     }
   }), x.register({
     id: "all_propulsion",
@@ -862,14 +862,14 @@ function v2(i) {
     loop: !0,
     apply: (_, p) => {
       const O = p.propRpmScale ?? 1;
-      a.rotation.z = _ / 2.5 * D * O, e.rotation.y = f.MathUtils.degToRad(30 * Math.sin(_ / 5 * D));
+      a.rotation.z = _ / 2.5 * D * O, o.rotation.y = f.MathUtils.degToRad(30 * Math.sin(_ / 5 * D));
     }
   }), x.register({
     id: "explode_demo",
     label: "全组件拆解演示",
     duration: 8,
     loop: !0,
-    apply: (_) => o.setExplode(0.5 - 0.5 * Math.cos(_ / 8 * D))
+    apply: (_) => e.setExplode(0.5 - 0.5 * Math.cos(_ / 8 * D))
   });
   const R = (_, p) => {
     m[_] = p, w();
@@ -888,13 +888,13 @@ function v2(i) {
     }
   ], T = j1({
     root: n,
-    registry: o,
+    registry: e,
     propulsionAnchors: S,
     channels: ["rudderDeg", "propRpm", "propRpmScale", "cargoLoadRatio"],
     onChannel: (_, p) => _ === "rudderDeg" || _ === "propRpmScale" || _ === "cargoLoadRatio" ? (R(_, p), !0) : _ === "propRpm" ? (a.rotation.z = p, !0) : !1,
     onTelemetry: (_) => {
       const p = typeof _.dtSec == "number" && Number.isFinite(_.dtSec) ? Math.max(0, _.dtSec) : 0, O = _.advancing !== !1;
-      if (typeof _.rudderDeg == "number" && Number.isFinite(_.rudderDeg) && (e.rotation.y = f.MathUtils.degToRad(_.rudderDeg)), O && p > 0) {
+      if (typeof _.rudderDeg == "number" && Number.isFinite(_.rudderDeg) && (o.rotation.y = f.MathUtils.degToRad(_.rudderDeg)), O && p > 0) {
         const B = _.propRpm ?? _.propPortRpm ?? (typeof _.speedMps == "number" ? _.speedMps / 10.3 * 80 : 0);
         a.rotation.z += B * (D / 60) * p;
       }
@@ -922,14 +922,14 @@ function v2(i) {
       originNote: "+Z Bow, +X Port, +Y Up, DWL Y=0"
     },
     root: n,
-    registry: o,
+    registry: e,
     animator: x,
     rig: T,
     propulsionAnchors: S,
     controls: d,
     controlValues: m,
     setControl: R,
-    setExplode: (_) => o.setExplode(_),
+    setExplode: (_) => e.setExplode(_),
     exportGLB: () => H1(N),
     dispose: q
   };

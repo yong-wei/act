@@ -6,6 +6,8 @@ export const SHELL_NAME_RE =
   /hull|deck|super|cabin|house|bridge|bulwark|funnel|coaming|sponsor|pontoon|column|bracing|shell|casing/i;
 export const TINY_DETAIL_NAME_RE =
   /chair|table|furniture|railing|handrail|stanchion|bollard|cleat|ladder|lifebuoy|sensor|lamp|antenna|indicator|pane|window|grill|vent|pipe|valve/i;
+export const FINE_OUTFITTING_NAME_RE =
+  /lashing\.(ladders|guardrails)|mooring-cable|perimeter-rail|twistlock|balcony_chair|balcony_table|am_inst_(chair|table|lounger|planter|sofa|bin|lifering)/i;
 
 function estimateMeshTriangleCount(mesh: THREE.Mesh): number {
   const geo = mesh.geometry;
@@ -37,6 +39,9 @@ export function classifyShipMeshRenderPolicy(obj: THREE.Object3D): ShipMeshRende
     return preset;
   }
   const name = obj.name || '';
+  if (FINE_OUTFITTING_NAME_RE.test(name)) {
+    return { castShadow: false, skipReflection: true };
+  }
   if (SHELL_NAME_RE.test(name)) {
     return { castShadow: true, skipReflection: false };
   }

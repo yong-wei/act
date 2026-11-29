@@ -13,7 +13,8 @@ import type { HullExclusionBox } from './hull-exclusion';
 import type { MarineShoreSegment } from '../environment/scene-layouts';
 import { getEnvironmentPreset, DEFAULT_ENVIRONMENT_PRESET_ID } from '../environment/environment-presets';
 import { COMPARISON_OVERHEAD_WAVE_SHADE, COMPARISON_SUN_DIRECTION } from './shared-water-optics';
-import { sampleBilinearHistory, sampleBilinearPeriodic } from './comparison-texture-sampling';
+import { sampleBilinearHistory, sampleBilinearPeriodic, sampleLinearHistory, sampleLinearPeriodic } from './comparison-texture-sampling';
+import { getWaterTileNoiseTexture } from './procedural-foam-noise';
 import { SURFACE_FOAM_DRIFT, SURFACE_FOAM_RESOLUTION } from './comparison-surface-history';
 import { SHIP_WAVE_DOMAIN_METERS } from './ship-wave-config';
 import { SHIP_SURFACE_CELL_METERS } from './marine-surface-geometry';
@@ -22,6 +23,8 @@ export function createComparisonWaterMaterial(options: {
   pipeline: ComparisonOceanPipeline | null;
   domain: number;
   wakeResolution: number;
+  foamResolution?: number;
+  linearHistory?: boolean;
   neutral: boolean;
   tier: 'low' | 'medium' | 'high';
   foamNoise?: Texture;
@@ -39,6 +42,11 @@ export function createComparisonWaterMaterial(options: {
   sunIllumination?: number;
 }) {
   const { pipeline, domain, wakeResolution, neutral, tier, environment } = options;
+  const foamResolution = options.foamResolution ?? SURFACE_FOAM_RESOLUTION;
+  const linearHistory = options.linearHistory !== false;
+  const packedSurfaceTex = (pipeline as { packedSurfaceTexture?: Texture } | null)?.packedSurfaceTexture;
+  const packedNormalTex = (pipeline as { packedNormalTexture?: Texture } | null)?.packedNormalTexture;
+  const tileNoise = texture(getWaterTileNoiseTexture());
   const time = uniform(0);
   const opticalOctaves = uniform(MICRO_NORMAL_OCTAVES_BY_TIER[tier].length);
   const shipPose = uniform(new Vector3());
@@ -95,6 +103,10 @@ export function createComparisonWaterMaterial(options: {
   const baseDisplace = Fn(([p]: [Node<'vec2'>]) => {
     if (pipeline) {
       const at = p.div(domain).add(0.5 / pipeline.resolution).fract();
+      if (packedSurfaceTex) {
+        const packed = sampleLinearPeriodic(texture(packedSurfaceTex), at);
+        return vec3(p.x.add(packed.x), packed.y, p.y.add(packed.z));
+      }
       const packedXZ = (pipeline as { displacementXZTexture?: typeof pipeline.displacementXTexture }).displacementXZTexture;
       if (packedXZ && pipeline.displacementXTexture === packedXZ && pipeline.displacementZTexture === packedXZ) {
         const disp = sampleBilinearPeriodic(texture(packedXZ), at, pipeline.resolution);
@@ -125,8 +137,10 @@ export function createComparisonWaterMaterial(options: {
     }
     return vec3(p.x, 0, p.y).add(displacement.mul(envelope).mul(shore));
   });
-  const wakeHeight = Fn(([p]: [Node<'vec2'>]) => sampleBilinearHistory(wakeTexture,
-    p.sub(wakeOrigin).div(SHIP_WAVE_DOMAIN_METERS).add(0.5 + 0.5 / wakeResolution), wakeResolution).r);
+  const wakeUv = (p: Node<'vec2'>) => p.sub(wakeOrigin).div(SHIP_WAVE_DOMAIN_METERS).add(0.5 + 0.5 / wakeResolution);
+  const wakeHeight = Fn(([p]: [Node<'vec2'>]) =>
+    linearHistory ? sampleLinearHistory(wakeTexture, wakeUv(p)).r : sampleBilinearHistory(wakeTexture, wakeUv(p), wakeResolution).r,
+  );
   const bowWaveElevation = Fn(([p]: [Node<'vec2'>]) => {
     const rel = p.sub(shipPose.xy);
     const fwd = vec2(shipPose.z.sin(), shipPose.z.cos());
@@ -176,6 +190,49 @@ export function createComparisonWaterMaterial(options: {
     const p = positionLocal.xz.add(origin);
     const cell = pipeline ? mix(float(SHIP_SURFACE_CELL_METERS), float(domain / pipeline.resolution),
       smoothstep(384, 512, max(abs(p.x.sub(wakeOrigin.x)), abs(p.y.sub(wakeOrigin.y))))) : float(0.5);
+    if (pipeline && packedSurfaceTex && packedNormalTex) {
+      const at = p.div(domain).add(0.5 / pipeline.resolution).fract();
+      const base = baseDisplace(p);
+      const bgNormal = sampleLinearPeriodic(texture(packedNormalTex), at).xyz;
+      const localElev = (q: Node<'vec2'>) => wakeHeight(q).add(neutral ? float(0) : bowWaveElevation(q));
+      const wakeRelMax = max(abs(p.x.sub(wakeOrigin.x)), abs(p.y.sub(wakeOrigin.y)));
+      const inWakeWindow = wakeRelMax.lessThan(SHIP_WAVE_DOMAIN_METERS * 0.5 + 8);
+      const wakeC = float(0).toVar();
+      const wakeSlope = vec2(0).toVar();
+      If(inWakeWindow, () => {
+        wakeC.assign(localElev(p));
+        const eR = localElev(p.add(vec2(cell, 0)));
+        const eL = localElev(p.sub(vec2(cell, 0)));
+        const eF = localElev(p.add(vec2(0, cell)));
+        const eB = localElev(p.sub(vec2(0, cell)));
+        wakeSlope.assign(vec2(eR.sub(eL), eF.sub(eB)).div(cell.mul(2)));
+      });
+      const rawAtten = options.worldSpace && !neutral && shores.length
+        ? (() => {
+            const t = shoreDistance(p).div(options.shoreFadeBandMeters ?? 400).clamp();
+            return float(0.15).add(t.mul(t).mul(float(3).sub(t.mul(2))).mul(0.85));
+          })()
+        : float(1);
+      const edgeFade = options.worldSpace
+        ? (() => {
+            const local = p.sub(origin);
+            return float(1).sub(smoothstep(domain / 2 - 100, domain / 2, max(abs(local.x), abs(local.y))));
+          })()
+        : float(1);
+      const totalAtten = rawAtten.mul(edgeFade);
+      const combinedWorld = base.add(vec3(0, wakeC, 0));
+      const center = vec3(p.x, 0, p.y).add(combinedWorld.sub(vec3(p.x, 0, p.y)).mul(totalAtten));
+      const slopedNormal = normalize(vec3(
+        bgNormal.x.sub(wakeSlope.x.mul(bgNormal.y)),
+        bgNormal.y,
+        bgNormal.z.sub(wakeSlope.y.mul(bgNormal.y)),
+      ));
+      const finalNormal = normalize(mix(vec3(0, 1, 0), slopedNormal, totalAtten));
+      n.assign(finalNormal.y.lessThan(0).select(finalNormal.negate(), finalNormal));
+      height.assign(center.y);
+      horizontal.assign(center.xz.sub(p));
+      return center.sub(vec3(origin.x, 0, origin.y));
+    }
     const visibleDisplace = (at: Node<'vec2'>) => {
       const value = displace(at);
       if (!options.worldSpace) return value;
@@ -251,7 +308,8 @@ export function createComparisonWaterMaterial(options: {
           dot(positionWorld.xz, direction).sub(time.mul(octave.speedScale * 1.2)),
           dot(positionWorld.xz, across).mul(0.65),
         ).div(wavelength).add(vec2(octave.phaseOffset, octave.phaseOffset * 1.618));
-        slopes.addAssign(direction.mul(mx_noise_float(at)).mul(weight).mul(octave.slopeAmplitude * octave.waveNumber * 0.8));
+        const noiseSample = tileNoise.sample(at.mul(0.06)).r.mul(2).sub(1);
+        slopes.addAssign(direction.mul(noiseSample).mul(weight).mul(octave.slopeAmplitude * octave.waveNumber * 0.8));
       });
     }
     normal.assign(normalize(normal.add(vec3(slopes.x, 0, slopes.y))));
@@ -271,8 +329,14 @@ export function createComparisonWaterMaterial(options: {
     const bowFoamHighlight = float(0).toVar();
     If(historyEnabled.greaterThan(0.5).and(farSurface.lessThan(0.5)), () => {
       // 新生白沫较密，残留泡沫逐渐破碎为斑驳薄层；船艏 V 型花冠 + 水线切水白沫 + 凯尔文波峰细丝。
-      const history = sampleBilinearHistory(historyTexture, positionWorld.xz.sub(foamOrigin).div(domain).add(0.5), SURFACE_FOAM_RESOLUTION);
-      const wash = sampleBilinearHistory(washTexture, positionWorld.xz.sub(washOrigin).div(SHIP_WAVE_DOMAIN_METERS).add(0.5), wakeResolution);
+      const historyAt = positionWorld.xz.sub(foamOrigin).div(domain).add(0.5);
+      const history = linearHistory
+        ? sampleLinearHistory(historyTexture, historyAt)
+        : sampleBilinearHistory(historyTexture, historyAt, foamResolution);
+      const washAt = positionWorld.xz.sub(washOrigin).div(SHIP_WAVE_DOMAIN_METERS).add(0.5);
+      const wash = linearHistory
+        ? sampleLinearHistory(washTexture, washAt)
+        : sampleBilinearHistory(washTexture, washAt, wakeResolution);
       const nearWakeAbs = wakeHeight(positionWorld.xz).abs();
       const shipLen = shipDynamics.y.max(40);
       const shipBeam = shipDynamics.z.max(8);
@@ -289,9 +353,7 @@ export function createComparisonWaterMaterial(options: {
         const hullSkirtMask = smoothstep(shipLen.mul(-0.35), shipLen.mul(0.45), local.x)
           .mul(float(1).sub(smoothstep(bowTipX.add(3), bowTipX.add(10), local.x)))
           .mul(exp(local.y.abs().sub(shipBeam.mul(0.50)).div(shipBeam.mul(0.09)).pow(2).negate()));
-        const bowFlowNoise = mx_noise_float(
-          vec2(local.x.add(time.mul(shipDynamics.x.abs())), local.y.abs()).div(4.5),
-        ).mul(0.5).add(0.5);
+        const bowFlowNoise = tileNoise.sample(vec2(local.x.add(time.mul(shipDynamics.x.abs())), local.y.abs()).div(28)).g;
         bowFoam.assign(bowSprayMask.mul(0.88).add(hullSkirtMask.mul(0.52))
           .mul(smoothstep(0.2, 0.72, bowFlowNoise))
           .mul(speedFoam));
@@ -302,16 +364,14 @@ export function createComparisonWaterMaterial(options: {
       const foamSignal = history.r.add(wash.r).add(wash.b).add(nearWakeAbs);
       If(foamSignal.greaterThan(0.002), () => {
         const carried = positionWorld.xz.add(offset).sub(foamDrift.mul(time)).sub(horizontal);
-        const warpScale = pipeline ? 0.055 : 0.025;
-        const warp = vec2(
-          mx_noise_float(carried.mul(warpScale)),
-          mx_noise_float(carried.mul(warpScale).add(vec2(17.3, 9.2))),
-        ).mul(pipeline ? 2.4 : 4.2);
-        const sampleP = carried.add(warp);
-        const fineSample = mx_noise_float(sampleP.div(pipeline ? 4.5 : 18)).mul(0.5).add(0.5);
-        const midSample = mx_noise_float(sampleP.mul(0.95).div(pipeline ? 13 : 56).add(vec2(0.37, 0.13))).mul(0.5).add(0.5);
-        const broadSample = mx_noise_float(carried.div(pipeline ? 37 : 135).add(vec2(0.71, 0.53))).mul(0.5).add(0.5);
-        const web = float(1.0).sub(abs(mx_noise_float(sampleP.div(pipeline ? 7.5 : 28))).mul(1.35)).clamp(0.0, 1.0);
+        const macroUv = carried.div(pipeline ? 42 : 128);
+        const warpSample = tileNoise.sample(macroUv);
+        const warp = warpSample.rg.sub(0.5).mul(pipeline ? 0.08 : 0.05);
+        const detailSample = tileNoise.sample(macroUv.mul(2.1).add(warp));
+        const fineSample = detailSample.a;
+        const midSample = detailSample.g;
+        const broadSample = warpSample.r;
+        const web = detailSample.b;
         const detail = fineSample.mul(0.34).add(midSample.mul(0.30)).add(broadSample.mul(0.18)).add(web.mul(0.18));
         patches.assign(smoothstep(0.22, 0.70, detail));
         webOut.assign(web);
@@ -362,13 +422,12 @@ export function createComparisonWaterMaterial(options: {
       const projected = planarMatrix.mul(vec4(mirrored, 1));
       const distFade = float(1).sub(smoothstep(120, 900, positionWorld.xz.sub(cameraPosition.xz).length()));
       If(distFade.greaterThan(0.001).and(projected.w.greaterThan(0.01)), () => {
-        // 动态波浪倒影：用宏观波浪/破浪法线 normal.xz + 随时间流动的细涟漪噪声实时扰动投影 UV，白沫覆盖处压制倒影。
-        const rippleUvA = positionWorld.xz.div(7.5).add(vec2(time.mul(0.34), time.mul(-0.23)));
-        const rippleUvB = positionWorld.xz.div(16.0).add(vec2(time.mul(-0.19), time.mul(0.28)));
-        const rippleN = vec2(
-          mx_noise_float(rippleUvA).add(mx_noise_float(rippleUvB).mul(0.5)),
-          mx_noise_float(rippleUvA.add(vec2(13.7, 5.1))).add(mx_noise_float(rippleUvB.add(vec2(4.3, 19.2))).mul(0.5)),
-        );
+        // 动态波浪倒影：用宏观波浪/破浪法线 normal.xz + 预烘焙周期噪声纹理扰动投影 UV，白沫覆盖处压制倒影。
+        const rippleUvA = positionWorld.xz.div(48).add(vec2(time.mul(0.045), time.mul(-0.031)));
+        const rippleUvB = positionWorld.xz.div(96).add(vec2(time.mul(-0.021), time.mul(0.035)));
+        const rippleA = tileNoise.sample(rippleUvA).rg.sub(0.5).mul(2);
+        const rippleB = tileNoise.sample(rippleUvB).ba.sub(0.5).mul(2);
+        const rippleN = rippleA.add(rippleB.mul(0.5));
         const distortScale = float(0.055).mul(float(0.35).add(distFade.mul(0.65)));
         const rawUv = projected.xy.div(projected.w.max(1e-4));
         const distortedUv = rawUv.add(normal.xz.mul(distortScale)).add(rippleN.mul(0.009));
@@ -444,10 +503,40 @@ export function createComparisonWaterMaterial(options: {
       far.transparent = false;
       far.depthWrite = true;
       far.side = FrontSide;
-      far.fragmentNode = vec4(waterColorNode.xyz, 1);
+      const farUpNormal = vec3(0, 1, 0);
+      const farColorNode = Fn(() => {
+        if (options.worldSpace) {
+          const distance = max(abs(positionWorld.x.sub(origin.x)), abs(positionWorld.z.sub(origin.y)));
+          If(distance.lessThan(domain / 2), () => { Discard(); });
+        }
+        const view = normalize(cameraPosition.sub(positionWorld));
+        const nv = view.y.max(1e-4);
+        const nl = sun.y.max(0);
+        const half = normalize(sun.add(view));
+        const nh = half.y.max(0);
+        const roughness = opticalOctaves.equal(0).select(LOW_TIER_ROUGHNESS_FLOOR, 0.06);
+        const a = roughness.mul(roughness).max(1e-4);
+        const a2 = a.mul(a);
+        const denom = nh.mul(nh).mul(a2.sub(1)).add(1);
+        const distribution = a2.div(denom.mul(denom).mul(Math.PI));
+        const fresnel = float(0.02).add(pow(float(1).sub(dot(view, half).max(0)), 5).mul(0.98));
+        const k = a.div(2);
+        const gV = nv.div(nv.mul(float(1).sub(k)).add(k));
+        const gL = nl.max(1e-4).div(nl.max(1e-4).mul(float(1).sub(k)).add(k));
+        const specular = distribution.mul(fresnel).mul(gV).mul(gL).div(nv.mul(nl.max(1e-4)).mul(4).max(1e-4)).mul(nl);
+        const viewFresnel = float(0.02).add(pow(float(1).sub(nv), 5).mul(0.98));
+        const baseColor = mix(deepColor, waterColor, nl.mul(0.65).add(0.35));
+        const reflected = normalize(mix(reflect(view.negate(), farUpNormal), farUpNormal, pow(roughness, 4)));
+        const reflection = pmremTexture(environment, reflected, roughness).rgb;
+        const litColor = mix(baseColor, mix(horizonColor, reflection, 1), viewFresnel.max(0.12).mul(0.55)).add(specular);
+        const horizonDist = positionWorld.xz.sub(cameraPosition.xz).length();
+        const farFog = smoothstep(3200, 22000, horizonDist).mul(0.92);
+        return vec4(mix(litColor, fogTarget, farFog), 1);
+      })();
+      far.fragmentNode = farColorNode;
       far.positionNode = Fn(() => {
         farSurface.assign(1);
-        n.assign(vec3(0, 1, 0)); height.assign(0); horizontal.assign(vec2(0));
+        n.assign(farUpNormal); height.assign(0); horizontal.assign(vec2(0));
         return positionLocal;
       })();
       return far;

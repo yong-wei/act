@@ -68,7 +68,7 @@ export function VersionedFleetShip({
   const manifest = getPureCodeShipManifest(logicalId);
   const scale = sceneLengthMeters / (manifest.metadata.loaM || sceneLengthMeters);
   const designSpeedMps = FLEET_ACTIVE_PACKAGES[logicalId]?.telemetryScale?.designSpeedMps ?? 15;
-  const modelUrl = `pure-code://${pureShipId}@v2.0.0`;
+  const modelUrl = `pure-code://${pureShipId}@v2.1.0`;
 
   const handleAssemblyReady = useCallback(
     (assembly: PureCodeShipAssembly | null) => {

@@ -17,20 +17,20 @@ import {
 } from '../pure-code-ships/loader';
 
 const ROOT = process.cwd();
-const RELEASE_DIR = path.join(ROOT, 'src/resources/simulations/pure-code-ships/v2.0.0');
+const RELEASE_DIR = path.join(ROOT, 'src/resources/simulations/pure-code-ships/v2.1.0');
 
 function sha256File(filePath: string): string {
   return createHash('sha256').update(readFileSync(filePath)).digest('hex');
 }
 
-describe('vendored pure-code-ships v2.0.0 integration', () => {
-  it('covers all seven SimulationModelId routes and matches v2.0.0 release checksums', () => {
+describe('vendored pure-code-ships v2.1.0 integration', () => {
+  it('covers all seven SimulationModelId routes and matches v2.1.0 release checksums', () => {
     const logicalIds = Object.keys(SIMULATION_MODEL_REGISTRY).sort() as SimulationModelId[];
     expect(Object.keys(PURE_SHIP_ID_BY_LOGICAL_ID).sort()).toEqual(logicalIds);
 
     expect(existsSync(RELEASE_DIR)).toBe(true);
     const release = JSON.parse(readFileSync(path.join(RELEASE_DIR, 'release.json'), 'utf8'));
-    expect(release.version).toBe('2.0.0');
+    expect(release.version).toBe('2.1.0');
     expect(release.ships).toHaveLength(7);
 
     const shaLines = readFileSync(path.join(RELEASE_DIR, 'SHA256SUMS'), 'utf8')

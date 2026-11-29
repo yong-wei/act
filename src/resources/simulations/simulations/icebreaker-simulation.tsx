@@ -659,7 +659,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
     <SceneEnvironmentProvider><SceneSoundscapeProvider><TeachingAnnotationsProvider><SceneQualityProvider>
       <div className={simulationUi.root} data-sim-ui>
         <SceneQualityAttributes />
-        <MarineCanvas shadows={{ type: THREE.PCFShadowMap }}>
+        <MarineCanvas preloadShipId="icebreaker" shadows={{ type: THREE.PCFShadowMap }}>
           <Scene position={position} heading={heading} targetHeading={frame?.input.targetHeadingDeg ?? 0}
             azimuth1={frame?.truth.actuator_states.azimuth_angles_rad[0] ?? 0}
             azimuth2={frame?.truth.actuator_states.azimuth_angles_rad[1] ?? 0}
