@@ -157,7 +157,6 @@
       ],
       "media_bridge": {
         "intro_video_filename": "2-2-intro-video.mp4",
-        "fallback_comic_src": "2-2-ship-01-three-case-time-response-gallery.png",
         "caption": "3 分钟情景短片：三艘船同受阶跃航向指令的时域响应竞赛",
         "default_view": "video"
       },
@@ -381,9 +380,9 @@
           "kind": "content.figure",
           "must_be_visible": true,
           "payload": {
-            "src": "2-2-td-01-time-domain-input-response-overview.svg",
-            "imageSrc": "2-2-td-01-time-domain-input-response-overview.svg"
-          }
+            "diagramRef": "2-2-test-inputs-overview"
+          },
+          "title": "典型测试输入信号与四大时域指标出口"
         },
         {
           "id": "inputs-explain",
@@ -1163,7 +1162,7 @@
       "subtitle": "由复平面极点坐标逐步推导出 $t_r, t_p, M_p, t_s$ 解析公式"
     },
     "step-08": {
-      "title": "例题一：三步算清二阶全部指标",
+      "title": "例题一：三步算清二阶全部指标（ωn=5, ζ=0.4）",
       "boppps_stage": "Participatory",
       "stage_duration_sec": 360,
       "stage_layout": "split-visual-explain",
@@ -1171,22 +1170,22 @@
         {
           "id": "b1",
           "label": "①读标准参数",
-          "cue": "比对标准式立刻读出 ωn = 4 rad/s，ζ = 0.5"
+          "cue": "比对标准式 25/(s²+4s+25) 立刻读出 ωn = 5 rad/s，ζ = 0.40"
         },
         {
           "id": "b2",
           "label": "②算ωd与σ",
-          "cue": "σ = ζωn = 2.0，ωd = 4√(1-0.25) = 3.464 rad/s"
+          "cue": "σ = ζωn = 2.0 s⁻¹，ωd = 5√(1-0.4²) ≈ 4.583 rad/s"
         },
         {
           "id": "b3",
           "label": "③核四大指标",
-          "cue": "tr=0.605s，tp=0.907s，Mp=16.3%，ts(±2%)=2.0s"
+          "cue": "tr ≈ 0.433 s，tp ≈ 0.685 s，Mp ≈ 25.38%，精确 ts(±2%) ≈ 1.682 s（4/σ = 2.00 s）"
         },
         {
           "id": "b4",
           "label": "画布实时印证",
-          "cue": "核对左侧 Rust 实时波形标尺与手算完全吻合"
+          "cue": "核对左侧实时波形标尺、s 平面极点 -2 ± j4.583 与手算完全吻合"
         }
       ],
       "handout_drawer": {
@@ -1194,18 +1193,18 @@
         "sections": [
           {
             "id": "h1",
-            "title": "考试规范书写范本",
+            "title": "考试规范书写范本（Φ(s)=25/(s²+4s+25)）",
             "formulas": [
-              "\\omega_n = \\sqrt{16} = 4\\,\\text{rad/s},\\quad \\zeta = \\frac{4}{2\\times 4} = 0.5",
-              "t_p = \\frac{\\pi}{3.464} \\approx 0.907\\,\\text{s},\\quad M_p = e^{-\\pi\\cdot 0.5/\\sqrt{0.75}} \\approx 16.3\\%",
-              "t_s(\\pm 2\\%) \\approx \\frac{4}{\\zeta\\omega_n} = \\frac{4}{2} = 2.0\\,\\text{s}"
+              "\\omega_n = \\sqrt{25} = 5\\,\\text{rad/s},\\quad \\zeta = \\frac{4}{2\\times 5} = 0.40,\\quad \\omega_d = 5\\sqrt{1-0.4^2} \\approx 4.583\\,\\text{rad/s}",
+              "t_r = \\frac{\\pi - \\arccos 0.4}{4.583} \\approx 0.433\\,\\text{s},\\quad t_p = \\frac{\\pi}{4.583} \\approx 0.685\\,\\text{s},\\quad M_p = e^{-0.4\\pi/\\sqrt{0.84}} \\approx 25.38\\%",
+              "t_s(\\pm 2\\%) \\approx \\frac{4}{\\zeta\\omega_n} = \\frac{4}{2} = 2.00\\,\\text{s}\\quad (\\text{实测进带 } 1.682\\,\\text{s})"
             ]
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "记住 ζ=0.5 对应的超调量 16.3% 是自控第一常客数字，例题二反向设计马上就会用到它！"
+          "结合讲义例题 2-2-1 Φ(s)=25/(s²+4s+25)，强调永远先读 (ωn, ζ) 再算 (σ, ωd)，并比较 4/σ=2.00 s 估算与精确进带 1.682 s 的差异。"
         ],
         "timing_hint": "6 分钟"
       },
@@ -1228,10 +1227,10 @@
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "second_order_spectrum",
-            "title": "例题一实时校验：ωn = 4, ζ = 0.5",
+            "title": "例题一实时校验：ωn = 5, ζ = 0.40",
             "initialParams": {
-              "zeta": 0.5,
-              "wn": 4.0
+              "zeta": 0.4,
+              "wn": 5.0
             }
           }
         },
@@ -1241,25 +1240,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "解题铁律：永远先读 $(\\omega_n, \\zeta)$，再算 $\\sigma, \\omega_d$，最后一口气写出四大指标！",
+            "summary": "解题铁律：先从 $25/(s^2+4s+25)$ 读 $(\\omega_n, \\zeta)$，再算 $\\sigma, \\omega_d$，最后一口气写出四大指标！",
             "items": [
               {
                 "id": "e1",
                 "title": "1. 识别标准参数",
                 "tag": "读系数",
-                "text": "$\\omega_n^2=16\\Rightarrow \\omega_n=4$；$2\\zeta\\omega_n=4\\Rightarrow \\zeta=0.5$。"
+                "text": "$\\omega_n^2=25 \\Rightarrow \\omega_n=5\\,\\text{rad/s}$；$2\\zeta\\omega_n=4 \\Rightarrow \\zeta=0.40$。"
               },
               {
                 "id": "e2",
                 "title": "2. 求出极点坐标",
                 "tag": "算实虚部",
-                "text": "$\\sigma=\\zeta\\omega_n=2.0\\text{ s}^{-1}$，$\\omega_d=4\\sqrt{0.75}\\approx 3.464\\text{ rad/s}$。"
+                "text": "$\\sigma=\\zeta\\omega_n=2.0\\,\\text{s}^{-1}$，$\\omega_d=5\\sqrt{1-0.4^2}\\approx 4.583\\,\\text{rad/s}$。"
               },
               {
                 "id": "e3",
-                "title": "3. 代入四大指标",
-                "tag": "零误差核对",
-                "text": "$t_r\\approx 0.605\\text{ s}$，$t_p\\approx 0.907\\text{ s}$，$M_p=16.3\\%$，$t_s(\\pm 2\\%)\\approx 2.0\\text{ s}$。"
+                "title": "3. 核对四大指标",
+                "tag": "对比精算",
+                "text": "$t_r\\approx 0.433\\,\\text{s}$、$t_p\\approx 0.685\\,\\text{s}$、$M_p\\approx 25.38\\%$、$4/\\sigma=2.00\\,\\text{s}$（精确 $t_s=1.682\\,\\text{s}$）。"
               }
             ]
           }
@@ -1301,10 +1300,10 @@
         "16:9 舞台零内部滚动溢出",
         "浅色与深色模式对比度清晰可读"
       ],
-      "subtitle": "已知 $\\Phi(s)=\\frac{16}{s^2+4s+16}$，读参数、求极点、核指标"
+      "subtitle": "已知 $\\Phi(s)=25/(s^2+4s+25)$，按 $(\\omega_n,\\zeta)\\to(\\sigma,\\omega_d)\\to(t_r,t_p,M_p,t_s)$ 核对全部指标"
     },
     "step-09": {
-      "title": "例题二：POE 绿色可行域实战",
+      "title": "例题二：s 平面极点绿色可行域实战",
       "boppps_stage": "Participatory",
       "stage_duration_sec": 480,
       "stage_layout": "compute-lab-stage",
@@ -1312,17 +1311,17 @@
         {
           "id": "b1",
           "label": "约束转几何域",
-          "cue": "Mp≤16.3% 划出射线夹角 ζ≥0.5；ts≤2s 划出竖线 σ≥2.0"
+          "cue": "Mp ≤ 10% 划出射线夹角 θ ≤ 53.76°（ζ ≥ 0.5912）；4/σ ≤ 2.0 s 划出竖线 σ ≥ 2.0"
         },
         {
           "id": "b2",
           "label": "动手整定提交",
-          "cue": "拖动 s 平面极点落入绿色楔形可行域，提交你的设计方案！"
+          "cue": "拖动 s 平面极点跨过 ζ=0.5912 与 σ=2.0 双边界落入绿色楔形区后提交！"
         },
         {
           "id": "b3",
           "label": "散点同屏点评",
-          "cue": "教师屏展示全班绿/红散点分布，对比激进与保守方案"
+          "cue": "对照拐点 (ζ=0.5912, ωn=3.383) 与全班绿/红散点分布，权衡快速性与超调余量"
         }
       ],
       "handout_drawer": {
@@ -1330,18 +1329,18 @@
         "sections": [
           {
             "id": "h1",
-            "title": "反向设计三步法",
+            "title": "反向设计三步法（严格对齐 Mp ≤ 10%）",
             "formulas": [
-              "M_p \\le 16.3\\% \\Rightarrow \\zeta \\ge 0.5 \\Rightarrow \\theta = \\arccos\\zeta \\le 60^\\circ",
-              "t_s(\\pm 2\\%) \\approx \\frac{4}{\\zeta\\omega_n} \\le 2.0 \\Rightarrow \\sigma = \\zeta\\omega_n \\ge 2.0"
+              "M_p \\le 10\\% \\Rightarrow \\zeta \\ge \\frac{|\\ln 0.10|}{\\sqrt{\\pi^2+(\\ln 0.10)^2}} \\approx 0.5912 \\Rightarrow \\theta = \\arccos\\zeta \\le 53.76^\\circ",
+              "t_s(\\pm 2\\%) \\approx \\frac{4}{\\zeta\\omega_n} \\le 2.0\\,\\text{s} \\Rightarrow \\sigma = \\zeta\\omega_n \\ge 2.0\\,\\text{s}^{-1}"
             ],
-            "body": "两条不等式的交集在左半 s 平面围成一个向右开口截断的楔形区域。这正是第 3 章根轨迹极点配置与第 5 章校正设计的共同目标区！"
+            "body": "两条不等式的交集在左半 s 平面围成一个绿色截断楔形区，两条边界拐点位于 ωn ≈ 3.383 rad/s（极点 -2 ± j2.728）。注意 ζ=0.5, ωn=4.0 虽满足 σ=2.0，却因超调 16.3% > 10% 仍落在可行域之外！"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "按 R 发题后给 90 秒，让全班把极点拖进绿色区域并提交；随着全班绿点、红点实时浮现在 s 平面上，直接挑最靠左的绿点讨论执行器带宽代价！"
+          "按 R 发题后让全班把极点拖入 Mp ≤ 10% 且 σ ≥ 2.0 的绿色区域；特别挑出位于 ζ=0.50、σ=2.0 的“半达标”方案讲解双约束交集意义。"
         ],
         "timing_hint": "8 分钟"
       },
@@ -1364,15 +1363,15 @@
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "feasible_region_challenge",
-            "title": "例题二反向设计：s 平面极点可行域挑战",
+            "title": "例题二反向设计：s 平面极点可行域挑战（Mp ≤ 10%, σ ≥ 2.0）",
             "initialParams": {
               "zeta": 0.3,
               "wn": 2.2
             },
             "feasibleRegion": {
-              "maxOvershootPercent": 16.3,
+              "maxOvershootPercent": 10.0,
               "maxSettlingTimeSec": 2.0,
-              "minZeta": 0.5,
+              "minZeta": 0.5912,
               "minSigma": 2.0
             },
             "allowSubmit": true,
@@ -1385,22 +1384,22 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "mission": "工程设计要求：$M_p \\le 16.3\\%$ 且 $t_s(\\pm 2\\%) \\le 2.0\\text{ s}$。拖动极点进入绿色楔形区后点击提交！",
+            "mission": "工程设计要求：$M_p \\le 10\\%$ 且 $4/\\sigma \\le 2.0\\text{ s}$。拖动极点进入绿色楔形区（$\\zeta \\ge 0.5912,\\ \\sigma \\ge 2.0$）后提交！",
             "items": [
               {
                 "id": "fr1",
                 "title": "约束 1（超调上限）",
-                "text": "$M_p \\le 16.3\\% \\iff \\zeta \\ge 0.5$（极点位于 $\\pm 60^\\circ$ 扇形内）。"
+                "text": "$M_p \\le 10\\% \\iff \\zeta \\ge 0.5912$（极点位于距负实轴夹角 $\\le 53.76^\\circ$ 扇区内）。"
               },
               {
                 "id": "fr2",
-                "title": "约束 2（速度下限）",
-                "text": "$t_s \\le 2.0\\text{ s} \\iff \\sigma=\\zeta\\omega_n \\ge 2.0$（极点位于竖线 $-2$ 左侧）。"
+                "title": "约束 2（衰减下限）",
+                "text": "$4/\\sigma \\le 2.0\\text{ s} \\iff \\sigma=\\zeta\\omega_n \\ge 2.0$（极点位于竖线 $-2$ 左侧，拐点 $\\omega_n\\approx 3.383$）。"
               },
               {
                 "id": "fr3",
                 "title": "为什么解不唯一？",
-                "text": "整个绿色楔形区内无穷多组 $(\\zeta,\\omega_n)$ 都达标，但越往左能耗/带宽代价越高！"
+                "text": "整个绿色楔形区内无穷多组 $(\\zeta,\\omega_n)$ 均满足指标（如 $\\zeta=0.60, \\omega_n=3.50$ 得 $M_p\\approx 9.48\\%$），工程须进一步权衡执行器代价。"
               }
             ]
           }
@@ -1409,16 +1408,16 @@
       "content_blocks": {},
       "interaction_spec": {
         "interaction_kind": "interactive_figure_submit",
-        "student_task": "拖动 s 平面极点或滑块使系统同时满足 Mp≤16.3% 与 ts≤2.0s 并提交参数。",
+        "student_task": "拖动 s 平面共轭极点进入绿色可行域（同时满足 Mp ≤ 10% 与 4/σ ≤ 2.0 s）并提交！",
         "activity_cards": [
           {
             "id": "feasible-tune",
             "title": "极点可行域整定",
-            "prompt": "请整定一组满足 Mp≤16.3% 且 ts≤2.0s 的 (ζ, ωn) 参数并提交。",
+            "prompt": "请在 s 平面中拖动共轭极点，使其同时满足 Mp ≤ 10%（ζ ≥ 0.5912）与 4/σ ≤ 2.0 s（σ ≥ 2.0）",
             "response_kind": "parameter.set",
             "submit_scope": "step",
             "layout_span": "full",
-            "reference_answer": "zeta>=0.5, sigma>=2.0",
+            "reference_answer": "zeta>=0.5912, sigma>=2.0",
             "options": []
           }
         ]
@@ -1454,7 +1453,7 @@
         "16:9 舞台零内部滚动溢出",
         "浅色与深色模式对比度清晰可读"
       ],
-      "subtitle": "把极点拖进 $M_p\\le 16.3\\%$ 且 $t_s\\le 2\\text{ s}$ 绿色可行域"
+      "subtitle": "把 $M_p \\le 10\\%$（$\\zeta \\ge 0.5912$）与 $4/\\sigma \\le 2.0\\,\\mathrm{s}$（$\\sigma \\ge 2.0$）翻译成 s 平面极点可行域"
     },
     "step-10": {
       "title": "工程权衡：零超调 vs $\\zeta=0.707$",
@@ -1483,8 +1482,8 @@
         "sections": [
           {
             "id": "h1",
-            "title": "时域与频域双重最优",
-            "body": "ζ = √2/2 ≈ 0.707 在时域中对应 ITAE 性能指标极小、超调仅 4.3%；在下一讲频域中恰好是闭环幅频特性不出现谐振峰的临界点。"
+            "title": "时域与频域双重平衡",
+            "body": "ζ = √2/2 ≈ 0.707 在时域中超调仅约 4.32% 且上升迅速（tr ≈ 3.3/ωn，±2% 精确调节时间约为 5.96/ωn，按 4/σ 估算约 5.66/ωn）；在下一讲频域中恰好是标准二阶系统闭环幅频特性不出现谐振峰（M_r = 1）的临界阻尼比边界。"
           }
         ]
       },
@@ -1531,7 +1530,7 @@
                 "优势：超调仅 4.3%，几乎看不出振荡却大幅缩短调节时间",
                 "延伸：对应频域零谐振峰值边界，天然衔接下一讲 Bode 图"
               ],
-              "metric": "Mp = 4.3%，tr ≈ 3.3 / ωn，ts ≈ 4.2 / ωn"
+              "metric": "Mp ≈ 4.3%，tr ≈ 3.3 / ωn，ts(±2%) ≈ 6.0 / ωn (4/σ ≈ 5.7/ωn)"
             },
             "text": "工程口诀：怕撞车选 ζ≥1，要敏捷选 ζ≈0.707，绝不放任 ζ<0.3 剧烈震荡！",
             "verdict": "工程口诀：怕撞车选 ζ≥1，要敏捷选 ζ≈0.707，绝不放任 ζ<0.3 剧烈震荡！"
@@ -1585,42 +1584,40 @@
         {
           "id": "b1",
           "label": "设阻尼参数族",
-          "cue": "固定 ωn = 4，对比 ζ = 0.2 / 0.5 / 0.707 / 1.2",
+          "cue": "固定 ωn = 5，扫描 ζ = 0.2 / 0.4 (例题一) / 0.707 / 1.0",
           "code_highlight_lines": [
-            1,
-            2
+            2,
+            3
           ],
           "plot_state": {
             "zeta": 0.2,
-            "wn": 4.0
+            "wn": 5.0
           }
         },
         {
           "id": "b2",
           "label": "循环仿真绘图",
-          "cue": "用 tf(wn^2, [1 2*z*wn wn^2]) 一行生成标准二阶系统",
+          "cue": "用 tf(wn^2, [1 2*z*wn wn^2]) 与 step() 绘制标准二阶阶跃曲线族",
           "code_highlight_lines": [
-            3,
             4,
-            5,
-            6
+            5
           ],
           "plot_state": {
             "zeta": 0.71,
-            "wn": 4.0
+            "wn": 5.0
           }
         },
         {
           "id": "b3",
-          "label": "提取指标报表",
-          "cue": "stepinfo() 自动校验手算 tr、tp、Mp、ts",
+          "label": "采样核对指标",
+          "cue": "统计超调 Mp 与最后出 ±2% 误差带时刻 ts，精确复现例题一 Mp=25.38%、ts=1.682 s",
           "code_highlight_lines": [
-            7,
-            8
+            6,
+            7
           ],
           "plot_state": {
-            "zeta": 0.5,
-            "wn": 4.0
+            "zeta": 0.4,
+            "wn": 5.0
           }
         }
       ],
@@ -1632,14 +1629,14 @@
             "title": "课后可运行脚本（含图例与网格）",
             "code": {
               "language": "MATLAB",
-              "source": "wn = 4; zetas = [0.2, 0.5, 0.707, 1.0, 1.4];\nfigure; hold on; grid on;\nfor z = zetas\n    G = tf(wn^2, [1, 2*z*wn, wn^2]);\n    step(G, 5);\nend\nlegend('z=0.2','z=0.5','z=0.707','z=1.0','z=1.4');\ntitle('不同阻尼比下的标准二阶单位阶跃响应');"
+              "source": "if exist('OCTAVE_VERSION', 'builtin')\n    pkg load control\nend\nwn = 5; t = 0:0.002:4;\nzetas = [0.2, 0.4, 0.707, 1.0];\nfigure; hold on; grid on;\nfor z = zetas\n    G = tf(wn^2, [1, 2*z*wn, wn^2]);\n    y = step(G, t); plot(t, y, 'LineWidth', 1.5);\n    mp = max(0, (max(y) - 1) * 100);\n    idx2 = find(abs(y - 1) > 0.02, 1, 'last');\n    fprintf('zeta=%.3f | Mp=%.2f%% | ts(2%%)=%.3fs\\n', z, mp, t(min(idx2+1, end)));\nend\nlegend('z=0.2', 'z=0.4', 'z=0.707', 'z=1.0');"
             }
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "逐拍点亮代码，提醒学生以后写实验报告或毕设，这 8 行就是最通用的二阶参数扫描模板。"
+          "逐拍点亮代码（与讲义附录同一扫描原理），提醒学生用循环扫掠参数并直接由阶跃曲线统计超调与 ±2% 进带时间。"
         ],
         "timing_hint": "5 分钟"
       },
@@ -1659,11 +1656,11 @@
           "region": "stage",
           "kind": "content.code",
           "must_be_visible": true,
-          "title": "二阶系统阻尼比扫描（精简 8 行）",
+          "title": "二阶系统阻尼比扫描（MATLAB/Octave 兼容脚本）",
           "payload": {
             "language": "MATLAB",
-            "code": "wn = 4;\nzetas = [0.2, 0.5, 0.707, 1.2];\nfigure; hold on;\nfor z = zetas\n    G = tf(wn^2, [1, 2*z*wn, wn^2]);\n    step(G, 5);\nend\nstepinfo(tf(wn^2, [1, 2*0.5*wn, wn^2]))",
-            "source": "wn = 4;\nzetas = [0.2, 0.5, 0.707, 1.2];\nfigure; hold on;\nfor z = zetas\n    G = tf(wn^2, [1, 2*z*wn, wn^2]);\n    step(G, 5);\nend\nstepinfo(tf(wn^2, [1, 2*0.5*wn, wn^2]))"
+            "code": "if exist('OCTAVE_VERSION','builtin'), pkg load control; end\nwn = 5; t = 0:0.002:4; figure; hold on; grid on;\nfor z = [0.2, 0.4, 0.707, 1.0]\n    G = tf(wn^2, [1, 2*z*wn, wn^2]);\n    y = step(G, t); plot(t, y, 'LineWidth', 1.5);\n    idx2 = find(abs(y - 1) > 0.02, 1, 'last');\n    fprintf('z=%.3f Mp=%.2f%% ts=%.3fs\\n', z, max(0,(max(y)-1)*100), t(min(idx2+1,end)));\nend\nlegend('z=0.2', 'z=0.4', 'z=0.707', 'z=1.0');",
+            "source": "if exist('OCTAVE_VERSION','builtin'), pkg load control; end\nwn = 5; t = 0:0.002:4; figure; hold on; grid on;\nfor z = [0.2, 0.4, 0.707, 1.0]\n    G = tf(wn^2, [1, 2*z*wn, wn^2]);\n    y = step(G, t); plot(t, y, 'LineWidth', 1.5);\n    idx2 = find(abs(y - 1) > 0.02, 1, 'last');\n    fprintf('z=%.3f Mp=%.2f%% ts=%.3fs\\n', z, max(0,(max(y)-1)*100), t(min(idx2+1,end)));\nend\nlegend('z=0.2', 'z=0.4', 'z=0.707', 'z=1.0');"
           }
         },
         {
@@ -1674,10 +1671,10 @@
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "second_order_spectrum",
-            "title": "代码对应实时二阶波形校验",
+            "title": "代码对应实时二阶波形校验（例题一 ωn=5, ζ=0.4）",
             "initialParams": {
-              "zeta": 0.5,
-              "wn": 4.0
+              "zeta": 0.4,
+              "wn": 5.0
             }
           }
         }
@@ -1718,7 +1715,7 @@
         "16:9 舞台零内部滚动溢出",
         "浅色与深色模式对比度清晰可读"
       ],
-      "subtitle": "8 行脚本批量生成二阶系统阻尼比族曲线并提取指标"
+      "subtitle": "精简 MATLAB/Octave 兼容脚本批量扫描二阶阻尼比族并统计实测指标"
     },
     "step-12": {
       "title": "当堂检测：$\\omega_n$ 加倍的指标变化",
@@ -1908,9 +1905,9 @@
           "kind": "content.figure",
           "must_be_visible": true,
           "payload": {
-            "src": "2-2-info.png",
-            "infographSrc": "2-2-info.png"
-          }
+            "diagramRef": "2-2-interactive-overview"
+          },
+          "title": "单元 2-2 交互式全景总览"
         },
         {
           "id": "summary-2-2-takeaways",

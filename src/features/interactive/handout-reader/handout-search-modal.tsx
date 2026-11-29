@@ -6,6 +6,7 @@ import { BookOpen, FlaskConical, HelpCircle, Search, Sparkles, X } from 'lucide-
 
 import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
 import type { InteractiveHandoutBookIndex } from '@/lib/interactive-handout/types';
+import { PlainMathMarkdownText } from './handout-inline-renderer';
 
 export interface HandoutSearchModalProps {
   bookIndex: InteractiveHandoutBookIndex;
@@ -261,7 +262,7 @@ export function HandoutSearchModal({
                   </div>
                   <div className="mt-1 flex items-center gap-1.5 text-sm font-bold" style={{ color: 'var(--handout-ink-strong, var(--stage-ink-strong))' }}>
                     <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-65" />
-                    <span>{hit.sectionTitle}</span>
+                    <span><PlainMathMarkdownText text={hit.sectionTitle} /></span>
                   </div>
                   <p className="mt-1 line-clamp-2 text-xs leading-5" style={{ color: 'var(--handout-ink-muted, var(--stage-ink-muted))' }}>
                     {hit.excerpt}

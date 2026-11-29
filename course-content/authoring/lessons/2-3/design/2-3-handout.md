@@ -3,8 +3,6 @@
 
 # 2-3 | 频率响应基础与 Bode 图初步——从时域现象到频域图形入口
 
-![封面漫画：把系统对慢指令与快抖动的挑剔态度译为频域曲线](../media/processed/2-3-cover-comic.png)
-
 <!-- step-sync: step-01, step-02, step-03, step-04 -->
 
 ## 一、系统为什么会「挑节奏」？从阶跃曲线走进频率选择性
@@ -13,11 +11,13 @@
 
 驾驶员把目标航向从 $10^\circ$ 缓缓调到 $15^\circ$，属于**低频指令**，系统应当老老实实跟紧；可海浪拍击船艏、罗经读数跳动造成的每秒好几次摆动，属于**高频扰动**，舵机如果也拼命跟着乱转，不仅费油磨损，还会把船身晃得更厉害。换句话说，线性系统天生就像一道按「频率 $\omega$」筛选信号的通道：某些节奏畅通无阻，另一些被拦在门外，还有一些虽能过去却慢半拍。
 
-![船舶航向系统对低频指令与高频扰动的不同反应示意图](../media/processed/2-3-fr-01-command-vs-disturbance.svg)
+:::diagram{id="diag-2-3-filter" ref="2-3-command-vs-disturbance" caption="船舶通道对慢变舵令与高频海浪噪声的选择性传递对比（可点击追踪不同频段通路）"}
+:::
 
 这是否推翻了上节课的阶跃分析？恰恰相反。傅里叶思想告诉我们：周期方波可以分解为不同频率的谐波叠加，阶跃等非周期信号则可借助连续频谱来理解。方波的尖锐边角本质上靠高频谐波撑起来；系统一旦把高频分量压低，波形边缘自然变得圆润平滑。于是时域和频域形成同一枚硬币的两面——**时域看整条时间轨迹的结果，频域看系统逐个频率分量的通行规则。**
 
-![方波谐波分解与系统滤波后重构效果示意图](../media/processed/2-3-fr-02-square-wave-harmonics.svg)
+:::diagram{id="diag-2-3-harmonics" ref="2-3-square-harmonics" caption="周期方波奇次谐波叠加与一阶惯性低通滤波对照（可切换叠加前 1/3/7/15 项谐波）"}
+:::
 
 ---
 
@@ -40,7 +40,8 @@ step: 第 2 步 · 复数极坐标分解 | G(j\omega) = \lvert G(j\omega)\rvert 
 step: 第 3 步 · 取虚部还原实正弦 | c_{ss}(t) = A\lvert G(j\omega)\rvert \sin\bigl(\omega t + \varphi(\omega)\bigr) | 频率 $\omega$ 守恒，全部频域信息浓缩在 $\lvert G(j\omega)\rvert$ 与 $\varphi(\omega)$
 :::
 
-![正弦输入与正弦稳态输出的幅值与相位对比](../media/processed/2-3-fr-03-sine-in-sine-out.svg)
+:::diagram{id="diag-2-3-sine" ref="2-3-sine-in-out" caption="一阶系统 G(s)=1/(0.5s+1) 对正弦输入 r(t)=2sin(ωt) 的同频稳态缩放与滞后对照（默认 ω=4 对应例题 2-3-1）"}
+:::
 
 拿一阶惯性环节 $G(s) = \frac{K}{0.5s + 1}$ 做第一轮实算（取 $K=1$）。代入 $s=j\omega$ 得 $\lvert G(j\omega)\rvert = \frac{1}{\sqrt{1+(0.5\omega)^2}}$、$\varphi(\omega)=-\arctan(0.5\omega)$：当 $\omega \ll 2\,\text{rad/s}$ 时信号几乎无衰减且滞后微弱；在转折频率 $\omega = 1/0.5 = 2\,\text{rad/s}$ 处幅值降为 $1/\sqrt{2}\approx 0.707$（$-3.01\,\text{dB}$）、相位滞后恰为 $-45^\circ$；到高频 $\omega \gg 2$ 时幅值以 $1/(0.5\omega)$ 跌落，相位逼近 $-90^\circ$。
 
@@ -60,7 +61,7 @@ preset: 低增益衰减 (K=0.5) | K=0.5 | 幅频整体下移 -6.02 dB（直流/�
 
 {{tip|为什么工程手册既常用「斜率 dB/dec」，又老提起「-3 dB 点」？|因为幅值下降到直流基准的 $1/\sqrt{2}\approx 0.7071$ 倍时，信号功率恰下降一半，$20\lg(1/\sqrt{2}) \approx -3.0103\,\text{dB}$；于是转折频率 $\omega=1/T$ 常被直观叫做「$-3\,\text{dB}$ 截止频率」。}}
 
-:::quickcheck{id="2-3-qc-1" step="step-09" title="正弦稳态物理直觉 · 同频输出究竟变了哪两个量？"}
+:::quickcheck{id="2-3-qc-1" step="step-04" title="正弦稳态物理直觉 · 同频输出究竟变了哪两个量？"}
 prompt: 稳定线性定常系统 $G(s)$ 在正弦信号 $r(t)=3\sin(5t)$ 长期激励下进入稳态，关于稳态输出 $c_{ss}(t)$，下列判断正确的是？
 option: A | 输出频率会随着 $K$ 或 $T$ 变大而发生偏移
 option: B | 输出仍保持角频率 $\omega=5\,\text{rad/s}$，振幅变为 $3\lvert G(j5)\rvert$，相角平移 $\angle G(j5)$
@@ -84,7 +85,8 @@ $$L(\omega) = 20\lg\lvert G(j\omega)\rvert \quad (\text{dB}), \qquad L_{\text{�
 
 乘法瞬间变成加法——串联环节只要把各自折线与相角逐段上下相加就行！
 
-![线性频率坐标与对数 Bode 坐标的可读性对比](../media/processed/2-3-fr-04-linear-vs-log-frequency.svg)
+:::diagram{id="diag-2-3-axes" ref="2-3-linear-vs-log-bode" caption="同一三阶环路 1/[s(s+1)(0.25s+1)] 在线性频率轴与对数 Bode 轴下的清晰度与折线骨架对比"}
+:::
 
 因此，先记住五类标准「积木块」（默认参数满足 $T>0,\ \omega_n>0,\ \zeta\in(0,1)$）的低频、拐点与高频渐近斜率，就能搭出典型最小相位系统的首轮 Bode 骨架：
 
@@ -96,11 +98,13 @@ $$L(\omega) = 20\lg\lvert G(j\omega)\rvert \quad (\text{dB}), \qquad L_{\text{�
 | 一阶惯性 | $\dfrac{1}{Ts+1}\ (T>0)$ | 低频 $0\,\text{dB}$ 转 $-20$ | $0 \to -20$ | $0^\circ \to -90^\circ$ | 拐点 $\omega_1=1/T$ 处误差 $-3.01\,\text{dB}$、$-45^\circ$ |
 | 二阶振荡 | $\dfrac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\ (0<\zeta<1)$ | 低频 $0\,\text{dB}$ 转 $-40$ | $0 \to -40$ | $0^\circ \to -180^\circ$ | $\omega=\omega_n$ 时 $-90^\circ$，精确值 $20\lg\frac{1}{2\zeta}\,\text{dB}$ |
 
-![典型环节对数频率特性卡片一览](../media/processed/2-3-fr-05-bode-axes-and-typical-cards.svg)
+:::diagram{id="diag-2-3-typical" ref="2-3-typical-bode-library" caption="典型环节对数频率特性对比（积分、一阶惯性、二阶欠阻尼，点击图例可逐条叠加核对）"}
+:::
 
 手绘由正比例、积分与实一阶零极点构成的最小相位系统 Bode 渐近线骨架（若含二阶欠阻尼因子，则在 $\omega_n$ 处直接加减 $40\,\text{dB/dec}$），只循四步走：（1）**写标准型**：抽出时间常数（$\tau_i, T_j > 0$）与积分阶次 $\nu$，写成 $K \prod (\tau_i s + 1)/\bigl[s^\nu \prod (T_j s + 1)\bigr]$；（2）**标转折点**：将分母转折点 $1/T_j$ 与分子转折点 $1/\tau_i$ 一并从小到大排在横轴上；（3）**定最低频段**：起点由 $K/s^\nu$ 唯一决定，斜率 $-20\nu\,\text{dB/dec}$，在 $\omega=1\,\text{rad/s}$（或其延长线）高度为 $20\lg K\,\text{dB}$；（4）**逐拐点累加斜率**：每跨过一个一阶分母转折点，斜率减 $20\,\text{dB/dec}$（分子一阶转折点则加 $20\,\text{dB/dec}$）。
 
-![Bode 图四步手绘骨架工作流](../media/processed/2-3-fr-06-bode-skeleton-workflow.svg)
+:::diagram{id="diag-2-3-workflow" ref="2-3-bode-skeleton-workflow" caption="Bode 图四步手绘骨架工作流（点击切换一阶惯性与含积分三阶环路手绘演示）"}
+:::
 
 在下方课堂三阶船舶航向环路 $G(s) = \frac{K}{s(Ts+1)(0.25s+1)}$ 实验台同时拖动增益 $K$ 与主惯性常数 $T$，看斜率如何从 $-20 \to -40 \to -60\,\text{dB/dec}$ 分段折转：点击 {{param|2-3-bode-lab|K=1.0,T=1.0|标准基准 (K=1.0, T=1.0)}}、{{param|2-3-bode-lab|K=2.0,T=1.0|增益翻倍 (K=2.0, T=1.0)}}、{{param|2-3-bode-lab|K=1.0,T=0.5|短惯性 (K=1.0, T=0.5)}}、{{param|2-3-bode-lab|K=1.0,T=2.0|大惯性 (K=1.0, T=2.0)}}。
 
@@ -191,7 +195,8 @@ grid on; xlabel('\omega (rad/s)'); ylabel('\varphi(\omega) (deg)');
 3. **习题 3**：由 $\frac{1}{\sqrt{1+(0.5T)^2}}\ge 0.95 \implies T \le 2\sqrt{0.95^{-2}-1}\approx 0.6574\,\text{s}$；由 $\frac{1}{\sqrt{1+(10T)^2}}\le 0.20 \implies T \ge \frac{\sqrt{24}}{10}\approx 0.4899\,\text{s}$，故可行区间为 $0.490\,\text{s} \le T \le 0.657\,\text{s}$。取 $T=0.6\,\text{s}$ 时，$\omega_L=0.5$ 处幅值 $0.9578$（相位 $-16.70^\circ$），$\omega_H=10$ 处幅值 $0.1644$（相位 $-80.54^\circ$），两项约束均满足（低频保留率紧贴 $95\%$ 下限以上，高频抑噪留有较多余量）。
 :::
 
-![本讲知识点总结示意图：频率响应与 Bode 骨架全貌](../media/processed/2-3-info.png)
+:::diagram{id="diag-2-3-overview" ref="2-3-interactive-overview" caption="单元 2-3 交互式全景总览：点击支柱卡片跳转对应小节"}
+:::
 
 :::symbols{title="本讲核心符号与物理量速查"}
 $G(j\omega)$ | 频率特性（传递函数 $G(s)$ 在虚轴 $s=j\omega$ 上的复值切片） | —

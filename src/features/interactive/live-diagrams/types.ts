@@ -72,6 +72,7 @@ export interface BlockReductionStep {
   variantId?: string;
   hiddenBlockIds?: string[];
   hiddenEdgeIds?: string[];
+  hiddenJunctionIds?: string[];
   extraBlocks?: BlockNodeSpec[];
   extraEdges?: BlockEdgeSpec[];
   activeBlockIds?: string[];
@@ -193,7 +194,13 @@ export interface AnalyticPlotSpec {
   id: string;
   title: string;
   subtitle?: string;
-  kind: 'u12_direct_step' | 'u12_splane_mag' | 'u12_splane_phase';
+  kind:
+    | 'u12_direct_step'
+    | 'u12_splane_mag'
+    | 'u12_splane_phase'
+    | 'u22_feasible_region'
+    | 'u23_square_harmonics'
+    | 'u23_sine_in_out';
   xLabel: string;
   yLabel: string;
   xRange: [number, number];

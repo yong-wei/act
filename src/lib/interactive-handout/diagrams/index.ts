@@ -1,8 +1,10 @@
 import type { LiveDiagramSpec } from '@/features/interactive/live-diagrams/types';
 import { VOL1_AND_2_1_DIAGRAMS } from './vol1-and-2-1';
+import { VOL2_DIAGRAMS } from './vol2';
 
 const LIVE_DIAGRAM_REGISTRY: Record<string, LiveDiagramSpec> = {
   ...VOL1_AND_2_1_DIAGRAMS,
+  ...VOL2_DIAGRAMS,
 };
 
 export function getLiveDiagramSpec(ref: string): LiveDiagramSpec | null {

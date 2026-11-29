@@ -3,8 +3,6 @@
 
 # 2-4 | Nyquist 图与频域指标入口——从双线分解到复平面安全边界
 
-![封面漫画：把 Bode 分开的幅值与相角拧回复平面，看清轨迹离 (-1, j0) 禁区还有多远](../media/processed/2-4-cover-comic.png)
-
 <!-- step-sync: step-01, step-02, step-03, step-04, step-05 -->
 
 ## 一、同一个 $G(j\omega)$：Bode 拆开看，Nyquist 合起来看
@@ -15,9 +13,10 @@
 
 $$G(j\omega) = \lvert G(j\omega)\rvert e^{j\varphi(\omega)} = \operatorname{Re}\{G(j\omega)\} + j\operatorname{Im}\{G(j\omega)\}, \qquad \omega \in (0, +\infty)$$
 
-它和 Bode 图观测的是**同一个** $G(j\omega)$——低频滞后、转折弯曲与高频衰减必须在两张图上严丝合缝地讲同一个故事。需要牢记本讲的课堂边界：**本课把 Nyquist 轨迹与频域指标当作「读图、画骨架、量出安全距离」的图形对象，暂不展开 Nyquist 稳定判据的包围圈数计数与频域校正设计**（那些留待模块 3 深入）。
+它和 Bode 图观测的是**同一个** $G(j\omega)$——低频滞后、转折弯曲与高频衰减必须在两张图上严丝合缝地讲同一个故事。需要牢记本讲的课堂边界：**本课把 Nyquist 轨迹与频域指标当作「读图、画骨架、量出安全距离」的图形对象，暂不展开 Nyquist 稳定判据的包围圈数计数与频域校正设计**（那些留待第三卷深入）。
 
-![同一对象的 Bode 与 Nyquist 一致性对照面板](../media/processed/2-4-fd-08-bode-nyquist-consistency-panel.svg)
+:::diagram{id="diag-2-4-consistency" ref="2-4-bode-nyquist-consistency" caption="同一开环对象 4/[s(0.5s+1)(0.2s+1)] 的 Bode 双图、Nyquist 轨迹与闭环阶跃四联一致对照"}
+:::
 
 ---
 
@@ -29,7 +28,8 @@ $$G(j\omega) = \lvert G(j\omega)\rvert e^{j\varphi(\omega)} = \operatorname{Re}\
 
 先看最干净的一阶惯性环节 $G(s)=\frac{1}{Ts+1}$（$T>0$）：把 $G(j\omega)=\frac{1-j\omega T}{1+(\omega T)^2}$ 画成轨迹，恰好是以 $(1/2,\,0)$ 为圆心、半径 $1/2$ 的下半圆——起点在实轴 $(1,0)$（低频几乎等幅零相移），随 $\omega$ 升高顺时针向下弯曲穿过 $(1/2,\,-1/2)$（恰好在 $\omega=1/T$ 处滞后 $45^\circ$），最后沿负虚轴切向收敛到原点 $(0,0)$（总转角 $-90^\circ$）。
 
-![一阶惯性环节 Nyquist 轨迹与频率扫描方向](../media/processed/2-4-fd-05-first-order-nyquist-track.svg)
+:::diagram{id="diag-2-4-first" ref="2-4-first-order-nyquist" caption="一阶惯性环节 G(s)=1/(Ts+1) 的下半圆 Nyquist 轨迹与不同 T 的相频曲线（改变 T 仅移动频率刻度而不改变半圆几何）"}
+:::
 
 多加极点会怎样？对无零点纯极点系统而言，左半平面每多一个实惯性极点，高频极限就多累计 $-90^\circ$ 相位滞后，复平面轨迹整体就会多转过一个象限；若含有积分环节 $1/s$，轨迹低频起点将落在 $-90^\circ$ 方向的无穷远处。
 
@@ -40,7 +40,8 @@ $$G(j\omega) = \lvert G(j\omega)\rvert e^{j\varphi(\omega)} = \operatorname{Re}\
 | 二阶纯实极点 $\dfrac{1}{(T_1s+1)(T_2s+1)}$ | $(1, 0)$ | $(0, 0)$（第三象限切负实轴） | $0^\circ \to -180^\circ$ |
 | 含积分二阶 $\dfrac{1}{s(Ts+1)}$ | 竖直渐近线 $\operatorname{Re}=-T$（$-j\infty$） | $(0, 0)$（第三象限切负实轴） | $-90^\circ \to -180^\circ$ |
 
-![纯极点系统 Nyquist 轨迹旋转深度对比](../media/processed/2-4-fd-06-pure-pole-nyquist-comparison.svg)
+:::diagram{id="diag-2-4-purepoles" ref="2-4-pure-pole-nyquist" caption="一阶、二阶与三阶纯实极点对象的 Nyquist 轨迹旋转深度对照（每多一个极点多转一象限）"}
+:::
 
 :::quickcheck{id="2-4-qc-1" step="step-08" title="双图一致性 · 从纯极点个数预判 Nyquist 高频总转角"}
 prompt: 对于严格真分式无零点对象 $G(s)=\frac{1}{(s+1)(0.5s+1)(0.2s+1)}$（三个左半平面实极点），当 $\omega$ 从 $0^+$ 扫向 $+\infty$ 时，其正频率 Nyquist 轨迹的终点逼近哪一个象限与轴向？
@@ -77,6 +78,9 @@ preset: 紧张逼近 (K=6.0) | K=6.0 | ωc≈2.92 rad/s，γ≈4.1°，Kg=1.17 (
 preset: 临界撞点 (K=7.0) | K=7.0 | ωc=ωg=√10≈3.162 rad/s，γ=0°，Kg=1.00 (0 dB)，闭环呈持续振荡（不入 5% 误差带）
 :::
 
+:::diagram{id="diag-2-4-scaling" ref="2-4-nyquist-gain-scaling" caption="K = 2, 4, 6, 7 递增下 Nyquist 轨迹径向扩张逼近 (-1, j0) 与闭环阶跃从收稳走向等幅自激的联动对照"}
+:::
+
 ---
 
 <!-- step-sync: step-11, step-12, step-13, step-14, step-15, step-16, step-17 -->
@@ -85,9 +89,8 @@ preset: 临界撞点 (K=7.0) | K=7.0 | ωc=ωg=√10≈3.162 rad/s，γ=0°，Kg
 
 手绘组合对象遵循**双图互校**流水线：画 Bode 时先定 $K/s^\nu$ 基线再按转折频率顺次改斜率；画 Nyquist 时先用实部展开锁住低频渐近线，再解 $\operatorname{Im}\{G(j\omega)\}=0$ 找负实轴交点、对照相对阶次定原点进入角度。
 
-![Bode 图与 Nyquist 图手绘双检查清单](../media/processed/2-4-fd-09-bode-sketch-checklist.png)
-
-![Nyquist 图手绘端点、过轴点与渐近线检查单](../media/processed/2-4-fd-10-nyquist-sketch-checklist.png)
+:::diagram{id="diag-2-4-checklist" ref="2-4-dual-sketch-checklist" caption="Bode 折线与 Nyquist 轨迹手绘双检查单（点击切换无积分纯极点与含积分 I 型三阶对象核对路径）"}
+:::
 
 对于含单个积分环节的一般三阶系统 $G(s)=\frac{K}{s(T_1 s+1)(T_2 s+1)}$（$K,T_1,T_2>0$），以下三步解析推导可直接用于验证上方实验台：
 
@@ -99,7 +102,7 @@ step: 第 3 步 · 回代实轴截距与增益裕度 | G(j\omega_g) = -\frac{K T
 
 **例题 2-4-1（含积分对象 Nyquist 关键点）** 对 $G_1(s)=\frac{1}{s(s+1)^2}$（$K=1,\ T_1=T_2=1$）套用上式：低频沿渐近线 $\operatorname{Re}=-1(1+1)=-2$ 从 $-j\infty$ 出发；在 $\omega_g=1/\sqrt{1\times 1}=1\,\text{rad/s}$ 处穿过负实轴，交点为 $\bigl(-\frac{1}{2},\,0\bigr)$；由于 $\operatorname{Re}\{G_1(j\omega)\}=\frac{-2}{(1+\omega^2)^2}<0$ 恒负，轨迹不存在有限频率的虚轴交点，始终留在左半平面，最终因分母阶次比分子高 $3$ 阶而从第三→第二象限切入原点。
 
-**例题 2-4-2（读出实验台五大频域指标）** 对 $G_2(s)=\frac{4}{s(0.5s+1)(0.2s+1)}$（即上方实验台默认参数 $K=4.0,\ T_1=0.5,\ T_2=0.2$）：由公式立刻算得 $\omega_g = 1/\sqrt{0.1}=\sqrt{10}\approx 3.162\,\text{rad/s}$、交点 $G_2(j\omega_g)=-4\times 0.1/0.7 = -4/7 \approx -0.5714$，故 $K_g = 7/4 = 1.750$（$4.86\,\text{dB}$）；再解模为 $1$ 得 $\omega_c \approx 2.348\,\text{rad/s}$，对应 $\gamma = 90^\circ - \arctan(1.174) - \arctan(0.470) \approx 15.27^\circ$；数值求得闭环 $-3.01\,\text{dB}$ 带宽 $\omega_b \approx 3.684\,\text{rad/s}$。当前仅读出这组指标说明裕度偏窄，尚不据此直接下闭环综合设计结论。
+**例题 2-4-2（读出实验台五大频域指标）** 对 $G_2(s)=\frac{4}{s(0.5s+1)(0.2s+1)}$（即上方实验台默认参数 $K=4.0,\ T_1=0.5,\ T_2=0.2$）：由公式立刻算得 $\omega_g = 1/\sqrt{0.1}=\sqrt{10}\approx 3.162\,\text{rad/s}$、交点 $G_2(j\omega_g)=-4\times 0.1/0.7 = -4/7 \approx -0.5714$，故 $K_g = 7/4 = 1.750$（$4.86\,\text{dB}$）；再解模为 $1$ 得 $\omega_c \approx 2.348\,\text{rad/s}$，对应 $\gamma = 90^\circ - \arctan(1.174) - \arctan(0.470) \approx 15.27^\circ$；数值求得闭环 $-3.01\,\text{dB}$ 带宽 $\omega_b \approx 3.684\,\text{rad/s}$（约 $3.68\,\text{rad/s}$）。当前仅读出这组指标说明裕度偏窄，尚不据此直接下闭环综合设计结论。
 
 **例题 2-4-3（Bode 图最小反向识别）** 若测得某开环对象 Bode 幅频低频水平约 $+6\,\text{dB}$，在 $\omega\approx 2\,\text{rad/s}$ 附近转折下降，相频从 $0^\circ$ 单调降至 $-90^\circ$ 且无谐振峰，则可优先采用一阶惯性环节作近似识别，估算静态增益 $K\approx 10^{6/20}\approx 2$、时间常数 $T\approx 1/2=0.5\,\text{s}$，即 $G(s)\approx\frac{2}{0.5s+1}$。
 
@@ -170,7 +173,8 @@ legend('K=2.0', 'K=4.0', 'K=6.0', 'K=7.0', '(-1,j0)');
 3. **习题 3**：由增益裕度 $K_g = 5/K \ge 2.0$ 得第一条约束 $K \le 2.50$；由相位裕度约束 $\omega_c \le \omega_{c,\max}\approx 0.9074\,\text{rad/s}$，代回模长方程 $\lvert G(j\omega_c)\rvert = 1$ 得 $K \le \omega_{c,\max}\sqrt{1+\omega_{c,\max}^2}\sqrt{1+(0.25\omega_{c,\max})^2} \approx 1.256$。取两者交集，相位裕度约束更严苛，因此最大允许增益为 $K_{\max} \approx 1.256$。
 :::
 
-![本讲知识点总结示意图：Nyquist 轨迹与五大频域指标全图](../media/processed/2-4-info.png)
+:::diagram{id="diag-2-4-overview" ref="2-4-interactive-overview" caption="单元 2-4 交互式全景总览：点击支柱卡片跳转对应小节"}
+:::
 
 :::symbols{title="本讲核心符号与物理量速查"}
 $G(j\omega)$ | 开环频率特性复函数，随 $\omega$ 画出 Nyquist 轨迹 | —
@@ -183,4 +187,4 @@ $\omega_b$ | 闭环带宽频率，闭环幅频降至低频基准 $1/\sqrt{2}$ �
 
 ---
 
-**第 2 卷收束与第 3 卷预告**：至此，模块 2 为你立起了理解线性系统的**三把完整语言尺**——2-1 的传递函数结构图、2-2 的时域阶跃指标、以及 2-3 与 2-4 打通的 Bode／Nyquist 频域图与双裕度。可「能画图、会量距离」还只是起点；当把系统摆上闭环稳定性与根轨迹手术台时，极点凭什么决定稳定生死？零点又靠什么扭转动态局面？下一卷首课（**3-1｜纯极点系统的稳定性与动态特性主导规律**）将直入第 3 卷核心机理！
+**第二卷收束与第三卷预告**：至此，第二卷为你立起了理解线性系统的**三把完整语言尺**——2-1 的传递函数结构图、2-2 的时域阶跃指标、以及 2-3 与 2-4 打通的 Bode／Nyquist 频域图与双裕度。可「能画图、会量距离」还只是起点；当把系统摆上闭环稳定性与根轨迹手术台时，极点凭什么决定稳定生死？零点又靠什么扭转动态局面？第三卷首课（**3-1｜纯极点系统的稳定性与动态特性主导规律**）将直入第三卷核心机理！

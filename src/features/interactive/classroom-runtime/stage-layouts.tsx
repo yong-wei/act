@@ -125,6 +125,12 @@ function extractLabConfig(module: InteractiveRuntimeModuleManifest): ControlStag
     gainRange: Array.isArray(rawGainRange) && rawGainRange.length === 3
       ? (rawGainRange.map(Number) as [number, number, number])
       : undefined,
+    settlingBandRatio: typeof (p.settlingBandRatio ?? p.settling_band_ratio) === 'number'
+      ? Number(p.settlingBandRatio ?? p.settling_band_ratio)
+      : undefined,
+    timeHorizonSec: typeof (p.timeHorizonSec ?? p.time_horizon_sec) === 'number'
+      ? Number(p.timeHorizonSec ?? p.time_horizon_sec)
+      : undefined,
   };
 }
 

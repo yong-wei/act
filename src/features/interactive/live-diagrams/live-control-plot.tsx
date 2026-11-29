@@ -76,6 +76,8 @@ function AnalyticPlotView({
   const [probe, setProbe] = useState<{ x: number; y: number }>(
     panel.defaultProbe ?? { x: -1.0, y: 1.0 },
   );
+  const [harmonicCount, setHarmonicCount] = useState<number>(7);
+  const [sineOmega, setSineOmega] = useState<number>(4);
 
   const vbW = 760;
   const vbH = 440;
@@ -87,6 +89,347 @@ function AnalyticPlotView({
     mapCoord(x, panel.xRange[0], panel.xRange[1], margin.left, margin.left + plotW),
     mapCoord(y, panel.yRange[0], panel.yRange[1], margin.top + plotH, margin.top),
   ];
+
+  // U2-2 feasible pole region on s-plane: sigma >= 2.0 (Re(s) <= -2) and zeta >= 0.5912 (Mp <= 10%)
+  if (panel.kind === 'u22_feasible_region') {
+    const minSigma = 2.0;
+    const minZeta = 0.5912;
+    const slope = Math.sqrt(1 - minZeta * minZeta) / minZeta; // tan(arccos(0.5912)) ≈ 1.3642
+    const cornerY = minSigma * slope; // ≈ 2.728
+    const [xMin, xMax] = panel.xRange;
+    const [yMin, yMax] = panel.yRange;
+    const topInterceptX = Math.max(xMin, -yMax / slope);
+    const botInterceptX = Math.max(xMin, yMin / slope);
+
+    const wedgeWorld: Array<[number, number]> = [
+      [xMin, yMax],
+      ...(topInterceptX > xMin ? [[topInterceptX, yMax] as [number, number]] : [[xMin, Math.min(yMax, -xMin * slope)] as [number, number]]),
+      [-minSigma, cornerY],
+      [-minSigma, -cornerY],
+      ...(botInterceptX > xMin ? [[botInterceptX, yMin] as [number, number]] : [[xMin, Math.max(yMin, xMin * slope)] as [number, number]]),
+      [xMin, yMin],
+    ];
+    const wedgePath =
+      wedgeWorld
+        .map(([wx, wy], idx) => {
+          const [px, py] = toPx(wx, wy);
+          return `${idx === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`;
+        })
+        .join(' ') + ' Z';
+
+    const probeRe = Math.max(xMin, Math.min(-0.15, probe.x));
+    const probeIm = Math.max(yMin, Math.min(yMax, probe.y));
+    const pSigma = -probeRe;
+    const pWd = Math.abs(probeIm);
+    const pWn = Math.hypot(pSigma, pWd);
+    const pZeta = pWn > 1e-6 ? pSigma / pWn : 1;
+    const pMp = pZeta < 1 ? Math.exp((-Math.PI * pZeta) / Math.sqrt(1 - pZeta * pZeta)) * 100 : 0;
+    const pEstTs = 4 / Math.max(pSigma, 0.05);
+    const pSatisfied = pSigma >= minSigma && pZeta >= minZeta;
+
+    const cStable = getToneColors('stable', theme);
+    const cAmber = getToneColors('amber', theme);
+    const cUnstable = getToneColors('unstable', theme);
+    const cAccent = getToneColors('accent', theme);
+
+    const [pSigX] = toPx(-minSigma, 0);
+    const [pOrgX, pOrgY] = toPx(0, 0);
+    const [pCornerX, pCornerTopY] = toPx(-minSigma, cornerY);
+    const [, pCornerBotY] = toPx(-minSigma, -cornerY);
+    const [pEx1X, pEx1TopY] = toPx(-2.0, 4.583);
+    const [, pEx1BotY] = toPx(-2.0, -4.583);
+    const [prx, pryTop] = toPx(probeRe, pWd);
+    const [, pryBot] = toPx(probeRe, -pWd);
+
+    const upperRayEndX = Math.max(xMin, -yMax / slope);
+    const upperRayEndY = Math.min(yMax, -upperRayEndX * slope);
+    const lowerRayEndX = Math.max(xMin, yMin / slope);
+    const lowerRayEndY = Math.max(yMin, lowerRayEndX * slope);
+
+    const anchors: DiagramMathAnchor[] = [
+      { id: 'y-lbl', x: margin.left - 8, y: margin.top - 14, latex: panel.yLabel, fontSize: 'xs' },
+      { id: 'x-lbl', x: margin.left + plotW, y: margin.top + plotH + 34, latex: panel.xLabel, align: 'right', fontSize: 'xs' },
+      { id: 'lbl-wedge', x: toPx(-4.5, 0)[0], y: toPx(-4.5, 0)[1] - 12, latex: '\\sigma\\ge 2,\\ \\zeta\\ge 0.5912', tone: 'stable', fontSize: 'xs', pill: true },
+      { id: 'lbl-corner', x: pCornerX - 88, y: pCornerTopY - 22, latex: '\\omega_n=3.383\\ (-2+j2.73)', tone: 'amber', fontSize: 'xs', pill: true },
+      { id: 'lbl-ex1', x: pEx1X + 96, y: pEx1TopY - 6, latex: '\\text{例1 } M_p=25.4\\%', tone: 'unstable', fontSize: 'xs', pill: true },
+    ];
+
+    return (
+      <div className="space-y-2.5">
+        <LiveDiagramCanvas
+          viewBox={[vbW, vbH]}
+          theme={theme}
+          anchors={anchors}
+          ariaLabel={panel.title}
+          svgProps={
+            isPrint
+              ? undefined
+              : {
+                  onMouseMove: (e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const rx = ((e.clientX - rect.left) / rect.width) * vbW;
+                    const ry = ((e.clientY - rect.top) / rect.height) * vbH;
+                    const sx = xMin + ((rx - margin.left) / plotW) * (xMax - xMin);
+                    const sy = yMax - ((ry - margin.top) / plotH) * (yMax - yMin);
+                    if (sx >= xMin && sx <= -0.15 && sy >= yMin && sy <= yMax) {
+                      setProbe({ x: sx, y: sy });
+                    }
+                  },
+                }
+          }
+        >
+          <defs>
+            <clipPath id={`clip-${panel.id}`}>
+              <rect x={margin.left} y={margin.top} width={plotW} height={plotH} />
+            </clipPath>
+          </defs>
+          {[-6, -5, -4, -3, -2, -1, 0, 1].filter((v) => v >= xMin && v <= xMax).map((xt) => {
+            const [gx] = toPx(xt, 0);
+            return (
+              <g key={`xt-${xt}`}>
+                <line x1={gx} y1={margin.top} x2={gx} y2={margin.top + plotH} stroke={pal.gridLine} strokeWidth="1" />
+                <text x={gx} y={margin.top + plotH + 18} textAnchor="middle" fontSize="11" fill={pal.inkMuted}>{xt}</text>
+              </g>
+            );
+          })}
+          {[-6, -4, -2, 0, 2, 4, 6].filter((v) => v >= yMin && v <= yMax).map((yt) => {
+            const [, gy] = toPx(0, yt);
+            return (
+              <g key={`yt-${yt}`}>
+                <line x1={margin.left} y1={gy} x2={margin.left + plotW} y2={gy} stroke={pal.gridLine} strokeWidth="1" />
+                <text x={margin.left - 8} y={gy + 4} textAnchor="end" fontSize="11" fill={pal.inkMuted}>{yt}</text>
+              </g>
+            );
+          })}
+          <g clipPath={`url(#clip-${panel.id})`}>
+            {/* Feasible wedge */}
+            <path d={wedgePath} fill={cStable.soft} stroke="none" opacity="0.9" />
+            {/* Axes */}
+            <line x1={pOrgX} y1={margin.top} x2={pOrgX} y2={margin.top + plotH} stroke={cUnstable.fg} strokeWidth="1.4" strokeDasharray="4 3" />
+            <line x1={margin.left} y1={pOrgY} x2={margin.left + plotW} y2={pOrgY} stroke={pal.borderStrong} strokeWidth="1.2" />
+            {/* Constraint boundaries */}
+            <line x1={pSigX} y1={margin.top} x2={pSigX} y2={margin.top + plotH} stroke={cStable.fg} strokeWidth="2.2" strokeDasharray="6 4" />
+            <line x1={pOrgX} y1={pOrgY} x2={toPx(upperRayEndX, upperRayEndY)[0]} y2={toPx(upperRayEndX, upperRayEndY)[1]} stroke={cAmber.fg} strokeWidth="2.0" strokeDasharray="5 4" />
+            <line x1={pOrgX} y1={pOrgY} x2={toPx(lowerRayEndX, lowerRayEndY)[0]} y2={toPx(lowerRayEndX, lowerRayEndY)[1]} stroke={cAmber.fg} strokeWidth="2.0" strokeDasharray="5 4" />
+            {/* Corner poles (-2, ±2.728) */}
+            {[pCornerTopY, pCornerBotY].map((cy, idx) => (
+              <circle key={`corner-${idx}`} cx={pCornerX} cy={cy} r="5.5" fill={cAmber.fg} stroke={pal.surface} strokeWidth="1.8" />
+            ))}
+            {/* Ex 1 poles (-2, ±4.583) outside wedge */}
+            {[pEx1TopY, pEx1BotY].map((cy, idx) => (
+              <g key={`ex1-${idx}`}>
+                <line x1={pEx1X - 5} y1={cy - 5} x2={pEx1X + 5} y2={cy + 5} stroke={cUnstable.fg} strokeWidth="2.5" />
+                <line x1={pEx1X + 5} y1={cy - 5} x2={pEx1X - 5} y2={cy + 5} stroke={cUnstable.fg} strokeWidth="2.5" />
+              </g>
+            ))}
+            {!isPrint && (
+              <g>
+                <circle cx={prx} cy={pryTop} r="6" fill={pSatisfied ? cStable.fg : cAccent.fg} stroke={pal.surface} strokeWidth="2" />
+                {pWd > 0.05 && (
+                  <circle cx={prx} cy={pryBot} r="5" fill={pSatisfied ? cStable.fg : cAccent.fg} stroke={pal.surface} strokeWidth="1.8" opacity="0.7" />
+                )}
+              </g>
+            )}
+          </g>
+          <rect x={margin.left} y={margin.top} width={plotW} height={plotH} fill="none" stroke={pal.borderStrong} strokeWidth="1.5" />
+        </LiveDiagramCanvas>
+        {!isPrint && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs" style={{ backgroundColor: pal.surfaceElevated, borderColor: pal.border, color: pal.ink }}>
+            <span>在左半平面拖动探针极点</span>
+            <span className="font-mono font-semibold" style={{ color: pSatisfied ? cStable.fg : cUnstable.fg }}>
+              s = -{pSigma.toFixed(2)} ± j{pWd.toFixed(2)} | ζ={pZeta.toFixed(2)} | ωn={pWn.toFixed(2)} | Mp={pMp.toFixed(1)}% | 4/σ={pEstTs.toFixed(2)} s | {pSatisfied ? '进入绿色可行域' : '越界'}
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // U2-3 square wave harmonics & G(s)=1/(s+1) low-pass filtering
+  if (panel.kind === 'u23_square_harmonics') {
+    const omega0 = 0.4;
+    const samples = 220;
+    const inPts: Array<{ x: number; y: number }> = [];
+    const outPts: Array<{ x: number; y: number }> = [];
+    const idealPts: Array<{ x: number; y: number }> = [];
+    const [xMin, xMax] = panel.xRange;
+    for (let i = 0; i <= samples; i++) {
+      const t = xMin + (i / samples) * (xMax - xMin);
+      const sq = Math.sin(omega0 * t) >= 0 ? 1 : -1;
+      idealPts.push({ x: t, y: sq });
+      let rVal = 0;
+      let cVal = 0;
+      for (let h = 0; h < harmonicCount; h++) {
+        const k = 2 * h + 1;
+        const wk = k * omega0;
+        rVal += (4 / (Math.PI * k)) * Math.sin(wk * t);
+        const mag = 1 / Math.sqrt(1 + wk * wk);
+        const ph = -Math.atan(wk);
+        cVal += (4 / (Math.PI * k)) * mag * Math.sin(wk * t + ph);
+      }
+      inPts.push({ x: t, y: rVal });
+      outPts.push({ x: t, y: cVal });
+    }
+    const cAccent = getToneColors('accent', theme);
+    const cStable = getToneColors('stable', theme);
+    const anchors: DiagramMathAnchor[] = [
+      { id: 'y-lbl', x: margin.left - 8, y: margin.top - 14, latex: panel.yLabel, fontSize: 'xs' },
+      { id: 'x-lbl', x: margin.left + plotW, y: margin.top + plotH + 34, latex: panel.xLabel, align: 'right', fontSize: 'xs' },
+      { id: 'r-tag', x: margin.left + plotW * 0.25, y: margin.top + 28, latex: `r_{N}(t)\\ (N=${harmonicCount})`, tone: 'accent', fontSize: 'xs', pill: true },
+      { id: 'c-tag', x: margin.left + plotW * 0.72, y: margin.top + 52, latex: 'c_{ss}(t)\\ (\\text{经 }\\frac{1}{s+1}\\text{ 滤波})', tone: 'stable', fontSize: 'xs', pill: true },
+    ];
+    return (
+      <div className="space-y-2.5">
+        {!isPrint && (
+          <div className="flex flex-wrap items-center gap-2">
+            {[1, 3, 7, 15].map((n) => {
+              const active = harmonicCount === n;
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setHarmonicCount(n)}
+                  className="rounded-full border px-2.5 py-0.5 text-xs font-semibold transition"
+                  style={{
+                    borderColor: active ? cAccent.border : pal.border,
+                    backgroundColor: active ? cAccent.soft : pal.surface,
+                    color: active ? cAccent.fg : pal.inkMuted,
+                  }}
+                >
+                  叠加前 {n} 项奇次谐波
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <LiveDiagramCanvas viewBox={[vbW, vbH]} theme={theme} anchors={anchors} ariaLabel={panel.title}>
+          <defs>
+            <clipPath id={`clip-${panel.id}`}>
+              <rect x={margin.left} y={margin.top} width={plotW} height={plotH} />
+            </clipPath>
+          </defs>
+          {[0, 4, 8, 12, 16].filter((v) => v >= xMin && v <= xMax).map((xt) => {
+            const [gx] = toPx(xt, 0);
+            return (
+              <g key={`xt-${xt}`}>
+                <line x1={gx} y1={margin.top} x2={gx} y2={margin.top + plotH} stroke={pal.gridLine} strokeWidth="1" />
+                <text x={gx} y={margin.top + plotH + 18} textAnchor="middle" fontSize="11" fill={pal.inkMuted}>{xt}</text>
+              </g>
+            );
+          })}
+          {[-1, -0.5, 0, 0.5, 1].map((yt) => {
+            const [, gy] = toPx(0, yt);
+            return (
+              <g key={`yt-${yt}`}>
+                <line x1={margin.left} y1={gy} x2={margin.left + plotW} y2={gy} stroke={pal.gridLine} strokeWidth="1" />
+                <text x={margin.left - 8} y={gy + 4} textAnchor="end" fontSize="11" fill={pal.inkMuted}>{yt}</text>
+              </g>
+            );
+          })}
+          <g clipPath={`url(#clip-${panel.id})`}>
+            <path d={pointsToPath(idealPts, toPx)} fill="none" stroke={pal.borderStrong} strokeWidth="1.2" strokeDasharray="4 4" />
+            <path d={pointsToPath(inPts, toPx)} fill="none" stroke={cAccent.fg} strokeWidth="2.2" />
+            <path d={pointsToPath(outPts, toPx)} fill="none" stroke={cStable.fg} strokeWidth="3.0" />
+          </g>
+          <rect x={margin.left} y={margin.top} width={plotW} height={plotH} fill="none" stroke={pal.borderStrong} strokeWidth="1.5" />
+        </LiveDiagramCanvas>
+      </div>
+    );
+  }
+
+  // U2-3 sine steady-state in vs out for G(s) = 1/(0.5s + 1), r(t) = 2 sin(omega t)
+  if (panel.kind === 'u23_sine_in_out') {
+    const w = isPrint ? 4 : sineOmega;
+    const tMax = isPrint ? panel.xRange[1] : Number(Math.min(26, (4 * Math.PI) / w).toFixed(2));
+    const amp = 2.0;
+    const mag = 1 / Math.sqrt(1 + (0.5 * w) ** 2);
+    const phiRad = -Math.atan(0.5 * w);
+    const phiDeg = (phiRad * 180) / Math.PI;
+    const dbVal = 20 * Math.log10(mag);
+    const samples = 200;
+    const inPts: Array<{ x: number; y: number }> = [];
+    const outPts: Array<{ x: number; y: number }> = [];
+    const toSinePx = (x: number, y: number): [number, number] => [
+      mapCoord(x, 0, tMax, margin.left, margin.left + plotW),
+      mapCoord(y, panel.yRange[0], panel.yRange[1], margin.top + plotH, margin.top),
+    ];
+    for (let i = 0; i <= samples; i++) {
+      const t = (i / samples) * tMax;
+      inPts.push({ x: t, y: amp * Math.sin(w * t) });
+      outPts.push({ x: t, y: amp * mag * Math.sin(w * t + phiRad) });
+    }
+    const cAccent = getToneColors('accent', theme);
+    const cStable = getToneColors('stable', theme);
+    const cAmber = getToneColors('amber', theme);
+    const anchors: DiagramMathAnchor[] = [
+      { id: 'y-lbl', x: margin.left - 8, y: margin.top - 14, latex: panel.yLabel, fontSize: 'xs' },
+      { id: 'x-lbl', x: margin.left + plotW, y: margin.top + plotH + 34, latex: panel.xLabel, align: 'right', fontSize: 'xs' },
+      { id: 'eq-in', x: margin.left + plotW * 0.28, y: margin.top + 30, latex: `r(t)=2\\sin(${w}t)`, tone: 'accent', fontSize: 'xs', pill: true },
+      { id: 'eq-out', x: margin.left + plotW * 0.72, y: margin.top + 30, latex: `c_{ss}(t)=${(amp * mag).toFixed(3)}\\sin(${w}t${phiDeg.toFixed(2)}^\\circ)`, tone: 'stable', fontSize: 'xs', pill: true },
+    ];
+    const ticks = [0, 0.25, 0.5, 0.75, 1].map((r) => Number((r * tMax).toFixed(2)));
+    return (
+      <div className="space-y-2.5">
+        {!isPrint && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[0.5, 2, 4, 10].map((omegaVal) => {
+                const active = Math.abs(w - omegaVal) < 1e-3;
+                return (
+                  <button
+                    key={omegaVal}
+                    type="button"
+                    onClick={() => setSineOmega(omegaVal)}
+                    className="rounded-full border px-2.5 py-0.5 text-xs font-semibold transition"
+                    style={{
+                      borderColor: active ? cAmber.border : pal.border,
+                      backgroundColor: active ? cAmber.soft : pal.surface,
+                      color: active ? cAmber.fg : pal.inkMuted,
+                    }}
+                  >
+                    ω = {omegaVal} rad/s
+                  </button>
+                );
+              })}
+            </div>
+            <span className="font-mono text-xs font-semibold" style={{ color: pal.inkStrong }}>
+              |G(jω)| = {mag.toFixed(4)} ({dbVal.toFixed(2)} dB) | ∠G = {phiDeg.toFixed(2)}°
+            </span>
+          </div>
+        )}
+        <LiveDiagramCanvas viewBox={[vbW, vbH]} theme={theme} anchors={anchors} ariaLabel={panel.title}>
+          <defs>
+            <clipPath id={`clip-${panel.id}`}>
+              <rect x={margin.left} y={margin.top} width={plotW} height={plotH} />
+            </clipPath>
+          </defs>
+          {ticks.map((xt) => {
+            const [gx] = toSinePx(xt, 0);
+            return (
+              <g key={`xt-${xt}`}>
+                <line x1={gx} y1={margin.top} x2={gx} y2={margin.top + plotH} stroke={pal.gridLine} strokeWidth="1" />
+                <text x={gx} y={margin.top + plotH + 18} textAnchor="middle" fontSize="11" fill={pal.inkMuted}>{xt}</text>
+              </g>
+            );
+          })}
+          {[-2, -1, 0, 1, 2].map((yt) => {
+            const [, gy] = toSinePx(0, yt);
+            return (
+              <g key={`yt-${yt}`}>
+                <line x1={margin.left} y1={gy} x2={margin.left + plotW} y2={gy} stroke={pal.gridLine} strokeWidth="1" />
+                <text x={margin.left - 8} y={gy + 4} textAnchor="end" fontSize="11" fill={pal.inkMuted}>{yt}</text>
+              </g>
+            );
+          })}
+          <g clipPath={`url(#clip-${panel.id})`}>
+            <path d={pointsToPath(inPts, toSinePx)} fill="none" stroke={cAccent.fg} strokeWidth="2.2" strokeDasharray="6 4" />
+            <path d={pointsToPath(outPts, toSinePx)} fill="none" stroke={cStable.fg} strokeWidth="3.2" />
+          </g>
+          <rect x={margin.left} y={margin.top} width={plotW} height={plotH} fill="none" stroke={pal.borderStrong} strokeWidth="1.5" />
+        </LiveDiagramCanvas>
+      </div>
+    );
+  }
 
   // U1-2 direct closed-form step response: theta(t) = (5/2)t - 5/4 + (5/4) e^{-2t}
   if (panel.kind === 'u12_direct_step') {
@@ -295,7 +638,7 @@ function AnalyticPlotView({
   );
 }
 
-function extractCurvePoints(
+export function extractCurvePoints(
   curve: WasmPlotCurveSpec,
   panelKind: WasmPlotPanelSpec['kind'],
   results: Record<string, ControlAnalysisResult>,
@@ -338,7 +681,11 @@ function extractCurvePoints(
       .map((p) => ({ x: p.re, y: p.im }));
   }
   if (effectiveKind === 'poles') {
-    return (res.rootLocus?.currentPoles ?? [])
+    const rawPoles =
+      curve.request.feedbackMode === 'open_loop'
+        ? (res.rootLocus?.openLoopPoles ?? res.rootLocus?.currentPoles ?? [])
+        : (res.rootLocus?.currentPoles ?? []);
+    return rawPoles
       .filter((p) => Number.isFinite(p.re) && Number.isFinite(p.im))
       .map((p) => ({ x: p.re, y: p.im }));
   }
@@ -466,8 +813,6 @@ function WasmPlotPanelCard({
           <>
             <line x1={margin.left} y1={mapY(0)} x2={margin.left + plotW} y2={mapY(0)} stroke={pal.borderStrong} strokeWidth="1" />
             <line x1={mapX(0)} y1={margin.top} x2={mapX(0)} y2={margin.top + plotH} stroke={pal.borderStrong} strokeWidth="1" />
-            <circle cx={mapX(-1)} cy={mapY(0)} r="5" fill="none" stroke={getToneColors('unstable', theme).fg} strokeWidth="2.2" />
-            <circle cx={mapX(-1)} cy={mapY(0)} r="2" fill={getToneColors('unstable', theme).fg} />
           </>
         )}
         {panel.kind === 'pm-sweep' && (
@@ -475,6 +820,23 @@ function WasmPlotPanelCard({
         )}
 
         <g clipPath={`url(#clip-${panel.id})`}>
+          {panel.kind === 'nyquist' && (
+            <>
+              <ellipse
+                cx={mapX(0)}
+                cy={mapY(0)}
+                rx={Math.abs(mapX(1) - mapX(0))}
+                ry={Math.abs(mapY(0) - mapY(1))}
+                fill="none"
+                stroke={getToneColors('amber', theme).fg}
+                strokeWidth="1.2"
+                strokeDasharray="5 4"
+                opacity="0.85"
+              />
+              <circle cx={mapX(-1)} cy={mapY(0)} r="5" fill="none" stroke={getToneColors('unstable', theme).fg} strokeWidth="2.2" />
+              <circle cx={mapX(-1)} cy={mapY(0)} r="2" fill={getToneColors('unstable', theme).fg} />
+            </>
+          )}
           {panel.curves.map((curve) => {
             if (hiddenCurves.has(curve.id)) return null;
             const pts = extractCurvePoints(curve, panel.kind, results);

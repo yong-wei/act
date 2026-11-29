@@ -5,6 +5,7 @@ import { Bookmark, Check, Loader2, LogIn, Plus, StickyNote, Tag, Trash2 } from '
 import Link from 'next/link';
 
 import { emitHandoutLearningEvent, type HandoutSourceSurface } from './handout-telemetry';
+import { PlainMathMarkdownText } from './handout-inline-renderer';
 
 export interface LearningNoteRecord {
   id: string;
@@ -166,14 +167,14 @@ export function HandoutNotesPanel({
         </div>
         {sectionTitle && (
           <span
-            className="max-w-[140px] truncate rounded-full px-2 py-0.5 text-[11px] font-medium"
+            className="max-w-[160px] truncate rounded-full px-2 py-0.5 text-[11px] font-medium"
             style={{
               backgroundColor: 'var(--handout-surface-elevated, var(--stage-surface-elevated))',
               color: 'var(--handout-ink-muted, var(--stage-ink-muted))',
             }}
             title={sectionTitle}
           >
-            {sectionTitle}
+            <PlainMathMarkdownText text={sectionTitle} />
           </span>
         )}
       </div>

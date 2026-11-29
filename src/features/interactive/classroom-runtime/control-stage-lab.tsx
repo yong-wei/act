@@ -1178,7 +1178,7 @@ function BodeMiniSvg({ result, showPhase = false }: { result: ControlAnalysisRes
       <text x={50} y={zeroY + 5} textAnchor="end" fontSize="15" fontWeight="700" fill="var(--stage-amber)">0dB</text>
       <path data-testid="bode-mag-path" d={magPath} fill="none" stroke="var(--stage-violet)" strokeWidth="3" />
       <text x={14} y={20} fontSize="15.5" fontWeight="700" fill="var(--stage-ink)">
-        L(ω) · γ={fmt(result?.metrics.phaseMarginDeg, 1, '°')} · Gm={fmt(result?.metrics.gainMarginDb, 1, 'dB')}
+        L(ω) · γ={fmt(result?.metrics.phaseMarginDeg, 1, '°')} · Kg={fmt(result?.metrics.gainMarginDb, 2, ' dB')}
       </text>
       {showPhase && phasePath && (
         <g>
@@ -1217,7 +1217,7 @@ function NyquistMiniSvg({ result }: { result: ControlAnalysisResult | null }) {
       <circle cx={critX} cy={critY} r="7" fill="var(--stage-unstable-soft)" stroke="var(--stage-unstable)" strokeWidth="2.5" />
       <text x={critX - 10} y={critY - 12} textAnchor="end" fontSize="15" fontWeight="800" fill="var(--stage-unstable)">(-1, j0)</text>
       <text x={14} y={20} fontSize="15.5" fontWeight="700" fill="var(--stage-ink)">
-        Nyquist 轨迹 · γ={fmt(result?.metrics.phaseMarginDeg, 1, '°')}
+        Nyquist 轨迹 · γ={fmt(result?.metrics.phaseMarginDeg, 1, '°')} · Kg={fmt(result?.metrics.gainMarginDb, 2, ' dB')}
       </text>
     </svg>
   );
@@ -1564,6 +1564,11 @@ export function ControlStageLab({
           {(config.scene === 'bode_nyquist_lab' || config.scene === 'compensator_design_lab' || config.scene === 'three_domain_ship' || config.scene === 'routh_stability_lab') && (
             <span data-testid="lab-metric-pm" className="rounded-lg px-2.5 py-0.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
               γ: <strong>{fmt(result?.metrics.phaseMarginDeg, 1, '°')}</strong>
+            </span>
+          )}
+          {config.scene === 'bode_nyquist_lab' && (
+            <span data-testid="lab-metric-gm" className="rounded-lg px-2.5 py-0.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
+              K<sub>g</sub>: <strong>{typeof result?.metrics.gainMarginDb === 'number' && Number.isFinite(result.metrics.gainMarginDb) ? fmt(result.metrics.gainMarginDb, 2, ' dB') : '∞'}</strong>
             </span>
           )}
           <button

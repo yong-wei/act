@@ -3,8 +3,6 @@
 
 # 2-2 | 时域响应基础——从响应曲线到动态性能指标
 
-![封面漫画：把抽象极点翻译成船头转弯的四项可测量时域指标](../media/processed/2-2-cover-comic.png)
-
 <!-- step-sync: step-01, step-02, step-03, step-04 -->
 
 ## 一、稳定只是及格线：为什么工程师最先盯着阶跃响应？
@@ -13,7 +11,8 @@
 
 在各种输入信号里，**单位阶跃 $r(t)=1(t)$** 之所以成为时域标准试金石，原因很直接：突变的跳变沿同时考验系统对高频瞬变的起步能力与对稳态常值的跟踪精度，而且在数学与实船操舵台上最容易统一复现。
 
-![典型测试输入与系统响应概览](../media/processed/2-2-td-01-time-domain-input-response-overview.svg)
+:::diagram{id="diag-2-2-inputs" ref="2-2-test-inputs-overview" caption="典型测试输入信号（脉冲、阶跃、斜坡）的物理体检分工与四大时域指标出口"}
+:::
 
 先用最干净的一阶惯性系统 $G(s) = \frac{K}{Ts + 1}$（$T > 0$）树立第一把量尺。施加单位阶跃 $R(s)=1/s$ 后，部分分式展开与反变换给出：
 
@@ -21,7 +20,7 @@ $$c(t) = K\bigl(1 - e^{-t/T}\bigr), \qquad t \ge 0$$
 
 只要把 $t = T$ 代入，立即锁定一条与增益 $K$ 无关的铁律：$c(T) = (1 - e^{-1})K \approx 0.6321\,K$。想算它何时彻底进入稳态误差带？由 $e^{-t_s/T} = 0.05$ 或 $0.02$ 可知，$\pm 5\%$ 误差带的精确调节时间为 $-\ln(0.05)T \approx 2.996\,T \approx 3T$，$\pm 2\%$ 精确调节时间为 $-\ln(0.02)T \approx 3.912\,T$（工程估算常简记为 $4T$）。点击词条或拖动滑块在下方验证：{{param|2-2-first-order-lab|K=1.0,T=1.5|默认 T=1.5 s（3.91T ≈ 5.87 s）}}、{{param|2-2-first-order-lab|K=1.0,T=0.6|快速 T=0.6 s（3.91T ≈ 2.35 s）}}、{{param|2-2-first-order-lab|K=2.0,T=2.5|高增益慢滞后 K=2.0, T=2.5 s}}。
 
-:::lab{id="2-2-first-order-lab" scene="first_order_anchor" title="一阶系统实时锚点台：G(s) = K / (Ts + 1)" caption="拖动 K 与时间常数 T：无论如何改变参数，t = T 时刻曲线总精准落在 0.6321 K 处，T 越小整条曲线收敛越快" params="K=1.0,T=1.5" printFigures="../media/processed/2-2-td-02-first-order-step-time-constant.svg|图 2-2-1 不同时间常数 T 下的一阶单位阶跃响应与 63.2% 锚点"}
+:::lab{id="2-2-first-order-lab" scene="first_order_anchor" title="一阶系统实时锚点台：G(s) = K / (Ts + 1)" caption="拖动 K 与时间常数 T：无论如何改变参数，t = T 时刻曲线总精准落在 0.6321 K 处，T 越小整条曲线收敛越快" params="K=1.0,T=1.5"}
 preset: 默认标准 (K=1.0, T=1.5) | K=1.0,T=1.5 | t=1.5 s 达 0.632，±2% 调节时间约 5.87 s
 preset: 敏捷响应 (K=1.0, T=0.6) | K=1.0,T=0.6 | t=0.6 s 达 0.632，±2% 调节时间约 2.35 s
 preset: 慢速大惯性 (K=2.0, T=2.5) | K=2.0,T=2.5 | 终值升为 2.0，±2% 调节时间约 9.78 s
@@ -39,12 +38,13 @@ $$\Phi(s) = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}$$
 
 这里**无阻尼自然频率 $\omega_n$** 负责缩放整条时间轴的快慢尺度，而**阻尼比 $\zeta$** 掌管系统到底冲得多猛。随 $\zeta$ 从 $0$ 逐步放大，响应按极点分布分成清晰四族：$\zeta=0$ 为虚轴极点等幅不衰减振荡；$0 < \zeta < 1$ 为左半平面共轭复极点衰减振荡（**欠阻尼**，工程最常见）；$\zeta = 1$ 为负实轴二重极点（**临界阻尼**，无超调条件下最敏捷）；$\zeta > 1$ 为两个相异负实极点（**过阻尼**，单调但偏慢）。
 
-![阻尼比变化下的二阶系统四种典型响应家族](../media/processed/2-2-td-03-second-order-response-families.svg)
+:::diagram{id="diag-2-2-families" ref="2-2-second-order-families" caption="固定 ωn = 5 rad/s 时，阻尼比 ζ 从 0 到 1.5 的闭环极点迁移与四态阶跃响应家族对照（点击图例可切换曲线）"}
+:::
 
 直接在下面极点—波形双联实验台拖拽左图 `×` 极点，或切换参数预设：{{param|2-2-second-order-lab|zeta=0.40,wn=5.00|例题一欠阻尼 (ζ=0.40, ωn=5.00)}}、{{param|2-2-second-order-lab|zeta=0.50,wn=4.00|适中阻尼 (ζ=0.50, ωn=4.00)}}、{{param|2-2-second-order-lab|zeta=0.71,wn=4.00|黄金阻尼近似 (ζ=0.71, ωn=4.00)}}、{{param|2-2-second-order-lab|zeta=1.00,wn=4.00|临界无超调 (ζ=1.00, ωn=4.00)}}。
 
 :::lab{id="2-2-second-order-lab" scene="second_order_spectrum" title="标准二阶系统 s 平面极点 ↔ 时域波形双联直拖实验" caption="拖动左图 s 平面共轭极点，或微调阻尼比 ζ 与 ωn（步长 0.01），实时读出 tr（首次达终值时间）、Mp 与 ±2% 调节时间 ts" params="zeta=0.40,wn=5.00"}
-preset: 例题一欠阻尼 (ζ=0.40, ωn=5.00) | zeta=0.40,wn=5.00 | Mp ≈ 25.4%，tp ≈ 0.69 s，精确 ts(2%) ≈ 1.68 s
+preset: 例题一欠阻尼 (ζ=0.40, ωn=5.00) | zeta=0.40,wn=5.00 | Mp ≈ 25.4%，tp ≈ 0.685 s，精确 ts(2%) ≈ 1.68 s
 preset: 工程常用基准 (ζ=0.50, ωn=4.00) | zeta=0.50,wn=4.00 | Mp ≈ 16.3%，精确 ts(2%) ≈ 2.02 s（4/σ = 2.00 s）
 preset: 黄金阻尼附近 (ζ=0.71, ωn=4.00) | zeta=0.71,wn=4.00 | Mp ≈ 4.2%，精确 ts(2%) ≈ 1.49 s
 preset: 临界无超调 (ζ=1.00, ωn=4.00) | zeta=1.00,wn=4.00 | 重根 s = -4，零超调，±2% 调节时间约 1.46 s
@@ -60,7 +60,8 @@ step: 第 3 步 · 超调量 $M_p$ 与 $\pm 2\%$ 调节时间 $t_s$ | M_p = e^{-
 
 {{tip|为什么上升时间 $t_r$ 有两种工程习惯定义？|对于单调无超调系统（如过阻尼二阶或一阶），响应从 $0$ 渐近趋近 $1$ 却永不越过 $1$，必须采用终值的 **$10\%\text{–}90\%$ 上升时间**；而对欠阻尼二阶系统，响应必定穿过终值，经典控制中常取**首次到达终值时间 $0\to 100\%$**（上方实时台对欠阻尼组亦同步显示首次穿越时间）。对比不同文献数据前务必确认所用定义。|2-1}}
 
-![单位阶跃响应曲线上的四大动态性能指标几何标注](../media/processed/2-2-td-04-time-domain-indices-annotated.svg)
+:::diagram{id="diag-2-2-indices" ref="2-2-indices-anatomy" caption="标准欠阻尼二阶系统（ωn = 4, ζ = 0.35）阶跃响应上的四大动态指标标注：tr = 0.515 s、tp = 0.839 s、Mp = 30.9%、ts(±2%) = 2.75 s"}
+:::
 
 ---
 
@@ -69,25 +70,27 @@ step: 第 3 步 · 超调量 $M_p$ 与 $\pm 2\%$ 调节时间 $t_s$ | M_p = e^{-
 ## 三、正向算指标与逆向画可行域：两道例题打通工程双向通道
 
 **例题 2-2-1（正向计算）** 已知闭环传递函数 $\Phi(s)=\frac{25}{s^2+4s+25}$。对照标准型直接读出 $\omega_n = 5\,\text{rad/s}$、$2\zeta\omega_n = 4 \implies \zeta = 0.40$，从而 $\omega_d = 5\sqrt{1-0.4^2} \approx 4.583\,\text{rad/s}$。逐一代入得：
-- $t_r = \frac{\pi - \arccos 0.4}{4.583} \approx 0.433\,\text{s}$，$t_p = \frac{\pi}{4.583} \approx 0.686\,\text{s}$；
+- $t_r = \frac{\pi - \arccos 0.4}{4.583} \approx 0.433\,\text{s}$，$t_p = \frac{\pi}{4.583} \approx 0.685\,\text{s}$；
 - $M_p = e^{-0.4\pi/\sqrt{0.84}} \times 100\% \approx 25.38\%$；
-- 用工程近似公式估算 $\pm 2\%$ 调节时间：$t_s \approx \frac{4}{0.4\times 5} = 2.00\,\text{s}$（真实误差包络 $e^{-\sigma t}/\sqrt{1-\zeta^2}=0.02$ 的交点亦约 $2.000\,\text{s}$，而**实际响应最后一次进入 $\pm 2\%$ 误差带**的精确时刻为 $1.681\,\text{s}$——本例因正弦未在交点处贴紧包络故净结果为 $4/\sigma$ 偏保守；同时注意正弦项与 $1/\sqrt{1-\zeta^2}$ 放大效应方向相反，$4/\sigma$ 并非永远保守，如前述 $\zeta=0.50,\omega_n=4.00$ 的实际 $t_s(2\%)\approx 2.02\,\text{s}$ 反而略高于 $2.00\,\text{s}$）。
+- 用工程近似公式估算 $\pm 2\%$ 调节时间：$t_s \approx \frac{4}{0.4\times 5} = 2.00\,\text{s}$（真实误差包络 $e^{-\sigma t}/\sqrt{1-\zeta^2}=0.02$ 的交点亦约 $2.000\,\text{s}$，而**实际响应最后一次进入 $\pm 2\%$ 误差带**的精确时刻为 $1.682\,\text{s}$——本例因正弦未在交点处贴紧包络故净结果为 $4/\sigma$ 偏保守；同时注意正弦项与 $1/\sqrt{1-\zeta^2}$ 放大效应方向相反，$4/\sigma$ 并非永远保守，如前述 $\zeta=0.50,\omega_n=4.00$ 的实际 $t_s(2\%)\approx 2.02\,\text{s}$ 反而略高于 $2.00\,\text{s}$）。
 
-![例题一单位阶跃响应与四大指标实测位置标注](../media/processed/2-2-td-05-example-response-with-indices.svg)
+:::diagram{id="diag-2-2-ex1" ref="2-2-example1-verified" caption="例题 2-2-1 复平面极点（-2 ± j4.583）与单位阶跃实测指标核对：tr = 0.433 s、tp = 0.685 s、Mp = 25.38%、精确 ts(2%) = 1.682 s"}
+:::
 
 **例题 2-2-2（逆向设计）** 现反过来提出硬约束：要求标准欠阻尼二阶系统满足 $M_p \le 10\%$ 且 $\pm 2\%$ 调节时间工程估算 $t_s \approx 4/\sigma \le 2\,\text{s}$。该如何划定极点必须落入的 $s$ 平面区域？
 1. **由超调限制极点夹角**：$e^{-\pi\zeta/\sqrt{1-\zeta^2}} \le 0.10 \implies \zeta \ge \frac{\lvert\ln 0.10\rvert}{\sqrt{\pi^2 + (\ln 0.10)^2}} \approx 0.5912$（极点必须待在距负实轴夹角不超过 $\arccos 0.5912 \approx 53.76^\circ$ 的楔形扇区内）；
 2. **由调节时间限制极点实部**：$\frac{4}{\zeta\omega_n} \le 2 \implies \sigma = \zeta\omega_n \ge 2.0\,\text{s}^{-1}$（极点必须位于闭半平面 $\operatorname{Re}(s) \le -2$，含该垂线）；
-3. 当阻尼比取超调边界值 $\zeta \approx 0.5912$ 时，两条边界交于 $\omega_n \approx \frac{2.0}{0.5912} \approx 3.383\,\text{rad/s}$（即该边界射线上需 $\omega_n \ge 3.383\,\text{rad/s}$；一般欠阻尼可行域条件为 $\omega_n \ge 2.0/\zeta$，例如 $\zeta=0.80,\omega_n=2.50$ 也满足要求）。在拐点 $(\zeta=0.5912,\omega_n=3.383)$ 处回代仿真得超调恰为 $10.0\%$、实际最后进入 $\pm 2\%$ 误差带时间为 $1.751\,\text{s}$。
+3. 当阻尼比取超调边界值 $\zeta \approx 0.5912$ 时，两条边界交于 $\omega_n \approx \frac{2.0}{0.5912} \approx 3.383\,\text{rad/s}$（即该边界射线上需 $\omega_n \ge 3.383\,\text{rad/s}$；一般欠阻尼可行域条件为 $\omega_n \ge 2.0/\zeta$，例如 $\zeta=0.80,\omega_n=2.50$ 也满足要求）。在拐点 $(\zeta=0.5912,\omega_n=3.383)$ 处回代仿真得超调恰为 $10.0\%$、实际最后进入 $\pm 2\%$ 误差带时间为 $1.752\,\text{s}$。
 
-![由超调上限与调节时间上限在 s 平面合围绿色极点可行域](../media/processed/2-2-td-06-time-spec-to-pole-region.svg)
+:::diagram{id="diag-2-2-feasible" ref="2-2-feasible-region-map" caption="例题 2-2-2 s 平面绿色可行域交互探测：滑动探针检验不同极点是否同时满足 σ ≥ 2.0 与 ζ ≥ 0.5912"}
+:::
 
-在下方课堂同款可行域实验台（绿色区域按工程几何条件 $\zeta \ge 0.50$ 即 $M_p \le 16.30\%$ 约 $16.3\%$、$\sigma \ge 2.0$ 即 $4/\sigma \le 2.0\,\text{s}$ 判定）亲手拖动极点完成反向设计，也可点击：{{param|2-2-feasible-lab|zeta=0.30,wn=2.20|初始越界工况 (ζ=0.30, ωn=2.20)}} 或 {{param|2-2-feasible-lab|zeta=0.60,wn=3.50|满足例题二更严约束 (ζ=0.60, ωn=3.50)}}。
+在下方可行域实验台（与例题 2-2-2 严格对齐：要求 $\zeta \ge 0.5912$ 即 $M_p \le 10\%$、$\sigma \ge 2.0$ 即 $4/\sigma \le 2.0\,\text{s}$）亲手拖动极点完成反向设计，也可点击：{{param|2-2-feasible-lab|zeta=0.30,wn=2.20|初始越界工况 (ζ=0.30, ωn=2.20)}}、{{param|2-2-feasible-lab|zeta=0.50,wn=4.00|仅过 σ 仍越超调 (ζ=0.50, ωn=4.00)}} 或 {{param|2-2-feasible-lab|zeta=0.60,wn=3.50|满足例题二严谨约束 (ζ=0.60, ωn=3.50)}}。
 
-:::lab{id="2-2-feasible-lab" scene="feasible_region_challenge" feasibleRegion="16.3,2,0.5,2" title="反向设计：s 平面极点可行域挑战台" caption="绿色区域按工程基准（ζ ≥ 0.50 即 Mp ≲ 16.3%、σ ≥ 2.0 即 4/σ ≤ 2.0 s）判定达标；若要同时满足例题二 Mp ≤ 10% 则需继续收紧至 ζ ≥ 0.5912" params="zeta=0.30,wn=2.20"}
-preset: 初始越界 (ζ=0.30, ωn=2.20) | zeta=0.30,wn=2.20 | 超调过大且实部偏右，双项指标均未达标
-preset: 课堂边界达标 (ζ=0.55, ωn=4.00) | zeta=0.55,wn=4.00 | Mp ≈ 12.6%，精确 ts(2%) ≈ 1.46 s（4/σ ≈ 1.82 s），已落入课堂可行域
-preset: 例题二严谨达标 (ζ=0.60, ωn=3.50) | zeta=0.60,wn=3.50 | Mp ≈ 9.5%，σ = 2.10 ≥ 2.0，精确 ts(2%) ≈ 1.70 s，满足例题二约束
+:::lab{id="2-2-feasible-lab" scene="feasible_region_challenge" feasibleRegion="10,2,0.5912,2" title="反向设计：s 平面极点可行域挑战台（Mp ≤ 10%, 4/σ ≤ 2.0 s）" caption="拖动左半平面共轭极点进入绿色楔形可行域（ζ ≥ 0.5912 且 σ ≥ 2.0）；注意 ζ = 0.50, ωn = 4.00 虽满足 σ = 2.0，但超调 16.3% 仍超限" params="zeta=0.30,wn=2.20"}
+preset: 初始越界 (ζ=0.30, ωn=2.20) | zeta=0.30,wn=2.20 | 超调 37.2% 过大且 σ=0.66 偏右，双项指标均未达标
+preset: 仅过实部边界 (ζ=0.50, ωn=4.00) | zeta=0.50,wn=4.00 | σ=2.00 刚过竖线，但 Mp ≈ 16.3% > 10% 仍落在绿色楔形外
+preset: 例题二严谨达标 (ζ=0.60, ωn=3.50) | zeta=0.60,wn=3.50 | Mp ≈ 9.48% ≤ 10%，σ = 2.10 ≥ 2.0，精确 ts(2%) ≈ 1.70 s，稳落可行域
 :::
 
 :::quickcheck{id="2-2-qc-1" step="step-10" title="工程直觉 · 黄金阻尼 ζ ≈ 0.707 与临界阻尼 ζ = 1.0 该怎么选？"}
@@ -176,7 +179,8 @@ fprintf('Ex2 corner: wn=%.4f, zeta=%.4f | Mp=%.2f%% | sampled ts(2%%)=%.3fs\n', 
 3. **习题 3**：原系统 $\sigma=1,\ \omega_d=2 \implies \omega_n=\sqrt{5}\approx 2.236,\ \zeta=1/\sqrt{5}\approx 0.447$。（a）极点左移为 $-2\pm j2$：$\omega_d=2$ 不变故 $t_p=\pi/2$ 不变；但 $\sigma$ 加倍使 $t_s\approx 4/\sigma$ 减半（快一倍收稳），且 $\zeta=2/\sqrt{8}=0.707$ 增大使超调从 $20.79\%$ 剧降到 $4.32\%$。（b）极点虚部拉高至 $-1\pm j4$：$\sigma=1$ 不变故包络衰减时间尺度 $t_s\approx 4\,\text{s}$ 几乎不变，但 $\omega_d$ 翻倍使峰值时间 $t_p$ 减半、同时 $\zeta=1/\sqrt{17}\approx 0.243$ 骤降导致超调猛增至 $45.59\%$。
 :::
 
-![单元总结信息图：四大时域性能指标与极点结构映射全图](../media/processed/2-2-info.png)
+:::diagram{id="diag-2-2-overview" ref="2-2-interactive-overview" caption="单元 2-2 交互式全景总览：点击支柱卡片跳转对应小节"}
+:::
 
 :::symbols{title="本讲核心符号与物理量速查"}
 $T$ | 一阶惯性系统时间常数（$t=T$ 达终值的 $63.2\%$） | $\text{s}$

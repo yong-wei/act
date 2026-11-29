@@ -8,9 +8,52 @@ import type {
   BlockDiagramSpec,
   BlockEdgeSpec,
   BlockNodeSpec,
+  BlockReductionStep,
+  BlockSwitchVariant,
   DiagramMathAnchor,
   DiagramThemeMode,
+  JunctionNodeSpec,
 } from './types';
+
+export function resolveVisibleBlockElements(
+  spec: BlockDiagramSpec,
+  activeVariant: BlockSwitchVariant | null,
+  effectiveReductionStep: BlockReductionStep | null,
+): {
+  visibleBlocks: BlockNodeSpec[];
+  visibleEdges: BlockEdgeSpec[];
+  visibleJunctions: JunctionNodeSpec[];
+} {
+  const hiddenB = new Set<string>([
+    ...(activeVariant?.hiddenBlockIds ?? []),
+    ...(effectiveReductionStep?.hiddenBlockIds ?? []),
+  ]);
+  const hiddenE = new Set<string>([
+    ...(activeVariant?.hiddenEdgeIds ?? []),
+    ...(effectiveReductionStep?.hiddenEdgeIds ?? []),
+  ]);
+  const hiddenJ = new Set<string>([
+    ...(activeVariant?.hiddenJunctionIds ?? []),
+    ...(effectiveReductionStep?.hiddenJunctionIds ?? []),
+  ]);
+
+  return {
+    visibleBlocks: [
+      ...spec.blocks.filter((b) => !hiddenB.has(b.id)),
+      ...(activeVariant?.extraBlocks ?? []).filter((b) => !hiddenB.has(b.id)),
+      ...(effectiveReductionStep?.extraBlocks ?? []),
+    ],
+    visibleEdges: [
+      ...spec.edges.filter((e) => !hiddenE.has(e.id)),
+      ...(activeVariant?.extraEdges ?? []).filter((e) => !hiddenE.has(e.id)),
+      ...(effectiveReductionStep?.extraEdges ?? []),
+    ],
+    visibleJunctions: [
+      ...spec.junctions.filter((j) => !hiddenJ.has(j.id)),
+      ...(activeVariant?.extraJunctions ?? []).filter((j) => !hiddenJ.has(j.id)),
+    ],
+  };
+}
 
 function pointsToSvgPath(points: Array<[number, number]>): string {
   if (points.length === 0) return '';
@@ -77,33 +120,10 @@ export function BlockDiagramStudio({
     return null;
   }, [activeTraceId, beatIndex, isPrint, spec.traces, visibleReductionSteps.length]);
 
-  const { visibleBlocks, visibleEdges, visibleJunctions } = useMemo(() => {
-    const hiddenB = new Set<string>([
-      ...(activeVariant?.hiddenBlockIds ?? []),
-      ...(effectiveReductionStep?.hiddenBlockIds ?? []),
-    ]);
-    const hiddenE = new Set<string>([
-      ...(activeVariant?.hiddenEdgeIds ?? []),
-      ...(effectiveReductionStep?.hiddenEdgeIds ?? []),
-    ]);
-    const hiddenJ = new Set<string>(activeVariant?.hiddenJunctionIds ?? []);
-
-    const blocks: BlockNodeSpec[] = [
-      ...spec.blocks.filter((b) => !hiddenB.has(b.id)),
-      ...(activeVariant?.extraBlocks ?? []),
-      ...(effectiveReductionStep?.extraBlocks ?? []),
-    ];
-    const edges: BlockEdgeSpec[] = [
-      ...spec.edges.filter((e) => !hiddenE.has(e.id)),
-      ...(activeVariant?.extraEdges ?? []),
-      ...(effectiveReductionStep?.extraEdges ?? []),
-    ];
-    const junctions = [
-      ...spec.junctions.filter((j) => !hiddenJ.has(j.id)),
-      ...(activeVariant?.extraJunctions ?? []),
-    ];
-    return { visibleBlocks: blocks, visibleEdges: edges, visibleJunctions: junctions };
-  }, [activeVariant, effectiveReductionStep, spec.blocks, spec.edges, spec.junctions]);
+  const { visibleBlocks, visibleEdges, visibleJunctions } = useMemo(
+    () => resolveVisibleBlockElements(spec, activeVariant, effectiveReductionStep),
+    [activeVariant, effectiveReductionStep, spec],
+  );
 
   const hasHighlight = !isPrint && Boolean(activeTrace || effectiveReductionStep?.activeBlockIds?.length || clickedBlockId);
   const isBlockActive = (id: string) => {
