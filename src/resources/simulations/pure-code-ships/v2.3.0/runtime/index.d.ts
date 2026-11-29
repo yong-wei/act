@@ -15,6 +15,7 @@ export type PureShipQualityTier = 'high' | 'medium' | 'low';
 export interface PureShipBuildOptions {
   qualityTier?: PureShipQualityTier;
   coatingResolution?: 128 | 256 | 512;
+  includeTeachingInternals?: boolean;
 }
 
 export interface PureShipPropulsionAnchor {
@@ -89,6 +90,7 @@ export interface ComponentEntry {
   pivot?: THREE.Object3D;
   triangleCount: number;
   visible: boolean;
+  usageTag?: 'runtime' | 'teaching-internal';
 }
 
 export interface ShipAnimationDef {

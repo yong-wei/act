@@ -101,6 +101,7 @@ function IcebreakerModel(props: {
       sceneLengthMeters={XUELONG_ICEBREAKER_PARAMS.LENGTH}
       resetToken={props.resetToken}
       hullXRay={props.hullXRay}
+      allowTeachingInternals
       focusHighlightKey={props.focusHighlightKey}
       onMountedUrl={() => props.onModelReady?.()}
       legacyYawOffsetRad={Math.PI / 2}

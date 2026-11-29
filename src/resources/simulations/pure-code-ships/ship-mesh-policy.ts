@@ -30,6 +30,15 @@ function isThreeInstancedMesh(obj: THREE.Object3D): obj is THREE.InstancedMesh {
   return obj instanceof THREE.InstancedMesh || (obj as THREE.InstancedMesh).isInstancedMesh === true;
 }
 
+export function isTeachingInternalNode(obj: THREE.Object3D): boolean {
+  let curr: THREE.Object3D | null = obj;
+  while (curr) {
+    if (curr.userData?.usageTag === 'teaching-internal') return true;
+    curr = curr.parent;
+  }
+  return false;
+}
+
 export function classifyShipMeshRenderPolicy(obj: THREE.Object3D): ShipMeshRenderPolicy {
   if (!isThreeMesh(obj)) {
     return { castShadow: false, skipReflection: false };
@@ -37,6 +46,9 @@ export function classifyShipMeshRenderPolicy(obj: THREE.Object3D): ShipMeshRende
   const preset = obj.userData?.__batchedPolicy as ShipMeshRenderPolicy | undefined;
   if (preset && typeof preset.castShadow === 'boolean' && typeof preset.skipReflection === 'boolean') {
     return preset;
+  }
+  if (isTeachingInternalNode(obj)) {
+    return { castShadow: false, skipReflection: true };
   }
   const name = obj.name || '';
   if (FINE_OUTFITTING_NAME_RE.test(name)) {
@@ -59,6 +71,7 @@ export function isNodeShellCandidate(obj: THREE.Object3D): boolean {
   let curr: THREE.Object3D | null = obj;
   let matchedShell = false;
   while (curr) {
+    if (curr.userData?.usageTag === 'teaching-internal') return false;
     const name = curr.name || '';
     if (ACTUATOR_NAME_RE.test(name)) return false;
     if (SHELL_NAME_RE.test(name)) matchedShell = true;

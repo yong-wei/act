@@ -613,7 +613,7 @@ function DestroyerModel({
 
   const manifest = getPureCodeShipManifest('destroyer');
   const scale = shipDimensions.length / (manifest.metadata.loaM || shipDimensions.length);
-  const modelUrl = 'pure-code://type055@v2.1.0';
+  const modelUrl = 'pure-code://type055@v2.3.0';
   const designSpeedMps = TYPE055_NANCHANG_101_V2.telemetryScale?.designSpeedMps ?? 15;
 
   const handleAssemblyReady = useCallback((assembly: PureCodeShipAssembly | null) => {
@@ -686,6 +686,7 @@ function DestroyerModel({
         designSpeedMps={designSpeedMps}
         resetToken={resetToken}
         hullXRay={hullXRay}
+        allowTeachingInternals
         focusHighlightKey={focusHighlightKey}
         markVisualReady
         onAssemblyReady={handleAssemblyReady}

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import type { PureCodeShipAssembly, PureShipTelemetryPatch } from './v2.1.0/runtime/index';
+import type { PureCodeShipAssembly, PureShipTelemetryPatch } from './v2.3.0/runtime/index';
 
 export const CONTAINER_WIDTH_M = 2.438;
 export const CONTAINER_HEIGHT_M = 2.896;

@@ -96,6 +96,7 @@ function DrillingPlatformModel(props: {
         sceneLengthMeters={HYSY981_PLATFORM_PARAMS.LENGTH}
         resetToken={props.resetToken}
         hullXRay={props.hullXRay}
+        allowTeachingInternals
         focusHighlightKey={props.focusHighlightKey}
         onMountedUrl={() => props.onModelReady?.()}
         legacyYawOffsetRad={Math.PI / 2}

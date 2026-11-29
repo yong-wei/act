@@ -37,7 +37,7 @@ import {
   FOCUS_HIGHLIGHT_HEX,
 } from '../components/focus-highlight';
 import { resolvePureCodeShipId } from '../pure-code-ships/loader';
-import { createPureShipById } from '../pure-code-ships/v2.1.0/runtime/index.mjs';
+import { createPureShipById } from '../pure-code-ships/v2.3.0/runtime/index.mjs';
 
 const ROOT = process.cwd();
 

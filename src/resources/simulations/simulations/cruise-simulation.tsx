@@ -259,6 +259,7 @@ function CruiseShipModel(props: {
         sceneLengthMeters={CRUISE_ADORA_PARAMS.LENGTH}
         resetToken={props.resetToken}
         hullXRay={props.hullXRay}
+        allowTeachingInternals
         focusHighlightKey={props.focusHighlightKey}
         onMountedUrl={() => props.onModelReady?.()}
         legacyYawOffsetRad={0}

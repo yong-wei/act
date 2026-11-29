@@ -1,118 +1,118 @@
-import * as e from "three";
-import { P as N0, S as F0, i as v0, j as k0, e as L0 } from "./chunks/exporter-_lmffOkI.mjs";
-import { mergeGeometries as b0 } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import * as o from "three";
+import { q as k0, s as L0, x as i0, O as B0, z as e0, w as K, y as H0, A as U0, B as W0, C as z0, P as V0, S as Y0, i as X0, j as K0, e as q0 } from "./chunks/teachingInternalsKit-CEq6WikI.mjs";
+import { mergeGeometries as Q0 } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import "three/examples/jsm/exporters/GLTFExporter.js";
-import { b as B0, a as H0, c as y0, s as U0, d as W0, h as t0, e as M0 } from "./chunks/offsetHull-BY8jyGe0.mjs";
-function r0(s, o, i, t, r) {
-  const d = new e.Vector3(...o), l = new e.Vector3(...i), c = new e.Vector3(...t), n = new e.Vector3().subVectors(l, d).cross(new e.Vector3().subVectors(c, d));
-  n.lengthSq() < 1e-12 || (r && n.dot(r) < 0 ? s.push(o[0], o[1], o[2], t[0], t[1], t[2], i[0], i[1], i[2]) : s.push(o[0], o[1], o[2], i[0], i[1], i[2], t[0], t[1], t[2]));
+import { b as $0, a as Z0, c as w0, s as j0, d as J0, h as s0, e as D0 } from "./chunks/offsetHull-BY8jyGe0.mjs";
+function c0(n, e, a, t, s) {
+  const _ = new o.Vector3(...e), l = new o.Vector3(...a), d = new o.Vector3(...t), r = new o.Vector3().subVectors(l, _).cross(new o.Vector3().subVectors(d, _));
+  r.lengthSq() < 1e-12 || (s && r.dot(s) < 0 ? n.push(e[0], e[1], e[2], t[0], t[1], t[2], a[0], a[1], a[2]) : n.push(e[0], e[1], e[2], a[0], a[1], a[2], t[0], t[1], t[2]));
 }
-function Y0(s) {
-  const o = new e.BufferGeometry();
-  return o.setAttribute("position", new e.BufferAttribute(new Float32Array(s), 3)), o.computeVertexNormals(), o;
+function o1(n) {
+  const e = new o.BufferGeometry();
+  return e.setAttribute("position", new o.BufferAttribute(new Float32Array(n), 3)), e.computeVertexNormals(), e;
 }
-function V0(s, o) {
-  const i = new e.Group(), t = new e.CylinderGeometry(s.hubRadiusM * 0.65, s.hubRadiusM, s.axialLengthM, 20);
+function e1(n, e) {
+  const a = new o.Group(), t = new o.CylinderGeometry(n.hubRadiusM * 0.65, n.hubRadiusM, n.axialLengthM, 20);
   t.rotateX(Math.PI / 2);
-  const r = new e.Mesh(t, o);
-  r.name = "PROP_HUB", i.add(r);
-  const d = [], l = s.radialStationsM.length, c = s.mirrorSign ?? 1;
-  for (let _ = 0; _ < s.bladeCount; _++) {
-    const u = _ / s.bladeCount * Math.PI * 2, S = [];
-    for (let f = 0; f < l; f++) {
-      const p = s.radialStationsM[f], x = u + c * (s.skewDeg[f] * Math.PI / 180), M = s.chordM[f] * 0.5, w = s.thicknessM[f] * 0.5, O = s.pitchOffsetM[f] * c, C = -Math.sin(x), E = Math.cos(x), T = Math.cos(x), F = Math.sin(x), v = T * p, B = F * p, H = [v - C * M, B - E * M, -O], Y = [v + C * M, B + E * M, O], V = [v, B, w], L = [v, B, -w];
-      S.push([H, V, Y, L]);
+  const s = new o.Mesh(t, e);
+  s.name = "PROP_HUB", a.add(s);
+  const _ = [], l = n.radialStationsM.length, d = n.mirrorSign ?? 1;
+  for (let u = 0; u < n.bladeCount; u++) {
+    const A = u / n.bladeCount * Math.PI * 2, f = [];
+    for (let R = 0; R < l; R++) {
+      const p = n.radialStationsM[R], y = A + d * (n.skewDeg[R] * Math.PI / 180), x = n.chordM[R] * 0.5, m = n.thicknessM[R] * 0.5, w = n.pitchOffsetM[R] * d, P = -Math.sin(y), g = Math.cos(y), I = Math.cos(y), D = Math.sin(y), F = I * p, H = D * p, W = [F - P * x, H - g * x, -w], z = [F + P * x, H + g * x, w], q = [F, H, m], L = [F, H, -m];
+      f.push([W, q, z, L]);
     }
-    for (let f = 0; f < l - 1; f++) {
-      const p = S[f], x = S[f + 1];
-      for (let M = 0; M < 4; M++) {
-        const w = (M + 1) % 4, O = p[M], C = p[w], E = x[w], T = x[M], F = new e.Vector3(
-          (O[0] + C[0] + E[0] + T[0]) * 0.25,
-          (O[1] + C[1] + E[1] + T[1]) * 0.25,
-          (O[2] + C[2] + E[2] + T[2]) * 0.25
-        ), v = M < 2 ? new e.Vector3(0, 0, 1) : new e.Vector3(0, 0, -1);
-        v.addScaledVector(F.clone().normalize(), 0.2), r0(d, O, C, E, v), r0(d, O, E, T, v);
+    for (let R = 0; R < l - 1; R++) {
+      const p = f[R], y = f[R + 1];
+      for (let x = 0; x < 4; x++) {
+        const m = (x + 1) % 4, w = p[x], P = p[m], g = y[m], I = y[x], D = new o.Vector3(
+          (w[0] + P[0] + g[0] + I[0]) * 0.25,
+          (w[1] + P[1] + g[1] + I[1]) * 0.25,
+          (w[2] + P[2] + g[2] + I[2]) * 0.25
+        ), F = x < 2 ? new o.Vector3(0, 0, 1) : new o.Vector3(0, 0, -1);
+        F.addScaledVector(D.clone().normalize(), 0.2), c0(_, w, P, g, F), c0(_, w, g, I, F);
       }
     }
-    const A = S[l - 1], y = new e.Vector3(A[0][0], A[0][1], 0);
-    r0(d, A[0], A[1], A[2], y), r0(d, A[0], A[2], A[3], y);
+    const S = f[l - 1], c = new o.Vector3(S[0][0], S[0][1], 0);
+    c0(_, S[0], S[1], S[2], c), c0(_, S[0], S[2], S[3], c);
   }
-  const n = new e.Mesh(Y0(d), o);
-  return n.name = "PROP_BLADES", i.add(n), i;
+  const r = new o.Mesh(o1(_), e);
+  return r.name = "PROP_BLADES", a.add(r), a;
 }
-function z0(s, o) {
-  const i = new e.Group();
+function t1(n, e) {
+  const a = new o.Group();
   let t = 0;
-  for (let r = 0; r < s.length; r++) {
-    const d = s[r], l = new e.CylinderGeometry(d.radiusM, d.radiusM, d.lengthM, d.radialSegments ?? 16);
+  for (let s = 0; s < n.length; s++) {
+    const _ = n[s], l = new o.CylinderGeometry(_.radiusM, _.radiusM, _.lengthM, _.radialSegments ?? 16);
     l.rotateX(Math.PI / 2);
-    const c = new e.Mesh(l, o);
-    c.position.z = t + d.lengthM * 0.5, c.name = `BARREL_SEG_${r}`, i.add(c), t += d.lengthM;
+    const d = new o.Mesh(l, e);
+    d.position.z = t + _.lengthM * 0.5, d.name = `BARREL_SEG_${s}`, a.add(d), t += _.lengthM;
   }
-  return i;
+  return a;
 }
-function m0(s, o) {
+function P0(n, e) {
   if (typeof document > "u") return null;
-  const i = document.createElement("canvas");
-  return i.width = s, i.height = o, i;
+  const a = document.createElement("canvas");
+  return a.width = n, a.height = e, a;
 }
-function R0(s, o, i, t, r, d, l = 0) {
-  const c = Math.min(d, t * 0.5, r * 0.5);
-  s.beginPath(), s.roundRect(o, i, t, r, c), l > 0 ? (s.lineWidth = l, s.stroke()) : s.fill();
+function f0(n, e, a, t, s, _, l = 0) {
+  const d = Math.min(_, t * 0.5, s * 0.5);
+  n.beginPath(), n.roundRect(e, a, t, s, d), l > 0 ? (n.lineWidth = l, n.stroke()) : n.fill();
 }
-function w0(s, o, i, t, r, d, l, c, n, _, u = !1) {
-  if (s.save(), u) {
-    const E = (o + t) * 0.5, T = (i + r) * 0.5, F = t - o, v = r - i;
-    s.translate(E, T), s.rotate(Math.PI / 2), w0(s, -v * 0.5, -F * 0.5, v * 0.5, F * 0.5, d, l, c, n, _, !1), s.restore();
+function g0(n, e, a, t, s, _, l, d, r, u, A = !1) {
+  if (n.save(), A) {
+    const g = (e + t) * 0.5, I = (a + s) * 0.5, D = t - e, F = s - a;
+    n.translate(g, I), n.rotate(Math.PI / 2), g0(n, -F * 0.5, -D * 0.5, F * 0.5, D * 0.5, _, l, d, r, u, !1), n.restore();
     return;
   }
-  const S = r - i, A = t - o;
-  let y = S * d, f = S * l, p = S * c, x = y * 2 + f + p * 2;
-  const M = Math.min(1, A / x);
-  y *= M, f *= M, p *= M, x = y * 2 + f + p * 2;
-  let w = (o + t - x) * 0.5;
-  const O = Math.min(y, S) * _, C = S * n;
-  s.fillStyle = "#ffffff", s.strokeStyle = "#ffffff", R0(s, w, i, y, S, O), w += y + p, R0(
-    s,
-    w + C * 0.5,
-    i + C * 0.5,
-    f - C,
-    S - C,
-    Math.min(f, S) * _,
-    C
-  ), w += f + p, R0(s, w, i, y, S, O), s.restore();
+  const f = s - a, S = t - e;
+  let c = f * _, R = f * l, p = f * d, y = c * 2 + R + p * 2;
+  const x = Math.min(1, S / y);
+  c *= x, R *= x, p *= x, y = c * 2 + R + p * 2;
+  let m = (e + t - y) * 0.5;
+  const w = Math.min(c, f) * u, P = f * r;
+  n.fillStyle = "#ffffff", n.strokeStyle = "#ffffff", f0(n, m, a, c, f, w), m += c + p, f0(
+    n,
+    m + P * 0.5,
+    a + P * 0.5,
+    R - P,
+    f - P,
+    Math.min(R, f) * u,
+    P
+  ), m += R + p, f0(n, m, a, c, f, w), n.restore();
 }
-function X0() {
-  const i = m0(1536, 828);
-  if (!i) return null;
-  const t = i.getContext("2d");
+function n1() {
+  const a = P0(1536, 828);
+  if (!a) return null;
+  const t = a.getContext("2d");
   if (!t) return null;
   t.clearRect(0, 0, 1536, 828);
-  const r = -88.1, d = -65.84, l = -6, c = 6, n = (p) => (p - r) / (d - r) * 1536, _ = (p) => (c - p) / (c - l) * 828, u = 1536 / (d - r), S = 828 / (c - l);
+  const s = -88.1, _ = -65.84, l = -6, d = 6, r = (p) => (p - s) / (_ - s) * 1536, u = (p) => (d - p) / (d - l) * 828, A = 1536 / (_ - s), f = 828 / (d - l);
   t.fillStyle = "#ffffff", t.strokeStyle = "#ffffff";
-  const A = -79.25;
-  t.lineWidth = 0.22 * (u + S) * 0.5;
+  const S = -79.25;
+  t.lineWidth = 0.22 * (A + f) * 0.5;
   for (const p of [4.55, 3.75])
-    t.beginPath(), t.ellipse(n(A), _(0), p * u, p * S, 0, 0, Math.PI * 2), t.stroke();
+    t.beginPath(), t.ellipse(r(S), u(0), p * A, p * f, 0, 0, Math.PI * 2), t.stroke();
   for (const p of [-1, 1]) {
-    const x = p * 5.1;
+    const y = p * 5.1;
     t.fillRect(
-      n(A - 0.1),
-      _(x + 0.55),
-      0.2 * u,
-      1.1 * S
+      r(S - 0.1),
+      u(y + 0.55),
+      0.2 * A,
+      1.1 * f
     );
   }
-  for (const [p, x] of [[-73.8, 3.2], [-72.55, 6.2]])
-    t.fillRect(n(p - 0.11), _(x * 0.5), 0.22 * u, x * S);
-  t.fillRect(n(A + 4.55), _(0.09), (-65.84 - (A + 4.55)) * u, 0.18 * S);
-  const y = -86.1;
-  w0(
+  for (const [p, y] of [[-73.8, 3.2], [-72.55, 6.2]])
+    t.fillRect(r(p - 0.11), u(y * 0.5), 0.22 * A, y * f);
+  t.fillRect(r(S + 4.55), u(0.09), (-65.84 - (S + 4.55)) * A, 0.18 * f);
+  const c = -86.1;
+  g0(
     t,
-    n(y - 1.725),
-    _(2.66),
-    n(y + 1.725),
-    _(-2.66),
+    r(c - 1.725),
+    u(2.66),
+    r(c + 1.725),
+    u(-2.66),
     0.25,
     0.56,
     0.22,
@@ -120,62 +120,62 @@ function X0() {
     0.23,
     !0
   );
-  const f = new e.CanvasTexture(i);
-  return f.colorSpace = e.SRGBColorSpace, f.anisotropy = 8, f.needsUpdate = !0, f;
+  const R = new o.CanvasTexture(a);
+  return R.colorSpace = o.SRGBColorSpace, R.anisotropy = 8, R.needsUpdate = !0, R;
 }
-function K0() {
-  const i = m0(512, 340);
-  if (!i) return null;
-  const t = i.getContext("2d");
+function s1() {
+  const a = P0(512, 340);
+  if (!a) return null;
+  const t = a.getContext("2d");
   if (!t) return null;
   t.fillStyle = "#c81010", t.fillRect(0, 0, 512, 340);
-  const r = (l, c, n, _ = -Math.PI / 2) => {
+  const s = (l, d, r, u = -Math.PI / 2) => {
     t.fillStyle = "#ffde00", t.beginPath();
-    for (let u = 0; u < 10; u++) {
-      const S = u % 2 === 0 ? n : n * 0.382, A = _ + u * Math.PI / 5, y = l + Math.cos(A) * S, f = c + Math.sin(A) * S;
-      u === 0 ? t.moveTo(y, f) : t.lineTo(y, f);
+    for (let A = 0; A < 10; A++) {
+      const f = A % 2 === 0 ? r : r * 0.382, S = u + A * Math.PI / 5, c = l + Math.cos(S) * f, R = d + Math.sin(S) * f;
+      A === 0 ? t.moveTo(c, R) : t.lineTo(c, R);
     }
     t.closePath(), t.fill();
   };
-  r(512 * 0.17, 340 * 0.25, 340 * 0.14);
-  for (const [l, c] of [[0.33, 0.11], [0.39, 0.21], [0.39, 0.34], [0.33, 0.44]])
-    r(512 * l, 340 * c, 340 * 0.048);
-  const d = new e.CanvasTexture(i);
-  return d.colorSpace = e.SRGBColorSpace, d.needsUpdate = !0, d;
+  s(512 * 0.17, 340 * 0.25, 340 * 0.14);
+  for (const [l, d] of [[0.33, 0.11], [0.39, 0.21], [0.39, 0.34], [0.33, 0.44]])
+    s(512 * l, 340 * d, 340 * 0.048);
+  const _ = new o.CanvasTexture(a);
+  return _.colorSpace = o.SRGBColorSpace, _.needsUpdate = !0, _;
 }
-function A0(s, o, i, t = i) {
-  const r = new e.Vector3().subVectors(o, s), d = r.length(), l = new e.BoxGeometry(i, d, t), c = new e.Quaternion().setFromUnitVectors(new e.Vector3(0, 1, 0), r.normalize());
-  l.applyQuaternion(c);
-  const n = s.clone().add(o).multiplyScalar(0.5);
-  return l.translate(n.x, n.y, n.z), l;
+function y0(n, e, a, t = a) {
+  const s = new o.Vector3().subVectors(e, n), _ = s.length(), l = new o.BoxGeometry(a, _, t), d = new o.Quaternion().setFromUnitVectors(new o.Vector3(0, 1, 0), s.normalize());
+  l.applyQuaternion(d);
+  const r = n.clone().add(e).multiplyScalar(0.5);
+  return l.translate(r.x, r.y, r.z), l;
 }
-function D0(s, o, i = {}) {
-  const t = i.postSpacing ?? 1.4667, r = i.postSize ?? 0.055, d = i.railSize ?? 0.05, l = i.railHeights ?? [0.475, 0.885], c = Math.max(...l), n = i.closed ? [...s, s[0]] : [...s], _ = [], u = (f, p = 0) => new e.Vector3(...o(f[0], f[1], f[2] + p));
-  for (let f = 0; f < n.length - 1; f++)
-    for (const p of l) _.push(A0(u(n[f], p), u(n[f + 1], p), d));
-  let S = 0;
-  for (let f = 0; f < n.length - 1; f++) {
-    const p = n[f], x = n[f + 1], M = Math.hypot(x[0] - p[0], x[1] - p[1], x[2] - p[2]);
-    for (let w = f === 0 ? 0 : t - S; w <= M + 1e-6; w += t) {
-      const O = M < 1e-9 ? 0 : w / M, C = [p[0] + (x[0] - p[0]) * O, p[1] + (x[1] - p[1]) * O, p[2] + (x[2] - p[2]) * O];
-      _.push(A0(u(C, 0), u(C, c), r)), S = M - w;
+function I0(n, e, a = {}) {
+  const t = a.postSpacing ?? 1.4667, s = a.postSize ?? 0.055, _ = a.railSize ?? 0.05, l = a.railHeights ?? [0.475, 0.885], d = Math.max(...l), r = a.closed ? [...n, n[0]] : [...n], u = [], A = (R, p = 0) => new o.Vector3(...e(R[0], R[1], R[2] + p));
+  for (let R = 0; R < r.length - 1; R++)
+    for (const p of l) u.push(y0(A(r[R], p), A(r[R + 1], p), _));
+  let f = 0;
+  for (let R = 0; R < r.length - 1; R++) {
+    const p = r[R], y = r[R + 1], x = Math.hypot(y[0] - p[0], y[1] - p[1], y[2] - p[2]);
+    for (let m = R === 0 ? 0 : t - f; m <= x + 1e-6; m += t) {
+      const w = x < 1e-9 ? 0 : m / x, P = [p[0] + (y[0] - p[0]) * w, p[1] + (y[1] - p[1]) * w, p[2] + (y[2] - p[2]) * w];
+      u.push(y0(A(P, 0), A(P, d), s)), f = x - m;
     }
   }
-  const A = n[n.length - 1];
-  _.push(A0(u(A, 0), u(A, c), r));
-  const y = b0(_, !1);
-  return _.forEach((f) => f.dispose()), y;
+  const S = r[r.length - 1];
+  u.push(y0(A(S, 0), A(S, d), s));
+  const c = Q0(u, !1);
+  return u.forEach((R) => R.dispose()), c;
 }
-function q0(s, o, i = 18) {
-  const t = (l) => 5 * o * (0.2969 * Math.sqrt(l) - 0.126 * l - 0.3516 * l * l + 0.2843 * l ** 3 - 0.1036 * l ** 4), r = [], d = [];
-  for (let l = 0; l <= i; l++) {
-    const c = (1 - Math.cos(l / i * Math.PI)) / 2;
-    r.push(new e.Vector2(c * s, t(c) * s)), d.push(new e.Vector2(c * s, -t(c) * s));
+function r1(n, e, a = 18) {
+  const t = (l) => 5 * e * (0.2969 * Math.sqrt(l) - 0.126 * l - 0.3516 * l * l + 0.2843 * l ** 3 - 0.1036 * l ** 4), s = [], _ = [];
+  for (let l = 0; l <= a; l++) {
+    const d = (1 - Math.cos(l / a * Math.PI)) / 2;
+    s.push(new o.Vector2(d * n, t(d) * n)), _.push(new o.Vector2(d * n, -t(d) * n));
   }
-  return [...r, ...d.reverse().slice(1, -1)];
+  return [...s, ..._.reverse().slice(1, -1)];
 }
-function Q0(s, o, i, t, r = 1) {
-  const d = q0(s, o / s), l = new e.Shape(d.map((_) => new e.Vector2(_.x, _.y))), c = new e.ExtrudeGeometry(l, { depth: i, bevelEnabled: !1, curveSegments: 4, steps: 4 }), n = new e.Matrix4().set(
+function a1(n, e, a, t, s = 1) {
+  const _ = r1(n, e / n), l = new o.Shape(_.map((u) => new o.Vector2(u.x, u.y))), d = new o.ExtrudeGeometry(l, { depth: a, bevelEnabled: !1, curveSegments: 4, steps: 4 }), r = new o.Matrix4().set(
     0,
     1,
     0,
@@ -193,115 +193,115 @@ function Q0(s, o, i, t, r = 1) {
     0,
     1
   );
-  if (c.applyMatrix4(n), r !== 1) {
-    const _ = c.getAttribute("position");
-    for (let u = 0; u < _.count; u++) {
-      const S = r + (1 - r) * (_.getY(u) / i);
-      _.setZ(u, t - (t - _.getZ(u)) * S), _.setX(u, _.getX(u) * S);
+  if (d.applyMatrix4(r), s !== 1) {
+    const u = d.getAttribute("position");
+    for (let A = 0; A < u.count; A++) {
+      const f = s + (1 - s) * (u.getY(A) / a);
+      u.setZ(A, t - (t - u.getZ(A)) * f), u.setX(A, u.getX(A) * f);
     }
-    _.needsUpdate = !0;
+    u.needsUpdate = !0;
   }
-  return c.computeVertexNormals(), c;
+  return d.computeVertexNormals(), d;
 }
-const T0 = 7.05, $0 = 180, Z0 = 20;
-function q(s, o, i) {
-  return [o, i - T0, s];
+const E0 = 7.05, i1 = 180, c1 = 20;
+function $(n, e, a) {
+  return [e, a - E0, n];
 }
-function P(s, o, i) {
-  return new e.Vector3(o, i - T0, s);
+function E(n, e, a) {
+  return new o.Vector3(e, a - E0, n);
 }
-function j0() {
-  const s = new e.MeshStandardMaterial({
+function l1() {
+  const n = new o.MeshStandardMaterial({
     name: "MAT_HULL_GRAY",
-    color: new e.Color(0.72, 0.76, 0.78),
+    color: new o.Color(0.72, 0.76, 0.78),
     metalness: 0.02,
     roughness: 0.72,
-    side: e.DoubleSide
-  }), o = new e.MeshStandardMaterial({
+    side: o.DoubleSide
+  }), e = new o.MeshStandardMaterial({
     name: "MAT_ANTIFOULING_RED",
-    color: new e.Color(0.28, 0.055, 0.045),
+    color: new o.Color(0.28, 0.055, 0.045),
     metalness: 0.01,
     roughness: 0.78,
-    side: e.DoubleSide
-  }), i = new e.MeshStandardMaterial({
+    side: o.DoubleSide
+  }), a = new o.MeshStandardMaterial({
     name: "MAT_DECK_DARK",
-    color: new e.Color(0.16, 0.19, 0.21),
+    color: new o.Color(0.16, 0.19, 0.21),
     metalness: 0.04,
     roughness: 0.84,
-    side: e.DoubleSide
-  }), t = new e.MeshStandardMaterial({
+    side: o.DoubleSide
+  }), t = new o.MeshStandardMaterial({
     name: "MAT_GLASS",
-    color: new e.Color(0.018, 0.04, 0.055),
+    color: new o.Color(0.018, 0.04, 0.055),
     metalness: 0.12,
     roughness: 0.2,
-    side: e.DoubleSide
-  }), r = new e.MeshStandardMaterial({
+    side: o.DoubleSide
+  }), s = new o.MeshStandardMaterial({
     name: "MAT_RADOME",
-    color: new e.Color(0.82, 0.84, 0.82),
+    color: new o.Color(0.82, 0.84, 0.82),
     metalness: 0,
     roughness: 0.56
-  }), d = new e.MeshStandardMaterial({
+  }), _ = new o.MeshStandardMaterial({
     name: "MAT_METAL_DARK",
-    color: new e.Color(0.035, 0.045, 0.055),
+    color: new o.Color(0.035, 0.045, 0.055),
     metalness: 0.55,
     roughness: 0.48,
-    side: e.DoubleSide
-  }), l = new e.MeshStandardMaterial({
+    side: o.DoubleSide
+  }), l = new o.MeshStandardMaterial({
     name: "MAT_PROPELLER_BRONZE",
-    color: new e.Color(0.42, 0.24, 0.07),
+    color: new o.Color(0.42, 0.24, 0.07),
     metalness: 0.82,
     roughness: 0.34
-  }), c = new e.MeshStandardMaterial({
+  }), d = new o.MeshStandardMaterial({
     name: "MAT_MARKING_WHITE",
-    color: new e.Color(0.93, 0.95, 0.96),
+    color: new o.Color(0.93, 0.95, 0.96),
     metalness: 0,
     roughness: 0.66
-  }), n = new e.MeshStandardMaterial({
+  }), r = new o.MeshStandardMaterial({
     color: 13373713,
-    emissive: new e.Color(1, 0.04, 0.02),
+    emissive: new o.Color(1, 0.04, 0.02),
     emissiveIntensity: 2.2,
     roughness: 0.35
-  }), _ = new e.MeshStandardMaterial({
+  }), u = new o.MeshStandardMaterial({
     color: 1166387,
-    emissive: new e.Color(0.02, 1, 0.08),
+    emissive: new o.Color(0.02, 1, 0.08),
     emissiveIntensity: 2.2,
     roughness: 0.35
-  }), u = new e.MeshStandardMaterial({
+  }), A = new o.MeshStandardMaterial({
     color: 16777215,
-    emissive: new e.Color(1, 0.98, 0.92),
+    emissive: new o.Color(1, 0.98, 0.92),
     emissiveIntensity: 2.2,
     roughness: 0.35
-  }), S = [
-    s,
-    o,
-    i,
-    t,
-    r,
-    d,
-    l,
-    c,
+  }), f = [
     n,
+    e,
+    a,
+    t,
+    s,
     _,
-    u
+    l,
+    d,
+    r,
+    u,
+    A
   ];
   return {
-    hullGray: s,
-    antifoulingRed: o,
-    deckDark: i,
+    hullGray: n,
+    antifoulingRed: e,
+    deckDark: a,
     glass: t,
-    radome: r,
-    metalDark: d,
+    radome: s,
+    metalDark: _,
     propellerBronze: l,
-    markingWhite: c,
-    navRed: n,
-    navGreen: _,
-    navWhite: u,
+    markingWhite: d,
+    navRed: r,
+    navGreen: u,
+    navWhite: A,
     dispose: () => {
-      S.forEach((A) => A.dispose());
+      f.forEach((S) => S.dispose());
     }
   };
 }
-const Z = [
+const J = [
   { x: -89.88, d: [9.523, 11.72], k: [9.529, 11.683], l: [9.529, 11.683, 7.166, 11.683, 5.731, 11.683, 4.765, 11.683, 4.07, 11.683, 3.544, 11.683, 3.131, 11.683, 2.798, 11.683, 2.523, 11.683, 2.292, 11.683, 2.094, 11.683, 1.922, 11.683, 1.772, 11.683, 1.639, 11.683, 1.52, 11.683, 1.413, 11.683, 1.315, 11.683, 1.226, 11.683, 1.144, 11.683, 1.068, 11.683, 0.998, 11.683, 0.932, 11.683, 0.87, 11.683, 0.812, 11.683, 0.757, 11.683, 0.705, 11.683, 0.655, 11.683, 0.607, 11.683, 0.561, 11.683, 0.517, 11.683, 0.475, 11.683, 0.434, 11.683, 0.394, 11.683, 0.355, 11.683, 0.317, 11.683, 0.28, 11.683, 0.243, 11.683, 0.207, 11.683, 0.172, 11.683, 0.137, 11.683, 0.103, 11.683, 0.068, 11.683, 0.034, 11.683, 0, 11.683] },
   { x: -89.48, d: [9.523, 11.72], k: [9.788, 10.217], l: [9.788, 10.217, 7.309, 10.217, 5.821, 10.217, 4.826, 10.217, 4.114, 10.217, 3.577, 10.217, 3.157, 10.217, 2.818, 10.217, 2.54, 10.217, 2.305, 10.217, 2.105, 10.217, 1.932, 10.217, 1.78, 10.217, 1.646, 10.217, 1.526, 10.217, 1.418, 10.217, 1.32, 10.217, 1.23, 10.217, 1.148, 10.217, 1.071, 10.217, 1.001, 10.217, 0.935, 10.217, 0.872, 10.217, 0.814, 10.217, 0.759, 10.217, 0.706, 10.217, 0.656, 10.217, 0.608, 10.217, 0.563, 10.217, 0.518, 10.217, 0.476, 10.217, 0.435, 10.217, 0.395, 10.217, 0.356, 10.217, 0.318, 10.217, 0.28, 10.217, 0.244, 10.217, 0.208, 10.217, 0.172, 10.217, 0.138, 10.217, 0.103, 10.217, 0.068, 10.217, 0.034, 10.217, 0, 10.217] },
   { x: -89.08, d: [9.523, 11.72], k: [10, 9.012], l: [10, 9.012, 9.37, 8.75, 7.437, 8.75, 6.153, 8.75, 5.236, 8.75, 4.547, 8.75, 4.009, 8.75, 3.577, 8.75, 3.222, 8.75, 2.923, 8.75, 2.668, 8.75, 2.448, 8.75, 2.255, 8.75, 2.084, 8.75, 1.932, 8.75, 1.795, 8.75, 1.67, 8.75, 1.557, 8.75, 1.452, 8.75, 1.355, 8.75, 1.266, 8.75, 1.182, 8.75, 1.103, 8.75, 1.029, 8.75, 0.959, 8.75, 0.893, 8.75, 0.83, 8.75, 0.769, 8.75, 0.711, 8.75, 0.655, 8.75, 0.601, 8.75, 0.549, 8.75, 0.499, 8.75, 0.449, 8.75, 0.401, 8.75, 0.354, 8.75, 0.308, 8.75, 0.263, 8.75, 0.218, 8.75, 0.174, 8.75, 0.13, 8.75, 0.086, 8.75, 0.043, 8.75, 0, 8.75] },
@@ -409,7 +409,7 @@ const Z = [
   { x: 88.52, d: [0.549, 16.064], k: [0.687, 15.278], l: [0.687, 15.278, 0.667, 15.278, 0.647, 15.278, 0.627, 15.279, 0.607, 15.279, 0.588, 15.279, 0.569, 15.279, 0.551, 15.28, 0.533, 15.28, 0.515, 15.28, 0.497, 15.28, 0.479, 15.281, 0.462, 15.281, 0.445, 15.281, 0.429, 15.281, 0.412, 15.281, 0.396, 15.282, 0.38, 15.282, 0.364, 15.282, 0.348, 15.282, 0.332, 15.283, 0.317, 15.283, 0.301, 15.283, 0.286, 15.283, 0.271, 15.283, 0.256, 15.283, 0.241, 15.284, 0.227, 15.284, 0.212, 15.284, 0.197, 15.284, 0.183, 15.284, 0.169, 15.284, 0.154, 15.285, 0.14, 15.285, 0.126, 15.285, 0.112, 15.285, 0.098, 15.285, 0.084, 15.285, 0.07, 15.286, 0.056, 15.286, 0.042, 15.286, 0.028, 15.286, 0.014, 15.286, 0, 15.286] },
   { x: 88.92, d: [0.386, 15.944], k: [0.482, 15.398], l: [0.482, 15.398, 0.469, 15.398, 0.456, 15.399, 0.443, 15.4, 0.431, 15.4, 0.418, 15.401, 0.405, 15.402, 0.393, 15.402, 0.381, 15.403, 0.369, 15.403, 0.357, 15.404, 0.345, 15.405, 0.333, 15.405, 0.321, 15.406, 0.31, 15.406, 0.298, 15.407, 0.287, 15.408, 0.276, 15.408, 0.264, 15.409, 0.253, 15.409, 0.242, 15.41, 0.231, 15.41, 0.22, 15.411, 0.209, 15.411, 0.198, 15.412, 0.188, 15.412, 0.177, 15.413, 0.166, 15.413, 0.155, 15.414, 0.145, 15.414, 0.134, 15.415, 0.124, 15.415, 0.113, 15.416, 0.103, 15.416, 0.093, 15.417, 0.082, 15.417, 0.072, 15.418, 0.061, 15.418, 0.051, 15.418, 0.041, 15.419, 0.031, 15.419, 0.02, 15.42, 0.01, 15.42, 0, 15.421] },
   { x: 89.76, d: [0.017, 15.692], k: [0.022, 15.667], l: [0.022, 15.667, 0.021, 15.667, 0.021, 15.667, 0.02, 15.667, 0.02, 15.667, 0.019, 15.667, 0.019, 15.667, 0.018, 15.667, 0.018, 15.667, 0.017, 15.667, 0.017, 15.667, 0.016, 15.667, 0.016, 15.668, 0.015, 15.668, 0.015, 15.668, 0.014, 15.668, 0.014, 15.668, 0.013, 15.668, 0.013, 15.668, 0.012, 15.668, 0.012, 15.668, 0.011, 15.668, 0.011, 15.668, 0.01, 15.668, 0.01, 15.668, 9e-3, 15.668, 9e-3, 15.668, 8e-3, 15.668, 8e-3, 15.668, 7e-3, 15.668, 7e-3, 15.669, 6e-3, 15.669, 6e-3, 15.669, 5e-3, 15.669, 5e-3, 15.669, 4e-3, 15.669, 4e-3, 15.669, 3e-3, 15.669, 3e-3, 15.669, 2e-3, 15.669, 2e-3, 15.669, 1e-3, 15.669, 1e-3, 15.669, 0, 15.669] }
-], J0 = [
+], d1 = [
   { x: 64.2284, z: [0.961, 0.964], y: [0, 0, 0, 0, 1e-3, 1e-3, 1e-3, 1e-3, 1e-3, 1e-3, 1e-3, 1e-3, 1e-3, 2e-3, 2e-3, 2e-3, 2e-3, 2e-3, 2e-3, 2e-3, 1e-3, 1e-3, 1e-3, 1e-3, 1e-3, 1e-3, 1e-3, 1e-3, 1e-3, 0, 0, 0, 0] },
   { x: 64.6284, z: [0.919, 1.007], y: [0, 3e-3, 8e-3, 0.013, 0.017, 0.021, 0.024, 0.028, 0.031, 0.034, 0.036, 0.039, 0.041, 0.042, 0.043, 0.044, 0.044, 0.044, 0.043, 0.042, 0.041, 0.039, 0.036, 0.034, 0.031, 0.028, 0.024, 0.021, 0.017, 0.013, 8e-3, 3e-3, 0] },
   { x: 65.0284, z: [0.85, 1.076], y: [0, 8e-3, 0.021, 0.032, 0.043, 0.053, 0.062, 0.071, 0.08, 0.087, 0.094, 0.1, 0.104, 0.108, 0.111, 0.112, 0.113, 0.112, 0.111, 0.108, 0.104, 0.1, 0.094, 0.087, 0.08, 0.071, 0.062, 0.053, 0.043, 0.032, 0.021, 8e-3, 0] },
@@ -430,7 +430,7 @@ const Z = [
   { x: 78.4284, z: [0.022, 1.904], y: [0, 0.069, 0.173, 0.268, 0.36, 0.44, 0.519, 0.595, 0.665, 0.725, 0.78, 0.828, 0.869, 0.899, 0.921, 0.935, 0.941, 0.935, 0.921, 0.899, 0.869, 0.828, 0.78, 0.725, 0.665, 0.595, 0.519, 0.44, 0.36, 0.268, 0.173, 0.069, 0] },
   { x: 78.6284, z: [0.328, 1.597], y: [0, 0.047, 0.117, 0.181, 0.243, 0.297, 0.35, 0.401, 0.448, 0.489, 0.526, 0.558, 0.586, 0.606, 0.621, 0.63, 0.634, 0.63, 0.621, 0.606, 0.586, 0.558, 0.526, 0.489, 0.448, 0.401, 0.35, 0.297, 0.243, 0.181, 0.117, 0.047, 0] },
   { x: 78.7354, z: [0.721, 1.205], y: [0, 0.018, 0.045, 0.069, 0.093, 0.113, 0.133, 0.153, 0.171, 0.186, 0.2, 0.213, 0.223, 0.231, 0.237, 0.24, 0.242, 0.24, 0.237, 0.231, 0.223, 0.213, 0.2, 0.186, 0.171, 0.153, 0.133, 0.113, 0.093, 0.069, 0.045, 0.018, 0] }
-], a0 = [0.94, 0.98, 1.02, 1.06, 1.1, 1.14, 1.18, 1.22, 1.26, 1.3, 1.34, 1.38, 1.42, 1.46, 1.5, 1.54, 1.58, 1.62, 1.66, 1.7, 1.74, 1.78, 1.82, 1.86, 1.9, 1.94, 1.98, 2.02, 2.06, 2.1, 2.14, 2.18, 2.22, 2.26, 2.3, 2.34, 2.38, 2.42, 2.46, 2.5, 2.54, 2.58, 2.62, 2.66, 2.7, 2.74, 2.78, 2.82, 2.86, 2.9, 2.94, 2.98, 3.02, 3.06, 3.1, 3.14, 3.18, 3.22, 3.26, 3.3, 3.34, 3.38, 3.42, 3.46, 3.5, 3.54, 3.58, 3.62, 3.66, 3.7, 3.74, 3.78, 3.82, 3.86, 3.9, 3.94, 3.98, 4.02, 4.06, 4.1, 4.14, 4.18, 4.22, 4.26, 4.3, 4.34, 4.38, 4.42, 4.46, 4.5, 4.54, 4.58, 4.62, 4.66, 4.7, 4.74, 4.78, 4.82, 4.86, 4.9, 4.94, 4.98, 5.02, 5.06, 5.1, 5.14, 5.18, 5.22, 5.26, 5.3, 5.34, 5.38, 5.42, 5.46, 5.5, 5.54, 5.58, 5.62, 5.66, 5.7, 5.74, 5.78, 5.82, 5.86, 5.9, 5.94, 5.98, 6.02, 6.06, 6.1, 6.14, 6.18, 6.22, 6.26, 6.3, 6.34, 6.38, 6.42, 6.46, 6.5, 6.54, 6.58, 6.62, 6.66, 6.7, 6.74, 6.78, 6.82, 6.86, 6.9, 6.94], e1 = [
+], l0 = [0.94, 0.98, 1.02, 1.06, 1.1, 1.14, 1.18, 1.22, 1.26, 1.3, 1.34, 1.38, 1.42, 1.46, 1.5, 1.54, 1.58, 1.62, 1.66, 1.7, 1.74, 1.78, 1.82, 1.86, 1.9, 1.94, 1.98, 2.02, 2.06, 2.1, 2.14, 2.18, 2.22, 2.26, 2.3, 2.34, 2.38, 2.42, 2.46, 2.5, 2.54, 2.58, 2.62, 2.66, 2.7, 2.74, 2.78, 2.82, 2.86, 2.9, 2.94, 2.98, 3.02, 3.06, 3.1, 3.14, 3.18, 3.22, 3.26, 3.3, 3.34, 3.38, 3.42, 3.46, 3.5, 3.54, 3.58, 3.62, 3.66, 3.7, 3.74, 3.78, 3.82, 3.86, 3.9, 3.94, 3.98, 4.02, 4.06, 4.1, 4.14, 4.18, 4.22, 4.26, 4.3, 4.34, 4.38, 4.42, 4.46, 4.5, 4.54, 4.58, 4.62, 4.66, 4.7, 4.74, 4.78, 4.82, 4.86, 4.9, 4.94, 4.98, 5.02, 5.06, 5.1, 5.14, 5.18, 5.22, 5.26, 5.3, 5.34, 5.38, 5.42, 5.46, 5.5, 5.54, 5.58, 5.62, 5.66, 5.7, 5.74, 5.78, 5.82, 5.86, 5.9, 5.94, 5.98, 6.02, 6.06, 6.1, 6.14, 6.18, 6.22, 6.26, 6.3, 6.34, 6.38, 6.42, 6.46, 6.5, 6.54, 6.58, 6.62, 6.66, 6.7, 6.74, 6.78, 6.82, 6.86, 6.9, 6.94], _1 = [
   { x: 64.2284, y: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
   { x: 64.4284, y: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
   { x: 64.6284, y: [0, 0.021, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
@@ -547,7 +547,7 @@ const Z = [
   { x: 78.4784, y: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.382, 0.282, 0.182, 0.054, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
   { x: 78.5284, y: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.154, 0.012, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
   { x: 78.5649, y: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
-], o1 = ["MAT_HULL_GRAY", "MAT_DECK_DARK", "MAT_GLASS", "MAT_METAL_DARK", "MAT_ANTIFOULING_RED"], c0 = {
+], u1 = ["MAT_HULL_GRAY", "MAT_DECK_DARK", "MAT_GLASS", "MAT_METAL_DARK", "MAT_ANTIFOULING_RED"], _0 = {
   BRIDGE_BLOCK: { v: [21.196, -5.026, 25.438, 15.851, 7.422, 23.636, 15.851, -7.422, 23.636, 27.898, -5.026, 25.438, 30.188, -2.736, 25.438, 17.416, 6.208, 23.636, 33.046, -3.919, 14.136, 30.188, 2.736, 25.438, 27.867, -9.098, 14.136, 27.898, 5.026, 25.438, 21.196, 5.026, 25.438, 28.037, 6.208, 23.636, 17.416, -6.208, 23.636, 15.157, -9.098, 14.136, 28.037, -6.208, 23.636, 9.979, -3.919, 14.136, 17.416, 5.361, 28.438, 9.979, 3.919, 14.136, 15.157, 9.098, 14.136, 27.867, 9.098, 14.136, 33.046, 3.919, 14.136, 17.416, -5.361, 28.438, 16.201, -6.576, 28.438, 12.5, -2.875, 28.438, 12.5, 2.875, 28.438, 16.201, 6.576, 28.438, 30.788, -2.984, 26.938, 30.788, 2.984, 26.938, 20.931, -5.361, 28.438, 27.173, -7.422, 23.636, 28.147, -5.626, 26.938, 28.388, -6.208, 23.636, 15.851, -7.422, 23.636, 21.196, -5.626, 26.938, 28.037, -5.626, 26.938, 20.931, 5.361, 28.438, 15.851, 7.422, 23.636, 27.173, 7.422, 23.636, 28.388, 6.208, 23.636, 28.147, 5.626, 26.938, 28.037, 5.626, 26.938, 21.196, 5.626, 26.938, 30.188, 2.736, 26.938, 21.196, -5.026, 26.938, 21.196, 5.026, 26.938, 27.898, -5.026, 26.938, 30.188, -2.736, 26.938, 27.898, 5.026, 26.938], f: [[20, 6, 8, 13, 15, 17, 18, 19], [24, 23, 22, 21, 28, 35, 16, 25], [31, 29, 8, 6, 26, 30], [32, 13, 8, 29], [15, 13, 32, 2, 22, 23], [15, 23, 24, 17], [1, 36, 18, 17, 24, 25], [19, 18, 36, 37], [39, 27, 20, 19, 37, 38], [26, 6, 20, 27], [43, 33, 34, 30, 26, 27, 39, 40, 41, 44, 47, 42, 46, 45], [35, 28, 33, 43, 44, 41], [14, 12, 2, 32, 29, 31], [22, 2, 12, 21], [33, 28, 21, 12, 14, 34], [34, 14, 31, 30], [36, 1, 5, 11, 38, 37], [1, 25, 16, 5], [41, 40, 11, 5, 16, 35], [38, 11, 40, 39], [10, 0, 3, 4, 7, 9], [3, 0, 43, 45], [4, 3, 45, 46], [7, 4, 46, 42], [47, 9, 7, 42], [44, 10, 9, 47], [43, 0, 10, 44]], m: [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0] },
   BRIDGE_UPPER_OUTBOARD_PLATFORM_PORT: { v: [15.632, 7.951, 20.636, 27.393, 7.951, 20.636, 24.555, 10.415, 22.136, 18.469, 10.415, 22.136, 15.851, 7.422, 23.636, 27.173, 7.422, 23.636, 24.446, 10.15, 23.636, 18.578, 10.15, 23.636], f: [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], m: [0, 1, 0, 0, 0, 0] },
   BRIDGE_UPPER_OUTBOARD_PLATFORM_STARBOARD: { v: [15.632, -7.951, 20.636, 27.393, -7.951, 20.636, 24.555, -10.415, 22.136, 18.469, -10.415, 22.136, 15.851, -7.422, 23.636, 27.173, -7.422, 23.636, 24.446, -10.15, 23.636, 18.578, -10.15, 23.636], f: [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], m: [0, 1, 0, 0, 0, 0] },
@@ -621,86 +621,86 @@ const Z = [
   HQ10_YAW_CLAMP: { v: [-58.81, -1.4, 18.58, -58.81, 1.4, 18.58, -58.81, 1.4, 21.18, -58.81, 1.1, 21.18, -58.81, 1.1, 18.73, -58.81, -1.1, 18.73, -58.81, -1.1, 21.18, -58.81, -1.4, 21.18, -57.61, -1.4, 18.58, -57.61, 1.4, 18.58, -57.61, 1.4, 21.18, -57.61, 1.1, 21.18, -57.61, 1.1, 18.73, -57.61, -1.1, 18.73, -57.61, -1.1, 21.18, -57.61, -1.4, 21.18], f: [[7, 6, 5, 4, 3, 2, 1, 0], [8, 9, 10, 11, 12, 13, 14, 15], [0, 1, 9, 8], [1, 2, 10, 9], [2, 3, 11, 10], [3, 4, 12, 11], [4, 5, 13, 12], [5, 6, 14, 13], [6, 7, 15, 14], [7, 0, 8, 15]], m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
   HQ10_PITCH_LAUNCHER: { v: [-59.64, -0.97, 19.63, -56.78, -0.97, 19.63, -56.78, 0.97, 19.63, -59.64, 0.97, 19.63, -59.64, -0.97, 21.13, -56.78, -0.97, 21.13, -56.78, 0.97, 21.13, -59.64, 0.97, 21.13], f: [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], m: [0, 0, 0, 0, 0, 0] }
 };
-function t1(s, o) {
-  switch (o) {
+function p1(n, e) {
+  switch (e) {
     case "MAT_DECK_DARK":
-      return s.deckDark;
+      return n.deckDark;
     case "MAT_GLASS":
-      return s.glass;
+      return n.glass;
     case "MAT_METAL_DARK":
-      return s.metalDark;
+      return n.metalDark;
     case "MAT_ANTIFOULING_RED":
-      return s.antifoulingRed;
+      return n.antifoulingRed;
     case "MAT_RADOME":
-      return s.radome;
+      return n.radome;
     default:
-      return s.hullGray;
+      return n.hullGray;
   }
 }
-function n1(s) {
-  return Object.prototype.hasOwnProperty.call(c0, s);
+function R1(n) {
+  return Object.prototype.hasOwnProperty.call(_0, n);
 }
-function X(s, o, i, t) {
-  const r = c0[s];
-  if (!r) throw new Error(`Missing contract solid ${s}`);
-  const { geometry: d, slots: l } = B0(r, q);
-  i && d.translate(-i.x, -i.y, -i.z);
-  const c = t ?? l.map((_) => t1(o, o1[_] ?? "MAT_HULL_GRAY")), n = new e.Mesh(d, c);
-  return n.name = s, n.castShadow = !0, n.receiveShadow = !0, n;
+function Y(n, e, a, t) {
+  const s = _0[n];
+  if (!s) throw new Error(`Missing contract solid ${n}`);
+  const { geometry: _, slots: l } = $0(s, $);
+  a && _.translate(-a.x, -a.y, -a.z);
+  const d = t ?? l.map((u) => p1(e, u1[u] ?? "MAT_HULL_GRAY")), r = new o.Mesh(_, d);
+  return r.name = n, r.castShadow = !0, r.receiveShadow = !0, r;
 }
-function $(s, o, i) {
-  const t = new e.Group();
-  for (const r of s) n1(r) && t.add(X(r, o, i));
+function j(n, e, a) {
+  const t = new o.Group();
+  for (const s of n) R1(s) && t.add(Y(s, e, a));
   return t;
 }
-function s1(s) {
-  const { v: o } = c0[s], i = (r) => new e.Vector3(o[3 * r], o[3 * r + 1], o[3 * r + 2]), t = [];
-  for (const r of r1(s)) {
-    const d = (r.min[1] + r.max[1]) / 2, l = (r.min[0] + r.max[0]) / 2;
-    let c = null;
-    for (const p of r.faces) {
-      const x = p.map(i), M = new e.Vector3(), w = new e.Vector3();
-      for (let E = 0; E < x.length; E++) {
-        const T = x[E], F = x[(E + 1) % x.length];
-        M.x += (T.y - F.y) * (T.z + F.z), M.y += (T.z - F.z) * (T.x + F.x), M.z += (T.x - F.x) * (T.y + F.y), w.add(T);
+function A1(n) {
+  const { v: e } = _0[n], a = (s) => new o.Vector3(e[3 * s], e[3 * s + 1], e[3 * s + 2]), t = [];
+  for (const s of h1(n)) {
+    const _ = (s.min[1] + s.max[1]) / 2, l = (s.min[0] + s.max[0]) / 2;
+    let d = null;
+    for (const p of s.faces) {
+      const y = p.map(a), x = new o.Vector3(), m = new o.Vector3();
+      for (let g = 0; g < y.length; g++) {
+        const I = y[g], D = y[(g + 1) % y.length];
+        x.x += (I.y - D.y) * (I.z + D.z), x.y += (I.z - D.z) * (I.x + D.x), x.z += (I.x - D.x) * (I.y + D.y), m.add(I);
       }
-      w.divideScalar(x.length);
-      const O = M.length() / 2;
-      O < 1e-6 || (M.normalize(), Math.abs(M.z) > 0.6) || (Math.abs(M.y) >= Math.abs(M.x) ? Math.sign(d) * M.y : Math.sign(w.x - l) * M.x) <= 0 || (!c || O > c.area * 1.05) && (c = { n: M, area: O, cen: w, pts: x });
+      m.divideScalar(y.length);
+      const w = x.length() / 2;
+      w < 1e-6 || (x.normalize(), Math.abs(x.z) > 0.6) || (Math.abs(x.y) >= Math.abs(x.x) ? Math.sign(_) * x.y : Math.sign(m.x - l) * x.x) <= 0 || (!d || w > d.area * 1.05) && (d = { n: x, area: w, cen: m, pts: y });
     }
-    if (!c) continue;
-    const n = new e.Vector3().crossVectors(new e.Vector3(0, 0, 1), c.n).normalize(), _ = new e.Vector3().crossVectors(c.n, n).normalize();
-    let u = 1 / 0, S = -1 / 0, A = 1 / 0, y = -1 / 0;
-    for (const p of c.pts) {
-      const x = p.clone().sub(c.cen);
-      u = Math.min(u, x.dot(n)), S = Math.max(S, x.dot(n)), A = Math.min(A, x.dot(_)), y = Math.max(y, x.dot(_));
+    if (!d) continue;
+    const r = new o.Vector3().crossVectors(new o.Vector3(0, 0, 1), d.n).normalize(), u = new o.Vector3().crossVectors(d.n, r).normalize();
+    let A = 1 / 0, f = -1 / 0, S = 1 / 0, c = -1 / 0;
+    for (const p of d.pts) {
+      const y = p.clone().sub(d.cen);
+      A = Math.min(A, y.dot(r)), f = Math.max(f, y.dot(r)), S = Math.min(S, y.dot(u)), c = Math.max(c, y.dot(u));
     }
-    const f = c.cen.clone().addScaledVector(n, (u + S) / 2).addScaledVector(_, (A + y) / 2);
-    t.push({ center: f, n: c.n, u: n, v: _, width: S - u, height: y - A });
+    const R = d.cen.clone().addScaledVector(r, (A + f) / 2).addScaledVector(u, (S + c) / 2);
+    t.push({ center: R, n: d.n, u: r, v: u, width: f - A, height: c - S });
   }
   return t;
 }
-function r1(s) {
-  const { v: o, f: i } = c0[s], t = o.length / 3, r = Array.from({ length: t }, (c, n) => n), d = (c) => r[c] === c ? c : r[c] = d(r[c]);
-  for (const c of i) for (let n = 1; n < c.length; n++) r[d(c[n])] = d(c[0]);
+function h1(n) {
+  const { v: e, f: a } = _0[n], t = e.length / 3, s = Array.from({ length: t }, (d, r) => r), _ = (d) => s[d] === d ? d : s[d] = _(s[d]);
+  for (const d of a) for (let r = 1; r < d.length; r++) s[_(d[r])] = _(d[0]);
   const l = /* @__PURE__ */ new Map();
-  for (let c = 0; c < t; c++) {
-    const n = d(c);
-    l.has(n) || l.set(n, { min: [1 / 0, 1 / 0, 1 / 0], max: [-1 / 0, -1 / 0, -1 / 0], faces: [] });
-    const _ = l.get(n);
-    for (let u = 0; u < 3; u++)
-      _.min[u] = Math.min(_.min[u], o[3 * c + u]), _.max[u] = Math.max(_.max[u], o[3 * c + u]);
+  for (let d = 0; d < t; d++) {
+    const r = _(d);
+    l.has(r) || l.set(r, { min: [1 / 0, 1 / 0, 1 / 0], max: [-1 / 0, -1 / 0, -1 / 0], faces: [] });
+    const u = l.get(r);
+    for (let A = 0; A < 3; A++)
+      u.min[A] = Math.min(u.min[A], e[3 * d + A]), u.max[A] = Math.max(u.max[A], e[3 * d + A]);
   }
-  for (const c of i) c.length && l.get(d(c[0])).faces.push([...c]);
+  for (const d of a) d.length && l.get(_(d[0])).faces.push([...d]);
   return [...l.values()];
 }
-function a1(s, o, i) {
-  const t = t0(Z, s, o);
+function f1(n, e, a) {
+  const t = s0(J, n, e);
   if (t === null) return null;
-  const r = 0.12, d = t0(Z, s - r, o) ?? t, l = t0(Z, s + r, o) ?? t, c = t0(Z, s, o - r) ?? t, n = t0(Z, s, o + r) ?? t, _ = (l - d) / (2 * r), u = (n - c) / (2 * r), S = new e.Vector3(-_, 1, -u).normalize();
-  return i < 0 && (S.y = -S.y), { p: new e.Vector3(s, i * t, o), n: S };
+  const s = 0.12, _ = s0(J, n - s, e) ?? t, l = s0(J, n + s, e) ?? t, d = s0(J, n, e - s) ?? t, r = s0(J, n, e + s) ?? t, u = (l - _) / (2 * s), A = (r - d) / (2 * s), f = new o.Vector3(-u, 1, -A).normalize();
+  return a < 0 && (f.y = -f.y), { p: new o.Vector3(n, a * t, e), n: f };
 }
-const i1 = [
+const y1 = [
   [-86.6, 9.421, 0.873],
   [-78.1, 9.351, 0.873],
   [-67.5, 6.779, 0.18],
@@ -717,192 +717,192 @@ const i1 = [
   [58.251, 11.651, 0.873],
   [69.151, 12.451, 0.873],
   [78.153, 12.146, 0.8]
-], c1 = [[4.2, 9.1, 0.858]], O0 = (s) => -89.89 + (11.72 - s) * 0.2732;
-function l1(s) {
-  const o = new e.Group(), i = (r) => new e.Vector3(...q(r.x, r.y, r.z));
-  for (const [r, d, l] of i1)
-    for (const c of [1, -1]) {
-      const n = a1(r, d, c);
-      if (!n) continue;
-      const _ = new e.Mesh(new e.CylinderGeometry(l / 2, l / 2, 0.05, 20), s.metalDark), u = i(n.p.clone().addScaledVector(n.n, 0.012)), S = i(n.n).sub(i(new e.Vector3())).normalize();
-      _.position.copy(u), _.quaternion.setFromUnitVectors(new e.Vector3(0, 1, 0), S), o.add(_);
+], S1 = [[4.2, 9.1, 0.858]], G0 = (n) => -89.89 + (11.72 - n) * 0.2732;
+function M1(n) {
+  const e = new o.Group(), a = (s) => new o.Vector3(...$(s.x, s.y, s.z));
+  for (const [s, _, l] of y1)
+    for (const d of [1, -1]) {
+      const r = f1(s, _, d);
+      if (!r) continue;
+      const u = new o.Mesh(new o.CylinderGeometry(l / 2, l / 2, 0.05, 20), n.metalDark), A = a(r.p.clone().addScaledVector(r.n, 0.012)), f = a(r.n).sub(a(new o.Vector3())).normalize();
+      u.position.copy(A), u.quaternion.setFromUnitVectors(new o.Vector3(0, 1, 0), f), e.add(u);
     }
-  const t = new e.Vector3(-1, 0, -0.2732).normalize();
-  for (const [r, d, l] of c1)
-    for (const c of [1, -1]) {
-      const n = O0(d), _ = new e.Mesh(new e.CylinderGeometry(l / 2, l / 2, 0.05, 20), s.metalDark);
-      _.position.set(...q(n + t.x * 0.03, c * r, d + t.z * 0.03));
-      const u = new e.Vector3(...q(t.x, 0, t.z)).sub(new e.Vector3(...q(0, 0, 0))).normalize();
-      _.quaternion.setFromUnitVectors(new e.Vector3(0, 1, 0), u), o.add(_);
+  const t = new o.Vector3(-1, 0, -0.2732).normalize();
+  for (const [s, _, l] of S1)
+    for (const d of [1, -1]) {
+      const r = G0(_), u = new o.Mesh(new o.CylinderGeometry(l / 2, l / 2, 0.05, 20), n.metalDark);
+      u.position.set(...$(r + t.x * 0.03, d * s, _ + t.z * 0.03));
+      const A = new o.Vector3(...$(t.x, 0, t.z)).sub(new o.Vector3(...$(0, 0, 0))).normalize();
+      u.quaternion.setFromUnitVectors(new o.Vector3(0, 1, 0), A), e.add(u);
     }
-  return o;
+  return e;
 }
-function d1(s, o) {
-  const i = new e.Group();
-  i.name = "HULL_AND_DECKS";
-  const t = new e.Group(), r = Z.filter((y) => y.x >= -88.3), d = new e.Mesh(
-    H0(r, { toScene: q, transomX: O0 }),
-    [o.hullGray, o.antifoulingRed]
+function x1(n, e) {
+  const a = new o.Group();
+  a.name = "HULL_AND_DECKS";
+  const t = new o.Group(), s = J.filter((c) => c.x >= -88.3), _ = new o.Mesh(
+    Z0(s, { toScene: $, transomX: G0 }),
+    [e.hullGray, e.antifoulingRed]
   );
-  d.name = "HULL_MAIN_SURFACE", d.castShadow = !0, d.receiveShadow = !0, t.add(d);
-  const l = l1(o);
-  l.name = "HULL_DRAIN_OUTLETS", t.add(l), s.register("HULL_MAIN", "主船体 (HULL_MAIN · 型值表放样)", "hull", t, [0, -5, 0]), i.add(t);
-  const c = new e.Group(), n = new e.Mesh(y0(J0.map(U0), q, 50), o.antifoulingRed), _ = e1.map((y) => {
-    const f = [];
-    for (let p = 0; p < a0.length; p++) f.push(y.y[p], a0[p]);
-    for (let p = a0.length - 2; p >= 1; p--) f.push(-y.y[p], a0[p]);
-    return { x: y.x, p: f };
-  }), u = new e.Mesh(y0(_, q, 50), o.antifoulingRed);
-  n.name = "SONAR_BULB", u.name = "HULL_FORE_PATCH", n.castShadow = u.castShadow = !0, c.add(n, u), s.register("SONAR_FAIRING", "球鼻声呐罩 (SONAR_FAIRING)", "hull", c, [0, -6, 10]), i.add(c);
-  const S = [
+  _.name = "HULL_MAIN_SURFACE", _.castShadow = !0, _.receiveShadow = !0, t.add(_);
+  const l = M1(e);
+  l.name = "HULL_DRAIN_OUTLETS", t.add(l), n.register("HULL_MAIN", "主船体 (HULL_MAIN · 型值表放样)", "hull", t, [0, -5, 0]), a.add(t);
+  const d = new o.Group(), r = new o.Mesh(w0(d1.map(j0), $, 50), e.antifoulingRed), u = _1.map((c) => {
+    const R = [];
+    for (let p = 0; p < l0.length; p++) R.push(c.y[p], l0[p]);
+    for (let p = l0.length - 2; p >= 1; p--) R.push(-c.y[p], l0[p]);
+    return { x: c.x, p: R };
+  }), A = new o.Mesh(w0(u, $, 50), e.antifoulingRed);
+  r.name = "SONAR_BULB", A.name = "HULL_FORE_PATCH", r.castShadow = A.castShadow = !0, d.add(r, A), n.register("SONAR_FAIRING", "球鼻声呐罩 (SONAR_FAIRING)", "hull", d, [0, -6, 10]), a.add(d);
+  const f = [
     { id: "FOREDECK", label: "前甲板 (FOREDECK)", spans: [[29.0369, 89.76]], explode: [0, 4, 8] },
     { id: "MAIN_DECK", label: "主甲板 (MAIN_DECK)", spans: [[-65.84, -41.353], [-27.883, 29.0369]], explode: [0, 3.5, 0] },
     { id: "AFT_VLS_DECK", label: "后垂发甲板 (AFT_VLS_DECK)", spans: [[-41.353, -27.883]], explode: [0, 4, -2] },
     { id: "FLIGHT_DECK", label: "飞行甲板 (FLIGHT_DECK)", spans: [[-89.88, -65.84]], explode: [0, 4, -10] }
   ];
-  for (const y of S) {
-    const f = new e.Group();
-    for (const [p, x] of y.spans) {
-      const M = new e.Mesh(W0(Z, p, x, q, 0.012, 0), o.deckDark);
-      M.receiveShadow = !0, f.add(M);
+  for (const c of f) {
+    const R = new o.Group();
+    for (const [p, y] of c.spans) {
+      const x = new o.Mesh(J0(J, p, y, $, 0.012, 0), e.deckDark);
+      x.receiveShadow = !0, R.add(x);
     }
-    s.register(y.id, y.label, "deck", f, y.explode), i.add(f);
+    n.register(c.id, c.label, "deck", R, c.explode), a.add(R);
   }
-  const A = X("HULL_BUILDING_CONTACT_FAIRINGS", o);
-  return s.register("HULL_BUILDING_CONTACT_FAIRINGS", "上建与甲板过渡整流 (CONTACT_FAIRINGS)", "hull", A, [0, 2, 0]), i.add(A), i;
+  const S = Y("HULL_BUILDING_CONTACT_FAIRINGS", e);
+  return n.register("HULL_BUILDING_CONTACT_FAIRINGS", "上建与甲板过渡整流 (CONTACT_FAIRINGS)", "hull", S, [0, 2, 0]), a.add(S), a;
 }
-function x0(s, o, i = 0) {
-  const t = new e.Group(), r = 0.1, d = 0.045, l = 0.287, c = (_) => new e.Vector3(...q(_.x, _.y, _.z)), n = (_) => c(_).sub(c(new e.Vector3()));
-  for (const _ of s1(s)) {
-    const u = new e.Matrix4().makeBasis(n(_.u), n(_.v), n(_.n)), S = new e.Quaternion().setFromRotationMatrix(u), A = (p, x, M, w) => {
-      const O = new e.Mesh(new e.BoxGeometry(M, w, d), o.hullGray), C = _.center.clone().addScaledVector(_.u, p).addScaledVector(_.v, x).addScaledVector(_.n, d / 2 + 2e-3);
-      O.position.copy(c(C)), O.quaternion.copy(S), t.add(O);
-    }, y = _.width, f = _.height;
-    A(0, -f / 2 + r / 2, y, r), A(0, f / 2 - r / 2, y, r), A(-y / 2 + r / 2, 0, r, f), A(y / 2 - r / 2, 0, r, f);
-    for (let p = -f / 2 + 0.233 + r / 2; p < f / 2 - r; p += l) A(0, p, y - 2 * r, r * 0.9);
-    if (i > 0)
-      for (let p = -y / 2 + i; p < y / 2 - r; p += i) A(p, 0, r * 0.7, f - 2 * r);
+function T0(n, e, a = 0) {
+  const t = new o.Group(), s = 0.1, _ = 0.045, l = 0.287, d = (u) => new o.Vector3(...$(u.x, u.y, u.z)), r = (u) => d(u).sub(d(new o.Vector3()));
+  for (const u of A1(n)) {
+    const A = new o.Matrix4().makeBasis(r(u.u), r(u.v), r(u.n)), f = new o.Quaternion().setFromRotationMatrix(A), S = (p, y, x, m) => {
+      const w = new o.Mesh(new o.BoxGeometry(x, m, _), e.hullGray), P = u.center.clone().addScaledVector(u.u, p).addScaledVector(u.v, y).addScaledVector(u.n, _ / 2 + 2e-3);
+      w.position.copy(d(P)), w.quaternion.copy(f), t.add(w);
+    }, c = u.width, R = u.height;
+    S(0, -R / 2 + s / 2, c, s), S(0, R / 2 - s / 2, c, s), S(-c / 2 + s / 2, 0, s, R), S(c / 2 - s / 2, 0, s, R);
+    for (let p = -R / 2 + 0.233 + s / 2; p < R / 2 - s; p += l) S(0, p, c - 2 * s, s * 0.9);
+    if (a > 0)
+      for (let p = -c / 2 + a; p < c / 2 - s; p += a) S(p, 0, s * 0.7, R - 2 * s);
   }
   return t;
 }
-function _1(s) {
-  const o = new e.Group(), i = [], t = new e.MeshStandardMaterial({ name: "MAT_FAN_DARK", color: 2764854, metalness: 0.55, roughness: 0.42 }), r = new e.BoxGeometry(0.82, 0.025, 0.2);
-  r.translate(0.45, 0, 0);
-  for (const d of [-16.34, -2.95])
+function m1(n) {
+  const e = new o.Group(), a = [], t = new o.MeshStandardMaterial({ name: "MAT_FAN_DARK", color: 2764854, metalness: 0.55, roughness: 0.42 }), s = new o.BoxGeometry(0.82, 0.025, 0.2);
+  s.translate(0.45, 0, 0);
+  for (const _ of [-16.34, -2.95])
     for (const l of [1, -1]) {
-      const c = new e.Group();
-      c.position.copy(P(d, l * 1.25, 22.487));
-      for (const [S, A, y, f] of [[2.04, 0.08, 0, 0.98], [2.04, 0.08, 0, -0.98], [0.08, 2.04, 0.98, 0], [0.08, 2.04, -0.98, 0]]) {
-        const p = new e.Mesh(new e.BoxGeometry(S, 0.14, A), s.hullGray);
-        p.position.set(y, 0.07, f), c.add(p);
+      const d = new o.Group();
+      d.position.copy(E(_, l * 1.25, 22.487));
+      for (const [f, S, c, R] of [[2.04, 0.08, 0, 0.98], [2.04, 0.08, 0, -0.98], [0.08, 2.04, 0.98, 0], [0.08, 2.04, -0.98, 0]]) {
+        const p = new o.Mesh(new o.BoxGeometry(f, 0.14, S), n.hullGray);
+        p.position.set(c, 0.07, R), d.add(p);
       }
-      const n = new e.Mesh(new e.PlaneGeometry(1.9, 1.9), s.metalDark);
-      n.rotation.x = -Math.PI / 2, n.position.y = 0.01, c.add(n);
-      for (const S of [0, Math.PI / 2]) {
-        const A = new e.Mesh(new e.BoxGeometry(1.9, 0.03, 0.04), t);
-        A.position.y = 0.13, A.rotation.y = S, c.add(A);
+      const r = new o.Mesh(new o.PlaneGeometry(1.9, 1.9), n.metalDark);
+      r.rotation.x = -Math.PI / 2, r.position.y = 0.01, d.add(r);
+      for (const f of [0, Math.PI / 2]) {
+        const S = new o.Mesh(new o.BoxGeometry(1.9, 0.03, 0.04), t);
+        S.position.y = 0.13, S.rotation.y = f, d.add(S);
       }
-      const _ = new e.Group();
-      _.name = "VENT_FAN_ROTOR", _.position.y = 0.07;
-      const u = new e.Mesh(new e.CylinderGeometry(0.17, 0.2, 0.12, 16), t);
-      _.add(u);
-      for (let S = 0; S < 6; S++) {
-        const A = new e.Mesh(r, t);
-        A.rotation.order = "YXZ", A.rotation.y = S * Math.PI * 2 / 6, A.rotation.x = 0.42, _.add(A);
+      const u = new o.Group();
+      u.name = "VENT_FAN_ROTOR", u.position.y = 0.07;
+      const A = new o.Mesh(new o.CylinderGeometry(0.17, 0.2, 0.12, 16), t);
+      u.add(A);
+      for (let f = 0; f < 6; f++) {
+        const S = new o.Mesh(s, t);
+        S.rotation.order = "YXZ", S.rotation.y = f * Math.PI * 2 / 6, S.rotation.x = 0.42, u.add(S);
       }
-      c.add(_), i.push(_), o.add(c);
+      d.add(u), a.push(u), e.add(d);
     }
-  return { group: o, rotors: i };
+  return { group: e, rotors: a };
 }
-function u1(s) {
-  const o = new e.Group(), i = [], t = new e.MeshStandardMaterial({ name: "MAT_HANGAR_WALL", color: 9410719, emissive: 9410719, emissiveIntensity: 0, roughness: 0.9, side: e.BackSide }), r = new e.MeshStandardMaterial({ name: "MAT_HANGAR_DECK", color: 6976378, emissive: 6976378, emissiveIntensity: 0, roughness: 0.85, side: e.BackSide }), d = new e.MeshStandardMaterial({ name: "MAT_HANGAR_CEILING", color: 12963026, emissive: 12963026, emissiveIntensity: 0, roughness: 0.75, side: e.BackSide }), l = new e.MeshStandardMaterial({ name: "MAT_HANGAR_LAMP", color: 16777215, emissive: 16774108, emissiveIntensity: 1.6 }), c = new e.MeshStandardMaterial({ name: "MAT_HANGAR_STRIPE", color: 14266938, roughness: 0.6 }), n = -65.66, _ = -48.4, u = 11.745, S = 17.58;
-  for (const A of [1, -1]) {
-    const p = new e.Mesh(
-      new e.BoxGeometry(6.880000000000001, S - u, _ - n),
+function w1(n) {
+  const e = new o.Group(), a = [], t = new o.MeshStandardMaterial({ name: "MAT_HANGAR_WALL", color: 9410719, emissive: 9410719, emissiveIntensity: 0, roughness: 0.9, side: o.BackSide }), s = new o.MeshStandardMaterial({ name: "MAT_HANGAR_DECK", color: 6976378, emissive: 6976378, emissiveIntensity: 0, roughness: 0.85, side: o.BackSide }), _ = new o.MeshStandardMaterial({ name: "MAT_HANGAR_CEILING", color: 12963026, emissive: 12963026, emissiveIntensity: 0, roughness: 0.75, side: o.BackSide }), l = new o.MeshStandardMaterial({ name: "MAT_HANGAR_LAMP", color: 16777215, emissive: 16774108, emissiveIntensity: 1.6 }), d = new o.MeshStandardMaterial({ name: "MAT_HANGAR_STRIPE", color: 14266938, roughness: 0.6 }), r = -65.66, u = -48.4, A = 11.745, f = 17.58;
+  for (const S of [1, -1]) {
+    const p = new o.Mesh(
+      new o.BoxGeometry(6.880000000000001, f - A, u - r),
       // BoxGeometry groups: +X, -X, +Y (ceiling), -Y (floor), +Z (far wall), -Z (door side)
-      [t, t, d, r, t, t]
+      [t, t, _, s, t, t]
     );
-    p.position.copy(P((n + _) / 2, A * (0.56 + 7.44) / 2, (u + S) / 2)), p.receiveShadow = !0, o.add(p);
-    for (const M of [-62.5, -57, -51.5]) {
-      const w = new e.Mesh(new e.BoxGeometry(0.35, 0.05, 2.4), l);
-      w.position.copy(P(M, A * 4, S - 0.04)), o.add(w);
+    p.position.copy(E((r + u) / 2, S * (0.56 + 7.44) / 2, (A + f) / 2)), p.receiveShadow = !0, e.add(p);
+    for (const x of [-62.5, -57, -51.5]) {
+      const m = new o.Mesh(new o.BoxGeometry(0.35, 0.05, 2.4), l);
+      m.position.copy(E(x, S * 4, f - 0.04)), e.add(m);
     }
-    for (const M of [0.56 + 0.35, 7.44 - 0.35]) {
-      const w = new e.Mesh(new e.PlaneGeometry(0.12, _ - n - 0.6), c);
-      w.rotation.x = -Math.PI / 2, w.position.copy(P((n + _) / 2, A * M, u + 0.01)), o.add(w);
+    for (const x of [0.56 + 0.35, 7.44 - 0.35]) {
+      const m = new o.Mesh(new o.PlaneGeometry(0.12, u - r - 0.6), d);
+      m.rotation.x = -Math.PI / 2, m.position.copy(E((r + u) / 2, S * x, A + 0.01)), e.add(m);
     }
-    const x = new e.PointLight(16773592, 0, 24, 2);
-    x.name = A > 0 ? "HANGAR_LIGHT_PORT" : "HANGAR_LIGHT_STARBOARD", x.position.copy(P(-58, A * 4, 15.3)), x.userData.maxIntensity = 55, x.userData.glowMaterials = [t, r, d], o.add(x), i.push(x);
+    const y = new o.PointLight(16773592, 0, 24, 2);
+    y.name = S > 0 ? "HANGAR_LIGHT_PORT" : "HANGAR_LIGHT_STARBOARD", y.position.copy(E(-58, S * 4, 15.3)), y.userData.maxIntensity = 55, y.userData.glowMaterials = [t, s, _], e.add(y), a.push(y);
   }
-  return { group: o, lights: i };
+  return { group: e, lights: a };
 }
-function R1(s, o) {
-  const i = new e.Group();
-  i.name = "SUPERSTRUCTURE";
-  const t = (L, k, D, I, a = "superstructure") => {
-    s.register(L, k, a, D, I), i.add(D);
+function D1(n, e) {
+  const a = new o.Group();
+  a.name = "SUPERSTRUCTURE";
+  const t = (L, b, O, G, C = "superstructure") => {
+    n.register(L, b, C, O, G), a.add(O);
   };
-  t("BRIDGE_BLOCK", "舰桥主体 (BRIDGE_BLOCK)", X("BRIDGE_BLOCK", o), [0, 8, 6]), t("BRIDGE_UPPER_OUTBOARD_PLATFORM_PORT", "左舷桥翼平台", X("BRIDGE_UPPER_OUTBOARD_PLATFORM_PORT", o), [7, 6, 4]), t("BRIDGE_UPPER_OUTBOARD_PLATFORM_STARBOARD", "右舷桥翼平台", X("BRIDGE_UPPER_OUTBOARD_PLATFORM_STARBOARD", o), [-7, 6, 4]), t(
+  t("BRIDGE_BLOCK", "舰桥主体 (BRIDGE_BLOCK)", Y("BRIDGE_BLOCK", e), [0, 8, 6]), t("BRIDGE_UPPER_OUTBOARD_PLATFORM_PORT", "左舷桥翼平台", Y("BRIDGE_UPPER_OUTBOARD_PLATFORM_PORT", e), [7, 6, 4]), t("BRIDGE_UPPER_OUTBOARD_PLATFORM_STARBOARD", "右舷桥翼平台", Y("BRIDGE_UPPER_OUTBOARD_PLATFORM_STARBOARD", e), [-7, 6, 4]), t(
     "BRIDGE_WINDOW_BAND",
     "舰桥窗带与支撑带 (BRIDGE_WINDOW_BAND)",
-    $(["BRIDGE_WINDOW_SUPPORT_BAND", "BRIDGE_WINDOW_BAND"], o),
+    j(["BRIDGE_WINDOW_SUPPORT_BAND", "BRIDGE_WINDOW_BAND"], e),
     [0, 10, 9]
   ), t(
     "CIWS_FORWARD_BASE",
     "前1130平台基座 (CIWS_FORWARD_BASE)",
-    $(["CIWS_FORWARD_BASE", "CIWS_PLATFORM_ACCESS_DOORS_FRAMES", "CIWS_PLATFORM_ACCESS_DOORS_PANELS"], o),
+    j(["CIWS_FORWARD_BASE", "CIWS_PLATFORM_ACCESS_DOORS_FRAMES", "CIWS_PLATFORM_ACCESS_DOORS_PANELS"], e),
     [0, 6, 10]
   ), t(
     "MIDSHIP_ISLAND_BASE",
     "舯部上层建筑主体 (MIDSHIP_ISLAND_BASE)",
-    $(["MIDSHIP_ISLAND_BASE", "EQUIPMENT_HATCHES_TOP"], o),
+    j(["MIDSHIP_ISLAND_BASE", "EQUIPMENT_HATCHES_TOP"], e),
     [0, 9, 0]
-  ), t("MIDSHIP_ISLAND_WING_PORT", "舯部左舷侧翼", X("MIDSHIP_ISLAND_WING_PORT", o), [6, 6, 0]), t("MIDSHIP_ISLAND_WING_STARBOARD", "舯部右舷侧翼", X("MIDSHIP_ISLAND_WING_STARBOARD", o), [-6, 6, 0]), t(
+  ), t("MIDSHIP_ISLAND_WING_PORT", "舯部左舷侧翼", Y("MIDSHIP_ISLAND_WING_PORT", e), [6, 6, 0]), t("MIDSHIP_ISLAND_WING_STARBOARD", "舯部右舷侧翼", Y("MIDSHIP_ISLAND_WING_STARBOARD", e), [-6, 6, 0]), t(
     "SUPERSTRUCTURE_ACCESS_DOORS",
     "上建水密门 (ACCESS_DOORS)",
-    $(["SUPERSTRUCTURE_ACCESS_DOORS_FRAMES", "SUPERSTRUCTURE_ACCESS_DOORS_SLABS"], o),
+    j(["SUPERSTRUCTURE_ACCESS_DOORS_FRAMES", "SUPERSTRUCTURE_ACCESS_DOORS_SLABS"], e),
     [0, 7, 0],
     "detail"
   );
-  const r = $(["MIDSHIP_VENTS_PANELS", "MIDSHIP_VENTS_HIGH_PANELS"], o), d = _1(o);
-  r.add(x0("MIDSHIP_VENTS_PANELS", o, 0.36), x0("MIDSHIP_VENTS_HIGH_PANELS", o), d.group), t("MIDSHIP_VENTS", "舯部进排气格栅与排风扇 (MIDSHIP_VENTS)", r, [0, 12, 0], "detail"), t("INTEGRATED_MAST_MAIN", "一体化主桅杆 (INTEGRATED_MAST_MAIN)", X("INTEGRATED_MAST_MAIN", o), [0, 14, 2]);
-  const l = new e.Group(), c = 15.3665, n = [
+  const s = j(["MIDSHIP_VENTS_PANELS", "MIDSHIP_VENTS_HIGH_PANELS"], e), _ = m1(e);
+  s.add(T0("MIDSHIP_VENTS_PANELS", e, 0.36), T0("MIDSHIP_VENTS_HIGH_PANELS", e), _.group), t("MIDSHIP_VENTS", "舯部进排气格栅与排风扇 (MIDSHIP_VENTS)", s, [0, 12, 0], "detail"), t("INTEGRATED_MAST_MAIN", "一体化主桅杆 (INTEGRATED_MAST_MAIN)", Y("INTEGRATED_MAST_MAIN", e), [0, 14, 2]);
+  const l = new o.Group(), d = 15.3665, r = [
     // [zBottom, zTop, rBottom, rTop, material]
-    [38.183, 40.501, 1.148, 0.94, o.hullGray],
-    [40.501, 41.274, 0.713, 0.713, o.hullGray],
-    [41.274, 41.875, 0.483, 0.483, o.hullGray],
-    [41.875, 43.506, 0.797, 0.797, o.hullGray],
-    [43.506, 43.837, 0.157, 0.157, o.hullGray]
+    [38.183, 40.501, 1.148, 0.94, e.hullGray],
+    [40.501, 41.274, 0.713, 0.713, e.hullGray],
+    [41.274, 41.875, 0.483, 0.483, e.hullGray],
+    [41.875, 43.506, 0.797, 0.797, e.hullGray],
+    [43.506, 43.837, 0.157, 0.157, e.hullGray]
   ];
-  for (const [L, k, D, I, a] of n) {
-    const h = new e.Mesh(new e.CylinderGeometry(I, D, k - L, 24), a);
-    h.position.copy(P(c, 0, (L + k) / 2)), h.castShadow = !0, l.add(h);
+  for (const [L, b, O, G, C] of r) {
+    const i = new o.Mesh(new o.CylinderGeometry(G, O, b - L, 24), C);
+    i.position.copy(E(d, 0, (L + b) / 2)), i.castShadow = !0, l.add(i);
   }
-  const _ = new e.Mesh(new e.SphereGeometry(0.443, 24, 14), o.radome);
-  _.position.copy(P(c, 0, 44.28)), l.add(_);
-  const u = new e.Mesh(new e.CylinderGeometry(0.06, 0.06, 0.34, 8), o.hullGray);
-  u.position.copy(P(c, 0, 44.89)), l.add(u), t("INTEGRATED_MAST_TOP", "主桅顶塔组 (INTEGRATED_MAST_TOP)", l, [0, 19, 2]);
-  const S = $(["HANGAR_MAIN"], o), A = u1();
-  A.group.name = "HANGAR_INTERIOR", S.add(A.group), t("HANGAR_MAIN", "直升机机库主体 (HANGAR_MAIN)", S, [0, 7, -8]);
-  const y = $(["HANGAR_TOP_NARROW", "HANGAR_TOP_AFT_FENCE_BASE"], o), f = new e.Mesh(
-    D0([[-48.04, -2.53, 20.43], [-48.04, 2.53, 20.43]], q, { railHeights: [0.5, 1], postSpacing: 1.265 }),
-    o.hullGray
+  const u = new o.Mesh(new o.SphereGeometry(0.443, 24, 14), e.radome);
+  u.position.copy(E(d, 0, 44.28)), l.add(u);
+  const A = new o.Mesh(new o.CylinderGeometry(0.06, 0.06, 0.34, 8), e.hullGray);
+  A.position.copy(E(d, 0, 44.89)), l.add(A), t("INTEGRATED_MAST_TOP", "主桅顶塔组 (INTEGRATED_MAST_TOP)", l, [0, 19, 2]);
+  const f = j(["HANGAR_MAIN"], e), S = w1();
+  S.group.name = "HANGAR_INTERIOR", f.add(S.group), t("HANGAR_MAIN", "直升机机库主体 (HANGAR_MAIN)", f, [0, 7, -8]);
+  const c = j(["HANGAR_TOP_NARROW", "HANGAR_TOP_AFT_FENCE_BASE"], e), R = new o.Mesh(
+    I0([[-48.04, -2.53, 20.43], [-48.04, 2.53, 20.43]], $, { railHeights: [0.5, 1], postSpacing: 1.265 }),
+    e.hullGray
   );
-  y.add(f), t("HANGAR_TOP_NARROW", "机库上层建筑 (HANGAR_TOP_NARROW)", y, [0, 11, -8]);
+  c.add(R), t("HANGAR_TOP_NARROW", "机库上层建筑 (HANGAR_TOP_NARROW)", c, [0, 11, -8]);
   const p = (L) => {
-    const k = new e.Group(), D = [], I = 11.842, h = (17.6 - 11.842) / 8;
-    for (let R = 0; R < 8; R++) {
-      const m = new e.Mesh(new e.BoxGeometry(7, h - 0.025, 0.18), o.hullGray);
-      m.position.copy(P(-65.77, L * 4, I + h * (R + 0.5))), m.userData.baseY = m.position.y, m.userData.baseZ = m.position.z, m.userData.slatIndex = R, m.userData.slatH = h, m.castShadow = !0, k.add(m), D.push(m);
+    const b = new o.Group(), O = [], G = 11.842, i = (17.6 - 11.842) / 8;
+    for (let h = 0; h < 8; h++) {
+      const M = new o.Mesh(new o.BoxGeometry(7, i - 0.025, 0.18), e.hullGray);
+      M.position.copy(E(-65.77, L * 4, G + i * (h + 0.5))), M.userData.baseY = M.position.y, M.userData.baseZ = M.position.z, M.userData.slatIndex = h, M.userData.slatH = i, M.castShadow = !0, b.add(M), O.push(M);
     }
-    return { root: k, panels: D };
-  }, x = p(1), M = p(-1);
-  t("HANGAR_DOOR_PORT", "左舷分段机库门 (HANGAR_DOOR_PORT)", x.root, [3, 6, -12]), t("HANGAR_DOOR_STARBOARD", "右舷分段机库门 (HANGAR_DOOR_STARBOARD)", M.root, [-3, 6, -12]);
-  const w = [];
+    return { root: b, panels: O };
+  }, y = p(1), x = p(-1);
+  t("HANGAR_DOOR_PORT", "左舷分段机库门 (HANGAR_DOOR_PORT)", y.root, [3, 6, -12]), t("HANGAR_DOOR_STARBOARD", "右舷分段机库门 (HANGAR_DOOR_STARBOARD)", x.root, [-3, 6, -12]);
+  const m = [];
   for (const L of ["FORWARD", "AFT", "SIDE_LOWER"])
-    for (const k of ["PORT", "STARBOARD"]) w.push(`FIXED_RF_ARRAY_${L}_${k}_FRAME`, `FIXED_RF_ARRAY_${L}_${k}_FACE`);
-  t("FIXED_RF_ARRAYS", "六面固定相控阵阵面 (FIXED_RF_ARRAYS)", $(w, o), [0, 10, 6], "sensor");
-  const O = new e.Group(), C = [], E = [
+    for (const b of ["PORT", "STARBOARD"]) m.push(`FIXED_RF_ARRAY_${L}_${b}_FRAME`, `FIXED_RF_ARRAY_${L}_${b}_FACE`);
+  t("FIXED_RF_ARRAYS", "六面固定相控阵阵面 (FIXED_RF_ARRAYS)", j(m, e), [0, 10, 6], "sensor");
+  const w = new o.Group(), P = [], g = [
     // [x, |y|, baseZ, tipZ]
     [26, 3.82, 25.438, 36.688],
     [-52.05, 2.92, 20.43, 26.235],
@@ -911,210 +911,210 @@ function R1(s, o) {
     [-9.55, 0, 22.045, 30.925],
     [-0.603, 6, 20.036, 26.086]
   ];
-  for (const [L, k, D, I] of E)
-    for (const a of k === 0 ? [1] : [1, -1]) {
-      const h = new e.Group();
-      h.position.copy(P(L, a * k, D));
-      const R = new e.Mesh(new e.CylinderGeometry(0.225, 0.225, 0.18, 12), o.hullGray);
-      R.position.y = 0.09;
-      const m = I - D - 0.18, g = new e.Mesh(new e.CylinderGeometry(0.02, 0.035, m, 8), o.hullGray);
-      g.position.y = 0.18 + m * 0.5, h.add(R, g), O.add(h), C.push(h);
+  for (const [L, b, O, G] of g)
+    for (const C of b === 0 ? [1] : [1, -1]) {
+      const i = new o.Group();
+      i.position.copy(E(L, C * b, O));
+      const h = new o.Mesh(new o.CylinderGeometry(0.225, 0.225, 0.18, 12), e.hullGray);
+      h.position.y = 0.09;
+      const M = G - O - 0.18, T = new o.Mesh(new o.CylinderGeometry(0.02, 0.035, M, 8), e.hullGray);
+      T.position.y = 0.18 + M * 0.5, i.add(h, T), w.add(i), P.push(i);
     }
-  t("COMM_ANTENNA_GROUP", "11根通信鞭状天线 (COMM_ANTENNA_GROUP)", O, [0, 15, 0], "sensor");
-  const T = new e.Group(), F = [
+  t("COMM_ANTENNA_GROUP", "11根通信鞭状天线 (COMM_ANTENNA_GROUP)", w, [0, 15, 0], "sensor");
+  const I = new o.Group(), D = [
     [[8.2, 0, 22.04], [12.68, 0, 46.03], 0.03],
     [[12.66, 0, 46.03], [15.15, 0, 43.7], 0.04],
     [[10.39, 4.32, 20.03], [13.55, 2.79, 37.68], 0.03],
     [[10.39, -4.32, 20.03], [13.55, -2.79, 37.68], 0.03]
   ];
-  for (const [L, k, D] of F) {
-    const I = P(...L), a = P(...k), h = new e.Vector3().subVectors(a, I), R = new e.Mesh(new e.CylinderGeometry(D, D, h.length(), 8), o.hullGray);
-    R.position.copy(I).addScaledVector(h, 0.5), R.quaternion.setFromUnitVectors(new e.Vector3(0, 1, 0), h.normalize()), T.add(R);
+  for (const [L, b, O] of D) {
+    const G = E(...L), C = E(...b), i = new o.Vector3().subVectors(C, G), h = new o.Mesh(new o.CylinderGeometry(O, O, i.length(), 8), e.hullGray);
+    h.position.copy(G).addScaledVector(i, 0.5), h.quaternion.setFromUnitVectors(new o.Vector3(0, 1, 0), i.normalize()), I.add(h);
   }
-  const v = K0(), B = new e.MeshStandardMaterial({
-    ...v ? { map: v } : {},
-    color: v ? 16777215 : 13111312,
+  const F = s1(), H = new o.MeshStandardMaterial({
+    ...F ? { map: F } : {},
+    color: F ? 16777215 : 13111312,
     roughness: 0.62,
-    side: e.DoubleSide
-  }), H = new e.PlaneGeometry(2.1, 1.4, 12, 6);
-  H.rotateY(Math.PI / 2), H.translate(0, -0.7, -1.05);
-  const Y = new Float32Array(H.getAttribute("position").array), V = new e.Mesh(H, B);
-  return V.position.copy(P(12.62, 0, 46)), T.add(V), t("NATIONAL_FLAG", "五星红旗与桅杆钢索 (NATIONAL_FLAG)", T, [0, 18, 0], "decal"), {
-    group: i,
+    side: o.DoubleSide
+  }), W = new o.PlaneGeometry(2.1, 1.4, 12, 6);
+  W.rotateY(Math.PI / 2), W.translate(0, -0.7, -1.05);
+  const z = new Float32Array(W.getAttribute("position").array), q = new o.Mesh(W, H);
+  return q.position.copy(E(12.62, 0, 46)), I.add(q), t("NATIONAL_FLAG", "五星红旗与桅杆钢索 (NATIONAL_FLAG)", I, [0, 18, 0], "decal"), {
+    group: a,
     refs: {
-      hangarDoorPortPanels: x.panels,
-      hangarDoorStbdPanels: M.panels,
-      commAntennas: C,
-      flagMesh: V,
-      flagRestPositions: Y,
-      ventFanRotors: d.rotors,
-      hangarLights: A.lights
+      hangarDoorPortPanels: y.panels,
+      hangarDoorStbdPanels: x.panels,
+      commAntennas: P,
+      flagMesh: q,
+      flagRestPositions: z,
+      ventFanRotors: _.rotors,
+      hangarLights: S.lights
     }
   };
 }
-function o0(s, o, i) {
-  const t = new e.Group();
-  return t.position.copy(i).sub(o), s.add(t), t;
+function n0(n, e, a) {
+  const t = new o.Group();
+  return t.position.copy(a).sub(e), n.add(t), t;
 }
-function A1(s, o) {
-  const i = new e.Group();
-  i.name = "WEAPONS";
-  const t = P(61.72, 0, 15.11), r = P(61.72, 0, 15.56), d = P(63.417, 0, 17.513), l = new e.Group();
-  l.position.copy(t), l.add(X("MAIN_GUN_BASE_PEDESTAL", o, t));
-  const c = o0(l, t, r);
-  c.add(X("MAIN_GUN_TURRET_SHELL", o, r));
-  const n = o0(c, r, d), _ = new e.Group();
-  n.add(_);
-  const u = z0(
+function T1(n, e) {
+  const a = new o.Group();
+  a.name = "WEAPONS";
+  const t = E(61.72, 0, 15.11), s = E(61.72, 0, 15.56), _ = E(63.417, 0, 17.513), l = new o.Group();
+  l.position.copy(t), l.add(Y("MAIN_GUN_BASE_PEDESTAL", e, t));
+  const d = n0(l, t, s);
+  d.add(Y("MAIN_GUN_TURRET_SHELL", e, s));
+  const r = n0(d, s, _), u = new o.Group();
+  r.add(u);
+  const A = t1(
     [
       { lengthM: 2.612, radiusM: 0.31 },
       { lengthM: 1.963, radiusM: 0.21 },
       { lengthM: 3.925, radiusM: 0.11 }
     ],
-    o.hullGray
+    e.hullGray
   );
-  u.traverse((R) => {
-    R.isMesh && (R.castShadow = !0);
-  }), _.add(u), s.register("MAIN_GUN", "130mm 主炮系统 (MAIN_GUN)", "weapon", l, [0, 6, 12], c), i.add(l);
-  const S = P(37.0727, 0, 17.186), A = P(38.33, 0, 18.81), y = P(38.8, 0, 18.805), f = new e.Group();
-  f.position.copy(S);
-  const p = o0(f, S, S);
-  for (const R of ["CIWS_FORWARD_YAW_FRUSTUM", "CIWS_FORWARD_YAW_THIN_DISC", "CIWS_FORWARD_YAW_HOUSING", "CIWS_FORWARD_YAW_AUXILIARIES"])
-    p.add(X(R, o, S));
-  const x = o0(p, S, A);
-  x.add(X("CIWS_FORWARD_PITCH_CRADLE", o, A)), x.add(X("CIWS_FORWARD_BARREL_PAINTED_SHELL", o, A));
-  const M = o0(x, A, y);
-  M.add(X("CIWS_FORWARD_BARREL_CLUSTER_TUBES", o, y, o.metalDark)), s.register("CIWS_1130", "H/PJ-11 1130 近防炮 (CIWS_1130)", "weapon", f, [0, 8, 9], p), i.add(f);
-  const w = [-3.6, -2.72, -1.76, -0.88, 0.08, 0.96, 1.92, 2.8], O = (R, m, g, G, z) => {
-    const K = (G.x0 + G.x1) / 2, U = P(K, 0, G.z1), b = new e.Group();
-    b.position.copy(U);
-    const W = new e.Mesh(new e.BoxGeometry(7.84, G.z1 - G.z0, G.x1 - G.x0), o.deckDark);
-    W.position.y = -(G.z1 - G.z0) / 2, W.receiveShadow = !0, b.add(W);
-    const J = [], Q = 0.8, P0 = new e.BoxGeometry(Q, 0.045, Q), I0 = new e.BoxGeometry(Q * 0.9, 0.02, Q * 0.9), h0 = g.length * w.length, n0 = new e.InstancedMesh(I0, o.metalDark, h0);
-    n0.name = `${R}_WELLS`;
-    const e0 = new e.InstancedMesh(P0, o.deckDark, h0);
-    e0.name = `${R}_LIDS`, e0.castShadow = !0;
-    const p0 = new e.Matrix4(), f0 = new e.Matrix4();
-    let l0 = 0;
-    return g.forEach((d0, E0) => {
-      const _0 = E0 % 2 === 1;
-      for (const g0 of w) {
-        const G0 = d0 + Q / 2, S0 = g0 + Q / 2, u0 = P(G0, S0, G.z1 + 0.012).sub(U);
-        p0.makeTranslation(u0.x, u0.y, u0.z), n0.setMatrixAt(l0, p0);
-        const C0 = _0 ? d0 + Q : d0, s0 = P(C0, S0, G.z1 + 0.015).sub(U);
-        J.push({ hingePos: s0, foreHinge: _0 }), f0.makeTranslation(s0.x, s0.y + 0.0225, s0.z + (_0 ? -Q / 2 : Q / 2)), e0.setMatrixAt(l0, f0), l0 += 1;
+  A.traverse((h) => {
+    h.isMesh && (h.castShadow = !0);
+  }), u.add(A), n.register("MAIN_GUN", "130mm 主炮系统 (MAIN_GUN)", "weapon", l, [0, 6, 12], d), a.add(l);
+  const f = E(37.0727, 0, 17.186), S = E(38.33, 0, 18.81), c = E(38.8, 0, 18.805), R = new o.Group();
+  R.position.copy(f);
+  const p = n0(R, f, f);
+  for (const h of ["CIWS_FORWARD_YAW_FRUSTUM", "CIWS_FORWARD_YAW_THIN_DISC", "CIWS_FORWARD_YAW_HOUSING", "CIWS_FORWARD_YAW_AUXILIARIES"])
+    p.add(Y(h, e, f));
+  const y = n0(p, f, S);
+  y.add(Y("CIWS_FORWARD_PITCH_CRADLE", e, S)), y.add(Y("CIWS_FORWARD_BARREL_PAINTED_SHELL", e, S));
+  const x = n0(y, S, c);
+  x.add(Y("CIWS_FORWARD_BARREL_CLUSTER_TUBES", e, c, e.metalDark)), n.register("CIWS_1130", "H/PJ-11 1130 近防炮 (CIWS_1130)", "weapon", R, [0, 8, 9], p), a.add(R);
+  const m = [-3.6, -2.72, -1.76, -0.88, 0.08, 0.96, 1.92, 2.8], w = (h, M, T, v, k) => {
+    const V = (v.x0 + v.x1) / 2, X = E(V, 0, v.z1), U = new o.Group();
+    U.position.copy(X);
+    const B = new o.Mesh(new o.BoxGeometry(7.84, v.z1 - v.z0, v.x1 - v.x0), e.deckDark);
+    B.position.y = -(v.z1 - v.z0) / 2, B.receiveShadow = !0, U.add(B);
+    const Q = [], Z = 0.8, u0 = new o.BoxGeometry(Z, 0.045, Z), C0 = new o.BoxGeometry(Z * 0.9, 0.02, Z * 0.9), S0 = T.length * m.length, r0 = new o.InstancedMesh(C0, e.metalDark, S0);
+    r0.name = `${h}_WELLS`;
+    const t0 = new o.InstancedMesh(u0, e.deckDark, S0);
+    t0.name = `${h}_LIDS`, t0.castShadow = !0;
+    const M0 = new o.Matrix4(), x0 = new o.Matrix4();
+    let p0 = 0;
+    return T.forEach((R0, N0) => {
+      const A0 = N0 % 2 === 1;
+      for (const v0 of m) {
+        const F0 = R0 + Z / 2, m0 = v0 + Z / 2, h0 = E(F0, m0, v.z1 + 0.012).sub(X);
+        M0.makeTranslation(h0.x, h0.y, h0.z), r0.setMatrixAt(p0, M0);
+        const b0 = A0 ? R0 + Z : R0, a0 = E(b0, m0, v.z1 + 0.015).sub(X);
+        Q.push({ hingePos: a0, foreHinge: A0 }), x0.makeTranslation(a0.x, a0.y + 0.0225, a0.z + (A0 ? -Z / 2 : Z / 2)), t0.setMatrixAt(p0, x0), p0 += 1;
       }
-    }), n0.instanceMatrix.needsUpdate = !0, n0.computeBoundingSphere(), e0.instanceMatrix.needsUpdate = !0, e0.computeBoundingSphere(), b.add(n0, e0), s.register(R, m, "weapon", b, z), i.add(b), { mesh: e0, cellSize: Q, cells: J, lastSignature: "" };
-  }, C = O(
+    }), r0.instanceMatrix.needsUpdate = !0, r0.computeBoundingSphere(), t0.instanceMatrix.needsUpdate = !0, t0.computeBoundingSphere(), U.add(r0, t0), n.register(h, M, "weapon", U, k), a.add(U), { mesh: t0, cellSize: Z, cells: Q, lastSignature: "" };
+  }, P = w(
     "VLS_FORWARD_ARRAY",
     "前64单元垂发 (VLS_FORWARD_ARRAY)",
     [45.8777, 46.7577, 48.1577, 49.0377, 50.4377, 51.3177, 52.7177, 53.5977],
     { x0: 45.5377, x1: 54.7377, z0: 13.9226, z1: 14.9153 },
     [0, 5.5, 11]
-  ), E = O(
+  ), g = w(
     "VLS_AFT_ARRAY",
     "后48单元垂发 (VLS_AFT_ARRAY)",
     [-37.3121, -36.4321, -35.0321, -34.1521, -32.7521, -31.8721],
     { x0: -37.6521, x1: -30.7321, z0: 13.616, z1: 14.236 },
     [0, 5.5, -4]
-  ), T = P(-58.21, 0, 18.23), F = P(-58.21, 0, 18.58), v = P(-58.21, 0, 20.38), B = new e.Group();
-  B.position.copy(T);
-  const H = new e.Mesh(new e.CylinderGeometry(1.35, 1.35, 0.35, 32), o.deckDark);
-  H.position.y = 0.175, B.add(H);
-  const Y = o0(B, T, F);
-  Y.add(X("HQ10_YAW_CLAMP", o, F));
-  const V = o0(Y, F, v);
-  V.add(X("HQ10_PITCH_LAUNCHER", o, v));
-  const L = new e.BoxGeometry(0.19, 0.21, 0.05), k = new e.InstancedMesh(L, o.metalDark, 24);
-  k.name = "HQ10_CELLS";
-  const D = new e.Matrix4();
-  let I = 0;
-  for (let R = 0; R < 4; R++)
-    for (let m = 0; m < 6; m++) {
-      const g = P(-59.665, -0.5583 + m * 0.2233, 20.005 + R * 0.25).sub(v);
-      D.makeTranslation(g.x, g.y, g.z), k.setMatrixAt(I++, D);
+  ), I = E(-58.21, 0, 18.23), D = E(-58.21, 0, 18.58), F = E(-58.21, 0, 20.38), H = new o.Group();
+  H.position.copy(I);
+  const W = new o.Mesh(new o.CylinderGeometry(1.35, 1.35, 0.35, 32), e.deckDark);
+  W.position.y = 0.175, H.add(W);
+  const z = n0(H, I, D);
+  z.add(Y("HQ10_YAW_CLAMP", e, D));
+  const q = n0(z, D, F);
+  q.add(Y("HQ10_PITCH_LAUNCHER", e, F));
+  const L = new o.BoxGeometry(0.19, 0.21, 0.05), b = new o.InstancedMesh(L, e.metalDark, 24);
+  b.name = "HQ10_CELLS";
+  const O = new o.Matrix4();
+  let G = 0;
+  for (let h = 0; h < 4; h++)
+    for (let M = 0; M < 6; M++) {
+      const T = E(-59.665, -0.5583 + M * 0.2233, 20.005 + h * 0.25).sub(F);
+      O.makeTranslation(T.x, T.y, T.z), b.setMatrixAt(G++, O);
     }
-  k.instanceMatrix.needsUpdate = !0, k.computeBoundingSphere(), V.add(k), s.register("HQ10_LAUNCHER", "HQ-10 防空导弹发射架 (HQ10_LAUNCHER)", "weapon", B, [0, 10, -10], Y), i.add(B);
-  const a = [];
-  for (const R of ["PORT", "STARBOARD"]) {
-    for (const m of ["FORWARD", "AFT"])
-      for (const g of ["BASE", "CONNECTOR", "BANK", "CARTRIDGE_PROXY", "LAUNCH_PORT"]) a.push(`DECOY_${R}_${m}_${g}`);
-    a.push(`DECOY_${R}_FORWARD_SIDE_DIVIDER`);
+  b.instanceMatrix.needsUpdate = !0, b.computeBoundingSphere(), q.add(b), n.register("HQ10_LAUNCHER", "HQ-10 防空导弹发射架 (HQ10_LAUNCHER)", "weapon", H, [0, 10, -10], z), a.add(H);
+  const C = [];
+  for (const h of ["PORT", "STARBOARD"]) {
+    for (const M of ["FORWARD", "AFT"])
+      for (const T of ["BASE", "CONNECTOR", "BANK", "CARTRIDGE_PROXY", "LAUNCH_PORT"]) C.push(`DECOY_${h}_${M}_${T}`);
+    C.push(`DECOY_${h}_FORWARD_SIDE_DIVIDER`);
   }
-  const h = $(a, o);
-  return s.register("DECOY_LAUNCHERS", "4具箔条/红外诱饵发射器 (DECOY_LAUNCHERS)", "weapon", h, [0, 9, -8]), i.add(h), {
-    group: i,
+  const i = j(C, e);
+  return n.register("DECOY_LAUNCHERS", "4具箔条/红外诱饵发射器 (DECOY_LAUNCHERS)", "weapon", i, [0, 9, -8]), a.add(i), {
+    group: a,
     refs: {
-      mainGunYaw: c,
-      mainGunPitch: n,
-      mainGunRecoil: _,
+      mainGunYaw: d,
+      mainGunPitch: r,
+      mainGunRecoil: u,
       ciwsYaw: p,
-      ciwsPitch: x,
-      ciwsBarrels: M,
-      vlsForwardHatches: C,
-      vlsAftHatches: E,
-      hq10Yaw: Y,
-      hq10Pitch: V
+      ciwsPitch: y,
+      ciwsBarrels: x,
+      vlsForwardHatches: P,
+      vlsAftHatches: g,
+      hq10Yaw: z,
+      hq10Pitch: q
     }
   };
 }
-function h1(s, o) {
-  const i = [], t = (r, d, l, c) => {
-    const n = (A, y) => Math.hypot(A[0] - y[0], A[1] - y[1]);
-    if (c > 6 || Math.max(n(r, d), n(d, l), n(l, r)) <= o) {
-      i.push(r[0], r[1], d[0], d[1], l[0], l[1]);
+function O1(n, e) {
+  const a = [], t = (s, _, l, d) => {
+    const r = (S, c) => Math.hypot(S[0] - c[0], S[1] - c[1]);
+    if (d > 6 || Math.max(r(s, _), r(_, l), r(l, s)) <= e) {
+      a.push(s[0], s[1], _[0], _[1], l[0], l[1]);
       return;
     }
-    const _ = [(r[0] + d[0]) / 2, (r[1] + d[1]) / 2], u = [(d[0] + l[0]) / 2, (d[1] + l[1]) / 2], S = [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2];
-    t(r, _, S, c + 1), t(_, d, u, c + 1), t(S, u, l, c + 1), t(_, u, S, c + 1);
+    const u = [(s[0] + _[0]) / 2, (s[1] + _[1]) / 2], A = [(_[0] + l[0]) / 2, (_[1] + l[1]) / 2], f = [(l[0] + s[0]) / 2, (l[1] + s[1]) / 2];
+    t(s, u, f, d + 1), t(u, _, A, d + 1), t(f, A, l, d + 1), t(u, A, f, d + 1);
   };
-  for (let r = 0; r < s.length; r += 6) t([s[r], s[r + 1]], [s[r + 2], s[r + 3]], [s[r + 4], s[r + 5]], 0);
-  return i;
+  for (let s = 0; s < n.length; s += 6) t([n[s], n[s + 1]], [n[s + 2], n[s + 3]], [n[s + 4], n[s + 5]], 0);
+  return a;
 }
-function i0(s, o, i, t, r) {
-  const d = new e.Path();
-  return r = Math.min(r, i / 2, t / 2), d.moveTo(s + r, o), d.lineTo(s + i - r, o), d.quadraticCurveTo(s + i, o, s + i, o + r), d.lineTo(s + i, o + t - r), d.quadraticCurveTo(s + i, o + t, s + i - r, o + t), d.lineTo(s + r, o + t), d.quadraticCurveTo(s, o + t, s, o + t - r), d.lineTo(s, o + r), d.quadraticCurveTo(s, o, s + r, o), d;
+function d0(n, e, a, t, s) {
+  const _ = new o.Path();
+  return s = Math.min(s, a / 2, t / 2), _.moveTo(n + s, e), _.lineTo(n + a - s, e), _.quadraticCurveTo(n + a, e, n + a, e + s), _.lineTo(n + a, e + t - s), _.quadraticCurveTo(n + a, e + t, n + a - s, e + t), _.lineTo(n + s, e + t), _.quadraticCurveTo(n, e + t, n, e + t - s), _.lineTo(n, e + s), _.quadraticCurveTo(n, e, n + s, e), _;
 }
-function p1(s) {
-  const o = new e.Group(), i = 73.64, t = 9.906, r = 2.871, d = 0.713, l = 1.593, c = 0.6235, n = 0.431, _ = [], u = new e.Shape(i0(0, 0, d, r, 0.164).getPoints(6));
-  _.push(u);
-  const S = new e.Shape(i0(d + c, 0, l, r, 0.366).getPoints(6));
-  S.holes.push(i0(d + c + n, n, l - 2 * n, r - 2 * n, 0.12)), _.push(S), _.push(new e.Shape(i0(d + c + l + c, 0, d, r, 0.164).getPoints(6)));
-  const A = [];
-  for (const p of _) {
-    const x = new e.ShapeGeometry(p, 6).toNonIndexed(), M = x.getAttribute("position");
-    for (let w = 0; w < M.count; w++) A.push(M.getX(w), M.getY(w));
-    x.dispose();
+function P1(n) {
+  const e = new o.Group(), a = 73.64, t = 9.906, s = 2.871, _ = 0.713, l = 1.593, d = 0.6235, r = 0.431, u = [], A = new o.Shape(d0(0, 0, _, s, 0.164).getPoints(6));
+  u.push(A);
+  const f = new o.Shape(d0(_ + d, 0, l, s, 0.366).getPoints(6));
+  f.holes.push(d0(_ + d + r, r, l - 2 * r, s - 2 * r, 0.12)), u.push(f), u.push(new o.Shape(d0(_ + d + l + d, 0, _, s, 0.164).getPoints(6)));
+  const S = [];
+  for (const p of u) {
+    const y = new o.ShapeGeometry(p, 6).toNonIndexed(), x = y.getAttribute("position");
+    for (let m = 0; m < x.count; m++) S.push(x.getX(m), x.getY(m));
+    y.dispose();
   }
-  const y = h1(A, 0.38), f = new e.MeshStandardMaterial({
+  const c = O1(S, 0.38), R = new o.MeshStandardMaterial({
     name: "MAT_HULL_NUMBER_WHITE",
     color: 15659507,
-    emissive: new e.Color(0.32, 0.32, 0.32),
+    emissive: new o.Color(0.32, 0.32, 0.32),
     roughness: 0.6,
     polygonOffset: !0,
     polygonOffsetFactor: -2
   });
   for (const p of [1, -1]) {
-    const x = [];
-    for (let O = 0; O < y.length; O += 6) {
-      const C = [];
-      for (let B = 0; B < 3; B++) {
-        const H = i + y[O + 2 * B], Y = t + y[O + 2 * B + 1], V = (t0(Z, H, Y) ?? 0) + 0.03;
-        C.push(q(H, p * V, Y));
+    const y = [];
+    for (let w = 0; w < c.length; w += 6) {
+      const P = [];
+      for (let H = 0; H < 3; H++) {
+        const W = a + c[w + 2 * H], z = t + c[w + 2 * H + 1], q = (s0(J, W, z) ?? 0) + 0.03;
+        P.push($(W, p * q, z));
       }
-      const [E, T, F] = C, v = new e.Vector3(T[0] - E[0], T[1] - E[1], T[2] - E[2]).cross(new e.Vector3(F[0] - E[0], F[1] - E[1], F[2] - E[2]));
-      Math.sign(v.x) === p ? x.push(...E, ...T, ...F) : x.push(...E, ...F, ...T);
+      const [g, I, D] = P, F = new o.Vector3(I[0] - g[0], I[1] - g[1], I[2] - g[2]).cross(new o.Vector3(D[0] - g[0], D[1] - g[1], D[2] - g[2]));
+      Math.sign(F.x) === p ? y.push(...g, ...I, ...D) : y.push(...g, ...D, ...I);
     }
-    const M = new e.BufferGeometry();
-    M.setAttribute("position", new e.Float32BufferAttribute(x, 3)), M.computeVertexNormals();
-    const w = new e.Mesh(M, f);
-    w.name = p > 0 ? "HULL_NUMBER_101_PORT" : "HULL_NUMBER_101_STARBOARD", o.add(w);
+    const x = new o.BufferGeometry();
+    x.setAttribute("position", new o.Float32BufferAttribute(y, 3)), x.computeVertexNormals();
+    const m = new o.Mesh(x, R);
+    m.name = p > 0 ? "HULL_NUMBER_101_PORT" : "HULL_NUMBER_101_STARBOARD", e.add(m);
   }
-  return o;
+  return e;
 }
-function f1(s, o) {
-  const i = new e.Group();
-  i.name = "PROPULSION_AND_DETAILS";
+function g1(n, e) {
+  const a = new o.Group();
+  a.name = "PROPULSION_AND_DETAILS";
   const t = {
     bladeCount: 5,
     hubRadiusM: 0.46,
@@ -1124,90 +1124,90 @@ function f1(s, o) {
     chordM: [0.52, 0.82, 0.88, 0.62, 0.16],
     pitchOffsetM: [0, 0.06, 0.13, 0.2, 0.24],
     thicknessM: [0.2, 0.22, 0.18, 0.12, 0.06]
-  }, r = Math.atan2(3.225 - 2.713, 82.978 - 68.839), d = new e.Group(), l = (D) => {
-    const I = P(-82.978, D * 4.8, 2.713), a = P(-68.839, D * 4.8, 3.225), h = new e.Vector3().subVectors(a, I), R = new e.CylinderGeometry(0.22, 0.22, h.length(), 16);
-    R.applyQuaternion(new e.Quaternion().setFromUnitVectors(new e.Vector3(0, 1, 0), h.clone().normalize()));
-    const m = new e.Mesh(R, o.metalDark);
-    m.position.copy(I).add(a).multiplyScalar(0.5), d.add(m);
-    const g = P(-69.21, D * 4.8, 3.239), G = P(-64.22, D * 4.8, 3.42), z = new e.Vector3().subVectors(G, g), K = new e.CylinderGeometry(0.75, 0.32, z.length(), 20);
-    K.applyQuaternion(new e.Quaternion().setFromUnitVectors(new e.Vector3(0, 1, 0), z.clone().normalize()));
-    const U = new e.Mesh(K, o.antifoulingRed);
-    U.position.copy(g).add(G).multiplyScalar(0.5), d.add(U), d.add(X(`SHAFT_BRACKET_${D > 0 ? "PORT" : "STARBOARD"}_STRUT`, o));
-    const b = new e.Mesh(new e.CylinderGeometry(0.4, 0.4, 1.13, 20), o.antifoulingRed);
-    b.rotation.x = Math.PI / 2 - r, b.position.copy(P(-79.7, D * 4.8, 2.832)), d.add(b);
-    const W = new e.Group();
-    W.name = D > 0 ? "PROP_PORT_MOUNT" : "PROP_STARBOARD_MOUNT", W.position.copy(P(-82.97, D * 4.8, 2.703)), W.rotation.x = -r;
-    const J = V0({ ...t, mirrorSign: D }, o.propellerBronze);
-    return J.name = D > 0 ? "PROP_PORT" : "PROP_STARBOARD", W.add(J), d.add(W), J;
-  }, c = l(1), n = l(-1);
-  s.register("PROPULSION_PROPS", "双轴五叶大侧斜螺旋桨/轴系/支架", "propulsion", d, [0, -5, -10]), i.add(d);
-  const _ = new e.Group(), u = (D) => {
-    const I = new e.Group();
-    I.name = D > 0 ? "RUDDER_PORT" : "RUDDER_STARBOARD", I.position.copy(P(-85.323, D * 4.8, 6.946));
-    const a = new e.Mesh(new e.CylinderGeometry(0.22, 0.22, 1, 14), o.antifoulingRed);
-    a.position.y = -0.5;
-    const h = Q0(2.5, 0.5, 6.216 - 1.396, 0.45, 0.72);
-    h.translate(0, 1.396 - 6.946, 0);
-    const R = new e.Mesh(h, o.antifoulingRed);
-    return R.castShadow = !0, I.add(a, R), _.add(I), I;
-  }, S = u(1), A = u(-1);
-  s.register("PROPULSION_RUDDERS", "双NACA剖面悬挂舵", "propulsion", _, [0, -6, -12]), i.add(_);
-  const y = new e.Group(), f = new e.Group();
-  f.name = "NAV_RADAR", f.position.copy(P(15.37, 0, 45.05));
-  const p = new e.Mesh(new e.CylinderGeometry(0.18, 0.18, 0.22, 16), o.hullGray);
+  }, s = Math.atan2(3.225 - 2.713, 82.978 - 68.839), _ = new o.Group(), l = (O) => {
+    const G = E(-82.978, O * 4.8, 2.713), C = E(-68.839, O * 4.8, 3.225), i = new o.Vector3().subVectors(C, G), h = new o.CylinderGeometry(0.22, 0.22, i.length(), 16);
+    h.applyQuaternion(new o.Quaternion().setFromUnitVectors(new o.Vector3(0, 1, 0), i.clone().normalize()));
+    const M = new o.Mesh(h, e.metalDark);
+    M.position.copy(G).add(C).multiplyScalar(0.5), _.add(M);
+    const T = E(-69.21, O * 4.8, 3.239), v = E(-64.22, O * 4.8, 3.42), k = new o.Vector3().subVectors(v, T), V = new o.CylinderGeometry(0.75, 0.32, k.length(), 20);
+    V.applyQuaternion(new o.Quaternion().setFromUnitVectors(new o.Vector3(0, 1, 0), k.clone().normalize()));
+    const X = new o.Mesh(V, e.antifoulingRed);
+    X.position.copy(T).add(v).multiplyScalar(0.5), _.add(X), _.add(Y(`SHAFT_BRACKET_${O > 0 ? "PORT" : "STARBOARD"}_STRUT`, e));
+    const U = new o.Mesh(new o.CylinderGeometry(0.4, 0.4, 1.13, 20), e.antifoulingRed);
+    U.rotation.x = Math.PI / 2 - s, U.position.copy(E(-79.7, O * 4.8, 2.832)), _.add(U);
+    const B = new o.Group();
+    B.name = O > 0 ? "PROP_PORT_MOUNT" : "PROP_STARBOARD_MOUNT", B.position.copy(E(-82.97, O * 4.8, 2.703)), B.rotation.x = -s;
+    const Q = e1({ ...t, mirrorSign: O }, e.propellerBronze);
+    return Q.name = O > 0 ? "PROP_PORT" : "PROP_STARBOARD", B.add(Q), _.add(B), Q;
+  }, d = l(1), r = l(-1);
+  n.register("PROPULSION_PROPS", "双轴五叶大侧斜螺旋桨/轴系/支架", "propulsion", _, [0, -5, -10]), a.add(_);
+  const u = new o.Group(), A = (O) => {
+    const G = new o.Group();
+    G.name = O > 0 ? "RUDDER_PORT" : "RUDDER_STARBOARD", G.position.copy(E(-85.323, O * 4.8, 6.946));
+    const C = new o.Mesh(new o.CylinderGeometry(0.22, 0.22, 1, 14), e.antifoulingRed);
+    C.position.y = -0.5;
+    const i = a1(2.5, 0.5, 6.216 - 1.396, 0.45, 0.72);
+    i.translate(0, 1.396 - 6.946, 0);
+    const h = new o.Mesh(i, e.antifoulingRed);
+    return h.castShadow = !0, G.add(C, h), u.add(G), G;
+  }, f = A(1), S = A(-1);
+  n.register("PROPULSION_RUDDERS", "双NACA剖面悬挂舵", "propulsion", u, [0, -6, -12]), a.add(u);
+  const c = new o.Group(), R = new o.Group();
+  R.name = "NAV_RADAR", R.position.copy(E(15.37, 0, 45.05));
+  const p = new o.Mesh(new o.CylinderGeometry(0.18, 0.18, 0.22, 16), e.hullGray);
   p.position.y = 0.11;
-  const x = new e.Mesh(new e.BoxGeometry(3, 0.28, 0.38), o.hullGray);
-  x.position.y = 0.31, f.add(p, x), y.add(f);
-  for (const [D, I] of [[-42.18, 22.615], [-27.15, 17.041]]) {
-    const a = new e.Group();
-    a.position.copy(P(D, 0, I));
-    const h = new e.Mesh(new e.CylinderGeometry(0.936, 0.936, 1.404, 32), o.radome);
-    h.position.y = 0.702;
-    const R = new e.Mesh(new e.SphereGeometry(0.936, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), o.radome);
-    R.position.y = 1.404, a.add(h, R), y.add(a);
+  const y = new o.Mesh(new o.BoxGeometry(3, 0.28, 0.38), e.hullGray);
+  y.position.y = 0.31, R.add(p, y), c.add(R);
+  for (const [O, G] of [[-42.18, 22.615], [-27.15, 17.041]]) {
+    const C = new o.Group();
+    C.position.copy(E(O, 0, G));
+    const i = new o.Mesh(new o.CylinderGeometry(0.936, 0.936, 1.404, 32), e.radome);
+    i.position.y = 0.702;
+    const h = new o.Mesh(new o.SphereGeometry(0.936, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), e.radome);
+    h.position.y = 1.404, C.add(i, h), c.add(C);
   }
-  y.add($(["ESM_GROUP_PORT_AFT", "ESM_GROUP_STARBOARD_AFT"], o));
-  for (const [D, I, a] of [
+  c.add(j(["ESM_GROUP_PORT_AFT", "ESM_GROUP_STARBOARD_AFT"], e));
+  for (const [O, G, C] of [
     [-11.35, 1.72, 22.05],
     [-11.35, -1.72, 22.05],
     [-12.72, 0, 22.05],
     [21.85, 3.45, 25.438],
     [21.85, -3.45, 25.438]
   ]) {
-    const h = new e.Group();
-    h.position.copy(P(D, I, a));
-    const R = new e.Mesh(new e.CylinderGeometry(0.626, 0.626, 0.476, 20), o.hullGray);
-    R.position.y = 0.238;
-    const m = new e.Mesh(new e.SphereGeometry(0.714, 20, 14), o.hullGray);
-    m.position.y = 0.476 + 0.714;
-    const g = new e.Mesh(new e.BoxGeometry(0.58, 0.38, 0.08), o.glass);
-    g.position.set(0, 1.19, 0.7), h.add(R, m, g), y.add(h);
+    const i = new o.Group();
+    i.position.copy(E(O, G, C));
+    const h = new o.Mesh(new o.CylinderGeometry(0.626, 0.626, 0.476, 20), e.hullGray);
+    h.position.y = 0.238;
+    const M = new o.Mesh(new o.SphereGeometry(0.714, 20, 14), e.hullGray);
+    M.position.y = 0.476 + 0.714;
+    const T = new o.Mesh(new o.BoxGeometry(0.58, 0.38, 0.08), e.glass);
+    T.position.set(0, 1.19, 0.7), i.add(h, M, T), c.add(i);
   }
-  s.register("SENSORS_RADAR_SATCOM_EOIR", "导航雷达/卫通/ESM/光电传感组", "sensor", y, [0, 15, 2], f), i.add(y);
-  const M = new e.Group(), w = new e.CylinderGeometry(0.28, 0.28, 1.32, 20);
+  n.register("SENSORS_RADAR_SATCOM_EOIR", "导航雷达/卫通/ESM/光电传感组", "sensor", c, [0, 15, 2], R), a.add(c);
+  const x = new o.Group(), m = new o.CylinderGeometry(0.28, 0.28, 1.32, 20);
+  m.rotateX(Math.PI / 2);
+  const w = new o.CylinderGeometry(0.295, 0.295, 0.06, 20);
   w.rotateX(Math.PI / 2);
-  const O = new e.CylinderGeometry(0.295, 0.295, 0.06, 20);
-  O.rotateX(Math.PI / 2);
-  for (const D of [-6.678, -3.435, 3.053, 6.297, 9.54, 12.784])
-    for (const I of [1, -1]) {
-      const a = new e.Mesh(w, o.radome);
-      a.position.copy(P(D, I * 7.588, 20.316)), M.add(a);
-      for (const h of [-0.35, 0.35]) {
-        const R = new e.Mesh(O, o.metalDark);
-        R.position.copy(P(D + h, I * 7.588, 20.316)), M.add(R);
+  for (const O of [-6.678, -3.435, 3.053, 6.297, 9.54, 12.784])
+    for (const G of [1, -1]) {
+      const C = new o.Mesh(m, e.radome);
+      C.position.copy(E(O, G * 7.588, 20.316)), x.add(C);
+      for (const i of [-0.35, 0.35]) {
+        const h = new o.Mesh(w, e.metalDark);
+        h.position.copy(E(O + i, G * 7.588, 20.316)), x.add(h);
       }
     }
-  const C = [
-    [21.5, 10.15, 23.64, o.navRed],
-    [21.5, -10.15, 23.64, o.navGreen],
-    [-52.4, 0, 20.43, o.navWhite],
-    [15.36, 0, 45.05, o.navWhite]
+  const P = [
+    [21.5, 10.15, 23.64, e.navRed],
+    [21.5, -10.15, 23.64, e.navGreen],
+    [-52.4, 0, 20.43, e.navWhite],
+    [15.36, 0, 45.05, e.navWhite]
   ];
-  for (const [D, I, a, h] of C) {
-    const R = new e.Mesh(new e.CylinderGeometry(0.16, 0.16, 0.55, 14), h);
-    R.position.copy(P(D, I, a + 0.275)), M.add(R);
+  for (const [O, G, C, i] of P) {
+    const h = new o.Mesh(new o.CylinderGeometry(0.16, 0.16, 0.55, 14), i);
+    h.position.copy(E(O, G, C + 0.275)), x.add(h);
   }
-  const E = [
+  const g = [
     // Flight deck U-run
     [[-65.9, 9.405, 11.72], [-89.4, 9.405, 11.72], [-89.4, -9.405, 11.72], [-65.9, -9.405, 11.72]],
     // Main / aft-VLS deck sides
@@ -1215,210 +1215,274 @@ function f1(s, o) {
     [[-41.3, -9.13, 14.13], [-8.28, -9.13, 14.13]],
     // Hangar roof perimeter
     [[-40.6, 3.79, 18.23], [-43, 8.055, 18.23], [-65.4, 8.055, 18.23], [-65.4, -8.055, 18.23], [-43, -8.055, 18.23], [-40.6, -3.79, 18.23]]
-  ], F = [29.2, 34, 38, 41.47, 46, 50, 55, 60, 65, 70, 75, 80, 83, 85].map((D) => {
-    const [I, a] = M0(Z, D);
-    return [D, I - 0.12, a];
-  }), v = M0(Z, 86.24)[1];
-  E.push([...F, [86.24, 0, v], ...F.slice().reverse().map(([D, I, a]) => [D, -I, a])]);
-  const B = E.map((D) => D0(D, q));
-  for (const D of B) M.add(new e.Mesh(D, o.hullGray));
-  s.register("DECK_DETAILS_AND_LIGHTS", "救生筏/航行灯/甲板护栏", "detail", M, [0, 8, 0]), i.add(M);
-  const H = new e.Group();
-  H.add(p1());
-  const Y = X0(), V = new e.MeshStandardMaterial({
-    ...Y ? { map: Y, emissiveMap: Y } : {},
+  ], D = [29.2, 34, 38, 41.47, 46, 50, 55, 60, 65, 70, 75, 80, 83, 85].map((O) => {
+    const [G, C] = D0(J, O);
+    return [O, G - 0.12, C];
+  }), F = D0(J, 86.24)[1];
+  g.push([...D, [86.24, 0, F], ...D.slice().reverse().map(([O, G, C]) => [O, -G, C])]);
+  const H = g.map((O) => I0(O, $));
+  for (const O of H) x.add(new o.Mesh(O, e.hullGray));
+  n.register("DECK_DETAILS_AND_LIGHTS", "救生筏/航行灯/甲板护栏", "detail", x, [0, 8, 0]), a.add(x);
+  const W = new o.Group();
+  W.add(P1());
+  const z = n1(), q = new o.MeshStandardMaterial({
+    ...z ? { map: z, emissiveMap: z } : {},
     color: 16777215,
-    emissive: new e.Color(0.35, 0.35, 0.35),
+    emissive: new o.Color(0.35, 0.35, 0.35),
     transparent: !0,
     alphaTest: 0.15,
     roughness: 0.58,
     depthWrite: !1,
     polygonOffset: !0,
     polygonOffsetFactor: -2,
-    side: e.DoubleSide
-  }), L = new e.PlaneGeometry(22.26, 12);
+    side: o.DoubleSide
+  }), L = new o.PlaneGeometry(22.26, 12);
   L.rotateX(-Math.PI / 2), L.rotateY(-Math.PI / 2);
-  const k = new e.Mesh(L, V);
-  return k.position.copy(P(-76.97, 0, 11.745)), H.add(k), s.register("DECAL_MARKINGS", "101舷号(随形几何)与飞行甲板标线", "decal", H, [0, 5, -5]), i.add(H), {
-    group: i,
-    refs: { propPort: c, propStarboard: n, rudderPort: S, rudderStarboard: A, navRadar: f }
+  const b = new o.Mesh(L, q);
+  return b.position.copy(E(-76.97, 0, 11.745)), W.add(b), n.register("DECAL_MARKINGS", "101舷号(随形几何)与飞行甲板标线", "decal", W, [0, 5, -5]), a.add(W), {
+    group: a,
+    refs: { propPort: d, propStarboard: r, rudderPort: f, rudderStarboard: S, navRadar: R }
   };
 }
-const N = Math.PI / 180, j = Math.PI * 2;
-function m1(s) {
-  const o = new e.Group();
-  o.name = "TYPE055_NANCHANG_101_PURE_CODE";
-  const i = j0(), t = new F0(), r = d1(t, i), { group: d, refs: l } = R1(t, i), { group: c, refs: n } = A1(t, i), { group: _, refs: u } = f1(t, i);
-  o.add(r, d, c, _);
-  const S = [
+const O0 = [
+  { id: "internal_propulsion_plant", label: "COGAG 四台燃气轮机与双轴系", category: "propulsion", explode: [0, 6, -8] },
+  { id: "internal_steering_drive", label: "双舵电液转叶舵机", category: "propulsion", explode: [6, 0, -10] },
+  { id: "internal_sensors_controller", label: "舰桥综控台、惯导与舵角编码器", category: "sensor", explode: [0, 12, 10] },
+  { id: "internal_control_wiring", label: "全舰控制与动力冗余总线", category: "detail", explode: [0, 8, 0] }
+];
+function I1(n, e, a) {
+  const t = k0(), s = L0(n, e, O0), _ = i0(a.rudderPort, n) ?? new o.Vector3(4.8, -0.1, -85.3), l = i0(a.rudderStarboard, n) ?? new o.Vector3(-4.8, -0.1, -85.3), d = i0(a.propPort, n) ?? new o.Vector3(4.8, -4.3, -83), r = i0(a.propStarboard, n) ?? new o.Vector3(-4.8, -4.3, -83), u = [], A = [];
+  {
+    const c = s.get("internal_propulsion_plant");
+    for (const p of [-16, -34])
+      for (const y of [1, -1])
+        B0(c, [y * 3.8, -1.2, p], t, 0.85);
+    const R = [
+      { side: "p", sx: 1, propPos: d, src: a.propPort },
+      { side: "s", sx: -1, propPos: r, src: a.propStarboard }
+    ];
+    for (const p of R) {
+      const y = p.propPos.x, x = -2.2, m = -50;
+      e0(c, [y, x, m], [3.2, 2.8, 5.2], t.steel), e0(c, [y, x + 1.55, m], [2.4, 0.4, 3.6], t.gold), K(c, [p.sx * 3.8, -1.2, -16], [y, x + 0.3, m + 2.5], 0.34, t.copper, void 0, 12), K(c, [p.sx * 3.8, -1.2, -34], [y, x + 0.3, m + 2.5], 0.34, t.copper, void 0, 12);
+      const w = new o.Vector3(y, x - 0.1, m - 2.5), P = new o.Vector3(y, x - 0.1 - 12 * 0.036, -64.5), g = w.clone().add(P).multiplyScalar(0.5), I = w.distanceTo(P), D = new o.Group();
+      D.name = `T055_INT_SHAFT_${p.side}_PIVOT`, D.position.copy(g), D.rotation.x = Math.atan2(P.y - w.y, -I), c.add(D), K(D, [0, 0, -I * 0.5], [0, 0, I * 0.5], 0.28, t.steel, void 0, 14);
+      for (const F of [-I * 0.3, 0, I * 0.3])
+        e0(D, [0, 0, F], [0.92, 0.22, 0.65], t.gold);
+      u.push({ src: p.src, target: D });
+    }
+  }
+  {
+    const c = s.get("internal_steering_drive"), R = [
+      { side: "p", pos: _, src: a.rudderPort },
+      { side: "s", pos: l, src: a.rudderStarboard }
+    ];
+    e0(c, [0, 1.3, -84], [3.6, 1.6, 2.6], t.steel), e0(c, [0, 2.25, -84], [2.8, 0.4, 2], t.gold);
+    for (const p of R) {
+      const { x: y, y: x, z: m } = p.pos, w = x + 1.25;
+      H0(c, [y, w, m], 1.55, 1.1, 0.7, t.steel, 24), K(c, [y, x - 0.15, m], [y, w - 0.3, m], 0.52, t.steel, 0.58, 16), K(c, [0, 1.3, -84], [y, w, m], 0.16, t.gold, void 0, 8);
+      for (const g of [-1, 1])
+        K(c, [y, w + 0.1, m + g * 1.45], [y, w + 1.1, m + g * 1.45], 0.34, t.gold, void 0, 12);
+      const P = new o.Group();
+      P.name = `T055_INT_RUDDER_${p.side}_PIVOT`, P.position.set(y, w + 0.5, m), c.add(P), e0(P, [0, 0.2, 0], [1, 0.42, 2.6], t.gold), e0(P, [0, 0.45, -1], [1.1, 0.45, 0.55], t.teal), K(P, [0, -1.6, 0], [0, 0.4, 0], 0.36, t.copper, void 0, 14), A.push({ src: p.src, target: P });
+    }
+  }
+  const f = [0, 15.8, 22], S = [0, 1.6, 4];
+  {
+    const c = s.get("internal_sensors_controller");
+    U0(c, f, [4.6, 2, 2.8], t), W0(c, S, 0.85, t);
+    for (const R of [_, l])
+      e0(c, [R.x, R.y + 2.5, R.z + 1.6], [1.1, 0.9, 1.1], t.teal);
+  }
+  {
+    const c = s.get("internal_control_wiring"), R = 3.8;
+    K(c, [f[0] + 0.9, f[1], f[2]], [f[0] + 0.9, R, f[2]], 0.18, t.teal, void 0, 8), K(c, [f[0] - 0.9, f[1], f[2]], [f[0] - 0.9, R, f[2]], 0.18, t.amber, void 0, 8), K(c, [0.9, R, f[2]], [0.9, R, -54], 0.2, t.teal, void 0, 8), K(c, [-0.9, R, f[2]], [-0.9, R, -54], 0.2, t.amber, void 0, 8), K(c, [0.9, R, S[2]], [S[0], S[1] + 1.2, S[2]], 0.16, t.teal, void 0, 8);
+    for (const p of [-16, -34, -50])
+      K(c, [-0.9, R, p], [-4.2, -0.5, p], 0.16, t.amber, void 0, 8), K(c, [0.9, R, p], [4.2, -0.5, p], 0.16, t.teal, void 0, 8);
+    for (const p of [_, l])
+      K(c, [0.9, R, -54], [p.x, p.y + 2.5, p.z + 1.6], 0.18, t.teal, void 0, 8), K(c, [-0.9, R, -54], [p.x * 0.2, 1.5, -83.8], 0.2, t.amber, void 0, 8);
+  }
+  return z0(e, O0, s), {
+    syncFromPivots() {
+      for (const c of u) c.target.rotation.z = c.src.rotation.z;
+      for (const c of A) c.target.rotation.y = c.src.rotation.y;
+    }
+  };
+}
+const N = Math.PI / 180, o0 = Math.PI * 2;
+function v1(n) {
+  const e = new o.Group();
+  e.name = "TYPE055_NANCHANG_101_PURE_CODE";
+  const a = l1(), t = new Y0(), s = x1(t, a), { group: _, refs: l } = D1(t, a), { group: d, refs: r } = T1(t, a), { group: u, refs: A } = g1(t, a);
+  e.add(s, _, d, u);
+  const f = n?.includeTeachingInternals ? I1(e, t, A) : null, S = [
     { id: "mainGunYawDeg", label: "主炮方位角", min: -150, max: 150, step: 1, defaultValue: 0, unit: "°" },
     { id: "mainGunPitchDeg", label: "主炮仰角", min: -5, max: 65, step: 1, defaultValue: 0, unit: "°" },
     { id: "vlsOpen", label: "垂发开盖进度", min: 0, max: 1, step: 0.01, defaultValue: 0 },
     { id: "hangarDoorOpen", label: "机库门开启度", min: 0, max: 1, step: 0.01, defaultValue: 0 },
     { id: "rudderDeg", label: "双舵舵角", min: -30, max: 30, step: 1, defaultValue: 0, unit: "°" },
     { id: "shipSpeed", label: "航速 (驱动桨/天线/旗帜)", min: 0, max: 1, step: 0.05, defaultValue: 0.35 }
-  ], A = Object.fromEntries(
-    S.map((a) => [a.id, a.defaultValue])
-  ), y = (a, h) => {
-    const R = Math.max(0, Math.min(1, h));
-    for (const m of a) {
-      const g = m.userData.slatIndex, G = m.userData.baseY, z = m.userData.baseZ, K = Math.max(0, Math.min(1, R * 1.4 - (7 - g) * 0.05)), U = Math.min(1, K * 1.3), b = Math.max(0, (K - 0.65) / 0.35), W = m.userData.slatH ?? 0.72;
-      m.position.y = G + U * (7 - g) * W * 0.92, m.position.z = z + b * 0.65, m.rotation.x = b * (Math.PI * 0.45);
+  ], c = Object.fromEntries(
+    S.map((i) => [i.id, i.defaultValue])
+  ), R = (i, h) => {
+    const M = Math.max(0, Math.min(1, h));
+    for (const T of i) {
+      const v = T.userData.slatIndex, k = T.userData.baseY, V = T.userData.baseZ, X = Math.max(0, Math.min(1, M * 1.4 - (7 - v) * 0.05)), U = Math.min(1, X * 1.3), B = Math.max(0, (X - 0.65) / 0.35), Q = T.userData.slatH ?? 0.72;
+      T.position.y = k + U * (7 - v) * Q * 0.92, T.position.z = V + B * 0.65, T.rotation.x = B * (Math.PI * 0.45);
     }
-  }, f = new e.Matrix4(), p = new e.Matrix4(), x = new e.Matrix4(), M = (a, h, R = !1, m = 0) => {
-    const g = R ? `r:${h.toFixed(4)}:${m.toFixed(4)}` : `s:${h.toFixed(4)}`;
-    if (a.lastSignature === g) return;
-    a.lastSignature = g;
-    const G = a.cells, z = G.length, K = a.cellSize / 2;
-    for (let U = 0; U < z; U++) {
-      const b = G[U];
-      let W = h;
-      if (R) {
-        const Q = m * 1.6 - U / z * 0.7;
-        W = Math.max(0, Math.min(1, Math.sin(Math.max(0, Math.min(1, Q)) * Math.PI)));
+  }, p = new o.Matrix4(), y = new o.Matrix4(), x = new o.Matrix4(), m = (i, h, M = !1, T = 0) => {
+    const v = M ? `r:${h.toFixed(4)}:${T.toFixed(4)}` : `s:${h.toFixed(4)}`;
+    if (i.lastSignature === v) return;
+    i.lastSignature = v;
+    const k = i.cells, V = k.length, X = i.cellSize / 2;
+    for (let U = 0; U < V; U++) {
+      const B = k[U];
+      let Q = h;
+      if (M) {
+        const u0 = T * 1.6 - U / V * 0.7;
+        Q = Math.max(0, Math.min(1, Math.sin(Math.max(0, Math.min(1, u0)) * Math.PI)));
       }
-      const J = (b.foreHinge ? 105 : -105) * N * W;
-      f.makeRotationX(J), f.setPosition(b.hingePos), p.makeTranslation(0, 0.0225, b.foreHinge ? -K : K), x.multiplyMatrices(f, p), a.mesh.setMatrixAt(U, x);
+      const Z = (B.foreHinge ? 105 : -105) * N * Q;
+      p.makeRotationX(Z), p.setPosition(B.hingePos), y.makeTranslation(0, 0.0225, B.foreHinge ? -X : X), x.multiplyMatrices(p, y), i.mesh.setMatrixAt(U, x);
     }
-    a.mesh.instanceMatrix.needsUpdate = !0;
-  }, w = (a) => {
-    const h = Math.max(0, Math.min(1, a * 1.6));
-    for (const R of l.hangarLights) {
-      R.intensity = R.userData.maxIntensity * h;
-      for (const m of R.userData.glowMaterials ?? []) m.emissiveIntensity = 0.38 * h;
+    i.mesh.instanceMatrix.needsUpdate = !0;
+  }, w = (i) => {
+    const h = Math.max(0, Math.min(1, i * 1.6));
+    for (const M of l.hangarLights) {
+      M.intensity = M.userData.maxIntensity * h;
+      for (const T of M.userData.glowMaterials ?? []) T.emissiveIntensity = 0.38 * h;
     }
-  }, O = (a, h) => {
-    const R = 6 + 10 * h;
-    l.ventFanRotors.forEach((m, g) => {
-      m.rotation.y = a * R * (g % 2 === 0 ? 1 : -1) + g * 0.4;
+  }, P = (i, h) => {
+    const M = 6 + 10 * h;
+    l.ventFanRotors.forEach((T, v) => {
+      T.rotation.y = i * M * (v % 2 === 0 ? 1 : -1) + v * 0.4;
     });
-  }, C = (a, h) => {
-    const R = l.flagMesh.geometry.getAttribute("position"), m = l.flagRestPositions, g = 0.08 + 0.22 * h;
-    for (let G = 0; G < R.count; G++) {
-      const z = m[G * 3], K = m[G * 3 + 1], U = m[G * 3 + 2], b = Math.min(1, Math.abs(U) / 2.1), W = Math.sin(b * 5.2 - a * (4.5 + h * 4)) * g * Math.pow(b, 1.3);
-      R.setXYZ(G, z + W, K, U);
+  }, g = (i, h) => {
+    const M = l.flagMesh.geometry.getAttribute("position"), T = l.flagRestPositions, v = 0.08 + 0.22 * h;
+    for (let k = 0; k < M.count; k++) {
+      const V = T[k * 3], X = T[k * 3 + 1], U = T[k * 3 + 2], B = Math.min(1, Math.abs(U) / 2.1), Q = Math.sin(B * 5.2 - i * (4.5 + h * 4)) * v * Math.pow(B, 1.3);
+      M.setXYZ(k, V + Q, X, U);
     }
-    R.needsUpdate = !0, l.flagMesh.geometry.computeVertexNormals();
-  }, E = () => {
-    n.mainGunYaw.rotation.y = A.mainGunYawDeg * N, n.mainGunPitch.rotation.x = -A.mainGunPitchDeg * N, n.mainGunRecoil.position.z = 0, n.ciwsYaw.rotation.y = 0, n.ciwsPitch.rotation.x = 0, n.ciwsBarrels.rotation.z = 0, n.hq10Yaw.rotation.y = 0, n.hq10Pitch.rotation.x = 0, M(n.vlsForwardHatches, A.vlsOpen), M(n.vlsAftHatches, A.vlsOpen), y(l.hangarDoorPortPanels, A.hangarDoorOpen), y(l.hangarDoorStbdPanels, A.hangarDoorOpen), w(A.hangarDoorOpen), u.rudderPort.rotation.y = A.rudderDeg * N, u.rudderStarboard.rotation.y = A.rudderDeg * N;
-    for (const a of l.commAntennas)
-      a.rotation.x = -10 * N * A.shipSpeed;
-    C(0, A.shipSpeed);
-  }, T = new N0(A, E);
-  T.register({
+    M.needsUpdate = !0, l.flagMesh.geometry.computeVertexNormals();
+  }, I = () => {
+    r.mainGunYaw.rotation.y = c.mainGunYawDeg * N, r.mainGunPitch.rotation.x = -c.mainGunPitchDeg * N, r.mainGunRecoil.position.z = 0, r.ciwsYaw.rotation.y = 0, r.ciwsPitch.rotation.x = 0, r.ciwsBarrels.rotation.z = 0, r.hq10Yaw.rotation.y = 0, r.hq10Pitch.rotation.x = 0, m(r.vlsForwardHatches, c.vlsOpen), m(r.vlsAftHatches, c.vlsOpen), R(l.hangarDoorPortPanels, c.hangarDoorOpen), R(l.hangarDoorStbdPanels, c.hangarDoorOpen), w(c.hangarDoorOpen), A.rudderPort.rotation.y = c.rudderDeg * N, A.rudderStarboard.rotation.y = c.rudderDeg * N;
+    for (const i of l.commAntennas)
+      i.rotation.x = -10 * N * c.shipSpeed;
+    g(0, c.shipSpeed), f?.syncFromPivots();
+  }, D = new V0(c, I);
+  D.register({
     id: "showcase_all",
     label: "全舰综合程序动画展示",
     duration: 10,
     loop: !0,
-    apply: (a, h) => {
-      const R = a / 10;
-      n.mainGunYaw.rotation.y = Math.sin(R * Math.PI * 2) * 55 * N, n.mainGunPitch.rotation.x = -(12 + 22 * (0.5 - 0.5 * Math.cos(R * Math.PI * 2))) * N;
-      const m = Math.max(0, Math.sin(a * 3.14));
-      n.mainGunRecoil.position.z = -0.28 * Math.pow(m, 6), n.ciwsYaw.rotation.y = Math.sin(R * Math.PI * 4) * 75 * N, n.ciwsPitch.rotation.x = -(18 + 20 * Math.sin(R * Math.PI * 2) ** 2) * N, n.ciwsBarrels.rotation.z = a * 24, M(n.vlsForwardHatches, 1, !0, R), M(n.vlsAftHatches, 1, !0, (R + 0.3) % 1), n.hq10Yaw.rotation.y = Math.sin(R * Math.PI * 2) * 110 * N, n.hq10Pitch.rotation.x = -(15 + 35 * (0.5 + 0.5 * Math.sin(R * Math.PI * 2))) * N;
-      const g = Math.max(0, Math.sin(R * Math.PI));
-      y(l.hangarDoorPortPanels, g), y(l.hangarDoorStbdPanels, g), w(g);
-      const G = Math.max(0.2, h.shipSpeed);
-      u.propPort.rotation.z = a * 8 * G, u.propStarboard.rotation.z = -a * 8 * G, u.rudderPort.rotation.y = Math.sin(R * Math.PI * 2) * 24 * N, u.rudderStarboard.rotation.y = Math.sin(R * Math.PI * 2) * 24 * N, u.navRadar.rotation.y = a * 3.2;
-      for (const z of l.commAntennas)
-        z.rotation.x = -10 * N * G;
-      C(a, G), O(a, G);
+    apply: (i, h) => {
+      const M = i / 10;
+      r.mainGunYaw.rotation.y = Math.sin(M * Math.PI * 2) * 55 * N, r.mainGunPitch.rotation.x = -(12 + 22 * (0.5 - 0.5 * Math.cos(M * Math.PI * 2))) * N;
+      const T = Math.max(0, Math.sin(i * 3.14));
+      r.mainGunRecoil.position.z = -0.28 * Math.pow(T, 6), r.ciwsYaw.rotation.y = Math.sin(M * Math.PI * 4) * 75 * N, r.ciwsPitch.rotation.x = -(18 + 20 * Math.sin(M * Math.PI * 2) ** 2) * N, r.ciwsBarrels.rotation.z = i * 24, m(r.vlsForwardHatches, 1, !0, M), m(r.vlsAftHatches, 1, !0, (M + 0.3) % 1), r.hq10Yaw.rotation.y = Math.sin(M * Math.PI * 2) * 110 * N, r.hq10Pitch.rotation.x = -(15 + 35 * (0.5 + 0.5 * Math.sin(M * Math.PI * 2))) * N;
+      const v = Math.max(0, Math.sin(M * Math.PI));
+      R(l.hangarDoorPortPanels, v), R(l.hangarDoorStbdPanels, v), w(v);
+      const k = Math.max(0.2, h.shipSpeed);
+      A.propPort.rotation.z = i * 8 * k, A.propStarboard.rotation.z = -i * 8 * k, A.rudderPort.rotation.y = Math.sin(M * Math.PI * 2) * 24 * N, A.rudderStarboard.rotation.y = Math.sin(M * Math.PI * 2) * 24 * N, A.navRadar.rotation.y = i * 3.2;
+      for (const V of l.commAntennas)
+        V.rotation.x = -10 * N * k;
+      g(i, k), P(i, k), f?.syncFromPivots();
     }
-  }), T.register({
+  }), D.register({
     id: "main_gun_sweep",
     label: "130mm 主炮回转俯仰与后坐",
     duration: 4,
     loop: !0,
-    apply: (a) => {
-      const h = a / 4;
-      n.mainGunYaw.rotation.y = Math.sin(h * Math.PI * 2) * 95 * N, n.mainGunPitch.rotation.x = -(8 + 42 * (0.5 - 0.5 * Math.cos(h * Math.PI * 2))) * N;
-      const R = Math.max(0, Math.sin(a * Math.PI * 2));
-      n.mainGunRecoil.position.z = -0.28 * Math.pow(R, 8);
+    apply: (i) => {
+      const h = i / 4;
+      r.mainGunYaw.rotation.y = Math.sin(h * Math.PI * 2) * 95 * N, r.mainGunPitch.rotation.x = -(8 + 42 * (0.5 - 0.5 * Math.cos(h * Math.PI * 2))) * N;
+      const M = Math.max(0, Math.sin(i * Math.PI * 2));
+      r.mainGunRecoil.position.z = -0.28 * Math.pow(M, 8);
     }
-  }), T.register({
+  }), D.register({
     id: "ciws_1130_fire",
     label: "1130 近防炮扫描与11管旋转",
     duration: 3,
     loop: !0,
-    apply: (a) => {
-      const h = a / 3;
-      n.ciwsYaw.rotation.y = Math.sin(h * Math.PI * 2) * 120 * N, n.ciwsPitch.rotation.x = -(15 + 45 * (0.5 - 0.5 * Math.cos(h * Math.PI * 4))) * N, n.ciwsBarrels.rotation.z = a * 32;
+    apply: (i) => {
+      const h = i / 3;
+      r.ciwsYaw.rotation.y = Math.sin(h * Math.PI * 2) * 120 * N, r.ciwsPitch.rotation.x = -(15 + 45 * (0.5 - 0.5 * Math.cos(h * Math.PI * 4))) * N, r.ciwsBarrels.rotation.z = i * 32;
     }
-  }), T.register({
+  }), D.register({
     id: "vls_forward_ripple",
     label: "前64单元垂发交替开盖序列",
     duration: 4,
     loop: !0,
-    apply: (a) => {
-      M(n.vlsForwardHatches, 1, !0, a / 4);
+    apply: (i) => {
+      m(r.vlsForwardHatches, 1, !0, i / 4);
     }
-  }), T.register({
+  }), D.register({
     id: "vls_aft_ripple",
     label: "后48单元垂发交替开盖序列",
     duration: 4,
     loop: !0,
-    apply: (a) => {
-      M(n.vlsAftHatches, 1, !0, a / 4);
+    apply: (i) => {
+      m(r.vlsAftHatches, 1, !0, i / 4);
     }
-  }), T.register({
+  }), D.register({
     id: "hq10_sweep",
     label: "HQ-10 防空发射架追踪",
     duration: 4,
     loop: !0,
-    apply: (a) => {
-      const h = a / 4;
-      n.hq10Yaw.rotation.y = h * Math.PI * 2, n.hq10Pitch.rotation.x = -(10 + 55 * (0.5 - 0.5 * Math.cos(h * Math.PI * 2))) * N;
+    apply: (i) => {
+      const h = i / 4;
+      r.hq10Yaw.rotation.y = h * Math.PI * 2, r.hq10Pitch.rotation.x = -(10 + 55 * (0.5 - 0.5 * Math.cos(h * Math.PI * 2))) * N;
     }
-  }), T.register({
+  }), D.register({
     id: "hangar_doors",
     label: "双机库8段门分段升降收纳",
     duration: 4,
     loop: !0,
-    apply: (a) => {
-      const h = 0.5 - 0.5 * Math.cos(a / 4 * Math.PI * 2);
-      y(l.hangarDoorPortPanels, h), y(l.hangarDoorStbdPanels, h), w(h);
+    apply: (i) => {
+      const h = 0.5 - 0.5 * Math.cos(i / 4 * Math.PI * 2);
+      R(l.hangarDoorPortPanels, h), R(l.hangarDoorStbdPanels, h), w(h);
     }
-  }), T.register({
+  }), D.register({
     id: "propulsion_rudder",
     label: "双五叶桨旋转与双舵±30°摆动",
     duration: 4,
     loop: !0,
-    apply: (a, h) => {
-      const R = Math.max(0.3, h.shipSpeed);
-      u.propPort.rotation.z = a * 10 * R, u.propStarboard.rotation.z = -a * 10 * R;
-      const m = Math.sin(a / 4 * Math.PI * 2) * 30 * N;
-      u.rudderPort.rotation.y = m, u.rudderStarboard.rotation.y = m;
+    apply: (i, h) => {
+      const M = Math.max(0.3, h.shipSpeed);
+      A.propPort.rotation.z = i * 10 * M, A.propStarboard.rotation.z = -i * 10 * M;
+      const T = Math.sin(i / 4 * Math.PI * 2) * 30 * N;
+      A.rudderPort.rotation.y = T, A.rudderStarboard.rotation.y = T, f?.syncFromPivots();
     }
-  }), T.register({
+  }), D.register({
     id: "radar_flag_antennas",
     label: "雷达连续扫描 + 红旗飘动 + 天线后倾",
     duration: 4,
     loop: !0,
-    apply: (a, h) => {
-      const R = Math.max(0.25, h.shipSpeed);
-      u.navRadar.rotation.y = a * 3.5;
-      for (const m of l.commAntennas)
-        m.rotation.x = -10 * N * R;
-      C(a, R);
+    apply: (i, h) => {
+      const M = Math.max(0.25, h.shipSpeed);
+      A.navRadar.rotation.y = i * 3.5;
+      for (const T of l.commAntennas)
+        T.rotation.x = -10 * N * M;
+      g(i, M);
     }
-  }), T.register({
+  }), D.register({
     id: "vent_fans",
     label: "舯部排风扇叶轮旋转",
     duration: 4,
     loop: !0,
-    apply: (a, h) => {
-      O(a, Math.max(0.3, h.shipSpeed));
+    apply: (i, h) => {
+      P(i, Math.max(0.3, h.shipSpeed));
     }
-  }), T.register({
+  }), D.register({
     id: "explode_demo",
     label: "全舰组件爆炸拆装演示",
     duration: 4,
     loop: !0,
-    apply: (a) => {
-      const h = 0.5 - 0.5 * Math.cos(a / 4 * Math.PI * 2);
+    apply: (i) => {
+      const h = 0.5 - 0.5 * Math.cos(i / 4 * Math.PI * 2);
       t.setExplode(h);
     }
-  }), E();
-  const F = Math.atan2(3.225 - 2.713, 82.978 - 68.839), v = [0, Math.sin(F), Math.cos(F)], B = [
+  }), I();
+  const F = Math.atan2(3.225 - 2.713, 82.978 - 68.839), H = [0, Math.sin(F), Math.cos(F)], W = [
     {
       id: "prop-port",
       label: "左舷五叶螺旋桨",
@@ -1426,7 +1490,7 @@ function m1(s) {
       kind: "propeller",
       nodeName: "PROP_PORT",
       positionSceneM: [4.8, -4.347, -82.97],
-      shaftAxisScene: v,
+      shaftAxisScene: H,
       diameterM: 4.38,
       immersionM: 4.347,
       designRpm: 160
@@ -1438,42 +1502,42 @@ function m1(s) {
       kind: "propeller",
       nodeName: "PROP_STARBOARD",
       positionSceneM: [-4.8, -4.347, -82.97],
-      shaftAxisScene: v,
+      shaftAxisScene: H,
       diameterM: 4.38,
       immersionM: 4.347,
       designRpm: 160
     }
-  ], H = () => {
-    n.mainGunYaw.rotation.y = A.mainGunYawDeg * N, n.mainGunPitch.rotation.x = -A.mainGunPitchDeg * N, n.mainGunRecoil.position.z = 0, n.ciwsYaw.rotation.y = 0, n.ciwsPitch.rotation.x = 0, n.ciwsBarrels.rotation.z = 0, n.hq10Yaw.rotation.y = 0, n.hq10Pitch.rotation.x = 0, M(n.vlsForwardHatches, A.vlsOpen), M(n.vlsAftHatches, A.vlsOpen), y(l.hangarDoorPortPanels, A.hangarDoorOpen), y(l.hangarDoorStbdPanels, A.hangarDoorOpen), w(A.hangarDoorOpen);
+  ], z = () => {
+    r.mainGunYaw.rotation.y = c.mainGunYawDeg * N, r.mainGunPitch.rotation.x = -c.mainGunPitchDeg * N, r.mainGunRecoil.position.z = 0, r.ciwsYaw.rotation.y = 0, r.ciwsPitch.rotation.x = 0, r.ciwsBarrels.rotation.z = 0, r.hq10Yaw.rotation.y = 0, r.hq10Pitch.rotation.x = 0, m(r.vlsForwardHatches, c.vlsOpen), m(r.vlsAftHatches, c.vlsOpen), R(l.hangarDoorPortPanels, c.hangarDoorOpen), R(l.hangarDoorStbdPanels, c.hangarDoorOpen), w(c.hangarDoorOpen);
   };
-  let Y = 0, V = null;
-  const L = (a, h) => {
-    if (!a) {
-      V !== null && (V = null, H());
+  let q = 0, L = null;
+  const b = (i, h) => {
+    if (!i) {
+      L !== null && (L = null, z());
       return;
     }
-    if (V = a, a === "main_gun_sweep" || a === "showcase_all") {
-      const R = h % 4 / 4;
-      n.mainGunYaw.rotation.y = Math.sin(R * j) * 80 * N, n.mainGunPitch.rotation.x = -(8 + 38 * (0.5 - 0.5 * Math.cos(R * j))) * N;
-      const m = Math.max(0, Math.sin(h * Math.PI * 2));
-      n.mainGunRecoil.position.z = -0.28 * Math.pow(m, 8);
+    if (L = i, i === "main_gun_sweep" || i === "showcase_all") {
+      const M = h % 4 / 4;
+      r.mainGunYaw.rotation.y = Math.sin(M * o0) * 80 * N, r.mainGunPitch.rotation.x = -(8 + 38 * (0.5 - 0.5 * Math.cos(M * o0))) * N;
+      const T = Math.max(0, Math.sin(h * Math.PI * 2));
+      r.mainGunRecoil.position.z = -0.28 * Math.pow(T, 8);
     }
-    if (a === "ciws_1130_fire" || a === "showcase_all") {
-      const R = h % 3 / 3;
-      n.ciwsYaw.rotation.y = Math.sin(R * j) * 105 * N, n.ciwsPitch.rotation.x = -(15 + 40 * (0.5 - 0.5 * Math.cos(R * j * 2))) * N, n.ciwsBarrels.rotation.z = h * 28;
+    if (i === "ciws_1130_fire" || i === "showcase_all") {
+      const M = h % 3 / 3;
+      r.ciwsYaw.rotation.y = Math.sin(M * o0) * 105 * N, r.ciwsPitch.rotation.x = -(15 + 40 * (0.5 - 0.5 * Math.cos(M * o0 * 2))) * N, r.ciwsBarrels.rotation.z = h * 28;
     }
-    if ((a === "vls_forward_ripple" || a === "showcase_all") && M(n.vlsForwardHatches, 1, !0, h % 4 / 4), (a === "vls_aft_ripple" || a === "showcase_all") && M(n.vlsAftHatches, 1, !0, h % 4 / 4), a === "hq10_sweep" || a === "showcase_all") {
-      const R = h % 4 / 4;
-      n.hq10Yaw.rotation.y = R * j, n.hq10Pitch.rotation.x = -(10 + 50 * (0.5 - 0.5 * Math.cos(R * j))) * N;
+    if ((i === "vls_forward_ripple" || i === "showcase_all") && m(r.vlsForwardHatches, 1, !0, h % 4 / 4), (i === "vls_aft_ripple" || i === "showcase_all") && m(r.vlsAftHatches, 1, !0, h % 4 / 4), i === "hq10_sweep" || i === "showcase_all") {
+      const M = h % 4 / 4;
+      r.hq10Yaw.rotation.y = M * o0, r.hq10Pitch.rotation.x = -(10 + 50 * (0.5 - 0.5 * Math.cos(M * o0))) * N;
     }
-    if (a === "hangar_doors" || a === "showcase_all") {
-      const R = 0.5 - 0.5 * Math.cos(h % 4 / 4 * j);
-      y(l.hangarDoorPortPanels, R), y(l.hangarDoorStbdPanels, R), w(R);
+    if (i === "hangar_doors" || i === "showcase_all") {
+      const M = 0.5 - 0.5 * Math.cos(h % 4 / 4 * o0);
+      R(l.hangarDoorPortPanels, M), R(l.hangarDoorStbdPanels, M), w(M);
     }
-  }, D = v0({
-    root: o,
+  }, G = X0({
+    root: e,
     registry: t,
-    propulsionAnchors: B,
+    propulsionAnchors: W,
     channels: [
       "rudderDeg",
       "rudderPortDeg",
@@ -1487,48 +1551,48 @@ function m1(s) {
       "vlsOpen",
       "hangarDoorOpen"
     ],
-    onChannel: (a, h) => a === "rudderPortDeg" ? (u.rudderPort.rotation.y = h * N, !0) : a === "rudderStarboardDeg" ? (u.rudderStarboard.rotation.y = h * N, !0) : a === "propPortRpm" ? (u.propPort.rotation.z = h, !0) : a === "propStarboardRpm" ? (u.propStarboard.rotation.z = -h, !0) : a in A ? (A[a] = h, E(), !0) : !1,
-    onTelemetry: (a) => {
-      const h = typeof a.dtSec == "number" && Number.isFinite(a.dtSec) ? Math.max(0, a.dtSec) : 0, R = typeof a.elapsedSec == "number" && Number.isFinite(a.elapsedSec) ? a.elapsedSec : Y += h, m = a.advancing !== !1, g = typeof a.shipSpeedNorm == "number" ? Math.max(0, Math.min(1.5, a.shipSpeedNorm)) : typeof a.speedMps == "number" ? Math.max(0, Math.min(1.5, Math.abs(a.speedMps) / 14.92)) : 0, G = a.rudderPortDeg ?? a.rudderDeg, z = a.rudderStarboardDeg ?? a.rudderDeg;
-      typeof G == "number" && Number.isFinite(G) && (u.rudderPort.rotation.y = G * N), typeof z == "number" && Number.isFinite(z) && (u.rudderStarboard.rotation.y = z * N);
-      const K = a.propPortRpm ?? a.propRpm ?? (m ? g * 160 : 0), U = a.propStarboardRpm ?? a.propRpm ?? (m ? g * 160 : 0);
-      m && (u.propPort.rotation.z += K * (j / 60) * h, u.propStarboard.rotation.z -= U * (j / 60) * h);
-      const b = m ? g : 0;
-      for (const W of l.commAntennas)
-        W.rotation.x = -8 * N * Math.min(1, b);
-      a.ambientActive !== !1 && (u.navRadar.rotation.y = R * 3.2, C(R, 0.25 + b * 0.85), O(R, 0.25 + b * 0.75)), a.weaponShowcaseId !== void 0 && L(a.weaponShowcaseId, a.weaponShowcaseTimeSec ?? R);
+    onChannel: (i, h) => i === "rudderPortDeg" ? (A.rudderPort.rotation.y = h * N, f?.syncFromPivots(), !0) : i === "rudderStarboardDeg" ? (A.rudderStarboard.rotation.y = h * N, f?.syncFromPivots(), !0) : i === "propPortRpm" ? (A.propPort.rotation.z = h, f?.syncFromPivots(), !0) : i === "propStarboardRpm" ? (A.propStarboard.rotation.z = -h, f?.syncFromPivots(), !0) : i in c ? (c[i] = h, I(), !0) : !1,
+    onTelemetry: (i) => {
+      const h = typeof i.dtSec == "number" && Number.isFinite(i.dtSec) ? Math.max(0, i.dtSec) : 0, M = typeof i.elapsedSec == "number" && Number.isFinite(i.elapsedSec) ? i.elapsedSec : q += h, T = i.advancing !== !1, v = typeof i.shipSpeedNorm == "number" ? Math.max(0, Math.min(1.5, i.shipSpeedNorm)) : typeof i.speedMps == "number" ? Math.max(0, Math.min(1.5, Math.abs(i.speedMps) / 14.92)) : 0, k = i.rudderPortDeg ?? i.rudderDeg, V = i.rudderStarboardDeg ?? i.rudderDeg;
+      typeof k == "number" && Number.isFinite(k) && (A.rudderPort.rotation.y = k * N), typeof V == "number" && Number.isFinite(V) && (A.rudderStarboard.rotation.y = V * N);
+      const X = i.propPortRpm ?? i.propRpm ?? (T ? v * 160 : 0), U = i.propStarboardRpm ?? i.propRpm ?? (T ? v * 160 : 0);
+      T && (A.propPort.rotation.z += X * (o0 / 60) * h, A.propStarboard.rotation.z -= U * (o0 / 60) * h);
+      const B = T ? v : 0;
+      for (const Q of l.commAntennas)
+        Q.rotation.x = -8 * N * Math.min(1, B);
+      i.ambientActive !== !1 && (A.navRadar.rotation.y = M * 3.2, g(M, 0.25 + B * 0.85), P(M, 0.25 + B * 0.75)), i.weaponShowcaseId !== void 0 && b(i.weaponShowcaseId, i.weaponShowcaseTimeSec ?? M), f?.syncFromPivots();
     }
   });
-  s?.qualityTier && D.setQualityTier(s.qualityTier);
-  const I = {
+  n?.qualityTier && G.setQualityTier(n.qualityTier);
+  const C = {
     metadata: {
       shipId: "type055",
       title: "055型南昌舰 (101)",
-      loaM: $0,
-      beamM: Z0,
+      loaM: i1,
+      beamM: c1,
       dwlOffsetM: 0,
       originNote: "+Z Bow, +Y Up, +X Port, DWL Y=0"
     },
-    root: o,
+    root: e,
     registry: t,
-    animator: T,
-    rig: D,
-    propulsionAnchors: B,
+    animator: D,
+    rig: G,
+    propulsionAnchors: W,
     controls: S,
-    controlValues: A,
-    setControl: (a, h) => {
-      A[a] = h, T.currentId() || E();
+    controlValues: c,
+    setControl: (i, h) => {
+      c[i] = h, D.currentId() || I();
     },
-    setExplode: (a) => {
-      t.setExplode(a);
+    setExplode: (i) => {
+      t.setExplode(i);
     },
-    exportGLB: () => L0(I),
+    exportGLB: () => q0(C),
     dispose: () => {
-      i.dispose(), k0(o);
+      a.dispose(), K0(e);
     }
   };
-  return I;
+  return C;
 }
 export {
-  m1 as createPureType055Ship
+  v1 as createPureType055Ship
 };

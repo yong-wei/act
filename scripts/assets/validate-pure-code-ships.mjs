@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Validates the vendored pure-code 7-ship runtime package under
- * `src/resources/simulations/pure-code-ships/v2.1.0/`.
+ * `src/resources/simulations/pure-code-ships/v2.3.0/`.
  *
  * Replaces legacy GLB/meshopt/KTX2 asset validation as the `models:validate` gate.
  */
@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const RELEASE_DIR = path.join(ROOT, 'src/resources/simulations/pure-code-ships/v2.1.0');
+const RELEASE_DIR = path.join(ROOT, 'src/resources/simulations/pure-code-ships/v2.3.0');
 const EXPECTED_SHIP_IDS = [
   'type055',
   'adora-magic-city',

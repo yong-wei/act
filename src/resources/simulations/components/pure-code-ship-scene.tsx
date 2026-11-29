@@ -6,12 +6,18 @@ import * as THREE from 'three';
 
 import type { SimulationModelId } from '@/lib/browser-delivery/types';
 import { createPureCodeMarinePropulsors } from '../model-packages/marine-propulsors';
-import { loadPureCodeShip, type PureCodeShipAssembly, type PureShipTelemetryPatch } from '../pure-code-ships/loader';
+import {
+  loadPureCodeShip,
+  setTeachingInternalsVisible,
+  type PureCodeShipAssembly,
+  type PureShipTelemetryPatch,
+} from '../pure-code-ships/loader';
 import {
   ACTUATOR_NAME_RE,
   SHELL_NAME_RE,
   classifyShipMeshRenderPolicy,
   isNodeShellCandidate,
+  isTeachingInternalNode,
   type ShipMeshRenderPolicy,
 } from '../pure-code-ships/ship-mesh-policy';
 import { useOptionalTeachingAnnotations } from '../scene/annotations';
@@ -33,6 +39,8 @@ export interface PureCodeShipSceneProps {
   markVisualReady?: boolean;
   /** 船壳半剖透视开关（突出内部液舱与水下执行器）。 */
   hullXRay?: boolean;
+  /** 允许在支持船壳透视的仿真场景构建教学内部结构；默认关闭且仅在透视开启时显示。 */
+  allowTeachingInternals?: boolean;
   /** 当前步骤/运镜重点强调的关键部件标识（如 'stabilizers' | 'thrusters' | 'thruster-2' | 'derrick' | 'pods'）。 */
   focusHighlightKey?: string | null;
   onAssemblyReady?: (assembly: PureCodeShipAssembly | null) => void;
@@ -62,11 +70,14 @@ export function PureCodeShipScene({
   resetToken = 0,
   markVisualReady = false,
   hullXRay = false,
+  allowTeachingInternals = false,
   focusHighlightKey = null,
   onAssemblyReady,
 }: PureCodeShipSceneProps) {
   const annotations = useOptionalTeachingAnnotations();
   const effectiveXRay = hullXRay || Boolean(annotations?.hullXRay);
+  const effectiveXRayRef = useRef(effectiveXRay);
+  effectiveXRayRef.current = effectiveXRay;
   const savedMatStateRef = useRef(
     new WeakMap<THREE.Material, SavedMaterialVisualState>(),
   );
@@ -91,7 +102,10 @@ export function PureCodeShipScene({
     lastAttainedRef.current = 0;
     showcaseRef.current = null;
 
-    void loadPureCodeShip(logicalId, { qualityTier: tierRef.current })
+    void loadPureCodeShip(logicalId, {
+      qualityTier: tierRef.current,
+      includeTeachingInternals: allowTeachingInternals,
+    })
       .then((loaded) => {
         if (cancelled) {
           loaded.dispose();
@@ -100,10 +114,11 @@ export function PureCodeShipScene({
         loaded.root.traverse((obj) => {
           const mesh = obj as THREE.Mesh;
           if (obj instanceof THREE.Mesh || mesh.isMesh === true) {
+            const isInternal = isTeachingInternalNode(mesh);
             const policy = classifyShipMeshRenderPolicy(mesh);
             obj.userData.__baseCastShadow = policy.castShadow;
             mesh.castShadow = policy.castShadow;
-            mesh.receiveShadow = true;
+            mesh.receiveShadow = !isInternal;
             const isBatchedStatic = /^Batched(?:Static|Shell)\./.test(mesh.name || '');
             if (isBatchedStatic && mesh.geometry && !mesh.geometry.boundingSphere) {
               mesh.geometry.computeBoundingSphere();
@@ -122,6 +137,7 @@ export function PureCodeShipScene({
           }
         });
         loaded.rig.setQualityTier(tierRef.current);
+        setTeachingInternalsVisible(loaded, effectiveXRayRef.current);
         mounted = loaded;
         setAssembly(loaded);
       })
@@ -138,7 +154,7 @@ export function PureCodeShipScene({
         mounted = null;
       }
     };
-  }, [logicalId]);
+  }, [logicalId, allowTeachingInternals]);
 
   useEffect(() => {
     assembly?.rig.setQualityTier(tier);
@@ -146,6 +162,7 @@ export function PureCodeShipScene({
 
   useEffect(() => {
     if (!assembly) return;
+    setTeachingInternalsVisible(assembly, effectiveXRay);
     const saved = savedMatStateRef.current;
     const touched = new Set<THREE.Material>();
     assembly.root.traverse((obj) => {
@@ -176,6 +193,7 @@ export function PureCodeShipScene({
       }
     });
     return () => {
+      setTeachingInternalsVisible(assembly, false);
       for (const mat of touched) {
         const orig = saved.get(mat);
         if (!orig) continue;

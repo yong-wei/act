@@ -73,7 +73,7 @@ test('first screen loads pure-code Type 055 with zero GLB and scene webp request
   await waitForQaReady(page, 0);
 
   const shipUrl = await page.evaluate(() => window.__type055Qa?.shipUrl ?? null);
-  expect(shipUrl).toBe('pure-code://type055@v2.1.0?tier=high');
+  expect(shipUrl).toBe('pure-code://type055@v2.3.0?tier=high');
   expect(ledger.glbUrls).toEqual([]);
   expect(ledger.sceneWebpUrls).toEqual([]);
   await expect(page.locator('canvas')).toHaveCount(1);
@@ -167,7 +167,7 @@ test('destroyer default path renders pure-code Type 055 with zero GLBs', async (
   await page.waitForFunction(() => window.__destroyerModelVisual?.boxInView === true, undefined, { timeout: 30_000 });
 
   const visual = await page.evaluate(() => window.__destroyerModelVisual);
-  expect(visual?.url).toBe('pure-code://type055@v2.1.0');
+  expect(visual?.url).toBe('pure-code://type055@v2.3.0');
   expect(visual?.boxInView).toBe(true);
   expect(visual?.skinnedIntact).toBe(true);
   expect(ledger.glbUrls).toEqual([]);

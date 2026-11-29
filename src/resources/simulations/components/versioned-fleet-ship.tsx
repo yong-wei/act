@@ -40,6 +40,7 @@ export function VersionedFleetShip({
   sceneLengthMeters,
   resetToken = 0,
   hullXRay = false,
+  allowTeachingInternals = false,
   focusHighlightKey = null,
   onMountedUrl,
 }: {
@@ -55,6 +56,7 @@ export function VersionedFleetShip({
   sceneLengthMeters: number;
   resetToken?: number;
   hullXRay?: boolean;
+  allowTeachingInternals?: boolean;
   focusHighlightKey?: string | null;
   legacyYawOffsetRad?: number;
   fallbackDraftMeters?: number;
@@ -68,7 +70,7 @@ export function VersionedFleetShip({
   const manifest = getPureCodeShipManifest(logicalId);
   const scale = sceneLengthMeters / (manifest.metadata.loaM || sceneLengthMeters);
   const designSpeedMps = FLEET_ACTIVE_PACKAGES[logicalId]?.telemetryScale?.designSpeedMps ?? 15;
-  const modelUrl = `pure-code://${pureShipId}@v2.1.0`;
+  const modelUrl = `pure-code://${pureShipId}@v2.3.0`;
 
   const handleAssemblyReady = useCallback(
     (assembly: PureCodeShipAssembly | null) => {
@@ -102,6 +104,7 @@ export function VersionedFleetShip({
         designSpeedMps={designSpeedMps}
         resetToken={resetToken}
         hullXRay={hullXRay}
+        allowTeachingInternals={allowTeachingInternals}
         focusHighlightKey={focusHighlightKey}
         markVisualReady
         onAssemblyReady={handleAssemblyReady}

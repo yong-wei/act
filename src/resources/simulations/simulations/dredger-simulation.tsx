@@ -93,6 +93,7 @@ function DredgerModel(props: {
       sceneLengthMeters={120}
       resetToken={props.resetToken}
       hullXRay={props.hullXRay}
+      allowTeachingInternals
       focusHighlightKey={props.focusHighlightKey}
       onMountedUrl={() => props.onModelReady?.()}
       legacyYawOffsetRad={0}

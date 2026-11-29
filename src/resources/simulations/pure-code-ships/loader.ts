@@ -1,24 +1,28 @@
 import type { SimulationModelId } from '@/lib/browser-delivery/types';
 import type {
+  ComponentEntry,
   PureCodeShipAssembly,
   PureCodeShipMetadata,
   PureShipBuildOptions,
   PureShipPropulsionAnchor,
   PureShipQualityTier,
   PureShipTelemetryPatch,
-} from './v2.1.0/runtime/index';
+} from './v2.3.0/runtime/index';
 import { optimizeMscTessaCargoShell } from './container-cargo-shell';
 import { batchStaticPureCodeShipMeshes } from './static-mesh-batcher';
 
-import adoraManifest from './v2.1.0/manifests/adora-magic-city.json';
-import hysy981Manifest from './v2.1.0/manifests/hysy981-blender.json';
-import lngManifest from './v2.1.0/manifests/lng-changheng.json';
-import mscTessaManifest from './v2.1.0/manifests/msc-tessa.json';
-import tianjingManifest from './v2.1.0/manifests/tianjing.json';
-import type055Manifest from './v2.1.0/manifests/type055.json';
-import xuelong2Manifest from './v2.1.0/manifests/xue-long-2.json';
+import adoraManifest from './v2.3.0/manifests/adora-magic-city.json';
+import hysy981Manifest from './v2.3.0/manifests/hysy981-blender.json';
+import lngManifest from './v2.3.0/manifests/lng-changheng.json';
+import mscTessaManifest from './v2.3.0/manifests/msc-tessa.json';
+import tianjingManifest from './v2.3.0/manifests/tianjing.json';
+import type055Manifest from './v2.3.0/manifests/type055.json';
+import xuelong2Manifest from './v2.3.0/manifests/xue-long-2.json';
+
+export const PURE_CODE_SHIPS_VERSION = 'v2.3.0' as const;
 
 export type {
+  ComponentEntry,
   PureCodeShipAssembly,
   PureCodeShipMetadata,
   PureShipBuildOptions,
@@ -92,19 +96,19 @@ export async function preloadPureCodeShipModule(logicalId: SimulationModelId): P
   const shipId = resolvePureCodeShipId(logicalId);
   switch (shipId) {
     case 'type055':
-      return import('./v2.1.0/runtime/type055.mjs');
+      return import('./v2.3.0/runtime/type055.mjs');
     case 'adora-magic-city':
-      return import('./v2.1.0/runtime/adora-magic-city.mjs');
+      return import('./v2.3.0/runtime/adora-magic-city.mjs');
     case 'xue-long-2':
-      return import('./v2.1.0/runtime/xue-long-2.mjs');
+      return import('./v2.3.0/runtime/xue-long-2.mjs');
     case 'lng-changheng':
-      return import('./v2.1.0/runtime/lng-changheng.mjs');
+      return import('./v2.3.0/runtime/lng-changheng.mjs');
     case 'msc-tessa':
-      return import('./v2.1.0/runtime/msc-tessa.mjs');
+      return import('./v2.3.0/runtime/msc-tessa.mjs');
     case 'tianjing':
-      return import('./v2.1.0/runtime/tianjing.mjs');
+      return import('./v2.3.0/runtime/tianjing.mjs');
     case 'hysy981-blender':
-      return import('./v2.1.0/runtime/hysy981-blender.mjs');
+      return import('./v2.3.0/runtime/hysy981-blender.mjs');
   }
 }
 
@@ -116,28 +120,44 @@ export async function loadPureCodeShip(
   let assembly: PureCodeShipAssembly;
   switch (shipId) {
     case 'type055':
-      assembly = (await import('./v2.1.0/runtime/type055.mjs')).createPureType055Ship(opts);
+      assembly = (await import('./v2.3.0/runtime/type055.mjs')).createPureType055Ship(opts);
       break;
     case 'adora-magic-city':
-      assembly = (await import('./v2.1.0/runtime/adora-magic-city.mjs')).createPureAdoraShip(opts);
+      assembly = (await import('./v2.3.0/runtime/adora-magic-city.mjs')).createPureAdoraShip(opts);
       break;
     case 'xue-long-2':
-      assembly = (await import('./v2.1.0/runtime/xue-long-2.mjs')).createPureXuelong2Ship(opts);
+      assembly = (await import('./v2.3.0/runtime/xue-long-2.mjs')).createPureXuelong2Ship(opts);
       break;
     case 'lng-changheng':
-      assembly = (await import('./v2.1.0/runtime/lng-changheng.mjs')).createPureLngShip(opts);
+      assembly = (await import('./v2.3.0/runtime/lng-changheng.mjs')).createPureLngShip(opts);
       break;
     case 'msc-tessa':
-      assembly = (await import('./v2.1.0/runtime/msc-tessa.mjs')).createPureMscTessaShip(opts);
+      assembly = (await import('./v2.3.0/runtime/msc-tessa.mjs')).createPureMscTessaShip(opts);
       optimizeMscTessaCargoShell(assembly);
       break;
     case 'tianjing':
-      assembly = (await import('./v2.1.0/runtime/tianjing.mjs')).createPureTianjingShip(opts);
+      assembly = (await import('./v2.3.0/runtime/tianjing.mjs')).createPureTianjingShip(opts);
       break;
     case 'hysy981-blender':
-      assembly = (await import('./v2.1.0/runtime/hysy981-blender.mjs')).createPureHysy981Ship(opts);
+      assembly = (await import('./v2.3.0/runtime/hysy981-blender.mjs')).createPureHysy981Ship(opts);
       break;
   }
   batchStaticPureCodeShipMeshes(assembly);
   return assembly;
+}
+
+/**
+ * 同步切换教学内部结构（`usageTag === 'teaching-internal'`）显隐，确保正常仿真关闭时不产生额外 GPU 绘制开销。
+ */
+export function setTeachingInternalsVisible(
+  assembly: PureCodeShipAssembly,
+  visible: boolean,
+): number {
+  let count = 0;
+  for (const entry of assembly.registry.list()) {
+    if (entry.usageTag !== 'teaching-internal') continue;
+    assembly.registry.setVisible(entry.id, visible);
+    count += 1;
+  }
+  return count;
 }

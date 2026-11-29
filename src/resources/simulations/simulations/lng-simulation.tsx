@@ -160,6 +160,7 @@ function LNGShipModel(props: {
       sceneLengthMeters={299}
       resetToken={props.resetToken}
       hullXRay={props.hullXRay}
+      allowTeachingInternals
       focusHighlightKey={props.focusHighlightKey}
       onMountedUrl={() => props.onModelReady?.()}
       legacyYawOffsetRad={-Math.PI / 2}
