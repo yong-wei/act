@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import {
   AlertTriangle,
@@ -506,8 +506,16 @@ function SplitVisualExplainLayout({
 }) {
   const labMod = step.modules.find((mod) => mod.kind === 'compute.panel');
   const formulaData = extractFormulaLines(step);
-  const mediaMod = step.modules.find((mod) => Boolean(mod.payload?.diagramRef || mod.payload?.diagramSpec || mod.payload?.imageSrc || mod.payload?.src));
-  const explainMod = step.modules.find((mod) => mod !== labMod && mod !== mediaMod) ?? step.modules[0];
+  const mediaMods = step.modules.filter((mod) =>
+    Boolean(mod.payload?.diagramRef || mod.payload?.diagramSpec || mod.payload?.imageSrc || mod.payload?.src),
+  );
+  const explainMod = step.modules.find((mod) => mod !== labMod && !mediaMods.includes(mod)) ?? step.modules[0];
+  const [activeMediaIdx, setActiveMediaIdx] = useState(0);
+  useEffect(() => {
+    setActiveMediaIdx(0);
+  }, [step.id]);
+  const clampedMediaIdx = mediaMods.length > 0 ? Math.min(activeMediaIdx, mediaMods.length - 1) : 0;
+  const mediaMod = mediaMods[clampedMediaIdx];
   const points = extractBullets(explainMod);
   const summaryText = asString(explainMod?.payload?.summary ?? explainMod?.payload?.text);
 
@@ -523,6 +531,45 @@ function SplitVisualExplainLayout({
   const isMultiBeat = beatState.totalBeats > 1;
   const activePointIdx = points.length > 0 ? Math.min(beatState.beatIndex, points.length - 1) : -1;
   const focusVisualDirectly = Boolean(labMod) && isMultiBeat && beatState.beatIndex >= points.length;
+
+  const renderMediaTabBar = () =>
+    mediaMods.length > 1 ? (
+      <div
+        role="tablist"
+        aria-label="切换本幕图示"
+        data-testid="split-visual-media-tabs"
+        className="mb-2 flex shrink-0 flex-wrap items-center gap-1.5"
+      >
+        {mediaMods.map((mod, idx) => {
+          const active = idx === clampedMediaIdx;
+          return (
+            <button
+              key={mod.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveMediaIdx(idx)}
+              className="rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+              style={
+                active
+                  ? {
+                      borderColor: 'var(--stage-accent)',
+                      backgroundColor: 'color-mix(in srgb, var(--stage-accent) 16%, transparent)',
+                      color: 'var(--stage-accent)',
+                      fontWeight: 700,
+                    }
+                  : {
+                      borderColor: 'var(--stage-surface-border)',
+                      color: 'var(--stage-muted)',
+                    }
+              }
+            >
+              {mod.title ?? `图示 ${idx + 1}`}
+            </button>
+          );
+        })}
+      </div>
+    ) : null;
 
   return (
     <div className="grid h-full grid-cols-12 gap-6 p-7">
@@ -554,16 +601,31 @@ function SplitVisualExplainLayout({
             activeLineId={beatState.formulaActiveLineId}
           />
         ) : diagramRef || diagramSpec || nativeDiagramId ? (
-          <div className="flex h-full w-full items-center justify-center p-3">
-            <NativeStageDiagram diagramId={nativeDiagramId} diagramRef={diagramRef} spec={diagramSpec} beatIndex={beatState.beatIndex} />
+          <div className="flex h-full w-full flex-col p-3">
+            {renderMediaTabBar()}
+            <div className="min-h-0 flex-1 w-full overflow-x-hidden overflow-y-auto pr-1">
+              <div className="flex min-h-full w-full items-center justify-center">
+                <NativeStageDiagram
+                  key={mediaMod?.id ?? diagramRef ?? nativeDiagramId ?? 'diagram'}
+                  diagramId={nativeDiagramId}
+                  diagramRef={diagramRef}
+                  spec={diagramSpec}
+                  beatIndex={beatState.beatIndex}
+                />
+              </div>
+            </div>
           </div>
         ) : mediaMod ? (
-          <div className="flex h-full flex-col items-center justify-center p-5">
-            <img
-              src={resolveAssetUrl(mediaBaseUrl, mediaAsset) ?? ''}
-              alt={mediaMod.title ?? step.title}
-              className="max-h-full max-w-full rounded-xl object-contain"
-            />
+          <div className="flex h-full w-full flex-col p-3">
+            {renderMediaTabBar()}
+            <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-2">
+              <img
+                key={mediaMod.id}
+                src={resolveAssetUrl(mediaBaseUrl, mediaAsset) ?? ''}
+                alt={mediaMod.title ?? step.title}
+                className="max-h-full max-w-full rounded-xl object-contain"
+              />
+            </div>
           </div>
         ) : (
           <div className="flex h-full flex-col justify-center gap-4 p-8">

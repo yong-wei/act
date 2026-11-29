@@ -1337,12 +1337,14 @@ function WasmPlotPanelCard({
       return list;
     }
     const step = (panel.xRange[1] - panel.xRange[0]) / 4;
-    return [0, 1, 2, 3, 4].map((i) => Number((panel.xRange[0] + i * step).toFixed(2)));
+    const decimals = step > 0 && step < 0.05 ? 4 : step < 0.2 ? 3 : 2;
+    return [0, 1, 2, 3, 4].map((i) => Number((panel.xRange[0] + i * step).toFixed(decimals)));
   }, [panel.xLog, panel.xRange]);
 
   const yTicks = useMemo(() => {
     const step = (panel.yRange[1] - panel.yRange[0]) / 4;
-    return [0, 1, 2, 3, 4].map((i) => Number((panel.yRange[0] + i * step).toFixed(2)));
+    const decimals = step > 0 && step < 0.05 ? 4 : step < 0.2 ? 3 : 2;
+    return [0, 1, 2, 3, 4].map((i) => Number((panel.yRange[0] + i * step).toFixed(decimals)));
   }, [panel.yRange]);
 
   const anchors: DiagramMathAnchor[] = [
@@ -1376,10 +1378,10 @@ function WasmPlotPanelCard({
           </clipPath>
         </defs>
 
-        {xTicks.map((xt) => {
+        {xTicks.map((xt, idx) => {
           const gx = mapX(xt);
           return (
-            <g key={`xt-${xt}`}>
+            <g key={`xt-${idx}-${xt}`}>
               <line x1={gx} y1={margin.top} x2={gx} y2={margin.top + plotH} stroke={pal.gridLine} strokeWidth="1" />
               <text x={gx} y={margin.top + plotH + 16} textAnchor="middle" fontSize="11" fill={pal.inkMuted}>
                 {xt}
@@ -1387,10 +1389,10 @@ function WasmPlotPanelCard({
             </g>
           );
         })}
-        {yTicks.map((yt) => {
+        {yTicks.map((yt, idx) => {
           const gy = mapY(yt);
           return (
-            <g key={`yt-${yt}`}>
+            <g key={`yt-${idx}-${yt}`}>
               <line x1={margin.left} y1={gy} x2={margin.left + plotW} y2={gy} stroke={pal.gridLine} strokeWidth="1" />
               <text x={margin.left - 8} y={gy + 4} textAnchor="end" fontSize="11" fill={pal.inkMuted}>
                 {yt}

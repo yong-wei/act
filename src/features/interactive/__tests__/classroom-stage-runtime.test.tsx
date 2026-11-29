@@ -356,4 +356,109 @@ describe('Classroom 2.0 stage viewport, theme tokens, motion beats, layouts & co
       expect(svgHtml).toContain(`data-native-diagram="${expectedId}"`);
     }
   });
+
+  it('renders switchable multi-figure tabs in split-visual-explain without dropping right-hand cardSet content', () => {
+    const multiFigureStep: InteractiveRuntimeStepManifest = {
+      ...makeStep('split-visual-explain', { id: 'step-multi-fig' }),
+      modules: [
+        {
+          id: 'fig-1',
+          region: 'split-visual',
+          kind: 'content.figure',
+          title: '主对比图一',
+          mustBeVisible: true,
+          payload: { diagramRef: '4-6-hybrid-search-convergence' },
+        },
+        {
+          id: 'fig-2',
+          region: 'split-visual',
+          kind: 'content.figure',
+          title: '延伸验证图二',
+          mustBeVisible: true,
+          payload: { diagramRef: '4-6-combo-control-effects' },
+        },
+        {
+          id: 'explain-cards',
+          region: 'split-explain',
+          kind: 'content.cardSet',
+          title: '核心要点',
+          mustBeVisible: true,
+          payload: {
+            summary: '多图切换右侧要点摘要',
+            items: [{ id: 'k1', title: '要点一', text: '保证全部挂载图示可切换浏览' }],
+          },
+        },
+      ],
+    };
+
+    const multiManifest = {
+      contractVersion: 2,
+      lessonId: '4-6',
+      courseTitle: '场景迁移、结构边界与统一编码搜索',
+      courseRouteSegment: 'unit-4-6-fixed-structure-boundary-structural-encoding',
+      previewMode: {},
+      mediaPolicy: {},
+      telemetryStrategy: '',
+      teacherInsightStrategy: '',
+      requiredStepFields: [],
+      stepOrder: ['step-multi-fig'],
+      steps: [multiFigureStep],
+    } satisfies InteractiveRuntimeManifest;
+
+    const html = renderToStaticMarkup(
+      <ClassroomMotionRoot>
+        <ClassroomStageRenderer
+          manifest={multiManifest}
+          step={multiFigureStep}
+          stepIndex={0}
+          totalSteps={1}
+          beatIndex={0}
+          mediaBaseUrl=""
+          role="student"
+          isActivityReleased={false}
+          isAnswerRevealed={false}
+        />
+      </ClassroomMotionRoot>,
+    );
+
+    expect(html).toContain('data-testid="split-visual-media-tabs"');
+    expect(html).toContain('role="tab"');
+    expect(html).toContain('主对比图一');
+    expect(html).toContain('延伸验证图二');
+    expect(html).toContain('aria-selected="true"');
+    expect(html).toContain('aria-selected="false"');
+    expect(html).toContain('多图切换右侧要点摘要');
+    expect(html).toContain('保证全部挂载图示可切换浏览');
+
+    const fourTab47Step: InteractiveRuntimeStepManifest = {
+      ...makeStep('split-visual-explain', { id: 'step-03' }),
+      modules: [
+        { id: 'step-03-svg', region: 'split-visual', kind: 'content.figure', title: '三段因果链可化简框图', mustBeVisible: true, payload: { diagramRef: '4-7-segmented-identification-block' } },
+        { id: 'step-03-gr', region: 'split-visual', kind: 'content.figure', title: '舵机惯性 Tr=1.10 s 辨识', mustBeVisible: true, payload: { diagramRef: '4-7-rudder-actuator-step-id' } },
+        { id: 'step-03-gh', region: 'split-visual', kind: 'content.figure', title: '船体惯性 Th=42.0 s 辨识', mustBeVisible: true, payload: { diagramRef: '4-7-hull-yaw-step-id' } },
+        { id: 'step-03-gd', region: 'split-visual', kind: 'content.figure', title: '扰动入口 Gd(s) 边界对比', mustBeVisible: true, payload: { diagramRef: '4-7-disturbance-step-id' } },
+        { id: 'step-03-cards', region: 'split-explain', kind: 'content.cardSet', title: '分段辨识结构', mustBeVisible: true, payload: { summary: '4-7 分段因果链摘要', items: [{ id: 'i1', title: '三步定参', text: 'Tr=1.10, Th=42.0, Kh=0.0700' }] } },
+      ],
+    };
+    const fourTabHtml = renderToStaticMarkup(
+      <ClassroomMotionRoot>
+        <ClassroomStageRenderer
+          manifest={{ ...multiManifest, lessonId: '4-7', courseRouteSegment: 'unit-4-7-destroyer-hifi-design-closure', stepOrder: ['step-03'], steps: [fourTab47Step] }}
+          step={fourTab47Step}
+          stepIndex={0}
+          totalSteps={1}
+          beatIndex={0}
+          mediaBaseUrl=""
+          role="student"
+          isActivityReleased={false}
+          isAnswerRevealed={false}
+        />
+      </ClassroomMotionRoot>,
+    );
+    expect(fourTabHtml).toContain('三段因果链可化简框图');
+    expect(fourTabHtml).toContain('舵机惯性 Tr=1.10 s 辨识');
+    expect(fourTabHtml).toContain('船体惯性 Th=42.0 s 辨识');
+    expect(fourTabHtml).toContain('扰动入口 Gd(s) 边界对比');
+    expect(fourTabHtml).toContain('4-7 分段因果链摘要');
+  });
 });
