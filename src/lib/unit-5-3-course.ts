@@ -23,6 +23,7 @@ export type UNIT_5_3PageType =
   | 'quiz_group'
   | 'activity_card_set'
   | 'single_choice'
+  | 'parameter_slider'
   | 'drag_match';
 
 export interface UNIT_5_3PageRegionContract {
@@ -137,6 +138,7 @@ function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_
     interactionKind === 'quiz_group' ||
     interactionKind === 'activity_card_set' ||
     interactionKind === 'single_choice' ||
+    interactionKind === 'parameter_slider' ||
     interactionKind === 'drag_match'
   ) {
     return interactionKind;
@@ -148,16 +150,16 @@ const STEP_SOURCE = [
   ['step-01', 'B', '复杂自主系统链路中的控制位置', '建立复杂自主系统中的控制位置与责任链问题。', 'none'],
   ['step-02', 'O', '本次课程目标', '只呈现本次课程能力目标。', 'none'],
   ['step-03', 'P1', '前置基础快测', '本页考察闭环误差、反馈质量和执行器限幅三类基础知识，只诊断闭环误差、反馈质量和执行约束基础。', 'quiz_group'],
-  ['step-04', 'P2', 'MASS 协同链路与责任流', '建立感知到监督的基本信息流。', 'drag_match'],
-  ['step-05', 'P2', '单回路控制在自主系统链路中的位置', '固定控制层在自主系统链路中的输入、输出和责任边界。', 'activity_card_set'],
-  ['step-06', 'P2', '上游信息质量与反馈可信度', '用表格和两张固定日志图判断反馈状态是否可信。', 'activity_card_set'],
+  ['step-04', 'P2', 'MASS 协同链路与责任流', '建立感知到监督的基本信息流。', 'none'],
+  ['step-05', 'P2', '单回路控制在自主系统链路中的位置', '固定控制层在自主系统链路中的输入、输出和责任边界。', 'quiz_group'],
+  ['step-06', 'P2', '上游信息质量与反馈可信度', '结合滤波幅相曲线与延迟传导图谱判断反馈状态是否可信。', 'quiz_group'],
   ['step-07', 'P2', '规划参考可实现性', '规划层面对任务空间，控制层拿到的是参考航迹、航向或速度剖面；本页把几何路径、航向参考、控制输出和实际舵角连成证据链。', 'single_choice'],
-  ['step-08', 'P2', '执行约束与可实现反馈', '说明执行约束会改变真实运动并反馈给规划与控制。', 'activity_card_set'],
-  ['step-09', 'P2', '链路责任诊断顺序', '建立从信息到监督的链路诊断顺序。', 'activity_card_set'],
-  ['step-10', 'P2', '自主避碰中的偏差传播场景', '一艘自主水面船在狭窄航道保持计划航线，并遇到横穿目标船，需要完成安全避让；本页把避碰偏差分解为信息、参考、控制和执行证据。', 'activity_card_set'],
-  ['step-11', 'P2', '避碰转弯半径与舵角可行域分析', '通过单情形互动面板判断规划半径、舵角上限和安全约束之间的联动。', 'activity_card_set'],
+  ['step-08', 'P2', '执行约束与可实现反馈', '说明执行约束会改变真实运动并反馈给规划与控制。', 'quiz_group'],
+  ['step-09', 'P2', '链路责任诊断顺序', '建立从信息到监督的链路诊断顺序。', 'single_choice'],
+  ['step-10', 'P2', '自主避碰中的偏差传播场景', '一艘自主水面船在狭窄航道保持计划航线，并遇到横穿目标船，需要完成安全避让；本页把避碰偏差分解为信息、参考、控制和执行证据。', 'quiz_group'],
+  ['step-11', 'P2', '避碰转弯半径与舵角可行域分析', '通过二阶极点区域与阶跃响应边界验算台比较动态节拍，并区分线性极点筛选与避碰物理约束边界。', 'parameter_slider'],
   ['step-12', 'P2', 'MASS 自动化等级与责任边界', '自动化等级描述运行形态和责任主体差异，但技术诊断仍需回到链路证据；本页区分自动化等级、责任主体和技术链路证据。', 'single_choice'],
-  ['step-13', 'P2', '链路阅读的最小方法', '用五问路径阅读新的复杂自主系统日志。', 'drag_match'],
+  ['step-13', 'P2', '链路阅读的最小方法', '用五问路径阅读新的复杂自主系统日志。', 'single_choice'],
   ['step-14', 'P3', '后测：链路诊断与可行性判断', '检查链路诊断、可实现性判断和责任边界意识。', 'quiz_group'],
   ['step-15', 'S', '总结：MASS 链路责任边界', '收束 MASS 链路责任边界，并展示个人与班级表现统计。', 'none'],
 ] as const;
@@ -182,6 +184,7 @@ function normalizeUNIT_5_3InteractionKind(kind: string): InteractiveInteractionK
     kind === 'quiz_group' ||
     kind === 'activity_card_set' ||
     kind === 'single_choice' ||
+    kind === 'parameter_slider' ||
     kind === 'drag_match'
   ) {
     return kind;

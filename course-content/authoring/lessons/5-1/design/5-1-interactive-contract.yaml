@@ -49,87 +49,36 @@
           "id": "step-01-hero-svg",
           "region": "stage",
           "kind": "content.figure",
+          "title": "线性边界识别全局路线图",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
           "payload": {
-            "diagramSpec": {
-              "kind": "quad-waveforms",
-              "cards": [
-                {
-                  "id": "sat",
-                  "title": "执行器饱和 (Saturation)",
-                  "badge": "舵角打满限幅",
-                  "tag": "幅值相关响应",
-                  "tone": "unstable",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "formula": "|u| ≤ u_max (如 ±35°)",
-                  "caption": "大指令下等效增益跌落，易诱发积分饱和巨幅超调"
-                },
-                {
-                  "id": "dz",
-                  "title": "死区特性 (Deadzone)",
-                  "badge": "小信号不动作",
-                  "tag": "产生稳态静差",
-                  "tone": "amber",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "formula": "|e| < Δ ⇒ u = 0",
-                  "caption": "微弱误差跨不过机械摩擦阈值，导致微幅滞后与静差"
-                },
-                {
-                  "id": "hys",
-                  "title": "滞回与齿轮间隙",
-                  "badge": "记忆型相位滞后",
-                  "tag": "诱发持续自振",
-                  "tone": "violet",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "回程滞后 ⇒ 吞噬 γ",
-                  "caption": "额外相位滞后可能让原本稳定的线性闭环陷入极限环"
-                },
-                {
-                  "id": "mis",
-                  "title": "模型失配与未建模",
-                  "badge": "海况与载荷漂移",
-                  "tag": "考验鲁棒裕度",
-                  "tone": "accent",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "G_real(s) = G_nom(s)(1 + Δ)",
-                  "caption": "叠加原理失效：小信号稳定不代表大信号安全！"
-                }
-              ]
-            }
+            "diagramRef": "5-1-boundary-roadmap"
           }
         },
         {
           "id": "step-01-hook",
           "region": "stage",
           "kind": "content.rich",
-          "must_be_visible": true,
           "title": "核心追问",
+          "must_be_visible": true,
           "payload": {
-            "headline": "这个场景把线性主干的有效范围显露出来：模型在小范围内仍有价值，但执行器、路径和工况会限定它的使用边界。",
-            "subtext": "同一条线性信号路径进入真实执行机构后，预测曲线和实际曲线会在边界处产生分离。",
+            "headline": "局部有效、全局失真：先标定线性假设在哪条物理边界停止成立",
+            "subtext": "大角度指令撞上限幅、微小误差落入死区、开关阈值引起往复摆动，都会令同一条线性信号路径与现场曲线分离。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "同一条线性信号路径进入真实执行机构后，预测曲线和实际曲线会在边界处产生分离。"
+                "title": "局部有效价值",
+                "text": "未触及限幅与微隙的小信号范围内，传函极点与裕度计算依然成立，不必全盘否定线性主干。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "舵机小角度修航时响应正常；大角度转向时，控制指令继续增大，实际舵角停在最大允许角附近，航向响应前段变慢。"
+                "title": "典型失效信号",
+                "text": "大指令前段爬坡变慢、死区缩水稳态输出、滞环引发极限环以及舵速限幅延迟避障。"
+              },
+              {
+                "id": "pt-3",
+                "title": "先查假设再选工具",
+                "text": "按五步核查拿到日志证据后，精准决定留在线性补裕度、转入 5-2 描述函数还是升级协同与 MPC。"
               }
             ]
           }
@@ -139,25 +88,24 @@
       "beats": [
         {
           "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《5-1：线性主干的边界：饱和、死区、滞回、切换…》的直观物理印象。"
+          "label": "观察大舵角分叉",
+          "cue": "先看左侧路线图：从 5° 小信号温室进入大指令限幅与非理想边界的临界切换。"
         },
         {
           "id": "b2",
           "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：这个场景把线性主干的有效范围显露出来：模型在小范围内仍有价值，但执行器、路径和工况会限定它的使用边界。"
+          "cue": "带着核心追问进入课堂：模型小信号局部有效，为何放大指令或换海况后会与预测分道扬镳？"
         },
         {
           "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+          "label": "明确五步诊断脉络",
+          "cue": "确立“先标定破了哪条线性假设，再决定留在线性修参还是切入 5-2~5-6 工具”的主线。"
         }
       ],
       "speaker_notes": {
-        "duration_sec": 240,
         "talking_points": [
-          "以 舵机大角度响应中的线性边界显现 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "以舵机小角度贴合、25° 大角度打满限幅的真实反差切入“局部有效、全局失真”思想。",
+          "需要导学情景时，可按需打开课堂导学视频播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
@@ -232,7 +180,7 @@
       },
       "media_bridge": {
         "intro_video_filename": "5-1-intro-video.mp4",
-        "caption": "认清经典线性理论的真实边界：解剖执行器饱和、死区、滞回间隙、切换与模型失配如何…"
+        "caption": "认清经典线性理论的真实边界：解剖执行器饱和、死区、滞回间隙、切换与模型失配如何"
       }
     },
     "step-02": {
@@ -253,74 +201,12 @@
       "modules": [
         {
           "id": "step-02-roadmap",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "5-1 边界识别演进路线图",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "反思",
-                  "name": "叠加原理边界",
-                  "sub": "线性假设何时破",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "硬限",
-                  "name": "饱和与积分爆冲",
-                  "sub": "舵角±35°限幅",
-                  "group": 0,
-                  "tone": "unstable"
-                },
-                {
-                  "title": "微隙",
-                  "name": "死区与滞回间隙",
-                  "sub": "静差与附加滞后",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "title": "切换",
-                  "name": "模态切换与失配",
-                  "sub": "参数工况漂移",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "title": "防线",
-                  "name": "工程鲁棒应对",
-                  "sub": "留裕度 + 护执行",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "小信号≠大信号",
-                  "desc": "非线性系统稳定性与幅值有关",
-                  "group": 0,
-                  "tone": "unstable"
-                },
-                {
-                  "label": "辨认五类非理想",
-                  "desc": "饱和/死区/滞回/切换/失配",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "label": "守住工程安全线",
-                  "desc": "抗饱和 + 留足裕度 + 实测验真",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "bottomTitle": "迈入模块 5 的清醒起点：线性主干仍是根基，但必须认清五类非理想边界才能驾驭真实系统",
-              "beforeLabel": "以为线性稳定即万无一失",
-              "afterLabel": "主动排查非线性边界风险"
-            }
+            "diagramRef": "5-1-boundary-roadmap"
           }
         },
         {
@@ -528,19 +414,20 @@
             "options": [
               {
                 "value": "A",
-                "label": "能，传递函数一旦建立就全范围有效。"
+                "label": "不能，必须核验模型辨识时的工作范围与输入幅值边界。"
               },
               {
                 "value": "B",
-                "label": "不能，还要检查模型建立时的工作范围和输入幅值。"
+                "label": "能，线性传递函数一旦建立就全范围无条件有效。"
               },
               {
                 "value": "C",
-                "label": "只要稳态值接近就可以。"
+                "label": "只要最终稳态值接近就可以任意放大输入。"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "传递函数依赖工作点与小信号线性假设；一旦输入超出限幅或跨入不同工况区，前段动态与等效增益均可能偏离。"
           },
           {
             "id": "superposition-check",
@@ -570,19 +457,20 @@
             "options": [
               {
                 "value": "A",
-                "label": "可以，参数和工况无关。"
+                "label": "不宜直接共用，应说明参数适用工况范围或重新辨识校准。"
               },
               {
                 "value": "B",
-                "label": "不宜直接共用，应说明参数复用范围或重新辨识。"
+                "label": "可以无条件共用，模型参数与海况载荷完全无关。"
               },
               {
                 "value": "C",
-                "label": "只需要改变输入单位。"
+                "label": "只需要更换绘图单位即可直接套用。"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "船舶主惯性与增益会随航速、吃水及风浪载荷漂移，跨工况必须核验模型失配或留足裕度储备。"
           }
         ]
       },
@@ -637,35 +525,59 @@
       "id": "step-04",
       "title": "线性主干依赖的五个默认条件",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-04-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-04-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "表 5-1-1｜五项线性默认条件破坏对照图谱",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "线性主干不要求真实世界完全线性，它要求在当前任务范围内，非线性因素没有主导响应。"
+            "diagramRef": "5-1-boundary-overview"
           }
         },
         {
-          "id": "step-04-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-04-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "线性主干依赖的五个默认条件",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "把现象日志按表 5-1-1 一一核回五项线性默认假设：比例、叠加、单值连续、参数稳定与模式不变。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "比例与叠加边界",
+                "text": "输出随幅值被压平或下降违背比例性；继电/保护切换打破叠加原理。"
+              },
+              {
+                "id": "pt-2",
+                "title": "单值连续与回程差",
+                "text": "滞环继电器、机械间隙与静摩擦令同一输入在去程与回程给出不同记忆输出。"
+              },
+              {
+                "id": "pt-3",
+                "title": "参数定常与工作模式",
+                "text": "载荷海况改变引起参数漂移，限速与量化台阶改写原平滑控制模式。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -704,20 +616,20 @@
         "activity_cards": [
           {
             "id": "assumption-match",
-            "prompt": "把三条现象拖入对应的线性默认条件空槽：输出被压平、路径回程残差、保护逻辑介入。",
+            "prompt": "当实测出现“大输入时输出被压平、去程与回程存在路径残差、保护逻辑在阈值介入”三条信号时，依次打破了哪三条线性默认条件？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "输出被压平 -> 比例关系近似成立"
+                "label": "依次打破“比例关系近似成立”、“输入输出关系单值连续”与“工作模式固定不变”。"
               },
               {
                 "value": "B",
-                "label": "路径回程残差 -> 输入输出关系单值连续"
+                "label": "全部只由传感器高频噪声导致，与线性模型假设无关。"
               },
               {
                 "value": "C",
-                "label": "保护逻辑介入 -> 工作模式不发生突变"
+                "label": "只需将控制器比例增益翻倍即可同时恢复比例性与单值连续性。"
               }
             ],
             "reference_answer": "A",
@@ -759,12 +671,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-04-scenario",
-        "step-04-poll"
+        "step-04-svg",
+        "step-04-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -776,35 +688,59 @@
       "id": "step-05",
       "title": "典型非线性环节的假设破坏类型",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-05-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-05-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "典型非理想环节静/准静态特征归类",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "这张图用于识别输入输出特性和被破坏的线性假设，不是完整动态模型。"
+            "diagramRef": "5-1-boundary-static-characteristics"
           }
         },
         {
-          "id": "step-05-poll",
-          "region": "stage",
-          "kind": "activity.panel",
+          "id": "step-05-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "十类典型非线性边界的特征与动静区分",
           "must_be_visible": true,
-          "title": "典型非线性环节的假设破坏类型",
-          "payload": {}
+          "payload": {
+            "summary": "精准区分增益压缩型（饱和/tanh）、零点盲区与跳变型（死区/继电）、多值记忆型（滞环/间隙）与速率/量化限制。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "死区 vs 理想继电",
+                "text": "死区在 |v|≤Δ 内输出为零吞没小调；sgn(v) 在零点两侧立刻跳变输出 ±M。"
+              },
+              {
+                "id": "pt-2",
+                "title": "多值记忆支路",
+                "text": "滞环继电按历史记忆保值，机械间隙在反向瞬间经历一段空程后再切入回程支线。"
+              },
+              {
+                "id": "pt-3",
+                "title": "速率限幅非静态削顶",
+                "text": "实际限速约束的是导数 |u̇|≤r_max（动态斜坡滞后），不能仅用静态 0.70 削顶概括。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -848,24 +784,20 @@
         "activity_cards": [
           {
             "id": "boundary-classify",
-            "prompt": "把七类非线性环节拖入对应的主要破坏假设空槽。",
+            "prompt": "关于典型工程非理想环节破坏的主要假设类型，哪一项归纳准确？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "饱和 -> 比例近似"
+                "label": "饱和破坏比例近似，死区削弱小信号灵敏度，滞回/间隙破坏单值连续，速率限幅锁定变化率 |u̇|。"
               },
               {
                 "value": "B",
-                "label": "速率限制 -> 固定增益近似"
+                "label": "饱和仅截断微小误差，死区只作用于超高速大幅值指令。"
               },
               {
                 "value": "C",
-                "label": "死区 -> 小信号灵敏度"
-              },
-              {
-                "value": "D",
-                "label": "滞回 -> 单值"
+                "label": "滞回继电器与平滑 tanh(v) 均在零点可微且无状态记忆。"
               }
             ],
             "reference_answer": "A",
@@ -907,12 +839,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-1-linear-backbone-boundaries/student/demo?step=step-05"
       },
       "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-05-scenario",
-        "step-05-poll"
+        "step-05-svg",
+        "step-05-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -922,7 +854,7 @@
     },
     "step-06": {
       "id": "step-06",
-      "title": "局部线性化：平滑非线性的小扰动",
+      "title": "合理局部线性化：平滑非线性的小扰动模型",
       "boppps_stage": "P2",
       "stage_layout": "compute-lab-stage",
       "layout": {
@@ -954,27 +886,27 @@
         },
         {
           "id": "step-06-guide",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "实验观察任务",
+          "must_be_visible": true,
           "payload": {
-            "mission": "拉大时间常数 $T$ 与增益 $K$ 模拟模型失配与大信号等效增益变化，核查裕度边界！",
+            "mission": "对照“合法小信号泰勒线性化 u=tanh(v)→Glin=1/(2s+1)”与“高幅值等效增益下移/海况参数 T,K 漂移对裕度与 Nyquist 临界点的冲击”。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "默认模型",
-                "text": "2dy/dt=-y+u, u=tanh(v)"
+                "title": "小信号切线严格有效",
+                "text": "v=0 处 tanh 可微且斜率为 1，小阶跃 v=0.20 下 Glin(s)=1/(2s+1) 几乎完美重合。"
               },
               {
                 "id": "pt-2",
-                "title": "线性化模型",
-                "text": "Glin(s)=1/(2s+1)"
+                "title": "大振幅与参数漂移敏感",
+                "text": "大振幅饱和使等效增益下移，而三阶替代试验台显示 gain=0.6→3.0→5.0 时 PM 从 49.89° 骤跌至 -0.99° 失稳。"
               },
               {
                 "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "控件位于图形下方。"
+                "title": "Nyquist 包围临界核查",
+                "text": "切至 Nyquist 视图核对 gain=5.0 (>4.769 临界增益) 如何越过并包围 (-1,0) 点。"
               }
             ]
           }
@@ -985,11 +917,11 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "拉大时间常数 $T$ 与增益 $K$ 模拟模型失配与大信号等效增益变化，核查裕度边界！",
+          "plot_state": {
             "gain": 3.0,
             "T": 1.3
-          },
-          "cue": "拉大时间常数 $T$ 与增益 $K$ 模拟模型失配与大信号等效增益变化，核查裕度边界！"
+          }
         },
         {
           "id": "b2",
@@ -1004,13 +936,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "考虑 $2\\\\dot y(t)=-y(t)+u(t)$，$u(t)=\\\\tanh v(t)$。在 $v_0=0,y_0=0,u_0=0$ 附近写出小扰动模型和传递函数。",
+        "summary": "考虑 $2\\dot y(t)=-y(t)+u(t)$，$u(t)=\\tanh v(t)$。在 $v_0=0,y_0=0,u_0=0$ 附近写出小扰动模型和传递函数。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-problem",
             "title": "要点阐释",
-            "body": "考虑 $2\\\\dot y(t)=-y(t)+u(t)$，$u(t)=\\\\tanh v(t)$。在 $v_0=0,y_0=0,u_0=0$ 附近写出小扰动模型和传递函数。"
+            "body": "考虑 $2\\dot y(t)=-y(t)+u(t)$，$u(t)=\\tanh v(t)$。在 $v_0=0,y_0=0,u_0=0$ 附近写出小扰动模型和传递函数。"
           }
         ]
       },
@@ -1084,72 +1016,42 @@
       "modules": [
         {
           "id": "step-07-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "平滑非线性 u=tanh(v) 合法近似",
           "must_be_visible": true,
-          "title": "继电器切换的伪线性化失真",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：继电器切换的伪线性化失真",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "默认模型",
-                      "sub": "2dy/dt=-y+u,…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "伪模型",
-                      "sub": "Gfake(s)=1/(2…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "右侧 Bode 标注为一次…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "默认模型 → 伪模型 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "5-1-local-linearization-smooth"
+          }
+        },
+        {
+          "id": "step-07-relay-ref",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "开关 u=sgn(v) 伪线性失真",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-local-linearization-relay"
           }
         },
         {
           "id": "step-07-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "局部线性化的分水岭：可微函数 vs 硬开关环节",
           "must_be_visible": true,
-          "title": "继电器切换的伪线性化失真",
           "payload": {
-            "summary": "同一阶对象前接继电器：$2\\\\dot y(t)=-y(t)+u(t)$…",
+            "summary": "对象 2ẏ=-y+u 揭示：只有在工作点可微且偏离受限于小邻域时，一阶导数线性化才成立；零点间断的 sgn(v) 绝不能套用斜率 k_f=1。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "默认模型",
-                "text": "2dy/dt=-y+u, u=sgn(v)"
+                "title": "零点不可导→小信号暴涨 400%",
+                "text": "G_fake=1/(2s+1) 对 v=0.20 误测终值 0.20，而真实继电器立刻全幅输出 +1.00 驱动。"
               },
               {
                 "id": "pt-2",
-                "title": "伪模型",
-                "text": "Gfake(s)=1/(2s+1)"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "右侧 Bode 标注为一次谐波近似。"
+                "title": "幅值依赖等效增益 4M/(πA)",
+                "text": "A=0.20 时低频极限 +16.08 dB，A=1.20 跌至 +0.51 dB，与固定增益传函完全背道而驰。"
               }
             ]
           }
@@ -1159,18 +1061,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "默认模型",
-          "cue": "默认模型：2dy/dt=-y+u, u=sgn(v)"
+          "label": "平滑 tanh(v) 可微有效域",
+          "cue": "先看首张实时图：tanh(v) 小阶跃 0.20 与 Glin 完全贴合，大阶跃 1.35 因增益萎缩落于 0.874。"
         },
         {
           "id": "b2",
-          "label": "伪模型",
-          "cue": "伪模型：Gfake(s)=1/(2s+1)"
+          "label": "切至继电器伪线性失真",
+          "cue": "点击左上方标签切到“继电器伪线性化对比”：小阶跃 0.20 真实稳态为 +1.00（高出伪线性预测 400%！）。"
         },
         {
           "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：右侧 Bode 标注为一次谐波近似。"
+          "label": "一次谐波反转警示",
+          "cue": "Bode 实证 A=0.20（+15.91 dB @ 0.1 rad/s）远高于 A=1.20（+0.34 dB），证明输入越小等效增益越大。"
         }
       ],
       "speaker_notes": {
@@ -1180,13 +1082,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "同一阶对象前接继电器：$2\\\\dot y(t)=-y(t)+u(t)$，$u(t)=\\\\operatorname{sgn}v(t)$。在 $v=0$ 附近考察伪线性化的失真。",
+        "summary": "同一阶对象前接继电器：$2\\dot y(t)=-y(t)+u(t)$，$u(t)=\\operatorname{sgn}v(t)$。在 $v=0$ 附近考察伪线性化的失真。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-problem",
             "title": "要点阐释",
-            "body": "同一阶对象前接继电器：$2\\\\dot y(t)=-y(t)+u(t)$，$u(t)=\\\\operatorname{sgn}v(t)$。在 $v=0$ 附近考察伪线性化的失真。"
+            "body": "同一阶对象前接继电器：$2\\dot y(t)=-y(t)+u(t)$，$u(t)=\\operatorname{sgn}v(t)$。在 $v=0$ 附近考察伪线性化的失真。"
           }
         ]
       },
@@ -1258,72 +1160,32 @@
       "modules": [
         {
           "id": "step-08-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "饱和 |u|≤1.2 响应与控制峰越限对照",
           "must_be_visible": true,
-          "title": "饱和执行器：大指令下前段响应变慢",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：饱和执行器：大指令下前段响应变慢",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "左侧为时域响应或控制量对比。",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "默认参数复现讲义基线图。",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "提交当前参数和风险判断。",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "5-1-saturation-response-compare"
           }
         },
         {
           "id": "step-08-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "饱和执行器：大指令下高估前段机动能力",
           "must_be_visible": true,
-          "title": "饱和执行器：大指令下前段响应变慢",
           "payload": {
-            "summary": "航向舵机角度存在上限。对象 $2\\\\dot y=-y+u$，控制律 $v=2(r-y)$。比较小阶跃…",
+            "summary": "在闭环 2ẏ=-y+u, v=2(r-y), |u|≤1.2 下比较 r=0.3 与 r=1.2：稳态虽然未坏，前段驱动能力已被严重高估。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "左侧为时域响应或控制量对比。"
+                "title": "阈值内线性预测精确",
+                "text": "当 |v(t)| 全程小于 1.20（r=0.30, 峰值 0.60），饱和环节退化为恒等增益，与线性预测分毫不差。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "默认参数复现讲义基线图。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "提交当前参数和风险判断。"
+                "title": "越限段持续 1.386 s 平顶截断",
+                "text": "r=1.20 初段控制需求 u(0)=2.40，物理执行被切平于 1.20 约 1.39 s，实际航向上升滞后于虚线预期。"
               }
             ]
           }
@@ -1333,18 +1195,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：左侧为时域响应或控制量对比。"
+          "label": "小指令完全落在直线性内",
+          "cue": "r=0.30 时线性控制峰值仅 0.60 ≤ 1.20，含饱和与纯线性曲线完全重合于稳态 0.200。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：默认参数复现讲义基线图。"
+          "label": "大指令前段越限 1.386 s",
+          "cue": "r=1.20 时无约束线性需求 u(0)=2.40 突破 ±1.20 墙，实际舵量被锁死在 1.20 约 2 ln 2 ≈ 1.386 s。"
         },
         {
           "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：提交当前参数和风险判断。"
+          "label": "高估前段加速的风险",
+          "cue": "二者稳态虽同收于 0.8000，但饱和拉长前段上升与调节时间，并易进一步诱发积分饱和。"
         }
       ],
       "speaker_notes": {
@@ -1354,13 +1216,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "航向舵机角度存在上限。对象 $2\\\\dot y=-y+u$，控制律 $v=2(r-y)$。比较小阶跃 $r=0.3$ 与大阶跃 $r=1.2$。",
+        "summary": "航向舵机角度存在上限。对象 $2\\dot y=-y+u$，控制律 $v=2(r-y)$。比较小阶跃 $r=0.3$ 与大阶跃 $r=1.2$。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-problem",
             "title": "要点阐释",
-            "body": "航向舵机角度存在上限。对象 $2\\\\dot y=-y+u$，控制律 $v=2(r-y)$。比较小阶跃 $r=0.3$ 与大阶跃 $r=1.2$。"
+            "body": "航向舵机角度存在上限。对象 $2\\dot y=-y+u$，控制律 $v=2(r-y)$。比较小阶跃 $r=0.3$ 与大阶跃 $r=1.2$。"
           }
         ]
       },
@@ -1432,72 +1294,32 @@
       "modules": [
         {
           "id": "step-09-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "死区 Δ=0.20 小信号输出缩水 5/6 实证",
           "must_be_visible": true,
-          "title": "死区执行机构：小误差附近连续修正失效",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：死区执行机构：小误差附近连续修正失效",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "左侧为时域响应或控制量对比。",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "默认参数复现讲义基线图。",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "提交当前参数和风险判断。",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "5-1-deadzone-feedback-compare"
           }
         },
         {
           "id": "step-09-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "死区执行机构：小误差附近消差近乎失效",
           "must_be_visible": true,
-          "title": "死区执行机构：小误差附近连续修正失效",
           "payload": {
-            "summary": "阀控执行机构在小开度附近存在死区。对象 $2\\\\dot y=-y+u$，$v=2(r-y)$，小参考输入…",
+            "summary": "以小阶跃 r=0.12 对比 Δ=0.20：表面看控制指令仍位于死区正向导通支路（负反馈闭环有效），实则稳态输出跌落至线性预期的六分之一。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "左侧为时域响应或控制量对比。"
+                "title": "初控 0.24 骤降为 0.04",
+                "text": "由于全时段 v(t)=0.24-2y(t) ≥ 0.2133 > 0.20，执行量沿正支路线性减损 Δ=0.20。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "默认参数复现讲义基线图。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "提交当前参数和风险判断。"
+                "title": "稳态残差扩大隐藏失控",
+                "text": "输出停在 0.0133 而非 0.0800，当 r≤0.10 时舵机甚至彻底静止，需靠死区补偿或消隙缓解。"
               }
             ]
           }
@@ -1507,18 +1329,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：左侧为时域响应或控制量对比。"
+          "label": "小误差落入死区代价",
+          "cue": "r=0.12、Δ=0.20 时线性预期终值 0.0800；计入死区仅剩 0.0133，实际输出缩水整整 5/6！"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：默认参数复现讲义基线图。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：提交当前参数和风险判断。"
+          "label": "更小指令直接完全静音",
+          "cue": "若参考缩至 r≤0.10（使 |v(0)|≤0.20），控制器发出的修正令将全程停在死区内致 u(t)≡0。"
         }
       ],
       "speaker_notes": {
@@ -1528,13 +1345,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "阀控执行机构在小开度附近存在死区。对象 $2\\\\dot y=-y+u$，$v=2(r-y)$，小参考输入 $r=0.12$，死区宽度 $\\\\Delta=0.2$。",
+        "summary": "阀控执行机构在小开度附近存在死区。对象 $2\\dot y=-y+u$，$v=2(r-y)$，小参考输入 $r=0.12$，死区宽度 $\\Delta=0.2$。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-problem",
             "title": "要点阐释",
-            "body": "阀控执行机构在小开度附近存在死区。对象 $2\\\\dot y=-y+u$，$v=2(r-y)$，小参考输入 $r=0.12$，死区宽度 $\\\\Delta=0.2$。"
+            "body": "阀控执行机构在小开度附近存在死区。对象 $2\\dot y=-y+u$，$v=2(r-y)$，小参考输入 $r=0.12$，死区宽度 $\\Delta=0.2$。"
           }
         ]
       },
@@ -1624,27 +1441,27 @@
         },
         {
           "id": "step-10-guide",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "实验观察任务",
+          "must_be_visible": true,
           "payload": {
-            "mission": "为抵御机械间隙额外引入的 $-15^\\circ$ 相角滞后，用超前校正把标称 $\\gamma$ 留足到 $60^\\circ$！",
+            "mission": "比较保守低峰值 (PM=59.85°, 峰值 2.00) 与强超前高冲击 (PM=65.98°, 峰值 16.67)：如何在留足相角储备抵御滞环相位滞后与避免触及舵饱和间取得平衡！",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "左侧为时域响应或控制量对比。"
+                "title": "保守超前守住控制峰",
+                "text": "gain=1.0, τ=0.7, α=0.5 既保持 PM=59.85° 裕度，控制峰值也仅 2.00（Eu=1.43 s），远离饱和上限。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "默认参数复现讲义基线图。"
+                "title": "过强超前放大饱和风险",
+                "text": "gain=2.5, τ=0.7, α=0.15 虽把 PM 推高至 65.98°，初始控制峰值却暴涨至 16.67（Eu=17.04 s），极易先撞满限幅。"
               },
               {
                 "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "提交当前参数和风险判断。"
+                "title": "弱超前触发裕度风险",
+                "text": "若 α=0.8 仅得 PM=36.99° 与 Mp=33.09%，叠加执行器滞回相位滞后极易滑入周期自振。"
               }
             ]
           }
@@ -1655,12 +1472,12 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "为抵御机械间隙额外引入的 $-15^\\circ$ 相角滞后，用超前校正把标称 $\\gamma$ 留足到 $60^\\circ$！",
+          "plot_state": {
             "gain": 2.5,
             "tau": 0.7,
             "alpha": 0.25
-          },
-          "cue": "为抵御机械间隙额外引入的 $-15^\\circ$ 相角滞后，用超前校正把标称 $\\gamma$ 留足到 $60^\\circ$！"
+          }
         },
         {
           "id": "b2",
@@ -1675,13 +1492,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "开关控制对象取 $2\\\\dot y=-y+u$，目标 $r=0.5$。忽略继电器时 $u_{lin}=2(r-y)$；实际采用滞环宽度 $h=0.05$、输出幅值 $1$ 的继电器。",
+        "summary": "开关控制对象取 $2\\dot y=-y+u$，目标 $r=0.5$。忽略继电器时 $u_{lin}=2(r-y)$；实际采用滞环宽度 $h=0.05$、输出幅值 $1$ 的继电器。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-problem",
             "title": "要点阐释",
-            "body": "开关控制对象取 $2\\\\dot y=-y+u$，目标 $r=0.5$。忽略继电器时 $u_{lin}=2(r-y)$；实际采用滞环宽度 $h=0.05$、输出幅值 $1$ 的继电器。"
+            "body": "开关控制对象取 $2\\dot y=-y+u$，目标 $r=0.5$。忽略继电器时 $u_{lin}=2(r-y)$；实际采用滞环宽度 $h=0.05$、输出幅值 $1$ 的继电器。"
           }
         ]
       },
@@ -1754,72 +1571,42 @@
       "modules": [
         {
           "id": "step-11-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "速率限制 |u̇|≤0.35/s 响应拖慢对比",
           "must_be_visible": true,
-          "title": "速率限制舵机：快速指令下动作被拖慢",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：速率限制舵机：快速指令下动作被拖慢",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "左侧为时域响应或控制量对比。",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "默认参数复现讲义基线图。",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "提交当前参数和风险判断。",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "5-1-rate-limit-feedback-compare"
+          }
+        },
+        {
+          "id": "step-11-hyst-ref",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "滞环继电器 [0.45, 0.55] 极限环机理",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-1-relay-hysteresis-feedback-compare"
           }
         },
         {
           "id": "step-11-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "速率限制滞后与滞环继电器周期摆动",
           "must_be_visible": true,
-          "title": "速率限制舵机：快速指令下动作被拖慢",
           "payload": {
-            "summary": "舵机角度没有越界，但角速度受限。对象 $2\\\\dot y=-y+u$，$v=2(r-y)$，$r=1.0$，执…",
+            "summary": "即使幅值限位未触发，舵速爬坡瓶颈与误差滞环切换也会彻底改写闭环瞬态与稳态行为。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "左侧为时域响应或控制量对比。"
+                "title": "速率限幅前 3 s 滞后",
+                "text": "r=1.0 时线性预设瞬时 u(0)=2.0；受 0.35/s 斜率限制后前 3 s 航向滞后，终值同归 0.6667。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "默认参数复现讲义基线图。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "提交当前参数和风险判断。"
+                "title": "滞环误差带触发自振",
+                "text": "r=0.5, h=0.05 令 y 在 [0.45, 0.55] 间循环切换（0.01 s 欧拉约 [0.4462, 0.5513]），非单调停稳。"
               }
             ]
           }
@@ -1829,18 +1616,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：左侧为时域响应或控制量对比。"
+          "label": "舵速限幅拖慢前 3 s 响应",
+          "cue": "先看速率限幅曲线：|u̇|≤0.35/s 迫使控制量从 0 缓慢爬坡，虽仍趋向稳态 0.6667，但前 3 s 严重滞后。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：默认参数复现讲义基线图。"
+          "label": "切至滞环继电器极限环",
+          "cue": "点击左上方标签切换“滞环继电器闭环”：h=0.05 作用于误差 e=r-y 导致输出停在 [0.45, 0.55] 永续往复！"
         },
         {
           "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：提交当前参数和风险判断。"
+          "label": "限幅延误与振荡双重隐患",
+          "cue": "线性预测既会低估窄水道避障初段延时，又会忽略开关类执行机构引发的持续周期磨损。"
         }
       ],
       "speaker_notes": {
@@ -1850,13 +1637,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "舵机角度没有越界，但角速度受限。对象 $2\\\\dot y=-y+u$，$v=2(r-y)$，$r=1.0$，执行器 $T_a=0.2$，最大变化率 $0.35$。",
+        "summary": "舵机角度没有越界，但角速度受限。对象 $2\\dot y=-y+u$，$v=2(r-y)$，$r=1.0$，执行器 $T_a=0.2$，最大变化率 $0.35$。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-problem",
             "title": "要点阐释",
-            "body": "舵机角度没有越界，但角速度受限。对象 $2\\\\dot y=-y+u$，$v=2(r-y)$，$r=1.0$，执行器 $T_a=0.2$，最大变化率 $0.35$。"
+            "body": "舵机角度没有越界，但角速度受限。对象 $2\\dot y=-y+u$，$v=2(r-y)$，$r=1.0$，执行器 $T_a=0.2$，最大变化率 $0.35$。"
           }
         ]
       },
@@ -1919,81 +1706,51 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-12-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "五步边界核查与三类处置去向",
           "must_be_visible": true,
-          "title": "边界识别五步与方法迁移前说明",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：边界识别五步与方法迁移前说明",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "继续留在线性主干内修正",
-                      "sub": "参数偏差、工作点小幅移动或…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "进入边界工具分析",
-                      "sub": "饱和、死区、滞回、继电器…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "更换系统视角",
-                      "sub": "感知、估计、规划、执行器约…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "$\\边界说明=\\证据+\\假设破坏+\\线性内处理+\\迁移理由$",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "更换系统视角"
-                }
-              ]
-            }
+            "diagramRef": "5-1-boundary-roadmap"
           }
         },
         {
           "id": "step-12-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "边界识别五步与方法迁移前说明",
+          "must_be_visible": true,
           "payload": {
-            "summary": "把边界识别五步转化为可提交说明。",
+            "summary": "把“现象→假设→范围→风险→去向”五步框架落地为工程边界说明，按证据选择留在主干还是升级工具。",
             "items": [
               {
                 "id": "pt-1",
                 "title": "继续留在线性主干内修正",
-                "text": "参数偏差、工作点小幅移动或裕度不足。"
+                "text": "仅因参数小漂移、工作点小移动或裕度偏紧导致时，重辨识并留足 PM≥60° 与抗饱和。"
               },
               {
                 "id": "pt-2",
-                "title": "进入边界工具分析",
-                "text": "饱和、死区、滞回、继电器、量化或切换主导响应。"
+                "title": "进入非线性边界工具分析",
+                "text": "由饱和、死区、滞环、继电器或开关切换主导周期自振时，转入 5-2 雅可比/相平面/描述函数。"
               },
               {
                 "id": "pt-3",
-                "title": "更换系统视角",
-                "text": "感知、估计、规划、执行器约束和环境扰动同时耦合。"
+                "title": "更换复杂系统与前沿视角",
+                "text": "当感知延迟、规划半径可行性与执行硬约束跨链耦合时，由 5-3~5-6 MASS 协同、MPC 与学习控制接管。"
               }
             ]
           }
@@ -2043,24 +1800,25 @@
         "activity_cards": [
           {
             "id": "evidence-select",
-            "prompt": "给定“海试拖尾 + 控制量频繁限幅”，选出应进入边界说明的证据。",
+            "prompt": "给定海试日志出现“响应持续拖尾 + 控制量频繁触碰限幅”，边界迁移说明首先应明确写出哪些核心证据？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "控制量频繁限幅。"
+                "label": "控制量频繁打满限幅且伴随载荷/海况变化，说明大指令已违背线性比例与定常假定。"
               },
               {
                 "value": "B",
-                "label": "载荷和海况变化。"
+                "label": "只抄录最后稳态误差数字，无需提及控制量是否曾打满限幅。"
               },
               {
                 "value": "C",
-                "label": "只看最终稳态值。"
+                "label": "认为海试拖尾仅与绘图线宽有关，保持原参数直接推广全海况。"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "按五步诊断框架，须先把“舵角饱和截断”和“外海工况偏移原线性设计点”写成可复核证据，再去选抗饱和或 5-2/5-4 工具。"
           }
         ]
       },
@@ -2182,16 +1940,20 @@
         "activity_cards": [
           {
             "id": "boundary-type-match",
-            "prompt": "把两个现象拖入对应的边界类型空槽：大角度舵机触碰上限；小修正长期落在执行机构无动作区间内而误差不减。",
+            "prompt": "“大角度舵机指令撞上物理上限”与“小误差长期落在执行器无动作区间内导致稳态残差不减”，依次属于哪两类边界？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "大角度舵机触碰上限 -> 饱和"
+                "label": "依次属于“执行器幅值饱和”与“执行器死区”。"
               },
               {
                 "value": "B",
-                "label": "小修正长期落在无动作区间内而误差不减 -> 死区"
+                "label": "依次属于“死区盲区”与“理想比例线性叠加”。"
+              },
+              {
+                "value": "C",
+                "label": "两者均仅属于“高频传感测量白噪声”。"
               }
             ],
             "reference_answer": "A",
@@ -2199,20 +1961,20 @@
           },
           {
             "id": "linearization-judgment",
-            "prompt": "关于 $u=\\\\tanh v$ 与 $u=\\\\operatorname{sgn}v$ 的局部线性化判断，哪些说法成立？",
+            "prompt": "关于 $u=\\tanh v$ 与 $u=\\operatorname{sgn}v$ 的工作点局部线性化判断，下列哪一项准确？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "$\\\\tanh v$ 在 $v=0$ 附近可用切线近似。"
+                "label": "$\\tanh v$ 在 $v=0$ 可微可用切线近似，且须说明工作点与输入范围；$\\operatorname{sgn}v$ 不可写为固定比例增益。"
               },
               {
                 "value": "B",
-                "label": "$\\\\operatorname{sgn}v$ 在零点可以直接写成固定比例增益。"
+                "label": "$\\operatorname{sgn}v$ 在零点可以直接写成固定比例增益 $k_f=1$ 做小信号精准等效。"
               },
               {
                 "value": "C",
-                "label": "合理线性化必须说明工作点和扰动范围。"
+                "label": "只要函数叫作局部线性化，任何幅值的阶跃与正弦输入都无需验证偏离范围。"
               }
             ],
             "reference_answer": "A",
@@ -2287,40 +2049,10 @@
           "id": "step-14-infograph",
           "region": "stage",
           "kind": "content.figure",
+          "title": "单元 5-1 全景原生矢量知识总览",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "线性主干",
-              "hubBottom": "现实边界",
-              "quadrants": [
-                {
-                  "title": "① 饱和限幅风险",
-                  "formula": "等效增益随幅值 ↓ · 积分饱和",
-                  "desc": "大转向指令触发饱和导致退饱和慢、超调激增甚至失稳",
-                  "tone": "unstable"
-                },
-                {
-                  "title": "② 死区与间隙代价",
-                  "formula": "小信号盲区 + 回程相角滞后",
-                  "desc": "机械间隙引入相位滞后，易在高增益环路激出极限环颤振",
-                  "tone": "amber"
-                },
-                {
-                  "title": "③ 叠加原理失效",
-                  "formula": "2×输入 ≠ 2×输出（幅值依赖）",
-                  "desc": "必须在大、中、小多幅值与多海况下分别测试验证",
-                  "tone": "violet"
-                },
-                {
-                  "title": "④ 线性主干的价值",
-                  "formula": "高裕度线性骨干 + 非线性防护",
-                  "desc": "并非抛弃经典控制，而是用更清醒的边界意识升级防护",
-                  "tone": "stable"
-                }
-              ]
-            }
+            "diagramRef": "5-1-interactive-overview"
           }
         },
         {

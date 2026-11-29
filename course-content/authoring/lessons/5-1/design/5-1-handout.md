@@ -1,10 +1,11 @@
 <!-- handout-edition: interactive -->
 # 单元 5-1｜线性主干的边界：饱和、死区、滞回、切换与模型失配
 
-- **课程**：自动控制原理　｜　**模块**：模块 5 非线性、自主系统与前沿方法　｜　**前置**：4-7 高保真辨识、设计验证与扰动边界
+- **课程**：自动控制原理　｜　**卷次**：第五卷 非线性、自主系统与前沿方法　｜　**前置**：4-7 高保真辨识、设计验证与扰动边界
 - **核心问题**：为什么一套在小信号下满足指标的线性控制器，放大指令、遇到微隙、碰上开关或换到新海况后会突然与预测分道扬镳？在换方法之前，工程上应当先查出哪条线性假设被打破？
 
-![线性主干的边界导学漫画](../media/processed/5-1-cover-comic.png)
+:::diagram{id="5-1-boundary-roadmap-diag" ref="5-1-boundary-roadmap" caption="从“线性温室”迈向真实非理想执行边界与五步诊断去向的课程路线图"}
+:::
 
 <!-- step-sync: step-01, step-02, step-03 -->
 ## 一、走出温室：当真实执行器打破线性幻觉
@@ -13,7 +14,8 @@
 
 这并不意味着线性理论失去了价值。恰恰相反，工程设计的根基是**“局部有效、全局失真”**——只有先把线性主干在哪个位置、因为什么原因停止有效标定清楚，后续引入非线性分析、自主系统链路、模型预测控制或策略学习才有充分理由。
 
-![线性信号通路在八类典型工程边界下的变形概览](../media/processed/5-1非线性边界总览插图.png)
+:::diagram{id="5-1-boundary-overview-diag" ref="5-1-boundary-overview" caption="线性信号通路在八类典型工程边界下的假设破坏与变形概览（表 5-1-1 映射）"}
+:::
 
 :::quickcheck{id="5-1-qc-pre" step="step-03" title="小信号有效性与非线性边界直觉"}
 prompt: 某航向舵机在小角度 $5^\circ$ 修正时响应贴合线性二阶预测；将目标突然增至 $25^\circ$ 后，响应前段显著变慢且实际舵角停在最大允许角度处，但最终仍接近目标值。关于此时线性主干的作用，最准确的判断是什么？
@@ -40,25 +42,28 @@ explanation: 线性主干在小信号域内依然成立；大指令下舵角被�
 | 模型参数短时稳定 | 同一套传函无法解释不同载荷、航速或温度的偏离 | 模型失配（主惯性或增益漂移）与强外部海况扰动 |
 | 工作模式固定不变 | 结构或执行规律在阈值处突然改写 | 保护逻辑介入、速率限幅切换、数字离散量化台阶 |
 
-![十类典型工程边界环节的静态与准静态输入输出特性（注：该组子图中“平滑非线性”取 $\tanh(1.35x)$ 示意，速率限幅与机械间隙仅画出了静包络轮廓）](../media/processed/5-1-boundary-static-characteristics.png)
+:::diagram{id="5-1-boundary-static-characteristics-diag" ref="5-1-boundary-static-characteristics" caption="典型工程边界环节的静态/准静态特性归类与速率限制静动态边界区分"}
+:::
 
-观察上图十子图并对照真实执行机构动态，其中最常造成线性预测偏离的四类边界机制为：
+观察上图归类并对照真实执行机构动态，其中最常造成线性预测偏离的四类边界机制为：
 
 - **饱和**：当 $|v|\le u_{\max}$ 时 $u=v$，越界后截断为 $\pm u_{\max}$；大指令下高估执行力并可能诱导积分饱和。
 - **死区**：宽度为 $\Delta$ 时，$|v|\le\Delta$ 区间内 $u=0$，仅越过阈值后按 $k(v\mp\Delta)$ 输出；小误差附近的连续微调被完全屏蔽。
 - **滞环继电器与机械间隙**：上行跨过 $+\Delta$ 才翻至 $+M$，下行跌破 $-\Delta$ 才翻至 $-M$，区间 $|v|\le\Delta$ 内保持上一时刻记忆 $u(t^-)$；机械间隙在静态图上表现为两条偏置支线，输入反向时会经历一段“输出保持不变”的空程再切入另一支线。
-- **速率限制与平滑增益**：真实速率限制指位置未到限但变化率 $\dot{u}$ 被截断（如 $\dot{u}=\operatorname{sat}\!\bigl((v-u)/T_a\bigr)$，上图仅以 $0.70$ 输出削顶作包络对照，动态爬坡曲线见第四节）；而平滑非线性（如上图 $\tanh(1.35x)$ 或下节 $u=\tanh v$）虽全程可导，大振幅下等效斜率持续下降。
+- **速率限制与平滑增益**：真实速率限制指位置未到限但变化率 $\dot{u}$ 被截断（如 $\dot{u}=\operatorname{sat}\!\bigl((v-u)/T_a\bigr)$，不可仅靠静包络削顶来理解，动态爬坡曲线见第四节）；而平滑非线性（如 $\tanh(1.35x)$ 或下节 $u=\tanh v$）虽全程可导，大振幅下等效斜率持续下降。
 
 <!-- step-sync: step-06, step-07 -->
 ## 三、局部线性化：平滑函数近似与开关伪线性化的分水岭
 
 在平衡点 $(v_0, u_0)$ 附近对静态非线性 $u=f(v)$ 做一阶泰勒展开 $\Delta u\approx f'(v_0)\Delta v$，是线性模型立足的数学钥匙；但它**同时要求**函数在工作点可微且输入偏离留在小邻域内。以一阶对象 $2\dot{y}(t)=-y(t)+u(t)$ 分别串联 $u=\tanh v$ 与理想继电器 $u=\operatorname{sgn} v$（伪线性误设斜率 $k_f=1$）作对照：
 
-![平滑非线性局部线性化下的时域与频域对比](../media/processed/5-1-local-linearization-smooth-compare.png)
+:::diagram{id="5-1-local-linearization-smooth-diag" ref="5-1-local-linearization-smooth" caption="平滑非线性 u=tanh(v) 局部线性化下的实时阶跃与等效幅频对比"}
+:::
 
-![继电器伪线性化下的时域与频域严重失真](../media/processed/5-1-local-linearization-relay-bad-compare.png)
+:::diagram{id="5-1-local-linearization-relay-diag" ref="5-1-local-linearization-relay" caption="继电器 u=sgn(v) 伪线性化下的阶跃高估与一次谐波反常特征"}
+:::
 
-注意左图采用**纵轴分层偏置显示**（小阶跃 $0.20$ 从 $0$ 起步，大阶跃 $1.35$ 向上偏置 $1.7$，正弦 $0.85\sin(1.2t)$ 向上偏置 $3.4$），右图 Bode 曲线则是对不同幅值 $A\in\{0.20,\,1.20\}$ 正弦激励做最小二乘一次谐波提取得到的**幅值依赖等效频响**。两种情形揭示出截然不同的机制：
+上面两幅实时图中，左侧按真实物理坐标直接对比阶跃与稳态值（如早先静态教学图曾做纵轴分层偏置 $+1.7/+3.4$，加偏置后 $2.574$ 对 $3.050$；此处零偏置直绘更易直接核对稳态数值 $0.874$ 对 $1.350$），右侧 Bode 曲线对比了不同正弦幅值 $A\in\{0.20,\,1.20\}$ 下的**幅值依赖一次谐波等效频响**。两种情形揭示出截然不同的机制：
 
 :::derivation{id="5-1-linearization-compare" title="工作点局部线性化与开关环节伪线性化定量对比"}
 step: 平滑非线性在零点处的切线近似 | u=\tanh v \;\approx\; \tanh 0 + (1-\tanh^2 0)\,v = v\quad\Rightarrow\quad G_{\text{lin}}(s)=\frac{1}{2s+1} | 小阶跃 $0.20$ 下非线性响应与线性化模型几乎完全重合；大阶跃 $1.35$ 因 $\tanh 1.35=0.874$ 小于 $1.35$（图面加偏置 $1.7$ 后落于 $2.574$ 对 $3.050$），幅值越大等效增益越低
@@ -81,13 +86,17 @@ preset: 高增益越界失稳 | gain=5.0, T=1.3 | wc=1.796, PM=-0.99°, GM=-0.41
 
 在闭环一阶对象 $2\dot{y}=-y+u$ 搭配比例控制器 $v=2(r-y)$ 下，对比忽略与计入四类非理想执行特征的响应差异（均以欧拉步长 $\Delta t=0.01\,\mathrm{s}$ 仿真）：
 
-![饱和执行器在大指令下导致前段响应变慢](../media/processed/5-1-saturation-response-compare.png)
+:::diagram{id="5-1-saturation-response-compare-diag" ref="5-1-saturation-response-compare" caption="非理想工况 ① 饱和 |u|≤1.2：小信号重合 vs 大指令前段控制量越限持续 1.386 s"}
+:::
 
-![死区执行机构吞没小信号导致稳态残差放大](../media/processed/5-1-deadzone-feedback-compare.png)
+:::diagram{id="5-1-deadzone-feedback-compare-diag" ref="5-1-deadzone-feedback-compare" caption="非理想工况 ② 死区 Δ=0.20（r=0.12）：输出由 0.0800 缩水 5/6 至 0.0133"}
+:::
 
-![滞环继电器激发阈值来回切换与周期摆动](../media/processed/5-1-relay-hysteresis-feedback-compare.png)
+:::diagram{id="5-1-relay-hysteresis-feedback-compare-diag" ref="5-1-relay-hysteresis-feedback-compare" caption="非理想工况 ③ 滞环继电器（r=0.5, h=0.05）：线性稳态误判 vs [0.45, 0.55] 周期极限环"}
+:::
 
-![速率限制舵机拖慢初段指令跟随过程](../media/processed/5-1-rate-limit-feedback-compare.png)
+:::diagram{id="5-1-rate-limit-feedback-compare-diag" ref="5-1-rate-limit-feedback-compare" caption="非理想工况 ④ 速率限制舵机：前 3 s 相位拖慢与终值 0.6667 对齐对照"}
+:::
 
 *表 5-1-2　四类非理想执行约束下的线性预测与实际闭环数值对比（$2\dot{y}=-y+u,\, v=2(r-y)$）*
 
@@ -112,7 +121,7 @@ preset: 强超前高冲击 | gain=2.5, tau=0.7, alpha=0.15 | wc=1.687, PM=65.98�
 
 遇到线性预测与现场曲线分叉时，切忌跳过证据直接更换名词概念，而应先过一遍“现象定位→假设回查→范围判断→风险说明→三选一去向”诊断流程。
 
-:::deepdive{id="5-1-five-step-migration" title="边界识别五步诊断与三类工程去向判据" summary="展开查看决定留在线性修正、引入非线性分析工具、还是升级为多模块协同与数据驱动视角的清晰标准"}
+:::deepdive{id="5-1-five-step-migration" title="边界识别五步诊断与三类工程去向判据" summary="展开查看决定留在线性修正、引入非线性分析工具、还是升级为多环节协同与数据驱动视角的清晰标准"}
 1. **五步边界核查**：现象定位（看输出、控制量、Bode 或模式切换日志）→ 假设回查（对照表 5-1-1 锁定破坏项）→ 范围判断（对比小信号与大信号/跨工况）→ 风险说明（量化低估的滞后、残差或周期振荡）→ 选择去向。
 2. **三类处置去向**：
    - **留在原线性框架修正**：仅由小范围参数漂移或裕度不足引起时，重辨识、留足相位裕度或限制参考幅值；
@@ -224,6 +233,7 @@ $K_p$ | 一阶闭环演示回路比例增益 | —
 $E_u$ | 控制量平方在 $0\sim 12\,\mathrm{s}$ 细网格上的时间积分能量 | \text{s}
 :::
 
-![封底信息图：线性主干边界识别框架](../media/processed/5-1-info.png)
+:::diagram{id="5-1-interactive-overview-diag" ref="5-1-interactive-overview" caption="单元 5-1 全景知识图谱：线性主干边界、五项默认条件与五步去向框架"}
+:::
 
 > **下一讲衔接（5-2｜非线性系统的最小分析入口：局部线性化、相平面与描述函数）**：这一讲我们认清了线性主干会在何处失真。既然继电器与饱和环节的周期摆动不再能用“极点在右半平面”一句话解释，下一讲我们将用三把最小非线性工具——雅可比、相平面极限环和负倒描述函数 $-1/N(A)$——估计周期自振的条件与基波幅值，并结合时域仿真或分段解完成核验。

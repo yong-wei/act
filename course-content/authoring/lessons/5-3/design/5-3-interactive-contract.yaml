@@ -50,58 +50,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "MASS 自主链路学习路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "mass",
-                  "header": "① 智能船舶 MASS 自主协同五级链路",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "感知融合",
-                      "sub": "雷达/AIS/罗经"
-                    },
-                    {
-                      "label": "避碰规划",
-                      "sub": "期望航迹 r(t)"
-                    },
-                    {
-                      "label": "底层控制",
-                      "sub": "航向闭环跟踪",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "舵机执行",
-                      "sub": "物理限幅边界",
-                      "tone": "amber"
-                    }
-                  ]
-                },
-                {
-                  "id": "diag",
-                  "header": "② 跨层责任诊断铁律：切忌把规划不可行或感知脏数据甩锅给控制器！",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "查感知可信度",
-                      "sub": "延迟/丢帧"
-                    },
-                    {
-                      "label": "查规划可行性",
-                      "sub": "转弯半径 ≥ R_min"
-                    },
-                    {
-                      "label": "查底层跟踪",
-                      "sub": "控制律与饱和",
-                      "tone": "stable"
-                    }
-                  ]
-                }
-              ]
-            }
+            "diagramRef": "5-3-mass-roadmap"
           }
         },
         {
@@ -112,7 +63,7 @@
           "title": "核心追问",
           "payload": {
             "headline": "复杂自主系统链路中的控制位置",
-            "subtext": "将单回路控制放进智能自主船舶（MASS）“感知—决策—规划—控制—执行”全链路，学会定位跨层偏差传播与责任边界。",
+            "subtext": "将单回路控制放进智能自主船舶（MASS）“感知—估计—规划—控制—执行—监督”全链路，学会定位跨层偏差传播与责任边界。",
             "items": [
               {
                 "id": "pt-1",
@@ -150,7 +101,7 @@
         "duration_sec": 240,
         "talking_points": [
           "以 复杂自主系统链路中的控制位置 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "可按需点击顶部控制栏“导入视频”播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
@@ -215,7 +166,7 @@
       },
       "media_bridge": {
         "intro_video_filename": "5-3-intro-video.mp4",
-        "caption": "将单回路控制放进智能自主船舶（MASS）“感知—决策—规划—控制—执行”全链路…"
+        "caption": "将单回路控制放进智能自主船舶（MASS）“感知—估计—规划—控制—执行—监督”全链路责任诊断框架。"
       }
     },
     "step-02": {
@@ -227,88 +178,31 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-02-roadmap",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
           "must_be_visible": true,
           "title": "本讲演进路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "全景",
-                  "name": "MASS 协同链路",
-                  "sub": "五层责任流",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "上游",
-                  "name": "感知与规划可行",
-                  "sub": "数据质量与曲率",
-                  "group": 0,
-                  "tone": "amber"
-                },
-                {
-                  "title": "下游",
-                  "name": "执行物理约束",
-                  "sub": "舵角与转弯半径",
-                  "group": 1,
-                  "tone": "unstable"
-                },
-                {
-                  "title": "排错",
-                  "name": "链路责任诊断序",
-                  "sub": "自外向内定位",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "title": "案例",
-                  "name": "自主避碰可行域",
-                  "sub": "多级自动化边界",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "上游错全盘错",
-                  "desc": "感知野值与急弯规划必拖垮底层",
-                  "group": 0,
-                  "tone": "amber"
-                },
-                {
-                  "label": "控制器守执行",
-                  "desc": "底层不能突破船体物理极限",
-                  "group": 1,
-                  "tone": "unstable"
-                },
-                {
-                  "label": "按序精准追责",
-                  "desc": "先核参考可行 · 再查传感 · 后调控制",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "bottomTitle": "系统工程格局：单回路控制不是孤岛，只有上下游契约匹配，自主航行才真正安全可控",
-              "beforeLabel": "一出偏航就怪 PID 没调好",
-              "afterLabel": "全链路逐层定位根因责任"
-            }
+            "diagramRef": "5-3-mass-roadmap"
           }
         },
         {
           "id": "step-02-goals",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
           "must_be_visible": true,
           "title": "核心学习目标",
@@ -412,7 +306,7 @@
     "step-03": {
       "id": "step-03",
       "title": "前置基础快测",
-      "boppps_stage": "P2",
+      "boppps_stage": "P1",
       "stage_layout": "live-poll-arena",
       "layout": {
         "template": "live-poll-arena",
@@ -595,76 +489,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-04-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "MASS 协同链路与责任流",
+          "title": "MASS 五级协同链路与安全监督护栏",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：MASS 协同链路与责任流",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "MASS 协同链路与责任流",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "建立感知到监督的基本信息流。",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-3-mass-coordination-chain"
           }
         },
         {
           "id": "step-04-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
           "must_be_visible": true,
           "title": "MASS 协同链路与责任流",
           "payload": {
-            "summary": "建立感知到监督的基本信息流。",
+            "summary": "MASS 协同链路串联“感知→估计→规划→控制执行→安全监督”，任一环节异常均会向下传播或迫使上位降级。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "MASS 协同链路与责任流"
+                "title": "上游感知与估计",
+                "text": "传感器捕获观测并融合本船及目标船状态，任何丢帧或滞后都会先污染反馈误差。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "建立感知到监督的基本信息流。"
+                "title": "规划意图与可行域回流",
+                "text": "规划参考必须尊重 R_min 与执行器能力边界，安全监督负责置信度越界时的降级与接管。"
               }
             ]
           }
@@ -754,35 +618,54 @@
       "id": "step-05",
       "title": "单回路控制在自主系统链路中的位置",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-05-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-05-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "单回路控制接口方框图",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《单回路控制在自主系统链路中的位置》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-3-control-position-in-chain"
           }
         },
         {
-          "id": "step-05-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-05-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "单回路控制在自主系统链路中的位置",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "控制层通过 e=r-y_m 与 Alloc 接入自主链路，既要完成局部稳态跟踪，也不能越权替代感知融合与避碰裁决。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "控制层三大职责",
+                "text": "实现参考跟踪、风浪流局部抗扰 d(t)，并在幅值与变化率限界内分配执行指令。"
+              },
+              {
+                "id": "pt-2",
+                "title": "明确能力边界",
+                "text": "遮挡补全、目标船轨迹预测与海事规则裁决均属上游，不可靠单回路硬抗。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -893,12 +776,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-05"
       },
       "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-05-scenario",
-        "step-05-poll"
+        "step-05-svg",
+        "step-05-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -910,35 +793,64 @@
       "id": "step-06",
       "title": "上游信息质量与反馈可信度",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-06-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-06-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "一阶滤波 Bode 幅相权衡",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《上游信息质量与反馈可信度》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-3-sensor-noise-filter-chain"
           }
         },
         {
-          "id": "step-06-poll",
-          "region": "stage",
-          "kind": "activity.panel",
+          "id": "step-06-delay",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "2.8 s 航向延迟误差传导",
           "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-3-sensor-delay-heading-track"
+          }
+        },
+        {
+          "id": "step-06-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "上游信息质量与反馈可信度",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "上游噪声透传会令舵机高频毛刺振荡，强滤波或 2.8 s 融合延迟则向闭环注入滞后并扩大航迹偏摆（max|ψ_meas-ψ|≈9.62°）。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "高频毛刺 vs 滤波滞后",
+                "text": "τ_f=4.0 s 虽把 20 rad/s 噪声压低 -38.1 dB，但中低频相角拖滞会直接削弱稳定裕度。"
+              },
+              {
+                "id": "pt-2",
+                "title": "延迟排查优先序",
+                "text": "测量延迟引发大摆动时应先查融合时间戳同步与观测补偿，切忌盲目调高比例增益。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -1040,7 +952,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用表格和两张固定日志图判断反馈状态是否可信。",
+        "page_goal": "结合滤波幅相曲线与延迟传导图谱判断反馈状态是否可信。",
         "allowed_scope": [
           "上游信息质量与反馈可信度"
         ],
@@ -1053,12 +965,13 @@
         "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-06"
       },
       "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-06-scenario",
-        "step-06-poll"
+        "step-06-svg",
+        "step-06-delay",
+        "step-06-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1070,35 +983,54 @@
       "id": "step-07",
       "title": "规划参考可实现性",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-07-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-07-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "三类规划参考舵角对比",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《规划参考可实现性》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-3-planning-path-control-comparison"
           }
         },
         {
-          "id": "step-07-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-07-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "规划参考可实现性",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "几何最短折线与高频锯齿重规划会在时间域制造航向阶跃和频繁符号翻转，诱发舵角反复撞向 ±30° 饱和上限。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "规划看空间，控制看导数",
+                "text": "航迹尖点在控制端等价于无穷大角速度需求；频繁往复重规划会耗尽舵速余量。"
+              },
+              {
+                "id": "pt-2",
+                "title": "平滑可行参考原则",
+                "text": "提前将 R >= R_min 与连续曲率写入规划优化，才能让底层舵角维持温和可控区间。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -1192,12 +1124,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-07"
       },
       "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-07-scenario",
-        "step-07-poll"
+        "step-07-svg",
+        "step-07-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1209,35 +1141,54 @@
       "id": "step-08",
       "title": "执行约束与可实现反馈",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-08-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-08-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "执行双约束级联传导机制",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《执行约束与可实现反馈》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-3-actuator-limits-response-track"
           }
         },
         {
-          "id": "step-08-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-08-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "执行约束与可实现反馈",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "舵角幅值 ±16° 削顶与 5°/s 舵速斜坡限制不是后处理装饰，而是决定 72° 阶跃时相位滞后与最终几何航迹的硬约束。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "双约束硬不等式",
+                "text": "本节通用阶跃演示采用 |u| <= 16°、|du/dt| <= 5°/s 展示斜坡延迟；后文狭水道避碰定量算例则采用实船约束 18° 与 12°/s。"
+              },
+              {
+                "id": "pt-2",
+                "title": "硬可行域上行回流",
+                "text": "执行约束改变真实轨迹并迫使控制器加入抗饱和，同时作为硬包络约束上游规划。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -1348,12 +1299,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-08"
       },
       "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-08-scenario",
-        "step-08-poll"
+        "step-08-svg",
+        "step-08-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1365,35 +1316,54 @@
       "id": "step-09",
       "title": "链路责任诊断顺序",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-09-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-09-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "六层协同标准诊断顺序",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《链路责任诊断顺序》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-3-diagnostic-sequence"
           }
         },
         {
-          "id": "step-09-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-09-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "链路责任诊断顺序",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "表 5-3-2 确立“信息（感知→估计）→意图（规划）→落地（控制→执行）→护栏（监督）”逐层排查次序，禁止跨越上游先乱改 PID。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "上游失真不可在下层硬修",
+                "text": "传感丢帧、估计滞后或规划曲率超限时，任何控制调参都无法在物理边界外还原目标路径。"
+              },
+              {
+                "id": "pt-2",
+                "title": "各层可测证据锚点",
+                "text": "逐核丢帧标志位、延迟偏差、R 与 R_min 比值、相角裕度及舵机触边持续时长。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -1432,28 +1402,29 @@
         "activity_cards": [
           {
             "id": "diagnostic-order-sort",
-            "prompt": "给出目标船丢帧、估计滞后、规划急转、舵角饱和、轨迹偏移、风险超限六条证据，按优先检查顺序排序。",
+            "prompt": "面对包含目标船丢帧、估计滞后、规划急转、舵角饱和、轨迹偏移与风险超限的运行日志，最合理的逐层排查顺序是哪一项？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "目标船丢帧"
+                "label": "目标船丢帧(感知) → 估计滞后(估计) → 规划急转(规划) → 舵角饱和/轨迹偏移(执行控制) → 风险超限(监督)"
               },
               {
                 "value": "B",
-                "label": "估计滞后"
+                "label": "风险超限(监督) → 舵角饱和(执行) → 规划急转(规划) → 估计滞后(估计) → 目标船丢帧(感知)"
               },
               {
                 "value": "C",
-                "label": "规划急转"
+                "label": "轨迹偏移(结果) → 舵角饱和(执行) → 目标船丢帧(感知) → 估计滞后(估计)"
               },
               {
                 "value": "D",
-                "label": "轨迹偏移"
+                "label": "跳过上游信息与规划核查，先将航向控制器比例增益翻倍再观察"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "应严格沿着“信息（感知→估计）→意图（规划）→落地（控制→执行）→护栏（监督）”因果链逐层排查，先排除传感器丢帧与估计滞后，再核查规划曲率与控制执行约束。"
           }
         ]
       },
@@ -1491,12 +1462,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-09"
       },
       "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-09-scenario",
-        "step-09-poll"
+        "step-09-svg",
+        "step-09-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1508,35 +1479,64 @@
       "id": "step-10",
       "title": "自主避碰中的偏差传播场景",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-10-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-10-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "狭水道避碰运动学可行域",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《自主避碰中的偏差传播场景》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-3-autonomous-avoidance-scene"
           }
         },
         {
-          "id": "step-10-poll",
-          "region": "stage",
-          "kind": "activity.panel",
+          "id": "step-10-cmp",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "三种规划半径仿真对照",
           "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-3-turning-radius-saturation-comparison"
+          }
+        },
+        {
+          "id": "step-10-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "自主避碰中的偏差传播场景",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "狭水道避碰中 R_min≈104.64 m；R=35 m (18.32 m) 直接碰撞，R=65 m (27.55 m) 破净空，R=140 m (39.61 m) 受舵速滞后仍微侵 41 m 安全区。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "静态 R_min 只是稳态底线",
+                "text": "R=35/65 m 名义舵角达 44.17°/27.61°，均越过 ±18° 饱和限位并偏离规划参考。"
+              },
+              {
+                "id": "pt-2",
+                "title": "必须吸收舵速动态提前量",
+                "text": "R=140 m 仅需 13.65° 舵角未饱和，但 12°/s 舵速爬升仍侵净空 1.39 m，应预留更大提前距。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -1596,28 +1596,29 @@
           },
           {
             "id": "path-gap-checks",
-            "prompt": "橙色航迹未贴住蓝色规划路径时，需要同步检查哪些对象？",
+            "prompt": "自主避碰仿真中实际航迹明显偏离规划参考路径时，应沿着链路同步核查哪一组完整证据？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "规划参考是否过急"
+                "label": "同步核查感知/估计滞后、规划转弯半径可行域、控制器裕度及执行器幅值/速率限幅"
               },
               {
                 "value": "B",
-                "label": "反馈状态是否滞后"
+                "label": "只微调航向控制器 PID 参数，默认上游传感器与执行舵机绝对理想"
               },
               {
                 "value": "C",
-                "label": "执行器是否触边"
+                "label": "只检查障碍物半径读数，忽略舵角饱和与舵速爬升滞后"
               },
               {
                 "value": "D",
-                "label": "控制器是否具备足够鲁棒性"
+                "label": "只提高界面航向显示刷新频率，无需把 R_min 写回规划层"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "实际避碰航迹偏离规划参考往往同时受上游估计滞后、规划超出 R_min 可行域以及舵角/舵速限幅影响，必须分段同步核查。"
           }
         ]
       },
@@ -1655,12 +1656,13 @@
         "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-10"
       },
       "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-10-scenario",
-        "step-10-poll"
+        "step-10-svg",
+        "step-10-cmp",
+        "step-10-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1689,11 +1691,11 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "自主避碰航向响应与物理可行域边界验算台",
+          "title": "二阶线性参考闭环响应与极点区域验算台",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "feasible_region_challenge",
-            "title": "自主避碰航向响应与物理可行域边界验算台",
+            "title": "二阶线性参考闭环响应与极点区域验算台",
             "initialParams": {
               "zeta": 0.7,
               "wn": 3.0
@@ -1707,7 +1709,7 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "结合最小转弯半径与舵角约束，检验期望闭环动态是否落在船体物理可实现的可行域内！",
+            "mission": "调节 ζ 与 ωn 比较 s 平面极点区域判定与时域包络指标（注意此线性演示不含舵角饱和与障碍物几何约束）。",
             "items": [
               {
                 "id": "pt-1",
@@ -1717,7 +1719,7 @@
               {
                 "id": "pt-2",
                 "title": "工程判据",
-                "text": "通过单情形互动面板判断规划半径、舵角上限和安全约束之间的联动。"
+                "text": "通过二阶极点区域与阶跃响应边界验算台比较动态节拍，并区分线性极点筛选与避碰物理约束边界。"
               }
             ]
           }
@@ -1728,11 +1730,11 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "观察纯线性二阶模型在不同 (ζ, ωn) 下的极点位置与 220 点阶跃指标差异，区分极点区与避碰物理限幅。",
+          "plot_state": {
             "zeta": 0.7,
             "wn": 3.0
-          },
-          "cue": "结合最小转弯半径与舵角约束，检验期望闭环动态是否落在船体物理可实现的可行域内！"
+          }
         },
         {
           "id": "b2",
@@ -1743,7 +1745,7 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "现场拖动《自主避碰航向响应与物理可行域边界验算台》滑块演示实时响应变化，引导学生总结定量规律。"
+          "现场调节《二阶线性参考闭环响应与极点区域验算台》参数对比极点扇形区与时域 ts 差异，强调其不能替代第 5 节避碰约束验证。"
         ]
       },
       "handout_drawer": {
@@ -1759,7 +1761,7 @@
       },
       "interaction_spec": {
         "interaction_kind": "parameter_slider",
-        "student_task": "结合最小转弯半径与舵角约束，检验期望闭环动态是否落在船体物理可实现的可行域内！",
+        "student_task": "调节 ζ 与 ωn 对比二阶线性极点区域判定与 2% 调节时间指标，注意线性极点筛查不能代替物理避碰半径验算。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -1782,7 +1784,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "通过单情形互动面板判断规划半径、舵角上限和安全约束之间的联动。",
+        "page_goal": "通过二阶极点区域与阶跃响应边界验算台比较动态节拍，并区分线性极点筛选与避碰物理约束边界。",
         "allowed_scope": [
           "避碰转弯半径与舵角可行域分析"
         ],
@@ -1812,35 +1814,54 @@
       "id": "step-12",
       "title": "MASS 自动化等级与责任边界",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-12-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-12-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "IMO 四类 MASS 等级边界",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《MASS 自动化等级与责任边界》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-3-automation-levels"
           }
         },
         {
-          "id": "step-12-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-12-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "MASS 自动化等级与责任边界",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "IMO 四级 MASS 划分反映船上/岸基人员位置与接管权责演变，但任何自动化等级都不能免除感知、规划、控制与执行的链路排查。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "权责随自主等级上移",
+                "text": "随着无人化程度升高，监管重心逐步转向岸船通信链路、置信度监测与安全降级接管。"
+              },
+              {
+                "id": "pt-2",
+                "title": "技术诊断归回六层链路",
+                "text": "即使进入完全自主 Degree 4，航迹异常仍须依据六层实测证据定位病灶并设立护栏。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -1934,12 +1955,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-12"
       },
       "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-12-scenario",
-        "step-12-poll"
+        "step-12-svg",
+        "step-12-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -2018,28 +2039,29 @@
         "activity_cards": [
           {
             "id": "minimal-method-match",
-            "prompt": "将状态跳变、频繁重规划、舵角贴边、裕度不足、远程接管匹配到估计层、规划层、执行层、控制层、监督层。",
+            "prompt": "在用“五问阅读法”定位复杂自主系统日志时，下面哪一项故障证据与链路层级的对应完全准确？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "状态跳变 -> 估计层"
+                "label": "状态跳变→估计层｜频繁重规划→规划层｜舵角贴边→执行层｜裕度不足→控制层｜远程接管→监督层"
               },
               {
                 "value": "B",
-                "label": "频繁重规划 -> 规划层"
+                "label": "状态跳变→执行层｜频繁重规划→控制层｜舵角贴边→估计层｜裕度不足→监督层｜远程接管→规划层"
               },
               {
                 "value": "C",
-                "label": "舵角贴边 -> 执行层"
+                "label": "状态跳变→规划层｜频繁重规划→监督层｜舵角贴边→控制层｜裕度不足→估计层｜远程接管→执行层"
               },
               {
                 "value": "D",
-                "label": "裕度不足 -> 控制层"
+                "label": "五类异常证据均由底层控制器比例增益不足引起"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "状态跳变属估计融合异常，频繁重规划属规划生成问题，舵角贴边触达执行器硬限幅，裕度不足体现控制律稳定边界，远程接管属于安全监督护栏。"
           }
         ]
       },
@@ -2161,28 +2183,29 @@
         "activity_cards": [
           {
             "id": "posttest-order",
-            "prompt": "日志显示目标船短时遮挡、估计层保持上一速度值、规划层给出急转参考、舵角达到 18° 上限。请按优先检查顺序排列：感知、估计、规划、执行。",
+            "prompt": "日志显示目标船短时遮挡、估计环节保持上一速度值、规划层给出急转参考、舵角达到 18° 上限。正确的逐级诊断顺序是什么？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "感知"
+                "label": "感知 → 估计 → 规划 → 执行（由信息源头逐级向下游定位责任）"
               },
               {
                 "value": "B",
-                "label": "估计"
+                "label": "执行 → 规划 → 估计 → 感知（先放宽舵角限位再排查丢帧）"
               },
               {
                 "value": "C",
-                "label": "规划"
+                "label": "规划 → 感知 → 执行 → 估计（先重算航线再查看传感器遮挡）"
               },
               {
                 "value": "D",
-                "label": "执行"
+                "label": "控制增益翻倍 → 执行 → 感知 → 规划"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "必须按“感知遮挡→估计保持旧值→规划参考急转→执行触边 18°”的因果顺序逐级定位（控制律校验合并在执行核查前，严禁先翻倍比例增益），并将物理可行域回流规划层。"
           },
           {
             "id": "posttest-feasible-reference",
@@ -2277,37 +2300,7 @@
           "must_be_visible": true,
           "title": "全课原生矢量知识总览",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "自主系统",
-              "hubBottom": "MASS 链路",
-              "quadrants": [
-                {
-                  "title": "① 底层控制的位置",
-                  "formula": "感知 → 规划 → 控制 → 执行 → 船体",
-                  "desc": "控制层承接规划参考、驾驭执行器并实时兜底物理扰动",
-                  "tone": "accent"
-                },
-                {
-                  "title": "② 上游参考可实现性",
-                  "formula": "规划曲率 κ ≤ 1/R_min(船速, δ_max)",
-                  "desc": "超出船舶最小回转半径的避碰轨线，神仙控制器也跟不上",
-                  "tone": "amber"
-                },
-                {
-                  "title": "③ 感知质量红线",
-                  "formula": "反馈滞后 / 噪声 ⇒ 吃掉相角裕度 γ",
-                  "desc": "传感器大延迟等价增加相位滞后，直接把闭环推向振荡",
-                  "tone": "unstable"
-                },
-                {
-                  "title": "④ 链路排障标准序",
-                  "formula": "查物理约束 → 查规划可行 → 查感知 → 调控制",
-                  "desc": "先定责任层再动参数，避免在错误层级反复打补丁",
-                  "tone": "stable"
-                }
-              ]
-            }
+            "diagramRef": "5-3-interactive-overview"
           }
         },
         {

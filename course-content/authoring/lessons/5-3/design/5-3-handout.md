@@ -1,19 +1,21 @@
 <!-- handout-edition: interactive -->
 # 单元 5-3｜从单回路控制到复杂自主系统链路：MASS 的感知、估计、规划与控制协同
 
-- **课程**：自动控制原理　｜　**模块**：模块 5 非线性、自主系统与前沿方法　｜　**前置**：5-2 非线性系统的最小分析入口（局部线性化、相平面与描述函数）
+- **课程**：自动控制原理　｜　**卷次**：第五卷 非线性、自主系统与前沿方法　｜　**前置**：5-2 非线性系统的最小分析入口（局部线性化、相平面与描述函数）
 - **核心问题**：把单回路反馈放进海上自主水面船舶（MASS）的“感知→估计→规划→控制→执行”全链条之后，底层控制究竟承担什么职责？当船舶跑偏或避碰吃力时，怎样沿着链路找准源头而不是盲目加增益？
 
-![复杂自主系统链路中的控制位置导学漫画](../media/processed/5-3-cover-comic.png)
+:::diagram{id="5-3-mass-roadmap-diag" ref="5-3-mass-roadmap" caption="复杂自主系统链路中的控制位置导学路线"}
+:::
 
 <!-- step-sync: step-01, step-02, step-03 -->
 ## 一、走出单回路：把反馈放进自主系统的完整责任链
 
 前面四卷与前两讲讨论的核心几乎都围绕一条标准反馈闭环：误差 $e(t)=r(t)-y(t)$ 送进控制器 $C$，再经执行器驱动被控对象。但真实自主系统——例如国际海事组织（IMO）框架下的**海上自主水面船舶（MASS）**——运行在多环节级联的协同链路之中：
 
-![MASS 感知、估计、规划、控制与安全监督协同链路图](../media/processed/5-3-mass-coordination-chain.png)
+:::diagram{id="5-3-mass-coordination-chain-diag" ref="5-3-mass-coordination-chain" caption="MASS 感知、估计、规划、控制与安全监督协同链路图"}
+:::
 
-在这条链路中，五个模块分工明确：**感知**读取雷达、光电、AIS 等传感器原始观测；**估计**将含噪声或短时缺失的观测融合为本船与目标船的状态及不确定性；**规划**在航行规则、障碍物与能耗约束下形成路径与行动意图；**控制**把行动意图转化为舵角、推力等可执行命令；**安全监督**则持续监控置信度与风险边界，必要时触发降级或人工接管。一旦航迹偏离预期，原因可能落在链路中任何一环。
+在这条链路中，五个环节分工明确：**感知**读取雷达、光电、AIS 等传感器原始观测；**估计**将含噪声或短时缺失的观测融合为本船与目标船的状态及不确定性；**规划**在航行规则、障碍物与能耗约束下形成路径与行动意图；**控制**把行动意图转化为舵角、推力等可执行命令；**安全监督**则持续监控置信度与风险边界，必要时触发降级或人工接管。一旦航迹偏离预期，原因可能落在链路中任何一环。
 
 :::quickcheck{id="5-3-qc-pre" step="step-03" title="MASS 自主链路偏差归因直觉"}
 prompt: 一艘自主试验船在窄水道避碰时实际舵角长时间贴在 $\pm 18^\circ$ 上限，航迹偏离规划参考。工程上第一步最合理的排查态度是什么？
@@ -34,7 +36,8 @@ $$
 e(t)=r(t)-y_m(t),\qquad u(t)=\operatorname{Alloc}\!\bigl(C(e(t))\bigr),\qquad y(t)=P\bigl(u(t),d(t)\bigr).
 $$
 
-![单回路控制层在复杂自主系统链路中的接口位置](../media/processed/5-3-control-position-in-chain.png)
+:::diagram{id="5-3-control-position-in-chain-diag" ref="5-3-control-position-in-chain" caption="单回路控制层在复杂自主系统链路中的接口位置"}
+:::
 
 具体而言，控制层承担三项明确任务，同时必须认清自身边界：**① 参考跟踪**：让实际航向、航速贴近规划意图；**② 局部稳定与抗扰**：抑制风浪流扰动 $d(t)$ 及轻量模型失配；**③ 尊重执行约束**：绝不把物理不可行的指令直接施加给舵机。相反，环境遮挡补全、目标意图预测以及碰撞规则裁决都不属于底层控制回路能够独立解决的问题。
 
@@ -43,9 +46,11 @@ $$
 
 控制器永远无法直接触摸“真实船体状态”，它只能对传感器或融合估计送来的信号 $y_m(t)$ 算误差。测量污染与时间滞后会通过闭环反馈向执行端逐级传递，引发两类典型误判：
 
-![传感器高频噪声经反馈环节向误差与舵机执行机构传递及一阶滤波权衡](../media/processed/5-3-sensor-noise-filter-chain.png)
+:::diagram{id="5-3-sensor-noise-filter-chain-diag" ref="5-3-sensor-noise-filter-chain" caption="传感器高频噪声经反馈环节传导与一阶低通滤波 F(s)=1/(τ_f s+1) 的幅相权衡"}
+:::
 
-![航向测量延迟 2.8 s 对同一控制器动态与最终避碰航迹的影响](../media/processed/5-3-sensor-delay-heading-track.png)
+:::diagram{id="5-3-sensor-delay-heading-track-diag" ref="5-3-sensor-delay-heading-track" caption="航向测量延迟 2.8 s 对同一控制器动态与最终避碰航迹的影响"}
+:::
 
 *表 5-3-1　上游感知与估计异常向控制回路传播的典型机制与核查重点*
 
@@ -60,9 +65,11 @@ $$
 
 规划层习惯站在几何路径与任务目标层面优化，但控制层真正接收的是由路径切线翻译而成的航向参考 $\psi_d(t)$ 与速率指令。**几何空间看似极短的折线或高频往复重规划，一旦转成时间域航向参考，就会在折点制造航向阶跃甚至正负高频切换**，在相应控制配置下持续把舵角推向 $\pm 30^\circ$ 饱和上限（下图展示三组规划形态与对应控制配置的组合示意对比）。只有当规划层提前纳入最小转弯半径等物理可行域约束，上游输出才会变得温和可控：
 
-![三类规划航迹（最短折线、锯齿重规划、平滑可行轨迹）向航向参考与实际舵角的映射对比](../media/processed/5-3-planning-path-control-comparison.png)
+:::diagram{id="5-3-planning-path-control-comparison-diag" ref="5-3-planning-path-control-comparison" caption="三类规划航迹（最短折线、锯齿重规划、平滑可行轨迹）向航向参考与实际舵角的映射对比"}
+:::
 
-![执行器幅值饱和 ±16° 与变化率限制 5°/s 对控制量曲线、阶跃响应及航迹的级联改变](../media/processed/5-3-actuator-limits-response-track.png)
+:::diagram{id="5-3-actuator-limits-response-track-diag" ref="5-3-actuator-limits-response-track" caption="执行器幅值饱和 ±16° 与变化率限制 5°/s 对控制量曲线、阶跃响应及航迹的级联改变"}
+:::
 
 从上图执行链对比可以清晰看到，工程约束写成不等式便是
 
@@ -70,14 +77,15 @@ $$
 \lvert u(t)\rvert \le u_{\max},\qquad \lvert \dot{u}(t)\rvert \le \dot{u}_{\max}.
 $$
 
-当急剧航向阶跃（如 $72^\circ$）迫使名义指令冲破 $\pm 16^\circ$ 舵角上限，且叠加 $5^\circ/\mathrm{s}$ 舵速限制后，实际舵角无法瞬时到位、相位显著滞后，船体阶跃响应随之减慢并在航迹末尾拉出截然不同的横向位置。因此**执行约束绝不是控制计算结束后的外部修饰，而是决定规划曲线能否落地的硬可行域**。
+当急剧航向阶跃（如 $72^\circ$）迫使名义指令冲破通用阶跃演示执行器限幅（$\pm 16^\circ$ 舵角、$5^\circ/\mathrm{s}$ 舵速；后文第 5 节避碰算例另取实船约束 $\pm 18^\circ$、$12^\circ/\mathrm{s}$）后，实际舵角无法瞬时到位、相位显著滞后，船体阶跃响应随之减慢并在航迹末尾拉出截然不同的横向位置。因此**执行约束绝不是控制计算结束后的外部修饰，而是决定规划曲线能否落地的硬可行域**。
 
 <!-- step-sync: step-09, step-10, step-11 -->
 ## 五、链路责任诊断与狭水道避碰可行域定量分析
 
 遭遇复杂系统运行异常时，切忌先改 PID 参数，而应按“信息→估计→意图→控制→执行→监督”的因果次序逐层排除：
 
-![MASS 复杂自主系统六层协同诊断标准顺序图](../media/processed/5-3-diagnostic-sequence-infographic.png)
+:::diagram{id="5-3-diagnostic-sequence-diag" ref="5-3-diagnostic-sequence" caption="MASS 复杂自主系统六层协同诊断标准顺序图"}
+:::
 
 *表 5-3-2　MASS 链路六层责任分工与避碰机动定位依据*
 
@@ -91,7 +99,8 @@ $$
 
 下面以一个**狭水道避碰简化运动学定量案例**验证“规划低估控制可行域”的灾难性传导。模型假设自主船以恒定航速 $v=4\,\mathrm{m/s}$、等效转向特征长度 $L=34\,\mathrm{m}$ 满足运动学关系 $\dot{\psi}=(v/L)\tan\delta$（忽略侧滑、艏摇惯性与转向降速，以参考点检测障碍物距离），迎向半径 $r_o=25\,\mathrm{m}$ 的圆形障碍物，要求安全裕量 $m=16\,\mathrm{m}$（总净空半径 $r_o+m=41\,\mathrm{m}$），最大允许舵角 $\delta_{\max}=18^\circ$（舵速上限 $12^\circ/\mathrm{s}$）：
 
-![狭水道自主避碰场景中的感知扇区、估计预测与规划航迹协同示意](../media/processed/5-3-autonomous-avoidance-scene.png)
+:::diagram{id="5-3-autonomous-avoidance-scene-diag" ref="5-3-autonomous-avoidance-scene" caption="狭水道自主避碰场景中的感知扇区、估计预测与规划航迹协同示意"}
+:::
 
 :::derivation{id="5-3-turning-feasibility" title="避碰启动距离、名义舵角需求与运动学可行半径下界推导"}
 step: 圆弧切入避障几何启动距离 | d_{\text{start}} \approx \sqrt{(r_o+m)\bigl(2R+r_o+m\bigr)} | 取 $r_o+m=41\,\mathrm{m}$，规划假定半径 $R=35,65,140\,\mathrm{m}$ 时启动距离分别为 $67.46\,\mathrm{m},\;83.73\,\mathrm{m},\;114.72\,\mathrm{m}$
@@ -100,7 +109,8 @@ step: 模型稳态半径下界回流规划层 | R_{\min} \approx \frac{L}{\tan\d
 note: 在 $12^\circ/\mathrm{s}$ 舵速限制仿真中，$R=35\,\mathrm{m}$ 最小距仅 $18.32\,\mathrm{m}\le 25\,\mathrm{m}$ 直接碰撞；$R=65\,\mathrm{m}$ 最小距 $27.55\,\mathrm{m}$ 虽未碰撞船体（碰撞标志 $0$）却深陷 $41\,\mathrm{m}$ 安全裕量区；$R=140\,\mathrm{m}$ 舵角仅 $13.65^\circ$ 未饱和且无碰撞，但受舵速爬升滞后影响最小距 $39.61\,\mathrm{m}$ 仍略侵入 $41\,\mathrm{m}$ 净空约 $1.39\,\mathrm{m}$——静态半径达标仍不够，还须把舵速与启动提前量纳入安全余量。
 :::
 
-![三种规划转弯半径（R=35, 65, 140 m）在 ±18° 舵角限幅下的指令对比与实际避碰航迹](../media/processed/5-3-turning-radius-saturation-comparison.png)
+:::diagram{id="5-3-turning-radius-saturation-comparison-diag" ref="5-3-turning-radius-saturation-comparison" caption="三种规划转弯半径（R=35, 65, 140 m）在 ±18° 舵角限幅下的指令对比与实际避碰航迹"}
+:::
 
 规划层所需要的并不仅仅是一个“不能超过 $18^\circ$”的静态数字，更是底层航向闭环到底有多快、多大阻尼的动态响应包线。下方**控制可行域挑战实验台**以二阶标准航向参考闭环 $T(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}$（$0\sim 10\,\mathrm{s}$ 共 $220$ 点、$2\%$ 误差带）作**纯线性简化演示**（不含非线性舵角限幅与水动力海况，不能代替船舶物理避碰验证）。注意平台面板中的绿色判定标签检查的是 **$s$ 平面极点区域条件**（$\zeta\ge 0.50,\;\sigma=\zeta\omega_n\ge 2.0\,\mathrm{s}^{-1}$），而时域全指标要求还同时约束 $M_p\le 16.3\%$ 与 $t_s\le 2.0\,\mathrm{s}$：
 
@@ -116,7 +126,8 @@ preset: 高速高阻尼全达标 | zeta=0.85, wn=3.50 | sigma=2.975 >= 2.0, Mp=0
 
 国际海事组织（IMO）在 MASS 监管范围界定阶段按**人员在船与控制位置**将运行形态划分为四个参考等级，随着非强制 MASS Code 于 2026 年 5 月通过并向后续强制规范演进，责任重心也随自主程度提高从底层局部控制转向远端链路通信、置信度评估与安全监督接管：
 
-![IMO 四类 MASS 自动化程度下人机共驾、远程岸控与全自主责任边界对比](../media/processed/5-3-automation-levels-scene.png)
+:::diagram{id="5-3-automation-levels-diag" ref="5-3-automation-levels" caption="IMO 四类 MASS 自动化程度下人机共驾、远程岸控与全自主责任边界对比"}
+:::
 
 :::deepdive{id="5-3-five-questions" title="复杂自主系统链路阅读五问清单"}
 1. **任务目标是什么**：先分辨本次机动优先级究竟是准时到达、窄水道避碰、抗横摇还是节能续航。
@@ -172,7 +183,7 @@ endfor
 ```
 
 :::quickcheck{id="5-3-qc-post" step="step-14" title="避碰链路诊断排序与约束回流判据"}
-prompt: 一份海试日志按时间先后记录了以下事实：① 雷达连续丢帧 $2\,\mathrm{s}$；② 估计模块沿用冻结速度；③ 规划器生成名义舵角需求 $27.61^\circ$ 的急转路径（船舶当前限幅 $18^\circ$）；④ 实际舵角触及 $18^\circ$ 上限。按标准排查原则，下列结论哪一项准确？
+prompt: 一份海试日志按时间先后记录了以下事实：① 雷达连续丢帧 $2\,\mathrm{s}$；② 估计环节沿用冻结速度；③ 规划器生成名义舵角需求 $27.61^\circ$ 的急转路径（船舶当前限幅 $18^\circ$）；④ 实际舵角触及 $18^\circ$ 上限。按标准排查原则，下列结论哪一项准确？
 option: A | 只须把控制器比例增益调小即可让船舶按 $27.61^\circ$ 舵角转过障碍物
 option: B | 应优先沿“感知丢帧→估计冻结→规划超出执行可行域”逐级排查，并把 $\delta_{\max}=18^\circ$ 与 $R_{\min}\approx 104.64\,\mathrm{m}$ 回流给规划层约束
 option: C | 执行器触边证明传感器绝对可靠，无须核查丢帧与估计延迟
@@ -204,7 +215,8 @@ $\zeta$ | 二阶参考闭环阻尼比 | —
 $\omega_n,\,\sigma$ | 二阶无阻尼自然频率与衰减率 $\zeta\omega_n$ | \text{rad/s},\;\text{s}^{-1}
 :::
 
-![封底信息图：从单回路到 MASS 协同链路责任边界](../media/processed/5-3-info.png)
+:::diagram{id="5-3-interactive-overview-diag" ref="5-3-interactive-overview" caption="单元 5-3 全景知识总览：从单回路控制到 MASS 协同链路责任边界"}
+:::
 
 > **下一讲衔接（5-4｜从模型基线到数据驱动与模型预测控制：MPC 的过渡与约束逻辑）**：在这一讲我们看到，前述经典反馈结构尚未显式把未来多步预测与幅值、速率及安全约束统一纳入在线优化求解，难以提前规避即将触及的舵角饱和。既然需要把“未来多步滚动预测”和“幅值/速率/安全硬约束”结合到同一套滚动调度引擎中，下一讲我们将从线性/数据驱动模型出发，系统剖析模型预测控制（MPC）的核心结构与约束机制。
 

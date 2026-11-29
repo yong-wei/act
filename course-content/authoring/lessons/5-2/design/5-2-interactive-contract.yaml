@@ -49,60 +49,36 @@
           "id": "step-01-hero-svg",
           "region": "stage",
           "kind": "content.figure",
+          "title": "单元 5-2 三大最小非线性入口路线图",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
           "payload": {
-            "diagramSpec": {
-              "kind": "splane-map",
-              "title": "描述函数交点法：G(jω) 与 −1/N(A) 相交预判自激振荡！",
-              "subtitle": "交点预测极限环的振幅 A 与频率 ω；沿振幅增大穿出包围区即稳定自振",
-              "mode": "nyquist",
-              "markers": [
-                {
-                  "kind": "point",
-                  "re": -1,
-                  "im": 0,
-                  "label": "线性红心 (-1,j0)",
-                  "tone": "amber"
-                },
-                {
-                  "kind": "point",
-                  "re": -0.65,
-                  "im": 0,
-                  "label": "交点预测极限环 (A*, ω*)",
-                  "tone": "unstable"
-                },
-                {
-                  "kind": "point",
-                  "re": -1.5,
-                  "im": 0,
-                  "label": "−1/N(A) 随 A 移动",
-                  "tone": "violet"
-                }
-              ],
-              "footerNote": "三大入口分工：平衡点邻域用线性化 · 二阶直观动态用相平面 · 周期自振预判用描述函数！"
-            }
+            "diagramRef": "5-2-nonlinear-roadmap"
           }
         },
         {
           "id": "step-01-hook",
           "region": "stage",
           "kind": "content.rich",
-          "must_be_visible": true,
           "title": "核心追问",
+          "must_be_visible": true,
           "payload": {
-            "headline": "非线性边界现象与三种观察工具",
-            "subtext": "掌握非线性系统的三大最小分析入口：局部雅可比线性化、二维相平面轨迹与描述函数自振（极限环）判别。",
+            "headline": "走出 5-1 线性边界之后：三把最小非线性分析工具如何精确分工？",
+            "subtext": "局部线性化检验平衡点极小邻域、相平面描画二维全局吸引域与极限环、描述函数把高阶低通自振转成复平面交点。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "非线性边界现象与三种观察工具"
+                "title": "雅可比小微扰",
+                "text": "算清 tanh(x) 等光滑函数随工作点变化的局部导数与特征值稳定（如 tanh'(1)=0.4200）。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "建立非线性边界下三种观察工具的分工。"
+                "title": "相平面全局闭轨",
+                "text": "在 (x1, x2) 平面揭示 Van der Pol 极限环（|x1|≈2.02）怎样吞并内外不同初始轨迹。"
+              },
+              {
+                "id": "pt-3",
+                "title": "描述函数频域求交",
+                "text": "面向高阶低通回路直接用 G(jω)=-1/N(A) 预测候选频率 ω* 与幅值 A*。"
               }
             ]
           }
@@ -112,25 +88,24 @@
       "beats": [
         {
           "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《5-2：非线性系统的最小分析入口》的直观物理印象。"
+          "label": "识别三类非线性异常",
+          "cue": "浏览左侧路线图：工作点增益偏斜、相轨迹极限环与零输入高阶自持摆动各有专属工具。"
         },
         {
           "id": "b2",
           "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：非线性边界现象与三种观察工具"
+          "cue": "明确雅可比、相平面与描述函数各自看什么、算什么、何时不能硬套。"
         },
         {
           "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+          "label": "时域闭环验收兜底",
+          "cue": "一切基波预测均须回到 Δt=0.002 s 全非线性时域仿真核实峰值与死区残差。"
         }
       ],
       "speaker_notes": {
-        "duration_sec": 240,
         "talking_points": [
-          "以 非线性边界现象与三种观察工具 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "以零输入等幅振荡与工作点变软切入三大工具各自视角。",
+          "按需点击上方“导入视频”播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
@@ -195,7 +170,7 @@
       },
       "media_bridge": {
         "intro_video_filename": "5-2-intro-video.mp4",
-        "caption": "掌握非线性系统的三大最小分析入口：局部雅可比线性化、二维相平面轨迹与描述函数自…"
+        "caption": "掌握非线性系统的三大最小分析入口：局部雅可比线性化、二维相平面轨迹与描述函数自"
       }
     },
     "step-02": {
@@ -207,103 +182,51 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-02-roadmap",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "三类非线性工具分工对照",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "入口 1",
-                  "name": "局部线性化",
-                  "sub": "平衡点小扰动",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "入口 2",
-                  "name": "相平面轨迹",
-                  "sub": "平衡点与极限环",
-                  "group": 0,
-                  "tone": "stable"
-                },
-                {
-                  "title": "入口 3",
-                  "name": "描述函数 N(A)",
-                  "sub": "基波谐波近似",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "title": "交点法",
-                  "name": "G(jω) = −1/N(A)",
-                  "sub": "预判自振与稳态",
-                  "group": 1,
-                  "tone": "unstable"
-                },
-                {
-                  "title": "实战",
-                  "name": "舵机自振整改",
-                  "sub": "消隙降益补相",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "小扰动看局部",
-                  "desc": "平衡点导数决定局部稳定性",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "label": "周期振看交点",
-                  "desc": "线性低通滤谐波 ⇒ 基波近似有效",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "label": "避开交点消自振",
-                  "desc": "降增益或补超前拉开 G 与 −1/N",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "bottomTitle": "非线性分析不靠碰运气：三把最小钥匙把神秘的舵机抖动与极限环变成可算、可治的几何交点",
-              "beforeLabel": "舵机莫名持续抖动",
-              "afterLabel": "描述函数精准定位并消除"
-            }
+            "diagramRef": "5-2-nonlinear-tool-comparison"
           }
         },
         {
           "id": "step-02-goals",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "核心学习目标",
+          "must_be_visible": true,
           "payload": {
             "summary": "掌握非线性系统的三大最小分析入口：局部雅可比线性化、二维相平面轨迹与描述函数自振（极限环）判别。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "本次课程目标"
+                "title": "工作点雅可比",
+                "text": "写出二阶非线性在平衡点处的雅可比矩阵并限定特征值结论的局部适用边界。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "只呈现本次课程能力目标。"
+                "title": "相平面极限环",
+                "text": "辨认相平面中孤立闭合轨线与吸引域划分，了解升维至 n≥3 时的投影局限。"
+              },
+              {
+                "id": "pt-3",
+                "title": "描述函数判稳链",
+                "text": "用 G(jω)=-1/N(A) 定位双交点并配合微扰判稳与全非线性时域仿真定夺整流策略。"
               }
             ]
           }
@@ -392,7 +315,7 @@
     "step-03": {
       "id": "step-03",
       "title": "前置基础快测",
-      "boppps_stage": "P2",
+      "boppps_stage": "P1",
       "stage_layout": "live-poll-arena",
       "layout": {
         "template": "live-poll-arena",
@@ -540,7 +463,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "诊断状态变量、正弦信号和低通滤波基础概念。",
+        "page_goal": "检查状态变量、正弦信号和低通滤波三个基础概念。",
         "allowed_scope": [
           "前置基础快测"
         ],
@@ -870,76 +793,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-06-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "Van der Pol 振子相平面极限环收敛图解",
           "must_be_visible": true,
-          "title": "相平面中的状态轨迹与周期行为",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：相平面中的状态轨迹与周期行为",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "相平面中的状态轨迹与周期行为",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "用三类二阶模型说明相平面轨…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-2-phase-plane-limit-cycle"
           }
         },
         {
           "id": "step-06-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "相平面中的状态轨迹与孤立极限环",
           "must_be_visible": true,
-          "title": "相平面中的状态轨迹与周期行为",
           "payload": {
-            "summary": "用三类二阶模型说明相平面轨迹由状态方程和初始点决定。",
+            "summary": "消除显式时间 t 后，(x1, x2) 平面可一眼看穿多初值收敛归宿与极限环吸引域边界。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "相平面中的状态轨迹与周期行为"
+                "title": "内圈外扩 vs 外圈收缩",
+                "text": "|x1|<1 区域负阻尼供能、|x1|>1 区域正阻尼耗能，一周期能量平衡锁定 |x1|≈2.01~2.02, |x2|≈2.68。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "用三类二阶模型说明相平面轨迹由状态方程和初始点决定。"
+                "title": "孤立闭轨非初值比例放大",
+                "text": "有别于线性无阻尼圆族中心，极限环振幅由系统自身非线性唯一决定，与小/大初始条件无关。"
               }
             ]
           }
@@ -949,13 +842,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：相平面中的状态轨迹与周期行为"
+          "label": "隐去时间得相平面方向场",
+          "cue": "将 ẋ1=x2, ẋ2=f(x1,x2) 相除得到 dx2/dx1，全图直接展示位置-速度向量场。"
         },
         {
           "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：用三类二阶模型说明相平面轨迹由状态方程和初始点决定。"
+          "label": "孤立闭合稳定极限环",
+          "cue": "Van der Pol 振子无论从内部 (0.2, 0.2) 还是外部 (2.5, 0) 出发，都同步汇入同一条唯一闭轨。"
+        },
+        {
+          "id": "b3",
+          "label": "n≥3 高阶系统转描述函数",
+          "cue": "相平面适合二维直观剖析；面对三阶及以上闭环，下一节起交给描述函数在复平面求交。"
         }
       ],
       "speaker_notes": {
@@ -1060,22 +958,22 @@
         },
         {
           "id": "step-07-guide",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "实验观察任务",
+          "must_be_visible": true,
           "payload": {
-            "mission": "切换 Nyquist 与 Bode：观察线性对象高频陡降（满足低通假设）及负实轴交点如何随增益 $K$ 移动！",
+            "mission": "在三阶 I 型线性试验台上确认 -60 dB/dec 高频滚降（保证高次谐波被充分滤除），并观察随增益 K 增加负实轴交叉点 -0.2069K 如何左移！",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "描述函数的基波近似"
+                "title": "基波近似第一前提",
+                "text": "线性通道在 ω>ωcg 后快速滚降衰减 3ω, 5ω 高次谐波，基波等效增益 N(A) 才成立。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "让学生直接观察继电输出谐波、低通滤波与基波近似的关系。"
+                "title": "负实轴交叉点左移",
+                "text": "gain=1.0→2.5→4.0→5.5 时 G(j1.826) 由 -0.207 移至 -1.138，跨越 -1 触发线性失稳或与 -1/N(A) 相交。"
               }
             ]
           }
@@ -1086,11 +984,11 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "切换 Nyquist 与 Bode：观察线性对象高频陡降（满足低通假设）及负实轴交点如何随增益 $K$ 移动！",
+          "plot_state": {
             "gain": 2.5,
             "T": 1.2
-          },
-          "cue": "切换 Nyquist 与 Bode：观察线性对象高频陡降（满足低通假设）及负实轴交点如何随增益 $K$ 移动！"
+          }
         },
         {
           "id": "b2",
@@ -1198,76 +1096,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-08-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "表 5-2-1｜七类非线性特征统一符号图谱",
           "must_be_visible": true,
-          "title": "饱和、死区与死区饱和的描述函数",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：饱和、死区与死区饱和的描述函数",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "饱和、死区与死区饱和的描述…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "将无记忆非线性输入输出形态…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-2-static-nonlinearity-characteristics"
           }
         },
         {
           "id": "step-08-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "饱和、死区与死区饱和的基波描述函数",
           "must_be_visible": true,
-          "title": "饱和、死区与死区饱和的描述函数",
           "payload": {
-            "summary": "将无记忆非线性输入输出形态、参数和描述函数公式绑定。",
+            "summary": "以辅助函数 F(q)=arcsin(q)+q√(1-q²) 统一写出无记忆奇对称非线性的纯实数 N(A)。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "饱和、死区与死区饱和的描述函数"
+                "title": "饱和 vs 死区单调性相反",
+                "text": "饱和在 A>a 后随 A 增大单调下降；死区仅 A>Δ 导通并随 A 增大单调趋近斜率 k。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "将无记忆非线性输入输出形态、参数和描述函数公式绑定。"
+                "title": "死区饱和组合公式",
+                "text": "A>a 时 N(A)=(2k/π)[F(a/A)-F(Δ/A)] 存在极大值，对应负倒曲线拥有最右边界点。"
               }
             ]
           }
@@ -1277,13 +1145,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：饱和、死区与死区饱和的描述函数"
+          "label": "奇对称无偏置傅里叶基波",
+          "cue": "仅保留正弦输入 e=A sin(ωt) 下输出的一次谐波分量，构造只依赖振幅 A 的复等效增益 N(A)。"
         },
         {
           "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：将无记忆非线性输入输出形态、参数和描述函数公式绑定。"
+          "label": "无记忆环节 N(A) 为纯实数",
+          "cue": "饱和、死区与复合死区饱和单值奇对称，余弦基波分量 A1=0，故 N(A) 全程落在实轴上。"
+        },
+        {
+          "id": "b3",
+          "label": "死区+饱和先升后降双拐点",
+          "cue": "A≤Δ 时 N=0；Δ<A≤a 同死区升高；A>a 后随饱和回落，在中间形成峰值与 -1/N 的最右止点。"
         }
       ],
       "speaker_notes": {
@@ -1362,76 +1235,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-09-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "非线性+低通线性负反馈自振闭环可化简框图",
           "must_be_visible": true,
-          "title": "继电、滞环继电与间隙的描述函数",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：继电、滞环继电与间隙的描述函数",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "继电、滞环继电与间隙的描述…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "将继电类和路径相关非线性的…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-2-nonlinear-feedback-block"
           }
         },
         {
           "id": "step-09-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "继电、滞环继电与间隙的描述函数及闭环平衡",
           "must_be_visible": true,
-          "title": "继电、滞环继电与间隙的描述函数",
           "payload": {
-            "summary": "将继电类和路径相关非线性的形态、参数范围和相位来源绑定。",
+            "summary": "统一记死区继电半宽为 d；记忆环节因输出滞后使 N(A) 带负虚部，并由闭环谐波平衡给出 G(jω)=-1/N(A)。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "继电、滞环继电与间隙的描述函数"
+                "title": "理想 & 死区继电（实轴）",
+                "text": "理想继电 N=4M/(πA)；死区继电仅 A>d 导通并在 A=√2·d 取极大值 2M/(πd)。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "将继电类和路径相关非线性的形态、参数范围和相位来源绑定。"
+                "title": "滞环 & 间隙（第三象限 -1/N）",
+                "text": "滞环虚部恒为 -πh/(4M)；间隙 Im N(A)<0 位于第四象限，故 -1/N(A) 实虚部均负落入第三象限。"
               }
             ]
           }
@@ -1441,13 +1284,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：继电、滞环继电与间隙的描述函数"
+          "label": "谐波平衡闭环框图",
+          "cue": "看左侧可化简框图：零外输入下误差 e=-c 经 N(A) 与低通 G(s) 闭环自持平衡。"
         },
         {
           "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：将继电类和路径相关非线性的形态、参数范围和相位来源绑定。"
+          "label": "相位滞后进入复数 N(A)",
+          "cue": "滞环继电与机械间隙因上下行切换记忆导致输出滞后输入，Im N(A)<0，负倒曲线进入第三象限。"
         }
       ],
       "speaker_notes": {
@@ -1521,48 +1364,72 @@
       "id": "step-10",
       "title": "负倒描述函数与候选自振条件",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-10-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-10-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "微小扰动法判稳：包围区内侧与稳定外侧",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《负倒描述函数与候选自振条件》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-2-small-perturbation-method"
           }
         },
         {
-          "id": "step-10-poll",
-          "region": "stage",
-          "kind": "activity.panel",
+          "id": "step-10-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "负倒描述函数交点与微小扰动判稳准则",
           "must_be_visible": true,
-          "title": "负倒描述函数与候选自振条件",
-          "payload": {}
+          "payload": {
+            "summary": "满足 1+G(jω)N(A)=0 只是候选交点，必须再用振幅微扰穿过包围区的方向判别是否稳态自振。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "稳定极限环 A2（内→外）",
+                "text": "略偏小进入阴影区会放大回 A2，略偏大落入稳定外侧会衰减回 A2，锁定等幅摆动。"
+              },
+              {
+                "id": "pt-2",
+                "title": "非稳定分界 A1（外→内）",
+                "text": "低于 A1 退回静止，超过 A1 继续放大奔向 A2；它只代表近似周期解界限而非任意窄脉冲门限。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
       "beats": [
         {
           "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+          "label": "包围区阴影规则",
+          "cue": "明确区分 G(jω) 包围的不稳定阴影内侧与外部稳定区域（历史底注“内外”互换已在图面纠正）。"
         },
         {
           "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+          "label": "一穿出二穿入口诀",
+          "cue": "沿 A↑ 方向“内→外穿出”才是稳定极限环 A2；“外→内穿入”对应非稳定门槛 A1。"
+        },
+        {
+          "id": "b3",
+          "label": "交点之后必须时域复核",
+          "cue": "算出 (ω*, A*) 后用含全非线性的时域仿真检验谐波误差与实际吸引域。"
         }
       ],
       "speaker_notes": {
@@ -1643,12 +1510,11 @@
         "demo_path": "/interactive-learning/courses/unit-5-2-nonlinear-analysis-entry/student/demo?step=step-10"
       },
       "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "split-visual-explain 版式渲染正常，左右图解与判稳说明并列呈现且课堂交互卡可用。"
       ],
       "evidence_sequence": [
-        "step-10-scenario",
-        "step-10-poll"
+        "step-10-svg",
+        "step-10-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1692,22 +1558,22 @@
         },
         {
           "id": "step-11-guide",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "实验观察任务",
+          "must_be_visible": true,
           "payload": {
-            "mission": "引入超前相角提升中频裕度，直观看到频域轨迹如何远离负实轴潜在自振交点区！",
+            "mission": "对比弱超前 α=0.8 (PM=36.99°) 与紧致超前 α=0.20 (PM=62.81°)：看超前网络如何向右上方拉动 G(jω) 避开危险区并权衡峰值 12.50 的饱和压力！",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "微小扰动法判断稳定自振点"
+                "title": "相位向右上方躲避",
+                "text": "加入超前 τ=0.7, α=0.22 把相位裕度从 36.99° 提到 61.58°，把频域曲线拉离负实轴与第三象限。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "通过交点拖动直接区分稳定与非稳定自振点。"
+                "title": "警惕超前峰值推高饱和",
+                "text": "强超前 α=0.20 使控制峰值跃至 12.50（Eu=13.42 s）；若遇实际舵限需改降增益（gain=1.0, 峰值 2.00）。"
               }
             ]
           }
@@ -1718,12 +1584,12 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "引入超前相角提升中频裕度，直观看到频域轨迹如何远离负实轴潜在自振交点区！",
+          "plot_state": {
             "gain": 2.5,
             "tau": 0.7,
             "alpha": 0.22
-          },
-          "cue": "引入超前相角提升中频裕度，直观看到频域轨迹如何远离负实轴潜在自振交点区！"
+          }
         },
         {
           "id": "b2",
@@ -1808,86 +1674,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-12-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "七类 -1/N(A) 象限轨迹与参数移位总览",
           "must_be_visible": true,
-          "title": "常见负倒曲线与参数影响",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：常见负倒曲线与参数影响",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "饱和中 k 增大使曲线向原…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "死区增大使出现门槛推向更大…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "滞环宽度增大使曲线虚部下移。",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "5-2-negative-inverse-summary"
           }
         },
         {
           "id": "step-12-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "常见负倒曲线与参数影响规律",
           "must_be_visible": true,
-          "title": "常见负倒曲线与参数影响",
           "payload": {
-            "summary": "强制使用数值计算的 高精度仿真引擎 负倒曲线族面板理解参数影响。",
+            "summary": "精准记忆各曲线在复平面的起止位置及参数敏感度，并明确间隙 -1/N(A) 实虚部均负处于第三象限。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "饱和中 k 增大使曲线向原点靠近。"
+                "title": "饱和斜率 k↑ → -1/k 向原点靠",
+                "text": "增大线区斜率 k 会缩短安全间隙，缩小 G(jω) 允许的最大开环增益空间。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "死区增大使出现门槛推向更大振幅。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "滞环宽度增大使曲线虚部下移。"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "间隙增大使相位滞后更明显。"
+                "title": "机械间隙 b↑ → 左下深探 Q3",
+                "text": "间隙增大使负倒曲线向第三象限负实轴更深下方偏移，极易击中低相角裕度对象的 Nyquist 曲线。"
               }
             ]
           }
@@ -1897,18 +1723,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：饱和中 k 增大使曲线向原点靠近。"
+          "label": "负实轴与第三象限分工",
+          "cue": "看左侧全图谱：负实轴承载饱和、死区、继电与死区饱和；第三象限承载滞环继电与机械间隙。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：死区增大使出现门槛推向更大振幅。"
+          "label": "零起点 vs 右止点间隙",
+          "cue": "理想继电紧贴 0⁻ 出发导致单纯降正增益无法清交；饱和与死区饱和留出安全间隙可凭降益消灭自振。"
         },
         {
           "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：滞环宽度增大使曲线虚部下移。"
+          "label": "组合参数整改方向",
+          "cue": "增斜率 k 使饱和起点左收向原点、扩死区 Δ 虽延后起振却加重稳态残差，须靠增益/超前/消隙联动。"
         }
       ],
       "speaker_notes": {
@@ -1952,7 +1778,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "强制使用数值计算的 高精度仿真引擎 负倒曲线族面板理解参数影响。",
+        "page_goal": "结合负倒曲线族与参数敏感规律，理解各非线性参数如何移动自振交点。",
         "allowed_scope": [
           "常见负倒曲线与参数影响"
         ],
@@ -1987,76 +1813,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-13-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "理想继电算例 Nyquist 交点 (-0.625) 与相频",
           "must_be_visible": true,
-          "title": "理想继电闭环的自振计算",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：理想继电闭环的自振计算",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "理想继电闭环的自振计算",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "完整显影继电闭环自振频率和…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-2-example-relay-limit-cycle"
           }
         },
         {
           "id": "step-13-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "算例一：理想继电闭环自振频率与幅值推导",
           "must_be_visible": true,
-          "title": "理想继电闭环的自振计算",
           "payload": {
-            "summary": "完整显影继电闭环自振频率和振幅计算。",
+            "summary": "以 G(s)=10/[s(s+2)²] 串联理想继电 (M=1) 完整演练手算求解与时域精度复核。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "理想继电闭环的自振计算"
+                "title": "两步锁定频率与振幅",
+                "text": "Im G(jω)=0 得 ω*=2.000 rad/s、G(j2)=-0.625；再令 -πA/4=-0.625 解得 A*=2.5/π≈0.796。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "完整显影继电闭环自振频率和振幅计算。"
+                "title": "基波预判 vs 高精度仿真",
+                "text": "全非线性时域实测峰值 0.8228、周期 3.21 s（基波 3.14 s），误差 ~3% 完全在工程初估可接受域。"
               }
             ]
           }
@@ -2066,13 +1862,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：理想继电闭环的自振计算"
+          "label": "求 ωcg=2.000 rad/s 相角交界",
+          "cue": "观察右图 ∠G(jω) 在 2.000 rad/s 精确穿过 -180°（GM=4.08 dB），代入得 G(j2)=-0.625。"
         },
         {
           "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：完整显影继电闭环自振频率和振幅计算。"
+          "label": "求解 A*=0.796 并核对时域",
+          "cue": "令 -πA/4 = -0.625 得 A*≈0.796；全非线性 Δt=0.002 s 时域实测峰值 0.8228 (T≈3.21 s)。"
+        },
+        {
+          "id": "b3",
+          "label": "解释 ~3% 振幅误差来源",
+          "cue": "方波开关含有 3ω 等高次谐波分量未被三阶通道 100% 滤光，透传造成实测幅值略高约 3%。"
         }
       ],
       "speaker_notes": {
@@ -2151,76 +1952,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-14-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "单位饱和 K=4 vs K=9 Nyquist 穿越对比",
           "must_be_visible": true,
-          "title": "饱和环节中线性增益改变自振条件",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：饱和环节中线性增益改变自振条件",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "饱和环节中线性增益改变自振…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "通过 K=4 与 K=9…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-2-example-saturation-gain-compare"
           }
         },
         {
           "id": "step-14-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "算例二：增益 K 跨越临界 6 带来的定性跃变",
           "must_be_visible": true,
-          "title": "饱和环节中线性增益改变自振条件",
           "payload": {
-            "summary": "通过 K=4 与 K=9 对比说明自振由线性部分和非线性部分共同决定。",
+            "summary": "通过 K=4 与 K=9 实时曲线对比证明：闭环是否产生自持周期振荡取决于 G(jω) 与 -1/N(A) 的共同相对位置。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "饱和环节中线性增益改变自振条件"
+                "title": "K=4 远临界安全（GM=+3.52 dB）",
+                "text": "G(j√5)=-0.667 位于 -1 右侧，脉冲扰动迅速衰减至 |c|≤0.0095 静稳。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "通过 K=4 与 K=9 对比说明自振由线性部分和非线性部分共同决定。"
+                "title": "K=9 穿过饱和（GM=-3.52 dB）",
+                "text": "G(j√5)=-1.500 在 -1 左方穿出交点 N(A)=2/3，预测 A*≈1.807（全时域峰值 1.838）。"
               }
             ]
           }
@@ -2230,13 +2001,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：饱和环节中线性增益改变自振条件"
+          "label": "算得相角交界 G(j√5)=-K/6",
+          "cue": "对 K/[s(s+1)(0.2s+1)] 在 ωcg=√5≈2.236 rad/s 处算得负实轴截距精确正比于 K。"
         },
         {
           "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：通过 K=4 与 K=9 对比说明自振由线性部分和非线性部分共同决定。"
+          "label": "K=4 收敛 vs K=9 穿过 -1",
+          "cue": "饱和起点在 -1/k=-1：K=4 时 -0.667>-1 无交点停稳（|c|≤0.0095）；K=9 越界达 -1.500 诱发极限环。"
+        },
+        {
+          "id": "b3",
+          "label": "临界 K=6 边界辨析",
+          "cue": "K=9 解 N(A)=2/3 得 A*≈1.807（仿真 1.838）；而 K=6 停在 G=-1.000 为非孤立临界周期解，尚未越入左移饱和支。"
         }
       ],
       "speaker_notes": {
@@ -2310,48 +2086,67 @@
       "id": "step-15",
       "title": "舵机执行器结构中的死区与饱和",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-15-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-15-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "舵机死区+饱和闭环可化简框图",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《舵机执行器结构中的死区与饱和》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-2-ship-rudder-actuator-case"
           }
         },
         {
-          "id": "step-15-poll",
-          "region": "stage",
-          "kind": "activity.panel",
+          "id": "step-15-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "算例三：船舶航向舵机死区饱和建模与双交点门槛",
           "must_be_visible": true,
-          "title": "舵机执行器结构中的死区与饱和",
-          "payload": {}
+          "payload": {
+            "summary": "以归一化参数 Δ=0.30, a=1.00, k=1 串联 K/[s(s+1)(0.2s+1)] 建立航向舵机分析模型。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "死区引起小幅稳态残差",
+                "text": "伺服阀搭接区、启动摩擦致微弱修正指令被吞没，形成航向小稳态偏差。"
+              },
+              {
+                "id": "pt-2",
+                "title": "最右峰值 -1.590（A=1.045）",
+                "text": "当 G(j√5)<-1.590 时出现非稳定门槛 A1 与稳定极限环 A2 两个交点。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
       "beats": [
         {
           "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+          "label": "电液伺服舵机双重边界",
+          "cue": "看左侧可化简方框图：死区 Δ=0.30（阀芯搭接/静摩擦）与饱和 a=1.00 串联进入船舵通道。"
         },
         {
           "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+          "label": "最右折点 (-1.590) 定清门槛",
+          "cue": "点击化简步骤“2. 合并线性通道”：只要把 G(j√5)=-K/6 控制在 -1.590 右侧（K<9.54），就能避免双交点自振。"
         }
       ],
       "speaker_notes": {
@@ -2432,12 +2227,11 @@
         "demo_path": "/interactive-learning/courses/unit-5-2-nonlinear-analysis-entry/student/demo?step=step-15"
       },
       "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "split-visual-explain 版式渲染正常，左侧展示舵机死区饱和闭环方框图、右侧交互卡可读。"
       ],
       "evidence_sequence": [
-        "step-15-scenario",
-        "step-15-poll"
+        "step-15-svg",
+        "step-15-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -2449,48 +2243,72 @@
       "id": "step-16",
       "title": "舵机自振风险与整改方向",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-16-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-16-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "K=10 双交点自振 vs K=5 消振对比图",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "$\\Delta=0.30,a=1.00,k=1$；$G(s)=\\dfrac{K}{s(s+1)(0.2s+1)}$。"
+            "diagramRef": "5-2-ship-rudder-actuator-case-sim"
           }
         },
         {
-          "id": "step-16-poll",
-          "region": "stage",
-          "kind": "activity.panel",
+          "id": "step-16-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "舵机自振消除实证与四路协同整改方向",
           "must_be_visible": true,
-          "title": "舵机自振风险与整改方向",
-          "payload": {}
+          "payload": {
+            "summary": "降增益 K=10→5 消灭了大振幅自振，却暴露出死区留下的 0.2553 静态死锁残差，需系统协同治理。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "K=10 双交点 vs 窄脉冲反例",
+                "text": "G=-1.667 预测 A1≈0.938, A2≈1.223（0.5 s 脉冲自振 ±1.234）；0.005 s 极窄脉冲仍退回死区证明需看全局轨线。"
+              },
+              {
+                "id": "pt-2",
+                "title": "消振之后必清死区静差",
+                "text": "K=5 停在 0.2553 偏置提示单靠降益不够，须联合“超前避让 + 抗积分饱和 + 死区补偿/消隙”。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
       "beats": [
         {
           "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+          "label": "K=10 跨界双交点自振 (±1.234)",
+          "cue": "K=10 时 G=-1.667 位于 -1.590 左侧，0.5 s 脉冲越过吸引域后锁入 A2≈1.223（实测 ±1.234）周期摆动。"
         },
         {
           "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+          "label": "注意窄脉冲吸引域细节",
+          "cue": "A1≈0.938 为基波周期解分界；同为 K=10 若脉冲宽仅 0.005 s（幅值 2>A1），轨迹仍回落死区！"
+        },
+        {
+          "id": "b3",
+          "label": "降益 K=5 消振但残留 0.2553 偏置",
+          "cue": "K=5 把截距右拉至 -0.833 消除极限环，但仍停于 0.2553 静差，须协同死区补偿与抗饱和完成整流。"
         }
       ],
       "speaker_notes": {
@@ -2537,24 +2355,20 @@
           },
           {
             "id": "fix-directions",
-            "prompt": "哪些整改方向同时作用在控制器和执行器边界上？",
+            "prompt": "清除舵机双交点自振并消除 0.2553 死区稳态偏置，应当采用哪些协同作用在控制器与执行器边界上的整改组合？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "降低中低频增益"
+                "label": "协同采用降低中低频增益、加相位超前避让、抗积分饱和与死区补偿/机构消隙。"
               },
               {
                 "value": "B",
-                "label": "抗积分饱和"
+                "label": "无条件将比例增益翻倍并去掉全部滤波器以加快高频开关速度。"
               },
               {
                 "value": "C",
-                "label": "死区补偿或机构维护"
-              },
-              {
-                "value": "D",
-                "label": "滤波或相位校正"
+                "label": "仅更改图形坐标轴刻度而保持死区宽度和增益 K=10 不变。"
               }
             ],
             "reference_answer": "A",
@@ -2596,12 +2410,11 @@
         "demo_path": "/interactive-learning/courses/unit-5-2-nonlinear-analysis-entry/student/demo?step=step-16"
       },
       "acceptance_checks": [
-        "step-16 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "split-visual-explain 版式渲染正常，左侧呈现舵机双交点对比实时图且右侧核验卡可用。"
       ],
       "evidence_sequence": [
-        "step-16-scenario",
-        "step-16-poll"
+        "step-16-svg",
+        "step-16-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -2701,24 +2514,20 @@
           },
           {
             "id": "df-condition",
-            "prompt": "使用描述函数公式前必须检查哪些条件？",
+            "prompt": "应用描述函数法公式预测闭环周期自振前，必须同时核对哪些前提条件？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "输入幅值区间"
+                "label": "同时核查输入幅值区间、非线性参数范围以及线性部分具备足够的高次谐波低通衰减能力。"
               },
               {
                 "value": "B",
-                "label": "非线性参数范围"
+                "label": "只需确认系统是一阶纯粹线性对象且高频绝对不衰减即可。"
               },
               {
                 "value": "C",
-                "label": "线性部分对高次谐波的衰减能力"
-              },
-              {
-                "value": "D",
-                "label": "系统是否一定线性"
+                "label": "无需任何奇对称或滤波前提，对任意脉冲输入均可直接套用基波交点当成精确波形。"
               }
             ],
             "reference_answer": "A",
@@ -2810,60 +2619,40 @@
           "id": "step-18-infograph",
           "region": "stage",
           "kind": "content.figure",
+          "title": "单元 5-2 全景原生矢量知识总览",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "非线性",
-              "hubBottom": "三大入口",
-              "quadrants": [
-                {
-                  "title": "① 平衡点局部线性化",
-                  "formula": "Δẋ = J(x*) Δx",
-                  "desc": "只对平衡点极小邻域有效，不能推广到大信号全局",
-                  "tone": "accent"
-                },
-                {
-                  "title": "② 相平面轨迹法",
-                  "formula": "(x, ẋ) 平面相轨与奇点",
-                  "desc": "直观展现焦点、鞍点、中心及孤立闭合极限环",
-                  "tone": "stable"
-                },
-                {
-                  "title": "③ 描述函数交点判据",
-                  "formula": "1 + N(A)G(jω) = 0 ⇔ G = −1/N(A)",
-                  "desc": "前提：线性部分具有良好低通滤波特性滤除高次谐波",
-                  "tone": "violet"
-                },
-                {
-                  "title": "④ 消除自振三板斧",
-                  "formula": "降增益 · 补超前相角 · 减小间隙/死区",
-                  "desc": "把 G(jω) 与 −1/N(A) 曲线彻底拉开不产生稳定交点",
-                  "tone": "amber"
-                }
-              ]
-            }
+            "diagramRef": "5-2-interactive-overview"
           }
         },
         {
           "id": "step-18-takeaways",
           "region": "stage",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "本讲核心带走清单",
+          "must_be_visible": true,
           "payload": {
-            "nextLessonHint": "下一讲 5-3《从单回路控制到复杂自主系统链路》：把视野从单回路拉高到智能船舶 MASS 感知—规划—控制全链路！",
+            "nextLessonHint": "下一讲 5-3《从单回路控制到复杂自主系统链路》：把视野从单回路拉高到智能船舶 MASS 感知—估计—规划—控制全链路！",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "总结：三种入口与工程验证边界"
+                "title": "三把入口工具各司其职",
+                "text": "雅可比看局部微扰，相平面看二阶全局轨线，描述函数算高阶低通极限环候选交点。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "用信息图和三种入口边界完成收束。"
+                "title": "象限规律与微扰判稳法则",
+                "text": "滞环与间隙负倒曲线落入第三象限；沿 A↑“内→外”穿出才构成稳定自振极限环 A2。"
+              },
+              {
+                "id": "pt-3",
+                "title": "剁掉双交点再治死区静差",
+                "text": "把 G(jωcg) 控制在 -1.590 右侧消灭自振，同时配死区补偿、抗饱和清理 0.2553 残差。"
+              },
+              {
+                "id": "pt-4",
+                "title": "永远交回全时域仿真复核",
+                "text": "基波忽略高次谐波与窄脉冲吸引域差异，必须以高精度全非线性时域积分最后拍板。"
               }
             ]
           }
