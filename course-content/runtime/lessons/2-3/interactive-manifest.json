@@ -1,20 +1,25 @@
 {
-  "contract_version": "2.0",
+  "contract_version": 2,
   "lesson_id": "2-3",
   "course_title": "2-3：频率响应基础与 Bode 图初步——从时域现象到频域图形入口",
   "course_route_segment": "unit-2-3-frequency-response-bode-intro",
   "preview_mode": {
     "default_entry": "student_demo",
-    "student_demo_base_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo",
-    "teacher_preview_panel_note": "教师端模板弹窗只用于查看课堂骨架；默认页面预览必须打开学生演示页。"
+    "student_demo_base_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo"
   },
-  "media_policy": {},
-  "telemetry_strategy": "manifest-submission-v2",
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
+  "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -25,2013 +30,2544 @@
   ],
   "steps": {
     "step-01": {
+      "id": "step-01",
       "title": "回到地图——从时域对象走向频域对象",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "map_hero_slide",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "header",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "lead",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "step-01:summary",
-          "region": "lead",
-          "kind": "content.rich",
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "回到地图——从时域对象走向频域对象",
+          "title": "课程情境导入矢量图",
           "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "回到地图——从时域对象走向频域对象",
-          "body": "把 2-2 的时间响应语言推进到 2-3 的频率对象语言。"
-        }
-      },
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none",
-        "activity_cards": [],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "teacherFollowSync"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "sync_status"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把 2-2 的时间响应语言推进到 2-3 的频率对象语言。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-01"
-      },
-      "acceptance_checks": [
-        "本页不产生学生提交。"
-      ]
-    },
-    "step-02": {
-      "title": "情境引入——系统为什么会挑节奏",
-      "layout": {
-        "template": "binary_choice_illustration",
-        "regions": [
-          {
-            "id": "media",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "questions",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02:summary",
-          "region": "media",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "情境引入——系统为什么会挑节奏",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
+            "diagramSpec": {
+              "kind": "quad-waveforms",
+              "cards": [
+                {
+                  "id": "w1",
+                  "title": "低频慢节律",
+                  "badge": "0 dB 平台",
+                  "tag": "忠实跟随",
+                  "tone": "stable",
+                  "focusBeats": [
+                    0,
+                    2
+                  ],
+                  "inputPath": "M 56 134 Q 134 74, 212 134 T 368 134",
+                  "respPath": "M 56 134 Q 140 76, 218 134 T 370 134"
+                },
+                {
+                  "id": "w2",
+                  "title": "转折频率 ω=1/T",
+                  "badge": "−3 dB · −45°",
+                  "tag": "斜率转折点",
+                  "tone": "accent",
+                  "focusBeats": [
+                    0,
+                    2
+                  ],
+                  "inputPath": "M 56 134 Q 108 76, 160 134 T 264 134 T 368 134",
+                  "respPath": "M 56 134 Q 124 94, 176 134 T 280 134 T 370 134"
+                },
+                {
+                  "id": "w3",
+                  "title": "高频快节律",
+                  "badge": "−20 dB/dec",
+                  "tag": "大幅衰减",
+                  "tone": "amber",
+                  "focusBeats": [
+                    1,
+                    2
+                  ],
+                  "inputPath": "M 56 134 Q 76 74, 96 134 T 136 134 T 176 134 T 216 134 T 256 134 T 296 134 T 336 134",
+                  "respPath": "M 56 134 Q 82 124, 108 134 T 160 134 T 212 134 T 264 134 T 316 134 T 368 134"
+                },
+                {
+                  "id": "w4",
+                  "title": "Bode 对数骨架",
+                  "badge": "乘法变加法",
+                  "tag": "手绘利器",
+                  "tone": "violet",
+                  "focusBeats": [
+                    1,
+                    2
+                  ],
+                  "formula": "20lg|G₁G₂| = L₁(ω) + L₂(ω)",
+                  "caption": "对数坐标把串联乘法变为简单折线叠加！"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-02:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "先建立“系统会区分低频命令和高频扰动”的直觉。",
-          "payload": {
-            "response_kind": "choice.binary",
-            "interaction_kind": "binary_choice",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "binary_choice",
-              "activity_card_ids": [
-                "step-02:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "情境引入——系统为什么会挑节奏",
-          "body": "先建立“系统会区分低频命令和高频扰动”的直觉。"
-        }
-      },
-      "evidence_sequence": [
-        "step-02:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "binary_choice",
-        "student_task": "先建立“系统会区分低频命令和高频扰动”的直觉。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-02:response",
-            "title": "情境引入——系统为什么会挑节奏",
-            "prompt": "先建立“系统会区分低频命令和高频扰动”的直觉。",
-            "response_kind": "choice.binary",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "A",
-                "label": "A"
-              },
-              {
-                "value": "B",
-                "label": "B"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest does not encode the original answer key yet"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "selectedOption",
-          "resultState",
-          "teacherRevealSeen"
-        ],
-        "misconception_tags": [
-          "same_sensitivity_for_all_frequencies"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution",
-          "misconception_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "先建立“系统会区分低频命令和高频扰动”的直觉。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-03": {
-      "title": "学习目标——这节课要建立哪套频域语言",
-      "layout": {
-        "template": "goal_chain_slide",
-        "regions": [
-          {
-            "id": "goals",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "chain",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-03:summary",
-          "region": "chain",
+          "id": "step-01-hook",
+          "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "学习目标——这节课要建立哪套频域语言",
+          "title": "核心追问",
           "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
+            "headline": "把 2-2 的时间响应语言推进到 2-3 的频率对象语言。",
+            "subtext": "从方波谐波与正弦稳态出发，推导频率特性 G(jω)，掌握典型环节 Bode 对数坐标骨架手绘与多频重塑分析。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "低频慢舵与高频噪声",
+                "text": "看同一艘船为何忠实执行 0.2 rad/s 操舵指令，却几乎放行不了 10 rad/s 的海浪抖动。"
+              },
+              {
+                "id": "pt-2",
+                "title": "虚轴与 Bode 对数坐标",
+                "text": "把 s 切片到虚轴 s=jω，用对数幅频/相频把串联相乘折算成直觉折线加法。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "学习目标——这节课要建立哪套频域语言",
-          "body": "明确频率分量、正弦稳态响应和 Bode 首轮骨架三件事。"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "先浏览左侧动态图解，建立对《2-3：频率响应基础与 Bode 图初步——从…》的直观物理印象。"
+        },
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：把 2-2 的时间响应语言推进到 2-3 的频率对象语言。"
+        },
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 回到地图——从时域对象走向频域对象 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+        ]
       },
-      "evidence_sequence": [],
+      "handout_drawer": {
+        "summary": "把 2-2 的时间响应语言推进到 2-3 的频率对象语言。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "回到地图——从时域对象走向频域对象",
+            "body": "把 2-2 的时间响应语言推进到 2-3 的频率对象语言。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none",
-        "activity_cards": [],
-        "submit_fields": []
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
       },
-      "student_access": {},
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ]
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "明确频率分量、正弦稳态响应和 Bode 首轮骨架三件事。",
-        "delivery_mode": "hidden_page_context"
+        "page_goal": "把 2-2 的时间响应语言推进到 2-3 的频率对象语言。",
+        "allowed_scope": [
+          "回到地图——从时域对象走向频域对象"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-03"
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "本页不产生学生提交。"
-      ]
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "2-3-intro-video.mp4",
+        "caption": "从方波谐波与正弦稳态出发，推导频率特性 G(jω)，掌握典型环节 Bode 对…"
+      }
     },
-    "step-04": {
-      "title": "前测——低频、高频与正弦输入判断",
+    "step-02": {
+      "id": "step-02",
+      "title": "情境引入——系统为什么会挑节奏",
+      "boppps_stage": "B",
+      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "question_stack",
+        "template": "live-poll-arena",
         "regions": [
           {
-            "id": "question-stack",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "submit-bar",
-            "width": "full",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-04:summary",
-          "region": "question-stack",
+          "id": "step-02-scenario",
+          "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "前测——低频、高频与正弦输入判断",
+          "title": "作答引导",
           "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
+            "text": "驾驶员缓慢调舵与海浪高频拍打同时进入航向通道，理想的线性通道对不同频率应该呈现什么态度？"
           }
         },
         {
-          "id": "step-04:response",
-          "region": "submit-bar",
+          "id": "step-02-poll",
+          "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "用三题暴露“同频不等于同幅、滤高频会更平滑”等起点误区。",
-          "payload": {
-            "response_kind": "choice.single",
-            "interaction_kind": "quiz_group",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "quiz_group",
-              "activity_card_ids": [
-                "step-04:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
+          "title": "情境引入——系统为什么会挑节奏",
+          "payload": {}
         }
       ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "前测——低频、高频与正弦输入判断",
-          "body": "用三题暴露“同频不等于同幅、滤高频会更平滑”等起点误区。"
-        }
-      },
-      "evidence_sequence": [
-        "step-04:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "用三题暴露“同频不等于同幅、滤高频会更平滑”等起点误区。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-04:response",
-            "title": "前测——低频、高频与正弦输入判断",
-            "prompt": "用三题暴露“同频不等于同幅、滤高频会更平滑”等起点误区。",
-            "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "A",
-                "label": "A"
-              },
-              {
-                "value": "B",
-                "label": "B"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest does not encode the original answer key yet"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "errorBucket"
-        ],
-        "misconception_tags": [
-          "same_response_to_low_and_high_frequency",
-          "same_frequency_same_amplitude",
-          "waveform_smoothing_confusion"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "用三题暴露“同频不等于同幅、滤高频会更平滑”等起点误区。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-05": {
-      "title": "从时域问题走向频域问题",
-      "layout": {
-        "template": "table_plus_prompt",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "prompt",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
+      "content_blocks": {},
+      "beats": [
         {
-          "id": "step-05:summary",
-          "region": "table",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "从时域问题走向频域问题",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
         },
         {
-          "id": "step-05:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "完成观察视角切换：时域看整体，频域看规则。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-05:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
         }
       ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "从时域问题走向频域问题",
-          "body": "完成观察视角切换：时域看整体，频域看规则。"
-        }
-      },
-      "evidence_sequence": [
-        "step-05:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "完成观察视角切换：时域看整体，频域看规则。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-05:response",
-            "title": "从时域问题走向频域问题",
-            "prompt": "完成观察视角切换：时域看整体，频域看规则。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "responseSubmitted",
-          "responseLength",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "response_word_cloud",
-          "common_reason_tags"
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《情境引入——系统为什么会挑节奏》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
         ]
       },
-      "ai_context_spec": {
-        "page_goal": "完成观察视角切换：时域看整体，频域看规则。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-06": {
-      "title": "方波、频率分量与重构直觉",
-      "layout": {
-        "template": "media_plus_reconstruction_lab",
-        "regions": [
+      "handout_drawer": {
+        "summary": "船舶航向控制希望尽量无失真跟踪驾驶员的慢变舵令，同时抑制传感器高频测量毛刺与短周期海浪抖动。",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "media",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "logic",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "workspace",
-            "width": "full",
-            "order": 3
+            "id": "h-summary",
+            "title": "情境引入——为什么系统必须挑节奏",
+            "body": "低频通带决定跟踪稳态精度，高频滚降决定抗噪能力与舵机机械寿命。"
           }
         ]
       },
-      "modules": [
-        {
-          "id": "step-06:summary",
-          "region": "media",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "方波、频率分量与重构直觉",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-06:response",
-          "region": "workspace",
-          "kind": "activity.workspace",
-          "must_be_visible": true,
-          "title": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。",
-          "payload": {
-            "response_kind": "parameter.set",
-            "interaction_kind": "parameter_slider",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "parameter_slider",
-              "activity_card_ids": [
-                "step-06:response"
-              ],
-              "submit_fields": [
-                "response"
-              ]
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "方波、频率分量与重构直觉",
-          "body": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。"
-        }
-      },
-      "evidence_sequence": [
-        "step-06:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-06:response",
-            "title": "方波、频率分量与重构直觉",
-            "prompt": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。",
-            "response_kind": "parameter.set",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "parameter_fields": [
-              {
-                "key": "response",
-                "label": "Submitted parameter or workspace evidence"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: parameter evidence is preserved for review rather than auto-scored"
-          }
-        ],
-        "submit_fields": [
-          "response"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "sliderChanged",
-          "stateSnapshot",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "parameter_distribution",
-          "final_shape_tags"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-07": {
-      "title": "正弦输入为什么会导向同频输出",
-      "layout": {
-        "template": "formula_walkthrough_with_check",
-        "regions": [
-          {
-            "id": "formula-card",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "explain-strip",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07:summary",
-          "region": "formula-card",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "正弦输入为什么会导向同频输出",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-07:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "抓住“频率不变，幅值改变，相位改变”这三条结论。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-07:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "正弦输入为什么会导向同频输出",
-          "body": "抓住“频率不变，幅值改变，相位改变”这三条结论。"
-        }
-      },
-      "evidence_sequence": [
-        "step-07:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "抓住“频率不变，幅值改变，相位改变”这三条结论。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-07:response",
-            "title": "正弦输入为什么会导向同频输出",
-            "prompt": "抓住“频率不变，幅值改变，相位改变”这三条结论。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "selectionState",
-          "resultState",
-          "teacherRevealSeen"
-        ],
-        "misconception_tags": [
-          "frequency_changes_with_output",
-          "amplitude_phase_not_distinguished"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "confusion_matrix",
-          "correction_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "抓住“频率不变，幅值改变，相位改变”这三条结论。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-08": {
-      "title": "幅值变化与相位变化的物理意义",
-      "layout": {
-        "template": "dual_wave_inspector",
-        "regions": [
-          {
-            "id": "media",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "meaning-table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08:summary",
-          "region": "media",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "幅值变化与相位变化的物理意义",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-08:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-08:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "幅值变化与相位变化的物理意义",
-          "body": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。"
-        }
-      },
-      "evidence_sequence": [
-        "step-08:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-08:response",
-            "title": "幅值变化与相位变化的物理意义",
-            "prompt": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "tabVisited",
-          "viewDuration"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "tab_heatmap"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-09": {
-      "title": "频率特性：G(jω)、幅频与相频",
-      "layout": {
-        "template": "formula_table_match",
-        "regions": [
-          {
-            "id": "formula-strip",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "definition-matrix",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09:summary",
-          "region": "formula-strip",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "频率特性：G(jω)、幅频与相频",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-09:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "把对象、数学定义与回答问题三件事一一对应起来。",
-          "payload": {
-            "response_kind": "matching.pairs",
-            "interaction_kind": "triple_match",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "triple_match",
-              "activity_card_ids": [
-                "step-09:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "频率特性：G(jω)、幅频与相频",
-          "body": "把对象、数学定义与回答问题三件事一一对应起来。"
-        }
-      },
-      "evidence_sequence": [
-        "step-09:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "triple_match",
-        "student_task": "把对象、数学定义与回答问题三件事一一对应起来。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-09:response",
-            "title": "频率特性：G(jω)、幅频与相频",
-            "prompt": "把对象、数学定义与回答问题三件事一一对应起来。",
-            "response_kind": "matching.pairs",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "a",
-                "label": "A"
-              },
-              {
-                "value": "b",
-                "label": "B"
-              },
-              {
-                "value": "c",
-                "label": "C"
-              }
-            ],
-            "match_items": [
-              {
-                "value": "item-a",
-                "label": "Item A"
-              },
-              {
-                "value": "item-b",
-                "label": "Item B"
-              },
-              {
-                "value": "item-c",
-                "label": "Item C"
-              }
-            ],
-            "match_options": [
-              {
-                "value": "a",
-                "label": "A"
-              },
-              {
-                "value": "b",
-                "label": "B"
-              },
-              {
-                "value": "c",
-                "label": "C"
-              }
-            ],
-            "reference_matches": [
-              {
-                "item": "item-a",
-                "option": "a"
-              },
-              {
-                "item": "item-b",
-                "option": "b"
-              },
-              {
-                "item": "item-c",
-                "option": "c"
-              }
-            ]
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "matchAttempted",
-          "matchCorrected",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "frequency_vs_amplitude_vs_phase_confusion"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "common_mismatch_pairs",
-          "completion_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把对象、数学定义与回答问题三件事一一对应起来。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-10": {
-      "title": "为什么可以令 s=jω",
-      "layout": {
-        "template": "concept_bridge_card",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "bridge",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10:summary",
-          "region": "formula",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "为什么可以令 s=jω",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-10:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。",
-          "payload": {
-            "response_kind": "choice.single",
-            "interaction_kind": "single_choice",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "single_choice",
-              "activity_card_ids": [
-                "step-10:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "为什么可以令 s=jω",
-          "body": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。"
-        }
-      },
-      "evidence_sequence": [
-        "step-10:response"
-      ],
       "interaction_spec": {
         "interaction_kind": "single_choice",
-        "student_task": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。",
-        "answer_reveal": "teacher_controlled",
+        "student_task": "判断理想船舶航向通道对低频指令与高频扰动应采取的频率响应分工。",
         "activity_cards": [
           {
-            "id": "step-10:response",
-            "title": "为什么可以令 s=jω",
-            "prompt": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。",
+            "id": "pre-2-3-intro-q1",
+            "prompt": "航向系统同时面对低频操舵指令（慢变）与高频传感器噪声（快抖）时，工程上最合理的频率响应分工是？",
             "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
             "options": [
               {
                 "value": "A",
-                "label": "A"
+                "label": "低频段放大倍数接近 1 且滞后小（跟紧指令），高频段幅值迅速衰减滚降（滤除噪声）"
               },
               {
                 "value": "B",
-                "label": "B"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest does not encode the original answer key yet"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "selectedOption",
-          "resultState"
-        ],
-        "misconception_tags": [
-          "abandon_laplace_method"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "misconception_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-11": {
-      "title": "为什么要画 Bode 图",
-      "layout": {
-        "template": "axis_compare_slide",
-        "regions": [
-          {
-            "id": "media",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "reasons",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-11:summary",
-          "region": "media",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "为什么要画 Bode 图",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-11:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "highlight_toggle",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "highlight_toggle",
-              "activity_card_ids": [
-                "step-11:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "为什么要画 Bode 图",
-          "body": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。"
-        }
-      },
-      "evidence_sequence": [
-        "step-11:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "highlight_toggle",
-        "student_task": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-11:response",
-            "title": "为什么要画 Bode 图",
-            "prompt": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "toggleVisited",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "reason_focus_heatmap"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-12": {
-      "title": "典型环节 Bode 第一判断",
-      "layout": {
-        "template": "card_sort_with_reference",
-        "regions": [
-          {
-            "id": "reference",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "cards",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-12:summary",
-          "region": "cards",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "典型环节 Bode 第一判断",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-12:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。",
-          "payload": {
-            "response_kind": "ordering.sequence",
-            "interaction_kind": "card_sort",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "card_sort",
-              "activity_card_ids": [
-                "step-12:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "典型环节 Bode 第一判断",
-          "body": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。"
-        }
-      },
-      "evidence_sequence": [
-        "step-12:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "card_sort",
-        "student_task": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-12:response",
-            "title": "典型环节 Bode 第一判断",
-            "prompt": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。",
-            "response_kind": "ordering.sequence",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "first",
-                "label": "First"
+                "label": "从零频到无穷大频率一律等幅放大，越快抖动越要放大跟紧"
               },
               {
-                "value": "second",
-                "label": "Second"
+                "value": "C",
+                "label": "把低频操纵指令完全拦截，只放大高频海浪抖动"
               }
             ],
-            "reference_answer": "unsupported-scoring: migrated manifest records ordered evidence without original rubric expansion"
+            "reference_answer": "A",
+            "submit_scope": "per_step"
           }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "sortAttempted",
-          "sortCorrected",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "typical_element_first_judgment_confusion"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "common_sort_errors"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-13": {
-      "title": "基础手绘骨架：标准型、转折频率与趋势",
-      "layout": {
-        "template": "sketch_workflow_workspace",
-        "regions": [
-          {
-            "id": "workflow",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "workspace",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13:summary",
-          "region": "workflow",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "基础手绘骨架：标准型、转折频率与趋势",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-13:response",
-          "region": "workspace",
-          "kind": "activity.workspace",
-          "must_be_visible": true,
-          "title": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。",
-          "payload": {
-            "response_kind": "parameter.set",
-            "interaction_kind": "parameter_slider",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "parameter_slider",
-              "activity_card_ids": [
-                "step-13:response"
-              ],
-              "submit_fields": [
-                "response"
-              ]
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "基础手绘骨架：标准型、转折频率与趋势",
-          "body": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。"
-        }
-      },
-      "evidence_sequence": [
-        "step-13:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-13:response",
-            "title": "基础手绘骨架：标准型、转折频率与趋势",
-            "prompt": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。",
-            "response_kind": "parameter.set",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "parameter_fields": [
-              {
-                "key": "response",
-                "label": "Submitted parameter or workspace evidence"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: parameter evidence is preserved for review rather than auto-scored"
-          }
-        ],
-        "submit_fields": [
-          "response"
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
       },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "checkpointSaved",
-          "errorBucket",
-          "teacherRevealSeen"
-        ],
-        "misconception_tags": [
-          "missing_break_frequency",
-          "wrong_slope_direction"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "missing_break_frequency_rate",
-          "slope_error_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-14": {
-      "title": "例题一——单一正弦输入下的稳态输出",
-      "layout": {
-        "template": "worked_example_workspace",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "method",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "workspace",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "result",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14:summary",
-          "region": "problem",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "例题一——单一正弦输入下的稳态输出",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-14:response",
-          "region": "workspace",
-          "kind": "activity.workspace",
-          "must_be_visible": true,
-          "title": "顺着题面、模值、相位、最终表达式四步链完成例题。",
-          "payload": {
-            "response_kind": "parameter.set",
-            "interaction_kind": "parameter_slider",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "parameter_slider",
-              "activity_card_ids": [
-                "step-14:response"
-              ],
-              "submit_fields": [
-                "response"
-              ]
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "例题一——单一正弦输入下的稳态输出",
-          "body": "顺着题面、模值、相位、最终表达式四步链完成例题。"
-        }
-      },
-      "evidence_sequence": [
-        "step-14:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "顺着题面、模值、相位、最终表达式四步链完成例题。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-14:response",
-            "title": "例题一——单一正弦输入下的稳态输出",
-            "prompt": "顺着题面、模值、相位、最终表达式四步链完成例题。",
-            "response_kind": "parameter.set",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "parameter_fields": [
-              {
-                "key": "response",
-                "label": "Submitted parameter or workspace evidence"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: parameter evidence is preserved for review rather than auto-scored"
-          }
-        ],
-        "submit_fields": [
-          "response"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepCompletion",
-          "errorBucket",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "modulus_phase_calculation_confusion"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "stuck_step_distribution"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "顺着题面、模值、相位、最终表达式四步链完成例题。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-14"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-15": {
-      "title": "例题二——多频输入的重塑过程与 AI 对照",
-      "layout": {
-        "template": "compare_then_ai",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "method",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "workspace",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "ai-panel",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-15:summary",
-          "region": "problem",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "例题二——多频输入的重塑过程与 AI 对照",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-15:response",
-          "region": "workspace",
-          "kind": "activity.workspace",
-          "must_be_visible": true,
-          "title": "先独立写出分量处理顺序，再用页内 AI 核对推理链。",
-          "payload": {
-            "response_kind": "parameter.set",
-            "interaction_kind": "parameter_slider",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "parameter_slider",
-              "activity_card_ids": [
-                "step-15:response"
-              ],
-              "submit_fields": [
-                "response"
-              ]
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "例题二——多频输入的重塑过程与 AI 对照",
-          "body": "先独立写出分量处理顺序，再用页内 AI 核对推理链。"
-        }
-      },
-      "evidence_sequence": [
-        "step-15:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "先独立写出分量处理顺序，再用页内 AI 核对推理链。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-15:response",
-            "title": "例题二——多频输入的重塑过程与 AI 对照",
-            "prompt": "先独立写出分量处理顺序，再用页内 AI 核对推理链。",
-            "response_kind": "parameter.set",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "parameter_fields": [
-              {
-                "key": "response",
-                "label": "Submitted parameter or workspace evidence"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: parameter evidence is preserved for review rather than auto-scored"
-          }
-        ],
-        "submit_fields": [
-          "response"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "workspaceSubmitted",
-          "aiCheckRequested",
-          "revisionCount"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "ai_usage_rate",
-          "common_reason_gaps"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "先独立写出分量处理顺序，再用页内 AI 核对推理链。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-15"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-16": {
-      "title": "后测——对象会读，更要会画",
-      "layout": {
-        "template": "post_quiz_stack",
-        "regions": [
-          {
-            "id": "question-stack",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "explain-box",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "submit-bar",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-16:summary",
-          "region": "question-stack",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "后测——对象会读，更要会画",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-16:response",
-          "region": "submit-bar",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。",
-          "payload": {
-            "response_kind": "choice.single",
-            "interaction_kind": "quiz_group",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "quiz_group",
-              "activity_card_ids": [
-                "step-16:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "后测——对象会读，更要会画",
-          "body": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。"
-        }
-      },
-      "evidence_sequence": [
-        "step-16:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-16:response",
-            "title": "后测——对象会读，更要会画",
-            "prompt": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。",
-            "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "A",
-                "label": "A"
-              },
-              {
-                "value": "B",
-                "label": "B"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest does not encode the original answer key yet"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "explainQualityTag"
-        ],
-        "misconception_tags": [
-          "post_assessment_transfer_gap"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "concept_transfer_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-16"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-17": {
-      "title": "总结与后续预告——走向 Nyquist 与频域指标",
-      "layout": {
-        "template": "summary_infographic",
-        "regions": [
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "bridge",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "resources",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-17:summary",
-          "region": "summary",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "总结与后续预告——走向 Nyquist 与频域指标",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "总结与后续预告——走向 Nyquist 与频域指标",
-          "body": "用五条结论收束本课，并把视角推进到 2-4 的判稳与指标。"
-        }
-      },
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none",
-        "activity_cards": [],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {},
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "resourceClicked"
+          "timeOnStep",
+          "selectedOptions"
         ],
-        "misconception_tags": []
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "resource_click_rate"
-        ]
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用五条结论收束本课，并把视角推进到 2-4 的判稳与指标。",
-        "delivery_mode": "hidden_page_context"
+        "page_goal": "先建立“系统会区分低频命令和高频扰动”的直觉。",
+        "allowed_scope": [
+          "情境引入——系统为什么会挑节奏"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-scenario",
+        "step-02-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "学习目标——这节课要建立哪套频域语言",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-03-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "本讲演进路线图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "阶段 1",
+                  "name": "频谱直觉",
+                  "sub": "方波与正弦",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "阶段 2",
+                  "name": "频率特性",
+                  "sub": "令 s = jω",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "阶段 3",
+                  "name": "Bode 对数",
+                  "sub": "乘变加 · 分贝",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "title": "阶段 4",
+                  "name": "典型环节",
+                  "sub": "±20dB/dec 骨架",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "title": "阶段 5",
+                  "name": "稳态重塑",
+                  "sub": "单频/多频例题",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "建立频域语言",
+                  "desc": "同频输出 · 幅相变化",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "掌握手绘骨架",
+                  "desc": "尾 1 标准型 · 转折频率",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "label": "会算稳态输出",
+                  "desc": "线性叠加逐频重塑",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "掌握 Bode 图的核心威力：不用复杂复数乘法，用折线加减一眼看穿系统全频段特性",
+              "beforeLabel": "逐频点手算复数",
+              "afterLabel": "尾 1 标准型秒画 Bode 骨架"
+            }
+          }
+        },
+        {
+          "id": "step-03-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心学习目标",
+          "payload": {
+            "summary": "建立从“正弦稳态不变性 → 虚轴频率特性 G(jω) → 四步 Bode 对数骨架 → 多频滤波权衡”的完整频域视野。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "理解 s = jω 的物理来源",
+                "text": "说明为何渐近稳定系统待暂态消逝后，稳态输出角频率严格守恒，全信息落入 |G(jω)| 与 ∠G(jω)。"
+              },
+              {
+                "id": "pt-2",
+                "title": "手绘典型最小相位 Bode 骨架",
+                "text": "化尾 1 标准型、找转折频率、定 K/s^ν 低频线并逐拐点累加 ±20 / ±40 dB/dec 斜率。"
+              },
+              {
+                "id": "pt-3",
+                "title": "看穿多频叠加与带宽权衡",
+                "text": "会用 |G(jω)| 核算双频滤波残留，并理解高频滚降保护舵机的工程底线。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "频率切片与正弦稳态",
+          "cue": "明确 s=jω 仅面向左半平面渐近稳定系统的稳态正弦检验。"
+        },
+        {
+          "id": "b2",
+          "label": "Bode 对数骨架与滤波",
+          "cue": "掌握典型环节转折斜率叠加法，能解释低频保真与高频抑噪分工。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "明确频率分量、正弦稳态响应和 Bode 首轮骨架三件事。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "学习目标——这节课要建立哪套频域语言",
+            "body": "明确频率分量、正弦稳态响应和 Bode 首轮骨架三件事。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "明确频率分量、正弦稳态响应和 Bode 首轮骨架三件事。",
+        "allowed_scope": [
+          "学习目标——这节课要建立哪套频域语言"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-roadmap",
+        "step-03-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "前测——低频、高频与正弦输入判断",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "本道前测题聚焦线性系统正弦稳态的核心前提：正弦激励经过稳定环节后频率、幅值与相角哪些会变、哪些守恒？"
+          }
+        },
+        {
+          "id": "step-04-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前测——低频、高频与正弦输入判断",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前测——低频、高频与正弦输入判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "核查正弦稳态不变性的核心误区：改变增益或惯性只会缩放幅值和移动相位，绝不会在稳态输出里凭空生出新频率。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "前测聚焦点",
+            "body": "对照 c_ss(t) = A|G(jω)|sin(ωt + ∠G(jω)) 检验同频保形律。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成课前概念前测：判断稳定线性系统对单频正弦输入产生的稳态输出特征。",
+        "activity_cards": [
+          {
+            "id": "pre-2-3-q1",
+            "prompt": "稳定线性定常系统 G(s) 在正弦信号 r(t)=3sin(5t) 长期激励下进入稳态，关于稳态输出 c_ss(t)，下列判断正确的是？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "输出角频率仍严格为 ω=5 rad/s，振幅变为 3|G(j5)|、相角偏移 ∠G(j5)"
+              },
+              {
+                "value": "B",
+                "label": "时间常数 T 越大，稳态输出角频率也会按比例变慢成 5/T"
+              },
+              {
+                "value": "C",
+                "label": "只要 |G(j5)| < 1，相位就必定表现为正相角超前"
+              },
+              {
+                "value": "D",
+                "label": "正弦稳态表达式中必须把初始状态 y(0⁻) 长期保留进去"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用三题暴露“同频不等于同幅、滤高频会更平滑”等起点误区。",
+        "allowed_scope": [
+          "前测——低频、高频与正弦输入判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-scenario",
+        "step-04-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "从时域问题走向频域问题",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "从时域问题走向频域问题",
+          "payload": {
+            "diagramRef": "2-3-command-vs-disturbance"
+          }
+        },
+        {
+          "id": "step-05-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "从时域问题走向频域问题",
+          "payload": {
+            "summary": "时域看单条时间轨迹，频域按信号节奏逐一审查通行规则：慢指令接近无损通过，快扰动被惯性削平。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "低频通带跟随 (ωL=0.2)",
+                "text": "对 $G(s)=1/(s+1)$，$|G(j0.2)|\\approx 0.9806$、滞后 $-11.31^\\circ$，几乎原样跟紧缓慢舵令。"
+              },
+              {
+                "id": "pt-2",
+                "title": "高频阻带衰减 (ωH=10)",
+                "text": "同一环节对 $10\\,\\mathrm{rad/s}$ 抖动缩放为 $0.0995$ 倍，使干扰振幅降到原值的十分之一以下。"
+              },
+              {
+                "id": "pt-3",
+                "title": "同一枚硬币两面",
+                "text": "频域幅相特性与时域阶跃/脉冲响应共同刻画同一系统对象，互补而非推翻。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "追踪低频舵令通路",
+          "cue": "点击左图“低频舵令通行”：ω=0.2 处幅值保留 98.1%，几乎无衰减。"
+        },
+        {
+          "id": "b2",
+          "label": "追踪高频扰动衰减",
+          "cue": "点击左图“高频扰动大幅衰减”：ω=10 处振幅压低到 0.0995 倍。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《从时域问题走向频域问题》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "完成观察视角切换：时域看整体，频域看规则。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "从时域问题走向频域问题",
+            "body": "完成观察视角切换：时域看整体，频域看规则。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "完成观察视角切换：时域看整体，频域看规则。",
+        "allowed_scope": [
+          "从时域问题走向频域问题"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-svg",
+        "step-05-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "方波、频率分量与重构直觉",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "方波、频率分量与重构直觉",
+          "payload": {
+            "diagramRef": "2-3-square-harmonics"
+          }
+        },
+        {
+          "id": "step-06-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "方波、频率分量与重构直觉",
+          "payload": {
+            "summary": "方波等周期信号可拆为奇次谐波叠加；系统先压低高次谐波再累加，时域边缘尖角就会被自然抹平。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "尖角靠高次谐波支撑",
+                "text": "点击左侧“叠加前 1/3/7/15 项”可见：仅靠基频与 3 次谐波轮廓圆润，高次谐波越多跳变越陡。"
+              },
+              {
+                "id": "pt-2",
+                "title": "逐频响应再线性叠加",
+                "text": "第 $k$ 次谐波各自按 $|G(jk\\omega_0)|$ 缩放并移相 $\\angle G(jk\\omega_0)$，再合成为平稳波形。"
+              },
+              {
+                "id": "pt-3",
+                "title": "直觉与阶跃贯通",
+                "text": "阶跃信号含丰富高频谱成分，滤除高频虽平滑超调毛刺，但也会略微放缓上升前沿。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对比奇次谐波个数",
+          "cue": "点击左侧谐波项数按钮，观察 N 从 1 增到 15 如何逼近方波直角边缘。"
+        },
+        {
+          "id": "b2",
+          "label": "观察低通平滑效果",
+          "cue": "对比绿色滤波输出 c_ss(t)：高次谐波被 1/(s+1) 大幅衰减后，棱角自然圆润。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《方波、频率分量与重构直觉》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "方波、频率分量与重构直觉",
+            "body": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。",
+        "allowed_scope": [
+          "方波、频率分量与重构直觉"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-svg",
+        "step-06-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "正弦输入为什么会导向同频输出",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "正弦输入为什么会导向同频输出",
+          "payload": {
+            "diagramRef": "2-3-sine-in-out"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "正弦输入为什么会导向同频输出",
+          "payload": {
+            "summary": "复指数 $e^{j\\omega t}$ 是线性定常系统的特征函数；渐近稳定系统对实正弦输入进入稳态后保持同频不变，只按 $|G(j\\omega)|$ 缩放幅值、按 $\\angle G(j\\omega)$ 平移相角。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "频率绝对守恒",
+                "text": "输入 $r(t)=A\\sin(\\omega t)$ 经稳定系统后，暂态极点衰减为零，稳态只剩强迫频率 $\\omega$。"
+              },
+              {
+                "id": "pt-2",
+                "title": "幅值按模缩放 |G(jω)|",
+                "text": "点击左图 $\\omega=0.5\\to 10\\,\\mathrm{rad/s}$ 切换，可见振幅从接近 2 一路缩减。"
+              },
+              {
+                "id": "pt-3",
+                "title": "相角按 ∠G(jω) 滞后",
+                "text": "稳态波峰不再与输入波峰对齐，滞后角度 $-\\arctan(0.5\\omega)$ 随频率升高趋向 $-90^\\circ$。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "正弦稳态三条铁律",
+          "cue": "频率不变、振幅乘以 |G(jω)|、相角偏移 ∠G(jω)。"
+        },
+        {
+          "id": "b2",
+          "label": "多频点亲手切换",
+          "cue": "在左图切换 ω=0.5 / 2 / 4 / 10 rad/s，直观验证惯性环节频率越高衰减越深。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《正弦输入为什么会导向同频输出》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "抓住“频率不变，幅值改变，相位改变”这三条结论。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "正弦输入为什么会导向同频输出",
+            "body": "抓住“频率不变，幅值改变，相位改变”这三条结论。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "抓住“频率不变，幅值改变，相位改变”这三条结论。",
+        "allowed_scope": [
+          "正弦输入为什么会导向同频输出"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "幅值变化与相位变化的物理意义",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "幅值变化与相位变化的物理意义",
+          "payload": {
+            "diagramRef": "2-3-typical-bode-library"
+          }
+        },
+        {
+          "id": "step-08-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "幅值变化与相位变化的物理意义",
+          "payload": {
+            "summary": "把振幅变化和相位偏移摊在跨频带曲线上，立刻认出积分、一阶惯性与二阶振荡三类环节的频域指纹。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "比幅值更要比滚降速度",
+                "text": "一阶惯性高频按 $-20\\,\\mathrm{dB/dec}$ 下降，二阶振荡在 $\\omega_n$ 后按 $-40\\,\\mathrm{dB/dec}$ 更陡衰减。"
+              },
+              {
+                "id": "pt-2",
+                "title": "滞后反映惯性拖曳极限",
+                "text": "一阶相位从 $0^\\circ$ 滞后到 $-90^\\circ$；二阶欠阻尼跨越 $\\omega_n$（$-90^\\circ$）继续沉降到 $-180^\\circ$。"
+              },
+              {
+                "id": "pt-3",
+                "title": "点击图例逐条对比",
+                "text": "点击上方曲线胶囊分别隐藏/叠加 1/s、一阶与二阶曲线，对照拐点处的 $-3\\,\\mathrm{dB}$ 与 $-45^\\circ/-90^\\circ$。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "比较幅频滚降斜率",
+          "cue": "看左图：积分恒为 -20 dB/dec，一阶在 ω1=2 折向 -20，二阶在 ωn=4 处出现谐振微隆后折向 -40。"
+        },
+        {
+          "id": "b2",
+          "label": "对照相位滞后跨度",
+          "cue": "看右图：极点越多总相移越负，为下一讲 2-4 远离 -180° 禁区打下伏笔。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《幅值变化与相位变化的物理意义》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "幅值变化与相位变化的物理意义",
+            "body": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。",
+        "allowed_scope": [
+          "幅值变化与相位变化的物理意义"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-svg",
+        "step-08-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "频率特性：G(jω)、幅频与相频",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "频率特性 G(jω) 的幅频与相频分解",
+          "payload": {
+            "insight": "对于稳定线性系统，把传递函数中的 s 替换为 jω，立刻得到从 0 到 +∞ 全频段的放大倍数与相位滞后！",
+            "formulaLines": [
+              {
+                "id": "f1",
+                "label": "① 传递函数沿虚轴 s = jω 求值",
+                "note": "前提：系统全部极点位于左半平面（渐近稳定）",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "G(j\\omega) = G(s)\\big|_{s=j\\omega} = M(\\omega)e^{j\\varphi(\\omega)}",
+                    "colorRole": "target",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "label": "② 对数幅频特性 L(ω)（单位 dB）",
+                "note": "每增加 10 倍频程 (dec)，斜率 ±20 dB/dec 对应一阶环节",
+                "tokens": [
+                  {
+                    "id": "t2",
+                    "latex": "L(\\omega) = 20\\lg|G(j\\omega)| = \\sum_i 20\\lg|G_i(j\\omega)|",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 相频特性 φ(ω)（单位 °）",
+                "note": "串联环节相位直接代数相加",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "\\varphi(\\omega) = \\angle G(j\\omega) = \\sum_i \\angle G_i(j\\omega)",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "代入 s=jω",
+          "formulaLineIds": [
+            "f1"
+          ],
+          "formulaActiveLineId": "f1",
+          "cue": "前提：系统全部极点位于左半平面（渐近稳定）"
+        },
+        {
+          "id": "b2",
+          "label": "对数幅频特性",
+          "formulaLineIds": [
+            "f1",
+            "f2"
+          ],
+          "formulaActiveLineId": "f2",
+          "cue": "每增加 10 倍频程 (dec)，斜率 ±20 dB/dec 对应一阶环节"
+        },
+        {
+          "id": "b3",
+          "label": "相频特性曲线",
+          "formulaLineIds": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formulaActiveLineId": "f3",
+          "cue": "串联环节相位直接代数相加"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "分拍展示《频率特性 G(jω) 的幅频与相频分解》核心推导，强调每一项符号的物理意义。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把对象、数学定义与回答问题三件事一一对应起来。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "频率特性：G(jω)、幅频与相频",
+            "body": "把对象、数学定义与回答问题三件事一一对应起来。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随分步公式动态组装，理解虚轴切片 G(jω)、对数幅频 L(ω) 与相频 φ(ω) 的数学结构。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把对象、数学定义与回答问题三件事一一对应起来。",
+        "allowed_scope": [
+          "频率特性：G(jω)、幅频与相频"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "为什么可以令 s=jω",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。"
+          }
+        },
+        {
+          "id": "step-10-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "为什么可以令 s=jω",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《为什么可以令 s=jω》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "为什么可以令 s=jω",
+            "body": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "辨析为什么频率响应分析可以直接令拉氏变量 s = jω。",
+        "activity_cards": [
+          {
+            "id": "mid-2-3-q1",
+            "prompt": "为什么分析渐近稳定线性定常系统的正弦稳态响应时，可以直接将传递函数 G(s) 中的 s 替换为纯虚数 jω？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "渐近稳定极点的自由指数暂态项随时间衰减至零，稳态仅剩强迫正弦极点 ±jω 在虚轴上的留数响应"
+              },
+              {
+                "value": "B",
+                "label": "因为真实系统在任何时刻都不会存在暂态响应，实部 σ 永远为零"
+              },
+              {
+                "value": "C",
+                "label": "因为积分环节与所有惯性极点都天然位于 s 平面的右半边"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。",
+        "allowed_scope": [
+          "为什么可以令 s=jω"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-scenario",
+        "step-10-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "为什么要画 Bode 图",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "为什么要画 Bode 图",
+          "payload": {
+            "diagramRef": "2-3-linear-vs-log-bode"
+          }
+        },
+        {
+          "id": "step-11-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "为什么要画 Bode 图",
+          "payload": {
+            "summary": "横轴取对数频率 lg ω 展开四个数量级的频带，纵轴改用分贝 L(ω)=20lg|G(jω)| 让串联乘除直接变成折线相加！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "对数横轴解救低频",
+                "text": "线性横轴会把 $0.01\\sim 1\\,\\mathrm{rad/s}$ 挤成一条竖线；对数坐标中每放大 10 倍占等宽十倍频程 (dec)。"
+              },
+              {
+                "id": "pt-2",
+                "title": "分贝纵轴化乘为加",
+                "text": "$L(\\omega)=20\\lg|G_1 G_2|=L_1(\\omega)+L_2(\\omega)$，多环节手绘只要逐段累加斜率。"
+              },
+              {
+                "id": "pt-3",
+                "title": "−3.01 dB 半功率记忆点",
+                "text": "幅值跌至 $1/\\sqrt{2}\\approx 0.707$ 倍（功率减半）恰好对应 $20\\lg(1/\\sqrt{2})\\approx -3.01\\,\\mathrm{dB}$。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "线性轴低频盲区",
+          "cue": "看左图：低频 0.1–1 rad/s 的关键转折几乎全挤在左边框附近无法辨认。"
+        },
+        {
+          "id": "b2",
+          "label": "对数轴折线显形",
+          "cue": "看右图：改用对数坐标与 dB 后，ω1=1 与 ω2=4 处的 -20 → -40 → -60 dB/dec 转折一目了然！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《为什么要画 Bode 图》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "为什么要画 Bode 图",
+            "body": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。",
+        "allowed_scope": [
+          "为什么要画 Bode 图"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-svg",
+        "step-11-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "典型环节 Bode 第一判断",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "典型环节 Bode 幅频与相频实时探索台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "title": "三阶航向环路 Bode 骨架交互实验：G(s) = K / [s(Ts+1)(0.25s+1)]",
+            "initialParams": {
+              "gain": 1.0,
+              "T": 1.0
+            },
+            "config": {
+              "gainRange": [
+                0.5,
+                5.0,
+                0.5
+              ],
+              "settlingBandRatio": 0.05,
+              "timeHorizonSec": 14
+            }
+          }
+        },
+        {
+          "id": "step-12-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "同时拖动开环增益 $K$ 与主惯性常数 $T$：验证 $K$ 只把幅频整条上下平移 $20\\lg K$、$T$ 移动第一转折频率 $\\omega_1=1/T$！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "调 K 上下平移、相位不动",
+                "text": "基准 $K=1,T=1$ 得 $\\omega_c\\approx 0.78,\\ \\gamma\\approx 41.2^\\circ$；$K$ 翻倍上移 $+6.02\\,\\mathrm{dB}$ 而相频曲线完全重合。"
+              },
+              {
+                "id": "g2",
+                "title": "调 T 左/右移转折频率 ω1",
+                "text": "缩短 $T=0.5\\,\\mathrm{s}$ 使第一转折右移至 $\\omega_1=2.0\\,\\mathrm{rad/s}$，相位滞后推迟、裕度升至 $53.4^\\circ$。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plotState": {
+            "gain": 1.0,
+            "T": 1.0
+          },
+          "cue": "拖动开环增益 $K$（上下平移幅频、相位不动！）与惯性常数 $T$（移动转折频率 $\\omega=1/T$），亲手验证 Bode 骨架规律！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《典型环节 Bode 幅频与相频实时探索台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "典型环节 Bode 第一判断",
+            "body": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动 K 与 T 滑块，观察对数幅频整条上下平移与转折频率 ω1=1/T 左右滑动的独立规律。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。",
+        "allowed_scope": [
+          "典型环节 Bode 第一判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-lab",
+        "step-12-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "基础手绘骨架：标准型、转折频率与趋势",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "Bode 骨架手绘三步曲：尾 1 标准型 → 转折频率 → 逐段叠斜率",
+          "payload": {
+            "insight": "化为尾 1 标准型 K/[s^v(T1s+1)...] 后，直流/低频截距由 K 定，每逢转折频率 ω=1/T 斜率再降 20 dB/dec！",
+            "formulaLines": [
+              {
+                "id": "b1",
+                "label": "① 化为“尾 1 时间常数标准型”",
+                "note": "常数项统一提取化为 1，直接暴露开环增益 K 与转折频率",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "G(s) = \\frac{K}{s^{\\nu}(T_1 s + 1)(T_2 s + 1)}",
+                    "colorRole": "known"
+                  }
+                ]
+              },
+              {
+                "id": "b2",
+                "label": "② 找低频段基线与全部转折频率",
+                "note": "起始斜率 −20ν dB/dec；ω=1 处基准高度 20lg K",
+                "tokens": [
+                  {
+                    "id": "t2",
+                    "latex": "\\omega_1 = \\frac{1}{T_1},\\quad \\omega_2 = \\frac{1}{T_2}\\;(\\text{每过分母一阶拐点斜率减 }20\\text{ dB/dec})",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "b3",
+                "label": "③ 一阶惯性在转折频率处的精确误差",
+                "note": "渐近线与真实曲线最大误差仅 −3 dB，相位恰好 −45°",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "\\omega = \\frac{1}{T}:\\; L = -3.01\\text{ dB},\\; \\varphi = -45^\\circ",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "化尾1标准型",
+          "formulaLineIds": [
+            "b1"
+          ],
+          "formulaActiveLineId": "b1",
+          "cue": "常数项统一提取化为 1，直接暴露开环增益 K 与转折频率"
+        },
+        {
+          "id": "b2",
+          "label": "找基线与折点",
+          "formulaLineIds": [
+            "b1",
+            "b2"
+          ],
+          "formulaActiveLineId": "b2",
+          "cue": "起始斜率 −20ν dB/dec；ω=1 处基准高度 20lg K"
+        },
+        {
+          "id": "b3",
+          "label": "转折频率误差",
+          "formulaLineIds": [
+            "b1",
+            "b2",
+            "b3"
+          ],
+          "formulaActiveLineId": "b3",
+          "cue": "渐近线与真实曲线最大误差仅 −3 dB，相位恰好 −45°"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "分拍展示《Bode 骨架手绘三步曲：尾 1 标准型 → 转折频率 → 逐段叠斜率》核心推导，强调每一项符号的物理意义。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "基础手绘骨架：标准型、转折频率与趋势",
+            "body": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随分步公式动态组装理解核心数学机理。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。",
+        "allowed_scope": [
+          "基础手绘骨架：标准型、转折频率与趋势"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "例题一——单一正弦输入下的稳态输出",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "例题一——单一正弦输入下的稳态输出",
+          "payload": {
+            "diagramRef": "2-3-sine-in-out"
+          }
+        },
+        {
+          "id": "step-14-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "例题一——单一正弦输入下的稳态输出",
+          "payload": {
+            "summary": "例题 2-3-1：$G(s)=\\frac{1}{0.5s+1}$，输入 $r(t)=2\\sin(4t)$，按“定频率 → 代 jω → 算模角 → 写输出”四步完成。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "① 代入 ω=4 得复数 G(j4)",
+                "text": "$G(j4)=\\frac{1}{1+j2}$，立即看出实虚部拉出模长衰减与负向滞后。"
+              },
+              {
+                "id": "pt-2",
+                "title": "② 计算幅值比与分贝值",
+                "text": "$|G(j4)|=\\frac{1}{\\sqrt{5}}\\approx 0.4472$（$20\\lg 0.4472\\approx -6.99\\,\\mathrm{dB}$），振幅由 2 缩为 0.894。"
+              },
+              {
+                "id": "pt-3",
+                "title": "③ 计算滞后角与写全稳态式",
+                "text": "$\\angle G(j4)=-\\arctan 2\\approx -63.43^\\circ$，故 $c_{ss}(t)\\approx 0.894\\sin(4t-63.43^\\circ)$。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "识别 ω=4 并求模值",
+          "cue": "将 ω=4 rad/s 代入 G(j4)=1/(1+j2)，得 |G(j4)| = 1/√5 ≈ 0.4472 (-6.99 dB)。"
+        },
+        {
+          "id": "b2",
+          "label": "核对相角与波形",
+          "cue": "相位滞后 -63.43°，对照左图 ω=4 默认工况，稳态输出振幅 0.894 且向右错开相位！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《例题一——单一正弦输入下的稳态输出》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "顺着题面、模值、相位、最终表达式四步链完成例题。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "例题一——单一正弦输入下的稳态输出",
+            "body": "顺着题面、模值、相位、最终表达式四步链完成例题。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "顺着题面、模值、相位、最终表达式四步链完成例题。",
+        "allowed_scope": [
+          "例题一——单一正弦输入下的稳态输出"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-svg",
+        "step-14-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-15": {
+      "id": "step-15",
+      "title": "例题二：多频输入重塑与对照",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-15-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "多频输入重塑与频域滤波实时对照",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "title": "例题二滤波重塑对照台：G(s) = K / (s + 1)",
+            "initialParams": {
+              "gain": 1.0
+            },
+            "config": {
+              "plantNumerator": [
+                1
+              ],
+              "plantDenominator": [
+                1,
+                1
+              ],
+              "gainRange": [
+                0.5,
+                4.0,
+                0.5
+              ],
+              "settlingBandRatio": 0.05,
+              "timeHorizonSec": 8
+            }
+          }
+        },
+        {
+          "id": "step-15-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "观察 $G(s)=K/(s+1)$ 的 $0\\to -20\\,\\mathrm{dB/dec}$ 滚降如何放行 $\\omega_L=0.2$ 慢指令、压低 $\\omega_H=5\\sim 20$ 高频扰动！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "低频跟得准 (ωL=0.2)",
+                "text": "例题二 $K=1$ 时 $|G(j0.2)|\\approx 0.9806$（$-0.17\\,\\mathrm{dB}$），慢变化航向指令几乎原样通过。"
+              },
+              {
+                "id": "g2",
+                "title": "高频滤得出 (ωH=5 / 20)",
+                "text": "$\\omega_H=5$ 时降至 $0.1961$（$-14.15\\,\\mathrm{dB}$），$\\omega_H=20$ 时骤降为 $0.0499$（$-26.03\\,\\mathrm{dB}$），守护舵机寿命。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "例题二基准 (K=1.0)",
+          "plotState": {
+            "gain": 1.0
+          },
+          "cue": "确认拐点 ω1=1 rad/s：左侧 Bode 图在低频贴紧 0 dB、高频按 -20 dB/dec 稳定滚降！"
+        },
+        {
+          "id": "b2",
+          "label": "带宽与抗噪权衡",
+          "cue": "试调增益 K：K 翻倍可扩宽 0 dB 带宽，但高频抗噪余量同步少 6 dB！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《多频输入重塑与频域滤波实时对照》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "例题 2-3-2：对 G(s)=1/(s+1) 施加双频叠加信号 r(t)=sin(0.2t)+0.5sin(5t)，稳态输出 0.981sin(0.2t-11.31°)+0.0981sin(5t-78.69°)，高频毛刺被平滑抑制。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "例题二——多频输入重塑与滤波权衡",
+            "body": "低频 ω=0.2 保留 98.1%，高频 ω=5 压至 19.6%，若扰动升至 ω=20 则骤降至 5.0%。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "固定一阶低通对象 G(s)=K/(s+1)：观察开环 Bode 曲线在 ω1=1 处按 -20 dB/dec 滚降，对比 ωL=0.2 保幅与 ωH=5/20 抗噪衰减规律。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先独立写出分量处理顺序，再用页内 AI 核对推理链。",
+        "allowed_scope": [
+          "例题二——多频输入的重塑过程与 AI 对照"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-15"
+      },
+      "acceptance_checks": [
+        "step-15 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-lab",
+        "step-15-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "固定一阶低通对象 G(s)=K/(s+1)（拐点 ω1=1），验证低频保留与高频抑噪分工"
+    },
+    "step-16": {
+      "id": "step-16",
+      "title": "后测——对象会读，更要会画",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-16-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。"
+          }
+        },
+        {
+          "id": "step-16-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测——对象会读，更要会画",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测——对象会读，更要会画》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "后测——对象会读，更要会画",
+            "body": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成课后概念检验：判断增益翻倍对 Bode 幅频与相频曲线的影响规律。",
+        "activity_cards": [
+          {
+            "id": "post-2-3-q1",
+            "prompt": "对于三阶环路 G(s) = K / [s(s+1)(0.25s+1)]，若仅将开环增益 K 从 1 扩大到 2，其开环 Bode 图会发生什么变化？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "对数幅频 L(ω) 整条垂直上移约 +6.02 dB，转折频率与相频曲线 φ(ω) 保持不变"
+              },
+              {
+                "value": "B",
+                "label": "幅频曲线上移 2 dB，且相频曲线同步上移 2°"
+              },
+              {
+                "value": "C",
+                "label": "第一转折频率从 1 rad/s 右移到 2 rad/s，高频斜率变成 -40 dB/dec"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。",
+        "allowed_scope": [
+          "后测——对象会读，更要会画"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-16"
+      },
+      "acceptance_checks": [
+        "step-16 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-16-scenario",
+        "step-16-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-17": {
+      "id": "step-17",
+      "title": "总结与预告：走向 Nyquist 图形与双裕度入口",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-17-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "全课原生矢量知识总览",
+          "payload": {
+            "diagramRef": "2-3-interactive-overview"
+          }
+        },
+        {
+          "id": "step-17-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 2-4《Nyquist 图与频域指标入口》：把 Bode 上下两张图合二为一，在复平面上定位轨迹与 (-1, j0) 的双裕度距离！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "正弦稳态不变性",
+                "text": "渐近稳定线性系统对正弦输入保持同频输出，仅按 $|G(j\\omega)|$ 与 $\\angle G(j\\omega)$ 改变幅值和相角。"
+              },
+              {
+                "id": "pt-2",
+                "title": "对数坐标化乘为加",
+                "text": "横轴用对数频率、纵轴用分贝，把串联乘除直接变成折线叠加。"
+              },
+              {
+                "id": "pt-3",
+                "title": "四步手绘 Bode 骨架",
+                "text": "先化“尾 1 标准型”与确定 $K/s^\\nu$ 基准段，再按转折点顺序累加 $\\pm 20/\\pm 40\\,\\mathrm{dB/dec}$。"
+              },
+              {
+                "id": "pt-4",
+                "title": "带宽与抗噪权衡",
+                "text": "低频保跟随精度、高频自然滚降抑制噪声，下一讲进入 Nyquist 轨迹与双裕度读法。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 2-4《Nyquist 图与频域指标入口》：把 Bode 上下两张图合二为一，在复平面上定量读出相位裕度 γ 与增益裕度 Kg！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用四条频域支柱收束本讲，并平滑过渡到 2-4 的 Nyquist 极坐标轨迹与五大频域指标读法。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "总结与后续预告——走向 Nyquist 图形与双裕度入口",
+            "body": "2-4 将作为“读图与量距离”的图形入口，系统稳定性判据（包围圈数）留待第三卷深入。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用四条频域支柱收束本课，并把视角推进到 2-4 的 Nyquist 图形与双裕度入口。",
+        "allowed_scope": [
+          "总结与后续预告——走向 Nyquist 与频域指标"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-17"
       },
       "acceptance_checks": [
-        "本页不产生学生提交。"
-      ]
+        "step-17 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-17 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-17-infograph",
+        "step-17-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "收束 Bode 图核心骨架，下一讲把幅相合进复平面并首次读出 γ 与 Kg"
     }
   }
 }

@@ -1,1004 +1,2294 @@
-contract_version: '3.0'
-lesson_id: '3-6'
-course_title: '3-6：零点作用与动态改善实验——从性能目标到校正设计'
-course_route_segment: 'unit-3-6-zero-design-workshop'
-preview_mode:
-  default_entry: 'student_demo'
-  student_demo_base_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo'
-  teacher_preview_panel_note: '教师端模板弹窗只用于查看课堂骨架；默认页面预览必须打开学生演示页。'
-telemetry_strategy: 'lightweight_high_value'
-teacher_insight_strategy: 'step_level_aggregation_only'
-required_step_fields:
-  - layout
-  - modules
-  - evidence_units
-  - content_blocks
-  - interaction_spec
-  - teacher_controls
-  - telemetry_spec
-  - teacher_insight_spec
-  - ai_context_spec
-  - preview_contract
-  - acceptance_checks
-sequence_alignment:
-  manifest_file: 'course-content/authoring/lessons/3-6/manifest.json'
-  sequence_file: 'course-content/authoring/knowledge/cards/lessons/3-6/sequence.json'
-  group_mapping:
-    - group_name: '从 3-5 机理切到目标翻译'
-      step_ids: ['step-01', 'step-02', 'step-03', 'step-04', 'step-05', 'step-06']
-      node_ids:
-        - '零点引入与根轨迹重排_3_35001'
-        - '主导极点_3_4c4c6bbd'
-        - 'PD与测速反馈的等效阻尼对比_3_35003'
-        - 'PD与超前的频域整形差异_3_35004'
-        - '相角裕度_5_5a74b451'
-        - '带宽_5_6730fda4'
-        - '时域指标到目标极点区域_3_36001'
-    - group_name: '任务 A / B：时域目标驱动设计'
-      step_ids: ['step-07', 'step-08', 'step-09']
-      node_ids:
-        - '左半平面零点的动态改善机理_3_35002'
-        - '目标驱动PD校正_3_36002'
-        - 'PD与测速反馈的等效阻尼对比_3_35003'
-        - '目标驱动测速反馈校正_3_36003'
-    - group_name: '任务 C / D：频域目标驱动设计'
-      step_ids: ['step-10', 'step-11', 'step-12', 'step-13']
-      node_ids:
-        - 'PD与超前的频域整形差异_3_35004'
-        - '相角裕度_5_5a74b451'
-        - '带宽_5_6730fda4'
-        - '目标驱动超前校正_3_36004'
-    - group_name: '任务 E 与课末收束'
-      step_ids: ['step-14', 'step-15']
-      node_ids:
-        - '非最小相与右半平面零点_3_35005'
-        - '右半平面零点可行性边界_3_36005'
-evidence_unit_upgrade_table:
-  - evidence_unit_id: 'eu-01'
-    handout_anchor: '### 1.1 上一课的成果与本课的挑战'
-    evidence_kind: 'concept'
-    target_steps: ['step-02']
-    upgrade_mode: 'static_retention'
-    keep_elements: ['3-5 -> 3-6 -> 3-7 路径图', '主线切换句']
-    non_reducible: ['3-5 讲机理，3-6 讲目标驱动设计，3-7 讲稳态改善']
-    acceptance_checks: ['首屏必须看出本课在模块 3 中的位置。']
-  - evidence_unit_id: 'eu-02'
-    handout_anchor: '### 1.2 本课主线'
-    evidence_kind: 'task_card'
-    target_steps: ['step-03']
-    upgrade_mode: 'native_html'
-    keep_elements: ['五任务链', '交付物卡', '实践规则卡']
-    non_reducible: ['五个任务名称与顺序', '固定提交物']
-    acceptance_checks: ['不得缩成“若干设计任务”。']
-  - evidence_unit_id: 'eu-03'
-    handout_anchor: '### 1.3 先做一次“目标翻译”预测'
-    evidence_kind: 'task_card+quiz'
-    target_steps: ['step-04']
-    upgrade_mode: 'native_html'
-    keep_elements: ['三题前测', '理由栏']
-    non_reducible: ['先独立判断，再进入 AI 对照']
-    acceptance_checks: ['页面内不出现显式 AI gate。']
-  - evidence_unit_id: 'eu-04'
-    handout_anchor: '### 2.1 / ### 2.2 / ### 2.3'
-    evidence_kind: 'object+formula+table'
-    target_steps: ['step-05']
-    upgrade_mode: 'native_html'
-    keep_elements: ['对象公式', '三类校正表达式', '五任务表']
-    non_reducible: ['对象公式、三类装置标准表达、任务 A-E 与推荐工具']
-    acceptance_checks: ['对象卡、表达式卡和任务表必须同屏。']
-  - evidence_unit_id: 'eu-05'
-    handout_anchor: '### 2.4 将时域指标翻译为目标区域'
-    evidence_kind: 'derivation'
-    target_steps: ['step-06']
-    upgrade_mode: 'click_reveal'
-    keep_elements: ['Mp 翻译公式', 'ts 翻译公式', '区域结论']
-    non_reducible: ['公式 -> 代入 -> 区域 -> 失败原因']
-    acceptance_checks: ['不得只保留最终结论。']
-  - evidence_unit_id: 'eu-06'
-    handout_anchor: '### 2.4 将时域指标翻译为目标区域'
-    evidence_kind: 'curve_figure'
-    target_steps: ['step-06']
-    upgrade_mode: 'shared_engine_panel'
-    keep_elements: ['复平面可行域', '纯增益根轨迹', '失败记录']
-    non_reducible: ['原对象复根实部固定在 -0.4，无法达到 Re(s)<=-1']
-    acceptance_checks: ['根轨迹面板在左，记录区在右，且基线态必须复现讲义中的纯增益失败图景。']
-  - evidence_unit_id: 'eu-07'
-    handout_anchor: '### 3.1 / ### 3.2 / ### 3.3'
-    evidence_kind: 'derivation+curve_figure'
-    target_steps: ['step-07']
-    upgrade_mode: 'click_reveal+parametric_sim'
-    keep_elements: ['设计点', '相角条件', '模值条件', '三面板']
-    non_reducible: ['设计点选择理由、Td≈0.35、K≈1.00、验收逻辑']
-    acceptance_checks: ['不得只保留最终参数结果式。']
-  - evidence_unit_id: 'eu-08'
-    handout_anchor: '### 4.1 / ### 4.2 / ### 4.4'
-    evidence_kind: 'structure_figure+derivation+table'
-    target_steps: ['step-08', 'step-09']
-    upgrade_mode: 'native_svg+click_reveal+parametric_sim'
-    keep_elements: ['测速反馈结构图', '等效特征方程', '对照表', '三面板']
-    non_reducible: ['先定等效极点，再求 Kt，最后由模值条件求 K']
-    acceptance_checks: ['step-08 不得直接跳成工作区，且不设置独立学生作答区。']
-  - evidence_unit_id: 'eu-09'
-    handout_anchor: '### 5.1 / ### 5.2 / ### 5.3 / ### 5.4 / ### 5.5'
-    evidence_kind: 'derivation+curve_figure'
-    target_steps: ['step-10', 'step-11']
-    upgrade_mode: 'click_reveal+parametric_sim'
-    keep_elements: ['共同频域目标', '只调增益失败证据', '超前四步链', '2x2 工作区']
-    non_reducible: ['PM>=50°', 'wc≈3', '补角、布置频带、由幅值条件求 Kc']
-    acceptance_checks: ['不得只留下“超前形式 + 调参面板”。']
-  - evidence_unit_id: 'eu-10'
-    handout_anchor: '### 6.1 / ### 6.2 / ### 6.3 / ### 6.4 / ### 6.5'
-    evidence_kind: 'derivation+compare+curve_figure'
-    target_steps: ['step-12', 'step-13']
-    upgrade_mode: 'click_reveal+parametric_sim+native_table'
-    keep_elements: ['共同目标卡', 'PD 频域相角条件', '并排比较板']
-    non_reducible: ['同指标比较副作用的课程意图']
-    acceptance_checks: ['比较板不得只写“二者都达标”。']
-  - evidence_unit_id: 'eu-11'
-    handout_anchor: '### 7.1 / ### 7.2 / ### 7.3 / 附录 B'
-    evidence_kind: 'curve_figure+boundary+task_card'
-    target_steps: ['step-14']
-    upgrade_mode: 'parametric_sim+click_reveal'
-    keep_elements: ['边界对象公式', '风险图', '保守示例抽屉', '选择矩阵']
-    non_reducible: ['先改目标，再选结构']
-    acceptance_checks: ['不得只保留风险图，不得省略保守示例。']
-  - evidence_unit_id: 'eu-12'
-    handout_anchor: '## 八、本课小结与前后衔接'
-    evidence_kind: 'summary+infographic'
-    target_steps: ['step-15']
-    upgrade_mode: 'static_retention'
-    keep_elements: ['三句结论', '3-6-info.png', '去向卡']
-    non_reducible: ['时域入口、频域入口、非最小相边界三句结论']
-    acceptance_checks: ['信息图与三句结论必须同屏。']
-mixed_evidence_order_table:
-  - step_id: 'step-01'
-    order: ['封面媒体', '核心追问', '首反应选择']
-    same_screen: ['封面媒体', '核心追问', '选择按钮']
-  - step_id: 'step-02'
-    order: ['路径图', '主线切换卡', '边界卡']
-    same_screen: ['路径图', '主线卡', '边界卡']
-  - step_id: 'step-03'
-    order: ['五任务链', '交付物卡', '实践规则卡']
-    same_screen: ['五任务链', '交付物卡', '实践规则卡']
-  - step_id: 'step-04'
-    order: ['三题前测', '理由栏', '控灵助手顺序约束']
-    same_screen: ['三题前测', '理由栏']
-  - step_id: 'step-05'
-    order: ['对象公式卡', '三类表达式卡', '五任务表', '入口分类组件']
-    same_screen: ['对象公式卡', '三类表达式卡', '五任务表']
-  - step_id: 'step-06'
-    order: ['翻译公式', '区域结论显影', '纯增益失败证据', '左侧根轨迹', '右侧记录区']
-    same_screen: ['翻译公式', '区域结论', '左侧根轨迹', '右侧记录区']
-  - step_id: 'step-07'
-    order: ['设计点卡', '相角条件显影', '模值条件显影', '三面板工作区', '记录卡']
-    same_screen: ['设计点卡', '公式显影区', '三面板工作区']
-  - step_id: 'step-08'
-    order: ['结构图', '等效方程显影', '对照表']
-    same_screen: ['结构图', '等效方程', '对照表']
-  - step_id: 'step-09'
-    order: ['等效极点目标卡', '模值条件提示', '三面板工作区', '解释提交卡']
-    same_screen: ['等效极点目标卡', '模值条件提示', '三面板工作区']
-  - step_id: 'step-10'
-    order: ['共同频域目标卡', '只调增益失败证据', '超前四步显影链', '简答框']
-    same_screen: ['共同频域目标卡', '失败证据', '四步显影链']
-  - step_id: 'step-11'
-    order: ['超前形式卡', '顺序卡', 'Bode 双图', '阶跃回查', '记录卡']
-    same_screen: ['超前形式卡', 'Bode 双图', '阶跃回查']
-  - step_id: 'step-12'
-    order: ['共同目标卡', 'PD 频域相角条件显影', '比较维度表', '进入工作区提示']
-    same_screen: ['共同目标卡', '比较维度表']
-  - step_id: 'step-13'
-    order: ['PD 频域工作区', '并排比较板', '差异提交区']
-    same_screen: ['PD 频域工作区', '并排比较板']
-  - step_id: 'step-14'
-    order: ['边界对象卡', '风险图', '保守示例抽屉', '选择矩阵', '理由提交卡']
-    same_screen: ['边界对象卡', '风险图', '选择矩阵']
-  - step_id: 'step-15'
-    order: ['三题后测', '三句结论', '信息图', '退出反思']
-    same_screen: ['三题后测', '三句结论', '信息图']
-curve_runtime_contracts:
-  - contract_id: 'curve-step-06'
-    step_id: 'step-06'
-    figure_ref: 'pure-gain-feasible-region'
-    baseline_state:
-      structure: 'pure_gain'
-      parameters:
-        K: 0.192
-      display_overlays: ['feasible_region', 'dominant_poles']
-    layout_mirror: 'top_formula_plus_left_plot_right_record'
-    controls: ['K slider']
-    reachable_states: ['纯增益靠近超调边界但仍无法满足 ts 目标', '复根实部固定在 -0.4 的失败态']
-    collapse_policy: 'controls_below_collapsible'
-    engine_family: 'rust_wasm_control_engine'
-    request_contract:
-      caseId: 'unit-3-6-pure-gain-failure'
-      outputs: ['root_locus', 'dominant_poles', 'feasible_region']
-      axis_policy: 'fixed_extent'
-      overlay_policy: ['feasible_region', 'current_poles']
-      sampling_policy: 'critical_point_dense'
-      precision_policy: 'fixed_2_decimals'
-  - contract_id: 'curve-step-07'
-    step_id: 'step-07'
-    figure_ref: '3-6-pd-design'
-    baseline_state:
-      structure: 'pd'
-      parameters:
-        Td: 0.35
-        K: 1.0
-      display_overlays: ['feasible_region', 'current_poles', 'mp_ts']
-    layout_mirror: 'root_locus_left_step_response_top_right_metric_card_bottom_right'
-    controls: ['Td slider', 'K slider']
-    reachable_states: ['讲义中的通过态', '纯增益不可达态', '零点过近导致超调增大的失败态']
-    collapse_policy: 'controls_below_collapsible'
-    engine_family: 'rust_wasm_control_engine'
-    request_contract:
-      caseId: 'unit-3-6-pd-time-domain'
-      outputs: ['root_locus', 'step_response', 'metrics']
-      axis_policy: 'fixed_extent'
-      overlay_policy: ['feasible_region', 'current_poles', 'mp_ts']
-      sampling_policy: 'critical_point_dense'
-      precision_policy: 'fixed_2_decimals'
-  - contract_id: 'curve-step-09'
-    step_id: 'step-09'
-    figure_ref: '3-6-rate-feedback-design'
-    baseline_state:
-      structure: 'rate_feedback'
-      parameters:
-        Kt: 0.35
-        K: 1.0
-      display_overlays: ['equivalent_pole', 'current_poles', 'mp_ts']
-    layout_mirror: 'root_locus_left_step_response_top_right_metric_card_bottom_right'
-    controls: ['Kt slider', 'K slider']
-    reachable_states: ['讲义中的通过态', '等效极点左移不足的失败态', '增益过大导致超调恶化的失败态']
-    collapse_policy: 'controls_below_collapsible'
-    engine_family: 'rust_wasm_control_engine'
-    request_contract:
-      caseId: 'unit-3-6-rate-feedback'
-      outputs: ['root_locus', 'step_response', 'metrics']
-      axis_policy: 'fixed_extent'
-      overlay_policy: ['equivalent_pole', 'current_poles', 'mp_ts']
-      sampling_policy: 'critical_point_dense'
-      precision_policy: 'fixed_2_decimals'
-  - contract_id: 'curve-step-11'
-    step_id: 'step-11'
-    figure_ref: '3-6-lead-design'
-    baseline_state:
-      structure: 'lead'
-      parameters:
-        a: 'handout_baseline'
-        T: 'handout_baseline'
-        Kc: 'handout_baseline'
-      display_overlays: ['pm_gm', 'wc', 'mp_ts']
-    layout_mirror: '2x2_bode_mag_bode_phase_step_response_metric_card'
-    controls: ['a slider', 'T slider', 'Kc slider']
-    reachable_states: ['讲义中的通过态', '只调增益失败态', '相角不足失败态']
-    collapse_policy: 'controls_below_collapsible'
-    engine_family: 'rust_wasm_control_engine'
-    request_contract:
-      caseId: 'unit-3-6-lead-design'
-      outputs: ['bode_mag', 'bode_phase', 'step_response', 'metrics']
-      axis_policy: 'fixed_extent'
-      overlay_policy: ['pm_gm', 'wc', 'mp_ts']
-      sampling_policy: 'critical_point_dense'
-      precision_policy: 'fixed_2_decimals'
-  - contract_id: 'curve-step-13'
-    step_id: 'step-13'
-    figure_ref: '3-6-pd-frequency-design'
-    baseline_state:
-      structure: 'pd_frequency'
-      parameters:
-        Td: 'handout_baseline'
-        K: 'handout_baseline'
-      display_overlays: ['pm_gm', 'wc', 'mp_ts']
-    layout_mirror: 'left_workspace_right_compare_board'
-    controls: ['Td slider', 'K slider']
-    reachable_states: ['讲义中的通过态', '与超前同指标的比较态', '高频放大风险偏大的失败态']
-    collapse_policy: 'controls_below_collapsible'
-    engine_family: 'rust_wasm_control_engine'
-    request_contract:
-      caseId: 'unit-3-6-pd-frequency'
-      outputs: ['bode_mag', 'bode_phase', 'step_response', 'metrics', 'compare_summary']
-      axis_policy: 'fixed_extent'
-      overlay_policy: ['pm_gm', 'wc', 'mp_ts']
-      sampling_policy: 'critical_point_dense'
-      precision_policy: 'fixed_2_decimals'
-  - contract_id: 'curve-step-14'
-    step_id: 'step-14'
-    figure_ref: '3-6-rhp-boundary'
-    baseline_state:
-      structure: 'nmp_boundary'
-      parameters:
-        target_profile: 'original_frequency_target'
-      display_overlays: ['inverse_response', 'rhp_zero_marker', 'pm_gm']
-    layout_mirror: 'left_risk_panel_right_decision_matrix'
-    controls: ['target_profile toggle', 'structure multiselect']
-    reachable_states: ['原目标不可直接沿用的风险态', '保守目标下的三结构比较态']
-    collapse_policy: 'controls_below_collapsible'
-    engine_family: 'rust_wasm_control_engine'
-    request_contract:
-      caseId: 'unit-3-6-nmp-boundary'
-      outputs: ['bode_mag', 'bode_phase', 'step_response', 'risk_flags']
-      axis_policy: 'fixed_extent'
-      overlay_policy: ['inverse_response', 'rhp_zero_marker', 'pm_gm']
-      sampling_policy: 'critical_point_dense'
-      precision_policy: 'fixed_2_decimals'
-steps:
-  step-01:
-    title: '封面导入：目标必须先于工具'
-    stage: 'bridge'
-    duration_minutes: 3
-    layout:
-      template: 'binary_choice_illustration'
-      regions:
-        - { id: 'media', width: 'full', order: 1 }
-        - { id: 'question', width: 'full', order: 2 }
-        - { id: 'interaction', width: 'full', order: 3 }
-    modules:
-      - { id: 'cover-media', region: 'media', kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'illustration', presentation: 'single' }}
-      - { id: 'core-question-card', region: 'question', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'question-card', presentation: 'single', semanticRole: 'question' }}
-      - { id: 'first-reaction-choice', region: 'interaction', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'single-choice', presentation: 'single', interactionKind: 'single-choice', responseKind: 'choice.single' }}
-    evidence_units: ['eu-03']
-    content_blocks:
-      - id: 'core-question'
-        type: 'plain_text'
-        title: '核心追问'
-        body: '为什么同样都在引入零点相关装置，有时入口是目标极点区域，有时入口却是相角裕度与截止频率。'
-    interaction_spec:
-      interaction_kind: 'single_choice'
-      student_task: '在三种入口判断之间做首次选择。'
-      options: { A: '先看根轨迹', B: '先看 Bode 图', C: '先看目标是什么' }
-      correct_answer: 'C'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['释放首反应选择', '显示正确项与一句点评']
-    telemetry_spec:
-      summary_fields: ['selectedOption', 'resultState', 'teacherRevealSeen']
-      misconception_tags: ['tool_before_goal']
-    teacher_insight_spec:
-      widgets: ['option_distribution', 'goal_entry_confusion_rate']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '打破先上某张图再说的惯性。'
-      allowed_scope: ['目标', '入口', '工具分类']
-      forbidden_scope: ['后续参数结果']
-      canonical_facts: ['本课入口先按目标分类。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-01'
-      must_match_student_page: true
-    acceptance_checks:
-      - '封面媒体、核心追问和选择按钮首屏可见。'
-      - '本页不提前出现任务结果。'
-  step-02:
-    title: '回到地图：从 3-5 的机理走向 3-6 的设计'
-    stage: 'bridge'
-    duration_minutes: 3
-    layout:
-      template: 'map_hero_slide'
-      regions:
-        - { id: 'header', width: 'full', order: 1 }
-        - { id: 'lead', width: 'full', order: 2 }
-        - { id: 'summary', width: 'full', order: 3 }
-    modules:
-      - { id: 'stage-map', region: 'header', kind: 'content.stageMap', must_be_visible: true , payload: { legacyKind: 'stage-map', presentation: 'single' }}
-      - { id: 'bridge-card', region: 'lead', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'bridge-card', presentation: 'single', semanticRole: 'bridge' }}
-      - { id: 'boundary-card', region: 'summary', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'boundary-card', presentation: 'single', semanticRole: 'boundary' }}
-    evidence_units: ['eu-01']
-    content_blocks:
-      - id: 'boundary'
-        type: 'plain_text'
-        title: '本课边界'
-        body: '本课只做目标驱动设计与边界判断，不进入模块 4 的完整方案整定。'
-    interaction_spec:
-      interaction_kind: 'none'
-      student_task: '只阅读，不提交。'
-      answer_reveal: 'none'
-    teacher_controls: ['推进到下一页', '高亮当前节点']
-    telemetry_spec:
-      summary_fields: ['viewed', 'timeOnStep', 'teacherFollowSync']
-      result_policy: 'no_submission'
-    teacher_insight_spec:
-      widgets: ['view_count', 'sync_status']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '标定本课在模块 3 中的位置。'
-      allowed_scope: ['前后课关系', '主线切换', '边界']
-      forbidden_scope: ['具体参数计算']
-      canonical_facts: ['3-5 讲机理，3-6 讲目标驱动设计，3-7 讲稳态改善。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-02'
-      must_match_student_page: true
-    acceptance_checks:
-      - '路径图、主线卡和边界卡同屏。'
-  step-03:
-    title: '五任务设计链与提交物总览'
-    stage: 'objective'
-    duration_minutes: 4
-    layout:
-      template: 'goal_chain_slide'
-      regions:
-        - { id: 'chain', width: 'half', order: 1 }
-        - { id: 'outputs', width: 'half', order: 2 }
-        - { id: 'rules', width: 'full', order: 3 }
-    modules:
-      - { id: 'task-chain', region: 'chain', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'task-chain', presentation: 'single', semanticRole: 'task' }}
-      - { id: 'deliverable-card-row', region: 'outputs', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'deliverable-card-row', presentation: 'row', semanticRole: 'deliverable' }}
-      - { id: 'practice-rule-card', region: 'rules', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'rule-card', presentation: 'single', semanticRole: 'rule' }}
-    evidence_units: ['eu-02']
-    content_blocks:
-      - id: 'deliverables'
-        type: 'bullet_list'
-        title: '固定交付物'
-        items: ['指标翻译表', '时域设计记录', '频域设计记录', '边界判断卡', '一页设计报告']
-    interaction_spec:
-      interaction_kind: 'none'
-      student_task: '只建立本课整体预期。'
-      answer_reveal: 'none'
-    teacher_controls: ['逐项强调目标', '高亮五任务链']
-    telemetry_spec:
-      summary_fields: ['viewed', 'timeOnStep']
-      result_policy: 'no_submission'
-    teacher_insight_spec:
-      widgets: ['view_count']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '压实本课能力边界与输出格式。'
-      allowed_scope: ['目标', '任务链', '交付物', '实践规则']
-      forbidden_scope: ['参数答案']
-      canonical_facts: ['本课按五任务链推进。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-03'
-      must_match_student_page: true
-    acceptance_checks:
-      - '五任务链与交付物并排两列，实践规则整行收束。'
-  step-04:
-    title: '前测：三类目标分别从哪里进入'
-    stage: 'pre_assessment'
-    duration_minutes: 6
-    layout:
-      template: 'question_stack'
-      regions:
-        - { id: 'question-stack', width: 'full', order: 1 }
-        - { id: 'record', width: 'full', order: 2 }
-    modules:
-      - { id: 'pretest-q1', region: 'question-stack', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'single-choice-card', presentation: 'single', interactionKind: 'single-choice', responseKind: 'choice.single' }}
-      - { id: 'pretest-q2', region: 'question-stack', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'single-choice-card', presentation: 'single', interactionKind: 'single-choice', responseKind: 'choice.single' }}
-      - { id: 'pretest-q3', region: 'question-stack', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'single-choice-card', presentation: 'single', interactionKind: 'single-choice', responseKind: 'choice.single' }}
-      - { id: 'reason-record', region: 'record', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'short-response', presentation: 'single', responseKind: 'text.short' }}
-    evidence_units: ['eu-03']
-    content_blocks:
-      - id: 'assistant-order'
-        type: 'plain_text'
-        title: '控灵助手顺序约束'
-        body: '先提交判断，再进入控灵助手中的错因对照。'
-    interaction_spec:
-      interaction_kind: 'quiz_group'
-      student_task: '完成三道前测，并提交一句理由。'
-      attempt_model: '允许重提一次；提交前不开放答案型 AI 对照。'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['释放前测', '显示误区分布', '控制答案揭示']
-    telemetry_spec:
-      summary_fields: ['attemptCount', 'resultState', 'errorBucket', 'reasonTextSubmitted']
-      misconception_tags: ['time_domain_goal_entry_confusion', 'frequency_domain_goal_entry_confusion', 'nmp_boundary_confusion']
-    teacher_insight_spec:
-      widgets: ['question_distribution', 'top_misconceptions']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '暴露起点误区并保住先独立判断的顺序。'
-      allowed_scope: ['错因归类', '入口对照', '术语纠偏']
-      forbidden_scope: ['生成完整前测答案']
-      canonical_facts: ['AI 只用于对照，不代替作答。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-04'
-      must_match_student_page: true
-    acceptance_checks:
-      - '三题与理由栏同时可见。'
-      - '页面内不出现显式 AI gate。'
-  step-05:
-    title: '任务书：统一对象、三类装置与五任务入口'
-    stage: 'participatory_learning'
-    duration_minutes: 5
-    layout:
-      template: 'evidence_board'
-      regions:
-        - { id: 'object', width: 'full', order: 1 }
-        - { id: 'expressions', width: 'full', order: 2 }
-        - { id: 'tasks', width: 'full', order: 3 }
-    modules:
-      - { id: 'plant-card', region: 'object', kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: 'controller-expression-tabs', region: 'expressions', kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'tabbed-formula-panel', presentation: 'tabs' }}
-      - { id: 'task-table', region: 'tasks', kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'task-table', presentation: 'single', semanticRole: 'task' }}
-      - { id: 'entry-classifier', region: 'tasks', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'categorize-and-confirm', presentation: 'single', interactionKind: 'categorization', responseKind: 'text.structured' }}
-    evidence_units: ['eu-04']
-    content_blocks:
-      - id: 'plant'
-        type: 'formula'
-        title: '示例对象'
-        value: 'G_p(s)=4/[s(s+0.8)]'
-    interaction_spec:
-      interaction_kind: 'categorize_and_confirm'
-      student_task: '把五个任务分别拖入先上根轨迹、先上 Bode 图、先重审目标三栏。'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['释放分类题', '显示班级分类分布']
-    telemetry_spec:
-      summary_fields: ['bucketAssignment', 'attemptCount', 'timeOnStep']
-      misconception_tags: ['misbucket_goal_entry']
-    teacher_insight_spec:
-      widgets: ['goal_bucket_distribution', 'misbucket_rate']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '压实先按目标分类，再选工具的入口规则。'
-      allowed_scope: ['对象', '任务', '目标分类']
-      forbidden_scope: ['替学生完成分类']
-      canonical_facts: ['入口先看目标，再看工具。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-05'
-      must_match_student_page: true
-    acceptance_checks:
-      - '对象卡、表达式卡、任务表和分类组件必须同屏。'
-  step-06:
-    title: '时域指标如何变成设计可行域'
-    stage: 'participatory_learning'
-    duration_minutes: 8
-    layout:
-      template: 'derivation_reveal_board'
-      regions:
-        - { id: 'derivation', width: 'full', order: 1 }
-        - { id: 'figure', width: 'half', order: 2 }
-        - { id: 'record', width: 'half', order: 3 }
-    modules:
-      - { id: 'translation-formula-panel', region: 'derivation', kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-panel', presentation: 'single' }}
-      - { id: 'feasible-region-reveal', region: 'derivation', kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'derivation-reveal', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: 'pure-gain-failure-plot', region: 'figure', kind: 'compute.panel', must_be_visible: true , payload: { legacyKind: 'shared-engine-root-locus-panel', presentation: 'single', capabilityRef: 'shared-engine-root-locus' }}
-      - { id: 'translation-record-table', region: 'record', kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'record-table', presentation: 'single', semanticRole: 'record' }}
-    evidence_units: ['eu-05', 'eu-06']
-    content_blocks:
-      - id: 'translation-formulas'
-        type: 'formula_group'
-        title: '时域翻译公式'
-        formulas:
-          - 'Mp=e^(-zeta*pi/sqrt(1-zeta^2))*100%'
-          - 'ts≈4/(zeta*omega_n)'
-      - id: 'translation-conclusion'
-        type: 'plain_text'
-        title: '区域结论'
-        body: 'zeta>=0.456，Re(s)<=-1。'
-    interaction_spec:
-      interaction_kind: 'workspace_builder'
-      student_task: '点击核心翻译公式依次显影结论，再拖动增益观察纯增益根轨迹，并填写一句纯增益失败原因。'
-      runtime_plot_contract_ref: 'curve-step-06'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['切换基线参数', '显示失败结论标签']
-    telemetry_spec:
-      summary_fields: ['constraintOverlayState', 'recordSubmitted', 'attemptCount']
-      misconception_tags: ['pure_gain_failure_confusion']
-    teacher_insight_spec:
-      widgets: ['overlay_accuracy', 'pure_gain_failure_tags']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '把口号式“更快更稳”翻译成区域语言。'
-      allowed_scope: ['指标翻译', '阻尼线', '实部边界', '纯增益失败原因']
-      forbidden_scope: ['替学生直接写结论']
-      canonical_facts: ['纯增益无法进入本课设计可行域。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-06'
-      must_match_student_page: true
-    acceptance_checks:
-      - '公式显影位于上方；下方根轨迹面板在左，记录区在右。'
-  step-07:
-    title: '任务 A：PD 时域设计'
-    stage: 'participatory_learning'
-    duration_minutes: 12
-    layout:
-      template: 'parametric_sim_board'
-      regions:
-        - { id: 'evidence', width: 'full', order: 1 }
-        - { id: 'derivation', width: 'full', order: 2 }
-        - { id: 'workspace', width: 'full', order: 3 }
-    modules:
-      - { id: 'pd-design-point-card', region: 'evidence', kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: 'pd-derivation-reveal', region: 'derivation', kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'derivation-reveal', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: 'pd-tri-panel-workspace', region: 'workspace', kind: 'activity.workspace', must_be_visible: true , payload: { legacyKind: 'parametric-workspace', presentation: 'single', semanticRole: 'metric', interactionKind: 'parameter-workspace', responseKind: 'parameter.set' }}
-      - { id: 'pd-record-card', region: 'workspace', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'record-card', presentation: 'single', semanticRole: 'record' }}
-    evidence_units: ['eu-07']
-    content_blocks:
-      - id: 'pd-design-point'
-        type: 'formula'
-        title: '设计点'
-        value: 's_d=-1.1±j1.67'
-      - id: 'pd-controller'
-        type: 'formula'
-        title: '控制器形式'
-        value: 'G_PD(s)=K(1+T_d s)'
-    interaction_spec:
-      interaction_kind: 'parameter_workspace'
-      student_task: '调参直到目标区域和时域指标同时通过，并提交一句解释。'
-      controls: ['Td slider', 'K slider']
-      runtime_plot_contract_ref: 'curve-step-07'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['显示基线参数', '查看学生调参轨迹']
-    telemetry_spec:
-      summary_fields: ['parameterTrail', 'validationState', 'recordSubmitted']
-      misconception_tags: ['skip_design_point', 'pd_only_memorize_answer']
-    teacher_insight_spec:
-      widgets: ['final_parameter_distribution', 'validation_pass_rate']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '压实时域 PD 的完整设计链。'
-      allowed_scope: ['设计点', '相角条件', '模值条件', '验收逻辑']
-      forbidden_scope: ['跳过设计点直接背答案']
-      canonical_facts: ['设计点是 PD 设计的入口，不是零点猜测。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-07'
-      must_match_student_page: true
-    acceptance_checks:
-      - '设计点、公式显影区、三面板工作区与记录卡必须同屏。'
-  step-08:
-    title: '任务 B 的证据板：测速反馈为何不是“换位置的 PD”'
-    stage: 'participatory_learning'
-    duration_minutes: 5
-    layout:
-      template: 'structure_evidence_board'
-      regions:
-        - { id: 'structure', width: 'full', order: 1 }
-        - { id: 'derivation', width: 'full', order: 2 }
-        - { id: 'compare', width: 'full', order: 3 }
-    modules:
-      - { id: 'rate-structure-diagram', region: 'structure', kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'native-svg-diagram', presentation: 'single' }}
-      - { id: 'rate-derivation-reveal', region: 'derivation', kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'derivation-reveal', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: 'pd-rate-contrast-table', region: 'compare', kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'native-table', presentation: 'single' }}
-    evidence_units: ['eu-08']
-    content_blocks:
-      - id: 'rate-formula'
-        type: 'formula_group'
-        title: '测速反馈标准表达'
-        formulas:
-          - 'U(s)=K E(s)-K_t sY(s)'
-          - '1+4K/[s(s+0.8+4K_t)]=0'
-    interaction_spec:
-      interaction_kind: 'none'
-      student_task: '本页不设置独立学生作答区，只完成结构差异阅读与证据对照。'
-      answer_reveal: 'none'
-    teacher_controls: ['强调结构差异', '点名复述设计抓手']
-    telemetry_spec:
-      summary_fields: ['viewed', 'timeOnStep']
-      result_policy: 'no_submission'
-    teacher_insight_spec:
-      widgets: ['view_count']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '建立测速反馈与 PD 的设计抓手差异。'
-      allowed_scope: ['结构图', '等效方程', '设计抓手差异']
-      forbidden_scope: ['把测速反馈误写成前向显式增零点']
-      canonical_facts: ['测速反馈先定等效极点位置。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-08'
-      must_match_student_page: true
-    acceptance_checks:
-      - '结构图、等效方程和对照表必须同屏。'
-      - '结构图必须采用原生方式绘制，且不设置独立学生作答区。'
-  step-09:
-    title: '任务 B：测速反馈时域设计'
-    stage: 'participatory_learning'
-    duration_minutes: 10
-    layout:
-      template: 'parametric_sim_board'
-      regions:
-        - { id: 'evidence', width: 'full', order: 1 }
-        - { id: 'derivation', width: 'full', order: 2 }
-        - { id: 'workspace', width: 'full', order: 3 }
-    modules:
-      - { id: 'rate-target-card', region: 'evidence', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'target-card', presentation: 'single', semanticRole: 'target' }}
-      - { id: 'rate-modulus-reveal', region: 'derivation', kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'derivation-reveal', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: 'rate-tri-panel-workspace', region: 'workspace', kind: 'activity.workspace', must_be_visible: true , payload: { legacyKind: 'parametric-workspace', presentation: 'single', semanticRole: 'metric', interactionKind: 'parameter-workspace', responseKind: 'parameter.set' }}
-      - { id: 'rate-record-card', region: 'workspace', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'record-card', presentation: 'single', semanticRole: 'record' }}
-    evidence_units: ['eu-08']
-    content_blocks:
-      - id: 'rate-target'
-        type: 'plain_text'
-        title: '等效极点目标'
-        body: '将原极点 -0.8 左移到 -2.2，使复根实部稳定落在 -1.1。'
-    interaction_spec:
-      interaction_kind: 'parameter_workspace'
-      student_task: '完成参数调整并提交一句为什么这里先定等效极点。'
-      controls: ['Kt slider', 'K slider']
-      runtime_plot_contract_ref: 'curve-step-09'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['显示基线参数', '查看顺序是否正确']
-    telemetry_spec:
-      summary_fields: ['parameterTrail', 'adjustmentOrder', 'recordSubmitted']
-      misconception_tags: ['guess_zero_first_in_rate_feedback']
-    teacher_insight_spec:
-      widgets: ['adjustment_order_distribution', 'rate_validation_pass_rate']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '建立测速反馈的参数抓手与验收逻辑。'
-      allowed_scope: ['等效极点位置', '模值条件', '顺序检查']
-      forbidden_scope: ['只报参数结果不解释']
-      canonical_facts: ['测速反馈先改写骨架，再验收时域。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-09'
-      must_match_student_page: true
-    acceptance_checks:
-      - '等效极点目标卡、模值条件提示和三面板工作区必须同屏。'
-  step-10:
-    title: '推导显影 B：频域目标如何进入超前设计'
-    stage: 'participatory_learning'
-    duration_minutes: 6
-    layout:
-      template: 'derivation_reveal_board'
-      regions:
-        - { id: 'goal', width: 'full', order: 1 }
-        - { id: 'evidence', width: 'full', order: 2 }
-        - { id: 'derivation', width: 'full', order: 3 }
-    modules:
-      - { id: 'shared-frequency-goal-card', region: 'goal', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'goal-card', presentation: 'single', semanticRole: 'goal' }}
-      - { id: 'gain-only-failure-card', region: 'evidence', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'evidence-card', presentation: 'single', semanticRole: 'evidence' }}
-      - { id: 'lead-derivation-reveal', region: 'derivation', kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'derivation-reveal', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: 'lead-intent-response', region: 'derivation', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'structured-response', presentation: 'single', responseKind: 'text.structured' }}
-    evidence_units: ['eu-09']
-    content_blocks:
-      - id: 'shared-goal'
-        type: 'formula_group'
-        title: '共同频域目标'
-        formulas:
-          - 'PM>=50°'
-          - 'wc≈3 rad/s'
-    interaction_spec:
-      interaction_kind: 'structured_response'
-      student_task: '写一句为什么频域设计必须先看若只调增益会怎样。'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['展示关键词命中率']
-    telemetry_spec:
-      summary_fields: ['responseSubmitted', 'keywordCoverage']
-      misconception_tags: ['skip_gain_only_check']
-    teacher_insight_spec:
-      widgets: ['keyword_coverage_distribution']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '压实共同频域目标与超前四步链。'
-      allowed_scope: ['共同目标', '失败证据', '四步链']
-      forbidden_scope: ['直接给出超前最终参数']
-      canonical_facts: ['超前设计先看只调增益为何失败。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-10'
-      must_match_student_page: true
-    acceptance_checks:
-      - '共同目标、失败证据和四步显影链必须同屏。'
-  step-11:
-    title: '任务 C：超前频域设计'
-    stage: 'participatory_learning'
-    duration_minutes: 10
-    layout:
-      template: 'frequency_design_workspace'
-      regions:
-        - { id: 'formula', width: 'full', order: 1 }
-        - { id: 'workspace', width: 'full', order: 2 }
-        - { id: 'record', width: 'full', order: 3 }
-    modules:
-      - { id: 'lead-formula-card', region: 'formula', kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: 'lead-sequence-card', region: 'formula', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'sequence-card', presentation: 'single' }}
-      - { id: 'lead-frequency-workspace', region: 'workspace', kind: 'activity.workspace', must_be_visible: true , payload: { legacyKind: 'parametric-workspace', presentation: 'single', semanticRole: 'metric', interactionKind: 'parameter-workspace', responseKind: 'parameter.set' }}
-      - { id: 'lead-record-card', region: 'record', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'record-card', presentation: 'single', semanticRole: 'record' }}
-    evidence_units: ['eu-09']
-    content_blocks:
-      - id: 'lead-formula'
-        type: 'formula'
-        title: '超前控制器形式'
-        value: 'G_lead(s)=K_c(aTs+1)/(Ts+1), a>1'
-    interaction_spec:
-      interaction_kind: 'parameter_workspace'
-      student_task: '完成超前设计并记录为何频域通过后仍要回查时域。'
-      controls: ['a slider', 'T slider', 'Kc slider']
-      runtime_plot_contract_ref: 'curve-step-11'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['显示讲义基线参数', '切换只调增益失败态']
-    telemetry_spec:
-      summary_fields: ['parameterTrail', 'marginState', 'recordSubmitted']
-      misconception_tags: ['stop_after_frequency_pass']
-    teacher_insight_spec:
-      widgets: ['lead_parameter_distribution', 'margin_recovery_rate']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '完成超前的频域设计与时域回查。'
-      allowed_scope: ['补角', '交叉频率', '幅值条件', '时域回查']
-      forbidden_scope: ['把超前设计压成“调到差不多”']
-      canonical_facts: ['频域达标后仍需回查时域副作用。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-11'
-      must_match_student_page: true
-    acceptance_checks:
-      - '超前形式卡、顺序卡、Bode 双图、阶跃回查与记录卡必须同屏。'
-  step-12:
-    title: '推导显影 C：为何同一频域指标下还要再做一次 PD'
-    stage: 'participatory_learning'
-    duration_minutes: 5
-    layout:
-      template: 'compare_reveal_board'
-      regions:
-        - { id: 'goal', width: 'full', order: 1 }
-        - { id: 'derivation', width: 'full', order: 2 }
-        - { id: 'compare', width: 'full', order: 3 }
-    modules:
-      - { id: 'shared-goal-card', region: 'goal', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'goal-card', presentation: 'single', semanticRole: 'goal' }}
-      - { id: 'pd-frequency-derivation', region: 'derivation', kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'derivation-reveal', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: 'compare-rubric-table', region: 'compare', kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'native-table', presentation: 'single' }}
-      - { id: 'entry-note', region: 'compare', kind: 'layout.support', must_be_visible: true , payload: { legacyKind: 'entry-note', presentation: 'single', semanticRole: 'entry' }}
-    evidence_units: ['eu-10']
-    content_blocks:
-      - id: 'compare-rubric'
-        type: 'bullet_list'
-        title: '比较维度'
-        items: ['达标情况', '超调', '调节时间', '高频放大风险', '推荐结构']
-    interaction_spec:
-      interaction_kind: 'structured_response'
-      student_task: '勾选为什么必须沿用相同频域指标的理由标签。'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['查看理由标签分布']
-    telemetry_spec:
-      summary_fields: ['reasonTags', 'completedState']
-      misconception_tags: ['no_same_goal_compare_intent']
-    teacher_insight_spec:
-      widgets: ['reason_tag_distribution', 'empty_reason_rate']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '压实同指标比较副作用的课程意图。'
-      allowed_scope: ['共同目标', '比较维度', 'PD 频域入口']
-      forbidden_scope: ['只讲频域达标，不提比较意图']
-      canonical_facts: ['任务 D 的存在是为了比较副作用。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-12'
-      must_match_student_page: true
-    acceptance_checks:
-      - '共同目标卡、显影区和比较维度表必须同屏。'
-  step-13:
-    title: '任务 D：同指标下的 PD 频域设计与并排比较'
-    stage: 'participatory_learning'
-    duration_minutes: 8
-    layout:
-      template: 'comparison_lab_board'
-      regions:
-        - { id: 'workspace', width: 'full', order: 1 }
-        - { id: 'compare', width: 'full', order: 2 }
-        - { id: 'submit', width: 'full', order: 3 }
-    modules:
-      - { id: 'pd-frequency-workspace', region: 'workspace', kind: 'activity.workspace', must_be_visible: true , payload: { legacyKind: 'parametric-workspace', presentation: 'single', semanticRole: 'metric', interactionKind: 'parameter-workspace', responseKind: 'parameter.set' }}
-      - { id: 'lead-pd-compare-board', region: 'compare', kind: 'content.rich', must_be_visible: true , payload: { legacyKind: 'compare-board', presentation: 'board', semanticRole: 'comparison' }}
-      - { id: 'difference-submit-card', region: 'submit', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'structured-submit', presentation: 'single', interactionKind: 'structured-submit', responseKind: 'text.structured' }}
-    evidence_units: ['eu-10']
-    content_blocks:
-      - id: 'compare-board-note'
-        type: 'plain_text'
-        title: '并排比较要求'
-        body: '同步填写是否达标、Mp、ts、高频放大风险与推荐结构。'
-    interaction_spec:
-      interaction_kind: 'structured_compare'
-      student_task: '完成 PD 频域设计，并填写与超前方案的结构化比较表。'
-      controls: ['Td slider', 'K slider']
-      runtime_plot_contract_ref: 'curve-step-13'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['切换超前基线方案', '查看差异标签分布']
-    telemetry_spec:
-      summary_fields: ['comparisonSubmitted', 'differenceTags', 'validationState']
-      misconception_tags: ['both_pass_then_stop']
-    teacher_insight_spec:
-      widgets: ['difference_tag_distribution', 'empty_comparison_rate']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '在同一频域目标下完成 PD 设计并比较副作用。'
-      allowed_scope: ['共同目标', '结构化比较', '时域回查']
-      forbidden_scope: ['只看频域达标就结束']
-      canonical_facts: ['同指标比较才有资格讨论结构差异。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-13'
-      must_match_student_page: true
-    acceptance_checks:
-      - '工作区、并排比较板和差异提交区必须同屏。'
-  step-14:
-    title: '任务 E：右半平面零点下的边界与结构选择'
-    stage: 'participatory_learning'
-    duration_minutes: 8
-    layout:
-      template: 'boundary_decision_workspace'
-      regions:
-        - { id: 'boundary-object', width: 'full', order: 1 }
-        - { id: 'risk', width: 'full', order: 2 }
-        - { id: 'decision', width: 'full', order: 3 }
-    modules:
-      - { id: 'nmp-object-card', region: 'boundary-object', kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: 'risk-figure-panel', region: 'risk', kind: 'compute.panel', must_be_visible: true , payload: { legacyKind: 'parametric-risk-panel', presentation: 'single', semanticRole: 'metric', interactionKind: 'parameter-workspace', responseKind: 'parameter.set', capabilityRef: 'parametric-risk' }}
-      - { id: 'conservative-example-drawer', region: 'risk', kind: 'layout.support', must_be_visible: true , payload: { legacyKind: 'drawer', presentation: 'single' }}
-      - { id: 'decision-matrix', region: 'decision', kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'decision-matrix', presentation: 'matrix' }}
-      - { id: 'decision-submit-card', region: 'decision', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'structured-submit', presentation: 'single', interactionKind: 'structured-submit', responseKind: 'text.structured' }}
-    evidence_units: ['eu-11']
-    content_blocks:
-      - id: 'nmp-object'
-        type: 'formula'
-        title: '边界对象'
-        value: 'G_nmp(s)=4(1-0.3s)/[s(s+0.8)]'
-      - id: 'boundary-rule'
-        type: 'plain_text'
-        title: '边界结论'
-        body: '非最小相对象下先改目标，再选 PD、测速反馈或超前。'
-    interaction_spec:
-      interaction_kind: 'decision_submit'
-      student_task: '先判断原目标是否仍可行，再在三种结构中做出优先选择，并提交一句依据。'
-      controls: ['target_profile toggle', 'structure multiselect']
-      runtime_plot_contract_ref: 'curve-step-14'
-      prerequisites: ['已重审目标']
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['切换保守目标档位', '查看结构选择分布']
-    telemetry_spec:
-      summary_fields: ['feasibilityChoice', 'structureChoice', 'reasonSubmitted']
-      misconception_tags: ['boundary_skip_then_choose_structure']
-    teacher_insight_spec:
-      widgets: ['structure_choice_distribution', 'boundary_skip_rate']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '在非最小相对象下先重审目标，再做结构选择。'
-      allowed_scope: ['边界对象', '目标重审', '结构选择依据']
-      forbidden_scope: ['不重审目标时直接推荐结构']
-      canonical_facts: ['目标本身也是非最小相设计变量。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-14'
-      must_match_student_page: true
-    acceptance_checks:
-      - '边界对象卡、风险图、示例抽屉和选择矩阵必须同屏。'
-  step-15:
-    title: '后测与收束：从指标走到结构选择'
-    stage: 'post_assessment'
-    duration_minutes: 5
-    layout:
-      template: 'summary_assessment_board'
-      regions:
-        - { id: 'quiz', width: 'full', order: 1 }
-        - { id: 'summary', width: 'full', order: 2 }
-        - { id: 'close', width: 'full', order: 3 }
-    modules:
-      - { id: 'posttest-group', region: 'quiz', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'quiz-group', presentation: 'single', interactionKind: 'quiz' }}
-      - { id: 'three-line-summary', region: 'summary', kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary' }}
-      - { id: 'info-graphic', region: 'close', kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'illustration', presentation: 'single' }}
-      - { id: 'exit-reflection', region: 'close', kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'short-response', presentation: 'single', responseKind: 'text.short' }}
-    evidence_units: ['eu-12']
-    content_blocks:
-      - id: 'three-lines'
-        type: 'bullet_list'
-        title: '三句结论'
-        items:
-          - '时域指标先翻译成目标区域。'
-          - '频域指标先翻译成相角裕度与截止频率。'
-          - '右半平面零点下，目标本身也是设计变量。'
-    interaction_spec:
-      interaction_kind: 'quiz_group+exit_reflection'
-      student_task: '完成三题后测，再写一句反思。'
-      answer_reveal: 'teacher_toggle'
-    teacher_controls: ['显示后测正确率', '查看反思关键词']
-    telemetry_spec:
-      summary_fields: ['posttestAccuracy', 'reflectionSubmitted']
-      misconception_tags: ['still_choose_tool_before_goal']
-    teacher_insight_spec:
-      widgets: ['posttest_distribution', 'reflection_keyword_cloud']
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '完成课末总结与去向收束。'
-      allowed_scope: ['课末总结', '概念收束', '后续去向']
-      forbidden_scope: ['重做整套设计题答案']
-      canonical_facts: ['目标先于工具是本课总原则。']
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-15'
-      must_match_student_page: true
-    acceptance_checks:
-      - '后测、三句结论、信息图与退出反思构成完整收束页。'
+{
+  "contract_version": 2,
+  "lesson_id": "3-6",
+  "course_title": "3-6：零点作用与动态改善实验——从性能目标到校正设计",
+  "course_route_segment": "unit-3-6-zero-design-workshop",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo"
+  },
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
+  "telemetry_strategy": "lightweight_high_value",
+  "teacher_insight_strategy": "step_level_aggregation_only",
+  "required_step_fields": [
+    "layout",
+    "stage_layout",
+    "modules",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "id": "step-01",
+      "title": "封面导入：目标必须先于工具",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "任务 A 实测闭环对比：为什么纯比例进不去可行域而 PD 一举达标",
+          "payload": {
+            "diagramRef": "3-6-pd-design"
+          }
+        },
+        {
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "核心追问",
+          "payload": {
+            "headline": "打破“一上来先凭习惯翻哪张图”的试凑惯性：性能指标决定设计入口，再据此选定控制器结构。",
+            "subtext": "以统一对象 4/[s(s+0.8)]（及非最小相位变体）打通时域反推、测速比较、超前频域补角与右半零点撤退。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "指标先于工具",
+                "text": "写明 Mp、ts 时从 s 平面可行域和根轨迹切入；写明 γ、ωc 时从 Bode 相频与交叉点切入。"
+              },
+              {
+                "id": "pt-2",
+                "title": "对比不靠换对象",
+                "text": "任务 A–D 共用同一基准通道，直白露出各种校正手段的代价与工程边界。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "建立目标意识",
+          "cue": "对比纯比例锁死 -0.4 与 PD 进入可行域，提出“指标决定设计入口”主问。"
+        },
+        {
+          "id": "b2",
+          "label": "对齐三域验收",
+          "cue": "明确后续五项任务每项都要经过解析反算与实测验收。"
+        },
+        {
+          "id": "b3",
+          "label": "可选导入短片",
+          "cue": "点击工具栏“导入视频”按需播放 3 分钟情景短片。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 封面导入：目标必须先于工具 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击工具栏“导入视频”播放 3 分钟情景短片。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "立住“目标先于工具”主线，区分时域入口与频域入口。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "封面导入：目标必须先于工具",
+            "body": "立住“目标先于工具”主线，区分时域入口与频域入口。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "立住“目标先于工具”主线，区分时域入口与频域入口。",
+        "allowed_scope": [
+          "目标",
+          "入口",
+          "工具分类"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-01"
+      },
+      "acceptance_checks": [
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "3-6-intro-video.mp4",
+        "caption": "在零点设计工作坊中打通 PD 时域设计、测速反馈对比、超前频域校正与右半平面零…"
+      }
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "回到地图：从 3-5 机理到 3-6 设计",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-02-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 3-6 在第三卷中的位置：从 3-5 机理到目标反算工作坊",
+          "payload": {
+            "diagramRef": "3-6-design-map"
+          }
+        },
+        {
+          "id": "step-02-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "本讲聚焦目标驱动的参数反算与边界重审，衔接 3-5 零点机理与后续 3-7 稳态积分改善。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "从机理走向计算",
+                "text": "把 3-5 的相角补偿定性认识落成可计算的相角条件、模值条件与 Bode 三步法。"
+              },
+              {
+                "id": "pt-2",
+                "title": "为第四卷控制器选型铺底",
+                "text": "暂不展开完整工业 PID 全域整定，先练熟 PD、测速反馈与超前校正的标准工程手顺。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "标定第三卷衔接",
+          "cue": "回顾 3-5 零点物理性质，明确 3-6 担当动态改善的实战算例收官。"
+        },
+        {
+          "id": "b2",
+          "label": "锁定研究范围",
+          "cue": "聚焦时频指标反推与右半零点重审，不提前混入稳态积分整定。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《回到地图：从 3-5 的机理走向 3-6 的设计》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "定位 3-6 作为动态校正参数设计的实战枢纽。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "回到地图：从 3-5 机理到 3-6 设计",
+            "body": "定位 3-6 作为动态校正参数设计的实战枢纽。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "定位 3-6 作为动态校正参数设计的实战枢纽。",
+        "allowed_scope": [
+          "前后课关系",
+          "主线切换",
+          "边界"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-svg",
+        "step-02-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "将零极点重构机理落到定量参数设计与多任务综合对比"
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "五任务设计链与提交物总览",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-03-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "五任务设计链与提交物总览（A–E）",
+          "payload": {
+            "diagramRef": "3-6-design-map"
+          }
+        },
+        {
+          "id": "step-03-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "五项任务逐级递进：A/B 攻克时域指标，C/D 对照频域指标与高频噪声代价，E 守住右半平面零点边界。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "A/B：时域目标反推",
+                "text": "把 Mp≤20%、ts≤4s 翻译成 sd=-1.1±j1.6703，依次求解前向 PD 与无零点测速。"
+              },
+              {
+                "id": "pt-2",
+                "title": "C/D：频域精准补角",
+                "text": "在 ωc*=3 处先做预留 δ=8° 的超前网络（PM=58°），再用理想 PD 对照高频放大副作用。"
+              },
+              {
+                "id": "pt-3",
+                "title": "E：右半零点撤退",
+                "text": "当对象含 s=+3.333 右半零点时强冲 ωc=3 失稳，下压目标带宽至 z0/3 以内再选型。"
+              },
+              {
+                "id": "pt-4",
+                "title": "统一提交规范",
+                "text": "每项任务须同时提交理论反算参数、实测 Mp/ts/γ 与适用代价评估。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "浏览五任务路径",
+          "cue": "点选设计流图中的三种情景按钮，熟悉任务 A–E 的任务书要求。"
+        },
+        {
+          "id": "b2",
+          "label": "对齐验收维度",
+          "cue": "确保所有任务不只给出参数，还必须回查另外两个域的副作用。"
+        },
+        {
+          "id": "b3",
+          "label": "准备前测摸底",
+          "cue": "明确各任务入口后再进入后续分步实作。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《五任务设计链与提交物总览》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "纵览五项任务链与统一提交评估规范。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "五任务设计链与提交物总览",
+            "body": "纵览五项任务链与统一提交评估规范。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "纵览五项任务链与统一提交评估规范。",
+        "allowed_scope": [
+          "目标",
+          "任务链",
+          "交付物",
+          "实践规则"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-svg",
+        "step-03-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "前测：三类目标分别从哪里进入",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "结构辨认：三种微分/零点校正装置的通道位置与特征差异",
+          "payload": {
+            "diagramRef": "3-6-pd-rate-structure"
+          }
+        },
+        {
+          "id": "step-04-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "动手计算前先确认通道归属：同样改善阻尼，前向零点与输出速度反馈走的是完全不同的信号链路。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "时域类问题进可行域",
+                "text": "给定超调 Mp 与调节时间 ts 时，用标准二阶关系划出 ζ_min 与 σ_min 边界，进根轨迹配极点。"
+              },
+              {
+                "id": "pt-2",
+                "title": "频域与 NMP 边界",
+                "text": "给定 γ 与 ωc 进 Bode 图配补角峰；遇右半零点则须先下调带宽目标再选结构。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "辨认信号支路",
+          "cue": "先提交结构判断，再点击折叠开关核对前向 PD 与测速内环的结构差异。"
+        },
+        {
+          "id": "b2",
+          "label": "明确入口分工",
+          "cue": "防止把频域补角公式硬套进时域极点配置题，或反之。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先独立提交结构与入口判断，杜绝未看图先背公式。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "前测：三类目标分别从哪里进入",
+            "body": "先独立提交结构与入口判断，杜绝未看图先背公式。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成三道目标入口辨析前测与一句理由说明，再对照结构图核验。",
+        "activity_cards": [
+          {
+            "id": "pretest-q1",
+            "title": "前测 1 · 时域指标入口",
+            "prompt": "面对超调量 Mp 和调节时间 ts，第一入口应是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "root-region",
+                "label": "先翻译成目标极点区域"
+              },
+              {
+                "value": "bode",
+                "label": "先看 Bode 图"
+              },
+              {
+                "value": "parameter-guess",
+                "label": "先猜一个控制器参数"
+              }
+            ],
+            "reference_answer": "root-region",
+            "submit_scope": "per_card"
+          },
+          {
+            "id": "pretest-q2",
+            "title": "前测 2 · 频域指标入口",
+            "prompt": "面对相角裕度 PM 与交叉频率 ωc 这组指标，第一入口应是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "bode",
+                "label": "先看相角裕度与截止频率目标"
+              },
+              {
+                "value": "root-locus",
+                "label": "先画根轨迹找主导极点"
+              },
+              {
+                "value": "parameter-guess",
+                "label": "先把增益调大"
+              }
+            ],
+            "reference_answer": "bode",
+            "submit_scope": "per_card"
+          },
+          {
+            "id": "pretest-q3",
+            "title": "前测 3 · 右半平面零点首反应",
+            "prompt": "若对象带右半平面零点，第一反应更应该是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "review-goal",
+                "label": "先重审目标与可行带宽"
+              },
+              {
+                "value": "push-bandwidth",
+                "label": "继续把带宽往上推"
+              },
+              {
+                "value": "reuse-answer",
+                "label": "直接沿用前一题结构答案"
+              }
+            ],
+            "reference_answer": "review-goal",
+            "submit_scope": "per_card"
+          },
+          {
+            "id": "pretest-reason",
+            "title": "理由说明",
+            "prompt": "写一句理由：你最容易混淆的是哪一种设计入口？",
+            "response_kind": "text.short",
+            "submit_scope": "per_card"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions",
+          "reasonTextSubmitted"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先独立提交结构与入口判断，杜绝未看图先背公式。",
+        "allowed_scope": [
+          "错因归类",
+          "入口对照",
+          "术语纠偏"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-roadmap",
+        "step-04-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "任务书：统一对象与五任务入口",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "任务书与纯比例天花板：为什么 4/[s(s+0.8)] 单调 K 永远达不到 Re(s) ≤ -1",
+          "payload": {
+            "diagramRef": "3-6-design-map"
+          }
+        },
+        {
+          "id": "step-05-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "在共用对象 4/[s(s+0.8)] 上，纯比例特征方程 s²+0.8s+4K=0 一入复平面实部恒锁在 -0.4，ts 最快也拖在 9.49s 以上。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "纯比例极限证明",
+                "text": "Mp≤20% 要 ζ≥0.456，ts≤4s 要 σ≥1.0；纯比例极点永远停在 -0.4 竖线右方，进不去可行域！"
+              },
+              {
+                "id": "pt-2",
+                "title": "引入结构改造入口",
+                "text": "唯有在分子加零点（PD/超前）或用测速内环左移等效极点，才能把闭环特征根推过 σ=-1 红线。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "剖析纯比例天花板",
+          "cue": "从闭环特征方程证明为什么单改增益 K 永远跨不过 Re(s)=-1。"
+        },
+        {
+          "id": "b2",
+          "label": "切入任务 A 设计",
+          "cue": "正式启动第一个基于目标极点反推参数的设计实验。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《任务书：统一对象、三类装置与五任务入口》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "证明纯比例极点锁定在 -0.4，确立引入结构校正的必然性。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "任务书：统一对象与五任务入口",
+            "body": "证明纯比例极点锁定在 -0.4，确立引入结构校正的必然性。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "证明纯比例极点锁定在 -0.4，确立引入结构校正的必然性。",
+        "allowed_scope": [
+          "对象",
+          "任务",
+          "目标分类"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-svg",
+        "step-05-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "明晰统一船舶对象、三类校正装置及五个递进设计任务"
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "时域指标如何变成设计可行域",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "时域指标如何变成设计可行域",
+          "payload": {
+            "insight": "由 Mp ≤ 20% 与 ts(2%) ≤ 4 s 反推，得出 ζ ≥ 0.456 且衰减系数 σ = ζω_n ≥ 1.0；向安全腹地留出零点裕量后选定 sd = -1.10 ± j1.6703。",
+            "formulaLines": [
+              {
+                "id": "fl-1",
+                "label": "第 1 步 · 超调译为最小阻尼角",
+                "note": "确保主导极点落在 62.9° 等阻尼锥内侧",
+                "tokens": [
+                  {
+                    "id": "tk-1",
+                    "latex": "M_p=e^{-\\pi\\zeta/\\sqrt{1-\\zeta^2}}\\le 20\\%\\implies \\zeta\\ge 0.456",
+                    "colorRole": "known",
+                    "emphasis": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "fl-2",
+                "label": "第 2 步 · 调节时间译为左移红线与靶点",
+                "note": "向内部留裕量取 ζd=0.55、σd=1.10，继而按相角/模值反求 Td=0.35s, K=1.00",
+                "tokens": [
+                  {
+                    "id": "tk-2",
+                    "latex": "t_s\\approx\\frac{4}{\\sigma}\\le 4\\implies \\sigma\\ge 1.0\\xrightarrow{\\text{留裕量}} s_d=-1.10\\pm j1.6703",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "公式步 1",
+          "formulaLineIds": [
+            "fl-1"
+          ],
+          "formulaActiveLineId": "fl-1",
+          "cue": "时域指标如何变成设计可行域"
+        },
+        {
+          "id": "b2",
+          "label": "公式步 2",
+          "formulaLineIds": [
+            "fl-1",
+            "fl-2"
+          ],
+          "formulaActiveLineId": "fl-2",
+          "cue": "时域指标如何变成设计可行域"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "逐行拆解《时域指标如何变成设计可行域》公式的物理含义与代数变形逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把时域超调与调节时间翻译为 s 平面等阻尼、等实部可行域及目标极点 sd=-1.1±j1.6703。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "时域指标如何变成设计可行域",
+            "body": "把时域超调与调节时间翻译为 s 平面等阻尼、等实部可行域及目标极点 sd=-1.1±j1.6703。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把时域超调与调节时间翻译为 s 平面等阻尼、等实部可行域及目标极点 sd=-1.1±j1.6703。",
+        "allowed_scope": [
+          "指标翻译",
+          "阻尼线",
+          "实部边界",
+          "纯增益失败原因"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "任务 A：PD 时域设计",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "任务 A：PD 时域动态改善实时调参台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "任务 A：基准对象 4/[s(s+0.8)] 前向 PD（内置 Tf=0.05 s）实测调参台",
+            "plantNumerator": [
+              4
+            ],
+            "plantDenominator": [
+              1,
+              0.8,
+              0
+            ],
+            "initialParams": {
+              "kp": 1.0,
+              "ki": 0.0,
+              "kd": 0.35
+            },
+            "controllerKind": "pid"
+          }
+        },
+        {
+          "id": "step-07-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "实验台已锁定对象 4/[s(s+0.8)] 并保持 Ki=0（内置工程高频滤波极点 Tf=0.05 s）。从理论解 (kp=1.0, kd=0.35) 启调并对比纯比例 (kp=1.0, kd=0.0) 与高频域对照 (kp=1.8, kd=0.45)。",
+            "items": [
+              {
+                "id": "g1",
+                "title": "任务 A 推荐点 (kp=1.0, kd=0.35)",
+                "text": "带 Tf=0.05 s 实测得 Mp≈18.4%、ts≈3.35s、PM≈55.1°，双指标留足裕量达标！"
+              },
+              {
+                "id": "g2",
+                "title": "对比纯比例 (kd=0)",
+                "text": "去掉微分零点后立刻跌回 52.7% 剧振与 9.80s 慢收，直观印证零点拉弯功效。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "用任务 A 反算点 kp=1.0, kd=0.35 起步，核对阶跃超调 ≈18.4% 与 55.1° 相角裕度。",
+          "plot_state": {
+            "kp": 1.0,
+            "ki": 0.0,
+            "kd": 0.35
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "对比增高增益到 kp=1.8, kd=0.45 虽推高交叉至 3.06 rad/s，但超调升至 25%。",
+          "plot_state": {
+            "kp": 1.8,
+            "ki": 0.0,
+            "kd": 0.45
+          }
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《任务 A：PD 时域动态改善实时调参台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "任务 A：PD 时域设计",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "任务 A：PD 时域设计"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "保持 $K_i=0$，调节比例 $K_p$ 与微分 $K_d$，亲手把阶跃超调压低并把相角裕度 $\\gamma$ 推上 $50^\\circ$！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "压实时域 PD 的完整设计链。",
+        "allowed_scope": [
+          "设计点",
+          "相角条件",
+          "模值条件",
+          "验收逻辑"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-lab",
+        "step-07-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "任务 B 证据板：测速反馈 ≠ 换位 PD",
+      "boppps_stage": "P2",
+      "stage_layout": "dual-compare-stage",
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-compare",
+          "region": "stage",
+          "kind": "content.compare",
+          "must_be_visible": true,
+          "title": "任务 B 的证据板：测速反馈为何不是“换位置的 PD”",
+          "payload": {
+            "left": {
+              "title": "前向通路 PD 控制器",
+              "badge": "引入闭环零点",
+              "summary": "把 $K_p + K_d s$ 放在前向误差通道中。",
+              "points": [
+                "闭环分子多出零点 $(K_p + K_d s)$，产生强烈初始微分推力",
+                "优点：上升时间 $t_r$ 显著提前，响应极其敏捷",
+                "代价：闭环零点额外抬高超调量 $M_p$，且阶跃瞬间执行器冲击大"
+              ],
+              "metric": "闭环含零点：快而冲"
+            },
+            "right": {
+              "title": "内环测速负反馈（Rate Feedback）",
+              "badge": "只移极点 · 无闭环零点",
+              "summary": "把速度微分信号 $K_t s$ 放在反馈支路中。",
+              "points": [
+                "同样可把闭环极点搬到一模一样的左半位置！",
+                "闭环分子不含零点，完全避免了额外零点带来的峰值抬升",
+                "代价：同等极点下起步略缓，且稳态斜坡误差常数 $K_v$ 有所下降"
+              ],
+              "metric": "闭环无零点：稳而柔"
+            },
+            "verdict": "核心洞见：**测速反馈绝不是“换位置的 PD”**——它与 PD 极点相同，却靠“不引入闭环零点”换来了更柔和的无冲超调！"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "剖析左侧视角",
+          "cue": "先聚焦左侧：前向通路 PD 控制器 的核心机制与适用边界。"
+        },
+        {
+          "id": "b2",
+          "label": "对比右侧视角",
+          "cue": "再对照右侧：内环测速负反馈（Rate Feedback） 带来的工程权衡与差异。"
+        },
+        {
+          "id": "b3",
+          "label": "收束综合判据",
+          "cue": "核心洞见：**测速反馈绝不是“换位置的 PD”**——它与 PD 极点相同，却靠“不引入闭环零点”换来了更柔和的无冲超调！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "通过左右工程对比剖析《任务 B 的证据板：测速反馈为何不是“换位置的 PD”》的核心取舍。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "澄清前向 PD 与局部测速反馈在闭环分子零点与超调抑制上的本质分工。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "任务 B 证据板：测速反馈 ≠ 换位 PD",
+            "body": "澄清前向 PD 与局部测速反馈在闭环分子零点与超调抑制上的本质分工。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "澄清前向 PD 与局部测速反馈在闭环分子零点与超调抑制上的本质分工。",
+        "allowed_scope": [
+          "结构图",
+          "等效方程",
+          "设计抓手差异"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 dual-compare-stage 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-compare"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "对比闭环零点与稳态特性，验证测速反馈的独特结构效应"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "任务 B：测速反馈时域设计",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "任务 B：测速反馈广义等效通道 4/[s(s+2.2)] 与无零点阶跃验收",
+          "payload": {
+            "diagramRef": "3-6-rate-feedback-design"
+          }
+        },
+        {
+          "id": "step-09-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "将内环测速 Kt=0.35s 折合为等效极点 -2.2 后，在 K=1.00 命中同一目标极点 sd，实测 Mp 仅 12.63%、ts 缩至 2.92s！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "测速参数两步反算",
+                "text": "令分母一次项 0.8 + 4Kt = 2.2 直接得 Kt = 0.35 s，再由等效模值条件算得外环增益 K = 1.00。"
+              },
+              {
+                "id": "pt-2",
+                "title": "干净分子双赢结果",
+                "text": "同样闭环极点下甩掉前向零点，峰值不抢冲、超调降了整整 5 个百分点，2% 调节时间反而更短。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "定位等效根轨迹",
+          "cue": "在左图确认等效极点从 -0.8 左移至 -2.2 并穿过目标点 -1.1±j1.67。"
+        },
+        {
+          "id": "b2",
+          "label": "对照纯净阶跃",
+          "cue": "在右图直接比对任务 B (Mp=12.63%) 相对任务 A (17.68%) 的平滑收敛优势。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《任务 B：测速反馈时域设计》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "利用广义等效开环完成任务 B 测速反馈参数设计并实测验收。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "任务 B：测速反馈时域设计",
+            "body": "利用广义等效开环完成任务 B 测速反馈参数设计并实测验收。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "利用广义等效开环完成任务 B 测速反馈参数设计并实测验收。",
+        "allowed_scope": [
+          "等效极点位置",
+          "模值条件",
+          "顺序检查"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-svg",
+        "step-09-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "推导显影 B：频域目标如何进入超前设计",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "推导显影 B：频域目标如何进入超前设计",
+          "payload": {
+            "insight": "未校正对象在 ωc*=3 rad/s 仅剩 γg=14.93°，离 50° 相差三十余度；预留 δ=8° 后算出 α=0.1884 (a=5.307)、τ=0.768s、Kc=1.011。",
+            "formulaLines": [
+              {
+                "id": "fl-1",
+                "label": "第 1 步 · 所需补角定比例因子",
+                "note": "预留 δ=8° 补偿穿越频率微滑并算得 α=1/a",
+                "tokens": [
+                  {
+                    "id": "tk-1",
+                    "latex": "\\psi_m=50^\\circ-14.93^\\circ+8^\\circ=43.07^\\circ \\implies a=\\frac{1+\\sin\\psi_m}{1-\\sin\\psi_m}\\approx 5.307\\ (\\alpha=0.1884)",
+                    "colorRole": "known",
+                    "emphasis": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "fl-2",
+                "label": "第 2 步 · 对准最大相角中心并配平增益",
+                "note": "令 ωm=1/(T√a)=3 并扣除超前峰幅值放大 √a",
+                "tokens": [
+                  {
+                    "id": "tk-2",
+                    "latex": "T=\\frac{1}{3\\sqrt{5.307}}\\approx 0.1447\\,\\mathrm{s}\\ (\\tau=0.768\\,\\mathrm{s}),\\quad K_c=\\frac{1}{|G_p(j3)|\\sqrt{a}}\\approx 1.011",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "公式步 1",
+          "formulaLineIds": [
+            "fl-1"
+          ],
+          "formulaActiveLineId": "fl-1",
+          "cue": "推导显影 B：频域目标如何进入超前设计"
+        },
+        {
+          "id": "b2",
+          "label": "公式步 2",
+          "formulaLineIds": [
+            "fl-1",
+            "fl-2"
+          ],
+          "formulaActiveLineId": "fl-2",
+          "cue": "推导显影 B：频域目标如何进入超前设计"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "逐行拆解《推导显影 B：频域目标如何进入超前设计》公式的物理含义与代数变形逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用 Bode 三步法反算一级超前校正的 a、T 与静态增益 Kc。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "推导显影 B：频域目标如何进入超前设计",
+            "body": "用 Bode 三步法反算一级超前校正的 a、T 与静态增益 Kc。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用 Bode 三步法反算一级超前校正的 a、T 与静态增益 Kc。",
+        "allowed_scope": [
+          "共同目标",
+          "失败证据",
+          "四步链"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "任务 C：超前频域设计",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "任务 C：超前校正网络 (τs+1)/(ατs+1) 频域设计台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "任务 C：超前校正网络 Gc(s)=K(τs+1)/(ατs+1) 频域设计验证台",
+            "plantNumerator": [
+              4
+            ],
+            "plantDenominator": [
+              1,
+              0.8,
+              0
+            ],
+            "initialParams": {
+              "gain": 1.0,
+              "tau": 0.75,
+              "alpha": 0.2
+            },
+            "controllerKind": "lead"
+          }
+        },
+        {
+          "id": "step-11-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "实验台已加载基准对象 4/[s(s+0.8)]，采用 K(τs+1)/(ατs+1) 记法（τ=aT）。先核验最贴近任务 C 解析解的栅格工况 (K=1.0, τ=0.75, α=0.20 → ωc≈2.91, PM≈57.2°, Mp≈14.2%)，再对比 τ=0.30 与 K=2.4 过激工况。",
+            "items": [
+              {
+                "id": "g1",
+                "title": "对准 3 rad/s (K=1.0, τ=0.75, α=0.20)",
+                "text": "最大超前角中心 ωm 恰好落在 2.98 rad/s，PM=57.2°、超调仅 14.2%，近乎完美契合解析解！"
+              },
+              {
+                "id": "g2",
+                "title": "过度增益陷阱 (K=2.4)",
+                "text": "把增益推高到 2.4 使 ωc 飘过超前峰右肩（5.24 rad/s），相角裕度退回 39.9°、超调升至 31.7%！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "加载任务 C 栅格工况 (K=1.0, τ=0.75, α=0.20)，实测 ωc=2.91 rad/s 与 57.2° 相角裕度。",
+          "plot_state": {
+            "gain": 1.0,
+            "tau": 0.75,
+            "alpha": 0.2
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "把增益推向 K=2.4, α=0.25，观察交叉频点漂离补角峰后相角裕度跌落。",
+          "plot_state": {
+            "gain": 2.4,
+            "tau": 0.75,
+            "alpha": 0.25
+          }
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《任务 C：超前校正网络 (τs+1)/(ατs+1) 频域设计台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在超前校正验证台实时核验 τ 与 α 对齐 ωc*=3 rad/s 的裕度跃升。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "任务 C：超前频域设计",
+            "body": "在超前校正验证台实时核验 τ 与 α 对齐 ωc*=3 rad/s 的裕度跃升。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "调节超前参数 $K, \\tau, \\alpha$，观察 Bode 中频相角凸起如何抬高 $\\gamma$ 并把右侧阶跃修得快准稳！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "在超前校正验证台实时核验 τ 与 α 对齐 ωc*=3 rad/s 的裕度跃升。",
+        "allowed_scope": [
+          "补角",
+          "交叉频率",
+          "幅值条件",
+          "时域回查"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-lab",
+        "step-11-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "推导显影 C：同频域指标再做 PD",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "任务 C 全量核验：ωc=3.00 拿下 PM=58.0° 且阶跃收于 Mp=13.34%、ts=1.92s",
+          "payload": {
+            "diagramRef": "3-6-lead-design"
+          }
+        },
+        {
+          "id": "step-12-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "既已用超前网络满分过关，为何还要做任务 D（同频域指标下再算一次理想 PD）？正是为了剥开两者在时域与高频噪声上的结构差异！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "任务 C 双域皆优",
+                "text": "在 ωc=3.00 交零并保有 58.0° 相角裕度，同时时域只需 1.92 s 即入 ±2% 误差带。"
+              },
+              {
+                "id": "pt-2",
+                "title": "设立任务 D 对照组",
+                "text": "按 δ=0° 在 ω=3 硬配理想 PD 达 γ=50.0°，检验缺少高频极点与直接导数推力带来的惩罚。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "验收任务 C 频/时双图",
+          "cue": "读取左图 58.0° 相角裕度与右图 13.34% 低超调速稳波形。"
+        },
+        {
+          "id": "b2",
+          "label": "引出任务 D 同标比较",
+          "cue": "冻结 ωc=3 目标切入 PD 频域反算，专门暴露其高频噪声隐患。"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：调节时间"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《推导显影 C：为何同一频域指标下还要再做一次 PD》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "完成任务 C 频时双域核验并设立任务 D 同一指标对照组。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "推导显影 C：同频域指标再做 PD",
+            "body": "完成任务 C 频时双域核验并设立任务 D 同一指标对照组。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "完成任务 C 频时双域核验并设立任务 D 同一指标对照组。",
+        "allowed_scope": [
+          "共同目标",
+          "比较维度",
+          "PD 频域入口"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-svg",
+        "step-12-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "剖析同一相角裕度目标下再次采用 PD 设计的参数变化"
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "任务 D：PD 频域设计与并排比较",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "任务 D vs 任务 C：同在 ωc=3 rad/s 下的高频斜率与阶跃代价对比",
+          "payload": {
+            "diagramRef": "3-6-pd-frequency-design"
+          }
+        },
+        {
+          "id": "step-13-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "理想 PD G_PD,ω=1.906(1+0.234s) 确实精确命中 ωc=3.00、PM=50.0°，但高频段不滚降且阶跃超调飙至 24.57%（ts=2.80s）。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "高频 -20 vs -40 dB/dec",
+                "text": "左图幅频揭示理想 PD 在高频持续高出超前网络二十多 dB，极易放大测量噪声并诱发执行器饱和。"
+              },
+              {
+                "id": "pt-2",
+                "title": "时域代价高出 11 个百分点",
+                "text": "理想 PD 因 δ=0° 卡线与强微分零点前冲，超调从任务 C 的 13.34% 攀升至 24.57%。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对照高频斜率差",
+          "cue": "观察 30 rad/s 以上任务 C 超前 -40 dB/dec 滚降对高频噪声的天然压制。"
+        },
+        {
+          "id": "b2",
+          "label": "核对阶跃超调涨落",
+          "cue": "比较两方案在同一交叉频率下的闭环超调量，确立物理可实现超前在高频段的正统优势。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《任务 D：同指标下的 PD 频域设计与并排比较》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用任务 D 实证揭示理想 PD 在高频抗噪与超调上的双重代价。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "任务 D：PD 频域设计与并排比较",
+            "body": "用任务 D 实证揭示理想 PD 在高频抗噪与超调上的双重代价。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用任务 D 实证揭示理想 PD 在高频抗噪与超调上的双重代价。",
+        "allowed_scope": [
+          "共同目标",
+          "结构化比较",
+          "时域回查"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-svg",
+        "step-13-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "在统一频域指标约束下完成 PD 设计并与超前方案并排对比"
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "任务 E：右半平面零点的边界选择",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "任务 E：右半平面零点 z0=3.333 的带宽红线与三装置保守方案对照",
+          "payload": {
+            "diagramRef": "3-6-rhp-boundary"
+          }
+        },
+        {
+          "id": "step-14-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "加入右半零点 s=+3.333 后，原激进目标 ωc=3 竟出现负相角裕度 -27.06°；唯有先将带宽撤退至 z0/3 ≈ 1.11 以下方能稳健设计。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "禁止硬冲 ωc=3 与极零对消",
+                "text": "左图证明 ω=3 处相位早越过 -180° 失稳，且绝不允许试图用右半不稳定极点对消右零点。"
+              },
+              {
+                "id": "pt-2",
+                "title": "保守带宽下的结构选型",
+                "text": "同在 ωc=1.0 下超前将逆响应压到 -0.081 (Mp=6.96%)；若追求最低反冲可选低带宽测速（-0.035, 0.38%）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "警示 -27.06° 越界点",
+          "cue": "先看左图强冲 ωc=3 跌穿稳定底线的相频曲线，确认必须修改期望带宽。"
+        },
+        {
+          "id": "b2",
+          "label": "比较保守逆响应曲线",
+          "cue": "再读右图无滤波 PD 0+ 负跳 -0.209、超前 -0.081 与低带宽测速 -0.035 的实战权衡。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《任务 E：右半平面零点下的边界与结构选择》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "完成任务 E 右半平面零点带宽撤退设计及三方案逆响应权衡。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "任务 E：右半平面零点的边界选择",
+            "body": "完成任务 E 右半平面零点带宽撤退设计及三方案逆响应权衡。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "完成任务 E 右半平面零点带宽撤退设计及三方案逆响应权衡。",
+        "allowed_scope": [
+          "边界对象",
+          "目标重审",
+          "结构选择依据"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-svg",
+        "step-14-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "面对非最小相对象的带宽上限，制定稳妥的结构选择策略"
+    },
+    "step-15": {
+      "id": "step-15",
+      "title": "后测与收束：从指标走到结构选择",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-15-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 3-6 五任务知识收束与通往 3-7 稳态改善的入口",
+          "payload": {
+            "diagramRef": "3-6-interactive-overview"
+          }
+        },
+        {
+          "id": "step-15-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 3-7《型别、积分环节与稳态改善》：当动态超调与带宽摆平之后，如何借助增加开环积分型别与滞后校正压平稳态误差？",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "时域指标进可行域",
+                "text": "Mp 与 ts 译为 ζ_min 与 σ_min 边界；需要无闭环零点柔和收敛时优先局部测速反馈。"
+              },
+              {
+                "id": "pt-2",
+                "title": "频域补角选一级超前",
+                "text": "γ 与 ωc 驱动 Bode 三步反算，以有限高频增益 1/α 避开理想微分的噪声灾难。"
+              },
+              {
+                "id": "pt-3",
+                "title": "非最小相位先降带宽",
+                "text": "遇右半零点 s=+z0 须把目标交叉压到 z0/3 以下，期望带宽本身也是需要重新审视的设计变量。"
+              },
+              {
+                "id": "pt-4",
+                "title": "下一讲切入稳态误差",
+                "text": "动态超调与速度调顺之后，下一讲 3-7 将用增加开环积分型别与滞后校正把稳态误差彻底压平。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "汇总五任务方法论",
+          "cue": "按“时域 A/B — 频域 C/D — NMP 边界 E”串联全部计算工具与选型判据。"
+        },
+        {
+          "id": "b2",
+          "label": "衔接讲义随堂自测",
+          "cue": "提醒在讲义核对纯比例天花板与右半零点选型两道自测题的解析细节。"
+        },
+        {
+          "id": "b3",
+          "label": "引出 3-7 积分稳态",
+          "cue": "完成动态品质专题收官，自然转入第三卷后半段“型别、积分环节与稳态改善”。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四大支柱核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "收束 3-6 五任务设计方法并打开通往 3-7 稳态改善的入口。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "后测与收束：从指标走到结构选择",
+            "body": "收束 3-6 五任务设计方法并打开通往 3-7 稳态改善的入口。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group+exit_reflection",
+        "student_task": "完成三题结构选择后测，并提交一句“目标决定结构选择”的学习反思。",
+        "activity_cards": [
+          {
+            "id": "posttest-q1",
+            "title": "后测 1 · 同指标比代价",
+            "prompt": "为什么任务 C 和任务 D 必须沿用同一组频域指标？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "same-goal",
+                "label": "只有同目标，才能比较 PD 和超前的真实代价差异"
+              },
+              {
+                "value": "any-goal",
+                "label": "指标不同也能直接比较谁更强"
+              },
+              {
+                "value": "time-only",
+                "label": "因为频域指标并不重要，只看时域回查即可"
+              }
+            ],
+            "reference_answer": "same-goal",
+            "submit_scope": "per_card"
+          },
+          {
+            "id": "posttest-q2",
+            "title": "后测 2 · 测速反馈抓手",
+            "prompt": "为什么测速反馈的入口是等效极点位置？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "equivalent-pole",
+                "label": "因为它先改变等效特征方程，再由此反求 Kt"
+              },
+              {
+                "value": "forward-zero",
+                "label": "因为测速反馈本质上就是显式加一个前向零点"
+              },
+              {
+                "value": "same-as-pd",
+                "label": "因为测速反馈和 PD 的求参顺序完全一样"
+              }
+            ],
+            "reference_answer": "equivalent-pole",
+            "submit_scope": "per_card"
+          },
+          {
+            "id": "posttest-q3",
+            "title": "后测 3 · 右半零点边界",
+            "prompt": "为什么右半平面零点下先要重审目标交叉频率？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "nmp-boundary",
+                "label": "因为非最小相边界会压缩可行带宽，不能继续盲推"
+              },
+              {
+                "value": "gain-only",
+                "label": "因为只要增益足够大，目标仍可原样保持"
+              },
+              {
+                "value": "ignore-phase",
+                "label": "因为右半平面零点只影响时域，不影响频域边界"
+              }
+            ],
+            "reference_answer": "nmp-boundary",
+            "submit_scope": "per_card"
+          },
+          {
+            "id": "posttest-reflection",
+            "title": "收获反思",
+            "prompt": "用一句话归纳：面对不同控制需求时，你将按什么顺序决定选用 PD、测速反馈还是超前网络？",
+            "response_kind": "text.short",
+            "submit_scope": "per_card"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions",
+          "reflectionSubmitted"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "收束 3-6 五任务设计方法并打开通往 3-7 稳态改善的入口。",
+        "allowed_scope": [
+          "课末总结",
+          "概念收束",
+          "后续去向"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-15"
+      },
+      "acceptance_checks": [
+        "step-15 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-infograph",
+        "step-15-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    }
+  }
+}

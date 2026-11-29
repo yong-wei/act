@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { ArrowRight, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Search, X } from 'lucide-react';
 
 import { InteractiveLearningShell } from '@/features/interactive/interactive-learning-shell';
 import { INTERACTIVE_COURSE_MODULES, PREMIUM_LESSONS } from '@/features/interactive/learning-catalog';
+import { HANDOUT_LESSON_META } from '@/lib/interactive-handout/volumes';
 
 interface InteractiveCoursesPageProps {
   searchParams?: Promise<{ q?: string | string[] }>;
@@ -132,32 +133,47 @@ export default async function InteractiveCoursesPage({ searchParams }: Interacti
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {premiumLessons.map((lesson) => (
-                <Link
+              {premiumLessons.map((lesson) => {
+                const handoutMeta = HANDOUT_LESSON_META.find((m) => lesson.href.includes(m.routeSegment));
+                return (
+                <div
                   key={lesson.id}
-                  href={lesson.href}
-                  className="surface-card-soft group rounded-lg p-5 transition hover:border-primary/40"
+                  className="surface-card-soft group flex flex-col justify-between rounded-lg p-5 transition hover:border-primary/40"
                   data-course-entry-card={lesson.id}
                   data-course-entry-action="launch"
                   data-course-runtime-status={lesson.runtimeCardMetadata.statusLabel}
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-full bg-primary/10 px-2 py-1 text-primary">{lesson.courseKind}</span>
-                      <span className="rounded-full bg-muted px-2 py-1 text-subtle">{lesson.unitLabel}</span>
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="rounded-full bg-primary/10 px-2 py-1 text-primary">{lesson.courseKind}</span>
+                        <span className="rounded-full bg-muted px-2 py-1 text-subtle">{lesson.unitLabel}</span>
+                      </div>
+                      <span className="text-xs text-subtle">{lesson.runtimeCardMetadata.durationLabel}</span>
                     </div>
-                    <span className="text-xs text-subtle">{lesson.runtimeCardMetadata.durationLabel}</span>
+
+                    <h2 className="mt-4 text-lg font-semibold text-foreground">{lesson.title}</h2>
+                    <p className="mt-2 text-sm text-subtle">{lesson.description}</p>
                   </div>
 
-                  <h2 className="mt-4 text-lg font-semibold text-foreground">{lesson.title}</h2>
-                  <p className="mt-2 text-sm text-subtle">{lesson.description}</p>
-
-                  <div className="mt-4 inline-flex items-center text-xs text-primary">
-                    进入课程
-                    <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <Link href={lesson.href} className="inline-flex items-center text-xs font-semibold text-primary">
+                      进入课程
+                      <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                    {handoutMeta && (
+                      <Link
+                        href={`/interactive-learning/handouts/${handoutMeta.lessonId}`}
+                        className="inline-flex items-center gap-1 rounded-full border border-border/70 px-2.5 py-1 text-[11px] font-medium text-subtle hover:border-primary/50 hover:text-primary"
+                      >
+                        <BookOpen className="h-3 w-3" />
+                        互动讲义
+                      </Link>
+                    )}
                   </div>
-                </Link>
-              ))}
+                </div>
+                );
+              })}
             </div>
           </section>
           )}
@@ -173,41 +189,56 @@ export default async function InteractiveCoursesPage({ searchParams }: Interacti
               </div>
 
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {module.lessons.map((lesson) => (
-                  <Link
+                {module.lessons.map((lesson) => {
+                  const handoutMeta = HANDOUT_LESSON_META.find((m) => lesson.href.includes(m.routeSegment));
+                  return (
+                  <div
                     key={lesson.id}
-                    href={lesson.href}
-                    className="surface-card-soft group rounded-lg p-5 transition hover:border-primary/40"
+                    className="surface-card-soft group flex flex-col justify-between rounded-lg p-5 transition hover:border-primary/40"
                     data-course-entry-card={lesson.id}
                     data-course-entry-action="launch"
                     data-course-runtime-status={lesson.runtimeCardMetadata.statusLabel}
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded-full bg-primary/10 px-2 py-1 text-primary">{lesson.unitLabel}</span>
-                        <span className="rounded-full bg-muted px-2 py-1 text-subtle">{lesson.courseKind}</span>
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="rounded-full bg-primary/10 px-2 py-1 text-primary">{lesson.unitLabel}</span>
+                          <span className="rounded-full bg-muted px-2 py-1 text-subtle">{lesson.courseKind}</span>
+                        </div>
+                        <span className="text-xs text-subtle">{lesson.runtimeCardMetadata.durationLabel}</span>
                       </div>
-                      <span className="text-xs text-subtle">{lesson.runtimeCardMetadata.durationLabel}</span>
+
+                      <h2 className="mt-4 text-lg font-semibold text-foreground">{lesson.title}</h2>
+                      <p className="mt-2 text-sm text-subtle">{lesson.description}</p>
+
+                      {lesson.legacySourceLabel ? (
+                        <p
+                          className="mt-3 text-xs text-subtle"
+                          data-secondary-implementation-links="legacy-source-labels"
+                        >
+                          {lesson.legacySourceLabel}
+                        </p>
+                      ) : null}
                     </div>
 
-                    <h2 className="mt-4 text-lg font-semibold text-foreground">{lesson.title}</h2>
-                    <p className="mt-2 text-sm text-subtle">{lesson.description}</p>
-
-                    {lesson.legacySourceLabel ? (
-                      <p
-                        className="mt-3 text-xs text-subtle"
-                        data-secondary-implementation-links="legacy-source-labels"
-                      >
-                        {lesson.legacySourceLabel}
-                      </p>
-                    ) : null}
-
-                    <div className="mt-4 inline-flex items-center text-xs text-primary">
-                      进入课程
-                      <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2">
+                      <Link href={lesson.href} className="inline-flex items-center text-xs font-semibold text-primary">
+                        进入课程
+                        <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                      </Link>
+                      {handoutMeta && (
+                        <Link
+                          href={`/interactive-learning/handouts/${handoutMeta.lessonId}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-border/70 px-2.5 py-1 text-[11px] font-medium text-subtle hover:border-primary/50 hover:text-primary"
+                        >
+                          <BookOpen className="h-3 w-3" />
+                          互动讲义
+                        </Link>
+                      )}
                     </div>
-                  </Link>
-                ))}
+                  </div>
+                  );
+                })}
               </div>
             </section>
           ))}

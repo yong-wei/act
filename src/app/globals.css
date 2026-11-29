@@ -2941,3 +2941,189 @@
     display: none !important;
   }
 }
+
+/* ============================================================================
+ * Classroom 2.0 — Precision Engineering Editorial Theme Tokens
+ * Dual-mode Light (Porcelain Drafting Paper) & Dark (Instrument Graphite)
+ * Automatically follows ThemeProvider (`html.light` / `html.dark`).
+ * ============================================================================ */
+[data-classroom-stage],
+.light [data-classroom-stage],
+[data-classroom-stage][data-stage-theme='light'] {
+  --stage-letterbox: #edf2f7;
+  --stage-bg: #f8fafc;
+  --stage-surface: #ffffff;
+  --stage-surface-elevated: #f1f5f9;
+  --stage-surface-muted: #e2e8f0;
+  --stage-grid-line: rgba(15, 23, 42, 0.045);
+  --stage-grid-major: rgba(15, 23, 42, 0.085);
+  --stage-border: rgba(15, 23, 42, 0.12);
+  --stage-border-strong: rgba(15, 23, 42, 0.22);
+  --stage-ink: #0f172a;
+  --stage-ink-strong: #020617;
+  --stage-ink-muted: #475569;
+  --stage-ink-subtle: #64748b;
+
+  /* Engineering semantic palette */
+  --stage-accent: #0284c7;
+  --stage-accent-soft: rgba(2, 132, 199, 0.11);
+  --stage-accent-border: rgba(2, 132, 199, 0.34);
+  --stage-amber: #d97706;
+  --stage-amber-soft: rgba(217, 119, 6, 0.12);
+  --stage-amber-border: rgba(217, 119, 6, 0.36);
+  --stage-stable: #059669;
+  --stage-stable-soft: rgba(5, 150, 105, 0.12);
+  --stage-stable-border: rgba(5, 150, 105, 0.36);
+  --stage-unstable: #dc2626;
+  --stage-unstable-soft: rgba(220, 38, 38, 0.11);
+  --stage-unstable-border: rgba(220, 38, 38, 0.34);
+  --stage-violet: #6d28d9;
+  --stage-violet-soft: rgba(109, 40, 217, 0.1);
+
+  /* Manim-style formula token roles */
+  --stage-formula-known: #0284c7;
+  --stage-formula-transform: #d97706;
+  --stage-formula-cancel: #dc2626;
+  --stage-formula-target: #6d28d9;
+  --stage-formula-result: #059669;
+
+  /* Code walkthrough palette */
+  --stage-code-bg: #0f172a;
+  --stage-code-ink: #e2e8f0;
+  --stage-code-muted: rgba(226, 232, 240, 0.38);
+  --stage-code-highlight-bg: rgba(56, 189, 248, 0.18);
+  --stage-code-highlight-bar: #38bdf8;
+
+  /* Stage projection minimum typography floors (1600x900 courseware standard — readable at 0.7x desktop & back of lecture hall) */
+  --stage-font-min: 20px;
+  --stage-font-label: 20px;
+  --stage-font-body: 22px;
+  --stage-font-heading: 26px;
+  --stage-font-title: 31px;
+
+  /* Elevation & focus (kept clean inside bounding edges so cards never clip) */
+  --stage-shadow-card: 0 6px 18px -10px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.05);
+  --stage-shadow-focus: 0 10px 24px -12px rgba(2, 132, 199, 0.28);
+  --stage-shadow-canvas: 0 28px 80px -24px rgba(15, 23, 42, 0.18);
+
+  color: var(--stage-ink);
+  background-color: var(--stage-bg);
+}
+
+.dark [data-classroom-stage],
+[data-classroom-stage][data-stage-theme='dark'] {
+  --stage-letterbox: #040814;
+  --stage-bg: #0b1120;
+  --stage-surface: #111c33;
+  --stage-surface-elevated: #172542;
+  --stage-surface-muted: #1e293b;
+  --stage-grid-line: rgba(148, 163, 184, 0.06);
+  --stage-grid-major: rgba(148, 163, 184, 0.12);
+  --stage-border: rgba(148, 163, 184, 0.18);
+  --stage-border-strong: rgba(148, 163, 184, 0.32);
+  --stage-ink: #f1f5f9;
+  --stage-ink-strong: #ffffff;
+  --stage-ink-muted: #cbd5e1;
+  --stage-ink-subtle: #94a3b8;
+
+  /* Engineering semantic palette (high luminance for dark lecture halls) */
+  --stage-accent: #38bdf8;
+  --stage-accent-soft: rgba(56, 189, 248, 0.15);
+  --stage-accent-border: rgba(56, 189, 248, 0.42);
+  --stage-amber: #fbbf24;
+  --stage-amber-soft: rgba(251, 191, 36, 0.16);
+  --stage-amber-border: rgba(251, 191, 36, 0.44);
+  --stage-stable: #34d399;
+  --stage-stable-soft: rgba(52, 211, 153, 0.16);
+  --stage-stable-border: rgba(52, 211, 153, 0.44);
+  --stage-unstable: #fb7185;
+  --stage-unstable-soft: rgba(251, 113, 133, 0.16);
+  --stage-unstable-border: rgba(251, 113, 133, 0.44);
+  --stage-violet: #a78bfa;
+  --stage-violet-soft: rgba(167, 139, 250, 0.16);
+
+  /* Manim-style formula token roles */
+  --stage-formula-known: #38bdf8;
+  --stage-formula-transform: #fbbf24;
+  --stage-formula-cancel: #fb7185;
+  --stage-formula-target: #c4b5fd;
+  --stage-formula-result: #34d399;
+
+  /* Code walkthrough palette */
+  --stage-code-bg: #060b16;
+  --stage-code-ink: #f1f5f9;
+  --stage-code-muted: rgba(241, 245, 249, 0.34);
+  --stage-code-highlight-bg: rgba(56, 189, 248, 0.22);
+  --stage-code-highlight-bar: #38bdf8;
+
+  /* Stage projection minimum typography floors (1600x900 courseware standard — readable at 0.7x desktop & back of lecture hall) */
+  --stage-font-min: 20px;
+  --stage-font-label: 20px;
+  --stage-font-body: 22px;
+  --stage-font-heading: 26px;
+  --stage-font-title: 31px;
+
+  /* Elevation & focus (kept clean inside bounding edges so cards never clip) */
+  --stage-shadow-card: 0 10px 24px -12px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --stage-shadow-focus: 0 14px 32px -12px rgba(56, 189, 248, 0.34);
+  --stage-shadow-canvas: 0 36px 90px -24px rgba(0, 0, 0, 0.72);
+
+  color: var(--stage-ink);
+  background-color: var(--stage-bg);
+}
+
+.classroom-stage-grid {
+  background-color: var(--stage-bg);
+  background-image:
+    linear-gradient(to right, var(--stage-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--stage-grid-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--stage-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--stage-grid-major) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 160px 160px, 160px 160px;
+}
+
+.classroom-stage-surface {
+  background-color: var(--stage-surface);
+  border: 1.5px solid var(--stage-border);
+  box-shadow: var(--stage-shadow-card);
+  color: var(--stage-ink);
+}
+
+.classroom-stage-surface-focus {
+  background-color: var(--stage-surface);
+  border: 2px solid var(--stage-accent);
+  box-shadow: var(--stage-shadow-focus);
+  color: var(--stage-ink);
+}
+
+.classroom-stage-formula-token[data-role='known'] {
+  color: var(--stage-formula-known);
+}
+.classroom-stage-formula-token[data-role='transform'] {
+  color: var(--stage-formula-transform);
+}
+.classroom-stage-formula-token[data-role='cancel'] {
+  color: var(--stage-formula-cancel);
+}
+.classroom-stage-formula-token[data-role='target'] {
+  color: var(--stage-formula-target);
+}
+.classroom-stage-formula-token[data-role='result'] {
+  color: var(--stage-formula-result);
+}
+
+@keyframes classroom-signal-pulse {
+  0% { stroke-dashoffset: 64; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.classroom-signal-flow-line {
+  stroke-dasharray: 8 8;
+  animation: classroom-signal-pulse 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .classroom-signal-flow-line {
+    animation: none;
+  }
+}

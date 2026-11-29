@@ -99,6 +99,8 @@ interface GlobalAIContextValue {
   failAssistantRequest: (requestId: number, cause: unknown) => void;
   /** 当前路径名 */
   pathname: string;
+  /** 当前会话是否已完成登录认证 */
+  isAuthenticated?: boolean;
   /** 是否应该显示AI按钮 */
   shouldShowButton: boolean;
   /** 侧栏正在流式生成或用户正在输入（陪伴气泡抑制信号，由侧栏回写） */
@@ -397,13 +399,18 @@ export function GlobalAIProvider({ children }: GlobalAIProviderProps) {
     return dynamicContext.systemPromptExtension || resolvedContext.systemPromptExtension;
   }, [dynamicContext.systemPromptExtension, resolvedContext.systemPromptExtension]);
 
-  // 是否应该显示AI按钮
+  const isAuthenticated = sessionStatus === 'authenticated' && Boolean(session?.user);
+  const isInteractiveCoursePreviewRoute =
+    /^\/interactive-learning\/courses\/[^/]+(?:\/student\/demo)?(?:\/|$)/.test(pathname) ||
+    /^\/interactive-learning\/handouts(?:\/|$)/.test(pathname);
+
+  // 是否应该显示AI按钮（登录用户在全平台可见；互动课程演示页在未登录访客态亦保留悬浮入口并引导登录）
   const shouldShowButton = useMemo(() => {
     if (!mounted) return false;
     if (isPathExcluded(pathname)) return false;
-    if (sessionStatus !== 'authenticated' || !session?.user) return false;
+    if (!isAuthenticated && !isInteractiveCoursePreviewRoute) return false;
     return resolvedContext.enabled;
-  }, [mounted, pathname, resolvedContext.enabled, session?.user, sessionStatus]);
+  }, [isAuthenticated, isInteractiveCoursePreviewRoute, mounted, pathname, resolvedContext.enabled]);
 
   // 上下文值
   const contextValue: GlobalAIContextValue = {
@@ -430,6 +437,7 @@ export function GlobalAIProvider({ children }: GlobalAIProviderProps) {
     completeAssistantRequest,
     failAssistantRequest,
     pathname,
+    isAuthenticated,
     shouldShowButton,
     isStreamingOrComposing,
     setStreamingOrComposing,

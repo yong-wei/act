@@ -1,3057 +1,2061 @@
 {
-  "contract_version": "2.1",
+  "contract_version": 2,
   "lesson_id": "4-4",
   "course_title": "4-4：多目标权衡与控制器优化设计",
   "course_route_segment": "unit-4-4-fixed-structure-optimization-modeling",
   "preview_mode": {
     "default_entry": "student_demo",
-    "student_demo_base_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo",
-    "teacher_preview_panel_note": "教师预览默认对齐学生页。"
+    "student_demo_base_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo"
   },
   "media_policy": {
-    "runtime_only": true,
-    "runtime_export_required": true,
-    "runtime_media_base": "/course-runtime/lessons/4-4/media",
-    "note": "正式页面只能读取 runtime 媒体；作者态媒体只用于说明证据落点。"
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
   },
   "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
-    "evidence_sequence",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
-    "student_access",
-    "teacher_insight_spec",
     "telemetry_spec",
+    "teacher_insight_spec",
     "ai_context_spec",
     "preview_contract",
     "acceptance_checks"
   ],
   "steps": {
     "step-01": {
-      "title": "客船航向保持对象与多目标拉扯：为什么经典试凑会停住",
+      "id": "step-01",
+      "title": "客船航向多目标拉扯：试凑为何止步",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "map_goal_boundary_slide",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "object",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "route",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "question",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "object-card",
-          "region": "object",
-          "kind": "content.formula",
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
           "must_be_visible": true,
+          "title": "课程情境导入矢量图",
           "payload": {
-            "block_key": "object_card",
-            "title": "主案例对象",
-            "text": "P_h(s)=0.01715/[s(s+0.1)(s+2.14375)]",
-            "legacyKind": "formula-card",
-            "presentation": "single"
+            "diagramRef": "4-4-optimization-roadmap"
           }
         },
         {
-          "id": "tension-list",
-          "region": "object",
-          "kind": "content.cardSet",
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
+          "title": "核心追问",
           "payload": {
-            "block_key": "tension_list",
-            "title": "当前已经同时出现的四类愿望",
-            "legacyKind": "bullet-list-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "route-map",
-          "region": "route",
-          "kind": "content.stageMap",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_map",
-            "legacyKind": "stage-map",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "problem-focus",
-          "region": "question",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem_focus",
-            "title": "当前真正缺的不是更多试凑，而是统一的比较语言",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
+            "headline": "固定控制器骨架后，四个彼此拉扯的性能目标再也无法凭经验盲调兼得，必须翻译成可计算的无量纲优化问题。",
+            "subtext": "以客船航向三参数超前切片为例：从手工试凑死结出发，建立归一化自由目标、偏好分化与 Pareto 非支配前沿。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "试凑困局",
+                "text": "把调节时间压短会推高舵峰至 25.0，压回舵峰后速度又退回 39.1 s。"
+              },
+              {
+                "id": "pt-2",
+                "title": "本讲核心",
+                "text": "把期望与基线写成无量纲标尺，用权重偏好扫描与非支配前沿看清每一毫秒速度的价格。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "object_card": {
-          "title": "主案例对象",
-          "body": "P_h(s)=0.01715/[s(s+0.1)(s+2.14375)]",
-          "note": "对象自带积分特性，当前最紧的矛盾不是稳态误差，而是多目标拉扯。"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "浏览左侧多目标优化全景路线，梳理“试凑困局 → 无量纲目标 → Pareto 前沿 → 跨任务重写”主线。"
         },
-        "tension_list": {
-          "title": "当前已经同时出现的四类愿望",
-          "bullets": [
-            "希望修航过程更快。",
-            "希望误差拖尾更短。",
-            "希望前中段误差强度不要被放大。",
-            "希望控制动作不要变得过于粗暴。"
-          ]
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：P_h(s)=0.01715/[s(s+0.1)(s+2.14375)]"
         },
-        "route_map": {
-          "stages": [
-            "4-3 固定结构与问题清单",
-            "4-4 无约束优化建模与候选族",
-            "4-5 工程边界复核"
-          ]
-        },
-        "problem_focus": {
-          "title": "当前真正缺的不是更多试凑，而是统一的比较语言",
-          "text": "经典试凑已经告诉我们方向，却还没有告诉我们这些收益和代价该怎样放进同一套比较语言。"
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 客船航向保持对象与多目标拉扯：为什么经典试凑会停住 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击起始视口“导入视频”播放 3 分钟情景短片。"
+        ]
       },
-      "evidence_sequence": [
-        "对象卡",
-        "四类拉扯",
-        "路径图",
-        "问题聚焦句"
-      ],
+      "handout_drawer": {
+        "summary": "P_h(s)=0.01715/[s(s+0.1)(s+2.14375)]",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-object_card",
+            "title": "主案例对象",
+            "body": "P_h(s)=0.01715/[s(s+0.1)(s+2.14375)]"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "sync_status"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "先交代对象与拉扯，再固定本课只产出无约束候选族。"
+        "page_goal": "先交代对象与拉扯，再固定本课只产出无约束候选族。",
+        "allowed_scope": [
+          "客船航向保持对象与多目标拉扯：为什么经典试凑会停住"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "对象卡与四类拉扯必须先于路径图和问题聚焦句出现。",
-        "本页不得出现课程目标。",
-        "本页无作答区。"
-      ]
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "4-4-intro-video.mp4",
+        "caption": "将手工试凑升级为固定结构参数优化：构建归一化多目标代价函数、理解搜索过程与 Pareto 非支配前沿。"
+      },
+      "subtitle": "展示快、稳、省舵三目标互相牵制时手工试凑的瓶颈"
     },
     "step-02": {
+      "id": "step-02",
       "title": "本次课程目标：这一课要把哪些判断写实",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "goal_statement_board",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "header",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "goals",
-            "width": "full",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "goal-intro",
-          "region": "header",
-          "kind": "content.cardSet",
+          "id": "step-02-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
           "must_be_visible": true,
+          "title": "本讲演进路线图",
           "payload": {
-            "block_key": "goal_intro",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
+            "diagramRef": "4-4-optimization-roadmap"
           }
         },
         {
-          "id": "goal-cards",
-          "region": "goals",
+          "id": "step-02-goals",
+          "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "核心学习目标",
           "payload": {
-            "block_key": "goal_cards",
+            "summary": "将手工试凑升级为固定结构参数优化：构建归一化多目标代价函数、理解梯度搜索与 Pareto 非支配前沿。",
             "items": [
-              "说明经典试凑为何停在多目标拉扯前。",
-              "写清参数化入口与参数范围的职责。",
-              "把四类自由目标写成同一套比较语言。",
-              "理解数值优化怎样把偏好变成迭代搜索。",
-              "比较三组无约束候选的时域与频域差异。",
-              "理解 Pareto front 为什么保留一族候选。",
-              "看懂横摇边界案例为什么必须改写目标语言。"
-            ],
-            "legacyKind": "goal-card-row",
-            "presentation": "row",
-            "semanticRole": "goal"
+              {
+                "id": "pt-1",
+                "title": "识别多目标拉扯",
+                "text": "看清 t_s、ITAE、ITSE 与 E_u 为何互相制约且量纲各异。"
+              },
+              {
+                "id": "pt-2",
+                "title": "区分盒子与基准",
+                "text": "盒约束留住可解释结构，归一化基准锚定任务期望 40 s 与起点读数。"
+              },
+              {
+                "id": "pt-3",
+                "title": "解析 Pareto 前沿",
+                "text": "理解非支配候选族之间的代价交换，为 4-5 硬约束门控做好准入筛查。"
+              },
+              {
+                "id": "pt-4",
+                "title": "跨场景重写目标",
+                "text": "航向切向横摇减摇鳍抗扰时，改用 RMS(φ)、谐振峰与 RMS(u) 三元组。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "goal_intro": {
-          "text": "完成本次课程后，学习者能够："
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "看清 t_s、ITAE、ITSE 与 E_u 为何互相制约且量纲各异。"
         },
-        "goal_cards": [
-          "说明经典试凑为何停在多目标拉扯前。",
-          "写清参数化入口与参数范围的职责。",
-          "把四类自由目标写成同一套比较语言。",
-          "理解数值优化怎样把偏好变成迭代搜索。",
-          "比较三组无约束候选的时域与频域差异。",
-          "理解 Pareto front 为什么保留一族候选。",
-          "看懂横摇边界案例为什么必须改写目标语言。"
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "盒约束留住可解释结构，归一化基准锚定任务期望 40 s 与起点读数。"
+        },
+        {
+          "id": "b3",
+          "label": "目标 3",
+          "cue": "理解非支配候选族之间的代价交换，为 4-5 硬约束门控做好准入筛查。"
+        },
+        {
+          "id": "b4",
+          "label": "目标 4",
+          "cue": "航向切向横摇减摇鳍抗扰时，改用 RMS(φ)、谐振峰与 RMS(u) 三元组。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
         ]
       },
-      "evidence_sequence": [
-        "目标引导句",
-        "七项目标"
-      ],
+      "handout_drawer": {
+        "summary": "本次课程目标：这一课要把哪些判断写实",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "本次课程目标：这一课要把哪些判断写实"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "显式呈现本课课程目标，不提前放入证据表和图片。"
+        "page_goal": "显式呈现本课课程目标，不提前放入证据表和图片。",
+        "allowed_scope": [
+          "本次课程目标：这一课要把哪些判断写实"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "本页必须只承载课程目标。",
-        "本页不得提前出现数据表、图片或前测。"
-      ]
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-roadmap",
+        "step-02-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-03": {
-      "title": "四组经典试凑结果：多目标拉扯先被证据看见",
+      "id": "step-03",
+      "title": "四组经典试凑：看见多目标拉扯",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "evidence_table_plus_chart_with_quiz",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "table",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "reading",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 4
           }
         ]
       },
       "modules": [
         {
-          "id": "trial-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "trial_table",
-            "columns": [
-              "方案",
-              "设计意图",
-              "超调 / %",
-              "调节时间 / s",
-              "控制峰值",
-              "相角裕度 / deg",
-              "读数结论"
-            ],
-            "rows": [
-              [
-                "比例基线",
-                "先给出最小可运行起点",
-                "31.9677",
-                "83.1",
-                "2.2500",
-                "37.4347",
-                "速度慢，动态品质不够"
-              ],
-              [
-                "仅补低频",
-                "继续改善低频行为",
-                "41.2759",
-                "176.1",
-                "1.1195",
-                "30.8006",
-                "低频改善后，动态矛盾更突出"
-              ],
-              [
-                "方向过激",
-                "直接把速度拉起来",
-                "20.2410",
-                "19.6",
-                "25.0000",
-                "47.8274",
-                "速度收益显著，但动作代价骤增"
-              ],
-              [
-                "最小修正",
-                "把动作强度收回一部分",
-                "24.8740",
-                "39.1",
-                "6.0000",
-                "43.4991",
-                "动作被收回后，动态品质又开始回退"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "diagnosis-figure",
-          "region": "media",
+          "id": "step-03-roadmap",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "本讲演进路线图",
           "payload": {
-            "block_key": "diagnosis_figure",
-            "legacyKind": "image-panel",
-            "presentation": "single"
+            "diagramRef": "4-4-ship-heading-diagnosis-compare"
           }
         },
         {
-          "id": "reading-order",
-          "region": "reading",
+          "id": "step-03-goals",
+          "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "核心学习目标",
           "payload": {
-            "block_key": "reading_order",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "reading-conclusion",
-          "region": "reading",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reading_conclusion",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "pre-quiz",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "trial_table",
-            "columns": [
-              "方案",
-              "设计意图",
-              "超调 / %",
-              "调节时间 / s",
-              "控制峰值",
-              "相角裕度 / deg",
-              "读数结论"
-            ],
-            "rows": [
-              [
-                "比例基线",
-                "先给出最小可运行起点",
-                "31.9677",
-                "83.1",
-                "2.2500",
-                "37.4347",
-                "速度慢，动态品质不够"
-              ],
-              [
-                "仅补低频",
-                "继续改善低频行为",
-                "41.2759",
-                "176.1",
-                "1.1195",
-                "30.8006",
-                "低频改善后，动态矛盾更突出"
-              ],
-              [
-                "方向过激",
-                "直接把速度拉起来",
-                "20.2410",
-                "19.6",
-                "25.0000",
-                "47.8274",
-                "速度收益显著，但动作代价骤增"
-              ],
-              [
-                "最小修正",
-                "把动作强度收回一部分",
-                "24.8740",
-                "39.1",
-                "6.0000",
-                "43.4991",
-                "动作被收回后，动态品质又开始回退"
-              ]
-            ],
-            "legacyKind": "quiz-group",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        }
-      ],
-      "content_blocks": {
-        "trial_table": {
-          "columns": [
-            "方案",
-            "设计意图",
-            "超调 / %",
-            "调节时间 / s",
-            "控制峰值",
-            "相角裕度 / deg",
-            "读数结论"
-          ],
-          "rows": [
-            [
-              "比例基线",
-              "先给出最小可运行起点",
-              "31.9677",
-              "83.1",
-              "2.2500",
-              "37.4347",
-              "速度慢，动态品质不够"
-            ],
-            [
-              "仅补低频",
-              "继续改善低频行为",
-              "41.2759",
-              "176.1",
-              "1.1195",
-              "30.8006",
-              "低频改善后，动态矛盾更突出"
-            ],
-            [
-              "方向过激",
-              "直接把速度拉起来",
-              "20.2410",
-              "19.6",
-              "25.0000",
-              "47.8274",
-              "速度收益显著，但动作代价骤增"
-            ],
-            [
-              "最小修正",
-              "把动作强度收回一部分",
-              "24.8740",
-              "39.1",
-              "6.0000",
-              "43.4991",
-              "动作被收回后，动态品质又开始回退"
-            ]
-          ]
-        },
-        "diagnosis_figure": {
-          "runtime_media": "/course-runtime/lessons/4-4/media/4-4-ship-heading-diagnosis-compare.png",
-          "caption": "客船航向保持首轮验证对比"
-        },
-        "reading_order": {
-          "bullets": [
-            "先看哪一组更快。",
-            "再看哪一组拖尾更短。",
-            "随后看哪一组主要在收动作代价。",
-            "最后判断为什么这些变化还没进入同一套评价语言。"
-          ]
-        },
-        "reading_conclusion": {
-          "text": "固定结构没有失效，真正暴露出来的是多目标拉扯还缺一套统一评价语言。"
-        }
-      },
-      "evidence_sequence": [
-        "表 1",
-        "首轮对比图",
-        "读图口令",
-        "图后结论",
-        "三题前测"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成三题前测。",
-        "activity_cards": [
-          {
-            "id": "pre-quiz-1",
-            "prompt": "只要一组参数让时间更短、拖尾更小，是否就已经能当最终答案？",
-            "response_kind": "choice.single",
-            "options": [
-              "否",
-              "是"
-            ],
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          },
-          {
-            "id": "pre-quiz-2",
-            "prompt": "参数范围和工程硬边界是不是同一种东西？",
-            "response_kind": "choice.single",
-            "options": [
-              "不是",
-              "是"
-            ],
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          },
-          {
-            "id": "pre-quiz-3",
-            "prompt": "若任务从航向跟踪改成横摇抗扰，原目标函数能否直接照搬？",
-            "response_kind": "choice.single",
-            "options": [
-              "不能",
-              "能"
-            ],
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "top_misconceptions",
-          "completion_rate"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "cardSubmitted"
-        ],
-        "misconception_tags": [
-          "candidate_equals_delivery",
-          "range_equals_boundary",
-          "objective_reuse"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "先用四组证据固定多目标拉扯，再把前测放到页面最后。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-03"
-      },
-      "acceptance_checks": [
-        "表格和图片都必须通栏。",
-        "前测必须位于本页最后。",
-        "三题题干必须完整可见。"
-      ]
-    },
-    "step-04": {
-      "title": "参数化入口：起点、参数向量与参数范围从哪里来",
-      "layout": {
-        "template": "parameterization_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "evidence",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "initial-controller",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "initial_controller",
-            "title": "4-3 起始方案",
-            "text": "C_{h,0}(s)=2.796(10s+1)/(4.06s+1)",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "parameter-vector",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "parameter_vector",
-            "title": "本课参数化入口",
-            "text": "θ=[K,T,α]^T,  C_h(s)=K(Ts+1)/(αTs+1),  0<α<1",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "prior-result-figure",
-          "region": "evidence",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "prior_result_figure",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "prior-result-metrics",
-          "region": "evidence",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "prior_result_metrics",
-            "columns": [
-              "指标",
-              "数值",
-              "上一轮结果说明"
-            ],
-            "rows": [
-              [
-                "调节时间 t_s / s",
-                "36.0",
-                "主过程偏慢"
-              ],
-              [
-                "ITAE",
-                "63.692",
-                "拖尾仍偏大"
-              ],
-              [
-                "ITSE",
-                "16.528",
-                "前中段误差强度仍需继续压低"
-              ],
-              [
-                "控制能量 E_u",
-                "125.715",
-                "动作代价已不可忽视"
-              ],
-              [
-                "截止频率 ω_c / rad/s",
-                "0.180",
-                "带宽仍偏低"
-              ],
-              [
-                "相角裕度 / deg",
-                "49.046",
-                "仍有继续调整空间"
-              ],
-              [
-                "超调 / %",
-                "18.864",
-                "前段动态形状仍不理想"
-              ],
-              [
-                "控制峰值",
-                "6.887",
-                "动作峰值已开始抬高"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "range-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "range_table",
-            "columns": [
-              "参数",
-              "取值范围",
-              "结构解释"
-            ],
-            "rows": [
-              [
-                "K",
-                "[1,6]",
-                "保持整体作用强度在当前结构可解释范围内"
-              ],
-              [
-                "T",
-                "[4,15]",
-                "让超前零点继续落在主工作频段附近"
-              ],
-              [
-                "α",
-                "[0.15,0.85]",
-                "保持在超前结构有效区间内"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "range-note",
-          "region": "table",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "range_note",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "start-task",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "initial_controller",
-            "title": "4-3 起始方案",
-            "text": "C_{h,0}(s)=2.796(10s+1)/(4.06s+1)",
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "initial_controller": {
-          "title": "4-3 起始方案",
-          "body": "C_{h,0}(s)=2.796(10s+1)/(4.06s+1)"
-        },
-        "parameter_vector": {
-          "title": "本课参数化入口",
-          "body": "θ=[K,T,α]^T,  C_h(s)=K(Ts+1)/(αTs+1),  0<α<1"
-        },
-        "prior_result_figure": {
-          "runtime_media": "/course-runtime/lessons/4-4/media/4-4-ship-heading-optimization-compare.png",
-          "caption": "上一轮设计结果回看"
-        },
-        "prior_result_metrics": {
-          "columns": [
-            "指标",
-            "数值",
-            "上一轮结果说明"
-          ],
-          "rows": [
-            [
-              "调节时间 t_s / s",
-              "36.0",
-              "主过程偏慢"
-            ],
-            [
-              "ITAE",
-              "63.692",
-              "拖尾仍偏大"
-            ],
-            [
-              "ITSE",
-              "16.528",
-              "前中段误差强度仍需继续压低"
-            ],
-            [
-              "控制能量 E_u",
-              "125.715",
-              "动作代价已不可忽视"
-            ],
-            [
-              "截止频率 ω_c / rad/s",
-              "0.180",
-              "带宽仍偏低"
-            ],
-            [
-              "相角裕度 / deg",
-              "49.046",
-              "仍有继续调整空间"
-            ],
-            [
-              "超调 / %",
-              "18.864",
-              "前段动态形状仍不理想"
-            ],
-            [
-              "控制峰值",
-              "6.887",
-              "动作峰值已开始抬高"
-            ]
-          ]
-        },
-        "range_table": {
-          "columns": [
-            "参数",
-            "取值范围",
-            "结构解释"
-          ],
-          "rows": [
-            [
-              "K",
-              "[1,6]",
-              "保持整体作用强度在当前结构可解释范围内"
-            ],
-            [
-              "T",
-              "[4,15]",
-              "让超前零点继续落在主工作频段附近"
-            ],
-            [
-              "α",
-              "[0.15,0.85]",
-              "保持在超前结构有效区间内"
-            ]
-          ]
-        },
-        "range_note": {
-          "text": "参数范围只负责保持当前固定结构可解释，并不等于输出过程的工程复核条件。"
-        }
-      },
-      "evidence_sequence": [
-        "起始方案",
-        "参数向量",
-        "上一轮设计结果图片",
-        "上一轮性能指标",
-        "参数范围表",
-        "范围说明",
-        "作答卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "根据上一轮结果指出仍可继续改进的地方。",
-        "activity_cards": [
-          {
-            "id": "improvement-gap",
-            "prompt": "你认为上一课中的方案还有哪些可以改进的地方？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "error_bucket_distribution"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "errorBucket"
-        ],
-        "misconception_tags": [
-          "random_restart",
-          "range_equals_boundary"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "固定参数化入口与参数范围的职责边界。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "参数范围说明必须有独立模块承载。",
-        "本页必须补入上一轮结果图片和性能指标。",
-        "作答题面必须改成“还有哪些可以改进的地方”。"
-      ]
-    },
-    "step-05": {
-      "title": "自由目标与归一化：怎样把偏好写成同一套比较语言",
-      "layout": {
-        "template": "formula_workspace_board",
-        "regions": [
-          {
-            "id": "targets",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "normalization",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "meaning",
-            "width": "full",
-            "order": 4
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 5
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "target-cards",
-          "region": "targets",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "target_cards",
+            "summary": "以理论稳态 y(∞)=1 与 400 s 扩展窗核定四组人工试凑表现：提速必然推高控制动作或牺牲低频拖尾。",
             "items": [
               {
-                "title": "调节时间 t_s",
-                "note": "代表收敛速度"
+                "id": "pt-1",
+                "title": "比例与仅补低频",
+                "text": "P 基线滞后至 83.1 s；仅补低频把超调拉升到 40.5% 并拖延至 149.4 s。"
               },
               {
-                "title": "ITAE",
-                "note": "代表误差拖尾是否被压短"
+                "id": "pt-2",
+                "title": "方向过激警报",
+                "text": "5(10s+1)/(2s+1) 虽压缩调节时间至 19.6 s，却把控制峰值顶到 25.00（越过参考线 15）。"
               },
               {
-                "title": "ITSE",
-                "note": "代表前中段强误差是否真的被压下去"
-              },
-              {
-                "title": "控制能量 E_u",
-                "note": "代表控制动作整体是否过于激进"
+                "id": "pt-3",
+                "title": "最小修正折中",
+                "text": "回退增益收至峰值 6.00 后，调节时间立刻退回 39.1 s、超调仍留 24.9%。"
               }
-            ],
-            "legacyKind": "equation-card-row",
-            "presentation": "row"
-          }
-        },
-        {
-          "id": "jfree-card",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "jfree_card",
-            "title": "无约束加权自由目标",
-            "text": "J_{free}(θ)=w_1·t_s(θ)/40+w_2·ITAE(θ)/ITAE_0+w_3·ITSE(θ)/ITSE_0+w_4·E_u(θ)/E_{u,0},  Σw_i=1",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "normalization-meaning-table",
-          "region": "normalization",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "normalization_meaning_table",
-            "columns": [
-              "归一化项",
-              "数值",
-              "来源",
-              "这一项正在回答的问题"
-            ],
-            "rows": [
-              [
-                "t_s / 40",
-                "40",
-                "来自当前任务书中的速度期望",
-                "能否更快收住"
-              ],
-              [
-                "ITAE / ITAE_0",
-                "63.6924",
-                "4-3 起始方案的拖尾读数",
-                "拖尾是否更短"
-              ],
-              [
-                "ITSE / ITSE_0",
-                "16.5282",
-                "4-3 起始方案的误差强度读数",
-                "前中段误差强度是否被压下去"
-              ],
-              [
-                "E_u / E_{u,0}",
-                "125.7148",
-                "4-3 起始方案的控制能量读数",
-                "动作代价是否被明显抬高"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "weight-note",
-          "region": "meaning",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "weight_note",
-            "title": "讲义 5.3：权重代表的是偏好，而不是客观真理",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "role-task",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "role_task",
-            "title": "收益项与代价项",
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "target_cards": [
-          {
-            "title": "调节时间 t_s",
-            "note": "代表收敛速度"
-          },
-          {
-            "title": "ITAE",
-            "note": "代表误差拖尾是否被压短"
-          },
-          {
-            "title": "ITSE",
-            "note": "代表前中段强误差是否真的被压下去"
-          },
-          {
-            "title": "控制能量 E_u",
-            "note": "代表控制动作整体是否过于激进"
-          }
-        ],
-        "normalization_meaning_table": {
-          "columns": [
-            "归一化项",
-            "数值",
-            "来源",
-            "这一项正在回答的问题"
-          ],
-          "rows": [
-            [
-              "t_s / 40",
-              "40",
-              "来自当前任务书中的速度期望",
-              "能否更快收住"
-            ],
-            [
-              "ITAE / ITAE_0",
-              "63.6924",
-              "4-3 起始方案的拖尾读数",
-              "拖尾是否更短"
-            ],
-            [
-              "ITSE / ITSE_0",
-              "16.5282",
-              "4-3 起始方案的误差强度读数",
-              "前中段误差强度是否被压下去"
-            ],
-            [
-              "E_u / E_{u,0}",
-              "125.7148",
-              "4-3 起始方案的控制能量读数",
-              "动作代价是否被明显抬高"
             ]
-          ]
-        },
-        "jfree_card": {
-          "title": "无约束加权自由目标",
-          "body": "J_{free}(θ)=w_1·t_s(θ)/40+w_2·ITAE(θ)/ITAE_0+w_3·ITSE(θ)/ITSE_0+w_4·E_u(θ)/E_{u,0},  Σw_i=1"
-        },
-        "weight_note": {
-          "title": "讲义 5.3：权重代表的是偏好，而不是客观真理",
-          "text": "权重不是脱离任务的固定常数，而是偏好的数值化表达。只要偏好一变，数值搜索的推进方向也会跟着变。"
-        },
-        "role_task": {
-          "title": "收益项与代价项",
-          "prompt": "请写出哪两项更像收益，哪一项最明显是在记录动作代价。"
-        }
-      },
-      "evidence_sequence": [
-        "四类自由目标项",
-        "J_free 公式",
-        "归一化来源与项义合并表",
-        "权重说明",
-        "作答卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "区分收益项与代价项。",
-        "activity_cards": [
-          {
-            "id": "term-role",
-            "prompt": "四项中哪两项更像收益，哪一项最明显在记录动作代价？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "error_bucket_distribution"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "errorBucket"
-        ],
-        "misconception_tags": [
-          "no_normalization",
-          "energy_as_gain"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "固定自由目标与归一化来源，不在本页引入罚项。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "必须完整呈现四类自由目标和归一化来源。",
-        "J_free 必须独立通栏出现。",
-        "归一化来源与项义说明必须合并为一个通栏模块。",
-        "本页不得出现罚项。"
-      ]
-    },
-    "step-06": {
-      "title": "数值优化到底在这门课里做什么",
-      "layout": {
-        "template": "method_explanation_board",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "steps",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "closing",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "optimization-problem",
-          "region": "problem",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "optimization_problem",
-            "title": "当前交给数值方法的问题",
-            "text": "min_θ J_free(θ),  θ∈[1,6]×[4,15]×[0.15,0.85]",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "iteration-chain",
-          "region": "steps",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "iteration_chain",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "closing-note",
-          "region": "closing",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "closing_note",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
           }
         }
       ],
-      "content_blocks": {
-        "optimization_problem": {
-          "title": "当前交给数值方法的问题",
-          "body": "min_θ J_free(θ),  θ∈[1,6]×[4,15]×[0.15,0.85]"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "核心机理：四组经典试凑结果：多目标拉扯先被证据看见"
         },
-        "iteration_chain": {
-          "bullets": [
-            "取一组参数 θ=[K,T,α]^T。",
-            "计算闭环时域响应和频域响应。",
-            "回读 t_s、ITAE、ITSE、E_u。",
-            "代回 J_free(θ) 比较这组参数是否更符合当前偏好。",
-            "若更符合就继续沿该方向更新，否则换方向。"
-          ]
-        },
-        "closing_note": {
-          "text": "本课里的数值优化不是神秘黑箱，而是把偏好表达变成可重复的证据迭代链。"
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "工程判据：先用四组证据固定多目标拉扯，再把前测放到页面最后。"
         }
-      },
-      "evidence_sequence": [
-        "优化问题",
-        "五步迭代链",
-        "收束说明"
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "四组经典试凑结果：多目标拉扯先被证据看见",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "四组经典试凑结果：多目标拉扯先被证据看见"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "解释本课数值优化的真实职责，而不是罗列算法名词。"
+        "page_goal": "先用四组证据固定多目标拉扯，再把前测放到页面最后。",
+        "allowed_scope": [
+          "四组经典试凑结果：多目标拉扯先被证据看见"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-06"
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-03"
       },
       "acceptance_checks": [
-        "五步迭代链必须完整。",
-        "不得把本页写成算法列表。"
-      ]
+        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-roadmap",
+        "step-03-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "用四组实测试凑数据直观呈现指标顾此失彼的权衡关系"
     },
-    "step-07": {
-      "title": "梯度下降最小例子：搜索为什么会沿代价面下滑",
+    "step-04": {
+      "id": "step-04",
+      "title": "参数化入口：起点、向量与边界",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "worked_example_reveal_board",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "problem",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "figure",
-            "width": "half",
-            "order": 2
-          },
-          {
-            "id": "reveal",
-            "width": "half",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "page-title",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "page_title",
-            "title": "为什么搜索会沿代价面下滑",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "mini-problem",
-          "region": "problem",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "mini_problem",
-            "legacyKind": "problem-statement",
-            "presentation": "single",
-            "semanticRole": "problem"
-          }
-        },
-        {
-          "id": "gradient-figure",
-          "region": "figure",
+          "id": "step-04-svg",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "参数化入口：起点、参数向量与参数范围从哪里来",
           "payload": {
-            "block_key": "gradient_figure",
-            "legacyKind": "native-figure",
-            "presentation": "single"
+            "diagramRef": "4-4-optimization-roadmap"
           }
         },
         {
-          "id": "gradient-reveal",
-          "region": "reveal",
-          "kind": "content.reveal",
+          "id": "step-04-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "参数化入口：起点、参数向量与参数范围从哪里来",
           "payload": {
-            "block_key": "gradient_reveal",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
+            "summary": "避开完整 4-3 多通道耦合，截取主反馈三参数超前切片作为入门向量，并划定结构可解释盒域。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "三参数切片向量",
+                "text": "$C_h(s)=K\\frac{Ts+1}{\\alpha Ts+1}$，$\\theta_0=[2.796,\\,10,\\,0.406]^T$（$t_s=36.0\\,\\mathrm{s}$、峰控 $6.887$）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "盒约束工程分工",
+                "text": "$[1,6]\\times[4,15]\\times[0.15,0.85]$ 只守住有效超前频带，不充当峰值与裕度门槛。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "page_title": {
-          "title": "为什么搜索会沿代价面下滑",
-          "text": "这一页只解决一件事：目标函数一旦写出，搜索为何会留下可读轨迹。"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：C_{h,0}(s)=2.796(10s+1)/(4.06s+1)"
         },
-        "mini_problem": {
-          "prompt": "先看一维目标函数 f(x)=(x-3)^2+1。若从 x_0=0 出发，按当前位置的负梯度方向不断更新，会发生什么？"
-        },
-        "gradient_reveal": {
-          "steps": [
-            "当前位置与当前函数值。",
-            "局部梯度指向哪里。",
-            "更新后位置与新的代价函数值。"
-          ]
-        },
-        "gradient_figure": {
-          "source": "native_gradient_descent_figure",
-          "caption": "梯度下降原生示意图",
-          "conclusion": "这个例子不是替主案例求控制器参数，而是在给出“目标函数一旦写出，搜索就会在代价面上留下可读轨迹”的最小直观印象。"
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：θ=[K,T,α]^T, C_h(s)=K(Ts+1)/(αTs+1), 0<α<1"
         }
-      },
-      "evidence_sequence": [
-        "页面标题",
-        "完整题面",
-        "梯度下降原生图",
-        "逐步显影链",
-        "图后解释"
       ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "只阅读，不提交。",
-        "step_reveal_policy": "steps_hidden_problem_visible",
-        "derivation_reveal_mode": "teacher_controlled",
-        "activity_cards": [
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《参数化入口：起点、参数向量与参数范围从哪里来》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "C_{h,0}(s)=2.796(10s+1)/(4.06s+1)",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "step-07-activity",
-            "title": "只阅读，不提交。",
-            "prompt": "只阅读，不提交。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
+            "id": "h-initial_controller",
+            "title": "4-3 起始方案",
+            "body": "C_{h,0}(s)=2.796(10s+1)/(4.06s+1)"
+          },
+          {
+            "id": "h-parameter_vector",
+            "title": "本课参数化入口",
+            "body": "θ=[K,T,α]^T,  C_h(s)=K(Ts+1)/(αTs+1),  0<α<1"
           }
         ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "teacher_only",
-        "teacher_step_reveal": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": true,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "teacher_reveal_sync"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "teacherRevealCount"
+          "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "给出梯度下降的最小直观印象，不把它误写成主案例求解过程。"
+        "page_goal": "固定参数化入口与参数范围的职责边界。",
+        "allowed_scope": [
+          "参数化入口：起点、参数向量与参数范围从哪里来"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-svg",
+        "step-04-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "明确优化搜索的参数向量定义、初始起点与物理上下界"
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "自由目标与归一化：统一比较语言",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "自由目标与归一化：怎样把偏好写成同一套比较语言",
+          "payload": {
+            "diagramRef": "4-4-optimization-roadmap"
+          }
+        },
+        {
+          "id": "step-05-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "自由目标与归一化：怎样把偏好写成同一套比较语言",
+          "payload": {
+            "summary": "把时间、积分误差与控制能量除各自基线对齐到同一无量纲尺度，再合成凸组合代价。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "四维无量纲比值",
+                "text": "$\\Phi_1=t_s/40$（任务期望），$\\Phi_2=\\mathrm{ITAE}/63.692$，$\\Phi_3=\\mathrm{ITSE}/16.528$，$\\Phi_4=E_u/125.715$。"
+              },
+              {
+                "id": "pt-2",
+                "title": "凸组合偏好权重",
+                "text": "$J_{\\mathrm{free}}(\\theta)=\\sum w_i\\Phi_i$，$\\sum w_i=1$ 且不含峰值硬罚项。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：J_free(θ)=w1·ts/40 + w2·ITAE/ITAE0 + w3·ITSE/ITSE0 + w4·Eu/Eu0。"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：固定自由目标与归一化来源，不在本页引入罚项。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《自由目标与归一化：怎样把偏好写成同一套比较语言》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "J_{free}(θ)=w_1·t_s(θ)/40+w_2·ITAE(θ)/ITAE_0+w_3·ITSE(θ)/ITSE_0+w_4·E_u(θ)/E_{u,0}, Σw_i=1",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-jfree_card",
+            "title": "无约束加权自由目标",
+            "body": "J_{free}(θ)=w_1·t_s(θ)/40+w_2·ITAE(θ)/ITAE_0+w_3·ITSE(θ)/ITSE_0+w_4·E_u(θ)/E_{u,0},  Σw_i=1"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "固定自由目标与归一化来源，不在本页引入罚项。",
+        "allowed_scope": [
+          "自由目标与归一化：怎样把偏好写成同一套比较语言"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-svg",
+        "step-05-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "把不同量纲的工程偏好无量纲化并写进可比较代价函数"
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "数值优化到底在这门课里做什么",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "数值优化到底在这门课里做什么",
+          "payload": {
+            "diagramRef": "4-4-gradient-descent-path"
+          }
+        },
+        {
+          "id": "step-06-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "数值优化到底在这门课里做什么",
+          "payload": {
+            "summary": "优化器在固定结构切片内沿“评估 → 归算 → 迭代改参”闭环搜索，并在目标空间留下交换前沿。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "候选评估流水线",
+                "text": "每组候选 θ 均通过统一闭环仿真提取时域积分指标与控制轨迹。"
+              },
+              {
+                "id": "pt-2",
+                "title": "无约束寻优特征",
+                "text": "当动作峰值未被写入罚项时，求解器会用高瞬时增益去换取极短调节时间。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：min_θ J_free(θ), θ∈[1,6]×[4,15]×[0.15,0.85]"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：解释本课数值优化的真实职责，而不是罗列算法名词。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《数值优化到底在这门课里做什么》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "min_θ J_free(θ), θ∈[1,6]×[4,15]×[0.15,0.85]",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-optimization_problem",
+            "title": "当前交给数值方法的问题",
+            "body": "min_θ J_free(θ),  θ∈[1,6]×[4,15]×[0.15,0.85]"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "解释本课数值优化的真实职责，而不是罗列算法名词。",
+        "allowed_scope": [
+          "数值优化到底在这门课里做什么"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-svg",
+        "step-06-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "梯度下降最小例：沿代价面下滑",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "梯度下降最小例子：搜索为什么会沿代价面下滑",
+          "payload": {
+            "diagramRef": "4-4-gradient-descent-path"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "梯度下降最小例子：搜索为什么会沿代价面下滑",
+          "payload": {
+            "summary": "分清连续光滑二次函数的负梯度下降直觉与主案例无导数直接搜索的工程落差。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "概念玩具示例",
+                "text": "$f(x)=(x-3)^2+1$ 沿负梯度方向逐步收敛于谷底 $x^*=3$。"
+              },
+              {
+                "id": "pt-2",
+                "title": "主案例直接搜索",
+                "text": "由于调节时间 $t_s$ 存在 $\\pm 2\\%$ 跳变，主案例选用有限步无导数直接搜索（$\\theta_0\\to A\\to B\\to C$）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：梯度下降最小例子：搜索为什么会沿代价面下滑"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：给出梯度下降的最小直观印象，不把它误写成主案例求解过程。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《梯度下降最小例子：搜索为什么会沿代价面下滑》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "梯度下降最小例子：搜索为什么会沿代价面下滑",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "梯度下降最小例子：搜索为什么会沿代价面下滑"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "给出梯度下降的最小直观印象，不把它误写成主案例求解过程。",
+        "allowed_scope": [
+          "梯度下降最小例子：搜索为什么会沿代价面下滑"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-07"
       },
       "acceptance_checks": [
-        "题面必须完整可见。",
-        "左侧必须为原生绘制图像。",
-        "右侧显影内容必须显示当前位置与代价值。",
-        "逐步显影只隐藏步骤，不隐藏题面。"
-      ]
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "用二维代价曲面演示梯度方向如何驱动参数迭代寻优"
     },
     "step-08": {
-      "title": "主案例总表：起始方案与三组无约束权重方案如何分化",
+      "id": "step-08",
+      "title": "主案例总表：无约束权重方案分化",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
       "layout": {
-        "template": "results_evidence_board",
+        "template": "compute-lab-stage",
         "regions": [
           {
-            "id": "formula",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "weights",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
           }
         ]
       },
       "modules": [
         {
-          "id": "shared-structure",
-          "region": "formula",
-          "kind": "content.formula",
+          "id": "step-08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
           "must_be_visible": true,
+          "title": "三组不同权重偏好对应的 PID 方案实时对比台",
           "payload": {
-            "block_key": "shared_structure",
-            "title": "同一固定结构",
-            "text": "C_h(s)=K(Ts+1)/(αTs+1)",
-            "legacyKind": "formula-card",
-            "presentation": "single"
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "三组不同权重偏好对应的 PID 方案实时对比台",
+            "initialParams": {
+              "kp": 2.8,
+              "ki": 0.3,
+              "kd": 0.9
+            },
+            "controllerKind": "pid"
           }
         },
         {
-          "id": "weight-table",
-          "region": "weights",
-          "kind": "content.table",
+          "id": "step-08-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "实验观察任务",
           "payload": {
-            "block_key": "weight_table",
-            "columns": [
-              "权重组",
-              "w1",
-              "w2",
-              "w3",
-              "w4",
-              "偏好说明"
-            ],
-            "rows": [
-              [
-                "A",
-                "0.40",
-                "0.30",
-                "0.20",
-                "0.10",
-                "更愿意把调节时间和拖尾一起压下去"
-              ],
-              [
-                "B",
-                "0.30",
-                "0.30",
-                "0.20",
-                "0.20",
-                "更希望在速度、拖尾和动作代价之间保持平衡"
-              ],
-              [
-                "C",
-                "0.20",
-                "0.25",
-                "0.25",
-                "0.30",
-                "更愿意多保留一些控制余量"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "time-domain-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "time_domain_table",
-            "columns": [
-              "方案",
-              "控制器",
-              "调节时间 / s",
-              "ITAE",
-              "ITSE",
-              "控制能量"
-            ],
-            "rows": [
-              [
-                "起始方案",
-                "2.796(10s+1)/(4.06s+1)",
-                "36.0",
-                "63.692",
-                "16.528",
-                "125.715"
-              ],
-              [
-                "速度优先 A",
-                "2.1734(9.6303s+1)/(1.8344s+1)",
-                "13.1",
-                "27.839",
-                "11.348",
-                "143.181"
-              ],
-              [
-                "平衡权重 B",
-                "2.2249(10.0260s+1)/(1.9129s+1)",
-                "12.4",
-                "24.145",
-                "10.665",
-                "154.550"
-              ],
-              [
-                "能量优先 C",
-                "2.1490(9.7724s+1)/(1.9121s+1)",
-                "13.1",
-                "27.412",
-                "11.545",
-                "138.352"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "weight-choice",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "weight_choice",
-            "legacyKind": "single-choice-card",
-            "presentation": "single",
-            "interactionKind": "single-choice",
-            "responseKind": "choice.single"
+            "mission": "切换 1/[s(1.2s+1)] 上的保守、均衡与高速三组 PID 参数，观察调节时间压缩时控制能量 Eu (5.41→14.60→27.98) 与峰值的同步攀升。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "速度换能耗",
+                "text": "高增益高速组虽将调节时间缩至 3.12 s，控制能量却比保守组飙升逾 5 倍。"
+              },
+              {
+                "id": "pt-2",
+                "title": "A/B/C 分化",
+                "text": "主案例三组权重候选皆压进 13.2 s 且相角裕度升至 ~68°，却集体越过 7.0 峰值上限。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "shared_structure": {
-          "title": "同一固定结构",
-          "body": "C_h(s)=K(Ts+1)/(αTs+1)"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plot_state": {
+            "kp": 2.8,
+            "ki": 0.3,
+            "kd": 0.9
+          },
+          "cue": "依次体验“速度优先（高 $K_p$）”“平稳优先（高 $K_d$）”“均衡拐点”三类参数，亲身体会多目标拉扯！"
         },
-        "weight_table": {
-          "columns": [
-            "权重组",
-            "w1",
-            "w2",
-            "w3",
-            "w4",
-            "偏好说明"
-          ],
-          "rows": [
-            [
-              "A",
-              "0.40",
-              "0.30",
-              "0.20",
-              "0.10",
-              "更愿意把调节时间和拖尾一起压下去"
-            ],
-            [
-              "B",
-              "0.30",
-              "0.30",
-              "0.20",
-              "0.20",
-              "更希望在速度、拖尾和动作代价之间保持平衡"
-            ],
-            [
-              "C",
-              "0.20",
-              "0.25",
-              "0.25",
-              "0.30",
-              "更愿意多保留一些控制余量"
-            ]
-          ]
-        },
-        "time_domain_table": {
-          "columns": [
-            "方案",
-            "控制器",
-            "调节时间 / s",
-            "ITAE",
-            "ITSE",
-            "控制能量"
-          ],
-          "rows": [
-            [
-              "起始方案",
-              "2.796(10s+1)/(4.06s+1)",
-              "36.0",
-              "63.692",
-              "16.528",
-              "125.715"
-            ],
-            [
-              "速度优先 A",
-              "2.1734(9.6303s+1)/(1.8344s+1)",
-              "13.1",
-              "27.839",
-              "11.348",
-              "143.181"
-            ],
-            [
-              "平衡权重 B",
-              "2.2249(10.0260s+1)/(1.9129s+1)",
-              "12.4",
-              "24.145",
-              "10.665",
-              "154.550"
-            ],
-            [
-              "能量优先 C",
-              "2.1490(9.7724s+1)/(1.9121s+1)",
-              "13.1",
-              "27.412",
-              "11.545",
-              "138.352"
-            ]
-          ]
-        },
-        "weight_choice": {
-          "question": "若当前最担心动作代价继续抬高，更应优先保留哪一组偏好？",
-          "options": [
-            "A",
-            "B",
-            "C"
-          ]
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《三组不同权重偏好对应的 PID 方案实时对比台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
       },
-      "evidence_sequence": [
-        "同一结构说明",
-        "三组权重表",
-        "表 5",
-        "单选判断"
-      ],
+      "handout_drawer": {
+        "summary": "C_h(s)=K(Ts+1)/(αTs+1)",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-shared_structure",
+            "title": "同一固定结构",
+            "body": "C_h(s)=K(Ts+1)/(αTs+1)"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "single_choice",
-        "student_task": "判断当前更应优先保留哪一组偏好。",
+        "student_task": "依次体验“速度优先（高 $K_p$）”“平稳优先（高 $K_d$）”“均衡拐点”三类参数，亲身体会多目标拉扯！",
         "activity_cards": [
           {
             "id": "weight-preference",
-            "prompt": "若更担心动作代价继续抬高，更应优先保留哪一组偏好？",
+            "prompt": "若更担心后续舵机动作与能量代价继续抬高，在表 4-4-2 三组无约束候选中应优先参考哪一组偏好？",
             "response_kind": "choice.single",
             "options": [
-              "A",
-              "B",
-              "C"
+              {
+                "value": "A",
+                "label": "速度优先候选 A（ts=13.2s, Eu=143.2, 峰=11.41）"
+              },
+              {
+                "value": "B",
+                "label": "平衡偏好候选 B（ts=12.4s, Eu=154.6, 峰=11.66）"
+              },
+              {
+                "value": "C",
+                "label": "节能偏好候选 C（ts=13.2s, Eu=138.4, 峰=10.98）"
+              }
             ],
-            "submit_scope": "per_card",
-            "layout_span": "full"
+            "reference_answer": "C",
+            "submit_scope": "per_step",
+            "explanation": "候选 C 加大了控制能量权重 w4=0.30，得到最低 Eu=138.352 与最低峰值 10.983；但仍大于 7.0 上限，需在 4-5 加硬约束重算。"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "top_misconceptions"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "errorBucket"
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
         ],
-        "misconception_tags": [
-          "weights_as_constants",
-          "candidate_is_unique"
-        ]
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "固定三组权重、三类控制器与时域总表，不再退回单一旧候选。"
+        "page_goal": "固定三组权重、三类控制器与时域总表，不再退回单一旧候选。",
+        "allowed_scope": [
+          "主案例总表：起始方案与三组无约束权重方案如何分化"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-08"
       },
       "acceptance_checks": [
-        "C 组权重必须是 0.20/0.25/0.25/0.30。",
-        "表 5 必须包含三组控制器传函。"
-      ]
+        "step-08 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-lab",
+        "step-08-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "对比起始方案与三组不同权重组合得到的优化结果分化"
     },
     "step-09": {
-      "title": "时域与频域对比：三组候选到底换来了什么",
+      "id": "step-09",
+      "title": "时域与频域对比：三组候选的得失",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "curve_evidence_board",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "figure",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "reading",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
           }
         ]
       },
       "modules": [
         {
-          "id": "comparison-figure",
-          "region": "figure",
+          "id": "step-09-svg",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "时域与频域对比：三组候选到底换来了什么",
           "payload": {
-            "block_key": "comparison_figure",
-            "legacyKind": "image-panel",
-            "presentation": "single"
+            "diagramRef": "4-4-ship-heading-unconstrained-weight-compare"
           }
         },
         {
-          "id": "time-reading",
-          "region": "reading",
+          "id": "step-09-cards",
+          "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "时域与频域对比：三组候选到底换来了什么",
           "payload": {
-            "block_key": "time_reading",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "frequency-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "frequency_table",
-            "columns": [
-              "方案",
-              "截止频率 ω_c / rad/s",
-              "相角裕度 / deg",
-              "超调 / %",
-              "控制峰值"
-            ],
-            "rows": [
-              [
-                "起始方案",
-                "0.180",
-                "49.046",
-                "18.864",
-                "6.887"
-              ],
-              [
-                "速度优先 A",
-                "0.162",
-                "68.181",
-                "1.999",
-                "11.410"
-              ],
-              [
-                "平衡权重 B",
-                "0.169",
-                "67.624",
-                "1.990",
-                "11.661"
-              ],
-              [
-                "能量优先 C",
-                "0.161",
-                "67.980",
-                "1.996",
-                "10.983"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "comparison-task",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "comparison_task",
-            "title": "为什么这些读数不会朝同一个方向同步变化",
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "comparison_figure": {
-          "runtime_media": "/course-runtime/lessons/4-4/media/4-4-ship-heading-unconstrained-weight-compare.png",
-          "caption": "主案例：起始方案与三组无约束权重方案的时域、频域对比"
-        },
-        "time_reading": {
-          "bullets": [
-            "起始方案的主问题确实是过程偏慢。",
-            "三组无约束候选都把主过程明显压短，其中 B 的调节时间最短。",
-            "方案 C 在三组中保留了最低的控制能量。"
-          ]
-        },
-        "frequency_table": {
-          "columns": [
-            "方案",
-            "截止频率 ω_c / rad/s",
-            "相角裕度 / deg",
-            "超调 / %",
-            "控制峰值"
-          ],
-          "rows": [
-            [
-              "起始方案",
-              "0.180",
-              "49.046",
-              "18.864",
-              "6.887"
-            ],
-            [
-              "速度优先 A",
-              "0.162",
-              "68.181",
-              "1.999",
-              "11.410"
-            ],
-            [
-              "平衡权重 B",
-              "0.169",
-              "67.624",
-              "1.990",
-              "11.661"
-            ],
-            [
-              "能量优先 C",
-              "0.161",
-              "67.980",
-              "1.996",
-              "10.983"
+            "summary": "打破“高相角裕度就代表工程可行”的错觉：A/B/C 相角裕度高达 68°，舵峰却飙上 10.98~11.66。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "低 α 放大尖峰",
+                "text": "极零比 α 下探至 0.19 左右，虽补足中频相角并提速至 13 s，却成倍推高了高频增量 K/α。"
+              },
+              {
+                "id": "pt-2",
+                "title": "峰控与积分能量之别",
+                "text": "即使 E_u 仅在 138~155 区间，初始瞬时舵角峰值仍会率先击穿 ±7.0 执行器物理限制。"
+              }
             ]
-          ]
-        },
-        "comparison_task": {
-          "title": "为什么这些读数不会朝同一个方向同步变化",
-          "prompt": "请用一句话说明为什么同样是无约束优化，时域收益、频域读数和动作代价不会朝同一个方向同步变化。"
+          }
         }
-      },
-      "evidence_sequence": [
-        "综合图",
-        "时域回读",
-        "表 6",
-        "作答卡"
       ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "用一句话说明为什么不同读数不会同步变化。",
-        "activity_cards": [
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：时域与频域对比：三组候选到底换来了什么"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：把三组候选放回时域与频域证据重新阅读。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《时域与频域对比：三组候选到底换来了什么》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "时域与频域对比：三组候选到底换来了什么",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "reading-why",
-            "prompt": "为什么同样是无约束优化，时域收益、频域读数和动作代价不会同步朝一个方向变化？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "时域与频域对比：三组候选到底换来了什么"
           }
         ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "error_bucket_distribution"
-        ]
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "cardSubmitted",
-          "errorBucket"
+          "viewed",
+          "timeOnStep"
         ],
-        "misconception_tags": [
-          "single_direction_change",
-          "ignore_peak_cost"
-        ]
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把三组候选放回时域与频域证据重新阅读。"
+        "page_goal": "把三组候选放回时域与频域证据重新阅读。",
+        "allowed_scope": [
+          "时域与频域对比：三组候选到底换来了什么"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-09"
       },
       "acceptance_checks": [
-        "必须出现综合图和表 6。",
-        "本页不得回退为单个候选说明。"
-      ]
+        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-svg",
+        "step-09-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "检验三组优化候选在响应速度、舵角幅值与裕度上的交换"
     },
     "step-10": {
-      "title": "Pareto front：为什么会出现一族同样值得保留的设计",
+      "id": "step-10",
+      "title": "Pareto 前沿：为何留下一族解",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
       "layout": {
-        "template": "curve_evidence_board",
+        "template": "compute-lab-stage",
         "regions": [
           {
-            "id": "definition",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "figure",
-            "width": "half",
-            "order": 2
-          },
-          {
-            "id": "reading",
-            "width": "half",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
           }
         ]
       },
       "modules": [
         {
-          "id": "pareto-definition",
-          "region": "definition",
-          "kind": "content.formula",
+          "id": "step-10-lab",
+          "region": "stage",
+          "kind": "compute.panel",
           "must_be_visible": true,
+          "title": "Pareto 权衡直觉：超调上限 vs 调节时间极限探索",
           "payload": {
-            "block_key": "pareto_definition",
-            "title": "二目标设计对",
-            "text": "(ITAE(θ), E_u(θ))",
-            "legacyKind": "formula-card",
-            "presentation": "single"
+            "capabilityRef": "control-stage-lab",
+            "scene": "feasible_region_challenge",
+            "title": "Pareto 权衡直觉：超调上限 vs 调节时间极限探索",
+            "initialParams": {
+              "zeta": 0.65,
+              "wn": 3.5
+            }
           }
         },
         {
-          "id": "pareto-figure",
-          "region": "figure",
-          "kind": "content.figure",
+          "id": "step-10-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "实验观察任务",
           "payload": {
-            "block_key": "pareto_figure",
-            "legacyKind": "native-figure",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "pareto-reading",
-          "region": "reading",
-          "kind": "analytics.summary",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "pareto_reading",
-            "title": "当前候选点统计",
-            "legacyKind": "stat-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "pareto-task",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "pareto_definition",
-            "title": "二目标设计对",
-            "text": "(ITAE(θ), E_u(θ))",
-            "legacyKind": "single-choice-card",
-            "presentation": "single",
-            "interactionKind": "single-choice",
-            "responseKind": "choice.single"
+            "mission": "在二阶可行域实验台对比极点位置边界与性能可行域：记住客船 (ITAE, Eu) 前沿体现的是不可兼得的双目标交换，而非随意同时变好。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "极点几何 vs 权衡前沿",
+                "text": "双参数自由二阶系统可同向推高 ζ 与 ωn；现实受限航向优化却必须在 ITAE 与 Eu 间折中。"
+              },
+              {
+                "id": "pt-2",
+                "title": "加权扫描范围",
+                "text": "线性加权扫描 λ∈[0,1] 捕获非支配前沿凸包支撑点 P1、P2、P3。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "pareto_definition": {
-          "title": "二目标设计对",
-          "body": "(ITAE(θ), E_u(θ))",
-          "note": "任何一个目标再改善一点，就一定会让另一个目标变差，这组非支配候选才会构成 Pareto front。"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plot_state": {
+            "zeta": 0.65,
+            "wn": 3.5
+          },
+          "cue": "拖动极点沿可行域边界滑动，观察压低超调与缩短调节时间之间不可回避的 Pareto 权衡！"
         },
-        "pareto_figure": {
-          "source": "native_pareto_front_figure",
-          "caption": "主案例的 Pareto front"
-        },
-        "pareto_reading": {
-          "title": "当前候选点统计",
-          "fields": [
-            "ITAE",
-            "E_u",
-            "调节时间 / s",
-            "控制峰值",
-            "K",
-            "T",
-            "αT"
-          ],
-          "note": "拖动曲线上的候选点后，右侧面板必须同步显示同一数据点的统计。",
-          "bullets": [
-            "越往左走，控制能量更小，但 ITAE 会明显变差。",
-            "越往上走，拖尾改善有限，但动作代价更容易被压低。",
-            "Pareto front 保留的是一组非支配候选，而不是一个绝对最优点。"
-          ]
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《Pareto 权衡直觉：超调上限 vs 调节时间极限探索》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
       },
-      "evidence_sequence": [
-        "二目标定义",
-        "前沿原生图",
-        "当前点统计面板",
-        "单选判断"
-      ],
+      "handout_drawer": {
+        "summary": "(ITAE(θ), E_u(θ))",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-pareto_definition",
+            "title": "二目标设计对",
+            "body": "(ITAE(θ), E_u(θ))"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "single_choice",
-        "student_task": "判断 Pareto front 为什么不是再选一个绝对最优。",
+        "student_task": "拖动极点沿可行域边界滑动，观察压低超调与缩短调节时间之间不可回避的 Pareto 权衡！",
         "activity_cards": [
           {
             "id": "pareto-meaning",
             "prompt": "为什么 Pareto front 不是再选一个绝对最优？",
             "response_kind": "choice.single",
             "options": [
-              "因为它保留的是一组非支配候选",
-              "因为图还没画完",
-              "因为权重没有填完"
+              {
+                "value": "A",
+                "label": "因为它保留的是一组非支配候选"
+              },
+              {
+                "value": "B",
+                "label": "因为图还没画完"
+              },
+              {
+                "value": "C",
+                "label": "因为权重没有填完"
+              }
             ],
-            "submit_scope": "per_card",
-            "layout_span": "full"
+            "reference_answer": "A",
+            "submit_scope": "per_step"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "top_misconceptions"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "errorBucket"
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
         ],
-        "misconception_tags": [
-          "pareto_equals_single_best",
-          "front_as_weight_table"
-        ]
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "固定 Pareto front 的可视化意义，而不是退回最小例题。"
+        "page_goal": "固定 Pareto front 的可视化意义，而不是退回最小例题。",
+        "allowed_scope": [
+          "Pareto front：为什么会出现一族同样值得保留的设计"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-10"
       },
       "acceptance_checks": [
-        "公式和解释必须通栏放在顶部。",
-        "左侧必须使用原生 Pareto 曲线。",
-        "拖点与右侧统计必须读取同一组前沿数据。",
-        "解释必须写出“一组非支配候选”。"
-      ]
+        "step-10 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-lab",
+        "step-10-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "理解多目标冲突下不存在单一全能解，而是非支配前沿族"
     },
     "step-11": {
-      "title": "三个典型前沿点：它们为什么在 Pareto 意义下同样好",
+      "id": "step-11",
+      "title": "三个典型前沿点：Pareto 同样优",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "comparison_decision_board",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "formula",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "meaning",
-            "width": "full",
-            "order": 4
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 5
           }
         ]
       },
       "modules": [
         {
-          "id": "shared-structure",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "shared_structure",
-            "title": "同一固定结构",
-            "text": "C_h(s)=K(Ts+1)/(αTs+1)",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "pareto-point-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "pareto_point_table",
-            "columns": [
-              "前沿点",
-              "K",
-              "T",
-              "αT",
-              "ITAE",
-              "E_u",
-              "调节时间 / s",
-              "控制峰值"
-            ],
-            "rows": [
-              [
-                "快速端 P1",
-                "2.4277",
-                "10.0534",
-                "1.5889",
-                "19.117",
-                "218.322",
-                "11.6",
-                "15.361"
-              ],
-              [
-                "中间点 P2",
-                "1.5784",
-                "10.3392",
-                "2.7273",
-                "44.542",
-                "61.513",
-                "18.0",
-                "5.983"
-              ],
-              [
-                "节能端 P3",
-                "1.0099",
-                "11.0334",
-                "4.8821",
-                "106.750",
-                "19.194",
-                "28.2",
-                "2.282"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "pareto-response-figure",
-          "region": "figure",
+          "id": "step-11-svg",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "三个典型前沿点：Pareto 同样优",
           "payload": {
-            "block_key": "pareto_response_figure",
-            "legacyKind": "image-panel",
-            "presentation": "single"
+            "diagramRef": "4-4-pareto-response-compare"
           }
         },
         {
-          "id": "pareto-response-reading",
-          "region": "meaning",
+          "id": "step-11-cards",
+          "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "三个典型前沿点：Pareto 同样优",
           "payload": {
-            "block_key": "pareto_response_reading",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "engineering-meaning",
-          "region": "meaning",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "engineering_meaning",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "pareto-point-task",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "shared_structure",
-            "title": "同一固定结构",
-            "text": "C_h(s)=K(Ts+1)/(αTs+1)",
-            "legacyKind": "single-choice-card",
-            "presentation": "single",
-            "interactionKind": "single-choice",
-            "responseKind": "choice.single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "shared_structure": {
-          "title": "同一固定结构",
-          "body": "C_h(s)=K(Ts+1)/(αTs+1)"
-        },
-        "pareto_point_table": {
-          "columns": [
-            "前沿点",
-            "K",
-            "T",
-            "αT",
-            "ITAE",
-            "E_u",
-            "调节时间 / s",
-            "控制峰值"
-          ],
-          "rows": [
-            [
-              "快速端 P1",
-              "2.4277",
-              "10.0534",
-              "1.5889",
-              "19.117",
-              "218.322",
-              "11.6",
-              "15.361"
-            ],
-            [
-              "中间点 P2",
-              "1.5784",
-              "10.3392",
-              "2.7273",
-              "44.542",
-              "61.513",
-              "18.0",
-              "5.983"
-            ],
-            [
-              "节能端 P3",
-              "1.0099",
-              "11.0334",
-              "4.8821",
-              "106.750",
-              "19.194",
-              "28.2",
-              "2.282"
+            "summary": "对照非支配前沿三典型代表点 P1/P2/P3：按正文 0.1 s 网格核定（与 220 点图取样 11.7/18.3/28.5 s 偏差 <= 0.3 s），工程峰值门限 |u|max<=7.0 下呈现鲜明分流。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "快速端 P1 (λ=0.90)",
+                "text": "ITAE=19.12、ts=11.6 s 领先，但控制峰飙至 15.36（双双越过 7.0 与 15 线）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "平衡代表点 P2 (λ=0.50)",
+                "text": "ITAE=44.58、ts=18.0 s、峰控仅 5.98 < 7.0，成为兼具速度与安全边界的甜点。"
+              },
+              {
+                "id": "pt-3",
+                "title": "节能端 P3 (λ=0.10)",
+                "text": "控制能量 Eu=19.19 降为 P1 零头、峰控仅 2.28，代价是调节时间延至 28.2 s。"
+              }
             ]
-          ]
-        },
-        "pareto_response_figure": {
-          "runtime_media": "/course-runtime/lessons/4-4/media/4-4-pareto-response-compare.png",
-          "caption": "Pareto 前沿上的典型候选：时域与频域对比",
-          "conclusion": "图上保留下来的三点都没有把另外两点彻底压倒，因此必须回到收益与代价交换来读。"
-        },
-        "pareto_response_reading": {
-          "bullets": [
-            "从 P3 走向 P1，可以显著压低 ITAE，但必须接受更高控制能量。",
-            "从 P1 回到 P3，可以大幅节省动作代价，但必须接受更长拖尾。",
-            "P2 夹在中间，没有把另一边彻底碾压掉。"
-          ]
-        },
-        "engineering_meaning": {
-          "bullets": [
-            "这条前沿先筛掉同时输给别人的候选。",
-            "它把偏好从口头争论变成可视化对象。",
-            "后续工程复核是在这组可解释候选上继续做筛选。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "同一结构说明",
-        "表 7",
-        "响应图",
-        "图后解释",
-        "工程意义卡",
-        "单选判断"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "判断为什么三个典型点在 Pareto 意义下同样好。",
-        "activity_cards": [
-          {
-            "id": "pareto-point-why",
-            "prompt": "为什么 P1、P2、P3 能在 Pareto 意义下“同样好”？",
-            "response_kind": "choice.single",
-            "options": [
-              "因为它们彼此之间都存在收益与代价交换",
-              "因为三个点的数值完全一样",
-              "因为只要在前沿上就自动可交付"
-            ],
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "top_misconceptions"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "errorBucket"
-        ],
-        "misconception_tags": [
-          "front_equals_delivery",
-          "same_good_equals_same_value"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "用参数表、响应图和工程意义卡固定典型前沿点的判断价值。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "表 7 必须先于图片出现。",
-        "图片必须在表格下通栏显示。",
-        "不得退化成单个选择题例子。"
-      ]
-    },
-    "step-12": {
-      "title": "横摇边界案例：目标语言一变，数值响应也必须跟着变",
-      "layout": {
-        "template": "boundary_case_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "roll-object-card",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "roll_object_card",
-            "title": "横摇对象与固定结构",
-            "text": "P_r(s)=1/(2.052s^2+0.3929s+1),  C_r(s)=k(2.052s^2+0.3929s+1)/s,  0.5≤k≤3.5",
-            "legacyKind": "formula-card",
-            "presentation": "single"
           }
         },
         {
-          "id": "roll-objective-card",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "roll_objective_card",
-            "title": "横摇自由目标",
-            "text": "J_r(k)=0.60·RMS(φ)/RMS(φ)_0+0.25·max_ω|T_d(jω)|/max_ω|T_d(jω)|_0+0.15·RMS(u)/RMS(u)_0",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "roll-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "roll_table",
-            "columns": [
-              "方案",
-              "k",
-              "RMS(φ)",
-              "横摇峰值",
-              "谐振峰值",
-              "谐振峰值 / dB",
-              "RMS(u)"
-            ],
-            "rows": [
-              [
-                "起始方案",
-                "1.0",
-                "1.172",
-                "1.838",
-                "1.839",
-                "5.294",
-                "0.352"
-              ],
-              [
-                "无约束优化结果",
-                "3.5",
-                "0.521",
-                "0.817",
-                "0.818",
-                "-1.750",
-                "0.548"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "roll-figure",
-          "region": "figure",
+          "id": "step-11-front-ref",
+          "region": "stage",
           "kind": "content.figure",
-          "must_be_visible": true,
+          "must_be_visible": false,
+          "title": "双目标近似非支配前沿决策图",
           "payload": {
-            "block_key": "roll_figure",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "roll-reading",
-          "region": "figure",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "roll_reading",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "roll-workspace",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "roll_object_card",
-            "title": "横摇对象与固定结构",
-            "text": "P_r(s)=1/(2.052s^2+0.3929s+1),  C_r(s)=k(2.052s^2+0.3929s+1)/s,  0.5≤k≤3.5",
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
+            "diagramRef": "4-4-pareto-front"
           }
         }
       ],
-      "content_blocks": {
-        "roll_object_card": {
-          "title": "横摇对象与固定结构",
-          "body": "P_r(s)=1/(2.052s^2+0.3929s+1),  C_r(s)=k(2.052s^2+0.3929s+1)/s,  0.5≤k≤3.5"
-        },
-        "roll_objective_card": {
-          "title": "横摇自由目标",
-          "body": "J_r(k)=0.60·RMS(φ)/RMS(φ)_0+0.25·max_ω|T_d(jω)|/max_ω|T_d(jω)|_0+0.15·RMS(u)/RMS(u)_0"
-        },
-        "roll_table": {
-          "columns": [
-            "方案",
-            "k",
-            "RMS(φ)",
-            "横摇峰值",
-            "谐振峰值",
-            "谐振峰值 / dB",
-            "RMS(u)"
-          ],
-          "rows": [
-            [
-              "起始方案",
-              "1.0",
-              "1.172",
-              "1.838",
-              "1.839",
-              "5.294",
-              "0.352"
-            ],
-            [
-              "无约束优化结果",
-              "3.5",
-              "0.521",
-              "0.817",
-              "0.818",
-              "-1.750",
-              "0.548"
-            ]
-          ]
-        },
-        "roll_figure": {
-          "runtime_media": "/course-runtime/lessons/4-4/media/4-4-roll-optimization-compare.png",
-          "caption": "横摇边界案例：扰动通道、横摇响应与减摇鳍动作对比"
-        },
-        "roll_reading": {
-          "bullets": [
-            "目标语言改写后，搜索开始主动压低横摇整体强度和谐振峰。",
-            "收益没有白拿，RMS(u) 的上升说明动作代价被重新分配。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "对象与结构",
-        "横摇自由目标",
-        "表 8",
-        "验证图",
-        "两条回读结论",
-        "三卡提交"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "task_card_workspace",
-        "student_task": "分别提交三张最小判断卡。",
-        "activity_cards": [
-          {
-            "id": "language-shift-card",
-            "prompt": "请写出横摇案例中，为什么原航向保持目标函数不能直接照搬。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          },
-          {
-            "id": "numeric-validation-card",
-            "prompt": "请写出哪两项数值变化最能说明目标语言改了，搜索方向也改了。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          },
-          {
-            "id": "tradeoff-card",
-            "prompt": "请用一句话说明横摇案例里收益与代价是怎样重新分配的。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "field_completion_rate",
-          "error_bucket_distribution"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "fieldCompletion",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "reuse_tracking_language",
-          "ignore_numeric_validation"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把横摇边界案例从目标语言改写推进到数值响应验证。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "必须同时出现横摇自由目标、表 8、验证图和两条回读结论。",
-        "三张卡独立提交。"
-      ]
-    },
-    "step-13": {
-      "title": "后测：判断链是否已经形成",
-      "layout": {
-        "template": "quiz_group_board",
-        "regions": [
-          {
-            "id": "header",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "closing",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
+      "content_blocks": {},
+      "beats": [
         {
-          "id": "posttest-title",
-          "region": "header",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "posttest_title",
-            "title": "阶段判断后测",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
+          "id": "b1",
+          "label": "对照三代表点曲线",
+          "cue": "结合左侧时域阶跃与舵角轨迹，直观读取 P1、P2、P3 的速度-能耗交换价格。"
         },
         {
-          "id": "post-quiz",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "posttest_note",
-            "legacyKind": "quiz-group",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        },
-        {
-          "id": "posttest-note",
-          "region": "closing",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "posttest_note",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
+          "id": "b2",
+          "label": "理解准入与非支配",
+          "cue": "明确“Pareto 最优”不等于“满足执行器上限”，P1 因 15.36 峰值仍须淘汰。"
         }
       ],
-      "content_blocks": {
-        "posttest_title": {
-          "title": "阶段判断后测",
-          "text": "这一页只检查判断链，不负责总结和移交。"
-        },
-        "posttest_note": {
-          "text": "答题时必须同时回接本课中的证据页，而不是只重复名词定义。"
-        }
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "通过 P1/P2/P3 同台曲线讲清 Pareto 互不支配与后续工程峰值筛选的关系。"
+        ]
       },
-      "evidence_sequence": [
-        "后测标题卡",
-        "三题后测"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成三题后测。",
-        "activity_cards": [
+      "handout_drawer": {
+        "summary": "C_h(s)=K(Ts+1)/(αTs+1)",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "post-quiz-1",
-            "prompt": "为什么本课保留下来的只能叫“候选族”，而不是最终可用解？",
-            "response_kind": "choice.single",
-            "options": [
-              "因为还没有经过 4-5 的工程复核",
-              "因为参数还没有写成向量",
-              "因为调节时间没有下降"
-            ],
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          },
-          {
-            "id": "post-quiz-2",
-            "prompt": "为什么 Pareto front 不是再选一个绝对最优？",
-            "response_kind": "choice.single",
-            "options": [
-              "因为它保留的是一组非支配候选",
-              "因为图还没画完",
-              "因为权重没有归一化"
-            ],
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          },
-          {
-            "id": "post-quiz-3",
-            "prompt": "为什么横摇案例不能继续沿用航向保持中的目标语言？",
-            "response_kind": "choice.single",
-            "options": [
-              "因为任务通道变了，收益项和代价项必须跟着改写",
-              "因为横摇对象没有积分环节",
-              "因为参数范围必须改成负数"
-            ],
-            "submit_scope": "per_card",
-            "layout_span": "full"
+            "id": "h-shared_structure",
+            "title": "同一固定结构",
+            "body": "C_h(s)=K(Ts+1)/(αTs+1)"
           }
         ]
       },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "top_misconceptions",
-          "completion_rate"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "candidate_equals_delivery",
-          "pareto_equals_single_best"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "用后测固定本课核心判断链。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "后测必须独立成页。",
-        "三题后测都必须是选择题。",
-        "三题题干必须完整可见。"
-      ]
-    },
-    "step-14": {
-      "title": "总结与移交：把候选族交给 4-5 做工程复核",
-      "layout": {
-        "template": "summary_handoff_board",
-        "regions": [
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "next",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "takeaways",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "takeaways",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "next-step",
-          "region": "next",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "next_step",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "takeaways": {
-          "bullets": [
-            "多目标拉扯先由首轮证据暴露。",
-            "参数化入口与归一化基准都来自已有证据。",
-            "数值优化把偏好表达变成可重复的迭代链。",
-            "三组无约束候选把收益与代价的分化显性呈现出来。",
-            "Pareto front 把真正值得讨论的一族候选显性呈现出来。",
-            "边界案例说明任务语言一变，目标函数和数值响应都必须跟着变。"
-          ]
-        },
-        "next_step": {
-          "text": "4-5 将接手这组无约束候选，对输出侧工程边界做系统复核，再决定哪些候选还能继续保留。"
-        }
-      },
-      "evidence_sequence": [
-        "六条带走结论",
-        "4-5 去向"
-      ],
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
+        "mode": "visual_explain",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "完成总结与移交，不在本页提前展开罚函数细节。"
+        "page_goal": "用参数表、响应图和工程意义卡固定典型前沿点的判断价值。",
+        "allowed_scope": [
+          "三个典型前沿点：它们为什么在 Pareto 意义下同样好"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-svg",
+        "step-11-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "解析前沿上快速型、均衡型与稳健型三点的工程取舍"
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "横摇边界案例：目标一变响应必变",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "横摇边界案例：目标语言一变，数值响应也必须跟着变",
+          "payload": {
+            "diagramRef": "4-4-roll-optimization-compare"
+          }
+        },
+        {
+          "id": "step-12-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "横摇边界案例：目标语言一变，数值响应也必须跟着变",
+          "payload": {
+            "summary": "持续正弦波浪激励下须抛弃阶跃 ts/ITAE，改用输出 RMS(φ)、谐振峰与控制 RMS(u) 构成新三元组。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "理想对消缩比",
+                "text": "当 $sC_r=kP_r^{-1}$ 时，幅频与横摇均按 $1/(1+k)$ 衰减，k=1.0→3.5 使谐振压低 7.04 dB。"
+              },
+              {
+                "id": "pt-2",
+                "title": "箱上界越线警报",
+                "text": "因自由目标 $J_r(k)=\\frac{1.70+0.30k}{1+k}$ 单调递减推向 $k^*=3.5$，控制峰 $k/(1+k)=0.778$ 越出 $\\pm 0.75$ 参考线。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "step-12-struct-ref",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": false,
+          "title": "船舶横摇减摇鳍闭环反馈方框图",
+          "payload": {
+            "diagramRef": "4-4-roll-fin-compensation-structure"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：Pr(s)=1/(2.052s^2+0.3929s+1)，Cr(s)=k(2.052s^2+0.3929s+1)/s。"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：Jr(k)=0.60·RMS(φ)/RMS0 + 0.25·max|Td|/max|Td|0 + 0.15·RMS(u)/RMS0。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《横摇边界案例：目标语言一变，数值响应也必须跟着变》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "P_r(s)=1/(2.052s^2+0.3929s+1), C_r(s)=k(2.052s^2+0.3929s+1)/s, 0.5≤k≤3.5",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-roll_object_card",
+            "title": "横摇对象与固定结构",
+            "body": "P_r(s)=1/(2.052s^2+0.3929s+1),  C_r(s)=k(2.052s^2+0.3929s+1)/s,  0.5≤k≤3.5"
+          },
+          {
+            "id": "h-roll_objective_card",
+            "title": "横摇自由目标",
+            "body": "J_r(k)=0.60·RMS(φ)/RMS(φ)_0+0.25·max_ω|T_d(jω)|/max_ω|T_d(jω)|_0+0.15·RMS(u)/RMS(u)_0"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把横摇边界案例从目标语言改写推进到数值响应验证。",
+        "allowed_scope": [
+          "横摇边界案例：目标语言一变，数值响应也必须跟着变"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-svg",
+        "step-12-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "切换为减摇目标语言后，观察最优控制器响应如何重塑"
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "后测：判断链是否已经形成",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《后测：判断链是否已经形成》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-13-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：判断链是否已经形成",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：判断链是否已经形成》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "后测：判断链是否已经形成",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "后测：判断链是否已经形成"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《后测：判断链是否已经形成》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "post-quiz-1",
+            "prompt": "为什么本课保留下来的只能叫“候选族”，而不是最终可用解？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "因为还没有经过 4-5 的工程复核"
+              },
+              {
+                "value": "B",
+                "label": "因为参数还没有写成向量"
+              },
+              {
+                "value": "C",
+                "label": "因为调节时间没有下降"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "post-quiz-2",
+            "prompt": "为什么 Pareto front 不是再选一个绝对最优？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "因为它保留的是一组非支配候选"
+              },
+              {
+                "value": "B",
+                "label": "因为图还没画完"
+              },
+              {
+                "value": "C",
+                "label": "因为权重没有归一化"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "post-quiz-3",
+            "prompt": "为什么横摇案例不能继续沿用航向保持中的目标语言？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "因为任务通道变了，收益项和代价项必须跟着改写"
+              },
+              {
+                "value": "B",
+                "label": "因为横摇对象没有积分环节"
+              },
+              {
+                "value": "C",
+                "label": "因为参数范围必须改成负数"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用后测固定本课核心判断链。",
+        "allowed_scope": [
+          "后测：判断链是否已经形成"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-scenario",
+        "step-13-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "总结与移交：候选族进 4-5 复核",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "全课原生矢量知识总览",
+          "payload": {
+            "diagramRef": "4-4-interactive-overview"
+          }
+        },
+        {
+          "id": "step-14-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 4-5《约束下的优化设计实践》：正式把超调 ≤20%、控制峰值 ≤7.0 与相角裕度 ≥45° 写成不等式硬约束与二次外罚函数！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "无量纲尺度对齐",
+                "text": "基于期望与基线构造归一化比值 Φi，使时间、误差积分与控制能量可同台加权。"
+              },
+              {
+                "id": "pt-2",
+                "title": "前沿揭示交换代价",
+                "text": "近似 Pareto 前沿给出 P1/P2/P3 候选族，表明没有单一点可压倒其余非支配点。"
+              },
+              {
+                "id": "pt-3",
+                "title": "跨任务改写指标",
+                "text": "从阶跃航向切至正弦海浪横摇抗扰时，目标语言必须切换为稳态 RMS 与谐振峰值。"
+              },
+              {
+                "id": "pt-4",
+                "title": "偏好优不等于可用",
+                "text": "航向 A/B/C 与横摇 k*=3.5 均露出峰值越界问题，须交由 4-5 显式硬约束裁决。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 4-5《约束下的优化设计实践》：把硬约束正式写进优化问题，剔除“账面很美但违约失格”的假优解！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "总结与移交：把候选族交给 4-5 做工程复核",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "总结与移交：把候选族交给 4-5 做工程复核"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "完成总结与移交，不在本页提前展开罚函数细节。",
+        "allowed_scope": [
+          "总结与移交：把候选族交给 4-5 做工程复核"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-14"
       },
       "acceptance_checks": [
-        "总结与移交必须独立成页。",
-        "去向卡只负责移交 4-5，不提前展开罚函数细节。"
-      ]
+        "step-14 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-infograph",
+        "step-14-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "收束多目标参数优化主线，移交非支配候选进入工程复核"
     }
   }
 }

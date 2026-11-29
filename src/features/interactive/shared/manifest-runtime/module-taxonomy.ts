@@ -359,6 +359,10 @@ export const INTERACTIVE_MODULE_COMPUTE_CAPABILITY_DEFINITIONS: Record<string, I
     capabilityRef: 'training-workbench',
     description: 'Shared training and policy-learning workbench.',
   },
+  'control-stage-lab': {
+    capabilityRef: 'control-stage-lab',
+    description: 'Shared Rust/WASM-backed Classroom 2.0 interactive control stage canvas (1st/2nd-order step, s-plane direct drag, 3-domain linkage, and feasible-region challenge).',
+  },
 };
 
 export function isControlWorkbenchComputeCapabilityRef(

@@ -3,109 +3,109 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { COURSE_AI_CONTEXT_REGISTRY, getStepQuickQuestions } from '@/lib/course-ai-contexts';
-import { UNIT_2_3_LESSON_STEPS, UNIT_2_3_PAGE_CONTRACTS, getUNIT_2_3MediaSrc } from '@/lib/unit-2-3-course';
+import { isClassroom2MigratedRoute } from '@/features/interactive/classroom-runtime/course-catalog';
+import { COURSE_AI_CONTEXT_REGISTRY } from '@/lib/course-ai-contexts';
+import { getLiveDiagramSpec } from '@/lib/interactive-handout/diagrams';
+import { parseInteractiveHandoutMarkdown } from '@/lib/interactive-handout/parser';
+import {
+  isRegisteredClassroomStageLayout,
+  normalizeInteractiveRuntimeManifest,
+  stripTeacherOnlyManifestFields,
+} from '@/lib/interactive-lesson-manifest';
 
 const repoRoot = process.cwd();
+const manifestPath = join(repoRoot, 'course-content/runtime/lessons/2-3/interactive-manifest.json');
+const contractPath = join(repoRoot, 'course-content/authoring/lessons/2-3/design/2-3-interactive-contract.yaml');
+const handoutPath = join(repoRoot, 'course-content/authoring/lessons/2-3/design/2-3-handout.md');
 
-describe('unit 2-3 interactive course', () => {
-  it('registers the 2-3 AI context registry entry', () => {
-    const registry = COURSE_AI_CONTEXT_REGISTRY['unit-2-3-frequency-response-bode-intro-v1'];
+describe('unit 2-3 frequency response & Bode intro course (Classroom 2.0)', () => {
+  it('uses Classroom 2.0 Manifest v2 with 17 steps, live diagrams, real quiz options, and byte-identical contract', () => {
+    expect(isClassroom2MigratedRoute('unit-2-3-frequency-response-bode-intro')).toBe(true);
+    expect(COURSE_AI_CONTEXT_REGISTRY['unit-2-3-frequency-response-bode-intro-v1']).toBeDefined();
 
-    expect(registry).toBeDefined();
-    expect(registry.courseMeta.courseTitle).toContain('频率响应基础');
-  });
+    const manifestRaw = readFileSync(manifestPath, 'utf8');
+    const contractRaw = readFileSync(contractPath, 'utf8');
+    expect(manifestRaw).toBe(contractRaw);
 
-  it('defines the full 17-step lesson flow', () => {
-    expect(UNIT_2_3_LESSON_STEPS).toHaveLength(17);
-    expect(UNIT_2_3_LESSON_STEPS[0]?.id).toBe('step-01');
-    expect(UNIT_2_3_LESSON_STEPS[16]?.id).toBe('step-17');
-  });
+    const manifest = normalizeInteractiveRuntimeManifest(JSON.parse(manifestRaw));
+    expect(manifest).not.toBeNull();
+    expect(manifest!.contractVersion).toBe(2);
+    expect(manifest!.steps).toHaveLength(17);
+    expect(manifest!.steps[0]?.mediaBridge?.introVideoFilename).toBe('2-3-intro-video.mp4');
 
-  it('exposes AI quick questions for the AI compare step', () => {
-    const quickQuestions = getStepQuickQuestions('unit-2-3-frequency-response-bode-intro-v1', 'step-15');
-
-    expect(quickQuestions).toHaveLength(2);
-    expect(quickQuestions[0]?.question).toContain('AI');
-  });
-
-  it('maps runtime media using the real 2-3 prefixed asset names', () => {
-    expect(getUNIT_2_3MediaSrc('step-02')).toContain('2-3-fr-01-command-vs-disturbance.svg');
-    expect(getUNIT_2_3MediaSrc('step-13')).toContain('2-3-fr-06-bode-skeleton-workflow.svg');
-    expect(getUNIT_2_3MediaSrc('step-17')).toContain('2-3-info.png');
-  });
-
-  it('keeps the local page contracts aligned with the authoring interactive contract for representative steps', () => {
-    const contract = JSON.parse(
-      readFileSync(
-        join(repoRoot, 'course-content/authoring/lessons/2-3/design/2-3-interactive-contract.yaml'),
-        'utf8',
-      ),
-    ) as {
-      steps: Record<string, {
-        title: string;
-        layout: { template: string; regions: Array<{ id: string; width: string; order: number }> };
-        interaction_spec: { interaction_kind: string };
-        teacher_insight_spec: { widgets: string[] };
-        telemetry_spec: { summary_fields: string[]; misconception_tags?: string[] };
-        preview_contract: { demo_path: string };
-      }>;
-    };
-
-    const interactiveSteps = new Map(UNIT_2_3_LESSON_STEPS.map((step) => [step.id, step]));
-    const expectedStepIds = ['step-06', 'step-09', 'step-12', 'step-13', 'step-15', 'step-16'] as const;
-
-    for (const stepId of expectedStepIds) {
-      const authoringStep = contract.steps[stepId];
-      const localStep = interactiveSteps.get(stepId);
-      const localPageContract = UNIT_2_3_PAGE_CONTRACTS[stepId];
-
-      expect(localStep?.title).toBe(authoringStep.title);
-      expect(localStep?.pageType).toBe(authoringStep.interaction_spec.interaction_kind);
-      expect(localPageContract?.layout.template).toBe(authoringStep.layout.template);
-      expect(localPageContract?.layout.regions).toEqual(authoringStep.layout.regions);
-      expect(localPageContract?.interactionKind).toBe(authoringStep.interaction_spec.interaction_kind);
-      expect(localPageContract?.teacherInsightWidgets).toEqual(authoringStep.teacher_insight_spec.widgets);
-      expect(localPageContract?.telemetrySummaryFields).toEqual(authoringStep.telemetry_spec.summary_fields);
-      expect(localPageContract?.misconceptionTags ?? []).toEqual(authoringStep.telemetry_spec.misconception_tags ?? []);
-      expect(localPageContract?.previewDemoPath).toBe(authoringStep.preview_contract.demo_path);
+    for (const step of manifest!.steps) {
+      expect(isRegisteredClassroomStageLayout(step.stageLayout), step.id).toBe(true);
+      expect(step.beats?.length ?? 0, step.id).toBeGreaterThanOrEqual(2);
+      expect(step.speakerNotes?.talkingPoints.length ?? 0, step.id).toBeGreaterThan(0);
+      for (const mod of step.modules) {
+        const ref = mod.payload?.diagramRef;
+        if (typeof ref === 'string') {
+          expect(getLiveDiagramSpec(ref), `${step.id}:${ref}`).not.toBeNull();
+        }
+      }
+      for (const card of step.interactionSpec.activityCards) {
+        const labels = card.options?.map((o) => o.label) ?? [];
+        expect(labels).not.toEqual(['A', 'B']);
+        expect(labels).not.toEqual(['A', 'B', 'C']);
+        expect(labels).not.toContain('First');
+        expect(labels).not.toContain('Second');
+        expect(labels.length, `${step.id}:${card.id}`).toBeGreaterThanOrEqual(2);
+        for (const label of labels) {
+          expect(label.trim().length, `${step.id}:${card.id}`).toBeGreaterThan(2);
+        }
+      }
     }
+
+    const studentProjection = stripTeacherOnlyManifestFields(manifest!);
+    expect(studentProjection.steps.every((s) => s.speakerNotes === undefined)).toBe(true);
+    const studentJson = JSON.stringify(studentProjection);
+    expect(studentJson).not.toMatch(/\.(?:png|svg|jpg|webp)/i);
+    expect(studentJson).not.toMatch(/模块\s*[0-9一二三四五]/);
+    expect(studentJson).not.toMatch(/\b(Rust|WASM|RK4)\b/i);
+    expect(studentJson).not.toContain('Nyquist 判据');
+
+    // Align step-12 & step-15 Bode labs with handout labs
+    const step12Lab = manifest!.steps.find((s) => s.id === 'step-12')?.modules.find((m) => m.id === 'step-12-lab');
+    expect(step12Lab?.payload).toMatchObject({
+      scene: 'bode_nyquist_lab',
+      initialParams: { gain: 1.0, T: 1.0 },
+      config: { gainRange: [0.5, 5.0, 0.5], settlingBandRatio: 0.05, timeHorizonSec: 14 },
+    });
+
+    const step12 = manifest!.steps.find((s) => s.id === 'step-12');
+    expect(step12?.interactionSpec.activityCards).toHaveLength(0);
+
+    const step15 = manifest!.steps.find((s) => s.id === 'step-15');
+    expect(step15?.interactionSpec.studentTask).not.toContain('-40');
+    expect(step15?.interactionSpec.studentTask).not.toContain('-60');
+    const step15Lab = step15?.modules.find((m) => m.id === 'step-15-lab');
+    expect(step15Lab?.payload).toMatchObject({
+      scene: 'bode_nyquist_lab',
+      initialParams: { gain: 1.0 },
+      config: {
+        plantNumerator: [1],
+        plantDenominator: [1, 1],
+        gainRange: [0.5, 4.0, 0.5],
+        settlingBandRatio: 0.05,
+        timeHorizonSec: 8,
+      },
+    });
   });
 
-  it('promotes the contract-defined interaction page types instead of reusing 2-2 fallbacks', () => {
-    const pageTypes = new Map(UNIT_2_3_LESSON_STEPS.map((step) => [step.id, step.pageType]));
+  it('keeps 2-3 authoring handout free of static images and validates overview anchors', () => {
+    const markdown = readFileSync(handoutPath, 'utf8');
+    expect(markdown).not.toMatch(/!\[[^\]]*\]\([^)]+\)/);
+    expect(markdown).not.toMatch(/模块\s*[0-9一二三四五]/);
+    expect(markdown).not.toMatch(/\b(Rust|WASM|RK4)\b/i);
 
-    expect(pageTypes.get('step-06')).toBe('parameter_slider');
-    expect(pageTypes.get('step-07')).toBe('reason_check');
-    expect(pageTypes.get('step-08')).toBe('tab_switch');
-    expect(pageTypes.get('step-09')).toBe('triple_match');
-    expect(pageTypes.get('step-10')).toBe('single_choice');
-    expect(pageTypes.get('step-11')).toBe('highlight_toggle');
-    expect(pageTypes.get('step-12')).toBe('card_sort');
-    expect(pageTypes.get('step-13')).toBe('workspace_builder');
-    expect(pageTypes.get('step-14')).toBe('worked_example_workspace');
-    expect(pageTypes.get('step-15')).toBe('ai_compare_workspace');
-    expect(pageTypes.get('step-16')).toBe('quiz_group');
-  });
-
-  it('renders the runtime entry page with the shared pre-study media hub instead of hardcoded media links', () => {
-    const entrySource = readFileSync(
-      join(repoRoot, 'src/features/interactive/unit-2-3-frequency-response/entry-page.tsx'),
-      'utf8',
-    );
-    const sharedMediaHubSource = readFileSync(
-      join(repoRoot, 'src/features/interactive/shared/lesson-entry-media-hub.tsx'),
-      'utf8',
-    );
-
-    expect(entrySource).toContain('CourseEntryShell');
-    expect(entrySource).toContain('<CourseEntryShell');
-    expect(entrySource).toContain('lessonRuntime={lessonRuntime}');
-    expect(entrySource).toContain('mediaCourseLabel');
-    expect(entrySource).not.toContain('2-3-media.md');
-    expect(entrySource).not.toContain('objectshowpreview');
-    expect(sharedMediaHubSource).toContain('lessonRuntime.mediaResources');
-    expect(sharedMediaHubSource).toContain('lessonRuntime.handoutPdfPath');
-    expect(sharedMediaHubSource).toContain('useResourceInteractionTracking');
+    const parsed = parseInteractiveHandoutMarkdown({ lessonId: '2-3', markdown });
+    const sectionAnchors = new Set(parsed.sections.map((s) => s.anchorId));
+    const overview = getLiveDiagramSpec('2-3-interactive-overview');
+    expect(overview?.kind).toBe('interactive-overview');
+    if (overview?.kind === 'interactive-overview') {
+      for (const card of overview.cards) {
+        expect(sectionAnchors.has(card.anchorId ?? ''), card.anchorId).toBe(true);
+      }
+    }
   });
 });

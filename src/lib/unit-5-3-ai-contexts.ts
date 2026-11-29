@@ -18,7 +18,7 @@ function pageTypeFor(stepId: string) {
   const pageType = UNIT_5_3_LESSON_STEPS.find((step) => step.id === stepId)?.pageType ?? 'display';
   if (pageType === 'quiz_group' || pageType === 'single_choice') return 'quiz';
   if (pageType === 'summary') return 'summary';
-  if (pageType === 'activity_card_set' || pageType === 'drag_match') return 'practice';
+  if (pageType === 'activity_card_set' || pageType === 'parameter_slider' || pageType === 'drag_match') return 'practice';
   return 'theory';
 }
 

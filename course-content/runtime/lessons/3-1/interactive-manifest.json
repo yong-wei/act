@@ -1,20 +1,25 @@
 {
-  "contract_version": "2.0",
+  "contract_version": 2,
   "lesson_id": "3-1",
   "course_title": "3-1：纯极点视角下的稳定、模态与双域近似——为什么高阶系统仍能用低阶模型理解",
   "course_route_segment": "unit-3-1-pure-pole-stability-and-dynamics",
   "preview_mode": {
     "default_entry": "student_demo",
-    "student_demo_base_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo",
-    "teacher_preview_panel_note": "教师端模板弹窗只用于查看课堂骨架；默认页面预览必须打开学生演示页。"
+    "student_demo_base_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo"
   },
-  "media_policy": {},
-  "telemetry_strategy": "manifest-submission-v2",
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
+  "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -25,1818 +30,2183 @@
   ],
   "steps": {
     "step-01": {
-      "title": "回到路径：从模块 2 的低阶直觉走向模块 3 的极点语言",
+      "id": "step-01",
+      "title": "回到路径：迈向第三卷极点语言",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "map_hero_slide",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "header",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "lead",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "step-01:summary",
-          "region": "lead",
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "课程情境导入矢量图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "splane-map",
+              "title": "高阶系统主导极点与快衰减附加极点分布图",
+              "subtitle": "附加极点离虚轴越远（≥5倍主导实部），快模态越快消失，越适合降阶近似",
+              "mode": "splane",
+              "regions": [
+                {
+                  "x": 60,
+                  "y": 92,
+                  "w": 260,
+                  "h": 350,
+                  "label": "远极点快衰减区 (可近似忽略)",
+                  "tone": "accent",
+                  "focusBeat": 0
+                },
+                {
+                  "x": 320,
+                  "y": 92,
+                  "w": 260,
+                  "h": 350,
+                  "label": "近虚轴主导极点区 (决定主动态)",
+                  "tone": "stable",
+                  "focusBeat": 1
+                }
+              ],
+              "markers": [
+                {
+                  "kind": "pole",
+                  "re": -1.0,
+                  "im": 1.8,
+                  "label": "主导极点 p₁,₂",
+                  "tone": "stable"
+                },
+                {
+                  "kind": "pole",
+                  "re": -1.0,
+                  "im": -1.8,
+                  "tone": "stable"
+                },
+                {
+                  "kind": "pole",
+                  "re": -5.2,
+                  "im": 0,
+                  "label": "远极点 p₃",
+                  "tone": "accent"
+                }
+              ],
+              "footerNote": "先守稳定底线（全部极点在左半平面），再按实部距离与带宽侵入度做双域近似！"
+            }
+          }
+        },
+        {
+          "id": "step-01-hook",
+          "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "回到路径：从模块 2 的低阶直觉走向模块 3 的极点语言",
+          "title": "核心追问",
           "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
+            "headline": "标定 3-1 在第三卷中的位置：从第二卷标准一/二阶尺子迈向高阶纯极点模态语言。",
+            "subtext": "先守住左半平面渐近稳定底线，再用留数权重与频域带宽双重尺度检验低阶近似何时可靠、何时失效。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "复平面定稳态生死",
+                "text": "全部闭环极点严格落入左半平面是讨论动态品质的前提；虚轴重根与右半平面极点必然发散。"
+              },
+              {
+                "id": "pt-2",
+                "title": "双域尺子验近似",
+                "text": "附加实极点能否忽略，既要看时域实部距离（如 ≥5 倍主导实部），也要防它侵入闭环主带宽。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "回到路径：从模块 2 的低阶直觉走向模块 3 的极点语言",
-          "body": "先标定 3-1 在模块 3 中的位置，明确本课是从低阶直觉走向极点语言的入口。"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察极点分布地图",
+          "cue": "先浏览左侧复平面极点分布图，直观区分近虚轴主导对与远实极点快模态。"
+        },
+        {
+          "id": "b2",
+          "label": "聚焦本讲核心追问",
+          "cue": "带着核心问题入场：拥有同一对主导极点的三阶系统，为什么加进不同实极点后响应会完全分家？"
+        },
+        {
+          "id": "b3",
+          "label": "串起三段论证路线",
+          "cue": "按「稳态底线 → 模态分化 → 双域近似核验 → 卷积琴弦观」推进全课。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 回到路径：从第二卷 的低阶直觉走向第三卷 的极点语言 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击左上或右上角“导入视频”播放 3 分钟情景短片。"
+        ]
       },
-      "evidence_sequence": [],
+      "handout_drawer": {
+        "summary": "标定 3-1 在第三卷中的起点位置，把第二卷的一/二阶指标尺度升级为高阶极点与模态语言。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "回到路径：从第二卷的低阶直觉走向第三卷的极点语言",
+            "body": "标定 3-1 在第三卷中的起点位置，把第二卷的一/二阶指标尺度升级为高阶极点与模态语言。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none",
-        "activity_cards": [],
-        "submit_fields": []
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
       },
-      "student_access": {},
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先标定 3-1 在第三卷 中的位置，明确本课是从低阶直觉走向极点语言的入口。",
+        "allowed_scope": [
+          "回到路径：从第二卷 的低阶直觉走向第三卷 的极点语言"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-01"
+      },
+      "acceptance_checks": [
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "3-1-intro-video.mp4",
+        "caption": "从纯极点出发打通高阶系统稳定底线、模态叠加与主导极点双域近似，看清高阶系统为何…"
+      },
+      "subtitle": "从第二卷的低阶直觉升级到高阶系统的极点模态语言"
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "情境引入：同主导极点响应仍分家",
+      "boppps_stage": "B",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-02-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。"
+          }
+        },
+        {
+          "id": "step-02-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "情境引入：同主导极点，为什么响应仍会分家",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《情境引入：同主导极点，为什么响应仍会分家》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "情境引入：同主导极点，为什么响应仍会分家",
+            "body": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成情境判断：思考同一对主导极点 -0.8 ± j1.6 下，附加极点距离不同为何改变全响应。",
+        "activity_cards": [
+          {
+            "id": "step-02:response",
+            "prompt": "两个单位增益三阶系统拥有完全相同的主导复极点 -0.8 ± j1.6，仅第三个实极点分别位于 -5 (GA) 与 -1.4 (GB)。关于它们的阶跃响应差异，哪一项判断最准确？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "GA (-5) 距主导实部逾 6 倍、快模态迅速衰减，近似主导二阶响应；GB (-1.4) 慢且留数大，彻底压低超调并拖慢上升"
+              },
+              {
+                "value": "B",
+                "label": "只要包含同一对主导复极点，GA 与 GB 的超调量和峰值时间就必定完全相等"
+              },
+              {
+                "value": "C",
+                "label": "附加极点越远离虚轴，它对阶跃起步阶段的影响反而越大"
+              },
+              {
+                "value": "D",
+                "label": "GB 因为第三个实极点在 -1.4，所以闭环已经进入右半平面发散失稳"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep",
-          "teacherFollowSync"
+          "selectedOptions"
         ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "sync_status"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "先标定 3-1 在模块 3 中的位置，明确本课是从低阶直觉走向极点语言的入口。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-01"
-      },
-      "acceptance_checks": [
-        "本页不产生学生提交。"
-      ]
-    },
-    "step-02": {
-      "title": "情境引入：同主导极点，为什么响应仍会分家",
-      "layout": {
-        "template": "triple_model_conflict",
-        "regions": [
-          {
-            "id": "formula-strip",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "root-locus",
-            "width": "half",
-            "order": 2
-          },
-          {
-            "id": "response",
-            "width": "half",
-            "order": 3
-          },
-          {
-            "id": "metrics",
-            "width": "full",
-            "order": 4
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 5
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02:summary",
-          "region": "formula-strip",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "情境引入：同主导极点，为什么响应仍会分家",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-02:response",
-          "region": "response",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。",
-          "payload": {
-            "response_kind": "choice.binary",
-            "interaction_kind": "binary_choice",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "binary_choice",
-              "activity_card_ids": [
-                "step-02:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "情境引入：同主导极点，为什么响应仍会分家",
-          "body": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。"
-        }
-      },
-      "evidence_sequence": [
-        "step-02:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "binary_choice",
-        "student_task": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-02:response",
-            "title": "情境引入：同主导极点，为什么响应仍会分家",
-            "prompt": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。",
-            "response_kind": "choice.binary",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "A",
-                "label": "A"
-              },
-              {
-                "value": "B",
-                "label": "B"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest does not encode the original answer key yet"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "selectedOption",
-          "resultState",
-          "teacherRevealSeen"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution",
-          "misconception_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-03": {
-      "title": "学习目标与课堂边界：本课负责什么，不负责什么",
-      "layout": {
-        "template": "goal_boundary_slide",
-        "regions": [
-          {
-            "id": "goals",
-            "width": "half",
-            "order": 1
-          },
-          {
-            "id": "chain",
-            "width": "half",
-            "order": 2
-          },
-          {
-            "id": "boundary",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-03:summary",
-          "region": "chain",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "学习目标与课堂边界：本课负责什么，不负责什么",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "学习目标与课堂边界：本课负责什么，不负责什么",
-          "body": "把稳定底线、模态语言、时域筛选和频域复核串成一条本课主线。"
-        }
-      },
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none",
-        "activity_cards": [],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把稳定底线、模态语言、时域筛选和频域复核串成一条本课主线。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-03"
-      },
-      "acceptance_checks": [
-        "本页不产生学生提交。"
-      ]
-    },
-    "step-04": {
-      "title": "前测：稳定、主导极点与“可忽略”直觉判断",
-      "layout": {
-        "template": "question_stack",
-        "regions": [
-          {
-            "id": "prompt",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "questions",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "notes",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-04:summary",
-          "region": "prompt",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "前测：稳定、主导极点与“可忽略”直觉判断",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-04:response",
-          "region": "notes",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "用三道前测题先暴露起点误解，建立后续纠偏需要。",
-          "payload": {
-            "response_kind": "choice.single",
-            "interaction_kind": "quiz_group",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "quiz_group",
-              "activity_card_ids": [
-                "step-04:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "前测：稳定、主导极点与“可忽略”直觉判断",
-          "body": "用三道前测题先暴露起点误解，建立后续纠偏需要。"
-        }
-      },
-      "evidence_sequence": [
-        "step-04:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "用三道前测题先暴露起点误解，建立后续纠偏需要。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-04:response",
-            "title": "前测：稳定、主导极点与“可忽略”直觉判断",
-            "prompt": "用三道前测题先暴露起点误解，建立后续纠偏需要。",
-            "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "A",
-                "label": "A"
-              },
-              {
-                "value": "B",
-                "label": "B"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest does not encode the original answer key yet"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "errorBucket"
-        ],
-        "misconception_tags": [
-          "stable_not_equal_good",
-          "same_dominant_not_same_response",
-          "left_more_not_absolute"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "用三道前测题先暴露起点误解，建立后续纠偏需要。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-05": {
-      "title": "稳定底线：先回答“能不能谈近似”",
-      "layout": {
-        "template": "formula_plane_reason",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05:summary",
-          "region": "formula",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "稳定底线：先回答“能不能谈近似”",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-05:response",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "先判断系统能否收敛，后面的近似和证据链才有前提。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-05:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "稳定底线：先回答“能不能谈近似”",
-          "body": "先判断系统能否收敛，后面的近似和证据链才有前提。"
-        }
-      },
-      "evidence_sequence": [
-        "step-05:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "先判断系统能否收敛，后面的近似和证据链才有前提。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-05:response",
-            "title": "稳定底线：先回答“能不能谈近似”",
-            "prompt": "先判断系统能否收敛，后面的近似和证据链才有前提。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "predictionSubmitted",
-          "reasonLength",
-          "teacherRevealSeen"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "prediction_distribution",
-          "reason_tag_cloud"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "先判断系统能否收敛，后面的近似和证据链才有前提。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-06": {
-      "title": "从极点到模态：极点为什么会直接写进响应",
-      "layout": {
-        "template": "formula_story_board",
-        "regions": [
-          {
-            "id": "decomposition",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "response",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "meaning",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06:summary",
-          "region": "decomposition",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "从极点到模态：极点为什么会直接写进响应",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-06:response",
-          "region": "response",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。",
-          "payload": {
-            "response_kind": "matching.pairs",
-            "interaction_kind": "triple_match",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "triple_match",
-              "activity_card_ids": [
-                "step-06:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "从极点到模态：极点为什么会直接写进响应",
-          "body": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。"
-        }
-      },
-      "evidence_sequence": [
-        "step-06:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "triple_match",
-        "student_task": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-06:response",
-            "title": "从极点到模态：极点为什么会直接写进响应",
-            "prompt": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。",
-            "response_kind": "matching.pairs",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "a",
-                "label": "A"
-              },
-              {
-                "value": "b",
-                "label": "B"
-              },
-              {
-                "value": "c",
-                "label": "C"
-              }
-            ],
-            "match_items": [
-              {
-                "value": "item-a",
-                "label": "Item A"
-              },
-              {
-                "value": "item-b",
-                "label": "Item B"
-              },
-              {
-                "value": "item-c",
-                "label": "Item C"
-              }
-            ],
-            "match_options": [
-              {
-                "value": "a",
-                "label": "A"
-              },
-              {
-                "value": "b",
-                "label": "B"
-              },
-              {
-                "value": "c",
-                "label": "C"
-              }
-            ],
-            "reference_matches": [
-              {
-                "item": "item-a",
-                "option": "a"
-              },
-              {
-                "item": "item-b",
-                "option": "b"
-              },
-              {
-                "item": "item-c",
-                "option": "c"
-              }
-            ]
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "matchAttempted",
-          "matchCorrected",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "common_mismatch_pairs",
-          "completion_rate"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-07": {
-      "title": "三类极点与重根：响应形态为什么不止一种",
-      "layout": {
-        "template": "classification_board",
-        "regions": [
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "compare",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07:summary",
-          "region": "figure",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "三类极点与重根：响应形态为什么不止一种",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-07:response",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "区分极点类型与重根效应，避免把不同形态混成一句经验话。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-07:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "三类极点与重根：响应形态为什么不止一种",
-          "body": "区分极点类型与重根效应，避免把不同形态混成一句经验话。"
-        }
-      },
-      "evidence_sequence": [
-        "step-07:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "区分极点类型与重根效应，避免把不同形态混成一句经验话。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-07:response",
-            "title": "三类极点与重根：响应形态为什么不止一种",
-            "prompt": "区分极点类型与重根效应，避免把不同形态混成一句经验话。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "errorBucket"
-        ],
-        "misconception_tags": [
-          "complex_pair_means_two_outputs",
-          "repeated_root_can_be_ignored"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "区分极点类型与重根效应，避免把不同形态混成一句经验话。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-08": {
-      "title": "最小例题：三模型时域对照与主导模态近似",
-      "layout": {
-        "template": "worked_example_reveal_lab",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "formulas",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 4
-          },
-          {
-            "id": "exploration",
-            "width": "full",
-            "order": 5
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08:summary",
-          "region": "problem",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "最小例题：三模型时域对照与主导模态近似",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-08:response",
-          "region": "activity",
-          "kind": "activity.workspace",
-          "must_be_visible": true,
-          "title": "完整比较三模型的时域证据，并用逐步显影讲清主导模态近似为何有时可靠。",
-          "payload": {
-            "response_kind": "parameter.set",
-            "interaction_kind": "parameter_slider",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "parameter_slider",
-              "activity_card_ids": [
-                "step-08:response"
-              ],
-              "submit_fields": [
-                "response"
-              ]
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "最小例题：三模型时域对照与主导模态近似",
-          "body": "完整比较三模型的时域证据，并用逐步显影讲清主导模态近似为何有时可靠。"
-        }
-      },
-      "evidence_sequence": [
-        "step-08:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "完整比较三模型的时域证据，并用逐步显影讲清主导模态近似为何有时可靠。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-08:response",
-            "title": "最小例题：三模型时域对照与主导模态近似",
-            "prompt": "完整比较三模型的时域证据，并用逐步显影讲清主导模态近似为何有时可靠。",
-            "response_kind": "parameter.set",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "parameter_fields": [
-              {
-                "key": "response",
-                "label": "Submitted parameter or workspace evidence"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: parameter evidence is preserved for review rather than auto-scored"
-          }
-        ],
-        "submit_fields": [
-          "response"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "revealProgress",
-          "attemptCount",
-          "resultState"
-        ],
-        "misconception_tags": [
-          "fast_mode_effect_ignored",
-          "same_dominant_equals_same_response"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "reveal_completion_rate",
-          "answer_quality_tags"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "完整比较三模型的时域证据，并用逐步显影讲清主导模态近似为何有时可靠。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-09": {
-      "title": "时域筛选：更靠左为什么只是第一轮判断",
-      "layout": {
-        "template": "evidence_table_plus_cards",
-        "regions": [
-          {
-            "id": "rules",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "risks",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09:summary",
-          "region": "rules",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "时域筛选：更靠左为什么只是第一轮判断",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-09:response",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "把经验句退回到筛选层，补上权重、重根与可视证据。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-09:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "时域筛选：更靠左为什么只是第一轮判断",
-          "body": "把经验句退回到筛选层，补上权重、重根与可视证据。"
-        }
-      },
-      "evidence_sequence": [
-        "step-09:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "把经验句退回到筛选层，补上权重、重根与可视证据。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-09:response",
-            "title": "时域筛选：更靠左为什么只是第一轮判断",
-            "prompt": "把经验句退回到筛选层，补上权重、重根与可视证据。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState"
-        ],
-        "misconception_tags": [
-          "rule_as_theorem",
-          "skip_visual_evidence"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "reason_tag_cloud",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把经验句退回到筛选层，补上权重、重根与可视证据。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-10": {
-      "title": "转向频域：时域相近为什么还不够",
-      "layout": {
-        "template": "transition_question_board",
-        "regions": [
-          {
-            "id": "question",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "task",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10:summary",
-          "region": "question",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "转向频域：时域相近为什么还不够",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-10:response",
-          "region": "task",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。",
-          "payload": {
-            "response_kind": "choice.binary",
-            "interaction_kind": "binary_choice",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "binary_choice",
-              "activity_card_ids": [
-                "step-10:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "转向频域：时域相近为什么还不够",
-          "body": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。"
-        }
-      },
-      "evidence_sequence": [
-        "step-10:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "binary_choice",
-        "student_task": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-10:response",
-            "title": "转向频域：时域相近为什么还不够",
-            "prompt": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。",
-            "response_kind": "choice.binary",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "A",
-                "label": "A"
-              },
-              {
-                "value": "B",
-                "label": "B"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest does not encode the original answer key yet"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "selectedOption",
-          "resultState"
-        ],
-        "misconception_tags": []
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
           "option_distribution"
-        ]
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。",
-        "delivery_mode": "hidden_page_context"
+        "page_goal": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。",
+        "allowed_scope": [
+          "情境引入：同主导极点，为什么响应仍会分家"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-10"
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
+        "step-02 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-scenario",
+        "step-02-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "为何主导极点相同，系统的瞬态响应却可能截然不同？"
     },
-    "step-11": {
-      "title": "Bode 对照：附加极点何时侵入主要带宽",
+    "step-03": {
+      "id": "step-03",
+      "title": "学习目标与边界：本课负责什么",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "curve_compare_lab",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "formulas",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "root-locus",
-            "width": "half",
-            "order": 2
-          },
-          {
-            "id": "bode",
-            "width": "half",
-            "order": 3
-          },
-          {
-            "id": "metrics",
-            "width": "full",
-            "order": 4
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 5
           }
         ]
       },
       "modules": [
         {
-          "id": "step-11:summary",
-          "region": "formulas",
-          "kind": "content.rich",
+          "id": "step-03-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "Bode 对照：附加极点何时侵入主要带宽",
+          "title": "本讲演进路线图",
           "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "底线",
+                  "name": "稳定性前提",
+                  "sub": "全在左半平面",
+                  "group": 0,
+                  "tone": "unstable"
+                },
+                {
+                  "title": "机理",
+                  "name": "极点与模态",
+                  "sub": "重根与共轭项",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "时域",
+                  "name": "主导极点筛选",
+                  "sub": "实部 ≥5 倍准则",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "频域",
+                  "name": "带宽侵入核验",
+                  "sub": "Bode 高频核查",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "title": "综合",
+                  "name": "卷积与双域表",
+                  "sub": "输入激发不改极点",
+                  "group": 2,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "先守稳定底线",
+                  "desc": "不稳定系统绝不谈降阶",
+                  "group": 0,
+                  "tone": "unstable"
+                },
+                {
+                  "label": "时域初筛主导",
+                  "desc": "看实部距离与留数权重",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "label": "频域最终验真",
+                  "desc": "核查附加极点是否侵入带宽",
+                  "group": 2,
+                  "tone": "amber"
+                }
+              ],
+              "bottomTitle": "高阶降阶铁律：先判全稳，再看主导实部比例，最后用 Bode 带宽核验双域自洽",
+              "beforeLabel": "只看单个实部武断近似",
+              "afterLabel": "时频双域严谨降阶"
+            }
           }
         },
         {
-          "id": "step-11:response",
-          "region": "activity",
-          "kind": "activity.workspace",
+          "id": "step-03-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。",
+          "title": "核心学习目标",
           "payload": {
-            "response_kind": "parameter.set",
-            "interaction_kind": "parameter_slider",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "parameter_slider",
-              "activity_card_ids": [
-                "step-11:response"
-              ],
-              "submit_fields": [
-                "response"
-              ]
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "Bode 对照：附加极点何时侵入主要带宽",
-          "body": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。"
-        }
-      },
-      "evidence_sequence": [
-        "step-11:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-11:response",
-            "title": "Bode 对照：附加极点何时侵入主要带宽",
-            "prompt": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。",
-            "response_kind": "parameter.set",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "parameter_fields": [
+            "summary": "聚焦复平面稳定底线、纯极点模态与双域降阶判定；零点与劳斯表留待后续课次。",
+            "items": [
               {
-                "key": "response",
-                "label": "Submitted parameter or workspace evidence"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: parameter evidence is preserved for review rather than auto-scored"
-          }
-        ],
-        "submit_fields": [
-          "response"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "panelExplored",
-          "markerToggled",
-          "resultState"
-        ],
-        "misconception_tags": [
-          "break_frequency_outside_bandwidth_ignored",
-          "frequency_check_skipped"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "panel_usage_heatmap",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-12": {
-      "title": "双域判断表：先自判，再问 AI，再回到图上核验",
-      "layout": {
-        "template": "double_domain_judgment_board",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "ai",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-12:summary",
-          "region": "table",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "双域判断表：先自判，再问 AI，再回到图上核验",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-12:response",
-          "region": "activity",
-          "kind": "activity.workspace",
-          "must_be_visible": true,
-          "title": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。",
-          "payload": {
-            "response_kind": "parameter.set",
-            "interaction_kind": "parameter_slider",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "parameter_slider",
-              "activity_card_ids": [
-                "step-12:response"
-              ],
-              "submit_fields": [
-                "response"
-              ]
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "双域判断表：先自判，再问 AI，再回到图上核验",
-          "body": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。"
-        }
-      },
-      "evidence_sequence": [
-        "step-12:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-12:response",
-            "title": "双域判断表：先自判，再问 AI，再回到图上核验",
-            "prompt": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。",
-            "response_kind": "parameter.set",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "parameter_fields": [
-              {
-                "key": "response",
-                "label": "Submitted parameter or workspace evidence"
-              }
-            ],
-            "reference_answer": "unsupported-scoring: parameter evidence is preserved for review rather than auto-scored"
-          }
-        ],
-        "submit_fields": [
-          "response"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "aiCompareOpened",
-          "resultState"
-        ],
-        "misconception_tags": [
-          "ai_before_self_judgment",
-          "single_domain_reasoning"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "ai_compare_usage",
-          "reason_tag_cloud"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-13": {
-      "title": "卷积与模态叠加：输入激发模态，但不改写极点结构",
-      "layout": {
-        "template": "convolution_modal_board",
-        "regions": [
-          {
-            "id": "convolution",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "figure-06",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "example",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "figure-07",
-            "width": "full",
-            "order": 4
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 5
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13:summary",
-          "region": "convolution",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "卷积与模态叠加：输入激发模态，但不改写极点结构",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-13:response",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。",
-          "payload": {
-            "response_kind": "text.short",
-            "interaction_kind": "activity_cards",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "activity_cards",
-              "activity_card_ids": [
-                "step-13:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "卷积与模态叠加：输入激发模态，但不改写极点结构",
-          "body": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。"
-        }
-      },
-      "evidence_sequence": [
-        "step-13:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_cards",
-        "student_task": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-13:response",
-            "title": "卷积与模态叠加：输入激发模态，但不改写极点结构",
-            "prompt": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "structured_fields": [
-              "response"
-            ],
-            "reference_answer": "unsupported-scoring: subjective evidence is preserved for teacher review"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState"
-        ],
-        "misconception_tags": [
-          "negative_residue_means_unstable",
-          "input_changes_poles"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution",
-          "top_misconceptions"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-14": {
-      "title": "后测：会不会发散、能不能近似、为什么能解释",
-      "layout": {
-        "template": "posttest_board",
-        "regions": [
-          {
-            "id": "header",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "questions",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "notes",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14:summary",
-          "region": "header",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "后测：会不会发散、能不能近似、为什么能解释",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
-          }
-        },
-        {
-          "id": "step-14:response",
-          "region": "notes",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。",
-          "payload": {
-            "response_kind": "choice.single",
-            "interaction_kind": "quiz_group",
-            "structured_extra_evidence": {
-              "source": "interaction_spec",
-              "interaction_kind": "quiz_group",
-              "activity_card_ids": [
-                "step-14:response"
-              ],
-              "submit_fields": []
-            },
-            "migration_source": "interaction_spec"
-          }
-        }
-      ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "后测：会不会发散、能不能近似、为什么能解释",
-          "body": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。"
-        }
-      },
-      "evidence_sequence": [
-        "step-14:response"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。",
-        "answer_reveal": "teacher_controlled",
-        "activity_cards": [
-          {
-            "id": "step-14:response",
-            "title": "后测：会不会发散、能不能近似、为什么能解释",
-            "prompt": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。",
-            "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "A",
-                "label": "A"
+                "id": "pt-1",
+                "title": "纯极点稳定性与模态",
+                "text": "把复平面极点位置（LHP / 虚轴 / RHP、重根）直接翻译为时域 e^{σt}、t^k e^{σt} 与衰减振荡基函数。"
               },
               {
-                "value": "B",
-                "label": "B"
+                "id": "pt-2",
+                "title": "主导极点双域边界",
+                "text": "建立“先看 LHP、再验时域留数/实部比、再复核 Bode -3.01 dB 带宽与相移”的严谨降阶判据，暂不提前展开闭环零点与劳斯表构造。"
               }
-            ],
-            "reference_answer": "unsupported-scoring: migrated manifest does not encode the original answer key yet"
-          }
-        ],
-        "submit_fields": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {},
-      "telemetry_spec": {
-        "summary_fields": [
-          "attemptCount",
-          "resultState",
-          "errorBucket"
-        ],
-        "misconception_tags": [
-          "rhp_can_still_approximate",
-          "bandwidth_intrusion_ignored",
-          "step_from_nothing"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "question_distribution",
-          "reason_tag_cloud"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。",
-        "delivery_mode": "hidden_page_context"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-14"
-      },
-      "acceptance_checks": [
-        "学生提交后产生 manifest-submission-v2 证据。"
-      ]
-    },
-    "step-15": {
-      "title": "总结与去向：先守底线，再谈模态，再谈后续方法",
-      "layout": {
-        "template": "summary_exit_board",
-        "regions": [
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "infographic",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "next",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-15:summary",
-          "region": "summary",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "总结与去向：先守底线，再谈模态，再谈后续方法",
-          "payload": {
-            "block_key": "summary",
-            "migration_source": "runtime_summary"
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "summary": {
-          "type": "plain_text",
-          "title": "总结与去向：先守底线，再谈模态，再谈后续方法",
-          "body": "把 3-1 的判断链收束为出口句，并把视角推进到 3-2 的稳定边界可视化。"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "把握本课四段路线",
+          "cue": "串起「稳定底线 → 极点生模态 → 双域近似核验 → 卷积结构观」四步主线。"
+        },
+        {
+          "id": "b2",
+          "label": "守住纯极点聚焦边界",
+          "cue": "本课专门讲透无零点纯极点规律；高阶参数求根困境将在 3-2 劳斯判据、零点改变权重将在 3-5 深入。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
       },
-      "evidence_sequence": [],
+      "handout_drawer": {
+        "summary": "把稳定底线、模态语言、时域筛选和频域复核串成一条本课主线。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "学习目标与课堂边界：本课负责什么，不负责什么",
+            "body": "把稳定底线、模态语言、时域筛选和频域复核串成一条本课主线。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none",
-        "activity_cards": [],
-        "submit_fields": []
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
       },
-      "student_access": {},
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把稳定底线、模态语言、时域筛选和频域复核串成一条本课主线。",
+        "allowed_scope": [
+          "学习目标与课堂边界：本课负责什么，不负责什么"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
         ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-roadmap",
+        "step-03-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "聚焦稳定性底线、极点模态与主导近似的适用条件"
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "课前诊断：稳定、主导与可忽略",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "完成课前诊断判断，预先暴露「虚轴重极点误判」与「只看调节时间就敢降阶」两类高频误区。"
+          }
+        },
+        {
+          "id": "step-04-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前测：稳定、主导极点与“可忽略”直觉判断",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前测：稳定、主导极点与“可忽略”直觉判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "通过课前诊断单选排查对左半平面稳定性与低阶近似前提的直觉误区。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "课前诊断：稳定、主导与可忽略",
+            "body": "用关键诊断题提前排查「忽视右半平面极点」与「唯调节时间论降阶」的高频误区。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成课前诊断单选，检验对左半平面稳定性与主导近似前提的直觉判断。",
+        "activity_cards": [
+          {
+            "id": "step-04:response",
+            "prompt": "下列关于高阶线性系统闭环极点与低阶近似前提的说法，哪一项是正确的？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "必须先确认全部闭环极点严格在左半平面（LHP），若存在右半平面极点或虚轴重极点则必然发散，严禁套用二阶主导近似"
+              },
+              {
+                "value": "B",
+                "label": "只要有一对靠左的主导复极点在 LHP，即便另外还有一个极点落在正实轴 +0.2 处，也能做二阶近似"
+              },
+              {
+                "value": "C",
+                "label": "只要附加极点 -p 的调节时间 ts 碰巧接近参考模型，就一定可以用二阶模型替代原系统"
+              },
+              {
+                "value": "D",
+                "label": "如果把阶跃输入换成斜坡或脉冲输入，闭环传函分母的极点坐标本身会跟着改变"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "通过课前诊断单选题排查「忽视右半平面或虚轴重极点」与「唯调节时间论降阶」的高频误区。",
+        "allowed_scope": [
+          "前测：稳定、主导极点与“可忽略”直觉判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-scenario",
+        "step-04-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "检验对稳定性、主导极点及高阶项忽略条件的直觉判断"
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "稳定底线：先回答“能不能谈近似”",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "复平面生死分界：LHP / 虚轴单重与重根 / RHP 交互对照",
+          "payload": {
+            "diagramRef": "3-1-stability-half-plane"
+          }
+        },
+        {
+          "id": "step-05-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "稳定底线：先回答“能不能谈近似”",
+          "payload": {
+            "summary": "讨论一切动态品质与降阶近似之前，必须先确认所有闭环极点严格落在左半平面。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "左半平面 vs 右半平面",
+                "text": "全部 Re(p_i) < 0 时自由模态全呈指数衰减（渐近稳定）；任一极点进入 Re(p_i) > 0 即产生 e^{σt} 发散模态。"
+              },
+              {
+                "id": "pt-2",
+                "title": "虚轴上的临界与失稳陷阱",
+                "text": "单重 ±jω 或原点 s=0 呈现等幅持续振荡（自由意义临界）；一旦出现二重及以上（如 ±jω 二重或 1/s²），产生 t·sin(ωt) 或 t 线性发散！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "划定三条复平面生死线",
+          "cue": "在左侧图中切换四个极点按钮，亲眼对照 LHP 衰减、虚轴等幅、重根增幅与 RHP 指数爆炸。"
+        },
+        {
+          "id": "b2",
+          "label": "确立先判稳后近似原则",
+          "cue": "凡存在虚轴重根或 RHP 极点的对象直接判定发散失稳，不得强行套用超调或带宽近似公式。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《稳定底线：先回答“能不能谈近似”》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先判断系统能否收敛，后面的近似和证据链才有前提。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "稳定底线：先回答“能不能谈近似”",
+            "body": "先判断系统能否收敛，后面的近似和证据链才有前提。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先判断系统能否收敛，后面的近似和证据链才有前提。",
+        "allowed_scope": [
+          "稳定底线：先回答“能不能谈近似”"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-svg",
+        "step-05-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "从极点到模态：极点写进时域响应",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。"
+          }
+        },
+        {
+          "id": "step-06-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "从极点到模态：极点为什么会直接写进响应",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《从极点到模态：极点为什么会直接写进响应》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "从极点到模态：极点为什么会直接写进响应",
+            "body": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成极点到模态反演关系判断：识别主导衰减包络由谁掌控。",
+        "activity_cards": [
+          {
+            "id": "step-06:response",
+            "prompt": "在系统所有极点都在左半平面的前提下，某对共轭闭环复极点 p_{1,2} = -σ ± jω_d（σ > 0）在部分分式逆变换后生成的模态与几何控制规律是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "生成衰减振荡模态 e^{-σt}sin(ω_d t + ψ)：实部绝对值 σ 决定包络衰减快慢，虚部 ω_d 决定振荡角频率"
+              },
+              {
+                "value": "B",
+                "label": "生成纯单调衰减指数 e^{-ω_d t}，实部 σ 只影响稳态终值大小"
+              },
+              {
+                "value": "C",
+                "label": "只要虚部 ω_d > 0 就会造成时间因子 t 线性放大导致输出发散"
+              },
+              {
+                "value": "D",
+                "label": "共轭复极点只影响高频噪声，在阶跃响应中不出现任何正弦或余弦项"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。",
+        "allowed_scope": [
+          "从极点到模态：极点为什么会直接写进响应"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-scenario",
+        "step-06-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "解析每个极点如何直接生成对应的指数或衰减振荡模态"
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "三类极点与重根：响应形态分化",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "实极点、共轭复极点与二重实极点模态波形谱",
+          "payload": {
+            "diagramRef": "3-1-poles-and-modes"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "三类极点与重根：响应形态为什么不止一种",
+          "payload": {
+            "summary": "三类极点位置各生其对应的时间波形基函数：衰减指数、衰减振荡与带 t 因子的重根爬坡曲线。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "互异实极点 vs 共轭复极点",
+                "text": "负实极点 p=-σ 生成单调 e^{-σt}（-3 比 -1 收敛快 3 倍）；共轭复极点带来摆动包络 e^{-σt}cos(ω_d t)。"
+              },
+              {
+                "id": "pt-2",
+                "title": "二重负实极点 4/(s+2)² 的规律",
+                "text": "含 m 重极点会衍生多项式乘积项 t^{k}e^{-σt}；但零初值单位阶跃响应 y_1(t)=1-e^{-2t}(1+2t) 导数恒正，依然保持零超调！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "辨识三大基本模态波形",
+          "cue": "点击图上筛选按钮，对比负实极点（e^{-t}, e^{-3t}）与共轭极点（e^{-0.5t}cos(2.5t)）的包络分化。"
+        },
+        {
+          "id": "b2",
+          "label": "掌握重根 t·e^{-σt} 特征",
+          "cue": "理解左半平面重实极点既保留时间幂次抬升（先冲后落至 0）又保证指数稳定归零，在阶跃响应中不生超调。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《三类极点与重根：响应形态为什么不止一种》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "区分极点类型与重根效应，避免把不同形态混成一句经验话。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "三类极点与重根：响应形态为什么不止一种",
+            "body": "区分极点类型与重根效应，避免把不同形态混成一句经验话。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "区分极点类型与重根效应，避免把不同形态混成一句经验话。",
+        "allowed_scope": [
+          "三类极点与重根：响应形态为什么不止一种"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "比较实极点、共轭复极点与重根在时域中的不同波形"
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "最小例题：三模型主导模态近似",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "主导二阶原型极点 ↔ 模态波形实时对照台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "second_order_spectrum",
+            "title": "主导二阶原型极点 ↔ 模态波形实时对照台",
+            "initialParams": {
+              "zeta": 0.45,
+              "wn": 1.79
+            }
+          }
+        },
+        {
+          "id": "step-08-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "保持参考主导原型参数 ζ=0.45, ωn=1.79（对应极点 -0.806±j1.599，紧贴例题 -0.80±j1.60），拖动左图 × 极点观察实部 σ 如何主导全局衰减包络！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "近虚轴极点主导全局",
+                "text": "在默认参数下测得 Mp≈20.5%、tp≈1.97 s、ts(2%)≈4.66 s；靠右的主导对决定长拖尾，左移增大 ζ 可把超调压至 4% 左右。"
+              },
+              {
+                "id": "g2",
+                "title": "径向倍频全时间减半",
+                "text": "保持 ζ=0.45 将 ωn 调至 3.58（实部与虚部同倍远离虚轴），超调维持约 20.5%，峰值与调节时间同步缩短一半！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "基准主导原型观察",
+          "cue": "从默认 ζ=0.45, ωn=1.79（紧贴 -0.8±j1.6）起步，确认主导极点的超调约 20.5%、ts(2%)≈4.66 s。",
+          "plotState": {
+            "zeta": 0.45,
+            "wn": 1.79
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节极点坐标验证",
+          "cue": "拖动左图 × 极点或阻尼/ωn 滑块，体会实部管收稳速度、虚部管峰值时刻的几何映射。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《主导二阶极点与快衰减模态实时对比实验》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在二阶主导原型实验台（ζ=0.45, ωn=1.79 紧贴 -0.8±j1.6）上观察主导复极点如何主宰超调与衰减速度。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "最小例题：三模型主导模态近似",
+            "body": "在二阶主导原型实验台（ζ=0.45, ωn=1.79 紧贴 -0.8±j1.6）上观察主导复极点如何主宰超调与衰减速度。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "从主导原型 ζ=0.45, ωn=1.79 起步拖动极点或滑块，验证主导极点实部与自然频率对步态波形的控制规律。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "完整比较三模型的时域证据，并用逐步显影讲清主导模态近似为何有时可靠。",
+        "allowed_scope": [
+          "最小例题：三模型时域对照与主导模态近似"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-lab",
+        "step-08-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "对照原高阶系统与主导极点近似模型的时域误差边界"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "时域筛选：更靠左为什么只是第一轮判断",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "固定主导极点 (-0.8±j1.6) 下的 GA (-5) 与 GB (-1.4) 极点与阶跃对照",
+          "payload": {
+            "diagramRef": "3-1-dominant-pole-step"
+          }
+        },
+        {
+          "id": "step-09-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "时域筛选：更靠左为什么只是第一轮判断",
+          "payload": {
+            "summary": "固定主导对比较 GA (-5) 与 GB (-1.4)：实部距离 ≥5 倍是必要第一轮筛选，还必须结合留数权重 O(ωn²/a²)。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "GA (-5)：距离 6.25× 权重仅 -0.158",
+                "text": "时间常数 0.2 s 极短且部分分式留数 R_{-5}=-0.1584 微弱，Mp=19.28%（基准 20.79%）、tp=2.191 s，保留了主导波形骨架。"
+              },
+              {
+                "id": "pt-2",
+                "title": "GB (-1.4)：距离 1.75× 留数飙至 -1.096",
+                "text": "附加实模态反超主导余弦项，生硬将超调压低至 7.04%、峰值推迟到 2.829 s，绝不能再当成二阶系统理解！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对照左图极点实部距离",
+          "cue": "在左侧极点图中比较 -5（远极点）与 -1.4（紧贴主导实部 -0.8）的相对空间跨度。"
+        },
+        {
+          "id": "b2",
+          "label": "用留数判据补强经验法则",
+          "cue": "结合部分分式留数 |R_{-a}|=O(ωn²/a²) 与右图波形，看清 GA 近似成立而 GB 彻底改写起步响应的原因。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《时域筛选：更靠左为什么只是第一轮判断》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把经验句退回到筛选层，补上权重、重根与可视证据。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "时域筛选：更靠左为什么只是第一轮判断",
+            "body": "把经验句退回到筛选层，补上权重、重根与可视证据。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把经验句退回到筛选层，补上权重、重根与可视证据。",
+        "allowed_scope": [
+          "时域筛选：更靠左为什么只是第一轮判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-svg",
+        "step-09-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "转向频域：时域相近为什么还不够",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。"
+          }
+        },
+        {
+          "id": "step-10-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "转向频域：时域相近为什么还不够",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《转向频域：时域相近为什么还不够》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "转向频域：时域相近为什么还不够",
+            "body": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成双域对比判断：识别为什么只瞄一眼调节时间 ts 容易被 GB 误导。",
+        "activity_cards": [
+          {
+            "id": "step-10:response",
+            "prompt": "在三模型例题中，GB (-1.4) 的精确 ts(2%)=4.828 s 与主导基准 G_ref 的 ts(2%)=4.669 s 相差仅约 0.16 s，为什么我们仍坚决拒绝把 GB 简约为二阶模型？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "ts 偶然接近掩盖了过程变形：GB 的上升时间(+55%)与超调(20.8%→7.0%)大变，且转折 1.4 rad/s 落入基准带宽 2.38 rad/s 内使带宽跌落 26%"
+              },
+              {
+                "value": "B",
+                "label": "因为 GB 含有复数极点所以不能做任何时域分析"
+              },
+              {
+                "value": "C",
+                "label": "因为 GB 在稳态阶跃下出现了 30% 的静态跟踪误差"
+              },
+              {
+                "value": "D",
+                "label": "只要附加极点在实轴上，无论多远都不能忽略"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。",
+        "allowed_scope": [
+          "转向频域：时域相近为什么还不够"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-scenario",
+        "step-10-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "Bode 对照：附加极点何时侵入主要带宽",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "附加极点侵入工作频带的 Bode 相频侵蚀实时台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "title": "附加极点侵入主带宽的 Bode 实时核验",
+            "initialParams": {
+              "gain": 1.6,
+              "T": 0.8
+            }
+          }
+        },
+        {
+          "id": "step-11-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "保持增益 K=1.6 或逐步调大惯性时间常数 T，让附加转折频率 1/T 从高频端向左逼近穿越频率 ωc，观察中频相位滞后与相角裕度 γ 如何被侵蚀！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "T 小 (1/T 远大于 ωc)",
+                "text": "附加转折频率远在主带宽之外，0 dB 附近斜率维持、相角裕度 γ 仅受轻度拖累。"
+              },
+              {
+                "id": "g2",
+                "title": "T 大 (1/T 跌入工作频带)",
+                "text": "时间常数 T 增大即极点 -1/T 右移逼近虚轴，Bode 相频提前大幅下沉，低阶近似立即失效！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察初始频域响应",
+          "cue": "从默认 K=1.6, T=0.8 起步，观察当前 ωc 与相角裕度 γ 处于频带哪一侧。",
+          "plotState": {
+            "gain": 1.6,
+            "T": 0.8
+          }
+        },
+        {
+          "id": "b2",
+          "label": "拖大 T 感受带宽入侵",
+          "cue": "增大时间常数 T 使附加极点 -1/T 向右靠拢虚轴，看它如何吞噬相位裕度并拉低闭环阶跃稳定性。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《附加极点侵入主带宽的 Bode 实时核验》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "Bode 对照：附加极点何时侵入主要带宽",
+            "body": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拉大时间常数 $T$ 使附加极点 $-1/T$ 向右靠近主导频带，观察相位滞后与相角裕度 $\\gamma$ 如何被严重侵蚀！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。",
+        "allowed_scope": [
+          "Bode 对照：附加极点何时侵入主要带宽"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-lab",
+        "step-11-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "双域判断表：自判、核验与闭环",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "双域核验图：GA (-5) 与 GB (-1.4) 相对主导二阶模型的 Bode 幅相对比",
+          "payload": {
+            "diagramRef": "3-1-bode-model-reduction"
+          }
+        },
+        {
+          "id": "step-12-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "双域判断表：先自判，再问 AI，再回到图上核验",
+          "payload": {
+            "summary": "完成时域实部比筛选后，必须在 Bode 幅相图上核验附加极点 1/T 是否远离参考带宽 ωb 及通带相位裕度。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "带宽缩水对照：4.55% vs 25.98%",
+                "text": "G_ref 带宽 ωb=2.377 rad/s；GA (-5) 仅小幅降为 2.269 rad/s（-4.55%），而 GB (-1.4) 因 1.4 < 2.38 跌落至 1.760 rad/s（-25.98%）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "莫忘高频附加相移",
+                "text": "即便 GA 带宽接近基准，附加极点 -5 在参考带宽 2.377 rad/s 处仍添约 25.4°（在 GA 自身 ωb=2.269 rad/s 处约 24.4°）相移，若关心开环稳定裕度仍不可草率略去！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "先读对数幅频带宽塌缩",
+          "cue": "对比左图 -3.01 dB 频宽：看 GB 的拐点 1.4 rad/s 怎样把通带硬生生削窄四分之一以上。"
+        },
+        {
+          "id": "b2",
+          "label": "补查相频与自判闭环",
+          "cue": "对照右图额外滞后（参考 ωb=2.377 处约 25.4°、GA 自身 ωb=2.269 处约 24.4°），完成双域近似自判。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《双域判断表：先自判，再问 AI，再回到图上核验》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "双域判断表：先自判，再问 AI，再回到图上核验",
+            "body": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。",
+        "allowed_scope": [
+          "双域判断表：先自判，再问 AI，再回到图上核验"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-svg",
+        "step-12-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "建立“先自判、再借工具、最后回图核验”的分析流程"
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "卷积与模态叠加：输入不改极点",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "卷积积分视角：单位脉冲 h(τ) 积分生成阶跃 y(t) —— 输入不改系统极点",
+          "payload": {
+            "diagramRef": "3-1-convolution-step-impulse"
+          }
+        },
+        {
+          "id": "step-13-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "卷积与模态叠加：输入激发模态，但不改写极点结构",
+          "payload": {
+            "summary": "传函极点好比乐器的共鸣琴弦只取决于结构本身；不同输入信号通过卷积激发固有模态权重并叠加受迫项，绝不改变极点位置。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "脉冲响应是固有模态合集",
+                "text": "G_ref 的单位脉冲响应 h(t)=2e^{-0.8t}sin(1.6t) 完全由极点 -0.8±j1.6 决定；单位阶跃 y(t) 就是 h(τ) 在 [0, t] 的净积分面积。"
+              },
+              {
+                "id": "pt-2",
+                "title": "输入只做拨弦权重分配",
+                "text": "把阶跃换成脉冲或斜坡，只会改变部分分式中的输入极点受迫项及原有模态的留数大小，绝不会让分母特征根 D(s)=0 发生偏移！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察卷积面积映射高度",
+          "cue": "在左侧图上左右移动光标，核验任意时刻阶跃高度 y(t) 均等于脉冲波形下方的净积分面积 ∫h(τ)dτ。"
+        },
+        {
+          "id": "b2",
+          "label": "固化结构与激励分离观",
+          "cue": "彻底澄清「换输入是否会改极点」的常见误解：极点是固有物理结构，输入只是拨弦的手。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《卷积与模态叠加：输入激发模态，但不改写极点结构》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "卷积与模态叠加：输入激发模态，但不改写极点结构",
+            "body": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。",
+        "allowed_scope": [
+          "卷积与模态叠加：输入激发模态，但不改写极点结构"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-svg",
+        "step-13-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "理解外部输入只激发模态权重，绝不改变系统固有极点"
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "当堂后测：发散、近似与机理解释",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。"
+          }
+        },
+        {
+          "id": "step-14-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：会不会发散、能不能近似、为什么能解释",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：会不会发散、能不能近似、为什么能解释》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "后测：会不会发散、能不能近似、为什么能解释",
+            "body": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成当堂后测：综合检验稳定性底线、二重实极点阶跃性质与双域近似核心逻辑。",
+        "activity_cards": [
+          {
+            "id": "step-14:response",
+            "prompt": "针对高阶纯极点系统的稳态与近似分析，以下四条结论中完全准确的是哪一项？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "虚轴重极点（如 1/s²）必发散；左半平面二重负实极点 4/(s+2)² 阶跃仍单调无超调；主极点近似需实部远距与未侵入主带宽双重保证"
+              },
+              {
+                "value": "B",
+                "label": "凡是重极点——哪怕全部在负实轴 s = -2 上——都会因为携带因子 t 而导致系统发散失稳"
+              },
+              {
+                "value": "C",
+                "label": "主导极点近似是否可行只需看稳态误差是否为零，无需关注附加极点对 -3 dB 带宽或相频的影响"
+              },
+              {
+                "value": "D",
+                "label": "把单位脉冲输入改为单位阶跃输入后，系统固有极点的实部会被向原点拉近一半"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。",
+        "allowed_scope": [
+          "后测：会不会发散、能不能近似、为什么能解释"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-scenario",
+        "step-14-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "检验稳定性判断、主导极点近似与模态解释的掌握度"
+    },
+    "step-15": {
+      "id": "step-15",
+      "title": "总结与去向：守底线、谈模态",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-15-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 3-1 全景交互知识总览",
+          "payload": {
+            "diagramRef": "3-1-interactive-overview"
+          }
+        },
+        {
+          "id": "step-15-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 3-2｜劳斯判据：高阶含参多项式难以直接求根时，如何仅凭一张代数系数表锁定稳定参数可行域？",
+            "items": [
+              {
+                "id": "tk-1",
+                "title": "先守 LHP 稳定生死线",
+                "text": "所有极点严格 Re<0 才有近似意义；RHP 极点与虚轴重根直接发散失稳。"
+              },
+              {
+                "id": "tk-2",
+                "title": "极点直接生成三类模态",
+                "text": "实极点出 e^{-σt}、共轭对出衰减振荡、重实极点出 t^k e^{-σt}（二阶零初值仍零超调）。"
+              },
+              {
+                "id": "tk-3",
+                "title": "留数二次压制主导过滤",
+                "text": "远实极点时间常数缩小的同时，部分分式权重 R_{-a}=O(ωn²/a²) 按平方律骤降。"
+              },
+              {
+                "id": "tk-4",
+                "title": "时域 + Bode 带宽双域把关",
+                "text": "实部距离 ≥5× 且 |p_附加| ≫ ωb、相移容许才可降阶，GB (-1.4) 跌入带宽即失效。"
+              },
+              {
+                "id": "tk-5",
+                "title": "卷积琴弦结构不变观",
+                "text": "极点属系统结构固有，输入波形仅重分配既有模态激发权重与受迫稳态项。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 3-2｜劳斯判据：高阶含参多项式难以直接求根时，如何仅凭一张代数系数表锁定稳定参数可行域？"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用五条主线收束 3-1 纯极点稳定与双域近似全课，并将问题衔接至 3-2 劳斯判据与参数可行域。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "总结与去向：先守底线，再谈模态，再谈后续方法",
+            "body": "用五条主线收束 3-1 纯极点稳定与双域近似全课，并将问题衔接至 3-2 劳斯判据与参数可行域。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "把 3-1 的判断链收束为出口句，并把视角推进到 3-2 的稳定边界可视化。",
-        "delivery_mode": "hidden_page_context"
+        "allowed_scope": [
+          "总结与去向：先守底线，再谈模态，再谈后续方法"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-15"
       },
       "acceptance_checks": [
-        "本页不产生学生提交。"
-      ]
+        "step-15 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-infograph",
+        "step-15-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "收束稳定性与极点模态基础，衔接劳斯判据与根轨迹"
     }
   }
 }

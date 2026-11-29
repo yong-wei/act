@@ -78,8 +78,8 @@ export function KonlingMessageBubble({
   const isUser = message.role === 'user';
   const tools = message.toolInvocations ?? [];
   const disclosureTools = tools.filter((tool) => tool.toolName !== 'propose_smart_lesson_task_change');
-  const userClassName = styles?.message.user ?? 'bg-amber-600 text-white';
-  const assistantClassName = styles?.message.assistant ?? 'bg-slate-800 text-slate-200';
+  const userClassName = styles?.message.user ?? 'bg-gradient-to-br from-sky-600 to-blue-600 text-white shadow-sm';
+  const assistantClassName = styles?.message.assistant ?? 'bg-slate-50 text-slate-800 border border-slate-200/85 dark:bg-slate-900/90 dark:text-slate-100 dark:border-slate-800';
   const optimizationActive = isKonlingOptimizationActive(message.metadata);
 
   return (
@@ -222,31 +222,31 @@ function KonlingStructuredActionCard({
   }
 
   return (
-    <section className="mb-3 rounded-lg border border-amber-400/40 bg-slate-950/30 p-3" data-konling-structured-action-card data-action-state={state}>
-      <h3 className="text-sm font-medium text-amber-100">
+    <section className="mb-3 rounded-xl border border-sky-300/60 bg-sky-50/80 p-3 text-slate-800 dark:border-sky-400/40 dark:bg-slate-950/50 dark:text-slate-100" data-konling-structured-action-card data-action-state={state}>
+      <h3 className="text-sm font-semibold text-sky-900 dark:text-sky-200">
         {request.operation === 'bootstrap' ? '控灵建议创建备课任务' : '控灵建议修订备课任务'}
       </h3>
-      {summaryItems.length ? <ul className="mt-2 space-y-1 text-xs text-slate-200">{summaryItems.map((item) => <li key={item}>{item}</li>)}</ul> : null}
-      {typeof proposedTask.courseBasis === 'string' ? <p className="mt-2 text-xs text-slate-200">课程依据：{proposedTask.courseBasis}</p> : null}
-      {sources.length ? <p className="mt-2 text-xs text-slate-200">资料来源：{sources.join('；')}</p> : null}
-      {textbookRanges.length ? <p className="mt-2 text-xs text-slate-200">教材范围：{textbookRanges.map((value) => {
+      {summaryItems.length ? <ul className="mt-2 space-y-1 text-xs text-slate-700 dark:text-slate-200">{summaryItems.map((item) => <li key={item}>{item}</li>)}</ul> : null}
+      {typeof proposedTask.courseBasis === 'string' ? <p className="mt-2 text-xs text-slate-700 dark:text-slate-200">课程依据：{proposedTask.courseBasis}</p> : null}
+      {sources.length ? <p className="mt-2 text-xs text-slate-700 dark:text-slate-200">资料来源：{sources.join('；')}</p> : null}
+      {textbookRanges.length ? <p className="mt-2 text-xs text-slate-700 dark:text-slate-200">教材范围：{textbookRanges.map((value) => {
         const range = recordValue(value);
         return Array.isArray(range.structuralPath) && range.structuralPath.length
           ? range.structuralPath.join(' / ')
           : typeof range.level === 'string' ? range.level : '已调整';
       }).join('；')}</p> : null}
-      {knowledgePoints.length ? <div className="mt-2 text-xs text-slate-200"><strong>知识点</strong><ul className="mt-1 list-disc space-y-0.5 pl-4">{knowledgePoints.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
-      {goals.length ? <div className="mt-2 text-xs text-slate-200"><strong>教学目标</strong><ul className="mt-1 list-disc space-y-0.5 pl-4">{goals.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
+      {knowledgePoints.length ? <div className="mt-2 text-xs text-slate-700 dark:text-slate-200"><strong>知识点</strong><ul className="mt-1 list-disc space-y-0.5 pl-4">{knowledgePoints.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
+      {goals.length ? <div className="mt-2 text-xs text-slate-700 dark:text-slate-200"><strong>教学目标</strong><ul className="mt-1 list-disc space-y-0.5 pl-4">{goals.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
       {statusText ? <p className="mt-2 text-xs" role="status">{statusText}</p> : null}
       {!terminal ? (
         <div className="mt-3 flex gap-2">
-          <button type="button" disabled={!onAction || submitting} onClick={() => void act('apply')} className="rounded bg-amber-500 px-3 py-1.5 text-xs text-slate-950 disabled:opacity-50">应用</button>
-          <button type="button" disabled={!onAction || submitting} onClick={() => void act('ignore')} className="rounded border border-slate-500 px-3 py-1.5 text-xs disabled:opacity-50">忽略</button>
+          <button type="button" disabled={!onAction || submitting} onClick={() => void act('apply')} className="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 disabled:opacity-50">应用</button>
+          <button type="button" disabled={!onAction || submitting} onClick={() => void act('ignore')} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800 disabled:opacity-50">忽略</button>
         </div>
       ) : state === 'conflict' || state === 'failed' || result?.refreshRecovery ? (
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={!onAction || submitting} onClick={() => void act('refresh')} className="rounded border border-slate-500 px-3 py-1.5 text-xs disabled:opacity-50">刷新任务</button>
-          {state === 'conflict' || state === 'failed' ? <button type="button" disabled={!onAction || submitting} onClick={() => void act('regenerate')} className="rounded bg-amber-500 px-3 py-1.5 text-xs text-slate-950 disabled:opacity-50">重新生成建议</button> : null}
+          <button type="button" disabled={!onAction || submitting} onClick={() => void act('refresh')} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800 disabled:opacity-50">刷新任务</button>
+          {state === 'conflict' || state === 'failed' ? <button type="button" disabled={!onAction || submitting} onClick={() => void act('regenerate')} className="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 disabled:opacity-50">重新生成建议</button> : null}
         </div>
       ) : null}
     </section>

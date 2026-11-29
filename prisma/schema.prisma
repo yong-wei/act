@@ -599,6 +599,7 @@ model User {
   learningPaths                LearningPath[]
   adaptivePathCandidateBatches AdaptivePathCandidateBatch[]
   learningNotes                LearningNote[]
+  handoutReadingProgresses     HandoutReadingProgress[]
   portfolioReflectionDrafts    PortfolioReflectionDraft[]
 
   // 教学资源与教案
@@ -4573,19 +4574,59 @@ model LearningPathCorrectionDecision {
   @@index([userId, createdAt])
 }
 
-// 学习笔记
+// 学习笔记（统一承接互动课堂与交互式 HTML 讲义笔记）
 model LearningNote {
   id     String @id @default(cuid())
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  nodeId  String? // 可选关联知识节点
-  content String  @db.Text
+  nodeId             String? // 可选关联知识节点
+  lessonId           String? // 课程讲次 ID，如 "1-3"
+  sectionAnchor      String? // 讲义稳定小节锚点，如 "h3-..."
+  blockId            String? // 预留：讲义内具体段落或微件 ID
+  stepId             String? // 关联互动课堂幕次 ID，如 "step-06"
+  sourceSurface      String   @default("handout_reader") // handout_reader | classroom_rail | classroom_drawer
+  sessionId          String? // 课堂随堂会话 ID（如从课堂内记录）
+  tags               String[] @default([])
+  content            String   @db.Text
+  quoteText          String?  @db.Text // 预留：二期划词高亮引用原文
+  quoteRangeJson     Json? // 预留：二期划词偏移定位
+  widgetSnapshotJson Json? // 预留：二期仿真参数快照
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
+  @@index([userId, lessonId])
+  @@index([userId, lessonId, sectionAnchor])
+  @@index([userId, lessonId, stepId])
+}
+
+// 交互式讲义阅读进度与探索行为聚合（断点续读 + 学习路径推进 + 学习画像支撑）
+model HandoutReadingProgress {
+  id                       String   @id @default(cuid())
+  userId                   String
+  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId                 String
+  lastSectionAnchor        String?
+  lastStepId               String?
+  readSectionAnchors       String[] @default([])
+  completedBlockIds        String[] @default([])
+  scrollPercent            Int      @default(0)
+  completionPercent        Int      @default(0)
+  activeReadSeconds        Int      @default(0)
+  popoverOpenCount         Int      @default(0)
+  labInteractCount         Int      @default(0)
+  quickCheckCompletedCount Int      @default(0)
+  quickCheckCorrectCount   Int      @default(0)
+  lastPathId               String?
+  lastNodeId               String?
+  lastReadAt               DateTime @default(now())
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  @@unique([userId, lessonId])
+  @@index([userId, lastReadAt])
 }
 
 model PortfolioReflectionDraft {

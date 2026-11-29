@@ -11,13 +11,24 @@ import { CourseBundleDriftState } from '@/features/lesson-engine/course-bundle-d
 import { getRenderAuthSession } from '@/lib/render-auth-session';
 import { buildLoginRedirectForPath } from '@/lib/auth-redirect';
 import { loadLessonRuntimeEntry, loadSessionBoundLessonRuntime, type RuntimeLessonEntryBundle } from '@/lib/course-bundle';
-import { redirectInactiveStudentSessionToLessonEntry } from '@/lib/interactive-session-access';
+import { loadInteractiveHandoutDocument } from '@/lib/interactive-handout/loader';
+import type { InteractiveHandoutDocument } from '@/lib/interactive-handout/types';
+import { stripTeacherOnlyManifestFields } from '@/lib/interactive-lesson-manifest';
+import {
+  readPilotStudentReplayContext,
+  redirectInactiveStudentSessionToLessonEntry,
+} from '@/lib/interactive-session-access';
 import {
   buildCoursePackageLayeredScope,
   resolveCoursePageLayeredGraphContext,
 } from '@/lib/layered-graph';
 import type { LayeredGraphPayload } from '@/lib/layered-graph/contracts';
 
+import { ClassroomWaitingPoster } from '@/features/interactive/classroom-runtime/classroom-waiting-poster';
+import {
+  CLASSROOM_2_COURSES,
+  isClassroom2MigratedRoute,
+} from '@/features/interactive/classroom-runtime/course-catalog';
 import { TeacherClassroomWaitingRoute } from './teacher-classroom-waiting-route';
 import { isTeacherOrAdminRole, resolveBatchALesson, type BatchACanonicalId } from './batch-a-classroom-shell';
 import { resolveBatchBLesson, type BatchBCanonicalId } from './batch-b-classroom-shell';
@@ -29,11 +40,16 @@ type StudentPage = ComponentType<{
   sessionId: string;
   lessonRuntime: RuntimeLessonEntryBundle;
   demoStepId?: string;
+  initialSessionStatus?: string;
+  initialSubmittedAnswers?: Record<string, Record<string, string>>;
+  interactiveHandout?: InteractiveHandoutDocument | null;
   layeredGraphPayload?: LayeredGraphPayload;
   layeredResourceLaunchTargets?: Record<string, string | null>;
   layeredResourceRegistryIds?: Record<string, string>;
 }>;
 type TeacherPage = StudentPage;
+
+export const CLASSROOM_2_PILOT_ROUTE_SEGMENTS = new Set(Object.keys(CLASSROOM_2_COURSES));
 
 type BatchAPages = { EntryPage: EntryPage; StudentPage: StudentPage; TeacherPage: TeacherPage };
 
@@ -49,7 +65,24 @@ type BatchALessonConfig = {
   | { loadPage: { [K in keyof BatchAPages]: () => Promise<BatchAPages[K]> } }
 );
 
-async function loadLessonPage<K extends keyof BatchAPages>(config: BatchALessonConfig, role: K): Promise<BatchAPages[K]> {
+async function loadLessonPage<K extends keyof BatchAPages>(
+  routeSegment: string,
+  config: BatchALessonConfig,
+  role: K,
+): Promise<BatchAPages[K]> {
+  if (
+    isClassroom2MigratedRoute(routeSegment) &&
+    routeSegment !== 'unit-1-1-see-the-full-picture' &&
+    routeSegment !== 'unit-2-2-time-domain-response'
+  ) {
+    const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+    const mapped: BatchAPages = {
+      EntryPage: mod.Classroom2CourseEntryPage,
+      StudentPage: mod.Classroom2CourseStudentPage as StudentPage,
+      TeacherPage: mod.Classroom2CourseTeacherPage as TeacherPage,
+    };
+    return mapped[role];
+  }
   if ('loadPage' in config) return config.loadPage[role]();
   return (await config.loadPages())[role];
 }
@@ -79,18 +112,14 @@ const BATCH_A_LESSONS: Record<string, BatchALessonConfig> = {
   'unit-1-1-see-the-full-picture': {
     canonicalId: '1-1', layeredGraph: true,
     studentMetadata: { title: '看见控制全貌 - 学生互动课', description: '进入看见控制全貌互动课程的学生学习页面' },
-    loadPages: pages(
-      () => Promise.all([
-        import('@/features/interactive/unit-1-1-see-the-full-picture/entry-page'),
-        import('@/features/interactive/unit-1-1-see-the-full-picture/student-page'),
-        import('@/features/interactive/unit-1-1-see-the-full-picture/teacher-page'),
-      ]),
-      (entry, student, teacher) => ({
-        EntryPage: entry.UNIT_1_1CourseEntryPage,
-        StudentPage: student.UNIT_1_1StudentPage as StudentPage,
-        TeacherPage: teacher.UNIT_1_1TeacherPage as TeacherPage,
-      }),
-    ),
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Unit11Classroom2EntryPage,
+        StudentPage: mod.Unit11Classroom2StudentPage as StudentPage,
+        TeacherPage: mod.Unit11Classroom2TeacherPage as TeacherPage,
+      };
+    },
   },
   'unit-1-2-modeling-from-object-to-system': {
     canonicalId: '1-2',
@@ -155,16 +184,14 @@ const BATCH_A_LESSONS: Record<string, BatchALessonConfig> = {
   },
   'unit-2-2-time-domain-response': {
     canonicalId: '2-2',
-    loadPages: pages(
-      () => Promise.all([
-        import('@/features/interactive/unit-2-2-time-response/entry-page'),
-        import('@/features/interactive/unit-2-2-time-response/student-page'),
-        import('@/features/interactive/unit-2-2-time-response/teacher-page'),
-      ]),
-      (entry, student, teacher) => ({
-        EntryPage: entry.UNIT_2_2CourseEntryPage, StudentPage: student.UNIT_2_2StudentPage, TeacherPage: teacher.UNIT_2_2TeacherPage,
-      }),
-    ),
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Unit22Classroom2EntryPage,
+        StudentPage: mod.Unit22Classroom2StudentPage as StudentPage,
+        TeacherPage: mod.Unit22Classroom2TeacherPage as TeacherPage,
+      };
+    },
   },
   'unit-2-3-frequency-response-bode-intro': {
     canonicalId: '2-3',
@@ -514,7 +541,7 @@ export async function renderBatchAEntry(routeSegment: string) {
   if (!lesson) return null;
   const session = await getRenderAuthSession();
   const lessonRuntime = await loadLessonRuntimeEntry(lesson.canonicalId);
-  const EntryPage = await loadLessonPage(lesson.config, 'EntryPage');
+  const EntryPage = await loadLessonPage(routeSegment, lesson.config, 'EntryPage');
   return <EntryPage initialRole={session?.user?.role} lessonRuntime={lessonRuntime} />;
 }
 
@@ -527,8 +554,14 @@ export async function renderBatchAStudent(input: {
   if (!lesson) return null;
   const demoStepId = resolveStudentRouteDemoStepId(input.searchParams);
   const entryHref = `/interactive-learning/courses/${input.routeSegment}`;
+  const isClassroom2Pilot = CLASSROOM_2_PILOT_ROUTE_SEGMENTS.has(input.routeSegment);
   const capacityEnabled = isClassroomCapacityEnabled();
-  if (!capacityEnabled) await redirectInactiveStudentSessionToLessonEntry(input.sessionId, entryHref);
+  let initialSessionStatus: string | undefined;
+  let initialSubmittedAnswers: Record<string, Record<string, string>> | undefined;
+
+  if (!capacityEnabled && !isClassroom2Pilot) {
+    await redirectInactiveStudentSessionToLessonEntry(input.sessionId, entryHref);
+  }
   if (input.sessionId !== 'demo') {
     const session = await getRenderAuthSession();
     if (capacityEnabled && session?.error === 'ACT_ACCESS_UNAVAILABLE') {
@@ -536,9 +569,12 @@ export async function renderBatchAStudent(input: {
     }
     if (!session?.user?.id) redirect(entryHref);
     if (isTeacherOrAdminRole(session.user.role)) {
-      if (capacityEnabled) await redirectInactiveStudentSessionToLessonEntry(input.sessionId, entryHref);
+      if (capacityEnabled && !isClassroom2Pilot) {
+        await redirectInactiveStudentSessionToLessonEntry(input.sessionId, entryHref);
+      }
       redirect(`/interactive-learning/courses/${input.routeSegment}/teacher/${input.sessionId}`);
     }
+
     if (capacityEnabled) {
       const admission = await readClassroomSessionUseCase({
         actor: { id: session.user.id, role: session.user.role, profile: session.user.profile },
@@ -548,11 +584,23 @@ export async function renderBatchAStudent(input: {
         if (error instanceof ClassroomSessionError) redirect(entryHref);
         throw error;
       });
-      if (admission.status === 'FINISHED') redirect(entryHref);
-      if (admission.admission === 'waiting' && typeof admission.retryAfterMs === 'number') {
-        return <StudentClassroomAdmission sessionId={input.sessionId} entryHref={entryHref}
-          retryAfterMs={admission.retryAfterMs} />;
+      if (admission.status === 'FINISHED') {
+        if (!isClassroom2Pilot) redirect(entryHref);
+        const replay = await readPilotStudentReplayContext(input.sessionId, session.user.id, 'FINISHED');
+        initialSessionStatus = 'FINISHED';
+        initialSubmittedAnswers = replay?.submittedAnswers;
+      } else {
+        initialSessionStatus = typeof admission.status === 'string' ? admission.status : undefined;
+        if (admission.admission === 'waiting' && typeof admission.retryAfterMs === 'number') {
+          return <StudentClassroomAdmission sessionId={input.sessionId} entryHref={entryHref}
+            retryAfterMs={admission.retryAfterMs} />;
+        }
       }
+    } else if (isClassroom2Pilot) {
+      const replay = await readPilotStudentReplayContext(input.sessionId, session.user.id);
+      if (!replay) redirect(entryHref);
+      initialSessionStatus = replay.status;
+      initialSubmittedAnswers = replay.submittedAnswers;
     }
   }
   const loadClassroomContent = async () => {
@@ -581,12 +629,28 @@ export async function renderBatchAStudent(input: {
   if (runtimeResult.status === 'route-mismatch') {
     redirect(runtimeResult.redirectHref);
   }
-  const StudentPage = await loadLessonPage(lesson.config, 'StudentPage');
+  const StudentPage = await loadLessonPage(input.routeSegment, lesson.config, 'StudentPage');
+  const projectedRuntime: RuntimeLessonEntryBundle = isClassroom2Pilot && runtimeResult.lessonRuntime.interactiveManifest
+    ? {
+      ...runtimeResult.lessonRuntime,
+      interactiveManifest: stripTeacherOnlyManifestFields(runtimeResult.lessonRuntime.interactiveManifest, {
+        preserveReferenceAnswers: input.sessionId === 'demo' || initialSessionStatus === 'FINISHED',
+      }),
+    }
+    : runtimeResult.lessonRuntime;
+
+  const interactiveHandout = isClassroom2Pilot
+    ? await loadInteractiveHandoutDocument(lesson.canonicalId)
+    : null;
+
   return (
     <StudentPage
       sessionId={input.sessionId}
-      lessonRuntime={runtimeResult.lessonRuntime}
+      lessonRuntime={projectedRuntime}
       demoStepId={demoStepId}
+      initialSessionStatus={initialSessionStatus}
+      initialSubmittedAnswers={initialSubmittedAnswers}
+      interactiveHandout={interactiveHandout}
       layeredGraphPayload={layered?.payload}
       layeredResourceLaunchTargets={layered?.resourceLaunchTargets}
       layeredResourceRegistryIds={layered?.resourceRegistryIds}
@@ -614,7 +678,7 @@ export async function renderBatchATeacher(input: { routeSegment: string; session
   if (runtimeResult.status === 'route-mismatch') {
     redirect(runtimeResult.redirectHref);
   }
-  const TeacherPage = await loadLessonPage(lesson.config, 'TeacherPage');
+  const TeacherPage = await loadLessonPage(input.routeSegment, lesson.config, 'TeacherPage');
   const layered = resolveLayered(lesson.config, lesson.canonicalId, runtimeResult.lessonRuntime);
   return (
     <TeacherPage
@@ -628,12 +692,33 @@ export async function renderBatchATeacher(input: { routeSegment: string; session
 }
 
 export async function renderBatchAWaiting(input: { routeSegment: string; sessionId: string }) {
-  if (!lessonConfig(input.routeSegment)) return null;
+  const lesson = lessonConfig(input.routeSegment);
+  if (!lesson) return null;
   const session = await getRenderAuthSession();
   if (!session?.user || !isTeacherOrAdminRole(session.user.role)) {
     redirect(buildLoginRedirectForPath(
       `/interactive-learning/courses/${input.routeSegment}/teacher/${input.sessionId}/waiting`,
     ));
+  }
+  if (CLASSROOM_2_PILOT_ROUTE_SEGMENTS.has(input.routeSegment)) {
+    const runtimeResult = await loadSessionBoundLessonRuntime({
+      sessionId: input.sessionId,
+      expectedCanonicalId: lesson.canonicalId,
+      role: 'teacher',
+    });
+    if (runtimeResult.status === 'bound' || runtimeResult.status === 'legacy') {
+      const manifest = runtimeResult.lessonRuntime.interactiveManifest;
+      if (manifest) {
+        return (
+          <ClassroomWaitingPoster
+            routeSegment={input.routeSegment}
+            sessionId={input.sessionId}
+            manifest={manifest}
+            mediaBaseUrl={`/course-runtime/lessons/${manifest.lessonId}/media`}
+          />
+        );
+      }
+    }
   }
   return <TeacherClassroomWaitingRoute routeSegment={input.routeSegment} sessionId={input.sessionId} />;
 }
@@ -642,6 +727,9 @@ export async function renderBatchADemo(routeSegment: string) {
   const lesson = lessonConfig(routeSegment);
   if (!lesson?.config.demo) return null;
   const lessonRuntime = await loadLessonRuntimeEntry(lesson.canonicalId);
-  const StudentPage = await loadLessonPage(lesson.config, 'StudentPage');
-  return <StudentPage sessionId="demo" lessonRuntime={lessonRuntime} />;
+  const StudentPage = await loadLessonPage(routeSegment, lesson.config, 'StudentPage');
+  const interactiveHandout = isClassroom2MigratedRoute(routeSegment)
+    ? await loadInteractiveHandoutDocument(lesson.canonicalId)
+    : null;
+  return <StudentPage sessionId="demo" lessonRuntime={lessonRuntime} interactiveHandout={interactiveHandout} />;
 }

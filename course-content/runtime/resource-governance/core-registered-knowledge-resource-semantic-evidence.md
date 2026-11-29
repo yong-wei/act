@@ -40,9 +40,9 @@ Raw content included: false
 
 ## Evidence Files
 
-Workqueue items: course-content\runtime\resource-governance\core-registered-knowledge-resource-semantic-workqueue-items.jsonl
-Review source: course-content\runtime\resource-governance\core-registered-knowledge-resource-semantic-review-source.jsonl
-Review items: course-content\runtime\resource-governance\core-registered-knowledge-resource-semantic-review-items.jsonl
-Source audit: course-content\runtime\resource-governance\resource-field-completion-audit.jsonl
+Workqueue items: course-content/runtime/resource-governance/core-registered-knowledge-resource-semantic-workqueue-items.jsonl
+Review source: course-content/runtime/resource-governance/core-registered-knowledge-resource-semantic-review-source.jsonl
+Review items: course-content/runtime/resource-governance/core-registered-knowledge-resource-semantic-review-items.jsonl
+Source audit: course-content/runtime/resource-governance/resource-field-completion-audit.jsonl
 
 The tracked review source is applied to formal audit rows before summary, workqueue, projection, baseline, and path-readiness artifacts are derived. The sidecar workqueue preserves the original row blockers as before-state; concrete source identity, dependency, evidence-contract, readiness, and non-path limitations remain visible after semantic review.

@@ -673,6 +673,19 @@ def validate_interactive_contract(
     if missing_contract_steps:
         issues.append(f'互动契约缺少步骤：{", ".join(missing_contract_steps)}')
 
+    registered_stage_layouts = {
+        'hero-media-bridge',
+        'split-visual-explain',
+        'formula-assembly-theater',
+        'compute-lab-stage',
+        'code-walkthrough-stage',
+        'diagram-topology-stage',
+        'dual-compare-stage',
+        'live-poll-arena',
+        'summary-infograph-hub',
+    }
+    is_stage_v2 = payload.get('contract_version') == 2
+
     for step_id, step_payload in steps.items():
         if not isinstance(step_payload, dict):
             issues.append(f'步骤 `{step_id}` 的互动契约必须是对象')
@@ -684,6 +697,14 @@ def validate_interactive_contract(
         ]
         if missing_fields:
             issues.append(f'步骤 `{step_id}` 的互动契约缺少字段：{", ".join(missing_fields)}')
+
+        if is_stage_v2:
+            stage_layout = step_payload.get('stage_layout')
+            if stage_layout not in registered_stage_layouts:
+                issues.append(f'步骤 `{step_id}` 的 stage_layout `{stage_layout}` 未在 Classroom 2.0 9 套注册版式中声明')
+            beats = step_payload.get('beats')
+            if beats is not None and not isinstance(beats, list):
+                issues.append(f'步骤 `{step_id}` 的 beats 必须是数组')
 
     if not issues:
         summary.append(f'已检测到 `{lesson_id}` 的 V2 互动契约，步骤字段完整。')

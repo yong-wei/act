@@ -340,6 +340,157 @@ pub(super) fn step_response(
     (points, metrics)
 }
 
+fn interpolate_first_crossing(points: &[CurvePoint], target: f64, positive_direction: bool) -> Option<f64> {
+    if points.is_empty() || !target.is_finite() {
+        return None;
+    }
+    let crossed = |value: f64| -> bool {
+        if positive_direction {
+            value >= target
+        } else {
+            value <= target
+        }
+    };
+    for window in points.windows(2) {
+        let left = &window[0];
+        let right = &window[1];
+        if !left.x.is_finite() || !left.y.is_finite() || !right.x.is_finite() || !right.y.is_finite() {
+            continue;
+        }
+        if crossed(left.y) {
+            return Some(left.x);
+        }
+        if !crossed(left.y) && crossed(right.y) {
+            let dy = right.y - left.y;
+            if dy.abs() < 1e-12 {
+                return Some(right.x);
+            }
+            let ratio = ((target - left.y) / dy).clamp(0.0, 1.0);
+            return Some(left.x + ratio * (right.x - left.x));
+        }
+    }
+    None
+}
+
+pub(super) fn compute_teaching_time_annotations(
+    tf: &TransferFunction,
+    points: &[CurvePoint],
+    metrics: &ControlMetrics,
+    response_type: ResponseType,
+    settling_band_ratio: f64,
+    feasible_region: Option<&FeasibleRegionConfig>,
+) -> TeachingTimeAnnotations {
+    let tf = normalize_tf(tf.clone());
+    let mut raw_poles: Vec<Complex64> = durand_kerner(&tf.denominator)
+        .into_iter()
+        .filter(|pole| pole.re.is_finite() && pole.im.is_finite())
+        .collect();
+    raw_poles.sort_by(|left, right| {
+        right
+            .re
+            .total_cmp(&left.re)
+            .then_with(|| right.im.abs().total_cmp(&left.im.abs()))
+    });
+
+    let asymptotically_stable =
+        !raw_poles.is_empty() && raw_poles.iter().all(|pole| pole.re < -1e-8);
+    let closed_loop_poles: Vec<ComplexPoint> = raw_poles
+        .iter()
+        .map(|pole| ComplexPoint {
+            re: pole.re,
+            im: pole.im,
+        })
+        .collect();
+
+    let dominant_pole = raw_poles.first().copied();
+    let (dominant_sigma, dominant_natural_freq, dominant_damped_freq, dominant_damping_ratio) =
+        if let Some(pole) = dominant_pole {
+            let wn = pole.norm();
+            let sigma = -pole.re;
+            let wd = pole.im.abs();
+            let zeta = if wn > 1e-9 { (sigma / wn).clamp(-1.0, 1.0) } else { 0.0 };
+            (Some(sigma), Some(wn), Some(wd), Some(zeta))
+        } else {
+            (None, None, None, None)
+        };
+
+    let final_value = metrics.final_value;
+    let positive_dir = final_value >= 0.0;
+    let is_step = matches!(response_type, ResponseType::Step);
+
+    let first_crossing_rise_time_sec = if is_step && asymptotically_stable && final_value.abs() > 1e-9 {
+        interpolate_first_crossing(points, final_value, positive_dir)
+            .or(metrics.rise_time_sec)
+    } else {
+        None
+    };
+
+    let anchor_632_value = if is_step && asymptotically_stable && final_value.abs() > 1e-9 {
+        Some(final_value * (1.0 - (-1.0_f64).exp()))
+    } else {
+        None
+    };
+    let anchor_632_time_sec = anchor_632_value
+        .and_then(|target| interpolate_first_crossing(points, target, positive_dir));
+
+    let tolerance_upper = final_value * (1.0 + settling_band_ratio);
+    let tolerance_lower = final_value * (1.0 - settling_band_ratio);
+
+    let (envelope_upper, envelope_lower) = match (
+        is_step && asymptotically_stable && final_value.abs() > 1e-9,
+        dominant_sigma,
+        dominant_damping_ratio,
+        dominant_damped_freq,
+    ) {
+        (true, Some(sigma), Some(zeta), Some(wd)) if sigma > 1e-6 && wd > 1e-4 && (0.0..0.995).contains(&zeta) => {
+            let amp = final_value.abs() / (1.0 - zeta * zeta).sqrt().max(1e-3);
+            let mut upper = Vec::with_capacity(points.len());
+            let mut lower = Vec::with_capacity(points.len());
+            for pt in points {
+                let decay = amp * (-sigma * pt.x.max(0.0)).exp();
+                upper.push(CurvePoint {
+                    x: pt.x,
+                    y: final_value + decay,
+                });
+                lower.push(CurvePoint {
+                    x: pt.x,
+                    y: final_value - decay,
+                });
+            }
+            (upper, lower)
+        }
+        _ => (Vec::new(), Vec::new()),
+    };
+
+    let feasible_region_satisfied = feasible_region.map(|region| {
+        !raw_poles.is_empty()
+            && raw_poles.iter().all(|pole| {
+                let sigma = -pole.re;
+                let wn = pole.norm();
+                let zeta = if wn > 1e-9 { sigma / wn } else { 0.0 };
+                sigma >= region.sigma_min - 1e-6 && zeta >= region.zeta_min - 1e-6
+            })
+    });
+
+    TeachingTimeAnnotations {
+        first_crossing_rise_time_sec,
+        anchor_632_time_sec,
+        anchor_632_value,
+        tolerance_band_ratio: settling_band_ratio,
+        tolerance_upper,
+        tolerance_lower,
+        closed_loop_poles,
+        dominant_sigma,
+        dominant_natural_freq,
+        dominant_damped_freq,
+        dominant_damping_ratio,
+        asymptotically_stable,
+        envelope_upper,
+        envelope_lower,
+        feasible_region_satisfied,
+    }
+}
+
 pub(super) fn default_control_metrics() -> ControlMetrics {
     ControlMetrics {
         overshoot_pct: None,

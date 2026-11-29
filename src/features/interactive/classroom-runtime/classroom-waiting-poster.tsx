@@ -1,0 +1,326 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import * as QRCode from 'qrcode/lib/browser';
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  ExternalLink,
+  Film,
+  Maximize2,
+  Play,
+  Users,
+} from 'lucide-react';
+
+import { useGlobalAI } from '@/components/providers/global-ai-provider';
+import { StageThemeToggle as ThemeToggle } from './stage-theme-toggle';
+import { buildClassroomJoinUrl } from '@/features/interactive/shared/teacher-join-qr-dialog';
+import type { InteractiveRuntimeManifest } from '@/lib/interactive-lesson-manifest';
+
+import { buildClassroomEntryKonlingContext } from './konling-context';
+
+export interface ClassroomWaitingPosterProps {
+  routeSegment: string;
+  sessionId: string;
+  manifest: InteractiveRuntimeManifest;
+  mediaBaseUrl: string;
+}
+
+export function ClassroomWaitingPoster({
+  routeSegment,
+  sessionId,
+  manifest,
+  mediaBaseUrl,
+}: ClassroomWaitingPosterProps) {
+  const router = useRouter();
+  const { updatePageContext, clearDynamicPageContext } = useGlobalAI();
+  const [joinCode, setJoinCode] = useState('');
+
+  useEffect(() => {
+    updatePageContext?.(buildClassroomEntryKonlingContext(manifest, '教师候场大屏与课堂入班准备页'));
+    return () => {
+      clearDynamicPageContext?.();
+    };
+  }, [clearDynamicPageContext, manifest, updatePageContext]);
+  const [joinedCount, setJoinedCount] = useState(0);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [showWarmupVideo, setShowWarmupVideo] = useState(false);
+
+  const courseHref = `/interactive-learning/courses/${routeSegment}`;
+  const stageHref = `${courseHref}/teacher/${sessionId}`;
+  const consoleHref = `${courseHref}/teacher/${sessionId}/console`;
+
+  const introVideoFilename = manifest.steps[0]?.mediaBridge?.introVideoFilename;
+  const introVideoUrl = introVideoFilename
+    ? `${mediaBaseUrl.replace(/\/$/, '')}/${introVideoFilename}`
+    : null;
+
+  const joinUrl = useMemo(() => {
+    if (!joinCode || typeof window === 'undefined') return '';
+    return buildClassroomJoinUrl(joinCode, window.location.origin);
+  }, [joinCode]);
+
+  const refresh = useCallback(async () => {
+    try {
+      const [sessRes, telRes] = await Promise.all([
+        fetch(`/api/session/${sessionId}`, { cache: 'no-store' }),
+        fetch(`/api/session/${sessionId}/telemetry`, { cache: 'no-store' }),
+      ]);
+      if (sessRes.ok) {
+        const s = (await sessRes.json()) as { joinCode?: string; status?: string };
+        if (s.joinCode) setJoinCode(s.joinCode.trim());
+      }
+      if (telRes.ok) {
+        const t = (await telRes.json()) as { telemetry?: { totalJoined?: number } };
+        if (typeof t.telemetry?.totalJoined === 'number') {
+          setJoinedCount(t.telemetry.totalJoined);
+        }
+      }
+    } catch {
+      // Ignore transient poll errors
+    }
+  }, [sessionId]);
+
+  useEffect(() => {
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 3000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!joinUrl) return;
+    let cancelled = false;
+    void QRCode.toDataURL(joinUrl, {
+      width: 340,
+      margin: 2,
+      color: { dark: '#0f172a', light: '#ffffff' },
+    }).then((url) => {
+      if (!cancelled) setQrDataUrl(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [joinUrl]);
+
+  const handleStartClass = async () => {
+    setStarting(true);
+    try {
+      await fetch(`/api/session/${sessionId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'ACTIVE' }),
+      });
+    } finally {
+      router.push(stageHref);
+    }
+  };
+
+  const handleOpenConsole = () => {
+    window.open(consoleHref, `classroom-console-${sessionId}`, 'width=1360,height=860,noopener');
+  };
+
+  const handleCopyCode = async () => {
+    if (!joinCode) return;
+    try {
+      await navigator.clipboard.writeText(joinCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  return (
+    <div
+      data-classroom-stage=""
+      data-testid="classroom-waiting-poster"
+      className="classroom-stage-grid fixed inset-0 z-50 flex h-screen w-screen flex-col justify-between overflow-hidden p-8"
+    >
+      {/* Top minimal header */}
+      <header className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => router.push(courseHref)}
+          className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold"
+          style={{
+            backgroundColor: 'var(--stage-surface)',
+            borderColor: 'var(--stage-border)',
+            color: 'var(--stage-ink)',
+          }}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          返回课程页
+        </button>
+
+        <div className="flex items-center gap-3">
+          <div
+            className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-bold"
+            style={{
+              backgroundColor: 'var(--stage-stable-soft)',
+              borderColor: 'var(--stage-stable-border)',
+              color: 'var(--stage-stable)',
+            }}
+          >
+            <Users className="h-4 w-4" />
+            已入班 {joinedCount} 人
+          </div>
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => void document.documentElement.requestFullscreen?.().catch(() => undefined)}
+            aria-label="全屏投影"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border"
+            style={{
+              backgroundColor: 'var(--stage-surface)',
+              borderColor: 'var(--stage-border)',
+              color: 'var(--stage-ink)',
+            }}
+          >
+            <Maximize2 className="h-4 w-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* Center hero poster */}
+      <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-12 items-center gap-10 py-6">
+        <div className="col-span-7 flex flex-col gap-6">
+          <span
+            className="w-fit rounded-full px-4 py-1.5 text-xs font-bold tracking-widest uppercase"
+            style={{
+              backgroundColor: 'var(--stage-accent-soft)',
+              color: 'var(--stage-accent)',
+            }}
+          >
+            自动控制原理 · 互动课堂候场
+          </span>
+
+          <h1
+            className="text-5xl leading-tight font-extrabold tracking-tight"
+            style={{ color: 'var(--stage-ink-strong)' }}
+          >
+            {manifest.courseTitle}
+          </h1>
+
+          <p className="max-w-xl text-xl leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
+            请使用手机、平板或笔记本扫码加入本堂互动课，或在课程页输入下方 6 位课堂口令。
+          </p>
+
+          {/* 72px high-contrast join code */}
+          <div
+            className="classroom-stage-surface flex items-center justify-between rounded-2xl px-7 py-5"
+          >
+            <div>
+              <div className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--stage-ink-subtle)' }}>
+                课堂加入口令
+              </div>
+              <div
+                data-testid="waiting-join-code"
+                className="mt-1 font-mono text-7xl font-black tracking-[0.22em]"
+                style={{ color: 'var(--stage-accent)' }}
+              >
+                {joinCode || '------'}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleCopyCode()}
+              className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold"
+              style={{
+                backgroundColor: 'var(--stage-surface-elevated)',
+                borderColor: 'var(--stage-border)',
+              }}
+            >
+              {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+              {copied ? '已复制' : '复制口令'}
+            </button>
+          </div>
+
+          {/* Primary action row */}
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            <button
+              type="button"
+              disabled={starting}
+              onClick={() => void handleStartClass()}
+              data-testid="start-classroom-btn"
+              className="inline-flex items-center gap-2.5 rounded-2xl px-8 py-4 text-lg font-bold text-white shadow-lg transition-transform hover:scale-[1.01] disabled:opacity-60"
+              style={{ backgroundColor: 'var(--stage-accent)' }}
+            >
+              <Play className="h-5 w-5 fill-current" />
+              {starting ? '正在启动主屏…' : '开始上课（进入 16:9 演播主屏）'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOpenConsole}
+              data-testid="open-presenter-console-btn"
+              className="inline-flex items-center gap-2 rounded-2xl border px-6 py-4 text-base font-bold"
+              style={{
+                backgroundColor: 'var(--stage-surface)',
+                borderColor: 'var(--stage-border-strong)',
+                color: 'var(--stage-ink-strong)',
+              }}
+            >
+              <ExternalLink className="h-5 w-5" style={{ color: 'var(--stage-accent)' }} />
+              打开副屏控制台
+            </button>
+
+            {introVideoUrl && (
+              <button
+                type="button"
+                onClick={() => setShowWarmupVideo((v) => !v)}
+                className="inline-flex items-center gap-2 rounded-2xl border px-5 py-4 text-base font-semibold"
+                style={{
+                  backgroundColor: 'var(--stage-surface-elevated)',
+                  borderColor: 'var(--stage-border)',
+                  color: 'var(--stage-ink)',
+                }}
+              >
+                <Film className="h-5 w-5" style={{ color: 'var(--stage-amber)' }} />
+                {showWarmupVideo ? '返回扫码海报' : '播放 3 分钟热身短片'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Right QR poster or warm-up video */}
+        <div className="col-span-5 flex items-center justify-center">
+          {showWarmupVideo && introVideoUrl ? (
+            <div className="classroom-stage-surface w-full overflow-hidden rounded-3xl p-4">
+              <video
+                src={introVideoUrl}
+                controls
+                autoPlay
+                playsInline
+                className="aspect-video w-full rounded-2xl bg-slate-950 object-contain"
+              />
+            </div>
+          ) : (
+            <div className="classroom-stage-surface flex flex-col items-center gap-5 rounded-3xl p-8 text-center">
+              <div className="rounded-2xl bg-white p-4 shadow-md">
+                {qrDataUrl ? (
+                  <img src={qrDataUrl} alt="扫码加入课堂" className="h-72 w-72" />
+                ) : (
+                  <div className="flex h-72 w-72 items-center justify-center text-sm text-slate-500">
+                    正在生成课堂二维码…
+                  </div>
+                )}
+              </div>
+              <div className="text-base font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
+                微信 / 浏览器扫一扫，立即同步进入课堂
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+
+      <footer className="flex items-center justify-between text-xs" style={{ color: 'var(--stage-ink-subtle)' }}>
+        <span>支持翻页笔单键逐拍推进 · 双屏外接自动同步 · 深色/浅色自由切换</span>
+        <span>共 {manifest.steps.length} 幕互动演播</span>
+      </footer>
+    </div>
+  );
+}

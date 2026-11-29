@@ -1,1251 +1,2404 @@
-contract_version: "2.1"
-lesson_id: "3-7"
-course_title: "3-7：型别、积分环节与稳态改善——PI 与滞后校正的低频补偿机理"
-course_route_segment: "unit-3-7-steady-error-low-frequency-compensation"
-preview_mode:
-  default_entry: "student_demo"
-  student_demo_base_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo"
-  teacher_preview_panel_note: "教师端模板弹窗只用于查看课堂骨架；默认页面预览必须打开学生演示页。"
-telemetry_strategy: "lightweight_high_value"
-teacher_insight_strategy: "step_level_aggregation_only"
-required_step_fields:
-  - "layout"
-  - "modules"
-  - "content_blocks"
-  - "evidence_sequence"
-  - "interaction_spec"
-  - "teacher_controls"
-  - "telemetry_spec"
-  - "teacher_insight_spec"
-  - "ai_context_spec"
-  - "preview_contract"
-  - "acceptance_checks"
-steps:
-  step-01:
-    title: "回到地图：为什么动态改善之后还可能不够准"
-    layout:
-      template: "map_hero_slide"
-      regions:
-        - { id: "header", width: "full", order: 1 }
-        - { id: "lead", width: "full", order: 2 }
-        - { id: "summary", width: "full", order: 3 }
-    modules:
-      - { id: "stage-map", region: "lead", kind: 'content.stageMap', must_be_visible: true , payload: { legacyKind: 'stage-map', presentation: 'single' }}
-      - { id: "core-question-card", region: "lead", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'question-card', presentation: 'single', semanticRole: 'question' }}
-      - { id: "boundary-card", region: "summary", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'boundary-card', presentation: 'single', semanticRole: 'boundary' }}
-    content_blocks:
-      - id: "path"
-        type: "plain_text"
-        title: "路径定位"
-        body: "固定高亮 3-6 -> 3-7 -> 3-8。"
-      - id: "question"
-        type: "bullet_list"
-        title: "主问题"
-        items:
-          - "系统稳定了，为什么误差还可能留在比较点上？"
-          - "为什么更快更稳不等于已经更准？"
-      - id: "boundary"
-        type: "plain_text"
-        title: "边界卡"
-        body: "本课先解决误差通道、稳态误差求解与低频补偿路径，不进入完整频域整定。"
-    evidence_sequence:
-      - "先呈现 3-6 -> 3-7 -> 3-8 路径。"
-      - "再呈现主问题卡。"
-      - "最后呈现边界卡。"
-    interaction_spec:
-      interaction_kind: "none"
-      student_task: "只阅读，不提交。"
-      answer_reveal: "none"
-    teacher_controls:
-      release_activity: "not_applicable"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "not_applicable"
-    telemetry_spec:
-      summary_fields: ["viewed", "timeOnStep", "teacherFollowSync"]
-      result_policy: "no_submission"
-    teacher_insight_spec:
-      widgets: ["view_count", "sync_status"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "标定 3-7 位于模块 3 的误差分析总入口位置。"
-      allowed_scope: ["课程路径", "动态改善线与误差分析主线的区别"]
-      forbidden_scope: ["例题参数", "补偿器整定"]
-      canonical_facts:
-        - "3-6 解决怎样更快更稳。"
-        - "3-7 继续回答为什么还能更准。"
-        - "3-8 将把低频收益与中频代价翻译成统一频域语言。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-01"
-      must_match_student_page: true
-    acceptance_checks:
-      - "首屏能看到路径图、主问题卡和边界卡。"
-      - "本页没有作答区。"
-
-  step-02:
-    title: "学习目标与边界：本课先回答“为什么更准”"
-    layout:
-      template: "goal_boundary_slide"
-      regions:
-        - { id: "goals", width: "full", order: 1 }
-        - { id: "boundary", width: "full", order: 2 }
-    modules:
-      - { id: "goal-cards", region: "goals", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'goal-card-row', presentation: 'row', semanticRole: 'goal' }}
-      - { id: "boundary-table", region: "boundary", kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'comparison-table', presentation: 'single', semanticRole: 'comparison' }}
-    content_blocks:
-      - id: "goals"
-        type: "bullet_list"
-        title: "四项目标"
-        items:
-          - "会分给定通道与扰动通道。"
-          - "会在直接求与快速判之间选路径。"
-          - "会区分增益变大与型别提高。"
-          - "会比较 PI 与滞后两条低频补偿路径。"
-      - id: "boundary"
-        type: "table"
-        title: "本课边界"
-        body: "负责误差通道、稳态误差求解与低频补偿；不负责 Nyquist 判据与完整整定。"
-    evidence_sequence:
-      - "先呈现四项目标卡。"
-      - "再呈现负责 / 不负责边界表。"
-    interaction_spec:
-      interaction_kind: "none"
-      student_task: "只建立目标与边界。"
-      answer_reveal: "none"
-    teacher_controls:
-      release_activity: "not_applicable"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "not_applicable"
-    telemetry_spec:
-      summary_fields: ["viewed", "timeOnStep"]
-      result_policy: "no_submission"
-    teacher_insight_spec:
-      widgets: ["view_count"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "建立明确的课堂边界。"
-      allowed_scope: ["目标卡", "边界表"]
-      forbidden_scope: ["后续模块内容"]
-      canonical_facts:
-        - "本课不进入 Nyquist 判据。"
-        - "本课不进入模块 4 的完整整定。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-02"
-      must_match_student_page: true
-    acceptance_checks:
-      - "目标卡和边界表必须同屏。"
-      - "本页无提交区。"
-
-  step-03:
-    title: "前测：给定、扰动、型别三类混淆"
-    layout:
-      template: "question_stack"
-      regions:
-        - { id: "question-stack", width: "full", order: 1 }
-        - { id: "submit-bar", width: "full", order: 2 }
-    modules:
-      - { id: "pretest-q1", region: "question-stack", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'single-choice-card', presentation: 'single', interactionKind: 'single-choice', responseKind: 'choice.single' }}
-      - { id: "pretest-q2", region: "question-stack", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'single-choice-card', presentation: 'single', interactionKind: 'single-choice', responseKind: 'choice.single' }}
-      - { id: "pretest-q3", region: "question-stack", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'single-choice-card', presentation: 'single', interactionKind: 'single-choice', responseKind: 'choice.single' }}
-      - { id: "misconception-note", region: "submit-bar", kind: 'content.rich', must_be_visible: true , payload: { legacyKind: 'misconception-note', presentation: 'single', semanticRole: 'misconception' }}
-    content_blocks:
-      - id: "misconception-note"
-        type: "bullet_list"
-        title: "常见混淆"
-        items:
-          - "扰动不是另一种输入型别。"
-          - "增益变大不等于型别提高。"
-          - "滞后不是更弱积分。"
-    evidence_sequence:
-      - "先完整呈现三道前测题干。"
-      - "再呈现误区标签。"
-      - "最后呈现提交条。"
-    interaction_spec:
-      interaction_kind: "quiz_group"
-      student_task: "完成三道前测题。"
-      attempt_model: "允许重提一次，教师端区分首答与重提。"
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "visible"
-        release_required: false
-        browse_required: false
-        can_view_problem_statement: true
-        can_view_derivation_steps: false
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "page_load_open"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "resultState", "errorBucket"]
-      misconception_tags:
-        - "disturbance_is_input_type"
-        - "gain_equals_type_raise"
-        - "lag_is_weaker_integral"
-    teacher_insight_spec:
-      widgets: ["question_distribution", "top_misconceptions"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "暴露三类起点误区。"
-      allowed_scope: ["错因归类", "术语纠偏"]
-      forbidden_scope: ["直接代答"]
-      canonical_facts:
-        - "前测用于暴露判断链断点。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-03"
-      must_match_student_page: true
-    acceptance_checks:
-      - "未作答状态下三题全部可见。"
-      - "教师端能看到错误分布。"
-
-  step-04:
-    title: "双通道骨架：四类传函分卡命名"
-    layout:
-      template: "formula_media_compare"
-      regions:
-        - { id: "media", width: "full", order: 1 }
-        - { id: "formula", width: "full", order: 2 }
-        - { id: "interaction", width: "full", order: 3 }
-    modules:
-      - { id: "dual-channel-figure", region: "media", kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'figure', presentation: 'single', semanticRole: 'media' }}
-      - { id: "formula-card-1", region: "formula", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "formula-card-2", region: "formula", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "formula-card-3", region: "formula", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "formula-card-4", region: "formula", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "channel-sum-card", region: "formula", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "channel-choice-card-1", region: "interaction", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'single-choice-card', presentation: 'single', interactionKind: 'single-choice', responseKind: 'choice.single' }}
-      - { id: "channel-choice-card-2", region: "interaction", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'single-choice-card', presentation: 'single', interactionKind: 'single-choice', responseKind: 'choice.single' }}
-    content_blocks:
-      - id: "figure-ref"
-        type: "plain_text"
-        title: "主图"
-        body: "固定使用 3-7-error-dual-channel.png。"
-      - id: "formula-summary"
-        type: "bullet_list"
-        title: "命名公式卡"
-        items:
-          - "给定到输出：Φr(s)=C(s)/R(s)"
-          - "扰动到输出：Φd(s)=C(s)/D(s)"
-          - "给定到误差：Er(s)/R(s)"
-          - "扰动到误差：Ed(s)/D(s)"
-          - "总输出与总误差：C(s)=Φr(s)R(s)+Φd(s)D(s)，E(s)=Er(s)+Ed(s)"
-      - id: "core-judgement"
-        type: "plain_text"
-        title: "核心判断"
-        body: "分母相同反映结构，分子不同反映通道。"
-    evidence_sequence:
-      - "先出现双通道结构图。"
-      - "再出现四个命名公式卡与总输出/总误差结论。"
-      - "最后出现两张独立勾选提交卡。"
-    interaction_spec:
-      interaction_kind: "activity_card_set"
-      student_task: "先阅读双通道结构与四类命名传函，再完成两道勾选提交题。"
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "visible"
-        release_required: false
-        browse_required: false
-        can_view_problem_statement: true
-        can_view_derivation_steps: false
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "page_load_open"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "completedCards", "resultState"]
-      result_policy: "store_best_attempt"
-    teacher_insight_spec:
-      widgets: ["option_distribution", "channel_confusion_rate"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "固定先分结构、后分通道的读法。"
-      allowed_scope: ["结构图", "四类传函", "总输出", "总误差"]
-      forbidden_scope: ["跳过通道直接套表"]
-      canonical_facts:
-        - "四类传函分母相同。"
-        - "总输出与总误差必须分别写出。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-04"
-      must_match_student_page: true
-    acceptance_checks:
-      - "结构图、四个命名公式卡和总结论必须先于互动出现。"
-      - "互动区必须是两张独立勾选卡，且每卡单独提交。"
-
-  step-05:
-    title: "终值定理直接求：原理模块与例题 1 分离"
-    layout:
-      template: "worked_example_workspace"
-      regions:
-        - { id: "principle", width: "full", order: 1 }
-        - { id: "problem", width: "full", order: 2 }
-        - { id: "derivation", width: "full", order: 3 }
-        - { id: "activity", width: "full", order: 4 }
-    modules:
-      - { id: "principle-card", region: "principle", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'principle-card', presentation: 'single', semanticRole: 'principle' }}
-      - { id: "example-1-problem", region: "problem", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'example-card', presentation: 'single', semanticRole: 'example' }}
-      - { id: "example-1-derivation", region: "derivation", kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'step-reveal-list', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: "activity-card-row", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'activity-card-set', presentation: 'single' }}
-    content_blocks:
-      - id: "principle"
-        type: "bullet_list"
-        title: "终值定理三步法"
-        items:
-          - "先判闭环稳定。"
-          - "再写所关心通道的误差传递函数。"
-          - "最后用 e_ss=lim(s→0)sE(s) 求极限。"
-      - id: "problem"
-        type: "formula_list"
-        title: "例题 1 完整题面"
-        items:
-          - "G(s)=K/[s^2(0.5s+1)]"
-          - "r(t)=3+2t+0.5t^2"
-          - "R(s)=3/s+2/s^2+1/s^3"
-          - "求稳态误差"
-      - id: "result"
-        type: "plain_text"
-        title: "结果摘要"
-        body: "本题最终稳态误差为 1/K。"
-    evidence_sequence:
-      - "先出现原理模块。"
-      - "再出现例题 1 完整题面。"
-      - "最后出现逐步显影步骤与作答卡。"
-    interaction_spec:
-      interaction_kind: "worked_example_workspace"
-      student_task: "完成例题 1 的关键步骤判断与补全。"
-      step_reveal_policy: "teacher_or_browse_gate"
-      activity_cards:
-        - { id: "ex1-card-1", prompt: "第一步应先写什么？", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-        - { id: "ex1-card-2", prompt: "为什么最终只剩 1/K？", response_kind: "text.short", submit_scope: "per_card", layout_span: "one_third" }
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "hidden"
-        release_required: true
-        browse_required: true
-        can_view_problem_statement: true
-        can_view_derivation_steps: false
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "default_closed"
-      open_browse: "default_closed"
-      teacher_step_reveal: "independent"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "stepRevealCount", "completedCards"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["activity_completion_rate", "top_missing_steps"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把通用三步法与完整题面绑定。"
-      allowed_scope: ["终值定理", "题面", "求解顺序"]
-      forbidden_scope: ["只给最终答案"]
-      canonical_facts:
-        - "原理模块与例题模块必须分离。"
-        - "逐步显影只能隐藏步骤，不能隐藏题面。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-05"
-      must_match_student_page: true
-    acceptance_checks:
-      - "学生默认能看到原理模块和完整题面。"
-      - "学生默认不能展开步骤，作答区默认隐藏。"
-
-  step-06:
-    title: "型别与静态误差系数：双表并排快判"
-    layout:
-      template: "formula_table_workspace"
-      regions:
-        - { id: "formula-groups", width: "full", order: 1 }
-        - { id: "tables", width: "full", order: 2 }
-        - { id: "activity", width: "full", order: 3 }
-    modules:
-      - { id: "type-definition-card", region: "formula-groups", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "static-error-constants-card", region: "formula-groups", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "steady-error-formulas-card", region: "formula-groups", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "constants-table", region: "tables", kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'table', presentation: 'single' }}
-      - { id: "steady-error-table", region: "tables", kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'table', presentation: 'single' }}
-      - { id: "boundary-note", region: "tables", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'note-card', presentation: 'single' }}
-      - { id: "example-1-quick-judge-cards", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'activity-card-set', presentation: 'single' }}
-    content_blocks:
-      - id: "formula-groups"
-        type: "formula_list"
-        title: "命名公式"
-        items:
-          - "型别定义：G(s)H(s)=K0/s^v·G0(s)"
-          - "静态误差系数：Kp、Kv、Ka"
-          - "典型输入稳态误差：e_ss,step / e_ss,ramp / e_ss,para"
-      - id: "tables"
-        type: "bullet_list"
-        title: "并排双表要求"
-        items:
-          - "表 2：各型别系统的静态误差系数。"
-          - "表 3：各型别系统对典型输入的稳态误差。"
-      - id: "boundary-note"
-        type: "plain_text"
-        title: "适用边界"
-        body: "标准给定输入可先快判；显式扰动问题必须优先列式。"
-    evidence_sequence:
-      - "先出现命名公式组。"
-      - "再出现两张并排表格与边界说明。"
-      - "最后出现例题 1 快判作答卡。"
-    interaction_spec:
-      interaction_kind: "activity_card_set"
-      student_task: "回到例题 1，完成系统型别与误差结论快判。"
-      activity_cards:
-        - { id: "type-card-1", prompt: "判断系统型别。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-        - { id: "type-card-2", prompt: "如果要判断是否必须引入积分，第一步该看什么？", response_kind: "text.short", submit_scope: "per_card", layout_span: "one_third" }
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "hidden"
-        release_required: true
-        browse_required: false
-        can_view_problem_statement: true
-        can_view_derivation_steps: true
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "default_closed"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "completedCards", "errorBucket"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["table_match_distribution", "top_confusions"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把型别定义、误差系数和快判边界绑到同一页。"
-      allowed_scope: ["型别", "Kp/Kv/Ka", "典型输入误差"]
-      forbidden_scope: ["把扰动问题偷换成给定输入快判"]
-      canonical_facts:
-        - "双表必须先于作答区出现。"
-        - "快判只是直接求的加速版，不是替代版。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-06"
-      must_match_student_page: true
-    acceptance_checks:
-      - "公式组、双表和边界说明始终可见。"
-      - "作答区默认隐藏。"
-
-  step-07:
-    title: "复合例题：给定与扰动共同作用时为什么不能只套表"
-    layout:
-      template: "worked_example_workspace"
-      regions:
-        - { id: "principle", width: "full", order: 1 }
-        - { id: "problem", width: "full", order: 2 }
-        - { id: "derivation", width: "full", order: 3 }
-        - { id: "activity", width: "full", order: 4 }
-    modules:
-      - { id: "principle-card", region: "principle", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'principle-card', presentation: 'single', semanticRole: 'principle' }}
-      - { id: "example-2-problem", region: "problem", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'example-card', presentation: 'single', semanticRole: 'example' }}
-      - { id: "example-2-figure", region: "problem", kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'figure', presentation: 'single', semanticRole: 'media' }}
-      - { id: "example-2-derivation", region: "derivation", kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'step-reveal-list', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: "activity-card-row", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'activity-card-set', presentation: 'single' }}
-    content_blocks:
-      - id: "principle"
-        type: "plain_text"
-        title: "双通道求解原则"
-        body: "先写总输出，再写总误差，最后做终值极限。"
-      - id: "problem"
-        type: "bullet_list"
-        title: "例题 2 完整题面"
-        items:
-          - "G1(s)=5/(s+5)，G2(s)=2/(s+2)。"
-          - "扰动加在执行机构之后、被控对象之前。"
-          - "R(s)=1/s，D(s)=0.2/s。"
-          - "问题：求总稳态误差。"
-      - id: "result"
-        type: "plain_text"
-        title: "结果摘要"
-        body: "本题最终稳态误差为 0.4。"
-    evidence_sequence:
-      - "先出现原理模块。"
-      - "再按讲义顺序出现题面文字、结构图与输入条件。"
-      - "最后出现逐步显影步骤与作答卡。"
-    interaction_spec:
-      interaction_kind: "worked_example_workspace"
-      student_task: "完成例题 2 的总误差列式与判断。"
-      step_reveal_policy: "teacher_or_browse_gate"
-      activity_cards:
-        - { id: "ex2-card-1", prompt: "判断第一步动作。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-        - { id: "ex2-card-2", prompt: "为什么必须先列总误差式？", response_kind: "text.short", submit_scope: "per_card", layout_span: "one_third" }
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "hidden"
-        release_required: true
-        browse_required: true
-        can_view_problem_statement: true
-        can_view_derivation_steps: false
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "default_closed"
-      open_browse: "default_closed"
-      teacher_step_reveal: "independent"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "stepRevealCount", "completedCards"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["completion_rate", "top_formula_gaps"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "固定‘给定 + 扰动’题必须先分通道再列总误差。"
-      allowed_scope: ["总输出", "总误差", "终值定理"]
-      forbidden_scope: ["直接套型别表"]
-      canonical_facts:
-        - "结构图不得脱离题面文字被自动置顶。"
-        - "题面必须完整可见。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-07"
-      must_match_student_page: true
-    acceptance_checks:
-      - "学生默认能看到完整题面，但不能直接展开步骤。"
-      - "作答区默认隐藏。"
-
-  step-08:
-    title: "增益变大 vs 型别提高：哪一种会改变误差阶次"
-    layout:
-      template: "contrast_summary_board"
-      regions:
-        - { id: "contrast", width: "full", order: 1 }
-        - { id: "activity", width: "full", order: 2 }
-    modules:
-      - { id: "gain-card", region: "contrast", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'comparison-card', presentation: 'single', semanticRole: 'comparison' }}
-      - { id: "type-card", region: "contrast", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'comparison-card', presentation: 'single', semanticRole: 'comparison' }}
-      - { id: "decision-cards", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'binary-choice-set', presentation: 'single', interactionKind: 'binary-choice', responseKind: 'choice.binary' }}
-    content_blocks:
-      - id: "contrast"
-        type: "bullet_list"
-        title: "核心对照"
-        items:
-          - "增益调节：压小有限误差，不改变误差阶次。"
-          - "结构修正：通过积分或附加零极点改变低频结构，可能改变误差阶次。"
-      - id: "conclusion"
-        type: "plain_text"
-        title: "结论句"
-        body: "若题目要求把结构性误差变成零，第一步不是调增益，而是判断是否必须提高型别。"
-    evidence_sequence:
-      - "先出现对照卡。"
-      - "最后出现判断题卡。"
-    interaction_spec:
-      interaction_kind: "binary_choice"
-      student_task: "判断三个情境更接近压小有限误差还是改变误差阶次。"
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "visible"
-        release_required: false
-        browse_required: false
-        can_view_problem_statement: true
-        can_view_derivation_steps: false
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "page_load_open"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["selectedOptions", "resultState"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["option_distribution", "top_misclassifications"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把‘压小’与‘归零’的本质差异固定下来。"
-      allowed_scope: ["增益", "型别", "误差阶次"]
-      forbidden_scope: ["把二者混成同一效果"]
-      canonical_facts:
-        - "增益不能单独把结构性误差变成零。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-08"
-      must_match_student_page: true
-    acceptance_checks:
-      - "对照卡先于判断卡出现。"
-      - "本页不再承担公式推导。"
-
-  step-09:
-    title: "低频补偿总览：PI、滞后与超前的结构差别"
-    layout:
-      template: "formula_figure_table_stack"
-      regions:
-        - { id: "formula", width: "full", order: 1 }
-        - { id: "copy", width: "full", order: 2 }
-        - { id: "figure", width: "full", order: 3 }
-        - { id: "table", width: "full", order: 4 }
-        - { id: "activity", width: "full", order: 5 }
-    modules:
-      - { id: "pi-formula-card", region: "formula", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "lag-formula-card", region: "formula", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "copy-card", region: "copy", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'copy-card', presentation: 'single', semanticRole: 'copy' }}
-      - { id: "low-frequency-magnitude-workspace", region: "figure", kind: 'activity.workspace', must_be_visible: true , payload: { legacyKind: 'analysis-workspace', presentation: 'single', responseKind: 'text.structured', capabilityRef: 'rust-analysis' }}
-      - { id: "comparison-table", region: "table", kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'comparison-table', presentation: 'single', semanticRole: 'comparison' }}
-      - { id: "activity-card-grid", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'activity-card-set', presentation: 'single' }}
-    content_blocks:
-      - id: "formulas"
-        type: "formula_list"
-        title: "命名公式"
-        items:
-          - "PI：G_PI(s)=K(1+1/(Ti s))"
-          - "滞后：G_lag(s)=K(Ts+1)/(βTs+1)"
-      - id: "copy"
-        type: "bullet_list"
-        title: "三类补偿的基本文案"
-        items:
-          - "PI 通过积分提高型别。"
-          - "滞后通过零点在左、极点在右的附加零极点对提高低频增益。"
-          - "超前主要服务于目标频带的相位补偿。"
-      - id: "figure-and-table"
-        type: "plain_text"
-        title: "图表要求"
-        body: "运行时统一使用 Rust/WASM 幅频工作区，并保留表 4 的四列比较；作者态图片仅作版式参考。"
-    evidence_sequence:
-      - "先出现公式组。"
-      - "再出现基本文案。"
-      - "然后出现补偿图与比较表。"
-      - "最后出现作答卡。"
-    interaction_spec:
-      interaction_kind: "activity_card_set"
-      student_task: "完成方法、作用与代价的归类。"
-      activity_cards:
-        - { id: "lf-card-1", prompt: "判断 PI 的结构抓手。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-        - { id: "lf-card-2", prompt: "判断滞后的核心收益。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "hidden"
-        release_required: true
-        browse_required: false
-        can_view_problem_statement: true
-        can_view_derivation_steps: true
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "default_closed"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "completedCards", "errorBucket"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["method_confusion_rate", "top_mismatch_pairs"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把低频补偿三种结构先按公式与文案分清，再谈比较。"
-      allowed_scope: ["PI", "滞后", "超前", "型别", "低频增益"]
-      forbidden_scope: ["把滞后写成弱积分"]
-      canonical_facts:
-        - "图表不得先于公式与文案出现。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-09"
-      must_match_student_page: true
-    acceptance_checks:
-      - "页面顺序必须是公式 -> 文案 -> 图片 -> 表格 -> 作答卡。"
-      - "作答卡默认隐藏。"
-
-  step-10:
-    title: "时域 PI 设计：先证明纯增益不够，再改结构"
-    layout:
-      template: "method_reveal_page"
-      regions:
-        - { id: "problem", width: "full", order: 1 }
-        - { id: "derivation", width: "full", order: 2 }
-        - { id: "validation", width: "full", order: 3 }
-        - { id: "activity", width: "full", order: 4 }
-    modules:
-      - { id: "time-pi-problem", region: "problem", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'example-card', presentation: 'single', semanticRole: 'example' }}
-      - { id: "time-pi-derivation", region: "derivation", kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'step-reveal-list', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: "time-pi-validation-figure", region: "validation", kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'figure', presentation: 'single', semanticRole: 'media' }}
-      - { id: "time-pi-activity-cards", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'activity-card-set', presentation: 'single' }}
-    content_blocks:
-      - id: "problem"
-        type: "bullet_list"
-        title: "对象与目标"
-        items:
-          - "对象：Gp(s)=4/[s(s+4)]。"
-          - "目标：斜坡输入稳态误差为 0。"
-          - "目标：超调量不超过 20%，调节时间不超过 12 s。"
-      - id: "validation"
-        type: "plain_text"
-        title: "验证图"
-        body: "固定使用 3-7-pi-time-domain-design.png，且只在步骤链末端出现。"
-    evidence_sequence:
-      - "先出现题面模块。"
-      - "再逐步显影纯增益局限、可行域换算与 PI 选点。"
-      - "最后出现验证图与作答卡。"
-    interaction_spec:
-      interaction_kind: "worked_example_workspace"
-      student_task: "完成时域 PI 设计链中的关键判断。"
-      step_reveal_policy: "teacher_or_browse_gate"
-      activity_cards:
-        - { id: "time-pi-card-1", prompt: "判断纯增益为何不够。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-        - { id: "time-pi-card-2", prompt: "选择 PI 的首要作用。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "hidden"
-        release_required: true
-        browse_required: true
-        can_view_problem_statement: true
-        can_view_derivation_steps: false
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "default_closed"
-      open_browse: "default_closed"
-      teacher_step_reveal: "independent"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "stepRevealCount", "completedCards"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["completion_rate", "top_reasoning_gaps"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把‘纯增益不够 -> 需要提高型别 -> 再看可行域’串成一条显影链。"
-      allowed_scope: ["纯增益局限", "可行域", "PI 零点选择"]
-      forbidden_scope: ["只放验证图，不写过程"]
-      canonical_facts:
-        - "方法页必须先于比较页。"
-        - "验证图只能最后出现。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-10"
-      must_match_student_page: true
-    acceptance_checks:
-      - "题面完整显示。"
-      - "学生默认不能展开步骤，作答区默认隐藏。"
-
-  step-11:
-    title: "时域滞后设计：型别不变时怎样抬高低频增益"
-    layout:
-      template: "method_reveal_page"
-      regions:
-        - { id: "problem", width: "full", order: 1 }
-        - { id: "derivation", width: "full", order: 2 }
-        - { id: "validation", width: "full", order: 3 }
-        - { id: "activity", width: "full", order: 4 }
-    modules:
-      - { id: "time-lag-problem", region: "problem", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'example-card', presentation: 'single', semanticRole: 'example' }}
-      - { id: "time-lag-derivation", region: "derivation", kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'step-reveal-list', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: "time-lag-validation-figure", region: "validation", kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'figure', presentation: 'single', semanticRole: 'media' }}
-      - { id: "time-lag-activity-cards", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'activity-card-set', presentation: 'single' }}
-    content_blocks:
-      - id: "problem"
-        type: "bullet_list"
-        title: "对象与目标"
-        items:
-          - "对象：Gp(s)=4/[s(s+4)]。"
-          - "目标：保持 Mp≤20%、ts(2%)≤12 s。"
-          - "目标：在不提高型别的前提下，使 Kv≥10。"
-      - id: "validation"
-        type: "plain_text"
-        title: "验证图"
-        body: "固定使用 3-7-lag-time-domain-design.png，且只在步骤链末端出现。"
-    evidence_sequence:
-      - "先出现题面模块。"
-      - "再逐步显影纯增益矛盾、滞后结构与 Kv 推导。"
-      - "最后出现验证图与作答卡。"
-    interaction_spec:
-      interaction_kind: "worked_example_workspace"
-      student_task: "完成时域滞后设计链中的关键判断。"
-      step_reveal_policy: "teacher_or_browse_gate"
-      activity_cards:
-        - { id: "time-lag-card-1", prompt: "判断纯增益失败原因。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-        - { id: "time-lag-card-2", prompt: "判断滞后的核心结构作用。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "hidden"
-        release_required: true
-        browse_required: true
-        can_view_problem_statement: true
-        can_view_derivation_steps: false
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "default_closed"
-      open_browse: "default_closed"
-      teacher_step_reveal: "independent"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "stepRevealCount", "completedCards"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["completion_rate", "top_reasoning_gaps"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把‘型别不变也能改善低频精度’的滞后逻辑写成完整方法页。"
-      allowed_scope: ["纯增益矛盾", "滞后结构", "Kv 推导"]
-      forbidden_scope: ["把滞后写成弱积分"]
-      canonical_facts:
-        - "题面完整出现。"
-        - "验证图最后出现。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-11"
-      must_match_student_page: true
-    acceptance_checks:
-      - "题面完整显示。"
-      - "学生默认不能展开步骤，作答区默认隐藏。"
-
-  step-12:
-    title: "时域两法比较：收益、代价与适用场景"
-    layout:
-      template: "comparison_board"
-      regions:
-        - { id: "dimension", width: "full", order: 1 }
-        - { id: "table", width: "full", order: 2 }
-        - { id: "activity", width: "full", order: 3 }
-    modules:
-      - { id: "comparison-dimensions", region: "dimension", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'dimension-card-row', presentation: 'row' }}
-      - { id: "time-methods-table", region: "table", kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'comparison-table', presentation: 'single', semanticRole: 'comparison' }}
-      - { id: "activity-card-grid", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'activity-card-set', presentation: 'single' }}
-    content_blocks:
-      - id: "dimension"
-        type: "bullet_list"
-        title: "比较维度"
-        items:
-          - "型别是否变化"
-          - "主要收益"
-          - "主要代价"
-          - "适用问题"
-          - "验证结果"
-      - id: "table"
-        type: "plain_text"
-        title: "比较页职责"
-        body: "本页只负责归纳，不重复承载完整推导链。"
-    evidence_sequence:
-      - "先出现比较维度卡。"
-      - "再出现时域两法并列表。"
-      - "最后出现选择题卡。"
-    interaction_spec:
-      interaction_kind: "activity_card_set"
-      student_task: "完成时域两法的适用场景判断。"
-      activity_cards:
-        - { id: "time-compare-card-1", prompt: "把‘斜坡误差为 0’对应到方法。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-        - { id: "time-compare-card-2", prompt: "把‘型别不变但 Kv 提高’对应到方法。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "hidden"
-        release_required: true
-        browse_required: false
-        can_view_problem_statement: true
-        can_view_derivation_steps: true
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "default_closed"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "completedCards", "errorBucket"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["comparison_choice_distribution", "top_confusions"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把时域两法各自的收益、代价与场景归并到同一页。"
-      allowed_scope: ["PI", "滞后", "结构性误差", "低频增益"]
-      forbidden_scope: ["让比较页吞掉方法页"]
-      canonical_facts:
-        - "本页只能出现在 step-10 和 step-11 之后。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-12"
-      must_match_student_page: true
-    acceptance_checks:
-      - "本页不再承担完整求解链。"
-      - "作答区默认隐藏。"
-
-  step-13:
-    title: "频域 PI 设计：纯增益为何不能两头兼顾"
-    layout:
-      template: "method_reveal_page"
-      regions:
-        - { id: "problem", width: "full", order: 1 }
-        - { id: "derivation", width: "full", order: 2 }
-        - { id: "validation", width: "full", order: 3 }
-        - { id: "activity", width: "full", order: 4 }
-    modules:
-      - { id: "freq-pi-problem", region: "problem", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'example-card', presentation: 'single', semanticRole: 'example' }}
-      - { id: "freq-pi-derivation", region: "derivation", kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'step-reveal-list', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: "freq-pi-validation-figure", region: "validation", kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'figure', presentation: 'single', semanticRole: 'media' }}
-      - { id: "freq-pi-activity-cards", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'activity-card-set', presentation: 'single' }}
-    content_blocks:
-      - id: "problem"
-        type: "bullet_list"
-        title: "对象与频域目标"
-        items:
-          - "对象：Gp(s)=4/[s(s+4)]。"
-          - "目标：Kv≥10。"
-          - "目标：PM≥55°。"
-          - "目标：ωc≈2.5 rad/s。"
-      - id: "validation"
-        type: "plain_text"
-        title: "验证图"
-        body: "固定使用 3-7-pi-frequency-design.png，且只在步骤链末端出现。"
-    evidence_sequence:
-      - "先出现题面模块。"
-      - "再逐步显影纯增益冲突与四步设计链。"
-      - "最后出现验证图与作答卡。"
-    interaction_spec:
-      interaction_kind: "worked_example_workspace"
-      student_task: "完成频域 PI 设计链中的关键判断。"
-      step_reveal_policy: "teacher_or_browse_gate"
-      activity_cards:
-        - { id: "freq-pi-card-1", prompt: "判断纯增益不兼容的原因。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-        - { id: "freq-pi-card-2", prompt: "补全设计顺序。", response_kind: "text.short", submit_scope: "per_card", layout_span: "one_third" }
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "hidden"
-        release_required: true
-        browse_required: true
-        can_view_problem_statement: true
-        can_view_derivation_steps: false
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "default_closed"
-      open_browse: "default_closed"
-      teacher_step_reveal: "independent"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "stepRevealCount", "completedCards"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["completion_rate", "top_reasoning_gaps"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把频域 PI 设计顺序固定成完整方法页。"
-      allowed_scope: ["纯增益冲突", "目标截止频率", "PI 零点", "幅值条件"]
-      forbidden_scope: ["只保留最终控制器表达式"]
-      canonical_facts:
-        - "设计图最后出现。"
-        - "方法页不能被比较页替代。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-13"
-      must_match_student_page: true
-    acceptance_checks:
-      - "题面完整显示。"
-      - "学生默认不能展开步骤，作答区默认隐藏。"
-
-  step-14:
-    title: "频域 PD 方案读取：速度优先方案的核验结果"
-    layout:
-      template: "method_reveal_page"
-      regions:
-        - { id: "problem", width: "full", order: 1 }
-        - { id: "derivation", width: "full", order: 2 }
-        - { id: "validation", width: "full", order: 3 }
-        - { id: "activity", width: "full", order: 4 }
-    modules:
-      - { id: "freq-pd-problem", region: "problem", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'example-card', presentation: 'single', semanticRole: 'example' }}
-      - { id: "freq-pd-derivation", region: "derivation", kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'step-reveal-list', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: "freq-pd-validation-figure", region: "validation", kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'figure', presentation: 'single', semanticRole: 'media' }}
-      - { id: "freq-pd-activity-cards", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'activity-card-set', presentation: 'single' }}
-    content_blocks:
-      - id: "problem"
-        type: "bullet_list"
-        title: "对象与方案题面"
-        items:
-          - "对象：Gp(s)=4/[s(s+4)]。"
-          - "给定方案：G_PD(s)=8(1+0.1s)。"
-          - "页面语义：本页是方案读取与核验，不是假造完整整定链。"
-      - id: "validation"
-        type: "plain_text"
-        title: "验证图"
-        body: "固定使用 3-7-pi-pd-comparison.png，且只在步骤链末端出现。"
-    evidence_sequence:
-      - "先出现题面模块。"
-      - "再逐步显影核验指标与时域形态说明。"
-      - "最后出现对比图与作答卡。"
-    interaction_spec:
-      interaction_kind: "worked_example_workspace"
-      student_task: "完成频域 PD 方案核验中的关键判断。"
-      step_reveal_policy: "teacher_or_browse_gate"
-      activity_cards:
-        - { id: "freq-pd-card-1", prompt: "判断本方案是否提高型别。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-        - id: "freq-pd-card-2"
-          prompt: "匹配核验指标与性能描述。"
-          response_kind: "matching.pairs"
-          submit_scope: "per_card"
-          layout_span: "one_third"
-          match_items:
-            - { value: "type", label: "型别变化" }
-            - { value: "speed", label: "动态速度" }
-            - { value: "steady-error", label: "稳态误差" }
-          match_options:
-            - { value: "unchanged-type", label: "未增加积分环节，仍保持原型别。" }
-            - { value: "faster-response", label: "微分或超前效应让响应更快。" }
-            - { value: "residual-error", label: "斜坡跟踪仍会保留误差，不能只靠动态变快消除。" }
-          reference_matches:
-            - { item: "type", option: "unchanged-type" }
-            - { item: "speed", option: "faster-response" }
-            - { item: "steady-error", option: "residual-error" }
-        - { id: "freq-pd-card-3", prompt: "填写保留误差的原因。", response_kind: "text.short", submit_scope: "per_card", layout_span: "one_third" }
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "hidden"
-        release_required: true
-        browse_required: true
-        can_view_problem_statement: true
-        can_view_derivation_steps: false
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "default_closed"
-      open_browse: "default_closed"
-      teacher_step_reveal: "independent"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "stepRevealCount", "completedCards"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["completion_rate", "top_reasoning_gaps"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把‘速度优先’方案读取成完整核验链，而不是伪装成新整定。"
-      allowed_scope: ["PD 方案", "核验指标", "时域形态", "取向解释"]
-      forbidden_scope: ["补造讲义未给出的完整整定步骤"]
-      canonical_facts:
-        - "本页明确是方案读取与核验。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-14"
-      must_match_student_page: true
-    acceptance_checks:
-      - "本页必须明确标注为方案读取与核验。"
-      - "图像最后出现。"
-
-  step-15:
-    title: "频域两法比较：低频精度优先 vs 动态速度优先"
-    layout:
-      template: "comparison_board"
-      regions:
-        - { id: "dimension", width: "full", order: 1 }
-        - { id: "table", width: "full", order: 2 }
-        - { id: "activity", width: "full", order: 3 }
-    modules:
-      - { id: "comparison-dimensions", region: "dimension", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'dimension-card-row', presentation: 'row' }}
-      - { id: "freq-methods-table", region: "table", kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'comparison-table', presentation: 'single', semanticRole: 'comparison' }}
-      - { id: "activity-card-grid", region: "activity", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'activity-card-set', presentation: 'single' }}
-    content_blocks:
-      - id: "dimension"
-        type: "bullet_list"
-        title: "比较维度"
-        items:
-          - "低频精度"
-          - "截止频率"
-          - "相位裕度"
-          - "时域形态"
-          - "适用设计取向"
-      - id: "table"
-        type: "plain_text"
-        title: "核心判断"
-        body: "PI 更偏低频精度优先，PD 更偏动态速度优先。"
-    evidence_sequence:
-      - "先出现比较维度卡。"
-      - "再出现频域两法并列表。"
-      - "最后出现选择题卡。"
-    interaction_spec:
-      interaction_kind: "activity_card_set"
-      student_task: "完成频域两法的场景归类。"
-      activity_cards:
-        - { id: "freq-compare-card-1", prompt: "选择更适合斜坡跟踪精度优先的方案。", response_kind: "choice.single", submit_scope: "per_card", layout_span: "one_third" }
-        - id: "freq-compare-card-2"
-          prompt: "匹配‘更快 / 更准 / 代价落点’。"
-          response_kind: "matching.pairs"
-          submit_scope: "per_card"
-          layout_span: "one_third"
-          match_items:
-            - { value: "faster", label: "更快" }
-            - { value: "more-accurate", label: "更准" }
-            - { value: "tradeoff", label: "代价落点" }
-          match_options:
-            - { value: "pd-lead", label: "PD 或超前更偏动态速度优先。" }
-            - { value: "pi-lag", label: "PI 或滞后更偏低频精度优先。" }
-            - { value: "mid-frequency-cost", label: "低频收益会落到中频裕度、响应速度或形态代价上。" }
-          reference_matches:
-            - { item: "faster", option: "pd-lead" }
-            - { item: "more-accurate", option: "pi-lag" }
-            - { item: "tradeoff", option: "mid-frequency-cost" }
-        - { id: "freq-compare-card-3", prompt: "判断场景归属。", response_kind: "choice.multi", submit_scope: "per_card", layout_span: "one_third" }
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "hidden"
-        release_required: true
-        browse_required: false
-        can_view_problem_statement: true
-        can_view_derivation_steps: true
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "default_closed"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "completedCards", "errorBucket"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["comparison_choice_distribution", "top_confusions"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把频域两法的收益、代价与场景归并到同一页。"
-      allowed_scope: ["PI", "PD", "低频精度", "动态速度", "相位裕度"]
-      forbidden_scope: ["让比较页替代方法页"]
-      canonical_facts:
-        - "本页只承担比较，不再次展开方法推导。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-15"
-      must_match_student_page: true
-    acceptance_checks:
-      - "本页只承担比较，不再次展开方法推导。"
-      - "作答区默认隐藏。"
-
-  step-16:
-    title: "后测：路径选择与方法判断"
-    layout:
-      template: "assessment_card_grid"
-      regions:
-        - { id: "cards", width: "full", order: 1 }
-        - { id: "feedback", width: "full", order: 2 }
-    modules:
-      - { id: "post-q1", region: "cards", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'quiz-card', presentation: 'single', interactionKind: 'quiz' }}
-      - { id: "post-q2", region: "cards", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'quiz-card', presentation: 'single', interactionKind: 'quiz' }}
-      - { id: "post-q3", region: "cards", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'quiz-card', presentation: 'single', interactionKind: 'quiz' }}
-      - { id: "post-q4", region: "cards", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'quiz-card', presentation: 'single', interactionKind: 'quiz' }}
-      - { id: "teacher-feedback-strip", region: "feedback", kind: 'layout.support', must_be_visible: true , payload: { legacyKind: 'feedback-strip', presentation: 'strip', semanticRole: 'feedback' }}
-    content_blocks:
-      - id: "quiz-summary"
-        type: "bullet_list"
-        title: "四道后测题"
-        items:
-          - "遇到给定 + 扰动共同作用时，第一步是什么。"
-          - "哪类问题可先用型别和静态误差系数快速判断。"
-          - "斜坡误差想从有限值变成 0，应先判断什么。"
-          - "PI 与滞后各把收益放在哪、代价推向哪。"
-      - id: "title-card"
-        type: "plain_text"
-        title: "后测名称卡"
-        body: "先判断路径，再判断方法与代价落点。"
-      - id: "error-tags"
-        type: "bullet_list"
-        title: "错因标签"
-        items:
-          - "所有稳态误差都能套表。"
-          - "PI 没有代价。"
-          - "滞后只是更弱积分。"
-    evidence_sequence:
-      - "先出现后测名称卡。"
-      - "再出现四道后测题卡。"
-      - "最后出现教师点评区。"
-    interaction_spec:
-      interaction_kind: "quiz_card_grid"
-      student_task: "四题独立作答，单卡提交。"
-      answer_reveal: "teacher_toggle"
-      student_access:
-        default_visibility: "visible"
-        release_required: false
-        browse_required: false
-        can_view_problem_statement: true
-        can_view_derivation_steps: false
-        can_submit_without_browse: true
-    teacher_controls:
-      release_activity: "page_load_open"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "teacher_toggle"
-    telemetry_spec:
-      summary_fields: ["attemptCount", "completedCards", "errorBucket"]
-      result_policy: "store_latest_attempt"
-    teacher_insight_spec:
-      widgets: ["question_distribution", "top_misconceptions"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "检查路径选择与方法判断是否真正形成。"
-      allowed_scope: ["路径判断", "方法适用场景", "错因归类"]
-      forbidden_scope: ["把后测与总结页混成一步"]
-      canonical_facts:
-        - "后测应与收束页分离。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-16"
-      must_match_student_page: true
-    acceptance_checks:
-      - "后测单独成页。"
-      - "每张卡片保留独立提交按钮。"
-
-  step-17:
-    title: "收束与去向：规则表、信息图与 3-8 入口"
-    layout:
-      template: "summary_route_board"
-      regions:
-        - { id: "engineering", width: "full", order: 1 }
-        - { id: "summary", width: "full", order: 2 }
-        - { id: "appendix", width: "full", order: 3 }
-        - { id: "next", width: "full", order: 4 }
-    modules:
-      - { id: "engineering-perspective-card", region: "engineering", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary' }}
-      - { id: "summary-list", region: "summary", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'summary-list', presentation: 'single', semanticRole: 'summary' }}
-      - { id: "rule-table", region: "appendix", kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'table', presentation: 'single' }}
-      - { id: "info-graphic", region: "appendix", kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'figure', presentation: 'single', semanticRole: 'media' }}
-      - { id: "next-lesson-card", region: "next", kind: 'layout.support', must_be_visible: true , payload: { legacyKind: 'next-lesson-card', presentation: 'single', semanticRole: 'nextStep' }}
-    content_blocks:
-      - id: "engineering"
-        type: "plain_text"
-        title: "工程视角"
-        body: "长期偏一点，整段航程都在付代价。"
-      - id: "summary"
-        type: "bullet_list"
-        title: "本节小结六条"
-        items:
-          - "误差分析先分结构来源与通道来源。"
-          - "标准给定输入可在直接求与快速判之间选择。"
-          - "给定 + 扰动题必须先列通道。"
-          - "增益变大不等于型别提高。"
-          - "PI 与滞后同属低频补偿，但设计逻辑不同。"
-          - "低频收益与中频代价将在 3-8 统一翻译为频域语言。"
-      - id: "appendix"
-        type: "plain_text"
-        title: "规则表与信息图"
-        body: "必须完整保留表 6 与 3-7-info.png。"
-    evidence_sequence:
-      - "先出现工程视角卡。"
-      - "再出现小结六条。"
-      - "然后出现规则表与信息图。"
-      - "最后出现 3-8 去向卡。"
-    interaction_spec:
-      interaction_kind: "none"
-      student_task: "只阅读，不提交。"
-      answer_reveal: "none"
-    teacher_controls:
-      release_activity: "not_applicable"
-      open_browse: "not_applicable"
-      teacher_step_reveal: "not_applicable"
-      reveal_reference_answer: "not_applicable"
-    telemetry_spec:
-      summary_fields: ["viewed", "timeOnStep"]
-      result_policy: "no_submission"
-    teacher_insight_spec:
-      widgets: ["view_count"]
-      aggregation: "step_level"
-    ai_context_spec:
-      page_goal: "把本课的判断链收束到规则表、信息图和下一课入口。"
-      allowed_scope: ["规则表", "信息图", "3-8 去向"]
-      forbidden_scope: ["重新回到后测语义"]
-      canonical_facts:
-        - "本页只承载收束与去向，不再包含后测题。"
-    preview_contract:
-      route_kind: "student_demo"
-      demo_path: "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-17"
-      must_match_student_page: true
-    acceptance_checks:
-      - "规则表与信息图必须完整保留。"
-      - "本页不再包含后测题。"
+{
+  "contract_version": 2,
+  "lesson_id": "3-7",
+  "course_title": "3-7：型别、积分环节与稳态改善——PI 与滞后校正的低频补偿机理",
+  "course_route_segment": "unit-3-7-steady-error-low-frequency-compensation",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo"
+  },
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
+  "telemetry_strategy": "lightweight_high_value",
+  "teacher_insight_strategy": "step_level_aggregation_only",
+  "required_step_fields": [
+    "layout",
+    "stage_layout",
+    "modules",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "id": "step-01",
+      "title": "回到地图：动态改善后为何不够准",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "同对象低频精度 (PI) vs 中频速度 (PD) 实测对照：为什么稳住了还可能不够准",
+          "payload": {
+            "diagramRef": "3-7-pi-pd-comparison"
+          }
+        },
+        {
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "核心追问",
+          "payload": {
+            "headline": "3-5 与 3-6 用零点摆平了动态超调；但只要稳态时刻输出依然与目标差着一截，控制任务照样算失败。",
+            "subtext": "本讲从“快不快、稳不稳”正式切向“准不准”：理清输入/扰动双通道、系统型别 ν，以及 PI 升型与滞后抬低频的代价边界。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "稳定 ≠ 零稳态误差",
+                "text": "只要没有足够多的开环原点积分器，输出即使完美收敛也会停在低于设定值的残差上。"
+              },
+              {
+                "id": "pt-2",
+                "title": "精度与相位天生互斥",
+                "text": "低频加积分或滞后提升稳态精度，但必然在中低频扣去相位裕度，选型必须权衡频段代价。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "提出精度命题",
+          "cue": "并排比较 PI 稳态精准追上斜坡与 PD 快速收敛却留静差的分化结局。"
+        },
+        {
+          "id": "b2",
+          "label": "锚定第三卷主线",
+          "cue": "说明动态改造线 (3-5/3-6) 与稳态改造线 (3-7) 如何分别管住不同频段。"
+        },
+        {
+          "id": "b3",
+          "label": "可选导入短片",
+          "cue": "点击工具栏“导入视频”可按需播放 3 分钟情景短片。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 回到地图：为什么动态改善之后还可能不够准 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击工具栏“导入视频”播放 3 分钟情景短片。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "立住“稳定之后看准不准”的主问，衔接动态线迈向稳态精度改善线。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "回到地图：动态改善后为何不够准",
+            "body": "立住“稳定之后看准不准”的主问，衔接动态线迈向稳态精度改善线。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "立住“稳定之后看准不准”的主问，衔接动态线迈向稳态精度改善线。",
+        "allowed_scope": [
+          "课程路径",
+          "动态改善线与误差分析主线的区别"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-01"
+      },
+      "acceptance_checks": [
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "3-7-intro-video.mp4",
+        "caption": "系统阐明系统型别、静态误差系数与终值定理，对比 PI 积分升型与滞后校正低频增…"
+      },
+      "subtitle": "引出稳态误差专题：动态调好了，静态精度如何保证？"
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "学习目标与边界：先答“为什么更准”",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-02-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "课程路线与低频补偿指纹：先分通道与型别，再选 PI 或滞后",
+          "payload": {
+            "diagramRef": "3-7-low-frequency-compensators"
+          }
+        },
+        {
+          "id": "step-02-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "先辨别给定输入与外扰的通道差别及型别速判边界，再亲手验证 PI 升型与滞后偶极子如何各自付出相位代价。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "原理层：双通道与型别",
+                "text": "严格遵守“先判闭环稳定、再套终值定理”，避免把给定型别表错套到中间外扰上。"
+              },
+              {
+                "id": "pt-2",
+                "title": "设计层：PI vs 一级滞后",
+                "text": "需要彻底归零高阶误差选 PI 升型；仅需按 β 倍压低稳态误差而护住中频阻尼优先选滞后。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "建立分析地图",
+          "cue": "梳理“通道传函 → 型别查表 → 时/频域补偿选型”四层路线。"
+        },
+        {
+          "id": "b2",
+          "label": "预判频段分工",
+          "cue": "对比超前、滞后与 PI 三类补偿器在幅相曲线上各自改动的频带位置。"
+        },
+        {
+          "id": "b3",
+          "label": "目标 3",
+          "cue": "关键要点 3：会区分增益变大与型别提高。"
+        },
+        {
+          "id": "b4",
+          "label": "目标 4",
+          "cue": "关键要点 4：会比较 PI 与滞后两条低频补偿路径。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "明确本讲核心目标：掌握双通道稳态分析与 PI/滞后选型判据。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "学习目标与边界：先答“为什么更准”",
+            "body": "明确本讲核心目标：掌握双通道稳态分析与 PI/滞后选型判据。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "明确本讲核心目标：掌握双通道稳态分析与 PI/滞后选型判据。",
+        "allowed_scope": [
+          "目标卡",
+          "边界表"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-roadmap",
+        "step-02-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "聚焦终值定理、系统型别、扰动误差与低频补偿机制"
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "前测：给定、扰动、型别三类混淆",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-03-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《前测：给定、扰动、型别三类混淆》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-03-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前测：给定、扰动、型别三类混淆",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前测：给定、扰动、型别三类混淆》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "前测聚焦终值定理的封闭前提：必须先确定系统闭环稳定，否则极限于无穷处无物理意义。",
+        "estimated_minutes": 4,
+        "sections": [
+          {
+            "id": "h-pre-core",
+            "title": "终值定理与常见混淆提示",
+            "bullets": [
+              "终值定理前提：闭环稳定且 sE(s) 全极点位于左半平面。",
+              "区分要点：外扰不是另一种输入型别；增益变大不改系统型别。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《前测：给定、扰动、型别三类混淆》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "pre-3-7-q1",
+            "prompt": "使用拉氏终值定理 $e_{ss}=\\lim_{s\\to 0} s E(s)$ 计算稳态误差之前，必须首先满足哪项前提？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "闭环系统必须稳定（$sE(s)$ 全部极点位于左半平面）"
+              },
+              {
+                "value": "B",
+                "label": "系统必须是纯二阶无零点系统"
+              },
+              {
+                "value": "C",
+                "label": "无需任何前提，直接令 $s=0$ 即可"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "暴露三类起点误区。",
+        "allowed_scope": [
+          "错因归类",
+          "术语纠偏"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-scenario",
+        "step-03-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "双通道骨架：四类传函分卡命名",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "双输入误差通道骨架：给定 Er(s)/R(s) vs 扰动 Ed(s)/D(s)",
+          "payload": {
+            "diagramRef": "3-7-error-dual-channel"
+          }
+        },
+        {
+          "id": "step-04-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "给定与扰动分享同一个闭环特征分母 1+GcGpH，但感知路径的分子不同，千万不要先把入口混在一起。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "给定误差通道",
+                "text": "Er/R = 1/(1+GcGpH) 由整条开环环路的积分个数决定能否跟踪高阶指令。"
+              },
+              {
+                "id": "pt-2",
+                "title": "扰动误差通道",
+                "text": "Ed/D = -GpH/(1+GcGpH) 能否完全抑制外扰，取决于扰动点上游控制器 Gc(s) 是否带积分。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "隔离给定分支",
+          "cue": "点亮 D=0 时参考输入 R 经过整条前向闭环反馈的路径。"
+        },
+        {
+          "id": "b2",
+          "label": "隔离扰动分支",
+          "cue": "点亮 R=0 时外扰 D 从控制器后方接入对象导致的误差表达式。"
+        },
+        {
+          "id": "b3",
+          "label": "给定到误差",
+          "cue": "给定到误差：Er(s)/R(s)"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《双通道骨架：四类传函分卡命名》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "清晰分拆给定通道与中间扰动通道的误差传递函数结构。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "双通道骨架：四类传函分卡命名",
+            "body": "清晰分拆给定通道与中间扰动通道的误差传递函数结构。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "清晰分拆给定通道与中间扰动通道的误差传递函数结构。",
+        "allowed_scope": [
+          "结构图",
+          "四类传函",
+          "总输出",
+          "总误差"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-svg",
+        "step-04-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "终值定理直接求：原理与例题分离",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "终值定理求解标准三步：先判闭环稳定 → 化简传函 → 求 s→0 极限",
+          "payload": {
+            "diagramRef": "3-7-error-dual-channel"
+          }
+        },
+        {
+          "id": "step-05-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "在复合多项式输入 r(t)=3+2t+t²/2 下（例 3-7-1），先用劳斯判据确认 II 型系统闭环稳定，再用终值定理算得精确误差 1/K。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "缺失 zero 则无稳定解",
+                "text": "若去掉 K(s+1)/(s²(0.5s+1)) 的零点 (s+1)，特征方程缺 s¹ 项恒发散，直接套终值定理得到假值。"
+              },
+              {
+                "id": "pt-2",
+                "title": "复核复合输入累加",
+                "text": "II 型下阶跃与斜坡稳态误差均为 0，唯有加速度项 t²/2 贡献非零终值 1/K。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "把牢判稳关口",
+          "cue": "强调 sE(s) 全极点位于左半平面是终值定理唯一合法前提。"
+        },
+        {
+          "id": "b2",
+          "label": "贯通极限计算",
+          "cue": "展示如何将 3/s + 2/s² + 1/s³ 整体代入极限得出 1/K。"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：最后用 e_ss=lim(s→0)sE(s) 求极限。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《终值定理直接求：原理讲解与例题 1 分离》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "严守“先判稳再求极限”规则解决复合多项式输入终值计算。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "终值定理直接求：原理与例题分离",
+            "body": "严守“先判稳再求极限”规则解决复合多项式输入终值计算。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "严守“先判稳再求极限”规则解决复合多项式输入终值计算。",
+        "allowed_scope": [
+          "终值定理",
+          "题面",
+          "求解顺序"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-svg",
+        "step-05-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "严守闭环稳定前提，区分一般推导公式与例题 1 演算"
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "型别与静态误差系数：双表并排快判",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "开环型别 ν (0 / I / II 型) 与静态误差系数 Kp / Kv / Ka 速查体系",
+          "payload": {
+            "diagramRef": "3-7-low-frequency-compensators"
+          }
+        },
+        {
+          "id": "step-06-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "对闭环稳定的单位反馈单给定回路，数清开环原点积分器个数 ν 即可查表秒判稳态误差是 0、有限常数还是 ∞。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "型别决定误差阶次门槛",
+                "text": "0 型阶跃留差 1/(1+Kp)、斜坡发散；I 型阶跃归零、斜坡留差 1/Kv；II 型连斜坡也归零。"
+              },
+              {
+                "id": "pt-2",
+                "title": "速查表适用红线",
+                "text": "一旦存在多输入扰动或非单位反馈 H(s)≠1，不能直接拿输出误差套单输入速查表，必须回传函。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "读取直流低频特征",
+          "cue": "从开环低频对数斜率 -20ν dB/dec 直接对应 0/I/II 型分类。"
+        },
+        {
+          "id": "b2",
+          "label": "界定速查边界",
+          "cue": "强化“仅限闭环稳定单输入给定通道”，切忌乱套扰动场景。"
+        },
+        {
+          "id": "b3",
+          "label": "典型稳态误差",
+          "cue": "典型输入稳态误差：e_ss,step / e_ss,ramp / e_ss,para"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《型别与静态误差系数：双表并排快判》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用低频型别表速判 Kp/Kv/Ka 与各阶输入稳态误差，明确适用边界。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "型别与静态误差系数：双表并排快判",
+            "body": "用低频型别表速判 Kp/Kv/Ka 与各阶输入稳态误差，明确适用边界。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用低频型别表速判 Kp/Kv/Ka 与各阶输入稳态误差，明确适用边界。",
+        "allowed_scope": [
+          "型别",
+          "Kp/Kv/Ka",
+          "典型输入误差"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-svg",
+        "step-06-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "复合例题：给定与扰动共同作用",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "例题 3-7-2：给定 R=1/s 与中间外扰 D=0.2/s 共同作用的总误差合算",
+          "payload": {
+            "diagramRef": "3-7-example2-structure"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "验证闭环特征多项式 s²+7s+20 稳定后，按线性叠加把给定误差 +0.5 与外扰误差 -0.1 相加得总稳态误差 ess=0.40。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "上游无积分的抗扰局限",
+                "text": "G1(s)=5/(s+5) 为 0 型，因此常值阶跃扰动在稳态下仍留 -0.1 残余偏差。"
+              },
+              {
+                "id": "pt-2",
+                "title": "点击折叠等效图验证",
+                "text": "切换例题结构折叠视角，直观核对两路各自闭环传递分子与最终求和结果 0.40。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "审视双入口结构",
+          "cue": "标定 G1=5/(s+5) 位于外扰前端、G2=2/(s+2) 承接外扰。"
+        },
+        {
+          "id": "b2",
+          "label": "核对叠加终值",
+          "cue": "点击折叠开关显示等效闭环与两路分项误差之和 0.5-0.1=0.40。"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：R(s)=1/s，D(s)=0.2/s。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《复合例题：给定与扰动共同作用时为什么不能只套表》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用例题 3-7-2 演练双输入线性叠加与分路径终值定理求解。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "复合例题：给定与扰动共同作用",
+            "body": "用例题 3-7-2 演练双输入线性叠加与分路径终值定理求解。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用例题 3-7-2 演练双输入线性叠加与分路径终值定理求解。",
+        "allowed_scope": [
+          "总输出",
+          "总误差",
+          "终值定理"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "当参考输入与外部扰动并存时，如何用叠加原理分段求解"
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "增益变大 vs 提型别：误差阶次对比",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "提高增益 K vs 升高开环型别 ν：误差阶次能否跨越的结构分水岭",
+          "payload": {
+            "diagramRef": "3-7-pi-time-domain-design"
+          }
+        },
+        {
+          "id": "step-08-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "加大纯比例增益 K 只能把原本非零的常值误差压小，绝对无法跨级把“无穷大”变成“有限值”，或把“有限值”变成“零”。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "纯调增益的天花板",
+                "text": "在 4/[s(s+4)] 中无论怎么拉高 K，I 型仍是 I 型，斜坡误差总停在 1/K 且阻尼持续恶化。"
+              },
+              {
+                "id": "pt-2",
+                "title": "改结构才能升型别",
+                "text": "唯有在控制器原点放入积分 1/s 才能令 ν→ν+1，从结构上根除同阶稳态误差。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对比 I 型与 II 型轨迹",
+          "cue": "观察纯比例始终锁在 -2 实部线，而 PI 把通道带入 II 型高阶架构。"
+        },
+        {
+          "id": "b2",
+          "label": "建立改型判据",
+          "cue": "分清“压缩数值（调 K 或滞后）”与“降维消灭误差（加积分）”两种截然不同的改造策略。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《增益变大 vs 型别提高：哪一种会改变误差阶次》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "揭示调大增益不能改变系统型别的结构原因，切入补偿设计。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "增益变大 vs 提型别：误差阶次对比",
+            "body": "揭示调大增益不能改变系统型别的结构原因，切入补偿设计。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "揭示调大增益不能改变系统型别的结构原因，切入补偿设计。",
+        "allowed_scope": [
+          "增益",
+          "型别",
+          "误差阶次"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-svg",
+        "step-08-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "区分提高开环增益（减幅）与提高系统型别（降阶消差）"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "低频补偿总览：PI、滞后与超前",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "低频补偿三器件同台总览：PI vs 一级滞后 vs 一级超前",
+          "payload": {
+            "diagramRef": "3-7-low-frequency-compensators"
+          }
+        },
+        {
+          "id": "step-09-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "按转折频率位置一眼认清：超前靠左零配更远左极在交叉带补正相角；滞后把左零右极放在远低频区抬高直流 β 倍而不改型别；PI 在原点添极点直接升型。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "PI：强消差但全段扣相角",
+                "text": "原点积分从 0 rad/s 起贡献 -90° 起步，必须配合实零点 -ωz 把中频相角抬回安全带。"
+              },
+              {
+                "id": "pt-2",
+                "title": "滞后：用微弱中频代价换精度",
+                "text": "保持高频增益 Kh=K/β 不变时低频放大 β 倍；极零点压得越左，中频相位损耗就越微弱。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对照三者幅频走势",
+          "cue": "左图看清 PI -20dB/dec 攀升、滞后 +20dB 低频平台、超前中高频抬升的分工。"
+        },
+        {
+          "id": "b2",
+          "label": "读取相位谷与峰",
+          "cue": "右图对比超前正相位峰、滞后低频负相角凹谷以及 PI 对中频相位的消耗范围。"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：PI 通过积分提高型别。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《低频补偿总览：PI、滞后与超前的结构差别》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "从零极点排序和 Bode 折线彻底区分超前、滞后与 PI 三大器件。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "低频补偿总览：PI、滞后与超前",
+            "body": "从零极点排序和 Bode 折线彻底区分超前、滞后与 PI 三大器件。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "从零极点排序和 Bode 折线彻底区分超前、滞后与 PI 三大器件。",
+        "allowed_scope": [
+          "PI",
+          "滞后",
+          "超前",
+          "型别",
+          "低频增益"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-svg",
+        "step-09-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "并排比较三种校正装置在低频增益与高频动态上的结构差别"
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "时域 PI 设计：纯增益不够再改结构",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "PI 积分升型消静差与相位代价实时实验",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "PI 积分升型消静差与相位代价实时实验",
+            "initialParams": {
+              "kp": 2.0,
+              "ki": 0.8,
+              "kd": 0.0
+            },
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              1.5,
+              1
+            ],
+            "controllerKind": "pid"
+          }
+        },
+        {
+          "id": "step-10-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "对 0 型对象调节 $K_i$（从 $0 \\to 0.8 \\to 1.8$）：看稳态终值如何精准爬上 $1.0$，同时警惕过大 $K_i$ 吃掉相角裕度！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "Ki = 0 有明显静差",
+                "text": "纯比例无法让 0 型对象到达目标值 $1.0$。"
+              },
+              {
+                "id": "g2",
+                "title": "适度 Ki 稳态归零",
+                "text": "引入积分后稳态误差彻底消失，但 $K_i$ 过大将诱发剧烈低频超调！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "对 0 型对象调节 $K_i$（从 $0 \\to 0.8 \\to 1.8$）：看稳态终值如何精准爬上 $1.0$，同时警惕过大 $K_i$ 吃掉相角裕度！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《PI 积分升型消静差与相位代价实时实验》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在 0 型基准 1/(s²+1.5s+1) 上实测 Ki 如何消除 33.3% 静差并观察相角裕度压缩代价。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "时域 PI 设计：纯增益不够再改结构",
+            "body": "在 0 型基准 1/(s²+1.5s+1) 上实测 Ki 如何消除 33.3% 静差并观察相角裕度压缩代价。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "对 0 型对象调节 $K_i$（从 $0 \\to 0.8 \\to 1.8$）：看稳态终值如何精准爬上 $1.0$，同时警惕过大 $K_i$ 吃掉相角裕度！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "在 0 型基准 1/(s²+1.5s+1) 上实测 Ki 如何消除 33.3% 静差并观察相角裕度压缩代价。",
+        "allowed_scope": [
+          "纯增益局限",
+          "可行域",
+          "PI 零点选择"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-lab",
+        "step-10-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "先证明纯比例无法兼顾精度与稳定，再引入 PI 结构破局"
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "时域滞后设计：不改型别抬低频",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "滞后校正网络 (τs+1)/(βτs+1) 低频增益提升实验",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "滞后校正网络 (τs+1)/(βτs+1) 低频增益提升实验",
+            "initialParams": {
+              "gain": 3.5,
+              "tau": 2.2,
+              "beta": 4.5
+            },
+            "controllerKind": "lag"
+          }
+        },
+        {
+          "id": "step-11-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "当前课堂验证台使用教学缺省通道 1/[s(1.2s+1)] 并以初始滞后 (K=3.5, τ=2.2, β=4.5) 启调（讲义主例题则用 4/[s(s+4)] 达到 Kv=10）。依次把 τ 调大（使极零点远离 ωc）再调小至 τ=0.6 靠近交叉点，亲测中频相角裕度的跌落变化！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "远离 ωc 保裕度 (τ=2.2~5)",
+                "text": "只要滞后偶极子比交叉频率低 5~10 倍，它只贡献低频高增益而几乎不伤相角裕度。"
+              },
+              {
+                "id": "g2",
+                "title": "靠近 ωc 的负面警示",
+                "text": "若把 τ 调小使极零点靠近交叉点，滞后凹谷的负相角会直接吞掉裕度，引发大超调振荡！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "调节增益 $K$ 与滞后比 $\\beta$，体验滞后网络如何在抬高低频精度同时保持中频相角裕度安全！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《滞后校正网络 (τs+1)/(βτs+1) 低频增益提升实验》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "实测调节滞后时间常数 τ 与分离倍数 β，验证必须把滞后偶极子远推交叉频带左侧的准则。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "时域滞后设计：不改型别抬低频",
+            "body": "实测调节滞后时间常数 τ 与分离倍数 β，验证必须把滞后偶极子远推交叉频带左侧的准则。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "调节增益 $K$ 与滞后比 $\\beta$，体验滞后网络如何在抬高低频精度同时保持中频相角裕度安全！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "实测调节滞后时间常数 τ 与分离倍数 β，验证必须把滞后偶极子远推交叉频带左侧的准则。",
+        "allowed_scope": [
+          "纯增益矛盾",
+          "滞后结构",
+          "Kv 推导"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-lab",
+        "step-11-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "在不增加积分阶次的前提下，用滞后网络提升低频增益"
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "时域两法比较：收益、代价与适用场景",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "时域两法对比：高增益 K=10 硬撑 Kv vs 低频滞后偶极子 (s+0.2)/(s+0.02)",
+          "payload": {
+            "diagramRef": "3-7-lag-time-domain-design"
+          }
+        },
+        {
+          "id": "step-12-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "面对“不要求彻底消坡差、但要把 Kv 提至 10”的任务，低频滞后以三负实极点保住 12.75% 低超调，轻松击败强撑 K=10 的 35.4% 剧振！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "滞后也需防分子零点前冲",
+                "text": "滞后偶极子虽给出三个实轴极点 (-0.257, -1.228, -2.535)，闭环分子零点 -0.2 仍贡献约 12.75% 温和超调。"
+              },
+              {
+                "id": "pt-2",
+                "title": "何时选 PI、何时选滞后",
+                "text": "必须把同阶斜坡误差严格归零时必选 PI；容许有限 1/Kv 残差且要求不伤动态阻尼时首选滞后。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对比根轨迹分布",
+          "cue": "左图看清高增益落点远冲入高速弱阻尼区，而滞后稳守实轴阻尼带。"
+        },
+        {
+          "id": "b2",
+          "label": "互证阶跃平稳度",
+          "cue": "右图对比同达 Kv=10 时滞后超调 12.75% 对高增益 35.4% 的绝对优势。"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：主要代价"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《时域两法比较：收益、代价与适用场景》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "综合比较时域 PI 与时域滞后校正的适用边界与动态代价。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "时域两法比较：收益、代价与适用场景",
+            "body": "综合比较时域 PI 与时域滞后校正的适用边界与动态代价。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "综合比较时域 PI 与时域滞后校正的适用边界与动态代价。",
+        "allowed_scope": [
+          "PI",
+          "滞后",
+          "结构性误差",
+          "低频增益"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-svg",
+        "step-12-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "频域 PI 设计：纯增益为何不能两头兼顾",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "频域 PI 四步设计：把 ωz=0.125 远离交叉点 2.5 仅扣 2.86° 相角",
+          "payload": {
+            "diagramRef": "3-7-pi-frequency-design"
+          }
+        },
+        {
+          "id": "step-13-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "同对象下拧纯比例 K=10 导致 ωc 漂移到 5.73、裕度掉到 34.9°；频域 PI 把零点藏在 0.05ωc* 下方，既实现 II 型零坡差又稳保 55.1° 裕度！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "精准解与工程取整校验",
+                "text": "K=2.944 精确兑现 ωc=2.50, γ=55.1°；若工程取整为 K=3.0，γ 微降至 54.8°（低于 55° 红线约 0.2°）需注意复核。"
+              },
+              {
+                "id": "pt-2",
+                "title": "避开中频的黄金法则",
+                "text": "把 PI 零点放得比目标交叉频率低 10~20 倍（此处 ωz=0.125=ωc*/20），就能把积分对相位的损耗压到 3° 以内。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "读取相位损耗曲线",
+          "cue": "左图对比纯比例高增益 34.9° 与频域 PI 保有 55.1° 的充裕相角空间。"
+        },
+        {
+          "id": "b2",
+          "label": "验证取整敏度",
+          "cue": "右图核实 K=2.944 与 K=3.0 阶跃均稳收于 15.5%–15.75% 超调。"
+        },
+        {
+          "id": "b3",
+          "label": "目标",
+          "cue": "目标：PM≥55°。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《频域 PI 设计：纯增益为何不能两头兼顾》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "掌握频域四步 PI 设计并核验工程取整带来的细微裕度变化。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "频域 PI 设计：纯增益为何不能两头兼顾",
+            "body": "掌握频域四步 PI 设计并核验工程取整带来的细微裕度变化。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "掌握频域四步 PI 设计并核验工程取整带来的细微裕度变化。",
+        "allowed_scope": [
+          "纯增益冲突",
+          "目标截止频率",
+          "PI 零点",
+          "幅值条件"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-svg",
+        "step-13-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "频域 PD 方案：速度优先核验结果",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "频域 PD 对照组 8(1+0.1s)：ωc 飙至 5.41 rad/s、ts 缩至 0.95 s，却仍残余坡差",
+          "payload": {
+            "diagramRef": "3-7-pi-pd-comparison"
+          }
+        },
+        {
+          "id": "step-14-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "与 PI 完全相反：频域 PD 靠中频正相角拉高交叉频率，实现 0.95s 极速收敛与 9.50% 低超调，但系统停在 I 型（Kv=8, 坡差 0.125）。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "中频极速优势",
+                "text": "左图幅频展示 PD 把 0 dB 穿越点向右大幅推宽至 5.41 rad/s 且保留 64.9° 相角裕度。"
+              },
+              {
+                "id": "pt-2",
+                "title": "低频精度缺口",
+                "text": "因缺少原点极点，即使把速度增益抬到 8，依然消灭不了等速斜坡指令下的稳态滞后。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "定位中高频抬升",
+          "cue": "对照幅频中 PD 在 1–10 rad/s 对交叉频率的有力拓展。"
+        },
+        {
+          "id": "b2",
+          "label": "记下 I 型极限",
+          "cue": "明确单用 PD 无法承担斜坡零误差任务，需要低频 PI 分工配合。"
+        },
+        {
+          "id": "b3",
+          "label": "页面语义",
+          "cue": "页面语义：本页是方案读取与核验，不是假造完整整定链。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《频域 PD 方案读取：速度优先方案的核验结果》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "通过同对象频域 PD 对照组，凸显“速稳靠中频 PD、精度靠低频 PI”的结构分工。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "频域 PD 方案：速度优先核验结果",
+            "body": "通过同对象频域 PD 对照组，凸显“速稳靠中频 PD、精度靠低频 PI”的结构分工。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "通过同对象频域 PD 对照组，凸显“速稳靠中频 PD、精度靠低频 PI”的结构分工。",
+        "allowed_scope": [
+          "PD 方案",
+          "核验指标",
+          "时域形态",
+          "取向解释"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-svg",
+        "step-14-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "读取速度优先型 PD 频域校正的截止频率与相角裕度结果"
+    },
+    "step-15": {
+      "id": "step-15",
+      "title": "频域两法比较：低频精度 vs 速度",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-15-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "PI 与 PD 核心分工定格：低频精调 vs 中频提速，第四卷合成协同架构",
+          "payload": {
+            "diagramRef": "3-7-pi-pd-comparison"
+          }
+        },
+        {
+          "id": "step-15-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心结论卡片",
+          "payload": {
+            "summary": "不再把 PI 与 PD 当成互相取代的竞争关系——PI 负责压平低频误差与提升型别，PD/超前负责拓宽中频速度与增阻尼，真实工业系统往往双剑合璧。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "看指标缺口选器件",
+                "text": "静差不达标进低频段（PI/滞后）；超调过大或响应拖沓进中频段（PD/超前）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "复合需求预告",
+                "text": "既要极速 0.95s 响应又要求斜坡零静差时，将在第四卷中引入超前-滞后/PID 综合串联架构。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对照两条改善轴",
+          "cue": "同屏总结 PI 6.36s 零坡差与 PD 0.95s 低超调两项互补实绩。"
+        },
+        {
+          "id": "b2",
+          "label": "建立协同概念",
+          "cue": "把“分段各司其职”自然桥接到 3-8 频域三段统一语言与第四卷 PID 设计。"
+        },
+        {
+          "id": "b3",
+          "label": "关键要点 3",
+          "cue": "关键要点 3：相位裕度"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《频域两法比较：低频精度优先 vs 动态速度优先》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "总结 PI 与 PD 在低频精度与中频敏捷度上的互补取向。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "频域两法比较：低频精度 vs 速度",
+            "body": "总结 PI 与 PD 在低频精度与中频敏捷度上的互补取向。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "总结 PI 与 PD 在低频精度与中频敏捷度上的互补取向。",
+        "allowed_scope": [
+          "PI",
+          "PD",
+          "低频精度",
+          "动态速度",
+          "相位裕度"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-15"
+      },
+      "acceptance_checks": [
+        "step-15 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-svg",
+        "step-15-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "权衡低频高精度滞后方案与动态速度优先超前方案"
+    },
+    "step-16": {
+      "id": "step-16",
+      "title": "后测：路径选择与方法判断",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-16-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "先判断路径，再判断方法与代价落点。"
+          }
+        },
+        {
+          "id": "step-16-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：路径选择与方法判断",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：路径选择与方法判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "后测核对型别提升判断：0 型系统若想把阶跃稳态误差彻底消除为零，必须引入积分环节升型。",
+        "estimated_minutes": 4,
+        "sections": [
+          {
+            "id": "h-post-core",
+            "title": "结构选型收束题（单题即时投票）",
+            "bullets": [
+              "0 型阶跃彻底消差：引入 PI 控制器增加原点积分极点升为 I 型。",
+              "对比要点：纯超前重在补相角，滞后重在按 β 倍压缩误差且不改型别。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《后测：路径选择与方法判断》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "post-3-7-q1",
+            "prompt": "若 0 型系统要求对单位阶跃指令的稳态误差**彻底为零**，且不能仅靠放大纯增益，应首选哪种结构改进？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "引入 PI 控制器（增加原点积分器使系统升为 I 型）"
+              },
+              {
+                "value": "B",
+                "label": "仅加入纯超前校正网络"
+              },
+              {
+                "value": "C",
+                "label": "减小比例增益 $K$"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检查路径选择与方法判断是否真正形成。",
+        "allowed_scope": [
+          "路径判断",
+          "方法适用场景",
+          "错因归类"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-16"
+      },
+      "acceptance_checks": [
+        "step-16 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-16-scenario",
+        "step-16-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-17": {
+      "id": "step-17",
+      "title": "收束与去向：规则表与 3-8 入口",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-17-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 3-7 全景知识总览与通往 3-8 频域统一语言的桥梁",
+          "payload": {
+            "diagramRef": "3-7-interactive-overview"
+          }
+        },
+        {
+          "id": "step-17-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 3-8《频域判别与跨域综合语言》：把零点、极点与积分统一放回 Nyquist 围线与 Bode 三频段，一眼穿透稳态、动态与高频噪声代价！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "双通道先行判稳",
+                "text": "先检验闭环稳定再套终值定理；给定看全环型别 ν，扰动看扰动点上游控制器结构。"
+              },
+              {
+                "id": "pt-2",
+                "title": "PI 升型 vs 滞后抬流",
+                "text": "归零同阶静差必用积分升型，按比例压降静差而不愿伤裕度则选远离 ωc 的滞后偶极子。"
+              },
+              {
+                "id": "pt-3",
+                "title": "下节统一入频域",
+                "text": "3-8 将同时把增益、左右零点与积分器放到 Nyquist 围线与 Bode 三频段统一判稳调参。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "汇总稳态方法论",
+          "cue": "串联通道识别、型别判据、时频 PI 与滞后四类核心要点。"
+        },
+        {
+          "id": "b2",
+          "label": "复核自测与边界",
+          "cue": "提醒回顾“终值定理前提”与“PI/滞后频段性格”两组核心对比题。"
+        },
+        {
+          "id": "b3",
+          "label": "开启 3-8 统一语言",
+          "cue": "完成稳态专题，正式衔接下一讲 Nyquist 与 Bode 三频段综合语言。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "全课收束并引出 3-8 频域判别与跨域综合语言。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-sec",
+            "title": "收束与去向：规则表与 3-8 入口",
+            "body": "全课收束并引出 3-8 频域判别与跨域综合语言。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "全课收束并引出 3-8 频域判别与跨域综合语言。",
+        "allowed_scope": [
+          "规则表",
+          "信息图",
+          "3-8 去向"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation/student/demo?step=step-17"
+      },
+      "acceptance_checks": [
+        "step-17 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-17 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-17-infograph",
+        "step-17-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "汇总稳态误差速查规则与知识图谱，衔接 3-8 频域判稳"
+    }
+  }
+}

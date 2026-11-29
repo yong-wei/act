@@ -61,6 +61,15 @@ export function mapActionTypeToFactType(actionType: string): string {
     ethical_violation: 'ethical',
     ethical_resolved: 'ethical',
     session_finalize: 'question',
+    handout_quickcheck_submit: 'question',
+    handout_lab_checkpoint: 'simulation',
+    handout_open: 'resource',
+    handout_section_read: 'resource',
+    handout_popover_open: 'resource',
+    handout_deepdive_expand: 'resource',
+    handout_param_trigger: 'simulation',
+    handout_lab_interact: 'simulation',
+    handout_note_activity: 'resource',
   };
 
   return mapping[actionType] || 'unknown';

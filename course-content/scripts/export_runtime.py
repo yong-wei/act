@@ -886,17 +886,42 @@ def build_interactive_runtime_manifest(lesson_id: str) -> dict[str, Any] | None:
             for index, module in enumerate(activity_modules)
         ]
 
+    registered_stage_layouts = {
+        'hero-media-bridge',
+        'split-visual-explain',
+        'formula-assembly-theater',
+        'compute-lab-stage',
+        'code-walkthrough-stage',
+        'diagram-topology-stage',
+        'dual-compare-stage',
+        'live-poll-arena',
+        'summary-infograph-hub',
+    }
+    is_stage_v2 = contract.get('contract_version') == 2
+
     runtime_steps: dict[str, Any] = {}
     for step_id, step in steps.items():
         if not isinstance(step, dict):
             runtime_steps[step_id] = step
             continue
         runtime_step = dict(step)
+        if is_stage_v2:
+            stage_layout = runtime_step.get('stage_layout')
+            if stage_layout not in registered_stage_layouts:
+                raise ValueError(
+                    f'Lesson {lesson_id} step {step_id} declares unregistered stage_layout: {stage_layout!r}'
+                )
         runtime_step['content_blocks'] = normalize_content_blocks(runtime_step.get('content_blocks'))
         runtime_step['modules'] = normalize_modules(runtime_step.get('modules'), runtime_step['content_blocks'])
         if isinstance(runtime_step.get('interaction_spec'), dict):
             runtime_step['interaction_spec'] = dict(runtime_step['interaction_spec'])
-            runtime_step['interaction_spec']['activity_cards'] = synthesize_activity_cards(step_id, runtime_step)
+            if is_stage_v2:
+                existing_cards = runtime_step['interaction_spec'].get('activity_cards')
+                runtime_step['interaction_spec']['activity_cards'] = (
+                    existing_cards if isinstance(existing_cards, list) else []
+                )
+            else:
+                runtime_step['interaction_spec']['activity_cards'] = synthesize_activity_cards(step_id, runtime_step)
         runtime_steps[step_id] = runtime_step
 
     return {

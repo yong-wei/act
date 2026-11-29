@@ -33,16 +33,16 @@ vi.mock('@/lib/auth', async () => ({
 
 vi.mock('@/lib/interactive-session-access', () => ({
   redirectInactiveStudentSessionToLessonEntry: vi.fn(),
+  readPilotStudentReplayContext: vi.fn(async () => ({ status: 'ACTIVE', submittedAnswers: {} })),
 }));
 
-vi.mock('@/features/interactive/unit-1-1-see-the-full-picture/student-page', () => ({
-  UNIT_1_1StudentPage: vi.fn(() => null),
-}));
-vi.mock('@/features/interactive/unit-1-1-see-the-full-picture/entry-page', () => ({
-  UNIT_1_1CourseEntryPage: vi.fn(() => null),
-}));
-vi.mock('@/features/interactive/unit-1-1-see-the-full-picture/teacher-page', () => ({
-  UNIT_1_1TeacherPage: vi.fn(() => null),
+vi.mock('@/features/interactive/classroom-runtime/pilot-pages', () => ({
+  Unit11Classroom2EntryPage: vi.fn(() => null),
+  Unit11Classroom2StudentPage: vi.fn(() => null),
+  Unit11Classroom2TeacherPage: vi.fn(() => null),
+  Unit22Classroom2EntryPage: vi.fn(() => null),
+  Unit22Classroom2StudentPage: vi.fn(() => null),
+  Unit22Classroom2TeacherPage: vi.fn(() => null),
 }));
 
 vi.mock('@/features/interactive/unit-2-1-modeling-language/student-page', () => ({
@@ -108,7 +108,7 @@ describe('interactive student route query boundary', () => {
 
   it('keeps representative student clients free of direct search param reads', () => {
     const studentPages = [
-      'src/features/interactive/unit-1-1-see-the-full-picture/student-page.tsx',
+      'src/features/interactive/classroom-runtime/student-stage.tsx',
       'src/features/interactive/unit-2-1-modeling-language/student-page.tsx',
     ];
 
@@ -163,10 +163,15 @@ describe('interactive student route query boundary', () => {
         searchParams: { step: ['step-08'] },
       });
       expect(authenticatedElement?.props).toMatchObject({ sessionId: 'session-1', demoStepId: 'step-08' });
-      expect(mocks.redirectInactiveStudentSessionToLessonEntry).toHaveBeenLastCalledWith(
-        'session-1',
-        expect.stringMatching(/^\/interactive-learning\/courses\//),
-      );
+      if (route.routeSegment === 'unit-1-1-see-the-full-picture') {
+        const { readPilotStudentReplayContext } = await import('@/lib/interactive-session-access');
+        expect(readPilotStudentReplayContext).toHaveBeenLastCalledWith('session-1', 'student-1');
+      } else {
+        expect(mocks.redirectInactiveStudentSessionToLessonEntry).toHaveBeenLastCalledWith(
+          'session-1',
+          expect.stringMatching(/^\/interactive-learning\/courses\//),
+        );
+      }
     }
   });
 

@@ -1,5 +1,5 @@
 {
-  "contract_version": "2.1",
+  "contract_version": 2,
   "lesson_id": "4-5",
   "course_title": "4-5：约束下的优化设计实践：参数约束翻译与带约束参数优化",
   "course_route_segment": "unit-4-5-constraint-aware-parameter-optimization",
@@ -8,2586 +8,1828 @@
     "student_demo_base_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo"
   },
   "media_policy": {
-    "runtime_only": true,
-    "runtime_media_base": "/course-runtime/lessons/4-5/media"
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
   },
   "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
-  "required_step_fields": [],
+  "required_step_fields": [
+    "layout",
+    "stage_layout",
+    "modules",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
   "steps": {
     "step-01": {
-      "title": "无约束候选越界：时间指标更好，为什么仍不可交付",
+      "id": "step-01",
+      "title": "无约束越界：时间好为何不可交付",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "failure_evidence_hero_board",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "evidence",
-            "width": "half",
+            "id": "stage",
+            "width": "full",
             "order": 1
-          },
-          {
-            "id": "figure",
-            "width": "half",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "object-card",
-          "region": "evidence",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "formula": "P_h(s)=\\dfrac{0.01715}{s(s+0.1)(s+2.14375)}",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          },
-          "title": "主案例对象"
-        },
-        {
-          "id": "controller-card",
-          "region": "evidence",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "formula": "C_h(s)=K\\dfrac{Ts+1}{\\alpha Ts+1},\\ 0<\\alpha<1",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          },
-          "title": "固定结构"
-        },
-        {
-          "id": "candidate-card",
-          "region": "evidence",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "formula": "C_u(s)=5\\dfrac{10s+1}{2s+1}",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          },
-          "title": "无约束候选"
-        },
-        {
-          "id": "failure-figure",
-          "region": "figure",
+          "id": "step-01-hero-svg",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "课程情境导入矢量图",
           "payload": {
-            "src": "/course-runtime/lessons/4-5/media/4-5-ship-heading-unconstrained-failure-compare.png",
-            "caption": "客船航向保持：无约束候选为什么不可直接交付。先看闭环输出确实更快压向目标，再看控制量已经明显冲出可接受动作区间。",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          },
-          "title": "越界证据图"
+            "diagramRef": "4-5-constraint-roadmap"
+          }
         },
         {
-          "id": "problem-focus",
-          "region": "evidence",
-          "kind": "content.cardSet",
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
+          "title": "核心追问",
           "payload": {
-            "text": "时间指标更好，为什么仍不可交付？",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "问题句"
-        },
-        {
-          "id": "bridge-conclusion",
-          "region": "evidence",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "text": "本课先不继续谈求解器，而是先把更优与可交付的断裂看清。更优不等于可交付。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "本页结论"
+            "headline": "自由目标把调节时间压得更短，却可能让瞬时控制峰值爆表到 25.00——工程底线必须直接写进优化问题！",
+            "subtext": "围绕“三条硬约束 + 二次外罚函数 + 独立不等式复核 + 同约束结构分化”，学会构建真正能放行的约束优化解。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "越界警报",
+                "text": "弱约束 Cu 虽令 ts 缩至 19.6 s，却因 |u|max=25.00>7.0 与 Mp=20.24%>20% 直接失约。"
+              },
+              {
+                "id": "pt-2",
+                "title": "底线裁决",
+                "text": "把三条硬约束写成外罚函数 P(θ)，同权重下将解稳稳拉回可行安全区 Bc（|u|=7.00, ts=15.4s）。"
+              }
+            ]
+          }
         }
       ],
-      "content_blocks": {
-        "failure_figure": {
-          "runtime_media": "/course-runtime/lessons/4-5/media/4-5-ship-heading-unconstrained-failure-compare.png"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "浏览左侧约束优化与结构边界路线，看清为何自由目标优不等于工程可用。"
+        },
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：无约束候选越界：时间指标更好，为什么仍不可交付"
+        },
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 无约束候选越界：时间指标更好，为什么仍不可交付 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击起始视口“导入视频”播放 3 分钟情景短片。"
+        ]
       },
-      "evidence_sequence": [
-        "对象",
-        "结构",
-        "候选",
-        "失败图",
-        "问题句与收束句"
-      ],
+      "handout_drawer": {
+        "summary": "无约束候选越界：时间指标更好，为什么仍不可交付",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "无约束候选越界：时间指标更好，为什么仍不可交付"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "sync_status"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
-      },
-      "ai_context_spec": {
-        "page_goal": "固定“更优不等于可交付”的入口。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-01"
-      },
-      "acceptance_checks": [
-        "对象、结构、候选与失败图必须同屏常显。"
-      ]
-    },
-    "step-02": {
-      "title": "本次课程目标：完成这轮实践后应能做到什么",
-      "layout": {
-        "template": "objective_chain_board",
-        "regions": [
-          {
-            "id": "header",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "goals",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "bridge",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "objective-header",
-          "region": "header",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "text": "完成这一轮实践后，我们应能做到什么？",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "课程目标"
-        },
-        {
-          "id": "objective-list",
-          "region": "goals",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "bullets": [
-              "指出无约束候选在哪些工程边界上失守。",
-              "把超调、控制峰值和相角裕度写成硬约束。",
-              "区分参数范围与输出侧硬约束的职责。",
-              "解释罚函数与 fmincon/nonlcon 为什么会改写最优点位置。",
-              "比较起始方案、无约束候选和带约束可用解，并说明剩余风险。"
-            ],
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "能力目标"
-        },
-        {
-          "id": "objective-bridge",
-          "region": "bridge",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "text": "本课承接 4-4 的无约束建模，真正解决“最优不等于可用”。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "桥接句"
-        }
-      ],
-      "content_blocks": {
-        "objective_list": {
-          "bullets": [
-            "指出无约束候选在哪些工程边界上失守。",
-            "把超调、控制峰值和相角裕度写成硬约束。",
-            "区分参数范围与输出侧硬约束的职责。",
-            "解释罚函数与 fmincon/nonlcon 为什么会改写最优点位置。",
-            "比较起始方案、无约束候选和带约束可用解，并说明剩余风险。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "标题",
-        "五条课程目标",
-        "桥接句"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "阅读课程目标。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
         ],
-        "misconception_tags": []
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "独立呈现本课布鲁姆能力目标。"
+        "page_goal": "固定“更优不等于可交付”的入口。",
+        "allowed_scope": [
+          "无约束候选越界：时间指标更好，为什么仍不可交付"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-02"
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "只允许出现本课目标，不暴露单元编排口径。"
-      ]
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "4-5-intro-video.mp4",
+        "caption": "将超调、控制峰值与相角裕度底线写成显式硬约束与二次外罚函数，从越界试探退回安全可行解。"
+      },
+      "subtitle": "揭示忽略执行器饱和与稳定裕度约束导致的不可交付风险"
     },
-    "step-03": {
-      "title": "自由目标收益与工程复核：更优为什么还不等于可用",
+    "step-02": {
+      "id": "step-02",
+      "title": "本次课程目标：掌握约束优化复核",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "dual_table_evidence_board",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "intro",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "gain",
-            "width": "half",
-            "order": 2
-          },
-          {
-            "id": "boundary",
-            "width": "half",
-            "order": 3
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 4
           }
         ]
       },
       "modules": [
         {
-          "id": "case-bridge",
-          "region": "intro",
+          "id": "step-02-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "本讲演进路线图",
+          "payload": {
+            "diagramRef": "4-5-constraint-roadmap"
+          }
+        },
+        {
+          "id": "step-02-goals",
+          "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "核心学习目标",
           "payload": {
-            "text": "当前仍是客船航向保持主案例；左表回收自由目标收益，右表专门复核这些收益是否伴随新的工程失守。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "比较对象"
-        },
-        {
-          "id": "gain-table",
-          "region": "gain",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "columns": [
-              "指标",
-              "4-3 起始方案",
-              "4-4 无约束候选",
-              "收益判断"
-            ],
-            "rows": [
-              [
-                "调节时间 / s",
-                "36.0",
-                "19.6",
-                "更快"
-              ],
-              [
-                "ITAE",
-                "63.6924",
-                "20.1632",
-                "拖尾更短"
-              ],
-              [
-                "ITSE",
-                "16.5282",
-                "5.3330",
-                "前中段误差强度下降"
-              ],
-              [
-                "控制能量",
-                "125.7148",
-                "774.9575",
-                "为收益支付了更大动作代价"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          },
-          "title": "表 1. 客船航向保持主案例中的自由目标收益"
-        },
-        {
-          "id": "boundary-table",
-          "region": "boundary",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "columns": [
-              "指标",
-              "4-3 起始方案",
-              "4-4 无约束候选",
-              "复核结论"
-            ],
-            "rows": [
-              [
-                "超调 / %",
-                "18.8636",
-                "20.2410",
-                "已越过舒适性边界"
-              ],
-              [
-                "调节时间 / s",
-                "36.0",
-                "19.6",
-                "收敛明显更快"
-              ],
-              [
-                "ITAE",
-                "63.6924",
-                "20.1632",
-                "拖尾明显缩短"
-              ],
-              [
-                "ITSE",
-                "16.5282",
-                "5.3330",
-                "前中段误差强度下降"
-              ],
-              [
-                "控制能量",
-                "125.7148",
-                "774.9575",
-                "动作代价急剧上升"
-              ],
-              [
-                "控制峰值",
-                "6.8867",
-                "25.0000",
-                "远超执行机构边界"
-              ],
-              [
-                "相角裕度 / deg",
-                "49.0462",
-                "47.8274",
-                "裕度未崩塌，但并没有换来更稳妥的整体结果"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          },
-          "title": "表 2. 同一主案例下的工程复核"
-        },
-        {
-          "id": "conclusion-card",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "text": "自由目标收益是真实存在的，但它不能自动等于工程可用。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "本页结论"
+            "summary": "将硬约束显式引入参数优化：翻译稳定裕度、舵角饱和与速率边界为数学不等式，对比无约束假优解与可行优解。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "识别自由陷阱",
+                "text": "判别“自由目标更小但超越物理执行器上限”的伪优方案。"
+              },
+              {
+                "id": "pt-2",
+                "title": "严格职责分工",
+                "text": "分清参数取值盒（结构可解释性）与输出侧硬约束（安全合规）。"
+              },
+              {
+                "id": "pt-3",
+                "title": "应用二次外罚",
+                "text": "理解 P(θ) 零违约不扭曲域内偏好，并对最终解逐条复核 vi=0。"
+              },
+              {
+                "id": "pt-4",
+                "title": "检验结构匹配",
+                "text": "认识在自带 1/s 对象上更换 PID 与超前骨架带来的慢模态差异。"
+              }
+            ]
+          }
         }
       ],
-      "content_blocks": {
-        "gain_table": {
-          "columns": [
-            "指标",
-            "4-3 起始方案",
-            "4-4 无约束候选",
-            "收益判断"
-          ]
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "判别“自由目标更小但超越物理执行器上限”的伪优方案。"
         },
-        "boundary_table": {
-          "columns": [
-            "指标",
-            "4-3 起始方案",
-            "4-4 无约束候选",
-            "复核结论"
-          ]
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "分清参数取值盒（结构可解释性）与输出侧硬约束（安全合规）。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
       },
-      "evidence_sequence": [
-        "案例说明",
-        "表1",
-        "表2",
-        "结论"
-      ],
+      "handout_drawer": {
+        "summary": "本次课程目标：完成这轮实践后应能做到什么",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "本次课程目标：完成这轮实践后应能做到什么"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "对照收益与工程复核。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "sync_status"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": [
-          "free_gain_equals_delivery"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把收益列与工程复核重新对齐到讲义第三章。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-03"
-      },
-      "acceptance_checks": [
-        "表 1 与表 2 必须同页出现。"
-      ]
-    },
-    "step-04": {
-      "title": "三条硬约束第一次被显性提出",
-      "layout": {
-        "template": "constraint_statement_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "constraint-formula",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "constraint_formula",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "risk-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "risk_table",
-            "columns": [
-              "硬约束",
-              "挡住的风险",
-              "若不显性写出会发生什么"
-            ],
-            "rows": [
-              [
-                {
-                  "kind": "math",
-                  "value": "M_p\\le 20\\%"
-                },
-                "舒适性与修航平稳程度",
-                "把越摆当作可无限接受的提速代价"
-              ],
-              [
-                {
-                  "kind": "math",
-                  "value": "u_{\\max}\\le 7"
-                },
-                "执行机构物理能力",
-                "候选解看似更快，实际已不可实现"
-              ],
-              [
-                {
-                  "kind": "math",
-                  "value": "\\varphi_m\\ge 45^\\circ"
-                },
-                "闭环稳健性储备",
-                "只看时域变快，不看模型偏差和扰动下的脆弱性"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "delivery-conclusion",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "delivery_conclusion",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "constraint-role-card",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "constraint_formula",
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "misread-card",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "constraint_formula",
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "constraint_formula": {
-          "latex": [
-            "M_p\\le 20\\%,\\quad \\max|u(t)|\\le 7,\\quad \\varphi_m\\ge 45^\\circ"
-          ]
-        },
-        "risk_table": {
-          "columns": [
-            "硬约束",
-            "挡住的风险",
-            "若不显性写出会发生什么"
-          ],
-          "rows": [
-            [
-              {
-                "kind": "math",
-                "value": "M_p\\le 20\\%"
-              },
-              "舒适性与修航平稳程度",
-              "把越摆当作可无限接受的提速代价"
-            ],
-            [
-              {
-                "kind": "math",
-                "value": "u_{\\max}\\le 7"
-              },
-              "执行机构物理能力",
-              "候选解看似更快，实际已不可实现"
-            ],
-            [
-              {
-                "kind": "math",
-                "value": "\\varphi_m\\ge 45^\\circ"
-              },
-              "闭环稳健性储备",
-              "只看时域变快，不看模型偏差和扰动下的脆弱性"
-            ]
-          ]
-        },
-        "delivery_conclusion": {
-          "text": "硬约束不是在表扬哪一组更优，而是在裁决结果能否交付。"
-        }
-      },
-      "evidence_sequence": [
-        "三条硬约束",
-        "风险表",
-        "结论",
-        "两张判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "识别三条硬约束如何共同裁决结果是否可交付。",
-        "activity_cards": [
-          {
-            "id": "constraint-role-card",
-            "prompt": "哪一条边界最直接挡住控制量爆表？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          },
-          {
-            "id": "misread-card",
-            "prompt": "为什么相角裕度没崩塌，仍不能说明候选整体可交付？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "card_completion_rate",
-          "error_bucket_distribution"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
+          "view_count"
         ],
-        "misconception_tags": [
-          "range_as_constraint",
-          "phase_margin_as_sufficient"
-        ]
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把三条硬边界升格为交付裁决语言。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "三条硬约束必须常显。"
-      ]
-    },
-    "step-05": {
-      "title": "参数范围与硬约束分别在回答什么",
-      "layout": {
-        "template": "constraint_role_split_board",
-        "regions": [
-          {
-            "id": "top",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "range-formula",
-          "region": "top",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "range_formula",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "role-summary",
-          "region": "top",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "role_summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "role-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "role_table",
-            "columns": [
-              "设计对象",
-              "在模型中的角色",
-              "具体职责"
-            ],
-            "rows": [
-              [
-                {
-                  "kind": "math",
-                  "value": "K,T,\\alpha"
-                },
-                "参数范围",
-                "维持固定结构可解释区间，告诉搜索只能在这一结构语义内移动"
-              ],
-              [
-                "超调、控制峰值、相角裕度",
-                "硬约束",
-                "结果越界时进入罚函数或直接判为不可行"
-              ],
-              [
-                "调节时间、ITAE、控制能量",
-                "软目标",
-                "在守住边界后继续争取更好表现"
-              ],
-              [
-                "ITSE、截止频率、幅值裕度",
-                "复核项",
-                "求解后解释为什么当前结果可信而不是偶然数值"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "role-task",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "range_formula",
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "range_formula": {
-          "latex": [
-            "1\\le K\\le 6,\\quad 4\\le T\\le 15,\\quad 0.15\\le \\alpha\\le 0.85"
-          ]
-        },
-        "role_summary": {
-          "text": "参数范围负责结构可解释，硬约束负责结果可交付。"
-        },
-        "role_table": {
-          "columns": [
-            "设计对象",
-            "在模型中的角色",
-            "具体职责"
-          ],
-          "rows": [
-            [
-              {
-                "kind": "math",
-                "value": "K,T,\\alpha"
-              },
-              "参数范围",
-              "维持固定结构可解释区间，告诉搜索只能在这一结构语义内移动"
-            ],
-            [
-              "超调、控制峰值、相角裕度",
-              "硬约束",
-              "结果越界时进入罚函数或直接判为不可行"
-            ],
-            [
-              "调节时间、ITAE、控制能量",
-              "软目标",
-              "在守住边界后继续争取更好表现"
-            ],
-            [
-              "ITSE、截止频率、幅值裕度",
-              "复核项",
-              "求解后解释为什么当前结果可信而不是偶然数值"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "参数范围式",
-        "结论",
-        "职责表",
-        "判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "区分参数范围与输出侧硬约束分别在回答什么。",
-        "activity_cards": [
-          {
-            "id": "role-task",
-            "prompt": "$1\\\\le K\\\\le 6$ 与 $u_{\\\\max}\\\\le 7$ 分别在回答什么问题？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "response_bucket_distribution"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
+        "page_goal": "独立呈现本课布鲁姆能力目标。",
+        "allowed_scope": [
+          "本次课程目标：完成这轮实践后应能做到什么"
         ],
-        "misconception_tags": [
-          "range_equals_delivery",
-          "constraint_role_confusion"
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
         ]
-      },
-      "ai_context_spec": {
-        "page_goal": "清楚区分结构可解释与结果可交付。"
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-05"
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "职责判断题面必须公式渲染。"
-      ]
-    },
-    "step-06": {
-      "title": "罚函数把边界写进模型",
-      "layout": {
-        "template": "formula_reveal_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "explain",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "jfree-card",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "jfree_card",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "jcon-card",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "jcon_card",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "penalty-card",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "penalty_card",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "explain-reveal",
-          "region": "explain",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "explain_reveal",
-            "items": [
-              "只要三条硬约束都未越界，$P(\\theta)=0$，搜索仍按原有偏好推进。",
-              "一旦某一项越界，罚项开始增大，总代价不再只奖励更快或更省。",
-              "越界越严重，罚项增长越快，搜索会被推回可交付区域。"
-            ],
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "rule-conclusion",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "rule_conclusion",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        }
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
-      "content_blocks": {
-        "jfree_card": {
-          "latex": [
-            "J_{\\mathrm{free}}(\\theta)=w_1\\dfrac{t_s(\\theta)}{40}+w_2\\dfrac{\\mathrm{ITAE}(\\theta)}{\\mathrm{ITAE}_0}+w_3\\dfrac{\\mathrm{ITSE}(\\theta)}{\\mathrm{ITSE}_0}+w_4\\dfrac{E_u(\\theta)}{E_{u,0}}"
-          ]
-        },
-        "jcon_card": {
-          "latex": [
-            "J_{\\mathrm{con}}(\\theta)=J_{\\mathrm{free}}(\\theta)+P(\\theta)"
-          ]
-        },
-        "penalty_card": {
-          "latex": [
-            "P(\\theta)=50\\max(0,M_p-20)^2+20\\max(0,u_{\\max}-7)^2+5\\max(0,45-\\varphi_m)^2"
-          ]
-        },
-        "explain_reveal": {
-          "items": [
-            "只要三条硬约束都未越界，$P(\\theta)=0$，搜索仍按原有偏好推进。",
-            "一旦某一项越界，罚项开始增大，总代价不再只奖励更快或更省。",
-            "越界越严重，罚项增长越快，搜索会被推回可交付区域。"
-          ]
-        },
-        "rule_conclusion": {
-          "text": "偏好没变，规则变了。"
-        }
-      },
       "evidence_sequence": [
-        "J_free",
-        "J_con",
-        "P(theta)",
-        "解释链",
-        "结论"
+        "step-02-roadmap",
+        "step-02-goals"
       ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "理解偏好没变，规则变了。",
-        "step_reveal_policy": {
-          "min_layers": 3,
-          "local_click_to_continue": true
-        },
-        "activity_cards": [
-          {
-            "id": "step-06-activity",
-            "title": "理解偏好没变，规则变了。",
-            "prompt": "理解偏好没变，规则变了。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "not_applicable"
-      },
       "student_access": {
         "default_visibility": "visible",
         "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
+        "browse_required": false
       },
-      "teacher_insight_spec": {
-        "widgets": [
-          "step_reveal_progress"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "penalty_as_new_preference"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "固定三条公式与“偏好没变，规则变了”。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "三个公式必须纵向通栏出现。"
-      ]
+      "subtitle": "学会把工程红线写成硬约束并完成可行域下的工程复核"
     },
-    "step-07": {
-      "title": "求解输入与六步求解链：求解器究竟在消费什么",
+    "step-03": {
+      "id": "step-03",
+      "title": "自由收益与复核：更优不等于可用",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "solver_chain_board",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "table",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "chain",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
           }
         ]
       },
       "modules": [
         {
-          "id": "solver-input-table",
-          "region": "table",
-          "kind": "content.table",
+          "id": "step-03-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
           "must_be_visible": true,
+          "title": "本讲演进路线图",
           "payload": {
-            "block_key": "solver_input_table",
-            "columns": [
-              "项目",
-              "当前写法",
-              "作用"
-            ],
-            "rows": [
-              [
-                "对象",
-                {
-                  "kind": "math",
-                  "value": "P_h(s)=\\dfrac{0.01715}{s(s+0.1)(s+2.14375)}"
-                },
-                "提供被控对象模型"
-              ],
-              [
-                "结构",
-                {
-                  "kind": "math",
-                  "value": "C_h(s)=K\\dfrac{Ts+1}{\\alpha Ts+1}"
-                },
-                "固定参数化形式"
-              ],
-              [
-                "起点与范围",
-                {
-                  "kind": "math",
-                  "value": "x_0=[2.796,\\ 10,\\ 0.406]^\\mathsf{T},\\ lb=[1,\\ 4,\\ 0.15]^\\mathsf{T},\\ ub=[6,\\ 15,\\ 0.85]^\\mathsf{T}"
-                },
-                "告诉搜索从哪里出发、能走到哪里"
-              ],
-              [
-                "目标函数",
-                {
-                  "kind": "math",
-                  "value": "J_B(\\theta)=0.30\\dfrac{t_s(\\theta)}{40}+0.30\\dfrac{\\mathrm{ITAE}(\\theta)}{\\mathrm{ITAE}_0}+0.20\\dfrac{\\mathrm{ITSE}(\\theta)}{\\mathrm{ITSE}_0}+0.20\\dfrac{E_u(\\theta)}{E_{u,0}}"
-                },
-                "告诉求解器想把什么继续压低"
-              ],
-              [
-                "约束函数",
-                {
-                  "kind": "math",
-                  "value": "M_p\\le 20\\%,\\quad u_{\\max}\\le 7,\\quad \\varphi_m\\ge 45^\\circ"
-                },
-                "把交付边界写成可行性判定"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
+            "diagramRef": "4-5-ship-heading-unconstrained-failure-compare"
           }
         },
         {
-          "id": "solver-chain",
-          "region": "chain",
-          "kind": "content.reveal",
+          "id": "step-03-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "核心学习目标",
           "payload": {
-            "block_key": "solver_chain",
+            "summary": "以同一三阶客船对比 4-3 起点 C0 与弱约束候选 Cu=5(10s+1)/(2s+1)：表面全优却撞碎控制峰值硬约束。",
             "items": [
+              {
+                "id": "pt-1",
+                "title": "表观速度提升",
+                "text": "ts 从 36.0 s 降至 19.6 s，ITAE 与 ITSE 均下降约 68%，γ=47.83° 看似够用。"
+              },
+              {
+                "id": "pt-2",
+                "title": "物理上限穿孔",
+                "text": "归一化控制峰值从 6.887 飙到 25.00，严重突破 ±7.0 硬上限，无法直接上船运行。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "核心机理：自由目标收益与工程复核：更优为什么还不等于可用"
+        },
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "工程判据：把收益列与工程复核重新对齐到讲义第三章。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "自由目标收益与工程复核：更优为什么还不等于可用",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "自由目标收益与工程复核：更优为什么还不等于可用"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把收益列与工程复核重新对齐到讲义第三章。",
+        "allowed_scope": [
+          "自由目标收益与工程复核：更优为什么还不等于可用"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-roadmap",
+        "step-03-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "用越界证据区分数学代价更低与工程真实可交付"
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "三条硬约束第一次被显性提出",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "三条硬约束第一次被显性提出",
+          "payload": {
+            "diagramRef": "4-5-constraint-roadmap"
+          }
+        },
+        {
+          "id": "step-04-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "三条硬约束第一次被显性提出",
+          "payload": {
+            "summary": "将乘船舒适性、舵机物理限度与频域鲁棒储备凝练为三条可计算的输出硬不等式。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "超调舒适底线",
+                "text": "$M_p(\\theta)\\le 20\\%$（$v_1=\\max(0,M_p-20)$）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "舵机动作极限",
+                "text": "$|u(\\theta)|_{\\max}\\le 7.0$（$v_2=\\max(0,|u|_{\\max}-7)$）。"
+              },
+              {
+                "id": "pt-3",
+                "title": "稳定储备底线",
+                "text": "$\\gamma(\\theta)\\ge 45^\\circ$（$v_3=\\max(0,45-\\gamma)$）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：三条硬约束第一次被显性提出"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：把三条硬边界升格为交付裁决语言。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《三条硬约束第一次被显性提出》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "三条硬约束第一次被显性提出",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "三条硬约束第一次被显性提出"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把三条硬边界升格为交付裁决语言。",
+        "allowed_scope": [
+          "三条硬约束第一次被显性提出"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-svg",
+        "step-04-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "参数范围与硬约束分别在回答什么",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "参数范围与硬约束分别在回答什么",
+          "payload": {
+            "diagramRef": "4-5-constraint-roadmap"
+          }
+        },
+        {
+          "id": "step-05-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "参数范围与硬约束分别在回答什么",
+          "payload": {
+            "summary": "参数范围盒子只负责把求解器留在结构可解释频带内，绝不替代输出侧硬不等式检验。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "参数取值盒",
+                "text": "$\\theta\\in[1,6]\\times[4,15]\\times[0.15,0.85]$ 只限制增益、零点与有效超前极零比。"
+              },
+              {
+                "id": "pt-2",
+                "title": "输出硬不等式",
+                "text": "$M_p,|u|_{\\max},\\gamma$ 来自完整闭环仿真与频率读数，只能由闭环复核裁决。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：参数范围与硬约束分别在回答什么"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：清楚区分结构可解释与结果可交付。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《参数范围与硬约束分别在回答什么》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "参数范围与硬约束分别在回答什么",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "参数范围与硬约束分别在回答什么"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "清楚区分结构可解释与结果可交付。",
+        "allowed_scope": [
+          "参数范围与硬约束分别在回答什么"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-svg",
+        "step-05-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "罚函数把边界写进模型",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "罚函数把边界写进模型",
+          "payload": {
+            "diagramRef": "4-5-ship-heading-constraint-closure-compare"
+          }
+        },
+        {
+          "id": "step-06-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "罚函数把边界写进模型",
+          "payload": {
+            "summary": "用带尺度折算的二次外罚函数 P(θ) 护航自由目标寻优，并在停机后逐条核验 v1=v2=v3=0。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "可行域零扭曲",
+                "text": "只要全部达标，P(θ) 严格等于 0，可行域内部完全还原原权重偏好排序。"
+              },
+              {
+                "id": "pt-2",
+                "title": "越线平方惩戒",
+                "text": "Cu 违约触发 P=50×0.241^2+20×18^2=6482.90，在候选中瞬间出局。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "可行域不扭曲",
+          "cue": "只要三条硬约束都未越界，P(θ)=0，搜索仍按原有偏好推进。"
+        },
+        {
+          "id": "b2",
+          "label": "越界平方放大",
+          "cue": "一旦某一项越界，二次外罚项按平方迅速增大，阻止越界解在排序中占优。"
+        },
+        {
+          "id": "b3",
+          "label": "独立不等式复核",
+          "cue": "有限罚系数退回可行域后，仍须逐条核验 v1=v2=v3=0 方可放行。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《罚函数把边界写进模型》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "罚函数把边界写进模型",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-explain_reveal",
+            "title": "核心要点",
+            "bullets": [
+              "只要三条硬约束都未越界，$P(\\theta)=0$，搜索仍按原有偏好推进。",
+              "一旦某一项越界，罚项开始增大，总代价不再只奖励更快或更省。",
+              "越界越严重，罚项增长越快，搜索会被推回可交付区域。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "固定三条公式与“偏好没变，规则变了”。",
+        "allowed_scope": [
+          "罚函数把边界写进模型"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-svg",
+        "step-06-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "求解输入与六步链：求解器消费什么",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "带相角裕度与超调硬约束的 PID 参数寻优台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "带相角裕度与超调硬约束的 PID 参数寻优台",
+            "initialParams": {
+              "kp": 2.5,
+              "ki": 0.25,
+              "kd": 0.85
+            },
+            "controllerKind": "pid"
+          }
+        },
+        {
+          "id": "step-07-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "在 1/[s(1.2s+1)] 上依次点击「无微分违约」「课堂默认起始点」与「保守达标组」，体会在保持 PM≥45° 的同时把超调压回 ≤15% 的代偿过程。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "无微分违约",
+                "text": "kd=0 时 PM 跌至 27.76°（<45°）且 Mp=48.05%，双双违约。"
+              },
+              {
+                "id": "pt-2",
+                "title": "默认超调擦线",
+                "text": "kp=2.5, kd=0.85 守住 PM=52.03°，但 Mp=21.98% 仍越过 15%/20% 上限。"
+              },
+              {
+                "id": "pt-3",
+                "title": "收紧进可行域",
+                "text": "降 kp 至 1.60 使 PM 升至 62.88° 且 Mp=14.36% 达标，换来 12 s 内尚未收口的速度让步。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plot_state": {
+            "kp": 2.5,
+            "ki": 0.25,
+            "kd": 0.85
+          },
+          "cue": "尝试在不违背相角裕度 $\\gamma \\ge 45^\\circ$、超调 $M_p \\le 15\\%$ 的双重硬约束下，把调节时间 $t_s$ 压到最短！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《带相角裕度与超调硬约束的 PID 参数寻优台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "求解输入与六步求解链：求解器究竟在消费什么",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-solver_chain",
+            "title": "核心要点",
+            "bullets": [
               "先给出 $x_0/lb/ub$，让搜索知道从哪里出发、能走到哪里。",
               "再写 $objective$，把上一课保留下来的偏好继续保留下来。",
               "再写 $nonlcon$，把三条硬约束显式交给求解器。",
               "随后调用 $fmincon$，让它在边界内重新搜索。",
               "求解结果先回读成 $x_\\star$，不要直接跳到“优化成功”。",
               "最后把 $x_\\star$ 翻译成 $C_\\star(s)$，再回到控制器结构解释结果。"
-            ],
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "solver-conclusion",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "solver_conclusion",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "solver-task",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "solver_input_table",
-            "columns": [
-              "项目",
-              "当前写法",
-              "作用"
-            ],
-            "rows": [
-              [
-                "对象",
-                {
-                  "kind": "math",
-                  "value": "P_h(s)=\\dfrac{0.01715}{s(s+0.1)(s+2.14375)}"
-                },
-                "提供被控对象模型"
-              ],
-              [
-                "结构",
-                {
-                  "kind": "math",
-                  "value": "C_h(s)=K\\dfrac{Ts+1}{\\alpha Ts+1}"
-                },
-                "固定参数化形式"
-              ],
-              [
-                "起点与范围",
-                {
-                  "kind": "math",
-                  "value": "x_0=[2.796,\\ 10,\\ 0.406]^\\mathsf{T},\\ lb=[1,\\ 4,\\ 0.15]^\\mathsf{T},\\ ub=[6,\\ 15,\\ 0.85]^\\mathsf{T}"
-                },
-                "告诉搜索从哪里出发、能走到哪里"
-              ],
-              [
-                "目标函数",
-                {
-                  "kind": "math",
-                  "value": "J_B(\\theta)=0.30\\dfrac{t_s(\\theta)}{40}+0.30\\dfrac{\\mathrm{ITAE}(\\theta)}{\\mathrm{ITAE}_0}+0.20\\dfrac{\\mathrm{ITSE}(\\theta)}{\\mathrm{ITSE}_0}+0.20\\dfrac{E_u(\\theta)}{E_{u,0}}"
-                },
-                "告诉求解器想把什么继续压低"
-              ],
-              [
-                "约束函数",
-                {
-                  "kind": "math",
-                  "value": "M_p\\le 20\\%,\\quad u_{\\max}\\le 7,\\quad \\varphi_m\\ge 45^\\circ"
-                },
-                "把交付边界写成可行性判定"
-              ]
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "solver_input_table": {
-          "columns": [
-            "项目",
-            "当前写法",
-            "作用"
-          ],
-          "rows": [
-            [
-              "对象",
-              {
-                "kind": "math",
-                "value": "P_h(s)=\\dfrac{0.01715}{s(s+0.1)(s+2.14375)}"
-              },
-              "提供被控对象模型"
-            ],
-            [
-              "结构",
-              {
-                "kind": "math",
-                "value": "C_h(s)=K\\dfrac{Ts+1}{\\alpha Ts+1}"
-              },
-              "固定参数化形式"
-            ],
-            [
-              "起点与范围",
-              {
-                "kind": "math",
-                "value": "x_0=[2.796,\\ 10,\\ 0.406]^\\mathsf{T},\\ lb=[1,\\ 4,\\ 0.15]^\\mathsf{T},\\ ub=[6,\\ 15,\\ 0.85]^\\mathsf{T}"
-              },
-              "告诉搜索从哪里出发、能走到哪里"
-            ],
-            [
-              "目标函数",
-              {
-                "kind": "math",
-                "value": "J_B(\\theta)=0.30\\dfrac{t_s(\\theta)}{40}+0.30\\dfrac{\\mathrm{ITAE}(\\theta)}{\\mathrm{ITAE}_0}+0.20\\dfrac{\\mathrm{ITSE}(\\theta)}{\\mathrm{ITSE}_0}+0.20\\dfrac{E_u(\\theta)}{E_{u,0}}"
-              },
-              "告诉求解器想把什么继续压低"
-            ],
-            [
-              "约束函数",
-              {
-                "kind": "math",
-                "value": "M_p\\le 20\\%,\\quad u_{\\max}\\le 7,\\quad \\varphi_m\\ge 45^\\circ"
-              },
-              "把交付边界写成可行性判定"
             ]
-          ]
-        },
-        "solver_chain": {
-          "items": [
-            "先给出 $x_0/lb/ub$，让搜索知道从哪里出发、能走到哪里。",
-            "再写 $objective$，把上一课保留下来的偏好继续保留下来。",
-            "再写 $nonlcon$，把三条硬约束显式交给求解器。",
-            "随后调用 $fmincon$，让它在边界内重新搜索。",
-            "求解结果先回读成 $x_\\star$，不要直接跳到“优化成功”。",
-            "最后把 $x_\\star$ 翻译成 $C_\\star(s)$，再回到控制器结构解释结果。"
-          ]
-        },
-        "solver_conclusion": {
-          "text": "求解器只是在消费已经写清的问题定义，不会替我们决定边界来自哪里。"
-        }
-      },
-      "evidence_sequence": [
-        "表5",
-        "六步链",
-        "结论",
-        "判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "理解求解器只是在消费问题定义。",
-        "step_reveal_policy": {
-          "min_layers": 6,
-          "local_click_to_continue": true
-        },
-        "activity_cards": [
-          {
-            "id": "solver-task",
-            "prompt": "为什么本页重点不是 API，而是问题定义？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
           }
         ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "尝试在不违背相角裕度 $\\gamma \\ge 45^\\circ$、超调 $M_p \\le 15\\%$ 的双重硬约束下，把调节时间 $t_s$ 压到最短！",
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "step_reveal_progress",
-          "card_completion_rate"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepRevealCount",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "solver_as_magic"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "把表 5 和六步求解链补足到可独立理解。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "表5第二列的公式必须可渲染。"
-      ]
-    },
-    "step-08": {
-      "title": "同一权重下，为什么会分出两组最优",
-      "layout": {
-        "template": "same_weight_compare_board",
-        "regions": [
-          {
-            "id": "controllers",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "evidence",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "controller-triple",
-          "region": "controllers",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "formulas": [
-              "C_0(s)=2.796\\dfrac{10s+1}{4.06s+1}",
-              "C_B(s)=2.0644\\dfrac{9.9804s+1}{2.0809s+1}",
-              "C_{B,c}(s)=1.7679\\dfrac{10.4676s+1}{2.6452s+1}"
-            ],
-            "legacyKind": "formula-card-row",
-            "presentation": "row"
-          },
-          "title": "三方案控制器"
-        },
-        {
-          "id": "same-weight-table",
-          "region": "evidence",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "columns": [
-              "方案",
-              "调节时间 / s",
-              "ITAE",
-              "ITSE",
-              "控制能量",
-              "控制峰值",
-              "相角裕度 / deg"
-            ],
-            "rows": [
-              [
-                "4-3 起始方案",
-                "36.0",
-                "63.692",
-                "16.528",
-                "125.715",
-                "6.887",
-                "49.046"
-              ],
-              [
-                "同权重无约束解",
-                "13.5",
-                "28.265",
-                "12.404",
-                "122.910",
-                "9.901",
-                "67.747"
-              ],
-              [
-                "同权重带约束解",
-                "15.4",
-                "37.784",
-                "16.486",
-                "79.767",
-                "6.996",
-                "67.694"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          },
-          "title": "表 6. 同一权重下的三方案对比"
-        },
-        {
-          "id": "same-weight-figure",
-          "region": "evidence",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/4-5/media/4-5-ship-heading-same-weight-constraint-compare.png",
-            "caption": "平衡权重下：无约束最优与带约束最优为什么会分出两组不同解。",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          },
-          "title": "同权重对比图"
-        },
-        {
-          "id": "feasible-reveal",
-          "region": "summary",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "items": [
-              "同一权重没有变化。",
-              "越界解被排出可行域。",
-              "最优点因此在新的可行域内迁移。"
-            ],
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          },
-          "title": "解释链"
-        },
-        {
-          "id": "feasible-conclusion",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "text": "改写的是可行域，不是权重语言。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "本页结论"
-        },
-        {
-          "id": "same-weight-task",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "same_weight_figure",
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "same_weight_figure": {
-          "runtime_media": "/course-runtime/lessons/4-5/media/4-5-ship-heading-same-weight-constraint-compare.png"
-        }
-      },
-      "evidence_sequence": [
-        "三条控制器",
-        "表6",
-        "比较图",
-        "解释链",
-        "结论"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "理解同一权重下最优点为何迁移。",
-        "step_reveal_policy": {
-          "min_layers": 3,
-          "local_click_to_continue": true
-        },
-        "activity_cards": [
-          {
-            "id": "same-weight-task",
-            "prompt": "为什么这里改写的是可行域，而不是权重语言？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": true
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "step_reveal_progress",
-          "card_completion_rate"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepRevealCount",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "weight_changed",
-          "best_point_static"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "承载讲义6.3，解释可行域迁移。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "三条控制器、表6和比较图必须常显。"
-      ]
-    },
-    "step-09": {
-      "title": "权重影响：可行域不变时，收益会怎样被重新分配",
-      "layout": {
-        "template": "weight_tradeoff_board",
-        "regions": [
-          {
-            "id": "weights",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "weight-row",
-          "region": "weights",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "formulas": [
-              "A=[0.40,\\ 0.30,\\ 0.20,\\ 0.10]",
-              "B=[0.30,\\ 0.30,\\ 0.20,\\ 0.20]",
-              "C=[0.20,\\ 0.25,\\ 0.25,\\ 0.30]"
-            ],
-            "legacyKind": "formula-card-row",
-            "presentation": "row"
-          },
-          "title": "三组权重"
-        },
-        {
-          "id": "weight-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "columns": [
-              "方案",
-              "调节时间 / s",
-              "ITAE",
-              "控制能量",
-              "控制峰值",
-              "φm / deg",
-              "超调 / %"
-            ],
-            "rows": [
-              [
-                "速度优先 A",
-                "15.7",
-                "38.479",
-                "77.371",
-                "6.902",
-                "67.684",
-                "1.963"
-              ],
-              [
-                "平衡权重 B",
-                "15.4",
-                "37.784",
-                "79.767",
-                "6.996",
-                "67.694",
-                "1.819"
-              ],
-              [
-                "动作代价优先 C",
-                "25.4",
-                "52.566",
-                "51.145",
-                "4.825",
-                "67.113",
-                "2.167"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          },
-          "title": "表 7. 约束内权重扫掠结果"
-        },
-        {
-          "id": "weight-figure",
-          "region": "figure",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/4-5/media/4-5-weight-sweep-constrained-summary.png",
-            "caption": "同一结构下，权重改变会重排可行解的收益分布。",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          },
-          "title": "权重扫掠图"
-        },
-        {
-          "id": "weight-summary",
-          "region": "summary",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "items": [
-              "硬约束主导后，继续把权重往“更快”那一侧推，并不会无限换来速度收益。",
-              "当权重显著照顾动作代价时，可行解会主动回到更保守的时间尺度。"
-            ],
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          },
-          "title": "趋势总结"
-        }
-      ],
-      "content_blocks": {
-        "weight_figure": {
-          "runtime_media": "/course-runtime/lessons/4-5/media/4-5-weight-sweep-constrained-summary.png"
-        }
-      },
-      "evidence_sequence": [
-        "三组权重",
-        "表7",
-        "权重扫掠图",
-        "两条趋势"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "理解约束内的收益如何被权重重新分配。",
-        "step_reveal_policy": {
-          "min_layers": 2,
-          "local_click_to_continue": true
-        },
-        "activity_cards": [
-          {
-            "id": "step-09-activity",
-            "title": "理解约束内的收益如何被权重重新分配。",
-            "prompt": "理解约束内的收益如何被权重重新分配。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "step_reveal_progress"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "weight_means_anything_goes"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "承载讲义6.4的权重重排证据。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "必须使用 4-5-weight-sweep-constrained-summary.png。"
-      ]
-    },
-    "step-10": {
-      "title": "同一主案例下：优化 PID 和优化超前结构为什么会分化",
-      "layout": {
-        "template": "structure_compare_board",
-        "regions": [
-          {
-            "id": "controllers",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "figure",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "structure-controllers",
-          "region": "controllers",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "formulas": [
-              "C_{LL}^\\star(s)=1.7679\\dfrac{10.4676s+1}{2.6452s+1}",
-              "C_{PID}^\\star(s)=0.3205\\left(1+\\dfrac{1}{137.3s}+\\dfrac{100.0s}{5.0s+1}\\right)"
-            ],
-            "legacyKind": "formula-card-row",
-            "presentation": "row"
-          },
-          "title": "两种结构公式"
-        },
-        {
-          "id": "structure-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "columns": [
-              "方案",
-              "调节时间 / s",
-              "ITAE",
-              "ITSE",
-              "控制能量",
-              "控制峰值",
-              "相角裕度 / deg",
-              "超调 / %"
-            ],
-            "rows": [
-              [
-                "优化超前结构",
-                "15.4",
-                "37.784",
-                "16.486",
-                "79.766",
-                "6.996",
-                "67.694",
-                "1.820"
-              ],
-              [
-                "优化 PID",
-                "200.0",
-                "1063.966",
-                "118.036",
-                "95.775",
-                "6.731",
-                "70.601",
-                "4.123"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          },
-          "title": "表 8. 同一主案例下，不同结构的最优解对比"
-        },
-        {
-          "id": "structure-figure",
-          "region": "figure",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/4-5/media/4-5-ship-heading-pid-vs-leadlag-compare.png",
-            "caption": "同一性能指标函数下，结构改变会把最优点带向不同区间。",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          },
-          "title": "结构对比图"
-        },
-        {
-          "id": "structure-summary",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "bullets": [
-              "参数优化只能回答“在这一个结构里怎样调最好”，不能替我们回答“这个结构本身是不是最合适”。",
-              "结构一旦变化，最优点会移动到完全不同的代价分布上。",
-              "这正是 4-6 要接住的结构边界问题。"
-            ],
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "结构差异结论"
-        }
-      ],
-      "content_blocks": {
-        "structure_figure": {
-          "runtime_media": "/course-runtime/lessons/4-5/media/4-5-ship-heading-pid-vs-leadlag-compare.png"
-        }
-      },
-      "evidence_sequence": [
-        "两种结构公式",
-        "表8",
-        "结构对比图",
-        "结构差异结论"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "理解结构改变会把最优区间带向何处。",
-        "step_reveal_policy": {
-          "min_layers": 1,
-          "local_click_to_continue": true
-        },
-        "activity_cards": [
-          {
-            "id": "step-10-activity",
-            "title": "理解结构改变会把最优区间带向何处。",
-            "prompt": "理解结构改变会把最优区间带向何处。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "time_distribution"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": [
-          "pid_is_always_better"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "承载讲义6.5的结构差异，不提前展开4-6。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "必须使用 PID/超前结构对比图。"
-      ]
-    },
-    "step-11": {
-      "title": "三方案闭环比较：当前结果为何可接受但不是终局",
-      "layout": {
-        "template": "closure_acceptance_board",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "criteria",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "closure-table",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "closure_table",
-            "columns": [
-              "指标",
-              "4-3 起始方案",
-              "越界无约束候选",
-              "4-5 带约束可用解"
-            ],
-            "rows": [
-              [
-                "超调 / %",
-                "18.8636",
-                "20.2410",
-                "1.8194"
-              ],
-              [
-                "调节时间 / s",
-                "36.0",
-                "19.6",
-                "15.4"
-              ],
-              [
-                "ITAE",
-                "63.6924",
-                "20.1632",
-                "37.7835"
-              ],
-              [
-                "ITSE",
-                "16.5282",
-                "5.3330",
-                "16.4860"
-              ],
-              [
-                "控制能量",
-                "125.7148",
-                "774.9575",
-                "79.7669"
-              ],
-              [
-                "控制峰值",
-                "6.8867",
-                "25.0000",
-                "6.9960"
-              ],
-              [
-                "相角裕度 / deg",
-                "49.0462",
-                "47.8274",
-                "67.6942"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "acceptance-criteria",
-          "region": "criteria",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "acceptance_criteria",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "margin-warning",
-          "region": "criteria",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "margin_warning",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "closure-summary",
-          "region": "summary",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "closure_summary",
-            "items": [
-              "无约束候选把收益建立在越界代价上。",
-              "带约束可用解把优化重新拉回可用设计空间。",
-              "当前结果可接受，但固定结构边界并未解决。"
-            ],
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "forward-link",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "forward_link",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "closure_table": {
-          "columns": [
-            "指标",
-            "4-3 起始方案",
-            "越界无约束候选",
-            "4-5 带约束可用解"
-          ],
-          "rows": [
-            [
-              "超调 / %",
-              "18.8636",
-              "20.2410",
-              "1.8194"
-            ],
-            [
-              "调节时间 / s",
-              "36.0",
-              "19.6",
-              "15.4"
-            ],
-            [
-              "ITAE",
-              "63.6924",
-              "20.1632",
-              "37.7835"
-            ],
-            [
-              "ITSE",
-              "16.5282",
-              "5.3330",
-              "16.4860"
-            ],
-            [
-              "控制能量",
-              "125.7148",
-              "774.9575",
-              "79.7669"
-            ],
-            [
-              "控制峰值",
-              "6.8867",
-              "25.0000",
-              "6.9960"
-            ],
-            [
-              "相角裕度 / deg",
-              "49.0462",
-              "47.8274",
-              "67.6942"
-            ]
-          ]
-        },
-        "acceptance_criteria": {
-          "bullets": [
-            "参数仍能回到当前结构机理上解释。",
-            "超调、控制峰值和相角裕度三条边界全部守住。",
-            "改进收益能够在统一证据下被读出来。"
-          ]
-        },
-        "margin_warning": {
-          "latex": [
-            "u_{\\max}^\\star=6.996\\approx 7"
-          ]
-        },
-        "closure_summary": {
-          "items": [
-            "无约束候选把收益建立在越界代价上。",
-            "带约束可用解把优化重新拉回可用设计空间。",
-            "当前结果可接受，但固定结构边界并未解决。"
-          ]
-        },
-        "forward_link": {
-          "text": "结构差异已露头，4-6 才进入结构边界主线。"
-        }
-      },
-      "evidence_sequence": [
-        "表9",
-        "三条标准",
-        "余量告警",
-        "收束链",
-        "去向句"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "理解当前结果为何可接受但不是终局。",
-        "step_reveal_policy": {
-          "min_layers": 3,
-          "local_click_to_continue": true
-        },
-        "activity_cards": [
-          {
-            "id": "step-11-activity",
-            "title": "理解当前结果为何可接受但不是终局。",
-            "prompt": "理解当前结果为何可接受但不是终局。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count",
-          "time_distribution"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepRevealCount",
-          "timeOnStep"
+          "view_count"
         ],
-        "misconception_tags": [
-          "acceptable_equals_final"
-        ]
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "合并讲义6.6、6.7与第七章收束。"
+        "page_goal": "把表 5 和六步求解链补足到可独立理解。",
+        "allowed_scope": [
+          "求解输入与六步求解链：求解器究竟在消费什么"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-11"
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-07"
       },
       "acceptance_checks": [
-        "表9必须先于可接受标准出现。"
-      ]
-    },
-    "step-12": {
-      "title": "后测：边界、求解与解释是否已经成链",
-      "layout": {
-        "template": "posttest_board",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "review",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "posttest-header",
-          "region": "intro",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "posttest_header",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "posttest-q1",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "posttest_note",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        },
-        {
-          "id": "posttest-q2",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "posttest_header",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        },
-        {
-          "id": "posttest-q3",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "posttest_header",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        },
-        {
-          "id": "posttest-note",
-          "region": "review",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "posttest_note",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        }
+        "step-07 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
-      "content_blocks": {
-        "posttest_header": {
-          "text": "阶段判断后测：把边界、求解与解释重新连成一条链。"
-        },
-        "posttest_note": {
-          "text": "本页只做后测，不再兼任总结页。"
-        }
-      },
       "evidence_sequence": [
-        "后测标题卡",
-        "三道后测题",
-        "收束说明"
+        "step-07-lab",
+        "step-07-guide"
       ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成三题后测。",
-        "activity_cards": [
-          {
-            "id": "posttest-q1",
-            "prompt": "同一权重下为何分出两组参数？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          },
-          {
-            "id": "posttest-q2",
-            "prompt": "参数范围和输出侧硬约束分别回答什么问题？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          },
-          {
-            "id": "posttest-q3",
-            "prompt": "为什么当前结果仍需继续被审视？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
       "student_access": {
         "default_visibility": "visible",
         "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
+        "browse_required": false
       },
-      "teacher_insight_spec": {
-        "widgets": [
-          "completion_rate",
-          "top_misconceptions"
-        ]
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep",
-          "errorBucket"
-        ],
-        "misconception_tags": [
-          "penalty_as_answer",
-          "range_equals_constraint",
-          "acceptable_equals_final"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "独立后测，不再混入总结。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "后测页与总结页必须分离。"
-      ]
+      "subtitle": "梳理目标函数、硬约束、初值与求解器迭代的六步闭环"
     },
-    "step-13": {
-      "title": "总结：把越界证据、约束翻译与结构边界连成一条链",
+    "step-08": {
+      "id": "step-08",
+      "title": "同一权重下，为什么会分出两组最优",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "summary_exit_board",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "summary",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "infographic",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "next-step",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "summary-chain",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "bullets": [
-              "无约束候选的收益是真实的，但建立在越界代价之上。",
-              "参数范围和输出侧硬约束不是同一层语言。",
-              "罚函数与 nonlcon 的价值在于把边界写进求解器规则。",
-              "同一权重下最优点变化，说明变化发生在可行域。",
-              "固定结构下的可接受解已经形成，但结构边界尚未进入主线。"
-            ],
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "五条带走"
-        },
-        {
-          "id": "summary-infographic",
-          "region": "infographic",
+          "id": "step-08-svg",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "同一权重下，为什么会分出两组最优",
           "payload": {
-            "src": "/course-runtime/lessons/4-5/media/4-5-info.png",
-            "caption": "信息图：从越界候选到带约束可用解的证据闭环。",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          },
-          "title": "总结信息图"
+            "diagramRef": "4-5-ship-heading-same-weight-constraint-compare"
+          }
         },
         {
-          "id": "next-step-card",
-          "region": "next-step",
+          "id": "step-08-cards",
+          "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "同一权重下，为什么会分出两组最优",
           "payload": {
-            "text": "下一课转入结构边界与场景迁移。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "下一课去向"
+            "summary": "在同一组平衡权重 w^(B) 下对比加约束前后：约束解 Bc 不但守住 7.00 上限，还顺带将控制能量压低 35%。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "同权无约束出局",
+                "text": "C_{B,free} 把峰值顶上 9.90 触发 P=168.35 被否决。"
+              },
+              {
+                "id": "pt-2",
+                "title": "Bc 收敛兼省能",
+                "text": "ts=15.4 s（较起点快 57%）、Mp=1.82%、|u|=7.00、Eu 降至 79.77（-36.5%）。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "step-08-sweep-ref",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": false,
+          "title": "可行域内三组代表性权重候选 Ac / Bc / Cc 对比",
+          "payload": {
+            "diagramRef": "4-5-weight-sweep-constrained-summary"
+          }
         }
       ],
-      "content_blocks": {
-        "summary_infographic": {
-          "runtime_media": "/course-runtime/lessons/4-5/media/4-5-info.png"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "同一权重不变",
+          "cue": "保持平衡权重 w^(B)=[0.30,0.30,0.20,0.20] 完全一致。"
+        },
+        {
+          "id": "b2",
+          "label": "越界解出局",
+          "cue": "无约束候选因峰值 9.90 触发外罚 P=168.35 被排除在可行域外。"
+        },
+        {
+          "id": "b3",
+          "label": "可行最优点迁移",
+          "cue": "约束解 Bc 守住 7.00 墙内并将能耗降低 35%，体现约束下可行域内的权衡。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《同一权重下，为什么会分出两组最优》的核心逻辑。"
+        ]
       },
-      "evidence_sequence": [
-        "五条总结",
-        "信息图",
-        "下一课去向"
-      ],
+      "handout_drawer": {
+        "summary": "同一权重下，为什么会分出两组最优",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "同一权重下，为什么会分出两组最优"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读总结。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ]
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用总结页与信息图收束本课。"
+        "page_goal": "承载讲义6.3，解释可行域迁移。",
+        "allowed_scope": [
+          "同一权重下，为什么会分出两组最优"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-svg",
+        "step-08-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "权重影响：可行域内重新分配收益",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "紧约束边界体验：滑至可行域楔形顶点",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "feasible_region_challenge",
+            "title": "紧约束边界体验：滑至可行域楔形顶点",
+            "initialParams": {
+              "zeta": 0.52,
+              "wn": 3.9
+            }
+          }
+        },
+        {
+          "id": "step-09-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "对比可行域楔形交界点（ζ=0.52, ωn=3.90）与内部点（ζ=0.56, ωn=4.00）：观察擦边 ts=2.01 s 与安全内点 ts=1.51 s，体会贴墙边界与裕量回退。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "Ac / Bc 贴墙追速",
+                "text": "在客船可行域内紧靠 |u|max≈7.0 换取 15 s 级收口速度。"
+              },
+              {
+                "id": "pt-2",
+                "title": "Cc 退让省舵能",
+                "text": "偏向节能权重时，峰值主动退至 4.83 且能耗降至 51.1（-35.9%）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "plot_state": {
+            "zeta": 0.52,
+            "wn": 3.9
+          },
+          "cue": "将极点准确推到绿色可行域最右/最上交角处，感受“两条约束同时激活”的边界最优态！"
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《紧约束边界体验：滑至可行域楔形顶点》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "权重影响：可行域不变时，收益会怎样被重新分配",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "权重影响：可行域不变时，收益会怎样被重新分配"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "将极点准确推到绿色可行域最右/最上交角处，感受“两条约束同时激活”的边界最优态！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "承载讲义6.4的权重重排证据。",
+        "allowed_scope": [
+          "权重影响：可行域不变时，收益会怎样被重新分配"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-lab",
+        "step-09-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "在可行域固定不变时，观察权重调整如何在红线内权衡"
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "同一主案例：PID 与超前结构分化",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "同一主案例下：优化 PID 和优化超前结构为什么会分化",
+          "payload": {
+            "diagramRef": "4-5-ship-heading-pid-vs-leadlag-compare"
+          }
+        },
+        {
+          "id": "step-10-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "同一主案例下：优化 PID 和优化超前结构为什么会分化",
+          "payload": {
+            "summary": "同权重与硬约束下对比优化超前 Bc 与该组代表 PID：虽然 PM=70.6°、|u|=6.73 全达标，但叠加大 Ti=137.3 s 后在 0~400 s 呈慢模态拖尾。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "双积分与大 Ti 耦合",
+                "text": "客船自身已含 1/s，该组代表 PID 参数叠加 Ti=137.3 s 后形成靠近虚轴的慢极点 -0.0036±j0.0063。"
+              },
+              {
+                "id": "pt-2",
+                "title": "长窗揭穿假象",
+                "text": "200 s 窗内 y=1.041 误以为平稳，延长至 400 s 发现 323 s 才到 1.084 峰值（ts≈573 s），提示须审视结构匹配。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察结构分化",
+          "cue": "同一主案例下对比超前 Bc 与代表 PID，看见双积分慢闭环模态。"
+        },
+        {
+          "id": "b2",
+          "label": "揭示结构边界",
+          "cue": "立足第四节结构匹配实验对比，为下一讲 4-6 变结构编码做铺垫。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《同一主案例下：优化 PID 和优化超前结构为什么会分化》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "同一主案例下：优化 PID 和优化超前结构为什么会分化",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "同一主案例下：优化 PID 和优化超前结构为什么会分化"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "承载讲义6.5的结构差异，不提前展开4-6。",
+        "allowed_scope": [
+          "同一主案例下：优化 PID 和优化超前结构为什么会分化"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-svg",
+        "step-10-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "对比优化后的 PID 与优化超前结构为何收敛到不同上限"
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "三方案闭环比较：可接受但非终局",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "三方案闭环比较：当前结果为何可接受但不是终局",
+          "payload": {
+            "diagramRef": "4-5-ship-heading-constraint-closure-compare"
+          }
+        },
+        {
+          "id": "step-11-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "三方案闭环比较：当前结果为何可接受但不是终局",
+          "payload": {
+            "summary": "串联起点、越界对照与约束可用解三枚路标，确立“参数约束寻优 + 结构匹配核验”的完整闭环。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "外罚有效守门",
+                "text": "把无约束飙高的峰值（Cu: P=6482.90, C_{B,free}: P=168.35）强力拦截在可行墙外，保住 15.4 s 的 Bc。"
+              },
+              {
+                "id": "pt-2",
+                "title": "审视结构匹配",
+                "text": "代表 PID 在客船出现慢模态表明不同结构与参数的适应度差异显著，下一讲进入 4-6 联合编码结构选型。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "无约束伪优警报",
+          "cue": "无约束加速候选将速度收益建立在控制峰值越界的不可行前提上。"
+        },
+        {
+          "id": "b2",
+          "label": "约束拉回可用解",
+          "cue": "外罚约束将优选解拉回可行设计空间并实现净减耗。"
+        },
+        {
+          "id": "b3",
+          "label": "通往结构协同",
+          "cue": "该组代表 PID 在自带 1/s 客船上呈慢模态，提示从结构与参数协同视角迈向 4-6。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《三方案闭环比较：当前结果为何可接受但不是终局》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "三方案闭环比较：当前结果为何可接受但不是终局",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-closure_summary",
+            "title": "核心要点",
+            "bullets": [
+              "无约束候选把收益建立在越界代价上。",
+              "带约束可用解把优化重新拉回可用设计空间。",
+              "当前结果可接受，但固定结构边界并未解决。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "合并讲义6.6、6.7与第七章收束。",
+        "allowed_scope": [
+          "三方案闭环比较：当前结果为何可接受但不是终局"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-svg",
+        "step-11-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "综合时频与舵机负荷评估三组方案，引出结构升级需求"
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "后测：边界、求解与解释是否已经成链",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《后测：边界、求解与解释是否已经成链》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-12-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：边界、求解与解释是否已经成链",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：边界、求解与解释是否已经成链》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "后测：边界、求解与解释是否已经成链",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "后测：边界、求解与解释是否已经成链"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《后测：边界、求解与解释是否已经成链》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "post-4-5-q1",
+            "prompt": "当最优解 $\\theta^*$ 恰好贴在某一条不等式约束 $g_k(\\theta^*)=0$ 上（紧约束激活），说明什么工程信息？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "该约束正是限制当前结构性能进一步提升的核心瓶颈"
+              },
+              {
+                "value": "B",
+                "label": "该约束可以安全删除不影响结果"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "独立后测，不再混入总结。",
+        "allowed_scope": [
+          "后测：边界、求解与解释是否已经成链"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-scenario",
+        "step-12-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "总结：越界、约束与结构边界成链",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "全课原生矢量知识总览",
+          "payload": {
+            "diagramRef": "4-5-interactive-overview"
+          }
+        },
+        {
+          "id": "step-13-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 4-6《场景迁移与方案比较》：从客船切向高机动驱逐舰，把控制器结构选型与参数一起编进优化空间（GA/PSO）！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "识别失约伪优",
+                "text": "自由指标占优不代表可上船，峰值 25.00 的 Cu 在硬约束复核前率先出局。"
+              },
+              {
+                "id": "pt-2",
+                "title": "明确两类边界",
+                "text": "参数盒约束管结构合理区间，输出不等式与二次外罚管工程物理底线。"
+              },
+              {
+                "id": "pt-3",
+                "title": "同权收敛净获益",
+                "text": "约束解 Bc 在守住 ±7.0 上限的同时提速 57% 并减耗 36.5%。"
+              },
+              {
+                "id": "pt-4",
+                "title": "检验结构匹配",
+                "text": "PID 与自带 1/s 客船冲突拖出 573 s 慢模态，开启 4-6 变结构编码之旅。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 4-6《固定结构优化边界与结构编码入口》：当所有参数都调到极限仍越界时，如何识别结构天花板并切换结构？"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "总结：把越界证据、约束翻译与结构边界连成一条链",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "总结：把越界证据、约束翻译与结构边界连成一条链"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用总结页与信息图收束本课。",
+        "allowed_scope": [
+          "总结：把越界证据、约束翻译与结构边界连成一条链"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-13"
       },
       "acceptance_checks": [
-        "总结页必须嵌入 4-5-info.png。"
-      ]
+        "step-13 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-infograph",
+        "step-13-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "把越界诊断、约束翻译与结构上限连成完整工程判断链"
     }
   }
 }

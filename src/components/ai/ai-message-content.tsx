@@ -51,7 +51,7 @@ export function AIMessageContent({ content, className = '', sanitizeContent = tr
             if (isInline) {
               return (
                 <code
-                  className="rounded bg-slate-700/50 px-1.5 py-0.5 text-sm font-mono text-amber-300"
+                  className="rounded-md border border-sky-200/80 bg-sky-50 px-1.5 py-0.5 font-mono text-[0.85em] text-sky-800 dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-sky-300"
                   {...props}
                 >
                   {children}
@@ -60,9 +60,9 @@ export function AIMessageContent({ content, className = '', sanitizeContent = tr
             }
 
             return (
-              <pre className="my-2 overflow-x-auto rounded-lg bg-slate-900/80 p-3">
+              <pre className="my-2 overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-900 p-3 text-slate-100 dark:border-slate-800 dark:bg-slate-950/90">
                 <code
-                  className={`text-sm font-mono text-slate-300 ${match ? `language-${match[1]}` : ''}`}
+                  className={`font-mono text-xs leading-relaxed text-slate-100 ${match ? `language-${match[1]}` : ''}`}
                   {...props}
                 >
                   {children}
@@ -86,48 +86,48 @@ export function AIMessageContent({ content, className = '', sanitizeContent = tr
           },
           // 标题
           h1({ children }) {
-            return <h1 className="mb-2 text-lg font-bold text-white">{children}</h1>;
+            return <h1 className="mb-2 text-lg font-bold text-slate-900 dark:text-slate-50">{children}</h1>;
           },
           h2({ children }) {
-            return <h2 className="mb-2 text-base font-semibold text-white">{children}</h2>;
+            return <h2 className="mb-2 text-base font-semibold text-slate-900 dark:text-slate-50">{children}</h2>;
           },
           h3({ children }) {
-            return <h3 className="mb-2 text-sm font-semibold text-slate-200">{children}</h3>;
+            return <h3 className="mb-2 text-sm font-semibold text-slate-800 dark:text-slate-100">{children}</h3>;
           },
           // 表格
           table({ children }) {
             return (
-              <div className="my-2 overflow-x-auto">
+              <div className="my-2 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
                 <table className="min-w-full border-collapse text-sm">{children}</table>
               </div>
             );
           },
           thead({ children }) {
-            return <thead className="bg-slate-800/50">{children}</thead>;
+            return <thead className="bg-slate-100 dark:bg-slate-800/70">{children}</thead>;
           },
           th({ children }) {
             return (
-              <th className="border border-slate-700 px-3 py-2 text-left font-semibold text-slate-200">
+              <th className="border-b border-slate-200 px-3 py-2 text-left font-semibold text-slate-900 dark:border-slate-700 dark:text-slate-100">
                 {children}
               </th>
             );
           },
           td({ children }) {
             return (
-              <td className="border border-slate-700 px-3 py-2 text-slate-300">{children}</td>
+              <td className="border-t border-slate-200 px-3 py-2 text-slate-700 dark:border-slate-700/80 dark:text-slate-200">{children}</td>
             );
           },
           // 引用块
           blockquote({ children }) {
             return (
-              <blockquote className="my-2 border-l-4 border-amber-500/50 bg-slate-800/30 pl-4 italic text-slate-400">
+              <blockquote className="my-2 rounded-r-lg border-l-4 border-sky-500/60 bg-sky-50/75 py-2 pl-4 pr-3 italic text-slate-700 dark:border-sky-400/60 dark:bg-sky-950/35 dark:text-slate-300">
                 {children}
               </blockquote>
             );
           },
           // 水平线
           hr() {
-            return <hr className="my-4 border-slate-700" />;
+            return <hr className="my-4 border-slate-200 dark:border-slate-700" />;
           },
           // 链接
           a({ children }) {

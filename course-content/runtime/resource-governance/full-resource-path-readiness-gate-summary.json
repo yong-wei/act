@@ -1,6 +1,6 @@
 {
   "artifactVersion": "full-resource-path-readiness-gate.v1",
-  "generatedAt": "2026-07-23T08:30:00.000Z",
+  "generatedAt": "2026-11-29T08:55:17.138Z",
   "status": "failed",
   "sourceArtifacts": {
     "resourceFieldCompletion": "course-content/runtime/resource-governance/resource-field-completion-summary.json",
@@ -10,7 +10,7 @@
     "learningGoalReviewedBindings": "course-content/runtime/resource-governance/learning-goal-resource-baseline-reviewed-bindings.jsonl"
   },
   "resourceCoverage": {
-    "totalResources": 7050,
+    "totalResources": 6489,
     "familyTotals": {
       "arena": 2,
       "authoring-textbook-caption": 535,
@@ -22,18 +22,18 @@
       "registered-resource": 166,
       "runtime-handout": 39,
       "runtime-lesson-media": 788,
-      "runtime-lesson-module": 1487,
-      "runtime-lesson-step": 487,
+      "runtime-lesson-module": 932,
+      "runtime-lesson-step": 481,
       "textbook": 6,
       "textbook-search-document": 964,
       "textbook-section": 1007
     },
     "dispositionClassifications": {
-      "path-plannable": 231,
-      "supporting-citation": 1914,
-      "excluded-with-rationale": 2061,
+      "path-plannable": 229,
+      "supporting-citation": 1912,
+      "excluded-with-rationale": 1560,
       "embedded-asset": 1907,
-      "evidence-producing": 937
+      "evidence-producing": 881
     },
     "unaccountedCount": 541,
     "invalidPromotionCount": 0,
@@ -46,27 +46,27 @@
     "evidenceLineageBlockerCount": 0,
     "followupBuckets": {
       "blocked-resource-completion-dependencies": 1069,
-      "complete-analysis-design-graph-resource-bindings": 7121,
-      "complete-citation-and-rag-bindings": 2034,
-      "complete-evidence-lineage-bindings": 6850,
+      "complete-analysis-design-graph-resource-bindings": 5997,
+      "complete-citation-and-rag-bindings": 1520,
+      "complete-evidence-lineage-bindings": 5740,
       "complete-foundation-graph-resource-bindings": 977,
       "repair-resource-identity-bindings": 318,
-      "review-runtime-lesson-planning-units": 9213,
-      "review-runtime-media-handout-dispositions": 3444
+      "review-runtime-lesson-planning-units": 8102,
+      "review-runtime-media-handout-dispositions": 3194
     },
     "yangFanFixtureBlockers": {
       "blocked": false,
       "blockerCount": 0,
       "scopedBlockerCount": 0,
-      "globalLimitationCount": 1512,
+      "globalLimitationCount": 957,
       "blockerFamilies": {},
       "reason": "Canonical learner fixture generation has scoped resource readiness; unrelated global resource backlog remains a limited-coverage diagnostic.",
       "scopePolicy": "yangfan-fixture-readiness-scope.v1"
     }
   },
   "learningGoalDiagnostics": {
-    "registeredLearningGoals": 9,
-    "diagnosedLearningGoals": 9,
+    "registeredLearningGoals": 31,
+    "diagnosedLearningGoals": 31,
     "missingDiagnosticLearningGoalIds": [],
     "gapDiagnostics": [
       {
@@ -180,10 +180,295 @@
         ],
         "reviewedBindingCount": 3,
         "limitationReason": "missing-baseline-categories:concept,diagnostic,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "discrete-control-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "state-space-analysis-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "steady-state-control-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "system-modeling-process-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "physical-modeling-interconnection-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "state-space-controllability-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "local-linearization-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "signal-flow-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "block-diagram-modeling-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "mason-gain-formula-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "feedback-structure-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "transfer-poles-zeros-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "input-response-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "first-second-order-dynamics-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "response-metrics-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "time-domain-design-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "dominant-pole-analysis-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "stability-concepts-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "routh-relative-stability-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "optimal-control-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "robust-control-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 3,
+        "limitationReason": "missing-baseline-categories:diagnostic,practice,checkpoint,remediation"
+      },
+      {
+        "learningGoalId": "nonlinear-control-foundations",
+        "coverageState": "limited",
+        "missingBaselineCategories": [
+          "concept",
+          "diagnostic",
+          "practice",
+          "checkpoint",
+          "remediation"
+        ],
+        "reviewedBindingCount": 0,
+        "limitationReason": "missing-baseline-categories:concept,diagnostic,practice,checkpoint,remediation"
       }
     ],
     "completeLearningGoals": 0,
-    "limitedLearningGoals": 9,
+    "limitedLearningGoals": 31,
     "limitedLearningGoalIds": [
       "control-correction",
       "frequency-response-foundations",
@@ -193,15 +478,38 @@
       "root-locus-analysis-foundations",
       "stability-margin-frequency-analysis",
       "simulation-validation-practice",
-      "ship-ocean-transfer-application"
+      "ship-ocean-transfer-application",
+      "discrete-control-foundations",
+      "state-space-analysis-foundations",
+      "steady-state-control-foundations",
+      "system-modeling-process-foundations",
+      "physical-modeling-interconnection-foundations",
+      "state-space-controllability-foundations",
+      "local-linearization-foundations",
+      "signal-flow-foundations",
+      "block-diagram-modeling-foundations",
+      "mason-gain-formula-foundations",
+      "feedback-structure-foundations",
+      "transfer-poles-zeros-foundations",
+      "input-response-foundations",
+      "first-second-order-dynamics-foundations",
+      "response-metrics-foundations",
+      "time-domain-design-foundations",
+      "dominant-pole-analysis-foundations",
+      "stability-concepts-foundations",
+      "routh-relative-stability-foundations",
+      "optimal-control-foundations",
+      "robust-control-foundations",
+      "nonlinear-control-foundations"
     ],
-    "reviewedBindings": 17,
+    "reviewedBindings": 20,
     "pathGenerationDiagnostics": [
       {
         "learningGoalId": "control-correction",
         "attempted": true,
         "generationStatus": "blocked",
         "fallbackReasons": [
+          "trusted-portrait-no-evidence",
           "resource-mapping-insufficient",
           "learning-goal-baseline-incomplete",
           "terminal-validation-resource-missing",
@@ -223,6 +531,7 @@
         "attempted": true,
         "generationStatus": "blocked",
         "fallbackReasons": [
+          "trusted-portrait-no-evidence",
           "resource-mapping-insufficient",
           "learning-goal-baseline-incomplete",
           "checkpoint-resource-missing"
@@ -242,6 +551,7 @@
         "attempted": true,
         "generationStatus": "blocked",
         "fallbackReasons": [
+          "trusted-portrait-no-evidence",
           "resource-mapping-insufficient",
           "learning-goal-baseline-incomplete",
           "checkpoint-resource-missing"
@@ -261,6 +571,7 @@
         "attempted": true,
         "generationStatus": "blocked",
         "fallbackReasons": [
+          "trusted-portrait-no-evidence",
           "resource-mapping-insufficient",
           "learning-goal-baseline-incomplete",
           "checkpoint-resource-missing"
@@ -280,6 +591,7 @@
         "attempted": true,
         "generationStatus": "blocked",
         "fallbackReasons": [
+          "trusted-portrait-no-evidence",
           "resource-mapping-insufficient",
           "learning-goal-baseline-incomplete",
           "checkpoint-resource-missing"
@@ -299,6 +611,7 @@
         "attempted": true,
         "generationStatus": "blocked",
         "fallbackReasons": [
+          "trusted-portrait-no-evidence",
           "resource-mapping-insufficient",
           "learning-goal-baseline-incomplete",
           "checkpoint-resource-missing"
@@ -318,6 +631,7 @@
         "attempted": true,
         "generationStatus": "blocked",
         "fallbackReasons": [
+          "trusted-portrait-no-evidence",
           "resource-mapping-insufficient",
           "learning-goal-baseline-incomplete",
           "checkpoint-resource-missing"
@@ -337,6 +651,7 @@
         "attempted": true,
         "generationStatus": "blocked",
         "fallbackReasons": [
+          "trusted-portrait-no-evidence",
           "resource-mapping-insufficient",
           "learning-goal-baseline-incomplete",
           "terminal-validation-resource-missing",
@@ -358,6 +673,7 @@
         "attempted": true,
         "generationStatus": "blocked",
         "fallbackReasons": [
+          "trusted-portrait-no-evidence",
           "resource-mapping-insufficient",
           "learning-goal-baseline-incomplete",
           "terminal-validation-resource-missing",
@@ -373,16 +689,434 @@
         "resourceTypeCount": 0,
         "unreviewedSelectedResourceIds": [],
         "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "discrete-control-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "state-space-analysis-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "steady-state-control-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "system-modeling-process-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "physical-modeling-interconnection-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "state-space-controllability-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "local-linearization-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "signal-flow-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "block-diagram-modeling-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "mason-gain-formula-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "feedback-structure-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "transfer-poles-zeros-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "input-response-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "first-second-order-dynamics-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "response-metrics-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "time-domain-design-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "dominant-pole-analysis-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "stability-concepts-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "routh-relative-stability-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "optimal-control-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "robust-control-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
+      },
+      {
+        "learningGoalId": "nonlinear-control-foundations",
+        "attempted": true,
+        "generationStatus": "blocked",
+        "fallbackReasons": [
+          "trusted-portrait-no-evidence",
+          "resource-mapping-insufficient",
+          "learning-goal-baseline-incomplete"
+        ],
+        "blockingReasons": [
+          "resource-mapping-insufficient"
+        ],
+        "selectedResourceIds": [],
+        "selectedResourceTypes": [],
+        "resourceCount": 0,
+        "resourceTypeCount": 0,
+        "unreviewedSelectedResourceIds": [],
+        "missingCitationMetadataResourceIds": []
       }
     ],
     "missingPathGenerationDiagnosticLearningGoalIds": [],
     "unknownPathGenerationDiagnosticLearningGoalIds": [],
     "duplicatePathGenerationDiagnosticCount": 0,
-    "attemptedPathGenerationCount": 9,
-    "blockedPathGenerationCount": 9,
+    "attemptedPathGenerationCount": 31,
+    "blockedPathGenerationCount": 31,
     "notEvaluatedPathGenerationCount": 0,
-    "resourceMixNotEvaluatedLearningGoals": 9,
-    "citationNotEvaluatedLearningGoals": 9,
+    "resourceMixNotEvaluatedLearningGoals": 31,
+    "citationNotEvaluatedLearningGoals": 31,
     "resourceMixCheckedLearningGoals": 0,
     "singleResourceFallbackRiskCount": 0,
     "singleFamilyFallbackRiskCount": 0,
@@ -513,10 +1247,19 @@
     {
       "id": "yang-fan-fixture-limited-coverage",
       "severity": "warning",
-      "count": 1512,
+      "count": 957,
       "message": "Yang Fan fixture-owned resources are scoped separately; unrelated global resource backlog remains visible as limited coverage.",
       "evidenceRefs": [
         "resource-evidence-lineage-readiness-summary.json"
+      ]
+    },
+    {
+      "id": "learning-goal-path-generation-blocked",
+      "severity": "blocking",
+      "count": 22,
+      "message": "Registered LearningGoals attempted path generation but reported unexplained blocking planner reasons.",
+      "evidenceRefs": [
+        "full-resource-path-readiness-gate-summary.json"
       ]
     },
     {
@@ -531,7 +1274,7 @@
     {
       "id": "learning-goal-baseline-limited",
       "severity": "warning",
-      "count": 9,
+      "count": 31,
       "message": "LearningGoals have precise resource-gap diagnostics instead of production path-ready baselines.",
       "evidenceRefs": [
         "learning-goal-resource-baseline-limitations.json"

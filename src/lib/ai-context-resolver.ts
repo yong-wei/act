@@ -40,6 +40,45 @@ function simulationIdFromPath(pathname: string): string {
  */
 const INFERENCE_RULES: InferenceRule[] = [
   {
+    pattern: /^\/interactive-learning\/handouts(?:\/([^/?#]+))?/,
+    courseId: 'interactive-handout-book',
+    courseTitle: '自动控制原理互动讲义',
+    pageType: 'theory',
+    getStepId: (pathname) => {
+      const m = /^\/interactive-learning\/handouts\/([^/?#]+)/.exec(pathname);
+      return m ? `handout-${m[1]}` : 'book-hub';
+    },
+    getTopic: () => '全互动电子讲义精读',
+    learningObjectives: ['打通物理直觉与数学推导', '通过文图联动实验台验证参数边界'],
+    tools: ['get_interactive_status', 'analyze_concept', 'provide_guidance'],
+  },
+  {
+    pattern: /\/interactive-learning\/courses\/unit-1-1-see-the-full-picture/,
+    courseId: 'unit-1-1-see-the-full-picture-v1',
+    courseTitle: '1-1：看见控制全貌——从反馈思想到控制全景',
+    pageType: 'theory',
+    getTopic: () => '看见控制全貌',
+    learningObjectives: ['理解负反馈闭环本质', '建立时域/s平面/频域三域统一视角', '掌握基础 MATLAB 控制诊断指令'],
+    tools: ['get_interactive_status', 'analyze_concept', 'provide_guidance'],
+  },
+  {
+    pattern: /\/interactive-learning\/courses\/unit-2-2-time-domain-response/,
+    courseId: 'unit-2-2-time-domain-response-v1',
+    courseTitle: '2-2：时域响应基础——从响应曲线到动态性能指标',
+    pageType: 'theory',
+    getTopic: () => '时域响应基础',
+    learningObjectives: ['掌握一阶 63.2% 锚点规律', '打通二阶 s 平面极点与四大时域指标', '完成性能指标到可行域的反向设计'],
+    tools: ['get_interactive_status', 'analyze_concept', 'provide_guidance'],
+  },
+  {
+    pattern: /\/interactive-learning\/courses\/(unit-[^/?#]+)/,
+    courseId: '$1-v1',
+    courseTitle: '互动演播课程',
+    pageType: 'theory',
+    getTopic: () => '自动控制原理互动课',
+    tools: ['get_interactive_status', 'analyze_concept', 'provide_guidance'],
+  },
+  {
     pattern: /\/interactive-learning\/lesson-(\d+)/,
     courseId: 'lesson-$1',
     courseTitle: '课程 $1',

@@ -1,19 +1,25 @@
 {
-  "contract_version": "2.0",
+  "contract_version": 2,
   "lesson_id": "2-4",
-  "course_title": "2-4：Nyquist 图与频域指标入口",
+  "course_title": "2-4：Nyquist 图与频域指标入口——把 Bode 图收束为轨迹、裕度与反向识别",
   "course_route_segment": "unit-2-4-nyquist-margin-entry",
   "preview_mode": {
     "default_entry": "student_demo",
-    "student_demo_base_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo",
-    "teacher_preview_panel_note": "教师端模板弹窗只用于查看课堂骨架；默认页面预览必须打开学生演示页。"
+    "student_demo_base_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo"
+  },
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
   },
   "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -24,800 +30,2444 @@
   ],
   "steps": {
     "step-01": {
-      "title": "回到地图——从 Bode 骨架走向图形对象",
+      "id": "step-01",
+      "title": "回到地图：从 Bode 走向图形对象",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "map_hero_slide",
+        "template": "hero-media-bridge",
         "regions": [
-          { "id": "header", "width": "full", "order": 1 },
-          { "id": "lead", "width": "full", "order": 2 },
-          { "id": "summary", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "stage-map", "region": "lead", "kind": "content.stageMap", "must_be_visible": true , "payload": { "legacyKind": "stage-map", "presentation": "single" }},
-        { "id": "today-task", "region": "summary", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "key-task-card", "presentation": "single", "semanticRole": "keyTask" }}
+        {
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "课程情境导入矢量图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "splane-map",
+              "title": "Nyquist 复平面轨迹与 (-1, j0) 危险红心",
+              "subtitle": "频率 ω 从 0⁺ → +∞ 演进，轨迹离 (-1, j0) 越远，系统越安全",
+              "mode": "nyquist",
+              "markers": [
+                {
+                  "kind": "point",
+                  "re": -1,
+                  "im": 0,
+                  "label": "临界点 (-1, j0)",
+                  "tone": "unstable"
+                },
+                {
+                  "kind": "point",
+                  "re": -0.45,
+                  "im": 0,
+                  "label": "实轴穿越 -1/Kg",
+                  "tone": "amber"
+                },
+                {
+                  "kind": "point",
+                  "re": -0.6,
+                  "im": -0.8,
+                  "label": "单位圆穿越 ωc (γ)",
+                  "tone": "stable"
+                }
+              ],
+              "footerNote": "四步读法：起点 (ω→0⁺) · 终点 (ω→∞) · 走向 · 总转角 (−90°×(n−m))"
+            }
+          }
+        },
+        {
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "核心追问",
+          "payload": {
+            "headline": "把 2-3 的 Bode 折线收束成复平面 Nyquist 轨迹，首次量化距离 (-1, j0) 还有多远。",
+            "subtext": "沿着角频率 ω 从 0⁺ 到 +∞ 追踪模长与相角变化，建立四步读图法、五大频域指标与基础反向识别入口。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "双图同源视角",
+                "text": "Bode 将 |G(jω)| 与 ∠G(jω) 上下分开画，Nyquist 将二者合成复平面坐标轨迹；两者描述同一频率特性。"
+              },
+              {
+                "id": "pt-2",
+                "title": "安全距离直观读",
+                "text": "单位圆对应 0 dB、负实轴对应 -180°，轨迹离危险临界点 (-1, j0) 越远，相角裕度 γ 与增益裕度 Kg 越充裕。"
+              }
+            ]
+          }
+        }
       ],
-      "content_blocks": [
-        { "id": "stage-map", "type": "plain_text", "title": "路径定位", "body": "固定高亮 2-3 -> 2-4 -> 3-1。" },
-        { "id": "today-task", "type": "bullet_list", "title": "本课任务", "items": ["把 Bode 对象推进成图形对象。", "建立频域指标的第一入口。", "保持本课边界，不提前进入判据。"] }
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "先浏览左侧动态图解，建立对《2-4：Nyquist 图与频域指标入口——把…》的直观物理印象。"
+        },
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：把 2-3 的 Bode 图骨架推进到 2-4 的 Nyquist、裕度与反向识别。"
+        },
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+        }
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 回到地图——从 Bode 骨架走向图形对象 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击“导入视频”按钮播放 3 分钟情景短片。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把 2-3 的 Bode 图骨架推进到 2-4 的 Nyquist、裕度与反向识别。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "回到地图——从 Bode 骨架走向图形对象",
+            "body": "把 2-3 的 Bode 图骨架推进到 2-4 的 Nyquist、裕度与反向识别。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none"
+        "activity_cards": []
       },
-      "teacher_controls": ["推进到下一页", "高亮当前节点"],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["viewed", "timeOnStep", "teacherFollowSync"],
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
         "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["view_count", "sync_status"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "标定本课位于模块 2 的出口位置。",
-        "allowed_scope": ["课程路径", "2-3 到 2-4 的衔接"],
-        "forbidden_scope": ["提前解释公式", "提前进入判据"],
-        "canonical_facts": ["2-3 首次把频域对象画成 Bode 图。", "2-4 继续把对象收束为图形对象。"]
+        "page_goal": "把 2-3 的 Bode 图骨架推进到 2-4 的 Nyquist、裕度与反向识别。",
+        "allowed_scope": [
+          "回到地图——从 Bode 骨架走向图形对象"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-01",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-01"
       },
-      "acceptance_checks": ["首屏能看到路径图与任务卡。", "本页没有作答区。"]
+      "acceptance_checks": [
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "2-4-intro-video.mp4",
+        "caption": "将 Bode 曲线收束为复平面 Nyquist 轨迹，掌握四步读图法、五大频域…"
+      },
+      "subtitle": "衔接上一讲对数频率特性，建立极坐标图与频域指标视角"
     },
     "step-02": {
-      "title": "情境引入——为什么同一条频率特性还要换一张图",
+      "id": "step-02",
+      "title": "情境引入：为何再画一张极坐标图",
+      "boppps_stage": "B",
+      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "dual_view_question_slide",
+        "template": "live-poll-arena",
         "regions": [
-          { "id": "media", "width": "full", "order": 1 },
-          { "id": "questions", "width": "full", "order": 2 },
-          { "id": "interaction", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "dual-view-media", "region": "media", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "comparison-graphic", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "core-questions", "region": "questions", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "question-list", "presentation": "single", "semanticRole": "question" }},
-        { "id": "binary-vote", "region": "interaction", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "binary-choice", "presentation": "single", "interactionKind": "binary-choice", "responseKind": "choice.binary" }}
-      ],
-      "content_blocks": [
-        { "id": "questions", "type": "bullet_list", "title": "两问", "items": ["为什么已有 Bode 图，还要再画 Nyquist 图？", "两张图是不是在讲两套不同对象？"] },
-        { "id": "conclusion", "type": "plain_text", "title": "结论", "body": "Nyquist 不是新对象，而是同一频率特性的另一种图形语言。" }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "binary_choice",
-        "student_task": "在两种判断之间二选一。",
-        "correct_answer": "B",
-        "options": {
-          "A": "Nyquist 图是在 Bode 图之外额外引入的新系统对象",
-          "B": "Nyquist 图与 Bode 图观察的是同一个 G(jω)"
+        {
+          "id": "step-02-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "思考双图各自最擅长的读数任务，完成本课情境热身判断。"
+          }
         },
-        "failure_feedback": "只提示“同一个对象，不同图形语言”。",
-        "answer_reveal": "teacher_toggle"
+        {
+          "id": "step-02-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "情境引入——为什么同一条频率特性还要换一张图",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《情境引入——为什么同一条频率特性还要换一张图》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
       },
-      "teacher_controls": ["释放二选一判断", "显示正确项与一句点评"],
+      "handout_drawer": {
+        "summary": "先立住 Nyquist 不是新对象，而是同一频率特性的另一种图形语言。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "情境引入——为什么同一条频率特性还要换一张图",
+            "body": "先立住 Nyquist 不是新对象，而是同一频率特性的另一种图形语言。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成情境引入判断，区分 Bode 串级叠加优势与 Nyquist 距 (-1, j0) 的直观安全度量。",
+        "activity_cards": [
+          {
+            "id": "step-02:response",
+            "prompt": "同一个传递函数 G(jω) 已经能画在 Bode 双图上，为什么闭环分析时工程师还常再画一张 Nyquist 极坐标轨迹？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "Bode 与 Nyquist 描述同一个 G(jω)，Nyquist 将幅值与相角合为一图，能一眼看清轨迹离 (-1, j0) 的几何安全距离"
+              },
+              {
+                "value": "B",
+                "label": "Nyquist 图来自另一套独立微分方程，与 Bode 图的模值和相角没有对应关系"
+              },
+              {
+                "value": "C",
+                "label": "Bode 图只能分析一阶系统，高阶系统只能改用 Nyquist 图计算"
+              },
+              {
+                "value": "D",
+                "label": "Nyquist 图直接画闭环传递函数 Φ(s) 的全部时间响应曲线"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
       "telemetry_spec": {
-        "summary_fields": ["selectedOption", "resultState", "teacherRevealSeen"],
-        "misconception_tags": ["nyquist_is_new_object"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["option_distribution", "misconception_rate"],
+        "widgets": [
+          "option_distribution"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "修正“Nyquist 是新对象”的起点误区。",
-        "allowed_scope": ["同一对象", "双图表达", "问题类型切换"],
-        "forbidden_scope": ["判据", "裕度"],
-        "canonical_facts": ["Bode 与 Nyquist 共享同一个 G(jω)。"]
+        "page_goal": "先立住 Nyquist 不是新对象，而是同一频率特性的另一种图形语言。",
+        "allowed_scope": [
+          "情境引入——为什么同一条频率特性还要换一张图"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-02",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-02"
       },
-      "acceptance_checks": ["双图主视觉和两问清单在未作答状态下完整可见。", "错误反馈不提前进入判据。"]
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-scenario",
+        "step-02-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "同一条频率特性，换到复平面上能看到哪些新信息？"
     },
     "step-03": {
-      "title": "学习目标与边界——本课负责什么、不负责什么",
+      "id": "step-03",
+      "title": "学习目标与边界：本课核心分工",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "goal_boundary_slide",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "goals", "width": "full", "order": 1 },
-          { "id": "boundary", "width": "full", "order": 2 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "goal-cards", "region": "goals", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "goal-card-row", "presentation": "row", "semanticRole": "goal" }},
-        { "id": "boundary-table", "region": "boundary", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "comparison-table", "presentation": "single", "semanticRole": "comparison" }}
+        {
+          "id": "step-03-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "本讲演进路线图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "第 1 步",
+                  "name": "双图合一",
+                  "sub": "Bode → Nyquist",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "第 2 步",
+                  "name": "四步读法",
+                  "sub": "起终方向转角",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "第 3 步",
+                  "name": "极点越深",
+                  "sub": "一/二/三阶轨迹",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "title": "第 4 步",
+                  "name": "五大指标",
+                  "sub": "ωc/ωg/γ/Kg/ωb",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "title": "第 5 步",
+                  "name": "反向识别",
+                  "sub": "由图估对象轮廓",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "读懂轨迹几何",
+                  "desc": "起终象限与渐近转角",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "精准找裕度",
+                  "desc": "单位圆读 γ · 负实轴读 Kg",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "label": "守好判定边界",
+                  "desc": "本讲读指标 · 第三卷判稳",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "频域双图贯通：在 Bode 读频率斜率、在 Nyquist 一眼看见离 (-1, j0) 的几何安全距离",
+              "beforeLabel": "死背裕度公式",
+              "afterLabel": "双图几何一眼读穿"
+            }
+          }
+        },
+        {
+          "id": "step-03-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心学习目标",
+          "payload": {
+            "summary": "聚焦图形对象化读法与指标获取，严守不提前剧透包围数判稳与频域校正设计的课堂边界。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "四步读图与纯极点旋转",
+                "text": "用「起点 → 终点 → 走向 → 总转角」快速读出轨迹轮廓，掌握无零点纯极点每多一极点多转 90°（一象限）的规律。"
+              },
+              {
+                "id": "pt-2",
+                "title": "五大指标与守好边界",
+                "text": "打通 ωc/γ（0 dB ↔ 单位圆）、ωg/Kg（-180° ↔ 负实轴）与闭环 ωb，仅作指标读取与轮廓估参，不提前讲判据证明。"
+              }
+            ]
+          }
+        }
       ],
-      "content_blocks": [
-        { "id": "goals", "type": "bullet_list", "title": "四项目标", "items": ["会解释双图表达。", "会按四步读纯极点 Nyquist。", "会读频域指标。", "会做最小反向识别。"] },
-        { "id": "boundary", "type": "table", "title": "本课边界", "body": "负责 Nyquist 入口、指标读取、绘图入口与最小反识别；不负责判据、判稳、闭环结论和校正设计。" }
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "明确学习主线",
+          "cue": "把握「双图合一 → 四步读图 → 五大指标 → 基础反识」四段课堂主线。"
+        },
+        {
+          "id": "b2",
+          "label": "守好知识边界",
+          "cue": "本课止步于读懂轨迹与读出裕度指标，包围数判稳与校正综合留待第三卷起展开。"
+        }
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "明确本课只到 Nyquist 入口、指标读取、绘图入口与最小反向识别。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "学习目标与边界——本课负责什么、不负责什么",
+            "body": "明确本课只到 Nyquist 入口、指标读取、绘图入口与最小反向识别。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只建立课程边界。",
-        "answer_reveal": "none"
+        "activity_cards": []
       },
-      "teacher_controls": ["逐条强调目标", "高亮边界表某一行"],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["viewed", "timeOnStep"],
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
         "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["view_count"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "建立明确的课程边界。",
-        "allowed_scope": ["目标卡", "本课负责", "本课不负责"],
-        "forbidden_scope": ["偷渡后续模块内容"],
-        "canonical_facts": ["本课不进入 Nyquist 判据。", "本课不把裕度升级成闭环结论。"]
+        "page_goal": "明确本课只到 Nyquist 入口、指标读取、绘图入口与最小反向识别。",
+        "allowed_scope": [
+          "学习目标与边界——本课负责什么、不负责什么"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-03",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-03"
       },
-      "acceptance_checks": ["目标卡和边界表必须同屏。", "本页无作答区。"]
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-roadmap",
+        "step-03-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "明确本课聚焦图形读法与开环指标，暂不替代闭环校正"
     },
     "step-04": {
-      "title": "前测——起点、对象与指标三类误区",
+      "id": "step-04",
+      "title": "前测——辨析起点、对象与指标误区",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "question_stack",
+        "template": "live-poll-arena",
         "regions": [
-          { "id": "question-stack", "width": "full", "order": 1 },
-          { "id": "submit-bar", "width": "full", "order": 2 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "pretest-q1", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }},
-        { "id": "pretest-q2", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }},
-        { "id": "pretest-q3", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }}
+        {
+          "id": "step-04-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "作答前测判断：排查「混淆开环/闭环指标」与「错把增益裕度当百分比余量」的典型误区。"
+          }
+        },
+        {
+          "id": "step-04-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前测——辨析起点、对象与指标误区",
+          "payload": {}
+        }
       ],
-      "content_blocks": [
-        { "id": "misconception-note", "type": "bullet_list", "title": "常见混淆", "items": ["Nyquist 不是新对象。", "起点和低频信息相连。", "裕度不等于本节就能下闭环结论。"] }
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
       ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成三道前测题。",
-        "attempt_model": "允许重提一次，教师端区分首答与重提。",
-        "answer_reveal": "teacher_toggle"
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前测——起点、对象与指标三类误区》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
       },
-      "teacher_controls": ["释放前测", "显示统计", "显示答案"],
+      "handout_drawer": {
+        "summary": "用关键诊断题提前排查「把 ωb 混作开环指标」与「错认 I 型起点」两类高频误区。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "前测——辨析起点、对象与指标误区",
+            "body": "用关键诊断题提前排查「把 ωb 混作开环指标」与「错认 I 型起点」两类高频误区。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成前测单选诊断，核对五大频域指标的所属对象与定义。",
+        "activity_cards": [
+          {
+            "id": "step-04:response",
+            "prompt": "关于频域五大指标（ωc, ωg, γ, Kg, ωb）的归属与含义，以下哪项说法完全正确？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "ωc、γ、ωg、Kg 都由开环 G(jω) 直接读出；只有闭环带宽 ωb 属于闭环幅频 |Φ(jω)| 降至 -3.01 dB 处的指标"
+              },
+              {
+                "value": "B",
+                "label": "相位裕度 γ 与增益裕度 Kg 都是直接对闭环传递函数 Φ(jω) 求取的时域指标"
+              },
+              {
+                "value": "C",
+                "label": "只要含积分环节 1/s，所有系统 ω→0⁺ 时的 Nyquist 起点都一定落在正实轴 (1, 0)"
+              },
+              {
+                "value": "D",
+                "label": "当 Nyquist 轨迹正频率段穿过 (-2, 0) 时，增益裕度 Kg = 2.0 且尚有放大空间"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
       "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "errorBucket"],
-        "misconception_tags": ["nyquist_is_new_object", "wrong_start_point_reasoning", "margin_means_closed_loop_conclusion"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["question_distribution", "top_misconceptions"],
+        "widgets": [
+          "option_distribution"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "暴露起点误区。",
-        "allowed_scope": ["错因归类", "术语纠偏"],
-        "forbidden_scope": ["代替作答"],
-        "canonical_facts": ["前测只用来暴露误区，不用来拉开成绩差距。"]
+        "page_goal": "用三题暴露“Nyquist 是新对象”“裕度直接给闭环结论”等误区。",
+        "allowed_scope": [
+          "前测——起点、对象与指标三类误区"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-04",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-04"
       },
-      "acceptance_checks": ["三题在未作答状态下全部可见。", "教师端可看到错误分布。"]
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-scenario",
+        "step-04-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
     },
     "step-05": {
-      "title": "同一个 G(jω)：Bode 拆开看，Nyquist 合起来看",
+      "id": "step-05",
+      "title": "同一 $G(j\\omega)$：Bode 与 Nyquist",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "formula_media_compare",
+        "template": "live-poll-arena",
         "regions": [
-          { "id": "formula", "width": "full", "order": 1 },
-          { "id": "media", "width": "full", "order": 2 },
-          { "id": "interaction", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "polar-formula-card", "region": "formula", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "cartesian-formula-card", "region": "formula", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "consistency-panel", "region": "media", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "comparison-graphic", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "triple-match", "region": "interaction", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "triple-match", "presentation": "single", "interactionKind": "drag-match", "responseKind": "matching.pairs" }}
+        {
+          "id": "step-05-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "对照复数表达式 G(jω) = |G(jω)|e^{jφ(ω)}，找出 Bode 水平线与 Nyquist 复平面基准几何的精确映射。"
+          }
+        },
+        {
+          "id": "step-05-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "同一个 G(jω)：Bode 拆开看，Nyquist 合起来看",
+          "payload": {}
+        }
       ],
-      "content_blocks": [
-        { "id": "formula-1", "type": "formula", "title": "极坐标形式", "value": "G(j\\omega)=|G(j\\omega)|e^{j\\phi(\\omega)}" },
-        { "id": "formula-2", "type": "formula", "title": "直角坐标形式", "value": "G(j\\omega)=\\operatorname{Re}\\{G(j\\omega)\\}+j\\operatorname{Im}\\{G(j\\omega)\\}" },
-        { "id": "comparison", "type": "bullet_list", "title": "两种表达", "items": ["Bode 把幅值与相位拆开看。", "Nyquist 把复数点合成轨迹看。"] }
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
       ],
-      "interaction_spec": {
-        "interaction_kind": "triple_match",
-        "student_task": "把图形语言、观察对象和问题类型对应起来。",
-        "answer_reveal": "instant_feedback"
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《同一个 G(jω)：Bode 拆开看，Nyquist 合起来看》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
       },
-      "teacher_controls": ["重置配对", "显示常见错分对"],
+      "handout_drawer": {
+        "summary": "把双图职责、复数表达与观察问题一一配对。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "同一个 G(jω)：Bode 拆开看，Nyquist 合起来看",
+            "body": "把双图职责、复数表达与观察问题一一配对。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成双图同源几何映射判断：把 Bode 0 dB 与 -180° 对应到复平面参考线。",
+        "activity_cards": [
+          {
+            "id": "step-05:response",
+            "prompt": "在同一开环频率特性 G(jω) 的对照中，Bode 图上的 L(ω) = 0 dB 与 φ(ω) = -180° 在 Nyquist 复平面上分别对应哪两条几何基准？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "L(ω)=0 dB 对应以原点为圆心的单位圆 |G|=1；φ(ω)=-180° 对应负实轴（-∞, 0）"
+              },
+              {
+                "value": "B",
+                "label": "L(ω)=0 dB 对应虚轴 Re=0；φ(ω)=-180° 对应正实轴 (0, +∞)"
+              },
+              {
+                "value": "C",
+                "label": "L(ω)=0 dB 对应原点 (0, 0)；φ(ω)=-180° 对应单位圆"
+              },
+              {
+                "value": "D",
+                "label": "两者没有一一对应关系，因为对数横轴和极坐标使用不同物理单位"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
       "telemetry_spec": {
-        "summary_fields": ["matchAttempted", "matchCorrected", "timeOnStep"],
-        "misconception_tags": ["dual_graph_role_confusion"]
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["common_mismatch_pairs", "completion_rate"],
+        "widgets": [
+          "option_distribution"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把同一对象、两种图形表达立住。",
-        "allowed_scope": ["幅值", "相位", "复平面轨迹", "双图职责"],
-        "forbidden_scope": ["判据", "校正设计"],
-        "canonical_facts": ["Bode 与 Nyquist 共享同一个 G(jω)。"]
+        "page_goal": "把双图职责、复数表达与观察问题一一配对。",
+        "allowed_scope": [
+          "同一个 G(jω)：Bode 拆开看，Nyquist 合起来看"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-05",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-05"
       },
-      "acceptance_checks": ["两条公式与双图主视觉在未交互状态下完整可见。", "配对失败时只提示类别，不提前进入判据。"]
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-scenario",
+        "step-05-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "拆开看对数幅相曲线，合起来看复平面极坐标轨迹"
     },
     "step-06": {
-      "title": "Nyquist 四步读法——起点、终点、方向、总转角",
+      "id": "step-06",
+      "title": "Nyquist 四步读法：起终方向转角",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "workflow_card_with_reason_check",
+        "template": "split-visual-explain",
         "regions": [
-          { "id": "workflow", "width": "full", "order": 1 },
-          { "id": "meaning", "width": "full", "order": 2 },
-          { "id": "interaction", "width": "full", "order": 3 }
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
         ]
       },
       "modules": [
-        { "id": "four-step-workflow", "region": "workflow", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "workflow-card-row", "presentation": "row" }},
-        { "id": "question-matrix", "region": "meaning", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "matrix-table", "presentation": "matrix" }},
-        { "id": "reason-check", "region": "interaction", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "reason-check", "responseKind": "text.structured" }}
+        {
+          "id": "step-06-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "Bode 双图、Nyquist 轨迹与闭环阶跃四联同源对照",
+          "payload": {
+            "diagramRef": "2-4-bode-nyquist-consistency"
+          }
+        },
+        {
+          "id": "step-06-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "Nyquist 四步读法——起点、终点、方向、总转角",
+          "payload": {
+            "summary": "用「看起点 → 看终点 → 看走向 → 看总转角」四步序框住任意陌生 Nyquist 曲线，并与 Bode 交叉验算。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "① 起点与终点定骨架",
+                "text": "ω→0⁺ 看型别与直流增益（0 型落 (K,0)，I 型沿 -90° 无穷远上行）；ω→+∞ 看相对阶，严格真分式终归原点 (0,0)。"
+              },
+              {
+                "id": "pt-2",
+                "title": "② 走向与总转角互校",
+                "text": "LHP 实极点越多，相角滞后累积越深，曲线按顺时针越深跨过象限；任意频率的模和角必须与 Bode 双图严丝合缝。"
+              }
+            ]
+          }
+        }
       ],
-      "content_blocks": [
-        { "id": "workflow", "type": "ordered_list", "title": "四步法", "items": ["起点。", "终点。", "方向。", "总转角。"] },
-        { "id": "meaning", "type": "bullet_list", "title": "对应问题", "items": ["起点对应低频如何通过。", "终点对应高频极限。", "方向对应相位趋势。", "总转角对应累计拖后。"] }
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "固化四步顺序",
+          "cue": "读任意 Nyquist 曲线严格按「起点 (ω→0⁺) → 终点 (ω→∞) → 走向 → 总转角」执行，不跳步。"
+        },
+        {
+          "id": "b2",
+          "label": "四联图谱互验",
+          "cue": "点击图例聚焦不同频率点，验证 Bode 幅相曲线与复平面轨迹时刻对应同一 G(jω)。"
+        }
       ],
-      "interaction_spec": {
-        "interaction_kind": "reason_check",
-        "student_task": "判断四步法的正确顺序及其对应问题。",
-        "answer_reveal": "teacher_toggle"
-      },
-      "teacher_controls": ["释放判断", "显示正确顺序"],
-      "telemetry_spec": {
-        "summary_fields": ["selectionState", "resultState", "teacherRevealSeen"],
-        "misconception_tags": ["skip_endpoint_before_direction"]
-      },
-      "teacher_insight_spec": {
-        "widgets": ["confusion_matrix", "correction_rate"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "建立固定读图顺序。",
-        "allowed_scope": ["起点", "终点", "方向", "总转角"],
-        "forbidden_scope": ["稳定性判据"],
-        "canonical_facts": ["四步法先看端点，再看运动趋势。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-06",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["流程卡与对应问题表同屏。", "互动区不遮挡四步法。"]
-    },
-    "step-07": {
-      "title": "一阶惯性轨迹——从正实轴出发，向下收敛至原点",
-      "layout": {
-        "template": "courseware_top_slider_bottom",
-        "regions": [
-          { "id": "formula-card", "width": "full", "order": 1 },
-          { "id": "media", "width": "full", "order": 2 },
-          { "id": "workspace", "width": "full", "order": 3 }
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《Nyquist 四步读法——起点、终点、方向、总转角》的核心逻辑。"
         ]
       },
-      "modules": [
-        { "id": "first-order-formulas", "region": "formula-card", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card", "presentation": "single" }},
-        { "id": "nyquist-track-figure", "region": "media", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "response-graphic" }},
-        { "id": "parameter-slider", "region": "workspace", "kind": "activity.workspace", "must_be_visible": true , "payload": { "legacyKind": "slider-workspace" }}
-      ],
-      "content_blocks": [
-        { "id": "formula-1", "type": "formula", "title": "对象表达", "value": "G(s)=\\frac{1}{Ts+1}" },
-        { "id": "formula-2", "type": "formula", "title": "频率特性", "value": "G(j\\omega)=\\frac{1}{1+j\\omega T}=\\frac{1-j\\omega T}{1+(\\omega T)^2}" },
-        { "id": "conclusions", "type": "bullet_list", "title": "三条读图结论", "items": ["起点在正实轴单位附近。", "终点收向原点。", "轨迹向下弯曲。"] }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "拖动 T，观察轨迹标签变化。",
-        "answer_reveal": "none"
-      },
-      "teacher_controls": ["重置参数", "广播一个代表性状态"],
-      "telemetry_spec": {
-        "summary_fields": ["sliderChanged", "stateSnapshot", "timeOnStep"],
-        "result_policy": "store_final_state"
-      },
-      "teacher_insight_spec": {
-        "widgets": ["parameter_distribution", "final_shape_tags"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把一阶惯性 Nyquist 轨迹与 Bode 直觉绑在一起。",
-        "allowed_scope": ["低频通过", "高频衰减", "相位拖后"],
-        "forbidden_scope": ["判稳结论", "零点系统"],
-        "canonical_facts": ["一阶惯性的 Nyquist 轨迹从右侧出发，向下收向原点。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-07",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["公式卡、轨迹图和工作区同屏。", "工作区不能替代静态公式卡。"]
-    },
-    "step-08": {
-      "title": "纯极点系统比较——极点越多，轨迹通常转得更深",
-      "layout": {
-        "template": "comparison_panel_with_sort",
-        "regions": [
-          { "id": "media", "width": "full", "order": 1 },
-          { "id": "table", "width": "full", "order": 2 },
-          { "id": "interaction", "width": "full", "order": 3 }
+      "handout_drawer": {
+        "summary": "固定“四步读法”的观察顺序，不跳步。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "Nyquist 四步读法——起点、终点、方向、总转角",
+            "body": "固定“四步读法”的观察顺序，不跳步。"
+          }
         ]
       },
-      "modules": [
-        { "id": "pure-pole-comparison", "region": "media", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "comparison-graphic", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "comparison-table", "region": "table", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "comparison-table", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "card-sorter", "region": "interaction", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "card-sort", "presentation": "single", "interactionKind": "card-sort", "responseKind": "ordering.sequence" }}
-      ],
-      "content_blocks": [
-        { "id": "table", "type": "table", "title": "对象对照", "body": "一阶惯性、积分环节与两个实极点对象的起点、高频极限与总体趋势对照。" },
-        { "id": "rule", "type": "plain_text", "title": "规律", "body": "极点越多，累计拖后越大，轨迹通常也转得更深；Bode 与 Nyquist 必须彼此印证。" }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "card_sort",
-        "student_task": "完成“谁转得更深 / 谁沿负虚轴 / 谁仍从正实轴出发”的排序或分组。",
-        "answer_reveal": "instant_feedback"
-      },
-      "teacher_controls": ["重置排序", "显示常见错分对"],
-      "telemetry_spec": {
-        "summary_fields": ["sortAttempted", "sortCorrected", "timeOnStep"],
-        "misconception_tags": ["pure_pole_track_confusion"]
-      },
-      "teacher_insight_spec": {
-        "widgets": ["common_sort_errors", "misconception_rate"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "建立纯极点对象之间的比较语言。",
-        "allowed_scope": ["起点", "终点", "方向", "累计拖后"],
-        "forbidden_scope": ["零点系统", "判据"],
-        "canonical_facts": ["纯极点系统的 Nyquist 轨迹可用起点、终点、方向和总转角比较。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-08",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["比较图与对象表必须先于排序区出现。", "本页不出现判稳结论。"]
-    },
-    "step-09": {
-      "title": "频域指标入口——ωc、ωg、γ、Kg、ωb",
-      "layout": {
-        "template": "formula_table_match",
-        "regions": [
-          { "id": "formula-strip", "width": "full", "order": 1 },
-          { "id": "definition-matrix", "width": "full", "order": 2 },
-          { "id": "interaction", "width": "full", "order": 3 }
-        ]
-      },
-      "modules": [
-        { "id": "indicator-formulas", "region": "formula-strip", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card-group", "presentation": "single" }},
-        { "id": "indicator-matrix", "region": "definition-matrix", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "matrix-table", "presentation": "matrix" }},
-        { "id": "triple-match", "region": "interaction", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "triple-match", "presentation": "single", "interactionKind": "drag-match", "responseKind": "matching.pairs" }}
-      ],
-      "content_blocks": [
-        { "id": "formula-1", "type": "formula", "title": "截止与穿越", "value": "|G(j\\omega_c)|=1,\\qquad \\angle G(j\\omega_g)=-180^\\circ" },
-        { "id": "formula-2", "type": "formula", "title": "裕度定义", "value": "\\gamma = 180^\\circ + \\angle G(j\\omega_c),\\qquad K_g = \\frac{1}{|G(j\\omega_g)|}" },
-        { "id": "formula-3", "type": "formula", "title": "带宽入口", "value": "|T(j\\omega_b)|=\\frac{|T(0)|}{\\sqrt{2}}" }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "triple_match",
-        "student_task": "把指标名称、图上定义和回答的问题对应起来。",
-        "answer_reveal": "instant_feedback"
-      },
-      "teacher_controls": ["重置配对", "显示常见错配"],
-      "telemetry_spec": {
-        "summary_fields": ["matchAttempted", "matchCorrected", "timeOnStep"],
-        "misconception_tags": ["indicator_definition_confusion"]
-      },
-      "teacher_insight_spec": {
-        "widgets": ["common_mismatch_pairs", "completion_rate"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把五个指标先作为定义与读图锚点建立起来。",
-        "allowed_scope": ["定义", "读图", "基础计算"],
-        "forbidden_scope": ["闭环稳定性结论"],
-        "canonical_facts": ["本课先把指标当成离边界还有多远的第一语言。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-09",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["五个公式在未交互状态下完整可见。", "对照区不遮挡指标表。"]
-    },
-    "step-10": {
-      "title": "双图对照——同一指标在 Bode 和 Nyquist 上怎样找",
-      "layout": {
-        "template": "dual_graph_indicator_locator",
-        "regions": [
-          { "id": "table", "width": "full", "order": 1 },
-          { "id": "media", "width": "full", "order": 2 },
-          { "id": "interaction", "width": "full", "order": 3 }
-        ]
-      },
-      "modules": [
-        { "id": "dual-graph-table", "region": "table", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "comparison-table", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "consistency-panel", "region": "media", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "comparison-graphic", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "hotspot-labeling", "region": "interaction", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "hotspot-labeling", "presentation": "single", "interactionKind": "hotspot-labeling", "responseKind": "matching.pairs" }}
-      ],
-      "content_blocks": [
-        { "id": "table", "type": "table", "title": "双图对照", "body": "ωc 对应 0 dB 与单位圆，ωg 对应 -180° 与负实轴，γ 与 Kg 分别对应危险方向和 (-1,0) 余量。" }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "hotspot_labeling",
-        "student_task": "把单位圆、负实轴、危险方向与指标名称连起来。",
-        "answer_reveal": "instant_feedback"
-      },
-      "teacher_controls": ["重置定位", "显示错点热区"],
-      "telemetry_spec": {
-        "summary_fields": ["hotspotPlaced", "resultState", "timeOnStep"],
-        "misconception_tags": ["indicator_anchor_confusion"]
-      },
-      "teacher_insight_spec": {
-        "widgets": ["hotspot_error_heatmap", "completion_rate"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把同一指标在双图中的对应关系钉牢。",
-        "allowed_scope": ["单位圆", "负实轴", "危险方向", "(-1,0)"],
-        "forbidden_scope": ["用余量直接下闭环结论"],
-        "canonical_facts": ["同一指标能在 Bode 和 Nyquist 两张图上找到对应。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-10",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["双图对照表先于图上定位区出现。", "图上定位区不替代表格。"]
-    },
-    "step-11": {
-      "title": "手工绘图入口一——Bode 基线、折点与斜率",
-      "layout": {
-        "template": "sketch_workflow_workspace",
-        "regions": [
-          { "id": "workflow", "width": "full", "order": 1 },
-          { "id": "media", "width": "full", "order": 2 },
-          { "id": "workspace", "width": "full", "order": 3 }
-        ]
-      },
-      "modules": [
-        { "id": "workflow-cards", "region": "workflow", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "workflow-card-row", "presentation": "row" }},
-        { "id": "checklist-media", "region": "media", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "workflow-graphic" }},
-        { "id": "builder-workspace", "region": "workspace", "kind": "activity.workspace", "must_be_visible": true , "payload": { "legacyKind": "builder-workspace" }}
-      ],
-      "content_blocks": [
-        { "id": "formula", "type": "formula", "title": "基线公式", "value": "L(\\omega)=20\\log_{10}K-20r\\log_{10}\\omega" },
-        { "id": "workflow", "type": "ordered_list", "title": "课堂口令", "items": ["先定基线。", "再排折点。", "后改斜率。"] },
-        { "id": "boundary", "type": "plain_text", "title": "边界", "body": "本页只做到简单组合对象首轮骨架，不追求精细修正。" }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "workspace_builder",
-        "student_task": "放置基线、折点与斜率变化标记。",
-        "answer_reveal": "teacher_toggle"
-      },
-      "teacher_controls": ["重置工作区", "显示参考骨架"],
-      "telemetry_spec": {
-        "summary_fields": ["checkpointSaved", "errorBucket", "teacherRevealSeen"],
-        "misconception_tags": ["wrong_baseline_with_integrator", "missing_break_frequency"]
-      },
-      "teacher_insight_spec": {
-        "widgets": ["baseline_error_rate", "missing_break_frequency_rate"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "让学生知道第一笔该从哪里下。",
-        "allowed_scope": ["基线", "折点", "斜率方向", "积分环节"],
-        "forbidden_scope": ["AI 直接生成最终答案图"],
-        "canonical_facts": ["含积分环节时，Bode 第一笔不是凭感觉画水平线。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-11",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["流程卡、检查单和工作区同屏。", "工作区不可替代流程卡。"]
-    },
-    "step-12": {
-      "title": "手工绘图入口二——Nyquist 端点、过轴点与渐近线",
-      "layout": {
-        "template": "workflow_graph_workspace",
-        "regions": [
-          { "id": "workflow", "width": "full", "order": 1 },
-          { "id": "rules", "width": "full", "order": 2 },
-          { "id": "interaction", "width": "full", "order": 3 }
-        ]
-      },
-      "modules": [
-        { "id": "nyquist-checklist", "region": "workflow", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "workflow-graphic" }},
-        { "id": "key-point-rules", "region": "rules", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card-group", "presentation": "single" }},
-        { "id": "path-highlighter", "region": "interaction", "kind": "content.rich", "must_be_visible": true , "payload": { "legacyKind": "path-highlight" }}
-      ],
-      "content_blocks": [
-        { "id": "formula-1", "type": "formula", "title": "过实轴条件", "value": "\\operatorname{Im}\\{G(j\\omega)\\}=0" },
-        { "id": "formula-2", "type": "formula", "title": "过虚轴条件", "value": "\\operatorname{Re}\\{G(j\\omega)\\}=0" },
-        { "id": "rule", "type": "plain_text", "title": "规则", "body": "过实轴解虚部为零，过虚轴解实部为零；若有积分环节，先判渐近线。" }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "path_highlight",
-        "student_task": "按顺序高亮端点、过轴点、渐近线和方向箭头。",
-        "answer_reveal": "instant_feedback"
-      },
-      "teacher_controls": ["重置高亮", "显示标准锚点顺序"],
-      "telemetry_spec": {
-        "summary_fields": ["highlightVisited", "resultState", "timeOnStep"],
-        "misconception_tags": ["skip_asymptote_for_integrator"]
-      },
-      "teacher_insight_spec": {
-        "widgets": ["rule_focus_heatmap", "common_missed_anchor"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "让学生先按规则找关键点，再谈连轨迹。",
-        "allowed_scope": ["端点", "过轴点", "渐近线", "方向"],
-        "forbidden_scope": ["凭感觉连轨迹"],
-        "canonical_facts": ["Nyquist 关键点必须通过端点、过轴点和渐近线来确定。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-12",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["检查单与规则卡先于标注区出现。", "两条求交规则完整可见。"]
-    },
-    "step-13": {
-      "title": "例题一——含积分环节对象从 Bode 基线到 Nyquist 轨迹",
-      "layout": {
-        "template": "worked_example_workspace",
-        "regions": [
-          { "id": "problem", "width": "full", "order": 1 },
-          { "id": "method", "width": "full", "order": 2 },
-          { "id": "workspace", "width": "full", "order": 3 },
-          { "id": "result", "width": "full", "order": 4 }
-        ]
-      },
-      "modules": [
-        { "id": "example-problem-card", "region": "problem", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "problem-card", "presentation": "single", "semanticRole": "problem" }},
-        { "id": "three-step-method", "region": "method", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "workflow-card-row", "presentation": "row" }},
-        { "id": "calculation-workspace", "region": "workspace", "kind": "activity.workspace", "must_be_visible": true , "payload": { "legacyKind": "worked-example-workspace", "presentation": "single", "semanticRole": "example", "responseKind": "text.structured" }},
-        { "id": "result-summary-card", "region": "result", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "result-card", "presentation": "single" }}
-      ],
-      "content_blocks": [
-        { "id": "problem", "type": "formula", "title": "题面", "value": "G_1(s)=\\frac{5}{s(0.5s+1)}" },
-        { "id": "method", "type": "ordered_list", "title": "三步法", "items": ["用 K/s 定基线。", "找转折频率 \\omega_p=2\\ \\text{rad/s} 并改斜率。", "再翻译成 Nyquist 的端点与方向语言。"] },
-        { "id": "result", "type": "plain_text", "title": "结果摘要", "body": "含积分环节时，Bode 第一笔不是水平线；Nyquist 也不能跳过端点与渐近线判断。" }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "worked_example_workspace",
-        "student_task": "逐格填写基线值、转折频率和轨迹锚点。",
-        "answer_reveal": "teacher_toggle"
-      },
-      "teacher_controls": ["按步骤揭示", "显示结果摘要"],
-      "telemetry_spec": {
-        "summary_fields": ["stepCompletion", "errorBucket", "timeOnStep"],
-        "misconception_tags": ["draw_horizontal_first", "skip_nyquist_anchor"]
-      },
-      "teacher_insight_spec": {
-        "widgets": ["stuck_step_distribution"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把 Bode 下笔顺序和 Nyquist 锚点意识串起来。",
-        "allowed_scope": ["基线", "转折频率", "端点", "方向"],
-        "forbidden_scope": ["直接代写完整解答"],
-        "canonical_facts": ["一个例题里同时稳住 Bode 和 Nyquist 的首轮骨架。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-13",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["题面、三步法和结果摘要必须同页可见。", "工作区不能独占整页。"]
-    },
-    "step-14": {
-      "title": "例题二——读取频域指标，暂不作闭环结论",
-      "layout": {
-        "template": "worked_example_metric_panel",
-        "regions": [
-          { "id": "problem", "width": "full", "order": 1 },
-          { "id": "definition", "width": "full", "order": 2 },
-          { "id": "workspace", "width": "full", "order": 3 },
-          { "id": "result", "width": "full", "order": 4 }
-        ]
-      },
-      "modules": [
-        { "id": "metric-problem-card", "region": "problem", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "problem-card", "presentation": "single", "semanticRole": "problem" }},
-        { "id": "definition-anchor-cards", "region": "definition", "kind": "content.formula", "must_be_visible": true , "payload": { "legacyKind": "formula-card-group", "presentation": "single" }},
-        { "id": "metric-overlay", "region": "workspace", "kind": "content.rich", "must_be_visible": true , "payload": { "legacyKind": "metric-overlay", "semanticRole": "metric" }},
-        { "id": "result-card", "region": "result", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "result-card", "presentation": "single" }}
-      ],
-      "content_blocks": [
-        { "id": "problem", "type": "formula", "title": "题面", "value": "G_3(s)=\\frac{4}{s(0.5s+1)(0.2s+1)}" },
-        { "id": "result-1", "type": "formula", "title": "数值结果一", "value": "\\omega_c \\approx 2.35\\ \\text{rad/s},\\quad \\omega_g \\approx 3.16\\ \\text{rad/s}" },
-        { "id": "result-2", "type": "formula", "title": "数值结果二", "value": "\\gamma \\approx 15.3^\\circ,\\quad K_g \\approx 1.75,\\quad \\omega_b \\approx 3.68\\ \\text{rad/s}" },
-        { "id": "boundary", "type": "plain_text", "title": "边界提醒", "body": "这些量在本课只服务定义、读图和基础计算，不直接升级成闭环结论。" }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "metric_overlay",
-        "student_task": "把各指标锚点叠加到对应图形位置。",
-        "answer_reveal": "instant_feedback"
-      },
-      "teacher_controls": ["切换指标高亮", "显示边界提醒"],
-      "telemetry_spec": {
-        "summary_fields": ["indicatorLocated", "resultState", "timeOnStep"],
-        "misconception_tags": ["jump_to_closed_loop_conclusion"]
-      },
-      "teacher_insight_spec": {
-        "widgets": ["indicator_error_rate", "completion_rate"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "让学生知道每个数值来自哪里。",
-        "allowed_scope": ["定义锚点", "数值核对", "边界提醒"],
-        "forbidden_scope": ["稳定性裁决"],
-        "canonical_facts": ["例题二只做到读图与基础计算，不下闭环结论。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-14",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["题面、数值结果和边界提醒在未交互状态下可见。", "叠加区不遮挡结果卡。"]
-    },
-    "step-15": {
-      "title": "基础反向识别——先认对象轮廓，再估参数量级",
-      "layout": {
-        "template": "compare_then_ai",
-        "regions": [
-          { "id": "media", "width": "full", "order": 1 },
-          { "id": "logic", "width": "full", "order": 2 },
-          { "id": "ai-panel", "width": "full", "order": 3 }
-        ]
-      },
-      "modules": [
-        { "id": "feature-figure", "region": "media", "kind": "content.figure", "must_be_visible": true , "payload": { "legacyKind": "comparison-graphic", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "clue-table", "region": "logic", "kind": "content.table", "must_be_visible": true , "payload": { "legacyKind": "comparison-table", "presentation": "single", "semanticRole": "comparison" }},
-        { "id": "ai-compare-workspace", "region": "ai-panel", "kind": "activity.workspace", "must_be_visible": true , "payload": { "legacyKind": "ai-compare-workspace" }}
-      ],
-      "content_blocks": [
-        { "id": "clues", "type": "bullet_list", "title": "四条线索", "items": ["低频平直且约 +6 dB。", "在 \\omega \\approx 2\\ \\text{rad/s} 左右开始下降。", "相位逐步拖后。", "无显著峰起。"] },
-        { "id": "result", "type": "formula", "title": "最小反识别结果", "value": "G(s)\\approx \\frac{K}{Ts+1},\\qquad K \\approx 2,\\quad T \\approx 0.5\\ \\text{s}" },
-        { "id": "boundary", "type": "plain_text", "title": "边界", "body": "本课只做到对象轮廓与参数量级，不做完整系统辨识。" }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "ai_compare_workspace",
-        "student_task": "先写自己的判断，再与 AI 输出逐条对照。",
-        "answer_reveal": "none"
-      },
-      "teacher_controls": ["开放 AI 对照区", "显示线索表"],
-      "telemetry_spec": {
-        "summary_fields": ["selfAnswerSubmitted", "aiUsed", "compareCompleted"],
-        "result_policy": "store_text_only"
-      },
-      "teacher_insight_spec": {
-        "widgets": ["ai_usage_rate", "common_reason_tags"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "建立“先认轮廓，再估量级”的对象化判断。",
-        "allowed_scope": ["对象轮廓", "低频", "高频", "转折", "峰起", "参数量级"],
-        "forbidden_scope": ["完整辨识模型", "设计建议"],
-        "canonical_facts": ["AI 只核对线索链，不替学生完成完整辨识。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-15",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["特征图、线索表和 AI 对照区同屏。", "AI 提示词边界写清。"]
-    },
-    "step-16": {
-      "title": "后测——图会看，更要会守边界",
-      "layout": {
-        "template": "post_quiz_stack",
-        "regions": [
-          { "id": "question-stack", "width": "full", "order": 1 },
-          { "id": "submit-bar", "width": "full", "order": 2 }
-        ]
-      },
-      "modules": [
-        { "id": "post-q1", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }},
-        { "id": "post-q2", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "single-choice-card", "presentation": "single", "interactionKind": "single-choice", "responseKind": "choice.single" }},
-        { "id": "post-q3", "region": "question-stack", "kind": "activity.panel", "must_be_visible": true , "payload": { "legacyKind": "short-response-card", "presentation": "single", "responseKind": "text.short" }}
-      ],
-      "content_blocks": [
-        { "id": "boundary-reminder", "type": "bullet_list", "title": "后测覆盖", "items": ["双图一致性。", "相位裕度基础计算。", "为什么本课不能直接下闭环结论。"] }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成两题客观题和一题解释题。",
-        "attempt_model": "客观题即时反馈，解释题保存文本。",
-        "answer_reveal": "teacher_toggle"
-      },
-      "teacher_controls": ["释放后测", "显示统计", "显示参考答案"],
-      "telemetry_spec": {
-        "summary_fields": ["attemptCount", "resultState", "errorBucket"],
-        "misconception_tags": ["jump_to_closed_loop_conclusion", "wrong_phase_margin_calc"]
-      },
-      "teacher_insight_spec": {
-        "widgets": ["question_distribution", "top_misconceptions"],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "检查学生是否既会读图，也会守住本课位阶。",
-        "allowed_scope": ["错因纠偏", "术语复核"],
-        "forbidden_scope": ["AI 直接代答解释题"],
-        "canonical_facts": ["本课最大的错误之一，是把指标入口误用成闭环裁决。"]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-16",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": ["三题在未作答状态下全部可见。", "解释题不折叠。"]
-    },
-    "step-17": {
-      "title": "总结与后续预告——从图形对象走向结构机理",
-      "layout": {
-        "template": "summary_infographic",
-        "regions": [
-          { "id": "summary", "width": "full", "order": 1 },
-          { "id": "bridge", "width": "full", "order": 2 },
-          { "id": "resources", "width": "full", "order": 3 }
-        ]
-      },
-      "modules": [
-        { "id": "five-takeaways", "region": "summary", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "summary-card-row", "presentation": "row", "semanticRole": "summary" }},
-        { "id": "next-course-card", "region": "bridge", "kind": "layout.support", "must_be_visible": true , "payload": { "legacyKind": "next-step-card", "presentation": "single", "semanticRole": "nextStep" }},
-        { "id": "quick-reference-entry", "region": "resources", "kind": "content.cardSet", "must_be_visible": true , "payload": { "legacyKind": "quick-reference-card", "presentation": "single" }}
-      ],
-      "content_blocks": [
-        { "id": "takeaways", "type": "bullet_list", "title": "五条结论", "items": ["Bode 图与 Nyquist 图看的是同一个 G(jω)。", "Nyquist 图先按四步法读。", "频域指标本课只做到定义、读图和基础计算。", "手工绘图入口重在下笔顺序与关键锚点。", "基础反向识别先认对象轮廓，再估参数量级。"] },
-        { "id": "next-course", "type": "plain_text", "title": "后续去向", "body": "模块 3 将继续解释极点、零点与型别为何会让图这样变化。" }
-      ],
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "只阅读，不提交。",
-        "answer_reveal": "none"
+        "activity_cards": []
       },
-      "teacher_controls": ["逐条显示结论", "显示 3-1 去向卡"],
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
       "telemetry_spec": {
-        "summary_fields": ["viewed", "timeOnStep"],
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
         "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": ["view_count"],
+        "widgets": [
+          "view_count"
+        ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把本课收束成可复习的结构化提要。",
-        "allowed_scope": ["结论复核", "课程衔接"],
-        "forbidden_scope": ["新增判据或设计内容"],
-        "canonical_facts": ["2-4 是模块 2 的图形对象出口，3-1 开始转入结构机理层。"]
+        "page_goal": "固定“四步读法”的观察顺序，不跳步。",
+        "allowed_scope": [
+          "Nyquist 四步读法——起点、终点、方向、总转角"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-17",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-06"
       },
-      "acceptance_checks": ["五条结论、速查卡和去向卡必须同屏。", "本页没有作答区。"]
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-svg",
+        "step-06-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "按起点、终点、频率方向与总转角四步快速读懂曲线"
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "一阶惯性轨迹：正实轴收敛原点",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "一阶惯性 G(s)=1/(Ts+1) 下半圆与相频平移规律",
+          "payload": {
+            "diagramRef": "2-4-first-order-nyquist"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "一阶惯性轨迹——从正实轴出发，向下收敛至原点",
+          "payload": {
+            "summary": "一阶惯性环节在复平面绘出精确下半圆，改变时间常数 T 只重排弧上频率刻度，不改变圆的几何形状。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "几何严格为下半圆",
+                "text": "圆心在 (1/2, 0)、半径 1/2：ω=0⁺ 在正实轴 (1,0)，ω=1/T 经过半圆最低点 (0.5,-0.5)（相角 -45°），ω→∞ 沿负虚轴切入原点。"
+              },
+              {
+                "id": "pt-2",
+                "title": "T 不改圆只改刻度",
+                "text": "把 T 从 0.5 s 调到 2.0 s 时，三条 Nyquist 曲线完全重合，只是相频曲线上的 -45° 转折角频率从 2 rad/s 左移到 0.5 rad/s。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "锁定下半圆几何",
+          "cue": "对照左侧一阶惯性曲线，确认 1/(Ts+1) 严格构成以 (0.5, 0) 为圆心、半径 0.5 的下半圆。"
+        },
+        {
+          "id": "b2",
+          "label": "对比 T 刻度平移",
+          "cue": "对照 T=0.5 / 1.0 / 2.0 三条曲线，确认改变 T 不改半圆轮廓，只将底点 (0.5,-0.5) 对应频率 ω=1/T 平移。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《一阶惯性轨迹——从正实轴出发，向下收敛至原点》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "一阶惯性环节在复平面绘出精确下半圆，改变时间常数 T 只重排弧上 ω=1/T 的频率刻度而不改半圆几何。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "一阶惯性轨迹——从正实轴出发，向下收敛至原点",
+            "body": "对比 T=0.5、1.0、2.0 三组参数：复平面轨迹重合在同一条圆心 (0.5, 0)、半径 0.5 的下半圆上，相频曲线上的 -45° 转折角频率则从 2 rad/s 依次左移至 0.5 rad/s。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "掌握一阶惯性 Nyquist 下半圆几何不变性与 T 对频率刻度的平移效应。",
+        "allowed_scope": [
+          "一阶惯性轨迹——从正实轴出发，向下收敛至原点"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "剖析一阶惯性环节在复平面上的半圆轨迹与相位滞后"
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "纯极点与含积分对象：极点越多转角越深",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "含积分三阶系统 G(s)=K/[s(Ts+1)(0.25s+1)] 实时观测台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "title": "含积分三阶系统 G(s)=K/[s(Ts+1)(0.25s+1)] 实时观测台",
+            "initialParams": {
+              "gain": 1.5,
+              "T": 1.0
+            },
+            "showNyquist": true
+          }
+        },
+        {
+          "id": "step-08-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "调节实验台开环增益 K 与惯性时间常数 T，观察 G(s)=K/[s(Ts+1)(0.25s+1)] 如何随相对阶次切入第三、二象限并按比例逼近 (-1, j0)！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "极点越深转角越大",
+                "text": "不含零点的三阶对象总相角可滞后至 -270°，含积分后低频从 -90° 竖直渐近线出发，高频切正虚轴归零。"
+              },
+              {
+                "id": "g2",
+                "title": "增益 K 等比缩放轨迹",
+                "text": "保持 T 不变调大 K，曲线形状不变而径向等比放大，穿过负实轴交点逐步左移逼近 (-1, j0)。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察左半平面走向",
+          "cue": "先在 Nyquist 面板看 I 型三阶对象从第三象限沿渐近线 Re=-K(T+0.25) 上行，穿过负实轴转入第二象限并切入原点。"
+        },
+        {
+          "id": "b2",
+          "label": "联动 K/T 参数趋势",
+          "cue": "拖动 K 与 T 滑块，验证增益只径向缩放整条轨迹、而增大惯性 T 会令轨迹更快贴近 (-1, j0)。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《含积分三阶系统 Nyquist 轨迹实时观测台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在实算仿真台上亲手调节 G(s)=K/[s(Ts+1)(0.25s+1)] 的增益 K 与惯性常数 T，体会极点滞后叠加与比例缩放规律。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "纯极点与含积分对象：极点越多转角越深",
+            "body": "在实算仿真台上亲手调节 G(s)=K/[s(Ts+1)(0.25s+1)] 的增益 K 与惯性常数 T，体会极点滞后叠加与比例缩放规律。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动开环增益 K 与惯性常数 T 滑块，记录轨迹穿过负实轴交点及 γ、Kg(dB) 的变化趋势。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "paramSnapshots"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "通过 K 与 T 双滑块实验，掌握含积分三阶对象轨迹转角加深与按 K 径向缩放的规律。",
+        "allowed_scope": [
+          "纯极点与含积分对象：极点越多转角越深"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-lab",
+        "step-08-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "调节三阶含积分对象 G(s)=K/[s(Ts+1)(0.25s+1)] 的增益 K 与时间常数 T"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "频域指标入口——ωc、ωg、γ、Kg、ωb",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "五大频域核心指标定义（ωc, ωg, γ, Kg, ωb）",
+          "payload": {
+            "insight": "所有稳定裕度都在度量同一个核心事实：开环轨迹 G(jω) 距离危险临界点 (-1, j0) 还有多大相位与幅值缓冲；同时区分闭环带宽 ωb 的对象归属。",
+            "formulaLines": [
+              {
+                "id": "n1",
+                "label": "① 增益截止频率 ωc 与相角裕度 γ（看单位圆 / 0 dB）",
+                "note": "在幅值等于 1 (0 dB) 处，看连续相角离 -180° 还余多少缓冲角度",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "|G(j\\omega_c)| = 1,\\quad \\gamma = 180^\\circ + \\angle G(j\\omega_c)",
+                    "colorRole": "target",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "n2",
+                "label": "② 相位穿越频率 ωg 与增益裕度 Kg（看负实轴 / -180°）",
+                "note": "在相角到达 -180° 处，看开环幅值还能整体放大多少倍才撞上 (-1, j0)",
+                "tokens": [
+                  {
+                    "id": "t2",
+                    "latex": "\\angle G(j\\omega_g) = -180^\\circ,\\quad K_g = \\frac{1}{|G(j\\omega_g)|},\\quad K_g(\\text{dB}) = -20\\lg|G(j\\omega_g)|",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "n3",
+                "label": "③ 闭环带宽频率 ωb（切记属闭环传递函数 Φ！）",
+                "note": "闭环幅频跌至低频基准 1/√2 倍 (-3.01 dB) 处的频率，刻画闭环允许跟踪节奏上限",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "|\\Phi(j\\omega_b)| = \\frac{1}{\\sqrt{2}}|\\Phi(j0)|\\quad(\\text{闭环指标})",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "锚定双裕度公式",
+          "cue": "区分 γ 在单位圆 (ωc) 读、Kg 在负实轴 (ωg) 读的成对几何含义。"
+        },
+        {
+          "id": "b2",
+          "label": "厘清开环与闭环归属",
+          "cue": "明确 ωc, ωg, γ, Kg 为开环 G(jω) 指标，唯独 ωb 定义在闭环 Φ(jω) 上。"
+        },
+        {
+          "id": "b3",
+          "label": "建立代数直觉",
+          "cue": "对照负实轴交点 (-1/Kg, 0)：若交于 (-0.40, 0)，立即心算 Kg = 2.50 (7.96 dB)。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "分拍展示《五大频域核心指标定义（ωc, ωg, γ, Kg, ωb）》核心推导，强调每一项符号的物理意义。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把五个指标的定义、图上锚点和回答的问题对应起来。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "频域指标入口——ωc、ωg、γ、Kg、ωb",
+            "body": "把五个指标的定义、图上锚点和回答的问题对应起来。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把五个指标的定义、图上锚点和回答的问题对应起来。",
+        "allowed_scope": [
+          "频域指标入口——ωc、ωg、γ、Kg、ωb"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "双图对照：同一指标两图互找",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "例题二联动台：G(s)=K/[s(0.5s+1)(0.2s+1)] 双图与闭环阶跃",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "title": "例题二联动台：G(s)=K/[s(0.5s+1)(0.2s+1)] 双图与闭环阶跃",
+            "initialParams": {
+              "gain": 4.0
+            },
+            "gainRange": [
+              0.5,
+              7.0,
+              0.5
+            ],
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              0.1,
+              0.7,
+              1,
+              0
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 14,
+            "showNyquist": true
+          }
+        },
+        {
+          "id": "step-10-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "切换左侧频域面板右上角的 **Bode / Nyquist**，在默认 K=4.0 下对照单位圆/0 dB 与负实轴/-180° 的同一组 γ≈15.3° 与 Kg=4.86 dB，再把 K 拉到 7.0 观察临界撞点！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "K=4.0 双图互读 γ 与 Kg",
+                "text": "顶部指标读得 γ≈15.3°、Kg≈4.86 dB (1.75 倍)；切到 Bode 看 0 dB 处 ωc≈2.35、-180° 处 ωg≈3.16，与 Nyquist 单位圆和 (-0.571, 0) 完全一致。"
+              },
+              {
+                "id": "g2",
+                "title": "K=7.0 临界压线 (-1, j0)",
+                "text": "拖高增益至 K=7.0，Nyquist 曲线恰压上 (-1, j0)，顶部 γ=0.0°、Kg=0.0 dB，右侧闭环阶跃呈现持续等幅振荡。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "默认 K=4.0 双图互找",
+          "cue": "保持默认 K=4.0，切换左侧频域面板右上角 Bode / Nyquist，核对 0 dB / 单位圆 (γ≈15.3°) 与 -180° / 负实轴 (Kg=4.86 dB)。"
+        },
+        {
+          "id": "b2",
+          "label": "调至 K=7.0 临界压线",
+          "cue": "将增益 K 滑至 7.0，确认负实轴穿越点恰好压上 (-1, j0)，顶部 γ 与 Kg 归零、阶跃进入等幅振荡。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《Bode ↔ Nyquist 双图同步读裕度实验》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "围绕讲义例题二对象 G(s)=K/[s(0.5s+1)(0.2s+1)]，切换频域面板右上角 Bode/Nyquist 读出 γ 与 Kg，验证 K=7.0 压线 (-1, j0)。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "双图对照：同一指标两图互找",
+            "body": "围绕讲义例题二对象 G(s)=K/[s(0.5s+1)(0.2s+1)]，切换频域面板右上角 Bode/Nyquist 读出 γ 与 Kg，验证 K=7.0 压线 (-1, j0)。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "切换左侧频域面板右上角的 Bode / Nyquist 视图，拖动增益 K 从 2.0 经默认 4.0 增至 7.0，核对 γ 与 Kg 同步归零的临界状态。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "在例题二默认 K=4.0 工况下实现 Bode 与 Nyquist 双图互读 γ 与 Kg，并观测 K 增至 7.0 的临界撞点。",
+        "allowed_scope": [
+          "双图对照——同一指标在 Bode 和 Nyquist 上怎样找"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-lab",
+        "step-10-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "在 Bode 图与 Nyquist 图上同步定位关键频率与稳定裕度"
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "手工绘图（一）：Bode 基线与折点",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "Bode 折线与 Nyquist 轨迹手绘双检查单",
+          "payload": {
+            "diagramRef": "2-4-dual-sketch-checklist"
+          }
+        },
+        {
+          "id": "step-11-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "手工绘图入口一——Bode 基线、折点与斜率",
+          "payload": {
+            "summary": "先把传递函数化为尾 1 标准型并锁住型别 ν 与开环增益 K，再分别展开 Bode 折线与 Nyquist 渐近特征。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "Bode 基线看 K/s^ν",
+                "text": "在 ω=1 锚定 L0(1)=20lg K，按斜率 -20ν dB/dec 画最低频段，再沿从小到大排列的转折频率逐段叠加 ±20 dB/dec。"
+              },
+              {
+                "id": "pt-2",
+                "title": "手工精度够用即止",
+                "text": "首轮草图以斜率折点骨架和大致相移区间为主，待确定 ωc、ωg 邻域后，再用单频复数代入补充细点。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "抽出 K 与积分阶次 ν",
+          "cue": "先把传递函数化为尾 1 标准型，在 ω=1 锚定 20lg K 并画好 -20ν dB/dec 的最低频基线。"
+        },
+        {
+          "id": "b2",
+          "label": "分段折转并适度细算",
+          "cue": "沿从小到大排列的转折频率顺次改斜率，只对 ωc、ωg 邻域补充单频精算点，点击检查单切换工况核对。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《手工绘图入口一——Bode 基线、折点与斜率》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "只做基线、折点与斜率的第一轮骨架工作区。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "手工绘图入口一——Bode 基线、折点与斜率",
+            "body": "只做基线、折点与斜率的第一轮骨架工作区。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "只做基线、折点与斜率的第一轮骨架工作区。",
+        "allowed_scope": [
+          "手工绘图入口一——Bode 基线、折点与斜率"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-svg",
+        "step-11-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "掌握低频基线、转折频率与渐近线斜率的手工绘制入口"
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "手工绘图（二）：Nyquist 关键特征",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "无零点纯极点旋转深度与关键特征锚定",
+          "payload": {
+            "diagramRef": "2-4-pure-pole-nyquist"
+          }
+        },
+        {
+          "id": "step-12-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "手工绘图入口二——Nyquist 端点、过轴点与渐近线",
+          "payload": {
+            "summary": "手工描绘 Nyquist 骨架不靠逐点硬算，只需锁定「低频起点/渐近线、负实轴穿越、相对阶高频切入角」三个支点。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "低频渐变看型别",
+                "text": "无积分 (ν=0) 起于实轴 (K, 0)；I 型含单积分 (ν=1) 需用洛朗展开求出竖直渐近线 Re = -K∑Tj，切忌误画在虚轴上！"
+              },
+              {
+                "id": "pt-2",
+                "title": "穿越与终点两头夹",
+                "text": "令 Im{G(jω)}=0 锁定 ωg 与 -1/Kg 截距，再按相对阶 n-m 确定从 -90°(n-m) 方向切入原点，整条轨迹走向立现。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "锁低频起点与渐近线",
+          "cue": "无积分起于实轴 (K, 0)；I 型含单积分须先算竖直渐近线 Re=-K∑Tj，对照纯极点旋转图确认各阶象限轨迹。"
+        },
+        {
+          "id": "b2",
+          "label": "定实轴穿越与终点角",
+          "cue": "令 Im{G(jωg)}=0 求负实轴交点 -1/Kg，再依相对阶 n-m 确定沿 -90°(n-m) 切向回归原点。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《手工绘图入口二——Nyquist 端点、过轴点与渐近线》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用关键点规则卡把 Nyquist 手工绘图入口固定下来。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "手工绘图入口二——Nyquist 端点、过轴点与渐近线",
+            "body": "用关键点规则卡把 Nyquist 手工绘图入口固定下来。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用关键点规则卡把 Nyquist 手工绘图入口固定下来。",
+        "allowed_scope": [
+          "手工绘图入口二——Nyquist 端点、过轴点与渐近线"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-svg",
+        "step-12-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "定位端点、实虚轴交点与渐近线，徒手勾勒轨迹轮廓"
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "例题一：含积分对象的双图联动",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "I 型三阶对象随增益 K 径向缩放与 (-1, j0) 距离演进",
+          "payload": {
+            "diagramRef": "2-4-nyquist-gain-scaling"
+          }
+        },
+        {
+          "id": "step-13-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "例题一——含积分环节对象从 Bode 基线到 Nyquist 轨迹",
+          "payload": {
+            "summary": "对照例题 2-4-1 对象 G1(s)=1/[s(s+1)²] 与一般公式，将低频渐近线、负实轴穿越与增益缩放规则串联起来。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "I 型三阶三步解析公式",
+                "text": "渐近线 Re = -K(T1+T2)，穿越频率 ωg = 1/√(T1 T2)，实轴交点 -K T1 T2/(T1+T2)；代入 G1 得 Re=-2、ωg=1、交点 (-0.5, 0)。"
+              },
+              {
+                "id": "pt-2",
+                "title": "增益倍增与危险点逼近",
+                "text": "如左图所示，固定 T1=0.5, T2=0.2 后令 K 从 2 增至 7，所有轨迹同形向外放大、闭环阶跃从收稳演变为持续振荡。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "算例题一关键特征点",
+          "cue": "对 G1(s)=1/[s(s+1)²] 代入公式得 Re=-2、ωg=1 rad/s 与负实轴交点 (-0.5, 0)，轨迹全程留在左半平面。"
+        },
+        {
+          "id": "b2",
+          "label": "对照 K=2,4,6,7 缩放图",
+          "cue": "观察左侧多增益对比图：增大 K 使整条轨迹向外等比扩张，闭环阶跃从平稳收敛一步步恶化为等幅自激。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《例题一——含积分环节对象从 Bode 基线到 Nyquist 轨迹》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "按三步链完成含积分环节对象的 Bode 到 Nyquist 转换。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "例题一——含积分环节对象从 Bode 基线到 Nyquist 轨迹",
+            "body": "按三步链完成含积分环节对象的 Bode 到 Nyquist 转换。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "按三步链完成含积分环节对象的 Bode 到 Nyquist 转换。",
+        "allowed_scope": [
+          "例题一——含积分环节对象从 Bode 基线到 Nyquist 轨迹"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-svg",
+        "step-13-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "从 Bode 基线出发，推导并验证含积分环节的 Nyquist 轨迹"
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "例题二：读取频域指标与边界",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "例题二 G2(s)=4/[s(0.5s+1)(0.2s+1)] 五大指标读数汇总",
+          "payload": {
+            "diagramRef": "2-4-bode-nyquist-consistency"
+          }
+        },
+        {
+          "id": "step-14-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "例题二——读取频域指标，暂不作闭环结论",
+          "payload": {
+            "summary": "完整读出 K=4 工况下的五个频域数字，同时牢记本课只作指标读取与窄裕度预警，不越界展开稳定性定理证明或校正综合。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "五大指标精确读数",
+                "text": "ωc≈2.35 rad/s、γ≈15.27°；ωg=√10≈3.162 rad/s、Kg=1.75 (4.86 dB)；闭环 -3.01 dB 带宽 ωb≈3.684 rad/s。"
+              },
+              {
+                "id": "pt-2",
+                "title": "守好读图 vs 判稳边界",
+                "text": "γ≈15.3° 与 Kg=1.75 表明距离 (-1, j0) 裕量偏窄、阶跃振荡较大；而一般右半平面极点下的闭环判稳留待第三卷专门攻克。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "精读例题二五个指标",
+          "cue": "对照四联图读出 G2(K=4) 的 ωc≈2.35 (γ≈15.27°)、ωg≈3.162 (Kg=1.75 / 4.86 dB) 与闭环带宽 ωb≈3.684 rad/s。"
+        },
+        {
+          "id": "b2",
+          "label": "厘清读图与判稳边界",
+          "cue": "明确窄裕度 (15.3°, 1.75 倍) 只提示振荡风险；面对开环不稳定极点时的严谨判稳交由第三卷证明。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《例题二——读取频域指标，暂不作闭环结论》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "只读取指标并解释来源，不把本课偷渡成闭环判稳课。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "例题二——读取频域指标，暂不作闭环结论",
+            "body": "只读取指标并解释来源，不把本课偷渡成闭环判稳课。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "只读取指标并解释来源，不把本课偷渡成闭环判稳课。",
+        "allowed_scope": [
+          "例题二——读取频域指标，暂不作闭环结论"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-svg",
+        "step-14-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "定量读出开环频域指标，明确其与闭环性能的边界"
+    },
+    "step-15": {
+      "id": "step-15",
+      "title": "反向识别：认轮廓与估参数量级",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-15-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "例题三基础反向识别：一阶惯性轮廓与参数估算基准",
+          "payload": {
+            "diagramRef": "2-4-first-order-nyquist"
+          }
+        },
+        {
+          "id": "step-15-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "基础反向识别——先认对象轮廓，再估参数量级",
+          "payload": {
+            "summary": "面对实测 Bode 或 Nyquist 图，先抓型别与极点个数的结构轮廓，再按低频增益与转折频率估算 K 和 T 的量级。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "两步快速定结构与参数",
+                "text": "低频平直 +6 dB、相角 0°→-90° 且无谐振峰 ⇒ 判为一阶惯性；由 20lg K≈6 dB 得 K≈2，由转折点 ω=2 rad/s 得 T≈1/2=0.5 s。"
+              },
+              {
+                "id": "pt-2",
+                "title": "拒绝盲目高阶拟合",
+                "text": "初步建模先得到 G(s)≈2/(0.5s+1) 量级即可；若半圆被拉入第三象限（角超 -90°），再按转角深度追补二阶或高阶环节。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "先看轮廓定对象类型",
+          "cue": "低频平直 +6 dB、相角 0°→-90° 且无谐振峰，对照左图确认属一阶惯性环节骨架。"
+        },
+        {
+          "id": "b2",
+          "label": "再估静态增益与时间常数",
+          "cue": "由 20lg K≈6 dB 估 K≈2、由转折点 ω≈2 rad/s 估 T≈0.5 s，得 G(s)≈2/(0.5s+1)，无需过度高阶拟合。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《基础反向识别——先认对象轮廓，再估参数量级》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先独立判断对象与参数量级，再用页内 AI 核对线索链。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "基础反向识别——先认对象轮廓，再估参数量级",
+            "body": "先独立判断对象与参数量级，再用页内 AI 核对线索链。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先独立判断对象与参数量级，再用页内 AI 核对线索链。",
+        "allowed_scope": [
+          "基础反向识别——先认对象轮廓，再估参数量级"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-15"
+      },
+      "acceptance_checks": [
+        "step-15 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-svg",
+        "step-15-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "根据频域曲线特征反推对象结构轮廓与时间常数量级"
+    },
+    "step-16": {
+      "id": "step-16",
+      "title": "后测——图会看，更要会守边界",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-16-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "完成课后达标检验：同时考查从负实轴截距计算增益裕度 Kg，以及对本课知识边界的准确把握。"
+          }
+        },
+        {
+          "id": "step-16-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测——图会看，更要会守边界",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测——图会看，更要会守边界》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "检验会不会读图、会不会算指标，也检验会不会守住本课边界。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "后测——图会看，更要会守边界",
+            "body": "检验会不会读图、会不会算指标，也检验会不会守住本课边界。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成课后测验：计算负实轴交点 (-0.40, 0) 对应的增益裕度 Kg，并确认双裕度定义。",
+        "activity_cards": [
+          {
+            "id": "step-16:response",
+            "prompt": "对于典型三阶 I 型开环系统 G(s)=K/[s(0.5s+1)(0.2s+1)]，若正频率 Nyquist 轨迹与负实轴交于 (-0.40, 0)，则增益裕度 Kg（倍数与 dB）为多少？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "Kg = 2.50（约 +7.96 dB），说明开环增益还可以再放大 2.50 倍才触及 (-1, j0)"
+              },
+              {
+                "value": "B",
+                "label": "Kg = 0.40（约 -7.96 dB），说明增益已经超出临界允许值"
+              },
+              {
+                "value": "C",
+                "label": "相位裕度 γ 必定小于 0°，闭环已经发散"
+              },
+              {
+                "value": "D",
+                "label": "闭环带宽 ωb 一定精确等于 2.50 rad/s"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检验会不会读图、会不会算指标，也检验会不会守住本课边界。",
+        "allowed_scope": [
+          "后测——图会看，更要会守边界"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-16"
+      },
+      "acceptance_checks": [
+        "step-16 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-16-scenario",
+        "step-16-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-17": {
+      "id": "step-17",
+      "title": "总结与预告：从图形走向结构机理",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-17-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 2-4 全景交互知识总览",
+          "payload": {
+            "diagramRef": "2-4-interactive-overview"
+          }
+        },
+        {
+          "id": "step-17-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "第二卷圆满收官！下一讲迈入第三卷首课：3-1｜纯极点系统的稳定性与动态特性主导规律，从极点分布直击稳定与模态机理！",
+            "items": [
+              {
+                "id": "tk-1",
+                "title": "双图同源互译",
+                "text": "Bode 与 Nyquist 画的是同一个 G(jω)：0 dB ↔ 单位圆，-180° ↔ 负实轴。"
+              },
+              {
+                "id": "tk-2",
+                "title": "四步读图 + 旋转深度",
+                "text": "按「起→终→向→总转角」读图；无零点纯极点每增 1 极点高频多滞后 90°。"
+              },
+              {
+                "id": "tk-3",
+                "title": "五大指标各归其位",
+                "text": "ωc、γ、ωg、Kg 均属开环 G(jω) 度量距 (-1, j0) 距离；ωb 属闭环 Φ(jω)。"
+              },
+              {
+                "id": "tk-4",
+                "title": "I 型三阶手绘互校",
+                "text": "先求渐近线 Re=-K(T1+T2) 与交点 (-1/Kg, 0)，再配相对阶定高频切角。"
+              },
+              {
+                "id": "tk-5",
+                "title": "最小反向识别与边界",
+                "text": "先认型别与阶次轮廓、再估 K 与 T；判稳证明与校正设计留待第三、四卷展开。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧五条核心带走清单，完成第二卷频域图形基础的认知闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "第三卷衔接预告",
+          "cue": "第二卷圆满收官！下一讲迈入第三卷首课：3-1｜纯极点系统的稳定性与动态特性主导规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用五条结论收束 2-4 与第二卷频域图谱，并把视角推进到第三卷的极零点结构机理。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "总结与后续预告——从图形对象走向结构机理",
+            "body": "用五条结论收束 2-4 与第二卷频域图谱，并把视角推进到第三卷的极零点结构机理。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用五条结论收束 2-4 与第二卷频域图谱，并把视角推进到第三卷的极零点结构机理。",
+        "allowed_scope": [
+          "总结与后续预告——从图形对象走向结构机理"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-17"
+      },
+      "acceptance_checks": [
+        "step-17 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-17 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-17-infograph",
+        "step-17-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "收束频域双图对象化读法，预告第三卷稳定性与极零点机理分析"
     }
   }
 }

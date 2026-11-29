@@ -1,26 +1,27 @@
 {
-  "contract_version": "2.2",
+  "contract_version": 2,
   "lesson_id": "3-9",
   "course_title": "3-9：稳定—动态—稳态综合映射实验",
   "course_route_segment": "unit-3-9-cross-domain-mapping-lab",
   "preview_mode": {
     "default_entry": "student_demo",
-    "student_demo_base_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo",
-    "teacher_preview_panel_note": "教师端默认查看真实学生演示页对应的页面。"
+    "student_demo_base_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo"
   },
   "media_policy": {
-    "runtime_media_root": "/course-runtime/lessons/3-9/media"
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
   },
   "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
-    "evidence_sequence",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
-    "student_access",
     "telemetry_spec",
     "teacher_insight_spec",
     "ai_context_spec",
@@ -29,113 +30,156 @@
   ],
   "steps": {
     "step-01": {
+      "id": "step-01",
       "title": "导入：同一艘船的三种改进诉求",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "intro_comic_scene",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "comic",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "recall",
-            "width": "full",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "intro-comic",
-          "region": "comic",
+          "id": "step-01-hero-svg",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "船舶航向六方案选型映射架构图",
           "payload": {
-            "path": "3-9-cover-comic.png",
-            "caption": "同一艘船既想更快转向，又想误差更小，还要保留足够余量。",
-            "legacyKind": "figure",
-            "presentation": "single"
-          },
-          "title": "导入漫画"
+            "diagramRef": "3-9-six-schemes-map"
+          }
         },
         {
-          "id": "recall-scene",
-          "region": "recall",
-          "kind": "content.cardSet",
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
+          "title": "核心追问",
           "payload": {
-            "block_key": "scene",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "场景导入"
+            "headline": "面对一艘航向摆动剧烈或斜坡跟不住的船舶，该先改中频动态，还是补低频稳态精度？",
+            "subtext": "围绕同一艘标准船舶 Gp(s)=0.01715/[s(s+0.1)(s+2.14375)]，把纯比例、超前、弱/强积分、积分+超前与滞后六套方案放进四联图同台较量。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "看痛点直选架构",
+                "text": "把“要更快更稳 / 要坡差归零 / 要低成本提精”直接映射到对应频段与控制结构。"
+              },
+              {
+                "id": "pt-2",
+                "title": "跨域读回权衡代价",
+                "text": "不在单张图里盲猜：同时盯住根轨迹极点、Bode 裕度、阶跃超调与斜坡误差。"
+              }
+            ]
+          }
         }
       ],
-      "content_blocks": {
-        "scene": {
-          "text": "同一套航向控制对象已经经历了根轨迹、频域和稳态误差三条观察线。现在的问题是：当需求说“更快”“更准”或“既快又稳”时，我们如何从图和指标中判断哪条机制线先承担任务？",
-          "bullets": [
-            "先固定同一个控制对象。",
-            "再比较不同校正动作带来的时域、根轨迹和频域变化。",
-            "最后把判断写成进入后续设计的任务表达。"
-          ]
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "先浏览左侧动态图解，建立对《3-9：稳定—动态—稳态综合映射实验》的直观物理印象。"
+        },
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：导入：同一艘船的三种改进诉求"
+        },
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以“同一艘船面对三种改进诉求时如何选对架构”切入第三卷收官综合作战，打通选型直觉。",
+          "可按需点击工具栏「导入视频」播放 3 分钟情景短片。"
+        ]
       },
-      "evidence_sequence": [
-        "先看导入漫画。",
-        "再用场景问题回顾三条观察线。"
-      ],
+      "handout_drawer": {
+        "summary": "以船舶航向为共同比较对象，对比纯比例、超前、积分、联合校正与滞后路线在不同任务需求下的表现。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "同一艘船上的三种改进诉求",
+            "body": "明确“快而稳”“斜坡归零”“兼顾斜坡精度与低超调”分别对应的频段改造机制与结构代价。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "导入：同一艘船的三种改进诉求",
-        "answer_reveal": "none",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed"
+          "viewed",
+          "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": []
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "用漫画和场景问题导入同一对象的跨域比较任务。",
-        "delivery_mode": "in_page"
+        "allowed_scope": [
+          "导入：同一艘船的三种改进诉求"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-01",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "只出现导入漫画和简要场景回顾。",
-        "不渲染额外提示或无需提交占位。"
-      ]
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "3-9-intro-video.mp4",
+        "caption": "在同一艘航向自驾船上并排对比基准纯 P、超前校正、积分补偿与滞后校正，打通稳定…"
+      },
+      "subtitle": "同一艘船舶航向对象下的六套控制器方案同台诊断与架构映射"
     },
     "step-02": {
+      "id": "step-02",
       "title": "课程目标：跨域证据与任务标签",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "objective_slide",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "objectives",
+            "id": "stage",
             "width": "full",
             "order": 1
           }
@@ -143,82 +187,137 @@
       },
       "modules": [
         {
-          "id": "lesson-objectives",
-          "region": "objectives",
+          "id": "step-02-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "动态专精路线对照：超前 Cz 压低超调却不改一分斜坡静差",
+          "payload": {
+            "diagramRef": "3-9-zero-line-quad"
+          }
+        },
+        {
+          "id": "step-02-goals",
+          "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "本讲核心学习目标",
           "payload": {
-            "block_key": "objectives",
-            "legacyKind": "objective-list",
-            "presentation": "single",
-            "semanticRole": "objective"
-          },
-          "title": "完成本单元后，学习者能够："
+            "summary": "在第三卷收官课中建立“需求标签 → 频段判断 → 架构选型 → 跨域复核”的完整工程映射。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "同船六方案同台比较",
+                "text": "用统一船舶对象对比超前、积分、联合校正与滞后在根轨迹、Bode 与时域中的此消彼长。"
+              },
+              {
+                "id": "pt-2",
+                "title": "认清各类局部代价",
+                "text": "理解“超前不消坡差、弱积分留慢极点、强积分吞并裕度、联合校正双段解耦”的真实机理。"
+              },
+              {
+                "id": "pt-3",
+                "title": "衔接第四卷综合设计",
+                "text": "从看图比较自然过渡到第四卷面向约束指标的控制器定量综合流程。"
+              }
+            ]
+          }
         }
       ],
-      "content_blocks": {
-        "objectives": {
-          "text": "完成本单元后，学习者能够：",
-          "bullets": [
-            "识别同一航向控制对象下动态、稳态、稳定裕度三类证据分别来自哪张图。",
-            "解释超前、积分、滞后控制器改变低频收益和中频相位的主要机制。",
-            "比较基准、超前、积分、滞后四个版本在单位斜坡误差、相角裕度、超调和调节时间上的收益与代价。",
-            "判断给定改进诉求应先写成哪类任务标签，并匹配相应的机制线。"
-          ]
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "核心机理：课程目标：跨域证据与任务标签"
+        },
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "工程判据：课程目标聚焦同一对象的跨域证据读取、校正机制比较与任务标签判断。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
       },
-      "evidence_sequence": [
-        "先阅读能力目标，再进入前测题组。"
-      ],
+      "handout_drawer": {
+        "summary": "确立第三卷收官映射目标：先读任务标签，再按频段与复域证据定位控制器方案。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "学习目标",
+            "bullets": [
+              "能区分“要更稳更快”与“要更高精度”各自优先改写的频段。",
+              "能结合根轨迹、Bode 裕度、阶跃和斜坡误差解释补偿收益与副作用。"
+            ]
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读本单元课程目标",
-        "answer_reveal": "none",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed"
+          "viewed",
+          "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": []
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "课程目标聚焦同一对象的跨域证据读取、校正机制比较与任务标签判断。",
-        "delivery_mode": "in_page"
+        "allowed_scope": [
+          "课程目标：跨域证据与任务标签"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-02",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "课程目标单独成页，位于前测之前。",
-        "只呈现能力目标，不设置题目或提交。"
-      ]
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-roadmap",
+        "step-02-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "打通根轨迹、频域与时域证据链，学会从任务痛点反推控制架构"
     },
     "step-03": {
+      "id": "step-03",
       "title": "前测：任务标签与机制线判断",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "question_stack",
+        "template": "live-poll-arena",
         "regions": [
           {
-            "id": "quiz",
+            "id": "stage",
             "width": "full",
             "order": 1
           }
@@ -226,48 +325,62 @@
       },
       "modules": [
         {
-          "id": "pretest-anchor",
-          "region": "quiz",
-          "kind": "content.cardSet",
+          "id": "step-03-scenario",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
+          "title": "作答引导",
           "payload": {
-            "block_key": "prompt",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "前测要求"
+            "text": "围绕《前测：任务标签与机制线判断》完成实时课堂判断并核对解析。"
+          }
         },
         {
-          "id": "pretest-questions",
-          "region": "quiz",
+          "id": "step-03-poll",
+          "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "payload": {
-            "source": "interaction_spec.activity_cards",
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
+          "title": "前测：任务标签与机制线判断",
+          "payload": {}
         }
       ],
-      "content_blocks": {
-        "prompt": {
-          "text": "前测只检查一件事：面对“更快”“更准”“兼顾稳与快”这些说法时，先写任务标签，再判断可能的机制线。"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前测：任务标签与机制线判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
       },
-      "evidence_sequence": [],
+      "handout_drawer": {
+        "summary": "前测聚焦“最快/最准/双域代价”的任务标签判断，先立主线再做实验验证。",
+        "estimated_minutes": 4,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "前测要点",
+            "body": "先对准需求痛点贴任务标签，区分低频稳态收益与中频动态裕度各自先暴露在哪个域。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "quiz_group",
-        "student_task": "前测：任务标签与机制线判断",
-        "answer_reveal": "teacher_toggle",
+        "student_task": "完成《前测：任务标签与机制线判断》课堂实时作答。",
         "activity_cards": [
           {
             "id": "q1",
-            "title": "更快一些先写什么",
             "prompt": "如果现在的目标是“更快一些”，首轮判断最该先写什么？",
             "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
             "options": [
               {
                 "value": "A",
@@ -282,15 +395,13 @@
                 "label": "先把所有指标都列一遍，不分主次"
               }
             ],
-            "reference_answer": "选 B。先贴任务标签，再判断可能的机制线。"
+            "reference_answer": "B",
+            "submit_scope": "per_step"
           },
           {
             "id": "q2",
-            "title": "更准一些先看什么",
             "prompt": "如果目标是“更准一些”，下列哪项判断更合理？",
             "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
             "options": [
               {
                 "value": "A",
@@ -305,15 +416,13 @@
                 "label": "更准与更快完全是同一类问题"
               }
             ],
-            "reference_answer": "选 B。更准先看低频收益和误差改善路径。"
+            "reference_answer": "B",
+            "submit_scope": "per_step"
           },
           {
             "id": "q3",
-            "title": "收益和代价出现在哪",
             "prompt": "收益和代价会不会总在同一个域先暴露？",
             "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
             "options": [
               {
                 "value": "A",
@@ -328,778 +437,487 @@
                 "label": "会，所有收益都先看频域"
               }
             ],
-            "reference_answer": "选 B。收益域与代价域要分开读。"
+            "reference_answer": "B",
+            "submit_scope": "per_step"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
       },
       "telemetry_spec": {
         "summary_fields": [
-          "attemptCount",
-          "choiceDistribution"
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
         ],
-        "misconception_tags": [
-          "name_controller_first"
-        ]
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "question_distribution"
-        ]
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "前测围绕“更快”“更准”“兼顾稳与快”的起点判断，要求先选出任务标签，再判断可能的机制线。",
-        "delivery_mode": "in_page"
+        "allowed_scope": [
+          "前测：任务标签与机制线判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-03",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-03"
       },
       "acceptance_checks": [
-        "只保留前测题目和提交。",
-        "不渲染额外辅助面板。"
-      ]
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-scenario",
+        "step-03-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
     },
     "step-04": {
+      "id": "step-04",
       "title": "控制对象：本次课比较的同一艘船",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "object_task_slide",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "object",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "task",
-            "width": "full",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "plant-formula",
-          "region": "object",
-          "kind": "content.formula",
+          "id": "step-04-svg",
+          "region": "stage",
+          "kind": "content.figure",
           "must_be_visible": true,
+          "title": "纯比例基线 C0=2.25 跨域四联体检（根轨迹/相频/阶跃/斜坡误差）",
           "payload": {
-            "formulas": [
-              "P(s)=\\dfrac{0.01715}{s(s+0.1)(s+2.14375)}",
-              "C_0(s)=2.25"
-            ],
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          },
-          "title": "控制对象"
+            "diagramRef": "3-9-baseline-quad"
+          }
         },
         {
-          "id": "lesson-task",
-          "region": "task",
+          "id": "step-04-cards",
+          "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "全课共同比较对象：纯比例基线为何左右为难",
           "payload": {
-            "block_key": "task",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "本次课主要任务"
+            "summary": "采用归一化船舶航向对象 Gp(s)=0.01715/[s(s+0.1)(s+2.14375)] 与基准比例 C0=2.25。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "中频裕度偏紧",
+                "text": "ωc=0.117 rad/s 处相角裕度仅 γ=37.4°，阶跃实测 Mp=32.0%、ts=83.6 s。"
+              },
+              {
+                "id": "pt-2",
+                "title": "斜坡静差较大",
+                "text": "虽为 I 型系统使阶跃无静差，但静态速度系数 Kv=0.180 s^-1，斜坡误差长期卡在 5.56。"
+              },
+              {
+                "id": "pt-3",
+                "title": "单旋钮死胡同",
+                "text": "只调比例 K 无法把低频 Kv 和中频 γ 拆开，必然陷入“越快越晃、越稳越慢”。"
+              }
+            ]
+          }
         }
       ],
-      "content_blocks": {
-        "task": {
-          "text": "本次课只比较同一控制对象在不同校正动作下的变化。每个版本都要回到同一组问题：主导极点怎样移动，响应曲线怎样变化，幅频和相频怎样变化，稳态误差是否真的改善。",
-          "bullets": [
-            "基准版本提供共同读图锚点。",
-            "超前、积分和滞后三类动作分别暴露不同收益和代价。",
-            "最后把这些读图结果写回统一映射表。"
-          ]
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：控制对象：本次课比较的同一艘船"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：同一艘船作为共同比较对象，基准控制器保持不变，后续比较不同校正动作带来的极点、响应、频域和误差变化。"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《控制对象：本次课比较的同一艘船》的核心逻辑。"
+        ]
       },
-      "evidence_sequence": [
-        "先给出对象和基准控制器。",
-        "再明确本次课的比较任务。"
-      ],
+      "handout_drawer": {
+        "summary": "以同一艘标准船舶 Gp(s)=0.01715/[s(s+0.1)(s+2.14375)] 为对比基准，定位纯 P 方案在中频与低频的双重短板。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "基准指标",
+            "bullets": [
+              "ωc=0.1169 rad/s，γ=37.44°，GM=21.91 dB。",
+              "阶跃 Mp=31.95%，ts=83.56 s；单位斜坡稳态误差 e_ramp=5.56。"
+            ]
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "控制对象：本次课比较的同一艘船",
-        "answer_reveal": "none",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed"
+          "viewed",
+          "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": []
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "同一艘船作为共同比较对象，基准控制器保持不变，后续比较不同校正动作带来的极点、响应、频域和误差变化。",
-        "delivery_mode": "in_page"
+        "allowed_scope": [
+          "控制对象：本次课比较的同一艘船"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-04",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "本页不需要作答。",
-        "对象公式和任务文案必须可见。"
-      ]
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-svg",
+        "step-04-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "锚定全课共同比较基线：I 型三阶船舶对象与纯比例 C0=2.25 体检结果"
     },
     "step-05": {
+      "id": "step-05",
       "title": "基准版本：从四联图读出性能指标",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
       "layout": {
-        "template": "rust_metric_reading_board",
+        "template": "compute-lab-stage",
         "regions": [
           {
-            "id": "panel",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "baseline-rust-panel",
-          "region": "panel",
+          "id": "step-05-lab",
+          "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
+          "title": "基准版本：纯比例船舶航向四联体检台",
           "payload": {
-            "panel_id": "baseline",
-            "legacyKind": "rust-analysis-panel",
-            "presentation": "single",
-            "capabilityRef": "rust-analysis"
-          },
-          "title": "基准版本四联图"
+            "capabilityRef": "control-stage-lab",
+            "scene": "three_domain_ship",
+            "title": "基准版本：纯比例船舶航向四联体检台",
+            "initialParams": {
+              "gain": 3.2
+            }
+          }
         },
         {
-          "id": "baseline-conclusion-reveal",
-          "region": "reveal",
-          "kind": "content.reveal",
+          "id": "step-05-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "实验观察任务",
           "payload": {
+            "mission": "归一化实验台采用 $G_p(s)=1/[s(1.2s+1)]$ 短窗演示：滑动 $K$ 直观体验纯比例“降 $K$ 则慢、提 $K$ 则振荡超调”的两难（讲义全尺度船 $t_s\\approx 83.6\\text{ s}$ 逻辑相同）。",
             "items": [
-              "基准版本是后续所有比较的锚点，不能先拿单一指标判断好坏。",
-              "主导极点、时域超调和调节时间说明动态品质；相角裕度和带宽说明频域代价；单位斜坡误差说明稳态能力。",
-              "读图结论要写成“当前折中位置”，而不是写成最终设计优劣。"
-            ],
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          },
-          "title": "读图基本结论"
-        },
-        {
-          "id": "baseline-metric-fill",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "source": "interaction_spec.activity_cards",
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
+              {
+                "id": "g1",
+                "title": "默认激进区 (K=3.2)",
+                "text": "响应快但相角裕度跌至 28.6°、阶跃超调升至 43.6%，呈现典型单调两难。"
+              },
+              {
+                "id": "g2",
+                "title": "仅靠降 K 换稳",
+                "text": "压低 K 可换来更宽裕度，却同时拉慢响应并恶化速度误差，引出频段分治需求。"
+              }
+            ]
           }
         }
       ],
       "content_blocks": {},
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "structured_compare",
-        "student_task": "基准版本：从四联图读出性能指标",
-        "answer_reveal": "teacher_toggle",
-        "activity_cards": [
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "先在纯比例基准船上滑动 $K$，亲眼确认纯 P 无法同时兼顾快响应与小超调的痛点！",
+          "plot_state": {
+            "gain": 3.2
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《基准版本：纯比例船舶航向四联体检台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "归一化实验台采用 G_p(s)=1/[s(1.2s+1)] 短窗演示：滑动 K 直观体验纯比例“降 K 则慢、提 K 则振荡超调”的两难（讲义全尺度船 t_s\\approx 83.6\\text{ s} 逻辑相同）。",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "overshoot",
-            "title": "超调量",
-            "prompt": "读图填写基准版本闭环响应的超调量。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [],
-            "reference_answer": "约 18.7%"
-          },
-          {
-            "id": "settling_time",
-            "title": "调节时间",
-            "prompt": "读图填写基准版本闭环响应的调节时间。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [],
-            "reference_answer": "约 46 s"
-          },
-          {
-            "id": "phase_margin",
-            "title": "相角裕度",
-            "prompt": "读图填写基准版本开环频域图中的相角裕度。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [],
-            "reference_answer": "约 48°"
-          },
-          {
-            "id": "gain_margin",
-            "title": "增益裕度",
-            "prompt": "读图填写基准版本开环频域图中的增益裕度。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [],
-            "reference_answer": "约 17 dB"
-          },
-          {
-            "id": "ramp_error",
-            "title": "单位斜坡误差",
-            "prompt": "读图填写基准版本对应的单位斜坡稳态误差。",
-            "response_kind": "text.short",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": [],
-            "reference_answer": "约 25.9"
+            "id": "h-lab-scale",
+            "title": "实验台说明（归一化模型）",
+            "body": "课堂实操实验台固定采用归一化二阶船舶模型 1/[s(1.2s+1)]（短时间窗交互）；讲义四联图与对比表采用全尺度三阶船舶 0.01715/[s(s+0.1)(s+2.14375)]。二者共用同一控制机理与频段趋势。"
           }
         ]
       },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "先在纯比例基准船上滑动 $K$，亲眼确认纯 P 无法同时兼顾快响应与小超调的痛点！",
+        "activity_cards": []
+      },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "metricDraftSubmitted"
+          "viewed",
+          "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "metric_completion",
-          "metric_error_distribution"
-        ]
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
         "page_goal": "基准版本提供共同读图锚点，需要从四联图读取超调、调节时间、频域裕度和单位斜坡误差。",
-        "delivery_mode": "in_page"
+        "allowed_scope": [
+          "基准版本：从四联图读出性能指标"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-05",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-05"
       },
       "acceptance_checks": [
-        "四联图由 Rust/WASM 分析面板生成。",
-        "图下方不保留旧静态模块。",
-        "教师显示答案后展示正确性能指标。",
-        "3.2 读图结论由教师显影控制。"
-      ]
+        "step-05 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-lab",
+        "step-05-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
     },
     "step-06": {
+      "id": "step-06",
       "title": "超前校正的动态改善调节",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
       "layout": {
-        "template": "rust_tuning_workspace",
+        "template": "compute-lab-stage",
         "regions": [
           {
-            "id": "intro",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "lead-task",
-          "region": "intro",
-          "kind": "content.cardSet",
+          "id": "step-06-lab",
+          "region": "stage",
+          "kind": "compute.panel",
           "must_be_visible": true,
+          "title": "方案 1：超前校正改善动态品质实测台",
           "payload": {
-            "block_key": "task",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "参数调节目标"
-        }
-      ],
-      "content_blocks": {
-        "task": {
-          "text": "调节超前校正的增益、零点和极点。时域比较校正前后响应；幅频和相频同时显示校正前、校正后和超前装置曲线；根轨迹只显示当前校正后的根轨迹。"
-        }
-      },
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "超前校正的动态改善调节",
-        "answer_reveal": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "gain",
-          "zeroFrequency",
-          "poleFrequency",
-          "evaluation"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "design_submission",
-          "effect_evaluation"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "本页任务是调节超前校正的增益、零点和极点，观察动态响应改善与相位裕度变化，并提交当前参数判断。",
-        "delivery_mode": "in_page"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-06",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "参数区动态显示控制器传递函数。",
-        "提交后根据校正效果给出评价。"
-      ]
-    },
-    "step-07": {
-      "title": "积分校正的稳态误差调节",
-      "layout": {
-        "template": "rust_tuning_workspace",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "方案 1：超前校正改善动态品质实测台",
+            "initialParams": {
+              "gain": 3.2,
+              "tau": 0.7,
+              "alpha": 0.25
+            },
+            "controllerKind": "lead"
           }
-        ]
-      },
-      "modules": [
-        {
-          "id": "integral-task",
-          "region": "intro",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "task",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "参数调节目标"
-        }
-      ],
-      "content_blocks": {
-        "task": {
-          "text": "调节增益和积分零点。观察单位斜坡误差是否下降，同时检查频域相角代价。"
-        }
-      },
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "积分校正的稳态误差调节",
-        "answer_reveal": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "gain",
-          "integralZeroFrequency",
-          "evaluation"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "design_submission",
-          "effect_evaluation"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "本页任务是调节增益和积分零点，观察单位斜坡误差下降，同时检查频域相角代价。",
-        "delivery_mode": "in_page"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-07",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "只提供增益和积分零点控件。"
-      ]
-    },
-    "step-08": {
-      "title": "积分补偿后的中频相位整理",
-      "layout": {
-        "template": "rust_tuning_workspace",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "integral-example-task",
-          "region": "intro",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "task",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "参数调节目标"
         },
         {
-          "id": "integral-example-controller",
-          "region": "intro",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "formulas": [
-              "C_{ic}(s)=2.25\\left(1+\\dfrac{1}{40s}\\right)\\dfrac{20s+1}{2s+1}"
-            ],
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          },
-          "title": "固定积分控制器"
-        }
-      ],
-      "content_blocks": {
-        "task": {
-          "text": "强积分几乎消除单位斜坡误差，但相角裕度偏紧；现在调节中频校正零点和极点，在保留低频积分收益的同时，把相位裕度和动态品质拉回可用区。"
-        }
-      },
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "积分补偿后的中频相位整理",
-        "answer_reveal": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "zeroFrequency",
-          "poleFrequency",
-          "evaluation"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "design_submission",
-          "effect_evaluation"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "本页任务是在保留低频积分收益的前提下，调节中频校正零点和极点，把相位裕度和动态品质拉回可用区。",
-        "delivery_mode": "in_page"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-08",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "控件区只能调节中频校正零点和极点。"
-      ]
-    },
-    "step-09": {
-      "title": "滞后校正的低频收益调节",
-      "layout": {
-        "template": "rust_tuning_workspace",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "lag-task",
-          "region": "intro",
+          "id": "step-06-guide",
+          "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "实验观察任务",
           "payload": {
-            "block_key": "task",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "参数调节目标"
-        }
-      ],
-      "content_blocks": {
-        "task": {
-          "text": "在不改变型别的前提下，把低频增益提高一倍。调节增益、滞后零点和滞后极点，使单位斜坡误差约从 5.56 降到 2.78，同时观察动态速度变化和相角余量之间的关系。互动面板中的时域证据读取校正前后的单位斜坡误差，根轨迹只绘制完整控制器对应的校正后根轨迹。"
-        }
-      },
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "滞后校正的低频收益调节",
-        "answer_reveal": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "gain",
-          "zeroFrequency",
-          "poleFrequency",
-          "evaluation"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "design_submission",
-          "effect_evaluation"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "本页任务是在不改变型别的前提下提高低频增益，观察单位斜坡误差下降、响应速度变化和相角余量之间的关系。",
-        "delivery_mode": "in_page"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-09",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "采用与超前页相同的 Rust 四联互动面板样式。"
-      ]
-    },
-    "step-10": {
-      "title": "后测：填写四个版本的综合映射表",
-      "layout": {
-        "template": "mapping_workspace",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "mapping-table-builder",
-          "region": "table",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "source": "interaction_spec.activity_cards",
-            "columns": [
-              "结构变化",
-              "根轨迹第一信号",
-              "时域结果",
-              "频域解释",
-              "任务标签",
-              "主要风险"
-            ],
-            "rows": [
-              "基准版本",
-              "超前校正",
-              "积分校正",
-              "滞后校正"
-            ],
-            "legacyKind": "table-builder",
-            "presentation": "single",
-            "interactionKind": "table-builder",
-            "responseKind": "table.builder"
+            "mission": "在归一化实验台 $1/[s(1.2s+1)]$ 保持 $K=3.2$，调节超前 $\\tau, \\alpha$ 在中频定向补相，体验超调骤降与相角裕度冲破 $55^\\circ$（低频增益保持不变）！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "中频定向补相",
+                "text": "零极点在交叉区附近注入正相位，不必降低增益就能迅速收敛阶跃振荡。"
+              },
+              {
+                "id": "g2",
+                "title": "明确边界局限",
+                "text": "低频直流系数未改，对应讲义全尺度船 Cz 仍保留 e_ramp=5.56，不改系统型别。"
+              }
+            ]
           }
         }
       ],
       "content_blocks": {},
-      "evidence_sequence": [],
-      "interaction_spec": {
-        "interaction_kind": "table_builder",
-        "student_task": "后测：填写四个版本的综合映射表",
-        "answer_reveal": "teacher_toggle",
-        "activity_cards": [
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "保持同船增益 $K=3.2$，微调 $\\tau$ 与 $\\alpha$，见证超调断崖下降、相角裕度冲破 $55^\\circ$！",
+          "plot_state": {
+            "gain": 3.2,
+            "tau": 0.7,
+            "alpha": 0.25
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《方案 1：超前校正改善动态品质实测台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在归一化实验台 1/[s(1.2s+1)] 保持 K=3.2，调节超前 \\tau, \\alpha 在中频定向补相，体验超调骤降与相角裕度冲破 55^\\circ（低频增益保持不变）！",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "mapping_table",
-            "title": "综合映射表",
-            "prompt": "把四个版本的结构变化、根轨迹第一信号、时域结果、频域解释、任务标签和主要风险填写到表格中。允许留空提交。",
-            "response_kind": "table.builder",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "options": []
+            "id": "h-lab-scale",
+            "title": "实验台说明（归一化模型）",
+            "body": "课堂实操实验台固定采用归一化二阶船舶模型 1/[s(1.2s+1)]（短时间窗交互）；讲义四联图与对比表采用全尺度三阶船舶 0.01715/[s(s+0.1)(s+2.14375)]。二者共用同一控制机理与频段趋势。"
           }
         ]
       },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "保持同船增益 $K=3.2$，微调 $\\tau$ 与 $\\alpha$，见证超调断崖下降、相角裕度冲破 $55^\\circ$！",
+        "activity_cards": []
+      },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
       },
       "telemetry_spec": {
         "summary_fields": [
-          "draftSaved",
-          "submitted"
+          "viewed",
+          "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "mapping_completion"
-        ]
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把四个版本需要填写的内容改成表格填空，并作为后测提交。",
-        "delivery_mode": "in_page"
+        "page_goal": "本页任务是调节超前校正的增益、零点和极点，观察动态响应改善与相位裕度变化，并提交当前参数判断。",
+        "allowed_scope": [
+          "超前校正的动态改善调节"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-10",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-06"
       },
       "acceptance_checks": [
-        "表格支持暂存和提交。",
-        "暂存后切换页面再回来仍能继续填写。",
-        "允许空白提交。"
-      ]
+        "step-06 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-lab",
+        "step-06-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
     },
-    "step-11": {
-      "title": "总结：从读图比较走向设计任务表达",
+    "step-07": {
+      "id": "step-07",
+      "title": "积分校正的稳态误差调节",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
       "layout": {
-        "template": "summary_only",
+        "template": "compute-lab-stage",
         "regions": [
           {
-            "id": "summary",
+            "id": "stage",
             "width": "full",
             "order": 1
           }
@@ -1107,85 +925,700 @@
       },
       "modules": [
         {
-          "id": "summary-card",
-          "region": "summary",
-          "kind": "content.cardSet",
+          "id": "step-07-lab",
+          "region": "stage",
+          "kind": "compute.panel",
           "must_be_visible": true,
+          "title": "方案 2：PI/PID 积分稳态补偿与相位整理台",
           "payload": {
-            "block_key": "summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          },
-          "title": "课程总结"
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "方案 2：PI/PID 积分稳态补偿与相位整理台",
+            "initialParams": {
+              "kp": 2.6,
+              "ki": 0.45,
+              "kd": 0.8
+            },
+            "controllerKind": "pid"
+          }
         },
         {
-          "id": "course-info-graphic",
-          "region": "summary",
-          "kind": "content.figure",
+          "id": "step-07-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "实验观察任务",
           "payload": {
-            "path": "3-9-info.png",
-            "caption": "三种校正路线在同一对象上的证据分工。",
-            "legacyKind": "figure",
-            "presentation": "single"
-          },
-          "title": "课程信息图"
+            "mission": "在归一化实验台 $1/[s(1.2s+1)]$ 先只开积分 $K_i$ 观察相位损耗与超调窜升，再投入微分 $K_d$ 补回中频阻尼，亲手验证“低频消差 + 中频补相”的双频段分工！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "单加积分副作用",
+                "text": "ki=0.45, kd=0 时低频升为 II 型，但相角裕度跌至 24.2°、超调飙至 55.0%（呼应全尺度 Cis 56.7%）。"
+              },
+              {
+                "id": "g2",
+                "title": "加 D 协同救稳",
+                "text": "叠加 kd=0.8 把中频相位救回 47.3°，超调缩至 27.8%（对应讲义联合校正 Cic 路线）。"
+              }
+            ]
+          }
         }
       ],
-      "content_blocks": {
-        "summary": {
-          "text": "本课形成了一条跨域比较链：先固定同一控制对象，再读不同校正动作对根轨迹、时域、频域和稳态误差的影响，最后把需求翻译成后续设计可以继续使用的任务表达。",
-          "bullets": [
-            "基准版本提供共同锚点。",
-            "超前更偏动态改善。",
-            "积分更直接改变低频误差结构。",
-            "滞后更偏温和低频补偿。",
-            "综合映射表是进入后续设计的输入。"
-          ]
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "调节 $K_i$（提升稳态抗风纠偏）并用 $K_d$ 补回中频阻尼，体验复合控制器的威力！",
+          "plot_state": {
+            "kp": 2.6,
+            "ki": 0.45,
+            "kd": 0.8
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
         }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《方案 2：PI/PID 积分稳态补偿与相位整理台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
       },
-      "evidence_sequence": [],
+      "handout_drawer": {
+        "summary": "在归一化实验台 1/[s(1.2s+1)] 先只开积分 K_i 观察相位损耗与超调窜升，再投入微分 K_d 补回中频阻尼，亲手验证“低频消差 + 中频补相”的双频段分工！",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-lab-scale",
+            "title": "实验台说明（归一化模型）",
+            "body": "课堂实操实验台固定采用归一化二阶船舶模型 1/[s(1.2s+1)]（短时间窗交互）；讲义四联图与对比表采用全尺度三阶船舶 0.01715/[s(s+0.1)(s+2.14375)]。二者共用同一控制机理与频段趋势。"
+          }
+        ]
+      },
       "interaction_spec": {
-        "interaction_kind": "summary",
-        "student_task": "总结：从读图比较走向设计任务表达",
-        "answer_reveal": "none",
+        "interaction_kind": "parameter_slider",
+        "student_task": "调节 $K_i$（提升稳态抗风纠偏）并用 $K_d$ 补回中频阻尼，体验复合控制器的威力！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "本页任务是调节增益和积分零点，观察单位斜坡误差下降，同时检查频域相角代价。",
+        "allowed_scope": [
+          "积分校正的稳态误差调节"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-lab",
+        "step-07-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "积分补偿后的中频相位整理",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "强积分 Cis vs 联合校正 Cic 四联实测（低频消差 + 中频补相双赢）",
+          "payload": {
+            "diagramRef": "3-9-integral-corrected-quad"
+          }
+        },
+        {
+          "id": "step-08-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "积分加超前联合校正的解耦本质",
+          "payload": {
+            "summary": "保留强积分使系统升为 II 型并将斜坡误差消零，再串联中频超前网络把被吞噬的相位裕度夺回来。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "中频抢救成果",
+                "text": "γ 从强积分时的 25.1° 恢复到 55.8°，阶跃超调从 56.7% 骤降至 11.9%。"
+              },
+              {
+                "id": "pt-2",
+                "title": "斜坡平稳收敛",
+                "text": "t=200 s 时斜坡误差收敛为 0.0305 并平滑趋零，峰值振荡远小于纯强积分 Cis。"
+              },
+              {
+                "id": "pt-3",
+                "title": "慢模态拖尾边界",
+                "text": "因低频留有接近原点的闭环复模态 -0.033，ts=92.9 s 仍长于纯超前 Cz 的 27.4 s。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：积分补偿后的中频相位整理"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：本页任务是在保留低频积分收益的前提下，调节中频校正零点和极点，把相位裕度和动态品质拉回可用区。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《积分补偿后的中频相位整理》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "对比强积分 Cis 与联合校正 Cic：用低频积分与中频超前分频段协作，化解“精度—超调”互斥矛盾。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "联合校正量化结论",
+            "bullets": [
+              "Cic 相角裕度 55.77°，超调 11.88%，200 s 斜坡误差 0.0305。",
+              "仍保留接近原点的慢复模态，导致调节时间长于纯超前方案。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_submit_without_browse": true
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed"
+          "viewed",
+          "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
-        "widgets": []
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "本页汇总四类版本的证据分工，回收动态改善、稳态改善和频域余量之间的主要判断。",
-        "delivery_mode": "in_page"
+        "page_goal": "本页任务是在保留低频积分收益的前提下，调节中频校正零点和极点，把相位裕度和动态品质拉回可用区。",
+        "allowed_scope": [
+          "积分补偿后的中频相位整理"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-11",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-08"
       },
       "acceptance_checks": [
-        "总结页只回收本单元的主要证据、局限与拓展思考。"
-      ]
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-svg",
+        "step-08-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "强积分 Cis 与联合校正 Cic 正面对比：中频超前如何抢回 31° 裕度"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "滞后校正的低频收益调节",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "方案 3：滞后校正低频增益补偿台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "方案 3：滞后校正低频增益补偿台",
+            "initialParams": {
+              "gain": 3.6,
+              "tau": 2.0,
+              "beta": 4.0
+            },
+            "controllerKind": "lag"
+          }
+        },
+        {
+          "id": "step-09-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "实验台滞后结构为 $C(s)=K\\frac{\\tau s+1}{\\beta\\tau s+1}$（直流 $C(0)=K$）：先调大 $K$ 抬高静态速度系数 $K_v$、压低斜坡静差，再增大 $\\beta$ 并保持较大 $\\tau$ 压低中高频增益、守住相角裕度！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "K 定低频精度",
+                "text": "滞后支路在 s=0 处增益等于 K：提高 K（如从 2.25 提到 3.6–4.5）才能成倍压低斜坡误差。"
+              },
+              {
+                "id": "g2",
+                "title": "β 与 τ 保中频裕度",
+                "text": "把零极点远离 ωc 左侧并增大 β，使中频交叉区保持低相位损（讲义 Clag 仅损 6° 至 31.2°），兼顾高频抗噪。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "先提高 K 改善稳态精度，再增大 β 与 τ 压低中高频跨越增益、守住相角裕度！",
+          "plot_state": {
+            "gain": 3.6,
+            "tau": 2.0,
+            "beta": 4.0
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《方案 3：滞后校正低频增益补偿台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "归一化实验台 C(s)=K(τs+1)/(βτs+1) 固定 C(0)=K：先拉大 K 减小静差，再拉大 β 和 τ 把中频增益与交叉点拽回高裕度区。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-lab-scale",
+            "title": "实验台说明（归一化模型）",
+            "body": "课堂实操实验台固定采用归一化二阶船舶模型 1/[s(1.2s+1)]（短时间窗交互）；讲义四联图与对比表采用全尺度三阶船舶 0.01715/[s(s+0.1)(s+2.14375)]。二者共用同一控制机理与频段趋势。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "实验台滞后结构为 $C(s)=K\\frac{\\tau s+1}{\\beta\\tau s+1}$（直流 $C(0)=K$）：先调大 $K$ 抬高静态速度系数 $K_v$、压低斜坡静差，再增大 $\\beta$ 并保持较大 $\\tau$ 压低中高频增益、守住相角裕度！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "本页任务是在不改变型别的前提下提高低频增益，观察单位斜坡误差下降、响应速度变化和相角余量之间的关系。",
+        "allowed_scope": [
+          "滞后校正的低频收益调节"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-lab",
+        "step-09-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "后测：四类对照架构综合映射总结",
+      "boppps_stage": "P3",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "滞后校正 Clag 与全套六方案对比坐标（低频提益 +6 dB 换斜坡误差减半）",
+          "payload": {
+            "diagramRef": "3-9-lag-quad"
+          }
+        },
+        {
+          "id": "step-10-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "从指标痛点直接点中控制架构",
+          "payload": {
+            "summary": "收拢六套同台方案的定量结果，形成可复用的“需求标签 → 首选方案 → 代价核对”决策映射。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "只要更快更稳",
+                "text": "首选零点/超前 Cz：γ=67.6°、Mp=0.4%、ts=27.4 s，但保留原斜坡误差 5.56。"
+              },
+              {
+                "id": "pt-2",
+                "title": "坡差归零且低超调",
+                "text": "首选积分+超前 Cic：γ=55.8°、Mp=11.9%、e_ramp(200s)=0.0305（避免单用弱/强积分）。"
+              },
+              {
+                "id": "pt-3",
+                "title": "只需压半静差",
+                "text": "可选纯滞后 Clag：以约 6° 轻微相位代价令斜坡误差 5.56→2.79，结构最简洁。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：后测：填写四个版本的综合映射表"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：把四个版本需要填写的内容改成表格填空，并作为后测提交。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《后测：填写四个版本的综合映射表》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "对照六套船舶方案（C0/Cz/Ciw/Cis/Cic/Clag）的 ωc、PM、Mp、ts 与斜坡误差矩阵，锁定各类任务的最优架构。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "四类典型架构选型标签",
+            "bullets": [
+              "超前 Cz：专治超调大与响应慢（动态最优）。",
+              "积分+超前 Cic：同时要求斜坡归零与良好阻尼。",
+              "纯滞后 Clag：容许有限静差时低成本成倍提精。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把四个版本需要填写的内容改成表格填空，并作为后测提交。",
+        "allowed_scope": [
+          "后测：填写四个版本的综合映射表"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-svg",
+        "step-10-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "横评纯比例、超前、积分/联合与滞后四大路线的频段成本与选型表"
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "总结：从读图比较走向设计任务表达",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 3-9 全景知识总览：第三卷收官与第四卷总桥梁",
+          "payload": {
+            "diagramRef": "3-9-interactive-overview"
+          }
+        },
+        {
+          "id": "step-11-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "第三卷收官核心带走清单",
+          "payload": {
+            "nextLessonHint": "第三卷圆满收官！下一卷开启第四卷《经典控制综合与参数设计》——4-1《设计起点：性能指标、工程约束与可行域表达》！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "先贴任务标签",
+                "text": "看到指标痛点先判定落在低频精度还是中频快稳，不盲拧总增益。"
+              },
+              {
+                "id": "pt-2",
+                "title": "跨域核对收益与代价",
+                "text": "用同一套模型并排审视根轨迹极点、Bode 裕度、阶跃超调和斜坡跟踪误差。"
+              },
+              {
+                "id": "pt-3",
+                "title": "分频段协同破两难",
+                "text": "低频积分/滞后管稳态精度，中频超前零点护住相角裕度与阻尼速度。"
+              },
+              {
+                "id": "pt-4",
+                "title": "迈向第四卷综合流水线",
+                "text": "把本卷建立的频段直觉升级为面向工程约束的超前/滞后/PID 定量综合设计。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "第三卷圆满收官！下一卷开启第四卷《经典控制综合与参数设计》——4-1《设计起点：性能指标、工程约束与可行域表达》！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "汇总第三卷全部跨域对照结论，从分析读图比较迈向第四卷基于约束与可行域的控制器定量综合设计。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "第三卷收官与第四卷衔接",
+            "bullets": [
+              "六方案同台验证证明“按频段协作”优于“单一参数拉扯”。",
+              "下一卷（第四卷 4-1）将把设计目标形式化为性能指标与可行域约束，定量求出控制器参数。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "本页汇总四类版本的证据分工，回收动态改善、稳态改善和频域余量之间的主要判断。",
+        "allowed_scope": [
+          "四类方案综合对比结论",
+          "第三卷收官与第四卷衔接"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-infograph",
+        "step-11-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "收束第三卷根轨迹—频域—时域翻译与选型地图，迈向第四卷参数综合"
     }
   }
 }

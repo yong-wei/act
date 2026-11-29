@@ -685,6 +685,15 @@ export const UNIVERSAL_APP_SHELL_ROUTE_EXCEPTIONS: readonly UniversalAppShellExc
     removalCondition: 'Print rendering is exposed from a shell-covered lesson route instead of a standalone page.',
   },
   {
+    routePattern: '/interactive-learning/handouts/*',
+    category: 'embed-surface',
+    type: 'embed-only',
+    owner: 'add-interactive-html-handout-book',
+    reason: 'Fullscreen interactive e-book handout reader uses a dedicated three-pane chapter workspace, theme selector, and Konling context rail.',
+    violatedShellRules: ['global-navigation-frame', 'theme-switch-then-personal-center'],
+    removalCondition: 'The fullscreen interactive handout reader adopts a registered AppShell-compatible reader wrapper.',
+  },
+  {
     routePattern: '/textbooks/**',
     category: 'embed-surface',
     type: 'embed-only',

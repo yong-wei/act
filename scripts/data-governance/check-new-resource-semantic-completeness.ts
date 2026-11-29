@@ -2019,7 +2019,15 @@ function parseRuntimeLessonModuleRequirements(
       const end = findJsonObjectEndLine(lines, index, step.end);
       if (end !== null) {
         const objectText = lines.slice(index, end).join('\n');
-        const moduleId = parseJsonStringField(objectText, 'id');
+        let moduleId: string | null = null;
+        try {
+          const parsed = JSON.parse(objectText.replace(/,\s*$/, '')) as { id?: unknown };
+          if (typeof parsed.id === 'string' && parsed.id.length > 0) {
+            moduleId = parsed.id;
+          }
+        } catch {
+          moduleId = parseJsonStringField(objectText, 'id');
+        }
         if (moduleId) {
           requirements.push({
             start: index + 1,

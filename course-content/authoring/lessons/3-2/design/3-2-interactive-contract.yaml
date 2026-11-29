@@ -1,1774 +1,1885 @@
-contract_version: '2.1'
-lesson_id: '3-2'
-course_title: '3-2：劳斯判据——从高阶系统稳定判定到参数可行域'
-course_route_segment: 'unit-3-2-routh-stability-boundary'
-preview_mode:
-  default_entry: 'student_demo'
-  student_demo_base_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo'
-  teacher_preview_panel_note: '教师端模板弹窗只用于查看课堂骨架；默认页面预览必须打开学生演示页。'
-telemetry_strategy: 'lightweight_high_value'
-teacher_insight_strategy: 'step_level_aggregation_only'
-required_step_fields:
-  - 'layout'
-  - 'modules'
-  - 'content_blocks'
-  - 'evidence_sequence'
-  - 'interaction_spec'
-  - 'teacher_controls'
-  - 'student_access'
-  - 'telemetry_spec'
-  - 'teacher_insight_spec'
-  - 'ai_context_spec'
-  - 'preview_contract'
-  - 'acceptance_checks'
-steps:
-  step-01:
-    title: '回到地图——从纯极点语言走向稳定边界'
-    layout:
-      template: 'map_hero_slide'
-      regions:
-        - id: 'header'
-          width: 'full'
-          order: 1
-        - id: 'lead'
-          width: 'full'
-          order: 2
-        - id: 'summary'
-          width: 'full'
-          order: 3
-    modules:
-      - id: 'stage-map'
-        region: 'lead'
-        kind: 'content.stageMap'
-        payload:
-          legacyKind: 'stage-map'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'today-task'
-        region: 'summary'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'key-task-card'
-          presentation: 'single'
-          semanticRole: 'keyTask'
-        must_be_visible: true
-      - id: 'boundary-note'
-        region: 'summary'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'boundary-card'
-          presentation: 'single'
-          semanticRole: 'boundary'
-        must_be_visible: true
-    content_blocks:
-      - id: 'stage-map'
-        type: 'plain_text'
-        title: '路径定位'
-        body: '固定高亮 3-1 -> 3-2 -> 3-3 -> 4-1。'
-      - id: 'today-task'
-        type: 'bullet_list'
-        title: '本课任务'
-        items:
-          - '面对高阶闭环特征方程先判断是否稳定。'
-          - '识别临界边界对应的根结构。'
-          - '把判稳推进到参数可行域。'
-      - id: 'boundary-note'
-        type: 'bullet_list'
-        title: '本课边界'
-        items:
-          - '进入劳斯判据、特殊情况与区域约束。'
-          - '不进入根轨迹与控制器整定。'
-    evidence_sequence:
-      - '路径图'
-      - '今日任务'
-      - '课程边界'
-    interaction_spec:
-      interaction_kind: 'none'
-      student_task: '只阅读，不提交。'
-      answer_reveal: 'none'
-    teacher_controls:
-      release_activity: 'not_applicable'
-      open_browse: 'not_applicable'
-      teacher_step_reveal: 'not_applicable'
-      reveal_reference_answer: 'not_applicable'
-    student_access:
-      default_visibility: 'visible'
-      release_required: false
-      browse_required: false
-      can_view_problem_statement: true
-      can_view_derivation_steps: true
-      can_submit_without_browse: true
-    telemetry_spec:
-      summary_fields:
-        - 'viewed'
-        - 'timeOnStep'
-        - 'teacherFollowSync'
-      result_policy: 'no_submission'
-    teacher_insight_spec:
-      widgets:
-        - 'view_count'
-        - 'sync_status'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '标定本课位于模块 3 的位置。'
-      allowed_scope:
-        - '课程路径'
-        - '高阶稳定边界'
-        - '参数可行域'
-      forbidden_scope:
-        - '提前展开根轨迹'
-        - '提前进入整定'
-      canonical_facts:
-        - '3-1 建立纯极点语言。'
-        - '3-2 建立稳定边界与参数可行域语言。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-01'
-      must_match_student_page: true
-    acceptance_checks:
-      - '首屏可见路径图、任务卡和边界卡。'
-      - '本页没有作答区。'
-
-  step-02:
-    title: '先看主对象——极点迁移图提出了哪三个问题'
-    layout:
-      template: 'figure_question_board'
-      regions:
-        - id: 'media'
-          width: 'full'
-          order: 1
-        - id: 'questions'
-          width: 'full'
-          order: 2
-        - id: 'interaction'
-          width: 'full'
-          order: 3
-    modules:
-      - id: 'pole-migration-figure'
-        region: 'media'
-        kind: 'content.figure'
-        payload:
-          legacyKind: 'illustration'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'three-questions'
-        region: 'questions'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'question-list'
-          presentation: 'single'
-          semanticRole: 'question'
-        must_be_visible: true
-      - id: 'binary-choice'
-        region: 'interaction'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'binary-choice'
-          presentation: 'single'
-          interactionKind: 'binary-choice'
-          responseKind: 'choice.binary'
-        must_be_visible: true
-    content_blocks:
-      - id: 'figure'
-        type: 'media'
-        title: '主对象极点迁移图'
-        src: '../media/processed/3-2-pole-migration.png'
-      - id: 'questions'
-        type: 'bullet_list'
-        title: '三问'
-        items:
-          - '哪一段参数仍保持稳定。'
-          - '哪两个点恰好压在边界上。'
-          - '若只有特征方程，怎样不靠图继续判断。'
-      - id: 'bridge'
-        type: 'plain_text'
-        title: '结论桥接'
-        body: '图像暴露边界，但不能替代由系数直接给出的判稳规则。'
-    evidence_sequence:
-      - '极点迁移图'
-      - '三问清单'
-      - '桥接结论'
-      - '二选一判断'
-    interaction_spec:
-      interaction_kind: 'binary_choice'
-      student_task: '判断“只看图是否已经足够写出参数可行域”。'
-      correct_answer: 'B'
-      options:
-        A: '足够，图上边界点已经全部给出。'
-        B: '不够，还需要一套由特征方程系数直接判稳的方法。'
-      failure_feedback: '只提示“图像直觉不能替代代数规则”。'
-      answer_reveal: 'separate_teacher_toggle'
-    teacher_controls:
-      release_activity: 'page_load_open'
-      open_browse: 'not_applicable'
-      teacher_step_reveal: 'not_applicable'
-      reveal_reference_answer: 'separate_toggle'
-    student_access:
-      default_visibility: 'visible'
-      release_required: false
-      browse_required: false
-      can_view_problem_statement: true
-      can_view_derivation_steps: true
-      can_submit_without_browse: true
-    telemetry_spec:
-      summary_fields:
-        - 'selectedOption'
-        - 'resultState'
-        - 'teacherRevealSeen'
-      misconception_tags:
-        - 'visual_boundary_is_enough'
-    teacher_insight_spec:
-      widgets:
-        - 'option_distribution'
-        - 'misconception_rate'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '暴露“只看图就够了”的起点误判。'
-      allowed_scope:
-        - '边界点'
-        - '稳定段'
-        - '代数规则入口'
-      forbidden_scope:
-        - '直接给出最终区间'
-      canonical_facts:
-        - '图像只是入口，不能替代系数判稳。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-02'
-      must_match_student_page: true
-    acceptance_checks:
-      - '主图、三问与判断区在未作答状态下同屏。'
-      - '错误反馈不提前给出稳定区间。'
-
-  step-03:
-    title: '前测——不求根判稳、特殊情况与区域收紧'
-    layout:
-      template: 'question_stack'
-      regions:
-        - id: 'title'
-          width: 'full'
-          order: 1
-        - id: 'question-stack'
-          width: 'full'
-          order: 2
-        - id: 'submit-bar'
-          width: 'full'
-          order: 3
-    modules:
-      - id: 'post-card'
-        region: 'title'
-        kind: 'layout.support'
-        payload:
-          legacyKind: 'title-card'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'pretest-q1'
-        region: 'question-stack'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-      - id: 'pretest-q2'
-        region: 'question-stack'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-      - id: 'pretest-q3'
-        region: 'question-stack'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-    content_blocks:
-      - id: 'title'
-        type: 'plain_text'
-        title: '本页任务'
-        body: '检查三类起点判断：不求根判稳、特殊情况辨识、区域约束收紧。'
-      - id: 'misconception-note'
-        type: 'bullet_list'
-        title: '常见混淆'
-        items:
-          - '劳斯判据不是另一种求根法。'
-          - '首位为 0 不等于全零行。'
-          - '稳定区间不等于更强区域约束下的可行域。'
-    evidence_sequence:
-      - '本页任务卡'
-      - '三道前测题'
-      - '误区提示'
-      - '提交与统计'
-    interaction_spec:
-      interaction_kind: 'quiz_group'
-      student_task: '完成三道前测题。'
-      attempt_model: '允许重提一次，教师端区分首答与重提。'
-      answer_reveal: 'separate_teacher_toggle'
-    teacher_controls:
-      release_activity: 'page_load_open'
-      open_browse: 'not_applicable'
-      teacher_step_reveal: 'not_applicable'
-      reveal_reference_answer: 'separate_toggle'
-    student_access:
-      default_visibility: 'visible'
-      release_required: false
-      browse_required: false
-      can_view_problem_statement: true
-      can_view_derivation_steps: true
-      can_submit_without_browse: true
-    telemetry_spec:
-      summary_fields:
-        - 'attemptCount'
-        - 'resultState'
-        - 'errorBucket'
-      misconception_tags:
-        - 'routh_equals_root_solving'
-        - 'zero_head_equals_zero_row'
-        - 'stability_equals_stronger_region'
-    teacher_insight_spec:
-      widgets:
-        - 'question_distribution'
-        - 'top_misconceptions'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '暴露三类起点误区。'
-      allowed_scope:
-        - '错因归类'
-        - '术语纠偏'
-      forbidden_scope:
-        - '代替学生作答'
-      canonical_facts:
-        - '前测用于暴露误判，而不是提前给结论。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-03'
-      must_match_student_page: true
-    acceptance_checks:
-      - '三题在未作答状态下全部可见。'
-      - '教师端可看到错误分布。'
-
-  step-04:
-    title: '普通劳斯表——固定 k=4 时怎样从第一列读出稳定性'
-    layout:
-      template: 'worked_example_reveal'
-      regions:
-        - id: 'problem'
-          width: 'full'
-          order: 1
-        - id: 'derivation'
-          width: 'full'
-          order: 2
-        - id: 'activity'
-          width: 'full'
-          order: 3
-        - id: 'reference'
-          width: 'full'
-          order: 4
-    modules:
-      - id: 'problem-card'
-        region: 'problem'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'question-card'
-          presentation: 'single'
-          semanticRole: 'question'
-        must_be_visible: true
-      - id: 'formula-card'
-        region: 'problem'
-        kind: 'content.formula'
-        payload:
-          legacyKind: 'formula-card'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'reveal-steps'
-        region: 'derivation'
-        kind: 'content.reveal'
-        payload:
-          legacyKind: 'step-reveal-board'
-          presentation: 'board'
-        must_be_visible: true
-      - id: 'activity-card-a'
-        region: 'activity'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-      - id: 'activity-card-b'
-        region: 'activity'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'fill-text-card'
-          presentation: 'single'
-          responseKind: 'text.short'
-        must_be_visible: true
-      - id: 'reference-answer'
-        region: 'reference'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'reference-answer-card'
-          presentation: 'single'
-          semanticRole: 'referenceAnswer'
-        must_be_visible: true
-    content_blocks:
-      - id: 'problem'
-        type: 'plain_text'
-        title: '完整题面'
-        body: '取 k=4，对 D(s,k)=s^4+5s^3+9s^2+(7+k)s+(2+k) 列写普通劳斯表，并判断系统稳定性。'
-      - id: 'formula'
-        type: 'formula'
-        title: '固定对象'
-        value: 'D(s)=s^4+5s^3+9s^2+11s+6'
-      - id: 'reveal_steps'
-        type: 'bullet_list'
-        title: '显影链'
-        items:
-          - '先排出 s^4 与 s^3 两行。'
-          - '再依次算出 b_1、b_2 与 c_1。'
-          - '最后读第一列并做数值求根交叉验证。'
-      - id: 'conclusion'
-        type: 'formula_list'
-        title: '第一列与结论'
-        items:
-          - '1,\\ 5,\\ \\frac{34}{5},\\ \\frac{112}{17},\\ 6'
-          - '\\text{右半平面根数}=0'
-    evidence_sequence:
-      - '完整题面'
-      - '固定对象公式'
-      - '普通劳斯表显影链'
-      - '第一列结论'
-      - '独立作答卡'
-      - '参考答案'
-    interaction_spec:
-      interaction_kind: 'activity_cards'
-      student_task: '先跟随显影链读出第一列，再完成两张独立作答卡。'
-      activity_card_rationale: '本页需要同时检查“读出右半平面根数”和“理解劳斯判据不是显式求根”两层判断，因此拆成两张卡。'
-      step_reveal_policy:
-        mode: 'teacher_or_browse_release'
-        problem_statement: 'always_visible'
-        derivation_steps: 'teacher_step_reveal'
-        reference_answer: 'separate_teacher_toggle'
-      activity_cards:
-        - id: 'card-04-a'
-          prompt: '本例右半平面根数是多少。'
-          response_kind: 'choice.single'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-        - id: 'card-04-b'
-          prompt: '为什么本页已经能判稳，但还没有显式求出全部根。'
-          response_kind: 'text.short'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-    teacher_controls:
-      release_activity: 'separate_toggle'
-      open_browse: 'separate_toggle'
-      teacher_step_reveal: 'teacher_only'
-      reveal_reference_answer: 'separate_toggle'
-      instructor_demo_tools:
-        - 'reveal_next_step'
-        - 'show_reference_answer'
-    student_access:
-      default_visibility: 'hidden'
-      release_required: true
-      browse_required: true
-      can_view_problem_statement: true
-      can_view_derivation_steps: false
-      can_submit_without_browse: false
-    telemetry_spec:
-      summary_fields:
-        - 'cardResultStates'
-        - 'stepRevealCount'
-        - 'timeOnStep'
-      misconception_tags:
-        - 'stable_equals_all_roots_solved'
-        - 'first_column_role_missing'
-    teacher_insight_spec:
-      widgets:
-        - 'card_accuracy_distribution'
-        - 'step_reveal_usage'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '建立“第一列 -> 右半平面根数”的第一条稳定判断链。'
-      allowed_scope:
-        - '普通劳斯表'
-        - '第一列'
-        - '右半平面根数'
-      forbidden_scope:
-        - '跳过表格直接报答案'
-      canonical_facts:
-        - '题面必须始终可见。'
-        - '逐步显影只隐藏递推步骤。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-04'
-      must_match_student_page: true
-    acceptance_checks:
-      - '对象公式、显影链和作答卡保持在同一逻辑页内。'
-      - '学生不看讲稿也能知道本例在求什么、为什么看第一列。'
-
-  step-05:
-    title: '带参数劳斯表——稳定区间怎样从第一列条件链中写出'
-    layout:
-      template: 'worked_example_reveal'
-      regions:
-        - id: 'problem'
-          width: 'full'
-          order: 1
-        - id: 'derivation'
-          width: 'full'
-          order: 2
-        - id: 'activity'
-          width: 'full'
-          order: 3
-        - id: 'reference'
-          width: 'full'
-          order: 4
-    modules:
-      - id: 'problem-card'
-        region: 'problem'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'question-card'
-          presentation: 'single'
-          semanticRole: 'question'
-        must_be_visible: true
-      - id: 'parametric-formula'
-        region: 'problem'
-        kind: 'content.formula'
-        payload:
-          legacyKind: 'formula-card'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'reveal-steps'
-        region: 'derivation'
-        kind: 'content.reveal'
-        payload:
-          legacyKind: 'step-reveal-board'
-          presentation: 'board'
-        must_be_visible: true
-      - id: 'activity-card-a'
-        region: 'activity'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'fill-text-card'
-          presentation: 'single'
-          responseKind: 'text.short'
-        must_be_visible: true
-      - id: 'activity-card-b'
-        region: 'activity'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-      - id: 'reference-answer'
-        region: 'reference'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'reference-answer-card'
-          presentation: 'single'
-          semanticRole: 'referenceAnswer'
-        must_be_visible: true
-    content_blocks:
-      - id: 'problem'
-        type: 'plain_text'
-        title: '完整题面'
-        body: '保留参数 k，列写劳斯表，并写出系统保持稳定的参数区间。'
-      - id: 'formula'
-        type: 'formula'
-        title: '带参数对象'
-        value: 'D(s,k)=s^4+5s^3+9s^2+(7+k)s+(2+k)'
-      - id: 'reveal_steps'
-        type: 'bullet_list'
-        title: '显影链'
-        items:
-          - '先列出带参数劳斯表。'
-          - '再写出第一列的不等式链。'
-          - '最后合并条件得到稳定区间。'
-      - id: 'interval'
-        type: 'formula'
-        title: '稳定区间'
-        value: '-2<k<18'
-    evidence_sequence:
-      - '完整题面'
-      - '带参数对象'
-      - '劳斯表显影链'
-      - '第一列条件链'
-      - '稳定区间'
-      - '独立作答卡'
-    interaction_spec:
-      interaction_kind: 'activity_cards'
-      student_task: '根据显影链写出稳定区间，并指出最容易遗漏的条件。'
-      activity_card_rationale: '本页既要核对区间结果，也要暴露漏掉 s^0 行的典型错因，因此拆成结果卡和错因卡。'
-      step_reveal_policy:
-        mode: 'teacher_or_browse_release'
-        problem_statement: 'always_visible'
-        derivation_steps: 'teacher_step_reveal'
-        reference_answer: 'separate_teacher_toggle'
-      activity_cards:
-        - id: 'card-05-a'
-          prompt: '填写稳定区间。'
-          response_kind: 'text.short'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-        - id: 'card-05-b'
-          prompt: '哪一个条件最容易被遗漏。'
-          response_kind: 'choice.single'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-    teacher_controls:
-      release_activity: 'separate_toggle'
-      open_browse: 'separate_toggle'
-      teacher_step_reveal: 'teacher_only'
-      reveal_reference_answer: 'separate_toggle'
-      instructor_demo_tools:
-        - 'reveal_next_step'
-        - 'show_reference_answer'
-    student_access:
-      default_visibility: 'hidden'
-      release_required: true
-      browse_required: true
-      can_view_problem_statement: true
-      can_view_derivation_steps: false
-      can_submit_without_browse: false
-    telemetry_spec:
-      summary_fields:
-        - 'cardResultStates'
-        - 'stepRevealCount'
-        - 'attemptCount'
-      misconception_tags:
-        - 'missing_s0_condition'
-        - 'fraction_sign_chain_error'
-    teacher_insight_spec:
-      widgets:
-        - 'interval_accuracy_distribution'
-        - 'top_missing_conditions'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '把“第一列条件链”转成“稳定区间”这一动作做实。'
-      allowed_scope:
-        - '不等式链'
-        - '区间合并'
-      forbidden_scope:
-        - '把推导压成黑箱结果'
-      canonical_facts:
-        - 's^0 行条件不能遗漏。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-05'
-      must_match_student_page: true
-    acceptance_checks:
-      - '静态区必须先看到条件链，再看到区间结论。'
-      - '结果卡与错因卡独立提交。'
-
-  step-06:
-    title: '边界点回到复平面——k=-2、18、22 分别对应什么根结构'
-    layout:
-      template: 'figure_mapping_workspace'
-      regions:
-        - id: 'table'
-          width: 'full'
-          order: 1
-        - id: 'media'
-          width: 'full'
-          order: 2
-        - id: 'activity'
-          width: 'full'
-          order: 3
-        - id: 'reference'
-          width: 'full'
-          order: 4
-    modules:
-      - id: 'parameter-table'
-        region: 'table'
-        kind: 'content.table'
-        payload:
-          legacyKind: 'comparison-table'
-          presentation: 'single'
-          semanticRole: 'comparison'
-        must_be_visible: true
-      - id: 'pole-migration-figure'
-        region: 'media'
-        kind: 'content.figure'
-        payload:
-          legacyKind: 'illustration'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'activity-card-a'
-        region: 'activity'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'match-card'
-          presentation: 'single'
-          responseKind: 'matching.pairs'
-        must_be_visible: true
-      - id: 'activity-card-b'
-        region: 'activity'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'fill-text-card'
-          presentation: 'single'
-          responseKind: 'text.short'
-        must_be_visible: true
-      - id: 'reference-answer'
-        region: 'reference'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'reference-answer-card'
-          presentation: 'single'
-          semanticRole: 'referenceAnswer'
-        must_be_visible: true
-    content_blocks:
-      - id: 'parameter-table'
-        type: 'table'
-        title: '参数点与根结构'
-        body: '至少列出 k=12、18、22 的求根结果与稳定性，并补充 k=-2 的边界说明。'
-      - id: 'figure'
-        type: 'media'
-        title: '极点迁移图'
-        src: '../media/processed/3-2-pole-migration.png'
-      - id: 'note'
-        type: 'plain_text'
-        title: '边界说明'
-        body: 'k=-2 对应原点根，k=18 对应纯虚根，k=22 已出现右半平面共轭根。'
-    evidence_sequence:
-      - '参数点求根表'
-      - '极点迁移图'
-      - '边界说明'
-      - '独立作答卡'
-    interaction_spec:
-      interaction_kind: 'activity_cards'
-      student_task: '把参数点与根结构对应起来，并解释两个边界点为何不是同一种临界状态。'
-      activity_card_rationale: '本页既要检查映射能力，也要检查边界类型辨析，因此保留一张匹配卡和一张解释卡。'
-      step_reveal_policy:
-        mode: 'page_load_open'
-        problem_statement: 'always_visible'
-        derivation_steps: 'always_visible'
-        reference_answer: 'separate_teacher_toggle'
-      activity_cards:
-        - id: 'card-06-a'
-          prompt: '把参数点与根结构做匹配。'
-          response_kind: 'matching.pairs'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-        - id: 'card-06-b'
-          prompt: '为什么 k=-2 与 k=18 都在边界上，却不是同一种临界状态。'
-          response_kind: 'text.short'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-    teacher_controls:
-      release_activity: 'separate_toggle'
-      open_browse: 'page_load_open'
-      teacher_step_reveal: 'not_applicable'
-      reveal_reference_answer: 'separate_toggle'
-    student_access:
-      default_visibility: 'hidden'
-      release_required: true
-      browse_required: false
-      can_view_problem_statement: true
-      can_view_derivation_steps: true
-      can_submit_without_browse: true
-    telemetry_spec:
-      summary_fields:
-        - 'cardResultStates'
-        - 'timeOnStep'
-      misconception_tags:
-        - 'origin_root_equals_pure_imaginary_pair'
-        - 'boundary_only_memorized_as_number'
-    teacher_insight_spec:
-      widgets:
-        - 'match_accuracy_distribution'
-        - 'boundary_confusion_tags'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '把代数边界点重新翻译回复平面根结构。'
-      allowed_scope:
-        - '边界点'
-        - '原点根'
-        - '纯虚根'
-      forbidden_scope:
-        - '把图当成不需要代数解释的结论'
-      canonical_facts:
-        - '边界点相同，不代表根结构相同。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-06'
-      must_match_student_page: true
-    acceptance_checks:
-      - '参数表与主图必须同屏。'
-      - '学生能同时看到参数点、根结构与图上位置。'
-
-  step-07:
-    title: '首位为 0——ε 连续化为什么只服务于符号判断'
-    layout:
-      template: 'worked_example_reveal'
-      regions:
-        - id: 'problem'
-          width: 'full'
-          order: 1
-        - id: 'derivation'
-          width: 'full'
-          order: 2
-        - id: 'activity'
-          width: 'full'
-          order: 3
-        - id: 'reference'
-          width: 'full'
-          order: 4
-    modules:
-      - id: 'problem-card'
-        region: 'problem'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'question-card'
-          presentation: 'single'
-          semanticRole: 'question'
-        must_be_visible: true
-      - id: 'reveal-steps'
-        region: 'derivation'
-        kind: 'content.reveal'
-        payload:
-          legacyKind: 'step-reveal-board'
-          presentation: 'board'
-        must_be_visible: true
-      - id: 'activity-card-a'
-        region: 'activity'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-      - id: 'activity-card-b'
-        region: 'activity'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'fill-text-card'
-          presentation: 'single'
-          responseKind: 'text.short'
-        must_be_visible: true
-      - id: 'reference-answer'
-        region: 'reference'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'reference-answer-card'
-          presentation: 'single'
-          semanticRole: 'referenceAnswer'
-        must_be_visible: true
-    content_blocks:
-      - id: 'problem'
-        type: 'plain_text'
-        title: '完整题面'
-        body: '对 D_1(s)=s^4+2s^3+3s^2+6s+5 建立劳斯表，处理“首位为 0 但该行不全为 0”的情况。'
-      - id: 'reveal_steps'
-        type: 'bullet_list'
-        title: '显影链'
-        items:
-          - '先得到 b_1=0、b_2=5。'
-          - '再用 ε 替代首位零。'
-          - '最后根据第一列的符号变化判断右半平面根数。'
-      - id: 'key-line'
-        type: 'formula_list'
-        title: '关键量'
-        items:
-          - 'c_1=6-\\frac{10}{\\varepsilon}'
-          - '\\text{右半平面根数}=2'
-    evidence_sequence:
-      - '完整题面'
-      - '首位为 0 的出现'
-      - 'ε 连续化'
-      - '符号变化结论'
-      - '独立作答卡'
-    interaction_spec:
-      interaction_kind: 'activity_cards'
-      student_task: '先跟随显影链完成连续化，再判断右半平面根数并说明 ε 的角色。'
-      activity_card_rationale: '本页要同时检查结果与概念，保留一张结果卡和一张概念卡。'
-      step_reveal_policy:
-        mode: 'teacher_or_browse_release'
-        problem_statement: 'always_visible'
-        derivation_steps: 'teacher_step_reveal'
-        reference_answer: 'separate_teacher_toggle'
-      activity_cards:
-        - id: 'card-07-a'
-          prompt: '本例右半平面根数是多少。'
-          response_kind: 'choice.single'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-        - id: 'card-07-b'
-          prompt: '为什么 ε 只服务于符号连续化，而不是系统真实参数。'
-          response_kind: 'text.short'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-    teacher_controls:
-      release_activity: 'separate_toggle'
-      open_browse: 'separate_toggle'
-      teacher_step_reveal: 'teacher_only'
-      reveal_reference_answer: 'separate_toggle'
-      instructor_demo_tools:
-        - 'reveal_next_step'
-        - 'show_reference_answer'
-    student_access:
-      default_visibility: 'hidden'
-      release_required: true
-      browse_required: true
-      can_view_problem_statement: true
-      can_view_derivation_steps: false
-      can_submit_without_browse: false
-    telemetry_spec:
-      summary_fields:
-        - 'cardResultStates'
-        - 'stepRevealCount'
-      misconception_tags:
-        - 'epsilon_as_real_parameter'
-        - 'zero_head_means_boundary'
-    teacher_insight_spec:
-      widgets:
-        - 'card_accuracy_distribution'
-        - 'epsilon_misconception_rate'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '让学生分清“连续化处理”与“真实根结构”不是同一件事。'
-      allowed_scope:
-        - '首位为 0'
-        - 'ε 连续化'
-        - '第一列符号变化'
-      forbidden_scope:
-        - '把 ε 解释成待调参数'
-      canonical_facts:
-        - '判断目标始终是第一列的符号变化。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-07'
-      must_match_student_page: true
-    acceptance_checks:
-      - '题面与显影链必须先于作答卡。'
-      - '不允许把 ε 替换写成一句口头提示而没有完整步骤。'
-
-  step-08:
-    title: '全零行——辅助方程怎样把对称根结构重新写出来'
-    layout:
-      template: 'worked_example_reveal'
-      regions:
-        - id: 'problem'
-          width: 'full'
-          order: 1
-        - id: 'rule'
-          width: 'full'
-          order: 2
-        - id: 'derivation'
-          width: 'full'
-          order: 3
-        - id: 'activity'
-          width: 'full'
-          order: 4
-        - id: 'reference'
-          width: 'full'
-          order: 5
-    modules:
-      - id: 'problem-card'
-        region: 'problem'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'question-card'
-          presentation: 'single'
-          semanticRole: 'question'
-        must_be_visible: true
-      - id: 'rule-card'
-        region: 'rule'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'method-card'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'reveal-steps'
-        region: 'derivation'
-        kind: 'content.reveal'
-        payload:
-          legacyKind: 'step-reveal-board'
-          presentation: 'board'
-        must_be_visible: true
-      - id: 'activity-card-a'
-        region: 'activity'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'fill-text-card'
-          presentation: 'single'
-          responseKind: 'text.short'
-        must_be_visible: true
-      - id: 'activity-card-b'
-        region: 'activity'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-      - id: 'reference-answer'
-        region: 'reference'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'reference-answer-card'
-          presentation: 'single'
-          semanticRole: 'referenceAnswer'
-        must_be_visible: true
-    content_blocks:
-      - id: 'problem'
-        type: 'plain_text'
-        title: '完整题面'
-        body: '对 D_2(s)=s^4+2s^3+2s^2+2s+1 建立劳斯表，并处理“某一整行为零”的情况。'
-      - id: 'rule'
-        type: 'bullet_list'
-        title: '辅助方程规则'
-        items:
-          - '全零行出现后，先取上一行系数构造 A(s)。'
-          - '再对 A(s) 求导，用导数系数替换零行。'
-          - '最后由辅助方程的根判断具体根结构。'
-      - id: 'reveal_steps'
-        type: 'formula_list'
-        title: '关键链条'
-        items:
-          - 'A(s)=s^2+1'
-          - 'A''(s)=2s'
-          - 's=\\pm j'
-    evidence_sequence:
-      - '完整题面'
-      - '辅助方程规则'
-      - '本例显影链'
-      - '独立作答卡'
-      - '参考答案'
-    interaction_spec:
-      interaction_kind: 'activity_cards'
-      student_task: '先跟随显影链写出辅助方程，再判断本例对应的根结构。'
-      activity_card_rationale: '本页要区分“写公式”和“判结构”两种能力，因此拆成两张卡。'
-      step_reveal_policy:
-        mode: 'teacher_or_browse_release'
-        problem_statement: 'always_visible'
-        derivation_steps: 'teacher_step_reveal'
-        reference_answer: 'separate_teacher_toggle'
-      activity_cards:
-        - id: 'card-08-a'
-          prompt: '写出本例辅助方程。'
-          response_kind: 'text.short'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-        - id: 'card-08-b'
-          prompt: '本例对应哪一种根结构。'
-          response_kind: 'choice.single'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-    teacher_controls:
-      release_activity: 'separate_toggle'
-      open_browse: 'separate_toggle'
-      teacher_step_reveal: 'teacher_only'
-      reveal_reference_answer: 'separate_toggle'
-      instructor_demo_tools:
-        - 'reveal_next_step'
-        - 'show_reference_answer'
-    student_access:
-      default_visibility: 'hidden'
-      release_required: true
-      browse_required: true
-      can_view_problem_statement: true
-      can_view_derivation_steps: false
-      can_submit_without_browse: false
-    telemetry_spec:
-      summary_fields:
-        - 'cardResultStates'
-        - 'stepRevealCount'
-      misconception_tags:
-        - 'full_zero_row_equals_add_epsilon'
-        - 'full_zero_row_means_only_pure_imaginary'
-    teacher_insight_spec:
-      widgets:
-        - 'auxiliary_equation_accuracy'
-        - 'root_structure_confusion_tags'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '把“全零行 -> 辅助方程 -> 根结构”这条链写成独立可读的规则页。'
-      allowed_scope:
-        - '全零行'
-        - '辅助方程'
-        - '对称根结构'
-      forbidden_scope:
-        - '把全零行与首位为 0 混成同一算法'
-      canonical_facts:
-        - '先求辅助方程，再判根结构。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-08'
-      must_match_student_page: true
-    acceptance_checks:
-      - '规则卡必须与本例同页。'
-      - '作答卡不能合并成整页统一表单。'
-
-  step-09:
-    title: '劳斯现象到时域——极点结构怎样改写响应形态'
-    layout:
-      template: 'table_figure_workspace'
-      regions:
-        - id: 'table'
-          width: 'full'
-          order: 1
-        - id: 'media'
-          width: 'full'
-          order: 2
-        - id: 'activity'
-          width: 'full'
-          order: 3
-        - id: 'reference'
-          width: 'full'
-          order: 4
-    modules:
-      - id: 'structure-table'
-        region: 'table'
-        kind: 'content.table'
-        payload:
-          legacyKind: 'comparison-table'
-          presentation: 'single'
-          semanticRole: 'comparison'
-        must_be_visible: true
-      - id: 'step-response-figure'
-        region: 'media'
-        kind: 'content.figure'
-        payload:
-          legacyKind: 'illustration'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'activity-card-a'
-        region: 'activity'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'match-card'
-          presentation: 'single'
-          responseKind: 'matching.pairs'
-        must_be_visible: true
-      - id: 'activity-card-b'
-        region: 'activity'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'fill-text-card'
-          presentation: 'single'
-          responseKind: 'text.short'
-        must_be_visible: true
-      - id: 'reference-answer'
-        region: 'reference'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'reference-answer-card'
-          presentation: 'single'
-          semanticRole: 'referenceAnswer'
-        must_be_visible: true
-    content_blocks:
-      - id: 'structure-table'
-        type: 'table'
-        title: '劳斯结论与极点结构'
-        body: '列出第一列全正、第一列变号、全零行、原点根四类结论对应的极点结构。'
-      - id: 'figure'
-        type: 'media'
-        title: '典型参数值的单位阶跃响应对照'
-        src: '../media/processed/3-2-step-comparison.png'
-      - id: 'note'
-        type: 'plain_text'
-        title: '图后解释'
-        body: '极点越逼近虚轴，振荡衰减越慢；进入右半平面后，振荡包络开始放大。'
-    evidence_sequence:
-      - '劳斯现象到极点结构表'
-      - '阶跃响应图'
-      - '图后解释'
-      - '独立作答卡'
-    interaction_spec:
-      interaction_kind: 'activity_cards'
-      student_task: '把劳斯现象与时域曲线对应起来，并区分原点根与纯虚根的时域差异。'
-      activity_card_rationale: '本页需要同时检查映射能力和边界类型辨析，因此保留匹配卡与解释卡。'
-      step_reveal_policy:
-        mode: 'page_load_open'
-        problem_statement: 'always_visible'
-        derivation_steps: 'always_visible'
-        reference_answer: 'separate_teacher_toggle'
-      activity_cards:
-        - id: 'card-09-a'
-          prompt: '把劳斯现象与时域曲线做匹配。'
-          response_kind: 'matching.pairs'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-        - id: 'card-09-b'
-          prompt: '原点根与纯虚根在时域上的主要差异是什么。'
-          response_kind: 'text.short'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-    teacher_controls:
-      release_activity: 'separate_toggle'
-      open_browse: 'page_load_open'
-      teacher_step_reveal: 'not_applicable'
-      reveal_reference_answer: 'separate_toggle'
-    student_access:
-      default_visibility: 'hidden'
-      release_required: true
-      browse_required: false
-      can_view_problem_statement: true
-      can_view_derivation_steps: true
-      can_submit_without_browse: true
-    telemetry_spec:
-      summary_fields:
-        - 'cardResultStates'
-        - 'timeOnStep'
-      misconception_tags:
-        - 'origin_root_equals_pure_imaginary_time_response'
-        - 'unstable_only_seen_as_graph'
-    teacher_insight_spec:
-      widgets:
-        - 'match_accuracy_distribution'
-        - 'time_response_confusion_tags'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '把劳斯结论翻译成学生已经熟悉的时域图像。'
-      allowed_scope:
-        - '极点结构'
-        - '时域响应'
-        - '边界类型'
-      forbidden_scope:
-        - '把图像现象与极点结构脱钩'
-      canonical_facts:
-        - '图与表共同服务同一条判断链。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-09'
-      must_match_student_page: true
-    acceptance_checks:
-      - '表格必须先于时域图出现。'
-      - '学生能仅凭本页说清稳定、临界、失稳的时域差异。'
-
-  step-10:
-    title: '劳斯现象到频域——峰值抬高、理想共振与低频抬升如何区分'
-    layout:
-      template: 'figure_table_workspace'
-      regions:
-        - id: 'formula'
-          width: 'full'
-          order: 1
-        - id: 'media'
-          width: 'full'
-          order: 2
-        - id: 'table'
-          width: 'full'
-          order: 3
-        - id: 'activity'
-          width: 'full'
-          order: 4
-        - id: 'reference'
-          width: 'full'
-          order: 5
-    modules:
-      - id: 'formula-card'
-        region: 'formula'
-        kind: 'content.formula'
-        payload:
-          legacyKind: 'formula-card'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'bode-figure'
-        region: 'media'
-        kind: 'content.figure'
-        payload:
-          legacyKind: 'illustration'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'three-domain-table'
-        region: 'table'
-        kind: 'content.table'
-        payload:
-          legacyKind: 'comparison-table'
-          presentation: 'single'
-          semanticRole: 'comparison'
-        must_be_visible: true
-      - id: 'activity-card-a'
-        region: 'activity'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-      - id: 'activity-card-b'
-        region: 'activity'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'fill-text-card'
-          presentation: 'single'
-          responseKind: 'text.short'
-        must_be_visible: true
-      - id: 'reference-answer'
-        region: 'reference'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'reference-answer-card'
-          presentation: 'single'
-          semanticRole: 'referenceAnswer'
-        must_be_visible: true
-    content_blocks:
-      - id: 'formula'
-        type: 'formula_list'
-        title: '频域线索'
-        items:
-          - '\\omega=1\\ \\text{rad/s}'
-          - '接近稳定边界时峰值抬高'
-          - '原点根首先改写低频特性'
-      - id: 'figure'
-        type: 'media'
-        title: '稳定边界附近的幅频响应对照'
-        src: '../media/processed/3-2-bode-magnitude.png'
-      - id: 'table'
-        type: 'table'
-        title: '三域总表'
-        body: '列出劳斯现象、极点结构、时域表现、频域线索四列。'
-    evidence_sequence:
-      - '频域线索公式卡'
-      - 'Bode 图'
-      - '三域总表'
-      - '独立作答卡'
-    interaction_spec:
-      interaction_kind: 'activity_cards'
-      student_task: '辨识纯虚根、原点根与边界逼近在频域中的不同痕迹。'
-      activity_card_rationale: '本页同时承担现象辨识与原因解释，因此保留一张选择卡和一张解释卡。'
-      step_reveal_policy:
-        mode: 'page_load_open'
-        problem_statement: 'always_visible'
-        derivation_steps: 'always_visible'
-        reference_answer: 'separate_teacher_toggle'
-      activity_cards:
-        - id: 'card-10-a'
-          prompt: '哪一种频域现象最直接对应纯虚根。'
-          response_kind: 'choice.single'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-        - id: 'card-10-b'
-          prompt: '为什么靠近稳定边界时峰值会抬高。'
-          response_kind: 'text.short'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-    teacher_controls:
-      release_activity: 'separate_toggle'
-      open_browse: 'page_load_open'
-      teacher_step_reveal: 'not_applicable'
-      reveal_reference_answer: 'separate_toggle'
-    student_access:
-      default_visibility: 'hidden'
-      release_required: true
-      browse_required: false
-      can_view_problem_statement: true
-      can_view_derivation_steps: true
-      can_submit_without_browse: true
-    telemetry_spec:
-      summary_fields:
-        - 'cardResultStates'
-        - 'timeOnStep'
-      misconception_tags:
-        - 'origin_root_equals_resonance_peak'
-        - 'frequency_view_detached_from_poles'
-    teacher_insight_spec:
-      widgets:
-        - 'frequency_confusion_distribution'
-        - 'explanation_keyword_hits'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '把频域现象重新锚回极点结构与稳定边界。'
-      allowed_scope:
-        - '峰值抬高'
-        - '理想共振'
-        - '低频抬升'
-      forbidden_scope:
-        - '把 Bode 图当成与稳定性无关的孤立图像'
-      canonical_facts:
-        - '频域线索仍由极点位置决定。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-10'
-      must_match_student_page: true
-    acceptance_checks:
-      - '公式卡、Bode 图和总表需同页可见。'
-      - '学生能从频域现象回译到边界类型。'
-
-  step-11:
-    title: '变量平移——把 Re(s)<-0.5 转成普通劳斯判定'
-    layout:
-      template: 'worked_example_reveal'
-      regions:
-        - id: 'problem'
-          width: 'full'
-          order: 1
-        - id: 'derivation'
-          width: 'full'
-          order: 2
-        - id: 'activity'
-          width: 'full'
-          order: 3
-        - id: 'reference'
-          width: 'full'
-          order: 4
-    modules:
-      - id: 'problem-card'
-        region: 'problem'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'question-card'
-          presentation: 'single'
-          semanticRole: 'question'
-        must_be_visible: true
-      - id: 'shift-formula-card'
-        region: 'problem'
-        kind: 'content.formula'
-        payload:
-          legacyKind: 'formula-card'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'reveal-steps'
-        region: 'derivation'
-        kind: 'content.reveal'
-        payload:
-          legacyKind: 'step-reveal-board'
-          presentation: 'board'
-        must_be_visible: true
-      - id: 'activity-card-a'
-        region: 'activity'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'fill-text-card'
-          presentation: 'single'
-          responseKind: 'text.short'
-        must_be_visible: true
-      - id: 'activity-card-b'
-        region: 'activity'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-      - id: 'reference-answer'
-        region: 'reference'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'reference-answer-card'
-          presentation: 'single'
-          semanticRole: 'referenceAnswer'
-        must_be_visible: true
-    content_blocks:
-      - id: 'problem'
-        type: 'plain_text'
-        title: '完整题面'
-        body: '要求全部极点满足 Re(s)<-0.5，把区域约束转成普通劳斯判定，并写出新的可行域。'
-      - id: 'shift'
-        type: 'formula_list'
-        title: '变量平移'
-        items:
-          - 's=z-\\frac12'
-          - '\\tilde D(z,k)=D\\left(z-\\frac12,k\\right)'
-      - id: 'reveal_steps'
-        type: 'bullet_list'
-        title: '显影链'
-        items:
-          - '先写出平移后多项式。'
-          - '再列写平移后的劳斯表。'
-          - '最后比较旧区间与新区间。'
-      - id: 'intervals'
-        type: 'formula_list'
-        title: '区间对比'
-        items:
-          - '-2<k<18'
-          - '-\\frac38<k<4'
-    evidence_sequence:
-      - '完整题面'
-      - '变量平移公式'
-      - '平移后劳斯表显影链'
-      - '新旧区间对比'
-      - '独立作答卡'
-    interaction_spec:
-      interaction_kind: 'activity_cards'
-      student_task: '根据平移后的劳斯表写出新区间，并判断给定参数是否越过新边界。'
-      activity_card_rationale: '本页既要核对新区间，也要检查学生是否理解“边界收紧”的意义，因此拆成两张卡。'
-      step_reveal_policy:
-        mode: 'teacher_or_browse_release'
-        problem_statement: 'always_visible'
-        derivation_steps: 'teacher_step_reveal'
-        reference_answer: 'separate_teacher_toggle'
-      activity_cards:
-        - id: 'card-11-a'
-          prompt: '填写更强约束下的可行域。'
-          response_kind: 'text.short'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-        - id: 'card-11-b'
-          prompt: 'k=4 是否仍满足新约束。'
-          response_kind: 'choice.single'
-          submit_scope: 'per_card'
-          layout_span: 'half'
-    teacher_controls:
-      release_activity: 'separate_toggle'
-      open_browse: 'separate_toggle'
-      teacher_step_reveal: 'teacher_only'
-      reveal_reference_answer: 'separate_toggle'
-      instructor_demo_tools:
-        - 'reveal_next_step'
-        - 'show_reference_answer'
-    student_access:
-      default_visibility: 'hidden'
-      release_required: true
-      browse_required: true
-      can_view_problem_statement: true
-      can_view_derivation_steps: false
-      can_submit_without_browse: false
-    telemetry_spec:
-      summary_fields:
-        - 'cardResultStates'
-        - 'stepRevealCount'
-      misconception_tags:
-        - 'region_shift_as_new_method'
-        - 'stronger_constraint_no_shrink'
-    teacher_insight_spec:
-      widgets:
-        - 'interval_accuracy_distribution'
-        - 'boundary_point_confusion_rate'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '把“区域收紧”写成同一套劳斯方法的延伸，而不是新方法。'
-      allowed_scope:
-        - '变量平移'
-        - '平移后劳斯表'
-        - '新区间'
-      forbidden_scope:
-        - '跳过平移直接报新区间'
-      canonical_facts:
-        - '更强约束通过平移回到普通稳定判定。'
-        - '主对象存在固定极点 s=-1。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-11'
-      must_match_student_page: true
-    acceptance_checks:
-      - '旧区间与新区间必须同页对比。'
-      - '学生能读出“同一方法、不同约束”的关系。'
-
-  step-12:
-    title: '后测——判稳、特殊情况与区域约束能否连成一条链'
-    layout:
-      template: 'post_quiz_stack'
-      regions:
-        - id: 'title'
-          width: 'full'
-          order: 1
-        - id: 'question-stack'
-          width: 'full'
-          order: 2
-        - id: 'submit-bar'
-          width: 'full'
-          order: 3
-    modules:
-      - id: 'post-card'
-        region: 'title'
-        kind: 'layout.support'
-        payload:
-          legacyKind: 'title-card'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'post-q1'
-        region: 'question-stack'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-      - id: 'post-q2'
-        region: 'question-stack'
-        kind: 'activity.panel'
-        payload:
-          legacyKind: 'single-choice-card'
-          presentation: 'single'
-          interactionKind: 'single-choice'
-          responseKind: 'choice.single'
-        must_be_visible: true
-      - id: 'post-q3'
-        region: 'question-stack'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'fill-text-card'
-          presentation: 'single'
-          responseKind: 'text.short'
-        must_be_visible: true
-    content_blocks:
-      - id: 'title'
-        type: 'plain_text'
-        title: '本页任务'
-        body: '把判稳、特殊情况和区域约束三条线重新合成一条判断链。'
-      - id: 'question-focus'
-        type: 'bullet_list'
-        title: '三题焦点'
-        items:
-          - '第一列变号与右半平面根数。'
-          - '全零行为何先写辅助方程。'
-          - '为什么更强约束会让可行域缩小。'
-    evidence_sequence:
-      - '本页任务卡'
-      - '三道后测题'
-      - '答案揭示与统计'
-    interaction_spec:
-      interaction_kind: 'quiz_group'
-      student_task: '完成两道客观题和一道解释题。'
-      answer_reveal: 'separate_teacher_toggle'
-    teacher_controls:
-      release_activity: 'page_load_open'
-      open_browse: 'not_applicable'
-      teacher_step_reveal: 'not_applicable'
-      reveal_reference_answer: 'separate_toggle'
-    student_access:
-      default_visibility: 'visible'
-      release_required: false
-      browse_required: false
-      can_view_problem_statement: true
-      can_view_derivation_steps: true
-      can_submit_without_browse: true
-    telemetry_spec:
-      summary_fields:
-        - 'attemptCount'
-        - 'resultState'
-        - 'keywordCoverage'
-      misconception_tags:
-        - 'sign_change_not_counted'
-        - 'full_zero_row_without_auxiliary_equation'
-        - 'stronger_region_not_understood'
-    teacher_insight_spec:
-      widgets:
-        - 'question_distribution'
-        - 'keyword_hit_rate'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '检查整条判断链是否已经连通。'
-      allowed_scope:
-        - '结果核对'
-        - '关键词覆盖'
-      forbidden_scope:
-        - '代写解释题答案'
-      canonical_facts:
-        - '后测用于检查方法链闭合。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-12'
-      must_match_student_page: true
-    acceptance_checks:
-      - '三题必须在同一页完整可见。'
-      - '后测页与收束页保持分离。'
-
-  step-13:
-    title: '收束——从稳定判定走向参数设计入口'
-    layout:
-      template: 'summary_infographic'
-      regions:
-        - id: 'summary-table'
-          width: 'full'
-          order: 1
-        - id: 'infographic'
-          width: 'full'
-          order: 2
-        - id: 'exit-note'
-          width: 'full'
-          order: 3
-    modules:
-      - id: 'four-column-summary'
-        region: 'summary-table'
-        kind: 'content.table'
-        payload:
-          legacyKind: 'comparison-table'
-          presentation: 'single'
-          semanticRole: 'comparison'
-        must_be_visible: true
-      - id: 'course-infographic'
-        region: 'infographic'
-        kind: 'content.figure'
-        payload:
-          legacyKind: 'illustration'
-          presentation: 'single'
-        must_be_visible: true
-      - id: 'exit-note'
-        region: 'exit-note'
-        kind: 'content.cardSet'
-        payload:
-          legacyKind: 'summary-card'
-          presentation: 'single'
-          semanticRole: 'summary'
-        must_be_visible: true
-    content_blocks:
-      - id: 'summary'
-        type: 'table'
-        title: '四列表'
-        body: '依次总结普通劳斯表、特殊情况、三域回译、变量平移四个层次。'
-      - id: 'infographic'
-        type: 'media'
-        title: '单元信息图'
-        src: '../media/processed/3-2-info.png'
-      - id: 'exit-note'
-        type: 'plain_text'
-        title: '出口句'
-        body: '根轨迹与设计比较只能在劳斯判据先圈定的可行域内继续展开。'
-    evidence_sequence:
-      - '四列表'
-      - '信息图'
-      - '出口句'
-    interaction_spec:
-      interaction_kind: 'none'
-      student_task: '只阅读，不提交。'
-      answer_reveal: 'none'
-    teacher_controls:
-      release_activity: 'not_applicable'
-      open_browse: 'not_applicable'
-      teacher_step_reveal: 'not_applicable'
-      reveal_reference_answer: 'not_applicable'
-    student_access:
-      default_visibility: 'visible'
-      release_required: false
-      browse_required: false
-      can_view_problem_statement: true
-      can_view_derivation_steps: true
-      can_submit_without_browse: true
-    telemetry_spec:
-      summary_fields:
-        - 'viewed'
-        - 'timeOnStep'
-      result_policy: 'no_submission'
-    teacher_insight_spec:
-      widgets:
-        - 'view_count'
-      aggregation: 'step_level'
-    ai_context_spec:
-      page_goal: '把本课压成可复习的四层结构。'
-      allowed_scope:
-        - '普通劳斯表'
-        - '特殊情况'
-        - '三域回译'
-        - '参数设计入口'
-      forbidden_scope:
-        - '新增新的计算任务'
-      canonical_facts:
-        - '本课的出口是参数设计入口，而不是到此为止的算式练习。'
-    preview_contract:
-      route_kind: 'student_demo'
-      demo_path: '/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-13'
-      must_match_student_page: true
-    acceptance_checks:
-      - '本页无作答区。'
-      - '四列表和信息图必须共同构成最终收束。'
+{
+  "contract_version": 2,
+  "lesson_id": "3-2",
+  "course_title": "3-2：劳斯判据——从高阶系统稳定判定到参数可行域",
+  "course_route_segment": "unit-3-2-routh-stability-boundary",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo"
+  },
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
+  "telemetry_strategy": "lightweight_high_value",
+  "teacher_insight_strategy": "step_level_aggregation_only",
+  "required_step_fields": [
+    "layout",
+    "stage_layout",
+    "modules",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "id": "step-01",
+      "title": "回到地图——从纯极点语言走向稳定边界",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "四阶主对象从安全区 (k=4) 到临界 (k=18) 的响应分化",
+          "payload": {
+            "diagramRef": "3-2-step-comparison"
+          }
+        },
+        {
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "核心追问",
+          "payload": {
+            "headline": "不必解五次及以上高次求根公式：一张劳斯系数表直接数出右半平面极点个数并圈出安全参数区间。",
+            "subtext": "围绕四阶特征方程族 D(s,k)=s⁴+5s³+9s²+(7+k)s+(2+k)=0，串联普通表判稳、特例破解与水平平移快速设计。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "免求根定生死线",
+                "text": "把「极点是否全部在开左半平面」翻译成「劳斯表第一列严格全正」纯算术检验，第一列变号数即 RHP 根个数。"
+              },
+              {
+                "id": "pt-2",
+                "title": "参数域与衰减边界",
+                "text": "把可调增益 k 直接放进表格求出稳定域 -2 < k < 18，再通过平移 s = z - σ₀ 锁定保证全部极点实部小于 -σ₀ 的子区间。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "对照三档参数响应",
+          "cue": "先浏览左侧闭环阶跃对比图，直观看清 k=4、k=10 与 k=18 跨入虚轴后的形态骤变。"
+        },
+        {
+          "id": "b2",
+          "label": "提出免求根核心问",
+          "cue": "明确 3-2 在第三卷承上启下作用：3-1 确立全部左半平面的底线，本课解决高阶含参多项式免求根划界。"
+        },
+        {
+          "id": "b3",
+          "label": "梳理全课三条主线",
+          "cue": "按「普通劳斯表与边界根 → 首位零/全零行特例 → 跨域与 s=z-σ₀ 平移设计」逐幕展开。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 回到地图——从纯极点语言走向稳定边界 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击左上或右上角“导入视频”播放 3 分钟情景短片。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "标定 3-2 在第三卷极点语言中的位置：用劳斯系数表不求根判定高阶稳定并划定参数可行域。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "回到地图——从纯极点语言走向稳定边界",
+            "body": "标定 3-2 在第三卷极点语言中的位置：用劳斯系数表不求根判定高阶稳定并划定参数可行域。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先把 3-2 放回第三卷 主线，明确本课处理高阶特征方程的稳定边界。",
+        "allowed_scope": [
+          "回到地图——从纯极点语言走向稳定边界"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-01"
+      },
+      "acceptance_checks": [
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "3-2-intro-video.mp4",
+        "caption": "掌握无需手解高阶方程的劳斯稳定判据：普通劳斯表、带参数稳定区间、首位为零与全零…"
+      }
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "先看主对象：极点迁移三问",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-02-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "先暴露“只看图就够了”的误判，再把问题收回到系数规则。"
+          }
+        },
+        {
+          "id": "step-02-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "先看主对象——极点迁移图提出了哪三个问题",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《先看主对象——极点迁移图提出了哪三个问题》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先暴露“只看图就够了”的误判，再把问题收回到系数规则。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "先看主对象——极点迁移图提出了哪三个问题",
+            "body": "先暴露“只看图就够了”的误判，再把问题收回到系数规则。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成情境引入判断：理清劳斯判据相比暴力数值试错的核心优势与前提边界。",
+        "activity_cards": [
+          {
+            "id": "step-02:response",
+            "prompt": "面对四阶含参闭环特征方程 D(s,k)=s⁴+5s³+9s²+(7+k)s+(2+k)=0，劳斯判据主要替我们解决哪三个互连问题？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "免求根判定是否全在开 LHP、直接解出稳定参数可行域 (-2<k<18)、并用变量平移把最小衰减率写成新参数区间"
+              },
+              {
+                "value": "B",
+                "label": "直接算出每个时刻的峰值时间和百分比超调精确值，完全替代时域仿真"
+              },
+              {
+                "value": "C",
+                "label": "仅通过检查常数项 2+k>0 就充要保证系统任意增益下渐近稳定"
+              },
+              {
+                "value": "D",
+                "label": "专门求解含延迟 e^{-τs} 与非线性摩擦系统的解析根"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先暴露“只看图就够了”的误判，再把问题收回到系数规则。",
+        "allowed_scope": [
+          "先看主对象——极点迁移图提出了哪三个问题"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-scenario",
+        "step-02-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "围绕带参数船舶对象，提出判稳、临界点与区域约束三问"
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "课前诊断：不求根判稳与特殊情况",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-03-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "完成课前诊断判断，预先暴露「误把系数全正当充要条件」与「混淆全零行结论」的典型误区。"
+          }
+        },
+        {
+          "id": "step-03-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前测——不求根判稳、特殊情况与区域收紧",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前测——不求根判稳、特殊情况与区域收紧》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "通过课前诊断单选区分「系数全正必要条件」与「劳斯第一列全正充要条件」。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "前测——不求根判稳、特殊情况与区域收紧",
+            "body": "通过课前诊断单选区分「系数全正必要条件」与「劳斯第一列全正充要条件」。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成课前诊断单选：检查多项式系数全正是否足以保证系统渐近稳定。",
+        "activity_cards": [
+          {
+            "id": "step-03:response",
+            "prompt": "对于首项系数为正的三阶及以上实系数特征方程 D(s)=0，「所有幂次项且系数全部严格大于零（不缺项且同号）」这一条件与系统渐近稳定是什么关系？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "只是必要条件，不是充分条件（例如 k=22 时 D(s,22) 系数全正却出现 2 个右半平面根）"
+              },
+              {
+                "value": "B",
+                "label": "既是必要条件又是充分条件，三阶和四阶多项式只要系数全正就必稳定"
+              },
+              {
+                "value": "C",
+                "label": "既非必要也非充分，稳定多项式经常缺失一次项或出现负常数项"
+              },
+              {
+                "value": "D",
+                "label": "只对一阶系统是必要条件，对四阶系统反而无约束力"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "通过课前诊断单选暴露「系数全正当充要」与「全零行误判」起点误区。",
+        "allowed_scope": [
+          "前测——不求根判稳、特殊情况与区域收紧"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-scenario",
+        "step-03-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "检测对劳斯表基本规则、特殊行处理与左移边界的预判"
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "普通劳斯表：固定 $k=4$ 判稳",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "D(s,k) 随增益 k 迁徙轨迹：k=4 安全稳定 vs k=18/22 越界",
+          "payload": {
+            "diagramRef": "3-2-pole-migration"
+          }
+        },
+        {
+          "id": "step-04-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "普通劳斯表——固定 k=4 时怎样从第一列读出稳定性",
+          "payload": {
+            "summary": "在 k=4 时用普通劳斯表（奇偶分列、交叉比上首元）算出第一列 (1, 5, 34/5, 112/17, 6) 严格全正，不求根锁定渐近稳定。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "普通劳斯表排阵铁律",
+                "text": "偶次项 (1, 9, 6) 占 s⁴ 行、奇次项 (5, 11, 0) 占 s³ 行；s²=(5×9-11)/5=34/5，s¹=112/17，s⁰=6，第一列零次变号。"
+              },
+              {
+                "id": "pt-2",
+                "title": "复核左图 k=4 极点快照",
+                "text": "左侧极点地图确认 k=4 的四根为 (-0.5±j1.323, -1, -3) 全部守在左半平面，完全印证劳斯第一列零变号的判断。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "掌握奇偶排阵与递推",
+          "cue": "将 s⁴+5s³+9s²+11s+6 按偶奇拆行交叉运算，算得第一列 (1, 5, 34/5, 112/17, 6) 严格全正。"
+        },
+        {
+          "id": "b2",
+          "label": "对照左图闭环极点",
+          "cue": "无需解四次方方程即可定稳；对照左图根轨迹绿点 (-0.5±j1.323, -3) 互校成立。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《普通劳斯表——固定 k=4 时怎样从第一列读出稳定性》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "建立固定 k=4 时普通劳斯表的排阵规则与第一列全正充要条件，并与极点轨迹交叉验证。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "普通劳斯表——固定 k=4 时怎样从第一列读出稳定性",
+            "body": "建立固定 k=4 时普通劳斯表的排阵规则与第一列全正充要条件，并与极点轨迹交叉验证。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "题面常显、步骤显影、双卡独立提交，建立“判稳不等于求根”的第一条规则。",
+        "allowed_scope": [
+          "普通劳斯表——固定 k=4 时怎样从第一列读出稳定性"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-svg",
+        "step-04-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "通过第一列符号变化次数直接读出右半平面极点个数"
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "带参数劳斯表：第一列定稳定区间",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "四阶主对象含参劳斯表：第一列不等式链直接解出 -2 < k < 18",
+          "payload": {
+            "insight": "把参数 k 直接放进 D(s,k)=s⁴+5s³+9s²+(7+k)s+(2+k) 劳斯阵，第一列五项严格全正一举锁定 -2 < k < 18，且分别在原点 (k=-2) 与虚轴 ±j√5 (k=18) 越界！",
+            "formulaLines": [
+              {
+                "id": "r1",
+                "label": "① 排好前两行（含参 s⁴、s³ 与首元 s²）",
+                "note": "s⁴:(1, 9, 2+k)，s³:(5, 7+k, 0)，推得 s² 首元 (38−k)/5",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "b_1 = \\frac{5\\times 9 - (7+k)}{5} = \\frac{38 - k}{5} > 0 \\implies k < 38",
+                    "colorRole": "known"
+                  }
+                ]
+              },
+              {
+                "id": "r2",
+                "label": "② 算出 s¹ 与 s⁰ 行完整第一列",
+                "note": "切记同时写出最末行 s⁰ 首元 2+k > 0，缺一不可",
+                "tokens": [
+                  {
+                    "id": "t2",
+                    "latex": "c_1 = \\frac{(k+12)(18-k)}{38-k} > 0,\\qquad d_1 = 2+k > 0",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "r3",
+                "label": "③ 三道不等式取交集得可行域与临界根",
+                "note": "k=-2 时 s⁰ 跌零出原点根 s=0；k=18 时 s¹ 全零行由 4s²+20=0 给出 ±j√5！",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "-2 < k < 18\\quad\\bigl(k=-2\\Rightarrow s=0;\\; k=18\\Rightarrow s=\\pm j\\sqrt{5}\\bigr)",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "排含参前两行与 s²",
+          "formulaLineIds": [
+            "r1"
+          ],
+          "formulaActiveLineId": "r1",
+          "cue": "由偶奇分列求得 s² 行首元 (38−k)/5，先约束 k < 38。"
+        },
+        {
+          "id": "b2",
+          "label": "锁住 s¹ 与 s⁰ 不等式",
+          "formulaLineIds": [
+            "r1",
+            "r2"
+          ],
+          "formulaActiveLineId": "r2",
+          "cue": "第一列写出 c₁=(k+12)(18−k)/(38−k) 与 s⁰ 项 2+k，严防漏看常数项下界。"
+        },
+        {
+          "id": "b3",
+          "label": "求交集定边界根",
+          "formulaLineIds": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "formulaActiveLineId": "r3",
+          "cue": "取交集得完整稳定可行域 -2 < k < 18：下界过 s=0，上界出虚轴 ±j√5！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "分拍展示《带参数劳斯表：从第一列不等式链直接解出稳定区间》核心推导，强调每一项符号的物理意义。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把第一列条件链推进到稳定区间，并显式防止漏掉 s^0 行条件。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "带参数劳斯表——稳定区间怎样从第一列条件链中写出",
+            "body": "把第一列条件链推进到稳定区间，并显式防止漏掉 s^0 行条件。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随分步公式动态组装理解核心数学机理。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把第一列条件链推进到稳定区间，并显式防止漏掉 s^0 行条件。",
+        "allowed_scope": [
+          "带参数劳斯表——稳定区间怎样从第一列条件链中写出"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "联立第一列各项大于零的不等式链，反解参数稳定区间"
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "边界点回复平面：$k=-2,18,22$",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "四阶主对象 D(s,k) 边界与越界实时实验台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "routh_stability_lab",
+            "title": "四阶主对象 D(s,k) 边界与越界实时实验台",
+            "plantNumerator": [
+              1,
+              1
+            ],
+            "plantDenominator": [
+              1,
+              5,
+              9,
+              7,
+              2
+            ],
+            "gainRange": [
+              1,
+              22,
+              1
+            ],
+            "timeHorizonSec": 16,
+            "initialParams": {
+              "gain": 4.0
+            }
+          }
+        },
+        {
+          "id": "step-06-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "围绕 D(s,k)=s⁴+5s³+9s²+(7+k)s+(2+k) 拖动正增益 K∈[1, 22]：在 k=4 安全收敛后，逐步跨越上界 k=18 (±j√5 临界) 与 k=22 (2 个右半平面发散根)！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "k=18：s¹ 全零行出 ±j√5",
+                "text": "把 K 滑到 18，辅助方程 4s²+20=0 恰给出一对虚轴共轭根 ±j2.236，阶跃呈现持续等幅振荡。"
+              },
+              {
+                "id": "g2",
+                "title": "k=22：2 次变号 ⇒ 2 根越界",
+                "text": "把 K 拉到 22，第一列 (1, 5, 16/5, -17/2, 24) 变号 2 次，左图恰有 +0.089±j2.395 两根落入右半平面！（负界 k=-2 过原点 s=0）"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "安全内部 (k=4) 基准",
+          "plotState": {
+            "gain": 4.0
+          },
+          "cue": "确认 k=4 时 D(s,4) 四根全在 LHP（-0.5±j1.32, -1, -3），徽标显示渐近稳定。"
+        },
+        {
+          "id": "b2",
+          "label": "滑过 k=18 与 k=22 边界",
+          "cue": "将增益滑至 18（临界 ±j√5）并跨越至 22，核对第一列两次变号对应右半平面两个共轭发散根！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《四阶主对象 D(s,k) 边界与越界实时实验台》增益滑块（K ∈ [1, 22]），对比 k=4 安全收敛、k=18 临界 ±j√5 振荡与 k=22 两次变号发散。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把参数点、根结构和极点迁移图放回同一页，避免只记边界数字。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "边界点回到复平面——k=-2、18、22 分别对应什么根结构",
+            "body": "把参数点、根结构和极点迁移图放回同一页，避免只记边界数字。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "在四阶主对象 D(s,k) 实验台上滑过 k=4、k=10、k=18 与 k=22，对照劳斯可行域上界 18 的根越界过程。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把参数点、根结构和极点迁移图放回同一页，避免只记边界数字。",
+        "allowed_scope": [
+          "边界点回到复平面——k=-2、18、22 分别对应什么根结构"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-lab",
+        "step-06-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "剖析三个参数边界点分别对应怎样的特征根分布结构"
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "特殊情况（一）：首位为 0 与 $\\varepsilon$ 法",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "劳斯表两类特例分叉：首位为 0 (ε 法) vs 全零行 (辅助方程)",
+          "payload": {
+            "diagramRef": "3-2-special-cases-flow"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "首位为 0——ε 连续化为什么只服务于符号判断",
+          "payload": {
+            "summary": "某行仅有首位元素为 0 且该行不全零时，用无穷小正数 ε→0⁺ 延拓符号链以读出变号数，切勿把 ε 当成真增益参数。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "D1(s)=s⁴+2s³+3s²+6s+5 示例",
+                "text": "s² 行为 (0, 5, 0) 非全零：令 0→ε 得 s¹ 首元 6-10/ε；取 ε→0⁺ 时符号链 (+, +, +ε, -∞, +) 连续两次变号 ⇒ 2 个 RHP 根！"
+              },
+              {
+                "id": "pt-2",
+                "title": "ε 法的严谨使用边界",
+                "text": "ε 仅在同号正负号延拓中作为极小正数符号占位，既不改变原方程特征根，也不代表物理上加微扰控制器。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "辨识非全零首位零",
+          "cue": "点击图上「特例一」情景卡片，跟踪 s² 行 (0, 5, 0) 用 ε 占位并推算 s¹ 首元极限符号。"
+        },
+        {
+          "id": "b2",
+          "label": "统计符号跳变总次数",
+          "cue": "沿第一列数清 (+, +, +ε, -∞, +) 的两次变号，确定存在两个右半平面不稳定根。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《首位为 0——ε 连续化为什么只服务于符号判断》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "理解首位为 0（非全零行）时为何可用 ε→0⁺ 延拓第一列符号链并数出右半平面根个数。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "首位为 0——ε 连续化为什么只服务于符号判断",
+            "body": "理解首位为 0（非全零行）时为何可用 ε→0⁺ 延拓第一列符号链并数出右半平面根个数。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "固定题面先行，再逐步显影 epsilon 连续化的判断链，不把 epsilon 当真实参数。",
+        "allowed_scope": [
+          "首位为 0——ε 连续化为什么只服务于符号判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "理解引入正无穷小 $\\varepsilon$ 仅服务于第一列符号判定"
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "特殊情况（二）：全零行与辅助方程",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "全零行对称根与辅助方程 A(s)→A'(s) 替换决策流",
+          "payload": {
+            "diagramRef": "3-2-special-cases-flow"
+          }
+        },
+        {
+          "id": "step-08-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "全零行——辅助方程怎样把对称根结构重新写出来",
+          "payload": {
+            "summary": "整行全零意味着特征方程含关于原点对称的因子，必须从全零行上方写辅助方程 A(s)，并用 dA/ds 替换全零行再验虚轴根与重根！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "A(s) 求导替代与对称根揭示",
+                "text": "如 D2(s)=(s+1)²(s²+1) 在 s¹ 全零：取上一行 A(s)=s²+1 得 A'(s)=2s 替换后首列全正（无 RHP 根），但 A(s)=0 直接交待虚轴临界根 ±j。"
+              },
+              {
+                "id": "pt-2",
+                "title": "谨防再次全零（虚轴重根陷阱）",
+                "text": "若替换后降阶阵列自身再次出现全零行（如习题 2 的 (s²+1)²=0），即便第一列零变号也会因虚轴二重根 ±j 发散失稳！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "定位全零行对称结构",
+          "cue": "整行全零不是算错了，而是存在 ±jω、±σ 等对称极点对；务必从上一行提取辅助多项式 A(s)。"
+        },
+        {
+          "id": "b2",
+          "label": "区分临界与重根发散",
+          "cue": "求导替换无变号时须验 A(s)=0：单重虚轴根属临界稳定，虚轴二重及以上根直接发散失稳。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《全零行——辅助方程怎样把对称根结构重新写出来》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "掌握全零行通过辅助方程 A(s) 求导替换的规则，并查清虚轴对称根或重根陷阱。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "特殊情况（二）：全零行与辅助方程",
+            "body": "掌握全零行通过辅助方程 A(s) 求导替换的规则，并查清虚轴对称根或重根陷阱。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "显式区分全零行与首位为 0，保留规则卡、推导链和双作答卡。",
+        "allowed_scope": [
+          "全零行——辅助方程怎样把对称根结构重新写出来"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-svg",
+        "step-08-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "借助辅助方程定位关于原点对称的共轭虚根或实根结构"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "劳斯现象到时域：极点改写响应",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "劳斯边界 k=18 临界振荡与 k=22 发散波形实时对照",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "routh_stability_lab",
+            "title": "劳斯边界 k=18 临界振荡与 k=22 发散波形实时对照",
+            "plantNumerator": [
+              1,
+              1
+            ],
+            "plantDenominator": [
+              1,
+              5,
+              9,
+              7,
+              2
+            ],
+            "gainRange": [
+              1,
+              22,
+              1
+            ],
+            "timeHorizonSec": 16,
+            "initialParams": {
+              "gain": 18.0
+            }
+          }
+        },
+        {
+          "id": "step-09-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "对比主对象 D(s,k) 在 K=18（s¹ 全零行临界 ±j√5 等幅）、K=22（第一列 2 次变号指数发散）与退回 K=4/10 的时域阶跃演化！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "K=18：辅助方程临界振荡",
+                "text": "4s²+20=0 ⇒ ω=√5≈2.236 rad/s 等幅持续摇晃（左图共轭对正落在虚轴线上），无稳定终值。"
+              },
+              {
+                "id": "g2",
+                "title": "K=22 越界 vs K=10 收敛",
+                "text": "右滑至 K=22 极点入 RHP 立即指数发散；退回 K=10 则呈大超调慢收敛（Mp≈59.4%, 终值 0.833）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观测 K=18 临界等幅波形",
+          "plotState": {
+            "gain": 18.0
+          },
+          "cue": "在 K=18 确认 s¹ 全零行对应的 ±j√5 纯虚根使阶跃响应呈不衰减等幅正弦振荡。"
+        },
+        {
+          "id": "b2",
+          "label": "滑向 22 与退回 4 对比",
+          "cue": "对比右移至 K=22（两次变号发散）与左退至 K=4（温和收敛），把代数符号变化还原为物理波形。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《劳斯全零行（虚轴临界）到右半发散的时域对照》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "将四阶主对象 D(s,k) 在 k=18 临界、k=22 发散与 k=4/10 收敛的劳斯符号变化直接映射到时域阶跃波形。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "劳斯现象到时域：极点改写响应",
+            "body": "将四阶主对象 D(s,k) 在 k=18 临界、k=22 发散与 k=4/10 收敛的劳斯符号变化直接映射到时域阶跃波形。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "在四阶主对象 D(s,k) 实验台上对比 K=18（s¹ 全零行临界 ±j√5 等幅）、K=22（两次变号指数发散）与 K=4/10 的时域阶跃演化！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先表后图，再用双卡把极点结构翻译到时域响应。",
+        "allowed_scope": [
+          "劳斯现象到时域——极点结构怎样改写响应形态"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-lab",
+        "step-09-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "将劳斯表第一列变化与时域收敛、等幅振荡或发散相连"
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "劳斯现象到频域：谐振与峰值分化",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "k = 4, 10, 18 逼近虚轴时闭环对数幅频谐振峰抬高对比",
+          "payload": {
+            "diagramRef": "3-2-bode-magnitude"
+          }
+        },
+        {
+          "id": "step-10-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "劳斯现象到频域——峰值抬高、理想共振与低频抬升如何区分",
+          "payload": {
+            "summary": "极点逼近虚轴在频域表现为谐振峰急剧抬高（辅助佐证），但不可越界用频域反替劳斯代数判稳。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "k=4 → k=10 → k=18 频域指纹",
+                "text": "k=4 平滑滚降；k=10 共轭对退至 -0.228±j1.826，在 ω≈1.8 rad/s 抬出约 +9.6 dB 尖峰；k=18 在 ω=√5 呈无阻尼共振刺。"
+              },
+              {
+                "id": "pt-2",
+                "title": "严谨适用边界",
+                "text": "一旦越过 k>18（如 k=22）出现右半平面极点，jω 切片不再对应物理稳态频率响应，应回到劳斯表与根轨迹分析。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "看清极点近虚轴的频域峰值",
+          "cue": "对照 k=4、10、18 的闭环幅频曲线：共轭极点离虚轴越近，ωd 附近谐振峰值抬得越陡。"
+        },
+        {
+          "id": "b2",
+          "label": "守住频域辅助佐证边界",
+          "cue": "明确频域谐振峰仅作渐近稳定/临界边界辅助印证；一旦存在右半平面极点，回归劳斯代数表与根轨迹。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《劳斯现象到频域——峰值抬高、理想共振与低频抬升如何区分》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "观察 k=4, 10, 18 逼近虚轴时闭环幅频谐振峰的抬高对照，厘清频域辅助证据边界。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "劳斯现象到频域——峰值抬高、理想共振与辅助边界",
+            "body": "观察 k=4, 10, 18 逼近虚轴时闭环幅频谐振峰的抬高对照，厘清频域辅助证据边界。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把频域观察固定在本课的辅助证据地位，不升级成新的主判据。",
+        "allowed_scope": [
+          "劳斯现象到频域——峰值抬高、理想共振与低频抬升如何区分"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-svg",
+        "step-10-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "对照峰值抬高、理想共振与低频抬升在频域中的指纹差异"
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "变量平移：$\\text{Re}(s)<-0.5$ 判稳",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "变量平移 s = z - 0.5 与不动极点物理上限工作流",
+          "payload": {
+            "diagramRef": "3-2-parameter-range-flow"
+          }
+        },
+        {
+          "id": "step-11-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "变量平移法：将 Re(s) < −0.5 转化为普通劳斯判定",
+          "payload": {
+            "summary": "令 s = z − 0.5 将目标垂线 Re(s) = −0.5 搬成新虚轴 Re(z) = 0，再用普通第一列全正将稳定域收紧为 −3/8 < k < 4。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "平移多项式与首列不等式",
+                "text": "代入展开 D̃(z,k)=D(z−0.5,k)=z⁴+3z³+3z²+(k+5/4)z+(k/2+3/16)，首列 (31−4k)/12、4(4−k)(k+2)/(31−4k)、k/2+3/16 均大于零 ⇒ −3/8 < k < 4。"
+              },
+              {
+                "id": "pt-2",
+                "title": "警惕固定极点上限 (Re < −1 无解)",
+                "text": "因 D(s,k) 含固定根 s=−1（即使看简化三阶 T(s)，平移 s=z−1 后首列为 (1, 1, −k, k) 也无法同正），任何单调增益 k 都不能让全部极点越过 Re(s) = −1！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "平移展开得 −3/8 < k < 4",
+          "cue": "代入 s=z−0.5 得 D̃(z,k)，跑通普通劳斯首列将原稳定域 (−2, 18) 收紧为快速设计域 (−3/8, 4)。"
+        },
+        {
+          "id": "b2",
+          "label": "核查 Re(s) < −1 上限",
+          "cue": "点击左图「Re < −1.0」场景：看清 (s+1) 不动极点及 (1, 1, −k, k) 揭示的物理可行极限。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧工作流与右侧平移式 D̃(z,k)，讲清为何 s=z−0.5（而非 z+0.5）能把 (−2, 18) 收紧为 (−3/8, 4)，以及 Re<−1 为什么不可达。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "通过变量水平平移 s = z - 0.5 将衰减率约束 Re(s) < -0.5 转化为 z 平面普通劳斯判定，收缩可行域为 -3/8 < k < 4，并核查 s=-1 不动极点上限。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "变量平移——把 Re(s) < -0.5 转成普通劳斯判定",
+            "body": "通过变量水平平移 s = z - 0.5 将衰减率约束 Re(s) < -0.5 转化为 z 平面普通劳斯判定，收缩可行域为 -3/8 < k < 4，并核查 s=-1 不动极点上限。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随分步公式动态组装理解核心数学机理。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "题面、平移链、区间对比和几何解释保持同页，不能压成一个区间输入框。",
+        "allowed_scope": [
+          "变量平移——把 Re(s)<-0.5 转成普通劳斯判定"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-svg",
+        "step-11-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "通过坐标左移把相对稳定裕度约束转化为普通劳斯判定"
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "当堂后测：判稳、特例与区域约束",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "后测单独成页，检查学生是否真的把判稳、特殊情况与区域约束连成一条边界语言链。"
+          }
+        },
+        {
+          "id": "step-12-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测——判稳、特殊情况与区域约束能否连成一条链",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测——判稳、特殊情况与区域约束能否连成一条链》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "后测单独成页，检查学生是否真的把判稳、特殊情况与区域约束连成一条边界语言链。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "后测——判稳、特殊情况与区域约束能否连成一条链",
+            "body": "后测单独成页，检查学生是否真的把判稳、特殊情况与区域约束连成一条边界语言链。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成当堂后测：综合考察平移变量代换符号与不可靠增益越过不动极点的工程边界。",
+        "activity_cards": [
+          {
+            "id": "step-12:response",
+            "prompt": "围绕主对象 D(s,k)=(s+1)[s³+4s²+5s+(2+k)] 与衰减率设计要求，下列哪项结论完全正确？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "用 s=z-0.5 约束 Re(s)<-0.5 得可行域 -3/8<k<4；但若苛求 Re(s)<-1.0 则无论怎么调 k 都无法满足（存在固定根 -1 且简化三阶亦无交集）"
+              },
+              {
+                "value": "B",
+                "label": "用 s=z+0.5 代入后第一列全正，才能使全部闭环极点位于 Re(s)<-0.5 左侧"
+              },
+              {
+                "value": "C",
+                "label": "只要把增益 k 调到大于 100，D(s,k) 全部四个极点就一定能越过 Re(s)=-1.0 线"
+              },
+              {
+                "value": "D",
+                "label": "遇到劳斯表 s¹ 行全零且辅助方程替换后第一列全正，就无需检查 A(s)=0 是否含虚轴根"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "后测单独成页，检查学生是否真的把判稳、特殊情况与区域约束连成一条边界语言链。",
+        "allowed_scope": [
+          "后测——判稳、特殊情况与区域约束能否连成一条链"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-scenario",
+        "step-12-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "检验劳斯判据全流程是否已与复平面及工程约束成链"
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "收束——从稳定判定走向参数设计入口",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 3-2 全景交互知识总览",
+          "payload": {
+            "diagramRef": "3-2-interactive-overview"
+          }
+        },
+        {
+          "id": "step-13-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 3-3｜根轨迹机制与九大完整法则：不再满足于划区间，亲手画出增益 k 连续变化时极点迁徙的完整高速路网！",
+            "items": [
+              {
+                "id": "tk-1",
+                "title": "普通表与变号计数",
+                "text": "首项为正、排除虚轴根与正确延拓后：第一列严格全正 ⇔ 全部左半；变号次数等于 RHP 根数。"
+              },
+              {
+                "id": "tk-2",
+                "title": "含参上下界解出可行域",
+                "text": "由 s⁰ 行与前几行第一列不等式交集圈定 -2<k<18（分别于原点 s=0 与 ±j√5 越界）。"
+              },
+              {
+                "id": "tk-3",
+                "title": "非全零用 ε、全零用导数",
+                "text": "首位单零用 ε→0⁺ 判符号；全零行用辅助方程 A'(s) 替换并复查 A(s)=0 有无虚轴根或重根。"
+              },
+              {
+                "id": "tk-4",
+                "title": "跨域镜像互印",
+                "text": "极点逼近虚轴时，时域超调陡增、衰减拉长且闭环幅频于 ωd 附近抬出尖锐谐振峰。"
+              },
+              {
+                "id": "tk-5",
+                "title": "水平平移与不动极点警觉",
+                "text": "令 s=z-σ₀ 将稳定区左移至 Re(s)<-σ₀，但须识别不动极点与根之和造成的物理不可达域。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 3-3｜根轨迹机制与九大完整法则：不再满足于划区间，亲手画出增益 k 连续变化时极点迁徙的完整高速路网！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用五条结论收束 3-2 劳斯判据与平移参数可行域，并引出 3-3 根轨迹完整法则。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "收束——从稳定判定走向参数设计入口",
+            "body": "用五条结论收束 3-2 劳斯判据与平移参数可行域，并引出 3-3 根轨迹完整法则。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "只做收束与去向，不再把后测和总结混在同一页。",
+        "allowed_scope": [
+          "收束——从稳定判定走向参数设计入口"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-infograph",
+        "step-13-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    }
+  }
+}

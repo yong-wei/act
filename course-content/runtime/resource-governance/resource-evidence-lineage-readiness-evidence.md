@@ -1,32 +1,32 @@
 # Resource Evidence-Lineage Readiness Evidence
 
 Artifact version: resource-evidence-lineage-readiness.v1
-Source audit rows: 7050
-Path-relevant rows: 5137
-Evidence-producing rows: 5112
+Source audit rows: 6489
+Path-relevant rows: 4576
+Evidence-producing rows: 4551
 Evidence-lineage blockers: 0
-Reviewed limitations: 1512
-Ready rows: 3625
+Reviewed limitations: 957
+Ready rows: 3619
 
 ## Finding Counts
 
-- missing-evidence-contract: 1512
-- missing-evidence-instrumentation: 1512
+- missing-evidence-contract: 957
+- missing-evidence-instrumentation: 957
 
 ## Contract Field Gaps
 
-- attemptKey: 1512
-- clientEventIdPolicy: 1512
-- confidencePolicy: 1512
-- eventType: 1512
-- learningFactMaterializationPolicy: 1512
-- learningFactPolicy: 1512
-- sourceLogId: 1512
-- timestamps: 1512
+- attemptKey: 957
+- clientEventIdPolicy: 957
+- confidencePolicy: 957
+- eventType: 957
+- learningFactMaterializationPolicy: 957
+- learningFactPolicy: 957
+- sourceLogId: 957
+- timestamps: 957
 
 ## Follow-up Buckets
 
-- complete-evidence-lineage-bindings: 1512
+- complete-evidence-lineage-bindings: 957
 - none: 22
 
 ## Yang Fan Fixture Precondition
@@ -34,7 +34,7 @@ Ready rows: 3625
 Blocked: false
 Blocker count: 0
 Scoped blocker count: 0
-Global limitation count: 1512
+Global limitation count: 957
 Scope policy: yangfan-fixture-readiness-scope.v1
 Reason: Canonical learner fixture generation has scoped resource readiness; unrelated global resource backlog remains a limited-coverage diagnostic.
 

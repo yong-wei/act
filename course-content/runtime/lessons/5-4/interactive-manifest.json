@@ -1,5 +1,5 @@
 {
-  "contract_version": "2.2",
+  "contract_version": 2,
   "lesson_id": "5-4",
   "course_title": "5-4：从模型驱动到数据驱动",
   "course_route_segment": "unit-5-4-data-driven-mpc-transition",
@@ -8,19 +8,20 @@
     "student_demo_base_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo"
   },
   "media_policy": {
-    "runtime_only": true,
-    "runtime_media_base": "/course-runtime/lessons/5-4/media"
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
   },
-  "telemetry_strategy": "step_level_learning_evidence",
+  "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
-    "evidence_sequence",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
-    "student_access",
     "telemetry_spec",
     "teacher_insight_spec",
     "ai_context_spec",
@@ -29,2807 +30,105 @@
   ],
   "steps": {
     "step-01": {
+      "id": "step-01",
       "title": "模型预测偏离真实对象的导入场景",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "intro_comic_problem_board",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "problem",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "entry-problem",
-          "title": "迁移问题入口",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "cover-comic",
-          "title": "导入漫画",
-          "region": "media",
+          "id": "step-01-hero-svg",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "模型依赖松动与 MPC 演进路线图",
           "payload": {
-            "src": "/course-runtime/lessons/5-4/media/5-4-cover-comic.png",
-            "caption_key": "cover_caption",
-            "legacyKind": "image-panel",
-            "presentation": "single"
+            "diagramRef": "5-4-mpc-roadmap"
           }
         },
         {
-          "id": "entry-summary",
-          "title": "证据责任收束",
-          "region": "summary",
-          "kind": "content.cardSet",
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
+          "title": "核心追问",
           "payload": {
-            "block_key": "summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        }
-      ],
-      "content_blocks": {
-        "problem": {
-          "type": "plain_text",
-          "body": "一艘自主船在近岸航道中航行，名义模型仍能解释船体运动，但载荷、海况、横流和规划参考不断变化。控制系统应继续完全相信原模型、直接交给数据驱动，还是先判断模型和数据各自承担什么责任。"
-        },
-        "cover_caption": "传统模型设计台上的预测轨迹与真实对象逐渐分离，MPC 位于模型驱动和数据驱动之间，数据样本、算力消耗、泛化风险和验证工序依次出现。",
-        "summary": {
-          "type": "plain_text",
-          "body": "本课讨论的不是模型和数据二选一，而是在同一闭环中重新分配模型、数据、优化和安全保护的证据责任。"
-        }
-      },
-      "evidence_sequence": [
-        "迁移问题句",
-        "封面漫画",
-        "证据责任收束"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "阅读导入场景，不提交。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "从模型预测偏离真实对象的场景进入方法迁移判断。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-01",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "导入页不设置作答题；漫画必须提出模型、数据和工程责任问题。"
-      ]
-    },
-    "step-02": {
-      "title": "本次课程目标",
-      "layout": {
-        "template": "goal_statement_board",
-        "regions": [
-          {
-            "id": "goals",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "goal-list",
-          "title": "完成本次课程后，学习者能够",
-          "region": "goals",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "goals",
-            "legacyKind": "objective-list",
-            "presentation": "single",
-            "semanticRole": "objective"
-          }
-        }
-      ],
-      "content_blocks": {
-        "goals": {
-          "type": "bullet_list",
-          "items": [
-            "解释模型驱动控制依赖对象关系、参数可信度和约束表达的原因。",
-            "比较传统固定控制、名义模型 MPC 与数据驱动模型 MPC 在预测、优化和约束处理上的差异。",
-            "判断数据驱动方法进入闭环前必须满足的数据、算力、验证和泛化条件。",
-            "评估复杂自主航行任务中哪些关系应继续由模型承担，哪些关系可以由数据补足。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "布鲁姆能力目标单列表"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "阅读本次课程目标。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "呈现 5-4 的四项能力目标。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-02",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "目标页只出现本次课程目标。"
-      ]
-    },
-    "step-03": {
-      "title": "前置基础快测",
-      "layout": {
-        "template": "quiz_group_board",
-        "regions": [
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "pretest-quiz",
-          "title": "预备知识题组",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "first-order-parameter",
-              "closed-loop-error",
-              "rudder-limit"
-            ],
-            "legacyKind": "quiz-group",
-            "presentation": "single",
-            "interactionKind": "quiz"
+            "headline": "本课讨论的不是模型和数据二选一，而是在同一闭环中重新分配模型、数据、优化和安全保护的证据责任。",
+            "subtext": "一艘自主船在近岸航道航行，载荷、海况、横流与参考持续变化：控制系统应固守名义模型、直接全盘换用数据控制，还是在约束护栏下引入局部更新？",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心机理",
+                "text": "当航向增益 K 与时间常数 T 随海况漂移时，分清模型结构保底、MPC 预测求解与在线数据更新的各自责任。"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程判据",
+                "text": "本课讨论的不是模型和数据二选一，而是在同一闭环中重新分配模型、数据、优化和安全保护的证据责任。"
+              }
+            ]
           }
         }
       ],
       "content_blocks": {},
-      "evidence_sequence": [
-        "三道客观题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成三道预备知识题。",
-        "activity_cards": [
-          {
-            "id": "first-order-parameter",
-            "title": "一阶对象参数影响",
-            "prompt": "一阶对象 $G(s)=K/(Ts+1)$ 中，若 $K$ 变小且 $T$ 变大，在相同阶跃输入下，输出响应最可能表现为：",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              "稳态变化幅度变小且响应变慢",
-              "稳态变化幅度变大且响应变快",
-              "输出不受参数变化影响"
-            ],
-            "reference_answer": "稳态变化幅度变小且响应变慢"
-          },
-          {
-            "id": "closed-loop-error",
-            "title": "闭环误差含义",
-            "prompt": "闭环跟踪问题中，$e(t)=r(t)-y(t)$ 的含义是：",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              "参考输入与实际输出之间的误差",
-              "执行器允许的最大输入",
-              "对象模型的时间常数"
-            ],
-            "reference_answer": "参考输入与实际输出之间的误差"
-          },
-          {
-            "id": "rudder-limit",
-            "title": "执行限幅含义",
-            "prompt": "舵角限制 $|\\delta|\\le 12^\\circ$ 的直接含义是：",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              "控制指令超过边界时实际舵角仍被限制",
-              "船舶一定没有稳态误差",
-              "模型参数不会漂移"
-            ],
-            "reference_answer": "控制指令超过边界时实际舵角仍被限制"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "quizSubmitted",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "parameter_effect_error",
-          "closed_loop_error_error",
-          "limit_meaning_error"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "quiz_completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "考察知识点：一阶对象 $G(s)=K/(Ts+1)$ 的参数影响、闭环误差 $e(t)=r(t)-y(t)$、执行限幅 $|\\delta|\\le 12^\\circ$。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-03",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "前测全部为客观题，不提前考察本课后续方法迁移判断。"
-      ]
-    },
-    "step-04": {
-      "title": "模型驱动控制的可解释关系",
-      "layout": {
-        "template": "formula_concept_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
+      "beats": [
         {
-          "id": "model-formula",
-          "title": "离散对象关系",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "formula_block",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "先浏览左侧动态图解，建立对《5-4：从模型驱动到数据驱动》的直观物理印象。"
         },
         {
-          "id": "model-activity",
-          "title": "模型关系判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "model-advantage",
-              "model-evidence"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：本课讨论的不是模型和数据二选一，而是在同一闭环中重新分配模型、数据、优化和安全保护的证据责任。"
+        },
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
         }
       ],
-      "content_blocks": {
-        "formula_block": {
-          "type": "formula_group",
-          "formulas": [
-            "x_{k+1}=f(x_k,u_k,p_k)",
-            "y_k=h(x_k,u_k)"
-          ],
-          "symbols": [
-            {
-              "symbol": "x_k",
-              "meaning": "状态"
-            },
-            {
-              "symbol": "u_k",
-              "meaning": "控制输入"
-            },
-            {
-              "symbol": "y_k",
-              "meaning": "输出"
-            },
-            {
-              "symbol": "p_k",
-              "meaning": "参数或外部条件"
-            },
-            {
-              "symbol": "f(\\cdot)",
-              "meaning": "状态更新关系"
-            },
-            {
-              "symbol": "h(\\cdot)",
-              "meaning": "输出关系"
-            }
-          ],
-          "explanation": "若 $f(\\cdot)$ 和 $h(\\cdot)$ 的结构可信，就能追踪输入、状态、输出和参数变化之间的关系。"
-        }
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 模型预测偏离真实对象的导入场景 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击顶部控制栏“导入视频”播放 3 分钟情景短片。"
+        ]
       },
-      "evidence_sequence": [
-        "离散模型公式",
-        "符号说明",
-        "两张判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断模型驱动控制的证据来源。",
-        "activity_cards": [
+      "handout_drawer": {
+        "summary": "一艘自主船在近岸航道中航行，名义模型仍能解释船体运动，但载荷、海况、横流和规划参考不断变化。控制系统应继续完全相信原模型、直接交给数据驱动，还是先判断模型和数据各自承担什么责任。",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "model-advantage",
-            "title": "模型驱动优势来源",
-            "prompt": "模型驱动控制的优势主要来自什么？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "可追溯的对象关系",
-              "页面图像数量",
-              "样本越多越安全"
-            ],
-            "reference_answer": "可追溯的对象关系"
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "一艘自主船在近岸航道中航行，名义模型仍能解释船体运动，但载荷、海况、横流和规划参考不断变化。控制系统应继续完全相信原模型、直接交给数据驱动，还是先判断模型和数据各自承担什么责任。"
           },
           {
-            "id": "model-evidence",
-            "title": "模型结构可信后的证据",
-            "prompt": "模型结构可信时，哪些判断更容易建立证据？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "稳定性",
-              "性能",
-              "约束影响",
-              "不需要验证"
-            ],
-            "reference_answer": [
-              "稳定性",
-              "性能",
-              "约束影响"
-            ]
+            "id": "h-summary",
+            "title": "要点阐释",
+            "body": "本课讨论的不是模型和数据二选一，而是在同一闭环中重新分配模型、数据、优化和安全保护的证据责任。"
           }
         ]
       },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "model_explainability_ignored"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "choice_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "模型驱动控制先把对象动态关系写清楚，再根据这个关系分析稳定性、性能和约束。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-04",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "公式、符号说明和模型驱动优势必须同页出现。"
-      ]
-    },
-    "step-05": {
-      "title": "单一模型在复杂链路中的压力",
-      "layout": {
-        "template": "pressure_table_board",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "pressure-table",
-          "title": "单一模型压力表",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "pressure_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "pressure-match",
-          "title": "压力来源匹配",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "pressure-match"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "pressure_table": {
-          "type": "native_table",
-          "columns": [
-            "压力来源",
-            "表现",
-            "设计风险"
-          ],
-          "rows": [
-            [
-              "参数难以固定",
-              "同一控制律在不同载荷、速度或海况下表现差异明显",
-              "设计点附近有效，迁移到其他工况后性能下降"
-            ],
-            [
-              "约束不断进入闭环",
-              "舵角、舵速、推进器功率或安全距离约束反复生效",
-              "无约束设计给出的控制动作不可执行"
-            ],
-            [
-              "链路输入质量变化",
-              "感知误差、估计延迟和规划调整改变控制参考",
-              "控制器修正的对象不再等同于设计时的对象"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "三类压力表",
-        "完整现象匹配题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "drag_match",
-        "student_task": "把三个完整现象匹配到三类模型压力。",
-        "activity_cards": [
-          {
-            "id": "pressure-match",
-            "title": "复杂链路压力来源匹配",
-            "prompt": "将左侧完整现象匹配到右侧压力类别。",
-            "response_kind": "matching.pairs",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "match_items": [
-              {
-                "value": "load-change",
-                "label": "同一套控制律在空载试验中响应合适，但船舶满载后航向变化明显变慢，原设计点附近得到的参数不再代表当前工况。"
-              },
-              {
-                "value": "rudder-boundary",
-                "label": "控制器计算出的修正舵角多次超过舵角或舵速上限，实际执行器只能按边界输出，控制动作无法按无约束计算结果落地。"
-              },
-              {
-                "value": "chain-input",
-                "label": "上游感知误差、估计延迟或规划模块突然改写参考航向，使控制器接收到的参考和反馈不再等同于设计时的单一对象输入。"
-              }
-            ],
-            "match_options": [
-              {
-                "value": "parameter-drift",
-                "label": "参数难以固定：载荷、速度、海况或对象有效参数变化，使同一模型只在局部工况内可信。"
-              },
-              {
-                "value": "active-constraints",
-                "label": "约束不断进入闭环：舵角、舵速、推进器功率或安全距离限制反复生效，使无约束设计给出的动作不可执行。"
-              },
-              {
-                "value": "chain-input-quality",
-                "label": "链路输入质量变化：感知、估计和规划环节改变控制参考或反馈质量，使控制器面对的对象不再等同于设计对象。"
-              }
-            ],
-            "reference_matches": [
-              {
-                "item": "load-change",
-                "option": "parameter-drift"
-              },
-              {
-                "item": "rudder-boundary",
-                "option": "active-constraints"
-              },
-              {
-                "item": "chain-input",
-                "option": "chain-input-quality"
-              }
-            ],
-            "options": [
-              {
-                "value": "parameter-drift",
-                "label": "参数难以固定：载荷、速度、海况或对象有效参数变化，使同一模型只在局部工况内可信。"
-              },
-              {
-                "value": "active-constraints",
-                "label": "约束不断进入闭环：舵角、舵速、推进器功率或安全距离限制反复生效，使无约束设计给出的动作不可执行。"
-              },
-              {
-                "value": "chain-input-quality",
-                "label": "链路输入质量变化：感知、估计和规划环节改变控制参考或反馈质量，使控制器面对的对象不再等同于设计对象。"
-              }
-            ],
-            "reference_answer": "现象 1 -> 参数难以固定；现象 2 -> 约束不断进入闭环；现象 3 -> 链路输入质量变化。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "pressure_source_mismatch"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "match_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "模型压力来自模型独自承担的任务过重，而不是模型失去价值。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-05",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "匹配题必须使用完整现象和完整类别表述。"
-      ]
-    },
-    "step-06": {
-      "title": "名义航向模型预测偏差读图",
-      "layout": {
-        "template": "prediction_error_figure_board",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "panel",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "prediction-problem",
-          "title": "航向模型题面",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "prediction-panel",
-          "title": "预测偏差读图面板",
-          "region": "panel",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "panel_id": "rust_prediction_error_panel",
-            "fallback_image": "/course-runtime/lessons/5-4/media/5-4-model-mismatch-prediction.png",
-            "block_key": "figure_reading",
-            "legacyKind": "interactive-figure-panel",
-            "presentation": "single",
-            "capabilityRef": "interactive-figure"
-          }
-        },
-        {
-          "id": "prediction-submit",
-          "title": "观察记录提交",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "prediction-observation"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "problem": {
-          "type": "plain_text",
-          "body": "名义模型 $K_m=0.18$，$T_m=8.0\\ \\mathrm{s}$，真实对象 $K_a=0.125$，$T_a=11.5\\ \\mathrm{s}$。同一舵角序列输入后，名义模型预测更快转向，真实对象转向较慢。"
-        },
-        "figure_reading": {
-          "type": "plain_text",
-          "body": "先看红色名义预测和黑色真实对象的后段分离，再读最大预测误差约 $14.04^\\circ$；最后看蓝色数据修正曲线把最大误差降至约 $5.48^\\circ$。数据修正改善了当前预测，但还不能证明后段工况一定可信。"
-        }
-      },
-      "evidence_sequence": [
-        "完整题面",
-        "三曲线读图",
-        "误差读数",
-        "观察提交"
-      ],
-      "interactive_figure_spec": {
-        "kind": "rust_prediction_error_panel",
-        "baseline_media": "/course-runtime/lessons/5-4/media/5-4-model-mismatch-prediction.png",
-        "feasible_region_policy": "not_applicable",
-        "parameter_controls": [
-          {
-            "id": "series_visibility",
-            "label": "曲线显隐",
-            "options": [
-              "名义预测",
-              "真实对象",
-              "数据修正预测"
-            ]
-          },
-          {
-            "id": "error_marker",
-            "label": "误差标注",
-            "options": [
-              "最大误差",
-              "早段误差",
-              "后段误差"
-            ]
-          },
-          {
-            "id": "time_window",
-            "label": "观察区间",
-            "options": [
-              "早段",
-              "后段",
-              "全段"
-            ]
-          }
-        ],
-        "parameter_submit_spec": {
-          "submit_fields": [
-            "time_window",
-            "max_error_reading",
-            "observation_text"
-          ]
-        }
-      },
-      "interaction_spec": {
-        "interaction_kind": "interactive_figure_submit",
-        "student_task": "提交曲线观察区间、最大误差读数和一句判断。",
-        "activity_cards": [
-          {
-            "id": "prediction-observation",
-            "title": "预测偏差观察记录",
-            "prompt": "记录一个观察区间、一个最大误差读数，并说明预测误差下降说明什么、还不能说明什么。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "reference_answer": "预测误差下降说明当前数据修正能改善预测；还不能证明后段工况覆盖充分或闭环安全已经成立。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "figureSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "prediction_improvement_overclaim"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "observation_keywords",
-          "submission_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "用三曲线读图区分预测改善和闭环安全证据。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-06",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "题面和三曲线含义常显；互动图形不加入可行域；不另设普通问答题。"
-      ]
-    },
-    "step-07": {
-      "title": "MPC 的滚动预测与约束优化结构",
-      "layout": {
-        "template": "mpc_formula_structure_board",
-        "regions": [
-          {
-            "id": "media",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "mpc-image",
-          "title": "MPC 滚动优化原理框图",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/5-4/media/5-4-mpc-principle-block.png",
-            "caption_key": "caption",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "mpc-formula",
-          "title": "目标函数与约束",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "formula_block",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "mpc-activity",
-          "title": "MPC 结构判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "first-action",
-              "mpc-elements"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "caption": "MPC 在每个采样时刻预测未来一段时间，求解带约束优化问题，只执行当前第一步控制动作。",
-        "formula_block": {
-          "type": "formula_group",
-          "formulas": [
-            "\\min_{u_0,\\ldots,u_{N-1}} \\sum_{i=0}^{N-1}\\left(\\left\\|y_{k+i}-r_{k+i}\\right\\|_Q^2+\\left\\|u_{k+i}\\right\\|_R^2\\right)",
-            "x_{k+i+1}=f(x_{k+i},u_{k+i}),\\quad y_{k+i}=h(x_{k+i}),\\quad u_{\\min}\\le u_{k+i}\\le u_{\\max}"
-          ],
-          "symbols": [
-            {
-              "symbol": "N",
-              "meaning": "预测时域"
-            },
-            {
-              "symbol": "r_{k+i}",
-              "meaning": "参考轨迹"
-            },
-            {
-              "symbol": "Q",
-              "meaning": "跟踪误差权重"
-            },
-            {
-              "symbol": "R",
-              "meaning": "控制代价权重"
-            },
-            {
-              "symbol": "u_{k+i}",
-              "meaning": "预测时域内第 $i$ 步控制输入"
-            },
-            {
-              "symbol": "u_{\\min}",
-              "meaning": "控制输入下界"
-            },
-            {
-              "symbol": "u_{\\max}",
-              "meaning": "控制输入上界"
-            }
-          ],
-          "explanation": "预测一段、执行一步、再预测，是 MPC 在约束下处理动态变化的关键。"
-        }
-      },
-      "evidence_sequence": [
-        "MPC 框图",
-        "目标函数",
-        "约束式",
-        "符号说明",
-        "两张判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断 MPC 的滚动执行和三要素。",
-        "activity_cards": [
-          {
-            "id": "first-action",
-            "title": "滚动执行动作",
-            "prompt": "MPC 每次求得一串候选控制量后实际执行哪一部分？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "只执行当前第一步控制动作",
-              "一次性执行完整预测序列",
-              "不执行控制动作"
-            ],
-            "reference_answer": "只执行当前第一步控制动作"
-          },
-          {
-            "id": "mpc-elements",
-            "title": "MPC 三要素",
-            "prompt": "MPC 的三个核心要素是什么？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "模型预测",
-              "优化权衡",
-              "显式约束",
-              "取消模型"
-            ],
-            "reference_answer": [
-              "模型预测",
-              "优化权衡",
-              "显式约束"
-            ]
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "mpc_as_solver_only"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "choice_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "解释 MPC 的模型预测、优化和约束结构。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-07",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "MPC 框图、目标函数、约束式和执行第一步说明必须同页出现。"
-      ]
-    },
-    "step-08": {
-      "title": "MPC 对模型质量和在线计算的依赖",
-      "layout": {
-        "template": "mpc_boundary_case_board",
-        "regions": [
-          {
-            "id": "case",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "mpc-boundary-case",
-          "title": "舵角约束辨析题面",
-          "region": "case",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "case_text",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "mpc-boundary-choice",
-          "title": "MPC 双重依赖判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "mpc-dependency"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "case_text": {
-          "type": "plain_text",
-          "body": "未来 $20\\ \\mathrm{s}$ 内航向角增加 $18^\\circ$，舵角限制 $|\\delta|\\le 12^\\circ$。名义模型响应偏快，真实对象响应较慢。MPC 改善了是否考虑预测窗口和约束的问题，但没有自动解决预测对象是否仍可信的问题。"
-        }
-      },
-      "evidence_sequence": [
-        "辨析题面",
-        "模型偏差说明",
-        "在线计算说明",
-        "单选题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "判断 MPC 的双重依赖。",
-        "activity_cards": [
-          {
-            "id": "mpc-dependency",
-            "title": "MPC 双重依赖",
-            "prompt": "上述例子中，MPC 的双重依赖是什么？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "options": [
-              "模型预测质量与在线带约束求解",
-              "图片质量与页面刷新速度",
-              "只要有数据就不需要约束"
-            ],
-            "reference_answer": "模型预测质量与在线带约束求解"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "mpc_solves_model_mismatch"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "choice_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "区分 MPC 的收益和模型/计算依赖。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-08",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "题面必须常显；不能把 MPC 写成自动解决模型失配。"
-      ]
-    },
-    "step-09": {
-      "title": "数据驱动控制的信息来源变化",
-      "layout": {
-        "template": "model_data_compare_board",
-        "regions": [
-          {
-            "id": "concept",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "data-driven-definition",
-          "title": "数据驱动定义",
-          "region": "concept",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "definition",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "model-data-table",
-          "title": "模型驱动与数据驱动责任差异",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "compare_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "data-driven-activity",
-          "title": "信息来源判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "source-change",
-              "coverage-risk"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "definition": {
-          "type": "plain_text",
-          "body": "数据驱动控制把实验数据、运行数据、仿真轨迹或在线反馈作为重要设计依据，用样本规律补足难以完整解析建模的对象关系。数据驱动的驱动不等于凭数据自动生成正确控制器。"
-        },
-        "compare_table": {
-          "type": "native_table",
-          "columns": [
-            "比较维度",
-            "模型驱动",
-            "数据驱动"
-          ],
-          "rows": [
-            [
-              "主要依据",
-              "物理关系、结构方程、传递函数、状态空间模型",
-              "实验数据、运行数据、仿真数据、在线反馈"
-            ],
-            [
-              "解释路径",
-              "从对象机理推导性能和稳定性",
-              "从样本规律推断可用动作或预测关系"
-            ],
-            [
-              "优势",
-              "可解释性较高，边界明确",
-              "能吸收复杂对象和复杂环境中的经验规律"
-            ],
-            [
-              "代价",
-              "建模成本高，模型失配会削弱可靠性",
-              "数据质量、覆盖范围、泛化和验证成本更高"
-            ],
-            [
-              "风险",
-              "过度相信简化模型",
-              "过度相信样本规律"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "定义句",
-        "责任差异表",
-        "风险提示句",
-        "两张判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断数据驱动改变了什么，以及覆盖不足的风险。",
-        "activity_cards": [
-          {
-            "id": "source-change",
-            "title": "信息来源变化",
-            "prompt": "数据驱动控制的核心变化是什么？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "从样本中补足对象规律，改变设计依据",
-              "取消控制目标和约束",
-              "只增加页面图像"
-            ],
-            "reference_answer": "从样本中补足对象规律，改变设计依据"
-          },
-          {
-            "id": "coverage-risk",
-            "title": "覆盖不足风险",
-            "prompt": "若数据只覆盖正常工况，主要风险是什么？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "关键边界处可能失效",
-              "所有边界都会自动安全",
-              "模型参数不会变化"
-            ],
-            "reference_answer": "关键边界处可能失效"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "data_as_automatic_controller"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "choice_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "比较模型驱动与数据驱动的信息来源和责任差异。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-09",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "比较表必须完整承载依据、解释、优势、代价和风险。"
-      ]
-    },
-    "step-10": {
-      "title": "在线辨识与数据驱动 MPC 局部责任",
-      "layout": {
-        "template": "online_update_reveal_board",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "online-intro",
-          "title": "局部责任说明",
-          "region": "intro",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "intro",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "online-image",
-          "title": "数据驱动 MPC 在线模型更新链路",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/5-4/media/5-4-data-driven-mpc-block.png",
-            "caption_key": "caption",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "online-reveal",
-          "title": "在线模型更新显影链",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reveal_chain",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        }
-      ],
-      "content_blocks": {
-        "intro": {
-          "type": "plain_text",
-          "body": "把数据驱动放入 MPC 的保守做法，是保持控制目标、舵角约束和滚动优化结构不变，只改变预测模型的来源。"
-        },
-        "caption": "数据模块从最近一段闭环数据中估计有效模型参数，再把结果交给 MPC 的预测模型；它不替代目标函数、约束和安全边界。",
-        "reveal_chain": {
-          "type": "reveal_chain",
-          "static_hint": "当前正在做什么：从闭环数据中更新预测模型，而不是重新发明控制目标。",
-          "items": [
-            {
-              "title": "离散模型",
-              "body": "使用离散模型 $r_{j+1}=a r_j+b\\delta_j+c$，其中本页的 $r_j$ 表示航向角速度，不表示参考轨迹；$\\delta_j$ 是舵角，$c$ 吸收短时扰动偏置。"
-            },
-            {
-              "title": "参数换算",
-              "body": "估计得到 $\\hat a_k,\\hat b_k,\\hat c_k$ 后，换算连续对象有效参数。",
-              "formula": "\\hat T_k=\\frac{\\Delta t}{1-\\hat a_k},\\qquad \\hat K_k=\\frac{\\hat b_k\\hat T_k}{\\Delta t},\\qquad \\hat d_k=\\frac{\\hat c_k}{\\Delta t}"
-            },
-            {
-              "title": "激励不足",
-              "body": "闭环数据的激励可能不足，估计值会受到参考变化、舵角饱和和扰动共同影响。"
-            },
-            {
-              "title": "工程保护",
-              "body": "工程上需要参数投影、平滑和保守预测，避免短时数据让模型突然跳到不合理范围。"
-            },
-            {
-              "title": "局部责任",
-              "body": "本页结论是数据承担“更新预测模型”的局部职责，不替代 MPC 的目标函数、约束和安全边界。"
-            }
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "局部责任说明",
-        "在线更新框图",
-        "五层显影链"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "step_reveal",
-        "student_task": "按教师节奏阅读在线模型更新链。",
-        "step_reveal_policy": {
-          "default_state": "collapsed",
-          "teacher_step_reveal": true,
-          "open_browse_required": true
-        },
-        "activity_cards": [
-          {
-            "id": "step-10-activity",
-            "title": "按教师节奏阅读在线模型更新链。",
-            "prompt": "按教师节奏阅读在线模型更新链。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "teacher_controlled",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": true,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "revealedSteps",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "reveal_progress",
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "说明在线辨识在数据驱动 MPC 中只承担局部预测模型更新责任。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-10",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "题面、框图和静态提示常显；显影链不能省略公式和工程保护。"
-      ]
-    },
-    "step-11": {
-      "title": "数据驱动进入闭环的四项条件",
-      "layout": {
-        "template": "entry_condition_matrix_board",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "case",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "condition-table",
-          "title": "数据驱动进入闭环条件",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "condition_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "condition-case",
-          "title": "缺项误判案例",
-          "region": "case",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "case_text",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "condition-choice",
-          "title": "缺项证据判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "condition-gaps"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "condition_table": {
-          "type": "native_table",
-          "columns": [
-            "条件",
-            "需要回答的问题",
-            "缺失后的风险"
-          ],
-          "rows": [
-            [
-              "数据条件",
-              "数据是否覆盖状态、输入、扰动和约束边界",
-              "控制器只学到温和工况"
-            ],
-            [
-              "算力条件",
-              "训练、预测、优化和监控是否满足实时性",
-              "控制动作滞后"
-            ],
-            [
-              "验证条件",
-              "是否经过独立测试、边界工况和故障注入",
-              "训练集表现良好但闭环风险未知"
-            ],
-            [
-              "泛化条件",
-              "未见但合理可能出现的场景是否被评估",
-              "场景稍变，样本规律不再可靠"
-            ]
-          ]
-        },
-        "case_text": {
-          "type": "plain_text",
-          "body": "某自主船只有晴天低流速固定航道数据，准备部署到强横流、低能见度和拥挤水域。样本数量大不等于边界覆盖充分。"
-        }
-      },
-      "evidence_sequence": [
-        "四项条件表",
-        "缺项案例",
-        "多选题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "multi_select",
-        "student_task": "判断案例缺少哪些进入条件证据。",
-        "activity_cards": [
-          {
-            "id": "condition-gaps",
-            "title": "进入条件缺项判断",
-            "prompt": "该案例缺少哪些进入条件证据？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "options": [
-              "数据覆盖",
-              "验证",
-              "泛化",
-              "若障碍物数量增加导致优化时间变化，还应检查算力"
-            ],
-            "reference_answer": [
-              "数据覆盖",
-              "验证",
-              "泛化",
-              "若障碍物数量增加导致优化时间变化，还应检查算力"
-            ]
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "sample_amount_as_coverage"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "choice_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "检查数据、算力、验证和泛化四项闭环进入条件。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-11",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "四项进入条件必须完整出现；多选题不能把样本数量等同于覆盖性。"
-      ]
-    },
-    "step-12": {
-      "title": "复杂航行任务中的数据驱动进入点",
-      "layout": {
-        "template": "navigation_responsibility_board",
-        "regions": [
-          {
-            "id": "task",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "relations",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "navigation-task",
-          "title": "近岸航行任务书",
-          "region": "task",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "task",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "relation-table",
-          "title": "模型承担与数据补足关系",
-          "region": "relations",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "relation_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "relation-activity",
-          "title": "局部责任判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "hull-dynamics",
-              "perception-error"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "task": {
-          "type": "plain_text",
-          "body": "近岸航迹保持与避碰协同任务限制舵角、舵速、推进器功率和乘坐舒适性；上游感知提供目标位置和障碍物估计，规划模块给出期望航迹。"
-        },
-        "relation_table": {
-          "type": "native_table",
-          "columns": [
-            "关系对象",
-            "优先证据责任",
-            "数据驱动可承担的局部作用"
-          ],
-          "rows": [
-            [
-              "船体低速操纵动态",
-              "模型驱动主干",
-              "更新参数或残差项"
-            ],
-            [
-              "舵机与执行器约束",
-              "显式规则或约束优化",
-              "估计触边概率但不替代约束"
-            ],
-            [
-              "风浪流扰动",
-              "模型 + 数据补偿",
-              "预测短时扰动趋势"
-            ],
-            [
-              "感知误差分布",
-              "数据统计与监控",
-              "估计不同水域密度下误差范围"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "复杂任务书",
-        "责任关系表",
-        "两张判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断复杂航行任务中的模型与数据局部责任。",
-        "activity_cards": [
-          {
-            "id": "hull-dynamics",
-            "title": "船体动态责任",
-            "prompt": "船体低速操纵动态优先由哪类方法承担？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "模型驱动主干，数据可更新参数或残差项",
-              "完全交给样本规律",
-              "只看规划模块"
-            ],
-            "reference_answer": "模型驱动主干，数据可更新参数或残差项"
-          },
-          {
-            "id": "perception-error",
-            "title": "感知误差局部职责",
-            "prompt": "感知误差随水域密度变化明显时，数据驱动可承担什么局部职责？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "估计误差范围并转化为安全裕度或补偿项",
-              "取消安全距离规则",
-              "替代船体模型"
-            ],
-            "reference_answer": "估计误差范围并转化为安全裕度或补偿项"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "whole_system_data_switch"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "choice_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把数据驱动进入点限定为局部责任分配。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-12",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "任务书常显；模型承担关系和数据补足关系必须并列表达。"
-      ]
-    },
-    "step-13": {
-      "title": "长时漂移任务中的三路线设定",
-      "layout": {
-        "template": "three_route_problem_board",
-        "regions": [
-          {
-            "id": "problem",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "routes",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "drift-problem",
-          "title": "长时漂移任务条件",
-          "region": "problem",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "problem",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "route-table",
-          "title": "三路线建模与控制信息",
-          "region": "routes",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "route-match",
-          "title": "路线信息匹配",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "route-match"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "problem": {
-          "type": "plain_text",
-          "body": "名义模型 $G_m(s)=K_m/(T_m s+1)$，$K_m=0.18$，$T_m=8.0\\ \\mathrm{s}$。真实对象从 $K=0.18,T=8.0\\ \\mathrm{s}$ 漂移到 $K=0.065,T=18.0\\ \\mathrm{s}$；漂移从 $t=28\\ \\mathrm{s}$ 到 $t=108\\ \\mathrm{s}$，横流扰动从 $t=34\\ \\mathrm{s}$ 附近进入，规划参考在 $t=45\\ \\mathrm{s}$、$78\\ \\mathrm{s}$、$122\\ \\mathrm{s}$ 和 $152\\ \\mathrm{s}$ 调整。"
-        },
-        "route_table": {
-          "type": "native_table",
-          "columns": [
-            "路线",
-            "控制方式",
-            "使用的模型与信息",
-            "主要局限"
-          ],
-          "rows": [
-            [
-              "传统固定控制",
-              "基于名义模型整定的固定 PI/PID 航向控制",
-              "只使用名义参数和当前误差",
-              "不能显式处理预测窗口和约束"
-            ],
-            [
-              "名义模型 MPC",
-              "滚动预测并显式限制舵角",
-              "使用名义模型预测未来",
-              "预测仍按旧对象进行"
-            ],
-            [
-              "数据驱动模型 MPC",
-              "在同一 MPC 框架中使用运行数据修正有效模型",
-              "估计有效增益、时间常数和扰动偏置",
-              "需要数据覆盖、在线更新和额外验证"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "任务条件",
-        "名义模型",
-        "漂移范围",
-        "三路线表",
-        "路线匹配题"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "drag_match",
-        "student_task": "把三路线匹配到其使用信息和主要局限。",
-        "activity_cards": [
-          {
-            "id": "route-match",
-            "title": "三路线匹配",
-            "prompt": "将传统固定控制、名义模型 MPC、数据驱动模型 MPC 匹配到对应信息来源和主要局限。",
-            "response_kind": "matching.pairs",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "options": [
-              {
-                "value": "fixed",
-                "label": "传统固定控制 -> 只使用名义参数和当前误差；不能显式处理预测窗口和约束"
-              },
-              {
-                "value": "nominal-mpc",
-                "label": "名义模型 MPC -> 使用名义模型预测未来；预测仍按旧对象进行"
-              },
-              {
-                "value": "data-mpc",
-                "label": "数据驱动模型 MPC -> 估计有效模型参数；需要数据覆盖、在线更新和额外验证"
-              }
-            ],
-            "reference_answer": "三路线按表格信息匹配。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "route_name_only_judgment"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "match_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "让学生在同一任务条件下比较三条控制路线。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-13",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "任务条件和三路线表必须常显，不能只给方法名称。"
-      ]
-    },
-    "step-14": {
-      "title": "三路线仿真结果与指标比较",
-      "layout": {
-        "template": "three_route_rust_compare_board",
-        "regions": [
-          {
-            "id": "intro",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "panel",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "route-compare-intro",
-          "title": "比较任务说明",
-          "region": "intro",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "intro",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "route-compare-panel",
-          "title": "三路线仿真比较面板",
-          "region": "panel",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "panel_id": "rust_three_route_compare_panel",
-            "fallback_images": [
-              "/course-runtime/lessons/5-4/media/5-4-model-parameter-drift.png",
-              "/course-runtime/lessons/5-4/media/5-4-mpc-drift-comparison.png"
-            ],
-            "block_key": "metrics",
-            "legacyKind": "interactive-figure-panel",
-            "presentation": "single",
-            "capabilityRef": "interactive-figure"
-          }
-        },
-        {
-          "id": "route-observation",
-          "title": "收益与代价观察",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "route-observation"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "intro": {
-          "type": "plain_text",
-          "body": "本页比较性能收益和新增代价，不按单一指标给出方法排名。"
-        },
-        "metrics": {
-          "type": "native_table",
-          "columns": [
-            "路线",
-            "最大绝对误差",
-            "累计绝对误差 IAE",
-            "平均绝对误差",
-            "舵角触边比例",
-            "环境变化后平均绝对误差"
-          ],
-          "rows": [
-            [
-              "传统固定控制",
-              "25.41°",
-              "1976.45 deg·s",
-              "10.97°",
-              "46.61%",
-              "12.07°"
-            ],
-            [
-              "名义模型 MPC",
-              "16.39°",
-              "859.80 deg·s",
-              "4.77°",
-              "12.99%",
-              "4.98°"
-            ],
-            [
-              "数据驱动模型 MPC",
-              "12.19°",
-              "622.52 deg·s",
-              "3.45°",
-              "19.31%",
-              "3.45°"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "比较任务说明",
-        "参数漂移图",
-        "闭环航向图",
-        "指标表",
-        "观察提交"
-      ],
-      "interactive_figure_spec": {
-        "kind": "rust_three_route_compare_panel",
-        "baseline_media": [
-          "/course-runtime/lessons/5-4/media/5-4-model-parameter-drift.png",
-          "/course-runtime/lessons/5-4/media/5-4-mpc-drift-comparison.png"
-        ],
-        "feasible_region_policy": "not_applicable",
-        "parameter_controls": [
-          {
-            "id": "route_visibility",
-            "label": "路线显隐",
-            "options": [
-              "传统固定控制",
-              "名义模型 MPC",
-              "数据驱动模型 MPC"
-            ]
-          },
-          {
-            "id": "metric_focus",
-            "label": "指标高亮",
-            "options": [
-              "累计绝对误差 IAE",
-              "最大误差",
-              "舵角触边比例"
-            ]
-          },
-          {
-            "id": "time_window",
-            "label": "时间区间",
-            "options": [
-              "漂移前",
-              "漂移中",
-              "漂移后",
-              "全段"
-            ]
-          }
-        ],
-        "parameter_submit_spec": {
-          "submit_fields": [
-            "route",
-            "time_window",
-            "benefit",
-            "cost"
-          ]
-        }
-      },
-      "interaction_spec": {
-        "interaction_kind": "interactive_figure_submit",
-        "student_task": "提交一个性能收益和一个新增代价。",
-        "activity_cards": [
-          {
-            "id": "route-observation",
-            "title": "性能收益与新增代价",
-            "prompt": "选择一条路线和一个观察区间，写出一个性能收益和一个新增代价。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "full",
-            "reference_answer": "数据驱动模型 MPC 可降低累计绝对误差 IAE，但舵角触边比例升高，需要数据覆盖、在线辨识稳定性和约束监控。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "figureSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "single_metric_ranking"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "observation_keywords",
-          "submission_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "让学生同时报告三路线比较中的收益和代价。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-14",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "两张仿真图和指标表必须可见；不允许只按累计绝对误差 IAE 排名；不另设普通问答题。"
-      ]
-    },
-    "step-15": {
-      "title": "模型数据责任分配与边界情况",
-      "layout": {
-        "template": "responsibility_boundary_board",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "boundary",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "responsibility-table",
-          "title": "复杂航行任务中的方法分配",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "responsibility_table",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "boundary-cases",
-          "title": "数据驱动控制的边界情况",
-          "region": "boundary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "boundary_cases",
-            "legacyKind": "summary-card-grid",
-            "presentation": "grid",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "responsibility-activity",
-          "title": "责任分配判断",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "no-whole-switch",
-              "simulation-validation"
-            ],
-            "legacyKind": "activity-card-set",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "responsibility_table": {
-          "type": "native_table",
-          "columns": [
-            "关系对象",
-            "优先方法",
-            "数据驱动的合理作用"
-          ],
-          "rows": [
-            [
-              "船体低速操纵动态",
-              "模型驱动",
-              "用数据更新参数或残差项"
-            ],
-            [
-              "舵角、舵速、功率约束",
-              "MPC / 约束优化",
-              "估计约束触碰概率，但不能替代约束本身"
-            ],
-            [
-              "风浪流扰动",
-              "模型 + 数据补偿",
-              "预测短时扰动趋势"
-            ],
-            [
-              "感知误差分布",
-              "数据统计与监控",
-              "估计不同水域密度下的误差范围"
-            ],
-            [
-              "避碰参考轨迹变化",
-              "规划与控制协同",
-              "评估轨迹变化对控制负担的影响"
-            ]
-          ]
-        },
-        "boundary_cases": {
-          "type": "card_grid",
-          "items": [
-            "数据量大但覆盖不足：优先补边界样本和故障注入测试。",
-            "模型很粗但责任仍要保留：舵角、功率和安全距离不能由学习器自行突破。",
-            "在线计算无法满足采样周期：控制动作会滞后。",
-            "仿真数据仍需真实验证：传感器、执行器和扰动分布差异必须检查。"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "方法分配表",
-        "边界情况四格",
-        "两张判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "判断模型、数据、优化和安全保护的分工。",
-        "activity_cards": [
-          {
-            "id": "no-whole-switch",
-            "title": "整体切换风险",
-            "prompt": "看到模型失配时，为什么不应整体切换到数据驱动？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "会丢失可解释性和安全边界，应先分配责任",
-              "数据越多越不需要模型",
-              "只要累计绝对误差 IAE 下降就可以部署"
-            ],
-            "reference_answer": "会丢失可解释性和安全边界，应先分配责任"
-          },
-          {
-            "id": "simulation-validation",
-            "title": "仿真数据真实验证",
-            "prompt": "仿真数据表现良好时，部署前仍需检查什么？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              "真实对象差异",
-              "传感器噪声",
-              "执行器滞后",
-              "扰动分布和异常工况"
-            ],
-            "reference_answer": [
-              "真实对象差异",
-              "传感器噪声",
-              "执行器滞后",
-              "扰动分布和异常工况"
-            ]
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "model_data_binary_choice"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "choice_distribution",
-          "completion_rate"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把数据驱动放回模型、优化和安全保护的证据责任链中。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-15",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "方法分配表和边界四格必须同页出现；不能把模型与数据写成二选一。"
-      ]
-    },
-    "step-16": {
-      "title": "后测：迁移条件与责任判断",
-      "layout": {
-        "template": "posttest_board",
-        "regions": [
-          {
-            "id": "header",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "posttest-note",
-          "title": "后测说明",
-          "region": "header",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "note",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "posttest-quiz",
-          "title": "后测题组",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "activity_card_ids": [
-              "error-reduction",
-              "closed-loop-evidence",
-              "local-duty"
-            ],
-            "legacyKind": "quiz-group",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        }
-      ],
-      "content_blocks": {
-        "note": {
-          "type": "plain_text",
-          "body": "本页检查模型依赖松动、MPC 再定位、数据驱动进入条件和责任分配判断是否形成。"
-        }
-      },
-      "evidence_sequence": [
-        "后测说明",
-        "三题题组",
-        "提交反馈"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成三题后测。",
-        "activity_cards": [
-          {
-            "id": "error-reduction",
-            "title": "误差降低比例",
-            "prompt": "某数据修正模型把最大预测误差从 9.6° 降到 4.8°，误差降低比例是多少？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              "50%",
-              "25%",
-              "100%"
-            ],
-            "reference_answer": "50%"
-          },
-          {
-            "id": "closed-loop-evidence",
-            "title": "闭环证据补充",
-            "prompt": "误差降低后，仍需补充哪些闭环证据？",
-            "response_kind": "choice.multi",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "options": [
-              "数据覆盖",
-              "闭环稳定性",
-              "约束满足",
-              "极端扰动表现",
-              "模型过期识别"
-            ],
-            "reference_answer": [
-              "数据覆盖",
-              "闭环稳定性",
-              "约束满足",
-              "极端扰动表现",
-              "模型过期识别"
-            ]
-          },
-          {
-            "id": "local-duty",
-            "title": "局部责任短答",
-            "prompt": "船体模型可靠，但感知误差随水域密度变化明显。写出一项数据驱动局部职责和一项必须保留的模型或规则职责。",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "one_third",
-            "reference_answer": "数据可估计不同水域密度下的感知误差范围并转化为安全距离裕度；船体模型、执行器约束和安全保护仍需显式保留。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "quizSubmitted",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "evidence_gap_ignored",
-          "local_duty_missing"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "quiz_completion_rate",
-          "choice_distribution",
-          "short_answer_keywords"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "检查迁移条件和责任分配判断是否形成。"
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-16",
-        "must_match_student_page": true
-      },
-      "acceptance_checks": [
-        "后测独立成页；题目不超过 3 题，最多一题短答。"
-      ]
-    },
-    "step-17": {
-      "title": "总结：数据驱动方法的收益与代价",
-      "layout": {
-        "template": "summary_infograph_board",
-        "regions": [
-          {
-            "id": "media",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "stats",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "info-image",
-          "title": "信息图总结",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "src": "/course-runtime/lessons/5-4/media/5-4-info.png",
-            "caption_key": "caption",
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "summary-content",
-          "title": "收益、代价与边界",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "summary",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "learning-stats",
-          "title": "课堂表现统计",
-          "region": "stats",
-          "kind": "analytics.summary",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "stats",
-            "legacyKind": "learning-stat-panel",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "caption": "信息图回看模型依赖松动、MPC 中间位置、数据驱动进入条件和责任分配。",
-        "summary": {
-          "type": "section_list",
-          "sections": [
-            {
-              "title": "主要内容",
-              "body": "模型驱动的价值在于可解释对象关系、稳定性分析和约束表达；MPC 仍依赖模型，但把滚动预测和显式约束放入闭环核心；数据驱动能补足参数漂移、扰动模式和局部经验规律。"
-            },
-            {
-              "title": "局限",
-              "body": "数据驱动不能取消目标、约束、安全保护和工程验证；预测误差下降不等于闭环部署已经安全。"
-            },
-            {
-              "title": "重点难点",
-              "body": "区分模型失配和模型无用；区分数据覆盖和样本总量；区分性能收益和约束触边代价；区分局部数据补偿和整体黑箱替代。"
-            },
-            {
-              "title": "拓展思考",
-              "body": "当模型预测误差下降但边界工况尚未覆盖时，保护策略如何设置；若数据模块只负责扰动预测，哪些稳定性和约束证据仍由模型主干提供；什么条件会让方法继续从数据驱动走向策略学习。"
-            }
-          ]
-        },
-        "stats": {
-          "type": "stat_panel",
-          "student_fields": [
-            "已浏览页面",
-            "已提交互动",
-            "前后测完成情况",
-            "曲线观察提交次数",
-            "关键误判标签"
-          ],
-          "teacher_fields": [
-            "班级提交率",
-            "前后测正确率",
-            "三路线比较观察分布",
-            "数据进入条件漏选项",
-            "责任分配常见误判"
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "信息图",
-        "主要内容",
-        "局限",
-        "重点难点",
-        "拓展思考",
-        "表现统计"
-      ],
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读总结并查看课堂表现统计。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
       },
       "telemetry_spec": {
         "summary_fields": [
@@ -2840,23 +139,2586 @@
       },
       "teacher_insight_spec": {
         "widgets": [
-          "class_summary_stats",
-          "misconception_tags"
+          "view_count"
         ],
-        "aggregation": "lesson_level"
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "收束模型、数据、优化和安全保护的责任分配。"
+        "page_goal": "从模型预测偏离真实对象的场景进入方法迁移判断。",
+        "allowed_scope": [
+          "模型预测偏离真实对象的导入场景"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
         "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-17",
-        "must_match_student_page": true
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "总结页顶部必须显示信息图；后测与总结不得合并；学生端和教师端统计口径必须分开。"
-      ]
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "5-4-intro-video.mp4",
+        "caption": "剖析名义模型持续漂移时的控制压力，建立模型预测控制（MPC）滚动优化思想与数据更新分工。"
+      }
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "本次课程目标",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-02-roadmap",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "本讲演进路线图",
+          "payload": {
+            "diagramRef": "5-4-mpc-roadmap"
+          }
+        },
+        {
+          "id": "step-02-goals",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心学习目标",
+          "payload": {
+            "summary": "剖析名义模型持续漂移时的控制压力，建立模型预测控制（MPC）滚动优化思想与数据驱动闭环接入四项条件。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "关键要点 1",
+                "text": "解释模型驱动控制依赖对象关系、参数可信度和约束表达的原因。"
+              },
+              {
+                "id": "pt-2",
+                "title": "关键要点 2",
+                "text": "比较传统固定控制、名义模型 MPC 与数据驱动模型 MPC 在预测、优化和约束处理上的差异。"
+              },
+              {
+                "id": "pt-3",
+                "title": "关键要点 3",
+                "text": "判断数据驱动方法进入闭环前必须满足的数据、算力、验证和泛化条件。"
+              },
+              {
+                "id": "pt-4",
+                "title": "关键要点 4",
+                "text": "评估复杂自主航行任务中哪些关系应继续由模型承担，哪些关系可以由数据补足。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "目标 1",
+          "cue": "关键要点 1：解释模型驱动控制依赖对象关系、参数可信度和约束表达的原因。"
+        },
+        {
+          "id": "b2",
+          "label": "目标 2",
+          "cue": "关键要点 2：比较传统固定控制、名义模型 MPC 与数据驱动模型 MPC 在预测、优化和约束处理上的差异。"
+        },
+        {
+          "id": "b3",
+          "label": "目标 3",
+          "cue": "关键要点 3：判断数据驱动方法进入闭环前必须满足的数据、算力、验证和泛化条件。"
+        },
+        {
+          "id": "b4",
+          "label": "目标 4",
+          "cue": "关键要点 4：评估复杂自主航行任务中哪些关系应继续由模型承担，哪些关系可以由数据补足。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "本次课程目标",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-goals",
+            "title": "核心要点",
+            "bullets": [
+              "解释模型驱动控制依赖对象关系、参数可信度和约束表达的原因。",
+              "比较传统固定控制、名义模型 MPC 与数据驱动模型 MPC 在预测、优化和约束处理上的差异。",
+              "判断数据驱动方法进入闭环前必须满足的数据、算力、验证和泛化条件。",
+              "评估复杂自主航行任务中哪些关系应继续由模型承担，哪些关系可以由数据补足。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "呈现 5-4 的四项能力目标。",
+        "allowed_scope": [
+          "本次课程目标"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-roadmap",
+        "step-02-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "前置基础快测",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-03-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《前置基础快测》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-03-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前置基础快测",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前置基础快测》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "前置基础快测",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "前置基础快测"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《前置基础快测》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "first-order-parameter",
+            "prompt": "一阶对象 $G(s)=K/(Ts+1)$ 中，若 $K$ 变小且 $T$ 变大，在相同阶跃输入下，输出响应最可能表现为：",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "稳态变化幅度变小且响应变慢"
+              },
+              {
+                "value": "B",
+                "label": "稳态变化幅度变大且响应变快"
+              },
+              {
+                "value": "C",
+                "label": "输出不受参数变化影响"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "closed-loop-error",
+            "prompt": "闭环跟踪问题中，$e(t)=r(t)-y(t)$ 的含义是：",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "参考输入与实际输出之间的误差"
+              },
+              {
+                "value": "B",
+                "label": "执行器允许的最大输入"
+              },
+              {
+                "value": "C",
+                "label": "对象模型的时间常数"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "rudder-limit",
+            "prompt": "舵角限制 $|\\delta|\\le 12^\\circ$ 的直接含义是：",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "控制指令超过边界时实际舵角仍被限制"
+              },
+              {
+                "value": "B",
+                "label": "船舶一定没有稳态误差"
+              },
+              {
+                "value": "C",
+                "label": "模型参数不会漂移"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "只检查对象参数、闭环误差和执行限幅基础。",
+        "allowed_scope": [
+          "前置基础快测"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-scenario",
+        "step-03-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "模型驱动控制的可解释关系",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "参数漂移 Bode 频域对比",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-4-model-mismatch-prediction"
+          }
+        },
+        {
+          "id": "step-04-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "模型驱动控制的可解释关系",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "名义模型 (0.18, 8 s) 高估响应导致 14.04° 偏差；32 s 早段拟合 (0.15, 14.65 s) 压低至 5.48°，但低频未建模海流外推仍需检验。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "物理解释透明可追溯",
+                "text": "增益 K 降低压低中低频幅值，时间常数 T 增大左移转折频率并加重相位拖滞。"
+              },
+              {
+                "id": "pt-2",
+                "title": "早段修正外推边界",
+                "text": "前 32 s 样本有效修正了工作点漂移，却不能保证覆盖后期新增海流与低幅激励变化。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《模型驱动控制的可解释关系》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "模型驱动控制的可解释关系",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "模型驱动控制的可解释关系"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《模型驱动控制的可解释关系》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "model-advantage",
+            "prompt": "模型驱动控制的优势主要来自什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "可追溯的对象关系"
+              },
+              {
+                "value": "B",
+                "label": "页面图像数量"
+              },
+              {
+                "value": "C",
+                "label": "样本越多越安全"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "model-evidence",
+            "prompt": "在模型结构清楚且参数局部可信的前提下，模型驱动控制能直接导出哪一组完整工程证据？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "稳定性边界（极点/裕度）、动态性能预估及执行约束影响"
+              },
+              {
+                "value": "B",
+                "label": "只需要训练样本数量够大，无需稳定性或性能分析"
+              },
+              {
+                "value": "C",
+                "label": "只需观察开环曲线颜色，无法预估约束与裕度"
+              },
+              {
+                "value": "D",
+                "label": "直接省略一切闭环稳定性与故障注入验证"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "清晰物理结构可以直接支持极点/裕度稳定性、时频性能分析以及执行器约束介入位置判断。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "结合一阶通道频域响应图谱，对比名义模型与漂移失配差异并建立可解释关系。",
+        "allowed_scope": [
+          "模型驱动控制的可解释关系"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-svg",
+        "step-04-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "单一模型在复杂链路中的压力",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《单一模型在复杂链路中的压力》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-05-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "单一模型在复杂链路中的压力",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《单一模型在复杂链路中的压力》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "单一模型在复杂链路中的压力",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "单一模型在复杂链路中的压力"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《单一模型在复杂链路中的压力》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "pressure-match",
+            "prompt": "对照表 5-4-1，下列哪一组对“复杂自主链路下单一固定模型三重压力”的归因对应完全正确？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "工况漂移→增益/惯性改变｜硬约束介入→动作撞边界｜上游波动→输入参考与反馈失真"
+              },
+              {
+                "value": "B",
+                "label": "工况漂移→舵角永久不超限｜硬约束介入→物理方程失效｜上游波动→模型精确无误"
+              },
+              {
+                "value": "C",
+                "label": "三类压力完全等同于增加采样率即可消失"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "表 5-4-1 将三类压力明确区分为工况参数漂移、硬约束反复介入与上游感知/规划信号波动。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把复杂链路现象归类为工况漂移、硬约束介入与上游信息波动三种压力来源。",
+        "allowed_scope": [
+          "单一模型在复杂链路中的压力"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-scenario",
+        "step-05-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "名义航向模型预测偏差读图",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "惯性漂移与增益补偿频域退化观测台（线性替代模型）",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "title": "惯性漂移与增益补偿频域退化观测台（线性替代模型）",
+            "initialParams": {
+              "gain": 2.5,
+              "T": 1.6
+            }
+          }
+        },
+        {
+          "id": "step-06-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "在三阶线性频域替代对象上观察 T 增大对相角裕度的侵蚀（纯线性演示，不含舵角限幅或在线优化）。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "惯性漂移退化观察",
+                "text": "固定 gain=2.5，增大 T (0.8→1.6→2.4 s) 观察穿越频率下降、相角裕度从 19.28° 降至 9.82° 及 Mp 升至 75.24%。"
+              },
+              {
+                "id": "pt-2",
+                "title": "降增益恢复裕度与边界",
+                "text": "切至 gain=1.2, T=2.4 可将相角裕度拉回 23.77°（以降低带宽为代价）；需同步区分线性裕度演示与实际非线性 MPC 约束求解。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "改变时间常数 $T$ 模拟船体长时参数漂移，直观感受固定参数控制器在失配下的超调放大与裕度收缩！",
+          "plot_state": {
+            "gain": 2.5,
+            "T": 1.6
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《名义模型随载荷/海况漂移的闭环退化观测台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在三阶线性频域替代对象 G(s)=K/[s(Ts+1)(0.25s+1)] 上直观观察时间常数 T 增大如何侵蚀相角裕度并激发超调。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "先固定 gain=2.5，把 T 从 0.8 s 调高至 2.4 s 观察相角裕度从 19.28° 退化至 9.82°；再将增益降至 gain=1.2 体验以带宽换回 23.77° 裕度的权衡（不含舵角饱和与在线 MPC）。"
+          },
+          {
+            "id": "h-figure_reading",
+            "title": "要点阐释",
+            "body": "先看红色名义预测和黑色真实对象的后段分离，再读最大预测误差约 $14.04^\\circ$；最后看蓝色数据修正曲线把最大误差降至约 $5.48^\\circ$。数据修正改善了当前预测，但还不能证明后段工况一定可信。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "改变时间常数 $T$ 模拟船体长时参数漂移，直观感受固定参数控制器在失配下的超调放大与裕度收缩！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "在三阶线性替代实验台观察惯性 T 增大导致的相角裕度退化及降增益补偿权衡。",
+        "allowed_scope": [
+          "名义航向模型预测偏差读图"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-lab",
+        "step-06-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "MPC 的滚动预测与约束优化结构",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "MPC 滚动约束优化闭环图",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-4-mpc-principle-block"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "MPC 的滚动预测与约束优化结构",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "MPC 每拍前瞻未来 N 步在 |δ|<=12° 等硬约束内求最优序列，但只向舵机下发第一步 u_k*，并在下一拍实测后前移重算。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "前瞻 N 步与只发首步",
+                "text": "滚动时域提前避开即将触及的饱和墙，并通过每拍实测反馈抑制单次预测累积误差。"
+              },
+              {
+                "id": "pt-2",
+                "title": "依然立足模型驱动",
+                "text": "MPC 高度依赖预测模型窗口精度，且每拍带约束求解耗时必须稳定小于采样周期 Δt。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《MPC 的滚动预测与约束优化结构》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "MPC 的滚动预测与约束优化结构",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "MPC 的滚动预测与约束优化结构"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《MPC 的滚动预测与约束优化结构》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "first-action",
+            "prompt": "MPC 每次求得一串候选控制量后实际执行哪一部分？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "只执行当前第一步控制动作"
+              },
+              {
+                "value": "B",
+                "label": "一次性执行完整预测序列"
+              },
+              {
+                "value": "C",
+                "label": "不执行控制动作"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "mpc-elements",
+            "prompt": "模型预测控制（MPC）区别于固定单步反馈律的三大核心组成要素是哪一项？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "前向模型预测 + 滚动优化代价权衡 + 显式输入/状态硬约束"
+              },
+              {
+                "value": "B",
+                "label": "取消物理模型 + 仅看历史误差 + 无限大舵角"
+              },
+              {
+                "value": "C",
+                "label": "只算当前误差 + 跳过约束检查 + 一次性全序列开环下发"
+              },
+              {
+                "value": "D",
+                "label": "纯频域滞后超前拟合 + 忽略未来参考变化"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "MPC 的核心就是用预测模型在 N 步窗口内优化跟踪误差与控制代价，并把幅值/速率/安全硬约束直接写进求解问题。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "解释 MPC 的模型预测、优化和约束结构。",
+        "allowed_scope": [
+          "MPC 的滚动预测与约束优化结构"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "MPC 对模型质量和在线计算的依赖",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "未来 20 s 内航向角增加 18°，舵角限制 |δ| <= 12°。名义模型响应偏快、真实对象响应偏慢，请区分 MPC 在预测窗口与在线求解上的收益及依赖。"
+          }
+        },
+        {
+          "id": "step-08-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "MPC 对模型质量和在线计算的依赖",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《MPC 对模型质量和在线计算的依赖》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "未来 20 s 内航向角增加 18°，舵角限制 |δ| <= 12°。MPC 显式纳入了预测窗口和执行约束，但依然依赖预测模型精度与采样周期内计算收敛。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-case_text",
+            "title": "要点阐释",
+            "body": "未来 $20\\ \\mathrm{s}$ 内航向角增加 $18^\\circ$，舵角限制 $|\\delta|\\le 12^\\circ$。名义模型响应偏快，真实对象响应较慢。MPC 改善了是否考虑预测窗口和约束的问题，但没有自动解决预测对象是否仍可信的问题。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《MPC 对模型质量和在线计算的依赖》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "mpc-dependency",
+            "prompt": "上述例子中，MPC 的双重依赖是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "模型预测质量与在线带约束求解"
+              },
+              {
+                "value": "B",
+                "label": "图片质量与页面刷新速度"
+              },
+              {
+                "value": "C",
+                "label": "只要有数据就不需要约束"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "区分 MPC 的收益和模型/计算依赖。",
+        "allowed_scope": [
+          "MPC 对模型质量和在线计算的依赖"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-scenario",
+        "step-08-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "数据驱动控制的信息来源变化",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "数据驱动控制把实验轨迹与在线样本纳入设计依据，用样本规律补足参数漂移，但仍须承担数据覆盖、实时算力与独立验证责任。"
+          }
+        },
+        {
+          "id": "step-09-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "数据驱动控制的信息来源变化",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《数据驱动控制的信息来源变化》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "数据驱动控制把实验数据、运行数据、仿真轨迹或在线反馈作为重要设计依据，用样本规律补足难以完整解析建模的对象关系。数据驱动的驱动不等于凭数据自动生成正确控制器。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-definition",
+            "title": "要点阐释",
+            "body": "数据驱动控制把实验数据、运行数据、仿真轨迹或在线反馈作为重要设计依据，用样本规律补足难以完整解析建模的对象关系。数据驱动的驱动不等于凭数据自动生成正确控制器。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《数据驱动控制的信息来源变化》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "source-change",
+            "prompt": "数据驱动控制的核心变化是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "从样本中补足对象规律，改变设计依据"
+              },
+              {
+                "value": "B",
+                "label": "取消控制目标和约束"
+              },
+              {
+                "value": "C",
+                "label": "只增加页面图像"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "coverage-risk",
+            "prompt": "若数据只覆盖正常工况，主要风险是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "关键边界处可能失效"
+              },
+              {
+                "value": "B",
+                "label": "所有边界都会自动安全"
+              },
+              {
+                "value": "C",
+                "label": "模型参数不会变化"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "比较模型驱动与数据驱动的信息来源和责任差异。",
+        "allowed_scope": [
+          "数据驱动控制的信息来源变化"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-scenario",
+        "step-09-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "在线辨识与数据驱动 MPC 局部责任",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "数据驱动 MPC 局部更新方框图",
+          "payload": {
+            "diagramRef": "5-4-data-driven-mpc-block"
+          }
+        },
+        {
+          "id": "step-10-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "在线辨识与数据驱动 MPC 局部责任",
+          "payload": {
+            "summary": "在线辨识在数据驱动 MPC 中只承担局部预测模型更新责任，物理硬约束与安全护栏仍由显式框架锁死。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心机理",
+                "text": "仅用最近闭环滑窗样本通过加权正则最小二乘刷新预测参数（0.88K/1.12T 经验偏置）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程判据",
+                "text": "MPC 目标函数、舵角/舵速硬约束与安全护栏保持显式锁死，数据绝不接管硬边界。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "核心机理",
+          "cue": "核心机理：把数据驱动放入 MPC 的保守做法，是保持控制目标、舵角约束和滚动优化结构不变，只改变预测模型的来源。"
+        },
+        {
+          "id": "b2",
+          "label": "工程判据",
+          "cue": "工程判据：说明在线辨识在数据驱动 MPC 中只承担局部预测模型更新责任。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《在线辨识与数据驱动 MPC 局部责任》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把数据驱动放入 MPC 的保守做法，是保持控制目标、舵角约束和滚动优化结构不变，只改变预测模型的来源。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-intro",
+            "title": "要点阐释",
+            "body": "把数据驱动放入 MPC 的保守做法，是保持控制目标、舵角约束和滚动优化结构不变，只改变预测模型的来源。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "说明在线辨识在数据驱动 MPC 中只承担局部预测模型更新责任。",
+        "allowed_scope": [
+          "在线辨识与数据驱动 MPC 局部责任"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-svg",
+        "step-10-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "数据驱动进入闭环的四项条件",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "某自主船只有晴天低流速固定航道数据，准备部署到强横流、低能见度和拥挤水域。样本数量大不等于边界覆盖充分。"
+          }
+        },
+        {
+          "id": "step-11-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "数据驱动进入闭环的四项条件",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《数据驱动进入闭环的四项条件》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "某自主船只有晴天低流速固定航道数据，准备部署到强横流、低能见度和拥挤水域。样本数量大不等于边界覆盖充分。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-case_text",
+            "title": "要点阐释",
+            "body": "某自主船只有晴天低流速固定航道数据，准备部署到强横流、低能见度和拥挤水域。样本数量大不等于边界覆盖充分。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《数据驱动进入闭环的四项条件》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "condition-gaps",
+            "prompt": "结合表 5-4-3，某团队仅凭晴天平流样本把离线误差压低即要求上线强横流避碰，该方案还缺少哪一组闭环准入证据？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "大舵角/强扰动样本覆盖、故障注入与外推验证、以及算力是否小于 Δt 的实时检查"
+              },
+              {
+                "value": "B",
+                "label": "仅补充更多晴天低激励稳态样本即可证明极端海况安全"
+              },
+              {
+                "value": "C",
+                "label": "只要离线拟合 R^2 升高，就无需检查在线求解耗时和泛化评估"
+              },
+              {
+                "value": "D",
+                "label": "取消所有安全护栏以降低优化器计算负担"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "表 5-4-3 四项门槛缺一不可：样本边界覆盖、单步小于采样周期 Δt 的实时算力、跨场景/故障验证及物理护栏边界保留。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检查数据、算力、验证和泛化四项闭环进入条件。",
+        "allowed_scope": [
+          "数据驱动进入闭环的四项条件"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-scenario",
+        "step-11-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "复杂航行任务中的数据驱动进入点",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "近岸航迹保持与避碰协同任务限制舵角、舵速、推进功率和舒适性；上游感知提供目标与障碍估计，规划环节给出期望航迹。"
+          }
+        },
+        {
+          "id": "step-12-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "复杂航行任务中的数据驱动进入点",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《复杂航行任务中的数据驱动进入点》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "将近岸避碰与航迹保持中的局部模型更新职责准确切分给数据驱动与物理控制。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-task",
+            "title": "要点阐释",
+            "body": "近岸航迹保持与避碰协同任务下，数据驱动仅更新局部参数或估计误差范围，船体模型骨架与安全边界保持显式。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《复杂航行任务中的数据驱动进入点》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "hull-dynamics",
+            "prompt": "船体低速操纵动态优先由哪类方法承担？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "模型驱动主干，数据可更新参数或残差项"
+              },
+              {
+                "value": "B",
+                "label": "完全交给黑箱样本规律取代动力学模型"
+              },
+              {
+                "value": "C",
+                "label": "只依赖上游规划轨迹而不建动力学模型"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "perception-error",
+            "prompt": "感知误差随水域密度变化明显时，数据驱动可承担什么局部职责？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "估计误差范围并转化为安全裕度或补偿项"
+              },
+              {
+                "value": "B",
+                "label": "取消安全距离规则"
+              },
+              {
+                "value": "C",
+                "label": "替代船体模型"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把数据驱动进入点限定为局部责任分配。",
+        "allowed_scope": [
+          "复杂航行任务中的数据驱动进入点"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-scenario",
+        "step-12-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "长时漂移任务中的三路线设定",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "参数漂移与在线辨识轨迹",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-4-model-parameter-drift"
+          }
+        },
+        {
+          "id": "step-13-cmp",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "三路线闭环指标定量对比",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-4-mpc-drift-comparison"
+          }
+        },
+        {
+          "id": "step-13-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "长时漂移任务中的三路线设定",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "0~180 s 独立闭环下，K 由 0.18 漂至 0.065、T 由 8 s 增至 18 s 且叠加横流；在线更新使 IAE 从 859.80 降至 622.52（-27.60%）。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "预览搜索 + 在线更新收益",
+                "text": "数据驱动路线将 MAE 压至 3.45°、最大误差降至 12.19°，显著优于固定 PID（25.41°）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "触边率代价同步显现",
+                "text": "辨识出舵效衰减后优化器更积极压满舵角，触边比例由 12.99% 升至 19.31%，需核查磨损。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《长时漂移任务中的三路线设定》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在相同物理对象、舵角限幅 ±12° 与长时渐漂 (K:0.18->0.065, T:8->18 s) 条件下对比传统 PID、名义 MPC 与数据驱动 MPC。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-problem",
+            "title": "要点阐释",
+            "body": "名义模型 $G_m(s)=K_m/(T_m s+1)$，$K_m=0.18$，$T_m=8.0\\ \\mathrm{s}$。真实对象从 $K=0.18,T=8.0\\ \\mathrm{s}$ 漂移到 $K=0.065,T=18.0\\ \\mathrm{s}$；漂移从 $t=28\\ \\mathrm{s}$ 到 $t=108\\ \\mathrm{s}$，横流扰动从 $t=34\\ \\mathrm{s}$ 附近进入，规划参考在 $t=45\\ \\mathrm{s}$、$78\\ \\mathrm{s}$、$122\\ \\mathrm{s}$ 和 $152\\ \\mathrm{s}$ 调整。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成《长时漂移任务中的三路线设定》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "route-match",
+            "prompt": "对照表 5-4-4 的三路线实验口径，下列哪一项对信息来源与核心局限的对应完全准确？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "固定 PID 仅用当前误差无预览｜名义 MPC 用预览但预测仍按旧参数｜数据驱动 MPC 滚动更新参数仍须覆盖与触边验证"
+              },
+              {
+                "value": "B",
+                "label": "固定 PID 自带未来预览｜名义 MPC 无需任何模型｜数据驱动 MPC 可彻底消除舵角触边"
+              },
+              {
+                "value": "C",
+                "label": "三种方法使用完全相同的信息输入，差异仅来自积分步长"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "固定 PID 无预测预览且无法显式限幅优化；名义 MPC 虽可预测限幅但模型参数固定；数据驱动 MPC 补足参数漂移后仍受样本覆盖与执行代价约束。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "让学生在同一任务条件下比较三条控制路线。",
+        "allowed_scope": [
+          "长时漂移任务中的三路线设定"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-svg",
+        "step-13-cmp",
+        "step-13-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "三路线仿真结果与指标比较",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "漂移工况下重新校准参数带来的性能恢复验证台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "漂移工况下重新校准参数带来的性能恢复验证台",
+            "initialParams": {
+              "kp": 2.4,
+              "ki": 0.35,
+              "kd": 1.0
+            },
+            "controllerKind": "pid"
+          }
+        },
+        {
+          "id": "step-14-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "在归一化二阶线性替代对象 1/[s(1.2s+1)] 上观察 PID 重校准带宽与归一化控制能量的权衡（不含 MPC 硬约束）。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心机理",
+                "text": "观察提升比例/积分增益如何以更大归一化控制峰值与能耗 Eu 换取更短调节时间。"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程判据",
+                "text": "同步汇报控制精度收益与控制代价上升（对照 5-4 表 5-4-4 中 IAE 降 27.60% 与触边升至 19.31%）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "通过在线更新控制参数（模拟数据驱动自适应校正），对比校准前后调节时间与裕度的显著改善！",
+          "plot_state": {
+            "kp": 2.4,
+            "ki": 0.35,
+            "kd": 1.0
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《漂移工况下重新校准参数带来的性能恢复验证台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "结合名义模型 (0.18, 8.0 s) 与长时漂移 (0.065, 18.0 s) 下三条路线的定量对比，同步观察精度收益与执行代价。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-intro",
+            "title": "要点阐释",
+            "body": "本页比较性能收益和新增代价，不按单一指标给出方法排名。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "通过在线更新控制参数（模拟数据驱动自适应校正），对比校准前后调节时间与裕度的显著改善！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "让学生同时报告三路线比较中的收益和代价。",
+        "allowed_scope": [
+          "三路线仿真结果与指标比较"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-lab",
+        "step-14-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-15": {
+      "id": "step-15",
+      "title": "模型数据责任分配与边界情况",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "split-visual",
+            "width": "60%",
+            "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-15-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "三路线长时漂移定量对照与验证责任",
+          "payload": {
+            "diagramRef": "5-4-mpc-drift-comparison"
+          }
+        },
+        {
+          "id": "step-15-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "模型数据责任分配与边界情况",
+          "payload": {
+            "summary": "数据驱动方法必须嵌入模型结构、显式优化与安全护栏构成的证据责任链，无法凭单纯跟踪误差降幅取代验证。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "数据量大但覆盖不足",
+                "text": "优先补齐边界样本、强扰动与故障注入测试，不因温和工况高样本量跳过压力验证。"
+              },
+              {
+                "id": "pt-2",
+                "title": "模型很粗但责任仍要保留",
+                "text": "舵角、推进功率与安全净空硬约束绝不能由黑箱学习替代。"
+              },
+              {
+                "id": "pt-3",
+                "title": "在线计算无法满足采样周期",
+                "text": "控制动作会滞后。"
+              },
+              {
+                "id": "pt-4",
+                "title": "仿真数据仍需真实验证",
+                "text": "传感器、执行器和扰动分布差异必须检查。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "数据覆盖不足",
+          "cue": "数据量大但覆盖不足：优先补边界样本和故障注入测试。"
+        },
+        {
+          "id": "b2",
+          "label": "粗模型保责任",
+          "cue": "模型很粗但责任仍要保留：舵角、功率和安全距离不能由学习器自行突破。"
+        },
+        {
+          "id": "b3",
+          "label": "算力超采样期",
+          "cue": "在线计算无法满足采样周期：控制动作会滞后。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《模型数据责任分配与边界情况》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "模型数据责任分配与边界情况",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-boundary_cases",
+            "title": "核心要点",
+            "bullets": [
+              "数据量大但覆盖不足：优先补边界样本和故障注入测试。",
+              "模型很粗但责任仍要保留：舵角、功率和安全距离不能由学习器自行突破。",
+              "在线计算无法满足采样周期：控制动作会滞后。",
+              "仿真数据仍需真实验证：传感器、执行器和扰动分布差异必须检查。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "activity_cards": [
+          {
+            "id": "no-whole-switch",
+            "prompt": "看到模型失配时，为什么不应整体切换到数据驱动？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "会丢失可解释性和安全边界，应先分配责任"
+              },
+              {
+                "value": "B",
+                "label": "数据越多越不需要模型"
+              },
+              {
+                "value": "C",
+                "label": "只要累计绝对误差 IAE 下降就可以部署"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "simulation-validation",
+            "prompt": "在闭环仿真获得 IAE 降幅后，真实实船部署前仍必须追加检查哪一组综合证据？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "实船与模型失配差异、传感器噪声与延迟、执行器触边磨损及极端扰动分布"
+              },
+              {
+                "value": "B",
+                "label": "只核对正常海况单次平均误差，其余工况默认等价"
+              },
+              {
+                "value": "C",
+                "label": "只提高图表采样点数，不验证执行器速率与疲劳风险"
+              },
+              {
+                "value": "D",
+                "label": "撤除经典回退通道以简化控制律代码结构"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "仿真指标优异只是一步证据，上线前必须校验实船模型差、测量污染、高频触边磨损与异常故障分布。"
+          }
+        ],
+        "student_task": "逐一完成模型数据责任分配与部署前真实验证两项判断并提交核对。"
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把数据驱动放回模型、优化和安全保护的证据责任链中。",
+        "allowed_scope": [
+          "模型数据责任分配与边界情况"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-15"
+      },
+      "acceptance_checks": [
+        "step-15 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-svg",
+        "step-15-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-16": {
+      "id": "step-16",
+      "title": "后测：迁移条件与责任判断",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-16-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "本页检查模型依赖松动、MPC 再定位、数据驱动进入条件和责任分配判断是否形成。"
+          }
+        },
+        {
+          "id": "step-16-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：迁移条件与责任判断",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：迁移条件与责任判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "本页检查模型依赖松动、MPC 再定位、数据驱动进入条件和责任分配判断是否形成。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-note",
+            "title": "要点阐释",
+            "body": "本页检查模型依赖松动、MPC 再定位、数据驱动进入条件和责任分配判断是否形成。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《后测：迁移条件与责任判断》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "error-reduction",
+            "prompt": "某数据修正模型把最大预测误差从 9.6° 降到 4.8°，误差降低比例是多少？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "50%"
+              },
+              {
+                "value": "B",
+                "label": "25%"
+              },
+              {
+                "value": "C",
+                "label": "100%"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "closed-loop-evidence",
+            "prompt": "航向拟合预测误差下降 50% 之后，证明系统具备闭环安全上线资格还必须补充哪些证据？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "大工况数据覆盖、闭环稳定性裕度、执行器约束满足及极端扰动表现"
+              },
+              {
+                "value": "B",
+                "label": "只需要继续加大训练集轮数，闭环稳定性会自动成立"
+              },
+              {
+                "value": "C",
+                "label": "开环误差下降 50% 即可证明所有约束永远不触边"
+              },
+              {
+                "value": "D",
+                "label": "删去名义参数保护上限，放开任意舵角搜索区间"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step",
+            "explanation": "开环拟合误差减半绝不等价于闭环稳定与约束安全，必须补足数据覆盖、稳定性、物理限幅和故障扰动检验。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检查迁移条件和责任分配判断是否形成。",
+        "allowed_scope": [
+          "后测：迁移条件与责任判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-16"
+      },
+      "acceptance_checks": [
+        "step-16 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-16-scenario",
+        "step-16-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-17": {
+      "id": "step-17",
+      "title": "总结：数据驱动方法的收益与代价",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-17-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 5-4 全景知识总览",
+          "payload": {
+            "diagramRef": "5-4-interactive-overview"
+          }
+        },
+        {
+          "id": "step-17-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 5-5《从显式控制器到策略学习》：探索强化学习策略如何介入控制，以及不可妥协的安全外壳与证明责任！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "核心机理",
+                "text": "保留船体机理骨架、MPC 硬约束与安全护栏，让在线数据仅刷新局部漂移参数与扰动偏置。"
+              },
+              {
+                "id": "pt-2",
+                "title": "工程判据",
+                "text": "收束模型、数据、优化和安全保护的责任分配。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 5-5《从显式控制器到策略学习》：探索强化学习策略如何介入控制，以及不可妥协的安全外壳与证明责任！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "总结：数据驱动方法的收益与代价",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "总结：数据驱动方法的收益与代价"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "收束模型、数据、优化和安全保护的责任分配。",
+        "allowed_scope": [
+          "总结：数据驱动方法的收益与代价"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-17"
+      },
+      "acceptance_checks": [
+        "step-17 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-17 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-17-infograph",
+        "step-17-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     }
   }
 }

@@ -1,495 +1,2253 @@
-contract_version: "2.2"
-lesson_id: "3-3"
-course_title: "3-3：根轨迹机制与完整法则——普通根轨迹的形成与关键法则"
-course_route_segment: "unit-3-3-root-locus-rules"
-preview_mode:
-  default_entry: "student_demo"
-  student_demo_base_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo"
-teacher_insight_strategy: "step_level_aggregation_only"
-telemetry_strategy: "lightweight_high_value"
-required_step_fields:
-  - "layout"
-  - "modules"
-  - "content_blocks"
-  - "evidence_sequence"
-  - "interaction_spec"
-  - "teacher_controls"
-  - "student_access"
-  - "telemetry_spec"
-  - "teacher_insight_spec"
-  - "ai_context_spec"
-  - "preview_contract"
-  - "acceptance_checks"
-
-steps:
-  step-01:
-    title: "回到地图：为什么稳定边界还不等于迁移机制"
-    layout:
-      template: "map_hero_slide"
-      regions:
-        - { id: "header", width: "full", order: 1 }
-        - { id: "lead", width: "full", order: 2 }
-        - { id: "summary", width: "full", order: 3 }
-    modules:
-      - { id: "stage-map", region: "lead", kind: 'content.stageMap', must_be_visible: true , payload: { legacyKind: 'stage-map', presentation: 'single' }}
-      - { id: "core-question-card", region: "lead", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'question-card', presentation: 'single', semanticRole: 'question' }}
-      - { id: "bridge-summary", region: "summary", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'summary-card', presentation: 'single', semanticRole: 'summary' }}
-    content_blocks:
-      - { id: "path", type: "plain_text", title: "路径定位", body: "固定高亮 3-2 -> 3-3 -> 3-4。" }
-      - { id: "question", type: "plain_text", title: "主问题", body: "参数连续变化时，闭环极点究竟沿什么路径移动。" }
-      - { id: "summary", type: "plain_text", title: "桥接句", body: "3-2 讲边界，3-3 讲路径，3-4 讲按图判断。" }
-    evidence_sequence: ["先路径图，再主问题，最后桥接总结。"]
-    interaction_spec: { interaction_kind: "none", student_task: "只阅读", answer_reveal: "none" }
-    teacher_controls: { release_activity: "not_applicable", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "not_applicable" }
-    student_access: { default_visibility: "visible", release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: "not_applicable" }
-    telemetry_spec: { summary_fields: ["viewed", "timeOnStep", "teacherFollowSync"], result_policy: "no_submission" }
-    teacher_insight_spec: { widgets: ["view_count", "sync_status"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "标定 3-3 位于模块 3 的位置。"
-      allowed_scope: ["课程路径", "稳定边界到迁移机制的切换"]
-      forbidden_scope: ["完整法则细节", "例题计算"]
-      canonical_facts: ["3-2 讲边界。", "3-3 讲路径。", "3-4 讲按图判断。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-01", must_match_student_page: true }
-    acceptance_checks: ["首屏能看到路径图、主问题卡和桥接总结。", "本页无作答区。"]
-
-  step-02:
-    title: "问题引入：知道稳定区间为什么仍然不够"
-    layout:
-      template: "figure_question_vote"
-      regions:
-        - { id: "figure", width: "full", order: 1 }
-        - { id: "questions", width: "full", order: 2 }
-        - { id: "interaction", width: "full", order: 3 }
-    modules:
-      - { id: "main-figure", region: "figure", kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'image-card', presentation: 'single', semanticRole: 'media' }}
-      - { id: "question-list", region: "questions", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'question-list', presentation: 'single', semanticRole: 'question' }}
-      - { id: "binary-choice", region: "interaction", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'binary-choice', presentation: 'single', interactionKind: 'binary-choice', responseKind: 'choice.binary' }}
-    content_blocks:
-      - { id: "figure", type: "media", asset: "3-3-pp-04-complete-rules-example.svg" }
-      - id: "questions"
-        type: "bullet_list"
-        title: "本页四问"
-        items: ["极点先往哪走。", "什么时候更振荡。", "什么时候触碰稳定边界。", "参数应朝哪个方向调整。"]
-      - { id: "takeaway", type: "plain_text", title: "本页结论", body: "只知道边界点不能解释极点怎样一路走过去。" }
-    evidence_sequence: ["先主图，再四问，最后进入判断区。"]
-    interaction_spec:
-      interaction_kind: "binary_choice"
-      student_task: "判断只知道稳定区间是否足以解释整条迁移路径。"
-      prompt: "只知道稳定区间，是否已经足够解释整条极点迁移路径。"
-      options: { A: "已经足够", B: "仍需整条迁移路径" }
-      correct_answer: "B"
-      answer_reveal: "teacher_toggle"
-    teacher_controls: { release_activity: "separate_toggle", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "separate_toggle" }
-    student_access: { default_visibility: "hidden", release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: "not_applicable", can_submit_without_browse: true }
-    telemetry_spec: { summary_fields: ["selectedOption", "resultState", "teacherRevealSeen", "timeOnStep"], misconception_tags: ["boundary_is_enough"] }
-    teacher_insight_spec: { widgets: ["option_distribution", "reveal_correction_rate"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "暴露边界判断不能替代迁移机制。"
-      allowed_scope: ["边界", "趋势", "振荡变化"]
-      forbidden_scope: ["提前展开完整法则"]
-      canonical_facts: ["根轨迹研究的是整条变化路径。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-02", must_match_student_page: true }
-    acceptance_checks: ["主图、四问与判断区同页可见。"]
-
-  step-03:
-    title: "本课目标：完成本次课程后你应能做到什么"
-    layout:
-      template: "goal_focus_slide"
-      regions:
-        - { id: "goals", width: "full", order: 1 }
-        - { id: "chain", width: "full", order: 2 }
-    modules:
-      - { id: "goal-cards", region: "goals", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'goal-card-row', presentation: 'row', semanticRole: 'goal' }}
-      - { id: "main-chain", region: "chain", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-chain', presentation: 'single' }}
-    content_blocks:
-      - id: "goals"
-        type: "bullet_list"
-        title: "课程目标"
-        items: ["说明根轨迹研究的是闭环极点迁移。", "用相角条件判断资格，用幅值条件回算参数。", "按层次使用九项法则。", "把图形翻译回系统动态趋势。"]
-      - { id: "main-chain", type: "formula", title: "本课主线", value: "\\text{参数变化} \\rightarrow \\text{闭环极点迁移} \\rightarrow \\text{轨迹条件} \\rightarrow \\text{完整法则} \\rightarrow \\text{动态判断}" }
-    evidence_sequence: ["先课程目标，再主线链。"]
-    interaction_spec: { interaction_kind: "none", student_task: "建立整体预期", answer_reveal: "none" }
-    teacher_controls: { release_activity: "not_applicable", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "not_applicable" }
-    student_access: { default_visibility: "visible", release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: "not_applicable" }
-    telemetry_spec: { summary_fields: ["viewed", "timeOnStep"], result_policy: "no_submission" }
-    teacher_insight_spec: { widgets: ["view_count"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "只建立本次课程的能力目标。"
-      allowed_scope: ["课程目标", "主线链"]
-      forbidden_scope: ["边界表", "控制器设计"]
-      canonical_facts: ["本页不展示边界表。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-03", must_match_student_page: true }
-    acceptance_checks: ["本页只呈现目标卡与主线链。"]
-
-  step-04:
-    title: "根轨迹定义与两大条件：从闭环方程到资格与参数"
-    layout:
-      template: "definition_derivation_board"
-      regions:
-        - { id: "definition", width: "full", order: 1 }
-        - { id: "derivation", width: "full", order: 2 }
-        - { id: "conclusion", width: "full", order: 3 }
-    modules:
-      - { id: "definition-card", region: "definition", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'definition-card', presentation: 'single' }}
-      - { id: "equation-chain", region: "derivation", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'equation-chain' }}
-      - { id: "angle-condition-card", region: "conclusion", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "magnitude-condition-card", region: "conclusion", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-    content_blocks:
-      - { id: "definition", type: "plain_text", title: "普通根轨迹定义", body: "当 K 从 0 连续变化到 +∞ 时，闭环特征方程全部根在 s 平面形成的轨迹集合。" }
-      - { id: "equation_chain", type: "formula", title: "入口方程", value: "1+L(s)=0 \\rightarrow L(s)=-1" }
-      - { id: "angle_condition", type: "formula", title: "相角条件", value: "\\angle G_0(s_0)H(s_0)=(2\\ell+1)\\pi" }
-      - { id: "magnitude_condition", type: "formula", title: "幅值条件", value: "K=1/|G_0(s_0)H(s_0)|" }
-      - { id: "role_split", type: "plain_text", title: "角色拆分", body: "相角条件先判资格，幅值条件再定参数。" }
-    evidence_sequence: ["先定义，再方程链，再两大条件与角色拆分。"]
-    interaction_spec: { interaction_kind: "none", student_task: "阅读推导链", answer_reveal: "none" }
-    teacher_controls: { release_activity: "not_applicable", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "not_applicable" }
-    student_access: { default_visibility: "visible", release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: "not_applicable" }
-    telemetry_spec: { summary_fields: ["viewed", "timeOnStep"], result_policy: "no_submission" }
-    teacher_insight_spec: { widgets: ["view_count"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "把定义、方程链、两大条件放到同一页讲清。"
-      allowed_scope: ["根轨迹定义", "L(s)=-1", "相角条件", "幅值条件"]
-      forbidden_scope: ["二阶冗余例子", "独立作答区"]
-      canonical_facts: ["本页不再保留二阶冗余例子。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-04", must_match_student_page: true }
-    acceptance_checks: ["定义、方程链、两大条件必须同页完整出现。"]
-
-  step-05:
-    title: "条件互动：拖动 s_0 检查相角条件与幅值条件"
-    layout:
-      template: "condition_drag_workspace"
-      regions:
-        - { id: "formula-strip", width: "full", order: 1 }
-        - { id: "workspace", width: "full", order: 2 }
-    modules:
-      - { id: "formula-strip", region: "formula-strip", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-strip', presentation: 'strip' }}
-      - { id: "root-locus-svg", region: "workspace", kind: 'content.rich', must_be_visible: true , payload: { legacyKind: 'native-svg' }}
-      - { id: "condition-breakdown", region: "workspace", kind: 'content.rich', must_be_visible: true , payload: { legacyKind: 'condition-breakdown' }}
-    content_blocks:
-      - { id: "formula_strip", type: "plain_text", title: "顶部常显", body: "相角条件与幅值条件表达式始终固定在屏幕上方。" }
-      - { id: "workspace_rule", type: "plain_text", title: "左右结构", body: "左侧拖动单色虚线根轨迹上的 s0，右侧动态列出每个极点/零点对相角和幅值的贡献。" }
-    evidence_sequence: ["先顶部条件，再左拖右算。"]
-    interaction_spec:
-      interaction_kind: "parameter_workspace"
-      student_task: "拖动 s0，检查当前点是否满足相角条件以及对应增益。"
-      answer_reveal: "inline_dynamic"
-    teacher_controls: { release_activity: "not_applicable", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "not_applicable" }
-    student_access: { default_visibility: "visible", release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: "not_applicable" }
-    telemetry_spec: { summary_fields: ["dragCount", "selectedPoint", "angleSatisfied", "gainValue"], result_policy: "interaction_only" }
-    teacher_insight_spec: { widgets: ["interaction_heatmap"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "把先资格后参数做成可操作判断。"
-      allowed_scope: ["相角贡献", "模值贡献", "资格结论", "参数回算"]
-      forbidden_scope: ["页内 AI 提示块"]
-      canonical_facts: ["拖点后右侧实时更新相角和幅值各项贡献。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-05", must_match_student_page: true }
-    acceptance_checks: ["顶部条件表达式常显。", "左拖右算实时联动。"]
-
-  step-06:
-    title: "骨架法则：起点终点、实轴区段与渐近线"
-    layout:
-      template: "svg_rule_progression"
-      regions:
-        - { id: "rules", width: "full", order: 1 }
-        - { id: "svg", width: "full", order: 2 }
-        - { id: "legend", width: "full", order: 3 }
-    modules:
-      - { id: "rule-cards", region: "rules", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'rule-cards', presentation: 'single', semanticRole: 'rule' }}
-      - { id: "progressive-svg", region: "svg", kind: 'content.rich', must_be_visible: true , payload: { legacyKind: 'native-svg' }}
-      - { id: "reading-cue", region: "legend", kind: 'content.rich', must_be_visible: true , payload: { legacyKind: 'reading-cue' }}
-    content_blocks:
-      - { id: "real_axis_rule", type: "plain_text", title: "实轴区段法则", body: "实轴某点右侧的开环实极点与开环实零点总数为奇数，则该段属于根轨迹。" }
-      - { id: "asymptote_formula", type: "formula", title: "渐近线", value: "\\sigma_a=(\\sum p_i-\\sum z_i)/(n-m),\\ \\phi_q=(2q+1)\\pi/(n-m)" }
-      - id: "svg_steps"
-        type: "bullet_list"
-        title: "显影顺序"
-        items: ["空白坐标轴", "列出极点", "绘制实轴根轨迹", "绘制渐近线", "绘制完整轨迹"]
-    evidence_sequence: ["先法则卡，再 SVG 分步显影。"]
-    interaction_spec: { interaction_kind: "comparison_workspace", student_task: "按顺序观察骨架形成", answer_reveal: "inline_progression" }
-    teacher_controls: { release_activity: "not_applicable", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "not_applicable" }
-    student_access: { default_visibility: "visible", release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: "not_applicable" }
-    telemetry_spec: { summary_fields: ["progressionStep", "timeOnStep"], result_policy: "interaction_only" }
-    teacher_insight_spec: { widgets: ["progression_completion"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "先用骨架法则搭出整张图的大势。"
-      allowed_scope: ["起点终点", "实轴区段", "渐近线"]
-      forbidden_scope: ["图内长文案", "关键节点"]
-      canonical_facts: ["图内说明文字已移到外部模块。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-06", must_match_student_page: true }
-    acceptance_checks: ["SVG 显影顺序固定为五步。", "图内不嵌长文案。"]
-
-  step-07:
-    title: "例题 1：先用骨架法则判断整体走向"
-    layout:
-      template: "worked_example_workspace"
-      regions:
-        - { id: "principle", width: "full", order: 1 }
-        - { id: "problem", width: "full", order: 2 }
-        - { id: "workspace", width: "full", order: 3 }
-    modules:
-      - { id: "principle-card", region: "principle", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'principle-card', presentation: 'single', semanticRole: 'principle' }}
-      - { id: "problem-card", region: "problem", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'problem-card', presentation: 'single', semanticRole: 'problem' }}
-      - { id: "step-reveal-board", region: "workspace", kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'step-reveal', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: "dual-activity-cards", region: "workspace", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'dual-activity-cards', presentation: 'single' }}
-    content_blocks:
-      - { id: "problem", type: "formula", title: "题面", value: "G(s)H(s)=K/[s(s+2)(s+4)]" }
-      - { id: "figure", type: "media", asset: "3-3-example-01-skeleton.svg" }
-    evidence_sequence: ["先方法卡，再完整题面，再显影链，最后双栏作答卡。"]
-    interaction_spec: { interaction_kind: "worked_example_workspace", student_task: "完成实轴区段判断与渐近线计算两张作答卡。", answer_reveal: "teacher_toggle" }
-    teacher_controls: { release_activity: "separate_toggle", open_browse: "separate_toggle", teacher_step_reveal: "separate_toggle", reveal_reference_answer: "separate_toggle" }
-    student_access: { default_visibility: "hidden", release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: true }
-    telemetry_spec: { summary_fields: ["cardResultStates", "stepRevealCount", "completedCards"], misconception_tags: ["real_axis_segment_error", "asymptote_formula_missing"] }
-    teacher_insight_spec: { widgets: ["activity_completion_rate", "top_missing_steps"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "先把骨架法则压到完整题面里。"
-      allowed_scope: ["起点终点", "实轴区段", "渐近线", "总体走向"]
-      forbidden_scope: ["关键节点"]
-      canonical_facts: ["双题作答区为双栏并排。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-07", must_match_student_page: true }
-    acceptance_checks: ["题面常显。", "双题作答区双栏并排。"]
-
-  step-08:
-    title: "分离点与虚轴交点：关键节点怎样进入主图"
-    layout:
-      template: "keypoint_derivation_board"
-      regions:
-        - { id: "rules", width: "full", order: 1 }
-        - { id: "derivation", width: "full", order: 2 }
-        - { id: "cue", width: "full", order: 3 }
-    modules:
-      - { id: "breakaway-rule-card", region: "rules", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'rule-card', presentation: 'single', semanticRole: 'rule' }}
-      - { id: "breakaway-derivation-reveal", region: "derivation", kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'step-reveal', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: "imaginary-axis-rule-card", region: "rules", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'rule-card', presentation: 'single', semanticRole: 'rule' }}
-      - { id: "routh-cue", region: "cue", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'cue-card', presentation: 'single' }}
-    content_blocks:
-      - { id: "breakaway_formula", type: "formula", title: "分离点候选", value: "K(s)=-D(s)/N(s),\\ \\mathrm{d}K/\\mathrm{d}s=0" }
-      - { id: "imaginary_axis_rule", type: "plain_text", title: "虚轴交点法则", body: "列闭环特征方程，以 K 为参数列劳斯表，再由辅助方程求虚轴交点频率。" }
-    evidence_sequence: ["先分离点法则，再逐步显影推导，再虚轴交点法则。"]
-    interaction_spec: { interaction_kind: "none", student_task: "阅读关键节点法则与显影推导", answer_reveal: "none" }
-    teacher_controls: { release_activity: "not_applicable", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "not_applicable" }
-    student_access: { default_visibility: "visible", release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: "not_applicable" }
-    telemetry_spec: { summary_fields: ["viewed", "timeOnStep"], result_policy: "no_submission" }
-    teacher_insight_spec: { widgets: ["view_count"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "把分离点推导和虚轴交点法则写完整。"
-      allowed_scope: ["dK/ds=0", "候选点筛选", "劳斯判据", "虚轴交点"]
-      forbidden_scope: ["配对题壳层"]
-      canonical_facts: ["本页不再使用关键节点配对题。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-08", must_match_student_page: true }
-    acceptance_checks: ["必须存在逐步显影推导。", "虚轴交点法则文字完整。"]
-
-  step-09:
-    title: "例题 2：用 dK/ds 与劳斯判据找关键节点"
-    layout:
-      template: "worked_example_workspace"
-      regions:
-        - { id: "principle", width: "full", order: 1 }
-        - { id: "problem", width: "full", order: 2 }
-        - { id: "workspace", width: "full", order: 3 }
-    modules:
-      - { id: "principle-card", region: "principle", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'principle-card', presentation: 'single', semanticRole: 'principle' }}
-      - { id: "problem-card", region: "problem", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'problem-card', presentation: 'single', semanticRole: 'problem' }}
-      - { id: "dual-reveal-board", region: "workspace", kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'step-reveal', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: "dual-activity-cards", region: "workspace", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'dual-activity-cards', presentation: 'single' }}
-    content_blocks:
-      - { id: "problem", type: "formula", title: "题面", value: "G(s)H(s)=K/[s(s+1)(s+2)],\\ s^3+3s^2+2s+K=0" }
-      - { id: "figure", type: "media", asset: "3-3-example-02-breakaway-crossing.svg" }
-    evidence_sequence: ["先题面，再分离点显影链，再虚轴交点显影链，最后双栏作答卡。"]
-    interaction_spec: { interaction_kind: "worked_example_workspace", student_task: "完成真实分离点与虚轴交点对应关系两张作答卡。", answer_reveal: "teacher_toggle" }
-    teacher_controls: { release_activity: "separate_toggle", open_browse: "separate_toggle", teacher_step_reveal: "separate_toggle", reveal_reference_answer: "separate_toggle" }
-    student_access: { default_visibility: "hidden", release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: true }
-    telemetry_spec: { summary_fields: ["cardResultStates", "stepRevealCount", "completedCards"], misconception_tags: ["candidate_point_unscreened", "routh_boundary_misread"] }
-    teacher_insight_spec: { widgets: ["activity_completion_rate", "top_missing_steps"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "在同一道题里区分实轴关键点与稳定边界。"
-      allowed_scope: ["dK/ds", "劳斯判据", "临界增益", "虚轴交点"]
-      forbidden_scope: ["统一黑箱步骤"]
-      canonical_facts: ["双题作答区为双栏并排。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-09", must_match_student_page: true }
-    acceptance_checks: ["两条显影链都完整。", "双题作答区双栏并排。"]
-
-  step-10:
-    title: "出射角、入射角与根之和：局部方向怎样与整图自洽"
-    layout:
-      template: "direction_rule_board"
-      regions:
-        - { id: "formulas", width: "full", order: 1 }
-        - { id: "figure", width: "full", order: 2 }
-        - { id: "summary", width: "full", order: 3 }
-    modules:
-      - { id: "departure-angle-card", region: "formulas", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "arrival-angle-card", region: "formulas", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "root-sum-card", region: "summary", kind: 'content.formula', must_be_visible: true , payload: { legacyKind: 'formula-card', presentation: 'single' }}
-      - { id: "direction-figure", region: "figure", kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'image-card', presentation: 'single', semanticRole: 'media' }}
-    content_blocks:
-      - { id: "figure", type: "media", asset: "3-3-pp-06-departure-arrival-angle.svg" }
-      - { id: "departure_formula", type: "formula", title: "出射角公式", value: "\\phi_d(p_i)=\\pi+\\sum\\angle(p_i-z_j)-\\sum_{r\\ne i}\\angle(p_i-p_r)" }
-      - { id: "arrival_formula", type: "formula", title: "入射角公式", value: "\\phi_a(z_j)=\\pi-\\sum_{k\\ne j}\\angle(z_j-z_k)+\\sum\\angle(z_j-p_r)" }
-      - { id: "root_sum", type: "formula", title: "根之和", value: "\\sum s_i(K)=\\sum p_i" }
-    evidence_sequence: ["先公式卡，再图示，再根之和收束。"]
-    interaction_spec: { interaction_kind: "none", student_task: "阅读法则页", answer_reveal: "none" }
-    teacher_controls: { release_activity: "not_applicable", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "not_applicable" }
-    student_access: { default_visibility: "visible", release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: "not_applicable" }
-    telemetry_spec: { summary_fields: ["viewed", "timeOnStep"], result_policy: "no_submission" }
-    teacher_insight_spec: { widgets: ["view_count"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "把局部方向法则与整图守恒约束分开写清。"
-      allowed_scope: ["出射角", "入射角", "根之和"]
-      forbidden_scope: ["例题推导页"]
-      canonical_facts: ["本页只讲法则，不讲例题。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-10", must_match_student_page: true }
-    acceptance_checks: ["三条法则都必须完整出现。"]
-
-  step-11:
-    title: "例题 3：复极点附近怎样离开，整张图怎样自洽"
-    layout:
-      template: "worked_example_workspace"
-      regions:
-        - { id: "principle", width: "full", order: 1 }
-        - { id: "problem", width: "full", order: 2 }
-        - { id: "workspace", width: "full", order: 3 }
-    modules:
-      - { id: "principle-card", region: "principle", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'principle-card', presentation: 'single', semanticRole: 'principle' }}
-      - { id: "problem-card", region: "problem", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'problem-card', presentation: 'single', semanticRole: 'problem' }}
-      - { id: "step-reveal-board", region: "workspace", kind: 'content.reveal', must_be_visible: true , payload: { legacyKind: 'step-reveal', presentation: 'single', interactionKind: 'progressive-reveal' }}
-      - { id: "dual-activity-cards", region: "workspace", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'dual-activity-cards', presentation: 'single' }}
-    content_blocks:
-      - { id: "problem", type: "formula", title: "题面", value: "G(s)H(s)=K/[(s+2)(s^2+2s+5)]" }
-      - { id: "figure", type: "media", asset: "3-3-example-03-departure-sum.svg" }
-    evidence_sequence: ["先题面，再出射角显影链，再根之和复核链，最后双栏作答卡。"]
-    interaction_spec: { interaction_kind: "activity_cards", student_task: "完成出射角与根之和两张作答卡。", answer_reveal: "teacher_toggle" }
-    teacher_controls: { release_activity: "separate_toggle", open_browse: "separate_toggle", teacher_step_reveal: "separate_toggle", reveal_reference_answer: "separate_toggle" }
-    student_access: { default_visibility: "hidden", release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: true }
-    telemetry_spec: { summary_fields: ["cardResultStates", "stepRevealCount", "completedCards"], misconception_tags: ["departure_angle_only", "root_sum_ignored"] }
-    teacher_insight_spec: { widgets: ["activity_completion_rate", "top_missing_steps"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "把局部出射角与整图守恒一起读回主例题。"
-      allowed_scope: ["出射角", "根之和", "共轭对称", "整图自洽"]
-      forbidden_scope: ["只给结果不展开步骤"]
-      canonical_facts: ["双题作答区为双栏并排。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-11", must_match_student_page: true }
-    acceptance_checks: ["逐步显影完整。", "双题作答区双栏并排。"]
-
-  step-12:
-    title: "读图顺序：先骨架，再关键点，最后补局部方向"
-    layout:
-      template: "workflow_sort_board"
-      regions:
-        - { id: "workflow", width: "full", order: 1 }
-        - { id: "interaction", width: "full", order: 2 }
-        - { id: "feedback", width: "full", order: 3 }
-    modules:
-      - { id: "workflow-cards", region: "workflow", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'workflow-cards', presentation: 'single' }}
-      - { id: "sequence-sort", region: "interaction", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'sequence-sort', responseKind: 'ordering.sequence' }}
-      - { id: "misread-note", region: "feedback", kind: 'content.rich', must_be_visible: true , payload: { legacyKind: 'misread-note' }}
-    content_blocks:
-      - id: "workflow"
-        type: "bullet_list"
-        title: "七步读图法"
-        items: ["写出极点零点", "判实轴区段", "求渐近线", "找实轴关键点", "查虚轴交点", "补局部方向", "做全图复核"]
-      - { id: "misread", type: "plain_text", title: "误判提示", body: "不要先抓分离点而忽略骨架。" }
-    evidence_sequence: ["先七步卡，再排序区，最后误判提示。"]
-    interaction_spec: { interaction_kind: "sequence_sort", student_task: "按正确读图顺序重排七个动作。", answer_reveal: "teacher_toggle" }
-    teacher_controls: { release_activity: "separate_toggle", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "separate_toggle" }
-    student_access: { default_visibility: "hidden", release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: "not_applicable", can_submit_without_browse: true }
-    telemetry_spec: { summary_fields: ["sortAttemptCount", "resultState", "teacherRevealSeen"], misconception_tags: ["workflow_order_confusion"] }
-    teacher_insight_spec: { widgets: ["workflow_error_heatmap"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "把法则重组为真实可执行的读图顺序。"
-      allowed_scope: ["七步读图法", "排序依据"]
-      forbidden_scope: ["口号化总结"]
-      canonical_facts: ["排序区服务于七步读图法。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-12", must_match_student_page: true }
-    acceptance_checks: ["七步读图法完整出现。"]
-
-  step-13:
-    title: "三类开环极点：原点极点、实轴极点、共轭复极点"
-    layout:
-      template: "pole_type_compare_board"
-      regions:
-        - { id: "cards", width: "full", order: 1 }
-        - { id: "table", width: "full", order: 2 }
-        - { id: "interaction", width: "full", order: 3 }
-    modules:
-      - { id: "pole-type-cards", region: "cards", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'object-cards', presentation: 'single' }}
-      - { id: "trend-table", region: "table", kind: 'content.table', must_be_visible: true , payload: { legacyKind: 'trend-table' }}
-      - { id: "classification-cards", region: "interaction", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'classification-cards', presentation: 'single' }}
-    content_blocks:
-      - id: "objects"
-        type: "bullet_list"
-        title: "三类对象"
-        items: ["原点极点：更接近积分型结构。", "实轴极点：直接影响实轴区段与分离 / 汇合。", "共轭复极点：必须补局部方向，振荡趋势更明显。"]
-    evidence_sequence: ["先对象卡，再趋势表，最后分类卡。"]
-    interaction_spec: { interaction_kind: "classification_cards", student_task: "把趋势判断归到对应的开环极点类型。", answer_reveal: "teacher_toggle" }
-    teacher_controls: { release_activity: "separate_toggle", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "separate_toggle" }
-    student_access: { default_visibility: "hidden", release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: "not_applicable", can_submit_without_browse: true }
-    telemetry_spec: { summary_fields: ["cardResultStates", "teacherRevealSeen"], misconception_tags: ["pole_type_trend_confusion"] }
-    teacher_insight_spec: { widgets: ["classification_accuracy_distribution"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "把对象类型与轨迹趋势直接对应起来。"
-      allowed_scope: ["原点极点", "实轴极点", "共轭复极点"]
-      forbidden_scope: ["法则名称堆砌"]
-      canonical_facts: ["三类对象都要写出对轨迹意味着什么。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-13", must_match_student_page: true }
-    acceptance_checks: ["三类对象卡和趋势表都存在。"]
-
-  step-14:
-    title: "后测：条件、法则、例题与读图顺序是否已经成链"
-    layout:
-      template: "posttest_board"
-      regions:
-        - { id: "intro", width: "full", order: 1 }
-        - { id: "quiz", width: "full", order: 2 }
-        - { id: "review", width: "full", order: 3 }
-    modules:
-      - { id: "posttest-intro", region: "intro", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'intro-card', presentation: 'single' }}
-      - { id: "quiz-group", region: "quiz", kind: 'activity.panel', must_be_visible: true , payload: { legacyKind: 'quiz-group', presentation: 'single', interactionKind: 'quiz' }}
-      - { id: "misconception-review", region: "review", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'review-card', presentation: 'single' }}
-    content_blocks:
-      - { id: "intro", type: "plain_text", title: "后测范围", body: "检查条件顺序、法则层次、例题职责与读图顺序。" }
-    evidence_sequence: ["先后测范围，再题组，再错因回收。"]
-    interaction_spec: { interaction_kind: "quiz_group", student_task: "完成后测题组。", answer_reveal: "teacher_toggle" }
-    teacher_controls: { release_activity: "separate_toggle", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "separate_toggle" }
-    student_access: { default_visibility: "hidden", release_required: true, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: "not_applicable", can_submit_without_browse: true }
-    telemetry_spec: { summary_fields: ["attemptCount", "resultState", "errorBucket", "teacherRevealSeen"], misconception_tags: ["condition_order_error", "workflow_flattened", "example_role_confusion"] }
-    teacher_insight_spec: { widgets: ["post_quiz_distribution", "top_misconceptions"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "检查条件、法则、例题和读图顺序是否成链。"
-      allowed_scope: ["条件顺序", "法则层次", "例题职责", "读图顺序"]
-      forbidden_scope: ["新法则"]
-      canonical_facts: ["后测与总结已分离。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-14", must_match_student_page: true }
-    acceptance_checks: ["后测只检查条件顺序、法则职责、例题分工与读图顺序。"]
-
-  step-15:
-    title: "总结：九项法则带走什么，3-4 从哪里接走"
-    layout:
-      template: "summary_exit_board"
-      regions:
-        - { id: "summary", width: "full", order: 1 }
-        - { id: "infographic", width: "full", order: 2 }
-        - { id: "next-step", width: "full", order: 3 }
-    modules:
-      - { id: "takeaway-cards", region: "summary", kind: 'content.cardSet', must_be_visible: true , payload: { legacyKind: 'takeaway-cards', presentation: 'single' }}
-      - { id: "info-figure", region: "infographic", kind: 'content.figure', must_be_visible: true , payload: { legacyKind: 'image-card', presentation: 'single', semanticRole: 'media' }}
-      - { id: "next-step-card", region: "next-step", kind: 'layout.support', must_be_visible: true , payload: { legacyKind: 'next-step-card', presentation: 'single', semanticRole: 'nextStep' }}
-    content_blocks:
-      - { id: "figure", type: "media", asset: "3-3-info.png" }
-      - id: "takeaways"
-        type: "bullet_list"
-        title: "带走结论"
-        items: ["根轨迹研究的是闭环极点迁移。", "相角条件先判资格，幅值条件再定参数。", "先骨架，再关键点，最后补局部方向。", "关键节点和根之和各司其职。", "图上的路径最终要翻回稳定性、快慢与振荡判断。"]
-      - { id: "next_step", type: "plain_text", title: "去向", body: "3-4 将把今天的法则链转成读图判断。" }
-    evidence_sequence: ["先带走结论，再信息图，最后去向卡。"]
-    interaction_spec: { interaction_kind: "none", student_task: "只阅读总结", answer_reveal: "none" }
-    teacher_controls: { release_activity: "not_applicable", open_browse: "not_applicable", teacher_step_reveal: "not_applicable", reveal_reference_answer: "not_applicable" }
-    student_access: { default_visibility: "visible", release_required: false, browse_required: false, can_view_problem_statement: true, can_view_derivation_steps: true, can_submit_without_browse: "not_applicable" }
-    telemetry_spec: { summary_fields: ["viewed", "timeOnStep"], result_policy: "no_submission" }
-    teacher_insight_spec: { widgets: ["view_count"], aggregation: "step_level" }
-    ai_context_spec:
-      page_goal: "回收五条结论并接到 3-4。"
-      allowed_scope: ["本课结论", "下一课去向"]
-      forbidden_scope: ["后测题组", "额外章节"]
-      canonical_facts: ["信息图仍读取 3-3-info.png。"]
-    preview_contract: { route_kind: "student_demo", demo_path: "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-15", must_match_student_page: true }
-    acceptance_checks: ["总结页不再兼任测验页。"]
+{
+  "contract_version": 2,
+  "lesson_id": "3-3",
+  "course_title": "3-3：根轨迹机制与完整法则——为什么参数变化会推动闭环极点迁移",
+  "course_route_segment": "unit-3-3-root-locus-rules",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo"
+  },
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
+  "telemetry_strategy": "lightweight_high_value",
+  "teacher_insight_strategy": "step_level_aggregation_only",
+  "required_step_fields": [
+    "layout",
+    "stage_layout",
+    "modules",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "id": "step-01",
+      "title": "回到地图：稳定边界到迁移机制",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "G(s)H(s) = −1 拆出的相角定路径与幅值定 K* 机制",
+          "payload": {
+            "diagramRef": "3-3-angle-mag-geometry"
+          }
+        },
+        {
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "核心追问",
+          "payload": {
+            "headline": "劳斯表只给出了不越界的参数区间；根轨迹进一步画出增益 K 连续增大时全部闭环极点在 s 平面迁徙的完整高速路网。",
+            "subtext": "围绕相角条件 ∠GH = ±(2k+1)π 与幅值条件 K*=∏|s-pi|/∏|s-zj| 贯通九大绘制法则、三道标准例题与七步读图顺序。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "一条方程管全局",
+                "text": "所有分支、实轴奇偶、渐近线、分离点与出射角全是从相角条件推导出的几何规则；幅值条件负责给路上每点标出 K*。"
+              },
+              {
+                "id": "pt-2",
+                "title": "骨架优先于精算",
+                "text": "遵循「先搭全局骨架 → 再定分离与虚轴节点 → 有复根补出/入射角 → 用根之和校核」四层结构，30 秒内掌握系统走向。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察双条件机理图",
+          "cue": "切换左侧「在轨迹上 s0」与「非轨迹点 s1」场景，看相角条件如何率先筛掉不在路上的点。"
+        },
+        {
+          "id": "b2",
+          "label": "聚焦本讲核心追问",
+          "cue": "明确 3-3 承接 3-2 劳斯边界：不再只问「哪段参数不发散」，而是追踪极点往哪儿跑、何处分叉、哪里阻尼合适。"
+        },
+        {
+          "id": "b3",
+          "label": "总览全课探究路线",
+          "cue": "沿「双条件 → 九大法则与 Ex1/Ex2 → 复极点出射 Ex3 → 七步读图」打通常规 180° 根轨迹。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "以 回到地图：为什么稳定边界还不等于迁移机制 切入本讲核心工程问题，激发学生探究兴趣。",
+          "可按需点击左上或右上角“导入视频”播放 3 分钟情景短片。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把 3-3 放回 3-2 与 3-4 之间，说明为什么边界判断还不够。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "回到地图：为什么稳定边界还不等于迁移机制",
+            "body": "把 3-3 放回 3-2 与 3-4 之间，说明为什么边界判断还不够。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把 3-3 放回 3-2 与 3-4 之间，说明为什么边界判断还不够。",
+        "allowed_scope": [
+          "回到地图：为什么稳定边界还不等于迁移机制"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-01"
+      },
+      "acceptance_checks": [
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "3-3-intro-video.mp4",
+        "caption": "从相角条件与幅值条件出发，完整推演九项根轨迹绘制法则（骨架、分离点、虚轴交点…"
+      },
+      "subtitle": "知道稳定区间后，进一步追问极点沿什么几何轨迹移动"
+    },
+    "step-02": {
+      "id": "step-02",
+      "title": "问题引入：知道稳定区间为什么仍然不够",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-02-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "用主图和四问暴露“只知道边界点就够了”的误判。"
+          }
+        },
+        {
+          "id": "step-02-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "问题引入：知道稳定区间为什么仍然不够",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《问题引入：知道稳定区间为什么仍然不够》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用主图和四问暴露“只知道边界点就够了”的误判。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "问题引入：知道稳定区间为什么仍然不够",
+            "body": "用主图和四问暴露“只知道边界点就够了”的误判。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成问题引入单选：澄清知道劳斯稳定区间后为什么仍需根轨迹。",
+        "activity_cards": [
+          {
+            "id": "step-02:response",
+            "prompt": "既然 3-2 劳斯判据已经能精准算出闭环稳定的增益范围（如 0 < K < 6），工程师为什么还要费力画整张根轨迹图？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "劳斯表只知稳与不稳；根轨迹揭示全参数范围下极点的实部、阻尼比与自然频率演化轨迹，进而挑出兼顾稳态与动态的好工作点"
+              },
+              {
+                "value": "B",
+                "label": "因为劳斯判据完全不能处理三阶及以上高阶系统，必须用根轨迹替代"
+              },
+              {
+                "value": "C",
+                "label": "根轨迹能改变开环传递函数分子分母的多项式系数使其自行变稳定"
+              },
+              {
+                "value": "D",
+                "label": "因为根轨迹只依赖开环增益 K，不需知道开环零极点位置"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用主图和四问暴露“只知道边界点就够了”的误判。",
+        "allowed_scope": [
+          "问题引入：知道稳定区间为什么仍然不够"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "step-02 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-scenario",
+        "step-02-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-03": {
+      "id": "step-03",
+      "title": "本课目标：掌握根轨迹绘制法则",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-03-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "本讲演进路线图",
+          "payload": {
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "根本",
+                  "name": "两大条件",
+                  "sub": "相角与幅值",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "骨架",
+                  "name": "实轴与渐近线",
+                  "sub": "起点终点走向",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "节点",
+                  "name": "分离与虚轴",
+                  "sub": "dK/ds 与劳斯",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "title": "方向",
+                  "name": "出射入射角",
+                  "sub": "复极点切线",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "title": "验证",
+                  "name": "根之和自洽",
+                  "sub": "三类极点全览",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "先定路径资格",
+                  "desc": "相角条件 = 奇倍 180°",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "画出整图骨架",
+                  "desc": "实轴奇偶 · 渐近线交角",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "label": "锁定关键节点",
+                  "desc": "分离点 · 临界虚轴交点",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "九项法则不是零散口诀，全部都是“相角条件 = ±180°”在复平面上的几何推论",
+              "beforeLabel": "死记硬背 9 条规则",
+              "afterLabel": "相角条件一以贯之"
+            }
+          }
+        },
+        {
+          "id": "step-03-goals",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "核心学习目标",
+          "payload": {
+            "summary": "聚焦常规 180° 根轨迹（K*>0）的双条件推导、九大法则与七步标准作图，工程增益换算与广义参数留待 3-4。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "掌握九大绘制法则与算例",
+                "text": "能零计算划出实轴段与渐近线，能联立 dK*/ds=0 与劳斯全零行算出分离点及虚轴穿越点，并手算复极点出射角与根之和校核。"
+              },
+              {
+                "id": "pt-2",
+                "title": "守好 3-3 vs 3-4 分工边界",
+                "text": "本课专门建立 K*>0 下的常规根轨迹画法与七步读图顺序；将 K* 换算工程增益、挑工作点做三域检验及广义参数轨迹在 3-4 深入。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "明确能力成长主线",
+          "cue": "聚焦「双条件推九大法则 → 例题定位节点 → 七步标准化读画」，暂不跨进广义参数轨迹。"
+        },
+        {
+          "id": "b2",
+          "label": "明确与 3-4 的衔接",
+          "cue": "学好本课完整作图与读法骨架，下一讲 3-4 立刻过渡到工程增益换算与三域性能选点。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "向全班清晰传达本讲知识脉络与可检验能力目标。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "只呈现本课的能力目标与主线链，不再展示边界表。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "本课目标：完成本次课程后你应能做到什么",
+            "body": "只呈现本课的能力目标与主线链，不再展示边界表。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "只呈现本课的能力目标与主线链，不再展示边界表。",
+        "allowed_scope": [
+          "本课目标：完成本次课程后你应能做到什么"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-roadmap",
+        "step-03-goals"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "明确完成本课后应具备的法则推导、作图与自洽校验能力"
+    },
+    "step-04": {
+      "id": "step-04",
+      "title": "根轨迹定义：相角与幅值两大条件",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "根轨迹的唯一数学源头：相角条件与幅值条件",
+          "payload": {
+            "insight": "闭环特征方程 1 + K*G₀(s) = 0 写成 K*G₀(s) = −1，一个复数等式立即生出相角与幅值两大黄金条件！",
+            "formulaLines": [
+              {
+                "id": "c1",
+                "label": "① 闭环特征方程移项",
+                "note": "右侧为负实数 −1（模长为 1，相角为 ±180° 的奇数倍）",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "1 + K^* \\frac{\\prod(s-z_j)}{\\prod(s-p_i)} = 0 \\;\\Longleftrightarrow\\; K^* G_0(s) = -1",
+                    "colorRole": "known"
+                  }
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "② 相角条件（充要条件：决定轨迹形状！）",
+                "note": "零点向量相角和减去极点向量相角和必为 ±180° 奇数倍",
+                "tokens": [
+                  {
+                    "id": "t2",
+                    "latex": "\\sum \\angle(s - z_j) - \\sum \\angle(s - p_i) = (2k+1)\\pi",
+                    "colorRole": "target",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "c3",
+                "label": "③ 幅值条件（标定路径上每一点的增益 K*）",
+                "note": "确定点 s₀ 在轨迹上后，直接算出对应的唯一 K* 值",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "K^* = \\frac{\\prod |s_0 - p_i|}{\\prod |s_0 - z_j|}",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "①特征式移项",
+          "formulaLineIds": [
+            "c1"
+          ],
+          "formulaActiveLineId": "c1",
+          "cue": "右侧为负实数 −1（模长为 1，相角为 ±180° 的奇数倍）"
+        },
+        {
+          "id": "b2",
+          "label": "相角充要条件",
+          "formulaLineIds": [
+            "c1",
+            "c2"
+          ],
+          "formulaActiveLineId": "c2",
+          "cue": "零点向量相角和减去极点向量相角和必为 ±180° 奇数倍"
+        },
+        {
+          "id": "b3",
+          "label": "幅值标定条件",
+          "formulaLineIds": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "formulaActiveLineId": "c3",
+          "cue": "确定点 s₀ 在轨迹上后，直接算出对应的唯一 K* 值"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "分拍展示《根轨迹的唯一数学源头：相角条件与幅值条件》核心推导，强调每一项符号的物理意义。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把定义、L(s)=-1、相角条件和幅值条件放回同一页。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "根轨迹定义与两大条件：从闭环方程到资格与参数",
+            "body": "把定义、L(s)=-1、相角条件和幅值条件放回同一页。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随分步公式动态组装理解核心数学机理。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把定义、L(s)=-1、相角条件和幅值条件放回同一页。",
+        "allowed_scope": [
+          "根轨迹定义与两大条件：从闭环方程到资格与参数"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-04"
+      },
+      "acceptance_checks": [
+        "step-04 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "从闭环特征方程推导出决定轨迹资格与增益标定的条件"
+    },
+    "step-05": {
+      "id": "step-05",
+      "title": "根轨迹增益滑行：实轴分离与虚轴节点实测",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-05-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "三阶根轨迹 1/[s(s+1)(s+2)] 实时滑行与节点验证",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "root_locus_lab",
+            "title": "三阶根轨迹 1/[s(s+1)(s+2)] 实时滑行与节点验证",
+            "initialParams": {
+              "gain": 1.0
+            },
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              3,
+              2,
+              0
+            ],
+            "gainRange": [
+              0.2,
+              8.0,
+              0.2
+            ],
+            "timeHorizonSec": 24
+          }
+        },
+        {
+          "id": "step-05-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "拖动增益 K（0.2 → 0.4 跨过分离点 Kd≈0.385 → 6.0），对照验证 s≈-0.423 分手、虚轴交点 ±j√2（K=6.0）与根之和守恒 ∑si = -3！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "分离点前后 (K=0.2 → 0.4)",
+                "text": "K=0.2 时两支仍在实轴 (-1,0) 相向移动；拖到 K=0.4 刚跨过解析分离点 Kd≈0.385 (d≈-0.423) 进入复平面！"
+              },
+              {
+                "id": "g2",
+                "title": "虚轴交点 (K=6.0)",
+                "text": "在 K=6.0 处精准穿过虚轴 ±j√2，此时实极点已左移到 -3.0（三根之和始终保持 -3）！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察初始工作点 (K=1.0)",
+          "plotState": {
+            "gain": 1.0
+          },
+          "cue": "从默认 K=1.0 起步，确认闭环已越过分离点并停在 -0.338±j0.562 适中阻尼段。"
+        },
+        {
+          "id": "b2",
+          "label": "滑过分离与临界边界",
+          "cue": "先向左滑对比 K=0.2 与 K=0.4（跨越 Kd≈0.385），再向右推至 K=6.0 验证 ±j√2 与三根之和 -3！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《三阶根轨迹 1/[s(s+1)(s+2)] 实时滑行与节点验证》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在三阶原型 1/[s(s+1)(s+2)] 实时实验台拖动增益 K（步进 0.2），对比分离前后 K=0.2/0.4（跨越 Kd≈0.385）、K=1.0 与临界点 K=6.0 (±j√2)。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "根轨迹增益滑行：实轴分离与虚轴节点实测",
+            "body": "拖动增益 K（0.2 → 0.4 跨过分离点 Kd≈0.385 → 6.0），对照验证 s≈-0.423 分手、虚轴交点 ±j√2（K=6.0）与根之和守恒 ∑si = -3！"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动增益 K（0.2 → 0.4 跨过分离点 Kd≈0.385 → 6.0），对照验证 s≈-0.423 分手、虚轴交点 ±j√2（K=6.0）与根之和守恒 ∑si = -3！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "通过拖动 K∈[0.2, 8.0] 实测 1/[s(s+1)(s+2)] 从实轴相向 (K=0.2) 跨过分离点 (K=0.4) 到虚轴临界 (K=6.0) 的分支移动规律。",
+        "allowed_scope": [
+          "根轨迹增益滑行：实轴分离与虚轴节点实测"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-lab",
+        "step-05-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "拖动增益 K∈[0.2, 8.0]，实时验证分离前 (K=0.2)、跨过分离点 (K=0.4) 与临界虚轴 (K=6.0)"
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "骨架法则：起点终点、实轴区段与渐近线",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "骨架三法则：起终、实轴段与渐近线公式",
+          "payload": {
+            "insight": "n 条分支从开环极点出发，m 条奔向有限零点，其余 n−m 条沿对称渐近线奔向无穷远！",
+            "formulaLines": [
+              {
+                "id": "s1",
+                "label": "① 实轴根轨迹判据",
+                "note": "某段实轴右侧的开环零极点总数为奇数 ⇔ 该段必为根轨迹",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "N_{\\text{右侧零极点}} = 2k+1 \\;(\\text{奇数})",
+                    "colorRole": "known"
+                  }
+                ]
+              },
+              {
+                "id": "s2",
+                "label": "② 渐近线交点 σ_a（质心公式）",
+                "note": "全部实轴渐近线交于实轴同一点",
+                "tokens": [
+                  {
+                    "id": "t2",
+                    "latex": "\\sigma_a = \\frac{\\sum p_i - \\sum z_j}{n - m}",
+                    "colorRole": "transform",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "s3",
+                "label": "③ 渐近线倾角 φ_a",
+                "note": "n−m = 3 时倾角为 ±60°, 180° —— 右倾 60° 注定穿虚轴失稳！",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "\\varphi_a = \\frac{(2k+1)\\pi}{n - m},\\quad k = 0,1,\\dots,n-m-1",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "①实轴段判据",
+          "formulaLineIds": [
+            "s1"
+          ],
+          "formulaActiveLineId": "s1",
+          "cue": "某段实轴右侧的开环零极点总数为奇数 ⇔ 该段必为根轨迹"
+        },
+        {
+          "id": "b2",
+          "label": "渐近线交点",
+          "formulaLineIds": [
+            "s1",
+            "s2"
+          ],
+          "formulaActiveLineId": "s2",
+          "cue": "全部实轴渐近线交于实轴同一点"
+        },
+        {
+          "id": "b3",
+          "label": "③渐近线倾角",
+          "formulaLineIds": [
+            "s1",
+            "s2",
+            "s3"
+          ],
+          "formulaActiveLineId": "s3",
+          "cue": "n−m = 3 时倾角为 ±60°, 180° —— 右倾 60° 注定穿虚轴失稳！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "分拍展示《骨架三法则：起终、实轴段与渐近线公式》核心推导，强调每一项符号的物理意义。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用原生 SVG 按固定顺序显影骨架法则，不提前跳进关键节点。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "骨架法则：起点终点、实轴区段与渐近线",
+            "body": "用原生 SVG 按固定顺序显影骨架法则，不提前跳进关键节点。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随分步公式动态组装理解核心数学机理。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用原生 SVG 按固定顺序显影骨架法则，不提前跳进关键节点。",
+        "allowed_scope": [
+          "骨架法则：起点终点、实轴区段与渐近线"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-formula"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "例题 1：先用骨架法则判断整体走向",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "例题 3-3-1：K/[s(s+2)(s+4)] 骨架轨迹与闭环阶跃联动",
+          "payload": {
+            "diagramRef": "3-3-example-01-skeleton"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "例题 1：先用骨架法则判断整体走向",
+          "payload": {
+            "summary": "不求分离点导数即可凭起点 (0, -2, -4)、实轴奇偶 (-∞,-4) ∪ (-2,0) 与渐近线 (σa=-2, ±60°/180°) 锁定整图轮廓！",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "骨架三步瞬时定廓",
+                "text": "n=3, m=0 ⇒ 三条分支起于 0, -2, -4；实轴段在 (-∞,-4) 与 (-2,0)（二者并集）；渐近线重心 σa=(0-2-4)/3=-2，倾角 60°, 180°, 300°。"
+              },
+              {
+                "id": "pt-2",
+                "title": "劳斯卡死虚轴临界点",
+                "text": "(-2,0) 内两支先以 ±90° 垂离实轴，再渐近弯向 ±60° 渐近线；注意虚轴穿越 ωg=√8≈2.828 (Kcr=48) 来自劳斯表精确求解，不同于渐近线与虚轴交点 2√3！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实轴奇偶与渐近线骨架",
+          "cue": "对照左图开环极点 0, -2, -4：先画实轴奇偶通行段，再从 σa=-2 射出 ±60°, 180° 渐近线。"
+        },
+        {
+          "id": "b2",
+          "label": "对照虚轴穿越与阶跃",
+          "cue": "右侧曲线对比 K=8、24 与临界 K=48：K=48 时闭环恰压在 ±j√8 上呈现持续等幅振荡。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《例题 1：先用骨架法则判断整体走向》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先把骨架法则压到完整题面里，再做双栏作答。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "例题 1：先用骨架法则判断整体走向",
+            "body": "先把骨架法则压到完整题面里，再做双栏作答。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先把骨架法则压到完整题面里，再做双栏作答。",
+        "allowed_scope": [
+          "例题 1：先用骨架法则判断整体走向"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "分离点与虚轴交点：关键节点求解",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "例题 3-3-2：K/[s(s+1)(s+2)] 分离点与虚轴穿越联立求解",
+          "payload": {
+            "diagramRef": "3-3-example-02-breakaway"
+          }
+        },
+        {
+          "id": "step-08-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "分离点与虚轴交点：关键节点怎样进入主图",
+          "payload": {
+            "summary": "用 dK/ds=0 解出真正落在实轴轨迹上的分离点 d≈-0.4226 (Kd≈0.3849)，再用劳斯表卡死临界 Kcr=6 (±j√2)。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "分离点舍伪留真原则",
+                "text": "令 d/ds[-s(s+1)(s+2)]=-(3s²+6s+2)=0 得两根 -1±√3/3：仅 d≈-0.4226 落入 (-1,0) 轨迹段有效（另一根 -1.577 不在轨迹上舍去）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "临界虚轴与阶跃互印",
+                "text": "由 s³+3s²+2s+K=0 劳斯第一列 (6-K)/3=0 得 K_cr=6，3s²+6=0 解得 ±j√2 (1.414 rad/s)，右侧给出 K=1.0, 2.5, 6.0 阶跃对照。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "求导并验证在轨分段",
+          "cue": "求解 dK/ds=0 后务必核对实根是否落在实轴轨迹段 (-1,0) 内：-0.4226 成立（Kd=0.3849），-1.577 舍去。"
+        },
+        {
+          "id": "b2",
+          "label": "联立劳斯锁定 ±j√2",
+          "cue": "把 K_cr=6 代回辅助方程 3s²+6=0 得到 ±j√2，再从右侧波形核对 K=1.0→2.5→6.0 振荡演进。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《分离点与虚轴交点：关键节点怎样进入主图》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "完整写出 dK/ds 与劳斯判据的职责，不再用配对题替代。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "分离点与虚轴交点：关键节点怎样进入主图",
+            "body": "完整写出 dK/ds 与劳斯判据的职责，不再用配对题替代。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "完整写出 dK/ds 与劳斯判据的职责，不再用配对题替代。",
+        "allowed_scope": [
+          "分离点与虚轴交点：关键节点怎样进入主图"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-svg",
+        "step-08-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "把实轴分离点与临界虚轴交点精确定位到根轨迹主图"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "例题 2：$dK/ds$ 与劳斯找关键点",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "关键节点验证台：分离点与临界交点实测",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "root_locus_lab",
+            "title": "关键节点验证台：分离点与临界交点实测",
+            "initialParams": {
+              "gain": 6.0
+            },
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              3,
+              2,
+              0
+            ],
+            "gainRange": [
+              0.2,
+              8.0,
+              0.2
+            ],
+            "timeHorizonSec": 24
+          }
+        },
+        {
+          "id": "step-09-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "实验观察任务",
+          "payload": {
+            "mission": "对照解析节点与滑块步进 (0.2)：先滑至 K=0.4 核对刚跨越分离点 Kd≈0.385，再对比亚临界 K=2.4、临界 K=6.0 (劳斯 ±j√2) 与越界发散采样 K=7.2！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "K=0.4 过分离点 · K=6.0 临界点",
+                "text": "dK/ds=0 的在轨分离点在 d≈-0.423 (Kd≈0.385，左近格点 K=0.4)；劳斯临界点恰在 K=6.0 (±j√2 等幅振荡)。"
+              },
+              {
+                "id": "g2",
+                "title": "K=2.4 vs K=7.2 失稳越界",
+                "text": "K=2.4 仍收敛但超调偏高；超过 6.0 拉到 K=7.2 后，共轭双支落入右半平面呈现指数发散。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察 K=6.0 临界穿越",
+          "plotState": {
+            "gain": 6.0
+          },
+          "cue": "从默认临界值 K=6.0 起步，确认两支刚好压在 ±j√2 上维持持续等幅振荡。"
+        },
+        {
+          "id": "b2",
+          "label": "对准分离与越界采样",
+          "cue": "依次滑到 K=0.4（跨越 d≈-0.423 分离）、K=2.4（强振荡收敛）与 K=7.2（右半平面发散采样）完成实验印证。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《关键节点验证台：分离点与临界交点实测》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "在 0.2 步进滑块上依次验证 K=0.4（跨越解析分离点 Kd≈0.385）、K=2.4、临界点 K=6.0（±j√2）与临界后失稳采样 K=7.2。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "例题 2：$dK/ds$ 与劳斯找关键点",
+            "body": "对照解析节点与滑块步进 (0.2)：先滑至 K=0.4 核对刚跨越分离点 Kd≈0.385，再对比亚临界 K=2.4、临界 K=6.0 (劳斯 ±j√2) 与越界发散采样 K=7.2！"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "对照解析节点与滑块步进 (0.2)：先滑至 K=0.4 核对刚跨越分离点 Kd≈0.385，再对比亚临界 K=2.4、临界 K=6.0 (劳斯 ±j√2) 与越界发散采样 K=7.2！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "在同一道题里区分实轴关键点与稳定边界。",
+        "allowed_scope": [
+          "例题 2：用 dK/ds 与劳斯判据找关键节点"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-lab",
+        "step-09-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "联用求导法与劳斯表算出分离点坐标与临界振荡频率"
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "出射角、入射角与根之和自洽",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "复极点出射角 φd 与复零点入射角 ψa 矢量角平衡计算流",
+          "payload": {
+            "diagramRef": "3-3-departure-arrival-flow"
+          }
+        },
+        {
+          "id": "step-10-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "出射角、入射角与根之和：局部方向怎样与整图自洽",
+          "payload": {
+            "summary": "开环自带共轭复极点或复零点时，利用邻域相角条件直接求得离/进港切向角，并结合 n-m≥2 根之和守恒校核全局趋势。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "出射角与入射角对偶公式",
+                "text": "复极点出射 φd = 180° − ∑∠(pk−pi) + ∑∠(pk−zj)；复零点入射 ψa = 180° + ∑∠(zk−pi) − ∑∠(zk−zj)，下支与上支严格负号对称。"
+              },
+              {
+                "id": "pt-2",
+                "title": "根之和守恒仅在 n−m ≥ 2 成立",
+                "text": "特征多项式展开中 K* 不进入 s^{n-1} 项才保持 ∑si(K*)=∑pi 不变；若 n−m=1（如二次加一零点）则极点之和会随增益显著左移！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "矢量平衡求解切线角",
+          "cue": "点击图上案例对照角度加减符号：极点矢量角减、零点矢量角加，凑出 ±180° 立即算出 φd。"
+        },
+        {
+          "id": "b2",
+          "label": "确认根之和适用条件",
+          "cue": "仅当有限极零点差 n−m ≥ 2 时闭环根之和恒等于 ∑pi；借此交叉验算分支向左补偿速度。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《出射角、入射角与根之和：局部方向怎样与整图自洽》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "先讲法则页，再进例题 3。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "出射角、入射角与根之和：局部方向怎样与整图自洽",
+            "body": "先讲法则页，再进例题 3。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "先讲法则页，再进例题 3。",
+        "allowed_scope": [
+          "出射角、入射角与根之和：局部方向怎样与整图自洽"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-svg",
+        "step-10-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "用局部出发方向与根之和守恒检验整张根轨迹草图"
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "例题 3：复极点出射与整图自洽",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "例题 3-3-3：K/[(s+2)(s²+2s+5)] 复极点出射与根之和自洽",
+          "payload": {
+            "diagramRef": "3-3-example-03-departure-sum"
+          }
+        },
+        {
+          "id": "step-11-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "例题 3：复极点附近怎样离开，整张图怎样自洽",
+          "payload": {
+            "summary": "以 -1±j2 算出出射角 ±26.565°，并与固定根之和 -4、实轴左逃分支及临界点 Kcr=26 (±j3) 连成完整自洽链。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "手算 +26.565° 与临界点 K=26",
+                "text": "p1=-1+j2 受 -2 射角 63.435° 与 -1-j2 射角 90° 夹逼，φd = 180°-63.435°-90° = +26.565°；特征式 s³+4s²+9s+(10+K)=0 给出 K_cr=26 (wg=3)。"
+              },
+              {
+                "id": "pt-2",
+                "title": "根之和 -4 的物理画面",
+                "text": "K 增大时共轭双支以 +26.57° 偏向右半平面，为守住三根和恒为 -4，位于 -2 的第三支必然以两倍速率沿负实轴 (-∞,-2) 向左加速！"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "验算例题三复极点出射角",
+          "cue": "从 -2 与 -1-j2 引矢量至 -1+j2，验证 φd=+26.565° 并对照左图上支右倾离港切线。"
+        },
+        {
+          "id": "b2",
+          "label": "串联根和守恒与临界步态",
+          "cue": "随着共轭对逼近 ±j3 (Kcr=26)，核对实轴支必须向左补偿移动以维持 ∑si=-4。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《例题 3：复极点附近怎样离开，整张图怎样自洽》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把出射角链和根之和复核链都做成逐步显影，并保留双栏作答。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "例题 3：复极点附近怎样离开，整张图怎样自洽",
+            "body": "把出射角链和根之和复核链都做成逐步显影，并保留双栏作答。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把出射角链和根之和复核链都做成逐步显影，并保留双栏作答。",
+        "allowed_scope": [
+          "例题 3：复极点附近怎样离开，整张图怎样自洽"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-svg",
+        "step-11-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "完整演算含共轭复极点对象的出射角计算与全图校验"
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "读图顺序：骨架、关键点、方向",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "检验你对「七步标准读图顺序」中先定骨架再找节点、最后补局部方向与全局校核的逻辑排序。"
+          }
+        },
+        {
+          "id": "step-12-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "读图顺序：先骨架，再关键点，最后补局部方向",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《读图顺序：先骨架，再关键点，最后补局部方向》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把法则清单重组为七步读图法。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "读图顺序：先骨架，再关键点，最后补局部方向",
+            "body": "把法则清单重组为七步读图法。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成七步读图顺序单选判断：区分“全局骨架”与“局部切角/节点细化”的先后逻辑。",
+        "activity_cards": [
+          {
+            "id": "step-12:response",
+            "prompt": "面对一个陌生高阶开环传递函数 G(s)H(s)，以下哪条手绘与读图顺序最科学、最不易遗漏重要特征？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "先标零极点、实轴奇偶段与渐近线（全局骨架）→ 再求 dK/ds=0 与虚轴交点 → 有复零极点补出/入射角 → 用根之和校核"
+              },
+              {
+                "value": "B",
+                "label": "先用试凑法带入十组复数点算 K* 值，完全不画实轴区段和渐近线"
+              },
+              {
+                "value": "C",
+                "label": "无论阶次多高都只求分离点导数，从不校核渐近线倾角和虚轴稳定性交点"
+              },
+              {
+                "value": "D",
+                "label": "先套用二阶标准超调公式读出所有支路参数，最后再检查开环极点有几个"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把法则清单重组为七步读图法。",
+        "allowed_scope": [
+          "读图顺序：先骨架，再关键点，最后补局部方向"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "step-12 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-scenario",
+        "step-12-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "固化“先骨架、再关键节点、最后补局部方向”的标准顺序"
+    },
+    "step-13": {
+      "id": "step-13",
+      "title": "三类开环极点：原点、实轴与复根",
+      "boppps_stage": "P2",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-13-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "对比三类常见开环结构变更对分支数、渐近角与稳定临界增益的深远影响。"
+          }
+        },
+        {
+          "id": "step-13-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "三类开环极点：原点极点、实轴极点、共轭复极点",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《三类开环极点：原点极点、实轴极点、共轭复极点》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "把对象类型与轨迹趋势线索直接对应起来。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "三类开环极点：原点极点、实轴极点、共轭复极点",
+            "body": "把对象类型与轨迹趋势线索直接对应起来。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成开环极点影响单选判断：把握串入新极点后为何须全局重算。",
+        "activity_cards": [
+          {
+            "id": "step-13:response",
+            "prompt": "原本仅含两极点的系统 K/[s(s+1)] 在 K>0 下始终渐近稳定；若在通道中额外串联进第三个极点 (s+2) 变为 K/[s(s+1)(s+2)]，下列判断正确的是？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "分支增至 3 条、渐近线从 ±90° 变为向左右弯折的 ±60° 与 180°，系统在 Kcr=6 穿过虚轴 ±j√2 步入失稳，须全部重算"
+              },
+              {
+                "value": "B",
+                "label": "只要多串一个左半平面极点 -2，由于渐近线平均值变负，闭环就比原先更加稳定且永不发散"
+              },
+              {
+                "value": "C",
+                "label": "新增极点只会平移实轴分离点，原两极点系统的无穷远渐近线角度 ±90° 保持完全不变"
+              },
+              {
+                "value": "D",
+                "label": "串入远左极点后，原本的虚轴极点与根之和定理完全不能使用"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把对象类型与轨迹趋势线索直接对应起来。",
+        "allowed_scope": [
+          "三类开环极点：原点极点、实轴极点、共轭复极点"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-13"
+      },
+      "acceptance_checks": [
+        "step-13 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-13-scenario",
+        "step-13-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "对比三类典型开环极点分布对根轨迹分支形态的影响"
+    },
+    "step-14": {
+      "id": "step-14",
+      "title": "当堂后测：条件、法则与读图成链",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-14-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "综合后测：检验九大法则核心公式与「根之和守恒」的适用边界。"
+          }
+        },
+        {
+          "id": "step-14-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：条件、法则、例题与读图顺序是否已经成链",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：条件、法则、例题与读图顺序是否已经成链》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用题组后测检查条件顺序、法则职责与读图顺序。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "后测：条件、法则、例题与读图顺序是否已经成链",
+            "body": "用题组后测检查条件顺序、法则职责与读图顺序。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成当堂后测单选：检验 n−m 条件与含零点圆弧轨迹特征。",
+        "activity_cards": [
+          {
+            "id": "step-14:response",
+            "prompt": "结合九大法则与边界条件，下面哪一项结论在所有算例与习题中都严格成立？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "实轴轨迹看右侧实零极点总数奇偶；当 n−m ≥ 2 时闭环根之和与 K* 无关；若 n−m=1（如二阶加一零点）则极点之和随 K* 变化"
+              },
+              {
+                "value": "B",
+                "label": "无论系统有多少有限零点，只要 K*>0，闭环极点总和永远精确等于开环极点之和"
+              },
+              {
+                "value": "C",
+                "label": "dK*/ds=0 解出的任意实数根无论是否在实轴轨迹区段内，都一定是分支分离点"
+              },
+              {
+                "value": "D",
+                "label": "幅值条件用来决定哪些复数点有资格落在根轨迹上，而相角条件只负责反算增益值"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用题组后测检查条件顺序、法则职责与读图顺序。",
+        "allowed_scope": [
+          "后测：条件、法则、例题与读图顺序是否已经成链"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-14"
+      },
+      "acceptance_checks": [
+        "step-14 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-14-scenario",
+        "step-14-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "检验两大条件、九项法则、算例与读图顺序的综合应用"
+    },
+    "step-15": {
+      "id": "step-15",
+      "title": "全课总结：九项法则与 3-4 衔接",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-15-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "单元 3-3 全景交互知识总览",
+          "payload": {
+            "diagramRef": "3-3-interactive-overview"
+          }
+        },
+        {
+          "id": "step-15-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "本讲核心带走清单",
+          "payload": {
+            "nextLessonHint": "下一讲 3-4｜根轨迹读图、广义参数与对象化验证：把 K* 换算工程增益、挑出工作点做三域验算，并掌握广义参数根轨迹！",
+            "items": [
+              {
+                "id": "tk-1",
+                "title": "G(s)H(s)=−1 双核心",
+                "text": "相角条件 (2k+1)π 决定几何轨迹形状；幅值条件 ∏|s-pi|/∏|s-zj| 标定任意轨迹点对应的 K*。"
+              },
+              {
+                "id": "tk-2",
+                "title": "三大骨架法则速成",
+                "text": "起于极点止于零点/无穷远；实轴看右侧实零极点总数奇偶；n>m 时渐近线由 σa=(∑p-∑z)/(n-m) 与 φq=(2q+1)π/(n-m) 给出。"
+              },
+              {
+                "id": "tk-3",
+                "title": "两处节点精确锁位",
+                "text": "实轴分手/汇合解 dK*/ds=0 并验实轴在轨；虚轴穿越用劳斯表或 s=jω 精确解 Kcr 与 ±jωg。"
+              },
+              {
+                "id": "tk-4",
+                "title": "出入射与根和校核",
+                "text": "复极点算 φd、复零点算 ψa；n−m≥2 时由 ∑si=∑pi 验证对称与左右补偿速度，拓扑加点必须全局重算。"
+              },
+              {
+                "id": "tk-5",
+                "title": "七步读图承上启下",
+                "text": "先画骨架、再找节点、后补方向与校核；下一讲 3-4 把曲线转化为工程参数窗口与广义参数分析。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+        },
+        {
+          "id": "b2",
+          "label": "收束带走清单",
+          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+        },
+        {
+          "id": "b3",
+          "label": "下讲衔接预告",
+          "cue": "下一讲 3-4｜根轨迹读图、广义参数与对象化验证：把 K* 换算工程增益、挑出工作点做三域验算，并掌握广义参数根轨迹！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "用五条结论收束常规根轨迹机制与九大完整法则，并衔接 3-4 的读图选点与广义根轨迹。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-summary",
+            "title": "总结：九项法则带走什么，3-4 从哪里接走",
+            "body": "用五条结论收束常规根轨迹机制与九大完整法则，并衔接 3-4 的读图选点与广义根轨迹。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用五条结论和下一课去向卡收束本课。",
+        "allowed_scope": [
+          "总结：九项法则带走什么，3-4 从哪里接走"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-15"
+      },
+      "acceptance_checks": [
+        "step-15 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-15-infograph",
+        "step-15-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "提炼九项法则核心带走清单，预告 3-4 对象化读图验证"
+    }
+  }
+}

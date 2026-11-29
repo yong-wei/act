@@ -99,9 +99,133 @@ export interface InteractiveRuntimeActivityCardManifest {
   problemSource?: string;
 }
 
+export const CLASSROOM_STAGE_LAYOUT_IDS = [
+  'hero-media-bridge',
+  'split-visual-explain',
+  'formula-assembly-theater',
+  'compute-lab-stage',
+  'code-walkthrough-stage',
+  'diagram-topology-stage',
+  'dual-compare-stage',
+  'live-poll-arena',
+  'summary-infograph-hub',
+] as const;
+
+export type ClassroomStageLayoutId = typeof CLASSROOM_STAGE_LAYOUT_IDS[number];
+
+export type StageFormulaColorRole = 'known' | 'transform' | 'cancel' | 'target' | 'result';
+
+export interface StageFormulaToken {
+  id: string;
+  latex: string;
+  colorRole?: StageFormulaColorRole;
+  strikeThrough?: boolean;
+  emphasis?: 'normal' | 'focus' | 'muted';
+}
+
+export interface StageFormulaLine {
+  id: string;
+  label?: string;
+  tokens: StageFormulaToken[];
+  note?: string;
+}
+
+export interface StageRegionBeatOverride {
+  slot?: string;
+  scale?: 'focus' | 'normal' | 'anchor';
+  hidden?: boolean;
+}
+
+export interface StageBeatManifest {
+  id: string;
+  label: string;
+  cue?: string;
+  visibleModuleIds?: string[];
+  focusModuleIds?: string[];
+  dimModuleIds?: string[];
+  regionOverrides?: Record<string, StageRegionBeatOverride>;
+  formulaLineIds?: string[];
+  formulaActiveLineId?: string;
+  codeHighlightLines?: number[];
+  plotState?: Record<string, unknown>;
+  highlightGraphIds?: string[];
+  textRevealIds?: string[];
+}
+
+export interface StageHandoutSectionManifest {
+  id: string;
+  title: string;
+  body?: string;
+  bullets?: string[];
+  formulas?: string[];
+  symbols?: Array<{ symbol: string; meaning: string; unit?: string }>;
+  code?: { language: string; source: string };
+  table?: { columns: string[]; rows: string[][] };
+}
+
+export interface StageHandoutDrawerManifest {
+  title?: string;
+  summary?: string;
+  sections: StageHandoutSectionManifest[];
+}
+
+export interface StageSpeakerNotesManifest {
+  talkingPoints: string[];
+  boardCues?: string[];
+  timingHint?: string;
+  misconceptionWatch?: string[];
+}
+
+export interface StageMediaBridgeManifest {
+  introVideoFilename?: string;
+  fallbackComicSrc?: string;
+  caption?: string;
+  defaultView?: 'video' | 'comic';
+}
+
+export const STAGE_TITLE_MAX_VISUAL_WIDTH = 18.5;
+export const STAGE_SUBTITLE_MAX_VISUAL_WIDTH = 30.0;
+export const STAGE_BEAT_LABEL_MAX_VISUAL_WIDTH = 6.2;
+
+/**
+ * Estimates rendered visual width (in CJK full-width character units) of stage header
+ * titles, subtitles, and beat labels, approximating inline KaTeX expressions cleanly.
+ */
+export function computeStageTextVisualWidth(text: string): number {
+  let s = text ?? '';
+  s = s.replace(/\\text\{([^}]*)\}/g, '$1');
+  s = s.replace(/\\mathrm\{([^}]*)\}/g, '$1');
+  s = s.replace(/\\mathbf\{([^}]*)\}/g, '$1');
+  s = s.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2');
+  s = s.replace(/\\(?:le|ge|approx|cdot|times|pm|omega|zeta|sigma|tau|phi|theta|Delta|infty|pi|alpha|beta|gamma)\b/g, 'x');
+  s = s.replace(/\\[a-zA-Z]+/g, '');
+  s = s.replace(/[$^{}_]/g, '').trim();
+
+  let total = 0;
+  for (const ch of s) {
+    const code = ch.charCodeAt(0);
+    if (ch === ' ') {
+      total += 0.35;
+    } else if (code > 127 && !'≤≥≈·×±ωζστφθΔ∞παβγ'.includes(ch)) {
+      total += 1.0;
+    } else {
+      total += 0.62;
+    }
+  }
+  return Number(total.toFixed(2));
+}
+
 export interface InteractiveRuntimeStepManifest {
   id: string;
   title: string;
+  subtitle?: string;
+  bopppsStage?: string;
+  stageDurationSec?: number;
+  stageLayout?: ClassroomStageLayoutId | string;
+  beats?: StageBeatManifest[];
+  handoutDrawer?: StageHandoutDrawerManifest;
+  speakerNotes?: StageSpeakerNotesManifest;
+  mediaBridge?: StageMediaBridgeManifest;
   layout: {
     template: string;
     regions: InteractiveRuntimeLayoutRegion[];
@@ -149,6 +273,7 @@ export interface InteractiveRuntimeStepManifest {
 }
 
 export interface InteractiveRuntimeManifest {
+  contractVersion?: number;
   lessonId: string;
   courseTitle: string;
   courseRouteSegment: string;
@@ -317,6 +442,160 @@ function normalizeActivityCard(value: unknown): InteractiveRuntimeActivityCardMa
   };
 }
 
+function normalizeStageRegionOverrides(value: unknown): Record<string, StageRegionBeatOverride> | undefined {
+  const source = asRecord(value);
+  const entries: Array<[string, StageRegionBeatOverride]> = [];
+  for (const [key, rawOverride] of Object.entries(source)) {
+    const rec = asRecord(rawOverride);
+    const scale = rec.scale === 'focus' || rec.scale === 'anchor' || rec.scale === 'normal'
+      ? rec.scale
+      : undefined;
+    const slot = typeof rec.slot === 'string' && rec.slot.trim() ? rec.slot.trim() : undefined;
+    const hidden = typeof rec.hidden === 'boolean' ? rec.hidden : undefined;
+    if (scale || slot || hidden !== undefined) {
+      entries.push([key, { ...(slot ? { slot } : {}), ...(scale ? { scale } : {}), ...(hidden !== undefined ? { hidden } : {}) }]);
+    }
+  }
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
+
+function normalizeStageBeats(value: unknown): StageBeatManifest[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const beats = value
+    .map((item, index): StageBeatManifest | null => {
+      const rec = asRecord(item);
+      const id = typeof rec.id === 'string' && rec.id.trim() ? rec.id.trim() : `beat-${index + 1}`;
+      const label = typeof rec.label === 'string' && rec.label.trim() ? rec.label.trim() : `节拍 ${index + 1}`;
+      const codeLinesRaw = rec.code_highlight_lines ?? rec.codeHighlightLines;
+      const codeHighlightLines = Array.isArray(codeLinesRaw)
+        ? codeLinesRaw.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n > 0)
+        : undefined;
+      const plotState = rec.plot_state ?? rec.plotState;
+      return {
+        id,
+        label,
+        ...(typeof rec.cue === 'string' && rec.cue.trim() ? { cue: rec.cue.trim() } : {}),
+        ...(Array.isArray(rec.visible_module_ids ?? rec.visibleModuleIds)
+          ? { visibleModuleIds: asStringArray(rec.visible_module_ids ?? rec.visibleModuleIds) }
+          : {}),
+        ...(Array.isArray(rec.focus_module_ids ?? rec.focusModuleIds)
+          ? { focusModuleIds: asStringArray(rec.focus_module_ids ?? rec.focusModuleIds) }
+          : {}),
+        ...(Array.isArray(rec.dim_module_ids ?? rec.dimModuleIds)
+          ? { dimModuleIds: asStringArray(rec.dim_module_ids ?? rec.dimModuleIds) }
+          : {}),
+        ...(normalizeStageRegionOverrides(rec.region_overrides ?? rec.regionOverrides)
+          ? { regionOverrides: normalizeStageRegionOverrides(rec.region_overrides ?? rec.regionOverrides) }
+          : {}),
+        ...(Array.isArray(rec.formula_line_ids ?? rec.formulaLineIds)
+          ? { formulaLineIds: asStringArray(rec.formula_line_ids ?? rec.formulaLineIds) }
+          : {}),
+        ...(typeof (rec.formula_active_line_id ?? rec.formulaActiveLineId) === 'string'
+          ? { formulaActiveLineId: String(rec.formula_active_line_id ?? rec.formulaActiveLineId) }
+          : {}),
+        ...(codeHighlightLines?.length ? { codeHighlightLines } : {}),
+        ...(plotState && typeof plotState === 'object' && !Array.isArray(plotState)
+          ? { plotState: plotState as Record<string, unknown> }
+          : {}),
+        ...(Array.isArray(rec.highlight_graph_ids ?? rec.highlightGraphIds)
+          ? { highlightGraphIds: asStringArray(rec.highlight_graph_ids ?? rec.highlightGraphIds) }
+          : {}),
+        ...(Array.isArray(rec.text_reveal_ids ?? rec.textRevealIds)
+          ? { textRevealIds: asStringArray(rec.text_reveal_ids ?? rec.textRevealIds) }
+          : {}),
+      };
+    })
+    .filter((beat): beat is StageBeatManifest => Boolean(beat));
+  return beats.length ? beats : undefined;
+}
+
+function normalizeHandoutDrawer(value: unknown): StageHandoutDrawerManifest | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const rec = asRecord(value);
+  const rawSections = Array.isArray(rec.sections) ? rec.sections : [];
+  const sections: StageHandoutSectionManifest[] = rawSections.map((item, index) => {
+    const sec = asRecord(item);
+    const rawSymbols = Array.isArray(sec.symbols) ? sec.symbols : [];
+    const symbols = rawSymbols
+      .map((sym) => {
+        const s = asRecord(sym);
+        const symbol = String(s.symbol ?? '').trim();
+        const meaning = String(s.meaning ?? '').trim();
+        if (!symbol || !meaning) return null;
+        const unit = typeof s.unit === 'string' && s.unit.trim() ? s.unit.trim() : undefined;
+        return { symbol, meaning, ...(unit ? { unit } : {}) };
+      })
+      .filter((sym): sym is { symbol: string; meaning: string; unit?: string } => Boolean(sym));
+    const rawCode = sec.code && typeof sec.code === 'object' && !Array.isArray(sec.code) ? asRecord(sec.code) : null;
+    const code = rawCode && typeof rawCode.source === 'string' && rawCode.source.trim()
+      ? { language: String(rawCode.language ?? 'matlab'), source: rawCode.source }
+      : undefined;
+    const rawTable = sec.table && typeof sec.table === 'object' && !Array.isArray(sec.table) ? asRecord(sec.table) : null;
+    const tableColumns = rawTable ? asStringArray(rawTable.columns) : [];
+    const tableRows = rawTable && Array.isArray(rawTable.rows)
+      ? rawTable.rows.filter(Array.isArray).map((row) => row.map((cell) => String(cell ?? '')))
+      : [];
+    const table = tableColumns.length && tableRows.length ? { columns: tableColumns, rows: tableRows } : undefined;
+    return {
+      id: typeof sec.id === 'string' && sec.id.trim() ? sec.id.trim() : `handout-sec-${index + 1}`,
+      title: String(sec.title ?? `延伸内容 ${index + 1}`),
+      ...(typeof sec.body === 'string' && sec.body.trim() ? { body: sec.body.trim() } : {}),
+      ...(Array.isArray(sec.bullets) && sec.bullets.length ? { bullets: asStringArray(sec.bullets) } : {}),
+      ...(Array.isArray(sec.formulas) && sec.formulas.length ? { formulas: asStringArray(sec.formulas) } : {}),
+      ...(symbols.length ? { symbols } : {}),
+      ...(code ? { code } : {}),
+      ...(table ? { table } : {}),
+    };
+  });
+  if (!sections.length && typeof rec.summary !== 'string') return undefined;
+  return {
+    ...(typeof rec.title === 'string' && rec.title.trim() ? { title: rec.title.trim() } : {}),
+    ...(typeof rec.summary === 'string' && rec.summary.trim() ? { summary: rec.summary.trim() } : {}),
+    sections,
+  };
+}
+
+function normalizeSpeakerNotes(value: unknown): StageSpeakerNotesManifest | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const rec = asRecord(value);
+  const talkingPoints = asStringArray(rec.talking_points ?? rec.talkingPoints);
+  const boardCues = asStringArray(rec.board_cues ?? rec.boardCues);
+  const misconceptionWatch = asStringArray(rec.misconception_watch ?? rec.misconceptionWatch);
+  const timingHint = typeof (rec.timing_hint ?? rec.timingHint) === 'string'
+    ? String(rec.timing_hint ?? rec.timingHint).trim()
+    : undefined;
+  if (!talkingPoints.length && !boardCues.length && !timingHint && !misconceptionWatch.length) {
+    return undefined;
+  }
+  return {
+    talkingPoints,
+    ...(boardCues.length ? { boardCues } : {}),
+    ...(timingHint ? { timingHint } : {}),
+    ...(misconceptionWatch.length ? { misconceptionWatch } : {}),
+  };
+}
+
+function normalizeMediaBridge(value: unknown): StageMediaBridgeManifest | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const rec = asRecord(value);
+  const introVideoFilename = typeof (rec.intro_video_filename ?? rec.introVideoFilename) === 'string'
+    ? String(rec.intro_video_filename ?? rec.introVideoFilename).trim()
+    : undefined;
+  const fallbackComicSrc = typeof (rec.fallback_comic_src ?? rec.fallbackComicSrc) === 'string'
+    ? String(rec.fallback_comic_src ?? rec.fallbackComicSrc).trim()
+    : undefined;
+  const caption = typeof rec.caption === 'string' && rec.caption.trim() ? rec.caption.trim() : undefined;
+  const rawView = rec.default_view ?? rec.defaultView;
+  const defaultView = rawView === 'video' || rawView === 'comic' ? rawView : undefined;
+  if (!introVideoFilename && !fallbackComicSrc) return undefined;
+  return {
+    ...(introVideoFilename ? { introVideoFilename } : {}),
+    ...(fallbackComicSrc ? { fallbackComicSrc } : {}),
+    ...(caption ? { caption } : {}),
+    ...(defaultView ? { defaultView } : {}),
+  };
+}
+
 function normalizeStep(stepId: string, value: unknown): InteractiveRuntimeStepManifest {
   const step = asRecord(value);
   const layout = asRecord(step.layout);
@@ -331,12 +610,40 @@ function normalizeStep(stepId: string, value: unknown): InteractiveRuntimeStepMa
   const interactiveFigureSpec = asRecord(step.interactive_figure_spec);
   const figureControls = asRecord(interactiveFigureSpec.controls);
   const previewContract = asRecord(step.preview_contract);
+  const rawStageLayout = step.stage_layout ?? step.stageLayout;
+  const stageLayout = typeof rawStageLayout === 'string' && rawStageLayout.trim()
+    ? rawStageLayout.trim()
+    : undefined;
+  const rawDuration = step.stage_duration_sec ?? step.stageDurationSec;
+  const stageDurationSec = Number.isFinite(Number(rawDuration)) && Number(rawDuration) > 0
+    ? Math.round(Number(rawDuration))
+    : undefined;
+  const bopppsStage = typeof (step.boppps_stage ?? step.bopppsStage) === 'string'
+    ? String(step.boppps_stage ?? step.bopppsStage).trim()
+    : undefined;
+  const beats = normalizeStageBeats(step.beats);
+  const handoutDrawer = normalizeHandoutDrawer(step.handout_drawer ?? step.handoutDrawer);
+  const speakerNotes = normalizeSpeakerNotes(step.speaker_notes ?? step.speakerNotes);
+  const mediaBridge = normalizeMediaBridge(step.media_bridge ?? step.mediaBridge);
+
+  const rawSubtitle = step.subtitle ?? step.stage_subtitle ?? step.stageSubtitle;
+  const subtitle = typeof rawSubtitle === 'string' && rawSubtitle.trim()
+    ? rawSubtitle.trim()
+    : undefined;
 
   return {
     id: stepId,
     title: String(step.title ?? stepId),
+    ...(subtitle ? { subtitle } : {}),
+    ...(bopppsStage ? { bopppsStage } : {}),
+    ...(stageDurationSec ? { stageDurationSec } : {}),
+    ...(stageLayout ? { stageLayout } : {}),
+    ...(beats ? { beats } : {}),
+    ...(handoutDrawer ? { handoutDrawer } : {}),
+    ...(speakerNotes ? { speakerNotes } : {}),
+    ...(mediaBridge ? { mediaBridge } : {}),
     layout: {
-      template: String(layout.template ?? 'stacked_regions'),
+      template: String(layout.template ?? stageLayout ?? 'stacked_regions'),
       regions: Array.isArray(layout.regions) ? layout.regions.map(normalizeRegion) : [],
     },
     modules: Array.isArray(step.modules) ? step.modules.map(normalizeModule) : [],
@@ -423,7 +730,11 @@ export function normalizeInteractiveRuntimeManifest(raw: unknown): InteractiveRu
   const stepOrder = Object.keys(rawSteps);
   const steps = stepOrder.map((stepId) => normalizeStep(stepId, rawSteps[stepId]));
 
+  const rawVersion = manifest.contract_version ?? manifest.contractVersion;
+  const contractVersion = Number.isFinite(Number(rawVersion)) ? Number(rawVersion) : undefined;
+
   return {
+    ...(contractVersion ? { contractVersion } : {}),
     lessonId: String(manifest.lesson_id ?? manifest.lessonId ?? ''),
     courseTitle: String(manifest.course_title ?? manifest.courseTitle ?? ''),
     courseRouteSegment: String(manifest.course_route_segment ?? manifest.courseRouteSegment ?? ''),
@@ -438,6 +749,38 @@ export function normalizeInteractiveRuntimeManifest(raw: unknown): InteractiveRu
     ),
     stepOrder,
     steps,
+  };
+}
+
+export function isRegisteredClassroomStageLayout(layoutId: string | undefined): layoutId is ClassroomStageLayoutId {
+  return typeof layoutId === 'string'
+    && (CLASSROOM_STAGE_LAYOUT_IDS as readonly string[]).includes(layoutId);
+}
+
+export function stripTeacherOnlyManifestFields(
+  manifest: InteractiveRuntimeManifest,
+  options?: { preserveReferenceAnswers?: boolean },
+): InteractiveRuntimeManifest {
+  const preserveAnswers = options?.preserveReferenceAnswers === true;
+  return {
+    ...manifest,
+    steps: manifest.steps.map((step) => {
+      const nextStep: InteractiveRuntimeStepManifest = {
+        ...step,
+        speakerNotes: undefined,
+      };
+      if (!preserveAnswers && step.interactionSpec.activityCards?.length) {
+        nextStep.interactionSpec = {
+          ...step.interactionSpec,
+          activityCards: step.interactionSpec.activityCards.map((card) => ({
+            ...card,
+            referenceAnswer: undefined,
+            referenceMatches: undefined,
+          })),
+        };
+      }
+      return nextStep;
+    }),
   };
 }
 

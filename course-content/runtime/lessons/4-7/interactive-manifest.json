@@ -1,3623 +1,2048 @@
 {
-  "contract_version": "2.1",
+  "contract_version": 2,
   "lesson_id": "4-7",
-  "course_title": "4-7：高保真辨识、设计验证与扰动边界",
+  "course_title": "单元 4-7：高保真辨识、设计验证与扰动边界",
   "course_route_segment": "unit-4-7-destroyer-hifi-design-closure",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo"
   },
   "media_policy": {
-    "runtime_only": true,
-    "runtime_media_base": "/course-runtime/lessons/4-7/media"
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
   },
   "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
-  "required_step_fields": [],
+  "required_step_fields": [
+    "layout",
+    "stage_layout",
+    "modules",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
   "steps": {
     "step-01": {
+      "id": "step-01",
       "title": "从固定结构设计到高保真任务边界",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "bridge_question_board",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "intro",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "questions",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "bridge-question",
-          "title": "已有知识能解释什么",
-          "region": "intro",
-          "kind": "content.cardSet",
+          "id": "step-01-hero-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "title": "高保真综合实战全局路线图",
           "must_be_visible": true,
           "payload": {
-            "block_key": "bridge_question",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
+            "diagramRef": "4-7-hifi-roadmap"
           }
         },
         {
-          "id": "boundary-questions",
-          "title": "新的边界问题",
-          "region": "questions",
-          "kind": "content.cardSet",
+          "id": "step-01-hook",
+          "region": "stage",
+          "kind": "content.rich",
+          "title": "核心追问",
           "must_be_visible": true,
           "payload": {
-            "block_key": "question_cards",
+            "headline": "从名义简化曲线回到 3-DOF 真实海况与航线任务",
+            "subtext": "第四卷压轴综合实战：在 055 型驱逐舰高保真代理船模（180 m, 15.0 m/s, |δ|≤35°, |δ̇|≤5°/s）下检验线性定常设计的真实边界。",
             "items": [
-              "名义模型上的“效果更好”，是否能直接代表高保真任务可交付？",
-              "只看航向响应曲线时，航迹偏离、舵角边界和扰动入口会不会被遮蔽？",
-              "当结构仍采用经典控制器时，哪些内容需要由辨识、优化和跨模型验证补上？"
-            ],
-            "legacyKind": "question-card-set",
-            "presentation": "single",
-            "semanticRole": "question"
-          }
-        },
-        {
-          "id": "bridge-conclusion",
-          "title": "本课扩展方向",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "conclusion",
-            "text": "本课从已有的固定结构设计出发，扩展到高保真任务下的辨识、指标翻译、控制器设计验证和边界判断。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
+              {
+                "id": "pt-1",
+                "title": "模型能迁多远",
+                "text": "低阶名义模型 P_id(s) 放进 3-DOF 高保真代理与 ±45° 方波后，误差为何整体上浮约 4°？"
+              },
+              {
+                "id": "pt-2",
+                "title": "中等扰动欺骗",
+                "text": "44% 风浪扰动下为何 C2 在辨识模型几乎不退化，实船高保真却恶化至 19.64°？"
+              },
+              {
+                "id": "pt-3",
+                "title": "第四卷边界交棒",
+                "text": "线性定常控制器的四项结构极限在何处触顶，何时必须交给第五卷非线性与前沿控制接管？"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "bridge_question": {
-          "text": "已经学过的固定结构设计能把对象模型、性能指标和控制器参数接成一条可解释链；在真实船舶任务中，这条链还必须面对航迹、执行机构、扰动和传感器噪声。"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "观察情境图示",
+          "cue": "先浏览左侧动态图解，建立对《4-7：高保真辨识、设计验证与扰动边界》的直观物理印象。"
         },
-        "question_cards": [
-          "名义模型上的“效果更好”，是否能直接代表高保真任务可交付？",
-          "只看航向响应曲线时，航迹偏离、舵角边界和扰动入口会不会被遮蔽？",
-          "当结构仍采用经典控制器时，哪些内容需要由辨识、优化和跨模型验证补上？"
-        ],
-        "conclusion": "本课从已有的固定结构设计出发，扩展到高保真任务下的辨识、指标翻译、控制器设计验证和边界判断。"
-      },
-      "evidence_sequence": [
-        "已有设计链",
-        "三类边界问题",
-        "课程扩展方向"
+        {
+          "id": "b2",
+          "label": "聚焦核心追问",
+          "cue": "带着核心追问进入课堂：从固定结构设计到高保真任务边界"
+        },
+        {
+          "id": "b3",
+          "label": "展开本讲线索",
+          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+        }
       ],
+      "speaker_notes": {
+        "talking_points": [
+          "以“名义最优能否直通高保真可交付”切入第四卷压轴实战，点明实船 35° 舵角与 5°/s 舵速硬约束。",
+          "需要导学情景时，可打开课堂导学视频衔接本讲探究线索。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "从固定结构设计到高保真任务边界",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "从固定结构设计到高保真任务边界"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读导入问题，不提交。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": false
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ]
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "从固定结构设计的已有知识提出高保真任务边界问题。"
+        "page_goal": "从固定结构设计的已有知识提出高保真任务边界问题。",
+        "allowed_scope": [
+          "从固定结构设计到高保真任务边界"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "导入页只提出边界问题，不提前给出航速、辨识参数、代价函数或控制器实质内容。"
-      ]
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-01-hero-svg",
+        "step-01-hook"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "4-7-intro-video.mp4",
+        "caption": "第四卷压轴综合实战：完成驱逐舰高保真模型辨识、传统与融合控制器跨模型验收与扰动边界检验。"
+      }
     },
     "step-02": {
+      "id": "step-02",
       "title": "前测",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "pretest_quiz_board",
+        "template": "live-poll-arena",
         "regions": [
           {
-            "id": "header",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "pretest-header",
-          "title": "基础知识回顾",
-          "region": "header",
-          "kind": "content.cardSet",
+          "id": "step-02-scenario",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
+          "title": "作答引导",
           "payload": {
-            "block_key": "header",
-            "text": "本页只回顾本单元需要调用的基础知识：一阶惯性、积分关系、频域裕度，以及目标、约束和罚项的区分。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
+            "text": "围绕《前测》完成实时课堂判断并核对解析。"
           }
         },
         {
-          "id": "time-constant-review",
-          "title": "一阶惯性时间常数",
-          "region": "quiz",
+          "id": "step-02-poll",
+          "region": "stage",
           "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "header",
-            "text": "本页只回顾本单元需要调用的基础知识：一阶惯性、积分关系、频域裕度，以及目标、约束和罚项的区分。",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        },
-        {
-          "id": "integration-review",
-          "title": "积分关系",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "header",
-            "text": "本页只回顾本单元需要调用的基础知识：一阶惯性、积分关系、频域裕度，以及目标、约束和罚项的区分。",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        },
-        {
-          "id": "bode-review",
-          "title": "Bode 裕度",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "header",
-            "text": "本页只回顾本单元需要调用的基础知识：一阶惯性、积分关系、频域裕度，以及目标、约束和罚项的区分。",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        },
-        {
-          "id": "objective-constraint-review",
-          "title": "目标、约束与罚项",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "header",
-            "text": "本页只回顾本单元需要调用的基础知识：一阶惯性、积分关系、频域裕度，以及目标、约束和罚项的区分。",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
+          "must_be_visible": true,
+          "title": "前测",
+          "payload": {}
         }
       ],
-      "content_blocks": {
-        "header": "本页只回顾本单元需要调用的基础知识：一阶惯性、积分关系、频域裕度，以及目标、约束和罚项的区分。"
-      },
-      "evidence_sequence": [
-        "基础知识说明",
-        "四个客观前测题"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《前测》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "前测",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "前测"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "quiz_group",
-        "student_task": "完成基础知识前测。",
+        "student_task": "完成《前测》课堂实时作答。",
         "activity_cards": [
           {
             "id": "time-constant-review",
-            "title": "一阶惯性时间常数",
             "prompt": "一阶惯性环节 $G(s)=1/(Ts+1)$ 中，$T$ 变大通常意味着什么？",
             "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
             "options": [
               {
-                "value": "a",
+                "value": "A",
                 "label": "响应更慢，接近新稳态所需时间更长。"
               },
               {
-                "value": "b",
+                "value": "B",
                 "label": "稳态增益一定变大。"
               },
               {
-                "value": "c",
+                "value": "C",
                 "label": "系统不再有动态过程。"
               }
             ],
-            "reference_answer": "选 A。$T$ 表示一阶惯性的时间尺度，越大通常响应越慢。"
+            "reference_answer": "A",
+            "submit_scope": "per_step"
           },
           {
             "id": "integration-review",
-            "title": "积分关系",
-            "prompt": "若 $r(t)$ 表示艏摇角速度，航向角 $\\\\psi(t)$ 与它的基础关系是哪一项？",
+            "prompt": "若 $r(t)$ 表示艏摇角速度，航向角 $\\psi(t)$ 与它的基础关系是哪一项？",
             "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
             "options": [
               {
-                "value": "a",
-                "label": "$\\\\psi(t)=\\\\int r(t)\\\\,dt$。"
+                "value": "A",
+                "label": "$\\psi(t)=\\int r(t)\\,dt$。"
               },
               {
-                "value": "b",
-                "label": "$r(t)=\\\\int \\\\psi(t)\\\\,dt$。"
+                "value": "B",
+                "label": "$r(t)=\\int \\psi(t)\\,dt$。"
               },
               {
-                "value": "c",
-                "label": "$\\\\psi(t)$ 与 $r(t)$ 没有动态关系。"
+                "value": "C",
+                "label": "$\\psi(t)$ 与 $r(t)$ 没有动态关系。"
               }
             ],
-            "reference_answer": "选 A。航向角是艏摇角速度关于时间的积分。"
+            "reference_answer": "A",
+            "submit_scope": "per_step"
           },
           {
             "id": "bode-review",
-            "title": "Bode 裕度",
             "prompt": "在 Bode 图中，穿越频率附近的相位裕度主要用于判断什么？",
             "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
             "options": [
               {
-                "value": "a",
+                "value": "A",
                 "label": "闭环对模型误差和扰动的稳定余量。"
               },
               {
-                "value": "b",
+                "value": "B",
                 "label": "执行器最大舵角的机械尺寸。"
               },
               {
-                "value": "c",
+                "value": "C",
                 "label": "传感器采样数据的文件格式。"
               }
             ],
-            "reference_answer": "选 A。相位裕度反映闭环稳定余量。"
+            "reference_answer": "A",
+            "submit_scope": "per_step"
           },
           {
             "id": "objective-constraint-review",
-            "title": "目标、约束与罚项",
             "prompt": "若舵角超过允许上限，最合适的建模归类是哪一项？",
             "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
             "options": [
               {
-                "value": "a",
+                "value": "A",
                 "label": "硬约束，并在搜索中写成罚项或不可行判据。"
               },
               {
-                "value": "b",
+                "value": "B",
                 "label": "普通偏好，可以被更小航向误差任意抵消。"
               },
               {
-                "value": "c",
+                "value": "C",
                 "label": "与控制器设计无关。"
               }
             ],
-            "reference_answer": "选 A。执行边界属于硬约束，罚项用于让搜索远离不可交付区域。"
+            "reference_answer": "A",
+            "submit_scope": "per_step"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
       },
       "telemetry_spec": {
         "summary_fields": [
-          "quizSubmitted",
-          "cardSubmitted",
-          "timeOnStep"
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
         ],
-        "misconception_tags": [
-          "time_constant_gain_mix",
-          "rate_angle_mix",
-          "margin_missing",
-          "constraint_as_preference"
-        ]
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "quiz_completion_rate",
-          "choice_distribution"
-        ]
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "回顾一阶惯性、积分关系、频域裕度和约束罚项区分。"
+        "page_goal": "回顾一阶惯性、积分关系、频域裕度和约束罚项区分。",
+        "allowed_scope": [
+          "前测"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "前测只保留一页，标题必须为“前测”，题目只回顾基础知识，不进入本课辨识参数和控制器内容。"
-      ]
+        "step-02 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-02-scenario",
+        "step-02-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
     },
     "step-03": {
+      "id": "step-03",
       "title": "真实航迹任务与分段辨识模型结构",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "segmented_model_board",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "task",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 4
-          },
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 5
           }
         ]
       },
       "modules": [
         {
-          "id": "route-task-table",
-          "title": "真实航迹任务",
-          "region": "task",
-          "kind": "content.table",
+          "id": "step-03-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "三段因果链可化简框图",
           "must_be_visible": true,
           "payload": {
-            "block_key": "route_task_table",
-            "columns": [
-              "航线任务",
-              "期望航向翻译",
-              "控制含义",
-              "图中观察量"
-            ],
-            "rows": [
-              [
-                "zig-zag 航线",
-                "$+45^\\\\circ/-45^\\\\circ$ 方波，半周期 $300\\\\,\\\\mathrm{s}$，总时长 $1200\\\\,\\\\mathrm{s}$",
-                "连续命令切换，检验快速跟踪、残留误差和舵机负担",
-                "给定航向、实际航向、舵角、航迹"
-              ],
-              [
-                "回转运动",
-                "$60\\\\,\\\\mathrm{s}$ 后从 $0^\\\\circ$ 单调增加到 $360^\\\\circ$，总时长 $780\\\\,\\\\mathrm{s}$",
-                "检验连续转向能力和航迹曲率",
-                "给定航向、实际航向、艏摇角速度、航迹"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
+            "diagramRef": "4-7-segmented-identification-block"
           }
         },
         {
-          "id": "speed-condition",
-          "title": "航速条件",
-          "region": "task",
-          "kind": "content.formula",
+          "id": "step-03-gr",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "舵机惯性 Tr=1.10 s 辨识",
           "must_be_visible": true,
           "payload": {
-            "block_key": "key_formulas",
-            "items": [
-              "$v=15.0\\\\,\\\\mathrm{m/s}\\\\approx29.2\\\\,\\\\mathrm{kn}$",
-              "$\\\\delta_c\\\\rightarrow \\\\frac{1}{T_rs+1}\\\\rightarrow\\\\delta\\\\rightarrow\\\\frac{K_h}{T_hs+1}\\\\rightarrow r\\\\rightarrow\\\\frac{1}{s}\\\\rightarrow\\\\psi$",
-              "$G_r(s)=\\\\frac{\\\\delta(s)}{\\\\delta_c(s)}=\\\\frac{1}{T_rs+1}$，$T_r=1.10\\\\,\\\\mathrm{s}$",
-              "$G_h(s)=\\\\frac{r(s)}{\\\\delta(s)}=\\\\frac{K_h}{T_hs+1}$，$T_h=42.00\\\\,\\\\mathrm{s}$，$K_h=0.0700$",
-              "$G_d(s)=\\\\frac{d_e(s)}{d(s)}=\\\\frac{K_d}{T_ds+1}$，$T_d=54.00\\\\,\\\\mathrm{s}$，$K_d=0.0150\\\\,\\\\mathrm{rad}$",
-              "$P_{id}(s)=\\\\frac{K}{s(1.10s+1)(42.00s+1)},\\\\quad K=\\\\frac{0.0700}{1.10\\\\times42.00}$"
-            ],
-            "legacyKind": "formula-card",
-            "presentation": "single"
+            "diagramRef": "4-7-rudder-actuator-step-id"
           }
         },
         {
-          "id": "nominal-chain",
-          "title": "主通道结构",
-          "region": "formula",
-          "kind": "content.formula",
+          "id": "step-03-gh",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "船体惯性 Th=42.0 s 辨识",
           "must_be_visible": true,
           "payload": {
-            "block_key": "media",
+            "diagramRef": "4-7-hull-yaw-step-id"
+          }
+        },
+        {
+          "id": "step-03-gd",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "扰动入口 Gd(s) 边界对比",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "4-7-disturbance-step-id"
+          }
+        },
+        {
+          "id": "step-03-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "真实航迹任务与分段辨识模型结构",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "沿物理因果链三步定出 P_id(s)=0.0700/[s(1.10s+1)(42.00s+1)]，并界定等效扰动入口 Gd(s) 的真实失效区。",
             "items": [
               {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-segmented-identification-block.png",
-                "explanation": "结构图把舵令、舵机、船体艏摇、积分航向和反馈通道放在同一闭环内；低阶模型服务于设计解释，不替代高保真验证。"
+                "id": "pt-1",
+                "title": "双航线检验口径",
+                "text": "v=15.0 m/s 约 29.2 kn；±45° 方波（1200 s）查换向饱和，0→360° 斜坡查持续转艏。"
               },
               {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-rudder-actuator-step-identification.png",
-                "explanation": "阶跃输入为 $10^\\\\circ$ 舵令，$T_r$ 描述实际舵角接近新稳态所需的时间尺度。"
+                "id": "pt-2",
+                "title": "联合校准 r 与 ψ",
+                "text": "仅拟合 r(t) 会使低频偏置在积分后漂移；联合标定实现航向 RMSE 0.26°、回转 RMSE 0.43°。"
               },
               {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-hull-yaw-step-identification.png",
-                "explanation": "船体段从舵角到艏摇角速度辨识主通道，服务传统控制器名义设计。"
-              },
-              {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-disturbance-step-identification.png",
-                "explanation": "扰动等效通道只能作为边界入口，不证明现实风浪扰动已被充分建模。"
+                "id": "pt-3",
+                "title": "等效扰动并非完备",
+                "text": "Gd(s)=0.0150/(54.00s+1) 始终单调正升，无法刻画横向风浪导致的高保真反向转艏。"
               }
-            ],
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "rudder-model",
-          "title": "舵机惯性辨识",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "reveal_layers",
-            "items": [
-              "舵机惯性、船体惯性和积分航向构成本课名义设计主通道。",
-              "船体参数可服务传统设计，因为舵角到艏摇角速度的主通道稳定可解释；航向角是艏摇角速度的积分，必须同时关照 $r(t)$ 与 $\\\\psi(t)$。",
-              "扰动等效通道只能作为边界入口，不能证明现实风浪扰动被充分建模。"
-            ],
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "hull-model",
-          "title": "船体艏摇辨识",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_task_table",
-            "columns": [
-              "航线任务",
-              "期望航向翻译",
-              "控制含义",
-              "图中观察量"
-            ],
-            "rows": [
-              [
-                "zig-zag 航线",
-                "$+45^\\\\circ/-45^\\\\circ$ 方波，半周期 $300\\\\,\\\\mathrm{s}$，总时长 $1200\\\\,\\\\mathrm{s}$",
-                "连续命令切换，检验快速跟踪、残留误差和舵机负担",
-                "给定航向、实际航向、舵角、航迹"
-              ],
-              [
-                "回转运动",
-                "$60\\\\,\\\\mathrm{s}$ 后从 $0^\\\\circ$ 单调增加到 $360^\\\\circ$，总时长 $780\\\\,\\\\mathrm{s}$",
-                "检验连续转向能力和航迹曲率",
-                "给定航向、实际航向、艏摇角速度、航迹"
-              ]
-            ],
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "disturbance-model",
-          "title": "扰动等效入口",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_task_table",
-            "columns": [
-              "航线任务",
-              "期望航向翻译",
-              "控制含义",
-              "图中观察量"
-            ],
-            "rows": [
-              [
-                "zig-zag 航线",
-                "$+45^\\\\circ/-45^\\\\circ$ 方波，半周期 $300\\\\,\\\\mathrm{s}$，总时长 $1200\\\\,\\\\mathrm{s}$",
-                "连续命令切换，检验快速跟踪、残留误差和舵机负担",
-                "给定航向、实际航向、舵角、航迹"
-              ],
-              [
-                "回转运动",
-                "$60\\\\,\\\\mathrm{s}$ 后从 $0^\\\\circ$ 单调增加到 $360^\\\\circ$，总时长 $780\\\\,\\\\mathrm{s}$",
-                "检验连续转向能力和航迹曲率",
-                "给定航向、实际航向、艏摇角速度、航迹"
-              ]
-            ],
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "segmented-block",
-          "title": "分段辨识结构图",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_task_table",
-            "columns": [
-              "航线任务",
-              "期望航向翻译",
-              "控制含义",
-              "图中观察量"
-            ],
-            "rows": [
-              [
-                "zig-zag 航线",
-                "$+45^\\\\circ/-45^\\\\circ$ 方波，半周期 $300\\\\,\\\\mathrm{s}$，总时长 $1200\\\\,\\\\mathrm{s}$",
-                "连续命令切换，检验快速跟踪、残留误差和舵机负担",
-                "给定航向、实际航向、舵角、航迹"
-              ],
-              [
-                "回转运动",
-                "$60\\\\,\\\\mathrm{s}$ 后从 $0^\\\\circ$ 单调增加到 $360^\\\\circ$，总时长 $780\\\\,\\\\mathrm{s}$",
-                "检验连续转向能力和航迹曲率",
-                "给定航向、实际航向、艏摇角速度、航迹"
-              ]
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "rudder-identification-figure",
-          "title": "舵机阶跃辨识图",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_task_table",
-            "columns": [
-              "航线任务",
-              "期望航向翻译",
-              "控制含义",
-              "图中观察量"
-            ],
-            "rows": [
-              [
-                "zig-zag 航线",
-                "$+45^\\\\circ/-45^\\\\circ$ 方波，半周期 $300\\\\,\\\\mathrm{s}$，总时长 $1200\\\\,\\\\mathrm{s}$",
-                "连续命令切换，检验快速跟踪、残留误差和舵机负担",
-                "给定航向、实际航向、舵角、航迹"
-              ],
-              [
-                "回转运动",
-                "$60\\\\,\\\\mathrm{s}$ 后从 $0^\\\\circ$ 单调增加到 $360^\\\\circ$，总时长 $780\\\\,\\\\mathrm{s}$",
-                "检验连续转向能力和航迹曲率",
-                "给定航向、实际航向、艏摇角速度、航迹"
-              ]
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "hull-figure",
-          "title": "船体阶跃辨识图",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_task_table",
-            "columns": [
-              "航线任务",
-              "期望航向翻译",
-              "控制含义",
-              "图中观察量"
-            ],
-            "rows": [
-              [
-                "zig-zag 航线",
-                "$+45^\\\\circ/-45^\\\\circ$ 方波，半周期 $300\\\\,\\\\mathrm{s}$，总时长 $1200\\\\,\\\\mathrm{s}$",
-                "连续命令切换，检验快速跟踪、残留误差和舵机负担",
-                "给定航向、实际航向、舵角、航迹"
-              ],
-              [
-                "回转运动",
-                "$60\\\\,\\\\mathrm{s}$ 后从 $0^\\\\circ$ 单调增加到 $360^\\\\circ$，总时长 $780\\\\,\\\\mathrm{s}$",
-                "检验连续转向能力和航迹曲率",
-                "给定航向、实际航向、艏摇角速度、航迹"
-              ]
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "disturbance-figure",
-          "title": "扰动阶跃辨识图",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_task_table",
-            "columns": [
-              "航线任务",
-              "期望航向翻译",
-              "控制含义",
-              "图中观察量"
-            ],
-            "rows": [
-              [
-                "zig-zag 航线",
-                "$+45^\\\\circ/-45^\\\\circ$ 方波，半周期 $300\\\\,\\\\mathrm{s}$，总时长 $1200\\\\,\\\\mathrm{s}$",
-                "连续命令切换，检验快速跟踪、残留误差和舵机负担",
-                "给定航向、实际航向、舵角、航迹"
-              ],
-              [
-                "回转运动",
-                "$60\\\\,\\\\mathrm{s}$ 后从 $0^\\\\circ$ 单调增加到 $360^\\\\circ$，总时长 $780\\\\,\\\\mathrm{s}$",
-                "检验连续转向能力和航迹曲率",
-                "给定航向、实际航向、艏摇角速度、航迹"
-              ]
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "model-boundary-reveal",
-          "title": "参数用途与边界",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_task_table",
-            "columns": [
-              "航线任务",
-              "期望航向翻译",
-              "控制含义",
-              "图中观察量"
-            ],
-            "rows": [
-              [
-                "zig-zag 航线",
-                "$+45^\\\\circ/-45^\\\\circ$ 方波，半周期 $300\\\\,\\\\mathrm{s}$，总时长 $1200\\\\,\\\\mathrm{s}$",
-                "连续命令切换，检验快速跟踪、残留误差和舵机负担",
-                "给定航向、实际航向、舵角、航迹"
-              ],
-              [
-                "回转运动",
-                "$60\\\\,\\\\mathrm{s}$ 后从 $0^\\\\circ$ 单调增加到 $360^\\\\circ$，总时长 $780\\\\,\\\\mathrm{s}$",
-                "检验连续转向能力和航迹曲率",
-                "给定航向、实际航向、艏摇角速度、航迹"
-              ]
-            ],
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        },
-        {
-          "id": "final-model",
-          "title": "最终名义模型",
-          "region": "summary",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "route_task_table",
-            "columns": [
-              "航线任务",
-              "期望航向翻译",
-              "控制含义",
-              "图中观察量"
-            ],
-            "rows": [
-              [
-                "zig-zag 航线",
-                "$+45^\\\\circ/-45^\\\\circ$ 方波，半周期 $300\\\\,\\\\mathrm{s}$，总时长 $1200\\\\,\\\\mathrm{s}$",
-                "连续命令切换，检验快速跟踪、残留误差和舵机负担",
-                "给定航向、实际航向、舵角、航迹"
-              ],
-              [
-                "回转运动",
-                "$60\\\\,\\\\mathrm{s}$ 后从 $0^\\\\circ$ 单调增加到 $360^\\\\circ$，总时长 $780\\\\,\\\\mathrm{s}$",
-                "检验连续转向能力和航迹曲率",
-                "给定航向、实际航向、艏摇角速度、航迹"
-              ]
-            ],
-            "legacyKind": "formula-card",
-            "presentation": "single"
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "route_task_table": {
-          "columns": [
-            "航线任务",
-            "期望航向翻译",
-            "控制含义",
-            "图中观察量"
-          ],
-          "rows": [
-            [
-              "zig-zag 航线",
-              "$+45^\\\\circ/-45^\\\\circ$ 方波，半周期 $300\\\\,\\\\mathrm{s}$，总时长 $1200\\\\,\\\\mathrm{s}$",
-              "连续命令切换，检验快速跟踪、残留误差和舵机负担",
-              "给定航向、实际航向、舵角、航迹"
-            ],
-            [
-              "回转运动",
-              "$60\\\\,\\\\mathrm{s}$ 后从 $0^\\\\circ$ 单调增加到 $360^\\\\circ$，总时长 $780\\\\,\\\\mathrm{s}$",
-              "检验连续转向能力和航迹曲率",
-              "给定航向、实际航向、艏摇角速度、航迹"
-            ]
-          ]
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "舵机与船体分段链路",
+          "cue": "先核对物理因果链方框图：舵机 Tr=1.10 s 近似限速过渡，船体须同步约束 r(t) 与积分航向 ψ(t)。"
         },
-        "key_formulas": [
-          "$v=15.0\\\\,\\\\mathrm{m/s}\\\\approx29.2\\\\,\\\\mathrm{kn}$",
-          "$\\\\delta_c\\\\rightarrow \\\\frac{1}{T_rs+1}\\\\rightarrow\\\\delta\\\\rightarrow\\\\frac{K_h}{T_hs+1}\\\\rightarrow r\\\\rightarrow\\\\frac{1}{s}\\\\rightarrow\\\\psi$",
-          "$G_r(s)=\\\\frac{\\\\delta(s)}{\\\\delta_c(s)}=\\\\frac{1}{T_rs+1}$，$T_r=1.10\\\\,\\\\mathrm{s}$",
-          "$G_h(s)=\\\\frac{r(s)}{\\\\delta(s)}=\\\\frac{K_h}{T_hs+1}$，$T_h=42.00\\\\,\\\\mathrm{s}$，$K_h=0.0700$",
-          "$G_d(s)=\\\\frac{d_e(s)}{d(s)}=\\\\frac{K_d}{T_ds+1}$，$T_d=54.00\\\\,\\\\mathrm{s}$，$K_d=0.0150\\\\,\\\\mathrm{rad}$",
-          "$P_{id}(s)=\\\\frac{K}{s(1.10s+1)(42.00s+1)},\\\\quad K=\\\\frac{0.0700}{1.10\\\\times42.00}$"
-        ],
-        "media": [
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-segmented-identification-block.png",
-            "explanation": "结构图把舵令、舵机、船体艏摇、积分航向和反馈通道放在同一闭环内；低阶模型服务于设计解释，不替代高保真验证。"
-          },
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-rudder-actuator-step-identification.png",
-            "explanation": "阶跃输入为 $10^\\\\circ$ 舵令，$T_r$ 描述实际舵角接近新稳态所需的时间尺度。"
-          },
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-hull-yaw-step-identification.png",
-            "explanation": "船体段从舵角到艏摇角速度辨识主通道，服务传统控制器名义设计。"
-          },
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-disturbance-step-identification.png",
-            "explanation": "扰动等效通道只能作为边界入口，不证明现实风浪扰动已被充分建模。"
-          }
-        ],
-        "reveal_layers": [
-          "舵机惯性、船体惯性和积分航向构成本课名义设计主通道。",
-          "船体参数可服务传统设计，因为舵角到艏摇角速度的主通道稳定可解释；航向角是艏摇角速度的积分，必须同时关照 $r(t)$ 与 $\\\\psi(t)$。",
-          "扰动等效通道只能作为边界入口，不能证明现实风浪扰动被充分建模。"
+        {
+          "id": "b2",
+          "label": "切换实测阶跃曲线",
+          "cue": "点击图示标签切换观察舵机 10° 阶跃、船体 10° 舵艏摇响应及 Gd(s) 扰动观察入口对比。"
+        },
+        {
+          "id": "b3",
+          "label": "认清等效扰动入口边界",
+          "cue": "高保真扰动在前 29 s 微正升后反转为 -0.623°/s，证明正增益 Gd(s) 绝非完备扰动模型。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《真实航迹任务与分段辨识模型结构》的核心逻辑。"
         ]
       },
-      "evidence_sequence": [
-        "航迹任务表",
-        "航速条件",
-        "主通道结构",
-        "舵机辨识",
-        "船体辨识",
-        "扰动辨识",
-        "最终模型"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "区分可设计参数与边界参数。",
-        "step_reveal_policy": {
-          "min_layers": 3,
-          "local_click_to_continue": true
-        },
-        "activity_cards": [
+      "handout_drawer": {
+        "summary": "真实航迹任务与分段辨识模型结构",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "step-03-activity",
-            "title": "区分可设计参数与边界参数。",
-            "prompt": "区分可设计参数与边界参数。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "真实航迹任务与分段辨识模型结构"
           }
         ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "teacher_only",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
       },
       "telemetry_spec": {
         "summary_fields": [
-          "stepRevealCount",
+          "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": [
-          "heading_only_view",
-          "instant_rudder_assumption",
-          "disturbance_fit_as_truth"
-        ]
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "step_reveal_progress"
-        ]
+          "view_count"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把真实航迹任务、分段辨识、最终名义模型和扰动边界放在同一证据链。"
+        "page_goal": "把真实航迹任务、分段辨识、最终名义模型和扰动边界放在同一证据链。",
+        "allowed_scope": [
+          "真实航迹任务与分段辨识模型结构"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-03"
       },
       "acceptance_checks": [
-        "真实任务、航速、分段辨识图、舵机/船体/扰动辨识与最终名义模型必须后置到本页；扰动等效模型不得写成可靠风浪模型。"
-      ]
+        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-03-svg",
+        "step-03-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      }
     },
     "step-04": {
-      "title": "指标到代价函数：航迹、舵角和裕度怎样进入同一个判断",
+      "id": "step-04",
+      "title": "指标到代价函数：三要素同台判断",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "metric_translation_workspace",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "table",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "metric-table",
-          "title": "实际指标翻译表",
-          "region": "table",
-          "kind": "content.table",
+          "id": "step-04-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "全课任务-辨识-代价-边界路线图",
           "must_be_visible": true,
           "payload": {
-            "block_key": "metric_table",
-            "columns": [
-              "实际指标",
-              "课程指标表达",
-              "角色",
-              "判断含义"
-            ],
-            "rows": [
-              [
-                "航向误差",
-                "$e_\\\\psi(t)=\\\\psi_d(t)-\\\\psi(t)$，$J_e$",
-                "主目标",
-                "是否跟住期望航向"
-              ],
-              [
-                "航迹偏离",
-                "$Y_{dev}$ 或轨迹 RMSE，$J_y$",
-                "主目标 / 诊断指标",
-                "航向误差是否积累成位置偏差"
-              ],
-              [
-                "舵角",
-                "$\\\\max\\\\delta(t)$，$J_u$",
-                "硬约束 / 次目标",
-                "执行机构是否可实现，动作代价是否过高"
-              ],
-              [
-                "舵速",
-                "$\\\\max\\\\dot{\\\\delta}(t)$，$J_{\\\\dot u}$",
-                "硬约束 / 次目标",
-                "舵机是否需要不可实现的快速动作"
-              ],
-              [
-                "稳定裕度",
-                "相位裕度、增益裕度或 Nyquist 距离，$J_s$",
-                "硬约束 / 诊断指标",
-                "闭环是否保留模型误差和扰动余量"
-              ],
-              [
-                "饱和占比",
-                "$\\\\rho_s=T_s/T$，$J_{sat}$",
-                "诊断指标 / 罚项",
-                "控制器是否长期贴着执行边界工作"
-              ],
-              [
-                "航向角速度",
-                "$r(t)$ 峰值与振荡",
-                "诊断指标",
-                "是否出现过强艏摇或持续摆动"
-              ],
-              [
-                "任务完成时间",
-                "达到航向窗口或回转任务窗口的时间，$J_T$",
-                "主目标 / 诊断指标",
-                "机动是否在要求时间内完成"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
+            "diagramRef": "4-7-hifi-roadmap"
           }
         },
         {
-          "id": "objective-formula",
-          "title": "综合代价函数",
-          "region": "formula",
-          "kind": "content.formula",
+          "id": "step-04-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "工程指标翻译：从真实航线需求到评价函数与硬约束",
           "must_be_visible": true,
           "payload": {
-            "block_key": "key_formulas",
-            "field": null,
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "penalty-formula",
-          "title": "罚函数边界",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "penalty_terms",
-            "field": null,
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "trajectory-card",
-          "title": "航迹偏离归类",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "key_formulas",
+            "summary": "总代价 J=we·Je+wy·Jy+wu·Ju+wdu·Jdu+ws·Js+Jpenalty 中，硬约束准入永远先于数值排名。",
             "items": [
-              "$J=w_eJ_e+w_yJ_y+w_uJ_u+w_{\\\\dot u}J_{\\\\dot u}+w_sJ_s+J_{penalty}$",
-              "$J_e=\\\\int_0^T|e_\\\\psi(t)|dt$：航向误差主目标。",
-              "$J_y=\\\\int_0^T|Y_{dev}(t)|dt$：航迹偏离主目标或诊断指标。",
-              "$J_u=\\\\int_0^T\\\\delta^2(t)dt$：舵角动作代价，不能替代舵角硬边界。",
-              "$J_{\\\\dot u}=\\\\int_0^T\\\\dot{\\\\delta}^2(t)dt$：舵速动作代价，不能替代舵速硬边界。",
-              "$J_s$：稳定裕度不足风险，用于保留模型误差和扰动余量。"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "rudder-limit-card",
-          "title": "舵角越界归类",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "penalty_terms",
-            "items": [
-              "$J_{penalty}=\\\\lambda_\\\\delta P_\\\\delta+\\\\lambda_{\\\\dot\\\\delta}P_{\\\\dot\\\\delta}+\\\\lambda_{sat}P_{sat}+\\\\lambda_yP_y+\\\\lambda_mP_m$",
-              "$P_\\\\delta=\\\\int_0^T\\\\max(0,|\\\\delta(t)|-\\\\delta_{max})^2dt$：舵角越界罚项。",
-              "$P_{\\\\dot\\\\delta}=\\\\int_0^T\\\\max(0,|\\\\dot\\\\delta(t)|-\\\\dot\\\\delta_{max})^2dt$：舵速越界罚项。",
-              "$P_{sat}=\\\\max(0,\\\\rho_s-\\\\rho_{max})^2$：饱和时间过长罚项。",
-              "$P_y=\\\\max(0,Y_{dev,max}-Y_{allow})^2$：航迹偏离超限罚项。",
-              "$P_m$ 记录相位裕度、增益裕度或 Nyquist 距离不足。罚项用于远离不可交付区域，不是把硬约束降为普通偏好。"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
+              {
+                "id": "pt-1",
+                "title": "精度与航迹双主项",
+                "text": "Je=∫|eψ|dt 度量航向精度，Jy=∫|Ydev|dt 在 15 m/s 航速下防止微偏累积为空间偏航。"
+              },
+              {
+                "id": "pt-2",
+                "title": "物理行程与舵速硬墙",
+                "text": "|δ|≤35° 与 |δ̇|≤5.0°/s 属液压舵机硬边界，五项平方罚汇总入 Jpenalty。"
+              },
+              {
+                "id": "pt-3",
+                "title": "耗能与饱和诊断",
+                "text": "Ju=∫δ²dt 与 ρs 仅在同时过线的合格候选间筛选更平滑经济的控制律。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": {
-        "metric_table": {
-          "columns": [
-            "实际指标",
-            "课程指标表达",
-            "角色",
-            "判断含义"
-          ],
-          "rows": [
-            [
-              "航向误差",
-              "$e_\\\\psi(t)=\\\\psi_d(t)-\\\\psi(t)$，$J_e$",
-              "主目标",
-              "是否跟住期望航向"
-            ],
-            [
-              "航迹偏离",
-              "$Y_{dev}$ 或轨迹 RMSE，$J_y$",
-              "主目标 / 诊断指标",
-              "航向误差是否积累成位置偏差"
-            ],
-            [
-              "舵角",
-              "$\\\\max\\\\delta(t)$，$J_u$",
-              "硬约束 / 次目标",
-              "执行机构是否可实现，动作代价是否过高"
-            ],
-            [
-              "舵速",
-              "$\\\\max\\\\dot{\\\\delta}(t)$，$J_{\\\\dot u}$",
-              "硬约束 / 次目标",
-              "舵机是否需要不可实现的快速动作"
-            ],
-            [
-              "稳定裕度",
-              "相位裕度、增益裕度或 Nyquist 距离，$J_s$",
-              "硬约束 / 诊断指标",
-              "闭环是否保留模型误差和扰动余量"
-            ],
-            [
-              "饱和占比",
-              "$\\\\rho_s=T_s/T$，$J_{sat}$",
-              "诊断指标 / 罚项",
-              "控制器是否长期贴着执行边界工作"
-            ],
-            [
-              "航向角速度",
-              "$r(t)$ 峰值与振荡",
-              "诊断指标",
-              "是否出现过强艏摇或持续摆动"
-            ],
-            [
-              "任务完成时间",
-              "达到航向窗口或回转任务窗口的时间，$J_T$",
-              "主目标 / 诊断指标",
-              "机动是否在要求时间内完成"
-            ]
-          ]
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "主目标跟踪与偏离",
+          "cue": "将航向积分误差 Je 与固定航速下的平面航迹偏离 Jy 并列为主目标。"
         },
-        "key_formulas": [
-          "$J=w_eJ_e+w_yJ_y+w_uJ_u+w_{\\\\dot u}J_{\\\\dot u}+w_sJ_s+J_{penalty}$",
-          "$J_e=\\\\int_0^T|e_\\\\psi(t)|dt$：航向误差主目标。",
-          "$J_y=\\\\int_0^T|Y_{dev}(t)|dt$：航迹偏离主目标或诊断指标。",
-          "$J_u=\\\\int_0^T\\\\delta^2(t)dt$：舵角动作代价，不能替代舵角硬边界。",
-          "$J_{\\\\dot u}=\\\\int_0^T\\\\dot{\\\\delta}^2(t)dt$：舵速动作代价，不能替代舵速硬边界。",
-          "$J_s$：稳定裕度不足风险，用于保留模型误差和扰动余量。"
-        ],
-        "penalty_terms": [
-          "$J_{penalty}=\\\\lambda_\\\\delta P_\\\\delta+\\\\lambda_{\\\\dot\\\\delta}P_{\\\\dot\\\\delta}+\\\\lambda_{sat}P_{sat}+\\\\lambda_yP_y+\\\\lambda_mP_m$",
-          "$P_\\\\delta=\\\\int_0^T\\\\max(0,|\\\\delta(t)|-\\\\delta_{max})^2dt$：舵角越界罚项。",
-          "$P_{\\\\dot\\\\delta}=\\\\int_0^T\\\\max(0,|\\\\dot\\\\delta(t)|-\\\\dot\\\\delta_{max})^2dt$：舵速越界罚项。",
-          "$P_{sat}=\\\\max(0,\\\\rho_s-\\\\rho_{max})^2$：饱和时间过长罚项。",
-          "$P_y=\\\\max(0,Y_{dev,max}-Y_{allow})^2$：航迹偏离超限罚项。",
-          "$P_m$ 记录相位裕度、增益裕度或 Nyquist 距离不足。罚项用于远离不可交付区域，不是把硬约束降为普通偏好。"
+        {
+          "id": "b2",
+          "label": "执行硬限先于排序",
+          "cue": "物理极限 max|δ|≤35° 与 max|δ̇|≤5°/s 为硬约束，违约即丧失交付资格。"
+        },
+        {
+          "id": "b3",
+          "label": "罚项与耗能协同判别",
+          "cue": "在达标方案间再以舵角能量 Ju、舵速能量 Jdu 与饱和占比 Js 做经济性优选。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《指标到代价函数：航迹、舵角和裕度怎样进入同一个判断》的核心逻辑。"
         ]
       },
-      "evidence_sequence": [
-        "指标表",
-        "代价函数",
-        "罚项公式",
-        "两张判断卡"
-      ],
+      "handout_drawer": {
+        "summary": "指标到代价函数：航迹、舵角和裕度怎样进入同一个判断",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "指标到代价函数：航迹、舵角和裕度怎样进入同一个判断"
+          }
+        ]
+      },
       "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "把真实指标翻译为目标、约束、罚项和诊断量。",
+        "interaction_kind": "single_choice",
         "activity_cards": [
           {
             "id": "trajectory-card",
             "prompt": "哪一项指标直接把航向误差积累成位置偏离？",
             "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
             "options": [
               {
-                "value": "a",
+                "value": "A",
                 "label": "$J_y$ 或 $Y_{dev}$。"
               },
               {
-                "value": "b",
+                "value": "B",
                 "label": "$J_u$ 舵角动作代价。"
               },
               {
-                "value": "c",
+                "value": "C",
                 "label": "$J_s$ 稳定裕度风险。"
               }
             ],
-            "reference_answer": "选 A。$J_y$ 或 $Y_{dev}$ 直接描述航迹偏离。"
+            "reference_answer": "A",
+            "submit_scope": "per_step"
           },
           {
             "id": "rudder-limit-card",
             "prompt": "舵角越界方案为什么不能靠更小航向误差被接受？",
             "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
             "options": [
               {
-                "value": "a",
+                "value": "A",
                 "label": "舵角越界属于执行机构硬约束，应触发罚项或不可行判据。"
               },
               {
-                "value": "b",
+                "value": "B",
                 "label": "只要 $J_e$ 更小，舵角越界可以忽略。"
               },
               {
-                "value": "c",
+                "value": "C",
                 "label": "舵角只影响图像美观。"
               }
             ],
-            "reference_answer": "选 A。执行机构边界决定可交付性，不能被航向误差收益任意抵消。"
+            "reference_answer": "A",
+            "submit_scope": "per_step"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
       },
       "telemetry_spec": {
         "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
         ],
-        "misconception_tags": [
-          "all_metrics_same_weight",
-          "constraint_as_preference"
-        ]
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "card_completion_rate",
-          "error_bucket_distribution"
-        ]
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把真实任务指标翻译为可计算目标与硬边界。"
+        "page_goal": "把真实任务指标翻译为可计算目标与硬边界。",
+        "allowed_scope": [
+          "指标到代价函数：航迹、舵角和裕度怎样进入同一个判断"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "指标表、综合代价函数和罚项边界必须同页出现。"
-      ]
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-04-svg",
+        "step-04-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "说明航迹精度、舵角能耗与稳定裕度如何进入同一代价"
     },
     "step-05": {
-      "title": "传统设计诊断四联图：为什么结构定型为 $PI+\\text{超前}$",
+      "id": "step-05",
+      "title": "传统诊断四联图：定型 $PI+$超前",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "four_panel_diagnosis_board",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "formula",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "plant-model",
-          "title": "辨识模型对象",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "key_formulas",
-            "items": [
-              "$P_{id}(s)=\\\\frac{K}{s(T_rs+1)(T_hs+1)}$"
-            ],
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "diagnosis-figure",
-          "title": "传统设计诊断四联图",
-          "region": "media",
+          "id": "step-05-svg",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "未校正对象三域诊断",
           "must_be_visible": true,
           "payload": {
-            "block_key": "reading_prompts",
-            "items": [
-              {
-                "domain": "时域",
-                "prompt": "先看未校正阶跃响应的上升时间、调节时间和稳态误差，再判断“慢”和“有偏差”分别来自对象惯性还是型别不足。"
-              },
-              {
-                "domain": "根轨迹",
-                "prompt": "再看积分环节和慢极点怎样限制闭环极点可移动区域，判断单纯提高增益是否会把阻尼和舵角余量推到边界。"
-              },
-              {
-                "domain": "Bode",
-                "prompt": "随后看目标穿越频率附近的相位裕度，若相位不足，就需要能在该频段补相位的超前校正。"
-              },
-              {
-                "domain": "Nyquist",
-                "prompt": "最后看曲线离临界点的距离，把鲁棒裕度和执行器余量一起纳入结构选择。"
-              }
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
+            "diagramRef": "4-7-traditional-diagnosis-four-panel"
           }
         },
         {
-          "id": "structure-choice-reveal",
-          "title": "结构选择显影链",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "media",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        }
-      ],
-      "content_blocks": {
-        "key_formulas": [
-          "$P_{id}(s)=\\\\frac{K}{s(T_rs+1)(T_hs+1)}$"
-        ],
-        "reading_prompts": [
-          {
-            "domain": "时域",
-            "prompt": "先看未校正阶跃响应的上升时间、调节时间和稳态误差，再判断“慢”和“有偏差”分别来自对象惯性还是型别不足。"
-          },
-          {
-            "domain": "根轨迹",
-            "prompt": "再看积分环节和慢极点怎样限制闭环极点可移动区域，判断单纯提高增益是否会把阻尼和舵角余量推到边界。"
-          },
-          {
-            "domain": "Bode",
-            "prompt": "随后看目标穿越频率附近的相位裕度，若相位不足，就需要能在该频段补相位的超前校正。"
-          },
-          {
-            "domain": "Nyquist",
-            "prompt": "最后看曲线离临界点的距离，把鲁棒裕度和执行器余量一起纳入结构选择。"
-          }
-        ],
-        "media": {
-          "runtime_media": "/course-runtime/lessons/4-7/media/4-7-traditional-diagnosis-four-panel.png"
-        },
-        "reveal_layers": [
-          "时域慢不能只靠增益硬提速。",
-          "根轨迹说明慢极点与积分环节限制闭环极点位置。",
-          "Bode 相位不足要求超前补偿。",
-          "Nyquist 距离和舵角/舵速边界要求保留裕度。"
-        ],
-        "structure_conclusion": "低频误差需要积分支路，中频相位需要超前支路，舵角和舵速边界要求保留裕度，因此传统结构定为 $PI+\\text{超前}$，而不是继续提高单一比例增益。"
-      },
-      "evidence_sequence": [
-        "对象",
-        "四域诊断任务",
-        "诊断四联图",
-        "选型显影",
-        "结构结论"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "用四域证据解释 $PI+\\text{超前}$ 选型。",
-        "step_reveal_policy": {
-          "min_layers": 4,
-          "local_click_to_continue": true
-        },
-        "activity_cards": [
-          {
-            "id": "step-05-activity",
-            "title": "用四域证据解释 $PI+\\text{超前}$ 选型。",
-            "prompt": "用四域证据解释 $PI+\\text{超前}$ 选型。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "layout_mirror": "static_four_panel",
-        "baseline_media": "/course-runtime/lessons/4-7/media/4-7-traditional-diagnosis-four-panel.png",
-        "controls": {
-          "placement": "none",
-          "feasible_region": "not_applicable"
-        },
-        "reading_order": [
-          "time_response",
-          "root_locus",
-          "bode",
-          "nyquist"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "memorize_controller_structure"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "step_reveal_progress"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "从诊断四联图推导传统控制结构选择。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "四联图必须配 reading_prompts 中四域读图口令和结构职责。"
-      ]
-    },
-    "step-06": {
-      "title": "传统控制器参数计算与名义验证：控制值怎样落成可复核公式",
-      "layout": {
-        "template": "traditional_design_validation_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "parameter-chain",
-          "title": "传统参数计算链",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "calculation_chain",
-            "field": null,
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "controller-formula",
-          "title": "最终传统控制器",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "formula": "$C_{trad}(s)=23.11\\left(\\frac{42.00s+1}{42.00s}\\right)\\left(\\frac{48.02s+1}{13.01s+1}\\right)$",
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "corrected-four-panel",
-          "title": "校正后四联验证图",
-          "region": "media",
+          "id": "step-05-design-ref",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "PI+超前校正前后核验",
           "must_be_visible": true,
           "payload": {
-            "block_key": "key_formulas",
-            "items": [
-              "$T_i=T_h=42.00\\\\,\\\\mathrm{s}$，$\\\\omega_c=0.040\\\\,\\\\mathrm{rad/s}$，$\\\\phi_m=35^\\\\circ$",
-              "$\\\\alpha=\\\\frac{1-\\\\sin\\\\phi_m}{1+\\\\sin\\\\phi_m}=0.271$",
-              "$T_z=\\\\frac{1}{\\\\omega_c\\\\sqrt{\\\\alpha}}=48.02\\\\,\\\\mathrm{s}$，$T_p=\\\\alpha T_z=13.01\\\\,\\\\mathrm{s}$",
-              "$K_c=\\\\left|\\\\left(\\\\frac{T_is}{T_is+1}\\\\right)\\\\left(\\\\frac{T_ps+1}{T_zs+1}\\\\right)\\\\frac{1}{P_{id}(s)}\\\\right|_{s=j\\\\omega_c}=23.11$",
-              "$C_{trad}(s)=23.11\\\\left(\\\\frac{42.00s+1}{42.00s}\\\\right)\\\\left(\\\\frac{48.02s+1}{13.01s+1}\\\\right)$"
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
+            "diagramRef": "4-7-traditional-design-four-panel"
           }
         },
         {
-          "id": "traditional-zigzag",
-          "title": "传统控制器方波验证",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "calculation_chain",
-            "items": [
-              "用辨识船体时间常数确定积分零点：$T_i=T_h=42.00\\\\,\\\\mathrm{s}$，使低频稳态误差由积分环节消除。",
-              "选取目标穿越频率 $\\\\omega_c=0.040\\\\,\\\\mathrm{rad/s}$，对应方波半周期 $300\\\\,\\\\mathrm{s}$ 下的慢速航向任务。",
-              "按相位补偿目标 $\\\\phi_m=35^\\\\circ$ 计算超前强度 $\\\\alpha$，再由 $T_z=1/(\\\\omega_c\\\\sqrt{\\\\alpha})$ 与 $T_p=\\\\alpha T_z$ 得到超前零极点。",
-              "在 $\\\\omega_c$ 处用开环幅值为 1 的条件求 $K_c$，把参数链落成 $C_{trad}(s)$。"
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "traditional-turning",
-          "title": "传统控制器回转验证",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "media",
-            "items": [
-              {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-traditional-design-four-panel.png"
-              },
-              {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-nominal-traditional-zigzag45.png"
-              },
-              {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-nominal-traditional-turning_ramp.png"
-              }
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "parameter-reveal",
-          "title": "传统设计过程显影链",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "figure_requirements",
-            "items": [
-              "校正四联图上方左侧为校正前/校正后阶跃响应，上方右侧为完整 MATLAB 式 Bode 图，必须同时保留幅频和相频。",
-              "Bode 子图必须同时呈现原系统、校正装置和校正后开环结果，并标注穿越频率与相位裕度。",
-              "下方左右分别为校正前根轨迹和校正后根轨迹，不能降级为单一响应曲线。"
-            ],
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        }
-      ],
-      "content_blocks": {
-        "key_formulas": [
-          "$T_i=T_h=42.00\\\\,\\\\mathrm{s}$，$\\\\omega_c=0.040\\\\,\\\\mathrm{rad/s}$，$\\\\phi_m=35^\\\\circ$",
-          "$\\\\alpha=\\\\frac{1-\\\\sin\\\\phi_m}{1+\\\\sin\\\\phi_m}=0.271$",
-          "$T_z=\\\\frac{1}{\\\\omega_c\\\\sqrt{\\\\alpha}}=48.02\\\\,\\\\mathrm{s}$，$T_p=\\\\alpha T_z=13.01\\\\,\\\\mathrm{s}$",
-          "$K_c=\\\\left|\\\\left(\\\\frac{T_is}{T_is+1}\\\\right)\\\\left(\\\\frac{T_ps+1}{T_zs+1}\\\\right)\\\\frac{1}{P_{id}(s)}\\\\right|_{s=j\\\\omega_c}=23.11$",
-          "$C_{trad}(s)=23.11\\\\left(\\\\frac{42.00s+1}{42.00s}\\\\right)\\\\left(\\\\frac{48.02s+1}{13.01s+1}\\\\right)$"
-        ],
-        "calculation_chain": [
-          "用辨识船体时间常数确定积分零点：$T_i=T_h=42.00\\\\,\\\\mathrm{s}$，使低频稳态误差由积分环节消除。",
-          "选取目标穿越频率 $\\\\omega_c=0.040\\\\,\\\\mathrm{rad/s}$，对应方波半周期 $300\\\\,\\\\mathrm{s}$ 下的慢速航向任务。",
-          "按相位补偿目标 $\\\\phi_m=35^\\\\circ$ 计算超前强度 $\\\\alpha$，再由 $T_z=1/(\\\\omega_c\\\\sqrt{\\\\alpha})$ 与 $T_p=\\\\alpha T_z$ 得到超前零极点。",
-          "在 $\\\\omega_c$ 处用开环幅值为 1 的条件求 $K_c$，把参数链落成 $C_{trad}(s)$。"
-        ],
-        "media": [
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-traditional-design-four-panel.png"
-          },
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-nominal-traditional-zigzag45.png"
-          },
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-nominal-traditional-turning_ramp.png"
-          }
-        ],
-        "figure_requirements": [
-          "校正四联图上方左侧为校正前/校正后阶跃响应，上方右侧为完整 MATLAB 式 Bode 图，必须同时保留幅频和相频。",
-          "Bode 子图必须同时呈现原系统、校正装置和校正后开环结果，并标注穿越频率与相位裕度。",
-          "下方左右分别为校正前根轨迹和校正后根轨迹，不能降级为单一响应曲线。"
-        ],
-        "reveal_layers": [
-          "积分零点放在船体慢极点附近：$T_i=T_h=42.00\\,\\mathrm{s}$。",
-          "按目标穿越频率和相位补偿计算超前零极点：$T_z=48.02\\,\\mathrm{s}$，$T_p=13.01\\,\\mathrm{s}$。",
-          "用穿越频率幅值条件确定总增益：$K_c=23.11$。",
-          "最终控制器形态为 $C_{trad}(s)=23.11((42.00s+1)/(42.00s))((48.02s+1)/(13.01s+1))$。",
-          "跨模型验证检查名义设计能否承受高保真任务差异。"
-        ]
-      },
-      "evidence_sequence": [
-        "参数链",
-        "控制器公式",
-        "校正四联图",
-        "方波验证",
-        "回转验证",
-        "结论"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "追踪传统控制器参数来源与跨模型验证。",
-        "step_reveal_policy": {
-          "min_layers": 4,
-          "local_click_to_continue": true
-        },
-        "activity_cards": [
-          {
-            "id": "step-06-activity",
-            "title": "追踪传统控制器参数来源与跨模型验证。",
-            "prompt": "追踪传统控制器参数来源与跨模型验证。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "layout_mirror": "corrected_four_panel_plus_validation",
-        "baseline_media": "/course-runtime/lessons/4-7/media/4-7-traditional-design-four-panel.png",
-        "controls": {
-          "placement": "below_formula",
-          "feasible_region": "not_applicable"
-        },
-        "reading_order": [
-          "parameter_chain",
-          "controller_formula",
-          "corrected_four_panel",
-          "nominal_validation"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "controller_without_values",
-          "nominal_only_validation"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "step_reveal_progress"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "让传统控制器从参数计算落成可复核公式并接受跨模型验证。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "必须给出 calculation_chain、$C_{trad}(s)$ 和传统方波/回转跨模型验证图。",
-        "校正四联图的 Bode 子图必须同时保留幅频和相频。"
-      ]
-    },
-    "step-07": {
-      "title": "优化设计编码与解码：搜索结果怎样回到确定控制值",
-      "layout": {
-        "template": "optimization_decode_workspace",
-        "regions": [
-          {
-            "id": "encoding",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "structure-family",
-          "title": "可搜索结构集合",
-          "region": "encoding",
+          "id": "step-05-cards",
+          "region": "split-explain",
           "kind": "content.cardSet",
+          "title": "传统 PI + 超前结构定型与两种归一化核对",
           "must_be_visible": true,
           "payload": {
-            "block_key": "structures",
-            "items": [
-              "PI",
-              "超前",
-              "PI + 超前",
-              "滞后 + 超前",
-              "带微分滤波的 PID"
-            ],
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "search-settings",
-          "title": "搜索设置",
-          "region": "encoding",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "search_settings",
-            "text": "种群 48，代数 40，精英 6，交叉率 0.70，变异率 0.18，随机种子 4707。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "identified-convergence",
-          "title": "辨识模型优化收敛曲线",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "structure_code_fields",
-            "items": [
-              "结构编号决定启用的结构族：0 为比例/微分基线，1 为超前，2 为 PI + 超前，3 为滞后 + 超前，4 为带微分滤波的 PID。",
-              "连续字段为 $k_p,k_i,k_d,a_\\ell,a_g,\\beta,\\tau_m$；解码后仍回到可解释的经典控制结构。"
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "hifi-convergence",
-          "title": "高保真模型优化收敛曲线",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "key_formulas",
-            "items": [
-              "$\\\\delta_c[k]=k_pe[k]+k_iI[k]+k_dD[k]+a_\\\\ell\\\\frac{e[k]-e[k-1]}{\\\\Delta t}+a_gz[k]$",
-              "$I[k]=I[k-1]+e[k]\\\\Delta t$",
-              "$D[k]=\\\\beta D[k-1]+(1-\\\\beta)\\\\left(\\\\frac{e[k]-e[k-1]}{\\\\Delta t}-r[k]\\\\right)$",
-              "$z[k]=z[k-1]+\\\\Delta t\\\\,a_g(e[k]-z[k-1])$"
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "discrete-law",
-          "title": "离散控制律",
-          "region": "table",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "key_formulas",
-            "field": null,
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "optimization-controller-symbols",
-          "title": "控制器符号与参数含义",
-          "region": "table",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "controller_symbol_notes",
-            "field": null,
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "controller-table",
-          "title": "控制器参数表",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "controller_table",
-            "columns": [
-              "符号",
-              "结构 / 解码职责",
-              "$k_p$",
-              "$k_i$",
-              "$k_d$",
-              "$a_\\\\ell$",
-              "$a_g$",
-              "$\\\\beta$",
-              "$\\\\tau_m$"
-            ],
-            "rows": [
-              [
-                "$C_0$",
-                "比例 + 微分基线，用作未增强参考",
-                "0.80",
-                "0",
-                "11.0",
-                "0",
-                "0",
-                "0.90",
-                "0"
-              ],
-              [
-                "$C_1$",
-                "超前 + 微分滤波，改善相位和舵速噪声",
-                "1.05",
-                "0",
-                "18.0",
-                "0.38",
-                "0",
-                "0.82",
-                "0.20"
-              ],
-              [
-                "$C_2$",
-                "PI + 超前，兼顾稳态误差和中频相位",
-                "1.18",
-                "0.0030",
-                "19.0",
-                "0.34",
-                "0",
-                "0.78",
-                "0.35"
-              ],
-              [
-                "$C_3$",
-                "滞后 + 超前，在高保真任务中增强低频修正并保留相位",
-                "0.95",
-                "0.0015",
-                "20.0",
-                "0.28",
-                "0.18",
-                "0.80",
-                "0.55"
-              ],
-              [
-                "$C_4$",
-                "抗噪优化的 PID 滤波结构，强化微分动作并加大测量滤波",
-                "1.35",
-                "0.0040",
-                "28.0",
-                "0.15",
-                "0",
-                "0.62",
-                "0.80"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "c3-card",
-          "title": "滞后强度判断",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "media",
+            "summary": "用 Ti=Th=42.00 s 精确对消船体慢极点，并在 wc=0.040 rad/s 处配置超前网络补足中频相位。",
             "items": [
               {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-optimization-convergence-identified.png"
+                "id": "pt-1",
+                "title": "物理与图面缩放完全一致",
+                "text": "实时图直接计算物理 P_id(s)（Kc=0.5002）；若缩为 P_id/46.20，则等价控制器增益升至 23.11，开闭环特性完全一致。"
               },
               {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-optimization-convergence-hifi.png"
+                "id": "pt-2",
+                "title": "复核频域与时域成绩",
+                "text": "ωc=0.0400 rad/s 处实测 PM=32.48°、GM=24.81 dB，II 型无稳态静差但超调 49.50%、ts=260.5 s。"
               }
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "c4-card",
-          "title": "微分滤波判断",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "controller_symbol_notes",
-            "items": [
-              "$C_0$：比例 + 微分基线，用作未增强参考。",
-              "$C_1$：超前 + 微分滤波，改善相位和舵速噪声。",
-              "$C_2$：传统 $PI+\\text{超前}$ 结构，兼顾稳态误差和中频相位。",
-              "$C_3$：滞后 + 超前结构，在高保真任务中增强低频修正并保留相位。",
-              "$C_4$：抗噪优化的 PID 滤波结构，强化微分动作并加大测量滤波。",
-              "$k_p,k_i,k_d$ 分别为比例、积分和微分滤波支路系数；$a_\\ell$ 为超前强度，$a_g$ 为滞后强度；$\\beta$ 为微分滤波系数，$\\tau_m$ 为测量低通时间常数。"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "structures": [
-          "PI",
-          "超前",
-          "PI + 超前",
-          "滞后 + 超前",
-          "带微分滤波的 PID"
-        ],
-        "structure_code_fields": [
-          "结构编号决定启用的结构族：0 为比例/微分基线，1 为超前，2 为 PI + 超前，3 为滞后 + 超前，4 为带微分滤波的 PID。",
-          "连续字段为 $k_p,k_i,k_d,a_\\ell,a_g,\\beta,\\tau_m$；解码后仍回到可解释的经典控制结构。"
-        ],
-        "search_settings": "种群 48，代数 40，精英 6，交叉率 0.70，变异率 0.18，随机种子 4707。",
-        "key_formulas": [
-          "$\\\\delta_c[k]=k_pe[k]+k_iI[k]+k_dD[k]+a_\\\\ell\\\\frac{e[k]-e[k-1]}{\\\\Delta t}+a_gz[k]$",
-          "$I[k]=I[k-1]+e[k]\\\\Delta t$",
-          "$D[k]=\\\\beta D[k-1]+(1-\\\\beta)\\\\left(\\\\frac{e[k]-e[k-1]}{\\\\Delta t}-r[k]\\\\right)$",
-          "$z[k]=z[k-1]+\\\\Delta t\\\\,a_g(e[k]-z[k-1])$"
-        ],
-        "media": [
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-optimization-convergence-identified.png"
-          },
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-optimization-convergence-hifi.png"
-          }
-        ],
-        "controller_symbol_notes": [
-          "$C_0$：比例 + 微分基线，用作未增强参考。",
-          "$C_1$：超前 + 微分滤波，改善相位和舵速噪声。",
-          "$C_2$：传统 $PI+\\text{超前}$ 结构，兼顾稳态误差和中频相位。",
-          "$C_3$：滞后 + 超前结构，在高保真任务中增强低频修正并保留相位。",
-          "$C_4$：抗噪优化的 PID 滤波结构，强化微分动作并加大测量滤波。",
-          "$k_p,k_i,k_d$ 分别为比例、积分和微分滤波支路系数；$a_\\ell$ 为超前强度，$a_g$ 为滞后强度；$\\beta$ 为微分滤波系数，$\\tau_m$ 为测量低通时间常数。"
-        ],
-        "controller_table": {
-          "columns": [
-            "符号",
-            "结构 / 解码职责",
-            "$k_p$",
-            "$k_i$",
-            "$k_d$",
-            "$a_\\\\ell$",
-            "$a_g$",
-            "$\\\\beta$",
-            "$\\\\tau_m$"
-          ],
-          "rows": [
-            [
-              "$C_0$",
-              "比例 + 微分基线，用作未增强参考",
-              "0.80",
-              "0",
-              "11.0",
-              "0",
-              "0",
-              "0.90",
-              "0"
-            ],
-            [
-              "$C_1$",
-              "超前 + 微分滤波，改善相位和舵速噪声",
-              "1.05",
-              "0",
-              "18.0",
-              "0.38",
-              "0",
-              "0.82",
-              "0.20"
-            ],
-            [
-              "$C_2$",
-              "PI + 超前，兼顾稳态误差和中频相位",
-              "1.18",
-              "0.0030",
-              "19.0",
-              "0.34",
-              "0",
-              "0.78",
-              "0.35"
-            ],
-            [
-              "$C_3$",
-              "滞后 + 超前，在高保真任务中增强低频修正并保留相位",
-              "0.95",
-              "0.0015",
-              "20.0",
-              "0.28",
-              "0.18",
-              "0.80",
-              "0.55"
-            ],
-            [
-              "$C_4$",
-              "抗噪优化的 PID 滤波结构，强化微分动作并加大测量滤波",
-              "1.35",
-              "0.0040",
-              "28.0",
-              "0.15",
-              "0",
-              "0.62",
-              "0.80"
-            ]
-          ]
-        }
-      },
-      "evidence_sequence": [
-        "结构集合",
-        "搜索设置",
-        "收敛曲线",
-        "控制律",
-        "控制器符号含义",
-        "参数表",
-        "两张判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "把搜索结果解码为结构职责和控制值。",
-        "activity_cards": [
-          {
-            "id": "c3-card",
-            "prompt": "$C_3$ 比 $C_2$ 多出的滞后强度 $a_g$ 在结构职责上意味着什么？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          },
-          {
-            "id": "c4-card",
-            "prompt": "$C_4$ 的 $k_d$ 和 $\\\\beta$ 如何影响高保真任务中的微分动作？",
-            "response_kind": "text.short",
-            "submit_scope": "per_card",
-            "layout_span": "half"
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "layout_mirror": "two_convergence_curves_plus_decode_table",
-        "baseline_media": "/course-runtime/lessons/4-7/media/4-7-optimization-convergence-identified.png",
-        "controls": {
-          "placement": "above_table",
-          "feasible_region": "not_applicable"
-        },
-        "reading_order": [
-          "search_settings",
-          "convergence_curves",
-          "control_law",
-          "controller_symbols",
-          "decode_table"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "algorithm_name_only",
-          "decode_missing"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "response_bucket_distribution"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把优化搜索落回可解释结构和确定控制值。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "搜索参数、离散控制律、收敛曲线和控制器参数表必须同页出现。"
-      ]
-    },
-    "step-08": {
-      "title": "跨模型验证：名义模型上最好是否能转成高保真可用",
-      "layout": {
-        "template": "cross_model_compare_board",
-        "regions": [
-          {
-            "id": "criteria",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "reveal",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "comparison-criteria",
-          "title": "跨模型比较口径",
-          "region": "criteria",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "criteria",
-            "items": [
-              "传统设计在辨识模型",
-              "传统设计放到高保真模型",
-              "辨识模型优化在辨识模型",
-              "辨识模型优化放到高保真模型",
-              "高保真模型优化放到高保真模型"
-            ],
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "optimized-zigzag",
-          "title": "名义优化方波验证",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "visible_series",
-            "items": [
-              "传统设计两条线作为基线常显，用来判断经典设计从辨识模型迁移到高保真模型后的退化幅度。",
-              "三类优化线可通过控件开关：辨识模型优化、辨识模型优化跨高保真验证、高保真模型优化。"
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "optimized-turning",
-          "title": "名义优化回转验证",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "figure_reading",
-            "items": [
-              "方波图先看 $+45^\\\\circ/-45^\\\\circ$ 切换后的航向峰值、残留误差和舵角负担，再看航迹是否在连续切换中积累偏离。",
-              "回转图先看 $60\\\\,\\\\mathrm{s}$ 后单调到 $360^\\\\circ$ 的航向跟踪，再看航迹是否完成一个连续圆周而不是只给出角度曲线。"
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "cross-model-reveal",
-          "title": "交付判断显影链",
-          "region": "reveal",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "delivery_judgment",
-            "text": "若某控制器只在辨识模型上代价低，但放入高保真模型后航迹偏离或执行边界明显恶化，则不能作为最终交付控制器。",
-            "legacyKind": "step-reveal",
-            "presentation": "single",
-            "interactionKind": "progressive-reveal"
-          }
-        }
-      ],
-      "content_blocks": {
-        "criteria": [
-          "传统设计在辨识模型",
-          "传统设计放到高保真模型",
-          "辨识模型优化在辨识模型",
-          "辨识模型优化放到高保真模型",
-          "高保真模型优化放到高保真模型"
-        ],
-        "visible_series": [
-          "传统设计两条线作为基线常显，用来判断经典设计从辨识模型迁移到高保真模型后的退化幅度。",
-          "三类优化线可通过控件开关：辨识模型优化、辨识模型优化跨高保真验证、高保真模型优化。"
-        ],
-        "figure_reading": [
-          "方波图先看 $+45^\\\\circ/-45^\\\\circ$ 切换后的航向峰值、残留误差和舵角负担，再看航迹是否在连续切换中积累偏离。",
-          "回转图先看 $60\\\\,\\\\mathrm{s}$ 后单调到 $360^\\\\circ$ 的航向跟踪，再看航迹是否完成一个连续圆周而不是只给出角度曲线。"
-        ],
-        "delivery_judgment": "若某控制器只在辨识模型上代价低，但放入高保真模型后航迹偏离或执行边界明显恶化，则不能作为最终交付控制器。",
-        "media": [
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-nominal-optimized-zigzag45.png"
-          },
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-nominal-optimized-turning_ramp.png"
-          }
-        ],
-        "reveal_layers": [
-          "名义模型代价低，只说明设计入口成立。",
-          "跨到高保真模型后，航迹偏离和执行边界会暴露低阶模型没有表达的风险。",
-          "最终判断必须同时包含名义证据、高保真验证证据和边界检查。"
-        ]
-      },
-      "evidence_sequence": [
-        "比较口径",
-        "方波图",
-        "回转图",
-        "三层显影",
-        "结论"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "teacher_reveal_only",
-        "student_task": "判断名义模型结论是否能转成高保真可用。",
-        "step_reveal_policy": {
-          "min_layers": 3,
-          "local_click_to_continue": true
-        },
-        "activity_cards": [
-          {
-            "id": "step-08-activity",
-            "title": "判断名义模型结论是否能转成高保真可用。",
-            "prompt": "判断名义模型结论是否能转成高保真可用。",
-            "reference_answer": "见课堂讨论与教师反馈。",
-            "response_kind": "text.short",
-            "submit_scope": "card",
-            "layout_span": "full",
-            "options": []
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "layout_mirror": "two_task_cross_model_compare",
-        "baseline_media": "/course-runtime/lessons/4-7/media/4-7-nominal-optimized-zigzag45.png",
-        "controls": {
-          "placement": "above_media",
-          "feasible_region": "not_applicable",
-          "baseline_series": [
-            "traditional_identified",
-            "traditional_hifi"
-          ],
-          "allowed_toggles": [
-            "identified_optimized",
-            "identified_to_hifi",
-            "hifi_optimized"
-          ]
-        },
-        "reading_order": [
-          "comparison_criteria",
-          "zigzag_heading_and_track",
-          "turning_heading_and_track",
-          "delivery_judgment"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "stepRevealCount",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "nominal_best_equals_delivery",
-          "heading_only"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "step_reveal_progress"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "用航向和航迹两类证据审查跨模型可交付性。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "默认状态复现讲义两张静态图，不加入无讲义依据的可行域。"
-      ]
-    },
-    "step-09": {
-      "title": "扰动边界：为什么中等扰动需要重新搜索抗扰控制器",
-      "layout": {
-        "template": "disturbance_boundary_board",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "disturbance-mechanism",
-          "title": "扰动机理说明",
-          "region": "table",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "disturbance_mechanism",
-            "text": "扰动在舵机之后、船体之前进入，相当于给艏摇主通道增加外部力矩；闭环反馈会修正误差，但修正需要舵角和舵速余量，所以中等扰动通常表现为误差和控制负担增大，而不是立即完全失效。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "disturbance-level-table",
-          "title": "扰动等级表",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "level_table",
-            "columns": [
-              "扰动等级",
-              "相对满舵艏摇力矩",
-              "预期闭环表现",
-              "设计用途"
-            ],
-            "rows": [
-              [
-                "轻扰动",
-                "约 10%-20%",
-                "航向误差增大，但闭环仍可跟踪",
-                "说明积分补偿和裕度价值"
-              ],
-              [
-                "中等扰动",
-                "约 30%-50%，本课约 44%",
-                "传统设计明显退化，抗扰优化应降低综合误差和饱和风险",
-                "本页比较采用这一等级"
-              ],
-              [
-                "强扰动",
-                "80% 以上",
-                "执行余量不足，可能进入饱和",
-                "用于极限工况讨论"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "control-symbols",
-          "title": "控制器符号含义",
-          "region": "table",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "control_symbols",
-            "items": [
-              "$C_2$：无扰动传统设计，结构为 $PI+\\text{超前}$。",
-              "$C_3$：无扰动高保真优化结果，结构为滞后 + 超前。",
-              "$C_d$：把中等扰动场景纳入目标函数后重新搜索得到的抗扰控制器。"
-            ],
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "disturbance-controller-table",
-          "title": "扰动控制器参数表",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "controller_table",
-            "columns": [
-              "符号",
-              "$k_p$",
-              "$k_i$",
-              "$k_d$",
-              "$a_\\\\ell$",
-              "$a_g$",
-              "$\\\\beta$",
-              "$\\\\tau_m$"
-            ],
-            "rows": [
-              [
-                "$C_2$",
-                "1.18",
-                "0.0030",
-                "19.0",
-                "0.34",
-                "0",
-                "0.78",
-                "0.35"
-              ],
-              [
-                "$C_3$",
-                "0.95",
-                "0.0015",
-                "20.0",
-                "0.28",
-                "0.18",
-                "0.80",
-                "0.55"
-              ],
-              [
-                "$C_d$",
-                "2.014",
-                "0.0120",
-                "31.8",
-                "0.10",
-                "0.12",
-                "0.72",
-                "0.90"
-              ]
-            ],
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "disturbed-zigzag",
-          "title": "扰动方波任务对比",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "figure_reading",
-            "items": [
-              "方波扰动图先比较 $C_2$、$C_3$、$C_d$ 的航向峰值和残留误差，再看航迹是否在两个周期内持续漂移。",
-              "回转扰动图先看单调回转是否能完成一个圆周，再看不同控制器的轨迹半径和舵角负担。",
-              "$C_d$ 的含义不是在原无扰动控制器上补一句说明，而是把扰动场景放入目标函数后重新搜索得到的抗扰控制值。"
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "disturbed-turning",
-          "title": "扰动回转任务对比",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "media",
-            "items": [
-              {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-disturbance-controller-zigzag45.png"
-              },
-              {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-disturbance-controller-turning_ramp.png"
-              }
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "disturbance-failure-card",
-          "title": "扰动退化判断",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "level_table",
-            "columns": [
-              "扰动等级",
-              "相对满舵艏摇力矩",
-              "预期闭环表现",
-              "设计用途"
-            ],
-            "rows": [
-              [
-                "轻扰动",
-                "约 10%-20%",
-                "航向误差增大，但闭环仍可跟踪",
-                "说明积分补偿和裕度价值"
-              ],
-              [
-                "中等扰动",
-                "约 30%-50%，本课约 44%",
-                "传统设计明显退化，抗扰优化应降低综合误差和饱和风险",
-                "本页比较采用这一等级"
-              ],
-              [
-                "强扰动",
-                "80% 以上",
-                "执行余量不足，可能进入饱和",
-                "用于极限工况讨论"
-              ]
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "cd-target-card",
-          "title": "抗扰控制目标判断",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "level_table",
-            "columns": [
-              "扰动等级",
-              "相对满舵艏摇力矩",
-              "预期闭环表现",
-              "设计用途"
-            ],
-            "rows": [
-              [
-                "轻扰动",
-                "约 10%-20%",
-                "航向误差增大，但闭环仍可跟踪",
-                "说明积分补偿和裕度价值"
-              ],
-              [
-                "中等扰动",
-                "约 30%-50%，本课约 44%",
-                "传统设计明显退化，抗扰优化应降低综合误差和饱和风险",
-                "本页比较采用这一等级"
-              ],
-              [
-                "强扰动",
-                "80% 以上",
-                "执行余量不足，可能进入饱和",
-                "用于极限工况讨论"
-              ]
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "level_table": {
-          "columns": [
-            "扰动等级",
-            "相对满舵艏摇力矩",
-            "预期闭环表现",
-            "设计用途"
-          ],
-          "rows": [
-            [
-              "轻扰动",
-              "约 10%-20%",
-              "航向误差增大，但闭环仍可跟踪",
-              "说明积分补偿和裕度价值"
-            ],
-            [
-              "中等扰动",
-              "约 30%-50%，本课约 44%",
-              "传统设计明显退化，抗扰优化应降低综合误差和饱和风险",
-              "本页比较采用这一等级"
-            ],
-            [
-              "强扰动",
-              "80% 以上",
-              "执行余量不足，可能进入饱和",
-              "用于极限工况讨论"
-            ]
-          ]
-        },
-        "controller_table": {
-          "columns": [
-            "符号",
-            "$k_p$",
-            "$k_i$",
-            "$k_d$",
-            "$a_\\\\ell$",
-            "$a_g$",
-            "$\\\\beta$",
-            "$\\\\tau_m$"
-          ],
-          "rows": [
-            [
-              "$C_2$",
-              "1.18",
-              "0.0030",
-              "19.0",
-              "0.34",
-              "0",
-              "0.78",
-              "0.35"
-            ],
-            [
-              "$C_3$",
-              "0.95",
-              "0.0015",
-              "20.0",
-              "0.28",
-              "0.18",
-              "0.80",
-              "0.55"
-            ],
-            [
-              "$C_d$",
-              "2.014",
-              "0.0120",
-              "31.8",
-              "0.10",
-              "0.12",
-              "0.72",
-              "0.90"
-            ]
-          ]
-        },
-        "disturbance_mechanism": "扰动在舵机之后、船体之前进入，相当于给艏摇主通道增加外部力矩；闭环反馈会修正误差，但修正需要舵角和舵速余量，所以中等扰动通常表现为误差和控制负担增大，而不是立即完全失效。",
-        "control_symbols": [
-          "$C_2$：无扰动传统设计，结构为 $PI+\\text{超前}$。",
-          "$C_3$：无扰动高保真优化结果，结构为滞后 + 超前。",
-          "$C_d$：把中等扰动场景纳入目标函数后重新搜索得到的抗扰控制器。"
-        ],
-        "figure_reading": [
-          "方波扰动图先比较 $C_2$、$C_3$、$C_d$ 的航向峰值和残留误差，再看航迹是否在两个周期内持续漂移。",
-          "回转扰动图先看单调回转是否能完成一个圆周，再看不同控制器的轨迹半径和舵角负担。",
-          "$C_d$ 的含义不是在原无扰动控制器上补一句说明，而是把扰动场景放入目标函数后重新搜索得到的抗扰控制值。"
-        ],
-        "media": [
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-disturbance-controller-zigzag45.png"
-          },
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-disturbance-controller-turning_ramp.png"
-          }
-        ]
-      },
-      "evidence_sequence": [
-        "扰动机理",
-        "等级表",
-        "参数表",
-        "方波图",
-        "回转图",
-        "两张判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "按工程强度解释扰动影响和抗扰优化目标。",
-        "activity_cards": [
-          {
-            "id": "disturbance-failure-card",
-            "prompt": "为什么中等扰动下传统设计通常是退化，而不是必然完全失效？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              {
-                "value": "a",
-                "label": "扰动仍在执行余量内，闭环可修正误差，但误差和控制负担会增大。"
-              },
-              {
-                "value": "b",
-                "label": "任意扰动都会让闭环立刻完全失效。"
-              },
-              {
-                "value": "c",
-                "label": "扰动只改变图表颜色，不改变任务。"
-              }
-            ],
-            "reference_answer": "选 A。中等扰动通常暴露退化和余量消耗，不等同于执行能力完全耗尽。"
-          },
-          {
-            "id": "cd-target-card",
-            "prompt": "$C_d$ 与 $C_3$ 的设计目标有什么不同？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              {
-                "value": "a",
-                "label": "$C_d$ 把扰动场景纳入目标函数后重新搜索，$C_3$ 是无扰动优化结果。"
-              },
-              {
-                "value": "b",
-                "label": "$C_d$ 只是把 $C_3$ 改名。"
-              },
-              {
-                "value": "c",
-                "label": "$C_d$ 不需要检查舵角和航迹。"
-              }
-            ],
-            "reference_answer": "选 A。$C_d$ 的目标包含扰动任务下的误差、航迹和执行边界。"
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "layout_mirror": "disturbed_two_task_compare",
-        "baseline_media": "/course-runtime/lessons/4-7/media/4-7-disturbance-controller-zigzag45.png",
-        "controls": {
-          "placement": "below_tables",
-          "feasible_region": "not_applicable"
-        },
-        "reading_order": [
-          "disturbance_level",
-          "controller_values",
-          "zigzag_compare",
-          "turning_compare"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "disturbance_total_failure",
-          "reuse_nominal_controller"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "response_bucket_distribution"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "分级讨论扰动，并说明为什么抗扰优化需要重新搜索。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "必须按轻、中、强扰动分级，不得写成一有扰动就完全失效。"
-      ]
-    },
-    "step-10": {
-      "title": "航向传感器噪声：噪声只进入测量通道时怎样抗噪",
-      "layout": {
-        "template": "noise_channel_board",
-        "regions": [
-          {
-            "id": "formula",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 3
-          },
-          {
-            "id": "interaction",
-            "width": "full",
-            "order": 4
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "noise-equation",
-          "title": "航向测量方程",
-          "region": "formula",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "key_formulas",
-            "items": [
-              "$\\\\psi_m(t)=\\\\psi(t)+b_\\\\psi(t)+\\\\sigma_\\\\psi\\\\xi_k$"
-            ],
-            "legacyKind": "formula-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "noise-controller-symbols",
-          "title": "控制器符号与参数含义",
-          "region": "table",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "controller_symbol_notes",
-            "field": null,
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "noise-controller-table",
-          "title": "噪声控制器参数表",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "formula_explanation",
-            "text": "$\\\\psi(t)$ 是真实航向，$b_\\\\psi(t)$ 是慢变偏置，$\\\\sigma_\\\\psi$ 是噪声强度，$\\\\xi_k$ 是离散零均值随机量。",
-            "legacyKind": "native-table",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "noise-zigzag",
-          "title": "噪声方波任务对比",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "controller_symbol_notes",
-            "items": [
-              "$C_1$：无抗噪传统设计，保留较强微分动作但缺少充分测量滤波。",
-              "$C_2$：有抗噪传统设计，在传统结构中加入测量低通和微分滤波。",
-              "$C_3$：无抗噪优化设计，用作高保真优化但未专门处理测量噪声的对照。",
-              "$C_4$：有抗噪优化设计，通过较强微分动作和测量滤波降低噪声放大。",
-              "$k_p,k_i,k_d$ 分别为比例、积分和微分滤波支路系数；$a_\\ell$ 为超前强度，$a_g$ 为滞后强度；$\\beta$ 为微分滤波系数，$\\tau_m$ 为测量低通时间常数。"
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "noise-turning",
-          "title": "噪声回转任务对比",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "controller_table",
-            "columns": [
-              "符号",
-              "$k_p$",
-              "$k_i$",
-              "$k_d$",
-              "$a_\\\\ell$",
-              "$a_g$",
-              "$\\\\beta$",
-              "$\\\\tau_m$"
-            ],
-            "rows": [
-              [
-                "$C_1$",
-                "1.05",
-                "0",
-                "18.0",
-                "0.38",
-                "0",
-                "0.82",
-                "0.20"
-              ],
-              [
-                "$C_2$",
-                "1.18",
-                "0.0030",
-                "19.0",
-                "0.34",
-                "0",
-                "0.78",
-                "0.35"
-              ],
-              [
-                "$C_3$",
-                "0.95",
-                "0.0015",
-                "20.0",
-                "0.28",
-                "0.18",
-                "0.80",
-                "0.55"
-              ],
-              [
-                "$C_4$",
-                "1.35",
-                "0.0040",
-                "28.0",
-                "0.15",
-                "0",
-                "0.62",
-                "0.80"
-              ]
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "bias-random-card",
-          "title": "偏置与随机噪声判断",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "figure_reading",
-            "items": [
-              "方波噪声图先看测量噪声是否放大为舵角抖动，再比较抗噪方案是否降低舵速代价。",
-              "回转噪声图先看连续转向时航向测量抖动是否破坏单调跟踪，再看轨迹是否仍完成一个圆周。",
-              "噪声只改变控制器看到的 $\\\\psi_m(t)$，不代表船体受到额外外部力矩。"
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "filter-need-card",
-          "title": "滤波必要性判断",
-          "region": "interaction",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "media",
-            "items": [
-              {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-noise-controller-zigzag45.png"
-              },
-              {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-noise-controller-turning_ramp.png"
-              }
-            ],
-            "legacyKind": "activity-card",
-            "presentation": "single"
-          }
-        }
-      ],
-      "content_blocks": {
-        "key_formulas": [
-          "$\\\\psi_m(t)=\\\\psi(t)+b_\\\\psi(t)+\\\\sigma_\\\\psi\\\\xi_k$"
-        ],
-        "formula_explanation": "$\\\\psi(t)$ 是真实航向，$b_\\\\psi(t)$ 是慢变偏置，$\\\\sigma_\\\\psi$ 是噪声强度，$\\\\xi_k$ 是离散零均值随机量。",
-        "controller_symbol_notes": [
-          "$C_1$：无抗噪传统设计，保留较强微分动作但缺少充分测量滤波。",
-          "$C_2$：有抗噪传统设计，在传统结构中加入测量低通和微分滤波。",
-          "$C_3$：无抗噪优化设计，用作高保真优化但未专门处理测量噪声的对照。",
-          "$C_4$：有抗噪优化设计，通过较强微分动作和测量滤波降低噪声放大。",
-          "$k_p,k_i,k_d$ 分别为比例、积分和微分滤波支路系数；$a_\\ell$ 为超前强度，$a_g$ 为滞后强度；$\\beta$ 为微分滤波系数，$\\tau_m$ 为测量低通时间常数。"
-        ],
-        "controller_table": {
-          "columns": [
-            "符号",
-            "$k_p$",
-            "$k_i$",
-            "$k_d$",
-            "$a_\\\\ell$",
-            "$a_g$",
-            "$\\\\beta$",
-            "$\\\\tau_m$"
-          ],
-          "rows": [
-            [
-              "$C_1$",
-              "1.05",
-              "0",
-              "18.0",
-              "0.38",
-              "0",
-              "0.82",
-              "0.20"
-            ],
-            [
-              "$C_2$",
-              "1.18",
-              "0.0030",
-              "19.0",
-              "0.34",
-              "0",
-              "0.78",
-              "0.35"
-            ],
-            [
-              "$C_3$",
-              "0.95",
-              "0.0015",
-              "20.0",
-              "0.28",
-              "0.18",
-              "0.80",
-              "0.55"
-            ],
-            [
-              "$C_4$",
-              "1.35",
-              "0.0040",
-              "28.0",
-              "0.15",
-              "0",
-              "0.62",
-              "0.80"
-            ]
-          ]
-        },
-        "figure_reading": [
-          "方波噪声图先看测量噪声是否放大为舵角抖动，再比较抗噪方案是否降低舵速代价。",
-          "回转噪声图先看连续转向时航向测量抖动是否破坏单调跟踪，再看轨迹是否仍完成一个圆周。",
-          "噪声只改变控制器看到的 $\\\\psi_m(t)$，不代表船体受到额外外部力矩。"
-        ],
-        "media": [
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-noise-controller-zigzag45.png"
-          },
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-noise-controller-turning_ramp.png"
-          }
-        ]
-      },
-      "evidence_sequence": [
-        "噪声方程",
-        "控制器符号含义",
-        "参数表",
-        "方波图",
-        "回转图",
-        "两张判断卡"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "activity_card_set",
-        "student_task": "区分航向真实值、测量偏置和随机噪声。",
-        "activity_cards": [
-          {
-            "id": "bias-random-card",
-            "prompt": "$\\\\psi_m(t)$ 中哪一项表示慢变偏置？哪一项表示随机测量噪声？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              {
-                "value": "a",
-                "label": "$b_\\\\psi(t)$ 是慢变偏置，$\\\\sigma_\\\\psi\\\\xi_k$ 是随机测量噪声。"
-              },
-              {
-                "value": "b",
-                "label": "$\\\\psi(t)$ 是慢变偏置，$b_\\\\psi(t)$ 是随机测量噪声。"
-              },
-              {
-                "value": "c",
-                "label": "$\\\\xi_k$ 是真实航向。"
-              }
-            ],
-            "reference_answer": "选 A。$b_\\\\psi(t)$ 表示慢变偏置，$\\\\sigma_\\\\psi\\\\xi_k$ 表示随机测量噪声。"
-          },
-          {
-            "id": "filter-need-card",
-            "prompt": "为什么抗噪传统方案要加入测量低通和微分滤波？",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              {
-                "value": "a",
-                "label": "避免微分环节直接放大测量噪声，并降低舵角抖动。"
-              },
-              {
-                "value": "b",
-                "label": "让外部扰动变成零。"
-              },
-              {
-                "value": "c",
-                "label": "取消航向反馈。"
-              }
-            ],
-            "reference_answer": "选 A。测量低通和微分滤波用于抑制测量噪声放大。"
-          }
-        ]
-      },
-      "interactive_figure_spec": {
-        "layout_mirror": "noise_two_task_compare",
-        "baseline_media": "/course-runtime/lessons/4-7/media/4-7-noise-controller-zigzag45.png",
-        "controls": {
-          "placement": "below_table",
-          "feasible_region": "not_applicable"
-        },
-        "reading_order": [
-          "noise_equation",
-          "controller_values",
-          "zigzag_compare",
-          "turning_compare"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "noise_as_disturbance",
-          "unfiltered_derivative"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "card_completion_rate",
-          "response_bucket_distribution"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "把航向传感器噪声限定在测量通道，并解释抗噪控制。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "噪声不得和外部扰动混写；测量方程必须常显。"
-      ]
-    },
-    "step-11": {
-      "title": "后测：参数来源、结构选择和边界判断是否已经成链",
-      "layout": {
-        "template": "posttest_board",
-        "regions": [
-          {
-            "id": "header",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "quiz",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "posttest-header",
-          "title": "后测说明",
-          "region": "header",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "header",
-            "text": "本页检查参数来源、结构选择、跨模型验证和边界判断是否已经连成链。",
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "rudder-question",
-          "title": "舵机参数来源",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "header",
-            "text": "本页检查参数来源、结构选择、跨模型验证和边界判断是否已经连成链。",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        },
-        {
-          "id": "hull-question",
-          "title": "船体参数来源",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "header",
-            "text": "本页检查参数来源、结构选择、跨模型验证和边界判断是否已经连成链。",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        },
-        {
-          "id": "cross-model-question",
-          "title": "跨模型交付判断",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "header",
-            "text": "本页检查参数来源、结构选择、跨模型验证和边界判断是否已经连成链。",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        },
-        {
-          "id": "disturbance-question",
-          "title": "扰动边界判断",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": false,
-          "payload": {
-            "block_key": "header",
-            "text": "本页检查参数来源、结构选择、跨模型验证和边界判断是否已经连成链。",
-            "legacyKind": "quiz-card",
-            "presentation": "single",
-            "interactionKind": "quiz"
-          }
-        }
-      ],
-      "content_blocks": {
-        "header": "本页检查参数来源、结构选择、跨模型验证和边界判断是否已经连成链。"
-      },
-      "evidence_sequence": [
-        "后测说明",
-        "四题独立提交",
-        "参考答案"
-      ],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成四张后测题卡。",
-        "activity_cards": [
-          {
-            "id": "rudder-question",
-            "prompt": "关于舵机阶跃辨识中的 $T_r$，哪一项判断正确？",
-            "reference_answer": "选 A。$T_r$ 是舵机一阶惯性的时间尺度，低估它会高估舵机快速执行能力。",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              {
-                "value": "a",
-                "label": "$T_r$ 是实际舵角接近新稳态所需的时间尺度，低估它会高估舵机快速执行能力。"
-              },
-              {
-                "value": "b",
-                "label": "$T_r$ 是舵角最终稳态幅值，越小表示稳态增益越大。"
-              },
-              {
-                "value": "c",
-                "label": "$T_r$ 与舵机动态无关，只用于图例命名。"
-              }
-            ],
-            "rubric": [
-              "选 A 得分。"
-            ]
-          },
-          {
-            "id": "hull-question",
-            "prompt": "关于 $G_h(s)=K_h/(T_hs+1)$ 与航向任务，哪一项判断正确？",
-            "reference_answer": "选 A。$T_h$ 来自响应时间尺度，$K_h$ 来自稳态比值；航向角是艏摇角速度积分，因此需要同时检查 $r(t)$ 与 $\\\\psi(t)$。",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              {
-                "value": "a",
-                "label": "$T_h$ 来自响应时间尺度，$K_h$ 来自稳态比值；只拟合 $r(t)$ 不足以保证积分后的 $\\\\psi(t)$ 任务可用。"
-              },
-              {
-                "value": "b",
-                "label": "$T_h$ 与 $K_h$ 都来自噪声方程，和船体主通道无关。"
-              },
-              {
-                "value": "c",
-                "label": "只要 $r(t)$ 曲线好看，就不需要检查 $\\\\psi(t)$。"
-              }
-            ],
-            "rubric": [
-              "选 A 得分。"
-            ]
-          },
-          {
-            "id": "cross-model-question",
-            "prompt": "若基于辨识模型的优化设计在辨识模型上代价更小，但在高保真 zig-zag 航线中航迹偏离更大，最终判断应选哪一项？",
-            "reference_answer": "选 A。辨识模型低代价只能说明名义入口成立，最终交付必须看高保真航向、航迹和执行边界。",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              {
-                "value": "a",
-                "label": "降低该方案交付等级，并要求高保真航向、航迹和执行边界同时合格。"
-              },
-              {
-                "value": "b",
-                "label": "仍按辨识模型代价最小直接交付。"
-              },
-              {
-                "value": "c",
-                "label": "删除航迹指标，只保留航向角曲线。"
-              }
-            ],
-            "rubric": [
-              "选 A 得分。"
-            ]
-          },
-          {
-            "id": "disturbance-question",
-            "prompt": "$T_d=54.00\\\\,\\\\mathrm{s}$、$K_d=0.0150\\\\,\\\\mathrm{rad}$ 为什么不能证明现实风浪扰动已经被充分建模？",
-            "reference_answer": "选 A。该通道只描述一类艏摇等效影响，不能覆盖横荡、局部流速改变和舵效变化。",
-            "response_kind": "choice.single",
-            "submit_scope": "per_card",
-            "layout_span": "half",
-            "options": [
-              {
-                "value": "a",
-                "label": "它只是艏摇等效扰动入口，不能覆盖横荡、局部流速改变和舵效变化。"
-              },
-              {
-                "value": "b",
-                "label": "只要有 $T_d$ 和 $K_d$，现实风浪就已被完整建模。"
-              },
-              {
-                "value": "c",
-                "label": "扰动模型只影响传感器读数，不影响船体通道。"
-              }
-            ],
-            "rubric": [
-              "选 A 得分。"
             ]
           }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "activity_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": true,
-        "can_submit_without_browse": true
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "quizSubmitted",
-          "cardSubmitted",
-          "timeOnStep"
-        ],
-        "misconception_tags": [
-          "parameter_source_missing",
-          "disturbance_noise_mix",
-          "heading_only_validation"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "quiz_completion_rate",
-          "error_bucket_distribution"
-        ]
-      },
-      "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "检查参数来源、结构选择、跨模型验证和边界判断。"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "四道题面必须完整呈现并独立提交。"
-      ]
-    },
-    "step-12": {
-      "title": "总结：传统控制结构的局限与前沿方法入口",
-      "layout": {
-        "template": "summary_exit_board",
-        "regions": [
-          {
-            "id": "summary",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "frontier",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "limitation-cards",
-          "title": "传统结构局限",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "limitations",
-            "items": [
-              {
-                "name": "固定低阶传递函数",
-                "explanation": "三阶名义模型能解释主要航向通道，但不能完整表达横荡、舵效变化和工况切换。"
-              },
-              {
-                "name": "固定结构",
-                "explanation": "固定 $PI+\\\\text{超前}$ 或固定 PID 滤波结构便于解释，但难以同时适配名义、扰动和噪声场景。"
-              },
-              {
-                "name": "线性反馈",
-                "explanation": "线性反馈围绕局部工作点设计，遇到饱和、强扰动和非线性舵效时需要额外边界处理。"
-              },
-              {
-                "name": "单传感器反馈",
-                "explanation": "只看航向测量会遗漏航迹、横向偏离、舵机状态和环境估计，容易把可交付性压缩成单曲线判断。"
-              }
-            ],
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
-        },
-        {
-          "id": "real-scenario-figure",
-          "title": "真实场景解释图",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "frontier_methods",
-            "items": [
-              "鲁棒控制处理模型不确定性。",
-              "扰动观测器估计外部扰动。",
-              "增益调度按工况切换参数。",
-              "模型预测控制显式处理约束。",
-              "学习型策略用于复杂环境中的策略更新。"
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "info-figure",
-          "title": "课程收束信息图",
-          "region": "media",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "media",
-            "items": [
-              {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-real-scenario-interpretation.png"
-              },
-              {
-                "runtime_media": "/course-runtime/lessons/4-7/media/4-7-info.png"
-              }
-            ],
-            "legacyKind": "image-panel",
-            "presentation": "single"
-          }
-        },
-        {
-          "id": "frontier-methods",
-          "title": "前沿方法入口",
-          "region": "frontier",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "figure_explanations",
-            "items": [
-              "真实场景解释图用于回看本课证据：低阶模型、优化搜索、扰动和噪声都只是高保真任务中的一部分。",
-              "封底信息图用于收束学习路径：经典结构先给可解释基线，再由边界问题引出更强方法。"
-            ],
-            "legacyKind": "summary-card",
-            "presentation": "single",
-            "semanticRole": "summary"
-          }
         }
       ],
-      "content_blocks": {
-        "limitations": [
-          {
-            "name": "固定低阶传递函数",
-            "explanation": "三阶名义模型能解释主要航向通道，但不能完整表达横荡、舵效变化和工况切换。"
-          },
-          {
-            "name": "固定结构",
-            "explanation": "固定 $PI+\\\\text{超前}$ 或固定 PID 滤波结构便于解释，但难以同时适配名义、扰动和噪声场景。"
-          },
-          {
-            "name": "线性反馈",
-            "explanation": "线性反馈围绕局部工作点设计，遇到饱和、强扰动和非线性舵效时需要额外边界处理。"
-          },
-          {
-            "name": "单传感器反馈",
-            "explanation": "只看航向测量会遗漏航迹、横向偏离、舵机状态和环境估计，容易把可交付性压缩成单曲线判断。"
-          }
-        ],
-        "frontier_methods": [
-          "鲁棒控制处理模型不确定性。",
-          "扰动观测器估计外部扰动。",
-          "增益调度按工况切换参数。",
-          "模型预测控制显式处理约束。",
-          "学习型策略用于复杂环境中的策略更新。"
-        ],
-        "media": [
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-real-scenario-interpretation.png"
-          },
-          {
-            "runtime_media": "/course-runtime/lessons/4-7/media/4-7-info.png"
-          }
-        ],
-        "figure_explanations": [
-          "真实场景解释图用于回看本课证据：低阶模型、优化搜索、扰动和噪声都只是高保真任务中的一部分。",
-          "封底信息图用于收束学习路径：经典结构先给可解释基线，再由边界问题引出更强方法。"
-        ],
-        "evidence_bridge": "本课不是否定传统控制，而是用高保真任务说明传统控制在哪些条件下可靠、在哪些条件下需要鲁棒控制、扰动观测、增益调度、MPC 或学习型策略。",
-        "conclusion": "先确认低阶经典设计能做到什么，再判断什么时候必须越过它。"
-      },
-      "evidence_sequence": [
-        "四类局限",
-        "真实场景解释图",
-        "信息图",
-        "前沿方法入口"
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "三域诊断名义瓶颈",
+          "cue": "观察未校正 P_id(s)：42 s 慢极点与 1.1 s 舵机惯性联手使相位快速滑过 -180°。"
+        },
+        {
+          "id": "b2",
+          "label": "切换校正对照四联",
+          "cue": "点击上方图示标签，切至 PI+超前校正前后四联实时对照：物理增益 Kc=0.5002 ≡ 缩放口径 23.11。"
+        },
+        {
+          "id": "b3",
+          "label": "识破 49.50% 大超调",
+          "cue": "L_trad 精准定在 wc=0.0400、γ=32.48°、Gm=24.81 dB，但 49.50% 超调仍偏大需进台提裕度。"
+        }
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《传统设计诊断四联图：为什么结构定型为 $PI+\\text{超前}$》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "传统设计诊断四联图：为什么结构定型为 $PI+\\text{超前}$",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "传统设计诊断四联图：为什么结构定型为 $PI+\\text{超前}$"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读总结，不提交。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "not_applicable",
-        "teacher_step_reveal": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
-      },
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false,
-        "can_view_problem_statement": true,
-        "can_view_derivation_steps": false,
-        "can_submit_without_browse": false
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ]
+        ],
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "delivery_mode": "hidden_page_context",
-        "page_goal": "收束传统控制结构局限，并给出前沿方法入口。"
+        "page_goal": "从诊断四联图推导传统控制结构选择。",
+        "allowed_scope": [
+          "传统设计诊断四联图：为什么结构定型为 $PI+\\text{超前}$"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
       },
       "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-05-svg",
+        "step-05-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "通过四联诊断图说明为何传统结构最终选定 $PI+$超前"
+    },
+    "step-06": {
+      "id": "step-06",
+      "title": "传统参数计算：落成可复核公式",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-06-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "驱逐舰航向控制器高裕度综合调校台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "compensator_design_lab",
+            "title": "驱逐舰航向控制器高裕度综合调校台",
+            "initialParams": {
+              "kp": 2.4,
+              "ki": 0.25,
+              "kd": 1.15
+            },
+            "controllerKind": "pid"
+          }
+        },
+        {
+          "id": "step-06-guide",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "实验观察任务",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "对照传统 PI+超前公式（Ti=42 s, α=0.271, Tz=48.02 s, Tp=13.01 s）并在实验台调节 PID，在守住 PM≥55° 下把 Mp 压入 10% 以内。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "传统手算参数锚点",
+                "text": "φm=35° 得 α=0.2710、Tz=48.02 s、Tp=13.01 s，传统手算裕度 32.48° 仍会引起 49.50% 大超调。"
+              },
+              {
+                "id": "pt-2",
+                "title": "双达标压降超调路径",
+                "text": "将 ki 由 0.25 降至 0.05 减轻积分拖尾、kd 提至 1.80 补相，可把 PM 升至 74.67°、Mp 降至 5.31%。"
+              },
+              {
+                "id": "pt-3",
+                "title": "弱微分过积分警示",
+                "text": "反之提高 ki=0.80 并削弱 kd=0.20 会使 PM 跌破底线至 24.22°、超调飙升至 56.70%。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "为抵御高保真模型惯性摄动，调校 PID 使标称相角裕度 $\\gamma \\ge 55^\\circ$ 且超调控制在 $10\\%$ 以内！",
+          "plot_state": {
+            "kp": 2.4,
+            "ki": 0.25,
+            "kd": 1.15
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《驱逐舰航向控制器高裕度综合调校台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "传统控制器参数计算与名义验证：控制值怎样落成可复核公式",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "传统控制器参数计算与名义验证：控制值怎样落成可复核公式"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "为抵御高保真模型惯性摄动，调校 PID 使标称相角裕度 $\\gamma \\ge 55^\\circ$ 且超调控制在 $10\\%$ 以内！",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "让传统控制器从参数计算落成可复核公式并接受跨模型验证。",
+        "allowed_scope": [
+          "传统控制器参数计算与名义验证：控制值怎样落成可复核公式"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "step-06 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-06-lab",
+        "step-06-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "演示传统频域设计参数如何逐步落成可复核的计算与验证"
+    },
+    "step-07": {
+      "id": "step-07",
+      "title": "优化编解码：搜索结果回落控制值",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-07-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "辨识侧锚点 C3 口径链路",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "4-7-opt-convergence-identified"
+          }
+        },
+        {
+          "id": "step-07-hifi-ref",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "高保真锚点 C4 与六组控制家族",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "4-7-opt-convergence-hifi"
+          }
+        },
+        {
+          "id": "step-07-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "统一离散融合控制律与 C0~C4 / Cd 六组配置",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "用 Δt=0.25 s 离散融合控制律统一容纳六组确定控制器，并严明示意包络与实际反馈实现的边界。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "代表方案锚定包络口径",
+                "text": "两幅交互流程卡汇总 C3 (25.02) 与 C4 (29.93) 评分锚点口径（基线均分 28.28 / 29.75），不作逐代曲线。"
+              },
+              {
+                "id": "pt-2",
+                "title": "抗饱和限幅与 τm 披露",
+                "text": "积分状态限幅在 ±80°·s 防饱和；表中 τm 仅作配置登记字段，尚未接入高保真闭环反馈迭代。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "Δt=0.25 s 离散融合律",
+          "cue": "统一控制律含 kp、ki（带 ±80°·s 抗饱和限幅）、kd（β 滤波）、超前 a_l 与滞后 a_g。"
+        },
+        {
+          "id": "b2",
+          "label": "切换辨识/高保真收敛图",
+          "cue": "点击图示标签对照 C3（辨识侧 25.02）与 C4（高保真侧 29.93）两套评分锚点与参数机制链路。"
+        },
+        {
+          "id": "b3",
+          "label": "分辨预设对比与重搜",
+          "cue": "C0~C4 为源码预设对照组，C2 非连续 Ctrad 直接离散化；唯 Cd 针对 44% 扰动执行局部坐标精修。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《优化设计编码与解码：搜索结果怎样回到确定控制值》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "优化设计编码与解码：搜索结果怎样回到确定控制值",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "优化设计编码与解码：搜索结果怎样回到确定控制值"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把优化搜索落回可解释结构和确定控制值。",
+        "allowed_scope": [
+          "优化设计编码与解码：搜索结果怎样回到确定控制值"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-07-svg",
+        "step-07-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "打通优化搜索向量解码回实际可部署控制器参数的全链"
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "跨模型验证：名义最优转高保真",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-08-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "±45° 方波跨模型实测",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "4-7-nominal-optimized-zigzag45"
+          }
+        },
+        {
+          "id": "step-08-ramp-ref",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "无扰回转斜坡结构对比",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "4-7-nominal-optimized-turning-ramp"
+          }
+        },
+        {
+          "id": "step-08-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "跨模型检验：低阶名义最优能否安全转化为实船可用",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "对照表 4-7-3 无扰方波与连续回转实测：揭示舵机饱和限制与结构优势的切换规律。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "±45° 方波全触 35° 硬限",
+                "text": "C2 辨识 RMSE 28.69° 切入高保真升至 32.52°；C3/Cd 同为 32.07°，C4 最省舵为 290.4°。"
+              },
+              {
+                "id": "pt-2",
+                "title": "平滑回转拉开结构精度差",
+                "text": "峰值舵角仅 10.67°~17.68°（不饱和），C3 把回转误差降到 8.09°、Cd 进一步压至 6.82°。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "方波双航线 4° 落差",
+          "cue": "±45° 往复方波下全员撞上 35.0° 硬限，高保真 RMSE（32.07°~32.89°）比辨识模型高约 4°。"
+        },
+        {
+          "id": "b2",
+          "label": "切换回转斜坡实测矩阵",
+          "cue": "点击图示标签切换观察无扰回转斜坡：远离饱和区后 Cd 压至 6.82°、C3 为 8.09°。"
+        },
+        {
+          "id": "b3",
+          "label": "确立跨模型交付准则",
+          "cue": "辨识模型上的“更低代价”不能自动担保高保真可用，交付前必须双航线通过物理上限。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《跨模型验证：名义模型上最好是否能转成高保真可用》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "跨模型验证：名义模型上最好是否能转成高保真可用",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "跨模型验证：名义模型上最好是否能转成高保真可用"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "用航向和航迹两类证据审查跨模型可交付性。",
+        "allowed_scope": [
+          "跨模型验证：名义模型上最好是否能转成高保真可用"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-08-svg",
+        "step-08-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "检验名义线性模型上的最优方案在非线性高保真下的表现"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "扰动边界：中扰动为何重搜抗扰",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-09-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "驱逐舰参数摄动（惯性 T 漂移）鲁棒边界测试台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "title": "驱逐舰参数摄动（惯性 T 漂移）鲁棒边界测试台",
+            "initialParams": {
+              "gain": 2.2,
+              "T": 1.4
+            }
+          }
+        },
+        {
+          "id": "step-09-guide",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "实验观察任务",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "左侧在频率域观察满载惯性 T 由 1.0 漂移至 2.2 的裕度退化与降增益保底策略；右侧对照表 4-7-3 中 44% 风浪扰动下为何必须重搜 Cd。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "频域 T 漂移吞噬相位裕度",
+                "text": "gain=2.2 时 T 从 1.0→2.2 使 PM 由 20.05° 跌至 12.74°；降增益至 0.40 方守住 49.84° 安全线。"
+              },
+              {
+                "id": "pt-2",
+                "title": "C2 的辨识侧“虚假安全”",
+                "text": "44% 扰动下 C2 在辨识模型仅 12.56°，放入高保真代理却骤升至 19.64°（峰值偏离 24.76°）。"
+              },
+              {
+                "id": "pt-3",
+                "title": "Cd 抗扰精修与强扰上限预警",
+                "text": "重搜 Cd 将高保真误差压半至 9.81°，但最大舵已升至 31.33°（距满舵不足 4°，强扰必饱和）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "初始工况观察",
+          "cue": "故意把惯性常数 $T$ 从 $1.0$ 漂移到 $2.2$（模拟满载/浅水失配），核查相角裕度 $\\gamma$ 是否仍牢牢守住安全底线！",
+          "plot_state": {
+            "gain": 2.2,
+            "T": 1.4
+          }
+        },
+        {
+          "id": "b2",
+          "label": "调节参数验证",
+          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "现场拖动《驱逐舰参数摄动（惯性 T 漂移）鲁棒边界测试台》滑块演示实时响应变化，引导学生总结定量规律。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "扰动边界：为什么中等扰动需要重新搜索抗扰控制器",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "扰动边界：为什么中等扰动需要重新搜索抗扰控制器"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "故意把惯性常数 $T$ 从 $1.0$ 漂移到 $2.2$（模拟满载/浅水失配），核查相角裕度 $\\gamma$ 是否仍牢牢守住安全底线！",
+        "activity_cards": [
+          {
+            "id": "disturbance-failure-card",
+            "prompt": "为什么中等扰动下传统设计通常是退化，而不是必然完全失效？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "扰动仍在执行余量内，闭环可修正误差，但误差和控制负担会增大。"
+              },
+              {
+                "value": "B",
+                "label": "任意扰动都会让闭环立刻完全失效。"
+              },
+              {
+                "value": "C",
+                "label": "扰动只改变图表颜色，不改变任务。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "cd-target-card",
+            "prompt": "$C_d$ 与 $C_3$ 的设计目标有什么不同？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "$C_d$ 把扰动场景纳入目标函数后重新搜索，$C_3$ 是无扰动优化结果。"
+              },
+              {
+                "value": "B",
+                "label": "$C_d$ 只是把 $C_3$ 改名。"
+              },
+              {
+                "value": "C",
+                "label": "$C_d$ 不需要检查舵角和航迹。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "分级讨论扰动，并说明为什么抗扰优化需要重新搜索。",
+        "allowed_scope": [
+          "扰动边界：为什么中等扰动需要重新搜索抗扰控制器"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-09-lab",
+        "step-09-guide"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "分析风浪扰动增大时名义最优失效原因与抗扰重搜策略"
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "传感器噪声：测量通道的抗噪边界",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-10-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "测量干扰后处理口径边界",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "4-7-noise-controller-zigzag45"
+          }
+        },
+        {
+          "id": "step-10-dist-ref",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "44% 中扰回转边界图",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "4-7-disturbance-controller-turning-ramp"
+          }
+        },
+        {
+          "id": "step-10-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
+          "title": "传感器测量干扰与 44% 扰动双重实验边界",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "区分物理外部风浪扰动与传感器测量通道干扰，如实报告后处理平滑与 τm 未入反馈的研究口径。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "测量噪声叠加方程",
+                "text": "ψm(t)=ψ(t)+bψ(t)+σψ·ξk 中，0.25° 为常偏置，0.35°ξk 为高频测量毛刺。"
+              },
+              {
+                "id": "pt-2",
+                "title": "图示后处理与 τm 真实状态",
+                "text": "噪声图对名义轨迹做统一 0.82 读出端后处理演示；τm 目前仅登记，未接入闭环迭代验证。"
+              },
+              {
+                "id": "pt-3",
+                "title": "工程收口对照表 4-7-3",
+                "text": "强滤波可防微分放大舵颤，但外部 44% 风浪仍需依赖 Cd 强积分+比例与足够舵角裕度。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "测量干扰 vs 外部风浪",
+          "cue": "读出模型 ψm=ψ+bψ+σψξk（bψ=0.25°, σψ=0.35°），测量噪声只污染读出分支而不直接推船。"
+        },
+        {
+          "id": "b2",
+          "label": "核清图示与 τm 口径",
+          "cue": "严格披露 τm 尚仅作配置登记字段；图示噪声对照属于确定性双频加 0.82 后处理演示。"
+        },
+        {
+          "id": "b3",
+          "label": "切换 44% 扰动实测对照",
+          "cue": "点击图示标签切换回转中扰边界图，把“测量滤波处理边界”与“风浪力矩执行耗尽边界”并案收口。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "结合左侧矢量图解与右侧聚光要点，讲清《航向传感器噪声：噪声只进入测量通道时怎样抗噪》的核心逻辑。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "航向传感器噪声：噪声只进入测量通道时怎样抗噪",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "航向传感器噪声：噪声只进入测量通道时怎样抗噪"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "activity_cards": [
+          {
+            "id": "bias-random-card",
+            "prompt": "$\\psi_m(t)$ 中哪一项表示慢变偏置？哪一项表示随机测量噪声？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "$b_\\psi(t)$ 是慢变偏置，$\\sigma_\\psi\\xi_k$ 是随机测量噪声。"
+              },
+              {
+                "value": "B",
+                "label": "$\\psi(t)$ 是慢变偏置，$b_\\psi(t)$ 是随机测量噪声。"
+              },
+              {
+                "value": "C",
+                "label": "$\\xi_k$ 是真实航向。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "filter-need-card",
+            "prompt": "为什么抗噪传统方案要加入测量低通和微分滤波？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "避免微分环节直接放大测量噪声，并降低舵角抖动。"
+              },
+              {
+                "value": "B",
+                "label": "让外部扰动变成零。"
+              },
+              {
+                "value": "C",
+                "label": "取消航向反馈。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "把航向传感器噪声限定在测量通道，并解释抗噪控制。",
+        "allowed_scope": [
+          "航向传感器噪声：噪声只进入测量通道时怎样抗噪"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-10-svg",
+        "step-10-cards"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "剖析噪声仅进入测量通道时的带宽权衡与滤波抗噪机制"
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "当堂后测：参数、结构与边界成链",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-11-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "作答引导",
+          "payload": {
+            "text": "围绕《后测：参数来源、结构选择和边界判断是否已经成链》完成实时课堂判断并核对解析。"
+          }
+        },
+        {
+          "id": "step-11-poll",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测：参数来源、结构选择和边界判断是否已经成链",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实时作答判断",
+          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓并复盘",
+          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "按 R 键发题收集《后测：参数来源、结构选择和边界判断是否已经成链》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "后测：参数来源、结构选择和边界判断是否已经成链",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "后测：参数来源、结构选择和边界判断是否已经成链"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成《后测：参数来源、结构选择和边界判断是否已经成链》课堂实时作答。",
+        "activity_cards": [
+          {
+            "id": "rudder-question",
+            "prompt": "关于舵机阶跃辨识中的 $T_r$，哪一项判断正确？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "$T_r$ 是实际舵角接近新稳态所需的时间尺度，低估它会高估舵机快速执行能力。"
+              },
+              {
+                "value": "B",
+                "label": "$T_r$ 是舵角最终稳态幅值，越小表示稳态增益越大。"
+              },
+              {
+                "value": "C",
+                "label": "$T_r$ 与舵机动态无关，只用于图例命名。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "hull-question",
+            "prompt": "关于 $G_h(s)=K_h/(T_hs+1)$ 与航向任务，哪一项判断正确？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "$T_h$ 来自响应时间尺度，$K_h$ 来自稳态比值；只拟合 $r(t)$ 不足以保证积分后的 $\\psi(t)$ 任务可靠。"
+              },
+              {
+                "value": "B",
+                "label": "$T_h$ 与 $K_h$ 都来自噪声方程，和船体主通道无关。"
+              },
+              {
+                "value": "C",
+                "label": "只要 $r(t)$ 曲线好看，就不需要检查 $\\psi(t)$。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "cross-model-question",
+            "prompt": "若基于辨识模型的优化设计在辨识模型上代价更小，但在高保真 zig-zag 航线中航迹偏离更大，最终判断应选哪一项？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "降低该方案交付等级，并要求高保真航向、航迹和执行边界同时合格。"
+              },
+              {
+                "value": "B",
+                "label": "仍按辨识模型代价最小直接交付。"
+              },
+              {
+                "value": "C",
+                "label": "删除航迹指标，只保留航向角曲线。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "disturbance-question",
+            "prompt": "$T_d=54.00\\,\\mathrm{s}$、$K_d=0.0150\\,\\mathrm{rad}$ 为什么不能证明现实风浪扰动已经被充分建模？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "它只是艏摇等效扰动入口，不能覆盖横荡、局部流速改变和舵效变化。"
+              },
+              {
+                "value": "B",
+                "label": "只要有 $T_d$ 和 $K_d$，现实风浪就已被完整建模。"
+              },
+              {
+                "value": "C",
+                "label": "扰动模型只影响传感器读数，不影响船体通道。"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检查参数来源、结构选择、跨模型验证和边界判断。",
+        "allowed_scope": [
+          "后测：参数来源、结构选择和边界判断是否已经成链"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "step-11 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-11-scenario",
+        "step-11-poll"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "综合检验参数来源、结构选择与跨模型边界判断掌握度"
+    },
+    "step-12": {
+      "id": "step-12",
+      "title": "总结：传统结构局限与前沿入口",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "step-12-infograph",
+          "region": "stage",
+          "kind": "content.figure",
+          "title": "单元 4-7 全景原生矢量知识总览",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "4-7-interactive-overview"
+          }
+        },
+        {
+          "id": "step-12-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "title": "本讲核心带走清单",
+          "must_be_visible": true,
+          "payload": {
+            "nextLessonHint": "下一讲 5-1｜线性主干的边界：饱和、死区、滞回、切换与模型失配",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "鲁棒控制抗参数摄动",
+                "text": "面向满载/浅水惯性 T 漂移与未建模动态，守住最坏工况稳定与性能裕度。"
+              },
+              {
+                "id": "pt-2",
+                "title": "扰动观测器 (DOB) 估计前馈",
+                "text": "突破正增益低阶入口 Gd 盲区，在线估计复合风浪力矩并主动补偿。"
+              },
+              {
+                "id": "pt-3",
+                "title": "增益调度应对大工况切换",
+                "text": "随航速与海况在线切换控制器参数，打破单工作点线性化限制。"
+              },
+              {
+                "id": "pt-4",
+                "title": "模型预测控制 (MPC) 显式防越界",
+                "text": "将 |δ|≤35°、|δ̇|≤5°/s 与航迹约束直接写入滚动优化，避免碰撞积分饱和墙。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四象限串联高保真闭环",
+          "cue": "浏览左侧知识总览卡片：分段辨识、频域校核、跨模型实测与边界移交四段一键回跳讲义。"
+        },
+        {
+          "id": "b2",
+          "label": "认清线性定常四项局限",
+          "cue": "明确模型降阶、结构固定、单工作点线性化与单反馈通道的各自触顶极限。"
+        },
+        {
+          "id": "b3",
+          "label": "第四卷圆满收官迈向 5-1",
+          "cue": "恭喜完成第四卷全部七讲！下一讲进入第五卷 5-1《线性主干的边界》，正式直面饱和、死区、滞回与多模型切换！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "总结：传统控制结构的局限与前沿方法入口",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "h-main",
+            "title": "本幕讲义摘要",
+            "body": "总结：传统控制结构的局限与前沿方法入口"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "收束传统控制结构局限，并给出前沿方法入口。",
+        "allowed_scope": [
+          "总结：传统控制结构的局限与前沿方法入口"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure/student/demo?step=step-12"
       },
       "acceptance_checks": [
-        "总结页不放新作答；只给前沿入口，不展开算法教程。"
-      ]
+        "step-12 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "step-12-infograph",
+        "step-12-takeaways"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "总结经典与优化控制能力边界，正式开启第五卷 前沿探索"
     }
   }
 }

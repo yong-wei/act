@@ -91,8 +91,8 @@ export function KonlingContinuityCard(props: {
   }
   if (snapshot.state === 'unfinished_task' && snapshot.unfinishedTask) {
     return (
-      <section className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4" data-konling-continuity-card={snapshot.state}>
-        <p className="text-xs font-medium text-amber-300">继续上次学习</p>
+      <section className="rounded-xl border border-amber-300/70 bg-amber-50/85 p-4 text-slate-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-slate-100" data-konling-continuity-card={snapshot.state}>
+        <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">继续上次学习</p>
         <h4 className="mt-1 text-sm font-semibold">{snapshot.unfinishedTask.title}</h4>
         <p className="mt-1 text-xs text-muted-foreground">任务仍处于未完成状态。</p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -106,8 +106,8 @@ export function KonlingContinuityCard(props: {
 
   if (snapshot.state === 'recent_mistake' && snapshot.recentMistake) {
     return (
-      <section className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-4" data-konling-continuity-card={snapshot.state}>
-        <p className="text-xs font-medium text-sky-300">复盘最近错题</p>
+      <section className="rounded-xl border border-sky-300/70 bg-sky-50/85 p-4 text-slate-900 dark:border-sky-500/35 dark:bg-sky-500/10 dark:text-slate-100" data-konling-continuity-card={snapshot.state}>
+        <p className="text-xs font-semibold text-sky-700 dark:text-sky-300">复盘最近错题</p>
         <h4 className="mt-1 text-sm font-semibold">{snapshot.recentMistake.knowledgeLabel}</h4>
         <p className="mt-1 text-xs text-muted-foreground">
           {snapshot.recentMistake.structuredCauseLabel

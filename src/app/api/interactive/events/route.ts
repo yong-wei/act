@@ -67,6 +67,8 @@ import {
   type ClassifiedSubmissionWriteInput,
 } from '@/features/classroom/session/submission-evidence';
 import { createPrismaSubmissionEvidenceRuntime } from '@/features/classroom/session/adapters/submission-evidence-commands';
+import { teacherTelemetryChannel } from '@/features/classroom/session/adapters/pulse-window';
+import { redisClient } from '@/lib/redis-client';
 import { materializePersistedEvidenceById } from '@/lib/data-governance/session-fact-replay';
 
 export const dynamic = 'force-dynamic';
@@ -582,6 +584,12 @@ async function acceptClassifiedSubmissions(
     if (receipt.status === 'ACCEPTED') {
       acceptedCount += 1;
       acceptedInputs.push({ input, receipt });
+      if (input.sourceEvent.sessionId) {
+        const redis = redisClient.getClient();
+        if (redis?.status === 'ready') {
+          void redis.publish(teacherTelemetryChannel(input.sourceEvent.sessionId), String(Date.now())).catch(() => undefined);
+        }
+      }
     } else if (receipt.status === 'POST_SESSION_REVIEW') {
       postSessionReviewCount += 1;
     } else {

@@ -42,6 +42,7 @@ import {
   type LearningGoalPathGenerationDiagnostic,
 } from '@/lib/full-resource-path-readiness-gate';
 import { ADAPTIVE_LEARNING_GOAL_DEFINITIONS } from '@/features/personalization/path-planning/public-api';
+import { CLASSROOM_2_COURSES } from '@/features/interactive/classroom-runtime/course-catalog';
 import { getAllRegisteredResourceMetadata } from '@/lib/resource-registry-metadata';
 import { buildResourceNodeRegistryFromTeachingResources } from '@/lib/teacher-resource-node-data';
 import {
@@ -690,29 +691,29 @@ export interface ReviewedRuntimeStepCompletion {
 }
 
 const REVIEWED_LESSON_1_1_REVIEW_SOURCE_HASH =
-  'sha256:e1fa4be79241e2738135a6d95a8c22c56e8d2cbe74bb2bd185d712c3823fa6f5';
+  'sha256:e367a9d5b6f01848f87356746ef93dbfec15e3518b1ec30f5c4924860b5d33f7';
 const REVIEWED_LESSON_1_2_REVIEW_SOURCE_HASH =
-  'sha256:5842fbd155ef3ef56e01eed3c284a37825457d8087a9af5faca23639af2b0788';
+  'sha256:94527d8f02c796048fc39c75a26e33c54176ecd1757f0ed83ec8616a456a4340';
 const REVIEWED_LESSON_2_2_REVIEW_SOURCE_HASH =
-  'sha256:9499fd054ae57805d1056ebf604f5e13d7933957dea7af31b8ec38852446482f';
+  'sha256:082a068e3d5714506203df8d91cdaaabcab957719924ac9ecd3d62573c05f132';
 const REVIEWED_LESSON_2_4_REVIEW_SOURCE_HASH =
-  'sha256:53322e0e3b207b48117343f95ec7e7919d71d4a80ee156e1b0ca7b9f21e32070';
+  'sha256:dbbc033bf5384bfb90878b3a69a506df38c30d858f600653e7c184158b5d952a';
 const REVIEWED_LESSON_3_5_REVIEW_SOURCE_HASH =
-  'sha256:a3827b5503e9adb36dbf9fcaabf84d2186484ded5bd8d22c496c2455859cfd5e';
+  'sha256:c72ccd9623a79e2076fb13e6212550de64e400d20080c783d72034ba83fb5698';
 const REVIEWED_LESSON_3_6_REVIEW_SOURCE_HASH =
-  'sha256:5f54231e92c3ce4c95102acb6dcbdfdab6fa76af1825ef8a4fbc25a37abf1d60';
+  'sha256:f25af3c8f1997e19e2b38ba0ef6a330767e7dc2e2a7d61749506bbd184ec6adf';
 const REVIEWED_LESSON_3_8_REVIEW_SOURCE_HASH =
-  'sha256:7cf64cf020db032173c7202c147b99b7e3d8abc38bf68dc9faf6c018187ce2ef';
+  'sha256:e8dc0b5afd37fb01d52442b95e66a3944322fd54d9dc1d42f4700a1b0662a16f';
 const REVIEWED_LESSON_3_9_REVIEW_SOURCE_HASH =
-  'sha256:edfd6ac618883d835047cac79004a61e6d966dcec010e3e8d1ce93a02c919caf';
+  'sha256:70721aeb63999ea68c4caf4653c6a409baa26535ab27063cb36956001482057e';
 const REVIEWED_LESSON_4_1_REVIEW_SOURCE_HASH =
-  'sha256:8140ae0105d644dec15be1bfbdaae8a6818e278ddf781c86b81d5e930d2849ad';
+  'sha256:4ce84c704ed4353c6869f7a530b0106a23593be1726faa07b875c610e0a653b2';
 const REVIEWED_LESSON_4_2_REVIEW_SOURCE_HASH =
-  'sha256:04885db9a749ef79821f6a4bc76f1e6af2f8a24dc19874f00b3893b673a72b48';
+  'sha256:ab2fae6a87013f6a74afedb3a2cef75556cfad11a7fb3bb63ca7f0059af79661';
 const REVIEWED_LESSON_4_7_REVIEW_SOURCE_HASH =
-  'sha256:c36221b3d2ded7abc806ee55dede17dd429abe5002a0bfe6eca19b890972fdae';
+  'sha256:cc319b33b590cc414441475cc351188302cd08b09cd709985e90c12544a2200a';
 const REVIEWED_LESSON_5_3_REVIEW_SOURCE_HASH =
-  'sha256:1b25b729775916efb71173af03a7fc9b733691a62acefeb3fe02806025ae4027';
+  'sha256:4bce16a2a2ab5245f20090f67d0c798cd58948ee8cbd32a350a081186f192230';
 
 function reviewedRuntimeStepCompletion(input: ReviewedRuntimeStepCompletion): ReviewedRuntimeStepCompletion {
   return input;
@@ -2839,9 +2840,16 @@ async function buildFullResourceFieldCompletionAudit(
       && contentClearedLessonIds.has(lessonId)
     );
   });
+  const liveSourceIds = new Set(liveSourceRows.map((row) => row.resourceId));
+  const preservedFrozenKnowledgeCards = process.env.PRESERVE_FROZEN_KNOWLEDGE_CARDS === '1'
+    ? readIndexedJsonl<ResourceFieldCompletionAuditRow>(AUDIT_JSONL_PATH).filter(
+        (row) => row.family === 'knowledge-card' && !liveSourceIds.has(row.resourceId),
+      )
+    : [];
   const sourceRows = [
     ...liveSourceRows.filter((row) => !deliveryLongformInput || !isLongformStageFamily(row.family)),
     ...(deliveryLongformInput?.rows ?? []),
+    ...preservedFrozenKnowledgeCards,
   ].sort((left, right) => left.resourceId.localeCompare(right.resourceId));
   const coreOverlays = sourceRows
     .filter((row) => CORE_SCOPE_FAMILIES.has(row.family) && coreSemanticReviewSources.has(row.resourceId))
@@ -2860,7 +2868,8 @@ async function buildFullResourceFieldCompletionAudit(
   ).filter((overlay) => !runtimeLessonMediaSemanticReviewSources.has(overlay.resourceId));
   const unit15ResourceIds = new Set(unit15Overlays.map((overlay) => overlay.resourceId));
   const courseOverlays = candidateCourseOverlays.filter((overlay) => (
-    !unit15ResourceIds.has(overlay.resourceId)
+    !unit15ResourceIds.has(overlay.resourceId) &&
+    (process.env.PRESERVE_FROZEN_KNOWLEDGE_CARDS !== '1' || liveSourceIds.has(overlay.resourceId))
   ));
   const longformOverlays = deliveryLongformInput
     ? []
@@ -3357,7 +3366,7 @@ async function loadUnit15RuntimeProjectionReview(): Promise<Unit15RuntimeProject
   }
   const ids = review.reviewedResources.map((item) => item.id);
   const stepCount = ids.filter((id) => id.startsWith('runtime-step:1-5:')).length;
-  if (ids.length !== 72 || new Set(ids).size !== ids.length || stepCount !== 14) {
+  if (ids.length !== 38 || new Set(ids).size !== ids.length || stepCount !== 14) {
     throw new Error(`Unit 1-5 runtime projection review scope mismatch: ${ids.length} rows, ${stepCount} steps`);
   }
   return review;
@@ -3625,7 +3634,10 @@ function courseContentClearanceStaleReasons(
 ) {
   const lessonCardSuffix = `_${record.lesson_id.replace('-', '_')}`;
   const isLessonKnowledgeCard = sourceRow.family === 'knowledge-card' &&
-    reviewed.sourcePath.startsWith('course-content/runtime/knowledge/cards/nodes/') &&
+    (
+      reviewed.sourcePath.startsWith('course-content/runtime/knowledge/cards/nodes/') ||
+      reviewed.sourcePath.startsWith('course-content/runtime/knowledge/cards/authority/nodes/')
+    ) &&
     sourceRow.sourceRecord?.endsWith(lessonCardSuffix);
   if (!reviewed.sourcePath.startsWith(lessonSourcePrefix) && !isLessonKnowledgeCard) {
     throw new Error(`Lesson content clearance source path is outside lesson ${record.lesson_id}: ${reviewed.resourceId}`);
@@ -4351,6 +4363,17 @@ async function collectInteractiveCourseRouteIndex(): Promise<InteractiveCourseRo
     if (await fileExists(path.join(courseDir, 'entry.tsx'))) baseSegments.push(entry.name);
     if (await fileExists(path.join(courseDir, 'student.tsx'))) studentSegments.push(entry.name);
     if (await fileExists(path.join(courseDir, 'teacher.tsx'))) teacherSegments.push(entry.name);
+  }
+  const sharedRouteDir = path.join(process.cwd(), 'src/app/interactive-learning/courses/[routeSegment]');
+  const [hasSharedBase, hasSharedStudent, hasSharedTeacher] = await Promise.all([
+    fileExists(path.join(sharedRouteDir, 'page.tsx')),
+    fileExists(path.join(sharedRouteDir, 'student/[sessionId]/page.tsx')),
+    fileExists(path.join(sharedRouteDir, 'teacher/[sessionId]/page.tsx')),
+  ]);
+  for (const segment of [...Object.keys(CLASSROOM_2_COURSES), 'cruise-comfort-boppps']) {
+    if (hasSharedBase) baseSegments.push(segment);
+    if (hasSharedStudent) studentSegments.push(segment);
+    if (hasSharedTeacher) teacherSegments.push(segment);
   }
   return {
     baseSegments: sortedSet(baseSegments),

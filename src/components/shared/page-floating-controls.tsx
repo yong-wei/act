@@ -254,17 +254,17 @@ function PageFloatingControls({
           aria-controls={isMenuOpen ? panelId : undefined}
           aria-label="打开页面辅助控件菜单"
           title="页面辅助控件"
-          className="btn-ghost-themed mb-2 h-9 w-9 rounded-full border p-0 shadow-lg"
+          className="btn-ghost-themed mb-2 h-9 w-9 rounded-full border border-slate-200/90 bg-white/92 p-0 text-slate-700 shadow-lg backdrop-blur-xl transition-all hover:border-sky-400/70 hover:bg-sky-50 dark:border-slate-700/85 dark:bg-slate-900/92 dark:text-slate-200 dark:hover:border-sky-400/60 dark:hover:bg-slate-800"
           data-platform-floating-dock-secondary-trigger="true"
         >
           <Settings className="h-4 w-4" />
         </Button>
       ) : null}
       {primaryControl ? (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
         {dockPosition.position ? (
           <button type="button" onClick={dockPosition.resetPosition} aria-label="恢复控灵默认位置"
-            className="rounded-full border border-border bg-background p-2 text-muted-foreground hover:text-foreground">
+            className="rounded-full border border-slate-200/90 bg-white/92 p-2 text-slate-500 shadow-md backdrop-blur-xl transition-colors hover:border-sky-400/70 hover:text-slate-900 dark:border-slate-700/85 dark:bg-slate-900/92 dark:text-slate-400 dark:hover:border-sky-400/60 dark:hover:text-slate-100">
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         ) : null}
@@ -278,13 +278,17 @@ function PageFloatingControls({
           aria-label={`打开${triggerLabel}`}
           title="点击打开控灵，拖动调整位置"
           style={{ touchAction: 'none' }}
-          className="btn-ghost-themed h-10 w-auto gap-2 rounded-full border px-3 text-xs font-semibold shadow-lg"
+          className="btn-ghost-themed h-11 w-auto gap-2.5 rounded-full border border-sky-200/95 bg-white/95 pl-2 pr-4 text-sm font-semibold text-slate-900 shadow-[0_12px_30px_-8px_rgba(2,132,199,0.3)] backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:bg-sky-50/95 dark:border-sky-400/40 dark:bg-slate-900/95 dark:text-slate-50 dark:shadow-[0_14px_34px_-8px_rgba(0,0,0,0.65)] dark:hover:border-sky-400/75 dark:hover:bg-slate-800/95"
           data-platform-floating-dock-trigger-label={triggerLabel}
           data-platform-floating-dock-primary="konling"
           data-platform-floating-dock-direct-action="true"
         >
-          {renderItemIcon(primaryControl)}
+          <span className="relative flex items-center">
+            {renderItemIcon(primaryControl)}
+            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-slate-900" aria-hidden="true" />
+          </span>
           <span>{triggerLabel}</span>
+          {primaryControl.badge}
         </Button>
         </div>
       ) : null}

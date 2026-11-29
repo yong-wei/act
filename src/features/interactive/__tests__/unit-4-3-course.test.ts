@@ -1,333 +1,212 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 
-import { describe, expect, it, vi } from 'vitest';
-import { parse } from 'yaml';
+import { describe, expect, it } from 'vitest';
 
-import { FEATURED_LESSONS } from '@/features/interactive/learning-catalog';
-import { COURSE_AI_CONTEXT_REGISTRY, getStepQuickQuestions } from '@/lib/course-ai-contexts';
-import { resolveSessionRouteFromPlanTitle } from '@/lib/classroom-session-route';
-import { loadLessonRuntimeEntry } from '@/lib/course-bundle';
+import { isClassroom2MigratedRoute } from '@/features/interactive/classroom-runtime/course-catalog';
+import { computeAnalysisServer } from '@/lib/control-engine/server';
+import { COURSE_AI_CONTEXT_REGISTRY } from '@/lib/course-ai-contexts';
+import { getLiveDiagramSpec } from '@/lib/interactive-handout/diagrams';
+import { parseInteractiveHandoutMarkdown } from '@/lib/interactive-handout/parser';
+import {
+  isRegisteredClassroomStageLayout,
+  normalizeInteractiveRuntimeManifest,
+  stripTeacherOnlyManifestFields,
+} from '@/lib/interactive-lesson-manifest';
 
-vi.mock('server-only', () => ({}));
+const manifestPath = join(process.cwd(), 'course-content/runtime/lessons/4-3/interactive-manifest.json');
+const contractPath = join(process.cwd(), 'course-content/authoring/lessons/4-3/design/4-3-interactive-contract.yaml');
+const handoutPath = join(process.cwd(), 'course-content/authoring/lessons/4-3/design/4-3-handout.md');
 
-const repoRoot = process.cwd();
+describe('unit 4-3 interactive course (Classroom 2.0)', () => {
+  it('uses Classroom 2.0 Manifest v2 with 19 steps, 11 registered live diagrams, verified 6th/7th-order WASM curves, and clean student-facing copy', async () => {
+    expect(isClassroom2MigratedRoute('unit-4-3-initial-scheme-practice-first-validation')).toBe(true);
+    expect(COURSE_AI_CONTEXT_REGISTRY['unit-4-3-initial-scheme-practice-first-validation-v1']).toBeDefined();
 
-describe('unit 4-3 interactive course', () => {
-  it('registers the 4-3 AI context registry entry', () => {
-    const registry = COURSE_AI_CONTEXT_REGISTRY['unit-4-3-initial-scheme-practice-first-validation-v1'];
+    const rawManifest = readFileSync(manifestPath, 'utf8');
+    const rawContract = readFileSync(contractPath, 'utf8');
+    const rawHandout = readFileSync(handoutPath, 'utf8');
+    expect(rawManifest).toBe(rawContract);
 
-    expect(registry).toBeDefined();
-    expect(registry?.courseMeta.courseTitle).toContain('经典复合控制的初始方案落地');
-  });
+    const manifest = normalizeInteractiveRuntimeManifest(JSON.parse(rawManifest));
+    expect(manifest).not.toBeNull();
+    expect(manifest!.contractVersion).toBe(2);
+    expect(manifest!.steps).toHaveLength(19);
+    expect(manifest!.steps[0]?.stageLayout).toBe('hero-media-bridge');
+    expect(manifest!.steps[0]?.mediaBridge?.introVideoFilename).toBe('4-3-intro-video.mp4');
 
-  it('defines the full 19-step lesson flow from the authoring contract', async () => {
-    const runtime = await loadLessonRuntimeEntry('4-3');
-    const courseModule = await import('@/lib/unit-4-3-course');
-    const steps = courseModule.buildUNIT_4_3RuntimeSteps(runtime.interactiveManifest);
+    const mountedDiagramRefs = new Set<string>();
+    for (const step of manifest!.steps) {
+      expect(isRegisteredClassroomStageLayout(step.stageLayout), step.id).toBe(true);
+      expect(step.beats?.length ?? 0, step.id).toBeGreaterThanOrEqual(2);
+      expect(step.speakerNotes?.talkingPoints.length ?? 0, step.id).toBeGreaterThan(0);
 
-    expect(steps).toHaveLength(19);
-    expect(steps[0]?.id).toBe('step-01');
-    expect(steps[18]?.id).toBe('step-19');
-    expect(steps.map((step: { pageType: string }) => step.pageType)).toEqual([
-      'display',
-      'display',
-      'quiz_group',
-      'quiz_group',
-      'card_sort',
-      'step_reveal',
-      'activity_card_set',
-      'activity_card_set',
-      'activity_card_set',
-      'card_sort',
-      'activity_card_set',
-      'activity_card_set',
-      'activity_card_set',
-      'interactive_figure_submit',
-      'interactive_figure_submit',
-      'interactive_figure_submit',
-      'interactive_figure_submit',
-      'quiz_group',
-      'display',
-    ]);
-  });
-
-  it('keeps the authoring media contract on the real runtime path instead of legacy paths', () => {
-    const contractSource = readFileSync(
-      join(repoRoot, 'course-content/authoring/lessons/4-3/design/4-3-interactive-contract.yaml'),
-      'utf8',
-    );
-
-    expect(contractSource).not.toContain('/course-runtime/lessons/legacy/4-3');
-    expect(contractSource).toContain('/course-runtime/lessons/4-3/media');
-  });
-
-  it('keeps the local page contracts aligned with the authoring interactive contract for all 19 steps', async () => {
-    const runtime = await loadLessonRuntimeEntry('4-3');
-    const contract = parse(
-      readFileSync(
-        join(repoRoot, 'course-content/authoring/lessons/4-3/design/4-3-interactive-contract.yaml'),
-        'utf8',
-      ),
-    ) as {
-      steps: Record<string, {
-        title: string;
-        layout: {
-          template: string;
-          regions: Array<{ id: string; width: string; order: number }>;
-        };
-        interaction_spec: { interaction_kind: string };
-        teacher_controls: {
-          release_activity: string;
-          open_browse: string;
-          teacher_step_reveal: string;
-          reveal_reference_answer: string;
-        };
-        teacher_insight_spec: { widgets: string[] };
-        telemetry_spec: { summary_fields: string[]; misconception_tags?: string[] };
-        ai_context_spec: { page_goal: string };
-        preview_contract: { demo_path: string };
-      }>;
-    };
-
-    const courseModule = await import('@/lib/unit-4-3-course');
-    const manifestSteps = new Map(runtime.interactiveManifest?.steps.map((step) => [step.id, step]) ?? []);
-    const interactiveSteps = new Map(
-      courseModule.buildUNIT_4_3RuntimeSteps(runtime.interactiveManifest).map((step) => [step.id, step]),
-    );
-    const expectedStepIds = Object.keys(contract.steps);
-
-    expect(expectedStepIds).toHaveLength(19);
-
-    for (const stepId of expectedStepIds) {
-      const authoringStep = contract.steps[stepId];
-      const localStep = interactiveSteps.get(stepId);
-      const manifestStep = manifestSteps.get(stepId);
-
-      expect(localStep?.title).toBe(authoringStep.title);
-      expect(localStep?.pageType).toBe(
-        authoringStep.interaction_spec.interaction_kind === 'none'
-          ? 'display'
-          : authoringStep.interaction_spec.interaction_kind,
-      );
-      expect(manifestStep?.layout.template).toBe(authoringStep.layout.template);
-      expect(manifestStep?.layout.regions).toEqual(authoringStep.layout.regions);
-      expect(manifestStep?.interactionSpec.interactionKind).toBe(authoringStep.interaction_spec.interaction_kind);
-      expect(manifestStep?.teacherControls.releaseActivity).toBe(authoringStep.teacher_controls.release_activity);
-      expect(manifestStep?.teacherControls.openBrowse).toBe(authoringStep.teacher_controls.open_browse);
-      expect(manifestStep?.teacherControls.teacherStepReveal).toBe(authoringStep.teacher_controls.teacher_step_reveal);
-      expect(manifestStep?.teacherControls.revealReferenceAnswer).toBe(authoringStep.teacher_controls.reveal_reference_answer);
-      expect(manifestStep?.teacherInsightSpec.widgets).toEqual(authoringStep.teacher_insight_spec.widgets);
-      expect(manifestStep?.telemetrySpec.summaryFields).toEqual(authoringStep.telemetry_spec.summary_fields);
-      expect(manifestStep?.telemetrySpec.misconceptionTags ?? []).toEqual(authoringStep.telemetry_spec.misconception_tags ?? []);
-      expect(manifestStep?.previewContract.demoPath).toBe(authoringStep.preview_contract.demo_path);
-      expect(manifestStep?.aiContextSpec.pageGoal).toBe(authoringStep.ai_context_spec.page_goal);
+      for (const mod of step.modules) {
+        const ref = mod.payload?.diagramRef;
+        if (typeof ref === 'string') {
+          expect(getLiveDiagramSpec(ref), `${step.id} missing diagramRef ${ref}`).not.toBeNull();
+          mountedDiagramRefs.add(ref);
+        }
+      }
     }
-  });
 
-  it('registers the course in the learning catalog and classroom route resolver', () => {
-    expect(FEATURED_LESSONS.some((lesson) => lesson.id === 'unit-4-3-initial-scheme-practice-first-validation')).toBe(true);
+    const allHandoutRefs = [
+      '4-3-compound-roadmap',
+      '4-3-classic-compound-structure',
+      '4-3-disturbance-ff-structure',
+      '4-3-disturbance-ff-compare',
+      '4-3-reference-ff-structure',
+      '4-3-reference-ff-compare',
+      '4-3-setpoint-filter-structure',
+      '4-3-setpoint-filter-compare',
+      '4-3-antiwindup-structure',
+      '4-3-antiwindup-compare',
+      '4-3-interactive-overview',
+    ] as const;
 
-    expect(
-      resolveSessionRouteFromPlanTitle('4-3：经典复合控制的初始方案落地：从单结构候选到工程可运行方案'),
-    ).toEqual({
-      routeSegment: 'unit-4-3-initial-scheme-practice-first-validation',
-      isPremiumCourse: true,
-    });
-  });
+    for (const ref of allHandoutRefs) {
+      expect(getLiveDiagramSpec(ref), ref).not.toBeNull();
+      expect(rawHandout).toContain(`ref="${ref}"`);
+      expect(mountedDiagramRefs.has(ref), `${ref} must be mounted in manifest`).toBe(true);
+    }
 
-  it('exposes AI quick questions for the anti-windup validation step', () => {
-    const quickQuestions = getStepQuickQuestions('unit-4-3-initial-scheme-practice-first-validation-v1', 'step-17');
+    for (const blockRef of [
+      '4-3-classic-compound-structure',
+      '4-3-disturbance-ff-structure',
+      '4-3-reference-ff-structure',
+      '4-3-setpoint-filter-structure',
+      '4-3-antiwindup-structure',
+    ] as const) {
+      const spec = getLiveDiagramSpec(blockRef);
+      expect(spec?.kind).toBe('block-diagram');
+      if (spec?.kind === 'block-diagram') {
+        const mathrmText = JSON.stringify(spec).match(/\\mathrm\{[^}]*\}/g) ?? [];
+        for (const m of mathrmText) {
+          expect(m).not.toMatch(/[\u4e00-\u9fff]/);
+        }
+        for (const j of spec.junctions) {
+          for (const s of j.signs ?? []) {
+            expect(['+', '-']).toContain(s.sign);
+          }
+        }
+        if (spec.reductionSteps) {
+          const bIds = new Set(spec.blocks.map((b) => b.id));
+          const eIds = new Set(spec.edges.map((e) => e.id));
+          const jIds = new Set(spec.junctions.map((j) => j.id));
+          for (const rs of spec.reductionSteps) {
+            for (const id of rs.hiddenBlockIds ?? []) expect(bIds.has(id), `${blockRef}:${id}`).toBe(true);
+            for (const id of rs.hiddenEdgeIds ?? []) expect(eIds.has(id), `${blockRef}:${id}`).toBe(true);
+            for (const id of rs.hiddenJunctionIds ?? []) expect(jIds.has(id), `${blockRef}:${id}`).toBe(true);
+          }
+        }
+      }
+    }
 
-    expect(quickQuestions).toHaveLength(2);
-    expect(quickQuestions[0]?.question).toContain('客船执行器保护与抗饱和验证');
-  });
-
-  it('renders runtime-first evidence pages without authoring media paths or inline AI blocks', () => {
-    const stepPanelsSource = readFileSync(
-      join(repoRoot, 'src/features/interactive/unit-4-3-initial-scheme-practice-first-validation/step-panels.tsx'),
-      'utf8',
-    );
-    const runtimeManifestSource = readFileSync(
-      join(repoRoot, 'course-content/runtime/lessons/4-3/interactive-manifest.json'),
-      'utf8',
-    );
-    const sharedContentRendererSource = readFileSync(
-      join(repoRoot, 'src/features/interactive/shared/manifest-runtime/content-renderers.tsx'),
-      'utf8',
-    );
-
-    expect(stepPanelsSource).not.toContain('/course-content/authoring/lessons/4-3/media/processed/');
-    expect(stepPanelsSource).not.toContain('/course-runtime/lessons/legacy/4-3');
-    expect(stepPanelsSource).toContain('renderInteractiveManifestStep');
-    expect(stepPanelsSource).toContain('createManifestContentModuleRegistry');
-    expect(stepPanelsSource).toContain('createUNIT_4_3ModuleRegistry');
-    expect(stepPanelsSource).not.toContain('switch (step.id)');
-    expect(stepPanelsSource).toContain('CompoundControlPanel');
-    expect(stepPanelsSource).toContain('COMPOUND_CASE_DATA_URL');
-    expect(stepPanelsSource).toContain('扰动前馈动态补偿面板');
-    expect(stepPanelsSource).toContain('参考前馈动态补偿面板');
-    expect(stepPanelsSource).toContain('给定滤波平顺性观察面板');
-    expect(stepPanelsSource).toContain('抗饱和动态验证面板');
-    expect(runtimeManifestSource).toContain('(s+2.14375)/0.01715');
-    expect(runtimeManifestSource).toContain('Q_f(s)=1/(16s+1)');
-    expect(sharedContentRendererSource).toContain('data-progressive-reveal="step_click_reveal"');
-    expect(runtimeManifestSource).toContain('首轮问题清单');
-    expect(stepPanelsSource).toContain('ControlChartPanel');
-    expect(stepPanelsSource).toContain('axisTooltipFormatter');
-    expect(stepPanelsSource).toContain('md:grid-cols-2');
-    expect(stepPanelsSource).not.toContain('baseline.plantTex.replace(/^.*?=/, \'\')');
-    expect(stepPanelsSource).not.toContain("import {\n  CartesianGrid,");
-    expect(stepPanelsSource).not.toContain('function OverlayLinePanel');
-    expect(stepPanelsSource).not.toContain('本页无需提交');
-    expect(stepPanelsSource).not.toContain('复制提示词');
-    expect(stepPanelsSource).not.toContain('/ai');
-  });
-
-  it('keeps static KaTeX formulas in escaped string literals and avoids String.raw wrappers', () => {
-    const stepPanelsSource = readFileSync(
-      join(repoRoot, 'src/features/interactive/unit-4-3-initial-scheme-practice-first-validation/step-panels.tsx'),
-      'utf8',
-    );
-    const runtimeManifestSource = readFileSync(
-      join(repoRoot, 'course-content/runtime/lessons/4-3/interactive-manifest.json'),
-      'utf8',
-    );
-
-    expect(stepPanelsSource).not.toContain('String.raw');
-    expect(stepPanelsSource).not.toContain('<BlockMath math="');
-    expect(runtimeManifestSource).toContain('u=C_b(s)(r_f-y)+F_r(s)r+F_d(s)d');
-    expect(runtimeManifestSource).toContain('rateLimit');
-    expect(runtimeManifestSource).toContain('F_r(s)=9.375s/(8s+1)');
-    expect(runtimeManifestSource).toContain('\\\\dot x_i=e+(u_{act}-u_{raw})/T_{aw}');
-  });
-
-  it('aligns reveal rendering with the shared slice-based progressive reveal pattern', async () => {
-    const sharedContentRendererSource = readFileSync(
-      join(repoRoot, 'src/features/interactive/shared/manifest-runtime/content-renderers.tsx'),
-      'utf8',
-    );
-    const studentPageSource = readFileSync(
-      join(repoRoot, 'src/features/interactive/unit-4-3-initial-scheme-practice-first-validation/student-page.tsx'),
-      'utf8',
-    );
-    const runtime = await loadLessonRuntimeEntry('4-3');
-    const revealLayerCounts = Object.fromEntries(
-      runtime.interactiveManifest!.steps
-        .filter((step) => ['step-06', 'step-07', 'step-08', 'step-12'].includes(step.id))
-        .map((step) => [step.id, Array.isArray(step.contentBlocks.reveal_layers) ? step.contentBlocks.reveal_layers.length : 0]),
-    );
-
-    expect(sharedContentRendererSource).toContain('items.slice(0, visibleCount)');
-    expect(sharedContentRendererSource).toContain('点击当前最下方步骤继续显示下一层');
-    expect(sharedContentRendererSource).not.toContain('const visible = index < visibleCount;');
-    expect(revealLayerCounts).toEqual({ 'step-06': 3, 'step-07': 4, 'step-08': 4, 'step-12': 3 });
-    expect(studentPageSource).toContain("stepManifest.teacherControls.teacherStepReveal === 'not_applicable'");
-    expect(studentPageSource).toContain('allowInlineReveal={allowInlineReveal}');
-    expect(studentPageSource).not.toContain('allowInlineReveal={isDemo || browseEnabled}');
-  });
-
-  it('adds explicit legends to the compound control charts so baseline and current curves stay distinguishable', () => {
-    const stepPanelsSource = readFileSync(
-      join(repoRoot, 'src/features/interactive/unit-4-3-initial-scheme-practice-first-validation/step-panels.tsx'),
-      'utf8',
-    );
-
-    expect(stepPanelsSource).toContain('legend:');
-    expect(stepPanelsSource).toContain("data: ['参考输入', '扰动输入', config.baselineLabel, config.currentLabel]");
-    expect(stepPanelsSource).toContain("itemStyle: { color: BASELINE_SERIES_COLOR }");
-    expect(stepPanelsSource).toContain("itemStyle: { color: CURRENT_SERIES_COLOR }");
-  });
-
-  it('maps runtime media through the exported interactive manifest instead of a hardcoded step media table', async () => {
-    const runtime = await loadLessonRuntimeEntry('4-3');
-
-    expect(runtime.lesson.interactive_manifest_path).toContain('interactive-manifest.json');
-    expect(runtime.interactiveManifest?.mediaPolicy).toMatchObject({
-      runtime_only: true,
-      runtime_export_required: true,
-    });
-    expect(runtime.interactiveManifest?.steps.find((step) => step.id === 'step-14')?.interactiveFigureSpec).toMatchObject({
-      kind: 'unit43_disturbance_feedforward_panel',
-      baseline_media: '/course-runtime/lessons/4-3/media/4-3-disturbance-feedforward-comparison.png',
-    });
-    expect(runtime.interactiveManifest?.steps.find((step) => step.id === 'step-17')?.interactiveFigureSpec).toMatchObject({
-      kind: 'unit43_antiwindup_panel',
-      baseline_media: '/course-runtime/lessons/4-3/media/4-3-antiwindup-comparison.png',
-    });
-  });
-
-  it('exports the processed authoring media index to runtime instead of preserving stale runtime links', () => {
-    const authoringMediaIndex = readFileSync(
-      join(repoRoot, 'course-content/authoring/lessons/4-3/media/processed/4-3-media.md'),
-      'utf8',
-    );
-    const runtimeMediaIndex = readFileSync(
-      join(repoRoot, 'course-content/runtime/lessons/4-3/media/4-3-media.md'),
-      'utf8',
-    );
-
-    expect(authoringMediaIndex).toContain('/preview/v2/objectshowpreview.html?objectid=1a50c1d16508fe1d4bc869b994589a83');
-    expect(runtimeMediaIndex).toContain('/preview/v2/objectshowpreview.html?objectid=1a50c1d16508fe1d4bc869b994589a83');
-    expect(runtimeMediaIndex).toContain('/preview/v2/objectshowpreview.html?objectid=2613b2f360c95d3501065357cca826a8');
-    expect(runtimeMediaIndex).toContain('/preview/v2/objectshowpreview.html?objectid=72807c2c1b065890244844904f59977b');
-    expect(runtimeMediaIndex).not.toContain('本地成品已发布');
-  });
-
-  it('routes migrated compute.panel compound panels through the native 4-3 renderer', async () => {
-    const runtime = await loadLessonRuntimeEntry('4-3');
-    const courseModule = await import('@/lib/unit-4-3-course');
-    const featureModule = await import('@/features/interactive/unit-4-3-initial-scheme-practice-first-validation/step-panels');
-    const manifest = runtime.interactiveManifest;
-    if (!manifest) throw new Error('4-3 interactive manifest is missing');
-    const runtimeStep = courseModule.buildUNIT_4_3RuntimeSteps(manifest).find((step) => step.id === 'step-14');
-    const stepManifest = manifest.steps.find((step) => step.id === 'step-14');
-    if (!runtimeStep || !stepManifest) throw new Error('4-3 step-14 is missing');
-
-    const html = renderToStaticMarkup(
-      createElement(featureModule.UNIT_4_3StepContentPanel, {
-        manifest,
-        step: runtimeStep,
-        stepManifest,
-        revealProgress: 0,
-        allowInlineReveal: true,
-      }),
-    );
-
-    expect(html).toContain('扰动前馈动态补偿面板');
-    expect(html).toContain('正在读取本页运行时曲线数据');
-    expect(html).not.toContain('互动页模块渲染缺失');
-  });
-
-  it('records the revised implementation acceptance evidence instead of the old static-media downgrade claim', () => {
-    const acceptance = JSON.parse(
-      readFileSync(
-        join(repoRoot, 'course-content/authoring/lessons/4-3/notes/interactive-implementation-acceptance.json'),
-        'utf8',
-      ),
-    ) as {
-      checks?: {
-        static_media_downgrade?: {
-          evidence?: string[];
-        };
-      };
+    const peakTargets: Record<string, number> = {
+      'u43-dy-0': 0.3256,
+      'u43-dy-75': 0.1442,
+      'u43-dy-100': 0.1078,
+      'u43-sf-y0': 1.2945,
+      'u43-sf-y1': 1.0031,
+      'u43-sf-u0': 4.3046,
+      'u43-sf-u1': 1.216,
     };
+    const endTargets: Record<string, number> = {
+      'u43-re-0': 0.0809,
+      'u43-re-75': 0.0178,
+    };
+    const seenPeaks = new Set<string>();
+    const seenEnds = new Set<string>();
 
-    expect(acceptance.checks?.static_media_downgrade?.evidence?.join('\n')).not.toContain('4-3 契约未要求参数联动工作区');
-    expect(acceptance.checks?.static_media_downgrade?.evidence?.join('\n')).toContain('runtime 数据驱动的原生曲线联动面板');
-  });
+    for (const plotRef of [
+      '4-3-disturbance-ff-compare',
+      '4-3-reference-ff-compare',
+      '4-3-setpoint-filter-compare',
+    ] as const) {
+      const spec = getLiveDiagramSpec(plotRef);
+      expect(spec?.kind, plotRef).toBe('live-plot');
+      if (spec?.kind === 'live-plot') {
+        const seen = new Map<string, string>();
+        for (const panel of spec.panels ?? []) {
+          for (const curve of panel.curves) {
+            const key = curve.requestKey;
+            const serialized = JSON.stringify(curve.request);
+            if (seen.has(key)) {
+              expect(seen.get(key), `${plotRef}:${key}`).toBe(serialized);
+            } else {
+              seen.set(key, serialized);
+            }
+            const analysis = await computeAnalysisServer(curve.request);
+            const ys = (analysis.result.stepResponse?.points ?? []).map((p) => p.y);
+            expect(ys.length, `${plotRef}:${curve.id}`).toBeGreaterThan(50);
+            expect(Math.max(...ys), `${plotRef}:${curve.id}`).toBeLessThanOrEqual(panel.yRange[1] + 1e-6);
+            expect(Math.min(...ys), `${plotRef}:${curve.id}`).toBeGreaterThanOrEqual(panel.yRange[0] - 1e-6);
 
-  it('wires the runtime entry page through shared media hub and runtime sections', () => {
-    const entrySource = readFileSync(
-      join(repoRoot, 'src/features/interactive/unit-4-3-initial-scheme-practice-first-validation/entry-page.tsx'),
-      'utf8',
-    );
+            if (key in peakTargets && !seenPeaks.has(key)) {
+              seenPeaks.add(key);
+              expect(Math.max(...ys), key).toBeCloseTo(peakTargets[key], 3);
+            }
+            if (key in endTargets && !seenEnds.has(key)) {
+              seenEnds.add(key);
+              expect(ys[ys.length - 1], key).toBeCloseTo(endTargets[key], 3);
+            }
+          }
+        }
+      }
+    }
+    expect(seenPeaks.size).toBe(7);
+    expect(seenEnds.size).toBe(2);
 
-    expect(entrySource).toContain('CourseEntryShell');
-    expect(entrySource).toContain('<CourseEntryShell');
-    expect(entrySource).toContain('lessonRuntime={lessonRuntime}');
-    expect(entrySource).toContain('mediaCourseLabel');
-  });
+    const parsedHandout = parseInteractiveHandoutMarkdown({ lessonId: '4-3', markdown: rawHandout });
+    const parsedAnchorIds = new Set(parsedHandout.sections.map((s) => s.anchorId));
+    const overview = getLiveDiagramSpec('4-3-interactive-overview');
+    expect(overview?.kind).toBe('interactive-overview');
+    if (overview?.kind === 'interactive-overview') {
+      expect(overview.cards).toHaveLength(4);
+      for (const card of overview.cards) {
+        expect(parsedAnchorIds.has(card.anchorId!), `Missing anchorId ${card.anchorId}`).toBe(true);
+      }
+    }
+
+    const expectedAnswers: Record<string, string> = {
+      'q-loop': 'A',
+      'q-disturbance': 'A',
+      'q-time': 'D',
+      'q-order': 'A',
+      'main-start': 'B',
+      'gap-select': 'A',
+      classify: 'B',
+      'derivative-match-card': 'B',
+      'post-q1': 'A',
+      'post-q2': 'D',
+    };
+    const allCards = manifest!.steps.flatMap((s) => s.interactionSpec.activityCards ?? []);
+    expect(allCards).toHaveLength(10);
+    for (const [cardId, ans] of Object.entries(expectedAnswers)) {
+      expect(allCards.find((c) => c.id === cardId)?.referenceAnswer, cardId).toBe(ans);
+    }
+
+    expect(rawHandout).not.toMatch(/!\[[^\]]*\]\([^)]+\)/);
+    for (const forbidden of ['模块', 'Rust', 'WASM', 'RK4']) {
+      expect(rawHandout).not.toContain(forbidden);
+    }
+    for (const forbidden of ['模块', '核心视角', '工程落地', '左上角', 'First', 'Second', '"plotState"', '.png', '.svg', '1.338(13.91s+1)', '…']) {
+      expect(rawManifest).not.toContain(forbidden);
+    }
+
+    const studentProjection = stripTeacherOnlyManifestFields(manifest!);
+    expect(studentProjection.steps.every((s) => s.speakerNotes === undefined)).toBe(true);
+    expect(
+      studentProjection.steps.every((s) =>
+        (s.interactionSpec.activityCards ?? []).every((c) => c.referenceAnswer === undefined),
+      ),
+    ).toBe(true);
+    const studentJson = JSON.stringify(studentProjection);
+    expect(studentJson).not.toContain('referenceAnswer');
+    expect(studentJson).not.toContain('reference_answer');
+    expect(studentJson).not.toContain('"explanation"');
+    for (const forbidden of ['模块', 'Rust', 'WASM', 'RK4', '核心视角', '工程落地', '左上角', 'First', 'Second', '.png', '.svg']) {
+      expect(studentJson).not.toContain(forbidden);
+    }
+  }, 30000);
 });

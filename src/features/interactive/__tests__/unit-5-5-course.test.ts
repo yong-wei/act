@@ -1,252 +1,186 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { normalizeInteractiveRuntimeManifest } from '@/lib/interactive-lesson-manifest';
-import { UNIT_5_5_LESSON_STEPS } from '@/lib/unit-5-5-course';
-import { UNIT_5_5TeacherActivitySummary } from '@/features/interactive/unit-5-5-policy-learning-entry-risk/step-panels';
+import { isClassroom2MigratedRoute } from '@/features/interactive/classroom-runtime/course-catalog';
+import { computeAnalysisServer } from '@/lib/control-engine/server';
+import { COURSE_AI_CONTEXT_REGISTRY } from '@/lib/course-ai-contexts';
+import { getLiveDiagramSpec } from '@/lib/interactive-handout/diagrams';
+import { parseInteractiveHandoutMarkdown } from '@/lib/interactive-handout/parser';
+import {
+  isRegisteredClassroomStageLayout,
+  normalizeInteractiveRuntimeManifest,
+  stripTeacherOnlyManifestFields,
+} from '@/lib/interactive-lesson-manifest';
+import { UNIT_5_5_AI_PAGE_GOALS, UNIT_5_5_LESSON_STEPS } from '@/lib/unit-5-5-course';
 
-vi.mock('server-only', () => ({}));
+const manifestPath = join(process.cwd(), 'course-content/runtime/lessons/5-5/interactive-manifest.json');
+const contractPath = join(process.cwd(), 'course-content/authoring/lessons/5-5/design/5-5-interactive-contract.yaml');
+const handoutPath = join(process.cwd(), 'course-content/authoring/lessons/5-5/design/5-5-handout.md');
 
-const repoRoot = process.cwd();
-const routeSegment = 'unit-5-5-policy-learning-entry-risk';
-const featureBase = join(repoRoot, 'src/features/interactive', routeSegment);
-const manifestPath = join(repoRoot, 'course-content/runtime/lessons/5-5/interactive-manifest.json');
+describe('unit 5-5 interactive course (Classroom 2.0)', () => {
+  it('uses Classroom 2.0 Manifest v2 with 17 steps, 8 registered live diagrams, verified WASM curves, and clean student projection', async () => {
+    expect(isClassroom2MigratedRoute('unit-5-5-policy-learning-entry-risk')).toBe(true);
+    expect(COURSE_AI_CONTEXT_REGISTRY['unit-5-5-policy-learning-entry-risk-v1']).toBeDefined();
 
-function readManifest() {
-  const raw = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  const manifest = normalizeInteractiveRuntimeManifest(raw);
-  if (!manifest) throw new Error('5-5 interactive manifest is invalid');
-  return manifest;
-}
+    const rawManifest = readFileSync(manifestPath, 'utf8');
+    const rawContract = readFileSync(contractPath, 'utf8');
+    const rawHandout = readFileSync(handoutPath, 'utf8');
+    expect(rawManifest).toBe(rawContract);
 
-function pageTypeFromManifest(stepId: string, interactionKind: string) {
-  if (interactionKind === 'none') return stepId === 'step-17' ? 'summary' : 'display';
-  return interactionKind;
-}
+    const manifest = normalizeInteractiveRuntimeManifest(JSON.parse(rawManifest));
+    expect(manifest).not.toBeNull();
+    expect(manifest!.contractVersion).toBe(2);
+    expect(manifest!.steps).toHaveLength(17);
+    expect(manifest!.steps[0]?.stageLayout).toBe('hero-media-bridge');
+    expect(manifest!.steps[0]?.mediaBridge?.introVideoFilename).toBe('5-5-intro-video.mp4');
+    expect(manifest!.steps[2]?.bopppsStage).toBe('P1');
 
-describe('unit 5-5 interactive course', () => {
-  it('defines the 17-step lesson flow from the runtime manifest', async () => {
-    const manifest = readManifest();
-    const courseModule = await import('@/lib/unit-5-5-course');
+    const mountedDiagramRefs = new Set<string>();
+    for (const [idx, step] of manifest!.steps.entries()) {
+      expect(isRegisteredClassroomStageLayout(step.stageLayout), step.id).toBe(true);
+      expect(step.beats?.length ?? 0, step.id).toBeGreaterThanOrEqual(2);
+      expect(step.speakerNotes?.talkingPoints.length ?? 0, step.id).toBeGreaterThan(0);
 
-    expect(courseModule.UNIT_5_5_LESSON_STEPS).toHaveLength(17);
-    expect(courseModule.UNIT_5_5_ROUTE_SEGMENT).toBe(routeSegment);
-    expect(courseModule.UNIT_5_5_LESSON_STEPS.map((step: { id: string }) => step.id)).toEqual(manifest.stepOrder);
-    expect(courseModule.UNIT_5_5_LESSON_STEPS.map((step: { title: string }) => step.title)).toEqual(
-      manifest.steps.map((step) => step.title),
-    );
-    expect(courseModule.UNIT_5_5_LESSON_STEPS.map((step: { id: string; pageType: string }) => step.pageType)).toEqual(
-      manifest.steps.map((step) => pageTypeFromManifest(step.id, step.interactionSpec.interactionKind)),
-    );
-  });
+      const courseStep = UNIT_5_5_LESSON_STEPS[idx];
+      expect(courseStep?.id, step.id).toBe(step.id);
+      if (step.interactionSpec.interactionKind === 'none') {
+        expect(['display', 'summary']).toContain(courseStep?.pageType);
+      } else {
+        expect(courseStep?.pageType, step.id).toBe(step.interactionSpec.interactionKind);
+      }
+      expect(step.aiContextSpec.pageGoal, step.id).toBe(UNIT_5_5_AI_PAGE_GOALS[step.id]);
 
-  it('keeps page contracts aligned with the runtime manifest', async () => {
-    const manifest = readManifest();
-    const courseModule = await import('@/lib/unit-5-5-course');
+      if (step.stageLayout === 'split-visual-explain') {
+        expect(step.layout.regions.map((r) => r.id)).toEqual(['split-visual', 'split-explain']);
+      }
 
-    for (const manifestStep of manifest.steps) {
-      const localContract = courseModule.getUNIT_5_5PageContractFromManifest(manifest, manifestStep.id);
-
-      expect(localContract?.layout).toEqual(manifestStep.layout);
-      expect(localContract?.interactionKind).toBe(manifestStep.interactionSpec.interactionKind);
-      expect(localContract?.teacherControls).toEqual(manifestStep.teacherControls);
-      expect(localContract?.teacherInsightWidgets).toEqual(manifestStep.teacherInsightSpec.widgets);
-      expect(localContract?.previewDemoPath).toBe(manifestStep.previewContract.demoPath);
-      expect(localContract?.aiPageGoal).toBe(manifestStep.aiContextSpec.pageGoal);
+      for (const mod of step.modules) {
+        const ref = mod.payload?.diagramRef;
+        if (typeof ref === 'string') {
+          expect(getLiveDiagramSpec(ref), `${step.id} missing diagramRef ${ref}`).not.toBeNull();
+          mountedDiagramRefs.add(ref);
+        }
+      }
     }
-  });
 
-  it('exposes route files and keeps step-panels as a thin manifest runtime adapter', () => {
-    const stepPanelsSource = readFileSync(join(featureBase, 'step-panels.tsx'), 'utf8');
-    const studentPageSource = readFileSync(join(featureBase, 'student-page.tsx'), 'utf8');
-    const teacherPageSource = readFileSync(join(featureBase, 'teacher-page.tsx'), 'utf8');
-    const courseSource = readFileSync(join(repoRoot, 'src/lib/unit-5-5-course.ts'), 'utf8');
+    const allHandoutRefs = [
+      '5-5-policy-roadmap',
+      '5-5-explicit-vs-policy',
+      '5-5-rl-toy-demo',
+      '5-5-rl-entry-risk-matrix',
+      '5-5-rl-heading-control-training',
+      '5-5-rl-heading-control-edge-scenarios',
+      '5-5-rl-heading-control-evaluation',
+      '5-5-interactive-overview',
+    ] as const;
 
-    expect(courseSource).not.toContain('course-content/runtime/lessons/5-5/interactive-manifest.json');
-    expect(studentPageSource).toContain('lessonRuntime.interactiveManifest');
-    expect(stepPanelsSource).toContain('renderInteractiveManifestStep');
-    expect(stepPanelsSource).toContain('createManifestContentModuleRegistry');
-    expect(stepPanelsSource).toContain('computeUnit55RlTraining');
-    expect(stepPanelsSource).toContain('data-testid="unit-5-5-toy-rl-training-panel"');
-    expect(stepPanelsSource).toContain('data-testid="unit-5-5-heading-rl-training-panel"');
-    expect(stepPanelsSource).toContain('5-5 runtime manifest is required for page rendering.');
-    expect(stepPanelsSource).not.toContain('switch (step.id)');
-    expect(stepPanelsSource).not.toContain('/course-content/authoring/lessons/5-5/');
-    expect(teacherPageSource).toContain('currentItemId: nextStep.id');
-    expect(teacherPageSource).toContain('currentStage: UNIT_5_5_STAGE_MAP[nextStep.stage]');
-  });
+    for (const ref of allHandoutRefs) {
+      expect(getLiveDiagramSpec(ref), ref).not.toBeNull();
+      expect(rawHandout).toContain(`ref="${ref}"`);
+      expect(mountedDiagramRefs.has(ref), `${ref} must be mounted in manifest`).toBe(true);
+    }
 
-  it('keeps step-08 and step-15 as Rust/WASM training panels without ordinary text-card fallback', async () => {
-    const manifest = readManifest();
-    const step08 = manifest.steps.find((step) => step.id === 'step-08');
-    const step15 = manifest.steps.find((step) => step.id === 'step-15');
-    const runtimeSource = readFileSync(join(featureBase, 'rl-training.ts'), 'utf8');
-    const stepPanelsSource = readFileSync(join(featureBase, 'step-panels.tsx'), 'utf8');
+    const blk = getLiveDiagramSpec('5-5-explicit-vs-policy');
+    expect(blk?.kind).toBe('block-diagram');
+    if (blk?.kind === 'block-diagram') {
+      const blockIds = new Set(blk.blocks.map((b) => b.id));
+      const edgeIds = new Set(blk.edges.map((e) => e.id));
+      const juncIds = new Set(blk.junctions.map((j) => j.id));
+      for (const j of blk.junctions) {
+        for (const s of j.signs ?? []) expect(['+', '-']).toContain(s.sign);
+      }
+      expect(blk.reductionSteps?.length ?? 0).toBeGreaterThanOrEqual(2);
+      for (const rs of blk.reductionSteps ?? []) {
+        for (const id of rs.hiddenBlockIds ?? []) expect(blockIds.has(id)).toBe(true);
+        for (const id of rs.hiddenEdgeIds ?? []) expect(edgeIds.has(id)).toBe(true);
+        for (const id of rs.hiddenJunctionIds ?? []) expect(juncIds.has(id)).toBe(true);
+      }
+    }
 
-    expect(step08?.interactionSpec.interactionKind).toBe('rust_toy_training_panel');
-    expect(step15?.interactionSpec.interactionKind).toBe('rust_heading_rl_training_panel');
-    expect(step08?.interactionSpec.activityCards).toEqual([]);
-    expect(step15?.interactionSpec.activityCards).toEqual([]);
-    expect(step08?.modules.find((module) => module.id === 'toy-training-panel')?.payload.panel_id).toBe('rust_toy_rl_training_panel');
-    expect(step15?.modules.find((module) => module.id === 'heading-rl-training-panel')?.payload.panel_id).toBe('rust_heading_rl_training_panel');
-    expect(step15?.modules.find((module) => module.id === 'heading-summary')).toMatchObject({
-      region: 'summary',
-      kind: 'content.cardSet',
-      payload: { legacyKind: 'summary-card' },
-    });
-    expect(runtimeSource).toContain('computeRlTrainingBrowser');
-    expect(stepPanelsSource).toContain('rl_result:${activeTab}');
-    expect(stepPanelsSource).toContain('collectTrainingResults');
-    expect(stepPanelsSource).toContain('pendingResults');
-    expect(stepPanelsSource).toContain('训练中，第 ${episodeCount} 轮');
-    expect(stepPanelsSource).toContain('RMS 合并排名');
-    expect(stepPanelsSource).toContain('safetyFallbackCount');
+    const edgePlot = getLiveDiagramSpec('5-5-rl-heading-control-edge-scenarios');
+    expect(edgePlot?.kind).toBe('live-plot');
+    const seenKeys = new Map<string, string>();
+    if (edgePlot?.kind === 'live-plot') {
+      for (const panel of edgePlot.panels ?? []) {
+        for (const curve of panel.curves) {
+          const serialized = JSON.stringify(curve.request);
+          if (seenKeys.has(curve.requestKey)) {
+            expect(seenKeys.get(curve.requestKey), curve.requestKey).toBe(serialized);
+          } else {
+            seenKeys.set(curve.requestKey, serialized);
+          }
+          const analysis = await computeAnalysisServer(curve.request);
+          if (panel.kind === 'bode-mag') {
+            const mags = (analysis.result.magnitude?.points ?? []).map((p) => p.y);
+            expect(mags.length).toBeGreaterThan(40);
+            expect(Math.max(...mags), `${curve.id}`).toBeLessThanOrEqual(panel.yRange[1] + 1e-6);
+            expect(Math.min(...mags), `${curve.id}`).toBeGreaterThanOrEqual(panel.yRange[0] - 1e-6);
+          } else if (panel.kind === 'bode-phase') {
+            const phs = (analysis.result.phase?.points ?? []).map((p) => p.y);
+            expect(phs.length).toBeGreaterThan(40);
+            expect(Math.max(...phs), `${curve.id}`).toBeLessThanOrEqual(panel.yRange[1] + 1e-6);
+            expect(Math.min(...phs), `${curve.id}`).toBeGreaterThanOrEqual(panel.yRange[0] - 1e-6);
+          }
+        }
+      }
+    }
+    expect(seenKeys.size).toBe(2);
 
-    const { UNIT_5_5StepContentPanel } = await import('@/features/interactive/unit-5-5-policy-learning-entry-risk/step-panels');
-    const step08Html = renderToStaticMarkup(
-      createElement(UNIT_5_5StepContentPanel, {
-        step: UNIT_5_5_LESSON_STEPS[7],
-        manifest,
-        revealProgress: 0,
-        allowInlineReveal: true,
-        mode: 'student',
-      }),
-    );
-    const step15Html = renderToStaticMarkup(
-      createElement(UNIT_5_5StepContentPanel, {
-        step: UNIT_5_5_LESSON_STEPS[14],
-        manifest,
-        revealProgress: 0,
-        allowInlineReveal: true,
-        mode: 'student',
-      }),
-    );
-    expect(step08Html).toContain('data-testid="unit-5-5-toy-rl-training-panel"');
-    expect(step15Html).toContain('data-testid="unit-5-5-heading-rl-training-panel"');
-    expect(`${step08Html}\n${step15Html}`).not.toContain('互动页模块渲染缺失');
-  });
+    const parsedHandout = parseInteractiveHandoutMarkdown({ lessonId: '5-5', markdown: rawHandout });
+    const parsedAnchorIds = new Set(parsedHandout.sections.map((s) => s.anchorId));
+    const overview = getLiveDiagramSpec('5-5-interactive-overview');
+    expect(overview?.kind).toBe('interactive-overview');
+    if (overview?.kind === 'interactive-overview') {
+      expect(overview.cards).toHaveLength(4);
+      for (const card of overview.cards) {
+        expect(parsedAnchorIds.has(card.anchorId!), `Missing anchorId ${card.anchorId}`).toBe(true);
+      }
+    }
 
-  it('keeps unit 5-5 fixes aligned with the reviewed runtime manifest and panel source', () => {
-    const manifest = readManifest();
-    const step10 = manifest.steps.find((step) => step.id === 'step-10');
-    const step13 = manifest.steps.find((step) => step.id === 'step-13');
-    const stepPanelsSource = readFileSync(join(featureBase, 'step-panels.tsx'), 'utf8');
-    const runtimeSource = readFileSync(join(featureBase, 'rl-training.ts'), 'utf8');
+    const allCards = manifest!.steps.flatMap((s) => s.interactionSpec.activityCards ?? []);
+    for (const [id, ans] of [
+      ['pre-coverage', 'B'],
+      ['route-choice', 'B'],
+      ['pressure-match', 'A'],
+      ['entry-evidence', 'A'],
+      ['risk-match', 'A'],
+      ['post-limited-entry', 'A'],
+    ] as const) {
+      expect(allCards.find((c) => c.id === id)?.referenceAnswer, id).toBe(ans);
+    }
 
-    expect(step10?.modules.find((module) => module.id === 'risk-matrix-figure')).toBeUndefined();
-    expect(step10?.modules.find((module) => module.id === 'risk-matrix-table')).toMatchObject({
-      kind: 'content.table',
-      payload: { legacyKind: 'native-table' },
-      mustBeVisible: true,
-    });
-    const step10ActivityCards = step10?.interactionSpec.activityCards;
-    expect(step10ActivityCards).toBeDefined();
-    if (!step10ActivityCards) throw new Error('Expected step-10 activity cards');
-    const firstStep10Card = step10ActivityCards[0];
-    expect(firstStep10Card).toBeDefined();
-    if (!firstStep10Card) throw new Error('Expected step-10 first activity card');
-    expect(firstStep10Card.matchItems).toBeDefined();
-    if (!firstStep10Card.matchItems) throw new Error('Expected step-10 match items');
-    expect(firstStep10Card.matchOptions).toHaveLength(firstStep10Card.matchItems.length);
-    expect(step10?.acceptanceChecks.join('')).toContain('原生表格');
+    expect(rawHandout).not.toMatch(/!\[[^\]]*\]\([^)]+\)/);
+    for (const forbidden of ['模块', 'Rust', 'WASM', 'RK4']) {
+      expect(rawHandout).not.toContain(forbidden);
+    }
+    for (const forbidden of [
+      '模块',
+      'Rust',
+      'WASM',
+      'RK4',
+      '核心视角',
+      '工程落地',
+      '左上角',
+      'First',
+      'Second',
+      '"plotState"',
+      '.png',
+      '.svg',
+      '…',
+    ]) {
+      expect(rawManifest).not.toContain(forbidden);
+    }
 
-    const revealItems = step13?.contentBlocks.reveal_layers as { items?: Array<Record<string, unknown>> } | undefined;
-    expect(revealItems?.items?.[3]).toMatchObject({
-      title: 'Q-learning 更新式',
-    });
-    expect(String(revealItems?.items?.[3]?.formula)).toContain('Q(s_k,a_k)');
-    expect(String(revealItems?.items?.[3]?.formula)).toContain('leftarrow');
-
-    expect(runtimeSource).toContain('episodeChunk');
-    expect(runtimeSource).toContain('trainingState');
-    expect(runtimeSource).toContain('rewardChunk');
-    expect(stepPanelsSource).toContain('evaluate: false');
-    expect(stepPanelsSource).toContain('episodeChunk: 0');
-    expect(runtimeSource).toContain('disturbance');
-    expect(stepPanelsSource).toContain('useEffect');
-    expect(stepPanelsSource).toContain('setTimeout');
-    expect(stepPanelsSource).toContain('renderOverlays');
-    expect(stepPanelsSource).toContain('grid gap-4 xl:grid-cols-2');
-    expect(stepPanelsSource).not.toContain('训练轮数档位');
-  });
-
-  it('renders all three submitted heading training tags in the teacher RMS ranking', () => {
-    const manifest = readManifest();
-    const makeResult = (trainingType: string, rms: number) => JSON.stringify({
-      panelKind: 'rust_heading_rl_training_panel',
-      trainingType,
-      seed: 5515,
-      selectedParameters: { parameter: trainingType },
-      trainingEpisodes: 140,
-      rewardCurve: [],
-      comparisonTrace: [],
-      metrics: {
-        rmsHeadingError: rms,
-        maxOvershoot: 2,
-        settlingTime: 80,
-        averageRudder: 6,
-        averageRudderRate: 0.4,
-        finalError: rms,
-        cumulativeReward: -18,
-      },
-      safetyFallbackCount: trainingType === 'safe_shell_rl' ? 3 : 0,
-    });
-
-    const html = renderToStaticMarkup(
-      createElement(UNIT_5_5TeacherActivitySummary, {
-        step: UNIT_5_5_LESSON_STEPS[14],
-        manifest,
-        responses: [{
-          studentName: '学生甲',
-          response: {
-            stepId: 'step-15',
-            submittedAt: 1,
-            answers: {
-              'rl_result:direct_rl': makeResult('direct_rl', 4.05),
-              'rl_result:safe_shell_rl': makeResult('safe_shell_rl', 3.72),
-              'rl_result:rl_pid_schedule': makeResult('rl_pid_schedule', 3.35),
-            },
-          },
-        }],
-        released: true,
-        browseEnabled: true,
-        answerVisible: false,
-        revealProgress: 0,
-        onToggleRelease: () => undefined,
-        onToggleBrowse: () => undefined,
-        onToggleAnswerVisible: () => undefined,
-        onAdvanceReveal: () => undefined,
-        onResetReveal: () => undefined,
-      }),
-    );
-
-    expect(html).toContain('RMS 合并排名');
-    expect(html).toContain('RL直接');
-    expect(html).toContain('RL安全外壳');
-    expect(html).toContain('RL调度PID');
-    expect(html.indexOf('RL调度PID')).toBeLessThan(html.indexOf('RL安全外壳'));
-    expect(html.indexOf('RL安全外壳')).toBeLessThan(html.indexOf('RL直接'));
-  });
-
-  it('keeps post-test and summary separated and exposes summary role statistics', async () => {
-    const courseModule = await import('@/lib/unit-5-5-course');
-    const featureSource = readFileSync(join(featureBase, 'step-panels.tsx'), 'utf8');
-
-    expect(courseModule.UNIT_5_5_LESSON_STEPS[15]).toMatchObject({
-      id: 'step-16',
-      pageType: 'quiz_group',
-    });
-    expect(courseModule.UNIT_5_5_LESSON_STEPS[16]).toMatchObject({
-      id: 'step-17',
-      pageType: 'summary',
-    });
-    expect(featureSource).toContain('个人课堂表现');
-    expect(featureSource).toContain('班级课堂表现');
-    expect(featureSource).toContain('训练结果提交');
-    expect(featureSource).toContain('训练覆盖');
-  });
+    const studentProjection = stripTeacherOnlyManifestFields(manifest!);
+    expect(studentProjection.steps.every((s) => s.speakerNotes === undefined)).toBe(true);
+    const studentJson = JSON.stringify(studentProjection);
+    expect(studentJson).not.toContain('referenceAnswer');
+    expect(studentJson).not.toContain('reference_answer');
+    expect(studentJson).not.toContain('"explanation"');
+    for (const forbidden of ['模块', 'Rust', 'WASM', 'RK4', '核心视角', '工程落地', '左上角', 'First', 'Second', '.png', '.svg']) {
+      expect(studentJson).not.toContain(forbidden);
+    }
+  }, 30000);
 });

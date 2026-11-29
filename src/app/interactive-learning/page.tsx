@@ -20,6 +20,13 @@ const ENTRY_ROUTES = [
     accent: 'border-border bg-muted text-subtle',
   },
   {
+    title: '互动讲义',
+    description: '打开五卷 31 讲全互动电子教材，支持目录定位、关键词检索、微浮窗拓展与正文直驱 WASM 实验。',
+    href: '/interactive-learning/handouts',
+    badge: 'Interactive Book',
+    accent: 'border-primary/30 bg-primary/10 text-primary',
+  },
+  {
     title: '各章节互动组件',
     description: '按章节维度查看互动组件库，点击章节后展示对应组件并进入资源页面。',
     href: '/interactive-learning/chapter-components',

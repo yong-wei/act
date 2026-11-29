@@ -1,5 +1,5 @@
 {
-  "contract_version": "2.0",
+  "contract_version": 2,
   "lesson_id": "1-3",
   "course_title": "1-3：参数变化与极点迁移",
   "course_route_segment": "unit-1-3-parameter-pole-migration",
@@ -7,12 +7,19 @@
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo"
   },
+  "media_policy": {
+    "stage_diagrams": "native_svg_only",
+    "compute_backend": "rust_wasm_control_engine"
+  },
   "telemetry_strategy": "lightweight_high_value",
   "teacher_insight_strategy": "step_level_aggregation_only",
   "required_step_fields": [
     "layout",
+    "stage_layout",
     "modules",
-    "content_blocks",
+    "beats",
+    "speaker_notes",
+    "handout_drawer",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -21,108 +28,162 @@
     "preview_contract",
     "acceptance_checks"
   ],
-  "layout": {
-    "source": "steps[].layout"
-  },
-  "modules": {
-    "source": "steps[].modules"
-  },
-  "content_blocks": {
-    "source": "steps[].content_blocks"
-  },
-  "evidence_sequence": {
-    "source": "steps[].evidence_sequence"
-  },
-  "interaction_spec": {
-    "source": "steps[].interaction_spec"
-  },
-  "teacher_controls": {
-    "source": "steps[].teacher_controls"
-  },
-  "preview_contract": {
-    "source": "steps[].preview_contract"
-  },
   "steps": {
     "step-01": {
+      "id": "step-01",
       "title": "导入——自动舵增益旋钮与极点迁移现象",
+      "boppps_stage": "B",
+      "stage_layout": "hero-media-bridge",
       "layout": {
-        "template": "cover_top_dual_column",
+        "template": "hero-media-bridge",
         "regions": [
           {
-            "id": "lead",
-            "width": "half",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "half",
-            "order": 2
-          },
-          {
-            "id": "closing",
+            "id": "stage",
             "width": "full",
-            "order": 3
+            "order": 1
           }
         ]
       },
       "modules": [
         {
-          "id": "scenario",
-          "region": "lead",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "scenario",
-            "title": "拧一个旋钮，整条曲线就变了"
-          }
-        },
-        {
-          "id": "cover-comic",
-          "region": "media",
+          "id": "intro-diagram",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "增益旋钮推动系统响应连续演变图",
           "payload": {
-            "block_key": "cover-comic",
-            "title": "自动舵增益旋钮"
+            "diagramSpec": {
+              "kind": "quad-waveforms",
+              "cards": [
+                {
+                  "id": "k1",
+                  "title": "低增益 K = 1",
+                  "badge": "双负实极点",
+                  "tag": "缓慢单调",
+                  "tone": "stable",
+                  "focusBeats": [
+                    0,
+                    2
+                  ],
+                  "inputPath": "M 46 184 L 94 184 L 94 98 L 368 98",
+                  "respPath": "M 94 184 C 168 148, 256 112, 368 100"
+                },
+                {
+                  "id": "k4",
+                  "title": "临界增益 K = 4",
+                  "badge": "重实极点 −2",
+                  "tag": "最快无超调",
+                  "tone": "accent",
+                  "focusBeats": [
+                    0,
+                    2
+                  ],
+                  "inputPath": "M 46 184 L 94 184 L 94 98 L 368 98",
+                  "respPath": "M 94 184 C 136 122, 188 100, 368 98"
+                },
+                {
+                  "id": "k8",
+                  "title": "高增益 K = 8",
+                  "badge": "共轭复极点",
+                  "tag": "超调振荡",
+                  "tone": "amber",
+                  "focusBeats": [
+                    1,
+                    2
+                  ],
+                  "inputPath": "M 46 184 L 94 184 L 94 98 L 368 98",
+                  "respPath": "M 94 184 C 128 176, 162 72, 214 82 C 266 92, 306 105, 368 98"
+                },
+                {
+                  "id": "rl",
+                  "title": "幕后推手：根轨迹",
+                  "badge": "极点连续迁移",
+                  "tag": "因果本质",
+                  "tone": "violet",
+                  "focusBeats": [
+                    1,
+                    2
+                  ],
+                  "formula": "0, -4 → 会合 -2 → -2 ± jω",
+                  "caption": "K 通过推动闭环极点迁移改变波形"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "bridge-question",
-          "region": "closing",
+          "id": "intro-hook",
+          "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
+          "title": "核心追问",
           "payload": {
-            "block_key": "bridge-question",
-            "title": "本课追问"
+            "headline": "船体与反馈结构都没换，只拧大增益 $K$，为什么航向会从缓慢单调变成超调摆动？",
+            "subtext": "参数并不是直接去“揉捏”波形，而是通过改变**闭环极点位置**间接改写系统命运。",
+            "items": [
+              {
+                "id": "h1",
+                "title": "同一套硬件",
+                "text": "自动舵、电机调速和温控箱只调比例增益，都会出现完全相似的演变规律。"
+              },
+              {
+                "id": "h2",
+                "title": "隐藏机制",
+                "text": "增益 $K$ 进入了闭环特征方程，推动闭环极点在复平面上连续迁移。"
+              },
+              {
+                "id": "h3",
+                "title": "根轨迹雏形",
+                "text": "把所有 $K$ 值对应的极点连成轨迹，就得到控制领域最经典的导航图——根轨迹。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": [
+      "content_blocks": {},
+      "beats": [
         {
-          "id": "scenario",
-          "type": "plain_text",
-          "body": "船和反馈结构没有改变，只把增益 K 调大，航向修正便从缓慢单调过渡到快速、超调和摆动。电机、温控箱和机器人关节也会出现类似现象。"
+          "id": "b1",
+          "label": "观察旋钮现象",
+          "cue": "看左图：K 从 1 拧到 4 再拧到 8，同一条船的航向曲线发生了质变。"
         },
         {
-          "id": "cover-comic",
-          "type": "media",
-          "asset": "1-3-cover-comic.png",
-          "caption": "同一个旋钮同时牵动复平面、时域曲线与根轨迹。"
+          "id": "b2",
+          "label": "揭示极点推手",
+          "cue": "真正的变化发生在复平面：参数变化推动闭环极点一路迁移！"
         },
         {
-          "id": "bridge-question",
-          "type": "plain_text",
-          "body": "参数并非直接改变曲线，而是在推动闭环极点。极点怎样移动，响应又怎样随之改变？"
+          "id": "b3",
+          "label": "引出根轨迹",
+          "cue": "今天我们全程追踪这条极点迁移路径，看见根轨迹的诞生。"
         }
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "从熟悉的船舶自动舵比例增益旋钮切入，指出“只改一个数，波形从慢收变快再变震荡”。",
+          "抛出核心因果链：参数 K → 闭环特征方程 → 闭环极点位置 → 时域响应曲线。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "通过自动舵调大比例增益 K 引起响应形态质变的现象，引出参数推动闭环极点迁移的核心主线。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s1",
+            "title": "为什么只改一个增益 K 就能改变响应脾气？",
+            "body": "在闭环反馈系统中，比例增益 K 出现在闭环传递函数的分母（特征方程）中，从而连续改变闭环极点的实部与虚部。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读情境并形成问题意识。"
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -139,13 +200,13 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "从自动舵调参现象引出参数推动极点迁移。",
+        "page_goal": "以自动舵增益调节现象引出参数驱动闭环极点迁移的问题。",
         "allowed_scope": [
-          "自动舵增益",
-          "极点迁移现象"
+          "增益调节现象",
+          "参数与闭环极点关系引出"
         ],
         "forbidden_scope": [
-          "根轨迹完整法则"
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
       "preview_contract": {
@@ -153,27 +214,33 @@
         "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "导入漫画与问题句常显",
-        "不要求学生提交"
+        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
+        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "scenario",
-        "cover-comic",
-        "bridge-question"
+        "intro-diagram",
+        "intro-hook"
       ],
       "student_access": {
         "default_visibility": "visible",
         "release_required": false,
         "browse_required": false
+      },
+      "media_bridge": {
+        "intro_video_filename": "1-3-intro-video.mp4",
+        "caption": "只拧大一个增益旋钮 K，为什么航向响应会连续变脸？"
       }
     },
     "step-02": {
-      "title": "课程目标",
+      "id": "step-02",
+      "title": "学习目标：增益与极点迁移全貌",
+      "boppps_stage": "O",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "goal_focus_slide",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "goals",
+            "id": "stage",
             "width": "full",
             "order": 1
           }
@@ -181,38 +248,165 @@
       },
       "modules": [
         {
-          "id": "lesson-goals",
-          "region": "goals",
+          "id": "obj-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "1-3 课程演进路线",
+          "payload": {
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "第 1 步",
+                  "name": "开环 vs 闭环",
+                  "sub": "增益两种命运",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "第 2 步",
+                  "name": "特征根公式",
+                  "sub": "s(K) 解析式",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "第 3 步",
+                  "name": "三段演变",
+                  "sub": "K<4 / =4 / >4",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "title": "第 4 步",
+                  "name": "根轨迹雏形",
+                  "sub": "整条极点路径",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "title": "第 5 步",
+                  "name": "自动舵权衡",
+                  "sub": "工程调参决策",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "区分开闭环",
+                  "desc": "开环缩放 · 闭环移极点",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "追踪迁移链",
+                  "desc": "相向 → 会合 → 垂直分离",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "label": "工程会取舍",
+                  "desc": "不是 K 越大越快越好",
+                  "group": 2,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "掌握根轨迹直觉：一张复平面图预见所有增益 K 下的动态走势",
+              "beforeLabel": "盲目试凑 K 值",
+              "afterLabel": "沿根轨迹精准调参"
+            }
+          }
+        },
+        {
+          "id": "obj-cards",
+          "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "四项核心能力目标",
           "payload": {
-            "block_key": "lesson-goals",
-            "title": "完成本课后你应能做到"
+            "summary": "打通从单个极点读图（1-2）到参数连续迁移（根轨迹雏形）的跃迁。",
+            "items": [
+              {
+                "id": "o1",
+                "title": "辨析开环与闭环增益",
+                "tag": "辨析",
+                "text": "说清为何开环调 $K$ 极点不动，而闭环调 $K$ 会改写极点。"
+              },
+              {
+                "id": "o2",
+                "title": "推导极点关于 K 的表达式",
+                "tag": "解析",
+                "text": "从 $s^2+4s+K=0$ 清晰划分 $0<K<4$、$K=4$ 与 $K>4$ 三段区间。"
+              },
+              {
+                "id": "o3",
+                "title": "联读极点迁移与阶跃曲线",
+                "tag": "实验",
+                "text": "亲手拖动增益观察实极点相向会合、垂直分离与波形超调同步演化。"
+              },
+              {
+                "id": "o4",
+                "title": "建立根轨迹几何雏形",
+                "tag": "升维",
+                "text": "把所有可能增益下的闭环极点连成完整路径，指导自动舵调参权衡。"
+              }
+            ]
           }
         }
       ],
-      "content_blocks": [
+      "content_blocks": {},
+      "beats": [
         {
-          "id": "lesson-goals",
-          "type": "bullet_list",
-          "title": "五项目标",
-          "items": [
-            "区分开环增益与闭环增益对系统极点的不同作用。",
-            "从闭环特征方程写出极点关于 K 的表达式。",
-            "解释 0<K<4、K=4、K>4 三个区段的极点形态。",
-            "联读极点位置、阶跃响应和动态性能指标。",
-            "把根轨迹理解为闭环极点随参数连续变化形成的路径。"
-          ]
+          "id": "b1",
+          "label": "分辨两种增益",
+          "cue": "首先对比开环与闭环中增益 K 的截然不同命运。"
+        },
+        {
+          "id": "b2",
+          "label": "解析三段迁移",
+          "cue": "推导出极点随 K 的连续函数，抓住 K=4 会合转折点。"
+        },
+        {
+          "id": "b3",
+          "label": "实操联动验证",
+          "cue": "用交互式根轨迹与阶跃联动实验，亲眼见证极点滑行。"
+        },
+        {
+          "id": "b4",
+          "label": "根轨迹调参",
+          "cue": "最终建立根轨迹概念，避免“K 越大越好”的工程误区。"
         }
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "明确本课连接 1-2 的静态极点地图与卷三的系统根轨迹理论。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "本课建立开闭环增益区别、三区间极点迁移解析、实时仿真验证与根轨迹雏形四项能力。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s2",
+            "title": "学习检查清单",
+            "bullets": [
+              "能准确说出为何只有闭环增益能推动系统极点。",
+              "能口算 $s^2 + 2as + K = 0$ 的会合点 $s=-a$ 与临界增益 $K=a^2$。"
+            ]
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "阅读课程目标。"
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -229,12 +423,13 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "明确参数、极点、响应和根轨迹之间的学习链。",
+        "page_goal": "阐明本课关于参数变化与极点迁移的五步逻辑与能力目标。",
         "allowed_scope": [
-          "本课学习目标"
+          "课程目标",
+          "前后课程衔接"
         ],
         "forbidden_scope": [
-          "提前给出后测答案"
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
       "preview_contract": {
@@ -242,24 +437,30 @@
         "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "五项目标完整可见"
+        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "lesson-goals"
+        "obj-roadmap",
+        "obj-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
         "release_required": false,
         "browse_required": false
-      }
+      },
+      "subtitle": "看清“参数 $K$ → 极点路径 → 时域响应”的因果链"
     },
     "step-03": {
-      "title": "前测——进入根轨迹前的准备",
+      "id": "step-03",
+      "title": "前测——进入极点迁移前的三项基础核对",
+      "boppps_stage": "P1",
+      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "quiz_battery",
+        "template": "live-poll-arena",
         "regions": [
           {
-            "id": "quiz",
+            "id": "stage",
             "width": "full",
             "order": 1
           }
@@ -267,63 +468,102 @@
       },
       "modules": [
         {
-          "id": "pre-test",
-          "region": "quiz",
+          "id": "pre-desc",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "热身核对",
+          "payload": {
+            "text": "快速核对复平面区域、二次方程重根条件及单位负反馈特征方程来源。"
+          }
+        },
+        {
+          "id": "pre-panel",
+          "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "payload": {
-            "interaction_kind": "quiz_group",
-            "response_kind": "choice.single",
-            "title": "前测题组"
-          }
+          "title": "前测题组",
+          "payload": {}
         }
       ],
-      "content_blocks": [],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "快速提交热身",
+          "cue": "核对复平面区域、判别式与闭环特征方程，30 秒内完成提交。"
+        },
+        {
+          "id": "b2",
+          "label": "复核关键前置",
+          "cue": "核心结论：判别式由正变零再变负，正是极点从双实根汇合分离成共轭复根的数学引擎！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用判别式 Δ=0 的重根概念为后续“会合点”铺垫。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "核对左半平面稳定性、判别式 Δ=0 重根条件与单位负反馈特征方程 1+G(s)=0。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s3",
+            "title": "数学准备",
+            "bullets": [
+              "特征方程 $1+G(s)=0$ 的根即闭环极点。",
+              "$\\Delta>0$ 双不等实根；$\\Delta=0$ 重实根；$\\Delta<0$ 共轭复根。"
+            ]
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "quiz_group",
-        "student_task": "独立完成三道准备度检查题。",
+        "student_task": "完成 3 道热身选择题，确认复平面象限、二次方程判别式与闭环特征方程基础。",
         "activity_cards": [
           {
             "id": "pre-pole",
-            "prompt": "极点 -1±2j 位于复平面的哪个区域？",
+            "prompt": "极点 $s = -1 \\pm 2j$ 位于复平面的哪个区域？",
             "response_kind": "choice.single",
             "options": [
               {
-                "key": "A",
-                "text": "左半平面"
+                "value": "A",
+                "label": "左半平面（稳定收敛区）"
               },
               {
-                "key": "B",
-                "text": "右半平面"
+                "value": "B",
+                "label": "右半平面（失稳发散区）"
               },
               {
-                "key": "C",
-                "text": "虚轴上"
+                "value": "C",
+                "label": "虚轴上（临界稳定边界）"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_card"
+            "submit_scope": "per_step"
           },
           {
             "id": "pre-roots",
-            "prompt": "二次方程的判别式等于 0 时，两个根是什么关系？",
+            "prompt": "一元二次方程的判别式 $\\Delta = 0$ 时，两个根是什么关系？",
             "response_kind": "choice.single",
             "options": [
               {
-                "key": "A",
-                "text": "两个不等实根"
+                "value": "A",
+                "label": "两个不等实根"
               },
               {
-                "key": "B",
-                "text": "一对共轭复根"
+                "value": "B",
+                "label": "一对共轭复根"
               },
               {
-                "key": "C",
-                "text": "两个相等实根"
+                "value": "C",
+                "label": "两个相等实根（重实根）"
               }
             ],
             "reference_answer": "C",
-            "submit_scope": "per_card"
+            "submit_scope": "per_step"
           },
           {
             "id": "pre-feedback",
@@ -331,59 +571,52 @@
             "response_kind": "choice.single",
             "options": [
               {
-                "key": "A",
-                "text": "1+G(s)=0"
+                "value": "A",
+                "label": "$1 + G(s) = 0$"
               },
               {
-                "key": "B",
-                "text": "G(s)=0"
+                "value": "B",
+                "label": "$G(s) = 0$"
               },
               {
-                "key": "C",
-                "text": "R(s)=0"
+                "value": "C",
+                "label": "$R(s) = 0$"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_card"
+            "submit_scope": "per_step"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "selectedOptions",
-          "resultStates",
-          "timeOnStep"
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
         ],
-        "result_policy": "submission_required",
-        "misconception_tags": [
-          "pole_region_gap",
-          "root_type_gap",
-          "feedback_equation_gap"
-        ]
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution",
-          "correct_rate_per_question"
+          "option_distribution"
         ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "检查极点读图、二次方程根类型和闭环结构基础。",
+        "page_goal": "检测学生复平面判读、二次判别式与闭环特征方程基础。",
         "allowed_scope": [
-          "1-2 极点基础",
-          "二次方程",
-          "单位负反馈"
+          "1-2 复平面回顾",
+          "二次方程判别式",
+          "单位负反馈特征方程"
         ],
         "forbidden_scope": [
-          "根轨迹定义",
-          "极点迁移结论"
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
       "preview_contract": {
@@ -391,286 +624,158 @@
         "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-03"
       },
       "acceptance_checks": [
-        "三题不提前考根轨迹新结论",
-        "每题独立提交",
-        "教师可查看选项统计并揭示答案"
+        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
-      "evidence_sequence": [],
+      "evidence_sequence": [
+        "pre-desc",
+        "pre-panel"
+      ],
       "student_access": {
-        "default_visibility": "hidden",
+        "default_visibility": "visible",
         "release_required": true,
         "browse_required": false
       }
     },
     "step-04": {
-      "title": "开环与闭环——同一个增益，两种命运",
+      "id": "step-04",
+      "title": "开环 vs 闭环：增益 $K$ 的两种命运",
+      "boppps_stage": "P2",
+      "stage_layout": "dual-compare-stage",
       "layout": {
-        "template": "diagram_derivation_activity",
+        "template": "dual-compare-stage",
         "regions": [
           {
-            "id": "diagram",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "derivation",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
           }
         ]
       },
       "modules": [
         {
-          "id": "gain-role-diagram",
-          "region": "diagram",
-          "kind": "visual.blockDiagram",
+          "id": "open-vs-closed-gain",
+          "region": "stage",
+          "kind": "content.compare",
           "must_be_visible": true,
-          "title": "开环通路与反馈闭合",
+          "title": "开环放大 vs 闭环迁移",
           "payload": {
-            "graphId": "unit-1-3-gain-role",
-            "layout": {
-              "mode": "relative",
-              "origin": {
-                "x": 0.05,
-                "y": 0.34
-              },
-              "spacing": {
-                "x": 0.18,
-                "y": 0.18
-              }
+            "left": {
+              "title": "开环调增益：$G(s) = \\frac{K}{s(s+4)}$",
+              "badge": "极点原地不动",
+              "summary": "增益 $K$ 只待在分子上，分母 $s(s+4)$ 纹丝不动！",
+              "points": [
+                "特征多项式仍是 $s(s+4)=0$，极点永远钉死在 $0$ 与 $-4$",
+                "调大 $K$ 只能把输出曲线沿纵轴同比拉伸，无法改变固有阻尼与收敛快慢",
+                "像放大镜：只改大小，不改脾气"
+              ],
+              "metric": "开环极点：p₁ = 0, p₂ = −4（与 K 无关）"
             },
-            "interactions": {
-              "mode": "highlight"
+            "right": {
+              "title": "闭环调增益：$\\Phi(s) = \\frac{K}{s^2 + 4s + K}$",
+              "badge": "极点连续迁移",
+              "summary": "负反馈把分子里的 $K$ 拉进了分母，改写了特征方程！",
+              "points": [
+                "闭环特征方程变为 $s^2 + 4s + K = 0$，常数项直接受 $K$ 操控",
+                "只要拧动 $K$，特征根（闭环极点）就会在 $s$ 平面上连续游走",
+                "像方向盘：既改速度，又改阻尼与稳定余量"
+              ],
+              "metric": "闭环极点：s₁,₂ = −2 ± √(4 − K)（随 K 移动）"
             },
-            "activeRevealState": "all",
-            "nodes": [
-              {
-                "id": "input",
-                "type": "input",
-                "display": "anchor",
-                "labelLatex": "R(s)",
-                "grid": {
-                  "column": 0,
-                  "row": 0
-                }
-              },
-              {
-                "id": "sum",
-                "type": "sum",
-                "label": "Σ",
-                "relativeTo": "input",
-                "placement": "right"
-              },
-              {
-                "id": "gain",
-                "type": "block",
-                "labelLatex": "K",
-                "relativeTo": "sum",
-                "placement": "right"
-              },
-              {
-                "id": "plant",
-                "type": "block",
-                "labelLatex": "G_0(s)",
-                "relativeTo": "gain",
-                "placement": "right"
-              },
-              {
-                "id": "output",
-                "type": "output",
-                "display": "anchor",
-                "labelLatex": "Y(s)",
-                "relativeTo": "plant",
-                "placement": "right"
-              },
-              {
-                "id": "feedback",
-                "type": "sensor",
-                "labelLatex": "H(s)=1",
-                "relativeTo": "gain",
-                "placement": "below"
-              }
-            ],
-            "edges": [
-              {
-                "id": "e-input",
-                "from": "input.E",
-                "to": "sum.W",
-                "route": "--",
-                "labelLatex": "R(s)"
-              },
-              {
-                "id": "e-gain",
-                "from": "sum.E",
-                "to": "gain.W",
-                "route": "--",
-                "labelLatex": "E(s)"
-              },
-              {
-                "id": "e-plant",
-                "from": "gain.E",
-                "to": "plant.W",
-                "route": "--",
-                "labelLatex": "K"
-              },
-              {
-                "id": "e-output",
-                "from": "plant.E",
-                "to": "output.W",
-                "route": "--",
-                "labelLatex": "Y(s)"
-              },
-              {
-                "id": "e-feedback-down",
-                "from": "output.S",
-                "to": "feedback.E",
-                "route": "|-",
-                "display": "unlabeled",
-                "label": ""
-              },
-              {
-                "id": "e-feedback-return",
-                "from": "feedback.W",
-                "to": "sum.S",
-                "route": "-|",
-                "labelLatex": "Y(s)",
-                "terminalSign": "−"
-              }
-            ],
-            "revealPlan": [
-              {
-                "id": "open-loop",
-                "label": "开环前向通路",
-                "targetIds": [
-                  "e-input",
-                  "e-gain",
-                  "e-plant",
-                  "e-output"
-                ]
-              },
-              {
-                "id": "closed-loop",
-                "label": "闭环反馈通路",
-                "targetIds": [
-                  "e-feedback-down",
-                  "feedback",
-                  "e-feedback-return"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "closed-loop-derivation",
-          "region": "derivation",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "closed-loop-derivation",
-            "title": "K 怎样进入闭环特征方程"
-          }
-        },
-        {
-          "id": "gain-role-check",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "interaction_kind": "single_choice",
-            "response_kind": "choice.single",
-            "title": "增益角色判断"
+            "verdict": "核心分水岭：**负反馈让 $K$ 钻进了特征方程分母**，从此调参数就是搬动闭环极点！"
           }
         }
       ],
-      "content_blocks": [
+      "content_blocks": {},
+      "beats": [
         {
-          "id": "closed-loop-derivation",
-          "type": "reveal_chain",
-          "title": "闭环推导",
-          "layers": [
-            {
-              "layer": 1,
-              "label": "开环",
-              "content": "$Y(s)=KG_0(s)R(s)$，K 只缩放输出，不改变 $G_0(s)$ 的极点。"
-            },
-            {
-              "layer": 2,
-              "label": "闭环",
-              "content": "$\\Phi(s)=\\frac{KG_0(s)}{1+KG_0(s)}$。"
-            },
-            {
-              "layer": 3,
-              "label": "特征方程",
-              "content": "$1+KG_0(s)=0$，K 进入分母并推动闭环极点迁移。"
-            }
-          ]
+          "id": "b1",
+          "label": "开环只做拉伸",
+          "cue": "看左侧开环系统：K 留在分子里，分母极点 0 和 -4 纹丝不动。"
+        },
+        {
+          "id": "b2",
+          "label": "闭环改写分母",
+          "cue": "看右侧闭环系统：负反馈一合上，K 立刻钻进分母变成 s² + 4s + K = 0！"
+        },
+        {
+          "id": "b3",
+          "label": "本质分水岭",
+          "cue": "这就是为什么闭环调参既神奇又危险——你每拧一下 K，都在直接搬动极点。"
         }
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "强调“K 进分母”是整门控制课最核心的机制转折点。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "剖析开环增益（仅缩放幅值、极点不变）与闭环增益（进入特征方程、推动极点迁移）的根本差别。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s4",
+            "title": "为什么闭环分母会出现 K？",
+            "body": "单位负反馈闭环传函 $\\Phi(s)=\\frac{KG_0(s)}{1+KG_0(s)}$，把分子 $K$ 引入分母 $D_0(s)+KN_0(s)=0$。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "single_choice",
-        "student_task": "判断为什么闭环增益会改变极点。",
+        "student_task": "对比开环增益与闭环增益对特征方程的影响，并完成伴随栏随堂快检。",
         "activity_cards": [
           {
             "id": "gain-role",
-            "prompt": "闭环中增益 K 为什么会改变系统极点？",
+            "prompt": "为什么在闭环系统中调节比例增益 $K$ 会改变系统动态响应形态（甚至从单调变成振荡）？",
             "response_kind": "choice.single",
             "options": [
               {
-                "key": "A",
-                "text": "K 进入闭环特征方程"
+                "value": "A",
+                "label": "因为 $K$ 进入了闭环特征方程 $1+KG_0(s)=0$，直接推动闭环极点移动"
               },
               {
-                "key": "B",
-                "text": "K 只改变输入幅值"
+                "value": "B",
+                "label": "因为 $K$ 仅仅把输出曲线沿纵轴等比例放大"
               },
               {
-                "key": "C",
-                "text": "K 改变了时间变量"
+                "value": "C",
+                "label": "因为 $K$ 改变了时间单位的刻度"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_card"
+            "submit_scope": "per_step"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "selectedOption",
-          "resultState",
-          "revealProgress",
-          "timeOnStep"
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
         ],
-        "result_policy": "submission_required",
-        "misconception_tags": [
-          "gain_only_scales_output"
-        ]
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution",
-          "reveal_progress"
+          "option_distribution"
         ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用结构图与代数推导区分开环和闭环增益角色。",
+        "page_goal": "对比开环与闭环中比例增益 K 对极点位置的不同作用。",
         "allowed_scope": [
-          "开环比例缩放",
-          "闭环特征方程"
+          "开环增益缩放作用",
+          "闭环特征方程含 K 的机理"
         ],
         "forbidden_scope": [
-          "完整根轨迹法则"
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
       "preview_contract": {
@@ -678,173 +783,221 @@
         "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "原生方框图可高亮前向与反馈通路",
-        "三层推导完整",
-        "K 进入特征方程的证据可追踪"
+        "step-04 采用已注册 16:9 版式 dual-compare-stage 且无滚动溢出",
+        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "gain-role-diagram",
-        "closed-loop-derivation",
-        "gain-role-check"
+        "open-vs-closed-gain"
       ],
       "student_access": {
-        "default_visibility": "hidden",
+        "default_visibility": "visible",
         "release_required": true,
         "browse_required": false
       },
-      "visual_state_contract": {
-        "theme_modes": [
-          "light",
-          "dark",
-          "projection"
-        ],
-        "responsive_modes": [
-          "desktop",
-          "tablet",
-          "mobile"
-        ],
-        "requirements": [
-          "节点、求和点与反馈边使用平台语义色",
-          "移动端保持结构图而非退化为图片"
-        ],
-        "unavailable_state": {
-          "student_copy": "方框图暂时无法加载，请根据闭环推导判断 K 的作用位置。",
-          "teacher_copy": "方框图未完整加载，请先使用代数推导讲解。",
-          "evidence_policy": "fallback viewing is diagnostic only"
-        }
-      }
+      "subtitle": "同一比例增益在开环与闭环中为何引发截然不同的后果？"
     },
     "step-05": {
-      "title": "极点移动有连续性，响应变化也有连续性",
+      "id": "step-05",
+      "title": "连续演变引擎：三段 $K$ 区间极点",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
       "layout": {
-        "template": "derivation_table",
+        "template": "formula-assembly-theater",
         "regions": [
           {
-            "id": "derivation",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "table",
-            "width": "full",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "pole-expression",
-          "region": "derivation",
-          "kind": "content.reveal",
+          "id": "three-regimes-theater",
+          "region": "stage",
+          "kind": "content.formula",
           "must_be_visible": true,
+          "title": "解析追踪闭环极点 $s_{1,2}(K)$ 的连续迁移三阶段",
           "payload": {
-            "block_key": "pole-expression",
-            "title": "从特征方程到三个区段"
-          }
-        },
-        {
-          "id": "pole-regions",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "pole-regions",
-            "title": "K 值与极点形态"
-          }
-        }
-      ],
-      "content_blocks": [
-        {
-          "id": "pole-expression",
-          "type": "reveal_chain",
-          "title": "$s^2+4s+K=0$",
-          "layers": [
-            {
-              "layer": 1,
-              "label": "极点表达式",
-              "content": "$s_{1,2}=-2\\pm\\sqrt{4-K}$。"
-            },
-            {
-              "layer": 2,
-              "label": "$0<K<4$",
-              "content": "两个负实极点沿实轴相向移动，响应保持单调。"
-            },
-            {
-              "layer": 3,
-              "label": "$K=4$",
-              "content": "两个极点在 $s=-2$ 会合为重实极点，对应临界阻尼。"
-            },
-            {
-              "layer": 4,
-              "label": "$K>4$",
-              "content": "极点从 $s=-2$ 垂直分开为共轭复极点，响应出现衰减振荡。"
-            }
-          ]
-        },
-        {
-          "id": "pole-regions",
-          "type": "table",
-          "headers": [
-            "K 区间",
-            "极点形态",
-            "复平面运动",
-            "响应特征"
-          ],
-          "rows": [
-            [
-              "0<K<4",
-              "两个负实极点",
-              "沿实轴相向",
-              "单调收敛"
-            ],
-            [
-              "K=4",
-              "重实极点 -2",
-              "会合",
-              "临界阻尼"
-            ],
-            [
-              "K>4",
-              "共轭复极点",
-              "沿 Re(s)=-2 上下分离",
-              "衰减振荡"
+            "insight": "随着 K 从 0 连续增大，极点绝不是瞬间跳变，而是沿实轴相向 → 在 s=−2 会合 → 垂直上下分离！",
+            "formulaLines": [
+              {
+                "id": "r1",
+                "label": "① 闭环特征方程与求根通式",
+                "note": "对象 G₀(s) = 1/[s(s+4)] 接入单位负反馈，求根判别式 Δ = 16 − 4K",
+                "tokens": [
+                  {
+                    "id": "m1",
+                    "latex": "s^2 + 4s + K = 0",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "m2",
+                    "latex": "\\Rightarrow",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "m3",
+                    "latex": "s_{1,2}(K) = -2 \\pm \\sqrt{4 - K}",
+                    "colorRole": "target",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "r2",
+                "label": "② 第一阶段 (0 < K < 4)：双负实极点沿实轴相向而行",
+                "note": "4 − K > 0，两实极点从 0 与 −4 出发向中点 −2 靠拢 ⇒ 过阻尼单调收敛",
+                "tokens": [
+                  {
+                    "id": "m4",
+                    "latex": "0 < K < 4 :",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "m5",
+                    "latex": "s_1, s_2 \\in (-4, 0),\\quad \\text{实轴相向}",
+                    "colorRole": "transform"
+                  }
+                ]
+              },
+              {
+                "id": "r3",
+                "label": "③ 转折临界 (K = 4)：重实极点在 s = −2 会合",
+                "note": "4 − K = 0，两极点相遇重合 ⇒ 临界阻尼，最快无超调基准！",
+                "tokens": [
+                  {
+                    "id": "m6",
+                    "latex": "K = 4 :",
+                    "colorRole": "target"
+                  },
+                  {
+                    "id": "m7",
+                    "latex": "s_1 = s_2 = -2\\quad (\\text{会合点 · 临界阻尼})",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "r4",
+                "label": "④ 第三阶段 (K > 4)：沿垂直线 Re(s) = −2 上下分离",
+                "note": "实部恒定 −2，虚部 ±√(K−4) 持续增大 ⇒ 欠阻尼衰减振荡且超调越来越大",
+                "tokens": [
+                  {
+                    "id": "m8",
+                    "latex": "K > 4 :",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "m9",
+                    "latex": "s_{1,2} = -2 \\pm j\\sqrt{K - 4}\\quad (\\text{衰减振荡})",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
             ]
-          ]
+          }
         }
       ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "写出求根通式",
+          "formulaLineIds": [
+            "r1"
+          ],
+          "formulaActiveLineId": "r1",
+          "cue": "核心钥匙就在根号里面：√(4 − K) 的正负号决定了极点的全部命运！"
+        },
+        {
+          "id": "b2",
+          "label": "相向单调段",
+          "formulaLineIds": [
+            "r1",
+            "r2"
+          ],
+          "formulaActiveLineId": "r2",
+          "cue": "0 < K < 4 时根号内为正：两个负实极点一个从 0 往左走，一个从 -4 往右走。"
+        },
+        {
+          "id": "b3",
+          "label": "临界会合点",
+          "formulaLineIds": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "formulaActiveLineId": "r3",
+          "cue": "K = 4 恰好在 s = -2 会师：既没有超调，又比任何低增益都快！"
+        },
+        {
+          "id": "b4",
+          "label": "垂直振荡段",
+          "formulaLineIds": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ],
+          "formulaActiveLineId": "r4",
+          "cue": "K > 4 后根号变虚数：极点沿 Re(s) = -2 垂直向上下飞去，振荡与超调同步涌现。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "特别指出：K>4 时极点沿 Re(s)=-2 上下移动，远离虚轴 Re(s)=0，因此这个二阶理想模型不会越过虚轴失稳。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "推导 s²+4s+K=0 在 0<K<4、K=4 与 K>4 三个区间的极点连续迁移轨迹。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s5",
+            "title": "三区间速查表",
+            "bullets": [
+              "0<K<4：双不等负实根，过阻尼单调收敛。",
+              "K=4：重实根 s=-2，临界阻尼最快无超调。",
+              "K>4：共轭复根 -2±j√(K-4)，欠阻尼衰减振荡。"
+            ]
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "跟随显影联读三个区段。"
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "revealProgress",
           "timeOnStep"
         ],
         "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count",
-          "reveal_progress"
+          "view_count"
         ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "从极点公式建立 K 的三个连续区段。",
+        "page_goal": "从解析公式掌握二阶闭环系统极点随 K 变化的三段连续演变。",
         "allowed_scope": [
-          "极点表达式",
-          "三种极点形态"
+          "s²+4s+K=0 求根",
+          "三段区间极点形态与响应对应"
         ],
         "forbidden_scope": [
-          "把 K>4 后调节时间说成恒定"
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
       "preview_contract": {
@@ -852,277 +1005,175 @@
         "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-05"
       },
       "acceptance_checks": [
-        "极点表达式正确",
-        "K=4 会合点明确为 s=-2",
-        "虚轴与 Re(s)=-2 不混淆"
+        "step-05 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "pole-expression",
-        "pole-regions"
+        "three-regimes-theater"
       ],
       "student_access": {
         "default_visibility": "visible",
         "release_required": false,
         "browse_required": false
-      }
+      },
+      "subtitle": "剖析低、中、高三段增益区间内闭环特征根的形态演化"
     },
     "step-06": {
-      "title": "从极点到曲线——三组 K 值的时域全貌",
+      "id": "step-06",
+      "title": "实时联动实验：滑 $K$ 看三组工况",
+      "boppps_stage": "P2",
+      "stage_layout": "compute-lab-stage",
       "layout": {
-        "template": "compute_derivation_table",
+        "template": "compute-lab-stage",
         "regions": [
           {
-            "id": "compute",
+            "id": "stage",
             "width": "full",
             "order": 1
-          },
-          {
-            "id": "support",
-            "width": "full",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "gain-response-workbench",
-          "region": "compute",
+          "id": "rl-1-3-lab",
+          "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "增益、极点与响应联动工作台",
+          "title": "G₀(s) = 1/[s(s+4)] 极点迁移 ↔ 阶跃响应同步实验室",
           "payload": {
-            "capabilityRef": "control-linked-comparison",
-            "panel_id": "unit-1-3-gain-response-workbench",
-            "spec_key": "control_linked_comparison",
-            "visiblePanelIds": [
-              "step-response",
-              "root-locus",
-              "performance"
+            "capabilityRef": "control-stage-lab",
+            "scene": "root_locus_lab",
+            "title": "闭环极点沿根轨迹实时滑行",
+            "plantNumerator": [
+              1
             ],
-            "responseContractId": "gain-observation",
-            "releaseState": "released",
-            "fallbackState": "supported",
-            "title": "增益、极点与响应联动工作台",
-            "request": {
-              "runtimeMode": "analysis",
-              "caseId": "unit-1-3-gain-response",
-              "plant": {
-                "numerator": [
-                  1
-                ],
-                "denominator": [
-                  1,
-                  4,
-                  0
-                ],
-                "coefficientOrder": "descending",
-                "label": "G_0(s)=1/[s(s+4)]"
-              },
-              "structures": [
-                {
-                  "kind": "gain",
-                  "enabled": true,
-                  "params": {
-                    "k": 1
-                  },
-                  "label": "K"
-                }
-              ],
-              "outputs": [
-                "step_response",
-                "root_locus"
-              ],
-              "responseType": "step",
-              "timeRange": {
-                "start": 0,
-                "end": 15,
-                "samples": 160
-              },
-              "frequencyRange": {
-                "min": 0.1,
-                "max": 20,
-                "samples": 96
-              },
-              "rootLocus": {
-                "minGain": 0,
-                "maxGain": 12,
-                "samples": 160,
-                "currentGain": 1
-              }
-            },
-            "studentTask": "依次选择 K=1、4、8，记录极点形态、超调量和 5% 调节时间。",
-            "fallbackUi": {
-              "loadingCopy": "正在准备增益与响应工作台。",
-              "unavailableCopy": "联动工作台暂时无法计算，请使用三组响应静态图完成比较。",
-              "errorCopy": "本次计算未完成，请保留当前 K 值并改用静态对照图。",
-              "studentActionCopy": "提交当前观察",
-              "teacherActionCopy": "切换到静态证据"
-            },
-            "fallbackMedia": {
-              "src": "/course-runtime/lessons/1-3/media/1-3-fig-03-closed-loop-responses.png",
-              "alt": "K=1、4、8 三组闭环阶跃响应后备图"
-            },
-            "submissionFields": [
-              {
-                "key": "gain_k",
-                "label": "增益 K",
-                "input": "select",
-                "options": [
-                  "1",
-                  "4",
-                  "8"
-                ],
-                "defaultValue": "1"
-              },
-              {
-                "key": "pole_observation",
-                "label": "极点与响应观察",
-                "input": "text",
-                "defaultValue": "记录当前极点形态与响应特征。"
-              }
+            "plantDenominator": [
+              1,
+              4,
+              0
             ],
-            "submissionDefaults": {
-              "gain_k": "1",
-              "pole_observation": "记录当前极点形态与响应特征。"
-            }
+            "gainRange": [
+              0.5,
+              25,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 12,
+            "initialParams": {
+              "gain": 1.0
+            },
+            "allowSubmit": true,
+            "submitLabel": "提交当前 K 值观察记录"
           }
         },
         {
-          "id": "three-gain-table",
-          "region": "support",
-          "kind": "content.table",
+          "id": "rl-1-3-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "三组典型 K 值观测点",
           "payload": {
-            "block_key": "three-gain-table",
-            "title": "三组 K 值联读"
-          }
-        },
-        {
-          "id": "response-formulas",
-          "region": "support",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "response-formulas",
-            "title": "从 Φ(s) 到 y(t)"
-          }
-        }
-      ],
-      "content_blocks": [
-        {
-          "id": "three-gain-table",
-          "type": "table",
-          "headers": [
-            "K",
-            "闭环极点",
-            "响应形态",
-            "判断"
-          ],
-          "rows": [
-            [
-              "1",
-              "$-2\\pm\\sqrt{3}$",
-              "缓慢单调",
-              "主导极点靠近原点"
-            ],
-            [
-              "4",
-              "$-2,-2$",
-              "最快无超调基准",
-              "临界阻尼"
-            ],
-            [
-              "8",
-              "$-2\\pm2j$",
-              "衰减振荡",
-              "实部固定不等于实际调节时间恒定"
+            "mission": "依次把滑块拉到 $K=1, 4, 8$（并可试探 $K=25$），核对极点位置、$M_p$ 与 $\\pm 5\\%$ 调节时间 $t_s$！",
+            "items": [
+              {
+                "id": "g1",
+                "title": "K = 1（慢速单调）",
+                "text": "极点 $-0.27, -3.73$；$-0.27$ 紧贴虚轴，±5% 调节时间约 $11.46\\,\\text{s}$。"
+              },
+              {
+                "id": "g2",
+                "title": "K = 4（临界基准）",
+                "text": "两极点恰好在 $s=-2$ 重合，无超调且 ±5% 调节时间约 $2.37\\,\\text{s}$！"
+              },
+              {
+                "id": "g3",
+                "title": "K = 8（微超调振荡）",
+                "text": "极点分离为 $-2\\pm 2j$，超调 $M_p\\approx 4.32\\%$（恰落进 $\\pm 5\\%$ 带内，$t_s(5\\%)\\approx 1.04\\,\\text{s}$）。"
+              }
             ]
-          ]
-        },
-        {
-          "id": "response-formulas",
-          "type": "reveal_chain",
-          "title": "闭环响应",
-          "layers": [
-            {
-              "layer": 1,
-              "label": "闭环传递函数",
-              "content": "$\\Phi(s)=\\frac{K}{s^2+4s+K}$。"
-            },
-            {
-              "layer": 2,
-              "label": "K=1",
-              "content": "两个实极点给出两个衰减指数项，响应单调。"
-            },
-            {
-              "layer": 3,
-              "label": "K=4",
-              "content": "重极点给出 $(1+2t)e^{-2t}$ 形式。"
-            },
-            {
-              "layer": 4,
-              "label": "K=8",
-              "content": "共轭复极点给出 $e^{-2t}$ 包络下的正弦余弦项。"
-            }
-          ]
+          }
         }
       ],
-      "interaction_spec": {
-        "interaction_kind": "interactive_figure_submit",
-        "student_task": "选择一组 K 值并提交极点与响应观察。",
-        "submit_fields": [
-          "gain_k",
-          "pole_observation"
-        ],
-        "activity_cards": [
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "K=1 缓单调",
+          "plotState": {
+            "gain": 1.0
+          },
+          "cue": "K = 1：看左侧蓝色 ×，一个极点非常靠近原点，把右侧曲线拖到约 11.46 s 才落稳。"
+        },
+        {
+          "id": "b2",
+          "label": "K=4 临界合",
+          "plotState": {
+            "gain": 4.0
+          },
+          "cue": "K = 4：两极点正好在 s = -2 汇合！看右侧曲线：既快（ts≈2.37 s）又零超调。"
+        },
+        {
+          "id": "b3",
+          "label": "K=8 分离振",
+          "plotState": {
+            "gain": 8.0
+          },
+          "cue": "K = 8：极点上下分离为 -2±2j，出现 4.32% 微超调；因为没有穿出 ±5% 带外，ts(5%) 反而缩至约 1.04 s！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "提醒学生注意：虽然 K>4 时实部恒为 -2，但不同超调幅度进出 ±5% 与 ±2% 误差带的实际调节时间 ts 仍会有明显差异（K=8 时 5% 带内 1.04 s，2% 带内则需 2.11 s）。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "通过 1/[s(s+4)] 实时仿真实验验证 K=1、4、8 三组代表工况的极点位置与 ±5% 时域指标联动。",
+        "estimated_minutes": 5,
+        "sections": [
           {
-            "id": "gain-observation",
-            "prompt": "提交当前 K 值及你观察到的极点与响应特征。",
-            "response_kind": "parameter.set",
-            "parameter_fields": [
-              {
-                "key": "gain_k",
-                "label": "增益 K"
-              },
-              {
-                "key": "pole_observation",
-                "label": "观察"
-              }
-            ],
-            "reference_answer": "K 从 1 增至 4 时实极点相向移动；超过 4 后成为共轭复极点并出现衰减振荡。",
-            "submit_scope": "per_card"
+            "id": "s6",
+            "title": "三组增益核心数据（±5% 误差带口径）",
+            "bullets": [
+              "K=1：极点 -2±√3（约 -0.27, -3.73），无超调，ts(5%) ≈ 11.46 s。",
+              "K=4：重极点 -2，临界无超调，ts(5%) ≈ 2.37 s。",
+              "K=8：极点 -2±2j，阻尼比 ζ≈0.707，超调约 4.32%，ts(5%) ≈ 1.04 s（若改按 ±2% 则约 2.11 s）。"
+            ]
           }
         ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "interactive_figure_submit",
+        "student_task": "拖动下方根轨迹增益 K（1 → 4 → 8），观察 s 平面极点沿实轴相向、会合与垂直分离，并与右侧时域阶跃波形同步对照。",
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "gainK",
-          "poleObservation",
+          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "submission_required"
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "gain_distribution",
-          "observation_wordcloud"
+          "view_count"
         ],
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "联动读取 K、闭环极点、阶跃响应和性能指标。",
+        "page_goal": "在实时仿真中验证 K=1, 4, 8 的极点迁移与阶跃曲线联动规律。",
         "allowed_scope": [
-          "K=1,4,8",
-          "极点与时域响应"
+          "K=1/4/8 工况对照",
+          "极点迁移与阶跃指标联动"
         ],
         "forbidden_scope": [
-          "仅凭实部断言 5% 调节时间恒定"
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
       "preview_contract": {
@@ -1130,653 +1181,30 @@
         "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-06"
       },
       "acceptance_checks": [
-        "K 控件驱动同页原生曲线",
-        "K=1、4、8 可达",
-        "静态图仅作后备",
-        "提交进入 canonical response contract"
+        "step-06 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
+        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "gain-response-workbench",
-        "three-gain-table",
-        "response-formulas"
+        "rl-1-3-lab",
+        "rl-1-3-guide"
       ],
       "student_access": {
-        "default_visibility": "hidden",
+        "default_visibility": "visible",
         "release_required": true,
         "browse_required": false
       },
-      "visual_state_contract": {
-        "theme_modes": [
-          "light",
-          "dark",
-          "projection"
-        ],
-        "responsive_modes": [
-          "desktop",
-          "tablet",
-          "mobile"
-        ],
-        "requirements": [
-          "曲线、极点和指标使用标签与线型共同编码",
-          "移动端可纵向堆叠但 K 控件和提交始终可达"
-        ],
-        "unavailable_state": {
-          "student_copy": "联动工作台暂时无法计算，请使用三组响应静态图完成观察。",
-          "teacher_copy": "联动工作台未完整加载，请暂缓把参数操作计为学习证据。",
-          "evidence_policy": "only explicit gain observation submission becomes learning evidence"
-        }
-      }
+      "subtitle": "滑动比例增益 $K$，同步对比极点位置与阶跃波形"
     },
     "step-07": {
-      "title": "根轨迹雏形——把极点路径画在同一张图上",
+      "id": "step-07",
+      "title": "根轨迹雏形：增益极点路径图",
+      "boppps_stage": "P2",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "compute_code_reading",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "compute",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "code",
-            "width": "half",
-            "order": 2
-          },
-          {
-            "id": "reading",
-            "width": "half",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "root-locus-workbench",
-          "region": "compute",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "闭环极点迁移地图",
-          "payload": {
-            "capabilityRef": "control-root-locus-design-map",
-            "panel_id": "unit-1-3-root-locus-workbench",
-            "spec_key": "control_root_locus_design_map",
-            "visiblePanelIds": [
-              "root-locus",
-              "step-response",
-              "performance"
-            ],
-            "responseContractId": "root-locus-observation",
-            "releaseState": "released",
-            "fallbackState": "supported",
-            "title": "闭环极点迁移地图",
-            "request": {
-              "runtimeMode": "analysis",
-              "caseId": "unit-1-3-root-locus",
-              "plant": {
-                "numerator": [
-                  1
-                ],
-                "denominator": [
-                  1,
-                  4,
-                  0
-                ],
-                "coefficientOrder": "descending",
-                "label": "G_0(s)=1/[s(s+4)]"
-              },
-              "structures": [
-                {
-                  "kind": "gain",
-                  "enabled": true,
-                  "params": {
-                    "k": 1
-                  },
-                  "label": "K"
-                }
-              ],
-              "outputs": [
-                "step_response",
-                "root_locus"
-              ],
-              "responseType": "step",
-              "timeRange": {
-                "start": 0,
-                "end": 15,
-                "samples": 160
-              },
-              "frequencyRange": {
-                "min": 0.1,
-                "max": 20,
-                "samples": 96
-              },
-              "rootLocus": {
-                "minGain": 0,
-                "maxGain": 12,
-                "samples": 180,
-                "currentGain": 1
-              }
-            },
-            "studentTask": "拖动 K，观察两支闭环极点从 0 与 -4 出发，在 -2 会合后沿 Re(s)=-2 上下分离。",
-            "fallbackUi": {
-              "loadingCopy": "正在准备根轨迹地图。",
-              "unavailableCopy": "根轨迹地图暂时无法计算，请使用根轨迹静态图完成观察。",
-              "errorCopy": "本次参数扫描未完成，请保留当前 K 值并改用静态图判断。",
-              "studentActionCopy": "提交轨迹观察",
-              "teacherActionCopy": "切换到静态轨迹"
-            },
-            "fallbackMedia": {
-              "src": "/course-runtime/lessons/1-3/media/1-3-fig-04-root-locus.png",
-              "alt": "从 0 和 -4 出发并在 -2 会合的根轨迹后备图"
-            },
-            "submissionFields": [
-              {
-                "key": "gain_k",
-                "label": "增益 K",
-                "input": "slider",
-                "min": 0,
-                "max": 12,
-                "step": 0.1,
-                "defaultValue": 1
-              },
-              {
-                "key": "pole_path_observation",
-                "label": "极点路径观察",
-                "input": "text",
-                "defaultValue": "两支极点沿实轴相向移动。"
-              }
-            ],
-            "submissionDefaults": {
-              "gain_k": 1,
-              "pole_path_observation": "两支极点沿实轴相向移动。"
-            }
-          }
-        },
-        {
-          "id": "rlocus-code",
-          "region": "code",
-          "kind": "content.code",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "rlocus-code-source",
-            "language": "matlab",
-            "code": "s = tf('s');\nG0 = 1/(s*(s+4));\nrlocus(G0); grid on;",
-            "title": "MATLAB / Octave 根轨迹命令"
-          }
-        },
-        {
-          "id": "root-locus-reading",
-          "region": "reading",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "root-locus-reading",
-            "title": "从图中读取五类信息"
-          }
-        }
-      ],
-      "content_blocks": [
-        {
-          "id": "rlocus-code-source",
-          "type": "code",
-          "language": "matlab",
-          "code": "s = tf('s');\nG0 = 1/(s*(s+4));\nrlocus(G0); grid on;"
-        },
-        {
-          "id": "root-locus-reading",
-          "type": "bullet_list",
-          "title": "根轨迹雏形",
-          "items": [
-            "起点：开环极点 0 与 -4。",
-            "运动方向：K 增大时沿实轴相向。",
-            "会合点：K=4 时在 s=-2。",
-            "分离方向：K>4 后沿 Re(s)=-2 垂直上下。",
-            "虚轴：位于 Re(s)=0，与垂直根轨迹分支不同。"
-          ]
-        }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "interactive_figure_submit",
-        "student_task": "拖动 K 并提交当前极点路径观察。",
-        "submit_fields": [
-          "gain_k",
-          "pole_path_observation"
-        ],
-        "activity_cards": [
-          {
-            "id": "root-locus-observation",
-            "prompt": "提交当前 K 值和闭环极点所处路径。",
-            "response_kind": "parameter.set",
-            "parameter_fields": [
-              {
-                "key": "gain_k",
-                "label": "增益 K"
-              },
-              {
-                "key": "pole_path_observation",
-                "label": "路径观察"
-              }
-            ],
-            "reference_answer": "K<4 时两支极点沿实轴相向；K=4 在 -2 会合；K>4 沿 Re(s)=-2 上下分离。",
-            "submit_scope": "per_card"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "gainK",
-          "polePathObservation",
-          "timeOnStep"
-        ],
-        "result_policy": "submission_required"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "gain_distribution",
-          "observation_wordcloud"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把离散极点位置提升为随 K 连续变化的根轨迹。",
-        "allowed_scope": [
-          "根轨迹定义",
-          "本二阶对象的轨迹"
-        ],
-        "forbidden_scope": [
-          "完整九项根轨迹法则"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "K 滑块驱动原生根轨迹和当前极点",
-        "会合点为 -2",
-        "虚轴 Re(s)=0 单独可见",
-        "MATLAB 代码使用 content.code"
-      ],
-      "evidence_sequence": [
-        "root-locus-workbench",
-        "rlocus-code",
-        "root-locus-reading"
-      ],
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false
-      },
-      "visual_state_contract": {
-        "theme_modes": [
-          "light",
-          "dark",
-          "projection"
-        ],
-        "responsive_modes": [
-          "desktop",
-          "tablet",
-          "mobile"
-        ],
-        "requirements": [
-          "虚轴与 Re(s)=-2 根轨迹分支视觉分离",
-          "当前极点、起点和 K 方向使用标签与标记共同表达"
-        ],
-        "unavailable_state": {
-          "student_copy": "根轨迹地图暂时无法计算，请使用静态轨迹图完成观察。",
-          "teacher_copy": "根轨迹地图未完整加载，请暂缓把参数操作计为学习证据。",
-          "evidence_policy": "only explicit path observation submission becomes learning evidence"
-        }
-      }
-    },
-    "step-08": {
-      "title": "例题——追踪极点迁移，预判行为变化",
-      "layout": {
-        "template": "worked_example_activity",
-        "regions": [
-          {
-            "id": "example",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "worked-example",
-          "region": "example",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "worked-example",
-            "title": "例题 1-3-1"
-          }
-        },
-        {
-          "id": "meeting-point-check",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "interaction_kind": "single_choice",
-            "response_kind": "choice.single",
-            "title": "会合点判断"
-          }
-        }
-      ],
-      "content_blocks": [
-        {
-          "id": "worked-example",
-          "type": "reveal_chain",
-          "title": "换对象，方法不变",
-          "layers": [
-            {
-              "layer": 1,
-              "label": "闭环模型",
-              "content": "$\\Phi(s)=\\frac{K}{s^2+6s+K}$。"
-            },
-            {
-              "layer": 2,
-              "label": "极点表达式",
-              "content": "$s_{1,2}=-3\\pm\\sqrt{9-K}$。"
-            },
-            {
-              "layer": 3,
-              "label": "三组 K",
-              "content": "$K<9$ 为实极点，$K=9$ 在 -3 会合，$K>9$ 为共轭复极点。"
-            },
-            {
-              "layer": 4,
-              "label": "轨迹形状",
-              "content": "两支极点沿实轴相向，在 -3 会合后沿 Re(s)=-3 上下分离。"
-            }
-          ]
-        }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "判断新对象的极点会合点。",
-        "activity_cards": [
-          {
-            "id": "meeting-point",
-            "prompt": "$s^2+6s+K=0$ 的两支实轴根轨迹在哪里会合？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "key": "A",
-                "text": "s=-6"
-              },
-              {
-                "key": "B",
-                "text": "s=-3"
-              },
-              {
-                "key": "C",
-                "text": "s=0"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_card"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "selectedOption",
-          "resultState",
-          "revealProgress",
-          "timeOnStep"
-        ],
-        "result_policy": "submission_required",
-        "misconception_tags": [
-          "meeting_point_not_midpoint"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution",
-          "reveal_progress"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "迁移使用特征方程、极点公式和区段判断方法。",
-        "allowed_scope": [
-          "二阶闭环极点迁移"
-        ],
-        "forbidden_scope": [
-          "直接代答未显影步骤"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "四层求解链完整",
-        "会合点判断可提交并统计"
-      ],
-      "evidence_sequence": [
-        "worked-example",
-        "meeting-point-check"
-      ],
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-09": {
-      "title": "案例——自动舵增益调节的三次记录",
-      "layout": {
-        "template": "case_table_reveal_activity",
-        "regions": [
-          {
-            "id": "table",
-            "width": "full",
-            "order": 1
-          },
-          {
-            "id": "reading",
-            "width": "full",
-            "order": 2
-          },
-          {
-            "id": "activity",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "rudder-records",
-          "region": "table",
-          "kind": "content.table",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "rudder-records",
-            "title": "三次自动舵试验"
-          }
-        },
-        {
-          "id": "diminishing-return",
-          "region": "reading",
-          "kind": "content.reveal",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "diminishing-return",
-            "title": "为什么继续增大 K 不一定更好"
-          }
-        },
-        {
-          "id": "rudder-decision",
-          "region": "activity",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "interaction_kind": "single_choice",
-            "response_kind": "choice.single",
-            "title": "自动舵参数判断"
-          }
-        }
-      ],
-      "content_blocks": [
-        {
-          "id": "rudder-records",
-          "type": "table",
-          "headers": [
-            "试验",
-            "K",
-            "极点",
-            "响应观察"
-          ],
-          "rows": [
-            [
-              "A",
-              "1",
-              "$-2\\pm\\sqrt{3}$",
-              "缓慢、无超调"
-            ],
-            [
-              "B",
-              "4",
-              "$-2,-2$",
-              "快速、无超调"
-            ],
-            [
-              "C",
-              "8",
-              "$-2\\pm2j$",
-              "出现超调与摆动"
-            ]
-          ]
-        },
-        {
-          "id": "diminishing-return",
-          "type": "reveal_chain",
-          "title": "回报递减",
-          "layers": [
-            {
-              "layer": 1,
-              "label": "从 1 到 4",
-              "content": "主导实极点明显左移，单调响应加快。"
-            },
-            {
-              "layer": 2,
-              "label": "超过 4",
-              "content": "实部固定在 -2，振荡频率随 K 增大，不能只凭实部断言实际调节时间不变。"
-            },
-            {
-              "layer": 3,
-              "label": "工程取舍",
-              "content": "是否允许超调、执行器约束和模型不确定性共同决定可用 K。"
-            }
-          ]
-        }
-      ],
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "判断在不允许明显超调时是否应继续增大 K。",
-        "activity_cards": [
-          {
-            "id": "rudder-choice",
-            "prompt": "若航向控制不允许明显超调，达到 K=4 后继续大幅增大 K 是否合理？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "key": "A",
-                "text": "合理，K 越大一定越快且越稳"
-              },
-              {
-                "key": "B",
-                "text": "不一定合理，应结合超调、恢复时间和约束判断"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_card"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_only",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "selectedOption",
-          "resultState",
-          "revealProgress",
-          "timeOnStep"
-        ],
-        "result_policy": "submission_required",
-        "misconception_tags": [
-          "larger_gain_always_better"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution",
-          "reveal_progress"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把极点迁移结论用于自动舵增益取舍。",
-        "allowed_scope": [
-          "超调",
-          "恢复时间",
-          "工程约束"
-        ],
-        "forbidden_scope": [
-          "宣称存在脱离约束的唯一最佳 K"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "三次记录常显",
-        "回报递减逐层显影",
-        "工程判断可提交并统计"
-      ],
-      "evidence_sequence": [
-        "rudder-records",
-        "diminishing-return",
-        "rudder-decision"
-      ],
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-10": {
-      "title": "后测",
-      "layout": {
-        "template": "quiz_battery",
-        "regions": [
-          {
-            "id": "quiz",
+            "id": "stage",
             "width": "full",
             "order": 1
           }
@@ -1784,215 +1212,150 @@
       },
       "modules": [
         {
-          "id": "post-test",
-          "region": "quiz",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "interaction_kind": "quiz_group",
-            "response_kind": "choice.single",
-            "title": "出口题组"
-          }
-        }
-      ],
-      "content_blocks": [],
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成两道客观题和一道简答题。",
-        "activity_cards": [
-          {
-            "id": "post-gain",
-            "prompt": "闭环增益 K 改变极点的直接原因是什么？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "key": "A",
-                "text": "K 进入闭环特征方程"
-              },
-              {
-                "key": "B",
-                "text": "K 改变时间单位"
-              },
-              {
-                "key": "C",
-                "text": "K 只放大输入"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_card"
-          },
-          {
-            "id": "post-stage",
-            "prompt": "对 $s^2+4s+K=0$，K>4 时闭环极点是什么形态？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "key": "A",
-                "text": "两个不等负实极点"
-              },
-              {
-                "key": "B",
-                "text": "位于 Re(s)=-2 的共轭复极点"
-              },
-              {
-                "key": "C",
-                "text": "位于虚轴上的共轭复极点"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_card"
-          },
-          {
-            "id": "post-definition",
-            "prompt": "用一句话说明什么是根轨迹。",
-            "response_kind": "text.short",
-            "reference_answer": "根轨迹是闭环系统极点随某个参数连续变化而在复平面上形成的路径。",
-            "submit_scope": "per_card"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "selectedOptions",
-          "shortAnswer",
-          "resultStates",
-          "timeOnStep"
-        ],
-        "result_policy": "submission_required",
-        "misconception_tags": [
-          "gain_role_gap",
-          "pole_stage_gap",
-          "root_locus_definition_gap"
-        ]
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution",
-          "short_answer_wordcloud",
-          "correct_rate_per_question"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "检验增益角色、极点迁移阶段和根轨迹定义。",
-        "allowed_scope": [
-          "本课全部内容"
-        ],
-        "forbidden_scope": [
-          "直接生成学生简答"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "两客观一主观",
-        "教师可查看统计与词云",
-        "教师揭示答案后学生可见"
-      ],
-      "evidence_sequence": [],
-      "student_access": {
-        "default_visibility": "hidden",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-11": {
-      "title": "总结——三个可带走的判断",
-      "layout": {
-        "template": "summary_media_analytics",
-        "regions": [
-          {
-            "id": "summary",
-            "width": "half",
-            "order": 1
-          },
-          {
-            "id": "media",
-            "width": "half",
-            "order": 2
-          },
-          {
-            "id": "analytics",
-            "width": "full",
-            "order": 3
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "takeaways",
-          "region": "summary",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "payload": {
-            "block_key": "takeaways",
-            "title": "三个判断"
-          }
-        },
-        {
-          "id": "summary-info",
-          "region": "media",
+          "id": "rl-sketch-svg",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
+          "title": "G₀(s) = 1/[s(s+4)] 根轨迹雏形结构图",
           "payload": {
-            "block_key": "summary-info",
-            "title": "参数、极点与响应信息图"
+            "diagramRef": "1-3-root-locus-anatomy",
+            "diagramSpec": {
+              "kind": "splane-map",
+              "title": "根轨迹：闭环极点随 K 从 0 → ∞ 的完整行进路线",
+              "subtitle": "起点在开环极点，沿实轴相向会合，再垂直上下延伸",
+              "mode": "splane",
+              "regions": [
+                {
+                  "x": 60,
+                  "y": 92,
+                  "w": 520,
+                  "h": 350,
+                  "label": "全程留守左半稳定区",
+                  "tone": "stable",
+                  "focusBeat": 0
+                }
+              ],
+              "markers": [
+                {
+                  "kind": "pole",
+                  "re": 0,
+                  "im": 0,
+                  "label": "起点 p₁=0",
+                  "tone": "amber"
+                },
+                {
+                  "kind": "pole",
+                  "re": -4,
+                  "im": 0,
+                  "label": "起点 p₂=−4",
+                  "tone": "amber"
+                },
+                {
+                  "kind": "point",
+                  "re": -2,
+                  "im": 0,
+                  "label": "会合点 s=−2 (K=4)",
+                  "tone": "stable"
+                },
+                {
+                  "kind": "pole",
+                  "re": -2,
+                  "im": 2.4,
+                  "label": "K>4 上支",
+                  "tone": "accent"
+                },
+                {
+                  "kind": "pole",
+                  "re": -2,
+                  "im": -2.4,
+                  "label": "K>4 下支",
+                  "tone": "accent"
+                }
+              ],
+              "footerNote": "注意区分：垂直分支位于 Re(s) = −2，绝不是虚轴 Re(s) = 0！"
+            }
           }
         },
         {
-          "id": "lesson-summary",
-          "region": "analytics",
-          "kind": "analytics.summary",
+          "id": "rl-anatomy",
+          "region": "stage",
+          "kind": "content.cardSet",
           "must_be_visible": true,
+          "title": "读懂根轨迹雏形的四个关键地标",
           "payload": {
-            "title": "课堂表现回看",
-            "metrics": [
-              "submission_count",
-              "objective_accuracy",
-              "pre_post_delta"
-            ],
+            "summary": "根轨迹不是一堆散点，而是参数驱动闭环极点走出的连续“铁路网”！",
             "items": [
-              "提交次数",
-              "客观题正确率",
-              "前后测变化"
+              {
+                "id": "l1",
+                "title": "起点（K → 0）",
+                "tag": "开环极点",
+                "text": "所有分支都从开环极点（$p_1=0, p_2=-4$）出发。"
+              },
+              {
+                "id": "l2",
+                "title": "相向会合点（K = 4）",
+                "tag": "分离点",
+                "text": "两支实轴轨迹在中点 $s=-2$ 相撞会合，随后 $90^\\circ$ 分离进入复平面。"
+              },
+              {
+                "id": "l3",
+                "title": "与虚轴严格区分",
+                "tag": "易错点",
+                "text": "本例垂直分离线在 $\\text{Re}(s)=-2$，始终远离虚轴 $\\text{Re}(s)=0$，故二阶系统恒稳定。"
+              },
+              {
+                "id": "l4",
+                "title": "三阶舵机滞后警示（Kcr=36）",
+                "tag": "边界延拓",
+                "text": "若真实舵机引入 $\\tau=0.2\\,\\text{s}$ 极点 $-5$，分支会向右弯并在 $K_{\\mathrm{cr}}=36$ 穿越虚轴（详见讲义第五节拓展实验）。"
+              }
             ]
           }
         }
       ],
-      "content_blocks": [
+      "content_blocks": {},
+      "beats": [
         {
-          "id": "takeaways",
-          "type": "bullet_list",
-          "title": "带走的三个判断",
-          "items": [
-            "开环增益通常只缩放输出；闭环增益进入特征方程并推动闭环极点。",
-            "极点随参数连续移动，响应形态也随之连续变化。",
-            "根轨迹把所有可能的闭环极点路径画在同一张复平面图上。"
-          ]
+          "id": "b1",
+          "label": "认清出发起点",
+          "cue": "K 趋近于 0 时，闭环极点就停在开环极点 0 和 -4 上。"
         },
         {
-          "id": "summary-info",
-          "type": "media",
-          "asset": "1-3-info.png",
-          "caption": "开环与闭环增益角色、K 的三个区段和根轨迹雏形。"
+          "id": "b2",
+          "label": "盯紧会合分离",
+          "cue": "随着 K 增大，两支沿实轴相向冲刺，在 s = -2 撞击后上下垂直分离。"
+        },
+        {
+          "id": "b3",
+          "label": "避开虚轴误区",
+          "cue": "千万别把 Re(s)=-2 的垂直根轨迹错看成虚轴——它离失稳边界还有 2 个单位的安全距离！"
         }
       ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "为卷三的系统根轨迹绘制理论提前埋下最直观的几何种子。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "提炼根轨迹的起点、相向段、会合分离点与虚轴安全距离四大几何地标。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s7",
+            "title": "一句话定义根轨迹",
+            "body": "根轨迹是当某个系统参数（通常是开环增益 K）从 0 连续变化到 +∞ 时，闭环系统所有极点在复平面上描绘出的连续路径。"
+          }
+        ]
+      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "回看本课判断链与课堂统计。"
+        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -2004,19 +1367,766 @@
       },
       "teacher_insight_spec": {
         "widgets": [
-          "class_accuracy",
-          "pre_post_delta"
+          "view_count"
         ],
-        "aggregation": "lesson_level"
+        "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "收束开环结构、闭环特征方程、极点迁移、响应与根轨迹证据链。",
+        "page_goal": "将前面追踪的极点位置凝聚为根轨迹几何路径概念。",
         "allowed_scope": [
-          "本课全部内容",
-          "3-3 根轨迹法则预告"
+          "根轨迹定义",
+          "起点/会合点/垂直分支辨析"
         ],
         "forbidden_scope": [
-          "提前展开完整根轨迹法则"
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
+        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "rl-sketch-svg",
+        "rl-anatomy"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": false,
+        "browse_required": false
+      },
+      "subtitle": "把所有可能增益对应的闭环极点连成一张动态路径图"
+    },
+    "step-08": {
+      "id": "step-08",
+      "title": "例题精讲：追踪极点迁移与会合",
+      "boppps_stage": "P2",
+      "stage_layout": "formula-assembly-theater",
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "example-1-3-theater",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "例题 1-3-1：换一个对象 $G_p(s)=\\frac{1}{s(s+6)}$，快速预判三段行为！",
+          "payload": {
+            "insight": "规律完全可迁移：中点即会合点 $s = -a/2$，临界增益 $K_{\\text{cr}} = (a/2)^2$！",
+            "formulaLines": [
+              {
+                "id": "e1",
+                "label": "① 写出闭环特征方程与求根式",
+                "note": "开环极点为 0 与 −6，中点天然在 −3",
+                "tokens": [
+                  {
+                    "id": "k1",
+                    "latex": "s^2 + 6s + K = 0",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "k2",
+                    "latex": "\\Rightarrow",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "k3",
+                    "latex": "s_{1,2} = -3 \\pm \\sqrt{9 - K}",
+                    "colorRole": "target",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "e2",
+                "label": "② 判别式归零求会合点与临界增益",
+                "note": "令 9 − K = 0 瞬间算出临界点",
+                "tokens": [
+                  {
+                    "id": "k4",
+                    "latex": "9 - K = 0 \\;\\Rightarrow\\; K_{\\text{临界}} = 9,",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "k5",
+                    "latex": "s_{\\text{会合}} = -3",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "e3",
+                "label": "③ 快速预判 K = 3 / 9 / 13 三点行为",
+                "note": "K=3 过阻尼单调（-0.55, -5.45）· K=9 最快无超调 · K=13 共轭极点 -3±2j 衰减振荡（超调约 0.90%）",
+                "tokens": [
+                  {
+                    "id": "k6",
+                    "latex": "K=3: -0.55,-5.45",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "k7",
+                    "latex": "\\;\\to\\; K=9: -3,-3",
+                    "colorRole": "target"
+                  },
+                  {
+                    "id": "k8",
+                    "latex": "\\;\\to\\; K=13: -3 \\pm 2j",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "列特征根通式",
+          "formulaLineIds": [
+            "e1"
+          ],
+          "formulaActiveLineId": "e1",
+          "cue": "同样的方法迁移到 s² + 6s + K = 0：立刻写出 -3 ± √(9 - K)。"
+        },
+        {
+          "id": "b2",
+          "label": "秒算会合点",
+          "formulaLineIds": [
+            "e1",
+            "e2"
+          ],
+          "formulaActiveLineId": "e2",
+          "cue": "令根号内归零：K = 9 时在 s = -3 会合！"
+        },
+        {
+          "id": "b3",
+          "label": "预判三组行为",
+          "formulaLineIds": [
+            "e1",
+            "e2",
+            "e3"
+          ],
+          "formulaActiveLineId": "e3",
+          "cue": "不用画曲线也能提前预判：K=3 单调拖尾、K=9 临界会合、K=13 衰减振荡。"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "邀请学生在伴随栏提交 meeting-point 快检题。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "迁移极点迁移分析法求解 s²+6s+K=0 的会合点 s=-3 与临界增益 K=9。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s8",
+            "title": "速算规律",
+            "body": "对 $s^2+as+K=0$，两支实轴轨迹总在开环极点 $0$ 与 $-a$ 的中点 $s=-a/2$ 会合，对应临界增益 $K=a^2/4$。"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "完成新对象 $s^2+6s+K=0$ 的极点迁移推导，并在伴随栏作答会合点位置。",
+        "activity_cards": [
+          {
+            "id": "meeting-point",
+            "prompt": "对于闭环特征方程 $s^2 + 6s + K = 0$，两支实轴根轨迹会在复平面哪一点会合？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "$s = -6$"
+              },
+              {
+                "value": "B",
+                "label": "$s = -3$"
+              },
+              {
+                "value": "C",
+                "label": "$s = 0$"
+              }
+            ],
+            "reference_answer": "B",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "运用极点迁移通式独立求出新对象的会合点并预判行为区间。",
+        "allowed_scope": [
+          "s²+6s+K=0 推导",
+          "临界增益与会合点计算"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "step-08 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "example-1-3-theater"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "解析求解 $s^2 + 6s + K = 0$ 的特征根与实轴会合点"
+    },
+    "step-09": {
+      "id": "step-09",
+      "title": "MATLAB 脚本：自动舵根轨迹验证",
+      "boppps_stage": "P2",
+      "stage_layout": "code-walkthrough-stage",
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "matlab-1-3-code",
+          "region": "stage",
+          "kind": "code.example",
+          "must_be_visible": true,
+          "title": "MATLAB 自动舵增益扫描与根轨迹验证",
+          "payload": {
+            "language": "MATLAB",
+            "source": "% 自动舵标准对象 G0(s) = 1 / [s(s + 4)]\nG0 = tf(1, [1 4 0]);\nfigure(1); rlocus(G0); grid on;\n% 对比三组海试增益记录: K = 1, 4, 8（15 s 视窗覆盖 K=1 收敛）\nfigure(2); hold on; grid on;\nfor K = [1, 4, 8]\n    T_cl = feedback(K * G0, 1);\n    disp(pole(T_cl).' );\n    step(T_cl, 15);\nend\nlegend(\"K=1 慢收\", \"K=4 临界\", \"K=8 微超调\");"
+          }
+        },
+        {
+          "id": "matlab-1-3-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "脚本对应的实时闭环响应",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "root_locus_lab",
+            "title": "自动舵 K = 1 / 4 / 8 同步复现（±5% 误差带）",
+            "plantNumerator": [
+              1
+            ],
+            "plantDenominator": [
+              1,
+              4,
+              0
+            ],
+            "gainRange": [
+              0.5,
+              25,
+              0.5
+            ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 15,
+            "initialParams": {
+              "gain": 4.0
+            }
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "建模型绘轨迹",
+          "codeHighlightLines": [
+            1,
+            2,
+            3
+          ],
+          "plotState": {
+            "gain": 1.0
+          },
+          "cue": "第 2-3 行仅用两句 tf 与 rlocus，就绘出了全部 K 值下的极点路径！"
+        },
+        {
+          "id": "b2",
+          "label": "三组海试对比",
+          "codeHighlightLines": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "plotState": {
+            "gain": 4.0
+          },
+          "cue": "第 5-9 行把 K=1、4、8 依次接入单位负反馈，打印闭环极点并叠加阶跃曲线。"
+        },
+        {
+          "id": "b3",
+          "label": "工程调参权衡",
+          "codeHighlightLines": [
+            9,
+            10,
+            11
+          ],
+          "plotState": {
+            "gain": 8.0
+          },
+          "cue": "对比 K=4 与 K=8：工程调参从来不是盲目调大增益，而是寻找满足约束的黄金平衡点！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "让学生结合代码与右侧实时滑块完成伴随栏 rudder-choice 判断。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "使用 MATLAB 的 rlocus/feedback/step 复现自动舵三组增益海试，明确工程调参需在速度与超调间权衡。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s9",
+            "title": "自动舵三次海试记录",
+            "bullets": [
+              "A (K=1)：缓慢无超调。",
+              "B (K=4)：快速且无超调。",
+              "C (K=8)：开始出现超调与摆动，窄水道航行存在风险。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "对照 MATLAB 根轨迹验证脚本与右侧实时响应，判断自动舵增益是否“越大越好”。",
+        "activity_cards": [
+          {
+            "id": "rudder-choice",
+            "prompt": "若船舶航向控制不允许出现明显超调，在达到 $K=4$（临界阻尼）后继续大幅增大 $K$ 是否合理？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "合理，增益 K 越大响应一定越快且越平稳"
+              },
+              {
+                "value": "B",
+                "label": "不合理，继续增大 K 会引发超调摆动与舵机负荷上升，必须综合权衡性能约束"
+              }
+            ],
+            "reference_answer": "B",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "通过 MATLAB 根轨迹脚本与自动舵案例建立工程参数权衡观。",
+        "allowed_scope": [
+          "rlocus 与 feedback 脚本",
+          "自动舵增益权衡"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "step-09 采用已注册 16:9 版式 code-walkthrough-stage 且无滚动溢出",
+        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "matlab-1-3-code",
+        "matlab-1-3-lab"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      },
+      "subtitle": "用简洁脚本复现自动舵调参案例并验证三组海试工况"
+    },
+    "step-10": {
+      "id": "step-10",
+      "title": "后测——检验参数迁移与根轨迹核心理解",
+      "boppps_stage": "P3",
+      "stage_layout": "live-poll-arena",
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "post-desc",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "当堂检测",
+          "payload": {
+            "text": "检验你是否真正抓住“K 进闭环特征方程”与“Re(s)=-2 共轭复极点”两大核心结论。"
+          }
+        },
+        {
+          "id": "post-panel",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "后测题组",
+          "payload": {}
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "当堂作答检验",
+          "cue": "先作答主屏题并完成右侧全部检测题，核对自己的理解是否过关。"
+        },
+        {
+          "id": "b2",
+          "label": "揭晓复盘",
+          "cue": "重点强调：K>4 时极点在 Re(s)=-2 而非虚轴，系统仍保持衰减稳定！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "核对全班正确率，重点排查把垂直分支误认为虚轴的选项 C 误区。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "当堂检测闭环增益进入特征方程机理与 K>4 极点分布位置。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s10",
+            "title": "核心复盘",
+            "bullets": [
+              "根轨迹 = 闭环极点随参数连续变化在复平面留下的路径。"
+            ]
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成 2 道当堂检测题，核对闭环增益机理与 K>4 极点形态判断。",
+        "activity_cards": [
+          {
+            "id": "post-gain",
+            "prompt": "闭环增益 $K$ 能够改变系统极点的直接数学原因是什么？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "$K$ 进入了闭环特征方程分母 $1+KG_0(s)=0$"
+              },
+              {
+                "value": "B",
+                "label": "$K$ 改变了时间单位"
+              },
+              {
+                "value": "C",
+                "label": "$K$ 只把输入幅值等比例放大"
+              }
+            ],
+            "reference_answer": "A",
+            "submit_scope": "per_step"
+          },
+          {
+            "id": "post-stage",
+            "prompt": "对于 $s^2 + 4s + K = 0$，当 $K > 4$ 时两个闭环极点是什么形态？",
+            "response_kind": "choice.single",
+            "options": [
+              {
+                "value": "A",
+                "label": "两个不等负实极点"
+              },
+              {
+                "value": "B",
+                "label": "位于直线 $\\text{Re}(s)=-2$ 上的一对共轭复极点"
+              },
+              {
+                "value": "C",
+                "label": "位于虚轴 $\\text{Re}(s)=0$ 上的共轭纯虚极点"
+              }
+            ],
+            "reference_answer": "B",
+            "submit_scope": "per_step"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep",
+          "selectedOptions"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "检验本课核心概念与易错点掌握情况。",
+        "allowed_scope": [
+          "闭环增益机理",
+          "K>4 极点位置辨析"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
+        ]
+      },
+      "preview_contract": {
+        "route_kind": "student_demo",
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+      ],
+      "evidence_sequence": [
+        "post-desc",
+        "post-panel"
+      ],
+      "student_access": {
+        "default_visibility": "visible",
+        "release_required": true,
+        "browse_required": false
+      }
+    },
+    "step-11": {
+      "id": "step-11",
+      "title": "总结——三个可带走的判断与下讲预告",
+      "boppps_stage": "S",
+      "stage_layout": "summary-infograph-hub",
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "sum-1-3-svg",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "1-3 参数变化与极点迁移知识总览",
+          "payload": {
+            "diagramRef": "1-3-interactive-overview",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "参数变化",
+              "hubBottom": "极点迁移",
+              "quadrants": [
+                {
+                  "title": "① 开环 vs 闭环",
+                  "formula": "开环拉伸 ↔ 闭环移根",
+                  "desc": "负反馈让 K 进入分母改写特征根",
+                  "tone": "accent"
+                },
+                {
+                  "title": "② 连续三段演变",
+                  "formula": "相向 → 会合 → 垂直分离",
+                  "desc": "s₁,₂ = −2 ± √(4−K) 决定三类阻尼态",
+                  "tone": "violet"
+                },
+                {
+                  "title": "③ 根轨迹雏形",
+                  "formula": "起点开环极点 → 路径全貌",
+                  "desc": "一张复平面图看遍全部增益走势",
+                  "tone": "amber"
+                },
+                {
+                  "title": "④ 工程调参铁律",
+                  "formula": "速度 ↑ 往往伴随超调 ↑",
+                  "desc": "不是 K 越大越好，必须兼顾约束",
+                  "tone": "stable"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "sum-1-3-takeaways",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "带走的三个黄金判断",
+          "payload": {
+            "nextLessonHint": "下一讲 1-4《时域与频域——同一个系统的两种观察视角》：面对持续海浪节律，为什么还要引入 Bode 图和 Nyquist 图？",
+            "items": [
+              {
+                "id": "t1",
+                "title": "闭环增益搬极点",
+                "text": "开环增益只缩放输出，闭环增益进入特征方程直接推动极点。"
+              },
+              {
+                "id": "t2",
+                "title": "迁移连续、变脸连续",
+                "text": "随着 $K$ 变化，极点沿路径平滑滑行，曲线从慢收自然过渡到超调振荡。"
+              },
+              {
+                "id": "t3",
+                "title": "根轨迹即调参地图",
+                "text": "把所有可能增益对应的极点连成轨迹，让你调参前就能预判后果。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "beats": [
+        {
+          "id": "b1",
+          "label": "一图总览全课",
+          "cue": "回顾左侧四象限总览，牢记参数驱动极点迁移的完整因果链。"
+        },
+        {
+          "id": "b2",
+          "label": "收束三大判断",
+          "cue": "带走右侧三个判断：以后看到调增益，脑海里立刻浮现极点在复平面上跑动！"
+        },
+        {
+          "id": "b3",
+          "label": "衔接下讲频域",
+          "cue": "下讲 1-4 我们打开第二只眼睛——从时间过程跨入频率节律视角！"
+        }
+      ],
+      "speaker_notes": {
+        "duration_sec": 240,
+        "talking_points": [
+          "用 1 分钟串联 1-2 静态极点 → 1-3 动态迁移 → 1-4 时域/频域双视角。"
+        ]
+      },
+      "handout_drawer": {
+        "summary": "总结开闭环增益区别、三段连续迁移规律与根轨迹调参观，预告 1-4 时域与频域双视角。",
+        "estimated_minutes": 5,
+        "sections": [
+          {
+            "id": "s11",
+            "title": "课后延伸",
+            "body": "复盘：若加入 τ=0.2s 舵机滞后（三阶模型），分支将向右弯曲并在 Kcr=36 穿越虚轴（讲义第五节已可实时验证）；第 1-5 讲我们将把这类三阶闭环推上「复平面 · 时域 · 频域」三域联动的全面体检！"
+          }
+        ]
+      },
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "no_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ],
+        "aggregation": "step_level"
+      },
+      "ai_context_spec": {
+        "page_goal": "总结极点迁移与根轨迹核心认识并衔接 1-4。",
+        "allowed_scope": [
+          "全课三大判断",
+          "下讲 1-4 衔接"
+        ],
+        "forbidden_scope": [
+          "不要泄露尚未揭晓的参考答案"
         ]
       },
       "preview_contract": {
@@ -2024,14 +2134,12 @@
         "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-11"
       },
       "acceptance_checks": [
-        "三个判断完整",
-        "信息图可读",
-        "课堂统计可回看"
+        "step-11 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
+        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "takeaways",
-        "summary-info",
-        "lesson-summary"
+        "sum-1-3-svg",
+        "sum-1-3-takeaways"
       ],
       "student_access": {
         "default_visibility": "visible",

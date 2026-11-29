@@ -23,6 +23,7 @@ export type UNIT_5_6PageType =
   | 'quiz_group'
   | 'activity_card_set'
   | 'single_choice'
+  | 'parameter_slider'
   | 'drag_match'
   | 'card_sort'
   | 'interactive_figure_submit'
@@ -137,6 +138,7 @@ function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_
     interactionKind === 'quiz_group' ||
     interactionKind === 'activity_card_set' ||
     interactionKind === 'single_choice' ||
+    interactionKind === 'parameter_slider' ||
     interactionKind === 'drag_match' ||
     interactionKind === 'card_sort' ||
     interactionKind === 'interactive_figure_submit' ||
@@ -148,24 +150,24 @@ function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_
 }
 
 const STEP_SOURCE = [
-  ['step-01', 'B', '冷链方法选择压力的导入场景', '从冷链仓库同题比较进入经典、预测补偿和策略监督层的路线选择压力。', 'none'],
-  ['step-02', 'O', '本次课程目标', '呈现冷链同题比较、热模型、三路线和方法选择说明卡目标。', 'none'],
+  ['step-01', 'B', '冷链方法选择压力的导入场景', '从冷链仓库同题比较进入方法迁移判断。', 'none'],
+  ['step-02', 'O', '本次课程目标', '呈现 5-6 的同题比较与方法选择能力目标。', 'none'],
   ['step-03', 'P1', '前置基础快测', '本页考察快慢状态判断、执行限幅理解和多指标读表能力。', 'quiz_group'],
-  ['step-04', 'P2', '冷链温控同题任务与约束证据', '生物制剂冷藏仓在集中入库和开门扰动下同时存在空气温度快速波动与货品核心温度慢热风险。本页固定同一个对象、温区、压缩机执行边界、扰动日志和评价指标，再把经典 PI/PID、预测补偿和策略监督层放入同一任务中比较。', 'activity_card_set'],
-  ['step-05', 'P2', '二状态热模型与实验场景', '用二状态热模型和三场景表建立同题比较对象。', 'activity_card_set'],
-  ['step-06', 'P2', '经典 PI/PID 冷链基线', '展开经典 PI/PID 的误差、限幅和抗饱和证据。', 'teacher_reveal_only'],
-  ['step-07', 'P2', '热负荷预测补偿路线', '说明预测补偿只补足热负荷预判，不替代底层控制责任。', 'activity_card_set'],
-  ['step-08', 'P2', '策略学习监督层调度边界', '限定策略学习为上层模式调度，保留底层 PI/PID 和安全壳。', 'drag_match'],
-  ['step-09', 'P2', '同题实验数据与指标口径', '固定三场景同题实验的执行顺序、指标口径和比较责任。', 'activity_card_set'],
-  ['step-10', 'P2', '常规日与经典控制优先判断', '判断常规日中经典路线足够时不应为了方法新而升级。', 'single_choice'],
-  ['step-11', 'P2', '入库高峰与预测补偿收益判断', '读 E2 三路线图，判断预测补偿组合路线的收益与边界。', 'interactive_figure_submit'],
-  ['step-12', 'P2', '未见扰动与覆盖风险判断', '用 E3 结果判断策略监督层和预测补偿在未见扰动下的验证压力。', 'activity_card_set'],
-  ['step-13', 'P2', '路线选择的证据结构', '把收益、风险、验证路径和回退条件组织成路线选择证据结构。', 'activity_card_set'],
-  ['step-14', 'P2', '方法选择说明卡工作区', '撰写方法选择说明卡并说明暂不采用其他路线的依据。', 'activity_card_set'],
-  ['step-15', 'P2', '分层实践与评审陈述', '排序方法选择说明卡中的证据表达顺序，形成评审陈述。', 'card_sort'],
-  ['step-16', 'P2', '边界情况与常见误判', '匹配冷链方法迁移中的边界情况和常见误判。', 'drag_match'],
-  ['step-17', 'P3', '后测：方法迁移与证据责任判断', '检查冷链同题比较、路线收益和证据责任判断。', 'quiz_group'],
-  ['step-18', 'S', '总结：同题比较的方法选择证据', '总结冷链三路线比较的收益、边界和证据责任。', 'none'],
+  ['step-04', 'P2', '冷链温控同题任务与约束证据', '固定同一冷链热对象、温区、执行限幅与评价指标，将经典 PI/PID、预测补偿与策略监督放入同题对照。', 'quiz_group'],
+  ['step-05', 'P2', '二状态热模型与实验场景', '用一阶冷链热滞后频域图谱与二状态热模型方框图建立同题比较对象。', 'quiz_group'],
+  ['step-06', 'P2', '经典 PI/PID 冷链基线', '在一阶线性开环热惯性替代台调节 T 与 K 理解大时间常数滞后机理，并结合抗饱和界定经典基线。', 'parameter_slider'],
+  ['step-07', 'P2', '热负荷预测补偿路线', '说明预测补偿只补足热负荷预判，不替代底层控制责任。', 'quiz_group'],
+  ['step-08', 'P2', '策略学习监督层调度边界', '限定策略学习为上层模式调度，保留底层 PI/PID 和安全壳。', 'none'],
+  ['step-09', 'P2', '同题实验数据与指标口径', '固定三路线同题实验的指标口径，避免只看单一结果。', 'quiz_group'],
+  ['step-10', 'P2', '常规日与经典控制优先判断', '用 E1 指标表判断经典控制已经足够。', 'single_choice'],
+  ['step-11', 'P2', '入库高峰与预测补偿收益判断', '在二阶线性热滞后替代实验台观察微分预判增益对调节速度与能耗 Eu 的权衡，并对照 E2 收益与边界。', 'parameter_slider'],
+  ['step-12', 'P2', '未见扰动与覆盖风险判断', '用 E3 三工况对比图谱与指标表说明零越界告警不等于可安全部署。', 'quiz_group'],
+  ['step-13', 'P2', '路线选择的证据结构', '把路线选择放回性能、验证负担和责任边界。', 'quiz_group'],
+  ['step-14', 'P2', '方法选择说明卡工作区', '把路线选择写成可审查的工程说明卡。', 'none'],
+  ['step-15', 'P2', '分层实践与评审陈述', '把说明卡压缩成可陈述的证据链。', 'single_choice'],
+  ['step-16', 'P2', '边界情况与常见误判', '把常见误判转化为追加证据要求。', 'none'],
+  ['step-17', 'P3', '后测：方法迁移与证据责任判断', '检查方法迁移判断、策略证据责任和说明卡表达。', 'quiz_group'],
+  ['step-18', 'S', '总结：同题比较的方法选择证据', '收束同题比较的方法选择证据、局限和课堂表现。', 'none'],
 ] as const;
 
 export const UNIT_5_6_LESSON_STEPS: readonly UNIT_5_6StepDefinition[] = STEP_SOURCE.map(
@@ -188,6 +190,7 @@ function normalizeUNIT_5_6InteractionKind(kind: string): InteractiveInteractionK
     kind === 'quiz_group' ||
     kind === 'activity_card_set' ||
     kind === 'single_choice' ||
+    kind === 'parameter_slider' ||
     kind === 'drag_match' ||
     kind === 'card_sort' ||
     kind === 'interactive_figure_submit' ||

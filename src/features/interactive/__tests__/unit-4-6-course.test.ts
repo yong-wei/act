@@ -1,140 +1,172 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it, vi } from 'vitest';
-import { parse } from 'yaml';
+import { describe, expect, it } from 'vitest';
 
-import { normalizeInteractiveRuntimeManifest } from '@/lib/interactive-lesson-manifest';
+import { isClassroom2MigratedRoute } from '@/features/interactive/classroom-runtime/course-catalog';
+import { computeAnalysisServer } from '@/lib/control-engine/server';
+import { COURSE_AI_CONTEXT_REGISTRY } from '@/lib/course-ai-contexts';
+import { getLiveDiagramSpec } from '@/lib/interactive-handout/diagrams';
+import { parseInteractiveHandoutMarkdown } from '@/lib/interactive-handout/parser';
+import {
+  isRegisteredClassroomStageLayout,
+  normalizeInteractiveRuntimeManifest,
+  stripTeacherOnlyManifestFields,
+} from '@/lib/interactive-lesson-manifest';
 
-vi.mock('server-only', () => ({}));
+const manifestPath = join(process.cwd(), 'course-content/runtime/lessons/4-6/interactive-manifest.json');
+const contractPath = join(process.cwd(), 'course-content/authoring/lessons/4-6/design/4-6-interactive-contract.yaml');
+const handoutPath = join(process.cwd(), 'course-content/authoring/lessons/4-6/design/4-6-handout.md');
 
-const repoRoot = process.cwd();
-const featureBase = join(
-  repoRoot,
-  'src/features/interactive/unit-4-6-fixed-structure-boundary-structural-encoding',
-);
+describe('unit 4-6 interactive course (Classroom 2.0)', () => {
+  it('uses Classroom 2.0 Manifest v2 with 11 steps, 9 registered live diagrams, verified WASM curves, and clean student projection', async () => {
+    expect(isClassroom2MigratedRoute('unit-4-6-fixed-structure-boundary-structural-encoding')).toBe(true);
+    expect(COURSE_AI_CONTEXT_REGISTRY['unit-4-6-fixed-structure-boundary-structural-encoding-v1']).toBeDefined();
 
-describe('unit 4-6 interactive course', () => {
-  it('defines the 11-step lesson flow from the runtime manifest', async () => {
-    const courseModule = await import('@/lib/unit-4-6-course');
+    const rawManifest = readFileSync(manifestPath, 'utf8');
+    const rawContract = readFileSync(contractPath, 'utf8');
+    const rawHandout = readFileSync(handoutPath, 'utf8');
+    expect(rawManifest).toBe(rawContract);
 
-    expect(courseModule.UNIT_4_6_LESSON_STEPS).toHaveLength(11);
-    expect(courseModule.UNIT_4_6_LESSON_STEPS.map((step: { id: string }) => step.id)).toEqual([
-      'step-01',
-      'step-02',
-      'step-03',
-      'step-04',
-      'step-05',
-      'step-06',
-      'step-07',
-      'step-08',
-      'step-09',
-      'step-10',
-      'step-11',
-    ]);
-    expect(courseModule.UNIT_4_6_LESSON_STEPS.map((step: { pageType: string }) => step.pageType)).toEqual([
-      'display',
-      'display',
-      'activity_card_set',
-      'teacher_reveal_only',
-      'activity_card_set',
-      'teacher_reveal_only',
-      'teacher_reveal_only',
-      'teacher_reveal_only',
-      'teacher_reveal_only',
-      'quiz_group',
-      'summary',
-    ]);
-  });
+    const manifest = normalizeInteractiveRuntimeManifest(JSON.parse(rawManifest));
+    expect(manifest).not.toBeNull();
+    expect(manifest!.contractVersion).toBe(2);
+    expect(manifest!.steps).toHaveLength(11);
+    expect(manifest!.steps[0]?.stageLayout).toBe('hero-media-bridge');
+    expect(manifest!.steps[0]?.mediaBridge?.introVideoFilename).toBe('4-6-intro-video.mp4');
 
-  it('keeps page contracts aligned with authoring interactive-contract.yaml', async () => {
-    const contract = parse(
-      readFileSync(
-        join(repoRoot, 'course-content/authoring/lessons/4-6/design/4-6-interactive-contract.yaml'),
-        'utf8',
-      ),
-    ) as {
-      steps: Record<
-        string,
-        {
-          title: string;
-          layout: {
-            template: string;
-            regions: Array<{ id: string; width: string; order: number }>;
-          };
-          interaction_spec: { interaction_kind: string };
-          teacher_controls: {
-            release_activity: string;
-            open_browse: string;
-            teacher_step_reveal: string;
-            reveal_reference_answer: string;
-          };
-          teacher_insight_spec: { widgets: string[] };
-          telemetry_spec: { summary_fields: string[]; misconception_tags?: string[] };
-          ai_context_spec: { page_goal: string };
-          preview_contract: { demo_path: string };
+    const mountedDiagramRefs = new Set<string>();
+    for (const step of manifest!.steps) {
+      expect(isRegisteredClassroomStageLayout(step.stageLayout), step.id).toBe(true);
+      expect(step.beats?.length ?? 0, step.id).toBeGreaterThanOrEqual(2);
+      expect(step.speakerNotes?.talkingPoints.length ?? 0, step.id).toBeGreaterThan(0);
+
+      for (const mod of step.modules) {
+        const ref = mod.payload?.diagramRef;
+        if (typeof ref === 'string') {
+          expect(getLiveDiagramSpec(ref), `${step.id} missing diagramRef ${ref}`).not.toBeNull();
+          mountedDiagramRefs.add(ref);
         }
-      >;
-    };
-    const courseModule = await import('@/lib/unit-4-6-course');
-    const localSteps = new Map(courseModule.UNIT_4_6_LESSON_STEPS.map((step) => [step.id, step]));
-    const runtimeManifest = normalizeInteractiveRuntimeManifest(contract);
-    expect(runtimeManifest).not.toBeNull();
-
-    for (const [stepId, authoringStep] of Object.entries(contract.steps)) {
-      const localStep = localSteps.get(stepId) as { title: string; pageType: string } | undefined;
-      const localContract = courseModule.getUNIT_4_6PageContractFromManifest(runtimeManifest, stepId);
-      const fallbackContract = courseModule.UNIT_4_6_PAGE_CONTRACTS[stepId];
-      const expectedPageType =
-        authoringStep.interaction_spec.interaction_kind === 'none'
-          ? stepId === 'step-11'
-            ? 'summary'
-            : 'display'
-          : authoringStep.interaction_spec.interaction_kind;
-
-      expect(localStep?.title).toBe(authoringStep.title);
-      expect(localStep?.pageType).toBe(expectedPageType);
-      expect(localContract?.layout.template).toBe(authoringStep.layout.template);
-      expect(localContract?.layout.regions).toEqual(authoringStep.layout.regions);
-      expect(localContract?.interactionKind).toBe(authoringStep.interaction_spec.interaction_kind);
-      expect(localContract?.teacherControls.releaseActivity).toBe(authoringStep.teacher_controls.release_activity);
-      expect(localContract?.teacherControls.openBrowse).toBe(authoringStep.teacher_controls.open_browse);
-      expect(localContract?.teacherControls.teacherStepReveal).toBe(authoringStep.teacher_controls.teacher_step_reveal);
-      expect(localContract?.teacherControls.revealReferenceAnswer).toBe(
-        authoringStep.teacher_controls.reveal_reference_answer,
-      );
-      expect(localContract?.teacherInsightWidgets).toEqual(authoringStep.teacher_insight_spec.widgets);
-      expect(localContract?.telemetrySummaryFields).toEqual(authoringStep.telemetry_spec.summary_fields);
-      expect(localContract?.misconceptionTags ?? []).toEqual(authoringStep.telemetry_spec.misconception_tags ?? []);
-      expect(localContract?.previewDemoPath).toBe(authoringStep.preview_contract.demo_path);
-      expect(localContract?.aiPageGoal).toBe(authoringStep.ai_context_spec.page_goal);
-      expect(fallbackContract?.aiPageGoal).toBe(authoringStep.ai_context_spec.page_goal);
+      }
     }
-  });
 
-  it('exposes the dedicated route files and keeps the implementation runtime-first', () => {
-    const stepPanelsSource = readFileSync(join(featureBase, 'step-panels.tsx'), 'utf8');
-    const studentPageSource = readFileSync(join(featureBase, 'student-page.tsx'), 'utf8');
-    const courseSource = readFileSync(join(repoRoot, 'src/lib/unit-4-6-course.ts'), 'utf8');
+    const allHandoutRefs = [
+      '4-6-migration-roadmap',
+      '4-6-destroyer-mismatch-evidence',
+      '4-6-hybrid-search-comparison',
+      '4-6-hybrid-search-convergence',
+      '4-6-combo-control-effects',
+      '4-6-feedforward-probe',
+      '4-6-ga-mechanism',
+      '4-6-pso-mechanism',
+      '4-6-interactive-overview',
+    ] as const;
 
-    expect(stepPanelsSource).not.toContain('/course-content/authoring/lessons/4-6/media/processed/');
-    expect(courseSource).not.toContain('course-content/runtime/lessons/4-6/interactive-manifest.json');
-    expect(studentPageSource).toContain('lessonRuntime.interactiveManifest');
-    expect(studentPageSource).toContain('updatePageContext({');
-    expect(studentPageSource).not.toContain('AI 助手');
-    expect(stepPanelsSource).toContain('renderInteractiveManifestStep');
-  });
+    for (const ref of allHandoutRefs) {
+      expect(getLiveDiagramSpec(ref), ref).not.toBeNull();
+      expect(rawHandout).toContain(`ref="${ref}"`);
+      expect(mountedDiagramRefs.has(ref), `${ref} must be mounted in manifest`).toBe(true);
+    }
 
-  it('keeps post-test and summary separated', async () => {
-    const courseModule = await import('@/lib/unit-4-6-course');
+    const matYLabels = (() => {
+      const s = getLiveDiagramSpec('4-6-hybrid-search-comparison');
+      return s?.kind === 'live-plot' ? (s.panels?.[0]?.curves ?? []).map((c) => c.label) : [];
+    })();
+    expect(matYLabels.every((lbl) => !lbl.includes('506.1') && !lbl.includes('595.6'))).toBe(true);
 
-    expect(courseModule.UNIT_4_6_LESSON_STEPS[9]).toMatchObject({
-      id: 'step-10',
-      pageType: 'quiz_group',
-    });
-    expect(courseModule.UNIT_4_6_LESSON_STEPS[10]).toMatchObject({
-      id: 'step-11',
-      pageType: 'summary',
-    });
-  });
+    const step6Refs = manifest!.steps[5]!.modules.map((m) => m.payload?.diagramRef).filter(Boolean);
+    const step7Refs = manifest!.steps[6]!.modules.map((m) => m.payload?.diagramRef).filter(Boolean);
+    expect(step6Refs).toContain('4-6-hybrid-search-comparison');
+    expect(step7Refs).toEqual(expect.arrayContaining(['4-6-ga-mechanism', '4-6-pso-mechanism']));
+
+    const stepTargets: Record<string, { pm?: number; maxPeak?: number }> = {
+      'u46-c1-u': { maxPeak: 7.7 },
+      'u46-c1-y': { pm: 60.68 },
+      'u46-c2-y': { pm: 59.5 },
+      'u46-c3-y': { pm: 66.19 },
+      'u46-c4-y': { pm: 66.43 },
+      'u46-c4-u': { maxPeak: 6.98 },
+    };
+    const magTargets: Record<string, number> = {
+      'u46-c4-t': 0.89,
+    };
+    const seenSteps = new Set<string>();
+    const seenMags = new Set<string>();
+
+    for (const plotRef of ['4-6-destroyer-mismatch-evidence', '4-6-hybrid-search-comparison'] as const) {
+      const spec = getLiveDiagramSpec(plotRef);
+      expect(spec?.kind, plotRef).toBe('live-plot');
+      if (spec?.kind === 'live-plot') {
+        const seen = new Map<string, string>();
+        for (const panel of spec.panels ?? []) {
+          for (const curve of panel.curves) {
+            const key = curve.requestKey;
+            const serialized = JSON.stringify(curve.request);
+            if (seen.has(key)) {
+              expect(seen.get(key), `${plotRef}:${key}`).toBe(serialized);
+            } else {
+              seen.set(key, serialized);
+            }
+            const analysis = await computeAnalysisServer(curve.request);
+            if (panel.kind === 'step') {
+              const ys = (analysis.result.stepResponse?.points ?? []).map((p) => p.y);
+              expect(ys.length, `${plotRef}:${curve.id}`).toBeGreaterThan(40);
+              expect(Math.max(...ys), `${plotRef}:${curve.id}`).toBeLessThanOrEqual(panel.yRange[1] + 1e-6);
+              expect(Math.min(...ys), `${plotRef}:${curve.id}`).toBeGreaterThanOrEqual(panel.yRange[0] - 1e-6);
+              if (key in stepTargets && !seenSteps.has(key)) {
+                seenSteps.add(key);
+                const exp = stepTargets[key];
+                if (exp.pm !== undefined) expect(analysis.result.metrics.phaseMarginDeg).toBeCloseTo(exp.pm, 1);
+                if (exp.maxPeak !== undefined) expect(Math.max(...ys)).toBeCloseTo(exp.maxPeak, 1);
+              }
+            } else if (panel.kind === 'bode-mag') {
+              const mags = (analysis.result.magnitude?.points ?? []).map((p) => p.y);
+              expect(mags.length, `${plotRef}:${curve.id}`).toBeGreaterThan(40);
+              expect(Math.max(...mags), `${plotRef}:${curve.id}`).toBeLessThanOrEqual(panel.yRange[1] + 1e-6);
+              expect(Math.min(...mags), `${plotRef}:${curve.id}`).toBeGreaterThanOrEqual(panel.yRange[0] - 1e-6);
+              if (key in magTargets && !seenMags.has(key)) {
+                seenMags.add(key);
+                expect(Math.max(...mags)).toBeCloseTo(magTargets[key], 1);
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(seenSteps.size).toBe(6);
+    expect(seenMags.size).toBe(1);
+
+    const parsedHandout = parseInteractiveHandoutMarkdown({ lessonId: '4-6', markdown: rawHandout });
+    const parsedAnchorIds = new Set(parsedHandout.sections.map((s) => s.anchorId));
+    const overview = getLiveDiagramSpec('4-6-interactive-overview');
+    expect(overview?.kind).toBe('interactive-overview');
+    if (overview?.kind === 'interactive-overview') {
+      expect(overview.cards).toHaveLength(4);
+      for (const card of overview.cards) {
+        expect(parsedAnchorIds.has(card.anchorId!), `Missing anchorId ${card.anchorId}`).toBe(true);
+      }
+    }
+
+    const allCards = manifest!.steps.flatMap((s) => s.interactionSpec.activityCards ?? []);
+    expect(allCards.find((c) => c.id === 'pre-4-6-q1')?.referenceAnswer).toBe('A');
+    expect(allCards.find((c) => c.id === 'post-4-6-q1')?.referenceAnswer).toBe('A');
+
+    expect(rawHandout).not.toMatch(/!\[[^\]]*\]\([^)]+\)/);
+    for (const forbidden of ['模块', 'Rust', 'WASM', 'RK4']) {
+      expect(rawHandout).not.toContain(forbidden);
+    }
+    for (const forbidden of ['模块', '核心视角', '工程落地', '左上角', 'First', 'Second', '"plotState"', '.png', '.svg', '…']) {
+      expect(rawManifest).not.toContain(forbidden);
+    }
+
+    const studentProjection = stripTeacherOnlyManifestFields(manifest!);
+    expect(studentProjection.steps.every((s) => s.speakerNotes === undefined)).toBe(true);
+    const studentJson = JSON.stringify(studentProjection);
+    expect(studentJson).not.toContain('referenceAnswer');
+    expect(studentJson).not.toContain('reference_answer');
+    expect(studentJson).not.toContain('"explanation"');
+    for (const forbidden of ['模块', 'Rust', 'WASM', 'RK4', '核心视角', '工程落地', '左上角', 'First', 'Second', '.png', '.svg']) {
+      expect(studentJson).not.toContain(forbidden);
+    }
+  }, 30000);
 });

@@ -1,11 +1,17 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-
 import { createElement } from 'react';
+
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import { normalizeInteractiveRuntimeManifest } from '@/lib/interactive-lesson-manifest';
+import { ClassroomMotionRoot } from '@/features/interactive/classroom-runtime/motion-primitives';
+import { ClassroomStageRenderer } from '@/features/interactive/classroom-runtime/stage-layouts';
+import {
+  isRegisteredClassroomStageLayout,
+  normalizeInteractiveRuntimeManifest,
+  stripTeacherOnlyManifestFields,
+} from '@/lib/interactive-lesson-manifest';
 
 vi.mock('server-only', () => ({}));
 
@@ -19,38 +25,58 @@ function readManifest() {
   return manifest;
 }
 
-describe('unit 1-1 interactive course', () => {
-  it('renders step 13 code from the runtime manifest through the standard content.code module', async () => {
+describe('unit 1-1 interactive course (Classroom 2.0 pilot)', () => {
+  it('uses Manifest v2 with 13 registered 16:9 stage layouts, intro video, and spotlight MATLAB walkthroughs', () => {
     const manifest = readManifest();
-    const courseModule = await import('@/lib/unit-1-1-course');
-    const featureModule = await import('@/features/interactive/unit-1-1-see-the-full-picture/step-panels');
-    const step = courseModule.UNIT_1_1_LESSON_STEPS.find((item: { id: string }) => item.id === 'step-13');
-    if (!step) throw new Error('step-13 is missing from the 1-1 course steps');
+    expect(manifest.contractVersion).toBe(2);
+    expect(manifest.steps).toHaveLength(13);
+    expect(manifest.steps[0]?.stageLayout).toBe('hero-media-bridge');
+    expect(manifest.steps[0]?.mediaBridge?.introVideoFilename).toBe('1-1-intro-video.mp4');
+
+    for (const step of manifest.steps) {
+      expect(isRegisteredClassroomStageLayout(step.stageLayout), step.id).toBe(true);
+      expect(step.beats?.length ?? 0, step.id).toBeGreaterThanOrEqual(2);
+      expect(step.speakerNotes?.talkingPoints.length ?? 0, step.id).toBeGreaterThan(0);
+    }
+
+    const codeStep = manifest.steps.find((s) => s.id === 'step-09')!;
+    expect(codeStep.stageLayout).toBe('code-walkthrough-stage');
 
     const html = renderToStaticMarkup(
-      createElement(featureModule.UNIT_1_1StepContentPanel, {
-        step,
-        manifest,
-      }),
+      createElement(
+        ClassroomMotionRoot,
+        null,
+        createElement(ClassroomStageRenderer, {
+          manifest,
+          step: codeStep,
+          stepIndex: 8,
+          totalSteps: 13,
+          beatIndex: 1,
+          role: 'teacher',
+          mediaBaseUrl: '/course-runtime/lessons/1-1/media',
+          isActivityReleased: false,
+          isAnswerRevealed: false,
+        }),
+      ),
     );
-
-    expect(html).toContain('data-module-kind="content.code"');
+    expect(html).toContain('code-walkthrough-stage');
     expect(html).toContain('Kp2');
     expect(html).toContain('feedback');
-    expect(html).not.toContain('Kp = 3');
     expect(html).not.toContain('Python');
+
+    const studentProjection = stripTeacherOnlyManifestFields(manifest);
+    expect(studentProjection.steps.every((s) => s.speakerNotes === undefined)).toBe(true);
   });
 
-  it('keeps unit 1-1 pages wired to the runtime manifest instead of private hardcoded content', () => {
-    const stepPanelsSource = readFileSync(join(featureBase, 'step-panels.tsx'), 'utf8');
-    const studentPageSource = readFileSync(join(featureBase, 'student-page.tsx'), 'utf8');
-    const teacherPageSource = readFileSync(join(featureBase, 'teacher-page.tsx'), 'utf8');
+  it('removes legacy hardcoded 1-1 step-panels, student-page, and teacher-page in favor of Classroom 2.0 runtime', () => {
+    expect(existsSync(join(featureBase, 'step-panels.tsx'))).toBe(false);
+    expect(existsSync(join(featureBase, 'student-page.tsx'))).toBe(false);
+    expect(existsSync(join(featureBase, 'teacher-page.tsx'))).toBe(false);
 
-    expect(studentPageSource).toContain('manifest={runtimeManifest}');
-    expect(teacherPageSource).toContain('manifest={lessonRuntime.interactiveManifest}');
-    expect(stepPanelsSource).toContain('renderInteractiveManifestStep');
-    expect(stepPanelsSource).toContain('createManifestContentModuleRegistry');
-    expect(stepPanelsSource).not.toContain('Kp = 3');
-    expect(stepPanelsSource).not.toContain('getStepBlueprint');
+    const routingSource = readFileSync(
+      join(repoRoot, 'src/features/interactive/shared/batch-a-classroom-pages.tsx'),
+      'utf8',
+    );
+    expect(routingSource).toContain('Unit11Classroom2EntryPage');
   });
 });
