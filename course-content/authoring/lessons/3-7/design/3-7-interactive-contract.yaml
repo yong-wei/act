@@ -50,65 +50,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "同对象低频精度 (PI) vs 中频速度 (PD) 实测对照：为什么稳住了还可能不够准",
           "payload": {
-            "diagramSpec": {
-              "kind": "quad-waveforms",
-              "cards": [
-                {
-                  "id": "t0",
-                  "title": "0 型系统跟阶跃",
-                  "badge": "存在常值静差",
-                  "tag": "ess = 1/(1+Kp)",
-                  "tone": "amber",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 96 L 368 96",
-                  "respPath": "M 94 184 C 142 134, 210 118, 368 118"
-                },
-                {
-                  "id": "t1",
-                  "title": "I 型 / 加 PI 积分",
-                  "badge": "阶跃静差归零！",
-                  "tag": "ess = 0",
-                  "tone": "stable",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 96 L 368 96",
-                  "respPath": "M 94 184 C 132 152, 178 88, 232 94 C 280 99, 322 96, 368 96"
-                },
-                {
-                  "id": "lag",
-                  "title": "滞后校正网络",
-                  "badge": "抬低频 · 压高频",
-                  "tag": "不升型降误差",
-                  "tone": "accent",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "Gc(s) = K(τs+1)/(βτs+1), β>1",
-                  "caption": "低频增益放大 β 倍压静差，中频保持原相角裕度"
-                },
-                {
-                  "id": "trade",
-                  "title": "积分的相位代价",
-                  "badge": "−90° 滞后",
-                  "tag": "须防损裕度",
-                  "tone": "unstable",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "1/s ⇒ 精度 ↑ 但 γ ↓",
-                  "caption": "PI 与滞后都要把零点/转折点放在远低于 ωc 处保护中频！"
-                }
-              ]
-            }
+            "diagramRef": "3-7-pi-pd-comparison"
           }
         },
         {
@@ -118,18 +62,18 @@
           "must_be_visible": true,
           "title": "核心追问",
           "payload": {
-            "headline": "本课先解决误差通道、稳态误差求解与低频补偿路径，不进入完整频域整定。",
-            "subtext": "固定高亮 3-6 -> 3-7 -> 3-8。",
+            "headline": "3-5 与 3-6 用零点摆平了动态超调；但只要稳态时刻输出依然与目标差着一截，控制任务照样算失败。",
+            "subtext": "本讲从“快不快、稳不稳”正式切向“准不准”：理清输入/扰动双通道、系统型别 ν，以及 PI 升型与滞后抬低频的代价边界。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "系统稳定了，为什么误差还可能留在比较点上？"
+                "title": "稳定 ≠ 零稳态误差",
+                "text": "只要没有足够多的开环原点积分器，输出即使完美收敛也会停在低于设定值的残差上。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "为什么更快更稳不等于已经更准？"
+                "title": "精度与相位天生互斥",
+                "text": "低频加积分或滞后提升稳态精度，但必然在中低频扣去相位裕度，选型必须权衡频段代价。"
               }
             ]
           }
@@ -139,48 +83,35 @@
       "beats": [
         {
           "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《3-7：型别、积分环节与稳态改善——PI 与滞…》的直观物理印象。"
+          "label": "提出精度命题",
+          "cue": "并排比较 PI 稳态精准追上斜坡与 PD 快速收敛却留静差的分化结局。"
         },
         {
           "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：本课先解决误差通道、稳态误差求解与低频补偿路径，不进入完整频域整定。"
+          "label": "锚定第三卷主线",
+          "cue": "说明动态改造线 (3-5/3-6) 与稳态改造线 (3-7) 如何分别管住不同频段。"
         },
         {
           "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+          "label": "可选导入短片",
+          "cue": "点击工具栏“导入视频”可按需播放 3 分钟情景短片。"
         }
       ],
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
           "以 回到地图：为什么动态改善之后还可能不够准 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "可按需点击工具栏“导入视频”播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
-        "summary": "固定高亮 3-6 -> 3-7 -> 3-8。",
+        "summary": "立住“稳定之后看准不准”的主问，衔接动态线迈向稳态精度改善线。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-path",
-            "title": "路径定位",
-            "body": "固定高亮 3-6 -> 3-7 -> 3-8。"
-          },
-          {
-            "id": "h-question",
-            "title": "主问题",
-            "bullets": [
-              "系统稳定了，为什么误差还可能留在比较点上？",
-              "为什么更快更稳不等于已经更准？"
-            ]
-          },
-          {
-            "id": "h-boundary",
-            "title": "边界卡",
-            "body": "本课先解决误差通道、稳态误差求解与低频补偿路径，不进入完整频域整定。"
+            "id": "h-sec",
+            "title": "回到地图：动态改善后为何不够准",
+            "body": "立住“稳定之后看准不准”的主问，衔接动态线迈向稳态精度改善线。"
           }
         ]
       },
@@ -208,7 +139,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "标定 3-7 位于模块 3 的误差分析总入口位置。",
+        "page_goal": "立住“稳定之后看准不准”的主问，衔接动态线迈向稳态精度改善线。",
         "allowed_scope": [
           "课程路径",
           "动态改善线与误差分析主线的区别"
@@ -261,71 +192,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
+          "title": "课程路线与低频补偿指纹：先分通道与型别，再选 PI 或滞后",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "工具",
-                  "name": "终值定理",
-                  "sub": "先判稳再算 ess",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "快判",
-                  "name": "型别与系数表",
-                  "sub": "Kp / Kv / Ka",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "辨析",
-                  "name": "给定与扰动",
-                  "sub": "扰动看注入点",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "title": "方案 1",
-                  "name": "PI 升型消差",
-                  "sub": "阶跃/常扰归零",
-                  "group": 1,
-                  "tone": "stable"
-                },
-                {
-                  "title": "方案 2",
-                  "name": "滞后低频补偿",
-                  "sub": "不升型压误差",
-                  "group": 2,
-                  "tone": "violet"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "算准稳态误差",
-                  "desc": "终值定理管所有通道",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "label": "PI 质变升型",
-                  "desc": "加积分把误差阶次降一档",
-                  "group": 1,
-                  "tone": "stable"
-                },
-                {
-                  "label": "滞后低频提益",
-                  "desc": "保中频相位同时降静差 β 倍",
-                  "group": 2,
-                  "tone": "violet"
-                }
-              ],
-              "bottomTitle": "低频补偿总诀：要彻底消静差选 PI 升型；型别已够只需提精度且怕拖慢选滞后校正",
-              "beforeLabel": "盲目拉高纯增益毁稳定",
-              "afterLabel": "PI / 滞后精准低频补偿"
-            }
+            "diagramRef": "3-7-low-frequency-compensators"
           }
         },
         {
@@ -333,29 +202,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "核心学习目标",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "系统阐明系统型别、静态误差系数与终值定理，对比 PI 积分升型与滞后校正低频增益抬升的稳态改善机理。",
+            "summary": "先辨别给定输入与外扰的通道差别及型别速判边界，再亲手验证 PI 升型与滞后偶极子如何各自付出相位代价。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "会分给定通道与扰动通道。"
+                "title": "原理层：双通道与型别",
+                "text": "严格遵守“先判闭环稳定、再套终值定理”，避免把给定型别表错套到中间外扰上。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "会在直接求与快速判之间选路径。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "会区分增益变大与型别提高。"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "会比较 PI 与滞后两条低频补偿路径。"
+                "title": "设计层：PI vs 一级滞后",
+                "text": "需要彻底归零高阶误差选 PI 升型；仅需按 β 倍压低稳态误差而护住中频阻尼优先选滞后。"
               }
             ]
           }
@@ -365,13 +224,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "目标 1",
-          "cue": "关键要点 1：会分给定通道与扰动通道。"
+          "label": "建立分析地图",
+          "cue": "梳理“通道传函 → 型别查表 → 时/频域补偿选型”四层路线。"
         },
         {
           "id": "b2",
-          "label": "目标 2",
-          "cue": "关键要点 2：会在直接求与快速判之间选路径。"
+          "label": "预判频段分工",
+          "cue": "对比超前、滞后与 PI 三类补偿器在幅相曲线上各自改动的频带位置。"
         },
         {
           "id": "b3",
@@ -391,23 +250,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "负责误差通道、稳态误差求解与低频补偿；不负责 Nyquist 判据与完整整定。",
+        "summary": "明确本讲核心目标：掌握双通道稳态分析与 PI/滞后选型判据。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-goals",
-            "title": "四项目标",
-            "bullets": [
-              "会分给定通道与扰动通道。",
-              "会在直接求与快速判之间选路径。",
-              "会区分增益变大与型别提高。",
-              "会比较 PI 与滞后两条低频补偿路径。"
-            ]
-          },
-          {
-            "id": "h-boundary",
-            "title": "本课边界",
-            "body": "负责误差通道、稳态误差求解与低频补偿；不负责 Nyquist 判据与完整整定。"
+            "id": "h-sec",
+            "title": "学习目标与边界：先答“为什么更准”",
+            "body": "明确本讲核心目标：掌握双通道稳态分析与 PI/滞后选型判据。"
           }
         ]
       },
@@ -435,7 +284,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "建立明确的课堂边界。",
+        "page_goal": "明确本讲核心目标：掌握双通道稳态分析与 PI/滞后选型判据。",
         "allowed_scope": [
           "目标卡",
           "边界表"
@@ -518,16 +367,15 @@
         ]
       },
       "handout_drawer": {
-        "summary": "前测：给定、扰动、型别三类混淆",
-        "estimated_minutes": 5,
+        "summary": "前测聚焦终值定理的封闭前提：必须先确定系统闭环稳定，否则极限于无穷处无物理意义。",
+        "estimated_minutes": 4,
         "sections": [
           {
-            "id": "h-misconception-note",
-            "title": "常见混淆",
+            "id": "h-pre-core",
+            "title": "终值定理与常见混淆提示",
             "bullets": [
-              "扰动不是另一种输入型别。",
-              "增益变大不等于型别提高。",
-              "滞后不是更弱积分。"
+              "终值定理前提：闭环稳定且 sE(s) 全极点位于左半平面。",
+              "区分要点：外扰不是另一种输入型别；增益变大不改系统型别。"
             ]
           }
         ]
@@ -628,44 +476,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "双通道骨架：四类传函分卡命名",
+          "title": "双输入误差通道骨架：给定 Er(s)/R(s) vs 扰动 Ed(s)/D(s)",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：双通道骨架：四类传函分卡命名",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "给定到输出",
-                      "sub": "Φr(s)=C(s)/R(…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "扰动到输出",
-                      "sub": "Φd(s)=C(s)/D(…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "给定到误差",
-                      "sub": "Er(s)/R(s)",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "给定到输出 → 扰动到输出 → 给定到误差",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "给定到误差"
-                }
-              ]
-            }
+            "diagramRef": "3-7-error-dual-channel"
           }
         },
         {
@@ -673,29 +486,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "双通道骨架：四类传函分卡命名",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "固定使用 3-7-error-dual-channel.png。",
+            "summary": "给定与扰动分享同一个闭环特征分母 1+GcGpH，但感知路径的分子不同，千万不要先把入口混在一起。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "给定到输出",
-                "text": "Φr(s)=C(s)/R(s)"
+                "title": "给定误差通道",
+                "text": "Er/R = 1/(1+GcGpH) 由整条开环环路的积分个数决定能否跟踪高阶指令。"
               },
               {
                 "id": "pt-2",
-                "title": "扰动到输出",
-                "text": "Φd(s)=C(s)/D(s)"
-              },
-              {
-                "id": "pt-3",
-                "title": "给定到误差",
-                "text": "Er(s)/R(s)"
-              },
-              {
-                "id": "pt-4",
-                "title": "扰动到误差",
-                "text": "Ed(s)/D(s)"
+                "title": "扰动误差通道",
+                "text": "Ed/D = -GpH/(1+GcGpH) 能否完全抑制外扰，取决于扰动点上游控制器 Gc(s) 是否带积分。"
               }
             ]
           }
@@ -705,13 +508,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "给定到输出",
-          "cue": "给定到输出：Φr(s)=C(s)/R(s)"
+          "label": "隔离给定分支",
+          "cue": "点亮 D=0 时参考输入 R 经过整条前向闭环反馈的路径。"
         },
         {
           "id": "b2",
-          "label": "扰动到输出",
-          "cue": "扰动到输出：Φd(s)=C(s)/D(s)"
+          "label": "隔离扰动分支",
+          "cue": "点亮 R=0 时外扰 D 从控制器后方接入对象导致的误差表达式。"
         },
         {
           "id": "b3",
@@ -726,29 +529,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "固定使用 3-7-error-dual-channel.png。",
+        "summary": "清晰分拆给定通道与中间扰动通道的误差传递函数结构。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-figure-ref",
-            "title": "主图",
-            "body": "固定使用 3-7-error-dual-channel.png。"
-          },
-          {
-            "id": "h-formula-summary",
-            "title": "命名公式卡",
-            "bullets": [
-              "给定到输出：Φr(s)=C(s)/R(s)",
-              "扰动到输出：Φd(s)=C(s)/D(s)",
-              "给定到误差：Er(s)/R(s)",
-              "扰动到误差：Ed(s)/D(s)",
-              "总输出与总误差：C(s)=Φr(s)R(s)+Φd(s)D(s)，E(s)=Er(s)+Ed(s)"
-            ]
-          },
-          {
-            "id": "h-core-judgement",
-            "title": "核心判断",
-            "body": "分母相同反映结构，分子不同反映通道。"
+            "id": "h-sec",
+            "title": "双通道骨架：四类传函分卡命名",
+            "body": "清晰分拆给定通道与中间扰动通道的误差传递函数结构。"
           }
         ]
       },
@@ -776,7 +563,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "固定先分结构、后分通道的读法。",
+        "page_goal": "清晰分拆给定通道与中间扰动通道的误差传递函数结构。",
         "allowed_scope": [
           "结构图",
           "四类传函",
@@ -826,44 +613,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "终值定理直接求：原理模块与例题 1 分离",
+          "title": "终值定理求解标准三步：先判闭环稳定 → 化简传函 → 求 s→0 极限",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：终值定理直接求：原理模块与例题 1 分离",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "先判闭环稳定。",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "再写所关心通道的误差传递函…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "最后用 e_ss=lim(…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-7-error-dual-channel"
           }
         },
         {
@@ -871,29 +623,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "终值定理直接求：原理模块与例题 1 分离",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "本题最终稳态误差为 1/K。",
+            "summary": "在复合多项式输入 r(t)=3+2t+t²/2 下（例 3-7-1），先用劳斯判据确认 II 型系统闭环稳定，再用终值定理算得精确误差 1/K。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "先判闭环稳定。"
+                "title": "缺失 zero 则无稳定解",
+                "text": "若去掉 K(s+1)/(s²(0.5s+1)) 的零点 (s+1)，特征方程缺 s¹ 项恒发散，直接套终值定理得到假值。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "再写所关心通道的误差传递函数。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "最后用 e_ss=lim(s→0)sE(s) 求极限。"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "G(s)=K/[s^2(0.5s+1)]"
+                "title": "复核复合输入累加",
+                "text": "II 型下阶跃与斜坡稳态误差均为 0，唯有加速度项 t²/2 贡献非零终值 1/K。"
               }
             ]
           }
@@ -903,13 +645,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：先判闭环稳定。"
+          "label": "把牢判稳关口",
+          "cue": "强调 sE(s) 全极点位于左半平面是终值定理唯一合法前提。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：再写所关心通道的误差传递函数。"
+          "label": "贯通极限计算",
+          "cue": "展示如何将 3/s + 2/s² + 1/s³ 整体代入极限得出 1/K。"
         },
         {
           "id": "b3",
@@ -920,36 +662,17 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《终值定理直接求：原理模块与例题 1 分离》的核心逻辑。"
+          "结合左侧矢量图解与右侧聚光要点，讲清《终值定理直接求：原理讲解与例题 1 分离》的核心逻辑。"
         ]
       },
       "handout_drawer": {
-        "summary": "本题最终稳态误差为 1/K。",
+        "summary": "严守“先判稳再求极限”规则解决复合多项式输入终值计算。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-principle",
-            "title": "终值定理三步法",
-            "bullets": [
-              "先判闭环稳定。",
-              "再写所关心通道的误差传递函数。",
-              "最后用 e_ss=lim(s→0)sE(s) 求极限。"
-            ]
-          },
-          {
-            "id": "h-problem",
-            "title": "例题 1 完整题面",
-            "bullets": [
-              "G(s)=K/[s^2(0.5s+1)]",
-              "r(t)=3+2t+0.5t^2",
-              "R(s)=3/s+2/s^2+1/s^3",
-              "求稳态误差"
-            ]
-          },
-          {
-            "id": "h-result",
-            "title": "结果摘要",
-            "body": "本题最终稳态误差为 1/K。"
+            "id": "h-sec",
+            "title": "终值定理直接求：原理与例题分离",
+            "body": "严守“先判稳再求极限”规则解决复合多项式输入终值计算。"
           }
         ]
       },
@@ -977,7 +700,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把通用三步法与完整题面绑定。",
+        "page_goal": "严守“先判稳再求极限”规则解决复合多项式输入终值计算。",
         "allowed_scope": [
           "终值定理",
           "题面",
@@ -1027,44 +750,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "型别与静态误差系数：双表并排快判",
+          "title": "开环型别 ν (0 / I / II 型) 与静态误差系数 Kp / Kv / Ka 速查体系",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：型别与静态误差系数：双表并排快判",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "型别定义",
-                      "sub": "G(s)H(s)=K0/s…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "静态误差系数",
-                      "sub": "Kp、Kv、Ka",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "典型输入稳态误差",
-                      "sub": "e_ss,step / e…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "型别定义 → 静态误差系数 → 典型输入稳态误差",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "典型输入稳态误差"
-                }
-              ]
-            }
+            "diagramRef": "3-7-low-frequency-compensators"
           }
         },
         {
@@ -1072,29 +760,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "型别与静态误差系数：双表并排快判",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "标准给定输入可先快判；显式扰动问题必须优先列式。",
+            "summary": "对闭环稳定的单位反馈单给定回路，数清开环原点积分器个数 ν 即可查表秒判稳态误差是 0、有限常数还是 ∞。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "型别定义",
-                "text": "G(s)H(s)=K0/s^v·G0(s)"
+                "title": "型别决定误差阶次门槛",
+                "text": "0 型阶跃留差 1/(1+Kp)、斜坡发散；I 型阶跃归零、斜坡留差 1/Kv；II 型连斜坡也归零。"
               },
               {
                 "id": "pt-2",
-                "title": "静态误差系数",
-                "text": "Kp、Kv、Ka"
-              },
-              {
-                "id": "pt-3",
-                "title": "典型输入稳态误差",
-                "text": "e_ss,step / e_ss,ramp / e_ss,para"
-              },
-              {
-                "id": "pt-4",
-                "title": "表 2",
-                "text": "各型别系统的静态误差系数。"
+                "title": "速查表适用红线",
+                "text": "一旦存在多输入扰动或非单位反馈 H(s)≠1，不能直接拿输出误差套单输入速查表，必须回传函。"
               }
             ]
           }
@@ -1104,13 +782,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "型别定义",
-          "cue": "型别定义：G(s)H(s)=K0/s^v·G0(s)"
+          "label": "读取直流低频特征",
+          "cue": "从开环低频对数斜率 -20ν dB/dec 直接对应 0/I/II 型分类。"
         },
         {
           "id": "b2",
-          "label": "静态误差系数",
-          "cue": "静态误差系数：Kp、Kv、Ka"
+          "label": "界定速查边界",
+          "cue": "强化“仅限闭环稳定单输入给定通道”，切忌乱套扰动场景。"
         },
         {
           "id": "b3",
@@ -1125,30 +803,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "标准给定输入可先快判；显式扰动问题必须优先列式。",
+        "summary": "用低频型别表速判 Kp/Kv/Ka 与各阶输入稳态误差，明确适用边界。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-formula-groups",
-            "title": "命名公式",
-            "bullets": [
-              "型别定义：G(s)H(s)=K0/s^v·G0(s)",
-              "静态误差系数：Kp、Kv、Ka",
-              "典型输入稳态误差：e_ss,step / e_ss,ramp / e_ss,para"
-            ]
-          },
-          {
-            "id": "h-tables",
-            "title": "并排双表要求",
-            "bullets": [
-              "表 2：各型别系统的静态误差系数。",
-              "表 3：各型别系统对典型输入的稳态误差。"
-            ]
-          },
-          {
-            "id": "h-boundary-note",
-            "title": "适用边界",
-            "body": "标准给定输入可先快判；显式扰动问题必须优先列式。"
+            "id": "h-sec",
+            "title": "型别与静态误差系数：双表并排快判",
+            "body": "用低频型别表速判 Kp/Kv/Ka 与各阶输入稳态误差，明确适用边界。"
           }
         ]
       },
@@ -1176,7 +837,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把型别定义、误差系数和快判边界绑到同一页。",
+        "page_goal": "用低频型别表速判 Kp/Kv/Ka 与各阶输入稳态误差，明确适用边界。",
         "allowed_scope": [
           "型别",
           "Kp/Kv/Ka",
@@ -1225,44 +886,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "复合例题：给定与扰动共同作用时为什么不能只套表",
+          "title": "例题 3-7-2：给定 R=1/s 与中间外扰 D=0.2/s 共同作用的总误差合算",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：复合例题：给定与扰动共同作用时为什么不能只套表",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "G1(s)=5/(s+5)…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "扰动加在执行机构之后、被控…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "R(s)=1/s，D(s)…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-7-example2-structure"
           }
         },
         {
@@ -1270,29 +896,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "复合例题：给定与扰动共同作用时为什么不能只套表",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "先写总输出，再写总误差，最后做终值极限。",
+            "summary": "验证闭环特征多项式 s²+7s+20 稳定后，按线性叠加把给定误差 +0.5 与外扰误差 -0.1 相加得总稳态误差 ess=0.40。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "G1(s)=5/(s+5)，G2(s)=2/(s+2)。"
+                "title": "上游无积分的抗扰局限",
+                "text": "G1(s)=5/(s+5) 为 0 型，因此常值阶跃扰动在稳态下仍留 -0.1 残余偏差。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "扰动加在执行机构之后、被控对象之前。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "R(s)=1/s，D(s)=0.2/s。"
-              },
-              {
-                "id": "pt-4",
-                "title": "问题",
-                "text": "求总稳态误差。"
+                "title": "点击折叠等效图验证",
+                "text": "切换例题结构折叠视角，直观核对两路各自闭环传递分子与最终求和结果 0.40。"
               }
             ]
           }
@@ -1302,13 +918,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：G1(s)=5/(s+5)，G2(s)=2/(s+2)。"
+          "label": "审视双入口结构",
+          "cue": "标定 G1=5/(s+5) 位于外扰前端、G2=2/(s+2) 承接外扰。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：扰动加在执行机构之后、被控对象之前。"
+          "label": "核对叠加终值",
+          "cue": "点击折叠开关显示等效闭环与两路分项误差之和 0.5-0.1=0.40。"
         },
         {
           "id": "b3",
@@ -1323,28 +939,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "先写总输出，再写总误差，最后做终值极限。",
+        "summary": "用例题 3-7-2 演练双输入线性叠加与分路径终值定理求解。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-principle",
-            "title": "双通道求解原则",
-            "body": "先写总输出，再写总误差，最后做终值极限。"
-          },
-          {
-            "id": "h-problem",
-            "title": "例题 2 完整题面",
-            "bullets": [
-              "G1(s)=5/(s+5)，G2(s)=2/(s+2)。",
-              "扰动加在执行机构之后、被控对象之前。",
-              "R(s)=1/s，D(s)=0.2/s。",
-              "问题：求总稳态误差。"
-            ]
-          },
-          {
-            "id": "h-result",
-            "title": "结果摘要",
-            "body": "本题最终稳态误差为 0.4。"
+            "id": "h-sec",
+            "title": "复合例题：给定与扰动共同作用",
+            "body": "用例题 3-7-2 演练双输入线性叠加与分路径终值定理求解。"
           }
         ]
       },
@@ -1372,7 +973,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "固定‘给定 + 扰动’题必须先分通道再列总误差。",
+        "page_goal": "用例题 3-7-2 演练双输入线性叠加与分路径终值定理求解。",
         "allowed_scope": [
           "总输出",
           "总误差",
@@ -1422,44 +1023,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "增益变大 vs 型别提高：哪一种会改变误差阶次",
+          "title": "提高增益 K vs 升高开环型别 ν：误差阶次能否跨越的结构分水岭",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：增益变大 vs 型别提高：哪一种会改变误差阶次",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "增益调节",
-                      "sub": "压小有限误差，不改变误差阶…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "结构修正",
-                      "sub": "通过积分或附加零极点改变低…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "增益调节 → 结构修正 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "3-7-pi-time-domain-design"
           }
         },
         {
@@ -1467,19 +1033,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "增益变大 vs 型别提高：哪一种会改变误差阶次",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "若题目要求把结构性误差变成零，第一步不是调增益，而是判断是否必须提高型别。",
+            "summary": "加大纯比例增益 K 只能把原本非零的常值误差压小，绝对无法跨级把“无穷大”变成“有限值”，或把“有限值”变成“零”。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "增益调节",
-                "text": "压小有限误差，不改变误差阶次。"
+                "title": "纯调增益的天花板",
+                "text": "在 4/[s(s+4)] 中无论怎么拉高 K，I 型仍是 I 型，斜坡误差总停在 1/K 且阻尼持续恶化。"
               },
               {
                 "id": "pt-2",
-                "title": "结构修正",
-                "text": "通过积分或附加零极点改变低频结构，可能改变误差阶次。"
+                "title": "改结构才能升型别",
+                "text": "唯有在控制器原点放入积分 1/s 才能令 ν→ν+1，从结构上根除同阶稳态误差。"
               }
             ]
           }
@@ -1489,13 +1055,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "增益调节",
-          "cue": "增益调节：压小有限误差，不改变误差阶次。"
+          "label": "对比 I 型与 II 型轨迹",
+          "cue": "观察纯比例始终锁在 -2 实部线，而 PI 把通道带入 II 型高阶架构。"
         },
         {
           "id": "b2",
-          "label": "结构修正",
-          "cue": "结构修正：通过积分或附加零极点改变低频结构，可能改变误差阶次。"
+          "label": "建立改型判据",
+          "cue": "分清“压缩数值（调 K 或滞后）”与“降维消灭误差（加积分）”两种截然不同的改造策略。"
         }
       ],
       "speaker_notes": {
@@ -1505,21 +1071,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "若题目要求把结构性误差变成零，第一步不是调增益，而是判断是否必须提高型别。",
+        "summary": "揭示调大增益不能改变系统型别的结构原因，切入补偿设计。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-contrast",
-            "title": "核心对照",
-            "bullets": [
-              "增益调节：压小有限误差，不改变误差阶次。",
-              "结构修正：通过积分或附加零极点改变低频结构，可能改变误差阶次。"
-            ]
-          },
-          {
-            "id": "h-conclusion",
-            "title": "结论句",
-            "body": "若题目要求把结构性误差变成零，第一步不是调增益，而是判断是否必须提高型别。"
+            "id": "h-sec",
+            "title": "增益变大 vs 提型别：误差阶次对比",
+            "body": "揭示调大增益不能改变系统型别的结构原因，切入补偿设计。"
           }
         ]
       },
@@ -1547,7 +1105,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把‘压小’与‘归零’的本质差异固定下来。",
+        "page_goal": "揭示调大增益不能改变系统型别的结构原因，切入补偿设计。",
         "allowed_scope": [
           "增益",
           "型别",
@@ -1597,44 +1155,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "低频补偿总览：PI、滞后与超前的结构差别",
+          "title": "低频补偿三器件同台总览：PI vs 一级滞后 vs 一级超前",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：低频补偿总览：PI、滞后与超前的结构差别",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "PI",
-                      "sub": "G_PI(s)=K(1+1…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "滞后",
-                      "sub": "G_lag(s)=K(Ts…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "PI 通过积分提高型别。",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "PI → 滞后 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-7-low-frequency-compensators"
           }
         },
         {
@@ -1642,29 +1165,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "低频补偿总览：PI、滞后与超前的结构差别",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "运行时统一使用 高精度仿真引擎/高精度仿真引擎 幅频工作区，并保留表 4 的四列比较；作者态图片仅作版式参考。",
+            "summary": "按转折频率位置一眼认清：超前靠左零配更远左极在交叉带补正相角；滞后把左零右极放在远低频区抬高直流 β 倍而不改型别；PI 在原点添极点直接升型。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "PI",
-                "text": "G_PI(s)=K(1+1/(Ti s))"
+                "title": "PI：强消差但全段扣相角",
+                "text": "原点积分从 0 rad/s 起贡献 -90° 起步，必须配合实零点 -ωz 把中频相角抬回安全带。"
               },
               {
                 "id": "pt-2",
-                "title": "滞后",
-                "text": "G_lag(s)=K(Ts+1)/(βTs+1)"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "PI 通过积分提高型别。"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "滞后通过零点在左、极点在右的附加零极点对提高低频增益。"
+                "title": "滞后：用微弱中频代价换精度",
+                "text": "保持高频增益 Kh=K/β 不变时低频放大 β 倍；极零点压得越左，中频相位损耗就越微弱。"
               }
             ]
           }
@@ -1674,13 +1187,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "PI",
-          "cue": "PI：G_PI(s)=K(1+1/(Ti s))"
+          "label": "对照三者幅频走势",
+          "cue": "左图看清 PI -20dB/dec 攀升、滞后 +20dB 低频平台、超前中高频抬升的分工。"
         },
         {
           "id": "b2",
-          "label": "滞后",
-          "cue": "滞后：G_lag(s)=K(Ts+1)/(βTs+1)"
+          "label": "读取相位谷与峰",
+          "cue": "右图对比超前正相位峰、滞后低频负相角凹谷以及 PI 对中频相位的消耗范围。"
         },
         {
           "id": "b3",
@@ -1695,30 +1208,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "运行时统一使用 高精度仿真引擎/高精度仿真引擎 幅频工作区，并保留表 4 的四列比较；作者态图片仅作版式参考。",
+        "summary": "从零极点排序和 Bode 折线彻底区分超前、滞后与 PI 三大器件。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-formulas",
-            "title": "命名公式",
-            "bullets": [
-              "PI：G_PI(s)=K(1+1/(Ti s))",
-              "滞后：G_lag(s)=K(Ts+1)/(βTs+1)"
-            ]
-          },
-          {
-            "id": "h-copy",
-            "title": "三类补偿的基本文案",
-            "bullets": [
-              "PI 通过积分提高型别。",
-              "滞后通过零点在左、极点在右的附加零极点对提高低频增益。",
-              "超前主要服务于目标频带的相位补偿。"
-            ]
-          },
-          {
-            "id": "h-figure-and-table",
-            "title": "图表要求",
-            "body": "运行时统一使用 Rust/WASM 幅频工作区，并保留表 4 的四列比较；作者态图片仅作版式参考。"
+            "id": "h-sec",
+            "title": "低频补偿总览：PI、滞后与超前",
+            "body": "从零极点排序和 Bode 折线彻底区分超前、滞后与 PI 三大器件。"
           }
         ]
       },
@@ -1746,7 +1242,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把低频补偿三种结构先按公式与文案分清，再谈比较。",
+        "page_goal": "从零极点排序和 Bode 折线彻底区分超前、滞后与 PI 三大器件。",
         "allowed_scope": [
           "PI",
           "滞后",
@@ -1847,11 +1343,6 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
-            "kp": 2.0,
-            "ki": 0.8,
-            "kd": 0.0
-          },
           "cue": "对 0 型对象调节 $K_i$（从 $0 \\to 0.8 \\to 1.8$）：看稳态终值如何精准爬上 $1.0$，同时警惕过大 $K_i$ 吃掉相角裕度！"
         },
         {
@@ -1867,22 +1358,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "固定使用 3-7-pi-time-domain-design.png，且只在步骤链末端出现。",
+        "summary": "在 0 型基准 1/(s²+1.5s+1) 上实测 Ki 如何消除 33.3% 静差并观察相角裕度压缩代价。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-problem",
-            "title": "对象与目标",
-            "bullets": [
-              "对象：Gp(s)=4/[s(s+4)]。",
-              "目标：斜坡输入稳态误差为 0。",
-              "目标：超调量不超过 20%，调节时间不超过 12 s。"
-            ]
-          },
-          {
-            "id": "h-validation",
-            "title": "验证图",
-            "body": "固定使用 3-7-pi-time-domain-design.png，且只在步骤链末端出现。"
+            "id": "h-sec",
+            "title": "时域 PI 设计：纯增益不够再改结构",
+            "body": "在 0 型基准 1/(s²+1.5s+1) 上实测 Ki 如何消除 33.3% 静差并观察相角裕度压缩代价。"
           }
         ]
       },
@@ -1911,7 +1393,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把‘纯增益不够 -> 需要提高型别 -> 再看可行域’串成一条显影链。",
+        "page_goal": "在 0 型基准 1/(s²+1.5s+1) 上实测 Ki 如何消除 33.3% 静差并观察相角裕度压缩代价。",
         "allowed_scope": [
           "纯增益局限",
           "可行域",
@@ -1981,17 +1463,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "调节增益 $K$ 与滞后比 $\\beta$，体验滞后网络如何在抬高低频精度同时保持中频相角裕度安全！",
+            "mission": "当前课堂验证台使用教学缺省通道 1/[s(1.2s+1)] 并以初始滞后 (K=3.5, τ=2.2, β=4.5) 启调（讲义主例题则用 4/[s(s+4)] 达到 Kv=10）。依次把 τ 调大（使极零点远离 ωc）再调小至 τ=0.6 靠近交叉点，亲测中频相角裕度的跌落变化！",
             "items": [
               {
                 "id": "g1",
-                "title": "增大 β 压低中高频",
-                "text": "把穿越频率向左拉回相位较平缓区，换回充裕相角裕度！"
+                "title": "远离 ωc 保裕度 (τ=2.2~5)",
+                "text": "只要滞后偶极子比交叉频率低 5~10 倍，它只贡献低频高增益而几乎不伤相角裕度。"
               },
               {
                 "id": "g2",
-                "title": "τ 须足够大",
-                "text": "把滞后零点 $-1/\\tau$ 远置于 $\\omega_c$ 左侧，避免滞后相角拖垮中频！"
+                "title": "靠近 ωc 的负面警示",
+                "text": "若把 τ 调小使极零点靠近交叉点，滞后凹谷的负相角会直接吞掉裕度，引发大超调振荡！"
               }
             ]
           }
@@ -2002,11 +1484,6 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
-            "gain": 3.5,
-            "tau": 2.2,
-            "beta": 4.5
-          },
           "cue": "调节增益 $K$ 与滞后比 $\\beta$，体验滞后网络如何在抬高低频精度同时保持中频相角裕度安全！"
         },
         {
@@ -2022,22 +1499,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "固定使用 3-7-lag-time-domain-design.png，且只在步骤链末端出现。",
+        "summary": "实测调节滞后时间常数 τ 与分离倍数 β，验证必须把滞后偶极子远推交叉频带左侧的准则。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-problem",
-            "title": "对象与目标",
-            "bullets": [
-              "对象：Gp(s)=4/[s(s+4)]。",
-              "目标：保持 Mp≤20%、ts(2%)≤12 s。",
-              "目标：在不提高型别的前提下，使 Kv≥10。"
-            ]
-          },
-          {
-            "id": "h-validation",
-            "title": "验证图",
-            "body": "固定使用 3-7-lag-time-domain-design.png，且只在步骤链末端出现。"
+            "id": "h-sec",
+            "title": "时域滞后设计：不改型别抬低频",
+            "body": "实测调节滞后时间常数 τ 与分离倍数 β，验证必须把滞后偶极子远推交叉频带左侧的准则。"
           }
         ]
       },
@@ -2066,7 +1534,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把‘型别不变也能改善低频精度’的滞后逻辑写成完整方法页。",
+        "page_goal": "实测调节滞后时间常数 τ 与分离倍数 β，验证必须把滞后偶极子远推交叉频带左侧的准则。",
         "allowed_scope": [
           "纯增益矛盾",
           "滞后结构",
@@ -2116,44 +1584,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "时域两法比较：收益、代价与适用场景",
+          "title": "时域两法对比：高增益 K=10 硬撑 Kv vs 低频滞后偶极子 (s+0.2)/(s+0.02)",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：时域两法比较：收益、代价与适用场景",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "型别是否变化",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "主要收益",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "主要代价",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-7-lag-time-domain-design"
           }
         },
         {
@@ -2161,29 +1594,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "时域两法比较：收益、代价与适用场景",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "本页只负责归纳，不重复承载完整推导链。",
+            "summary": "面对“不要求彻底消坡差、但要把 Kv 提至 10”的任务，低频滞后以三负实极点保住 12.75% 低超调，轻松击败强撑 K=10 的 35.4% 剧振！",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "型别是否变化"
+                "title": "滞后也需防分子零点前冲",
+                "text": "滞后偶极子虽给出三个实轴极点 (-0.257, -1.228, -2.535)，闭环分子零点 -0.2 仍贡献约 12.75% 温和超调。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "主要收益"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "主要代价"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "适用问题"
+                "title": "何时选 PI、何时选滞后",
+                "text": "必须把同阶斜坡误差严格归零时必选 PI；容许有限 1/Kv 残差且要求不伤动态阻尼时首选滞后。"
               }
             ]
           }
@@ -2193,13 +1616,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：型别是否变化"
+          "label": "对比根轨迹分布",
+          "cue": "左图看清高增益落点远冲入高速弱阻尼区，而滞后稳守实轴阻尼带。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：主要收益"
+          "label": "互证阶跃平稳度",
+          "cue": "右图对比同达 Kv=10 时滞后超调 12.75% 对高增益 35.4% 的绝对优势。"
         },
         {
           "id": "b3",
@@ -2214,24 +1637,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "本页只负责归纳，不重复承载完整推导链。",
+        "summary": "综合比较时域 PI 与时域滞后校正的适用边界与动态代价。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-dimension",
-            "title": "比较维度",
-            "bullets": [
-              "型别是否变化",
-              "主要收益",
-              "主要代价",
-              "适用问题",
-              "验证结果"
-            ]
-          },
-          {
-            "id": "h-table",
-            "title": "比较页职责",
-            "body": "本页只负责归纳，不重复承载完整推导链。"
+            "id": "h-sec",
+            "title": "时域两法比较：收益、代价与适用场景",
+            "body": "综合比较时域 PI 与时域滞后校正的适用边界与动态代价。"
           }
         ]
       },
@@ -2259,7 +1671,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把时域两法各自的收益、代价与场景归并到同一页。",
+        "page_goal": "综合比较时域 PI 与时域滞后校正的适用边界与动态代价。",
         "allowed_scope": [
           "PI",
           "滞后",
@@ -2309,44 +1721,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "频域 PI 设计：纯增益为何不能两头兼顾",
+          "title": "频域 PI 四步设计：把 ωz=0.125 远离交叉点 2.5 仅扣 2.86° 相角",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：频域 PI 设计：纯增益为何不能两头兼顾",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "对象",
-                      "sub": "Gp(s)=4/[s(s+…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "目标",
-                      "sub": "Kv≥10。",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "目标",
-                      "sub": "PM≥55°。",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "对象 → 目标 → 目标",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "目标"
-                }
-              ]
-            }
+            "diagramRef": "3-7-pi-frequency-design"
           }
         },
         {
@@ -2354,29 +1731,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "频域 PI 设计：纯增益为何不能两头兼顾",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "固定使用 3-7-pi-frequency-design.png，且只在步骤链末端出现。",
+            "summary": "同对象下拧纯比例 K=10 导致 ωc 漂移到 5.73、裕度掉到 34.9°；频域 PI 把零点藏在 0.05ωc* 下方，既实现 II 型零坡差又稳保 55.1° 裕度！",
             "items": [
               {
                 "id": "pt-1",
-                "title": "对象",
-                "text": "Gp(s)=4/[s(s+4)]。"
+                "title": "精准解与工程取整校验",
+                "text": "K=2.944 精确兑现 ωc=2.50, γ=55.1°；若工程取整为 K=3.0，γ 微降至 54.8°（低于 55° 红线约 0.2°）需注意复核。"
               },
               {
                 "id": "pt-2",
-                "title": "目标",
-                "text": "Kv≥10。"
-              },
-              {
-                "id": "pt-3",
-                "title": "目标",
-                "text": "PM≥55°。"
-              },
-              {
-                "id": "pt-4",
-                "title": "目标",
-                "text": "ωc≈2.5 rad/s。"
+                "title": "避开中频的黄金法则",
+                "text": "把 PI 零点放得比目标交叉频率低 10~20 倍（此处 ωz=0.125=ωc*/20），就能把积分对相位的损耗压到 3° 以内。"
               }
             ]
           }
@@ -2386,13 +1753,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "对象",
-          "cue": "对象：Gp(s)=4/[s(s+4)]。"
+          "label": "读取相位损耗曲线",
+          "cue": "左图对比纯比例高增益 34.9° 与频域 PI 保有 55.1° 的充裕相角空间。"
         },
         {
           "id": "b2",
-          "label": "目标",
-          "cue": "目标：Kv≥10。"
+          "label": "验证取整敏度",
+          "cue": "右图核实 K=2.944 与 K=3.0 阶跃均稳收于 15.5%–15.75% 超调。"
         },
         {
           "id": "b3",
@@ -2407,23 +1774,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "固定使用 3-7-pi-frequency-design.png，且只在步骤链末端出现。",
+        "summary": "掌握频域四步 PI 设计并核验工程取整带来的细微裕度变化。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-problem",
-            "title": "对象与频域目标",
-            "bullets": [
-              "对象：Gp(s)=4/[s(s+4)]。",
-              "目标：Kv≥10。",
-              "目标：PM≥55°。",
-              "目标：ωc≈2.5 rad/s。"
-            ]
-          },
-          {
-            "id": "h-validation",
-            "title": "验证图",
-            "body": "固定使用 3-7-pi-frequency-design.png，且只在步骤链末端出现。"
+            "id": "h-sec",
+            "title": "频域 PI 设计：纯增益为何不能两头兼顾",
+            "body": "掌握频域四步 PI 设计并核验工程取整带来的细微裕度变化。"
           }
         ]
       },
@@ -2451,7 +1808,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把频域 PI 设计顺序固定成完整方法页。",
+        "page_goal": "掌握频域四步 PI 设计并核验工程取整带来的细微裕度变化。",
         "allowed_scope": [
           "纯增益冲突",
           "目标截止频率",
@@ -2501,44 +1858,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "频域 PD 方案读取：速度优先方案的核验结果",
+          "title": "频域 PD 对照组 8(1+0.1s)：ωc 飙至 5.41 rad/s、ts 缩至 0.95 s，却仍残余坡差",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：频域 PD 方案读取：速度优先方案的核验结果",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "对象",
-                      "sub": "Gp(s)=4/[s(s+…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "给定方案",
-                      "sub": "G_PD(s)=8(1+0…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "页面语义",
-                      "sub": "本页是方案读取与核验，不是…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "对象 → 给定方案 → 页面语义",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "页面语义"
-                }
-              ]
-            }
+            "diagramRef": "3-7-pi-pd-comparison"
           }
         },
         {
@@ -2546,24 +1868,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "频域 PD 方案读取：速度优先方案的核验结果",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "固定使用 3-7-pi-pd-comparison.png，且只在步骤链末端出现。",
+            "summary": "与 PI 完全相反：频域 PD 靠中频正相角拉高交叉频率，实现 0.95s 极速收敛与 9.50% 低超调，但系统停在 I 型（Kv=8, 坡差 0.125）。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "对象",
-                "text": "Gp(s)=4/[s(s+4)]。"
+                "title": "中频极速优势",
+                "text": "左图幅频展示 PD 把 0 dB 穿越点向右大幅推宽至 5.41 rad/s 且保留 64.9° 相角裕度。"
               },
               {
                 "id": "pt-2",
-                "title": "给定方案",
-                "text": "G_PD(s)=8(1+0.1s)。"
-              },
-              {
-                "id": "pt-3",
-                "title": "页面语义",
-                "text": "本页是方案读取与核验，不是假造完整整定链。"
+                "title": "低频精度缺口",
+                "text": "因缺少原点极点，即使把速度增益抬到 8，依然消灭不了等速斜坡指令下的稳态滞后。"
               }
             ]
           }
@@ -2573,13 +1890,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "对象",
-          "cue": "对象：Gp(s)=4/[s(s+4)]。"
+          "label": "定位中高频抬升",
+          "cue": "对照幅频中 PD 在 1–10 rad/s 对交叉频率的有力拓展。"
         },
         {
           "id": "b2",
-          "label": "给定方案",
-          "cue": "给定方案：G_PD(s)=8(1+0.1s)。"
+          "label": "记下 I 型极限",
+          "cue": "明确单用 PD 无法承担斜坡零误差任务，需要低频 PI 分工配合。"
         },
         {
           "id": "b3",
@@ -2594,22 +1911,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "固定使用 3-7-pi-pd-comparison.png，且只在步骤链末端出现。",
+        "summary": "通过同对象频域 PD 对照组，凸显“速稳靠中频 PD、精度靠低频 PI”的结构分工。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-problem",
-            "title": "对象与方案题面",
-            "bullets": [
-              "对象：Gp(s)=4/[s(s+4)]。",
-              "给定方案：G_PD(s)=8(1+0.1s)。",
-              "页面语义：本页是方案读取与核验，不是假造完整整定链。"
-            ]
-          },
-          {
-            "id": "h-validation",
-            "title": "验证图",
-            "body": "固定使用 3-7-pi-pd-comparison.png，且只在步骤链末端出现。"
+            "id": "h-sec",
+            "title": "频域 PD 方案：速度优先核验结果",
+            "body": "通过同对象频域 PD 对照组，凸显“速稳靠中频 PD、精度靠低频 PI”的结构分工。"
           }
         ]
       },
@@ -2637,7 +1945,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把‘速度优先’方案读取成完整核验链，而不是伪装成新整定。",
+        "page_goal": "通过同对象频域 PD 对照组，凸显“速稳靠中频 PD、精度靠低频 PI”的结构分工。",
         "allowed_scope": [
           "PD 方案",
           "核验指标",
@@ -2688,44 +1996,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "频域两法比较：低频精度优先 vs 动态速度优先",
+          "title": "PI 与 PD 核心分工定格：低频精调 vs 中频提速，第四卷合成协同架构",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：频域两法比较：低频精度优先 vs 动态速度优先",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "低频精度",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "截止频率",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "相位裕度",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-7-pi-pd-comparison"
           }
         },
         {
@@ -2733,29 +2006,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "频域两法比较：低频精度优先 vs 动态速度优先",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "PI 更偏低频精度优先，PD 更偏动态速度优先。",
+            "summary": "不再把 PI 与 PD 当成互相取代的竞争关系——PI 负责压平低频误差与提升型别，PD/超前负责拓宽中频速度与增阻尼，真实工业系统往往双剑合璧。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "低频精度"
+                "title": "看指标缺口选器件",
+                "text": "静差不达标进低频段（PI/滞后）；超调过大或响应拖沓进中频段（PD/超前）。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "截止频率"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "相位裕度"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "时域形态"
+                "title": "复合需求预告",
+                "text": "既要极速 0.95s 响应又要求斜坡零静差时，将在第四卷中引入超前-滞后/PID 综合串联架构。"
               }
             ]
           }
@@ -2765,13 +2028,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：低频精度"
+          "label": "对照两条改善轴",
+          "cue": "同屏总结 PI 6.36s 零坡差与 PD 0.95s 低超调两项互补实绩。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：截止频率"
+          "label": "建立协同概念",
+          "cue": "把“分段各司其职”自然桥接到 3-8 频域三段统一语言与第四卷 PID 设计。"
         },
         {
           "id": "b3",
@@ -2786,24 +2049,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "PI 更偏低频精度优先，PD 更偏动态速度优先。",
+        "summary": "总结 PI 与 PD 在低频精度与中频敏捷度上的互补取向。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-dimension",
-            "title": "比较维度",
-            "bullets": [
-              "低频精度",
-              "截止频率",
-              "相位裕度",
-              "时域形态",
-              "适用设计取向"
-            ]
-          },
-          {
-            "id": "h-table",
-            "title": "核心判断",
-            "body": "PI 更偏低频精度优先，PD 更偏动态速度优先。"
+            "id": "h-sec",
+            "title": "频域两法比较：低频精度 vs 速度",
+            "body": "总结 PI 与 PD 在低频精度与中频敏捷度上的互补取向。"
           }
         ]
       },
@@ -2831,7 +2083,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把频域两法的收益、代价与场景归并到同一页。",
+        "page_goal": "总结 PI 与 PD 在低频精度与中频敏捷度上的互补取向。",
         "allowed_scope": [
           "PI",
           "PD",
@@ -2917,31 +2169,15 @@
         ]
       },
       "handout_drawer": {
-        "summary": "先判断路径，再判断方法与代价落点。",
-        "estimated_minutes": 5,
+        "summary": "后测核对型别提升判断：0 型系统若想把阶跃稳态误差彻底消除为零，必须引入积分环节升型。",
+        "estimated_minutes": 4,
         "sections": [
           {
-            "id": "h-quiz-summary",
-            "title": "四道后测题",
+            "id": "h-post-core",
+            "title": "结构选型收束题（单题即时投票）",
             "bullets": [
-              "遇到给定 + 扰动共同作用时，第一步是什么。",
-              "哪类问题可先用型别和静态误差系数快速判断。",
-              "斜坡误差想从有限值变成 0，应先判断什么。",
-              "PI 与滞后各把收益放在哪、代价推向哪。"
-            ]
-          },
-          {
-            "id": "h-title-card",
-            "title": "后测名称卡",
-            "body": "先判断路径，再判断方法与代价落点。"
-          },
-          {
-            "id": "h-error-tags",
-            "title": "错因标签",
-            "bullets": [
-              "所有稳态误差都能套表。",
-              "PI 没有代价。",
-              "滞后只是更弱积分。"
+              "0 型阶跃彻底消差：引入 PI 控制器增加原点积分极点升为 I 型。",
+              "对比要点：纯超前重在补相角，滞后重在按 β 倍压缩误差且不改型别。"
             ]
           }
         ]
@@ -3043,39 +2279,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "单元 3-7 全景知识总览与通往 3-8 频域统一语言的桥梁",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "稳态精度",
-              "hubBottom": "低频补偿",
-              "quadrants": [
-                {
-                  "title": "① 终值定理先判稳",
-                  "formula": "e_ss = lim(s→0) s·E(s)",
-                  "desc": "必须先保证闭环稳定，给定与扰动叠加不可盲套单表",
-                  "tone": "accent"
-                },
-                {
-                  "title": "② 系统型别 ν 速查",
-                  "formula": "0型: Kp · I型: Kv · II型: Ka",
-                  "desc": "开环原点积分器个数 ν 决定无静差跟踪的最高输入阶次",
-                  "tone": "amber"
-                },
-                {
-                  "title": "③ PI 控制器（升型）",
-                  "formula": "Gc(s) = Kp(1 + 1/(Ti s))",
-                  "desc": "型别 +1 使常值误差归零，须选大 Ti 避免侵蚀中频裕度",
-                  "tone": "stable"
-                },
-                {
-                  "title": "④ 滞后校正（不升型）",
-                  "formula": "Gc(s) = K(τs+1)/(βτs+1), β>1",
-                  "desc": "低频相对增益放大 β 倍，中高频衰减保相角裕度",
-                  "tone": "violet"
-                }
-              ]
-            }
+            "diagramRef": "3-7-interactive-overview"
           }
         },
         {
@@ -3085,27 +2291,22 @@
           "must_be_visible": true,
           "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 3-8《频域判别与跨域综合语言》：把增益、零点、积分与右半零点统一翻译为三频段 Bode/Nyquist 语言！",
+            "nextLessonHint": "下一讲 3-8《频域判别与跨域综合语言》：把零点、极点与积分统一放回 Nyquist 围线与 Bode 三频段，一眼穿透稳态、动态与高频噪声代价！",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "误差分析先分结构来源与通道来源。"
+                "title": "双通道先行判稳",
+                "text": "先检验闭环稳定再套终值定理；给定看全环型别 ν，扰动看扰动点上游控制器结构。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "标准给定输入可在直接求与快速判之间选择。"
+                "title": "PI 升型 vs 滞后抬流",
+                "text": "归零同阶静差必用积分升型，按比例压降静差而不愿伤裕度则选远离 ωc 的滞后偶极子。"
               },
               {
                 "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "给定 + 扰动题必须先列通道。"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "增益变大不等于型别提高。"
+                "title": "下节统一入频域",
+                "text": "3-8 将同时把增益、左右零点与积分器放到 Nyquist 围线与 Bode 三频段统一判稳调参。"
               }
             ]
           }
@@ -3115,18 +2316,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+          "label": "汇总稳态方法论",
+          "cue": "串联通道识别、型别判据、时频 PI 与滞后四类核心要点。"
         },
         {
           "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+          "label": "复核自测与边界",
+          "cue": "提醒回顾“终值定理前提”与“PI/滞后频段性格”两组核心对比题。"
         },
         {
           "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 3-8《频域判别与跨域综合语言》：把增益、零点、积分与右半零点统一翻译为三频段 Bode/Nyquist 语言！"
+          "label": "开启 3-8 统一语言",
+          "cue": "完成稳态专题，正式衔接下一讲 Nyquist 与 Bode 三频段综合语言。"
         }
       ],
       "speaker_notes": {
@@ -3136,30 +2337,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "长期偏一点，整段航程都在付代价。",
+        "summary": "全课收束并引出 3-8 频域判别与跨域综合语言。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-engineering",
-            "title": "工程视角",
-            "body": "长期偏一点，整段航程都在付代价。"
-          },
-          {
-            "id": "h-summary",
-            "title": "本节小结六条",
-            "bullets": [
-              "误差分析先分结构来源与通道来源。",
-              "标准给定输入可在直接求与快速判之间选择。",
-              "给定 + 扰动题必须先列通道。",
-              "增益变大不等于型别提高。",
-              "PI 与滞后同属低频补偿，但设计逻辑不同。",
-              "低频收益与中频代价将在 3-8 统一翻译为频域语言。"
-            ]
-          },
-          {
-            "id": "h-appendix",
-            "title": "规则表与信息图",
-            "body": "必须完整保留表 6 与 3-7-info.png。"
+            "id": "h-sec",
+            "title": "收束与去向：规则表与 3-8 入口",
+            "body": "全课收束并引出 3-8 频域判别与跨域综合语言。"
           }
         ]
       },
@@ -3187,7 +2371,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把本课的判断链收束到规则表、信息图和下一课入口。",
+        "page_goal": "全课收束并引出 3-8 频域判别与跨域综合语言。",
         "allowed_scope": [
           "规则表",
           "信息图",

@@ -1523,6 +1523,28 @@ function WasmPlotPanelCard({
                 </g>
               );
             }
+            if (curve.seriesKind === 'nyquist' || panel.kind === 'nyquist') {
+              const mirrorPts = pts.map((p) => ({ x: p.x, y: -p.y }));
+              return (
+                <g key={curve.id}>
+                  <path
+                    d={pointsToPath(mirrorPts, toPx)}
+                    fill="none"
+                    stroke={c.fg}
+                    strokeWidth="1.6"
+                    strokeDasharray="4 4"
+                    opacity="0.45"
+                  />
+                  <path
+                    d={pointsToPath(pts, toPx)}
+                    fill="none"
+                    stroke={c.fg}
+                    strokeWidth="2.6"
+                    strokeDasharray={curve.dashed ? '6 4' : undefined}
+                  />
+                </g>
+              );
+            }
             return (
               <path
                 key={curve.id}
