@@ -226,7 +226,8 @@ describe('shared fleet mount disables frustum culling', () => {
     expect(fleetSrc).not.toContain('createDredgerModel');
     expect(fleetSrc).not.toContain('isProceduralFleetPackage');
     expect(fleetSrc).not.toContain('useGLTF');
-    expect(fleetSrc).toContain('-headingRad + Math.PI / 2');
+    expect(fleetSrc).toContain('const psi = live ? live.headingRad : headingRad;');
+    expect(fleetSrc).toContain('-psi + Math.PI / 2');
   });
 });
 
