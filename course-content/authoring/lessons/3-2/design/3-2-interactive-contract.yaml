@@ -50,54 +50,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "四阶主对象从安全区 (k=4) 到临界 (k=18) 的响应分化",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "r1",
-                  "header": "① 高阶特征方程免求根：直接读劳斯表第一列符号",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "特征多项式",
-                      "sub": "aₙsⁿ+…+a₀"
-                    },
-                    {
-                      "label": "排劳斯阵",
-                      "sub": "交叉相乘除首项"
-                    },
-                    {
-                      "label": "查第一列",
-                      "sub": "全正 ⇔ 全部左半",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "r2",
-                  "header": "② 两类特殊行揭示深层根结构",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "首位为 0",
-                      "sub": "ε 连续化判变号"
-                    },
-                    {
-                      "label": "全零行",
-                      "sub": "辅助方程求对称根",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "变量平移",
-                      "sub": "s = z − α 控衰减度",
-                      "tone": "stable"
-                    }
-                  ]
-                }
-              ]
-            }
+            "diagramRef": "3-2-step-comparison"
           }
         },
         {
@@ -107,18 +62,18 @@
           "must_be_visible": true,
           "title": "核心追问",
           "payload": {
-            "headline": "先把 3-2 放回模块 3 主线，明确本课处理高阶特征方程的稳定边界。",
-            "subtext": "掌握无需手解高阶方程的劳斯稳定判据：普通劳斯表、带参数稳定区间、首位为零与全零行特殊处理及变量平移。",
+            "headline": "不必解五次及以上高次求根公式：一张劳斯系数表直接数出右半平面极点个数并圈出安全参数区间。",
+            "subtext": "围绕四阶特征方程族 D(s,k)=s⁴+5s³+9s²+(7+k)s+(2+k)=0，串联普通表判稳、特例破解与水平平移快速设计。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心视角",
-                "text": "先把 3-2 放回模块 3 主线，明确本课处理高阶特征方程的稳定边界。"
+                "title": "免求根定生死线",
+                "text": "把「极点是否全部在开左半平面」翻译成「劳斯表第一列严格全正」纯算术检验，第一列变号数即 RHP 根个数。"
               },
               {
                 "id": "pt-2",
-                "title": "工程落地",
-                "text": "先把 3-2 放回模块 3 主线，明确本课处理高阶特征方程的稳定边界。"
+                "title": "参数域与衰减边界",
+                "text": "把可调增益 k 直接放进表格求出稳定域 -2 < k < 18，再通过平移 s = z - σ₀ 锁定保证全部极点实部小于 -σ₀ 的子区间。"
               }
             ]
           }
@@ -128,35 +83,35 @@
       "beats": [
         {
           "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《3-2：劳斯判据——从高阶系统稳定判定到参数可…》的直观物理印象。"
+          "label": "对照三档参数响应",
+          "cue": "先浏览左侧闭环阶跃对比图，直观看清 k=4、k=10 与 k=18 跨入虚轴后的形态骤变。"
         },
         {
           "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：先把 3-2 放回模块 3 主线，明确本课处理高阶特征方程的稳定边界。"
+          "label": "提出免求根核心问",
+          "cue": "明确 3-2 在第三卷承上启下作用：3-1 确立全部左半平面的底线，本课解决高阶含参多项式免求根划界。"
         },
         {
           "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+          "label": "梳理全课三条主线",
+          "cue": "按「普通劳斯表与边界根 → 首位零/全零行特例 → 跨域与 s=z-σ₀ 平移设计」逐幕展开。"
         }
       ],
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
           "以 回到地图——从纯极点语言走向稳定边界 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "可按需点击左上或右上角“导入视频”播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
-        "summary": "先把 3-2 放回模块 3 主线，明确本课处理高阶特征方程的稳定边界。",
+        "summary": "标定 3-2 在第三卷极点语言中的位置：用劳斯系数表不求根判定高阶稳定并划定参数可行域。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-summary",
             "title": "回到地图——从纯极点语言走向稳定边界",
-            "body": "先把 3-2 放回模块 3 主线，明确本课处理高阶特征方程的稳定边界。"
+            "body": "标定 3-2 在第三卷极点语言中的位置：用劳斯系数表不求根判定高阶稳定并划定参数可行域。"
           }
         ]
       },
@@ -184,7 +139,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "先把 3-2 放回模块 3 主线，明确本课处理高阶特征方程的稳定边界。",
+        "page_goal": "先把 3-2 放回第三卷 主线，明确本课处理高阶特征方程的稳定边界。",
         "allowed_scope": [
           "回到地图——从纯极点语言走向稳定边界"
         ],
@@ -281,20 +236,28 @@
       },
       "interaction_spec": {
         "interaction_kind": "single_choice",
-        "student_task": "完成《先看主对象——极点迁移图提出了哪三个问题》课堂实时作答。",
+        "student_task": "完成情境引入判断：理清劳斯判据相比暴力数值试错的核心优势与前提边界。",
         "activity_cards": [
           {
             "id": "step-02:response",
-            "prompt": "先暴露“只看图就够了”的误判，再把问题收回到系数规则。",
+            "prompt": "面对四阶含参闭环特征方程 D(s,k)=s⁴+5s³+9s²+(7+k)s+(2+k)=0，劳斯判据主要替我们解决哪三个互连问题？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "A"
+                "label": "免求根判定是否全在开 LHP、直接解出稳定参数可行域 (-2<k<18)、并用变量平移把最小衰减率写成新参数区间"
               },
               {
                 "value": "B",
-                "label": "B"
+                "label": "直接算出每个时刻的峰值时间和百分比超调精确值，完全替代时域仿真"
+              },
+              {
+                "value": "C",
+                "label": "仅通过检查常数项 2+k>0 就充要保证系统任意增益下渐近稳定"
+              },
+              {
+                "value": "D",
+                "label": "专门求解含延迟 e^{-τs} 与非线性摩擦系统的解析根"
               }
             ],
             "reference_answer": "A",
@@ -373,7 +336,7 @@
           "must_be_visible": true,
           "title": "作答引导",
           "payload": {
-            "text": "用三题前测把普通判稳、特殊情况与区域约束的起点误区先暴露出来。"
+            "text": "完成课前诊断判断，预先暴露「误把系数全正当充要条件」与「混淆全零行结论」的典型误区。"
           }
         },
         {
@@ -405,32 +368,40 @@
         ]
       },
       "handout_drawer": {
-        "summary": "用三题前测把普通判稳、特殊情况与区域约束的起点误区先暴露出来。",
+        "summary": "通过课前诊断单选区分「系数全正必要条件」与「劳斯第一列全正充要条件」。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-summary",
             "title": "前测——不求根判稳、特殊情况与区域收紧",
-            "body": "用三题前测把普通判稳、特殊情况与区域约束的起点误区先暴露出来。"
+            "body": "通过课前诊断单选区分「系数全正必要条件」与「劳斯第一列全正充要条件」。"
           }
         ]
       },
       "interaction_spec": {
         "interaction_kind": "single_choice",
-        "student_task": "完成《前测——不求根判稳、特殊情况与区域收紧》课堂实时作答。",
+        "student_task": "完成课前诊断单选：检查多项式系数全正是否足以保证系统渐近稳定。",
         "activity_cards": [
           {
             "id": "step-03:response",
-            "prompt": "用三题前测把普通判稳、特殊情况与区域约束的起点误区先暴露出来。",
+            "prompt": "对于首项系数为正的三阶及以上实系数特征方程 D(s)=0，「所有幂次项且系数全部严格大于零（不缺项且同号）」这一条件与系统渐近稳定是什么关系？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "A"
+                "label": "只是必要条件，不是充分条件（例如 k=22 时 D(s,22) 系数全正却出现 2 个右半平面根）"
               },
               {
                 "value": "B",
-                "label": "B"
+                "label": "既是必要条件又是充分条件，三阶和四阶多项式只要系数全正就必稳定"
+              },
+              {
+                "value": "C",
+                "label": "既非必要也非充分，稳定多项式经常缺失一次项或出现负常数项"
+              },
+              {
+                "value": "D",
+                "label": "只对一阶系统是必要条件，对四阶系统反而无约束力"
               }
             ],
             "reference_answer": "A",
@@ -459,7 +430,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用三题前测把普通判稳、特殊情况与区域约束的起点误区先暴露出来。",
+        "page_goal": "通过课前诊断单选暴露「系数全正当充要」与「全零行误判」起点误区。",
         "allowed_scope": [
           "前测——不求根判稳、特殊情况与区域收紧"
         ],
@@ -507,44 +478,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "普通劳斯表——固定 k=4 时怎样从第一列读出稳定性",
+          "title": "D(s,k) 随增益 k 迁徙轨迹：k=4 安全稳定 vs k=18/22 越界",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：普通劳斯表——固定 k=4 时怎样从第一列读出稳定性",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "核心视角",
-                      "sub": "题面常显、步骤显影、双卡独…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程落地",
-                      "sub": "题面常显、步骤显影、双卡独…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心视角 → 工程落地 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "3-2-pole-migration"
           }
         },
         {
@@ -554,17 +490,17 @@
           "must_be_visible": true,
           "title": "普通劳斯表——固定 k=4 时怎样从第一列读出稳定性",
           "payload": {
-            "summary": "题面常显、步骤显影、双卡独立提交，建立“判稳不等于求根”的第一条规则。",
+            "summary": "在 k=4 时用普通劳斯表（奇偶分列、交叉比上首元）算出第一列 (1, 5, 34/5, 112/17, 6) 严格全正，不求根锁定渐近稳定。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心视角",
-                "text": "题面常显、步骤显影、双卡独立提交，建立“判稳不等于求根”的第一条规则。"
+                "title": "普通劳斯表排阵铁律",
+                "text": "偶次项 (1, 9, 6) 占 s⁴ 行、奇次项 (5, 11, 0) 占 s³ 行；s²=(5×9-11)/5=34/5，s¹=112/17，s⁰=6，第一列零次变号。"
               },
               {
                 "id": "pt-2",
-                "title": "工程落地",
-                "text": "题面常显、步骤显影、双卡独立提交，建立“判稳不等于求根”的第一条规则。"
+                "title": "复核左图 k=4 极点快照",
+                "text": "左侧极点地图确认 k=4 的四根为 (-0.5±j1.323, -1, -3) 全部守在左半平面，完全印证劳斯第一列零变号的判断。"
               }
             ]
           }
@@ -574,13 +510,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心视角",
-          "cue": "核心视角：题面常显、步骤显影、双卡独立提交，建立“判稳不等于求根”的第一条规则。"
+          "label": "掌握奇偶排阵与递推",
+          "cue": "将 s⁴+5s³+9s²+11s+6 按偶奇拆行交叉运算，算得第一列 (1, 5, 34/5, 112/17, 6) 严格全正。"
         },
         {
           "id": "b2",
-          "label": "工程落地",
-          "cue": "工程落地：题面常显、步骤显影、双卡独立提交，建立“判稳不等于求根”的第一条规则。"
+          "label": "对照左图闭环极点",
+          "cue": "无需解四次方方程即可定稳；对照左图根轨迹绿点 (-0.5±j1.323, -3) 互校成立。"
         }
       ],
       "speaker_notes": {
@@ -590,13 +526,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "题面常显、步骤显影、双卡独立提交，建立“判稳不等于求根”的第一条规则。",
+        "summary": "建立固定 k=4 时普通劳斯表的排阵规则与第一列全正充要条件，并与极点轨迹交叉验证。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-summary",
             "title": "普通劳斯表——固定 k=4 时怎样从第一列读出稳定性",
-            "body": "题面常显、步骤显影、双卡独立提交，建立“判稳不等于求根”的第一条规则。"
+            "body": "建立固定 k=4 时普通劳斯表的排阵规则与第一列全正充要条件，并与极点轨迹交叉验证。"
           }
         ]
       },
@@ -672,30 +608,30 @@
           "region": "stage",
           "kind": "content.formula",
           "must_be_visible": true,
-          "title": "带参数劳斯表：从第一列不等式链直接解出稳定区间",
+          "title": "四阶主对象含参劳斯表：第一列不等式链直接解出 -2 < k < 18",
           "payload": {
-            "insight": "三阶闭环特征方程 s³ + a₂s² + a₁s + K = 0 稳定的充要条件只需一行：a₂ > 0, a₁ > 0 且 0 < K < a₁ a₂！",
+            "insight": "把参数 k 直接放进 D(s,k)=s⁴+5s³+9s²+(7+k)s+(2+k) 劳斯阵，第一列五项严格全正一举锁定 -2 < k < 18，且分别在原点 (k=-2) 与虚轴 ±j√5 (k=18) 越界！",
             "formulaLines": [
               {
                 "id": "r1",
-                "label": "① 特征方程按降幂排前两行",
-                "note": "s³ 行：1, a₁；s² 行：a₂, K",
+                "label": "① 排好前两行（含参 s⁴、s³ 与首元 s²）",
+                "note": "s⁴:(1, 9, 2+k)，s³:(5, 7+k, 0)，推得 s² 首元 (38−k)/5",
                 "tokens": [
                   {
                     "id": "t1",
-                    "latex": "D(s) = s^3 + a_2 s^2 + a_1 s + K = 0",
+                    "latex": "b_1 = \\frac{5\\times 9 - (7+k)}{5} = \\frac{38 - k}{5} > 0 \\implies k < 38",
                     "colorRole": "known"
                   }
                 ]
               },
               {
                 "id": "r2",
-                "label": "② 计算 s¹ 行首项与 s⁰ 行首项",
-                "note": "第一列依次为 1、a₂、(a₁a₂−K)/a₂、K",
+                "label": "② 算出 s¹ 与 s⁰ 行完整第一列",
+                "note": "切记同时写出最末行 s⁰ 首元 2+k > 0，缺一不可",
                 "tokens": [
                   {
                     "id": "t2",
-                    "latex": "b_1 = \\frac{a_1 a_2 - K}{a_2} > 0,\\qquad c_1 = K > 0",
+                    "latex": "c_1 = \\frac{(k+12)(18-k)}{38-k} > 0,\\qquad d_1 = 2+k > 0",
                     "colorRole": "transform",
                     "emphasis": "highlight"
                   }
@@ -703,12 +639,12 @@
               },
               {
                 "id": "r3",
-                "label": "③ 联立第一列全部大于零得参数可行域",
-                "note": "临界增益 K_cr = a₁a₂ 时 s¹ 成为全零行，辅助方程 a₂s²+K=0 给出虚轴临界根！",
+                "label": "③ 三道不等式取交集得可行域与临界根",
+                "note": "k=-2 时 s⁰ 跌零出原点根 s=0；k=18 时 s¹ 全零行由 4s²+20=0 给出 ±j√5！",
                 "tokens": [
                   {
                     "id": "t3",
-                    "latex": "0 < K < a_1 a_2\\quad (\\text{临界振荡频率 } \\omega_{\\text{cr}} = \\sqrt{a_1})",
+                    "latex": "-2 < k < 18\\quad\\bigl(k=-2\\Rightarrow s=0;\\; k=18\\Rightarrow s=\\pm j\\sqrt{5}\\bigr)",
                     "colorRole": "result",
                     "emphasis": "highlight"
                   }
@@ -722,33 +658,33 @@
       "beats": [
         {
           "id": "b1",
-          "label": "排前两行系数",
+          "label": "排含参前两行与 s²",
           "formulaLineIds": [
             "r1"
           ],
           "formulaActiveLineId": "r1",
-          "cue": "s³ 行：1, a₁；s² 行：a₂, K"
+          "cue": "由偶奇分列求得 s² 行首元 (38−k)/5，先约束 k < 38。"
         },
         {
           "id": "b2",
-          "label": "计算后续各行",
+          "label": "锁住 s¹ 与 s⁰ 不等式",
           "formulaLineIds": [
             "r1",
             "r2"
           ],
           "formulaActiveLineId": "r2",
-          "cue": "第一列依次为 1、a₂、(a₁a₂−K)/a₂、K"
+          "cue": "第一列写出 c₁=(k+12)(18−k)/(38−k) 与 s⁰ 项 2+k，严防漏看常数项下界。"
         },
         {
           "id": "b3",
-          "label": "解出稳定区间",
+          "label": "求交集定边界根",
           "formulaLineIds": [
             "r1",
             "r2",
             "r3"
           ],
           "formulaActiveLineId": "r3",
-          "cue": "临界增益 K_cr = a₁a₂ 时 s¹ 成为全零行，辅助方程 a₂s²+K=0 给出虚轴临界根！"
+          "cue": "取交集得完整稳定可行域 -2 < k < 18：下界过 s=0，上界出虚轴 ±j√5！"
         }
       ],
       "speaker_notes": {
@@ -840,14 +776,30 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "三阶劳斯稳定边界与越界发散实时验证台",
+          "title": "四阶主对象 D(s,k) 边界与越界实时实验台",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "routh_stability_lab",
-            "title": "三阶劳斯稳定边界与越界发散实时验证台",
+            "title": "四阶主对象 D(s,k) 边界与越界实时实验台",
+            "plantNumerator": [
+              1,
+              1
+            ],
+            "plantDenominator": [
+              1,
+              5,
+              9,
+              7,
+              2
+            ],
+            "gainRange": [
+              1,
+              22,
+              1
+            ],
+            "timeHorizonSec": 16,
             "initialParams": {
-              "gain": 3.5,
-              "paramA": 2.0
+              "gain": 4.0
             }
           }
         },
@@ -858,17 +810,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "调节增益 $K$ 与极点参数 $a$（临界增益 $K_{\\text{cr}}=a(1+a)$），亲眼核对劳斯不等式 $K < a(1+a)$ 的精准红线！",
+            "mission": "围绕 D(s,k)=s⁴+5s³+9s²+(7+k)s+(2+k) 拖动正增益 K∈[1, 22]：在 k=4 安全收敛后，逐步跨越上界 k=18 (±j√5 临界) 与 k=22 (2 个右半平面发散根)！",
             "items": [
               {
                 "id": "g1",
-                "title": "a = 2 ⇒ K_cr = 6",
-                "text": "把 $K$ 从 $4$ 滑过 $6$，观察左侧极点瞬间跨虚轴、徽标切为“失稳越界”！"
+                "title": "k=18：s¹ 全零行出 ±j√5",
+                "text": "把 K 滑到 18，辅助方程 4s²+20=0 恰给出一对虚轴共轭根 ±j2.236，阶跃呈现持续等幅振荡。"
               },
               {
                 "id": "g2",
-                "title": "增大 a 扩宽稳定域",
-                "text": "将极点参数 $a$ 拉大到 $3$，稳定上限立即扩大至 $K_{\\text{cr}}=12$！"
+                "title": "k=22：2 次变号 ⇒ 2 根越界",
+                "text": "把 K 拉到 22，第一列 (1, 5, 16/5, -17/2, 24) 变号 2 次，左图恰有 +0.089±j2.395 两根落入右半平面！（负界 k=-2 过原点 s=0）"
               }
             ]
           }
@@ -878,23 +830,22 @@
       "beats": [
         {
           "id": "b1",
-          "label": "初始工况观察",
+          "label": "安全内部 (k=4) 基准",
           "plotState": {
-            "gain": 3.5,
-            "paramA": 2.0
+            "gain": 4.0
           },
-          "cue": "调节增益 $K$ 与极点参数 $a$（临界增益 $K_{\\text{cr}}=a(1+a)$），亲眼核对劳斯不等式 $K < a(1+a)$ 的精准红线！"
+          "cue": "确认 k=4 时 D(s,4) 四根全在 LHP（-0.5±j1.32, -1, -3），徽标显示渐近稳定。"
         },
         {
           "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+          "label": "滑过 k=18 与 k=22 边界",
+          "cue": "将增益滑至 18（临界 ±j√5）并跨越至 22，核对第一列两次变号对应右半平面两个共轭发散根！"
         }
       ],
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "现场拖动《三阶劳斯稳定边界与越界发散实时验证台》滑块演示实时响应变化，引导学生总结定量规律。"
+          "现场拖动《四阶主对象 D(s,k) 边界与越界实时实验台》增益滑块（K ∈ [1, 22]），对比 k=4 安全收敛、k=18 临界 ±j√5 振荡与 k=22 两次变号发散。"
         ]
       },
       "handout_drawer": {
@@ -910,7 +861,7 @@
       },
       "interaction_spec": {
         "interaction_kind": "parameter_slider",
-        "student_task": "调节增益 $K$ 与极点参数 $a$（临界增益 $K_{\\text{cr}}=a(1+a)$），亲眼核对劳斯不等式 $K < a(1+a)$ 的精准红线！",
+        "student_task": "在四阶主对象 D(s,k) 实验台上滑过 k=4、k=10、k=18 与 k=22，对照劳斯可行域上界 18 的根越界过程。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -981,44 +932,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "首位为 0——ε 连续化为什么只服务于符号判断",
+          "title": "劳斯表两类特例分叉：首位为 0 (ε 法) vs 全零行 (辅助方程)",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：首位为 0——ε 连续化为什么只服务于符号判断",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "核心视角",
-                      "sub": "固定题面先行，再逐步显影…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程落地",
-                      "sub": "固定题面先行，再逐步显影…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心视角 → 工程落地 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "3-2-special-cases-flow"
           }
         },
         {
@@ -1028,17 +944,17 @@
           "must_be_visible": true,
           "title": "首位为 0——ε 连续化为什么只服务于符号判断",
           "payload": {
-            "summary": "固定题面先行，再逐步显影 epsilon 连续化的判断链，不把 epsilon 当真实参数。",
+            "summary": "某行仅有首位元素为 0 且该行不全零时，用无穷小正数 ε→0⁺ 延拓符号链以读出变号数，切勿把 ε 当成真增益参数。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心视角",
-                "text": "固定题面先行，再逐步显影 epsilon 连续化的判断链，不把 epsilon 当真实参数。"
+                "title": "D1(s)=s⁴+2s³+3s²+6s+5 示例",
+                "text": "s² 行为 (0, 5, 0) 非全零：令 0→ε 得 s¹ 首元 6-10/ε；取 ε→0⁺ 时符号链 (+, +, +ε, -∞, +) 连续两次变号 ⇒ 2 个 RHP 根！"
               },
               {
                 "id": "pt-2",
-                "title": "工程落地",
-                "text": "固定题面先行，再逐步显影 epsilon 连续化的判断链，不把 epsilon 当真实参数。"
+                "title": "ε 法的严谨使用边界",
+                "text": "ε 仅在同号正负号延拓中作为极小正数符号占位，既不改变原方程特征根，也不代表物理上加微扰控制器。"
               }
             ]
           }
@@ -1048,13 +964,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心视角",
-          "cue": "核心视角：固定题面先行，再逐步显影 epsilon 连续化的判断链，不把 epsilon 当真实参数。"
+          "label": "辨识非全零首位零",
+          "cue": "点击图上「特例一」情景卡片，跟踪 s² 行 (0, 5, 0) 用 ε 占位并推算 s¹ 首元极限符号。"
         },
         {
           "id": "b2",
-          "label": "工程落地",
-          "cue": "工程落地：固定题面先行，再逐步显影 epsilon 连续化的判断链，不把 epsilon 当真实参数。"
+          "label": "统计符号跳变总次数",
+          "cue": "沿第一列数清 (+, +, +ε, -∞, +) 的两次变号，确定存在两个右半平面不稳定根。"
         }
       ],
       "speaker_notes": {
@@ -1064,13 +980,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "固定题面先行，再逐步显影 epsilon 连续化的判断链，不把 epsilon 当真实参数。",
+        "summary": "理解首位为 0（非全零行）时为何可用 ε→0⁺ 延拓第一列符号链并数出右半平面根个数。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-summary",
             "title": "首位为 0——ε 连续化为什么只服务于符号判断",
-            "body": "固定题面先行，再逐步显影 epsilon 连续化的判断链，不把 epsilon 当真实参数。"
+            "body": "理解首位为 0（非全零行）时为何可用 ε→0⁺ 延拓第一列符号链并数出右半平面根个数。"
           }
         ]
       },
@@ -1146,44 +1062,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全零行——辅助方程怎样把对称根结构重新写出来",
+          "title": "全零行对称根与辅助方程 A(s)→A'(s) 替换决策流",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：全零行——辅助方程怎样把对称根结构重新写出来",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "核心视角",
-                      "sub": "显式区分全零行与首位为 0…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程落地",
-                      "sub": "显式区分全零行与首位为 0…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心视角 → 工程落地 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "3-2-special-cases-flow"
           }
         },
         {
@@ -1193,17 +1074,17 @@
           "must_be_visible": true,
           "title": "全零行——辅助方程怎样把对称根结构重新写出来",
           "payload": {
-            "summary": "显式区分全零行与首位为 0，保留规则卡、推导链和双作答卡。",
+            "summary": "整行全零意味着特征方程含关于原点对称的因子，必须从全零行上方写辅助方程 A(s)，并用 dA/ds 替换全零行再验虚轴根与重根！",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心视角",
-                "text": "显式区分全零行与首位为 0，保留规则卡、推导链和双作答卡。"
+                "title": "A(s) 求导替代与对称根揭示",
+                "text": "如 D2(s)=(s+1)²(s²+1) 在 s¹ 全零：取上一行 A(s)=s²+1 得 A'(s)=2s 替换后首列全正（无 RHP 根），但 A(s)=0 直接交待虚轴临界根 ±j。"
               },
               {
                 "id": "pt-2",
-                "title": "工程落地",
-                "text": "显式区分全零行与首位为 0，保留规则卡、推导链和双作答卡。"
+                "title": "谨防再次全零（虚轴重根陷阱）",
+                "text": "若替换后降阶阵列自身再次出现全零行（如习题 2 的 (s²+1)²=0），即便第一列零变号也会因虚轴二重根 ±j 发散失稳！"
               }
             ]
           }
@@ -1213,13 +1094,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心视角",
-          "cue": "核心视角：显式区分全零行与首位为 0，保留规则卡、推导链和双作答卡。"
+          "label": "定位全零行对称结构",
+          "cue": "整行全零不是算错了，而是存在 ±jω、±σ 等对称极点对；务必从上一行提取辅助多项式 A(s)。"
         },
         {
           "id": "b2",
-          "label": "工程落地",
-          "cue": "工程落地：显式区分全零行与首位为 0，保留规则卡、推导链和双作答卡。"
+          "label": "区分临界与重根发散",
+          "cue": "求导替换无变号时须验 A(s)=0：单重虚轴根属临界稳定，虚轴二重及以上根直接发散失稳。"
         }
       ],
       "speaker_notes": {
@@ -1229,13 +1110,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "显式区分全零行与首位为 0，保留规则卡、推导链和双作答卡。",
+        "summary": "掌握全零行通过辅助方程 A(s) 求导替换的规则，并查清虚轴对称根或重根陷阱。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-summary",
-            "title": "全零行——辅助方程怎样把对称根结构重新写出来",
-            "body": "显式区分全零行与首位为 0，保留规则卡、推导链和双作答卡。"
+            "title": "特殊情况（二）：全零行与辅助方程",
+            "body": "掌握全零行通过辅助方程 A(s) 求导替换的规则，并查清虚轴对称根或重根陷阱。"
           }
         ]
       },
@@ -1311,14 +1192,30 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "劳斯全零行（虚轴临界）到右半发散的时域对照",
+          "title": "劳斯边界 k=18 临界振荡与 k=22 发散波形实时对照",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "routh_stability_lab",
-            "title": "劳斯全零行（虚轴临界）到右半发散的时域对照",
+            "title": "劳斯边界 k=18 临界振荡与 k=22 发散波形实时对照",
+            "plantNumerator": [
+              1,
+              1
+            ],
+            "plantDenominator": [
+              1,
+              5,
+              9,
+              7,
+              2
+            ],
+            "gainRange": [
+              1,
+              22,
+              1
+            ],
+            "timeHorizonSec": 16,
             "initialParams": {
-              "gain": 6.0,
-              "paramA": 2.0
+              "gain": 18.0
             }
           }
         },
@@ -1329,17 +1226,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "在 $K=6$（全零行临界等幅）与 $K=8$（两右半根发散）间来回微调，把代数表格变成鲜活波形！",
+            "mission": "对比主对象 D(s,k) 在 K=18（s¹ 全零行临界 ±j√5 等幅）、K=22（第一列 2 次变号指数发散）与退回 K=4/10 的时域阶跃演化！",
             "items": [
               {
                 "id": "g1",
-                "title": "K = 6 全零行",
-                "text": "辅助方程解出纯虚共轭根，波形持续等幅振荡。"
+                "title": "K=18：辅助方程临界振荡",
+                "text": "4s²+20=0 ⇒ ω=√5≈2.236 rad/s 等幅持续摇晃（左图共轭对正落在虚轴线上），无稳定终值。"
               },
               {
                 "id": "g2",
-                "title": "K > 6 两次变号",
-                "text": "劳斯第一列出现两次变号 ⇒ 一对共轭极点踏入右半平面剧烈发散！"
+                "title": "K=22 越界 vs K=10 收敛",
+                "text": "右滑至 K=22 极点入 RHP 立即指数发散；退回 K=10 则呈大超调慢收敛（Mp≈59.4%, 终值 0.833）。"
               }
             ]
           }
@@ -1349,17 +1246,16 @@
       "beats": [
         {
           "id": "b1",
-          "label": "初始工况观察",
+          "label": "观测 K=18 临界等幅波形",
           "plotState": {
-            "gain": 6.0,
-            "paramA": 2.0
+            "gain": 18.0
           },
-          "cue": "在 $K=6$（全零行临界等幅）与 $K=8$（两右半根发散）间来回微调，把代数表格变成鲜活波形！"
+          "cue": "在 K=18 确认 s¹ 全零行对应的 ±j√5 纯虚根使阶跃响应呈不衰减等幅正弦振荡。"
         },
         {
           "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+          "label": "滑向 22 与退回 4 对比",
+          "cue": "对比右移至 K=22（两次变号发散）与左退至 K=4（温和收敛），把代数符号变化还原为物理波形。"
         }
       ],
       "speaker_notes": {
@@ -1369,19 +1265,19 @@
         ]
       },
       "handout_drawer": {
-        "summary": "先表后图，再用双卡把极点结构翻译到时域响应。",
+        "summary": "将四阶主对象 D(s,k) 在 k=18 临界、k=22 发散与 k=4/10 收敛的劳斯符号变化直接映射到时域阶跃波形。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-summary",
-            "title": "劳斯现象到时域——极点结构怎样改写响应形态",
-            "body": "先表后图，再用双卡把极点结构翻译到时域响应。"
+            "title": "劳斯现象到时域：极点改写响应",
+            "body": "将四阶主对象 D(s,k) 在 k=18 临界、k=22 发散与 k=4/10 收敛的劳斯符号变化直接映射到时域阶跃波形。"
           }
         ]
       },
       "interaction_spec": {
         "interaction_kind": "parameter_slider",
-        "student_task": "在 $K=6$（全零行临界等幅）与 $K=8$（两右半根发散）间来回微调，把代数表格变成鲜活波形！",
+        "student_task": "在四阶主对象 D(s,k) 实验台上对比 K=18（s¹ 全零行临界 ±j√5 等幅）、K=22（两次变号指数发散）与 K=4/10 的时域阶跃演化！",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -1452,44 +1348,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "劳斯现象到频域——峰值抬高、理想共振与低频抬升如何区分",
+          "title": "k = 4, 10, 18 逼近虚轴时闭环对数幅频谐振峰抬高对比",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：劳斯现象到频域——峰值抬高、理想共振与低频抬升如何…",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "核心视角",
-                      "sub": "把频域观察固定在本课的辅助…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程落地",
-                      "sub": "把频域观察固定在本课的辅助…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心视角 → 工程落地 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "3-2-bode-magnitude"
           }
         },
         {
@@ -1499,17 +1360,17 @@
           "must_be_visible": true,
           "title": "劳斯现象到频域——峰值抬高、理想共振与低频抬升如何区分",
           "payload": {
-            "summary": "把频域观察固定在本课的辅助证据地位，不升级成新的主判据。",
+            "summary": "极点逼近虚轴在频域表现为谐振峰急剧抬高（辅助佐证），但不可越界用频域反替劳斯代数判稳。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心视角",
-                "text": "把频域观察固定在本课的辅助证据地位，不升级成新的主判据。"
+                "title": "k=4 → k=10 → k=18 频域指纹",
+                "text": "k=4 平滑滚降；k=10 共轭对退至 -0.228±j1.826，在 ω≈1.8 rad/s 抬出约 +9.6 dB 尖峰；k=18 在 ω=√5 呈无阻尼共振刺。"
               },
               {
                 "id": "pt-2",
-                "title": "工程落地",
-                "text": "把频域观察固定在本课的辅助证据地位，不升级成新的主判据。"
+                "title": "严谨适用边界",
+                "text": "一旦越过 k>18（如 k=22）出现右半平面极点，jω 切片不再对应物理稳态频率响应，应回到劳斯表与根轨迹分析。"
               }
             ]
           }
@@ -1519,13 +1380,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心视角",
-          "cue": "核心视角：把频域观察固定在本课的辅助证据地位，不升级成新的主判据。"
+          "label": "看清极点近虚轴的频域峰值",
+          "cue": "对照 k=4、10、18 的闭环幅频曲线：共轭极点离虚轴越近，ωd 附近谐振峰值抬得越陡。"
         },
         {
           "id": "b2",
-          "label": "工程落地",
-          "cue": "工程落地：把频域观察固定在本课的辅助证据地位，不升级成新的主判据。"
+          "label": "守住频域辅助佐证边界",
+          "cue": "明确频域谐振峰仅作渐近稳定/临界边界辅助印证；一旦存在右半平面极点，回归劳斯代数表与根轨迹。"
         }
       ],
       "speaker_notes": {
@@ -1535,13 +1396,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "把频域观察固定在本课的辅助证据地位，不升级成新的主判据。",
+        "summary": "观察 k=4, 10, 18 逼近虚轴时闭环幅频谐振峰的抬高对照，厘清频域辅助证据边界。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-summary",
-            "title": "劳斯现象到频域——峰值抬高、理想共振与低频抬升如何区分",
-            "body": "把频域观察固定在本课的辅助证据地位，不升级成新的主判据。"
+            "title": "劳斯现象到频域——峰值抬高、理想共振与辅助边界",
+            "body": "观察 k=4, 10, 18 逼近虚轴时闭环幅频谐振峰的抬高对照，厘清频域辅助证据边界。"
           }
         ]
       },
@@ -1600,9 +1461,9 @@
       "id": "step-11",
       "title": "变量平移：$\\text{Re}(s)<-0.5$ 判稳",
       "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "formula-assembly-theater",
+        "template": "split-visual-explain",
         "regions": [
           {
             "id": "stage",
@@ -1613,51 +1474,33 @@
       },
       "modules": [
         {
-          "id": "step-11-formula",
+          "id": "step-11-svg",
           "region": "stage",
-          "kind": "content.formula",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "变量平移法：把 Re(s) < −0.5 收紧为普通劳斯判定",
+          "title": "变量平移 s = z - 0.5 与不动极点物理上限工作流",
           "payload": {
-            "insight": "只需做代换 s = z − 0.5 把纵轴左移 0.5，再用普通劳斯判据要求 z 全在左半平面，就能保证全部极点衰减率 σ > 0.5！",
-            "formulaLines": [
+            "diagramRef": "3-2-parameter-range-flow"
+          }
+        },
+        {
+          "id": "step-11-cards",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "title": "变量平移法：将 Re(s) < −0.5 转化为普通劳斯判定",
+          "payload": {
+            "summary": "令 s = z − 0.5 将目标垂线 Re(s) = −0.5 搬成新虚轴 Re(z) = 0，再用普通第一列全正将稳定域收紧为 −3/8 < k < 4。",
+            "items": [
               {
-                "id": "p1",
-                "label": "① 设目标左半衰减边界 Re(s) < −α",
-                "note": "令新复变量 z = s + α（即 s = z − α）",
-                "tokens": [
-                  {
-                    "id": "t1",
-                    "latex": "\\text{Re}(s) < -0.5 \\;\\Longleftrightarrow\\; \\text{Re}(z) < 0,\\; s = z - 0.5",
-                    "colorRole": "target",
-                    "emphasis": "highlight"
-                  }
-                ]
+                "id": "pt-1",
+                "title": "平移多项式与首列不等式",
+                "text": "代入展开 D̃(z,k)=D(z−0.5,k)=z⁴+3z³+3z²+(k+5/4)z+(k/2+3/16)，首列 (31−4k)/12、4(4−k)(k+2)/(31−4k)、k/2+3/16 均大于零 ⇒ −3/8 < k < 4。"
               },
               {
-                "id": "p2",
-                "label": "② 代入原特征多项式展开整理为 D(z)",
-                "note": "把新多项式 D(z)=0 的系数填入标准劳斯表",
-                "tokens": [
-                  {
-                    "id": "t2",
-                    "latex": "D(z - 0.5) = z^n + c_{n-1}z^{n-1} + \\cdots + c_0 = 0",
-                    "colorRole": "transform"
-                  }
-                ]
-              },
-              {
-                "id": "p3",
-                "label": "③ 第一列全正 ⇒ 既稳定又满足最小衰减速度！",
-                "note": "参数可行域从“勉强稳定”收紧为“快速稳定设计区”",
-                "tokens": [
-                  {
-                    "id": "t3",
-                    "latex": "\\text{劳斯第一列}(z) > 0 \\;\\Rightarrow\\; t_s \\text{ 上界受控！}",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
+                "id": "pt-2",
+                "title": "警惕固定极点上限 (Re < −1 无解)",
+                "text": "因 D(s,k) 含固定根 s=−1（即使看简化三阶 T(s)，平移 s=z−1 后首列为 (1, 1, −k, k) 也无法同正），任何单调增益 k 都不能让全部极点越过 Re(s) = −1！"
               }
             ]
           }
@@ -1667,49 +1510,29 @@
       "beats": [
         {
           "id": "b1",
-          "label": "设左移边界",
-          "formulaLineIds": [
-            "p1"
-          ],
-          "formulaActiveLineId": "p1",
-          "cue": "令新复变量 z = s + α（即 s = z − α）"
+          "label": "平移展开得 −3/8 < k < 4",
+          "cue": "代入 s=z−0.5 得 D̃(z,k)，跑通普通劳斯首列将原稳定域 (−2, 18) 收紧为快速设计域 (−3/8, 4)。"
         },
         {
           "id": "b2",
-          "label": "展开平移方程",
-          "formulaLineIds": [
-            "p1",
-            "p2"
-          ],
-          "formulaActiveLineId": "p2",
-          "cue": "把新多项式 D(z)=0 的系数填入标准劳斯表"
-        },
-        {
-          "id": "b3",
-          "label": "首列全正判稳",
-          "formulaLineIds": [
-            "p1",
-            "p2",
-            "p3"
-          ],
-          "formulaActiveLineId": "p3",
-          "cue": "参数可行域从“勉强稳定”收紧为“快速稳定设计区”"
+          "label": "核查 Re(s) < −1 上限",
+          "cue": "点击左图「Re < −1.0」场景：看清 (s+1) 不动极点及 (1, 1, −k, k) 揭示的物理可行极限。"
         }
       ],
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "分拍展示《变量平移法：把 Re(s) < −0.5 收紧为普通劳斯判定》核心推导，强调每一项符号的物理意义。"
+          "结合左侧工作流与右侧平移式 D̃(z,k)，讲清为何 s=z−0.5（而非 z+0.5）能把 (−2, 18) 收紧为 (−3/8, 4)，以及 Re<−1 为什么不可达。"
         ]
       },
       "handout_drawer": {
-        "summary": "题面、平移链、区间对比和几何解释保持同页，不能压成一个区间输入框。",
+        "summary": "通过变量水平平移 s = z - 0.5 将衰减率约束 Re(s) < -0.5 转化为 z 平面普通劳斯判定，收缩可行域为 -3/8 < k < 4，并核查 s=-1 不动极点上限。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-summary",
-            "title": "变量平移——把 Re(s)<-0.5 转成普通劳斯判定",
-            "body": "题面、平移链、区间对比和几何解释保持同页，不能压成一个区间输入框。"
+            "title": "变量平移——把 Re(s) < -0.5 转成普通劳斯判定",
+            "body": "通过变量水平平移 s = z - 0.5 将衰减率约束 Re(s) < -0.5 转化为 z 平面普通劳斯判定，收缩可行域为 -3/8 < k < 4，并核查 s=-1 不动极点上限。"
           }
         ]
       },
@@ -1751,11 +1574,12 @@
         "demo_path": "/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-11"
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-11-formula"
+        "step-11-svg",
+        "step-11-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1831,20 +1655,28 @@
       },
       "interaction_spec": {
         "interaction_kind": "single_choice",
-        "student_task": "完成《后测——判稳、特殊情况与区域约束能否连成一条链》课堂实时作答。",
+        "student_task": "完成当堂后测：综合考察平移变量代换符号与不可靠增益越过不动极点的工程边界。",
         "activity_cards": [
           {
             "id": "step-12:response",
-            "prompt": "后测单独成页，检查学生是否真的把判稳、特殊情况与区域约束连成一条边界语言链。",
+            "prompt": "围绕主对象 D(s,k)=(s+1)[s³+4s²+5s+(2+k)] 与衰减率设计要求，下列哪项结论完全正确？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "A"
+                "label": "用 s=z-0.5 约束 Re(s)<-0.5 得可行域 -3/8<k<4；但若苛求 Re(s)<-1.0 则无论怎么调 k 都无法满足（存在固定根 -1 且简化三阶亦无交集）"
               },
               {
                 "value": "B",
-                "label": "B"
+                "label": "用 s=z+0.5 代入后第一列全正，才能使全部闭环极点位于 Re(s)<-0.5 左侧"
+              },
+              {
+                "value": "C",
+                "label": "只要把增益 k 调到大于 100，D(s,k) 全部四个极点就一定能越过 Re(s)=-1.0 线"
+              },
+              {
+                "value": "D",
+                "label": "遇到劳斯表 s¹ 行全零且辅助方程替换后第一列全正，就无需检查 A(s)=0 是否含虚轴根"
               }
             ],
             "reference_answer": "A",
@@ -1921,39 +1753,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "单元 3-2 全景交互知识总览",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "劳斯判据",
-              "hubBottom": "稳定可行域",
-              "quadrants": [
-                {
-                  "title": "① 充要条件铁律",
-                  "formula": "第一列全同号 > 0 ⇔ 稳定",
-                  "desc": "第一列符号改变次数严格等于右半平面极点数",
-                  "tone": "stable"
-                },
-                {
-                  "title": "② 首位为零处理",
-                  "formula": "0 → ε → 0⁺ 查上下符号",
-                  "desc": "仅用于判变号数，必有右半或虚轴不稳定根",
-                  "tone": "amber"
-                },
-                {
-                  "title": "③ 全零行与辅助方程",
-                  "formula": "A(s) = 0 · dA/ds 替全零行",
-                  "desc": "辅助方程根即关于原点对称根（含纯虚临界根！）",
-                  "tone": "violet"
-                },
-                {
-                  "title": "④ 相对稳定度平移",
-                  "formula": "令 s = z − α 重排劳斯表",
-                  "desc": "保证全部极点落在 Re(s) < −α 左侧，兼控调节时间",
-                  "tone": "accent"
-                }
-              ]
-            }
+            "diagramRef": "3-2-interactive-overview"
           }
         },
         {
@@ -1963,17 +1765,32 @@
           "must_be_visible": true,
           "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 3-3《根轨迹机制与完整法则》：从静态判稳迈向全局极点迁移几何法则！",
+            "nextLessonHint": "下一讲 3-3｜根轨迹机制与九大完整法则：不再满足于划区间，亲手画出增益 k 连续变化时极点迁徙的完整高速路网！",
             "items": [
               {
-                "id": "pt-1",
-                "title": "核心视角",
-                "text": "只做收束与去向，不再把后测和总结混在同一页。"
+                "id": "tk-1",
+                "title": "普通表与变号计数",
+                "text": "首项为正、排除虚轴根与正确延拓后：第一列严格全正 ⇔ 全部左半；变号次数等于 RHP 根数。"
               },
               {
-                "id": "pt-2",
-                "title": "工程落地",
-                "text": "只做收束与去向，不再把后测和总结混在同一页。"
+                "id": "tk-2",
+                "title": "含参上下界解出可行域",
+                "text": "由 s⁰ 行与前几行第一列不等式交集圈定 -2<k<18（分别于原点 s=0 与 ±j√5 越界）。"
+              },
+              {
+                "id": "tk-3",
+                "title": "非全零用 ε、全零用导数",
+                "text": "首位单零用 ε→0⁺ 判符号；全零行用辅助方程 A'(s) 替换并复查 A(s)=0 有无虚轴根或重根。"
+              },
+              {
+                "id": "tk-4",
+                "title": "跨域镜像互印",
+                "text": "极点逼近虚轴时，时域超调陡增、衰减拉长且闭环幅频于 ωd 附近抬出尖锐谐振峰。"
+              },
+              {
+                "id": "tk-5",
+                "title": "水平平移与不动极点警觉",
+                "text": "令 s=z-σ₀ 将稳定区左移至 Re(s)<-σ₀，但须识别不动极点与根之和造成的物理不可达域。"
               }
             ]
           }
@@ -1994,7 +1811,7 @@
         {
           "id": "b3",
           "label": "下讲衔接预告",
-          "cue": "下一讲 3-3《根轨迹机制与完整法则》：从静态判稳迈向全局极点迁移几何法则！"
+          "cue": "下一讲 3-3｜根轨迹机制与九大完整法则：不再满足于划区间，亲手画出增益 k 连续变化时极点迁徙的完整高速路网！"
         }
       ],
       "speaker_notes": {
@@ -2004,13 +1821,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "只做收束与去向，不再把后测和总结混在同一页。",
+        "summary": "用五条结论收束 3-2 劳斯判据与平移参数可行域，并引出 3-3 根轨迹完整法则。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-summary",
             "title": "收束——从稳定判定走向参数设计入口",
-            "body": "只做收束与去向，不再把后测和总结混在同一页。"
+            "body": "用五条结论收束 3-2 劳斯判据与平移参数可行域，并引出 3-3 根轨迹完整法则。"
           }
         ]
       },

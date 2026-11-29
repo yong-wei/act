@@ -3,8 +3,6 @@
 
 # 3-3 | 根轨迹机制与九大完整法则——画出参数变化下极点迁徙的高速路网
 
-![封面漫画：把离散的稳定区间连成随增益奔跑的复平面轨迹网络](../media/processed/3-3-cover-comic.png)
-
 <!-- step-sync: step-01, step-02, step-03, step-04, step-05 -->
 
 ## 一、从稳定边界到动态路网：两大核心条件
@@ -15,7 +13,8 @@
 - **相角条件（定资格——轨迹只能画在满足该式的点上）**：$\angle G(s)H(s) = \sum_{j=1}^{m}\angle(s-z_j) - \sum_{i=1}^{n}\angle(s-p_i) = (2k+1)\pi$（即 $\pm 180^\circ$ 奇数倍）；
 - **幅值条件（定刻度——算出轨线上某点对应的增益值）**：$K^{*} = \dfrac{\prod_{i=1}^{n}\lvert s - p_i\rvert}{\prod_{j=1}^{m}\lvert s - z_j\rvert}$。
 
-![相角条件矢量角求和与幅值条件模长比几何意义](../media/processed/3-3-pp-03-angle-and-magnitude-geometry.svg)
+:::diagram{id="diag-3-3-angle-mag" ref="3-3-angle-mag-geometry" caption="G(s)H(s)=-1 拆解出的相角条件定路径与幅值条件定 K* 协同机理"}
+:::
 
 :::derivation{id="3-3-angle-mag-rules-deriv" title="由 G(s)H(s) = -1 导出渐近线重心与分离点方程"}
 step: 第 1 步 · 相角条件锁定轨迹几何形状 | \sum_{j=1}^{m}\angle(s-z_j) - \sum_{i=1}^{n}\angle(s-p_i) = \pm(2k+1)\pi | 只取决于开环零极点坐标，增益大小 $K^{*}$ 不进入相角约束
@@ -43,15 +42,18 @@ step: 第 3 步 · 对 $K^{*}(s)$ 求导定位分离与汇合点 | K^{*}(s) = -\
 | 局部校核 | 8. 复零点入射角 | $\psi_a = 180^\circ + \sum_{i}\angle(z_k-p_i) - \sum_{j\ne k}\angle(z_k-z_j)$ | 确定复零点进港收敛方向 |
 | 全局校核 | 9. 根之和原则 | 当 $n-m \ge 2$ 时，$\sum_{i=1}^{n} s_i(K^{*}) = \sum_{i=1}^{n} p_i$ 与 $K^{*}$ 无关 | 某支右移必迫使另支左移补偿 |
 
-![实轴区段右侧开环实零极点奇偶判断示意](../media/processed/3-3-pp-05-real-axis-parity.svg)
+:::diagram{id="diag-3-3-parity" ref="3-3-real-axis-parity" caption="实轴奇偶法则实时验证（以 K(s+6)/[s(s+2)(s+4)] 为例，(-6,-4) 与 (-2,0) 落入轨迹、±90° 渐近线重心为 0）"}
+:::
 
 **例题 3-3-1（骨架法则快速定轮廓）** 考察 $G(s)H(s)=\frac{K}{s(s+2)(s+4)}$（$n=3,m=0$）。开环极点 $0,\ -2,\ -4$ 为三条起点；由实轴奇偶法则立刻标出轨迹区段 $(-\infty,-4)$ 与 $(-2,0)$；由 $n-m=3$ 得渐近线重心 $\sigma_a=\frac{0-2-4}{3}=-2$、渐近角 $60^\circ,\ 180^\circ,\ 300^\circ$——未算半步导数，已看穿 $(-2,0)$ 上两支相向行进、垂直实轴（$\pm 90^\circ$）分手后渐近弯向 $\pm 60^\circ$ 渐近线并最终穿入右半平面（由劳斯表算得 $K_{\text{cr}}=48,\ \omega_g=\sqrt{8}\approx 2.828\,\text{rad/s}$）。
 
-![例题一根轨迹骨架图：起点、实轴段与渐近线](../media/processed/3-3-example-01-skeleton.svg)
+:::diagram{id="diag-3-3-ex1" ref="3-3-example-01-skeleton" caption="例题 3-3-1 K/[s(s+2)(s+4)] 根轨迹骨架 (σa=-2, ±60°, 180°, Kcr=48) 与闭环阶跃联动"}
+:::
 
 **例题 3-3-2（分离点与虚轴交点联立定位）** 对课堂三阶原型 $G(s)H(s)=\frac{K}{s(s+1)(s+2)}$（特征方程 $s^3+3s^2+2s+K=0$）：由 $K(s)=-s(s+1)(s+2)$ 求导令 $\frac{\mathrm{d}K}{\mathrm{d}s}=-(3s^2+6s+2)=0$，解得 $s=-1\pm\frac{\sqrt{3}}{3}$；仅 **$d=-1+\frac{\sqrt{3}}{3}\approx -0.4226$** 位于实轴区段 $(-1,0)$ 上，回代得分离临界增益 **$K_d\approx 0.3849$**。再列劳斯表得 $s^1$ 首元 $\frac{6-K}{3}=0 \implies K_{\text{cr}}=6$，代入 $s^2$ 辅助方程 $3s^2+6=0$ 立即锁死虚轴交点 **$s=\pm j\sqrt{2}\ (\omega_g\approx 1.414\,\text{rad/s})$**。
 
-![例题二分离点与虚轴临界交点联合求解](../media/processed/3-3-example-02-breakaway-crossing.svg)
+:::diagram{id="diag-3-3-ex2" ref="3-3-example-02-breakaway" caption="例题 3-3-2 K/[s(s+1)(s+2)] 分离点 d=-0.4226 (Kd=0.385)、虚轴交点 ±j√2 (Kcr=6) 与闭环阶跃对照"}
+:::
 
 在下方交互实验台观察例题二原型（注：滑块范围为 $[0.5,\,8.0]$，已略过范围外参考节点 $K_d\approx 0.385$），从刚进入复平面的 $K=0.5$ 起拖动至 $K=6.0$ 虚轴边界（各指标按完整三阶单位阶跃数值积分给出），也可点击预设：{{param|3-3-root-locus-lab|K=0.5|刚分离进入复平面 (K=0.5)}}、{{param|3-3-root-locus-lab|K=1.0|标准中阻尼工况 (K=1.0)}}、{{param|3-3-root-locus-lab|K=2.5|高增益逼近虚轴 (K=2.5)}}、{{param|3-3-root-locus-lab|K=6.0|临界穿虚轴 (K=6.0, s=±j√2)}}。
 
@@ -70,15 +72,18 @@ preset: 虚轴临界边界 (K=6.0) | K=6.0 | 极点 ±j1.414 与 -3.000；√2 r
 
 遇到开环自带复极点或复零点，实轴法则无法告诉你极点从哪里拐弯出发——此时用**出射角 / 入射角公式**紧贴邻域点再凑一次 $180^\circ$ 相角条件即可。
 
-![复极点出射角与复零点入射角的矢量角平衡图解](../media/processed/3-3-pp-06-departure-arrival-angle.svg)
+:::diagram{id="diag-3-3-dep-arr" ref="3-3-departure-arrival-flow" caption="复极点出射角 φd 与复零点入射角 ψa 矢量角平衡计算流（点击切换例题 3 与习题 2 验证）"}
+:::
 
 **例题 3-3-3（复极点出射角与根之和联锁）** 考察 $G(s)H(s)=\frac{K}{(s+2)(s^2+2s+5)}$（极点 $-2$ 与 $-1\pm j2$，无零点）。对上半平面复极点 $p_1=-1+j2$：实极点射来矢量角 $\angle(p_1+2)=\angle(1+j2)\approx 63.435^\circ$，共轭极点射来垂直上行角 $\angle\bigl[p_1-(-1-j2)\bigr]=\angle(j4)=90^\circ$，故出射角 $\phi_d = 180^\circ - 63.435^\circ - 90^\circ = 26.565^\circ$（下半支对称 $-26.565^\circ$）。由 $n-m=3\ge 2$ 且 $s^2$ 项系数固定为 $4$，三根始终遵守**根之和守恒 $\sum s_i(K)=-4$**：当共轭极点向右半平面偏转上行时，实轴支只能沿 $(-\infty,-2)$ 向更深负轴补偿左移。
 
-![例题三复极点出射角与根之和同步校核全图](../media/processed/3-3-example-03-departure-sum.svg)
+:::diagram{id="diag-3-3-ex3" ref="3-3-example-03-departure-sum" caption="例题 3-3-3 K/[(s+2)(s²+2s+5)] 出射角 φd=26.57°、根之和守恒 -4 与闭环阶跃响应"}
+:::
 
 综合全部九条法则，读画任何一张陌生根轨迹图只需循**七步标准化流程**：① 标开环零极点定起点终点 → ② 标实轴奇偶区段 → ③ 若 $n>m$ 算渐近线重心与角度 → ④ 若存在实轴对向支求 $\mathrm{d}K^{*}/\mathrm{d}s=0$ 分离汇合点 → ⑤ 有复极点/零点补算出/入射角 → ⑥ 用劳斯表或 $s=j\omega$ 卡出虚轴临界点 → ⑦ 对 $n-m\ge 2$ 用根之和验算全局趋势。最后牢记开环极点变更需重算全局：**增加极点会同步改写分支数、相角条件与渐近线倾角**——例如在 $K/[s(s+1)]$（全正增益均稳定）上再串联极点 $-2$ 变成例题二对象，虽使部分参数位置的重心公式数值变小，系统反而在 $K=6$ 穿过虚轴；遇到原点积分极点或近虚轴极点时务必重新核定临界节点与稳定域。
 
-![九大完整法则在一张综合根轨迹图上的协同位置示意](../media/processed/3-3-pp-04-complete-rules-example.svg)
+:::diagram{id="diag-3-3-rules" ref="3-3-nine-rules-workflow" caption="九大完整法则与七步标准读图顺序协同总览（含新增极点全局重算警示）"}
+:::
 
 :::quickcheck{id="3-3-qc-1" step="step-07" title="骨架法则 · 渐近线倾角与实轴区段判断"}
 prompt: 对于开环传递函数 $G(s)H(s)=\frac{K(s+6)}{s(s+2)(s+4)}$（$K>0$），下列关于其正实轴以外走向与实轴区段的结论正确的是？
@@ -150,7 +155,8 @@ end
 3. **习题 3**：（1）有限极点 $0,-1$ 与有限零点 $-4$，由右侧奇偶统计得实轴轨迹区段 $(-\infty,-4)$ 与 $(-1,0)$。（2）$K(s)=-\frac{s(s+1)}{s+4}$，令 $\frac{\mathrm{d}K}{\mathrm{d}s}=-\frac{(2s+1)(s+4)-s(s+1)}{(s+4)^2}=0 \implies s^2+8s+4=0$，解得两个实根：$s_1=-4+2\sqrt{3}\approx -0.5359 \in (-1,0)$ 为**分离点**（$K_1=7-4\sqrt{3}\approx 0.0718$）；$s_2=-4-2\sqrt{3}\approx -7.4641 \in (-\infty,-4)$ 为**汇合点**（$K_2=7+4\sqrt{3}\approx 13.928$）。（3）对非实根 $s=\sigma+j\omega\ (\omega\ne 0)$，$\frac{s(s+1)}{s+4}=-K$ 为负实数，因此 $\operatorname{Im}\bigl[s(s+1)(\bar{s}+4)\bigr]=0$；展开 $(s^2+s)(\bar{s}+4)=\lvert s\rvert^2 s + 4s^2 + \lvert s\rvert^2 + 4s$ 取虚部得 $(\sigma^2+\omega^2)\omega + 8\sigma\omega + 4\omega = 0$，约去 $\omega\ne 0$ 即得 $(\sigma+4)^2 + \omega^2 = 12 = (2\sqrt{3})^2$（以 $(-4,0)$ 为圆心、半径 $2\sqrt{3}\approx 3.464$）。再由特征方程 $s^2+(1+K)s+4K=0$ 根之和 $2\sigma = -(1+K)$ 可得 $K = -2\sigma - 1$：在圆周实部范围 $\sigma \in [-4-2\sqrt{3},\,-4+2\sqrt{3}]$ 内，增益严格保持正值 $K \in [7-4\sqrt{3},\,7+4\sqrt{3}] > 0$，随着 $K$ 从分离增至汇合，上下共轭两支各走过一个半圆，合起来无缝覆盖整圈圆周！
 :::
 
-![本讲知识点总结示意图：两大条件、九大法则与七步读图序](../media/processed/3-3-info.png)
+:::diagram{id="diag-3-3-overview" ref="3-3-interactive-overview" caption="单元 3-3 交互式全景知识总览：点击支柱卡片跳转对应小节"}
+:::
 
 :::symbols{title="本讲核心符号与物理量速查"}
 $K^{*}$ | 开环首一零极点标准型下的根轨迹增益（假定 $K^{*}>0$） | —

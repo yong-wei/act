@@ -78,6 +78,8 @@ function AnalyticPlotView({
   );
   const [harmonicCount, setHarmonicCount] = useState<number>(7);
   const [sineOmega, setSineOmega] = useState<number>(4);
+  const [u31StabilityMode, setU31StabilityMode] = useState<'lhp' | 'imag-single' | 'imag-double' | 'rhp'>('lhp');
+  const [u31ModesFocus, setU31ModesFocus] = useState<'all' | 'real' | 'complex' | 'double'>('all');
 
   const vbW = 760;
   const vbH = 440;
@@ -427,6 +429,368 @@ function AnalyticPlotView({
           </g>
           <rect x={margin.left} y={margin.top} width={plotW} height={plotH} fill="none" stroke={pal.borderStrong} strokeWidth="1.5" />
         </LiveDiagramCanvas>
+      </div>
+    );
+  }
+
+  // U3-1 stability zones: LHP vs single imag poles vs repeated imag poles vs RHP
+  if (panel.kind === 'u31_stability_plane') {
+    const mode = u31StabilityMode;
+    const cStable = getToneColors('stable', theme);
+    const cAmber = getToneColors('amber', theme);
+    const cUnstable = getToneColors('unstable', theme);
+    const cViolet = getToneColors('violet', theme);
+
+    const configs = {
+      lhp: {
+        label: '左半平面 (-0.8±j1.6)',
+        poles: [
+          { re: -0.8, im: 1.6 },
+          { re: -0.8, im: -1.6 },
+        ],
+        tone: cStable,
+        toneName: 'stable' as const,
+        formula: '\\operatorname{Re}(p)<0 \\implies e^{-0.8t}\\cos(1.6t) \\to 0',
+        evalY: (t: number) => Math.exp(-0.8 * t) * Math.cos(1.6 * t),
+        dashed: false,
+      },
+      'imag-single': {
+        label: '虚轴单根 (±j2)',
+        poles: [
+          { re: 0, im: 2.0 },
+          { re: 0, im: -2.0 },
+        ],
+        tone: cAmber,
+        toneName: 'amber' as const,
+        formula: '\\operatorname{Re}(p)=0\\ (\\text{单根}) \\implies \\cos(2t)',
+        evalY: (t: number) => Math.cos(2.0 * t),
+        dashed: true,
+      },
+      'imag-double': {
+        label: '虚轴二重根 (±j2)²',
+        poles: [
+          { re: 0, im: 2.0 },
+          { re: 0, im: -2.0 },
+        ],
+        tone: cViolet,
+        toneName: 'violet' as const,
+        formula: '\\operatorname{Re}(p)=0\\ (\\text{二重}) \\implies 0.25t\\sin(2t)',
+        evalY: (t: number) => 0.25 * t * Math.sin(2.0 * t),
+        dashed: false,
+      },
+      rhp: {
+        label: '右半平面 (+0.35±j1.8)',
+        poles: [
+          { re: 0.35, im: 1.8 },
+          { re: 0.35, im: -1.8 },
+        ],
+        tone: cUnstable,
+        toneName: 'unstable' as const,
+        formula: '\\operatorname{Re}(p)>0 \\implies 0.22e^{0.35t}\\cos(1.8t)',
+        evalY: (t: number) => 0.22 * Math.exp(0.35 * t) * Math.cos(1.8 * t),
+        dashed: false,
+      },
+    } as const;
+
+    const active = configs[mode];
+    const leftRect = { x: margin.left, y: margin.top, w: 280, h: plotH };
+    const rightRect = { x: margin.left + 320, y: margin.top, w: plotW - 320, h: plotH };
+    const mapS = (re: number, im: number): [number, number] => [
+      mapCoord(re, -2.5, 1.5, leftRect.x, leftRect.x + leftRect.w),
+      mapCoord(im, -2.5, 2.5, leftRect.y + leftRect.h, leftRect.y),
+    ];
+    const mapTime = (t: number, y: number): [number, number] => [
+      mapCoord(t, 0, 6, rightRect.x, rightRect.x + rightRect.w),
+      mapCoord(y, -2.0, 2.0, rightRect.y + rightRect.h, rightRect.y),
+    ];
+    const [sZeroX, sZeroY] = mapS(0, 0);
+    const buildCurve = (fn: (t: number) => number) => {
+      const list: Array<{ x: number; y: number }> = [];
+      for (let i = 0; i <= 180; i++) {
+        const t = (i / 180) * 6;
+        list.push({ x: t, y: fn(t) });
+      }
+      return list;
+    };
+    const anchors: DiagramMathAnchor[] = [
+      { id: 'u31-sp-l', x: leftRect.x + leftRect.w * 0.32, y: leftRect.y + 18, latex: '\\operatorname{Re}<0\\ (\\text{LHP})', tone: 'stable', fontSize: 'xs', pill: true },
+      { id: 'u31-sp-r', x: leftRect.x + leftRect.w * 0.82, y: leftRect.y + 18, latex: '\\operatorname{Re}>0', tone: 'unstable', fontSize: 'xs', pill: true },
+      {
+        id: 'u31-sp-fm',
+        x: rightRect.x + rightRect.w * 0.5,
+        y: rightRect.y + 20,
+        latex: isPrint
+          ? '\\text{LHP 衰减 · 虚轴单根等幅 · 重根 }t\\sin\\text{ 与 RHP }e^{+\\sigma t}\\text{ 发散}'
+          : active.formula,
+        tone: isPrint ? 'accent' : active.toneName,
+        fontSize: 'xs',
+        pill: true,
+      },
+      { id: 'u31-sp-xl', x: leftRect.x + leftRect.w, y: leftRect.y + leftRect.h + 28, latex: '\\sigma', align: 'right', fontSize: 'xs' },
+      { id: 'u31-sp-xr', x: rightRect.x + rightRect.w, y: rightRect.y + rightRect.h + 28, latex: 't\\ (\\mathrm{s})', align: 'right', fontSize: 'xs' },
+    ];
+    const modeKeys = Object.keys(configs) as Array<keyof typeof configs>;
+
+    return (
+      <div className="space-y-2.5">
+        {!isPrint && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {modeKeys.map((k) => {
+              const item = configs[k];
+              const isSel = mode === k;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setU31StabilityMode(k)}
+                  className="rounded-full border px-2.5 py-0.5 text-xs font-semibold transition"
+                  style={{
+                    borderColor: isSel ? item.tone.border : pal.border,
+                    backgroundColor: isSel ? item.tone.soft : pal.surface,
+                    color: isSel ? item.tone.fg : pal.inkMuted,
+                  }}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <LiveDiagramCanvas viewBox={[vbW, vbH]} theme={theme} anchors={anchors} ariaLabel={panel.title}>
+          <defs>
+            <clipPath id={`clip-u31sp-${panel.id}`}>
+              <rect x={rightRect.x} y={rightRect.y} width={rightRect.w} height={rightRect.h} />
+            </clipPath>
+          </defs>
+          <rect x={leftRect.x} y={leftRect.y} width={sZeroX - leftRect.x} height={leftRect.h} fill={cStable.soft} opacity="0.55" />
+          <rect x={sZeroX} y={leftRect.y} width={leftRect.x + leftRect.w - sZeroX} height={leftRect.h} fill={cUnstable.soft} opacity="0.55" />
+          <line x1={leftRect.x} y1={sZeroY} x2={leftRect.x + leftRect.w} y2={sZeroY} stroke={pal.borderStrong} strokeWidth="1.2" />
+          <line x1={sZeroX} y1={leftRect.y} x2={sZeroX} y2={leftRect.y + leftRect.h} stroke={cAmber.fg} strokeWidth="2" strokeDasharray="5 4" />
+          <rect x={leftRect.x} y={leftRect.y} width={leftRect.w} height={leftRect.h} fill="none" stroke={pal.borderStrong} strokeWidth="1.4" />
+          {modeKeys.map((k) => {
+            const item = configs[k];
+            const isSel = isPrint || mode === k;
+            return (
+              <g key={`poles-${k}`} opacity={isSel ? 1 : 0.35}>
+                {item.poles.map((p, idx) => {
+                  const [px, py] = mapS(p.re, p.im);
+                  return (
+                    <g key={idx}>
+                      {k === 'imag-double' && (
+                        <circle cx={px} cy={py} r="10" fill="none" stroke={item.tone.fg} strokeWidth="1.8" strokeDasharray="3 2" />
+                      )}
+                      <line x1={px - 6} y1={py - 6} x2={px + 6} y2={py + 6} stroke={item.tone.fg} strokeWidth={isSel ? 2.8 : 2.0} />
+                      <line x1={px + 6} y1={py - 6} x2={px - 6} y2={py + 6} stroke={item.tone.fg} strokeWidth={isSel ? 2.8 : 2.0} />
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+          <line x1={rightRect.x} y1={mapTime(0, 0)[1]} x2={rightRect.x + rightRect.w} y2={mapTime(0, 0)[1]} stroke={pal.borderStrong} strokeWidth="1.2" />
+          <g clipPath={`url(#clip-u31sp-${panel.id})`}>
+            {modeKeys.map((k) => {
+              const item = configs[k];
+              const isSel = isPrint || mode === k;
+              return (
+                <path
+                  key={`wave-${k}`}
+                  d={pointsToPath(buildCurve(item.evalY), mapTime)}
+                  fill="none"
+                  stroke={item.tone.fg}
+                  strokeWidth={isSel ? 2.6 : 1.3}
+                  strokeDasharray={item.dashed ? '5 4' : undefined}
+                  opacity={isPrint ? 0.92 : isSel ? 1 : 0.22}
+                />
+              );
+            })}
+          </g>
+          <rect x={rightRect.x} y={rightRect.y} width={rightRect.w} height={rightRect.h} fill="none" stroke={pal.borderStrong} strokeWidth="1.4" />
+          {[0, 2, 4, 6].map((tt) => (
+            <text key={tt} x={mapTime(tt, 0)[0]} y={rightRect.y + rightRect.h + 16} textAnchor="middle" fontSize="11" fill={pal.inkMuted}>{tt}</text>
+          ))}
+        </LiveDiagramCanvas>
+      </div>
+    );
+  }
+
+  // U3-1 pole-to-time modal catalog (real, fast real, complex conjugate, repeated negative real)
+  if (panel.kind === 'u31_modes_catalog') {
+    const focus = isPrint ? 'all' : u31ModesFocus;
+    const cAccent = getToneColors('accent', theme);
+    const cStable = getToneColors('stable', theme);
+    const cAmber = getToneColors('amber', theme);
+    const cViolet = getToneColors('violet', theme);
+
+    const series = [
+      { id: 'real' as const, tone: cAccent, fn: (t: number) => Math.exp(-t) },
+      { id: 'realFast' as const, tone: cStable, fn: (t: number) => Math.exp(-3 * t) },
+      { id: 'complex' as const, tone: cAmber, fn: (t: number) => Math.exp(-0.5 * t) * Math.cos(2.5 * t) },
+      { id: 'double' as const, tone: cViolet, fn: (t: number) => 4 * t * Math.exp(-1.5 * t) },
+    ];
+    const buildCurve = (fn: (t: number) => number) => {
+      const pts: Array<{ x: number; y: number }> = [];
+      for (let i = 0; i <= 180; i++) {
+        const t = (i / 180) * panel.xRange[1];
+        pts.push({ x: t, y: fn(t) });
+      }
+      return pts;
+    };
+    const anchors: DiagramMathAnchor[] = [
+      { id: 'y-lbl', x: margin.left - 8, y: margin.top - 14, latex: panel.yLabel, fontSize: 'xs' },
+      { id: 'x-lbl', x: margin.left + plotW, y: margin.top + plotH + 34, latex: panel.xLabel, align: 'right', fontSize: 'xs' },
+      { id: 'm1', x: toPx(1.5, 0.36)[0], y: toPx(1.5, 0.36)[1] - 18, latex: 'e^{-t}', tone: 'accent', fontSize: 'xs', pill: true },
+      { id: 'm1f', x: toPx(0.75, 0.11)[0], y: toPx(0.75, 0.11)[1] - 12, latex: 'e^{-3t}', tone: 'stable', fontSize: 'xs', pill: true },
+      { id: 'm2', x: toPx(0.95, 0.96)[0], y: toPx(0.95, 0.96)[1] - 12, latex: '4t e^{-1.5t}', tone: 'violet', fontSize: 'xs', pill: true },
+      { id: 'm3', x: toPx(2.55, -0.35)[0], y: toPx(2.55, -0.35)[1] + 16, latex: 'e^{-0.5t}\\cos(2.5t)', tone: 'amber', fontSize: 'xs', pill: true },
+    ];
+    return (
+      <div className="space-y-2.5">
+        {!isPrint && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {([
+              ['all', '全部模态同屏对照'],
+              ['real', '仅负实极点 (-1 vs -3)'],
+              ['complex', '聚焦共轭振荡极点'],
+              ['double', '聚焦二重实极点 t·e^{-σt}'],
+            ] as const).map(([k, lbl]) => {
+              const active = focus === k;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setU31ModesFocus(k)}
+                  className="rounded-full border px-2.5 py-0.5 text-xs font-semibold transition"
+                  style={{
+                    borderColor: active ? cAccent.border : pal.border,
+                    backgroundColor: active ? cAccent.soft : pal.surface,
+                    color: active ? cAccent.fg : pal.inkMuted,
+                  }}
+                >
+                  {lbl}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <LiveDiagramCanvas viewBox={[vbW, vbH]} theme={theme} anchors={anchors} ariaLabel={panel.title}>
+          <line x1={margin.left} y1={toPx(0, 0)[1]} x2={margin.left + plotW} y2={toPx(0, 0)[1]} stroke={pal.borderStrong} strokeWidth="1.2" />
+          {[0, 1, 2, 3, 4, 5, 6].filter((t) => t <= panel.xRange[1]).map((tt) => (
+            <g key={tt}>
+              <line x1={toPx(tt, 0)[0]} y1={margin.top} x2={toPx(tt, 0)[0]} y2={margin.top + plotH} stroke={pal.gridLine} strokeWidth="1" />
+              <text x={toPx(tt, 0)[0]} y={margin.top + plotH + 16} textAnchor="middle" fontSize="11" fill={pal.inkMuted}>{tt}</text>
+            </g>
+          ))}
+          {[-0.5, 0, 0.5, 1.0].map((yy) => (
+            <g key={yy}>
+              <line x1={margin.left} y1={toPx(0, yy)[1]} x2={margin.left + plotW} y2={toPx(0, yy)[1]} stroke={pal.gridLine} strokeWidth="1" />
+              <text x={margin.left - 8} y={toPx(0, yy)[1] + 4} textAnchor="end" fontSize="11" fill={pal.inkMuted}>{yy}</text>
+            </g>
+          ))}
+          {series.map((s) => {
+            const dim =
+              focus !== 'all' &&
+              !(focus === 'real' && (s.id === 'real' || s.id === 'realFast')) &&
+              focus !== s.id;
+            return (
+              <path
+                key={s.id}
+                d={pointsToPath(buildCurve(s.fn), toPx)}
+                fill="none"
+                stroke={s.tone.fg}
+                strokeWidth={dim ? 1.4 : 2.8}
+                opacity={dim ? 0.25 : 1}
+              />
+            );
+          })}
+          <rect x={margin.left} y={margin.top} width={plotW} height={plotH} fill="none" stroke={pal.borderStrong} strokeWidth="1.4" />
+        </LiveDiagramCanvas>
+      </div>
+    );
+  }
+
+  // U3-1 convolution step = integral of impulse response h(t) for G_ref(s) = 3.2 / (s^2 + 1.6s + 3.2)
+  if (panel.kind === 'u31_convolution_modal') {
+    const tMax = panel.xRange[1];
+    const t0 = Math.max(0.2, Math.min(tMax, isPrint ? 1.963 : probe.x));
+    const evalH = (t: number) => 2 * Math.exp(-0.8 * t) * Math.sin(1.6 * t);
+    const evalY = (t: number) => 1 - Math.exp(-0.8 * t) * (Math.cos(1.6 * t) + 0.5 * Math.sin(1.6 * t));
+    const hPts: Array<{ x: number; y: number }> = [];
+    const yPts: Array<{ x: number; y: number }> = [];
+    const shadePts: Array<[number, number]> = [[0, 0]];
+    for (let i = 0; i <= 200; i++) {
+      const t = (i / 200) * tMax;
+      const hv = evalH(t);
+      hPts.push({ x: t, y: hv });
+      yPts.push({ x: t, y: evalY(t) });
+      if (t <= t0) shadePts.push([t, hv]);
+    }
+    shadePts.push([t0, evalH(t0)], [t0, 0]);
+    const shadePath =
+      shadePts
+        .map(([wx, wy], i) => {
+          const [px, py] = toPx(wx, wy);
+          return `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`;
+        })
+        .join(' ') + ' Z';
+    const cAccent = getToneColors('accent', theme);
+    const cStable = getToneColors('stable', theme);
+    const cAmber = getToneColors('amber', theme);
+    const [p0x, pyVal] = toPx(t0, evalY(t0));
+    const anchors: DiagramMathAnchor[] = [
+      { id: 'y-lbl', x: margin.left - 8, y: margin.top - 14, latex: panel.yLabel, fontSize: 'xs' },
+      { id: 'x-lbl', x: margin.left + plotW, y: margin.top + plotH + 34, latex: panel.xLabel, align: 'right', fontSize: 'xs' },
+      { id: 'eq-h', x: toPx(1.15, 0.72)[0], y: toPx(1.15, 0.72)[1] - 18, latex: 'h(t)=2e^{-0.8t}\\sin(1.6t)', tone: 'amber', fontSize: 'xs', pill: true },
+      { id: 'eq-y', x: toPx(3.6, 1.0)[0], y: toPx(3.6, 1.0)[1] - 24, latex: 'y(t)=\\int_0^t h(\\tau)\\,d\\tau', tone: 'accent', fontSize: 'xs', pill: true },
+    ];
+    return (
+      <div className="space-y-2.5">
+        <LiveDiagramCanvas
+          viewBox={[vbW, vbH]}
+          theme={theme}
+          anchors={anchors}
+          ariaLabel={panel.title}
+          svgProps={
+            isPrint
+              ? undefined
+              : {
+                  onMouseMove: (e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const rx = ((e.clientX - rect.left) / rect.width) * vbW;
+                    const tv = panel.xRange[0] + ((rx - margin.left) / plotW) * (panel.xRange[1] - panel.xRange[0]);
+                    if (tv >= 0.1 && tv <= tMax) setProbe({ x: tv, y: 0 });
+                  },
+                }
+          }
+        >
+          {[0, 1, 2, 3, 4, 5, 6].filter((t) => t <= tMax).map((tt) => (
+            <g key={tt}>
+              <line x1={toPx(tt, 0)[0]} y1={margin.top} x2={toPx(tt, 0)[0]} y2={margin.top + plotH} stroke={pal.gridLine} strokeWidth="1" />
+              <text x={toPx(tt, 0)[0]} y={margin.top + plotH + 16} textAnchor="middle" fontSize="11" fill={pal.inkMuted}>{tt}</text>
+            </g>
+          ))}
+          {[-0.5, 0, 0.5, 1.0, 1.5].filter((yy) => yy >= panel.yRange[0] && yy <= panel.yRange[1]).map((yy) => (
+            <g key={yy}>
+              <line x1={margin.left} y1={toPx(0, yy)[1]} x2={margin.left + plotW} y2={toPx(0, yy)[1]} stroke={pal.gridLine} strokeWidth="1" />
+              <text x={margin.left - 8} y={toPx(0, yy)[1] + 4} textAnchor="end" fontSize="11" fill={pal.inkMuted}>{yy}</text>
+            </g>
+          ))}
+          <path d={shadePath} fill={cAmber.soft} opacity="0.85" />
+          <line x1={margin.left} y1={toPx(0, 1)[1]} x2={margin.left + plotW} y2={toPx(0, 1)[1]} stroke={cStable.fg} strokeWidth="1.2" strokeDasharray="5 4" />
+          <path d={pointsToPath(hPts, toPx)} fill="none" stroke={cAmber.fg} strokeWidth="2.4" strokeDasharray="6 4" />
+          <path d={pointsToPath(yPts, toPx)} fill="none" stroke={cAccent.fg} strokeWidth="3.0" />
+          <line x1={p0x} y1={margin.top} x2={p0x} y2={margin.top + plotH} stroke={pal.borderStrong} strokeDasharray="3 3" strokeWidth="1.2" />
+          <circle cx={p0x} cy={pyVal} r="5.5" fill={cAccent.fg} stroke={pal.surface} strokeWidth="2" />
+          <rect x={margin.left} y={margin.top} width={plotW} height={plotH} fill="none" stroke={pal.borderStrong} strokeWidth="1.4" />
+        </LiveDiagramCanvas>
+        {!isPrint && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs" style={{ backgroundColor: pal.surfaceElevated, borderColor: pal.border, color: pal.ink }}>
+            <span>在图上左右移动光标，核验「脉冲响应净积分面积 = 阶跃响应高度」</span>
+            <span className="font-mono font-semibold">
+              t = {t0.toFixed(2)} s | h(t) = {evalH(t0).toFixed(3)} | ∫₀ᵗ h(τ)dτ = y(t) = {evalY(t0).toFixed(3)}
+            </span>
+          </div>
+        )}
       </div>
     );
   }
@@ -815,6 +1179,24 @@ function WasmPlotPanelCard({
             <line x1={mapX(0)} y1={margin.top} x2={mapX(0)} y2={margin.top + plotH} stroke={pal.borderStrong} strokeWidth="1" />
           </>
         )}
+        {panel.kind === 'root-locus' && (
+          <>
+            {panel.xRange[1] > 0 && (
+              <rect
+                x={Math.max(margin.left, mapX(0))}
+                y={margin.top}
+                width={Math.max(0, margin.left + plotW - Math.max(margin.left, mapX(0)))}
+                height={plotH}
+                fill={getToneColors('unstable', theme).soft}
+                opacity="0.45"
+              />
+            )}
+            <line x1={margin.left} y1={mapY(0)} x2={margin.left + plotW} y2={mapY(0)} stroke={pal.borderStrong} strokeWidth="1" />
+            {panel.xRange[0] <= 0 && panel.xRange[1] >= 0 && (
+              <line x1={mapX(0)} y1={margin.top} x2={mapX(0)} y2={margin.top + plotH} stroke={getToneColors('unstable', theme).fg} strokeWidth="1.4" strokeDasharray="4 3" />
+            )}
+          </>
+        )}
         {panel.kind === 'pm-sweep' && (
           <line x1={margin.left} y1={mapY(0)} x2={margin.left + plotW} y2={mapY(0)} stroke={getToneColors('unstable', theme).fg} strokeWidth="1.4" strokeDasharray="5 4" />
         )}
@@ -839,8 +1221,51 @@ function WasmPlotPanelCard({
           )}
           {panel.curves.map((curve) => {
             if (hiddenCurves.has(curve.id)) return null;
-            const pts = extractCurvePoints(curve, panel.kind, results);
             const c = getToneColors(curve.tone, theme);
+            if (curve.seriesKind === 'root-locus' || panel.kind === 'root-locus') {
+              const res = results[curve.requestKey];
+              const branches = res?.rootLocus?.branches ?? [];
+              const olPoles = res?.rootLocus?.openLoopPoles ?? [];
+              const olZeros = res?.rootLocus?.openLoopZeros ?? [];
+              const clPoles = res?.rootLocus?.currentPoles ?? [];
+              return (
+                <g key={curve.id}>
+                  {branches.map((branch, bi) => (
+                    <path
+                      key={`b-${bi}`}
+                      d={pointsToPath(
+                        branch
+                          .filter((p) => Number.isFinite(p.re) && Number.isFinite(p.im))
+                          .map((p) => ({ x: p.re, y: p.im })),
+                        toPx,
+                      )}
+                      fill="none"
+                      stroke={c.fg}
+                      strokeWidth="2.5"
+                      strokeDasharray={curve.dashed ? '6 4' : undefined}
+                    />
+                  ))}
+                  {olPoles.map((p, idx) => {
+                    const [cx, cy] = toPx(p.re, p.im);
+                    return (
+                      <g key={`olp-${idx}`}>
+                        <line x1={cx - 4.5} y1={cy - 4.5} x2={cx + 4.5} y2={cy + 4.5} stroke={pal.inkStrong} strokeWidth="2.2" />
+                        <line x1={cx + 4.5} y1={cy - 4.5} x2={cx - 4.5} y2={cy + 4.5} stroke={pal.inkStrong} strokeWidth="2.2" />
+                      </g>
+                    );
+                  })}
+                  {olZeros.map((z, idx) => {
+                    const [cx, cy] = toPx(z.re, z.im);
+                    return <circle key={`olz-${idx}`} cx={cx} cy={cy} r="5" fill={pal.surface} stroke={getToneColors('stable', theme).fg} strokeWidth="2.2" />;
+                  })}
+                  {clPoles.map((p, idx) => {
+                    const [cx, cy] = toPx(p.re, p.im);
+                    return <circle key={`clp-${idx}`} cx={cx} cy={cy} r="4.2" fill={c.fg} stroke={pal.surface} strokeWidth="1.5" />;
+                  })}
+                </g>
+              );
+            }
+            const pts = extractCurvePoints(curve, panel.kind, results);
             if (curve.seriesKind === 'poles' || panel.kind === 'pole-zero') {
               return (
                 <g key={curve.id}>

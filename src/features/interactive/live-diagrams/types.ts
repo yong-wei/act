@@ -185,7 +185,7 @@ export interface WasmPlotCurveSpec {
   tone: DiagramTone;
   requestKey: string;
   request: ControlAnalysisRequest;
-  seriesKind?: 'step' | 'bode-mag' | 'bode-phase' | 'nyquist' | 'poles' | 'pm-sweep';
+  seriesKind?: 'step' | 'bode-mag' | 'bode-phase' | 'nyquist' | 'poles' | 'pm-sweep' | 'root-locus';
   sweepRequests?: Array<{ gain: number; requestKey: string; request: ControlAnalysisRequest }>;
   dashed?: boolean;
 }
@@ -200,7 +200,10 @@ export interface AnalyticPlotSpec {
     | 'u12_splane_phase'
     | 'u22_feasible_region'
     | 'u23_square_harmonics'
-    | 'u23_sine_in_out';
+    | 'u23_sine_in_out'
+    | 'u31_stability_plane'
+    | 'u31_modes_catalog'
+    | 'u31_convolution_modal';
   xLabel: string;
   yLabel: string;
   xRange: [number, number];
@@ -212,7 +215,7 @@ export interface WasmPlotPanelSpec {
   id: string;
   title: string;
   subtitle?: string;
-  kind: 'step' | 'bode-mag' | 'bode-phase' | 'nyquist' | 'pole-zero' | 'pm-sweep';
+  kind: 'step' | 'bode-mag' | 'bode-phase' | 'nyquist' | 'pole-zero' | 'pm-sweep' | 'root-locus';
   xLabel: string;
   yLabel: string;
   xRange: [number, number];

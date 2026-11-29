@@ -71,7 +71,9 @@ export function InteractiveLessonOverview({
               style={{
                 cursor: isPrint ? 'default' : 'pointer',
                 backgroundColor: isSelected ? c.soft : pal.surface,
-                borderColor: isSelected ? c.border : pal.border,
+                borderTopColor: isSelected ? c.border : pal.border,
+                borderRightColor: isSelected ? c.border : pal.border,
+                borderBottomColor: isSelected ? c.border : pal.border,
                 borderLeftWidth: '4px',
                 borderLeftColor: c.fg,
               }}
