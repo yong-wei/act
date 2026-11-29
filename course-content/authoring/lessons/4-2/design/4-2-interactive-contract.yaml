@@ -50,65 +50,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "从任务卡矛盾走向单结构候选的选型决策树",
           "payload": {
-            "diagramSpec": {
-              "kind": "quad-waveforms",
-              "cards": [
-                {
-                  "id": "pi",
-                  "title": "PI / 滞后结构",
-                  "badge": "攻低频精度",
-                  "tag": "消静差",
-                  "tone": "accent",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "formula": "Kp(1 + 1/(Ti s))",
-                  "caption": "解决稳态精度与常值风流静偏"
-                },
-                {
-                  "id": "lead",
-                  "title": "PD / 超前结构",
-                  "badge": "攻中频动态",
-                  "tag": "补相角减超调",
-                  "tone": "stable",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "formula": "K(τs+1)/(ατs+1)",
-                  "caption": "解决超调过大、速度慢、相角裕度不足"
-                },
-                {
-                  "id": "pid",
-                  "title": "PID / 超前滞后",
-                  "badge": "双频段兼顾",
-                  "tag": "全能主力",
-                  "tone": "violet",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "Kp + Ki/s + Kd s/(Tf s+1)",
-                  "caption": "同时兼顾稳态无静差与快速平稳动态"
-                },
-                {
-                  "id": "zn",
-                  "title": "首轮整定工具箱",
-                  "badge": "ZN · 频域 · IMC",
-                  "tag": "科学起步",
-                  "tone": "amber",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "Ku, Tu → 初始 (Kp, Ti, Td)",
-                  "caption": "先算出靠谱首轮参数，再交多域复核"
-                }
-              ]
-            }
+            "diagramRef": "4-2-controller-selection-decision-tree"
           }
         },
         {
@@ -123,13 +67,13 @@
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "控制器选型与整定任务的导入场景"
+                "title": "看矛盾不看名称",
+                "text": "决定选用 PI、超前还是滞后的不是结构复杂度，而是病灶处于低频还是中频。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "用场景问题引出结构选型和单结构整定。"
+                "title": "解析起跑再验证",
+                "text": "套用频域/SIMC/Z-N 公式算出初值后，第一时间核查超调、储备与峰控 u_max。"
               }
             ]
           }
@@ -157,7 +101,7 @@
         "duration_sec": 240,
         "talking_points": [
           "以 控制器选型与整定任务的导入场景 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "可按需点击工具栏「导入视频」播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
@@ -246,71 +190,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
+          "title": "例题 4-2-2 频域超前整定对照：先定 ωc 与 γ 再核算时域品质",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "复核量",
-                  "name": "四类检验标尺",
-                  "sub": "稳/动/精/代价",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "选型树",
-                  "name": "结构决策矩阵",
-                  "sub": "对症下药选型",
-                  "group": 0,
-                  "tone": "violet"
-                },
-                {
-                  "title": "整定法",
-                  "name": "ZN / 频域 / IMC",
-                  "sub": "首轮参数公式",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "title": "四例题",
-                  "name": "PI/超前/滞后/PID",
-                  "sub": "手算复核",
-                  "group": 1,
-                  "tone": "stable"
-                },
-                {
-                  "title": "落地",
-                  "name": "客船首轮起步",
-                  "sub": "时频双域验证",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "先选对结构",
-                  "desc": "不把 PI 当提速药、不拿 PD 消静差",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "label": "会算首轮值",
-                  "desc": "频域法 + ZN + IMC 速出初参",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "label": "双域做复核",
-                  "desc": "Bode 裕度 + 阶跃 + 舵角幅值",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "bottomTitle": "控制器选型黄金逻辑：先诊断缺精度还是缺阻尼，选对结构再套整定公式拿首轮可用解",
-              "beforeLabel": "所有对象乱套默认 PID",
-              "afterLabel": "频域诊断 + 对症选型整定"
-            }
+            "diagramRef": "4-2-example-2-lead-quad"
           }
         },
         {
@@ -324,13 +206,13 @@
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "本次课程目标"
+                "title": "熟记四支路决策树",
+                "text": "低频静差→PI/滞后，中频补相→PD/超前，双缺口→PID/超前-滞后，可测外扰→前馈旁路。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "呈现结构候选、参数初算和复核证据目标。"
+                "title": "识别单结构天花板",
+                "text": "在客船五方案大考中实证单回路串联为什么必然在稳态抑扰、控制峰或调节时间上露短板。"
               }
             ]
           }
@@ -508,20 +390,20 @@
           },
           {
             "id": "pre-q2",
-            "prompt": "增大低频开环增益通常会影响哪些指标？",
+            "prompt": "增大低频开环增益主要能带来哪组收益？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "稳态误差"
+                "label": "减小稳态误差并增强低频抑扰能力"
               },
               {
                 "value": "B",
-                "label": "低频抗扰能力"
+                "label": "提高相角裕度并自动抑噪"
               },
               {
                 "value": "C",
-                "label": "高频噪声不受任何影响"
+                "label": "降低舵机低频输出增益"
               }
             ],
             "reference_answer": "A",
@@ -580,9 +462,9 @@
       "id": "step-04",
       "title": "单结构整定的四类复核量",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
             "id": "stage",
@@ -593,22 +475,41 @@
       },
       "modules": [
         {
-          "id": "step-04-scenario",
+          "id": "step-04-svg",
           "region": "stage",
-          "kind": "content.rich",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "作答引导",
+          "title": "例题 4-2-1 频域 PI 整定对照：低频消差与中频裕度协同检验",
           "payload": {
-            "text": "围绕《单结构整定的四类复核量》完成实时课堂判断并核对解析。"
+            "diagramRef": "4-2-example-1-pi-quad"
           }
         },
         {
-          "id": "step-04-poll",
+          "id": "step-04-cards",
           "region": "stage",
-          "kind": "activity.panel",
+          "kind": "content.cardSet",
           "must_be_visible": true,
           "title": "单结构整定的四类复核量",
-          "payload": {}
+          "payload": {
+            "summary": "判断单结构整定是否达标须同步核对低频精度、穿越频率、相角裕度与高频噪声代价。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "低频查稳态",
+                "text": "低频增益或积分型别不足导致阶跃/斜坡静差偏大时优先补强低频。"
+              },
+              {
+                "id": "pt-2",
+                "title": "中频查快稳",
+                "text": "用 ωc 与 γ 同时把关响应速度与阻尼储备。"
+              },
+              {
+                "id": "pt-3",
+                "title": "高频防过激",
+                "text": "检验高频增益与控制量峰值 u_max，防止执行器饱和或传感放大。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -702,12 +603,12 @@
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-04-scenario",
-        "step-04-poll"
+        "step-04-svg",
+        "step-04-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -719,9 +620,9 @@
       "id": "step-05",
       "title": "典型控制结构的频域特性矩阵",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
             "id": "stage",
@@ -732,22 +633,41 @@
       },
       "modules": [
         {
-          "id": "step-05-scenario",
+          "id": "step-05-svg",
           "region": "stage",
-          "kind": "content.rich",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "作答引导",
+          "title": "六类典型反馈校正结构自身频域特性矩阵实测 (C(jω))",
           "payload": {
-            "text": "围绕《典型控制结构的频域特性矩阵》完成实时课堂判断并核对解析。"
+            "diagramRef": "4-2-controller-frequency-characteristics"
           }
         },
         {
-          "id": "step-05-poll",
+          "id": "step-05-cards",
           "region": "stage",
-          "kind": "activity.panel",
+          "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "典型控制结构的频域特性矩阵",
-          "payload": {}
+          "title": "典型控制结构的频域分工特征",
+          "payload": {
+            "summary": "对照左图六个控制器自身幅频与相频特征，掌握低/中/高频补偿边界。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "PI 与滞后",
+                "text": "专攻低频增型消差或大幅抬高静态增益，同时尽力压缩中频滞后角。"
+              },
+              {
+                "id": "pt-2",
+                "title": "PD 与超前",
+                "text": "在穿越频率带给出 +30°~+60° 正相位，须控制高频放大上限或滤波极点。"
+              },
+              {
+                "id": "pt-3",
+                "title": "联合与前馈",
+                "text": "双频带不达标选用 PID/超前-滞后；可测外扰与参考走向前馈旁路。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -786,20 +706,20 @@
         "activity_cards": [
           {
             "id": "low-frequency-structure",
-            "prompt": "低频误差和慢扰动优先关联哪些结构？",
+            "prompt": "低频误差与缓变外扰问题优先考虑以下哪种单结构组合？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "PI"
+                "label": "PI 或一级滞后网络"
               },
               {
                 "value": "B",
-                "label": "滞后"
+                "label": "单纯加大微分常数 Td"
               },
               {
                 "value": "C",
-                "label": "强超前"
+                "label": "仅靠强超前并提高高频增益"
               }
             ],
             "reference_answer": "A",
@@ -807,20 +727,20 @@
           },
           {
             "id": "mid-frequency-structure",
-            "prompt": "相角裕度不足、超调偏大时，优先检查哪些结构？",
+            "prompt": "相角裕度不足且阶跃超调偏大时，优先检查以下哪种中频补相结构？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "PD"
+                "label": "带滤波 PD 或一级超前网络"
               },
               {
                 "value": "B",
-                "label": "超前"
+                "label": "纯积分 1/s（不带零点）"
               },
               {
                 "value": "C",
-                "label": "只靠滞后"
+                "label": "只靠一级滞后降低截止频率"
               }
             ],
             "reference_answer": "A",
@@ -883,12 +803,12 @@
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-05"
       },
       "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-05-scenario",
-        "step-05-poll"
+        "step-05-svg",
+        "step-05-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -917,44 +837,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "控制器结构选型决策树",
+          "title": "结构选型决策树：任务矛盾、候选结构与复核量串联",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：控制器结构选型决策树",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "控制器结构选型决策树",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "把任务证据映射到结构候选和…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-2-controller-selection-decision-tree"
           }
         },
         {
@@ -968,13 +853,13 @@
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "控制器结构选型决策树"
+                "title": "逐分支对齐痛点",
+                "text": "带着 4-1 任务卡最紧矛盾进入四选一决策支路，先框定候选结构范围。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "把任务证据映射到结构候选和复核量。"
+                "title": "带着代价栏出门",
+                "text": "每条支路必须绑定副作用检查项（如微分噪声、积分相位损与滞后慢极点）。"
               }
             ]
           }
@@ -1081,44 +966,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "经验整定与临界比例整定步骤",
+          "title": "例题 4-2-4 Z-N 临界比例整定前后对照（Ku=8.0, Pu=4.0s）",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：经验整定与临界比例整定步骤",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "经验整定与临界比例整定步骤",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "说明临界比例法中 Ku 和…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-2-example-4-zn-quad"
           }
         },
         {
@@ -1132,13 +982,13 @@
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "经验整定与临界比例整定步骤"
+                "title": "获取临界尺度 Ku/Pu",
+                "text": "在纯比例下渐增增益至刚出现等幅持续振荡，记录临界增益 Ku 与周期 Pu。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "说明临界比例法中 Ku 和 Pu 的来源。"
+                "title": "回调 Kp 保工程余量",
+                "text": "Z-N 典型超调接近 60%（如例题 4-2-4 达 59.2%），工程起步宜将 Kp 降至 70%~85%。"
               }
             ]
           }
@@ -1247,16 +1097,16 @@
           "must_be_visible": true,
           "title": "频域 PI 与滞后整定步骤",
           "payload": {
-            "insight": "频域 PI 与滞后整定步骤",
+            "insight": "先让零点远离 ωc 下潜 5~10 倍再按幅值条件定 Kp，使低频精调与中频裕度互不拆台。",
             "formulaLines": [
               {
                 "id": "fl-1",
-                "label": "第 1 步关键关系",
-                "note": "频域 PI 与滞后整定步骤",
+                "label": "第 1 步 · 下潜零点选频",
+                "note": "令滞后/PI 零点远离期望穿越频率 ωc",
                 "tokens": [
                   {
                     "id": "tk-1",
-                    "latex": "omega_z=omega_c/3 sim omega_c/10",
+                    "latex": "\\omega_z = \\frac{\\omega_c}{5} \\sim \\frac{\\omega_c}{10}",
                     "colorRole": "known",
                     "emphasis": "normal"
                   }
@@ -1264,12 +1114,12 @@
               },
               {
                 "id": "fl-2",
-                "label": "第 2 步关键关系",
-                "note": "频域 PI 与滞后整定步骤",
+                "label": "第 2 步 · 确定积分常数",
+                "note": "由零点位置直接求取 PI 积分时间常数 Ti",
                 "tokens": [
                   {
                     "id": "tk-2",
-                    "latex": "T_i=1/omega_z",
+                    "latex": "T_i = \\frac{1}{\\omega_z},\\qquad K_i = \\frac{K_p}{T_i}",
                     "colorRole": "transform",
                     "emphasis": "normal"
                   }
@@ -1277,12 +1127,12 @@
               },
               {
                 "id": "fl-3",
-                "label": "第 3 步关键关系",
-                "note": "频域 PI 与滞后整定步骤",
+                "label": "第 3 步 · 穿越点幅值解 Kp",
+                "note": "使开环精确穿 0 dB：|C_PI(jωc)G(jωc)|=1",
                 "tokens": [
                   {
                     "id": "tk-3",
-                    "latex": "K_i=K_p/T_i",
+                    "latex": "K_p = \\frac{1}{|G(j\\omega_c)|\\sqrt{1 + 1/(\\omega_c T_i)^2}}",
                     "colorRole": "target",
                     "emphasis": "normal"
                   }
@@ -1290,12 +1140,12 @@
               },
               {
                 "id": "fl-4",
-                "label": "第 4 步关键关系",
-                "note": "频域 PI 与滞后整定步骤",
+                "label": "第 4 步 · 滞后静态倍数 β",
+                "note": "零点取 ωz=ωc/10 处，由稳态误差需求定 β",
                 "tokens": [
                   {
                     "id": "tk-4",
-                    "latex": "beta=e_ss/e_ss^star",
+                    "latex": "\\beta \\approx \\frac{e_{ss}}{e_{ss}^\\star},\\qquad T = \\frac{10}{\\omega_c}",
                     "colorRole": "result",
                     "emphasis": "highlight"
                   }
@@ -1391,7 +1241,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "为例题 5.1 和 5.3 建立参数来源。",
+        "page_goal": "为例题 4-2-1 和例题 4-2-3 建立参数来源。",
         "allowed_scope": [
           "频域 PI 与滞后整定步骤"
         ],
@@ -1439,16 +1289,16 @@
           "must_be_visible": true,
           "title": "频域 PD、超前与超前-滞后整定步骤",
           "payload": {
-            "insight": "频域 PD、超前与超前-滞后整定步骤",
+            "insight": "以最大超前角中心频率对准目标 ωc* 补相，同时预留 5°~12° 余量抵消增益左/右微移。",
             "formulaLines": [
               {
                 "id": "fl-1",
-                "label": "第 1 步关键关系",
-                "note": "频域 PD、超前与超前-滞后整定步骤",
+                "label": "第 1 步 · 所需相角增量",
+                "note": "在目标 ωc* 处计算距期望 PM* 的相位缺口与余量",
                 "tokens": [
                   {
                     "id": "tk-1",
-                    "latex": "phi_need=-180deg+PM^star-angle G(j omega_c)",
+                    "latex": "\\phi_{\\max} = -180^\\circ + PM^\\star - \\angle G(j\\omega_c) + (5^\\circ\\sim 12^\\circ)",
                     "colorRole": "known",
                     "emphasis": "normal"
                   }
@@ -1456,12 +1306,12 @@
               },
               {
                 "id": "fl-2",
-                "label": "第 2 步关键关系",
-                "note": "频域 PD、超前与超前-滞后整定步骤",
+                "label": "第 2 步 · 确定极零比 α",
+                "note": "α 越小补角越强但高频噪声放大 1/α 越明显",
                 "tokens": [
                   {
                     "id": "tk-2",
-                    "latex": "alpha=(1-sin phi_max)/(1+sin phi_max)",
+                    "latex": "\\alpha = \\frac{1 - \\sin\\phi_{\\max}}{1 + \\sin\\phi_{\\max}}",
                     "colorRole": "transform",
                     "emphasis": "normal"
                   }
@@ -1469,12 +1319,12 @@
               },
               {
                 "id": "fl-3",
-                "label": "第 3 步关键关系",
-                "note": "频域 PD、超前与超前-滞后整定步骤",
+                "label": "第 3 步 · 时间常数对准 ωc",
+                "note": "保证中心频率恰落在几何均值 √(1/(αT²))=ωc",
                 "tokens": [
                   {
                     "id": "tk-3",
-                    "latex": "T=1/(omega_c sqrt(alpha))",
+                    "latex": "T = \\frac{1}{\\omega_c\\sqrt{\\alpha}},\\qquad C_{\\text{lead}}(s)=K_c\\frac{Ts+1}{\\alpha Ts+1}",
                     "colorRole": "target",
                     "emphasis": "normal"
                   }
@@ -1482,12 +1332,12 @@
               },
               {
                 "id": "fl-4",
-                "label": "第 4 步关键关系",
-                "note": "频域 PD、超前与超前-滞后整定步骤",
+                "label": "第 4 步 · 幅值穿 0 dB 定 Kc",
+                "note": "补齐中心处 √α 倍衰减使 |L(jωc)|=1",
                 "tokens": [
                   {
                     "id": "tk-4",
-                    "latex": "K_c=sqrt(alpha)/|G(j omega_c)|",
+                    "latex": "K_c = \\frac{\\sqrt{\\alpha}}{|G(j\\omega_c)|}",
                     "colorRole": "result",
                     "emphasis": "highlight"
                   }
@@ -1583,7 +1433,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "为例题 5.2 建立超前参数来源。",
+        "page_goal": "为例题 4-2-2 建立超前参数来源。",
         "allowed_scope": [
           "频域 PD、超前与超前-滞后整定步骤"
         ],
@@ -1695,7 +1545,7 @@
                 "label": "二者都不变"
               }
             ],
-            "reference_answer": "A",
+            "reference_answer": "B",
             "submit_scope": "per_step"
           }
         ]
@@ -1749,7 +1599,7 @@
     },
     "step-11": {
       "id": "step-11",
-      "title": "例题 5.1 频域 PI 参数计算",
+      "title": "例题 4-2-1 频域 PI 参数整定与无静差验证",
       "boppps_stage": "P2",
       "stage_layout": "compute-lab-stage",
       "layout": {
@@ -1768,11 +1618,11 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "例题 5.1：频域 PI 整定实时验证台",
+          "title": "例题 4-2-1：频域 PI 整定交互验证台（归一化模型 1/[s(1.2s+1)]）",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "compensator_design_lab",
-            "title": "例题 5.1：频域 PI 整定实时验证台",
+            "title": "例题 4-2-1：频域 PI 整定交互验证台（归一化模型 1/[s(1.2s+1)]）",
             "initialParams": {
               "kp": 1.8,
               "ki": 0.5,
@@ -1791,14 +1641,14 @@
             "mission": "调节 $K_p$ 与 $K_i$（保持 $K_d=0$），对照 Bode 相角裕度 $\\gamma$ 与阶跃无静差收敛！",
             "items": [
               {
-                "id": "pt-1",
-                "title": "核心机理",
-                "text": "例题 5.1 频域 PI 参数计算"
+                "id": "g1",
+                "title": "归一化实验尺度",
+                "text": "本台使用 1/[s(1.2s+1)] 短窗检验“下潜零点+加积分消差”，与讲义一阶例题 4-2-1 机理相同。"
               },
               {
-                "id": "pt-2",
-                "title": "工程判据",
-                "text": "用例题 5.1 复核 PI 参数链。"
+                "id": "g2",
+                "title": "兼顾相角裕度",
+                "text": "只加 Ki 却放低 ωz 过近 ωc 会剧烈压缩裕度，配合调节 Kp 与 Ki 平衡无静差与阻尼。"
               }
             ]
           }
@@ -1809,12 +1659,12 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "调节 $K_p$ 与 $K_i$（保持 $K_d=0$），对照 Bode 相角裕度 $\\gamma$ 与阶跃无静差收敛！",
+          "plot_state": {
             "kp": 1.8,
             "ki": 0.5,
             "kd": 0.0
-          },
-          "cue": "调节 $K_p$ 与 $K_i$（保持 $K_d=0$），对照 Bode 相角裕度 $\\gamma$ 与阶跃无静差收敛！"
+          }
         },
         {
           "id": "b2",
@@ -1825,17 +1675,17 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "现场拖动《例题 5.1：频域 PI 整定实时验证台》滑块演示实时响应变化，引导学生总结定量规律。"
+          "现场拖动《例题 4-2-1：频域 PI 整定实时验证台》滑块演示实时响应变化，引导学生总结定量规律。"
         ]
       },
       "handout_drawer": {
-        "summary": "例题 5.1 频域 PI 参数计算",
+        "summary": "例题 4-2-1 频域 PI 参数计算",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-main",
             "title": "本幕讲义摘要",
-            "body": "例题 5.1 频域 PI 参数计算"
+            "body": "例题 4-2-1 频域 PI 参数计算"
           }
         ]
       },
@@ -1864,9 +1714,9 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用例题 5.1 复核 PI 参数链。",
+        "page_goal": "用例题 4-2-1 复核 PI 参数链。",
         "allowed_scope": [
-          "例题 5.1 频域 PI 参数计算"
+          "例题 4-2-1 频域 PI 参数计算"
         ],
         "forbidden_scope": [
           "不要泄露尚未揭晓的参考答案"
@@ -1892,7 +1742,7 @@
     },
     "step-12": {
       "id": "step-12",
-      "title": "例题 5.2 频域超前参数计算",
+      "title": "例题 4-2-2 频域超前参数计算与补相验证",
       "boppps_stage": "P2",
       "stage_layout": "compute-lab-stage",
       "layout": {
@@ -1911,11 +1761,11 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "例题 5.2：频域超前校正参数整定验证台",
+          "title": "例题 4-2-2：频域超前校正中频补相实验台（归一化模型 1/[s(1.2s+1)]）",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "compensator_design_lab",
-            "title": "例题 5.2：频域超前校正参数整定验证台",
+            "title": "例题 4-2-2：频域超前校正中频补相实验台（归一化模型 1/[s(1.2s+1)]）",
             "initialParams": {
               "gain": 2.8,
               "tau": 0.6,
@@ -1934,14 +1784,14 @@
             "mission": "调节 $K, \\tau, \\alpha$，观察最大超前角精准对准穿越频率带来的阻尼与速度双赢！",
             "items": [
               {
-                "id": "pt-1",
-                "title": "核心机理",
-                "text": "例题 5.2 频域超前参数计算"
+                "id": "g1",
+                "title": "归一化实验尺度",
+                "text": "本台使用 1/[s(1.2s+1)]（默认 K=2.8, τ=0.6, α=0.25）展示超前补角，与例题 4-2-2 1.183/[s(1.072s+1)] 各自独立。"
               },
               {
-                "id": "pt-2",
-                "title": "工程判据",
-                "text": "用例题 5.2 复核超前参数链。"
+                "id": "g2",
+                "title": "极零比权衡噪声",
+                "text": "α 从 0.80 缩到 0.25 将 PM 从 35.4° 拉至 57.4°、Mp 压低逾半；过小 α 会放大高频噪。"
               }
             ]
           }
@@ -1952,12 +1802,12 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "调节 $K, \\tau, \\alpha$，观察最大超前角精准对准穿越频率带来的阻尼与速度双赢！",
+          "plot_state": {
             "gain": 2.8,
             "tau": 0.6,
             "alpha": 0.25
-          },
-          "cue": "调节 $K, \\tau, \\alpha$，观察最大超前角精准对准穿越频率带来的阻尼与速度双赢！"
+          }
         },
         {
           "id": "b2",
@@ -1968,17 +1818,17 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "现场拖动《例题 5.2：频域超前校正参数整定验证台》滑块演示实时响应变化，引导学生总结定量规律。"
+          "现场拖动《例题 4-2-2：频域超前校正参数整定验证台》滑块演示实时响应变化，引导学生总结定量规律。"
         ]
       },
       "handout_drawer": {
-        "summary": "例题 5.2 频域超前参数计算",
+        "summary": "例题 4-2-2 频域超前参数计算",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-main",
             "title": "本幕讲义摘要",
-            "body": "例题 5.2 频域超前参数计算"
+            "body": "例题 4-2-2 频域超前参数计算"
           }
         ]
       },
@@ -2007,9 +1857,9 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用例题 5.2 复核超前参数链。",
+        "page_goal": "用例题 4-2-2 复核超前参数链。",
         "allowed_scope": [
-          "例题 5.2 频域超前参数计算"
+          "例题 4-2-2 频域超前参数计算"
         ],
         "forbidden_scope": [
           "不要泄露尚未揭晓的参考答案"
@@ -2035,7 +1885,7 @@
     },
     "step-13": {
       "id": "step-13",
-      "title": "例题 5.3 滞后校正参数计算",
+      "title": "例题 4-2-3 滞后校正参数计算",
       "boppps_stage": "P2",
       "stage_layout": "split-visual-explain",
       "layout": {
@@ -2054,44 +1904,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "例题 5.3 滞后校正参数计算",
+          "title": "例题 4-2-3 一级滞后校正对 0 型对象静差与真实 ωc 的实证",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：例题 5.3 滞后校正参数计算",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "例题 5.3 滞后校正参数…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "用例题 5.3 复核滞后参…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-2-example-3-lag-quad"
           }
         },
         {
@@ -2099,19 +1914,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "例题 5.3 滞后校正参数计算",
+          "title": "例题 4-2-3 滞后校正参数计算",
           "payload": {
-            "summary": "用例题 5.3 复核滞后参数链。",
+            "summary": "用例题 4-2-3 复核滞后参数链。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "例题 5.3 滞后校正参数计算"
+                "title": "切勿误判 0 型 ωc",
+                "text": "例题 4-2-3 G3=9/(s+1) 真实 0 dB 穿越点在 √(81-1)=8.94 rad/s，而非极点 1 rad/s。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "用例题 5.3 复核滞后参数链。"
+                "title": "零点远退左侧",
+                "text": "把滞后零点设在 ωc/10=0.89 rad/s，将静差从 0.10 压低到 0.0426 的同时保留 γ=96.0°。"
               }
             ]
           }
@@ -2122,28 +1937,28 @@
         {
           "id": "b1",
           "label": "核心机理",
-          "cue": "核心机理：例题 5.3 滞后校正参数计算"
+          "cue": "核心机理：例题 4-2-3 滞后校正参数计算"
         },
         {
           "id": "b2",
           "label": "工程判据",
-          "cue": "工程判据：用例题 5.3 复核滞后参数链。"
+          "cue": "工程判据：用例题 4-2-3 复核滞后参数链。"
         }
       ],
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《例题 5.3 滞后校正参数计算》的核心逻辑。"
+          "结合左侧矢量图解与右侧聚光要点，讲清《例题 4-2-3 滞后校正参数计算》的核心逻辑。"
         ]
       },
       "handout_drawer": {
-        "summary": "例题 5.3 滞后校正参数计算",
+        "summary": "例题 4-2-3 滞后校正参数计算",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-main",
             "title": "本幕讲义摘要",
-            "body": "例题 5.3 滞后校正参数计算"
+            "body": "例题 4-2-3 滞后校正参数计算"
           }
         ]
       },
@@ -2171,9 +1986,9 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用例题 5.3 复核滞后参数链。",
+        "page_goal": "用例题 4-2-3 复核滞后参数链。",
         "allowed_scope": [
-          "例题 5.3 滞后校正参数计算"
+          "例题 4-2-3 滞后校正参数计算"
         ],
         "forbidden_scope": [
           "不要泄露尚未揭晓的参考答案"
@@ -2199,7 +2014,7 @@
     },
     "step-14": {
       "id": "step-14",
-      "title": "例题 5.4：Z-N 法 PID 参数计算",
+      "title": "例题 4-2-4：Z-N 法 PID 参数计算与平顺化",
       "boppps_stage": "P2",
       "stage_layout": "compute-lab-stage",
       "layout": {
@@ -2218,11 +2033,11 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "例题 5.4：PID 参数整定与回拉平滑实测台",
+          "title": "例题 4-2-4：Z-N 风格 PID 参数整定与增益回调实测台（演示模型 1/[s(1.2s+1)]）",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "compensator_design_lab",
-            "title": "例题 5.4：PID 参数整定与回拉平滑实测台",
+            "title": "例题 4-2-4：Z-N 风格 PID 参数整定与增益回调实测台（演示模型 1/[s(1.2s+1)]）",
             "initialParams": {
               "kp": 3.2,
               "ki": 0.6,
@@ -2241,14 +2056,14 @@
             "mission": "体验 ZN 初值偏冲后，通过适当增大 $K_d$、微调 $K_p/K_i$ 把超调压入客船舒适区！",
             "items": [
               {
-                "id": "pt-1",
-                "title": "核心机理",
-                "text": "例题 5.4 Ziegler-Nichols PID 参数计算"
+                "id": "g1",
+                "title": "先激进再平顺回调",
+                "text": "默认较激进 PID (kp=3.2, ki=0.6, kd=1.0) PM=47.6°, Mp=27.7%；演示对象为 1/[s(1.2s+1)]。"
               },
               {
-                "id": "pt-2",
-                "title": "工程判据",
-                "text": "用例题 5.4 复核 ZN PID 参数链。"
+                "id": "g2",
+                "title": "增 Kd/降 Kp 增储备",
+                "text": "把 kp 回调至 2.4、ki 降至 0.4 后 PM 跃升至 54.7°、Mp 降至 21.9%，复现 Z-N 收口手法。"
               }
             ]
           }
@@ -2259,12 +2074,12 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "体验 ZN 初值偏冲后，通过适当增大 $K_d$、微调 $K_p/K_i$ 把超调压入客船舒适区！",
+          "plot_state": {
             "kp": 3.2,
             "ki": 0.6,
             "kd": 1.0
-          },
-          "cue": "体验 ZN 初值偏冲后，通过适当增大 $K_d$、微调 $K_p/K_i$ 把超调压入客船舒适区！"
+          }
         },
         {
           "id": "b2",
@@ -2275,17 +2090,17 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "现场拖动《例题 5.4：PID 参数整定与回拉平滑实测台》滑块演示实时响应变化，引导学生总结定量规律。"
+          "现场拖动《例题 4-2-4：PID 参数整定与回拉平滑实测台》滑块演示实时响应变化，引导学生总结定量规律。"
         ]
       },
       "handout_drawer": {
-        "summary": "例题 5.4 Ziegler-Nichols PID 参数计算",
+        "summary": "例题 4-2-4 Ziegler-Nichols PID 参数计算",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-main",
             "title": "本幕讲义摘要",
-            "body": "例题 5.4 Ziegler-Nichols PID 参数计算"
+            "body": "例题 4-2-4 Ziegler-Nichols PID 参数计算"
           }
         ]
       },
@@ -2314,9 +2129,9 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用例题 5.4 复核 ZN PID 参数链。",
+        "page_goal": "用例题 4-2-4 复核 ZN PID 参数链。",
         "allowed_scope": [
-          "例题 5.4 Ziegler-Nichols PID 参数计算"
+          "例题 4-2-4 Ziegler-Nichols PID 参数计算"
         ],
         "forbidden_scope": [
           "不要泄露尚未揭晓的参考答案"
@@ -2345,9 +2160,9 @@
       "id": "step-15",
       "title": "扰动前馈例题的补偿计算",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
             "id": "stage",
@@ -2358,22 +2173,36 @@
       },
       "modules": [
         {
-          "id": "step-15-scenario",
+          "id": "step-15-svg",
           "region": "stage",
-          "kind": "content.rich",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "作答引导",
+          "title": "例题 4-2-5 扰动前馈前后阶跃外扰输出对比 (y_d: 0.200 → 0.040)",
           "payload": {
-            "text": "围绕《扰动前馈例题的补偿计算》完成实时课堂判断并核对解析。"
+            "diagramRef": "4-2-example-5-feedforward"
           }
         },
         {
-          "id": "step-15-poll",
+          "id": "step-15-cards",
           "region": "stage",
-          "kind": "activity.panel",
+          "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "扰动前馈例题的补偿计算",
-          "payload": {}
+          "title": "例题 4-2-5：扰动前馈通道计算与保守折扣",
+          "payload": {
+            "summary": "在反馈旁路中提前抵消可测外扰主干，工程试凑常先打 50%–80% 折扣防模型失配。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "理想全抵消条件",
+                "text": "令分子 Gd + G·Fd* = 0，代回 G=1/(s+1), Gd=0.4/(s+1) 得 Fd*=-0.4。"
+              },
+              {
+                "id": "pt-2",
+                "title": "80% 工程保守前馈",
+                "text": "取 Fd=-0.32 时外扰峰值立即从 0.200 下降 80% 至 0.040，特征根 s+2 保持不变。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -2454,7 +2283,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用例题 5.5 说明扰动前馈对消和工程折减。",
+        "page_goal": "用例题 4-2-5 说明扰动前馈对消和工程折减。",
         "allowed_scope": [
           "扰动前馈例题的补偿计算"
         ],
@@ -2467,12 +2296,12 @@
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-15"
       },
       "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-15 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-15-scenario",
-        "step-15-poll"
+        "step-15-svg",
+        "step-15-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -2501,44 +2330,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "客船航向控制对象与候选参数初算",
+          "title": "客船五套候选单结构控制器开环 Bode 幅相特征对比",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：客船航向控制对象与候选参数初算",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "客船航向控制对象与候选参数…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "固定客船对象、基准证据和候…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "G_h(s)=0.01715/[s(s+0.1)(s+2.1437…",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-2-ship-candidates-bode"
           }
         },
         {
@@ -2552,13 +2346,13 @@
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "客船航向控制对象与候选参数初算"
+                "title": "同一艘基准船",
+                "text": "延续 Gh(s)=0.01715/[s(s+0.1)(s+2.14375)]，基线 C0=2.25 仅得 γ=37.4°, Mp=32.0%。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "固定客船对象、基准证据和候选参数来源。"
+                "title": "Bode 读出频段分工",
+                "text": "左图可见 Clead 把 ωc 扩至 0.130、γ=63.0°；滞后 Clag 保带宽却让 γ 降到 33.9°。"
               }
             ]
           }
@@ -2665,44 +2459,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "客船候选结构的 Bode 与时域复核",
+          "title": "客船五方案实时阶跃跟踪与舵机前扰动闭环对比",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：客船候选结构的 Bode 与时域复核",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "客船候选结构的 Bode…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "用客船候选结构复核单结构首…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-2-ship-candidates-step-dist"
           }
         },
         {
@@ -2716,13 +2475,13 @@
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "客船候选结构的 Bode 与时域复核"
+                "title": "跟踪 vs 抑扰分离",
+                "text": "超前方案阶跃达标 (Mp=4.76%, ts=41.1s)，却留着 0.635 常值舵前外扰偏航。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "用客船候选结构复核单结构首轮判断。"
+                "title": "峰值代价暴露",
+                "text": "超前把峰值控制量推高到 u_max=4.52，而超前-滞后又因慢极零点把 ts 留在 83.0s。"
               }
             ]
           }
@@ -2829,44 +2588,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "分层练习与单结构起步卡工作区",
+          "title": "客船五方案首轮整定指标与短板瓶颈决策汇总",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：分层练习与单结构起步卡工作区",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "分层练习与单结构起步卡工作区",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "把例题和客船案例迁移为单结…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-2-ship-candidates-summary"
           }
         },
         {
@@ -2880,13 +2604,13 @@
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "分层练习与单结构起步卡工作区"
+                "title": "单结构上限清晰",
+                "text": "没有哪一套单回路串联结构能在 Mp≤15%、ts≤45s、低舵峰与抑风浪四项全优。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "把例题和客船案例迁移为单结构首轮起步卡。"
+                "title": "自然导流 4-3",
+                "text": "必须引入扰动前馈、给定滤波与抗积分饱和，走向 4-3 经典复合控制架构。"
               }
             ]
           }
@@ -3064,20 +2788,20 @@
           },
           {
             "id": "post-q2",
-            "prompt": "超前校正设计必须包含哪些计算？",
+            "prompt": "完整的频域超前校正计算流程应当依次包含哪些核心环节？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "所需相位补偿和设计余量"
+                "label": "所需补相角及余量 → 求 α、T、Kc → 核查高频增益与峰值控制量"
               },
               {
                 "value": "B",
-                "label": "alpha、T、Kc"
+                "label": "只任意猜 α=0.1 后不再核对穿越频率与舵峰"
               },
               {
                 "value": "C",
-                "label": "高频增益和控制量复核"
+                "label": "只算直流增益倍增比 β 即可"
               }
             ],
             "reference_answer": "A",
@@ -3153,39 +2877,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "单元 4-2 全景知识总览：选型决策树与单结构整定",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "控制器",
-              "hubBottom": "选型与整定",
-              "quadrants": [
-                {
-                  "title": "① 选型决策铁律",
-                  "formula": "缺稳态→PI/滞后 · 缺阻尼→PD/超前",
-                  "desc": "两头都紧选 PID 或超前-滞后复合校正",
-                  "tone": "accent"
-                },
-                {
-                  "title": "② 临界比例整定 (ZN)",
-                  "formula": "测临界 Ku, Tu ⇒ PID 经验初值",
-                  "desc": "无需精确模型即可快速起跑，通常偏激进需二次回拉",
-                  "tone": "amber"
-                },
-                {
-                  "title": "③ 频域/IMC 精确整定",
-                  "formula": "按目标 ωc, γ 反解 τ, α, β",
-                  "desc": "直接挂接稳定裕度与期望闭环时间常数，一次命中率高",
-                  "tone": "violet"
-                },
-                {
-                  "title": "④ 首轮必须四维复核",
-                  "formula": "阶跃 + Bode 裕度 + 稳态 + 执行器幅值",
-                  "desc": "首轮方案只是起点，发现缺口立即交 4-3 复合升级",
-                  "tone": "stable"
-                }
-              ]
-            }
+            "diagramRef": "4-2-interactive-overview"
           }
         },
         {
@@ -3199,13 +2893,18 @@
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "总结：频域证据到首轮候选结构"
+                "title": "按矛盾选对结构",
+                "text": "先定低频/中频/双频段矛盾，拒绝“不管三七二十一先加 PID”的惯性思维。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "收束频域证据到首轮候选结构的判断链。"
+                "title": "算准可控初值",
+                "text": "用频域 PI/超前/滞后、SIMC 与 Z-N+滤波回调快速得到可控初试参数。"
+              },
+              {
+                "id": "pt-3",
+                "title": "带短板卡入 4-3",
+                "text": "认清超前高舵峰 (u=4.52) 与单环抑扰不足，带着多目标缺口走进经典复合设计。"
               }
             ]
           }

@@ -11,7 +11,8 @@
 
 分析像体检化验单，而设计是从化验单写下处方顺序的决策。最容易踩中的第一只陷阱，就是把所有好听的词并列写进目标书——「既要超调小、又要调节快、带宽大、裕度高、误差为零」。一张没有排序的愿望清单，等于没有给出任何可执行的设计输入。同样面对时域、根轨迹和 Bode 四联图，不同的工程使命会把完全同一批数字读出迥然相异的优先级：**先守住绝不能破的底线，才决定下一步拿哪只旋钮去换软目标。**
 
-![从跨域分析证据跨入设计任务表达的故事起点](../media/processed/4-1-cover-comic.png)
+:::diagram{id="4-1-design-bridge-diag" ref="4-1-design-bridge" caption="从前三卷跨域分析证据跨入第四卷任务表达卡与可行域漏斗的设计起点"}
+:::
 
 ---
 
@@ -27,7 +28,8 @@ $$
 L_h(s)=K_h P_h(s)=\frac{0.0385875}{s(s+0.1)(s+2.14375)},\qquad P_h(s)=\frac{0.01715}{s(s+0.1)(s+2.14375)}
 $$
 
-![客船航向控制通道结构与外扰进入方式](../media/processed/4-1-ship-heading-block.png)
+:::diagram{id="4-1-ship-heading-block-diag" ref="4-1-ship-heading-block" caption="客船航向控制通道结构与舵后海浪外扰进入方式（可点击切换跟踪/抗扰路径）"}
+:::
 
 把 $L_h(s)$ 的四格诊断图摊开看（以理论终值 $1$ 细网格复算，并与图中 $160\,\text{s}$ 有限时窗口径对照）：单位阶跃响应 $M_p=31.95\%$（图注 $160\,\text{s}$ 口径为 $32.01\%$）、$t_s(2\%)=83.03\,\text{s}$（图注 $83.24\,\text{s}$）、上升时间 $t_r=10.31\,\text{s}$；开环截止频率 $\omega_c=0.1169\,\text{rad/s}$，相角裕度 $\gamma=37.43^\circ$、幅值裕度 $G_m=21.91\,\text{dB}$。**问题并不在「系统会不会发散」**——极点明明全部留在左半平面——而在客船任务赋予了根轨迹左上方的蓝色可行域约束：
 
@@ -35,11 +37,12 @@ $$
 M_p \le 15\%,\qquad t_s(2\%) \le 45\,\text{s}
 $$
 
-![主场景 A（客船航向控制）在现工作点下的四格跨域诊断图](../media/processed/4-1-ship-heading-quad.png)
+:::diagram{id="4-1-ship-heading-quad-diag" ref="4-1-ship-heading-quad" caption="主场景 A（客船航向基线 Lh=2.25Ph）跨域四联实测诊断：闭环全稳但双双越出舒适可行域"}
+:::
 
 闭环主导极点清楚地停在蓝色可行域边界之外。对满载乘客的船舶而言，修正航向冲过头三成、一摆八十多秒是绝对不可接受的体态恶化；而 $\gamma=37.43^\circ$ 也意味着后续只要盲目加增益提速、就会先把中频相位储备挤压殆尽。**于是主场景 A 的排序立刻明确：先把超调和调节时间拉进可接受区域并稳住（甚至拓宽）相位储备，再去争取更短响应或更小累积偏差。**
 
-您可以在下方「可行域挑战演示台」亲手把闭环主导极点拖进或拖出二阶极点约束阴影（本实验台对应课堂可行域演练模块，采用标准化二阶演示原型 $\omega_n^2/(s^2+2\zeta\omega_n s+\omega_n^2)$，极点边界取 $\zeta\ge 0.50$ 且 $\sigma=\zeta\omega_n\ge 2.00\,\text{s}^{-1}$，时间尺度用于秒级快速演练，与前文客船百秒级模型各自独立）：对比阻尼不足 {{param|4-1-ship-feasible-lab|zeta=0.35, wn=1.80|欠阻尼出界 (ζ=0.35, ωn=1.8)}}（$M_p=30.9\%,\,t_s\approx 6.10\,\text{s}$，稳定但双双越界）、超调擦线但衰减深度不足 {{param|4-1-ship-feasible-lab|zeta=0.50, wn=3.20|阻尼擦线但速率不够 (ζ=0.50, ωn=3.2)}}（$\sigma=1.60 < 2.00,\,t_s\approx 2.52\,\text{s}$），以及满足二阶极点区域条件的工作点 {{param|4-1-ship-feasible-lab|zeta=0.72, wn=2.80|满足极点区域条件 (ζ=0.72, ωn=2.8)}}（$M_p=3.84\%,\,\sigma=2.016\,\text{s}^{-1}$，界面绿牌亮起；注：实际 $2\%$ 调节时间约 $2.12\,\text{s}$，边界点仍须结合完整响应复核）。
+您可以在下方「可行域挑战演示台」亲手把闭环主导极点拖进或拖出二阶极点约束阴影（本实验台对应课堂可行域演练环节，采用标准化二阶演示原型 $\omega_n^2/(s^2+2\zeta\omega_n s+\omega_n^2)$，极点边界取 $\zeta\ge 0.50$ 且 $\sigma=\zeta\omega_n\ge 2.00\,\text{s}^{-1}$，时间尺度用于秒级快速演练，与前文客船百秒级模型各自独立）：对比阻尼不足 {{param|4-1-ship-feasible-lab|zeta=0.35, wn=1.80|欠阻尼出界 (ζ=0.35, ωn=1.8)}}（$M_p=30.9\%,\,t_s\approx 6.10\,\text{s}$，稳定但双双越界）、超调擦线但衰减深度不足 {{param|4-1-ship-feasible-lab|zeta=0.50, wn=3.20|阻尼擦线但速率不够 (ζ=0.50, ωn=3.2)}}（$\sigma=1.60 < 2.00,\,t_s\approx 2.52\,\text{s}$），以及满足二阶极点区域条件的工作点 {{param|4-1-ship-feasible-lab|zeta=0.72, wn=2.80|满足极点区域条件 (ζ=0.72, ωn=2.8)}}（$M_p=3.84\%,\,\sigma=2.016\,\text{s}^{-1}$，界面绿牌亮起；注：实际 $2\%$ 调节时间约 $2.12\,\text{s}$，边界点仍须结合完整响应复核）。
 
 :::lab{id="4-1-ship-feasible-lab" scene="feasible_region_challenge" title="设计可行域双边界演练台（二阶标准示范原型）" caption="对应课堂二阶可行域演练：在标准二阶原型（极点边界 ζ≥0.50 且 σ≥2.00 1/s）上拖动 s 平面极点，体会闭环稳定并不代表落入可行域" params="zeta=0.72, wn=2.8"}
 preset: 欠阻尼双越界点 (ζ=0.35, ωn=1.80) | zeta=0.35, wn=1.8 | Mp≈30.9%、σ=0.63 (1/s)，闭环稳定但明显落入红色出界风险区
@@ -53,11 +56,13 @@ $$
 P_p(s)=\frac{2960\left(\frac{s}{15}+1\right)}{s\left(\frac{s}{3}+1\right)\left[(1.7s+1)(0.005s+1)(0.001s+1)+100\right]}
 $$
 
-![船载稳定平台俯仰角伺服系统控制框图](../media/processed/4-1-platform-pitch-block.png)
+:::diagram{id="4-1-platform-pitch-block-diag" ref="4-1-platform-pitch-block" caption="船载稳定平台俯仰角双环伺服控制框图及五阶等效化简（可点击折叠内环）"}
+:::
 
 此时 $L_p$ 细网格采样测得：$\omega_c=31.07\,\text{rad/s}$、$t_r=0.032\,\text{s}$、$t_s(2\%)\approx 0.174\,\text{s}$（图注取两位 $0.17\,\text{s}$）；而硬指标在旁边划出严苛可行域 **$M_p\le 10\%,\,t_s\le 0.20\,\text{s}$**，当前 $M_p=37.56\%$（图注 $37.55\%$）、$\gamma=39.69^\circ$（$G_m=12.86\,\text{dB}$）明显「快而不稳健」！如果像客船那样只靠调低比例增益压超调（正如 3-8 曾验证的 $0.2L_p$ 方案，超调虽降至 $20.03\%$，调节时间却慢到 $1.913\,\text{s}$，超出 $0.20\,\text{s}$ 目标近十倍），就会彻底丢失平台跟踪高频浪涌所需的速度优势——**因此对照案例 B 把「维持高响应带宽与速度优势」推上优先栏，进而在本讲选用的超前演练结构中探索「既保高速又不失相位储备」的途径。**
 
-![对照案例 B（船载稳定平台）跨域四联图与高阶可行域](../media/processed/4-1-platform-pitch-quad.png)
+:::diagram{id="4-1-platform-pitch-quad-diag" ref="4-1-platform-pitch-quad" caption="对照案例 B（船载稳定平台 5Pp vs 降增益 0.2Pp）实测对照：仅降增益导致调节时间恶化 10 倍"}
+:::
 
 在下方「高速与相角冲突体验台」（对齐课堂高带宽演示演练，使用标准化一阶惯性加积分演示对象 $1/[s(1.2s+1)]$ 与超前结构，与上面多环高阶真实平台各自独立）：对比保守慢速起步 {{param|4-1-platform-speed-lab|gain=1.5, tau=0.45, alpha=0.20|保守慢速但超调低 (K=1.5)}}（$\omega_c=1.03\,\text{rad/s}, \gamma=58.5^\circ, M_p=12.4\%, t_s=4.76\,\text{s}$）、强超前高速兼得方案 {{param|4-1-platform-speed-lab|gain=4.5, tau=0.45, alpha=0.20|保带宽并大幅压低过冲 (K=4.5, α=0.20)}}（$\omega_c=2.20\,\text{rad/s}$ 提速逾倍且相对下述失相位反例把超调压半以上，维持 $\gamma=54.3^\circ,\,M_p=18.1\%,\,t_s=2.46\,\text{s}$），与退化为弱超前后的高速过冲反例 {{param|4-1-platform-speed-lab|gain=4.5, tau=0.45, alpha=0.70|提速未补角致过冲 (K=4.5, α=0.70)}}（$\omega_c=1.98\,\text{rad/s}$ 但 $\gamma$ 跌到 $32.6^\circ$、$M_p$ 跃至 $39.8\%$、$t_s$ 拖回 $5.28\,\text{s}$）！
 
@@ -67,7 +72,8 @@ preset: 默认高带宽保储备方案 (K=4.5, α=0.20) | gain=4.5, tau=0.45, al
 preset: 失相位高超调反例 (K=4.5, α=0.70) | gain=4.5, tau=0.45, alpha=0.70 | PM 跌至 32.6°，Mp 飙至 39.8%，ts 拖回 5.28 s
 :::
 
-![同图异读总图：同一套四联证据为何在客船与稳定平台写出相反优先级](../media/processed/4-1-case-compare-summary.png)
+:::diagram{id="4-1-case-compare-summary-diag" ref="4-1-case-compare-summary" caption="同图异读总图：同一套四联证据如何在客船航向与稳定平台写出相反优先级排序"}
+:::
 
 ---
 
@@ -91,7 +97,8 @@ $$
 
 三种积分有着鲜明性格：误差较大时平方项惩罚最重的 $J_{\mathrm{ISE}}$ 最恨初期大超调与大偏差，却对末段小幅长尾巴不敏感；$J_{\mathrm{IAE}}$ 均匀计量总误差绝对面积；而乘以时间因子 $t$ 的 **$J_{\mathrm{ITAE}}$ 对长期迟迟不收敛的拖尾惩罚最严厉**，极适合用来督促迅速进带定住。在有限仿真窗口下，两套基准的数值积分分别为：客船基线（$0\sim 200\,\text{s}$，因约 $83\,\text{s}$ 后已进入稳态带故十分接近无穷积分）测得 $J_{\mathrm{ISE}}\approx 8.47\,\text{s},\,J_{\mathrm{IAE}}\approx 16.49\,\text{s},\,J_{\mathrm{ITAE}}\approx 328.49\,\text{s}^2$；稳定平台基线（$0\sim 2\,\text{s}$）测得 $J_{\mathrm{ISE}}\approx 0.0328\,\text{s},\,J_{\mathrm{IAE}}\approx 0.0595\,\text{s},\,J_{\mathrm{ITAE}}\approx 0.00352\,\text{s}^2$。
 
-![硬约束、软目标与观察指标的角色矩阵：同一名指标如何承担不同任务职能](../media/processed/4-1-indicator-role-matrix.png)
+:::diagram{id="4-1-indicator-role-matrix-diag" ref="4-1-indicator-role-matrix" caption="硬约束、软目标与观察指标角色矩阵及 ISE / IAE / ITAE 积分性格对比"}
+:::
 
 ### 3.2 把任务写成可执行表达：七字段任务表达卡
 
@@ -107,7 +114,8 @@ $$
 | **观察指标** | 用什么量化记录代价变化 | $\omega_c,\,\gamma,\,G_m,\,\omega_b,\,M_r$、控制量峰值 $u_{\max}$ 及积分误差指标 |
 | 证据来源 | 判断依据哪张图与哪个边界 | 阶跃响应、叠加蓝框可行域的根轨迹图、开环 Bode 幅频与相频裕度图 |
 
-![任务表达卡七字段模板：从跨域图谱到后续控制器设计共享输入](../media/processed/4-1-task-card-template.png)
+:::diagram{id="4-1-task-card-template-diag" ref="4-1-task-card-template" caption="任务表达卡七字段模板：从跨域图谱走向后续 4-2/4-3 设计的共享规范输入"}
+:::
 
 ---
 
@@ -125,7 +133,8 @@ step: 第 3 步 · 区分满意域 $\mathcal{S}$ 与后续寻优目标域 $\math
 
 注意这套筛选漏斗所确立的严格工程意识：对客船或平台而言，**「系统稳定」不等于「任务可接受」**（基线 $L_h$ 与 $5P_p$ 全稳定却全被可行域拒之门外）；反过来，**在 4-1 还没确定控制器结构与具体综合代价前，也绝不能轻率宣称某个方案「已经最优」**。先借硬约束把明显不达标的踢出桌面，才是下一步 4-2 选型整定的干净起跑线。
 
-![可行域、满意域与最优域三层漏斗关系示意图](../media/processed/4-1-region-layering.png)
+:::diagram{id="4-1-region-layering-diag" ref="4-1-region-layering" caption="可行域、满意域与最优域三层漏斗关系及误判辨析示意图"}
+:::
 
 ---
 
@@ -207,7 +216,8 @@ fprintf('Plat Int  | ISE=%.4f | IAE=%.4f | ITAE=%.5f\n', ...
 3. **习题 3**：（1）速度误差系数 $K_v=\lim_{s\to 0}sG(s)=\frac{K}{2}\ge 1.5 \implies K\ge 3.0$。（2）闭环特征方程 $s^2+2s+K=0$ 给出阻尼比 $\zeta=\frac{1}{\sqrt{K}}$，由 $\zeta\ge 0.50 \implies K\le 4.0$（若按严格 $M_p\le 0.1630$ 则是 $K\le 1+(\pi/(-\ln 0.163))^2\approx 3.9993$）。（3）调节时间证明：在 $K>1$ 欠阻尼区有 $\lvert e(t)\rvert\le\sqrt{\frac{K}{K-1}}e^{-t}\le\sqrt{1.5}e^{-t}$，令包络降到 $0.02$ 得全区间一致上界 $t_s\le\ln(50\sqrt{1.5})\approx 4.115\,\text{s} < 5\,\text{s}$（精细扫描 $[3.0, 4.0]$ 测得 $t_s\in [3.053, 4.065]\,\text{s}$）。因此按 $\zeta\ge 0.50$ 边界，精确可行域区间为 **$\mathcal{F}=[3.0,\ 4.0]$**。（4）由于 $K=4.0$ 贴着阻尼边界擦边而过，若软目标偏好低超调与平滑响应，满意域倾向取在靠左些的 $K\in [3.0, 3.5]$（例如 $K=3.0$ 时 $M_p=10.85\%,\,t_s\approx 3.41\,\text{s}$，既达 $K_v=1.5$ 又留有充分超调余量）。
 :::
 
-![本讲知识结构总览图：任务表达卡、指标角色与可行域分层](../media/processed/4-1-info.png)
+:::diagram{id="4-1-interactive-overview-diag" ref="4-1-interactive-overview" caption="单元 4-1 知识结构全景总览：任务表达卡、指标角色与可行域分层"}
+:::
 
 :::symbols{title="本讲核心符号与物理量速查"}
 P_h,\,L_h | 客船航向受控对象传递函数与含增益基准开环函数 | —

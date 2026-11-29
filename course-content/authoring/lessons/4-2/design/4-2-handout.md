@@ -16,7 +16,8 @@
 | 相角裕度 $\gamma$ | 阻尼是否充裕、离振荡边界有多远 | PD（加滤波）、测速反馈或超前网络 | 中高频放大倍数抬高、微分冲击与噪声毛刺 |
 | 高频幅值滚降 | 传感噪声与未建模弹性模态会被放大多少 | 控制量限幅、微分滤波 $N$ 或降低带宽 | $N$ 过小（滤波极点过近截止频率）会额外带来中频相位滞后；$N$ 过大则放行高频噪声 |
 
-![六类典型反馈校正结构的频域幅相特性矩阵对照（比例只作等幅平移、前馈属开环旁路故未单列）](../media/processed/4-2-controller-frequency-characteristics.png)
+:::diagram{id="4-2-controller-frequency-characteristics-diag" ref="4-2-controller-frequency-characteristics" caption="六类典型反馈校正结构自身的频域幅相指纹对照（PI/滞后改低频、PD/超前补中频、双段组合协同）"}
+:::
 
 拿上面这张频域指纹对照下面的 **结构选型决策树**，四条路径立刻分明：
 1. **稳态误差大但动态已经平顺**：要严格零静差请上 PI；若允许有限残差且盼尽量少动原有中频骨架，选纯滞后更温和。
@@ -24,7 +25,8 @@
 3. **低频精度与中频动态双双不达标**：PID 或超前-滞后才有出场的必要。
 4. **已知给定斜率或可测外扰**：把参考/扰动前馈作为开环旁路提前抵消，但主环路仍需反馈兜底鲁棒性与未测扰动。
 
-![从任务卡主要矛盾走向单结构候选的选型决策树](../media/processed/4-2-controller-selection-decision-tree.png)
+:::diagram{id="4-2-controller-selection-decision-tree-diag" ref="4-2-controller-selection-decision-tree" caption="从任务卡主要矛盾走向单结构候选的选型决策树（按频段与通道分流）"}
+:::
 
 ---
 
@@ -51,11 +53,13 @@ step: 第 4 步 · FOPDT 过程 SIMC-PI 与 Z-N 临界比例法 | K_p=\frac{\tau
 
 1. **例题 4-2-1（频域 PI 整定）**：一阶惯性对象 $G_1(s)=\frac{1}{s+1}$，定 $\omega_c=1.0\,\text{rad/s}$、零点 $\omega_z=0.25\,\text{rad/s} \implies T_i=4\,\text{s}$。由 $\lvert G_1(j1)\rvert=0.707$ 与 $\lvert 1+1/(j4)\rvert=1.031$ 得 $K_p=1.372,\,K_i=0.343$；实测精确 $\omega_c=1.00\,\text{rad/s},\,\gamma=121.0^\circ,\,M_p=0\%$，彻底消去阶跃静差。
 
-![例题 4-2-1 频域 PI 校正消除阶跃稳态误差的跨域对照](../media/processed/4-2-example-5-1-correction-quadrants.png)
+:::diagram{id="4-2-example-1-pi-quad-diag" ref="4-2-example-1-pi-quad" caption="例题 4-2-1 频域 PI 校正消除阶跃稳态误差的相频与阶跃对照"}
+:::
 
 2. **例题 4-2-2（频域超前整定）**：积分二阶对象 $G_2(s)=\frac{1.183}{s(1.072s+1)}$ 在 $\omega_c=2\,\text{rad/s}$ 处测得 $\lvert G_2(j2)\rvert=0.2500,\,\angle G_2(j2)=-154.99^\circ$。要求 $PM^\star=55^\circ$ 并预加 $8^\circ$ 裕量：$\phi_{\max}=38^\circ \implies \alpha=0.238,\,T=1.025\,\text{s},\,K_c=1.95$，即 $C_{\text{lead}}(s)=1.95\frac{1.025s+1}{0.244s+1}$；实测 $\omega_c=2.00\,\text{rad/s},\,\gamma=63.0^\circ,\,M_p=6.53\%,\,t_s=2.10\,\text{s}$。
 
-![例题 4-2-2 频域超前校正拓宽中频并显著抬升相角裕度](../media/processed/4-2-example-5-2-correction-quadrants.png)
+:::diagram{id="4-2-example-2-lead-quad-diag" ref="4-2-example-2-lead-quad" caption="例题 4-2-2 频域超前校正拓宽中频并显著抬升相角裕度（γ 47.1°→63.0°, Mp 21.1%→6.53%）"}
+:::
 
 在下方「超前参数中频补角实验台」直观验证 $\alpha$ 与增益对中频的塑形机制（采用标准演示对象 $1/[s(1.2s+1)]$ 并对照课堂超前演示工作点，与上面例题 4-2-2 对象尺度各自独立）：对比低增益平稳态 {{param|4-2-lead-tuning-lab|gain=1.0, tau=0.60, alpha=0.25|低增益温和点 (K=1.0, α=0.25)}}（$\omega_c=0.80\,\text{rad/s}, \gamma=65.0^\circ, M_p=6.88\%$）、课堂超前推荐点 {{param|4-2-lead-tuning-lab|gain=2.8, tau=0.60, alpha=0.25|课堂超前推荐 (K=2.8, α=0.25)}}（$\omega_c=1.70\,\text{rad/s}, \gamma=57.4^\circ, M_p=13.95\%, t_s=3.11\,\text{s}$）与强迫退化极零比的失相位反例 {{param|4-2-lead-tuning-lab|gain=2.8, tau=0.60, alpha=0.80|失去超前补角 (K=2.8, α=0.80)}}（$\gamma$ 跌落至 $35.4^\circ$、超调猛涨至 $35.17\%$、$t_s$ 拖慢至 $6.80\,\text{s}$）。
 
@@ -67,15 +71,18 @@ preset: 极零比过近失裕度 (K=2.8, α=0.80) | gain=2.8, tau=0.60, alpha=0.
 
 3. **例题 4-2-3（0 型对象滞后整定）**：一阶 0 型对象 $G_3(s)=\frac{9}{s+1}$，单位反馈下静态位置误差系数 $K_{\mathrm{pos},0}=9 \implies e_{ss,\text{step}}=1/(1+9)=0.10$；注意未校正开环的 $0\,\text{dB}$ 实际截止频率在 **$\omega_c=\sqrt{9^2-1}\approx 8.944\,\text{rad/s}$**（并非转折极点频率 $1\,\text{rad/s}$，实测 $\gamma=96.38^\circ$）。若按 $\beta=0.10/0.04=2.5$ 估算并取低频零点 $\omega_z=0.1\,\text{rad/s}\ll\omega_c$（$T=10\,\text{s},\,\omega_p=0.04\,\text{rad/s}$），得到 $C_{\text{lag}}(s)=2.5\frac{10s+1}{25s+1}$：校正后 $K_{\mathrm{pos}}=22.5 \implies e_{ss,\text{step}}=1/23.5\approx 0.0426$（按精确关系 $1/(1+\beta K_{\mathrm{pos},0})\le 0.04$ 需取 $\beta\ge 24/9\approx 2.67$），同时 $\omega_c\approx 8.945\,\text{rad/s},\,\gamma\approx 95.99^\circ$ 几乎丝毫未损。
 
-![例题 4-2-3 滞后网络保留高频穿越位置并压低稳态误差](../media/processed/4-2-example-5-3-correction-quadrants.png)
+:::diagram{id="4-2-example-3-lag-quad-diag" ref="4-2-example-3-lag-quad" caption="例题 4-2-3 一级滞后网络保留高频穿越位置 8.94 rad/s 并压低 0 型静差"}
+:::
 
 4. **例题 4-2-4（Ziegler-Nichols 临界比例整定）**：三阶对象 $G_4(s)=\frac{1}{s(s+1.221)(s+2.021)}$ 关掉积分和微分纯比例推高，实测在 $K_u=8.00,\,\omega_g\approx 1.571\,\text{rad/s}$ 出现临界等幅振荡（$P_u=2\pi/\omega_g\approx 4.00\,\text{s}$）。直接查表得 $K_p=0.6K_u=4.8,\,T_i=2\,\text{s},\,T_d=0.5\,\text{s}$（即 $K_i=K_d=2.4$，在 $s=-1$ 处形成二重零点 $(s+1)^2$ 提供强中频正相位超前）。Z-N 参数典型特点是**响应急进、超调较大**（理想 PID 复算 $\gamma=25.2^\circ,\,M_p=59.18\%,\,t_s=11.56\,\text{s}$），工业现场通常在起步后将 $K_p$ 下调至 $70\%\sim 85\%$ 或加大 $T_i$ 做平顺收口。
 
-![例题 4-2-4 Z-N 临界比例整定前后的根轨迹与阶跃变化](../media/processed/4-2-example-5-4-correction-quadrants.png)
+:::diagram{id="4-2-example-4-zn-quad-diag" ref="4-2-example-4-zn-quad" caption="例题 4-2-4 Z-N 临界比例整定前后的闭环根轨迹与 59.2% 高超调阶跃特征对照"}
+:::
 
 5. **例题 4-2-5（扰动前馈）**：被控对象 $G(s)=\frac{1}{s+1}$ 配单位反馈 $C=1$，可测外扰通道 $G_d(s)=\frac{0.4}{s+1}$。理想全抵消 $F_d^\ast=-G_d/G=-0.4$，工程试凑保守先取 $80\%$ 即 $F_d=-0.32$，单位阶跃扰动下的单调稳态输出峰值由无前馈时的 $0.200$ 顺势压低 $80\%$ 至 $0.040$，在模型稍有偏差时也能避免过度反向补偿。
 
-![例题 4-2-5 扰动前馈加入后对可测外扰峰值的抑制效应](../media/processed/4-2-example-5-5-feedforward-comparison.png)
+:::diagram{id="4-2-example-5-feedforward-diag" ref="4-2-example-5-feedforward" caption="例题 4-2-5 扰动前馈加入后对可测外扰峰值的 80% 抑制实证 (0.200 → 0.040)"}
+:::
 
 在下方「PID 整定与增益回撤演练台」（基于标准演示对象 $1/[s(1.2s+1)]$ 与实际滤波 $T_f=0.05\,\text{s}$）对比：纯 PI 因缺阻尼导致严重过冲 {{param|4-2-zn-pid-lab|kp=1.8, ki=0.50, kd=0.00|缺阻尼 PI 剧烈过冲 (kp=1.8, ki=0.5)}}（$\gamma=22.8^\circ,\,M_p=59.9\%,\,t_s\approx 14.74\,\text{s}$ 已超出默认 $12\,\text{s}$ 视窗右端）、课堂 Z-N 风格强 PID 点 {{param|4-2-zn-pid-lab|kp=3.2, ki=0.60, kd=1.00|默认较激进 PID (kp=3.2, ki=0.6, kd=1.0)}}（$\gamma=47.6^\circ,\,M_p=27.7\%,\,t_s=6.94\,\text{s}$），与按工程口诀回调比例/积分增益后的平顺版 {{param|4-2-zn-pid-lab|kp=2.4, ki=0.40, kd=1.00|降增益平顺化 (kp=2.4, ki=0.4, kd=1.0)}}（$\gamma$ 升至 $54.7^\circ$、超调降至 $21.9\%$、$t_s\approx 7.96\,\text{s}$）。
 
@@ -100,11 +107,13 @@ C_{\text{lead}}(s)&=1.576\frac{13.03s+1}{4.54s+1},\qquad C_{\text{ll}}(s)=2.408\
 \end{aligned}
 $$
 
-![客船航向候选单结构控制器的开环 Bode 对比](../media/processed/4-2-ship-controller-candidates-bode.png)
+:::diagram{id="4-2-ship-candidates-bode-diag" ref="4-2-ship-candidates-bode" caption="客船航向五套候选单结构控制器的开环 Bode 实时对照"}
+:::
 
-![客船航向候选结构的给定阶跃与舵机输入端扰动对比](../media/processed/4-2-ship-controller-candidates-step-disturbance.png)
+:::diagram{id="4-2-ship-candidates-step-dist-diag" ref="4-2-ship-candidates-step-dist" caption="客船航向五套候选结构的单位阶跃给定响应与舵机输入端外扰响应实测对照"}
+:::
 
-以理论稳态 $1.0$ 连续细网格核算并给出全部量化数据（注：下方三张静态图出自早期 $180\,\text{s}$ 窗末 21 点均值估算口径，导致滞后 $38.43\%$、PI $27.27\%/125.34\,\text{s}$、超前-滞后 $7.35\%/35.44\,\text{s}$ 与下表严格无穷稳态基准 $1.0$ 口径存在偏差，严格指标评定以下表为准；舵机前外扰通道取 $T_d=G_h/(1+L)$）：
+以理论稳态 $1.0$ 连续细网格核算并给出全部量化数据（上方实时曲线与下表均按统一理论稳态 $1.0$ 口径核验；舵机前外扰通道取 $T_d=G_h/(1+L)$）：
 
 | 候选结构 | 截止频率 $\omega_c$ ($\text{rad/s}$) | 相角裕度 $\gamma$ | 超调 $M_p$ | 调节时间 $t_s(2\%)$ | 舵前扰动峰 | 低频灵敏度 $\lvert S(j0.01)\rvert$ | 控制量峰 $u_{\max}$ | 工程界定与瓶颈 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -114,7 +123,8 @@ $$
 | 超前（$C_{\text{lead}}$） | $0.1300$ | $63.00^\circ$ | $4.77\%$ | $40.34\,\text{s}$ | $0.635$ | $0.079$ | $4.52$ | **五组中动态最优**，控制峰值与低频抑扰待改善 |
 | 超前-滞后（$C_{\text{ll}}$） | $0.1103$ | $60.83^\circ$ | $8.27\%$ | $82.66\,\text{s}$ | $0.651$ | $0.079$ | $3.13$ | 兼顾裕度与较低控制峰，慢模态拖长 $t_s$ |
 
-![客船五方案首轮整定指标对比柱状汇总](../media/processed/4-2-ship-controller-candidates-summary.png)
+:::diagram{id="4-2-ship-candidates-summary-diag" ref="4-2-ship-candidates-summary" caption="客船五方案首轮整定指标收益与短板瓶颈决策汇总图"}
+:::
 
 在这组选型指标与五套首轮候选参数下，**每一款单回路串联配置都留下了一项显著短板**：超前压低了超调（$4.77\%,\,40.34\,\text{s}$），却把归一化瞬时控制量峰值放大到 $4.52$ 且未能拉高 $0.01\,\text{rad/s}$ 低频抑扰；超前-滞后把峰值收至 $3.13$ 并守住 $60.83^\circ$ 裕度，却因滞后慢模态将调节时间留在 $82.66\,\text{s}$；保守初算的 PI 又同时放慢了响应并把扰动峰值拱上 $0.930$。这迫使下一步在反馈主环路外研究「前馈旁路 + 滤波限幅 + 抗饱和」复合架构。
 
@@ -210,7 +220,8 @@ end
 3. **习题 3**：（1）由 SIMC-PI 公式：$K_p=\frac{\tau}{K(\lambda+L)}=\frac{4}{2\times(1.5+0.5)}=1.0$，$T_i=\min\{\tau,\,4(\lambda+L)\}=\min\{4,\,8\}=4.0\,\text{s}$（即 $C(s)=1+\frac{1}{4s}$；以四阶帕德延迟复算得 $\omega_c=0.500\,\text{rad/s},\,\gamma=75.7^\circ,\,G_m=15.96\,\text{dB},\,M_p=0\%,\,t_s=6.09\,\text{s}$）。（2）若改小期望时间常数 $\lambda=0.5\,\text{s}$，$K_p$ 将成倍升至 $2.0$，闭环加速而 $\omega_c$ 右移接近延迟相角急坠区，相角/幅值裕度与噪声容限同步收窄，且更容易顶穿执行器限幅。
 :::
 
-![本讲知识结构总结图：决策树、四套整定流水线与客船候选边界](../media/processed/4-2-info.png)
+:::diagram{id="4-2-interactive-overview-diag" ref="4-2-interactive-overview" caption="单元 4-2 知识结构全景总览：决策树、四套整定流水线与客船候选边界"}
+:::
 
 :::symbols{title="本讲核心符号与物理量速查"}
 K_u | Z-N 临界比例实验的等幅临界增益 | —
