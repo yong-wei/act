@@ -692,9 +692,10 @@ export function InteractiveHandoutReader({
               {fontScale === 'sm' ? '小' : fontScale === 'lg' ? '大' : '标准'}
             </button>
 
-            <Link
+            <a
               href={buildLessonHandoutPdfAssetPath(doc.lessonId)}
               target="_blank"
+              rel="noopener noreferrer"
               data-testid="handout-pdf-print-link"
               title="打开出版级 PDF 打印版"
               className="hidden items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold md:inline-flex"
@@ -702,7 +703,7 @@ export function InteractiveHandoutReader({
             >
               <FileDown className="h-3.5 w-3.5" />
               PDF 打印版
-            </Link>
+            </a>
             <Link
               href={buildLessonHandoutPrintPath(doc.lessonId)}
               target="_blank"
