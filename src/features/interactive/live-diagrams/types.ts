@@ -203,7 +203,8 @@ export interface AnalyticPlotSpec {
     | 'u23_sine_in_out'
     | 'u31_stability_plane'
     | 'u31_modes_catalog'
-    | 'u31_convolution_modal';
+    | 'u31_convolution_modal'
+    | 'u34_turning_track';
   xLabel: string;
   yLabel: string;
   xRange: [number, number];

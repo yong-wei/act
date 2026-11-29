@@ -3,8 +3,6 @@
 
 # 3-6 | 零点作用与动态改善实验：从性能目标到校正设计
 
-![封面漫画：带着明确性能指标走进零点设计实验工坊](../media/processed/3-6-cover-comic.png)
-
 <!-- step-sync: step-01, step-02, step-03, step-04, step-05 -->
 
 ## 一、目标先于工具：统一对象、五任务链与纯比例天花板
@@ -17,7 +15,8 @@ $$
 G_p(s)=\frac{4}{s(s+0.8)},\qquad G_{\text{nmp}}(s)=\frac{4(1-0.3s)}{s(s+0.8)}
 $$
 
-![从性能目标出发的五任务设计地图](../media/processed/3-6-design-map.png)
+:::diagram{id="diag-3-6-map" ref="3-6-design-map" title="目标驱动的五任务校正设计总图" caption="先由时域 (Mp, ts) 或频域 (γ, ωc) 确定计算入口与目标区域，再对比五项实战任务与右半零点撤退路径。"}
+:::
 
 动手引入校正之前，先证明一条硬事实：**只拧比例增益 $K$ 为什么永远完不成任务 A/B 的时域指标？** 任务 A/B 要求闭环系统同时满足 $M_p\le 20\%$ 与 $t_s(2\%)\le 4\,\text{s}$。按标准主导二阶关系 $M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}$ 与 $t_s(2\%)\approx 4/(\zeta\omega_n)=4/\sigma$ 翻译，指标立刻变为两组几何边界：阻尼比必须达到 $\zeta\ge 0.456$，且主导极点实部必须落在 $\operatorname{Re}(s)\le -1$ 左侧。可检验纯比例闭环特征方程 $s^2+0.8s+4K=0$：一旦跨过分离点成为共轭复根，闭环极点就被死死锁在 $s=-0.4\pm j\sqrt{4K-0.16}$ 这条竖直线上——无论怎么调 $K$，实部永远卡在 $-0.4$，进不去 $\operatorname{Re}(s)\le -1$ 的可行域！即便退一步把比例增益降到刚好踩线满足 $M_p=20.0\%$ 的 $K\approx 0.1924$，调节时间也要拖到 $t_s\approx 9.49\,\text{s}$，远慢于指标要求。想要进入目标可行域，必须用结构校正重塑特征方程。
 
@@ -47,7 +46,8 @@ $$
 
 将 $G_{PD}(s)=1.00(1+0.35s)$ 装回系统，闭环传递函数成为 $T_{PD}(s)=\frac{4(1+0.35s)}{s^2+2.2s+4}$，极点恰落 $s_d=-1.1\pm j1.6703$，完整阶跃验收得到 $M_p\approx 17.68\%$、$t_s(2\%)\approx 3.56\,\text{s}$，双项指标留有充裕裕量地全部达标！
 
-![任务 A：由目标极点可行域反推 PD 参数与阶跃验收](../media/processed/3-6-pd-design.png)
+:::diagram{id="diag-3-6-pd" ref="3-6-pd-design" title="任务 A：PD 根轨迹反推 (sd=-1.1±j1.6703) 与阶跃验收" caption="纯比例轨迹实部锁死 -0.4；前向 PD 加入 s=-2.857 零点将分支吸左，阶跃超调由 52.7% 降至 17.68%、ts=3.56 s。"}
+:::
 
 可在下方「PD / PID 工程调参实验室」中亲手验证任务 A（讲义实验台显式加载本讲对象 $4/[s(s+0.8)]$ 并从推荐工况起调；内置工程高频微分滤波极点 $T_f=0.05\,\text{s}$，控制律为 $K_p+K_i/s+\frac{K_d s}{0.05s+1}$，保持 $K_i=0$）。对比三组预设：未校正纯比例 {{param|3-6-pd-design-lab|kp=1.0,ki=0.0,kd=0.0|纯比例工况 (kp=1.0, kd=0.0)}}（$M_p\approx 52.7\%, t_s\approx 9.80\,\text{s}, \gamma\approx 22.6^\circ$）、任务 A 工程滤波版本 {{param|3-6-pd-design-lab|kp=1.0,ki=0.0,kd=0.35|任务 A 达标点 (kp=1.0, kd=0.35)}}（由于带 $T_f=0.05\,\text{s}$ 极点，实测 $M_p\approx 18.4\%, t_s\approx 3.35\,\text{s}, \gamma\approx 55.1^\circ$，与理想 PD 仅差微弱滤波效应），以及后文任务 D 的频域邻近参数 {{param|3-6-pd-design-lab|kp=1.8,ki=0.0,kd=0.45|高增益频域对照 (kp=1.8, kd=0.45)}}（$\omega_c\approx 3.06\,\text{rad/s}, \gamma\approx 48.5^\circ, M_p\approx 25.0\%, t_s\approx 2.71\,\text{s}$）。
 
@@ -69,7 +69,8 @@ $$
 T_v(s)=\frac{4K}{s^2+(0.8+4K_t)s+4K}\quad\Longleftrightarrow\quad 1+\frac{4K}{s(s+0.8+4K_t)}=0
 $$
 
-![前向 PD 与局部测速反馈的通道定位对比](../media/processed/3-6-pd-rate-structure.png)
+:::diagram{id="diag-3-6-pdrate-struct" ref="3-6-pd-rate-structure" title="前向 PD 与局部测速反馈通道对比（点击折叠内环）" caption="折叠测速内环 Kt=0.35s 后，外环等效变为无有限零点的 Leq(s)=4K/[s(s+2.2)]，因此从源头消除了微分突冲。"}
+:::
 
 这一步瞬间把测速反馈转成了一道清晰的广义根轨迹题：**测速反馈系数 $K_t$ 并不直接改变外环增益 $K$，而是等效地把原来的开环极点 $-0.8$ 往左搬到了 $-(0.8+4K_t)$**。既然沿用任务 A 的同一目标极点 $s_d=-1.1\pm j1.6703$（对应特征多项式 $s^2+2.2s+4=0$），只需令一次项系数
 
@@ -79,7 +80,8 @@ $$
 
 再由等效开环 $L_{\text{eq}}(s)=\frac{4K}{s(s+2.2)}$ 配合模值条件求得 $K=\frac{\lvert s_d(s_d+2.2)\rvert}{4}=1.00$。最终闭环传递函数干净得没有半颗有限零点：$T_v(s)=\frac{4}{s^2+2.2s+4}$。因为甩掉了分子零点的前段突冲效应，实测阶跃指标反倒比任务 A 更柔和：$M_p\approx 12.63\%$、$t_s(2\%)\approx 2.92\,\text{s}$，双项更深地扎进可行域安全腹地！
 
-![任务 B：测速反馈广义等效极点配置与阶跃验收](../media/processed/3-6-rate-feedback-design.png)
+:::diagram{id="diag-3-6-rate" ref="3-6-rate-feedback-design" title="任务 B：测速反馈等效极点配置与双方案阶跃对照" caption="K=1.0 时同样命中 sd=-1.1±j1.6703，甩掉闭环零点后超调降为 12.63%、2% 调节时间缩至 2.92 s。"}
+:::
 
 | 时域方案 | 控制器设计抓手 | 闭环零点 | 闭环极点 | 实测超调 $M_p$ | 2% 调节时间 $t_s$ |
 | --- | --- | --- | --- | --- | --- |
@@ -108,7 +110,8 @@ step: 第 3 步 · 用幅值条件配平串联静态增益 $K_c$ | K_c=\frac{1}{
 
 由此得出任务 C 补偿器 $G_{\text{lead}}(s)=1.011\frac{0.768s+1}{0.145s+1}$（由前述精确解保留三位小数得到）。把解析设计参数代回闭环全量验收：开环交叉频率恰落在 $\omega_c=3.00\,\text{rad/s}$、相角裕度达到 $\gamma=58.0^\circ$，连带转回时域阶跃一看，$M_p\approx 13.34\%$（若代入三位舍入参数则约 $13.37\%$）、$t_s(2\%)\approx 1.92\,\text{s}$，既满足频域规范又交出了比任务 A 更短促干脆的时域响应！
 
-![任务 C：一级超前网络的 Bode 补角设计与阶跃回查](../media/processed/3-6-lead-design.png)
+:::diagram{id="diag-3-6-lead" ref="3-6-lead-design" title="任务 C：一级超前网络 Bode 精准补角 (58.0°) 与阶跃回查" caption="预留 8° 余量设计得 Glead=1.011(0.768s+1)/(0.145s+1)，在 ωc=3.00 拿下 PM=58.0°，时域 Mp 仅 13.34%、ts=1.92 s。"}
+:::
 
 请在下方超前校正实验台观察 $\tau$ 与 $\alpha$ 如何夹住期望穿越频段（讲义实验台显式加载本讲对象 $4/[s(s+0.8)]$ 并以接近精确解的滑块栅格参数起调；注意实验台采用 $G_c(s)=K\frac{\tau s+1}{\alpha\tau s+1}$ 记法，即 $\tau=aT$）：先点选最贴近任务 C 解答的栅格工况 {{param|3-6-lead-design-lab|gain=1.0,tau=0.75,alpha=0.20|任务 C 推荐工况 (K=1.0, τ=0.75, α=0.20)}}（$\omega_c\approx 2.91\,\text{rad/s}, \gamma\approx 57.2^\circ, M_p\approx 14.2\%, t_s\approx 1.95\,\text{s}$），对比 3-5 讲义旧工况 {{param|3-6-lead-design-lab|gain=1.0,tau=0.30,alpha=0.20|中心偏高对照 (K=1.0, τ=0.30, α=0.20)}}（$\omega_c\approx 2.09\,\text{rad/s}, \gamma\approx 45.9^\circ, M_p\approx 25.7\%$）以及过激高增益 {{param|3-6-lead-design-lab|gain=2.4,tau=0.75,alpha=0.25|增益过大工况 (K=2.4, τ=0.75, α=0.25)}}（交叉点漂向右段，$\omega_c\approx 5.24\,\text{rad/s}$，相角裕度退至 $\gamma\approx 39.9^\circ$、超调回升至 $31.7\%$）。
 
@@ -132,7 +135,8 @@ $$
 
 复算得到 $G_{PD,\omega}(s)=1.906(1+0.234s)$：频域精确命中 $\omega_c=3.00\,\text{rad/s}$、$\gamma=50.0^\circ$。可回头检查时域与高频代价就显出了结构约束——本组参数下阶跃超调达到 $M_p\approx 24.57\%$（比预留了 $8^\circ$ 安全裕量的任务 C 高出 11 个百分点，调节时间 $t_s\approx 2.80\,\text{s}$），而且更本质的差异在于高频端：理想 PD 在高频没有任何极点去限制噪声放大。正因超前网络天然提供有界的高频增益上限，当需要关键频带补角并约束传感器高频噪声时，一级超前是工程上更稳健的实现结构。
 
-![任务 D：同一频域目标下 PD 设计与超前的闭环代价对照](../media/processed/3-6-pd-frequency-design.png)
+:::diagram{id="diag-3-6-pdfreq" ref="3-6-pd-frequency-design" title="任务 D：同交叉频率 (ωc=3) 下理想 PD 与超前的频时代价对照" caption="对照 ωc=3 处的开环高频幅频衰减与单位阶跃超调：超前 (-40 dB/dec, Mp=13.34%) 显著优于理想 PD (-20 dB/dec, Mp=24.57%)。"}
+:::
 
 ---
 
@@ -152,7 +156,8 @@ $$
 
 仔细留意表格第一行与第三行的差别：在相对阶仅为 1 的 $G_{\text{nmp}}$ 前直串无滤波极点的理想 PD 时，闭环成为分子分母同次的真有理函数，$s^2$ 项系数比 $-1.2KT_d/(1-1.2KT_d)$ 直接决定了 $t=0^+$ 瞬间就发生向负方向跳变的直接馈通 $y(0^+)=-0.209$（也再次印证工程上必须配带极点的物理可实现超前或滤波微分）；同在 $\omega_c=1.00\,\text{rad/s}$ 下，一级超前把逆响应深度削减到 $-0.081$；而第三行测速反馈凭借较低的外环交叉频率（$0.492\,\text{rad/s}$）且不增前向零点，在当前低带宽参数下把反向凹陷进一步压在了 $-0.035$（几乎无超调）。因此遇非最小相位系统选型思路很清澈：**先降带宽，追求不激化高频与前向突冲时可用较低带宽测速反馈，需要在既定安全频带精准补角并挡住高频噪声优先选超前。**
 
-![任务 E：右半平面零点压低可用带宽与三装置保守对比](../media/processed/3-6-rhp-boundary.png)
+:::diagram{id="diag-3-6-rhp" ref="3-6-rhp-boundary" title="任务 E：右半零点 z0=3.333 失稳红线与三装置保守方案对比" caption="强冲 ωc=3 致相角跌为 -27.06° 发散；下调带宽至安全区后对比无滤波 PD (0+ 负跳 -0.209)、一级超前 (-0.081) 与低带宽测速 (-0.035)。"}
+:::
 
 :::quickcheck{id="3-6-qc-pure-gain" step="step-15" title="纯比例天花板与 PD / 测速反馈抓手识别"}
 prompt: 面对基准对象 $G_p(s)=\frac{4}{s(s+0.8)}$ 与时域目标 $M_p\le 20\%$、$t_s(2\%)\le 4\,\text{s}$，为什么单独调整比例增益 $K$ 永远无法达标，而任务 A 的 PD 与任务 B 的测速反馈都能达标？
@@ -248,7 +253,8 @@ end
 3. **习题 3**：（1）在 $\omega=4$ 处，$G_{\text{nmp}}(j4)=\frac{2(1-j)}{j4(1+j4)}$，分子再滞后 $45^\circ$、总相角 $-90^\circ-75.96^\circ-45^\circ=-210.96^\circ$（需 $K=1/\lvert G_{\text{nmp}}(j4)\rvert\approx 5.831$），此时 $\gamma=180^\circ-210.96^\circ=-30.96^\circ<0$，闭环彻底失稳。（2）下调目标至 $\omega_c^\ast=1.2\,\text{rad/s}$：算得 $\lvert G_{\text{nmp}}(j1.2)\rvert=\frac{2\sqrt{1+0.3^2}}{1.2\sqrt{1+1.2^2}}\approx 1.1140$，相角 $-90^\circ-\arctan 1.2-\arctan 0.3\approx -156.89^\circ$（$\gamma_g=23.11^\circ$）。取目标 $55^\circ+5^\circ=60^\circ$，需补角 $\psi_m=60^\circ-23.11^\circ=36.89^\circ \implies a=\frac{1+\sin 36.89^\circ}{1-\sin 36.89^\circ}\approx 4.004$；$T=\frac{1}{1.2\sqrt{4.004}}\approx 0.4165\,\text{s}$；$K_c=\frac{1}{1.1140\sqrt{4.004}}\approx 0.4486$。（3）代入 $G_{\text{lead}}(s)=0.4486\frac{1.668s+1}{0.416s+1}$ 后精确命中 $\omega_c=1.20\,\text{rad/s}$ 与 $\gamma=60.0^\circ$，逆响应限制在 $y_{\min}\approx -0.0826$，超调仅 $4.81\%$，$t_s(2\%)\approx 5.01\,\text{s}$。
 :::
 
-![本讲知识闭环总结图：目标先于工具的五任务设计链](../media/processed/3-6-info.png)
+:::diagram{id="diag-3-6-overview" ref="3-6-interactive-overview" title="单元 3-6 全景知识总览：目标先于工具的五任务设计链" caption="点击卡片直达对应小节：贯穿时域反推、测速广义配置、频域超前与 PD 代价对比及右半平面零点边界重审。"}
+:::
 
 :::symbols{title="本讲核心符号与物理量速查"}
 $s_d$ | 时域指标约束下选定的闭环主导极点目标位置 | $\text{s}^{-1}$

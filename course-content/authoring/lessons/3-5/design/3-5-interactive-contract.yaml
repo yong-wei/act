@@ -50,45 +50,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "同源四版本结构演化总览：从纯极点基准迈向零点重塑",
           "payload": {
-            "diagramSpec": {
-              "kind": "splane-map",
-              "title": "左半零点“磁铁效应”：把右弯根轨迹整条拉回左半腹地！",
-              "subtitle": "增加开环零点 s = −z，正相角贡献抵消极点滞后，重塑根轨迹走向",
-              "mode": "splane",
-              "markers": [
-                {
-                  "kind": "pole",
-                  "re": 0,
-                  "im": 0,
-                  "label": "p₁=0",
-                  "tone": "amber"
-                },
-                {
-                  "kind": "pole",
-                  "re": -2,
-                  "im": 0,
-                  "label": "p₂=−2",
-                  "tone": "amber"
-                },
-                {
-                  "kind": "zero",
-                  "re": -3.2,
-                  "im": 0,
-                  "label": "引入零点 ○",
-                  "tone": "stable"
-                },
-                {
-                  "kind": "pole",
-                  "re": -3.0,
-                  "im": 2.0,
-                  "label": "拉入左半深处！",
-                  "tone": "accent"
-                }
-              ],
-              "footerNote": "对比：左半平面零点拉稳提速；右半平面（非最小相位）零点引发“先反向再正向”的欠调风险！"
-            }
+            "diagramRef": "3-5-four-versions-flow"
           }
         },
         {
@@ -98,23 +62,23 @@
           "must_be_visible": true,
           "title": "核心追问",
           "payload": {
-            "headline": "本课不进入模块 4 的完整整定流程。",
-            "subtext": "固定高亮 3-4 -> 3-5 -> 3-6。",
+            "headline": "本课从“沿既有轨迹拧增益”升级到“改变开环零点结构”，暂不提前展开第四卷整定工程套路。",
+            "subtext": "按 3-4 → 3-5 → 3-6 递进：本讲先摸清左/右半零点、PD/测速反馈与一级超前校正的物理机理与频域指纹。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "零点为什么不是更大增益的别名。"
+                "title": "为什么加零点不是变相调大 K",
+                "text": "纯调增益只能在旧曲线上滑动；零点改写相角平衡与渐近线，直接重画闭环极点可达边界。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "PD 与测速反馈为什么不能混同。"
+                "title": "相同阻尼背后的闭环分子差异",
+                "text": "前向 PD 对误差微分留下闭环零点，测速反馈仅搬移等效极点，因此前冲与超调截然不同。"
               },
               {
                 "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "右半平面零点为什么会把动态改善变成带条件判断。"
+                "title": "右半平面零点的逆响应红线",
+                "text": "右半零点幅频不变却反扣相位并触发初始反向偏移，强冲带宽会导致快速失稳。"
               }
             ]
           }
@@ -124,49 +88,35 @@
       "beats": [
         {
           "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《3-5：零点引入与动态改善——为什么改变结构后…》的直观物理印象。"
+          "label": "标定本讲定位",
+          "cue": "明确 3-5 专攻零点结构改变带来的轨迹、时域与频域机制差异。"
         },
         {
           "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：本课不进入模块 4 的完整整定流程。"
+          "label": "建立四版本总览",
+          "cue": "对照纯极点基准、左半零点、PD/测速反馈与右半零点四条对照主线。"
         },
         {
           "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
+          "label": "可选导入短片",
+          "cue": "点击工具栏“导入视频”可按需播放 3 分钟情景短片。"
         }
       ],
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
           "以 回到地图：从沿轨迹读图转向结构改变 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "可按需点击工具栏“导入视频”播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
-        "summary": "固定高亮 3-4 -> 3-5 -> 3-6。",
+        "summary": "衔接 3-4 调参极限，建立零点结构改善的四版本同源分析框架。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-path",
-            "title": "路径定位",
-            "body": "固定高亮 3-4 -> 3-5 -> 3-6。"
-          },
-          {
-            "id": "h-questions",
-            "title": "三个主问题",
-            "bullets": [
-              "零点为什么不是更大增益的别名。",
-              "PD 与测速反馈为什么不能混同。",
-              "右半平面零点为什么会把动态改善变成带条件判断。"
-            ]
-          },
-          {
-            "id": "h-boundary",
-            "title": "本课边界",
-            "body": "本课不进入模块 4 的完整整定流程。"
+            "id": "h-sec",
+            "title": "回到地图：从沿轨迹读图转向结构改变",
+            "body": "衔接 3-4 调参极限，建立零点结构改善的四版本同源分析框架。"
           }
         ]
       },
@@ -194,7 +144,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "标定 3-5 位于模块 3 的结构改变入口。",
+        "page_goal": "衔接 3-4 调参极限，建立零点结构改善的四版本同源分析框架。",
         "allowed_scope": [
           "课程路径",
           "3-4/3-5/3-6 衔接"
@@ -246,44 +196,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "统一对象与观察框架：四个版本、三项产出、四个观察量",
+          "title": "统一对比架构：四版本、三类抓手与四维观察指标",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：统一对象与观察框架：四个版本、三项产出、四个观察量",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "纯极点基准",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "左半平面零点",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "PD/测速反馈",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-5-four-versions-flow"
           }
         },
         {
@@ -291,29 +206,24 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "统一对象与观察框架：四个版本、三项产出、四个观察量",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "后续比较优先在同一对象上进行，不靠更换对象偷换结论。",
+            "summary": "后续所有结构优劣均在同一基准通道 4/[s(s+0.8)] 与对称镜像模型上严格对比，杜绝更换对象偷换结论。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "纯极点基准"
+                "title": "基准与左半零点轨道",
+                "text": "先用 1/[s(s+1)] 与 1/[s(s+1)(s+4)] 看清左零点如何消除固定实部锁、改写 ±90° 渐近线。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "左半平面零点"
+                "title": "微分抓手的物理来源分化",
+                "text": "再以 4/[s(s+0.8)] 固定目标阻尼 ζ=0.5，横评前向 PD、局部测速反馈与一级超前校正。"
               },
               {
                 "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "PD/测速反馈"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "右半平面零点边界"
+                "title": "右半零点安全边界",
+                "text": "最后用镜像对称对 Lmp vs Lnmp 验证逆响应深度与相角塌缩，定出保守带宽底线。"
               }
             ]
           }
@@ -323,18 +233,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：纯极点基准"
+          "label": "点击对比场景",
+          "cue": "在结构流图中切换左零点益处与右零点陷阱，看清三条对照线索。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：左半平面零点"
+          "label": "绑定四维观察量",
+          "cue": "同步关注根轨迹分支、闭环超调 Mp、交叉频率 ωc 与高频增益封顶。"
         },
         {
           "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：PD/测速反馈"
+          "label": "立住同对象原则",
+          "cue": "所有设计变量只变校正器结构，不借改动对象分母制造假优势。"
         }
       ],
       "speaker_notes": {
@@ -458,44 +368,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "前测：三类起点误判先落地",
+          "title": "三大起点误判排查：先把零点物理脾气分清",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：前测：三类起点误判先落地",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "核心视角",
-                      "sub": "先提交自己的判断，再允许通…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程落地",
-                      "sub": "暴露起点误区并保住先独立判…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心视角 → 工程落地 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "3-5-four-versions-flow"
           }
         },
         {
@@ -503,19 +378,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "前测：三类起点误判先落地",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "先提交自己的判断，再允许通过控灵助手中的快捷提问做 AI 对照；AI 只用于误判对照，不代答。",
+            "summary": "动手引入零点前先破除“零点等同增益”、“零点必稳必快”与“无视右半零点滞后”三类惯性误区。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心视角",
-                "text": "先提交自己的判断，再允许通过控灵助手中的快捷提问做 AI 对照；AI 只用于误判对照，不代答。"
+                "title": "误区 1：零点只是附加增益",
+                "text": "零点在相角条件贡献正相位 +(s+z)，能直接把根轨迹拉回左半稳定腹地。"
               },
               {
                 "id": "pt-2",
-                "title": "工程落地",
-                "text": "暴露起点误区并保住先独立判断的顺序。"
+                "title": "误区 2：闭环快必无副作用",
+                "text": "闭环分子零点会放大上升前段并额外推高超调；若零点过近虚轴还会形成慢衰实模态。"
               }
             ]
           }
@@ -525,13 +400,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心视角",
-          "cue": "核心视角：先提交自己的判断，再允许通过控灵助手中的快捷提问做 AI 对照；AI 只用于误判对照，不代答。"
+          "label": "识别三大误区",
+          "cue": "先暴露“零点=调增益”“越近越好”“忽略右零点”三种典型误判。"
         },
         {
           "id": "b2",
-          "label": "工程落地",
-          "cue": "工程落地：暴露起点误区并保住先独立判断的顺序。"
+          "label": "对接实证实验",
+          "cue": "带着猜想进入二阶/三阶左零点重塑对比图逐项核验。"
         }
       ],
       "speaker_notes": {
@@ -624,44 +499,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "二阶对象接入零点：先看哪条分支被拉走",
+          "title": "二阶纯极点接入不同位置左零点后的根轨迹重排",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：二阶对象接入零点：先看哪条分支被拉走",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "L_0(s)=K/[s(s…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "L_1(s)=K(s+2)…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "L_2(s)=K(s+0.…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-5-low-order-zero-compare"
           }
         },
         {
@@ -669,29 +509,24 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "二阶对象接入零点：先看哪条分支被拉走",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "根轨迹区统一接入 高精度仿真引擎/高精度仿真引擎 控制分析引擎，只保留一个根轨迹面板。",
+            "summary": "通过实测根轨迹图直接观察：零点不仅吸弯分支，不同位置 z 还会彻底重写实轴可行段。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "L_0(s)=K/[s(s+1)]"
+                "title": "L0 基准被锁实部",
+                "text": "无零点 K/[s(s+1)] 在 K>1/4 后共轭分支竖直上行，实部恒卡在 -0.5 动弹不得。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "L_1(s)=K(s+2)/[s(s+1)]"
+                "title": "L1 (z=2) 走圆弧归实轴",
+                "text": "零点 s=-2 在实轴(-1,0)以圆弧兜回复分支，形成圆心 (-2,0)、半径 √2 的圆轨迹。"
               },
               {
                 "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "L_2(s)=K(s+0.5)/[s(s+1)]"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "单根轨迹工作区"
+                "title": "L2 (z=0.5) 纯实轴分配",
+                "text": "零点插入两极点之间后，全增益下两分支始终沿着负实轴行走，不再发生共轭振荡。"
               }
             ]
           }
@@ -701,18 +536,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：L_0(s)=K/[s(s+1)]"
+          "label": "看 L0 竖直约束",
+          "cue": "确认无零点二阶通道的实部天花板位于 -0.5。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：L_1(s)=K(s+2)/[s(s+1)]"
+          "label": "切换 L1 圆轨迹",
+          "cue": "点亮 s=-2 对原根轨迹的环形回拉作用，突破实部锁定。"
         },
         {
           "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：L_2(s)=K(s+0.5)/[s(s+1)]"
+          "label": "对照 L2 实轴型",
+          "cue": "说明把零点放到两极点中间会消除全部复数振荡模态。"
         }
       ],
       "speaker_notes": {
@@ -722,41 +557,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "根轨迹区统一接入 高精度仿真引擎/高精度仿真引擎 控制分析引擎，只保留一个根轨迹面板。",
+        "summary": "对照 L0、L1(z=2) 与 L2(z=0.5)，看清左零点如何突破纯极点系统的实部限制。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-figure-ref",
-            "title": "图示",
-            "body": "根轨迹区统一接入 Rust/WASM 控制分析引擎，只保留一个根轨迹面板。"
-          },
-          {
-            "id": "h-formulas",
-            "title": "对象式",
-            "bullets": [
-              "L_0(s)=K/[s(s+1)]",
-              "L_1(s)=K(s+2)/[s(s+1)]",
-              "L_2(s)=K(s+0.5)/[s(s+1)]"
-            ]
-          },
-          {
-            "id": "h-workspace-rules",
-            "title": "工作区要求",
-            "bullets": [
-              "单根轨迹工作区",
-              "左侧根轨迹面板",
-              "右侧模式控件区",
-              "基线/添加零点",
-              "零点标注可拖动，基线极点固定"
-            ]
-          },
-          {
-            "id": "h-prompt",
-            "title": "判断顺序",
-            "bullets": [
-              "先看哪条分支被零点拉走。",
-              "再看实轴区段如何重排。"
-            ]
+            "id": "h-sec",
+            "title": "二阶对象接入零点：先看哪条分支被拉走",
+            "body": "对照 L0、L1(z=2) 与 L2(z=0.5)，看清左零点如何突破纯极点系统的实部限制。"
           }
         ]
       },
@@ -784,7 +591,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "建立零点改写轨迹骨架的第一印象。",
+        "page_goal": "对照 L0、L1(z=2) 与 L2(z=0.5)，看清左零点如何突破纯极点系统的实部限制。",
         "allowed_scope": [
           "分支终点",
           "实轴区段",
@@ -833,44 +640,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "三阶对象接入零点：零点位置怎样改写主导分支",
+          "title": "三阶对象接入不同左半零点后的根轨迹重塑",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：三阶对象接入零点：零点位置怎样改写主导分支",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "L_3(s)=K/[s(s…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "L_{3a}(s)=K(s…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "L_{3b}(s)=K(s…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-5-high-order-zero-compare"
           }
         },
         {
@@ -878,29 +650,24 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "三阶对象接入零点：零点位置怎样改写主导分支",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "根轨迹区继续沿用统一仿真引擎，只保留一个根轨迹面板。",
+            "summary": "原本在 K=20 失稳的三阶对象，加入一颗左半零点后渐近线从 3 条减为 2 条（±90°），共轭分支重回左半安全区。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "L_3(s)=K/[s(s+1)(s+4)]"
+                "title": "n-m 减一带来角度重算",
+                "text": "L3 在 K=20 穿越 ±j2；接入零点后渐近倾角瞬间转为 ±90°，消除了右穿倾向。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "L_{3a}(s)=K(s+0.4)/[s(s+1)(s+4)]"
+                "title": "L3a (z=0.4) 强左移代价",
+                "text": "重心 σa=-2.3 把共轭分支大幅推左，但有一支实极点留在 (-0.4,0) 造成拖尾慢收敛。"
               },
               {
                 "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "L_{3b}(s)=K(s+2.5)/[s(s+1)(s+4)]"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "单根轨迹工作区"
+                "title": "L3b (z=2.5) 平衡迁徙",
+                "text": "零点置于 -2.5 时渐近重心为 -1.25，兼顾左半稳态裕量与全模态收敛速率。"
               }
             ]
           }
@@ -910,18 +677,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：L_3(s)=K/[s(s+1)(s+4)]"
+          "label": "对比 L3 临界边界",
+          "cue": "看清纯三极点通道如何以 60° 渐近线冲过虚轴。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：L_{3a}(s)=K(s+0.4)/[s(s+1)(s+4)]"
+          "label": "分析渐近重心左移",
+          "cue": "比较 z=0.4 (σa=-2.3) 与 z=2.5 (σa=-1.25) 两条稳定重塑轨迹。"
         },
         {
           "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：L_{3b}(s)=K(s+2.5)/[s(s+1)(s+4)]"
+          "label": "警惕慢极点拖尾",
+          "cue": "点破“稳定变好了不代表所有极点都变快”，近原点零点会绊住一支实根。"
         }
       ],
       "speaker_notes": {
@@ -1059,7 +826,8 @@
               0.4,
               12.0,
               0.2
-            ]
+            ],
+            "timeHorizonSec": 20
           }
         },
         {
@@ -1069,17 +837,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "滑动开环零点位置 $z$ 与增益 $K$，亲眼看橙色 ○ 零点如何把原本穿虚轴的根轨迹吸回左半稳定区！",
+            "mission": "当前仿真台加载三阶基准 1/[s(s+1)(s+2)]（不加零点时在 K=6.0 即穿虚轴失稳），并串联可调左零点 (s/z+1)。锁定 K=4.0，依次将 z 从 5.0 拖至 3.0 与 1.5，对比主导极点左移与超调降幅。",
             "items": [
               {
                 "id": "g1",
-                "title": "z = 1.5 强拉稳定",
-                "text": "原本 $K=6$ 就失稳的三阶系统，引入零点后拉高 $K$ 依然稳健！"
+                "title": "适度左移 (K=4.0, z=1.5)",
+                "text": "闭环主导极点推至 -0.679±j1.405，超调降至 23.9%，20s 仿真窗内调节时间仅约 5.35s。"
               },
               {
                 "id": "g2",
-                "title": "对比不同 z 位置",
-                "text": "向左移远零点时牵引力减弱，向右贴近主导区时弯曲最剧烈。"
+                "title": "远零点对照组 (z=5.0)",
+                "text": "零点远离主导区域后吸引力显著减弱，相角裕度退回 23.7°，超调升回 49.5%。"
               }
             ]
           }
@@ -1208,44 +976,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "结构辨认：PD 与测速反馈不靠名字判断",
+          "title": "结构辨认：前向 PD 与内环测速反馈的通道定位对照",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：结构辨认：PD 与测速反馈不靠名字判断",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "PD 在前向通道显式增加零…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "测速反馈保留外环单位负反馈…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "不能因为都能增大阻尼就把两…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-5-pd-rate-structure"
           }
         },
         {
@@ -1253,29 +986,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "结构辨认：PD 与测速反馈不靠名字判断",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "固定使用 3-5-md-01-pd-rate-structure.png。",
+            "summary": "判断是前向 PD 还是测速反馈，不能看公式都写了 Kd·s / Kt·s 就混为一谈，必须追问信号取自误差 e 还是输出 y。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "PD 在前向通道显式增加零点。"
+                "title": "PD 作用于前向误差通道",
+                "text": "把 (1+Kds) 放在误差支路，参考输入必须先穿过这个微分零点，闭环分子随之出现 s=-1/Kd。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "测速反馈保留外环单位负反馈，并在对象输入端引入速度项反馈。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "不能因为都能增大阻尼就把两者混同。"
-              },
-              {
-                "id": "pt-4",
-                "title": "被控对象",
-                "text": "G_p(s)=4/[s(s+0.8)]"
+                "title": "测速只折算输出斜率",
+                "text": "Kt·s 仅从输出端引出反馈至对象输入端，折叠内环后等于左移原极点 -0.8，分子保持纯净常数 4。"
               }
             ]
           }
@@ -1285,13 +1008,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：PD 在前向通道显式增加零点。"
+          "label": "追踪信号源头",
+          "cue": "对照方块图中误差前馈 (e) 与输出内环 (y 点导数) 两条不同回路。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：测速反馈保留外环单位负反馈，并在对象输入端引入速度项反馈。"
+          "label": "点击折叠内环",
+          "cue": "演示测速反馈内环如何等价变换为不含分子零点的外环等效对象。"
         },
         {
           "id": "b3",
@@ -1306,32 +1029,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "固定使用 3-5-md-01-pd-rate-structure.png。",
+        "summary": "先辨别微分信号接在前向误差通道还是输出内环，再判断是否会留下闭环零点。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-figure-ref",
-            "title": "结构图",
-            "body": "固定使用 3-5-md-01-pd-rate-structure.png。"
-          },
-          {
-            "id": "h-term-notes",
-            "title": "术语卡",
-            "bullets": [
-              "PD 在前向通道显式增加零点。",
-              "测速反馈保留外环单位负反馈，并在对象输入端引入速度项反馈。",
-              "不能因为都能增大阻尼就把两者混同。"
-            ]
-          },
-          {
-            "id": "h-fixed-formulas",
-            "title": "命名公式",
-            "bullets": [
-              "被控对象：G_p(s)=4/[s(s+0.8)]",
-              "相应的闭环传递函数：T_0(s)=4/[s^2+0.8s+4]",
-              "PD 等效特征方程：s^2+(2\\zeta\\omega_n+K_d\\omega_n^2)s+\\omega_n^2=0",
-              "测速反馈等效特征方程：s^2+(2\\zeta\\omega_n+K_t\\omega_n^2)s+\\omega_n^2=0"
-            ]
+            "id": "h-sec",
+            "title": "结构辨认：PD 与测速反馈不靠名字判断",
+            "body": "先辨别微分信号接在前向误差通道还是输出内环，再判断是否会留下闭环零点。"
           }
         ]
       },
@@ -1359,7 +1063,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "先守住结构差异，再进入阻尼公式。",
+        "page_goal": "先辨别微分信号接在前向误差通道还是输出内环，再判断是否会留下闭环零点。",
         "allowed_scope": [
           "前向零点",
           "局部速度反馈",
@@ -1408,44 +1112,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "阻尼工作区：由目标阻尼反求 $K_d$ 与 $K_t$",
+          "title": "阻尼工作区推导：相同 ζ* 反算同等 Kd=Kt=0.3s 却留下不同分子",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：阻尼工作区：由目标阻尼反求 $K_d$ 与…",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "\\zeta_{PD}=\\z…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "\\zeta_v=\\zeta…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "K_d=K_t=2(\\ze…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-5-pd-rate-structure"
           }
         },
         {
@@ -1453,24 +1122,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "阻尼工作区：由目标阻尼反求 $K_d$ 与 $K_t$",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "取 \\omega_n=2、\\zeta=0.2、\\zeta^\\star=0.5。",
+            "summary": "固定 4/[s(s+0.8)]（ωn=2, ζ=0.2）并将目标阻尼提升至 ζ*=0.5，两条路径算得完全一样的微分系数 0.3s，却写出了两张闭环传递函数。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "\\zeta_{PD}=\\zeta+\\frac{1}{2}K_d\\omega_n"
+                "title": "极点分母同解",
+                "text": "2ζ*ωn = 0.8 + 4Kd = 0.8 + 4Kt = 2.0，因此 Kd = Kt = 0.3s，极点同落 -1.0 ± j1.732。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "\\zeta_v=\\zeta+\\frac{1}{2}K_t\\omega_n"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "K_d=K_t=2(\\zeta^\\star-\\zeta)/\\omega_n"
+                "title": "传递函数分道扬镳",
+                "text": "T_PD(s) 分子多出 (1+0.3s) 造成阶跃正斜率叠加，T_v(s) 分子纯净故严格服从标准二阶超调公式。"
               }
             ]
           }
@@ -1480,13 +1144,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：\\zeta_{PD}=\\zeta+\\frac{1}{2}K_d\\omega_n"
+          "label": "对齐分母阻尼配比",
+          "cue": "写出 s²+(0.8+4Kd)s+4=0 与 s²+(0.8+4Kt)s+4=0 的同解推导。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：\\zeta_v=\\zeta+\\frac{1}{2}K_t\\omega_n"
+          "label": "揭开分子差异",
+          "cue": "切换折叠视角确认“同极点不等于同响应”的结构根源就在闭环分子零点。"
         },
         {
           "id": "b3",
@@ -1598,44 +1262,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "PD 与测速反馈的三域对照：同样提阻尼，不等于结构相同",
+          "title": "同阻尼三域实测对照：PD 前冲高超调 vs 测速平稳收敛",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：PD 与测速反馈的三域对照：同样提阻尼，不等于结构…",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "同样提高阻尼，不等于结构相…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "PD 有前向零点，测速反馈…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "频域与时域差异要读回结构来…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-5-pd-rate-compare"
           }
         },
         {
@@ -1643,29 +1272,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "PD 与测速反馈的三域对照：同样提阻尼，不等于结构相同",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "固定使用 3-5-rl-03-pd-rate-compare.png。",
+            "summary": "实测波形直观证实：极点位置完全相同，闭环零点 -3.33 仍把 PD 超调垫高到 20.55%、带宽拓至 2.95 rad/s。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "同样提高阻尼，不等于结构相同。"
+                "title": "时域前段分化",
+                "text": "PD 凭借附加导数项提前于 1.45s 达峰（Mp=20.55%），测速峰值延后至 1.81s 但稳守标准二阶 16.3%。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "PD 有前向零点，测速反馈没有。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "频域与时域差异要读回结构来源。"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "T_{PD}(s)=4(1+0.3s)/(s^2+2s+4)"
+                "title": "闭环幅频共振",
+                "text": "两方案均把原始 8.14 dB 高谐振尖峰大幅压平，其中测速反馈在幅频更克制（Mr=1.25 dB vs 2.04 dB）。"
               }
             ]
           }
@@ -1675,13 +1294,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：同样提高阻尼，不等于结构相同。"
+          "label": "对照阶跃峰谷",
+          "cue": "比较前向 PD 更早起跳却超调偏高的导数前馈效应。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：PD 有前向零点，测速反馈没有。"
+          "label": "互证闭环幅频",
+          "cue": "结合右图闭合带宽与谐振峰 Mr 验证时域快慢和带宽的对应关系。"
         },
         {
           "id": "b3",
@@ -1696,30 +1315,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "固定使用 3-5-rl-03-pd-rate-compare.png。",
+        "summary": "实测对照 PD 与测速反馈的阶跃与闭环幅频特性：相同极点不等于相同响应。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-figure-ref",
-            "title": "三域图",
-            "body": "固定使用 3-5-rl-03-pd-rate-compare.png。"
-          },
-          {
-            "id": "h-conclusions",
-            "title": "三句结论",
-            "bullets": [
-              "同样提高阻尼，不等于结构相同。",
-              "PD 有前向零点，测速反馈没有。",
-              "频域与时域差异要读回结构来源。"
-            ]
-          },
-          {
-            "id": "h-transfer-functions",
-            "title": "闭环传递函数",
-            "bullets": [
-              "T_{PD}(s)=4(1+0.3s)/(s^2+2s+4)",
-              "T_v(s)=4/(s^2+2s+4)"
-            ]
+            "id": "h-sec",
+            "title": "PD 与测速反馈：同提阻尼不同结构",
+            "body": "实测对照 PD 与测速反馈的阶跃与闭环幅频特性：相同极点不等于相同响应。"
           }
         ]
       },
@@ -1747,7 +1349,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把同样提阻尼拆回结构来源。",
+        "page_goal": "实测对照 PD 与测速反馈的阶跃与闭环幅频特性：相同极点不等于相同响应。",
         "allowed_scope": [
           "根轨迹",
           "时域",
@@ -1779,7 +1381,7 @@
     },
     "step-10": {
       "id": "step-10",
-      "title": "PD 频域指纹：中高频抬升与代价",
+      "title": "闭环分子零点双面效应：固定极点拖近 z",
       "boppps_stage": "P2",
       "stage_layout": "compute-lab-stage",
       "layout": {
@@ -1816,17 +1418,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "拖动零点位置 $z$（从 8 向 0.8 靠近原点），亲眼目睹“上升变快、但超调显著抬高”的双面效应！",
+            "mission": "闭环零极点实验台固定 ζ=0.6、ωn=2.2 的一对闭环极点不变，仅拖动分子左零点 -z（从 z=8.0 向 z=1.0 逼近虚轴），观察脉冲状导数推力怎样在缩短上升时间的同时推高超调至 63%。",
             "items": [
               {
                 "id": "g1",
-                "title": "远零点 (z ≥ 8)",
-                "text": "零点远离主导极点，响应几乎退化为标准二阶系统。"
+                "title": "远零点基准 (z=8.0)",
+                "text": "零点远大于极点实部，附加微分几乎消失，阶跃保持标准二阶约 9.9% 低超调。"
               },
               {
                 "id": "g2",
-                "title": "近零点 (z ≈ 1)",
-                "text": "微分作用陡增：上升时间大幅缩短，但峰值超调迅速冲高！"
+                "title": "紧邻主导极点 (z=1.0)",
+                "text": "零点贴近虚轴后峰值时间缩至 0.79s，但附加超调骤增到约 63%，直接印证“快而冲”的双面性。"
               }
             ]
           }
@@ -1836,17 +1438,21 @@
       "beats": [
         {
           "id": "b1",
-          "label": "初始工况观察",
+          "label": "设定中距基线 z=2.0",
           "plotState": {
             "zeroLoc": 2.0,
             "zeta": 0.6
           },
-          "cue": "拖动零点位置 $z$（从 8 向 0.8 靠近原点），亲眼目睹“上升变快、但超调显著抬高”的双面效应！"
+          "cue": "锁定极点 ζ=0.6 不变，观察 z=2.0 时 tp=1.10s、Mp=22.0% 的附加零点抬升。"
         },
         {
           "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
+          "label": "拉近至 z=1.0 极限",
+          "cue": "把零点靠向原点对比峰值骤冲效应，从机制上理解前向零点的工程禁忌。",
+          "plot_state": {
+            "zeroLoc": 1.0,
+            "zeta": 0.6
+          }
         }
       ],
       "speaker_notes": {
@@ -1856,39 +1462,19 @@
         ]
       },
       "handout_drawer": {
-        "summary": "PD 单独装置的频域指纹：中高频抬升与高频代价",
+        "summary": "保持闭环极点不变，观察分子零点 z 拖近原点对上升速度与超调量的双面效应。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-transfer-function",
-            "title": "PD 传函",
-            "bullets": [
-              "G_{PD}(s)=1+T_d s"
-            ]
-          },
-          {
-            "id": "h-formulas",
-            "title": "PD 幅相特性",
-            "bullets": [
-              "|G_{PD}(j\\omega)|=\\sqrt{1+(\\omega T_d)^2}",
-              "\\phi_{PD}(\\omega)=\\arctan(\\omega T_d)"
-            ]
-          },
-          {
-            "id": "h-band-note",
-            "title": "三频段提示",
-            "bullets": [
-              "低频影响小。",
-              "拐点后中高频抬升明显。",
-              "高频代价是噪声和控制动作放大。",
-              "中高频持续抬升会推动交叉频率右移。"
-            ]
+            "id": "h-sec",
+            "title": "闭环分子零点双面效应：固定极点拖近 z",
+            "body": "保持闭环极点不变，观察分子零点 z 拖近原点对上升速度与超调量的双面效应。"
           }
         ]
       },
       "interaction_spec": {
         "interaction_kind": "parameter_slider",
-        "student_task": "拖动零点位置 $z$（从 8 向 0.8 靠近原点），亲眼目睹“上升变快、但超调显著抬高”的双面效应！",
+        "student_task": "拖动零点位置 $z$（从 8 向 1.0 靠近原点），亲眼目睹“上升变快、但超调显著抬高”的双面效应！",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -1911,7 +1497,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "让 PD 的频域原理先以频带分工出现。",
+        "page_goal": "保持闭环极点不变，观察分子零点 z 拖近原点对上升速度与超调量的双面效应。",
         "allowed_scope": [
           "中高频抬升",
           "交叉频率",
@@ -1938,7 +1524,7 @@
         "release_required": true,
         "browse_required": false
       },
-      "subtitle": "分析纯微分环节带来相角超前的同时如何放大高频噪声"
+      "subtitle": "保持闭环极点 ζ=0.6、ωn=2.2 纹丝不动，亲测零点逼近原点如何加速起跳却剧增超调"
     },
     "step-11": {
       "id": "step-11",
@@ -1961,44 +1547,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "超前单独装置的频域指纹：相位峰、补角与作用频带",
+          "title": "控制器频域指纹：理想 PD (+20 dB/dec) vs 一级超前 (局部相位峰 + 高频封顶)",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：超前单独装置的频域指纹：相位峰、补角与作用频带",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "G_{lead}(s)=(…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "|G_{lead}(j\\o…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "\\phi_{lead}(\\…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-5-lead-freq-fingerprint"
           }
         },
         {
@@ -2006,29 +1557,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "超前单独装置的频域指纹：相位峰、补角与作用频带",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "超前不是持续抬整个中高频，而是在关键频带制造相位峰。",
+            "summary": "一级超前网络用远端极点 -1/(αT) 封住了理想微分无限攀升的高频幅值，并精准在几何中心 ωm 抬出一座对称相位峰。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "G_{lead}(s)=(Ts+1)/(\\alpha Ts+1),\\ 0<\\alpha<1"
+                "title": "关键频带精准补角",
+                "text": "α=0.2, T=0.3s 时中心频率 ωm=7.45 rad/s 抬出 φm=41.81° 最大相角超前。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "|G_{lead}(j\\omega)|=\\sqrt{(1+(\\omega T)^2)/(1+(\\alpha \\omega…"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "\\phi_{lead}(\\omega)=\\arctan(\\omega T)-\\arctan(\\alpha \\omega T)"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "\\omega_m=1/(T\\sqrt{\\alpha})"
+                "title": "高频增益 14 dB 封顶",
+                "text": "超过极点频率 ωp=16.67 rad/s 后幅频走平于 1/α=5（+14 dB），彻底阻断高频噪声无限放大。"
               }
             ]
           }
@@ -2038,13 +1579,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：G_{lead}(s)=(Ts+1)/(\\alpha Ts+1),\\ 0<\\alpha<1"
+          "label": "对比幅频斜率分叉",
+          "cue": "左图看清 PD 一路 +20 dB/dec 上蹿，而超前网络在 ωp 处稳妥封顶。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：|G_{lead}(j\\omega)|=\\sqrt{(1+(\\omega T)^2)/(1+(\\alpha \\omega…"
+          "label": "读取对称相位峰",
+          "cue": "右图定位几何中点 ωm=1/(T√α) 处的最大补角 φm=41.81°。"
         },
         {
           "id": "b3",
@@ -2154,44 +1695,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "频域对照：什么时候优先想 PD，什么时候优先想超前",
+          "title": "同零点工程选型：何时选 PD 提响应 vs 何时选超前保裕度降噪",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：频域对照：什么时候优先想 PD，什么时候优先想超前",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "PD 先看是否需要抬交叉…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "超前先看是否需要在截止频率…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "二者都不直接等于完整整定答…",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-5-pd-lead-compare"
           }
         },
         {
@@ -2199,29 +1705,24 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "频域对照：什么时候优先想 PD，什么时候优先想超前",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "固定使用 3-5-rl-04-pd-lead-compare.png，并保持先读频域图的阅读顺序。",
+            "summary": "串联到对象 4/[s(s+0.8)] 后，理想 PD 使高频退化为 -20 dB/dec；一级超前既守住 45.9° 相角裕度又恢复 -40 dB/dec 高频衰减。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "PD 先看是否需要抬交叉、提响应积极性。"
+                "title": "传感器干净选 PD",
+                "text": "若主要瓶颈在起跳偏慢且测量噪声很小，前向 PD 结构最简单，相角裕度可达 53.1°。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "超前先看是否需要在截止频率附近补相角、守住稳定裕度。"
+                "title": "重裕度防噪选超前",
+                "text": "面对传感器高频噪声或寄生柔性模态时，超前网络的极点滚降能有效扼住高频增益。"
               },
               {
                 "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "二者都不直接等于完整整定答案。"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "速度优先"
+                "title": "带通带之外不盲补",
+                "text": "超前补角集中在一小段目标交叉频带（本例 ωc=2.09 rad/s），选型必须让 ωm 贴近交叉区。"
               }
             ]
           }
@@ -2231,13 +1732,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：PD 先看是否需要抬交叉、提响应积极性。"
+          "label": "对照阶跃收益",
+          "cue": "确认超前与 PD 在 2% 调节时间上几乎并驾齐驱（3.83s vs 3.82s）。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：超前先看是否需要在截止频率附近补相角、守住稳定裕度。"
+          "label": "核查高频开环衰减",
+          "cue": "指出超前在 ω>ωp 后恢复 -40 dB/dec 滚降才是其核心工程护城河。"
         },
         {
           "id": "b3",
@@ -2252,42 +1753,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "固定使用 3-5-rl-04-pd-lead-compare.png，并保持先读频域图的阅读顺序。",
+        "summary": "对比理想 PD 与一级超前接入同一二阶对象后的时频特征与选型边界。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-figure-ref",
-            "title": "图 6",
-            "body": "固定使用 3-5-rl-04-pd-lead-compare.png，并保持先读频域图的阅读顺序。"
-          },
-          {
-            "id": "h-rules",
-            "title": "设计原则",
-            "bullets": [
-              "PD 先看是否需要抬交叉、提响应积极性。",
-              "超前先看是否需要在截止频率附近补相角、守住稳定裕度。",
-              "二者都不直接等于完整整定答案。"
-            ]
-          },
-          {
-            "id": "h-scenarios",
-            "title": "场景矩阵",
-            "bullets": [
-              "速度优先",
-              "裕度优先",
-              "高频代价敏感",
-              "模型不确定性较强"
-            ]
-          },
-          {
-            "id": "h-frequency-table",
-            "title": "频域指标表",
-            "body": "| 结构 | 交叉频率 | 相角裕度 | 频域解释 |"
-          },
-          {
-            "id": "h-rule-table",
-            "title": "适用规律表",
-            "body": "| 结构 | 更适合的场景 | 不适合的场景 | 一句话概括 |"
+            "id": "h-sec",
+            "title": "频域对照：何时选 PD、何时选超前",
+            "body": "对比理想 PD 与一级超前接入同一二阶对象后的时频特征与选型边界。"
           }
         ]
       },
@@ -2315,7 +1787,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把频域原理收束成初步选项判断。",
+        "page_goal": "对比理想 PD 与一级超前接入同一二阶对象后的时频特征与选型边界。",
         "allowed_scope": [
           "速度",
           "裕度",
@@ -2366,44 +1838,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "非最小相入口：镜像零点、逆响应与“先反向动”",
+          "title": "非最小相位镜像对照：右半平面零点触发逆响应与相位塌缩",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：非最小相入口：镜像零点、逆响应与“先反向动”",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "核心视角",
-                      "sub": "最小相开环对象与非最小相开…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程落地",
-                      "sub": "最小相开环对象与非最小相开…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心视角 → 工程落地 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "3-5-nmp-compare"
           }
         },
         {
@@ -2411,19 +1848,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "非最小相入口：镜像零点、逆响应与“先反向动”",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "最小相开环对象与非最小相开环对象之后，固定使用 3-5-rl-05-nmp-compare.png。",
+            "summary": "保持极点与直流增益完全相等，只把零点从 -1 翻转到 +1，系统立刻出现“先向反方向倒退再正攀”的逆响应信号。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心视角",
-                "text": "最小相开环对象与非最小相开环对象之后，固定使用 3-5-rl-05-nmp-compare.png。"
+                "title": "幅频全等却丢掉最小相角",
+                "text": "因 (1-jω)/(1+jω) 模恒为 1，两系统开环幅频重叠且同在 ωc=0.424 rad/s 交零，但右零点额外失去 45.9° 相角。"
               },
               {
                 "id": "pt-2",
-                "title": "工程落地",
-                "text": "最小相开环对象与非最小相开环对象唯一差别是零点位于左半平面还是右半平面。"
+                "title": "K=1.0 逆冲 -0.186",
+                "text": "阶跃起跳瞬间初始斜率向负侧跌至 ymin=-0.186，随后才掉头爬向稳态值并伴随 15.8% 超调。"
               }
             ]
           }
@@ -2433,13 +1870,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心视角",
-          "cue": "核心视角：最小相开环对象与非最小相开环对象之后，固定使用 3-5-rl-05-nmp-compare.png。"
+          "label": "观测逆响应凹陷",
+          "cue": "对比 K=1.0 下最小相位平顺单调与镜像非最小相位的负向首冲。"
         },
         {
           "id": "b2",
-          "label": "工程落地",
-          "cue": "工程落地：最小相开环对象与非最小相开环对象唯一差别是零点位于左半平面还是右半平面。"
+          "label": "对齐同频相位差",
+          "cue": "在右图找出 ωc=0.424 处 96.2° 与 50.3° 之间恰好 2arctan(ω) 的相角缺口。"
         }
       ],
       "speaker_notes": {
@@ -2449,28 +1886,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "最小相开环对象与非最小相开环对象之后，固定使用 3-5-rl-05-nmp-compare.png。",
+        "summary": "对照零点关于虚轴对称的 Lmp 与 Lnmp，理解右半零点产生逆响应与额外相位滞后的物理机理。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-figure-ref",
-            "title": "对照图",
-            "body": "最小相开环对象与非最小相开环对象之后，固定使用 3-5-rl-05-nmp-compare.png。"
-          },
-          {
-            "id": "h-mirror-note",
-            "title": "镜像对象",
-            "body": "最小相开环对象与非最小相开环对象唯一差别是零点位于左半平面还是右半平面。"
-          },
-          {
-            "id": "h-term-note",
-            "title": "术语提醒",
-            "body": "非最小相最先暴露的是逆响应与额外相位滞后。"
-          },
-          {
-            "id": "h-bandwidth-table",
-            "title": "5.4 保守带宽实例表",
-            "body": "| 增益 | 最深逆响应 | 最大峰值 | 解读 |"
+            "id": "h-sec",
+            "title": "非最小相入口：镜像零点与逆响应",
+            "body": "对照零点关于虚轴对称的 Lmp 与 Lnmp，理解右半零点产生逆响应与额外相位滞后的物理机理。"
           }
         ]
       },
@@ -2498,7 +1920,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把非最小相先压成现象加结构来源。",
+        "page_goal": "对照零点关于虚轴对称的 Lmp 与 Lnmp，理解右半零点产生逆响应与额外相位滞后的物理机理。",
         "allowed_scope": [
           "镜像对象",
           "逆响应",
@@ -2548,44 +1970,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "频域边界：右半平面零点为何限制带宽",
+          "title": "右半平面零点的带宽天花板：为什么不能靠加大 K 硬冲",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：频域边界：右半平面零点为何限制带宽",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "关键要点 1",
-                      "sub": "时域现象",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "关键要点 2",
-                      "sub": "频域后果",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "关键要点 3",
-                      "sub": "常见误判",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "关键要点 1 → 关键要点 2 → 关键要点 3",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "关键要点 3"
-                }
-              ]
-            }
+            "diagramRef": "3-5-nmp-compare"
           }
         },
         {
@@ -2593,29 +1980,19 @@
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "频域边界：右半平面零点为何限制带宽",
+          "title": "核心结论卡片",
           "payload": {
-            "summary": "把非最小相边界从现象收束到控制动作。",
+            "summary": "非最小相位最忌讳“嫌慢就加增益”：把 K 从 0.6 推至 2.0（ωc 逼近零点 1.0 rad/s），相角裕度塌到 7.78°，逆响应暴跌至 -0.428。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "时域现象"
+                "title": "越催速度越反向猛栽",
+                "text": "K=2.0 时正超调飙到 119.5% 且负坑扩深到 -0.428，相当于先剧烈反打舵半截再过猛冲过头。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "频域后果"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "常见误判"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "保守动作"
+                "title": "保守设定带宽上限",
+                "text": "必须将目标交叉频率压在右半零点位置 z 以下的安全范围（常保守控在 z/3 左右），优先保裕度与抑反冲。"
               }
             ]
           }
@@ -2625,13 +2002,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：时域现象"
+          "label": "扫描 K=0.6/1.0/2.0",
+          "cue": "对照三条阶跃曲线，看清每增一倍增益对逆响应与正超调的双重惩罚。"
         },
         {
           "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：频域后果"
+          "label": "定出工程设计红线",
+          "cue": "收束非最小相位设计底线：降带宽保相位，绝不强行加快或试图用右极点对消。"
         },
         {
           "id": "b3",
@@ -2743,39 +2120,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "单元 3-5 知识收束与通往 3-6 综合设计的桥梁",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "零点引入",
-              "hubBottom": "动态改善",
-              "quadrants": [
-                {
-                  "title": "① 根轨迹向左弯曲",
-                  "formula": "+∠(s + z) 补正相角",
-                  "desc": "抵消开环极点滞后，把根轨迹拉离虚轴提升阻尼",
-                  "tone": "stable"
-                },
-                {
-                  "title": "② 闭环零点双面性",
-                  "formula": "z 越近原点 ⇒ tr ↓ 但 Mp ↑",
-                  "desc": "闭环零点引入微分冲力，太近虚轴会放大峰值超调",
-                  "tone": "amber"
-                },
-                {
-                  "title": "③ 工程实现路径",
-                  "formula": "PD (理想) → 超前 (τs+1)/(ατs+1)",
-                  "desc": "附带高频远极点抑制高频噪声放大",
-                  "tone": "accent"
-                },
-                {
-                  "title": "④ 右半零点红线",
-                  "formula": "z > 0 (RHP) ⇒ 反向欠调",
-                  "desc": "非最小相位零点限制带宽且拉向失稳，不可盲目高增益",
-                  "tone": "unstable"
-                }
-              ]
-            }
+            "diagramRef": "3-5-interactive-overview"
           }
         },
         {
@@ -2785,27 +2132,27 @@
           "must_be_visible": true,
           "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 3-6《零点作用与动态改善实验》：亲手在实验工作坊中对比 PD、测速反馈与超前校正！",
+            "nextLessonHint": "下一讲 3-6《零点作用与动态改善实验》：从已知时域与频域指标出发，动手反算 PD、测速反馈与超前校正参数，并守住右半零点安全边界！",
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "根轨迹观察量"
+                "title": "左半零点重塑轨迹",
+                "text": "根轨迹视角看 n-m 减一、渐近线与分离点重写；但需警惕靠近原点的极点拖尾效应。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "时域观察量"
+                "title": "分子无零点之选",
+                "text": "同样搬移闭环阻尼，前向 PD 快而冲，局部测速反馈净分子无附加超调，各擅胜场。"
               },
               {
                 "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "频域观察量"
+                "title": "高频增益之界",
+                "text": "一级超前在交叉带补角且于高频封顶 1/α，工程上比理想微分更抗传感器高频噪声。"
               },
               {
                 "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "结构判断观察量"
+                "title": "右半零点之戒",
+                "text": "镜像右半零点幅值相等却白扣 2arctan(ω/z) 相位并生逆响应，唯有压低目标带宽方能妥善驾驭。"
               }
             ]
           }
@@ -2815,18 +2162,18 @@
       "beats": [
         {
           "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
+          "label": "收束四维机制",
+          "cue": "按左半零点、PD vs 测速、超前指纹、NMP 红线串联全课核心结论。"
         },
         {
           "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
+          "label": "点亮 3-6 设计入口",
+          "cue": "引出下一讲实战命题：拿到具体 Mp/ts 与 γ/ωc 指标时如何反推参数与择优结构。"
         },
         {
           "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 3-6《零点作用与动态改善实验》：亲手在实验工作坊中对比 PD、测速反馈与超前校正！"
+          "label": "联动随堂自测",
+          "cue": "结合讲义两道自测题检查对闭环零点与非最小相位滞后的理解。"
         }
       ],
       "speaker_notes": {
@@ -2836,28 +2183,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "固定使用 3-5-info.png。",
+        "summary": "全面收束 3-5 零点结构机理并搭建通往 3-6 五任务综合实验的入口。",
         "estimated_minutes": 5,
         "sections": [
           {
-            "id": "h-graphic-ref",
-            "title": "信息图",
-            "body": "固定使用 3-5-info.png。"
-          },
-          {
-            "id": "h-observation-list",
-            "title": "四个观察量",
-            "bullets": [
-              "根轨迹观察量",
-              "时域观察量",
-              "频域观察量",
-              "结构判断观察量"
-            ]
-          },
-          {
-            "id": "h-next-step",
-            "title": "下一课去向",
-            "body": "3-6 将在统一对象上把 PD、测速反馈、超前与非最小相边界放入实验链。"
+            "id": "h-sec",
+            "title": "后测与收束：风险边界与 3-6 入口",
+            "body": "全面收束 3-5 零点结构机理并搭建通往 3-6 五任务综合实验的入口。"
           }
         ]
       },
@@ -2885,7 +2217,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "把本课收束为可带入 3-6 的判断地图。",
+        "page_goal": "全面收束 3-5 零点结构机理并搭建通往 3-6 五任务综合实验的入口。",
         "allowed_scope": [
           "四个观察量",
           "风险边界",

@@ -80,6 +80,7 @@ function AnalyticPlotView({
   const [sineOmega, setSineOmega] = useState<number>(4);
   const [u31StabilityMode, setU31StabilityMode] = useState<'lhp' | 'imag-single' | 'imag-double' | 'rhp'>('lhp');
   const [u31ModesFocus, setU31ModesFocus] = useState<'all' | 'real' | 'complex' | 'double'>('all');
+  const [u34TrackMode, setU34TrackMode] = useState<'both' | 'B' | 'C'>('both');
 
   const vbW = 760;
   const vbH = 440;
@@ -788,6 +789,247 @@ function AnalyticPlotView({
             <span>在图上左右移动光标，核验「脉冲响应净积分面积 = 阶跃响应高度」</span>
             <span className="font-mono font-semibold">
               t = {t0.toFixed(2)} s | h(t) = {evalH(t0).toFixed(3)} | ∫₀ᵗ h(τ)dτ = y(t) = {evalY(t0).toFixed(3)}
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // U3-4 closed-form 6 deg/s ramp heading & 15-kn 2D planar turning track: B (K=0.6064) vs C (K=20)
+  if (panel.kind === 'u34_turning_track') {
+    const mode = isPrint ? 'both' : u34TrackMode;
+    const tMax = panel.xRange[1];
+    const tProbe = Math.max(0, Math.min(tMax, isPrint ? 60 : probe.x));
+    const evalPsiB = (t: number) =>
+      6 * (t - 1 / 0.048512) +
+      0.003078 * Math.exp(-2.146118 * t) +
+      2 * Math.exp(-0.048816 * t) * (61.83883 * Math.cos(0.049627 * t) + 0.443664 * Math.sin(0.049627 * t));
+    const evalPsiC = (t: number) =>
+      6 * (t - 1 / 1.6) +
+      0.083596 * Math.exp(-2.216842 * t) +
+      2 * Math.exp(-0.013454 * t) * (1.833202 * Math.cos(0.39312 * t) - 7.332811 * Math.sin(0.39312 * t));
+
+    const speedMs = (15 * 1852) / 3600; // 15 kn -> 7.71667 m/s
+    const deg2rad = Math.PI / 180;
+    const refPts: Array<{ x: number; y: number }> = [];
+    const bPts: Array<{ x: number; y: number }> = [];
+    const cPts: Array<{ x: number; y: number }> = [];
+    const refXY: Array<{ x: number; y: number; t: number }> = [];
+    const bXY: Array<{ x: number; y: number; t: number }> = [];
+    const cXY: Array<{ x: number; y: number; t: number }> = [];
+
+    const totalSteps = 600;
+    const dtTrack = tMax / totalSteps;
+    let xr = 0;
+    let yr = 0;
+    let xb = 0;
+    let yb = 0;
+    let xc = 0;
+    let yc = 0;
+    let prevPsiR = 0;
+    let prevPsiB = evalPsiB(0);
+    let prevPsiC = evalPsiC(0);
+    for (let i = 0; i <= totalSteps; i++) {
+      const t = i * dtTrack;
+      const pr = 6 * t;
+      const pb = evalPsiB(t);
+      const pc = evalPsiC(t);
+      if (i > 0) {
+        xr += 0.5 * speedMs * (Math.sin(prevPsiR * deg2rad) + Math.sin(pr * deg2rad)) * dtTrack;
+        yr += 0.5 * speedMs * (Math.cos(prevPsiR * deg2rad) + Math.cos(pr * deg2rad)) * dtTrack;
+        xb += 0.5 * speedMs * (Math.sin(prevPsiB * deg2rad) + Math.sin(pb * deg2rad)) * dtTrack;
+        yb += 0.5 * speedMs * (Math.cos(prevPsiB * deg2rad) + Math.cos(pb * deg2rad)) * dtTrack;
+        xc += 0.5 * speedMs * (Math.sin(prevPsiC * deg2rad) + Math.sin(pc * deg2rad)) * dtTrack;
+        yc += 0.5 * speedMs * (Math.cos(prevPsiC * deg2rad) + Math.cos(pc * deg2rad)) * dtTrack;
+      }
+      prevPsiR = pr;
+      prevPsiB = pb;
+      prevPsiC = pc;
+      if (i % 3 === 0 || i === totalSteps) {
+        refPts.push({ x: t, y: pr });
+        bPts.push({ x: t, y: pb });
+        cPts.push({ x: t, y: pc });
+        refXY.push({ x: xr, y: yr, t });
+        bXY.push({ x: xb, y: yb, t });
+        cXY.push({ x: xc, y: yc, t });
+      }
+    }
+
+    const sampleXYAt = (arr: Array<{ x: number; y: number; t: number }>, tQuery: number) => {
+      let best = arr[0] ?? { x: 0, y: 0, t: 0 };
+      let bestDiff = Math.abs(best.t - tQuery);
+      for (const pt of arr) {
+        const d = Math.abs(pt.t - tQuery);
+        if (d < bestDiff) {
+          best = pt;
+          bestDiff = d;
+        }
+      }
+      return best;
+    };
+
+    const cAccent = getToneColors('accent', theme);
+    const cStable = getToneColors('stable', theme);
+    const cUnstable = getToneColors('unstable', theme);
+    const [pxLine] = toPx(tProbe, 0);
+    const psiBVal = evalPsiB(tProbe);
+    const psiCVal = evalPsiC(tProbe);
+    const rPos = sampleXYAt(refXY, tProbe);
+    const bPos = sampleXYAt(bXY, tProbe);
+    const cPos = sampleXYAt(cXY, tProbe);
+
+    // Equal-scale 2D ship planar turning track projection inside same vbW x vbH
+    const allXY = [...refXY, ...bXY, ...cXY];
+    const minX = Math.min(-25, ...allXY.map((p) => p.x));
+    const maxX = Math.max(165, ...allXY.map((p) => p.x));
+    const minY = Math.min(-90, ...allXY.map((p) => p.y));
+    const maxY = Math.max(255, ...allXY.map((p) => p.y));
+    const spanX = maxX - minX + 30;
+    const spanY = maxY - minY + 30;
+    const midX = (minX + maxX) / 2;
+    const midY = (minY + maxY) / 2;
+    const scaleXY = Math.min(plotW / spanX, plotH / spanY);
+    const toPlanarPx = (wx: number, wy: number): [number, number] => [
+      margin.left + plotW / 2 + (wx - midX) * scaleXY,
+      margin.top + plotH / 2 - (wy - midY) * scaleXY,
+    ];
+
+    const anchorsLeft: DiagramMathAnchor[] = [
+      { id: 'y-lbl', x: margin.left - 6, y: margin.top - 14, latex: panel.yLabel, fontSize: 'xs' },
+      { id: 'x-lbl', x: margin.left + plotW, y: margin.top + plotH + 34, latex: panel.xLabel, align: 'right', fontSize: 'xs' },
+      { id: 'u34-r', x: toPx(26, 200)[0], y: toPx(26, 200)[1] - 12, latex: '\\psi_{\\mathrm{ref}}(t)=6t', tone: 'accent', fontSize: 'xs', pill: true },
+      { id: 'u34-b', x: toPx(45, 165)[0], y: toPx(45, 165)[1] + 22, latex: 'B:\\ \\Delta\\psi_{60}=130.2^\\circ', tone: 'stable', fontSize: 'xs', pill: true },
+      { id: 'u34-c', x: toPx(40, 290)[0], y: toPx(40, 290)[1] - 20, latex: 'C:\\ \\Delta\\psi_{\\infty}=3.75^\\circ\\ (\\gamma=4.04^\\circ)', tone: 'unstable', fontSize: 'xs', pill: true },
+    ];
+    const [bEndX, bEndY] = toPlanarPx(bXY[bXY.length - 1]?.x ?? 0, bXY[bXY.length - 1]?.y ?? 0);
+    const [rEndX, rEndY] = toPlanarPx(refXY[refXY.length - 1]?.x ?? 0, refXY[refXY.length - 1]?.y ?? 0);
+    const [cEndX, cEndY] = toPlanarPx(cXY[cXY.length - 1]?.x ?? 0, cXY[cXY.length - 1]?.y ?? 0);
+    const anchorsRight: DiagramMathAnchor[] = [
+      { id: 'xy-ylbl', x: margin.left - 6, y: margin.top - 14, latex: 'Y\\ (\\mathrm{m})', fontSize: 'xs' },
+      { id: 'xy-xlbl', x: margin.left + plotW, y: margin.top + plotH + 34, latex: 'X\\ (\\mathrm{m})', align: 'right', fontSize: 'xs' },
+      { id: 'xy-ref', x: rEndX - 8, y: rEndY - 14, latex: '\\text{理想圆 }(R\\approx 73.7\\,\\mathrm{m})', tone: 'accent', fontSize: 'xs', pill: true },
+      { id: 'xy-b', x: bEndX - 18, y: Math.max(margin.top + 18, bEndY - 14), latex: 'B\\text{ 外扩航迹}', tone: 'stable', fontSize: 'xs', pill: true },
+      { id: 'xy-c', x: cEndX + 26, y: Math.min(margin.top + plotH - 14, cEndY + 18), latex: 'C\\text{ 贴近理想圆}', tone: 'unstable', fontSize: 'xs', pill: true },
+    ];
+    return (
+      <div className="space-y-2.5">
+        {!isPrint && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {([
+              ['both', '同屏对照 B vs C'],
+              ['B', '聚焦版本 B (K=0.6064, 稳态滞后 123.7°)'],
+              ['C', '聚焦版本 C (K=20, 紧跟却仅 4.04° 裕度)'],
+            ] as const).map(([k, lbl]) => {
+              const active = mode === k;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setU34TrackMode(k)}
+                  className="rounded-full border px-2.5 py-0.5 text-xs font-semibold transition"
+                  style={{
+                    borderColor: active ? cAccent.border : pal.border,
+                    backgroundColor: active ? cAccent.soft : pal.surface,
+                    color: active ? cAccent.fg : pal.inkMuted,
+                  }}
+                >
+                  {lbl}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <div className="rounded-xl border p-2.5" style={{ backgroundColor: pal.surface, borderColor: pal.border }}>
+            <div className="mb-1 text-xs font-semibold" style={{ color: pal.ink }}>
+              6°/s 斜坡航向响应 ψ(t) (0–60 s)
+            </div>
+            <LiveDiagramCanvas
+              viewBox={[vbW, vbH]}
+              theme={theme}
+              anchors={anchorsLeft}
+              ariaLabel={`${panel.title} 航向响应`}
+              svgProps={
+                isPrint
+                  ? undefined
+                  : {
+                      onMouseMove: (e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const rx = ((e.clientX - rect.left) / rect.width) * vbW;
+                        const tv = panel.xRange[0] + ((rx - margin.left) / plotW) * (panel.xRange[1] - panel.xRange[0]);
+                        if (tv >= 0 && tv <= tMax) setProbe({ x: tv, y: 0 });
+                      },
+                    }
+              }
+            >
+              {[0, 15, 30, 45, 60].map((tt) => (
+                <g key={tt}>
+                  <line x1={toPx(tt, 0)[0]} y1={margin.top} x2={toPx(tt, 0)[0]} y2={margin.top + plotH} stroke={pal.gridLine} strokeWidth="1" />
+                  <text x={toPx(tt, 0)[0]} y={margin.top + plotH + 16} textAnchor="middle" fontSize="11" fill={pal.inkMuted}>{tt}</text>
+                </g>
+              ))}
+              {[0, 90, 180, 270, 360].map((yy) => (
+                <g key={yy}>
+                  <line x1={margin.left} y1={toPx(0, yy)[1]} x2={margin.left + plotW} y2={toPx(0, yy)[1]} stroke={pal.gridLine} strokeWidth="1" />
+                  <text x={margin.left - 8} y={toPx(0, yy)[1] + 4} textAnchor="end" fontSize="11" fill={pal.inkMuted}>{yy}</text>
+                </g>
+              ))}
+              <path d={pointsToPath(refPts, toPx)} fill="none" stroke={cAccent.fg} strokeWidth="2.0" strokeDasharray="5 4" />
+              <path d={pointsToPath(cPts, toPx)} fill="none" stroke={cUnstable.fg} strokeWidth={mode === 'B' ? 1.2 : 2.6} opacity={mode === 'B' ? 0.25 : 1} />
+              <path d={pointsToPath(bPts, toPx)} fill="none" stroke={cStable.fg} strokeWidth={mode === 'C' ? 1.2 : 2.8} opacity={mode === 'C' ? 0.25 : 1} />
+              {!isPrint && (
+                <line x1={pxLine} y1={margin.top} x2={pxLine} y2={margin.top + plotH} stroke={pal.borderStrong} strokeDasharray="3 3" strokeWidth="1.2" />
+              )}
+              <rect x={margin.left} y={margin.top} width={plotW} height={plotH} fill="none" stroke={pal.borderStrong} strokeWidth="1.4" />
+            </LiveDiagramCanvas>
+          </div>
+          <div className="rounded-xl border p-2.5" style={{ backgroundColor: pal.surface, borderColor: pal.border }}>
+            <div className="mb-1 text-xs font-semibold" style={{ color: pal.ink }}>
+              15 节船速积分 1 分钟平面回转航迹 (X, Y)
+            </div>
+            <LiveDiagramCanvas viewBox={[vbW, vbH]} theme={theme} anchors={anchorsRight} ariaLabel="15节航迹平面图">
+              <clipPath id="u34-xy-clip">
+                <rect x={margin.left} y={margin.top} width={plotW} height={plotH} />
+              </clipPath>
+              {[-50, 0, 50, 100, 150].map((gx) => {
+                const [px] = toPlanarPx(gx, 0);
+                if (px < margin.left || px > margin.left + plotW) return null;
+                return (
+                  <g key={gx}>
+                    <line x1={px} y1={margin.top} x2={px} y2={margin.top + plotH} stroke={gx === 0 ? pal.borderStrong : pal.gridLine} strokeWidth="1" />
+                    <text x={px} y={margin.top + plotH + 16} textAnchor="middle" fontSize="11" fill={pal.inkMuted}>{gx}</text>
+                  </g>
+                );
+              })}
+              {[-50, 0, 50, 100, 150, 200, 250].map((gy) => {
+                const [, py] = toPlanarPx(0, gy);
+                if (py < margin.top || py > margin.top + plotH) return null;
+                return (
+                  <g key={gy}>
+                    <line x1={margin.left} y1={py} x2={margin.left + plotW} y2={py} stroke={gy === 0 ? pal.borderStrong : pal.gridLine} strokeWidth="1" />
+                    <text x={margin.left - 8} y={py + 4} textAnchor="end" fontSize="11" fill={pal.inkMuted}>{gy}</text>
+                  </g>
+                );
+              })}
+              <g clipPath="url(#u34-xy-clip)">
+                <path d={pointsToPath(refXY, toPlanarPx)} fill="none" stroke={cAccent.fg} strokeWidth="2.0" strokeDasharray="5 4" />
+                <path d={pointsToPath(cXY, toPlanarPx)} fill="none" stroke={cUnstable.fg} strokeWidth={mode === 'B' ? 1.2 : 2.6} opacity={mode === 'B' ? 0.25 : 1} />
+                <path d={pointsToPath(bXY, toPlanarPx)} fill="none" stroke={cStable.fg} strokeWidth={mode === 'C' ? 1.2 : 2.8} opacity={mode === 'C' ? 0.25 : 1} />
+                <circle cx={toPlanarPx(0, 0)[0]} cy={toPlanarPx(0, 0)[1]} r="4" fill={pal.inkStrong} />
+                <circle cx={toPlanarPx(rPos.x, rPos.y)[0]} cy={toPlanarPx(rPos.x, rPos.y)[1]} r="4" fill={cAccent.fg} />
+                <circle cx={toPlanarPx(bPos.x, bPos.y)[0]} cy={toPlanarPx(bPos.x, bPos.y)[1]} r="4.5" fill={cStable.fg} opacity={mode === 'C' ? 0.35 : 1} />
+                <circle cx={toPlanarPx(cPos.x, cPos.y)[0]} cy={toPlanarPx(cPos.x, cPos.y)[1]} r="4.5" fill={cUnstable.fg} opacity={mode === 'B' ? 0.35 : 1} />
+              </g>
+              <rect x={margin.left} y={margin.top} width={plotW} height={plotH} fill="none" stroke={pal.borderStrong} strokeWidth="1.4" />
+            </LiveDiagramCanvas>
+          </div>
+        </div>
+        {!isPrint && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs" style={{ backgroundColor: pal.surfaceElevated, borderColor: pal.border, color: pal.ink }}>
+            <span>拖动左图光标同步查看航向滞后与 15 节平面位置</span>
+            <span className="font-mono font-semibold">
+              t = {tProbe.toFixed(1)} s | 指令 {(6 * tProbe).toFixed(1)}° | B 滞后 {(6 * tProbe - psiBVal).toFixed(1)}° | C 误差 {(6 * tProbe - psiCVal).toFixed(2)}°
             </span>
           </div>
         )}
