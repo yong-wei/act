@@ -52,63 +52,7 @@
           "must_be_visible": true,
           "title": "课程情境导入矢量图",
           "payload": {
-            "diagramSpec": {
-              "kind": "quad-waveforms",
-              "cards": [
-                {
-                  "id": "j1",
-                  "title": "激进速度偏好",
-                  "badge": "高权重 w_tr",
-                  "tag": "快但略冲",
-                  "tone": "amber",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 100 L 368 100",
-                  "respPath": "M 94 184 C 118 164, 146 72, 192 84 C 240 96, 290 102, 368 100"
-                },
-                {
-                  "id": "j2",
-                  "title": "均衡折中方案",
-                  "badge": "Pareto 拐点",
-                  "tag": "综合推荐",
-                  "tone": "stable",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 100 L 368 100",
-                  "respPath": "M 94 184 C 130 150, 170 92, 222 98 C 272 102, 316 100, 368 100"
-                },
-                {
-                  "id": "j3",
-                  "title": "极致平稳偏好",
-                  "badge": "高权重 w_Mp",
-                  "tag": "零超调柔和",
-                  "tone": "accent",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 100 L 368 100",
-                  "respPath": "M 94 184 C 162 152, 232 108, 368 100"
-                },
-                {
-                  "id": "pf",
-                  "title": "Pareto 前沿族",
-                  "badge": "非支配最优集",
-                  "tag": "没有唯一最好",
-                  "tone": "violet",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "J(θ) = Σ w_i · (m_i / m_i,ref)",
-                  "caption": "不同权重滑出一条相互不可支配的最优方案曲线"
-                }
-              ]
-            }
+            "diagramRef": "4-4-optimization-roadmap"
           }
         },
         {
@@ -118,18 +62,18 @@
           "must_be_visible": true,
           "title": "核心追问",
           "payload": {
-            "headline": "P_h(s)=0.01715/[s(s+0.1)(s+2.14375)]",
-            "subtext": "将手工试凑升级为固定结构参数优化：构建归一化多目标代价函数、理解梯度搜索与 Pareto 非支配前沿。",
+            "headline": "固定控制器骨架后，四个彼此拉扯的性能目标再也无法凭经验盲调兼得，必须翻译成可计算的无量纲优化问题。",
+            "subtext": "以客船航向三参数超前切片为例：从手工试凑死结出发，建立归一化自由目标、偏好分化与 Pareto 非支配前沿。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "P_h(s)=0.01715/[s(s+0.1)(s+2.14375)]"
+                "title": "试凑困局",
+                "text": "把调节时间压短会推高舵峰至 25.0，压回舵峰后速度又退回 39.1 s。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "先交代对象与拉扯，再固定本课只产出无约束候选族。"
+                "title": "本讲核心",
+                "text": "把期望与基线写成无量纲标尺，用权重偏好扫描与非支配前沿看清每一毫秒速度的价格。"
               }
             ]
           }
@@ -140,7 +84,7 @@
         {
           "id": "b1",
           "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《4-4：多目标权衡与控制器优化设计》的直观物理印象。"
+          "cue": "浏览左侧多目标优化全景路线，梳理“试凑困局 → 无量纲目标 → Pareto 前沿 → 跨任务重写”主线。"
         },
         {
           "id": "b2",
@@ -157,7 +101,7 @@
         "duration_sec": 240,
         "talking_points": [
           "以 客船航向保持对象与多目标拉扯：为什么经典试凑会停住 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "可按需点击起始视口“导入视频”播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
@@ -222,7 +166,7 @@
       },
       "media_bridge": {
         "intro_video_filename": "4-4-intro-video.mp4",
-        "caption": "将手工试凑升级为固定结构参数优化：构建归一化多目标代价函数、理解梯度搜索与 P…"
+        "caption": "将手工试凑升级为固定结构参数优化：构建归一化多目标代价函数、理解搜索过程与 Pareto 非支配前沿。"
       },
       "subtitle": "展示快、稳、省舵三目标互相牵制时手工试凑的瓶颈"
     },
@@ -249,69 +193,7 @@
           "must_be_visible": true,
           "title": "本讲演进路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "痛点",
-                  "name": "多目标拉扯",
-                  "sub": "试凑停滞",
-                  "group": 0,
-                  "tone": "amber"
-                },
-                {
-                  "title": "编码",
-                  "name": "参数向量 θ",
-                  "sub": "起点与搜索域",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "代价",
-                  "name": "归一化 J(θ)",
-                  "sub": "权重翻译偏好",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "title": "搜索",
-                  "name": "梯度下降直觉",
-                  "sub": "沿谷底寻优",
-                  "group": 1,
-                  "tone": "accent"
-                },
-                {
-                  "title": "前沿",
-                  "name": "Pareto Front",
-                  "sub": "一族最优候选",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "先归一化量纲",
-                  "desc": "秒、百分比与度数不能直接相加",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "label": "算法只是搜索引擎",
-                  "desc": "代价函数写偏就会搜出怪解",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "label": "Pareto 留决策权",
-                  "desc": "工程师按场景在前沿上最终拍板",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "bottomTitle": "优化设计本质：把“快、准、稳、省舵”翻译为归一化代价面，用数值优化绘出 Pareto 候选族",
-              "beforeLabel": "盲目试凑 4 组就卡壳",
-              "afterLabel": "数值搜索绘出 Pareto 前沿"
-            }
+            "diagramRef": "4-4-optimization-roadmap"
           }
         },
         {
@@ -325,23 +207,23 @@
             "items": [
               {
                 "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "说明经典试凑为何停在多目标拉扯前。"
+                "title": "识别多目标拉扯",
+                "text": "看清 t_s、ITAE、ITSE 与 E_u 为何互相制约且量纲各异。"
               },
               {
                 "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "写清参数化入口与参数范围的职责。"
+                "title": "区分盒子与基准",
+                "text": "盒约束留住可解释结构，归一化基准锚定任务期望 40 s 与起点读数。"
               },
               {
                 "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "把四类自由目标写成同一套比较语言。"
+                "title": "解析 Pareto 前沿",
+                "text": "理解非支配候选族之间的代价交换，为 4-5 硬约束门控做好准入筛查。"
               },
               {
                 "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "理解数值优化怎样把偏好变成迭代搜索。"
+                "title": "跨场景重写目标",
+                "text": "航向切向横摇减摇鳍抗扰时，改用 RMS(φ)、谐振峰与 RMS(u) 三元组。"
               }
             ]
           }
@@ -352,22 +234,22 @@
         {
           "id": "b1",
           "label": "目标 1",
-          "cue": "关键要点 1：说明经典试凑为何停在多目标拉扯前。"
+          "cue": "看清 t_s、ITAE、ITSE 与 E_u 为何互相制约且量纲各异。"
         },
         {
           "id": "b2",
           "label": "目标 2",
-          "cue": "关键要点 2：写清参数化入口与参数范围的职责。"
+          "cue": "盒约束留住可解释结构，归一化基准锚定任务期望 40 s 与起点读数。"
         },
         {
           "id": "b3",
           "label": "目标 3",
-          "cue": "关键要点 3：把四类自由目标写成同一套比较语言。"
+          "cue": "理解非支配候选族之间的代价交换，为 4-5 硬约束门控做好准入筛查。"
         },
         {
           "id": "b4",
           "label": "目标 4",
-          "cue": "关键要点 4：理解数值优化怎样把偏好变成迭代搜索。"
+          "cue": "航向切向横摇减摇鳍抗扰时，改用 RMS(φ)、谐振峰与 RMS(u) 三元组。"
         }
       ],
       "speaker_notes": {
@@ -460,69 +342,7 @@
           "must_be_visible": true,
           "title": "本讲演进路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "痛点",
-                  "name": "多目标拉扯",
-                  "sub": "试凑停滞",
-                  "group": 0,
-                  "tone": "amber"
-                },
-                {
-                  "title": "编码",
-                  "name": "参数向量 θ",
-                  "sub": "起点与搜索域",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "代价",
-                  "name": "归一化 J(θ)",
-                  "sub": "权重翻译偏好",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "title": "搜索",
-                  "name": "梯度下降直觉",
-                  "sub": "沿谷底寻优",
-                  "group": 1,
-                  "tone": "accent"
-                },
-                {
-                  "title": "前沿",
-                  "name": "Pareto Front",
-                  "sub": "一族最优候选",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "先归一化量纲",
-                  "desc": "秒、百分比与度数不能直接相加",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "label": "算法只是搜索引擎",
-                  "desc": "代价函数写偏就会搜出怪解",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "label": "Pareto 留决策权",
-                  "desc": "工程师按场景在前沿上最终拍板",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "bottomTitle": "优化设计本质：把“快、准、稳、省舵”翻译为归一化代价面，用数值优化绘出 Pareto 候选族",
-              "beforeLabel": "盲目试凑 4 组就卡壳",
-              "afterLabel": "数值搜索绘出 Pareto 前沿"
-            }
+            "diagramRef": "4-4-ship-heading-diagnosis-compare"
           }
         },
         {
@@ -532,17 +352,22 @@
           "must_be_visible": true,
           "title": "核心学习目标",
           "payload": {
-            "summary": "将手工试凑升级为固定结构参数优化：构建归一化多目标代价函数、理解梯度搜索与 Pareto 非支配前沿。",
+            "summary": "以理论稳态 y(∞)=1 与 400 s 扩展窗核定四组人工试凑表现：提速必然推高控制动作或牺牲低频拖尾。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "四组经典试凑结果：多目标拉扯先被证据看见"
+                "title": "比例与仅补低频",
+                "text": "P 基线滞后至 83.1 s；仅补低频把超调拉升到 40.5% 并拖延至 149.4 s。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "先用四组证据固定多目标拉扯，再把前测放到页面最后。"
+                "title": "方向过激警报",
+                "text": "5(10s+1)/(2s+1) 虽压缩调节时间至 19.6 s，却把控制峰值顶到 25.00（越过参考线 15）。"
+              },
+              {
+                "id": "pt-3",
+                "title": "最小修正折中",
+                "text": "回退增益收至峰值 6.00 后，调节时间立刻退回 39.1 s、超调仍留 24.9%。"
               }
             ]
           }
@@ -652,42 +477,7 @@
           "must_be_visible": true,
           "title": "参数化入口：起点、参数向量与参数范围从哪里来",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：参数化入口：起点、参数向量与参数范围从哪里来",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "C_{h,0}(s)=2.…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "θ=[K,T,α]^T,…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-4-optimization-roadmap"
           }
         },
         {
@@ -697,17 +487,17 @@
           "must_be_visible": true,
           "title": "参数化入口：起点、参数向量与参数范围从哪里来",
           "payload": {
-            "summary": "C_{h,0}(s)=2.796(10s+1)/(4.06s+1)",
+            "summary": "避开完整 4-3 多通道耦合，截取主反馈三参数超前切片作为入门向量，并划定结构可解释盒域。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "C_{h,0}(s)=2.796(10s+1)/(4.06s+1)"
+                "title": "三参数切片向量",
+                "text": "$C_h(s)=K\\frac{Ts+1}{\\alpha Ts+1}$，$\\theta_0=[2.796,\\,10,\\,0.406]^T$（$t_s=36.0\\,\\mathrm{s}$、峰控 $6.887$）。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "θ=[K,T,α]^T, C_h(s)=K(Ts+1)/(αTs+1), 0<α<1"
+                "title": "盒约束工程分工",
+                "text": "$[1,6]\\times[4,15]\\times[0.15,0.85]$ 只守住有效超前频带，不充当峰值与裕度门槛。"
               }
             ]
           }
@@ -822,42 +612,7 @@
           "must_be_visible": true,
           "title": "自由目标与归一化：怎样把偏好写成同一套比较语言",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：自由目标与归一化：怎样把偏好写成同一套比较语言",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "J_{free}(θ)=w…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "固定自由目标与归一化来源…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-4-optimization-roadmap"
           }
         },
         {
@@ -867,17 +622,17 @@
           "must_be_visible": true,
           "title": "自由目标与归一化：怎样把偏好写成同一套比较语言",
           "payload": {
-            "summary": "J_{free}(θ)=w_1·t_s(θ)/40+w_2·ITAE(θ)/ITAE_0+w_3·ITSE(θ…",
+            "summary": "把时间、积分误差与控制能量除各自基线对齐到同一无量纲尺度，再合成凸组合代价。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "J_{free}(θ)=w_1·t_s(θ)/40+w_2·ITAE(θ)/ITAE_0+w_3·ITSE(θ)/ITSE…"
+                "title": "四维无量纲比值",
+                "text": "$\\Phi_1=t_s/40$（任务期望），$\\Phi_2=\\mathrm{ITAE}/63.692$，$\\Phi_3=\\mathrm{ITSE}/16.528$，$\\Phi_4=E_u/125.715$。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "固定自由目标与归一化来源，不在本页引入罚项。"
+                "title": "凸组合偏好权重",
+                "text": "$J_{\\mathrm{free}}(\\theta)=\\sum w_i\\Phi_i$，$\\sum w_i=1$ 且不含峰值硬罚项。"
               }
             ]
           }
@@ -888,7 +643,7 @@
         {
           "id": "b1",
           "label": "核心机理",
-          "cue": "核心机理：J_{free}(θ)=w_1·t_s(θ)/40+w_2·ITAE(θ)/ITAE_0+w_3·ITSE(θ)/ITSE…"
+          "cue": "核心机理：J_free(θ)=w1·ts/40 + w2·ITAE/ITAE0 + w3·ITSE/ITSE0 + w4·Eu/Eu0。"
         },
         {
           "id": "b2",
@@ -987,42 +742,7 @@
           "must_be_visible": true,
           "title": "数值优化到底在这门课里做什么",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：数值优化到底在这门课里做什么",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "min_θ J_free(…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "解释本课数值优化的真实职责…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-4-gradient-descent-path"
           }
         },
         {
@@ -1032,17 +752,17 @@
           "must_be_visible": true,
           "title": "数值优化到底在这门课里做什么",
           "payload": {
-            "summary": "min_θ J_free(θ), θ∈[1,6]×[4,15]×[0.15,0.85]",
+            "summary": "优化器在固定结构切片内沿“评估 → 归算 → 迭代改参”闭环搜索，并在目标空间留下交换前沿。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "min_θ J_free(θ), θ∈[1,6]×[4,15]×[0.15,0.85]"
+                "title": "候选评估流水线",
+                "text": "每组候选 θ 均通过统一闭环仿真提取时域积分指标与控制轨迹。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "解释本课数值优化的真实职责，而不是罗列算法名词。"
+                "title": "无约束寻优特征",
+                "text": "当动作峰值未被写入罚项时，求解器会用高瞬时增益去换取极短调节时间。"
               }
             ]
           }
@@ -1151,42 +871,7 @@
           "must_be_visible": true,
           "title": "梯度下降最小例子：搜索为什么会沿代价面下滑",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：梯度下降最小例子：搜索为什么会沿代价面下滑",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "梯度下降最小例子：搜索为什…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "给出梯度下降的最小直观印象…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-4-gradient-descent-path"
           }
         },
         {
@@ -1196,17 +881,17 @@
           "must_be_visible": true,
           "title": "梯度下降最小例子：搜索为什么会沿代价面下滑",
           "payload": {
-            "summary": "给出梯度下降的最小直观印象，不把它误写成主案例求解过程。",
+            "summary": "分清连续光滑二次函数的负梯度下降直觉与主案例无导数直接搜索的工程落差。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "梯度下降最小例子：搜索为什么会沿代价面下滑"
+                "title": "概念玩具示例",
+                "text": "$f(x)=(x-3)^2+1$ 沿负梯度方向逐步收敛于谷底 $x^*=3$。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "给出梯度下降的最小直观印象，不把它误写成主案例求解过程。"
+                "title": "主案例直接搜索",
+                "text": "由于调节时间 $t_s$ 存在 $\\pm 2\\%$ 跳变，主案例选用有限步无导数直接搜索（$\\theta_0\\to A\\to B\\to C$）。"
               }
             ]
           }
@@ -1334,17 +1019,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "依次体验“速度优先（高 $K_p$）”“平稳优先（高 $K_d$）”“均衡拐点”三类参数，亲身体会多目标拉扯！",
+            "mission": "切换 1/[s(1.2s+1)] 上的保守、均衡与高速三组 PID 参数，观察调节时间压缩时控制能量 Eu (5.41→14.60→27.98) 与峰值的同步攀升。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "C_h(s)=K(Ts+1)/(αTs+1)"
+                "title": "速度换能耗",
+                "text": "高增益高速组虽将调节时间缩至 3.12 s，控制能量却比保守组飙升逾 5 倍。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "固定三组权重、三类控制器与时域总表，不再退回单一旧候选。"
+                "title": "A/B/C 分化",
+                "text": "主案例三组权重候选皆压进 13.2 s 且相角裕度升至 ~68°，却集体越过 7.0 峰值上限。"
               }
             ]
           }
@@ -1355,7 +1040,7 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "plot_state": {
             "kp": 2.8,
             "ki": 0.3,
             "kd": 0.9
@@ -1391,24 +1076,25 @@
         "activity_cards": [
           {
             "id": "weight-preference",
-            "prompt": "若更担心动作代价继续抬高，更应优先保留哪一组偏好？",
+            "prompt": "若更担心后续舵机动作与能量代价继续抬高，在表 4-4-2 三组无约束候选中应优先参考哪一组偏好？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "A"
+                "label": "速度优先候选 A（ts=13.2s, Eu=143.2, 峰=11.41）"
               },
               {
                 "value": "B",
-                "label": "B"
+                "label": "平衡偏好候选 B（ts=12.4s, Eu=154.6, 峰=11.66）"
               },
               {
                 "value": "C",
-                "label": "C"
+                "label": "节能偏好候选 C（ts=13.2s, Eu=138.4, 峰=10.98）"
               }
             ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            "reference_answer": "C",
+            "submit_scope": "per_step",
+            "explanation": "候选 C 加大了控制能量权重 w4=0.30，得到最低 Eu=138.352 与最低峰值 10.983；但仍大于 7.0 上限，需在 4-5 加硬约束重算。"
           }
         ]
       },
@@ -1483,42 +1169,7 @@
           "must_be_visible": true,
           "title": "时域与频域对比：三组候选到底换来了什么",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：时域与频域对比：三组候选到底换来了什么",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "时域与频域对比：三组候选到…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "把三组候选放回时域与频域证…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-4-ship-heading-unconstrained-weight-compare"
           }
         },
         {
@@ -1528,17 +1179,17 @@
           "must_be_visible": true,
           "title": "时域与频域对比：三组候选到底换来了什么",
           "payload": {
-            "summary": "把三组候选放回时域与频域证据重新阅读。",
+            "summary": "打破“高相角裕度就代表工程可行”的错觉：A/B/C 相角裕度高达 68°，舵峰却飙上 10.98~11.66。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "时域与频域对比：三组候选到底换来了什么"
+                "title": "低 α 放大尖峰",
+                "text": "极零比 α 下探至 0.19 左右，虽补足中频相角并提速至 13 s，却成倍推高了高频增量 K/α。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "把三组候选放回时域与频域证据重新阅读。"
+                "title": "峰控与积分能量之别",
+                "text": "即使 E_u 仅在 138~155 区间，初始瞬时舵角峰值仍会率先击穿 ±7.0 执行器物理限制。"
               }
             ]
           }
@@ -1664,17 +1315,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "拖动极点沿可行域边界滑动，观察压低超调与缩短调节时间之间不可回避的 Pareto 权衡！",
+            "mission": "在二阶可行域实验台对比极点位置边界与性能可行域：记住客船 (ITAE, Eu) 前沿体现的是不可兼得的双目标交换，而非随意同时变好。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "(ITAE(θ), E_u(θ))"
+                "title": "极点几何 vs 权衡前沿",
+                "text": "双参数自由二阶系统可同向推高 ζ 与 ωn；现实受限航向优化却必须在 ITAE 与 Eu 间折中。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "固定 Pareto front 的可视化意义，而不是退回最小例题。"
+                "title": "加权扫描范围",
+                "text": "线性加权扫描 λ∈[0,1] 捕获非支配前沿凸包支撑点 P1、P2、P3。"
               }
             ]
           }
@@ -1685,7 +1336,7 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "plot_state": {
             "zeta": 0.65,
             "wn": 3.5
           },
@@ -1793,9 +1444,9 @@
       "id": "step-11",
       "title": "三个典型前沿点：Pareto 同样优",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
             "id": "stage",
@@ -1806,41 +1457,70 @@
       },
       "modules": [
         {
-          "id": "step-11-scenario",
+          "id": "step-11-svg",
           "region": "stage",
-          "kind": "content.rich",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "作答引导",
+          "title": "三个典型前沿点：Pareto 同样优",
           "payload": {
-            "text": "C_h(s)=K(Ts+1)/(αTs+1)"
+            "diagramRef": "4-4-pareto-response-compare"
           }
         },
         {
-          "id": "step-11-poll",
+          "id": "step-11-cards",
           "region": "stage",
-          "kind": "activity.panel",
+          "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "三个典型前沿点：它们为什么在 Pareto 意义下同样好",
-          "payload": {}
+          "title": "三个典型前沿点：Pareto 同样优",
+          "payload": {
+            "summary": "对照非支配前沿三典型代表点 P1/P2/P3：按正文 0.1 s 网格核定（与 220 点图取样 11.7/18.3/28.5 s 偏差 <= 0.3 s），工程峰值门限 |u|max<=7.0 下呈现鲜明分流。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "快速端 P1 (λ=0.90)",
+                "text": "ITAE=19.12、ts=11.6 s 领先，但控制峰飙至 15.36（双双越过 7.0 与 15 线）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "平衡代表点 P2 (λ=0.50)",
+                "text": "ITAE=44.58、ts=18.0 s、峰控仅 5.98 < 7.0，成为兼具速度与安全边界的甜点。"
+              },
+              {
+                "id": "pt-3",
+                "title": "节能端 P3 (λ=0.10)",
+                "text": "控制能量 Eu=19.19 降为 P1 零头、峰控仅 2.28，代价是调节时间延至 28.2 s。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "step-11-front-ref",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": false,
+          "title": "双目标近似非支配前沿决策图",
+          "payload": {
+            "diagramRef": "4-4-pareto-front"
+          }
         }
       ],
       "content_blocks": {},
       "beats": [
         {
           "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+          "label": "对照三代表点曲线",
+          "cue": "结合左侧时域阶跃与舵角轨迹，直观读取 P1、P2、P3 的速度-能耗交换价格。"
         },
         {
           "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+          "label": "理解准入与非支配",
+          "cue": "明确“Pareto 最优”不等于“满足执行器上限”，P1 因 15.36 峰值仍须淘汰。"
         }
       ],
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "按 R 键发题收集《三个典型前沿点：它们为什么在 Pareto 意义下同样好》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+          "通过 P1/P2/P3 同台曲线讲清 Pareto 互不支配与后续工程峰值筛选的关系。"
         ]
       },
       "handout_drawer": {
@@ -1855,49 +1535,26 @@
         ]
       },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《三个典型前沿点：它们为什么在 Pareto 意义下同样好》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "pareto-point-why",
-            "prompt": "为什么 P1、P2、P3 能在 Pareto 意义下“同样好”？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "因为它们彼此之间都存在收益与代价交换"
-              },
-              {
-                "value": "B",
-                "label": "因为三个点的数值完全一样"
-              },
-              {
-                "value": "C",
-                "label": "因为只要在前沿上就自动可交付"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
+        "interaction_kind": "none",
+        "mode": "visual_explain",
+        "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
         "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "no_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
+          "view_count"
         ],
         "aggregation": "step_level"
       },
@@ -1915,16 +1572,16 @@
         "demo_path": "/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling/student/demo?step=step-11"
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-11-scenario",
-        "step-11-poll"
+        "step-11-svg",
+        "step-11-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
-        "release_required": true,
+        "release_required": false,
         "browse_required": false
       },
       "subtitle": "解析前沿上快速型、均衡型与稳健型三点的工程取舍"
@@ -1952,42 +1609,7 @@
           "must_be_visible": true,
           "title": "横摇边界案例：目标语言一变，数值响应也必须跟着变",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：横摇边界案例：目标语言一变，数值响应也必须跟着变",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "P_r(s)=1/(2.0…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "J_r(k)=0.60·R…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "4-4-roll-optimization-compare"
           }
         },
         {
@@ -1997,19 +1619,29 @@
           "must_be_visible": true,
           "title": "横摇边界案例：目标语言一变，数值响应也必须跟着变",
           "payload": {
-            "summary": "P_r(s)=1/(2.052s^2+0.3929s+1), C_r(s)=k(2.052s^2+0.3929…",
+            "summary": "持续正弦波浪激励下须抛弃阶跃 ts/ITAE，改用输出 RMS(φ)、谐振峰与控制 RMS(u) 构成新三元组。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "P_r(s)=1/(2.052s^2+0.3929s+1), C_r(s)=k(2.052s^2+0.3929s+1)/s…"
+                "title": "理想对消缩比",
+                "text": "当 $sC_r=kP_r^{-1}$ 时，幅频与横摇均按 $1/(1+k)$ 衰减，k=1.0→3.5 使谐振压低 7.04 dB。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "J_r(k)=0.60·RMS(φ)/RMS(φ)_0+0.25·max_ω|T_d(jω)|/max_ω|T_d(jω)…"
+                "title": "箱上界越线警报",
+                "text": "因自由目标 $J_r(k)=\\frac{1.70+0.30k}{1+k}$ 单调递减推向 $k^*=3.5$，控制峰 $k/(1+k)=0.778$ 越出 $\\pm 0.75$ 参考线。"
               }
             ]
+          }
+        },
+        {
+          "id": "step-12-struct-ref",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": false,
+          "title": "船舶横摇减摇鳍闭环反馈方框图",
+          "payload": {
+            "diagramRef": "4-4-roll-fin-compensation-structure"
           }
         }
       ],
@@ -2018,12 +1650,12 @@
         {
           "id": "b1",
           "label": "核心机理",
-          "cue": "核心机理：P_r(s)=1/(2.052s^2+0.3929s+1), C_r(s)=k(2.052s^2+0.3929s+1)/s…"
+          "cue": "核心机理：Pr(s)=1/(2.052s^2+0.3929s+1)，Cr(s)=k(2.052s^2+0.3929s+1)/s。"
         },
         {
           "id": "b2",
           "label": "工程判据",
-          "cue": "工程判据：J_r(k)=0.60·RMS(φ)/RMS(φ)_0+0.25·max_ω|T_d(jω)|/max_ω|T_d(jω)…"
+          "cue": "工程判据：Jr(k)=0.60·RMS(φ)/RMS0 + 0.25·max|Td|/max|Td|0 + 0.15·RMS(u)/RMS0。"
         }
       ],
       "speaker_notes": {
@@ -2303,37 +1935,7 @@
           "must_be_visible": true,
           "title": "全课原生矢量知识总览",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "多目标",
-              "hubBottom": "优化设计",
-              "quadrants": [
-                {
-                  "title": "① 固定结构参数化",
-                  "formula": "θ = [Kp, Ki, Kd]ᵀ ∈ Ω",
-                  "desc": "保持可解释经典控制器结构，只对有限参数向量寻优",
-                  "tone": "accent"
-                },
-                {
-                  "title": "② 归一化代价函数",
-                  "formula": "J(θ) = w₁(tr/tr0) + w₂(Mp/Mp0) + …",
-                  "desc": "消除量纲悬殊，让权重真正反映工程偏好",
-                  "tone": "violet"
-                },
-                {
-                  "title": "③ 数值优化机制",
-                  "formula": "θ_{k+1} = θ_k − η ∇J(θ_k)",
-                  "desc": "从经典初值出发沿代价面下降，避免局部陷阱",
-                  "tone": "amber"
-                },
-                {
-                  "title": "④ Pareto 非支配前沿",
-                  "formula": "改善指标 A 必牺牲指标 B",
-                  "desc": "多目标问题不存在单一绝对冠军，只有一族同等最优前沿点",
-                  "tone": "stable"
-                }
-              ]
-            }
+            "diagramRef": "4-4-interactive-overview"
           }
         },
         {
@@ -2343,17 +1945,27 @@
           "must_be_visible": true,
           "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 4-5《约束下的优化设计实践》：把硬约束正式写进优化问题，剔除“账面很美但违约失格”的假优解！",
+            "nextLessonHint": "下一讲 4-5《约束下的优化设计实践》：正式把超调 ≤20%、控制峰值 ≤7.0 与相角裕度 ≥45° 写成不等式硬约束与二次外罚函数！",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "总结与移交：把候选族交给 4-5 做工程复核"
+                "title": "无量纲尺度对齐",
+                "text": "基于期望与基线构造归一化比值 Φi，使时间、误差积分与控制能量可同台加权。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "完成总结与移交，不在本页提前展开罚函数细节。"
+                "title": "前沿揭示交换代价",
+                "text": "近似 Pareto 前沿给出 P1/P2/P3 候选族，表明没有单一点可压倒其余非支配点。"
+              },
+              {
+                "id": "pt-3",
+                "title": "跨任务改写指标",
+                "text": "从阶跃航向切至正弦海浪横摇抗扰时，目标语言必须切换为稳态 RMS 与谐振峰值。"
+              },
+              {
+                "id": "pt-4",
+                "title": "偏好优不等于可用",
+                "text": "航向 A/B/C 与横摇 k*=3.5 均露出峰值越界问题，须交由 4-5 显式硬约束裁决。"
               }
             ]
           }

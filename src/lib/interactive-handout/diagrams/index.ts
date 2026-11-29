@@ -5,6 +5,7 @@ import { VOL3_DIAGRAMS } from './vol3';
 import { VOL3B_DIAGRAMS } from './vol3b';
 import { VOL3C_DIAGRAMS } from './vol3c';
 import { VOL4A_DIAGRAMS } from './vol4a';
+import { VOL4B_DIAGRAMS } from './vol4b';
 
 const LIVE_DIAGRAM_REGISTRY: Record<string, LiveDiagramSpec> = {
   ...VOL1_AND_2_1_DIAGRAMS,
@@ -13,6 +14,7 @@ const LIVE_DIAGRAM_REGISTRY: Record<string, LiveDiagramSpec> = {
   ...VOL3B_DIAGRAMS,
   ...VOL3C_DIAGRAMS,
   ...VOL4A_DIAGRAMS,
+  ...VOL4B_DIAGRAMS,
 };
 
 export function getLiveDiagramSpec(ref: string): LiveDiagramSpec | null {
