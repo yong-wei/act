@@ -78,18 +78,28 @@ export function validateCruiseCourseEvidence(
     )
   )
     return '请使用在运行开始前已冻结的本人自由衰减与鳍控制效能模型。';
-  if (
-    [2, 3].includes(step.sequence) &&
-    !rollModels.some(
+  if ([2, 3].includes(step.sequence)) {
+    const stepModels = rollModels.filter(
       (model) =>
         model.payload.trainingRuns.some((window) => own.some((run) => run.id === window.runRef)) &&
         (step.sequence !== 3 ||
           (model.payload.structure.kind === 'roll_oscillator' && model.payload.structure.control_gain > 0)),
-    )
-  ) {
-    return step.sequence === 2
-      ? '请从本人第2步记录辨识并冻结固有频率与阻尼。'
-      : '请引用本人自由衰减和本步脉冲记录，辨识并冻结鳍控制效能。';
+    );
+    if (stepModels.length === 0) {
+      return step.sequence === 2
+        ? '请从本人第2步记录辨识并冻结固有频率与阻尼。'
+        : '请引用本人自由衰减和本步脉冲记录，辨识并冻结鳍控制效能。';
+    }
+    const hasValidPeriod = stepModels.some((model) => {
+      if (model.payload.structure.kind !== 'roll_oscillator' || model.payload.structure.natural_freq_rad_s <= 0) {
+        return false;
+      }
+      const periodS = (2 * Math.PI) / model.payload.structure.natural_freq_rad_s;
+      return Number.isFinite(periodS) && periodS >= 3.72 && periodS <= 23;
+    });
+    if (!hasValidPeriod) {
+      return '已冻结模型的横摇固有周期 T 超出合理范围（3.72–23.0 s），请在「评估」页签将分析窗口调至主自由衰减振荡段（建议 0–150 s）重新辨识并冻结。';
+    }
   }
   if (
     step.sequence === 4 &&
@@ -259,8 +269,10 @@ export interface CruiseRunObservation {
 }
 
 const OBS_STORAGE_KEY = 'act-cruise-run-obs-v1';
+const OBS_PERSIST_INTERVAL_MS = 2000;
 const runObsCache = new Map<string, CruiseRunObservation>();
 let storageHydrated = false;
+let lastObsPersistMs = 0;
 
 function hydrateObsCache(): void {
   if (storageHydrated || typeof window === 'undefined') return;
@@ -277,11 +289,20 @@ function hydrateObsCache(): void {
   }
 }
 
-export function recordCruiseRunObservation(runId: string, obs: CruiseRunObservation): void {
+export function recordCruiseRunObservation(
+  runId: string,
+  obs: CruiseRunObservation,
+  persistNow = false,
+): void {
   if (!runId) return;
   hydrateObsCache();
   runObsCache.set(runId, obs);
   if (typeof window === 'undefined') return;
+  const nowMs = Date.now();
+  if (!persistNow && lastObsPersistMs > 0 && nowMs - lastObsPersistMs < OBS_PERSIST_INTERVAL_MS) {
+    return;
+  }
+  lastObsPersistMs = nowMs;
   try {
     const entries = [...runObsCache.entries()].slice(-40);
     window.sessionStorage.setItem(OBS_STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));

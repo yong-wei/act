@@ -22,9 +22,9 @@ export function createComparisonSurfaceHistory(
   renderer: WebGPURenderer, background: ComparisonOceanPipeline,
   water: ReturnType<typeof createComparisonWaterMaterial>, domain: number,
   poseAt: (time: number) => SurfaceHistoryPose, updateBase: (time: number) => void,
-  options: { followFoam?: boolean; lengthMeters?: number; beamMeters?: number; foamEmitters?: (pose: SurfaceHistoryPose) => readonly MarineFoamEmitter[] } = {},
+  options: { followFoam?: boolean; lengthMeters?: number; beamMeters?: number; waveResolution?: number; foamEmitters?: (pose: SurfaceHistoryPose) => readonly MarineFoamEmitter[] } = {},
 ) {
-  const n = SHIP_WAVE_RESOLUTION, localDomain = SHIP_WAVE_DOMAIN_METERS, cell = localDomain / n;
+  const n = options.waveResolution ?? SHIP_WAVE_RESOLUTION, localDomain = SHIP_WAVE_DOMAIN_METERS, cell = localDomain / n;
   const shape = shipPressureShape(options.lengthMeters ?? 180, options.beamMeters ?? 20);
   const transform = createOceanGpuTransform(renderer, n);
   const { foamOrigin, wakeOrigin, washOrigin } = water;
@@ -114,14 +114,36 @@ export function createComparisonSurfaceHistory(
       const strength = plume.mul(emitter.pose.w).mul(surface).mul(vesselSource);
       source.addAssign(strength.mul(0.85)); drift.subAssign(direction.mul(strength).mul(3.5));
     }
+    const bowForward = vec2(boat.z.sin(), boat.z.cos());
+    const bowAcross = vec2(bowForward.y, bowForward.x.negate());
+    const bowCenter = boat.xy.add(bowForward.mul(shape.bowOffset));
+    const bowRel = p.sub(bowCenter);
+    const bowAlong = dot(bowRel, bowForward);
+    const bowLat = dot(bowRel, bowAcross);
+    const bowSpeedGain = smoothstep(0.4, 3.8, boat.w.abs());
+    const bowArmOffset = float(shape.beamSigma * 0.55).add(bowAlong.negate().max(0).mul(0.36));
+    const bowPeak = exp(
+      bowAlong.div(Math.max(4, shape.lengthSigma * 1.45)).pow(2)
+        .add(bowLat.abs().sub(bowArmOffset).div(Math.max(2.2, shape.beamSigma * 0.85)).pow(2))
+        .mul(-0.5),
+    ).mul(bowSpeedGain).mul(vesselSource).mul(0.95);
+    source.addAssign(bowPeak);
+    drift.addAssign(
+      bowForward.negate().mul(bowPeak).mul(2.0)
+        .add(bowAcross.mul(bowLat.sign()).mul(bowPeak).mul(1.6)),
+    );
     const previousUV = uv().add(wakeOrigin.sub(washOrigin).div(localDomain)).sub(drift.mul(FOAM_DT / localDomain));
     const mixed = advect(washInput, previousUV, n, cell, 1.5);
     const wx = water.wakeHeight(p.add(vec2(2, 0))).sub(water.wakeHeight(p.sub(vec2(2, 0)))).div(4);
     const wz = water.wakeHeight(p.add(vec2(0, 2))).sub(water.wakeHeight(p.sub(vec2(0, 2)))).div(4);
     const dx = water.displace(p.add(vec2(2, 0))).sub(water.displace(p.sub(vec2(2, 0)))).div(4);
     const dz = water.displace(p.add(vec2(0, 2))).sub(water.displace(p.sub(vec2(0, 2)))).div(4);
-    const breaking = smoothstep(0.035, 0.16, vec2(wx, wz).length())
-      .mul(smoothstep(0.14, 0.30, vec2(dx.y, dz.y).length())).mul(vesselSource).mul(0.65);
+    const wakeSlope = vec2(wx, wz).length();
+    const totalSlope = vec2(dx.y, dz.y).length();
+    const breaking = max(
+      smoothstep(0.03, 0.14, wakeSlope),
+      smoothstep(0.025, 0.12, wakeSlope).mul(smoothstep(0.10, 0.28, totalSlope)),
+    ).mul(vesselSource).mul(0.75);
     const density = float(1).sub(float(1).sub(mixed.r.mul(Math.exp(-Math.LN2 * FOAM_DT / 8))).mul(exp(source.mul(-FOAM_DT))));
     const fresh = float(1).sub(float(1).sub(mixed.g.mul(Math.exp(-Math.LN2 * FOAM_DT / 1.2))).mul(exp(source.mul(-FOAM_DT * 2))));
     const crest = float(1).sub(float(1).sub(mixed.b.mul(Math.exp(-Math.LN2 * FOAM_DT / 12))).mul(exp(breaking.mul(-FOAM_DT))));
@@ -132,8 +154,9 @@ export function createComparisonSurfaceHistory(
   const quad = new QuadMesh(clear);
   const draw = (mat: MeshBasicNodeMaterial, dest: RenderTarget) => { quad.material = mat; renderer.setRenderTarget(dest); quad.render(renderer); };
   const clock = new SimulationClock({ dt, maxSubSteps: SIMULATION_MAX_SUB_STEPS });
+  const backgroundIsZeroSpectrum = Boolean((background as { isZeroSpectrum?: boolean }).isZeroSpectrum);
   let steps = 0, requested = 0, waveIndex = 0, foamIndex = 0, washIndex = 0, resolvedWaveStep = 0;
-  let disposed = false, reads = 0, waveStarted = false, washStarted = false, wavePasses = 0;
+  let disposed = false, reads = 0, waveStarted = false, washStarted = false, wavePasses = 0, foamEverInjected = false;
   let lastEmitters: readonly MarineFoamEmitter[] = [];
   const resolveWake = () => {
     if (!waveStarted || resolvedWaveStep === steps) return;
@@ -145,7 +168,7 @@ export function createComparisonSurfaceHistory(
     finally { renderer.setRenderTarget(previous); }
     foamOrigin.value.set(0, 0); previousFoamOrigin.value.set(0, 0); wakeOrigin.value.set(0, 0); washOrigin.value.set(0, 0); shift.value.set(0, 0);
     steps = 0; requested = 0; resolvedWaveStep = 0; waveIndex = foamIndex = washIndex = 0; clock.reset();
-    waveStarted = washStarted = false; wavePasses = 0; lastEmitters = [];
+    waveStarted = washStarted = foamEverInjected = false; wavePasses = 0; lastEmitters = [];
     water.wakeTexture.value = wake.texture; water.historyTexture.value = foam[0].texture; water.washTexture.value = wash[0].texture;
   };
   reset();
@@ -154,7 +177,7 @@ export function createComparisonSurfaceHistory(
       wakeOrigin: [wakeOrigin.value.x, wakeOrigin.value.y], waveResolution: n, waveDomainMeters: localDomain, wavePasses,
       vesselSource: vesselSource.value > 0, naturalSource: naturalSource.value > 0 }),
     setSources(vessel: boolean, natural: boolean) { vesselSource.value = Number(vessel); naturalSource.value = Number(natural); },
-    injectFoam(x: number, z: number, radius = 16) { pulse.value.set(x, z, radius, 30); },
+    injectFoam(x: number, z: number, radius = 16) { foamEverInjected = true; pulse.value.set(x, z, radius, 30); },
     advance(seconds: number) {
       if (disposed) return;
       if (seconds < requested - 1e-6) reset();
@@ -188,13 +211,16 @@ export function createComparisonSurfaceHistory(
           }
           if (steps % FOAM_STEP_STRIDE === 0) {
             resolveWake(); updateBase(steps * dt); water.time.value = steps * dt;
-            previousFoamOrigin.value.copy(foamOrigin.value);
-            if (options.followFoam && Math.max(Math.abs(pose.x - foamOrigin.value.x), Math.abs(pose.z - foamOrigin.value.y)) > domain / 4) {
-              const foamCell = domain / foamN;
-              foamOrigin.value.set(Math.round(pose.x / foamCell) * foamCell, Math.round(pose.z / foamCell) * foamCell);
+            const needFoamPass = naturalSource.value > 0 && (!backgroundIsZeroSpectrum || foamEverInjected);
+            if (needFoamPass) {
+              previousFoamOrigin.value.copy(foamOrigin.value);
+              if (options.followFoam && Math.max(Math.abs(pose.x - foamOrigin.value.x), Math.abs(pose.z - foamOrigin.value.y)) > domain / 4) {
+                const foamCell = domain / foamN;
+                foamOrigin.value.set(Math.round(pose.x / foamCell) * foamCell, Math.round(pose.z / foamCell) * foamCell);
+              }
+              foamInput.value = foam[foamIndex].texture; foamIndex = 1 - foamIndex; draw(foamStep, foam[foamIndex]);
+              water.historyTexture.value = foam[foamIndex].texture; pulse.value.w = 0;
             }
-            foamInput.value = foam[foamIndex].texture; foamIndex = 1 - foamIndex; draw(foamStep, foam[foamIndex]);
-            water.historyTexture.value = foam[foamIndex].texture; pulse.value.w = 0;
             if (washStarted || waveStarted) {
               washInput.value = wash[washIndex].texture; washIndex = 1 - washIndex; draw(washStep, wash[washIndex]);
               water.washTexture.value = wash[washIndex].texture;

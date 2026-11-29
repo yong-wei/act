@@ -19,8 +19,8 @@ export interface QualityTierParams {
 export const QUALITY_FRAME_BUDGET_MS = 1000 / 55;
 
 export const SCENE_QUALITY_TIERS: Record<QualityTierId, QualityTierParams> = {
-  high: { postEnabled: true, particleScale: 1, shadowMapSize: 2048, shadowsEnabled: true, waterTier: 'high', dprCap: 2 },
-  medium: { postEnabled: true, particleScale: 0.5, shadowMapSize: 1024, shadowsEnabled: true, waterTier: 'medium', dprCap: 1.5 },
+  high: { postEnabled: true, particleScale: 1, shadowMapSize: 2048, shadowsEnabled: true, waterTier: 'high', dprCap: 1.5 },
+  medium: { postEnabled: true, particleScale: 0.5, shadowMapSize: 1024, shadowsEnabled: true, waterTier: 'medium', dprCap: 1.25 },
   low: { postEnabled: false, particleScale: 0.25, shadowMapSize: 512, shadowsEnabled: false, waterTier: 'low', dprCap: 1 },
 };
 

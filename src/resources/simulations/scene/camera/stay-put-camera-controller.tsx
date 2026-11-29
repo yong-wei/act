@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -14,9 +14,39 @@ import {
   ZERO_ORBIT_OFFSET,
   type ShotFrame,
 } from './stay-put';
+import {
+  resolveWorldHullClearance,
+  sampleSafeLocalTrajectory,
+  shipLocalOffsetToWorld,
+  worldToShipLocalOffset,
+  type VesselHullCollider,
+} from './hull-collision-bounds';
+import {
+  evaluateDirectorTimeline,
+  IDLE_DIRECTOR_VISUAL_STATE,
+  resolveDirectorShotFrame,
+  type DirectorKeyframe,
+  type DirectorVisualState,
+  type StepDirectorScript,
+} from './step-director';
+
+export interface CameraDirectorConfig {
+  readonly enabled: boolean;
+  /** 纯代码船模是否已完成加载挂载；仅就绪后才开始电影级开场长镜头。 */
+  readonly modelReady: boolean;
+  /** 仿真是否正在运行：每个步骤首次点击「运行」自动切向动作部件特写。 */
+  readonly isRunning: boolean;
+  readonly script: StepDirectorScript | null;
+  readonly stepKey: string;
+  readonly activeEventId?: string | null;
+  readonly replaySignal?: number;
+  readonly onVisualStateChange?: (state: DirectorVisualState) => void;
+  /** 电影级开场长镜头播完或中途跳过时触发一次（供首次进入弹窗引导使用）。 */
+  readonly onHeroIntroComplete?: () => void;
+}
 
 export interface StayPutCameraControllerProps {
-  /** 当前视角：SCENE_CAMERA_SHOTS 的 id 或 'free'。 */
+  /** 当前视角：SCENE_CAMERA_SHOTS 的 id、'closeup'（步骤特写）或 'free'。 */
   readonly view: string;
   /** 逐帧采样船舶世界位置。 */
   readonly positionSampler: () => { readonly x: number; readonly z: number };
@@ -29,6 +59,12 @@ export interface StayPutCameraControllerProps {
   readonly transitionSeconds?: number;
   /** 显式复位信号：再次点选当前视图时递增，触发清空该视角用户偏移并回到标准机位。 */
   readonly resetSignal?: number;
+  /** 船体复合碰撞包络：提供后自动在运镜绕船与手动旋转缩放时防止镜头穿入船体。 */
+  readonly hullCollider?: VesselHullCollider | null;
+  /** 显式允许进入船体内部（如学生主动打开船壳透视或内部剖视视角）。 */
+  readonly allowInterior?: boolean;
+  /** 可选科普分步导演运镜脚本（拖拽/滚轮交互立即中断并将控制权交还用户）。 */
+  readonly director?: CameraDirectorConfig;
 }
 
 interface CameraTransition {
@@ -38,13 +74,34 @@ interface CameraTransition {
   to: ShotFrame;
 }
 
+const DEFAULT_FOV_DEG = 60;
+const RETURN_TO_STANDARD_SHOT: DirectorKeyframe = {
+  durationSec: 1.75,
+  holdSec: 0,
+  fovDeg: DEFAULT_FOV_DEG,
+  camera: { alongM: 0, acrossM: 0, heightM: 0 },
+  target: { alongM: 0, acrossM: 0, heightM: 0 },
+  waterCutaway: false,
+  hullXRay: false,
+  focusHighlightKey: null,
+  returnToStandard: true,
+};
+
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - Math.min(t, 1), 3);
 
+function applyCameraFov(camera: THREE.Camera, fovDeg: number) {
+  if (camera instanceof THREE.PerspectiveCamera && Math.abs(camera.fov - fovDeg) > 0.05) {
+    camera.fov = fovDeg;
+    camera.updateProjectionMatrix();
+  }
+}
+
 /**
- * 停留语义相机控制器：
- * - 交互结束后不主动回拉；各视角偏移跨模式切换保留（store 无 reset）；
- * - 跟船平移保持用户相对取景（target 不强制锁船）；
- * - 预设镜头切换走 slerp/lerp 平滑过渡；自由视角开启 OrbitControls 阻尼。
+ * 停留语义相机控制器 + 科普导演串联播放器：
+ * - 交互结束后不主动回拉；各视角偏移跨模式切换保留；
+ * - 首入等待模型就绪后播放唯一电影级宏观开场，结束后顺滑汇入跟船视角并通知引导系统；
+ * - 切步保持安稳，点「运行」时才推向正在运动的执行器，支持串联事件动画并自动回归标准视角；
+ * - 随时响应 `view === 'closeup'`（步骤自动匹配特写）且鼠标拖拽/滚轮立即中断交权。
  */
 export function StayPutCameraController({
   view,
@@ -55,10 +112,18 @@ export function StayPutCameraController({
   enabled = true,
   transitionSeconds = 0.7,
   resetSignal = 0,
+  hullCollider = null,
+  allowInterior = false,
+  director,
 }: StayPutCameraControllerProps) {
   const { camera, gl } = useThree();
   const store = useMemo(() => createViewOffsetStore(), []);
-  const transitionRef = useRef<CameraTransition>({ active: false, elapsed: 0, from: null as unknown as ShotFrame, to: null as unknown as ShotFrame });
+  const transitionRef = useRef<CameraTransition>({
+    active: false,
+    elapsed: 0,
+    from: null as unknown as ShotFrame,
+    to: null as unknown as ShotFrame,
+  });
   const prevViewRef = useRef(view);
   const prevBaseTargetRef = useRef<THREE.Vector3 | null>(null);
   const prevResetSignalRef = useRef(resetSignal);
@@ -70,9 +135,123 @@ export function StayPutCameraController({
   const wasInteractingRef = useRef(false);
   const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const isPresetView = view in SCENE_CAMERA_SHOTS;
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const directorRef = useRef(director);
+  directorRef.current = director;
 
-  // 自由视角阻尼手感（模块内自治，不要求父组件改 OrbitControls 挂载）。
+  const directorStateRef = useRef<{
+    phase:
+      | 'waiting_model'
+      | 'hero'
+      | 'idle'
+      | 'playing'
+      | 'holding_run'
+      | 'returning'
+      | 'interrupted'
+      | 'done';
+    heroCompleted: boolean;
+    keyframes: readonly DirectorKeyframe[];
+    holdKeyframe: DirectorKeyframe | null;
+    elapsedSec: number;
+    startFrame: ShotFrame | null;
+    startFovDeg: number;
+    currentFovDeg: number;
+    lastStepKey: string;
+    runPlayedForStepKey: string;
+    lastIsRunning: boolean;
+    lastEventId: string | null;
+    lastReplaySignal: number;
+    lastVisualKey: string;
+  }>({
+    phase: 'idle',
+    heroCompleted: false,
+    keyframes: [],
+    holdKeyframe: null,
+    elapsedSec: 0,
+    startFrame: null,
+    startFovDeg: DEFAULT_FOV_DEG,
+    currentFovDeg: DEFAULT_FOV_DEG,
+    lastStepKey: '',
+    runPlayedForStepKey: '',
+    lastIsRunning: false,
+    lastEventId: null,
+    lastReplaySignal: 0,
+    lastVisualKey: '',
+  });
+
+  const emitDirectorVisual = useCallback((next: DirectorVisualState) => {
+    const focus = next.waterCutawayFocusOffset;
+    const key = [
+      next.active ? 1 : 0,
+      next.waterCutaway ? 1 : 0,
+      next.hullXRay ? 1 : 0,
+      next.waterCutawayRadiusM ?? '',
+      focus ? `${focus.alongM},${focus.acrossM}` : '',
+      next.focusHighlightKey ?? '',
+    ].join('|');
+    if (directorStateRef.current.lastVisualKey !== key) {
+      directorStateRef.current.lastVisualKey = key;
+      directorRef.current?.onVisualStateChange?.(next);
+    }
+  }, []);
+
+  const notifyHeroCompleteOnce = useCallback(() => {
+    const dState = directorStateRef.current;
+    if (dState.heroCompleted) return;
+    dState.heroCompleted = true;
+    directorRef.current?.onHeroIntroComplete?.();
+  }, []);
+
+  const interruptDirector = useCallback(() => {
+    const dState = directorStateRef.current;
+    if (
+      dState.phase === 'playing' ||
+      dState.phase === 'hero' ||
+      dState.phase === 'holding_run' ||
+      dState.phase === 'returning'
+    ) {
+      const wasHero = dState.phase === 'hero';
+      dState.phase = 'interrupted';
+      dState.keyframes = [];
+      dState.holdKeyframe = null;
+      applyCameraFov(camera, DEFAULT_FOV_DEG);
+      dState.currentFovDeg = DEFAULT_FOV_DEG;
+      const closeup = viewRef.current === 'closeup' ? directorRef.current?.script?.closeupShot : null;
+      if (closeup) {
+        emitDirectorVisual({
+          active: false,
+          waterCutaway: Boolean(closeup.waterCutaway),
+          waterCutawayFocusOffset: closeup.waterCutawayFocusOffset,
+          waterCutawayRadiusM: closeup.waterCutawayRadiusM,
+          hullXRay: Boolean(closeup.hullXRay),
+          focusHighlightKey: closeup.focusHighlightKey ?? null,
+        });
+      } else {
+        emitDirectorVisual(IDLE_DIRECTOR_VISUAL_STATE);
+      }
+      if (wasHero) notifyHeroCompleteOnce();
+    }
+  }, [camera, emitDirectorVisual, notifyHeroCompleteOnce]);
+
+  const computeStandardShotFrame = useCallback(
+    (ship: { readonly x: number; readonly z: number }, headingRad: number): ShotFrame => {
+      const activeView = viewRef.current;
+      if (activeView === 'closeup' && directorRef.current?.script?.closeupShot) {
+        return resolveDirectorShotFrame(directorRef.current.script.closeupShot, ship, headingRad);
+      }
+      const presetKey = (activeView in SCENE_CAMERA_SHOTS ? activeView : 'chase') as keyof typeof SCENE_CAMERA_SHOTS;
+      return SCENE_CAMERA_SHOTS[presetKey].frame({
+        shipX: ship.x,
+        shipZ: ship.z,
+        headingRad,
+        shipLength,
+      });
+    },
+    [shipLength],
+  );
+
+  // 自由视角阻尼手感。
   useEffect(() => {
     const controls = controlsRef.current;
     if (!enabled || !controls) return;
@@ -80,7 +259,7 @@ export function StayPutCameraController({
     controls.dampingFactor = 0.08;
   }, [controlsRef, enabled, view]);
 
-  // 指针交互追踪：按下期间由 OrbitControls 驱动，结束后捕获偏移。
+  // 指针与滚轮交互追踪：立即中止导演队列，鼠标控制权永远第一。
   useEffect(() => {
     if (!enabled) return;
     const domElement = gl.domElement;
@@ -88,15 +267,16 @@ export function StayPutCameraController({
       pointerActiveRef.current = true;
       interactingRef.current = true;
       wasInteractingRef.current = true;
+      interruptDirector();
     };
     const handlePointerUp = () => {
       pointerActiveRef.current = false;
-      // 拖拽（含触摸拖动）在抬起时即结束交互，捕获门才能打开（P1：主交互路径）。
       interactingRef.current = false;
     };
     const handleWheel = () => {
       interactingRef.current = true;
       wasInteractingRef.current = true;
+      interruptDirector();
       if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
       wheelTimerRef.current = setTimeout(() => {
         interactingRef.current = false;
@@ -111,24 +291,32 @@ export function StayPutCameraController({
       domElement.removeEventListener('wheel', handleWheel);
       if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
     };
-  }, [enabled, gl]);
+  }, [enabled, gl, interruptDirector]);
 
-  // 视角切换：启动平滑过渡（free 不切，保持当前取景）。
+  // 视角切换：预设视角与步骤特写均平滑过渡，切换视图即让出自动导演控制。
   useEffect(() => {
     if (!enabled || prevViewRef.current === view) return;
-    const previousView = prevViewRef.current;
     prevViewRef.current = view;
-    if (!(view in SCENE_CAMERA_SHOTS)) return;
+    interruptDirector();
 
     const ship = positionSampler();
-    const base = SCENE_CAMERA_SHOTS[view as keyof typeof SCENE_CAMERA_SHOTS].frame({
-      shipX: ship.x,
-      shipZ: ship.z,
-      headingRad: headingSampler(),
-      shipLength,
-    });
+    const headingRad = headingSampler();
+    const isPresetOrCloseup = view in SCENE_CAMERA_SHOTS || (view === 'closeup' && Boolean(directorRef.current?.script?.closeupShot));
+    if (!isPresetOrCloseup) {
+      emitDirectorVisual(IDLE_DIRECTOR_VISUAL_STATE);
+      return;
+    }
+
+    const base =
+      view === 'closeup' && directorRef.current?.script?.closeupShot
+        ? resolveDirectorShotFrame(directorRef.current.script.closeupShot, ship, headingRad)
+        : SCENE_CAMERA_SHOTS[view as keyof typeof SCENE_CAMERA_SHOTS].frame({
+            shipX: ship.x,
+            shipZ: ship.z,
+            headingRad,
+            shipLength,
+          });
     if (view === 'orbit') {
-      // 进入环绕时以标准机位方位角为自动圆周起点。
       orbitAzimuthRef.current = Math.atan2(base.position.z - ship.z, base.position.x - ship.x);
     }
     const controls = controlsRef.current;
@@ -142,22 +330,40 @@ export function StayPutCameraController({
       to: resolveStayPutGoal(base, store.get(view)),
     };
     prevBaseTargetRef.current = null;
-    void previousView;
-  }, [view, enabled, camera, controlsRef, positionSampler, headingSampler, shipLength, store]);
+    if (view === 'closeup' && directorRef.current?.script?.closeupShot) {
+      const c = directorRef.current.script.closeupShot;
+      emitDirectorVisual({
+        active: false,
+        waterCutaway: Boolean(c.waterCutaway),
+        waterCutawayFocusOffset: c.waterCutawayFocusOffset,
+        waterCutawayRadiusM: c.waterCutawayRadiusM,
+        hullXRay: Boolean(c.hullXRay),
+        focusHighlightKey: c.focusHighlightKey ?? null,
+      });
+    } else {
+      emitDirectorVisual(IDLE_DIRECTOR_VISUAL_STATE);
+    }
+  }, [view, enabled, camera, controlsRef, positionSampler, headingSampler, shipLength, store, interruptDirector, emitDirectorVisual]);
 
-  // 显式复位：再次点选当前视图 → 清空该视角用户偏移并平滑回到标准机位。
+  // 显式复位：再次点选当前视图清空偏移并返回。
   useEffect(() => {
     if (!enabled || prevResetSignalRef.current === resetSignal) return;
     prevResetSignalRef.current = resetSignal;
-    if (!(view in SCENE_CAMERA_SHOTS)) return;
+    interruptDirector();
+    const isPresetOrCloseup = view in SCENE_CAMERA_SHOTS || (view === 'closeup' && Boolean(directorRef.current?.script?.closeupShot));
+    if (!isPresetOrCloseup) return;
     store.clear(view);
     const ship = positionSampler();
-    const base = SCENE_CAMERA_SHOTS[view as keyof typeof SCENE_CAMERA_SHOTS].frame({
-      shipX: ship.x,
-      shipZ: ship.z,
-      headingRad: headingSampler(),
-      shipLength,
-    });
+    const headingRad = headingSampler();
+    const base =
+      view === 'closeup' && directorRef.current?.script?.closeupShot
+        ? resolveDirectorShotFrame(directorRef.current.script.closeupShot, ship, headingRad)
+        : SCENE_CAMERA_SHOTS[view as keyof typeof SCENE_CAMERA_SHOTS].frame({
+            shipX: ship.x,
+            shipZ: ship.z,
+            headingRad,
+            shipLength,
+          });
     if (view === 'orbit') {
       orbitAzimuthRef.current = Math.atan2(base.position.z - ship.z, base.position.x - ship.x);
     }
@@ -172,10 +378,237 @@ export function StayPutCameraController({
       to: base,
     };
     prevBaseTargetRef.current = null;
-  }, [resetSignal, enabled, view, camera, controlsRef, positionSampler, headingSampler, shipLength, store]);
+  }, [resetSignal, enabled, view, camera, controlsRef, positionSampler, headingSampler, shipLength, store, interruptDirector]);
+
+  const directorEnabled = Boolean(director?.enabled && director?.script);
+  const directorModelReady = Boolean(director?.modelReady);
+  const directorIsRunning = Boolean(director?.isRunning);
+  const directorStepKey = director?.stepKey ?? '';
+  const directorReplaySignal = director?.replaySignal ?? 0;
+  const directorEventId = director?.activeEventId ?? null;
+
+  // 导演编排生命周期：
+  // 1) 首入等待 modelReady -> 播一次电影级宏观开场大片并回归跟船，随后弹出首次功能引导；
+  // 2) 切换步骤 -> 安稳保持，若处于 closeup 视图则平滑更新到新步骤对应部件机位；
+  // 3) 点击运行 / 重播 -> 推向动作部件，触发事件则无缝串联至下一部件，最后平滑回标准视图。
+  useEffect(() => {
+    const dState = directorStateRef.current;
+    const script = director?.script;
+
+    if (!enabled || !directorEnabled || !script) {
+      if (
+        dState.phase === 'playing' ||
+        dState.phase === 'hero' ||
+        dState.phase === 'waiting_model' ||
+        dState.phase === 'holding_run' ||
+        dState.phase === 'returning'
+      ) {
+        dState.phase = 'idle';
+        dState.keyframes = [];
+        dState.holdKeyframe = null;
+        applyCameraFov(camera, DEFAULT_FOV_DEG);
+        dState.currentFovDeg = DEFAULT_FOV_DEG;
+        emitDirectorVisual(IDLE_DIRECTOR_VISUAL_STATE);
+      }
+      if (directorModelReady && !dState.heroCompleted) {
+        notifyHeroCompleteOnce();
+      }
+      dState.lastStepKey = directorStepKey;
+      dState.lastIsRunning = directorIsRunning;
+      dState.lastReplaySignal = directorReplaySignal;
+      dState.lastEventId = directorEventId;
+      return;
+    }
+
+    const controls = controlsRef.current;
+    const currentShip = positionSampler();
+    const currentHeading = headingSampler();
+    const currentFallbackTarget = controls
+      ? controls.target.clone()
+      : new THREE.Vector3(currentShip.x, 0, currentShip.z);
+
+    // 1) 开场大片门控：等待模型就绪后立即无缝开镜（仅播一次）
+    if (!dState.heroCompleted) {
+      if (!directorModelReady) {
+        dState.phase = 'waiting_model';
+        const firstHero = script.heroIntroShots[0];
+        if (firstHero) {
+          const initialFrame = resolveDirectorShotFrame(firstHero, currentShip, currentHeading);
+          camera.position.copy(initialFrame.position);
+          camera.lookAt(initialFrame.target);
+          applyCameraFov(camera, firstHero.fovDeg ?? DEFAULT_FOV_DEG);
+          dState.currentFovDeg = firstHero.fovDeg ?? DEFAULT_FOV_DEG;
+          if (controls) {
+            controls.target.copy(initialFrame.target);
+            controls.update();
+          }
+          initializedRef.current = true;
+        }
+        dState.lastStepKey = directorStepKey;
+        dState.lastReplaySignal = directorReplaySignal;
+        dState.lastEventId = directorEventId;
+        dState.lastIsRunning = directorIsRunning;
+        return;
+      }
+
+      if (dState.phase !== 'hero') {
+        const firstHero = script.heroIntroShots[0];
+        const restHero = script.heroIntroShots.slice(1);
+        const heroSequence = [...restHero, RETURN_TO_STANDARD_SHOT];
+        const startFrame = firstHero
+          ? resolveDirectorShotFrame(firstHero, currentShip, currentHeading)
+          : { position: camera.position.clone(), target: currentFallbackTarget };
+        dState.phase = 'hero';
+        dState.elapsedSec = 0;
+        dState.keyframes = heroSequence;
+        dState.startFrame = startFrame;
+        dState.startFovDeg = firstHero?.fovDeg ?? dState.currentFovDeg;
+        transitionRef.current.active = false;
+        dState.lastStepKey = directorStepKey;
+        dState.lastReplaySignal = directorReplaySignal;
+        dState.lastEventId = directorEventId;
+        dState.lastIsRunning = directorIsRunning;
+        return;
+      }
+    }
+
+    const stepChanged = directorStepKey !== dState.lastStepKey;
+    const replayTriggered = directorReplaySignal !== dState.lastReplaySignal;
+    const runEdge = directorIsRunning && !dState.lastIsRunning;
+    const stopEdge = !directorIsRunning && dState.lastIsRunning;
+    const eventBeat = directorEventId ? script.eventBeats?.[directorEventId] : undefined;
+    const eventTriggered =
+      Boolean(directorEventId) && directorEventId !== dState.lastEventId && Boolean(eventBeat);
+
+    dState.lastStepKey = directorStepKey;
+    dState.lastIsRunning = directorIsRunning;
+    dState.lastReplaySignal = directorReplaySignal;
+    dState.lastEventId = directorEventId;
+
+    if (stepChanged) {
+      if (dState.phase === 'hero') {
+        notifyHeroCompleteOnce();
+      }
+      if (
+        dState.phase === 'playing' ||
+        dState.phase === 'hero' ||
+        dState.phase === 'holding_run' ||
+        dState.phase === 'returning'
+      ) {
+        dState.phase = 'idle';
+        dState.keyframes = [];
+        dState.holdKeyframe = null;
+        applyCameraFov(camera, DEFAULT_FOV_DEG);
+        dState.currentFovDeg = DEFAULT_FOV_DEG;
+      }
+      dState.runPlayedForStepKey = '';
+      if (viewRef.current === 'closeup' && script.closeupShot) {
+        const c = script.closeupShot;
+        const base = resolveDirectorShotFrame(c, currentShip, currentHeading);
+        transitionRef.current = {
+          active: true,
+          elapsed: 0,
+          from: { position: camera.position.clone(), target: currentFallbackTarget },
+          to: resolveStayPutGoal(base, store.get('closeup')),
+        };
+        emitDirectorVisual({
+          active: false,
+          waterCutaway: Boolean(c.waterCutaway),
+          waterCutawayFocusOffset: c.waterCutawayFocusOffset,
+          waterCutawayRadiusM: c.waterCutawayRadiusM,
+          hullXRay: Boolean(c.hullXRay),
+          focusHighlightKey: c.focusHighlightKey ?? null,
+        });
+      } else {
+        emitDirectorVisual(IDLE_DIRECTOR_VISUAL_STATE);
+      }
+      return;
+    }
+
+    // 重播按钮 / 本步点击运行：推向当前步骤运动部件特写；运行期间停留在活动部件下，停止后再回标准视角
+    const firstRunInStep = runEdge && dState.runPlayedForStepKey !== directorStepKey;
+    if (replayTriggered || firstRunInStep) {
+      if (dState.phase === 'hero') {
+        notifyHeroCompleteOnce();
+      }
+      const sequence: DirectorKeyframe[] = [...script.runShots];
+      if (eventTriggered && eventBeat && eventBeat.length > 0) {
+        sequence.push(...eventBeat);
+      }
+      if (!directorIsRunning) {
+        sequence.push(RETURN_TO_STANDARD_SHOT);
+      }
+      if (firstRunInStep || directorIsRunning) {
+        dState.runPlayedForStepKey = directorStepKey;
+      }
+      dState.phase = 'playing';
+      dState.elapsedSec = 0;
+      dState.holdKeyframe = null;
+      dState.keyframes = sequence;
+      dState.startFrame = { position: camera.position.clone(), target: currentFallbackTarget };
+      dState.startFovDeg = dState.currentFovDeg;
+      transitionRef.current.active = false;
+      return;
+    }
+
+    // 运行期新触发故障/达标事件：从当前相机实时位置无缝接续事件分镜，运行期间停留在末尾部件视角
+    if (
+      eventTriggered &&
+      eventBeat &&
+      eventBeat.length > 0 &&
+      dState.phase !== 'interrupted' &&
+      !interactingRef.current &&
+      !pointerActiveRef.current
+    ) {
+      if (dState.phase === 'hero') {
+        notifyHeroCompleteOnce();
+      }
+      dState.phase = 'playing';
+      dState.elapsedSec = 0;
+      dState.holdKeyframe = null;
+      dState.keyframes = directorIsRunning ? [...eventBeat] : [...eventBeat, RETURN_TO_STANDARD_SHOT];
+      dState.startFrame = { position: camera.position.clone(), target: currentFallbackTarget };
+      dState.startFovDeg = dState.currentFovDeg;
+      transitionRef.current.active = false;
+      return;
+    }
+
+    // 运行结束边沿：若未被打断且正处于部件特写或运镜中，平滑回切到标准跟船/设定视角
+    if (stopEdge && (dState.phase === 'holding_run' || dState.phase === 'playing')) {
+      dState.phase = 'returning';
+      dState.elapsedSec = 0;
+      dState.holdKeyframe = null;
+      dState.keyframes = [RETURN_TO_STANDARD_SHOT];
+      dState.startFrame = { position: camera.position.clone(), target: currentFallbackTarget };
+      dState.startFovDeg = dState.currentFovDeg;
+      dState.runPlayedForStepKey = '';
+      transitionRef.current.active = false;
+    }
+  }, [
+    enabled,
+    directorEnabled,
+    directorModelReady,
+    directorIsRunning,
+    director?.script,
+    directorStepKey,
+    directorReplaySignal,
+    directorEventId,
+    camera,
+    controlsRef,
+    positionSampler,
+    headingSampler,
+    store,
+    emitDirectorVisual,
+    notifyHeroCompleteOnce,
+  ]);
 
   useFrame((_, delta) => {
     if (!enabled) return;
+    const isCloseup = view === 'closeup' && Boolean(directorRef.current?.script?.closeupShot);
+    const isPresetView = view in SCENE_CAMERA_SHOTS || isCloseup;
+    const effectiveAllowInterior =
+      Boolean(allowInterior) || (isCloseup && Boolean(directorRef.current?.script?.closeupShot?.allowInterior));
+    const activeCollider = effectiveAllowInterior ? null : hullCollider;
     if (
       shouldReanchorOnCameraIdentityChange({
         previousCamera: anchoredCameraRef.current,
@@ -190,13 +623,147 @@ export function StayPutCameraController({
     anchoredCameraRef.current = camera;
     const controls = controlsRef.current;
     const ship = positionSampler();
+    const headingRad = headingSampler();
+    const dState = directorStateRef.current;
 
-    // 过渡动画
+    if (dState.phase === 'waiting_model') {
+      return;
+    }
+
+    if (
+      dState.phase === 'holding_run' &&
+      dState.holdKeyframe &&
+      directorRef.current?.enabled
+    ) {
+      const holdKf = dState.holdKeyframe;
+      const holdFrame = holdKf.returnToStandard
+        ? computeStandardShotFrame(ship, headingRad)
+        : resolveDirectorShotFrame(holdKf, ship, headingRad);
+      const safeHoldPos =
+        activeCollider && !holdKf.allowInterior
+          ? resolveWorldHullClearance(activeCollider, holdFrame.position, ship, headingRad).position
+          : holdFrame.position;
+      const holdFov = holdKf.fovDeg ?? DEFAULT_FOV_DEG;
+      camera.position.copy(safeHoldPos);
+      applyCameraFov(camera, holdFov);
+      dState.currentFovDeg = holdFov;
+      if (controls) {
+        controls.target.copy(holdFrame.target);
+        controls.update();
+      } else {
+        camera.lookAt(holdFrame.target);
+      }
+      initializedRef.current = true;
+      wasInteractingRef.current = false;
+      if (isPresetView) {
+        prevBaseTargetRef.current = computeStandardShotFrame(ship, headingRad).target.clone();
+      }
+      emitDirectorVisual({
+        active: true,
+        waterCutaway: Boolean(holdKf.waterCutaway),
+        waterCutawayFocusOffset: holdKf.waterCutawayFocusOffset,
+        waterCutawayRadiusM: holdKf.waterCutawayRadiusM,
+        hullXRay: Boolean(holdKf.hullXRay),
+        focusHighlightKey: holdKf.focusHighlightKey ?? null,
+        fovDeg: holdFov,
+        allowInterior: Boolean(holdKf.allowInterior),
+      });
+      return;
+    }
+
+    if (
+      (dState.phase === 'playing' || dState.phase === 'hero' || dState.phase === 'returning') &&
+      dState.startFrame &&
+      dState.keyframes.length > 0 &&
+      directorRef.current?.enabled
+    ) {
+      const wasHero = dState.phase === 'hero';
+      const wasPlaying = dState.phase === 'playing';
+      dState.elapsedSec += Math.min(Math.max(delta, 0), 0.05);
+      const result = evaluateDirectorTimeline({
+        keyframes: dState.keyframes,
+        elapsedSec: dState.elapsedSec,
+        startFrame: dState.startFrame,
+        startFovDeg: dState.startFovDeg,
+        shipPos: ship,
+        headingSceneRad: headingRad,
+        resolveStandardFrame: () => computeStandardShotFrame(ship, headingRad),
+        hullCollider: activeCollider,
+      });
+      camera.position.copy(result.frame.position);
+      applyCameraFov(camera, result.visual.fovDeg ?? DEFAULT_FOV_DEG);
+      dState.currentFovDeg = result.visual.fovDeg ?? DEFAULT_FOV_DEG;
+      if (controls) {
+        controls.target.copy(result.frame.target);
+        controls.update();
+      } else {
+        camera.lookAt(result.frame.target);
+      }
+      initializedRef.current = true;
+      wasInteractingRef.current = false;
+      if (isPresetView) {
+        prevBaseTargetRef.current = computeStandardShotFrame(ship, headingRad).target.clone();
+      }
+      emitDirectorVisual(result.visual);
+      if (result.completed) {
+        const lastKf = dState.keyframes[dState.keyframes.length - 1] ?? null;
+        if (wasPlaying && lastKf && !lastKf.returnToStandard) {
+          if (directorRef.current?.isRunning) {
+            dState.phase = 'holding_run';
+            dState.holdKeyframe = lastKf;
+            dState.keyframes = [];
+            return;
+          }
+          dState.phase = 'returning';
+          dState.holdKeyframe = null;
+          dState.elapsedSec = 0;
+          dState.keyframes = [RETURN_TO_STANDARD_SHOT];
+          dState.startFrame = {
+            position: camera.position.clone(),
+            target: controls ? controls.target.clone() : result.frame.target.clone(),
+          };
+          dState.startFovDeg = dState.currentFovDeg;
+          dState.runPlayedForStepKey = '';
+          return;
+        }
+        dState.phase = 'done';
+        dState.keyframes = [];
+        dState.holdKeyframe = null;
+        applyCameraFov(camera, DEFAULT_FOV_DEG);
+        dState.currentFovDeg = DEFAULT_FOV_DEG;
+        if (wasHero) {
+          notifyHeroCompleteOnce();
+        }
+        if (isCloseup && directorRef.current?.script?.closeupShot) {
+          const c = directorRef.current.script.closeupShot;
+          emitDirectorVisual({
+            active: false,
+            waterCutaway: Boolean(c.waterCutaway),
+            waterCutawayFocusOffset: c.waterCutawayFocusOffset,
+            waterCutawayRadiusM: c.waterCutawayRadiusM,
+            hullXRay: Boolean(c.hullXRay),
+            focusHighlightKey: c.focusHighlightKey ?? null,
+          });
+        } else {
+          emitDirectorVisual(IDLE_DIRECTOR_VISUAL_STATE);
+        }
+      }
+      return;
+    }
+
+    // 视图切换过渡动画（有碰撞包络且未允许穿入内部时自动沿绕船安全曲线滑行）
     const transition = transitionRef.current;
     if (transition.active) {
       transition.elapsed += delta;
       const t = easeOutCubic(transition.elapsed / transitionSeconds);
-      camera.position.lerpVectors(transition.from.position, transition.to.position, t);
+      if (activeCollider) {
+        const fromLocal = worldToShipLocalOffset(transition.from.position, ship, headingRad);
+        const toLocal = worldToShipLocalOffset(transition.to.position, ship, headingRad);
+        const safeLocal = sampleSafeLocalTrajectory(fromLocal, toLocal, t, activeCollider);
+        camera.position.copy(shipLocalOffsetToWorld(ship, headingRad, safeLocal));
+      } else {
+        camera.position.lerpVectors(transition.from.position, transition.to.position, t);
+      }
       if (controls) {
         controls.target.lerpVectors(transition.from.target, transition.to.target, t);
         controls.update();
@@ -205,31 +772,35 @@ export function StayPutCameraController({
         transition.active = false;
         camera.lookAt(transition.to.target);
         if (isPresetView) {
-          const base = SCENE_CAMERA_SHOTS[view as keyof typeof SCENE_CAMERA_SHOTS].frame({
-            shipX: ship.x,
-            shipZ: ship.z,
-            headingRad: headingSampler(),
-            shipLength,
-          });
-          prevBaseTargetRef.current = base.target.clone();
+          prevBaseTargetRef.current = computeStandardShotFrame(ship, headingRad).target.clone();
         }
       }
       return;
     }
 
-    if (!isPresetView) return;
+    if (!isPresetView) {
+      if (activeCollider) {
+        const cleared = resolveWorldHullClearance(activeCollider, camera.position, ship, headingRad);
+        if (cleared.adjusted) {
+          camera.position.copy(cleared.position);
+          if (controls) {
+            camera.lookAt(controls.target);
+          }
+        }
+      }
+      return;
+    }
 
-    // 环绕自动圆周：无用户偏移且非交互时按周期推进方位角（俯视顺时针）；
-    // 用户拖拽即停（交互结束捕获偏移后不再旋转，取景保留），再次点选环绕经 clear 恢复旋转。
-    // wasInteractingRef 仍置位时（刚松开、尚未捕获偏移）不得进入自动旋转，
-    // 否则会用自动机位覆盖用户取景并在捕获时写回错误偏移。
-    if (view === 'orbit' && initializedRef.current) {
+    if (view === 'orbit' && initializedRef.current && !(directorRef.current?.enabled && dState.phase !== 'idle')) {
       const hasUserOffset = store.get('orbit') !== ZERO_ORBIT_OFFSET;
       if (!hasUserOffset && !interactingRef.current && !pointerActiveRef.current && !wasInteractingRef.current) {
         orbitAzimuthRef.current += (delta * Math.PI * 2) / ORBIT_PERIOD_SECONDS;
         const orbitCenter = new THREE.Vector3(ship.x, 0, ship.z);
         const frame = orbitFrameAt(orbitCenter, orbitAzimuthRef.current, shipLength);
-        camera.position.copy(frame.position);
+        const safeOrbitPos = activeCollider
+          ? resolveWorldHullClearance(activeCollider, frame.position, ship, headingRad).position
+          : frame.position;
+        camera.position.copy(safeOrbitPos);
         if (controls) {
           controls.target.copy(frame.target);
           controls.update();
@@ -241,17 +812,23 @@ export function StayPutCameraController({
       }
     }
 
-    const base = SCENE_CAMERA_SHOTS[view as keyof typeof SCENE_CAMERA_SHOTS].frame({
-      shipX: ship.x,
-      shipZ: ship.z,
-      headingRad: headingSampler(),
-      shipLength,
-    });
+    const base =
+      isCloseup && directorRef.current?.script?.closeupShot
+        ? resolveDirectorShotFrame(directorRef.current.script.closeupShot, ship, headingRad)
+        : SCENE_CAMERA_SHOTS[view as keyof typeof SCENE_CAMERA_SHOTS].frame({
+            shipX: ship.x,
+            shipZ: ship.z,
+            headingRad,
+            shipLength,
+          });
 
-    // 首次进入：直接落位到预设（含历史偏移），不做动画；朝向只依赖相机自身。
+    // 首次进入（未开导演开场时）：直接落位预设。
     if (!initializedRef.current) {
       const goal = resolveStayPutGoal(base, store.get(view));
-      camera.position.copy(goal.position);
+      const safeGoalPos = activeCollider
+        ? resolveWorldHullClearance(activeCollider, goal.position, ship, headingRad).position
+        : goal.position;
+      camera.position.copy(safeGoalPos);
       camera.lookAt(goal.target);
       if (controls) {
         controls.target.copy(goal.target);
@@ -264,14 +841,13 @@ export function StayPutCameraController({
 
     if (!controls) return;
 
-    // 跟船平移：保持用户相对取景，target 不锁船。
     const previousTarget = prevBaseTargetRef.current;
     if (previousTarget) {
       const shipDelta = base.target.clone().sub(previousTarget);
       if (shipDelta.lengthSq() > 1e-8) {
         const moved = translateWithShip(
           { position: camera.position, target: controls.target },
-          shipDelta
+          shipDelta,
         );
         camera.position.copy(moved.position);
         controls.target.copy(moved.target);
@@ -279,12 +855,18 @@ export function StayPutCameraController({
     }
     prevBaseTargetRef.current = base.target.clone();
 
-    // 只在用户交互结束后捕获一次偏移；空闲/阻尼漂移绝不写回，避免自我强化漂移。
+    controls.update();
+    if (activeCollider) {
+      const cleared = resolveWorldHullClearance(activeCollider, camera.position, ship, headingRad);
+      if (cleared.adjusted) {
+        camera.position.copy(cleared.position);
+        camera.lookAt(controls.target);
+      }
+    }
     if (!interactingRef.current && !pointerActiveRef.current && wasInteractingRef.current) {
       wasInteractingRef.current = false;
       store.capture(view, base, camera.position, controls.target);
     }
-    controls.update();
   });
 
   return null;

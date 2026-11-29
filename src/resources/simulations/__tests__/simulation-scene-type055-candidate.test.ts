@@ -39,7 +39,7 @@ describe('type055 production activation keeps legacy fallback', () => {
     expect(SIMULATION_MODEL_REGISTRY).not.toHaveProperty(TYPE055_NANCHANG_101_V2.packageId);
   });
 
-  it('resolves the destroyer default from the versioned activation pointer, not a scene hard-code', () => {
+  it('mounts pure-code Type 055 as sole default in destroyer scene without GLB or versioned-candidate hooks', () => {
     const activation = resolveVersionedDefault('destroyer');
     expect(matchActivatedType055Package(activation)).toEqual(TYPE055_NANCHANG_101_V2);
     expect(resolveVersionedDefault('dredger')?.packageId).toBe('dredger-tianjing');
@@ -51,48 +51,41 @@ describe('type055 production activation keeps legacy fallback', () => {
     })).toBeNull();
 
     const source = read(DESTROYER);
-    expect(source).toContain('resolveVersionedDefault');
-    expect(source).toContain('matchActivatedType055Package');
-    expect(source).toContain('<VersionedShipModel');
-    expect(source).toContain('legacyCandidates={MODEL.candidates}');
+    expect(source).toContain('PureCodeShipScene');
+    expect(source).toContain('logicalId="destroyer"');
+    expect(source).not.toContain('useGLTF');
+    expect(source).not.toContain('FallbackGltfModel');
+    expect(source).not.toContain('<VersionedShipModel');
     expect(source).not.toContain('TYPE055_NANCHANG_101_V2_1_');
     expect(source).not.toContain('TYPE055_NANCHANG_101_V2_2_0');
-    expect(source).toContain('FallbackGltfModel');
-    expect(source).not.toContain('descriptor={TYPE055_NANCHANG_101_V2}');
     expect(source).not.toContain('useType055V2CandidateEnabled');
     expect(source).not.toContain('isType055V2CandidateSearch');
     expect(source).not.toContain('type055-v2');
-    expect(source).not.toContain('useGLTF.preload(MODEL.primary)');
   });
 
-  it('applies the basis yaw only to package assets that lack a declared matrix', () => {
-    const source = read(DESTROYER);
-    expect(source).toContain('matchType055DescriptorByUrl');
-    expect(source).toContain('isType055VersionedAssetUrl(url) && !useMatrix ? TYPE055_V2_BASIS_YAW_RAD : 0');
-    expect(source.match(/basisYawRad/g)?.length).toBeGreaterThanOrEqual(3);
+  it('keeps QA candidate comparison page wired to pure-code Type 055 QA contract with zero GLB fetches', () => {
     const qaSource = read(QA_PAGE);
-    expect(qaSource).toContain('isDescriptorArtifactUrl(TYPE055_NANCHANG_101_V2, url)');
-    expect(qaSource).toContain('HeroModelBasis');
-    expect(qaSource).toContain('modelToSceneMatrix');
+    expect(qaSource).toContain('loadPureCodeShip');
+    expect(qaSource).toContain('window.__type055Qa');
+    expect(qaSource).not.toContain('useGLTF');
+    expect(qaSource).not.toContain('.glb');
   });
 
-  it('applies the coordinate basis exactly once at the candidate mount', () => {
+  it('applies pure-code heading basis once at DestroyerModel group mount', () => {
     const source = read(DESTROYER);
-    expect(source).toContain('<group rotation-y={basisYawRad}>');
-    expect(source).toContain('HeroModelBasis');
-    expect(source).toContain('modelToSceneMatrix');
+    expect(source).toContain('modelHeadingBasis');
+    expect(source).toContain('pure-code://type055@v2.0.0');
     expect(source).not.toMatch(/rotation\.set\([^)]*Math\.PI \/ 4/);
   });
 
-  it('does not eagerly request payload, demo, collision, or interactive-systems roles from the destroyer scene', () => {
+  it('does not eagerly request legacy GLB roles from the destroyer scene', () => {
     const source = read(DESTROYER);
     for (const role of ['payload', 'demo', 'collision', 'interactive-systems'] as const) {
       const url = TYPE055_NANCHANG_101_V2.roles[role].url;
       expect(source, `${role} must not appear in destroyer scene`).not.toContain(url);
     }
-    expect(source).toContain('<VersionedShipModel');
-    expect(source).toContain('descriptor={descriptor}');
-    expect(source).not.toContain('useGLTF.preload(TYPE055');
+    expect(source).toContain('<PureCodeShipScene');
+    expect(source).not.toContain('useGLTF.preload(');
   });
 
   it('leaves the protected legacy simulation file untouched', () => {

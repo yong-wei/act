@@ -10,6 +10,14 @@ export {
   useSceneEnvironment,
 } from './environment-state';
 export { EnvironmentScene, useEnvironmentWaterColors } from './environment-scene';
+export {
+  createProceduralCloudMaterial,
+  createProceduralHorizonRing,
+  createProceduralSkyMaterial,
+  createProceduralSkyRadianceTexture,
+  disposeProceduralSkyTextureCache,
+  getCachedProceduralSkyTexture,
+} from './procedural-sky';
 export { MarineSceneLayoutObjects, marineLayoutSedimentPlume } from './scene-layout-objects';
 export type { MarineSceneLayoutProps } from './scene-layout-objects';
 export {

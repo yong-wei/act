@@ -1,0 +1,296 @@
+{
+  "schema": "pure-code-ship-manifest/1",
+  "version": "2.0.0",
+  "shipId": "xue-long-2",
+  "title": "雪龙 2 号极地科考破冰船",
+  "metadata": {
+    "shipId": "xue-long-2",
+    "title": "雪龙 2 号极地科考破冰船",
+    "loaM": 122.5,
+    "beamM": 22.32,
+    "dwlOffsetM": 0,
+    "originNote": "+Z Bow, +X Port, +Y Up, DWL Y=0"
+  },
+  "coordinates": {
+    "bow": "+Z",
+    "port": "+X",
+    "up": "+Y",
+    "waterlineY": 0,
+    "unit": "meter",
+    "handedness": "right"
+  },
+  "bounds": {
+    "min": [
+      -12.035,
+      -8.35,
+      -63.08
+    ],
+    "max": [
+      12.035,
+      41.435,
+      61.25
+    ],
+    "size": [
+      24.07,
+      49.785,
+      124.33
+    ]
+  },
+  "stats": {
+    "uniqueTriangles": 241699,
+    "effectiveTriangles": 241699,
+    "meshCount": 930,
+    "instancedMeshCount": 0,
+    "instancedTotalCount": 0,
+    "materialCount": 63
+  },
+  "components": [
+    {
+      "id": "hull",
+      "label": "双向破冰船体、W 尾与艏侧推隧道",
+      "category": "hull",
+      "triangleCount": 39240,
+      "explodeOffset": [
+        0,
+        0,
+        -4
+      ]
+    },
+    {
+      "id": "superstructure",
+      "label": "前倾驾驶室、双烟囱与直升机甲板",
+      "category": "superstructure",
+      "triangleCount": 44803,
+      "explodeOffset": [
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "id": "equipment",
+      "label": "三台吊机、科考绞车、桅杆雷达与救生艇",
+      "category": "detail",
+      "triangleCount": 149120,
+      "explodeOffset": [
+        0,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "propulsion",
+      "label": "双全回转吊舱推进器",
+      "category": "propulsion",
+      "triangleCount": 2480,
+      "explodeOffset": [
+        -8,
+        0,
+        -4
+      ]
+    },
+    {
+      "id": "helicopter",
+      "label": "雪鹰 301 (B-70C0) 极地直升机",
+      "category": "detail",
+      "triangleCount": 6056,
+      "explodeOffset": [
+        -6,
+        0,
+        12
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "crane_FORE_slew",
+      "label": "前吊机回转演示",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "crane_AFT_slew",
+      "label": "艉吊机回转演示",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "crane_RESEARCH_slew",
+      "label": "科考折臂吊回转演示",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "helicopter_rotor",
+      "label": "雪鹰直升机主旋翼旋转",
+      "duration": 2,
+      "loop": true
+    },
+    {
+      "id": "pod_P_azimuth",
+      "label": "左舷吊舱全回转转向",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "propeller_P_spin",
+      "label": "左舷拉进式螺旋桨旋转",
+      "duration": 3,
+      "loop": true
+    },
+    {
+      "id": "pod_S_azimuth",
+      "label": "右舷吊舱全回转转向",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "propeller_S_spin",
+      "label": "右舷拉进式螺旋桨旋转",
+      "duration": 3,
+      "loop": true
+    },
+    {
+      "id": "radar_0_spin",
+      "label": "主桅第 1 部雷达旋转",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "radar_1_spin",
+      "label": "主桅第 2 部雷达旋转",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "radar_2_spin",
+      "label": "主桅第 3 部雷达旋转",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "all_systems",
+      "label": "全船系统联合演示（吊舱/雷达/旋翼/吊机）",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "explode_demo",
+      "label": "全组件拆解演示",
+      "duration": 8,
+      "loop": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "podPortDeg",
+      "label": "左舷吊舱舵角",
+      "min": -180,
+      "max": 180,
+      "step": 5,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "podStarboardDeg",
+      "label": "右舷吊舱舵角",
+      "min": -180,
+      "max": 180,
+      "step": 5,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "craneForeDeg",
+      "label": "前吊机回转偏移",
+      "min": -60,
+      "max": 60,
+      "step": 2,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "rpmScale",
+      "label": "螺旋桨/旋翼/雷达转速",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "defaultValue": 1,
+      "unit": "x"
+    }
+  ],
+  "coordinateFrame": "canonical-scene-z-bow-x-port-y-up",
+  "propulsionAnchors": [
+    {
+      "id": "POD_P",
+      "label": "左舷全回转吊舱桨",
+      "side": "port",
+      "azipodSlot": "port",
+      "kind": "azipod",
+      "nodeName": "PROP_P",
+      "positionSceneM": [
+        5,
+        -5.85,
+        -52.65
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 4.25,
+      "immersionM": 5.85,
+      "azimuthPivotSceneM": [
+        5,
+        -2.7,
+        -55
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 120
+    },
+    {
+      "id": "POD_S",
+      "label": "右舷全回转吊舱桨",
+      "side": "starboard",
+      "azipodSlot": "starboard",
+      "kind": "azipod",
+      "nodeName": "PROP_S",
+      "positionSceneM": [
+        -5,
+        -5.85,
+        -52.65
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 4.25,
+      "immersionM": 5.85,
+      "azimuthPivotSceneM": [
+        -5,
+        -2.7,
+        -55
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 120
+    }
+  ],
+  "rigChannels": [
+    "podPortDeg",
+    "podStarboardDeg",
+    "podPortRpm",
+    "podStarboardRpm",
+    "craneForeDeg",
+    "rpmScale",
+    "heliRotorActive"
+  ]
+}

@@ -187,10 +187,10 @@ describe('F3: wake emitter anchors follow the propulsor node world position', ()
   });
 });
 
-describe('F4: load failure falls back only to the registry single-file chain', () => {
-  it('does not wire retired versioned packages into the destroyer fallback', () => {
+describe('F4: default destroyer scene uses sole pure-code asset without retired GLB packages', () => {
+  it('does not wire retired GLB versioned packages into the destroyer scene', () => {
     const source = readFileSync(path.join(process.cwd(), 'src/resources/simulations/simulations/destroyer-simulation.tsx'), 'utf-8');
-    expect(source).toContain('legacyCandidates={MODEL.candidates}');
+    expect(source).toContain('PureCodeShipScene');
     expect(source).not.toContain('TYPE055_NANCHANG_101_V2_1_');
     expect(source).not.toContain('TYPE055_NANCHANG_101_V2_2_0');
   });

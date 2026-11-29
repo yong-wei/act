@@ -1,0 +1,872 @@
+{
+  "schema": "pure-code-ship-manifest/1",
+  "version": "2.0.0",
+  "shipId": "tianjing",
+  "title": "天鲸号绞吸挖泥船",
+  "metadata": {
+    "shipId": "tianjing",
+    "title": "天鲸号绞吸挖泥船",
+    "loaM": 120,
+    "beamM": 23,
+    "dwlOffsetM": 0,
+    "originNote": "Contract frame DWL x CL x hull midpoint; scene +Z bow, +X port, +Y up (matches v1.3.0 GLB)"
+  },
+  "coordinates": {
+    "bow": "+Z",
+    "port": "+X",
+    "up": "+Y",
+    "waterlineY": 0,
+    "unit": "meter",
+    "handedness": "right"
+  },
+  "bounds": {
+    "min": [
+      -11.5,
+      -7.5,
+      -60
+    ],
+    "max": [
+      11.5,
+      31.05,
+      78.8683
+    ],
+    "size": [
+      23,
+      38.55,
+      138.8683
+    ]
+  },
+  "stats": {
+    "uniqueTriangles": 112176,
+    "effectiveTriangles": 112176,
+    "meshCount": 150,
+    "instancedMeshCount": 0,
+    "instancedTotalCount": 0,
+    "materialCount": 16
+  },
+  "components": [
+    {
+      "id": "TJ-HULL-001",
+      "label": "主船壳多面片系统",
+      "category": "hull",
+      "triangleCount": 12152,
+      "explodeOffset": [
+        0,
+        0,
+        -6
+      ]
+    },
+    {
+      "id": "TJ-SUP-001",
+      "label": "白色下层上建",
+      "category": "superstructure",
+      "triangleCount": 1180,
+      "explodeOffset": [
+        2.034,
+        0,
+        6.367
+      ]
+    },
+    {
+      "id": "TJ-SUP-002",
+      "label": "驾驶台、窗带与檐口",
+      "category": "superstructure",
+      "triangleCount": 502,
+      "explodeOffset": [
+        2.064,
+        0,
+        9.2427
+      ]
+    },
+    {
+      "id": "TJ-DETAIL-001",
+      "label": "栏杆、平台、梯道与格栅",
+      "category": "detail",
+      "triangleCount": 21136,
+      "explodeOffset": [
+        0.04,
+        0,
+        9.2024
+      ]
+    },
+    {
+      "id": "TJ-SUP-003",
+      "label": "通信桅杆与雷达",
+      "category": "superstructure",
+      "triangleCount": 2324,
+      "explodeOffset": [
+        2.1018,
+        0,
+        12.8279
+      ]
+    },
+    {
+      "id": "TJ-UTIL-001",
+      "label": "排气结构与通风围壁",
+      "category": "superstructure",
+      "triangleCount": 6320,
+      "explodeOffset": [
+        -0.736,
+        0,
+        7.3455
+      ]
+    },
+    {
+      "id": "TJ-DREDGE-001",
+      "label": "绞刀梯架/桥架主结构",
+      "category": "weapon",
+      "triangleCount": 1172,
+      "explodeOffset": [
+        6.0876,
+        0,
+        4.7024
+      ]
+    },
+    {
+      "id": "TJ-DREDGE-005",
+      "label": "梯架耳轴与甲板安装座",
+      "category": "weapon",
+      "triangleCount": 712,
+      "explodeOffset": [
+        3.2,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "TJ-PIPE-001",
+      "label": "梯架吸泥管",
+      "category": "weapon",
+      "triangleCount": 3824,
+      "explodeOffset": [
+        5.8471,
+        0,
+        4.4942
+      ]
+    },
+    {
+      "id": "TJ-PIPE-002",
+      "label": "甲板主管及支座",
+      "category": "weapon",
+      "triangleCount": 13096,
+      "explodeOffset": [
+        -0.176,
+        1.6502,
+        4.7043
+      ]
+    },
+    {
+      "id": "TJ-DREDGE-004",
+      "label": "绞刀驱动箱、轴端与吸口",
+      "category": "weapon",
+      "triangleCount": 2232,
+      "explodeOffset": [
+        7.8241,
+        0,
+        6.0925
+      ]
+    },
+    {
+      "id": "TJ-DREDGE-002",
+      "label": "绞刀轮毂及六臂挖岩母版",
+      "category": "weapon",
+      "triangleCount": 2512,
+      "explodeOffset": [
+        8.192,
+        0,
+        6.5704
+      ]
+    },
+    {
+      "id": "TJ-DREDGE-003",
+      "label": "可替换刀齿与齿座",
+      "category": "weapon",
+      "triangleCount": 720,
+      "explodeOffset": [
+        8.2061,
+        0,
+        6.5707
+      ]
+    },
+    {
+      "id": "TJ-DREDGE-006",
+      "label": "艏部起吊门架与绳轮",
+      "category": "weapon",
+      "triangleCount": 1132,
+      "explodeOffset": [
+        3.56,
+        0,
+        6.8989
+      ]
+    },
+    {
+      "id": "TJ-POS-003",
+      "label": "主钢桩台车、轨道与油缸",
+      "category": "weapon",
+      "triangleCount": 128,
+      "explodeOffset": [
+        -4.273,
+        3.2165,
+        4
+      ]
+    },
+    {
+      "id": "TJ-POS-003@TJ_MAIN_CARRIAGE__Content",
+      "label": "主钢桩台车、轨道与油缸（MAIN_CARRIAGE__Content）",
+      "category": "weapon",
+      "triangleCount": 48,
+      "explodeOffset": [
+        -4.32,
+        3.22,
+        4
+      ]
+    },
+    {
+      "id": "TJ-SPUD-PORT",
+      "label": "左舷钢桩（主桩）",
+      "category": "weapon",
+      "triangleCount": 656,
+      "explodeOffset": [
+        -4.32,
+        3.22,
+        6.7225
+      ]
+    },
+    {
+      "id": "TJ-GUIDE-PORT",
+      "label": "钢桩导向架 PORT",
+      "category": "weapon",
+      "triangleCount": 1364,
+      "explodeOffset": [
+        -4.32,
+        3.22,
+        4.9023
+      ]
+    },
+    {
+      "id": "TJ-SPUD-STBD",
+      "label": "右舷钢桩（辅桩）",
+      "category": "weapon",
+      "triangleCount": 656,
+      "explodeOffset": [
+        -4.32,
+        -3.22,
+        6.7225
+      ]
+    },
+    {
+      "id": "TJ-GUIDE-STBD",
+      "label": "钢桩导向架 STBD",
+      "category": "weapon",
+      "triangleCount": 1364,
+      "explodeOffset": [
+        -4.32,
+        -3.22,
+        4.9023
+      ]
+    },
+    {
+      "id": "TJ-CRANE-FWD",
+      "label": "吊机 A",
+      "category": "weapon",
+      "triangleCount": 860,
+      "explodeOffset": [
+        -2,
+        -3.08,
+        4.3105
+      ]
+    },
+    {
+      "id": "TJ-CRANE-FWD@TJ_CRANE_FWD_SLEW__Content",
+      "label": "吊机 A（CRANE_FWD_SLEW__Content）",
+      "category": "weapon",
+      "triangleCount": 708,
+      "explodeOffset": [
+        -2.052,
+        -2.9404,
+        5.215
+      ]
+    },
+    {
+      "id": "TJ-CRANE-FWD@TJ_CRANE_FWD_BOOM__Content",
+      "label": "吊机 A（CRANE_FWD_BOOM__Content）",
+      "category": "weapon",
+      "triangleCount": 656,
+      "explodeOffset": [
+        -0.3337,
+        -3.08,
+        6.1779
+      ]
+    },
+    {
+      "id": "TJ-CRANE-FWD@TJ_CRANE_FWD_HOOK__Content",
+      "label": "吊机 A（CRANE_FWD_HOOK__Content）",
+      "category": "weapon",
+      "triangleCount": 516,
+      "explodeOffset": [
+        -0.8182,
+        -3.08,
+        5.5503
+      ]
+    },
+    {
+      "id": "TJ-CRANE-MID",
+      "label": "吊机 B",
+      "category": "weapon",
+      "triangleCount": 860,
+      "explodeOffset": [
+        -2.88,
+        3.08,
+        4.3105
+      ]
+    },
+    {
+      "id": "TJ-CRANE-MID@TJ_CRANE_MID_SLEW__Content",
+      "label": "吊机 B（CRANE_MID_SLEW__Content）",
+      "category": "weapon",
+      "triangleCount": 708,
+      "explodeOffset": [
+        -2.932,
+        3.2196,
+        5.215
+      ]
+    },
+    {
+      "id": "TJ-CRANE-MID@TJ_CRANE_MID_BOOM__Content",
+      "label": "吊机 B（CRANE_MID_BOOM__Content）",
+      "category": "weapon",
+      "triangleCount": 656,
+      "explodeOffset": [
+        -1.2004,
+        3.08,
+        6.3307
+      ]
+    },
+    {
+      "id": "TJ-CRANE-MID@TJ_CRANE_MID_HOOK__Content",
+      "label": "吊机 B（CRANE_MID_HOOK__Content）",
+      "category": "weapon",
+      "triangleCount": 516,
+      "explodeOffset": [
+        -1.6982,
+        3.08,
+        5.5503
+      ]
+    },
+    {
+      "id": "TJ-PIPE-003",
+      "label": "可见泵壳与阀组",
+      "category": "weapon",
+      "triangleCount": 2744,
+      "explodeOffset": [
+        -1.04,
+        -0.798,
+        4.4792
+      ]
+    },
+    {
+      "id": "TJ-PIPE-004",
+      "label": "装驳/岸管接口",
+      "category": "weapon",
+      "triangleCount": 1840,
+      "explodeOffset": [
+        -0.7132,
+        -1.7745,
+        4.45
+      ]
+    },
+    {
+      "id": "TJ-SHAFT-PORT",
+      "label": "轴系 PORT",
+      "category": "propulsion",
+      "triangleCount": 148,
+      "explodeOffset": [
+        -4.04,
+        2.135,
+        -5
+      ]
+    },
+    {
+      "id": "TJ-PROP-PORT",
+      "label": "螺旋桨 PORT",
+      "category": "propulsion",
+      "triangleCount": 3692,
+      "explodeOffset": [
+        -4.298,
+        2.135,
+        -5
+      ]
+    },
+    {
+      "id": "TJ-RUDDER-PORT",
+      "label": "舵 PORT",
+      "category": "propulsion",
+      "triangleCount": 312,
+      "explodeOffset": [
+        -4.616,
+        2.135,
+        -5
+      ]
+    },
+    {
+      "id": "TJ-SHAFT-STBD",
+      "label": "轴系 STBD",
+      "category": "propulsion",
+      "triangleCount": 148,
+      "explodeOffset": [
+        -4.04,
+        -2.135,
+        -5
+      ]
+    },
+    {
+      "id": "TJ-PROP-STBD",
+      "label": "螺旋桨 STBD",
+      "category": "propulsion",
+      "triangleCount": 3692,
+      "explodeOffset": [
+        -4.298,
+        -2.135,
+        -5
+      ]
+    },
+    {
+      "id": "TJ-RUDDER-STBD",
+      "label": "舵 STBD",
+      "category": "propulsion",
+      "triangleCount": 312,
+      "explodeOffset": [
+        -4.616,
+        -2.135,
+        -5
+      ]
+    },
+    {
+      "id": "TJ-HULL-002",
+      "label": "主甲板、艏升高甲板及槽壁",
+      "category": "deck",
+      "triangleCount": 576,
+      "explodeOffset": [
+        3.94,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "TJ-WINCH-PORT",
+      "label": "横移绞车 PORT",
+      "category": "weapon",
+      "triangleCount": 608,
+      "explodeOffset": [
+        2.88,
+        2.73,
+        5.0485
+      ]
+    },
+    {
+      "id": "TJ-WINCH-PORT@TJ_WINCH_PORT__Content",
+      "label": "横移绞车 PORT（WINCH_PORT__Content）",
+      "category": "weapon",
+      "triangleCount": 5414,
+      "explodeOffset": [
+        2.88,
+        2.73,
+        5.4625
+      ]
+    },
+    {
+      "id": "TJ-SWING-CABLE-PORT",
+      "label": "横移钢缆 PORT",
+      "category": "weapon",
+      "triangleCount": 348,
+      "explodeOffset": [
+        3.6408,
+        2.94,
+        5.5307
+      ]
+    },
+    {
+      "id": "TJ-ANCHOR-PORT",
+      "label": "横移锚 PORT",
+      "category": "weapon",
+      "triangleCount": 308,
+      "explodeOffset": [
+        4.4,
+        2.6775,
+        5.7595
+      ]
+    },
+    {
+      "id": "TJ-WINCH-STBD",
+      "label": "横移绞车 STBD",
+      "category": "weapon",
+      "triangleCount": 608,
+      "explodeOffset": [
+        2.88,
+        -2.73,
+        5.0485
+      ]
+    },
+    {
+      "id": "TJ-WINCH-STBD@TJ_WINCH_STBD__Content",
+      "label": "横移绞车 STBD（WINCH_STBD__Content）",
+      "category": "weapon",
+      "triangleCount": 5414,
+      "explodeOffset": [
+        2.88,
+        -2.73,
+        5.4625
+      ]
+    },
+    {
+      "id": "TJ-SWING-CABLE-STBD",
+      "label": "横移钢缆 STBD",
+      "category": "weapon",
+      "triangleCount": 348,
+      "explodeOffset": [
+        3.6408,
+        -2.94,
+        5.5307
+      ]
+    },
+    {
+      "id": "TJ-ANCHOR-STBD",
+      "label": "横移锚 STBD",
+      "category": "weapon",
+      "triangleCount": 308,
+      "explodeOffset": [
+        4.4,
+        -2.7125,
+        5.7595
+      ]
+    },
+    {
+      "id": "TJ-MOOR-001",
+      "label": "系泊装置与导缆孔",
+      "category": "detail",
+      "triangleCount": 2640,
+      "explodeOffset": [
+        -0.04,
+        0,
+        4.5333
+      ]
+    },
+    {
+      "id": "TJ-SAFE-001",
+      "label": "救生艇与吊架",
+      "category": "detail",
+      "triangleCount": 1512,
+      "explodeOffset": [
+        2,
+        -3.3775,
+        6.0295
+      ]
+    },
+    {
+      "id": "TJ-DREDGE-007",
+      "label": "桥架吊索、滑轮与液压软管",
+      "category": "weapon",
+      "triangleCount": 392,
+      "explodeOffset": [
+        3.9492,
+        -0.1529,
+        6.6085
+      ]
+    },
+    {
+      "id": "TJ-CRANE-FWD@TJ_HULL",
+      "label": "吊机 A（HULL）",
+      "category": "weapon",
+      "triangleCount": 84,
+      "explodeOffset": [
+        -1.3871,
+        -3.08,
+        5.732
+      ]
+    },
+    {
+      "id": "TJ-CRANE-MID@TJ_HULL",
+      "label": "吊机 B（HULL）",
+      "category": "weapon",
+      "triangleCount": 84,
+      "explodeOffset": [
+        -2.2671,
+        3.08,
+        5.732
+      ]
+    },
+    {
+      "id": "TJ-MARK-001",
+      "label": "船名与标识",
+      "category": "decal",
+      "triangleCount": 1934,
+      "explodeOffset": [
+        3.7192,
+        0,
+        6.9115
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "workcycle",
+      "label": "作业循环：抛锚→落桥架→绞刀切削→台车步进",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "ladder_pitch",
+      "label": "绞刀桥架俯仰 (-55°~15°)",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "cutter_spin",
+      "label": "六臂绞刀旋转",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "carriage_travel",
+      "label": "主桩台车纵移 (0~2 m)",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "spud_port",
+      "label": "左舷主钢桩升降",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "spud_starboard",
+      "label": "右舷辅钢桩升降",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "winch_port",
+      "label": "左舷横移绞车收放",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "winch_starboard",
+      "label": "右舷横移绞车收放",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "prop_port",
+      "label": "左螺旋桨旋转",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "prop_starboard",
+      "label": "右螺旋桨旋转",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "rudder_port",
+      "label": "左舵转向 ±25°",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "rudder_starboard",
+      "label": "右舵转向 ±25°",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "crane_FWD_slew",
+      "label": "吊机 A 回转",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "crane_FWD_luff",
+      "label": "吊机 A 变幅",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "crane_FWD_hoist",
+      "label": "吊机 A 起升",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "crane_MID_slew",
+      "label": "吊机 B 回转",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "crane_MID_luff",
+      "label": "吊机 B 变幅",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "crane_MID_hoist",
+      "label": "吊机 B 起升",
+      "duration": 8,
+      "loop": true
+    },
+    {
+      "id": "explode_demo",
+      "label": "全船组件爆炸拆装演示",
+      "duration": 4,
+      "loop": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "ladder_pitch",
+      "label": "绞刀桥架俯仰",
+      "min": -55,
+      "max": 15,
+      "step": 1,
+      "defaultValue": 15,
+      "unit": "°"
+    },
+    {
+      "id": "carriage_travel",
+      "label": "主桩台车行程",
+      "min": 0,
+      "max": 2,
+      "step": 0.05,
+      "defaultValue": 0,
+      "unit": "m"
+    },
+    {
+      "id": "spud_port",
+      "label": "左舷主钢桩下放",
+      "min": -5,
+      "max": 0,
+      "step": 0.1,
+      "defaultValue": 0,
+      "unit": "m"
+    },
+    {
+      "id": "spud_starboard",
+      "label": "右舷辅钢桩下放",
+      "min": -5,
+      "max": 0,
+      "step": 0.1,
+      "defaultValue": 0,
+      "unit": "m"
+    },
+    {
+      "id": "winch",
+      "label": "横移绞车放缆（转角）",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "rad"
+    },
+    {
+      "id": "crane_FWD_slew",
+      "label": "吊机 A 回转",
+      "min": -25,
+      "max": 25,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "crane_FWD_luff",
+      "label": "吊机 A 变幅",
+      "min": 10,
+      "max": 50,
+      "step": 1,
+      "defaultValue": 10,
+      "unit": "°"
+    },
+    {
+      "id": "crane_MID_slew",
+      "label": "吊机 B 回转",
+      "min": -25,
+      "max": 25,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "crane_MID_luff",
+      "label": "吊机 B 变幅",
+      "min": 10,
+      "max": 50,
+      "step": 1,
+      "defaultValue": 10,
+      "unit": "°"
+    },
+    {
+      "id": "rudder",
+      "label": "双舵舵角",
+      "min": -25,
+      "max": 25,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    }
+  ],
+  "coordinateFrame": "canonical-scene-z-bow-x-port-y-up",
+  "propulsionAnchors": [
+    {
+      "id": "TJ_PROP_PORT",
+      "label": "左舷定距桨",
+      "side": "port",
+      "kind": "propeller",
+      "nodeName": "TJ_PROP_PORT",
+      "positionSceneM": [
+        6.1,
+        -3.3,
+        -53.5
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.4,
+      "immersionM": 3.3,
+      "designRpm": 110
+    },
+    {
+      "id": "TJ_PROP_STBD",
+      "label": "右舷定距桨",
+      "side": "starboard",
+      "kind": "propeller",
+      "nodeName": "TJ_PROP_STBD",
+      "positionSceneM": [
+        -6.1,
+        -3.3,
+        -53.5
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.4,
+      "immersionM": 3.3,
+      "designRpm": 110
+    }
+  ],
+  "rigChannels": [
+    "ladder_pitch",
+    "carriage_travel",
+    "spud_port",
+    "spud_starboard",
+    "winch",
+    "rudder",
+    "cutterRpm",
+    "winchCableBrokenPort",
+    "winchCableBrokenStarboard"
+  ]
+}

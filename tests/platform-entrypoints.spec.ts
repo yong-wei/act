@@ -425,15 +425,17 @@ test('simulation detail pages render through mission workspace shell', async ({ 
   await expect(page.getByRole('heading', { name: '055 型驱逐舰航向控制' })).toBeVisible();
 });
 
-test('simulation local tools preserve structured Cruise slots without fake actions', async ({ page }) => {
-  await page.goto('/simulations/cruise', { waitUntil: 'networkidle' });
+test('simulation local tools omit deprecated below-scene boxes on Cruise', async ({ page }) => {
+  await page.goto('/simulations/cruise?onboarding=0', { waitUntil: 'networkidle' });
 
   await expect(page.locator('[data-simulation-shell-route="/simulations/cruise"]')).toBeVisible();
   await expect(page.locator('[data-simulation-local-workspace="comfort-frequency"]')).toBeVisible();
-  await expect(page.locator('[data-simulation-local-panel-layout="stacked"]')).toBeVisible();
+  await expect(page.locator('[data-simulation-local-panel-layout="side-rails"]')).toBeVisible();
   await expect(page.locator('[data-simulation-mobile-secondary-controls="stacked-sheets"]')).toBeVisible();
   await expect(page.locator('[data-commercial-workspace-zone="instrument-area"] [data-sim-ui]')).toBeVisible({ timeout: 30000 });
-  await expect(page.locator('[data-commercial-workspace-zone="context-strip"]')).toBeVisible();
+  await expect(page.locator('[data-simulation-local-hint-strip]')).toBeVisible();
+  await expect(page.locator('[data-commercial-workspace-zone="context-strip"]')).toHaveCount(0);
+  await expect(page.locator('[data-commercial-workspace-zone="support-drawer"]')).toHaveCount(0);
   await expect(page.locator('[data-commercial-workspace-zone="command-bar"][data-task-workspace-zone="bottom-tools"]')).toHaveCount(0);
   await expect(page.locator('[data-commercial-workspace-zone="local-tool-note"]')).toHaveCount(0);
   await expect(page.locator('[data-simulation-local-note="scene-controls"]')).toHaveCount(1);

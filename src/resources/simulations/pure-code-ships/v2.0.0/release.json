@@ -1,0 +1,310 @@
+{
+  "schema": "pure-code-ships-release/1",
+  "version": "2.0.0",
+  "distribution": "PURE_CODE_ESM_RUNTIME",
+  "ACT_APPLICATION": "NOT_RUN",
+  "peerDependencies": {
+    "three": "0.184.0"
+  },
+  "coordinates": {
+    "bow": "+Z",
+    "port": "+X",
+    "up": "+Y",
+    "waterlineY": 0,
+    "unit": "meter",
+    "handedness": "right"
+  },
+  "runtimeEntry": "runtime/index.mjs",
+  "runtimeEntryBytes": 1503,
+  "runtimeEntrySha256": "3a3e7d28a90143d929ff2b68fbc76fe58d48243c374f818536c890e2488823e9",
+  "typesEntry": "runtime/index.d.ts",
+  "typesEntryBytes": 5625,
+  "typesEntrySha256": "9f4a6d303bdf87e51edf3c207cbc3e7e7d40864c773d4080b8d07802185d6dae",
+  "sharedChunks": [
+    {
+      "file": "runtime/chunks/exporter-QiBPEHdg.mjs",
+      "bytes": 198676,
+      "sha256": "0ecc4eaad01402aa98549c96ccf393938d8568e675a573fa51522932f4269c97"
+    },
+    {
+      "file": "runtime/chunks/offsetHull-BY8jyGe0.mjs",
+      "bytes": 9053,
+      "sha256": "43129f635bd8fb25236afa41e4219e1bb7921592c3e5b93734d0458ff232c941"
+    }
+  ],
+  "ships": [
+    {
+      "shipId": "type055",
+      "title": "055型南昌舰 (101)",
+      "entry": "runtime/type055.mjs",
+      "entryBytes": 338435,
+      "entrySha256": "a6637dc3826ed50e59b0e6175680a19cf641304b9a54c42e28a7f3e11e8062fa",
+      "manifest": "manifests/type055.json",
+      "manifestBytes": 12908,
+      "manifestSha256": "f7f0386e2df2e6489467277783f3154a8054ab8eb84752327b8e48c336143413",
+      "bounds": {
+        "min": [
+          -10.415,
+          -7.838,
+          -89.89
+        ],
+        "max": [
+          10.415,
+          39.0092,
+          89.76
+        ],
+        "size": [
+          20.83,
+          46.8472,
+          179.65
+        ]
+      },
+      "stats": {
+        "uniqueTriangles": 75856,
+        "effectiveTriangles": 81768,
+        "meshCount": 836,
+        "instancedMeshCount": 0,
+        "instancedTotalCount": 0,
+        "materialCount": 19
+      },
+      "componentCount": 37,
+      "animationCount": 11,
+      "controlCount": 6
+    },
+    {
+      "shipId": "adora-magic-city",
+      "title": "爱达·魔都号 Adora Magic City",
+      "entry": "runtime/adora-magic-city.mjs",
+      "entryBytes": 130447,
+      "entrySha256": "388d1b2e4c820f5530a5c818fd77d1e507ef2004864818b3c9141a26e1885ce9",
+      "manifest": "manifests/adora-magic-city.json",
+      "manifestBytes": 6516,
+      "manifestSha256": "5aeeeefb9b1efe2b261732f7c753f698968bdb31df912e7a4a11516e7436a624",
+      "bounds": {
+        "min": [
+          -23.55,
+          -8.26,
+          -161.5595
+        ],
+        "max": [
+          23.55,
+          84.18,
+          161.8
+        ],
+        "size": [
+          47.1,
+          92.44,
+          323.3595
+        ]
+      },
+      "stats": {
+        "uniqueTriangles": 555109,
+        "effectiveTriangles": 1014969,
+        "meshCount": 305,
+        "instancedMeshCount": 25,
+        "instancedTotalCount": 2300,
+        "materialCount": 67
+      },
+      "componentCount": 9,
+      "animationCount": 9,
+      "controlCount": 5
+    },
+    {
+      "shipId": "xue-long-2",
+      "title": "雪龙 2 号极地科考破冰船",
+      "entry": "runtime/xue-long-2.mjs",
+      "entryBytes": 79451,
+      "entrySha256": "6f2b14474d97e70c2204032e68e7039ac2a97149d4ba9ef0afedadc34c084125",
+      "manifest": "manifests/xue-long-2.json",
+      "manifestBytes": 5818,
+      "manifestSha256": "160f0b72dd90fc3e45a78109cca920baef4af03342984e01a14ce04c4e42c511",
+      "bounds": {
+        "min": [
+          -12.035,
+          -8.35,
+          -63.08
+        ],
+        "max": [
+          12.035,
+          41.435,
+          61.25
+        ],
+        "size": [
+          24.07,
+          49.785,
+          124.33
+        ]
+      },
+      "stats": {
+        "uniqueTriangles": 241699,
+        "effectiveTriangles": 241699,
+        "meshCount": 930,
+        "instancedMeshCount": 0,
+        "instancedTotalCount": 0,
+        "materialCount": 63
+      },
+      "componentCount": 5,
+      "animationCount": 13,
+      "controlCount": 4
+    },
+    {
+      "shipId": "lng-changheng",
+      "title": "长恒号 174,000 m³ LNG 船",
+      "entry": "runtime/lng-changheng.mjs",
+      "entryBytes": 57022,
+      "entrySha256": "b147d8e3d1070c087f60f33e579b48e2d1b067d40e97d67e577122525189ec52",
+      "manifest": "manifests/lng-changheng.json",
+      "manifestBytes": 4527,
+      "manifestSha256": "07bfe05a409cad2defae2d062397239f815134c896ee2c60c3c1a29e606608e5",
+      "bounds": {
+        "min": [
+          -24.1,
+          -11.5,
+          -149.55
+        ],
+        "max": [
+          24.1,
+          46.9456,
+          149.5498
+        ],
+        "size": [
+          48.2,
+          58.4456,
+          299.0998
+        ]
+      },
+      "stats": {
+        "uniqueTriangles": 404146,
+        "effectiveTriangles": 404182,
+        "meshCount": 90,
+        "instancedMeshCount": 0,
+        "instancedTotalCount": 0,
+        "materialCount": 35
+      },
+      "componentCount": 6,
+      "animationCount": 6,
+      "controlCount": 3
+    },
+    {
+      "shipId": "msc-tessa",
+      "title": "地中海泰莎轮 MSC Tessa",
+      "entry": "runtime/msc-tessa.mjs",
+      "entryBytes": 451394,
+      "entrySha256": "3d3fb7f168d34e38cfec5b88e3da9754bdf5adf5a26e03645a4432fecfa54d9b",
+      "manifest": "manifests/msc-tessa.json",
+      "manifestBytes": 5800,
+      "manifestSha256": "784eeb1283805f3148e761227a816f6e1f0def307d5fb89708b6d6aa9881f777",
+      "bounds": {
+        "min": [
+          -31.36,
+          -16.5,
+          -200.03
+        ],
+        "max": [
+          31.36,
+          66,
+          199.995
+        ],
+        "size": [
+          62.72,
+          82.5,
+          400.025
+        ]
+      },
+      "stats": {
+        "uniqueTriangles": 414723,
+        "effectiveTriangles": 4777125,
+        "meshCount": 91,
+        "instancedMeshCount": 33,
+        "instancedTotalCount": 3697,
+        "materialCount": 48
+      },
+      "componentCount": 5,
+      "animationCount": 4,
+      "controlCount": 3
+    },
+    {
+      "shipId": "tianjing",
+      "title": "天鲸号绞吸挖泥船",
+      "entry": "runtime/tianjing.mjs",
+      "entryBytes": 80533,
+      "entrySha256": "7c8e61db0e7dabf1be8bda9be4c5356440e9eaada4fd8cc74f0d798fa4f8ef2a",
+      "manifest": "manifests/tianjing.json",
+      "manifestBytes": 17454,
+      "manifestSha256": "37308be10c6a81f4f8f036883a54dc01f997f6bc42237471418255bd3e18bc61",
+      "bounds": {
+        "min": [
+          -11.5,
+          -7.5,
+          -60
+        ],
+        "max": [
+          11.5,
+          31.05,
+          78.8683
+        ],
+        "size": [
+          23,
+          38.55,
+          138.8683
+        ]
+      },
+      "stats": {
+        "uniqueTriangles": 112176,
+        "effectiveTriangles": 112176,
+        "meshCount": 150,
+        "instancedMeshCount": 0,
+        "instancedTotalCount": 0,
+        "materialCount": 16
+      },
+      "componentCount": 51,
+      "animationCount": 19,
+      "controlCount": 10
+    },
+    {
+      "shipId": "hysy981-blender",
+      "title": "海洋石油981",
+      "entry": "runtime/hysy981-blender.mjs",
+      "entryBytes": 241436,
+      "entrySha256": "c294a27f8dddf2d9cb02f233150652e535f8b52f20d8302657ee0156841b722b",
+      "manifest": "manifests/hysy981-blender.json",
+      "manifestBytes": 21138,
+      "manifestSha256": "5552e8dc4da87c66eff9abf7e6f1021e9018ec60b69371ca772b6afc02d97dad",
+      "bounds": {
+        "min": [
+          -41.115,
+          -23.8131,
+          -57.035
+        ],
+        "max": [
+          40.26,
+          119.1,
+          57.035
+        ],
+        "size": [
+          81.375,
+          142.9131,
+          114.07
+        ]
+      },
+      "stats": {
+        "uniqueTriangles": 168276,
+        "effectiveTriangles": 168276,
+        "meshCount": 201,
+        "instancedMeshCount": 0,
+        "instancedTotalCount": 0,
+        "materialCount": 21
+      },
+      "componentCount": 48,
+      "animationCount": 16,
+      "controlCount": 8
+    }
+  ],
+  "totalRuntimeBytes": 1600709,
+  "totalReleaseBytes": 1688796,
+  "verification": {
+    "unitTests": "PASS",
+    "typecheck": "PASS",
+    "browserE2E": "REQUIRED_BEFORE_PUBLISH"
+  }
+}

@@ -11,7 +11,7 @@ import {
 import { simulationUi } from '../components/simulation-ui';
 import { computeVirtualSimulationStep } from '../physics/simulation-engine-facade';
 import type { VesselExperimentController } from '../simulations/use-vessel-experiment';
-import { DRILLING_COURSE_STEPS, type DrillingCourseSettings } from './drilling-course';
+import { DRILLING_COURSE_STEPS, validateDrillingCourseSettings, type DrillingCourseSettings } from './drilling-course';
 import { DRILLING_RUN_DURATIONS_S } from './drilling-evidence';
 
 interface CapacityResult {
@@ -170,7 +170,7 @@ function CapacitySection({ capacity, capacityError, disabled, onCompute }: {
             </div>
           </>
         ) : null}
-        {capacityError ? <p role="status" className="text-xs text-platform-fg-secondary">{capacityError}</p> : null}
+        {capacityError ? <SimNotice tone="danger">{capacityError}</SimNotice> : null}
       </div>
     </SimPanelSection>
   );
@@ -254,7 +254,11 @@ export function DrillingCourseControls({ session, timeS }: {
       session.setReading('capacity', `静态可行风速上限：${limits.join('，')}。\n`
         + rows.map((r) => `风速${r.windSpeedMps}m/s，可用${r.powerBudgetW / 1e6}MW，预计正机械功率${(r.allocation.predictedPowerW / 1e6).toFixed(3)}MW，归一化残差${r.allocation.normalizedResidual.toFixed(5)}，${r.withinNominalStaticCapacity ? '处于本次静态能力范围' : '静态能力不足'}。`).join('\n')
         + '\n静态计算采用公开教学风投影、零流速和方位对齐，动态故障、阵风和波浪通过本人实际运行验证。');
-    } catch (error) { setCapacityError(error instanceof Error ? error.message : '能力计算尚未完成。'); }
+    } catch (error) {
+      const errMsg = error instanceof Error ? error.message : '能力计算尚未完成。';
+      setCapacityError(errMsg);
+      session.notifyFeedback?.(errMsg, 'danger');
+    }
   }
 
   const bandwidthEl = <SelectControl label="定位闭环带宽 / rad/s" value={settings.bandwidthRadS} disabled={locked}
@@ -305,14 +309,37 @@ export function DrillingCourseControls({ session, timeS }: {
       onChange={(v) => update({ navigationLossStrategy: v as DrillingCourseSettings['navigationLossStrategy'] })} />,
   };
 
+  const settingsError = validateDrillingCourseSettings(settings);
+  const primaryDisabledReason = !course.ready
+    ? '仿真初态正在加载，请稍候再点击「开始」。'
+    : DRILLING_COURSE_STEPS[sequence - 1].stepKind === 'analysis'
+      ? '本步为纯离线模型辨识/分析步，无需运行新仿真，请前往右侧「评估」页签冻结三通道模型。'
+      : sequence === 11 && !latestStep10Run
+        ? '请先完成第 10 步完整运行以生成并锁定基线控制器，再运行第 11 步二阶慢漂对照。'
+        : course.completed
+          ? '本次运行已结束，请先点击右侧「重置」按钮后再开始新一轮独立运行。'
+          : undefined;
+
   return (
     <SimPanelStack>
       {sequence === 3 ? <Step3AxisProgress runs={runs} /> : null}
       <SimRunControls running={course.running} primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
         disabled={session.busy}
         primaryDisabled={!course.ready || course.completed || DRILLING_COURSE_STEPS[sequence - 1].stepKind === 'analysis' || (sequence === 11 && !latestStep10Run)}
+        primaryDisabledReason={primaryDisabledReason}
+        onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
         onPrimary={() => { void (course.running ? course.pause() : course.start()); }}
         onReset={() => { void course.reset(); }} />
+      {settingsError ? (
+        <SimNotice tone="danger" title="参数超出允许范围" data-settings-validation-error>
+          {settingsError}
+        </SimNotice>
+      ) : null}
+      {course.completed ? (
+        <SimNotice tone="accent" data-run-completed-hint>
+          本次运行已结束。如需修改参数或再测一组激励/海况，请先点击右侧「重置」。
+        </SimNotice>
+      ) : null}
 
       {sequence === 1 ? <SimNotice tone="neutral">本步为 120 秒平静海况零激励基线观察，无需调节控制参数；请先完成上方通道预测，再开始运行并查看左侧八台推进器与六自由度读数。</SimNotice> : null}
       {sequence === 2 ? (

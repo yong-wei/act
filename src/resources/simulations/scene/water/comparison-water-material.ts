@@ -1,7 +1,7 @@
 /** 对比页唯一的水面着色定义。两种 API、两种波场共用全部片元光学。 */
-import { Color, DataTexture, MeshBasicNodeMaterial, Vector2, Vector3, Matrix4, type Texture, type Node } from 'three/webgpu';
+import { Color, DataTexture, DoubleSide, FrontSide, MeshBasicNodeMaterial, Vector2, Vector3, Vector4, Matrix4, type Texture, type Node } from 'three/webgpu';
 import {
-  Fn, If, Discard, float, vec2, vec3, vec4, uniform, texture, positionLocal, positionWorld,
+  Fn, If, Discard, float, vec2, vec3, vec4, uniform, texture, textureLevel, positionLocal, positionWorld,
   cameraPosition, varyingProperty, mix, smoothstep, max, abs, normalize,
   dot, cross, reflect, pow, exp, dFdx, dFdy, screenUV, pmremTexture, mx_noise_float,
 } from 'three/tsl';
@@ -15,7 +15,7 @@ import { getEnvironmentPreset, DEFAULT_ENVIRONMENT_PRESET_ID } from '../environm
 import { COMPARISON_OVERHEAD_WAVE_SHADE, COMPARISON_SUN_DIRECTION } from './shared-water-optics';
 import { sampleBilinearHistory, sampleBilinearPeriodic } from './comparison-texture-sampling';
 import { SURFACE_FOAM_DRIFT, SURFACE_FOAM_RESOLUTION } from './comparison-surface-history';
-import { SHIP_WAVE_DOMAIN_METERS, SHIP_WAVE_RESOLUTION } from './ship-wave-config';
+import { SHIP_WAVE_DOMAIN_METERS } from './ship-wave-config';
 import { SHIP_SURFACE_CELL_METERS } from './marine-surface-geometry';
 
 export function createComparisonWaterMaterial(options: {
@@ -24,7 +24,7 @@ export function createComparisonWaterMaterial(options: {
   wakeResolution: number;
   neutral: boolean;
   tier: 'low' | 'medium' | 'high';
-  foamNoise: Texture;
+  foamNoise?: Texture;
   environment: Texture;
   amplitudeScale: number;
   shore?: MarineShoreSegment;
@@ -34,17 +34,32 @@ export function createComparisonWaterMaterial(options: {
   hullExclusions?: readonly HullExclusionBox[];
   sedimentPlume?: { x: number; z: number; radiusMeters: number; opacity: number } | null;
   colors?: { waterColor: string; deepColor: string; horizonColor: string };
+  fogColor?: string;
   sunDirection?: Vector3;
   sunIllumination?: number;
 }) {
-  const { pipeline, domain, neutral, tier, foamNoise, environment } = options;
+  const { pipeline, domain, wakeResolution, neutral, tier, environment } = options;
   const time = uniform(0);
   const opticalOctaves = uniform(MICRO_NORMAL_OCTAVES_BY_TIER[tier].length);
   const shipPose = uniform(new Vector3());
+  const shipDynamics = uniform(new Vector4(0, 180, 20, 1));
+  const initialPlume = options.sedimentPlume;
+  const plumeParams = uniform(
+    new Vector4(
+      initialPlume?.x ?? 0,
+      initialPlume?.z ?? 0,
+      initialPlume?.radiusMeters ?? 0,
+      initialPlume?.opacity ?? 0,
+    ),
+  );
   const origin = uniform(new Vector2());
   const foamOrigin = uniform(new Vector2());
   const wakeOrigin = uniform(new Vector2());
   const washOrigin = uniform(new Vector2());
+  const cutawayStrength = uniform(0);
+  const cutawayCenter = uniform(new Vector2());
+  const cutawayRadius = uniform(120);
+  const cutawayMinAlpha = uniform(0.2);
   const shores = options.shores ?? (options.shore ? [options.shore] : []);
   const shoreDepth = Math.min(30, ...shores.map(shore => shore.shoreDepthMeters));
   const shallowEnabled = uniform(0);
@@ -80,6 +95,13 @@ export function createComparisonWaterMaterial(options: {
   const baseDisplace = Fn(([p]: [Node<'vec2'>]) => {
     if (pipeline) {
       const at = p.div(domain).add(0.5 / pipeline.resolution).fract();
+      const packedXZ = (pipeline as { displacementXZTexture?: typeof pipeline.displacementXTexture }).displacementXZTexture;
+      if (packedXZ && pipeline.displacementXTexture === packedXZ && pipeline.displacementZTexture === packedXZ) {
+        const disp = sampleBilinearPeriodic(texture(packedXZ), at, pipeline.resolution);
+        return vec3(p.x.add(disp.x),
+          sampleBilinearPeriodic(texture(pipeline.heightTexture), at, pipeline.resolution).r,
+          p.y.add(disp.z));
+      }
       return vec3(p.x.add(sampleBilinearPeriodic(texture(pipeline.displacementXTexture), at, pipeline.resolution).r),
         sampleBilinearPeriodic(texture(pipeline.heightTexture), at, pipeline.resolution).r,
         p.y.add(sampleBilinearPeriodic(texture(pipeline.displacementZTexture), at, pipeline.resolution).r));
@@ -104,7 +126,35 @@ export function createComparisonWaterMaterial(options: {
     return vec3(p.x, 0, p.y).add(displacement.mul(envelope).mul(shore));
   });
   const wakeHeight = Fn(([p]: [Node<'vec2'>]) => sampleBilinearHistory(wakeTexture,
-    p.sub(wakeOrigin).div(SHIP_WAVE_DOMAIN_METERS).add(0.5 + 0.5 / SHIP_WAVE_RESOLUTION), SHIP_WAVE_RESOLUTION).r);
+    p.sub(wakeOrigin).div(SHIP_WAVE_DOMAIN_METERS).add(0.5 + 0.5 / wakeResolution), wakeResolution).r);
+  const bowWaveElevation = Fn(([p]: [Node<'vec2'>]) => {
+    const rel = p.sub(shipPose.xy);
+    const fwd = vec2(shipPose.z.sin(), shipPose.z.cos());
+    const side = vec2(fwd.y.negate(), fwd.x);
+    const along = dot(rel, fwd);
+    const across = dot(rel, side).abs();
+    const speedMag = shipDynamics.x.abs();
+    const speedMask = smoothstep(0.35, 4.5, speedMag).mul(shipDynamics.w);
+    const L = shipDynamics.y.max(40);
+    const B = shipDynamics.z.max(8);
+    const bowX = L.mul(0.46);
+    const out = float(0).toVar();
+    const inBowEnvelope = speedMask.greaterThan(0.001)
+      .and(along.greaterThan(bowX.sub(L.mul(0.65))))
+      .and(along.lessThan(bowX.add(L.mul(0.25))))
+      .and(across.lessThan(B.mul(1.8).add(L.mul(0.35))));
+    If(inBowEnvelope, () => {
+      const aftFromBow = bowX.sub(along).max(0);
+      const armLat = B.mul(0.14).add(aftFromBow.mul(0.36));
+      const aheadDecay = exp(along.sub(bowX).max(0).div(L.mul(0.055)).pow(2).negate());
+      const aftDecay = exp(aftFromBow.div(L.mul(0.22)).pow(2).negate());
+      const latDist = across.sub(armLat).div(B.mul(0.24).add(aftFromBow.mul(0.08)));
+      const crestH = float(0.42).add(speedMag.min(12).mul(0.075));
+      const crestProfile = exp(latDist.pow(2).mul(-0.5)).sub(exp(latDist.sub(1.35).pow(2).mul(-0.5)).mul(0.35));
+      out.assign(speedMask.mul(aheadDecay).mul(aftDecay).mul(crestProfile).mul(crestH));
+    });
+    return out;
+  });
   const attenuate = (p: Node<'vec2'>, value: Node<'vec3'>) => {
     if (!options.worldSpace || neutral || !shores.length) return value;
     const t = shoreDistance(p).div(options.shoreFadeBandMeters ?? 400).clamp();
@@ -114,9 +164,10 @@ export function createComparisonWaterMaterial(options: {
   const backgroundDisplace = Fn(([p]: [Node<'vec2'>]) => attenuate(p, baseDisplace(p)));
   const displace = Fn(([p]: [Node<'vec2'>]) => {
     const base = baseDisplace(p);
-    // 船行波采样在世界空间，跟随船的只有压力源，不旋转旧波场。
+    // 船行波采样在世界空间，跟随船的只有压力源；并叠加船艏破浪隆起参与中心差分法线。
     const wake = wakeHeight(p);
-    const combined = base.add(vec3(0, wake, 0));
+    const bowWave = neutral ? float(0) : bowWaveElevation(p);
+    const combined = base.add(vec3(0, wake.add(bowWave), 0));
     return attenuate(p, combined);
   });
   const material = new MeshBasicNodeMaterial();
@@ -152,9 +203,9 @@ export function createComparisonWaterMaterial(options: {
   const waterColor = colorNode(colors.waterColor);
   const deepColor = colorNode(colors.deepColor);
   const horizonColor = colorNode(colors.horizonColor);
+  const fogTarget = colorNode(options.fogColor ?? colors.horizonColor);
   const sun = vec3(options.sunDirection ?? COMPARISON_SUN_DIRECTION);
   const illumination = options.sunIllumination ?? 1;
-  const noise = texture(foamNoise);
   const waterColorNode = Fn(() => {
     // 远海只填补近场网格之外；否则平均海平面会把所有负浪高截平。
     if (options.worldSpace) {
@@ -172,7 +223,7 @@ export function createComparisonWaterMaterial(options: {
       const shade = height.mul(0.09).add(0.58).clamp(0.32, 0.95);
       const color = mix(vec3(0.05, 0.20, 0.32), vec3(0.18, 0.48, 0.62), shade).mul(ndl);
       const fog = positionWorld.xz.sub(cameraPosition.xz).length().div(9000).clamp().mul(0.6);
-      return mix(color, vec3(0.58, 0.66, 0.72), fog);
+      return vec4(mix(color, vec3(0.58, 0.66, 0.72), fog), 1);
     }
     const view = normalize(cameraPosition.sub(positionWorld));
     const normal = normalize(n).toVar();
@@ -216,19 +267,61 @@ export function createComparisonWaterMaterial(options: {
       absorption.assign(exp(mix(shoreDepth * 0.15, shoreDepth, t).max(0.2).mul(-0.55)));
       offset.assign(view.xz.mul(float(1).sub(absorption)).mul(0.35).mul(shallowMix));
     });
-    const carried = positionWorld.xz.add(offset).sub(foamDrift.mul(time)).sub(horizontal);
-    const detail = noise.sample(carried.div(pipeline ? 5 : 23)).a.mul(0.4)
-      .add(noise.sample(carried.div(pipeline ? 13 : 71).add(vec2(0.37, 0.13))).a.mul(0.35))
-      .add(noise.sample(carried.div(pipeline ? 37 : 149).add(vec2(0.71, 0.53))).a.mul(0.25));
     const coverage = float(0).toVar();
-    const history = sampleBilinearHistory(historyTexture, positionWorld.xz.sub(foamOrigin).div(domain).add(0.5), SURFACE_FOAM_RESOLUTION);
-    const wash = sampleBilinearHistory(washTexture, positionWorld.xz.sub(washOrigin).div(SHIP_WAVE_DOMAIN_METERS).add(0.5), SHIP_WAVE_RESOLUTION);
-    If(historyEnabled.greaterThan(0.5), () => {
-      // 新生白沫较密，残留泡沫逐渐破碎为斑驳薄层；位置来自输运场。
-      const patches = smoothstep(0.22, 0.70, detail);
+    const bowFoamHighlight = float(0).toVar();
+    If(historyEnabled.greaterThan(0.5).and(farSurface.lessThan(0.5)), () => {
+      // 新生白沫较密，残留泡沫逐渐破碎为斑驳薄层；船艏 V 型花冠 + 水线切水白沫 + 凯尔文波峰细丝。
+      const history = sampleBilinearHistory(historyTexture, positionWorld.xz.sub(foamOrigin).div(domain).add(0.5), SURFACE_FOAM_RESOLUTION);
+      const wash = sampleBilinearHistory(washTexture, positionWorld.xz.sub(washOrigin).div(SHIP_WAVE_DOMAIN_METERS).add(0.5), wakeResolution);
+      const nearWakeAbs = wakeHeight(positionWorld.xz).abs();
+      const shipLen = shipDynamics.y.max(40);
+      const shipBeam = shipDynamics.z.max(8);
+      const bowTipX = shipLen.mul(0.47);
+      const speedFoam = smoothstep(0.35, 3.8, shipDynamics.x.abs()).mul(shipDynamics.w);
+      const bowFoam = float(0).toVar();
+      If(speedFoam.greaterThan(0.001).and(abs(local.x).lessThan(shipLen.mul(0.75))).and(abs(local.y).lessThan(shipBeam.mul(2.0).add(shipLen.mul(0.35)))), () => {
+        const aftDist = bowTipX.sub(local.x).max(0);
+        const armCenter = shipBeam.mul(0.10).add(aftDist.mul(0.34));
+        const armSigma = shipBeam.mul(0.18).add(aftDist.mul(0.075));
+        const bowSprayMask = exp(aftDist.div(shipLen.mul(0.28)).pow(2).negate())
+          .mul(exp(local.x.sub(bowTipX).max(0).div(shipLen.mul(0.04)).pow(2).negate()))
+          .mul(exp(local.y.abs().sub(armCenter).div(armSigma).pow(2).negate()));
+        const hullSkirtMask = smoothstep(shipLen.mul(-0.35), shipLen.mul(0.45), local.x)
+          .mul(float(1).sub(smoothstep(bowTipX.add(3), bowTipX.add(10), local.x)))
+          .mul(exp(local.y.abs().sub(shipBeam.mul(0.50)).div(shipBeam.mul(0.09)).pow(2).negate()));
+        const bowFlowNoise = mx_noise_float(
+          vec2(local.x.add(time.mul(shipDynamics.x.abs())), local.y.abs()).div(4.5),
+        ).mul(0.5).add(0.5);
+        bowFoam.assign(bowSprayMask.mul(0.88).add(hullSkirtMask.mul(0.52))
+          .mul(smoothstep(0.2, 0.72, bowFlowNoise))
+          .mul(speedFoam));
+        bowFoamHighlight.assign(bowSprayMask.mul(speedFoam));
+      });
+      const patches = float(0).toVar();
+      const webOut = float(0).toVar();
+      const foamSignal = history.r.add(wash.r).add(wash.b).add(nearWakeAbs);
+      If(foamSignal.greaterThan(0.002), () => {
+        const carried = positionWorld.xz.add(offset).sub(foamDrift.mul(time)).sub(horizontal);
+        const warpScale = pipeline ? 0.055 : 0.025;
+        const warp = vec2(
+          mx_noise_float(carried.mul(warpScale)),
+          mx_noise_float(carried.mul(warpScale).add(vec2(17.3, 9.2))),
+        ).mul(pipeline ? 2.4 : 4.2);
+        const sampleP = carried.add(warp);
+        const fineSample = mx_noise_float(sampleP.div(pipeline ? 4.5 : 18)).mul(0.5).add(0.5);
+        const midSample = mx_noise_float(sampleP.mul(0.95).div(pipeline ? 13 : 56).add(vec2(0.37, 0.13))).mul(0.5).add(0.5);
+        const broadSample = mx_noise_float(carried.div(pipeline ? 37 : 135).add(vec2(0.71, 0.53))).mul(0.5).add(0.5);
+        const web = float(1.0).sub(abs(mx_noise_float(sampleP.div(pipeline ? 7.5 : 28))).mul(1.35)).clamp(0.0, 1.0);
+        const detail = fineSample.mul(0.34).add(midSample.mul(0.30)).add(broadSample.mul(0.18)).add(web.mul(0.18));
+        patches.assign(smoothstep(0.22, 0.70, detail));
+        webOut.assign(web);
+      });
+      const nearWakeCrest = smoothstep(0.08, 0.45, nearWakeAbs).mul(webOut).mul(0.26);
       coverage.assign(history.r.mul(patches).add(history.g.mul(0.25))
         .add(wash.r.mul(patches).mul(0.65)).add(wash.g.mul(0.28))
-        .add(wash.b.mul(patches).mul(0.75)).add(wash.a.mul(0.28)).clamp());
+        .add(wash.b.mul(patches).mul(0.75)).add(wash.a.mul(0.28))
+        .add(nearWakeCrest)
+        .add(bowFoam).clamp());
     });
     const nv = dot(normal, view).max(1e-4);
     const nl = dot(normal, sun).max(0);
@@ -267,30 +360,91 @@ export function createComparisonWaterMaterial(options: {
     If(planarStrength.greaterThan(0.001), () => {
       const mirrored = vec3(positionWorld.x, float(-2).sub(positionWorld.y), positionWorld.z);
       const projected = planarMatrix.mul(vec4(mirrored, 1));
-      const planarUv = projected.xy.div(projected.w);
-      const planarColor = planarTexture.sample(vec2(planarUv.x, float(1).sub(planarUv.y))).rgb;
-      const fade = float(1).sub(smoothstep(120, 900, positionWorld.xz.sub(cameraPosition.xz).length()));
-      reflection.assign(mix(reflection, planarColor, planarStrength.mul(fade).mul(viewFresnel)));
+      const distFade = float(1).sub(smoothstep(120, 900, positionWorld.xz.sub(cameraPosition.xz).length()));
+      If(distFade.greaterThan(0.001).and(projected.w.greaterThan(0.01)), () => {
+        // 动态波浪倒影：用宏观波浪/破浪法线 normal.xz + 随时间流动的细涟漪噪声实时扰动投影 UV，白沫覆盖处压制倒影。
+        const rippleUvA = positionWorld.xz.div(7.5).add(vec2(time.mul(0.34), time.mul(-0.23)));
+        const rippleUvB = positionWorld.xz.div(16.0).add(vec2(time.mul(-0.19), time.mul(0.28)));
+        const rippleN = vec2(
+          mx_noise_float(rippleUvA).add(mx_noise_float(rippleUvB).mul(0.5)),
+          mx_noise_float(rippleUvA.add(vec2(13.7, 5.1))).add(mx_noise_float(rippleUvB.add(vec2(4.3, 19.2))).mul(0.5)),
+        );
+        const distortScale = float(0.055).mul(float(0.35).add(distFade.mul(0.65)));
+        const rawUv = projected.xy.div(projected.w.max(1e-4));
+        const distortedUv = rawUv.add(normal.xz.mul(distortScale)).add(rippleN.mul(0.009));
+        const inBounds = distortedUv.x.greaterThan(0.002).and(distortedUv.x.lessThan(0.998))
+          .and(distortedUv.y.greaterThan(0.002)).and(distortedUv.y.lessThan(0.998));
+        const clampedUv = vec2(distortedUv.x.clamp(0.002, 0.998), float(1).sub(distortedUv.y.clamp(0.002, 0.998)));
+        const planarColor = textureLevel(planarTexture, clampedUv, float(0)).rgb;
+        const foamSuppress = float(1).sub(coverage.mul(0.85)).clamp(0.15, 1);
+        const reflWeight = planarStrength.mul(distFade).mul(viewFresnel.max(0.22)).mul(foamSuppress).mul(inBounds.select(1, 0));
+        reflection.assign(mix(reflection, planarColor, reflWeight.clamp(0, 0.92)));
+      });
     });
-    color.assign(mix(color, mix(horizonColor, reflection, 1), viewFresnel.mul(0.45)).add(specular));
-    if (options.sedimentPlume) {
-      const plume = options.sedimentPlume;
-      const coverage = float(1).sub(smoothstep(0, plume.radiusMeters, positionWorld.xz.add(offset).sub(vec2(plume.x, plume.z)).length())).mul(plume.opacity);
-      color.assign(mix(color, vec3(0.29, 0.24, 0.13).mul(light.mul(0.65).add(0.35)), coverage));
-    }
+    color.assign(mix(color, mix(horizonColor, reflection, 1), viewFresnel.max(0.12).mul(0.55)).add(specular));
+    // 浪峰及船艏破浪次表面透射光：逆光浪脊微弱翡翠青绿透光感。
+    const backLight = pow(dot(view, sun.negate()).max(0.0), 3.0);
+    const crestFactor = smoothstep(0.32, 1.85, height).max(bowFoamHighlight.mul(0.65));
+    const sss = vec3(0.04, 0.30, 0.34)
+      .mul(crestFactor)
+      .mul(float(0.28).add(backLight.mul(0.72)))
+      .mul(float(1.1).sub(nv.mul(0.5)))
+      .mul(illumination);
+    color.addAssign(sss);
+
+    If(plumeParams.z.greaterThan(0.5).and(plumeParams.w.greaterThan(0.001)), () => {
+      const distRatio = positionWorld.xz.add(offset).sub(plumeParams.xy).length().div(plumeParams.z.max(1)).clamp();
+      const swirl = mx_noise_float(
+        positionWorld.xz.div(plumeParams.z.mul(0.28).max(20)).sub(vec2(time.mul(0.05), time.mul(0.03))),
+      ).mul(0.28).add(0.86);
+      const plumeCoverage = float(1).sub(smoothstep(0, 1, distRatio)).mul(swirl).mul(plumeParams.w).clamp();
+      color.assign(mix(color, vec3(0.31, 0.25, 0.14).mul(light.mul(0.65).add(0.35)), plumeCoverage));
+    });
     const foamLit = colorNode('#d7e4ea').mul(light.mul(0.65).add(0.35)).mul(illumination);
     color.assign(mix(color, foamLit, coverage.mul(0.85)));
     const overhead = smoothstep(0.04, 0.42, view.y.max(0));
-    return color.mul(float(1).add(overhead.mul(height.mul(COMPARISON_OVERHEAD_WAVE_SHADE).clamp(-0.42, 0.42))));
+    const shaded = color.mul(float(1).add(overhead.mul(height.mul(COMPARISON_OVERHEAD_WAVE_SHADE).clamp(-0.42, 0.42))));
+    const horizonDist = positionWorld.xz.sub(cameraPosition.xz).length();
+    const farFog = smoothstep(3200, 22000, horizonDist).mul(0.92);
+    const baseSurface = mix(shaded, fogTarget, farFog).toVar();
+    // 潜望镜水下仰视质感：水下视角时叠加折射青蓝高光与焦散波纹，保持水面作为可辨识水下天花板。
+    const underwaterMask = smoothstep(0.05, -0.35, cameraPosition.y);
+    If(underwaterMask.greaterThan(0.001), () => {
+      const caustics = mx_noise_float(positionWorld.xz.div(11).add(vec2(time.mul(0.28), time.mul(-0.21))))
+        .abs()
+        .oneMinus()
+        .pow(3)
+        .mul(0.28);
+      const underwaterTint = vec3(0.08, 0.42, 0.56).add(vec3(0.14, 0.34, 0.42).mul(caustics));
+      baseSurface.assign(mix(baseSurface, underwaterTint, underwaterMask.mul(0.55)));
+    });
+    // 局部教学透视窗：聚焦点半径内平滑过渡为半透明玻璃窗，边界叠加淡青水线剖面光环。
+    const windowRatio = positionWorld.xz.sub(cutawayCenter).length().div(cutawayRadius.max(10));
+    const windowMask = float(1).sub(smoothstep(0.45, 1.0, windowRatio)).mul(cutawayStrength.clamp(0, 1));
+    const rimBand = smoothstep(0.58, 0.84, windowRatio)
+      .mul(float(1).sub(smoothstep(0.84, 1.02, windowRatio)))
+      .mul(cutawayStrength.clamp(0, 1));
+    const surfaceWithRim = baseSurface.add(vec3(0.14, 0.55, 0.68).mul(rimBand.mul(0.45)));
+    const alpha = mix(float(1), cutawayMinAlpha.clamp(0.08, 1), windowMask);
+    return vec4(surfaceWithRim, alpha);
   })();
   // 已在上面计算完整光学，不能再走 BasicMaterial 的环境乘色。
-  material.fragmentNode = vec4(waterColorNode, 1);
+  // 初始保持不透明+写入深度；由 SharedOceanSurface 仅在透视窗打开或相机入水时按边沿切为双面透明。
+  material.transparent = false;
+  material.depthWrite = true;
+  material.side = FrontSide;
+  material.fragmentNode = neutral ? vec4(waterColorNode.xyz, 1) : waterColorNode;
   return {
-    material, time, opticalOctaves, origin, foamOrigin, wakeOrigin, washOrigin, shipPose, displace, backgroundDisplace, wakeHeight,
+    material, time, opticalOctaves, origin, foamOrigin, wakeOrigin, washOrigin, shipPose, shipDynamics, plumeParams, displace, backgroundDisplace, wakeHeight,
+    cutawayStrength, cutawayCenter, cutawayRadius, cutawayMinAlpha,
     wakeTexture, historyTexture, washTexture, historyEnabled, shallowEnabled, shallowTexture, planarTexture, planarStrength, planarMatrix,
     emptyTexture: placeholder,
     createFarMaterial() {
       const far = material.clone();
+      far.transparent = false;
+      far.depthWrite = true;
+      far.side = FrontSide;
+      far.fragmentNode = vec4(waterColorNode.xyz, 1);
       far.positionNode = Fn(() => {
         farSurface.assign(1);
         n.assign(vec3(0, 1, 0)); height.assign(0); horizontal.assign(vec2(0));
@@ -300,6 +454,9 @@ export function createComparisonWaterMaterial(options: {
     },
     createSurfaceProbeMaterial() {
       const probe = material.clone();
+      probe.transparent = false;
+      probe.depthWrite = true;
+      probe.side = FrontSide;
       probe.fragmentNode = vec4(positionWorld.y, n.x.negate().div(n.y.max(1e-4)), n.z.negate().div(n.y.max(1e-4)), 1);
       probe.toneMapped = false;
       return probe;

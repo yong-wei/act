@@ -221,6 +221,11 @@
     padding-bottom: var(--task-workspace-floating-dock-safe-block);
   }
 
+  [data-task-workspace-archetype='immersive-scene'] {
+    --task-workspace-floating-dock-safe-block: 0px;
+    padding-bottom: 0;
+  }
+
   @media (min-width: 1280px) {
     body:has([data-simulation-dock-collision-policy="avoid-local-tools"]) [data-page-floating-controls][data-platform-floating-dock-safe-area="bottom-right"] {
       right: auto !important;

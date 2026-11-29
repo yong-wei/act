@@ -10,6 +10,7 @@ import {
   saveModelComparison, type VesselRunSummary,
 } from '@/features/simulations/local-evidence-store';
 import { SimChip, SimField, SimLockedChip, SimNotice, SimPanelSection } from '../components/simulation-panels';
+import type { SimulationFeedbackTone } from '../components/simulation-action-alert';
 import { simulationUi } from '../components/simulation-ui';
 import {
   compareVesselStudentModel, identifyVesselStudentModel, type FrozenVesselStudentModel,
@@ -29,7 +30,7 @@ import {
   WORKBENCH_CHANNEL_LABELS, WORKBENCH_KIND_LABELS, comparisonModeLabel, computeDredgerStep5Progress,
   defaultKindForChannel, defaultWindowForRun, extractContainerVoyageProps,
   getVesselWorkbenchPolicy, measurementSpecForChannel, preferredRunSequenceForStep, resolveVesselCourseKey,
-  type ModelKindValue, type VesselCourseKey,
+  validateIdentifiedModelForCourse, type ModelKindValue, type VesselCourseKey,
 } from './vessel-workbench-policy';
 import {
   buildScalarConditionKey, commitScalarAnalysisSnapshot, defaultScalarSnapshot,
@@ -44,6 +45,7 @@ export interface WorkbenchProps {
   defaultChannel?: IdentificationChannel | 'dp-low-frequency';
   courseKey?: VesselCourseKey;
   stepSequence?: number;
+  onNotify?: (message: string, tone: SimulationFeedbackTone) => void;
 }
 
 function ReadOnlyModelsSummary({ models }: { models: FrozenVesselStudentModel[] }) {
@@ -100,7 +102,7 @@ export function VesselModelWorkbench(props: WorkbenchProps) {
 }
 
 function ScalarVesselModelWorkbench({
-  scopeKey, runs, onArtifactsChange, resolvedCourseKey, stepSequence,
+  scopeKey, runs, onArtifactsChange, resolvedCourseKey, stepSequence, onNotify,
 }: WorkbenchProps & { resolvedCourseKey: VesselCourseKey }) {
   const policy = useMemo(() => getVesselWorkbenchPolicy(resolvedCourseKey, stepSequence), [resolvedCourseKey, stepSequence]);
   const allowedChannels = policy.allowedChannels;
@@ -123,6 +125,7 @@ function ScalarVesselModelWorkbench({
   const [freeDecayPreviewRun, setFreeDecayPreviewRun] = useState<VesselRunEvidence | null>(null);
   const [busy, setBusy] = useState(false);
   const [previewRun, setPreviewRun] = useState<VesselRunEvidence | null>(null);
+  const [feedbackTone, setFeedbackTone] = useState<'neutral' | 'success' | 'warning' | 'danger'>('neutral');
   const [hydratedKey, setHydratedKey] = useState(cacheKey);
   const prevCacheKeyRef = useRef(cacheKey);
   const lastRunStepRef = useRef<number | null>(initialSnap ? policy.stepSequence : null);
@@ -173,6 +176,7 @@ function ScalarVesselModelWorkbench({
     prevCacheKeyRef.current = cacheKey;
     const saved = getScalarWorkbenchSnapshot(cacheKey);
     setSnap(saved ?? defaultScalarSnapshot(fallbackChannel, policy.defaultKind, preferredDefaultMode));
+    setFeedbackTone('neutral');
     lastRunStepRef.current = saved ? policy.stepSequence : null;
     lastModeStepRef.current = saved ? policy.stepSequence : null;
     setHydratedKey(cacheKey);
@@ -197,15 +201,20 @@ function ScalarVesselModelWorkbench({
   }, [allowedModes, mode, policy.stepSequence, preferredDefaultMode]);
   useEffect(() => {
     const stepChanged = lastRunStepRef.current !== policy.stepSequence;
-    if (!stepChanged && runId && (eligibleRuns.length === 0 || eligibleRuns.some((r) => r.id === runId))) return;
-    lastRunStepRef.current = policy.stepSequence;
     const preferredSeq = preferredRunSequenceForStep(resolvedCourseKey, policy.stepSequence);
     const localRuns = eligibleRuns.filter((r) => !r.remoteOnly);
-    const chosen = (preferredSeq ? localRuns.filter((r) => r.stepSequence === preferredSeq).at(-1) : undefined) ?? localRuns.at(-1) ?? eligibleRuns[0];
+    const currentRun = eligibleRuns.find((r) => r.id === runId);
+    const preferredRuns = preferredSeq ? localRuns.filter((r) => r.stepSequence === preferredSeq) : [];
+    const shouldAutoSwitchToPreferred = Boolean(
+      !userModifiedCondition && preferredRuns.length > 0 && (!currentRun || currentRun.stepSequence !== preferredSeq),
+    );
+    if (!stepChanged && !shouldAutoSwitchToPreferred && runId && (eligibleRuns.length === 0 || currentRun)) return;
+    lastRunStepRef.current = policy.stepSequence;
+    const chosen = preferredRuns.at(-1) ?? localRuns.at(-1) ?? eligibleRuns[0];
     const nextRunId = chosen?.id ?? '';
     const win = chosen ? defaultWindowForRun(chosen) : null;
     setSnap((p) => (p.runId === nextRunId && (!win || (p.startS === win.startS && p.endS === win.endS)) ? p : { ...p, runId: nextRunId, ...(win ?? {}) }));
-  }, [runId, eligibleRuns, policy.stepSequence, resolvedCourseKey]);
+  }, [runId, eligibleRuns, policy.stepSequence, resolvedCourseKey, userModifiedCondition]);
   useEffect(() => {
     if (!policy.showValidate || policy.showIdentify || effectiveModelId || !selectableModels.length) return;
     const candidate = selectableModels.filter((m) => !m.channel.endsWith('-servo')
@@ -233,8 +242,9 @@ function ScalarVesselModelWorkbench({
     if (policy.requireFreeDecayRun && (!freeDecayRunId || !step2FreeDecayRuns.some((r) => r.id === freeDecayRunId))) {
       const latest = step2FreeDecayRuns.at(-1);
       const nextId = latest?.id ?? '';
+      const decayWin = latest ? defaultWindowForRun(latest) : null;
       setSnap((p) => (p.freeDecayRunId === nextId ? p : { ...p, freeDecayRunId: nextId,
-        ...(latest ? { freeDecayStartS: Math.min(10, latest.lastTimeS / 4), freeDecayEndS: latest.lastTimeS } : {}) }));
+        ...(decayWin ? { freeDecayStartS: decayWin.startS, freeDecayEndS: decayWin.endS } : {}) }));
     }
   }, [policy.showFreeDecaySelector, policy.requireFreeDecayRun, freeDecayRunId, step2FreeDecayRuns]);
   useEffect(() => {
@@ -253,6 +263,7 @@ function ScalarVesselModelWorkbench({
   }, [policy.showFreeDecaySelector, freeDecayRunId, scopeKey]);
 
   const modifyCondition = (patch: Partial<ScalarWorkbenchSnapshot>, clearModel = policy.showIdentify && !policy.showValidate) => {
+    setFeedbackTone('neutral');
     setSnap((p) => {
       const next: ScalarWorkbenchSnapshot = { ...p, ...patch, userModifiedCondition: true };
       if (!p.analyzedConditionKey) return next;
@@ -272,11 +283,18 @@ function ScalarVesselModelWorkbench({
     try {
       const run = await readRunEvidence(runId);
       if (!run || run.scopeKey !== scopeKey) throw new Error('请先完成并保存一次运行。');
+      if (!Number.isFinite(startS) || !Number.isFinite(endS) || endS <= startS) {
+        throw new Error('分析窗口起点与终点设置无效，请确保终点大于起点。');
+      }
       let targetModelId = effectiveModel?.id ?? '';
       let nextMsg = '已保存独立对照。运行记录与模型版本均已保留。';
+      let nextTone: 'success' | 'warning' | 'danger' = 'success';
       if (operation === 'identify') {
         if (policy.requireFreeDecayRun && !freeDecayRunId) {
           throw new Error('请先在第 2 步完成自由衰减运行，并选择该记录后联合冻结鳍控制效能模型。');
+        }
+        if (policy.requireFreeDecayRun && (!Number.isFinite(freeDecayStartS) || !Number.isFinite(freeDecayEndS) || freeDecayEndS <= freeDecayStartS)) {
+          throw new Error('第 2 步自由衰减分析窗口无效，请确保终点大于起点。');
         }
         const freeDecay = effectiveChannel === 'fin-to-roll' && policy.showFreeDecaySelector && freeDecayRunId
           ? await readRunEvidence(freeDecayRunId) : undefined;
@@ -284,19 +302,33 @@ function ScalarVesselModelWorkbench({
           freeDecay ? { run: freeDecay, startS: freeDecayStartS, endS: freeDecayEndS } : undefined);
         await saveFrozenStudentModel(model);
         targetModelId = model.id;
-        nextMsg = '本次辨识模型已冻结。更换窗口或结构会保存为另一版本。';
+        const modelWarning = validateIdentifiedModelForCourse(resolvedCourseKey, policy.stepSequence, model);
+        if (modelWarning) {
+          nextTone = modelWarning.tone;
+          nextMsg = `本次辨识模型已冻结，但参数不合要求：${modelWarning.message}`;
+          onNotify?.(modelWarning.message, modelWarning.tone);
+        } else {
+          nextMsg = '本次辨识模型已冻结。更换窗口或结构会保存为另一版本。';
+          onNotify?.(nextMsg, 'success');
+        }
       } else {
         if (!effectiveModel) throw new Error('请选择已冻结的本人模型。');
         const actuator = showCascadeActuator ? models.find((m) => m.id === effectiveActuatorId) : undefined;
         await saveModelComparison(compareVesselStudentModel(run, effectiveModel, effectiveMode, startS, endS, actuator));
+        onNotify?.(nextMsg, 'success');
       }
+      setFeedbackTone(nextTone);
       const committed = commitScalarAnalysisSnapshot(cacheKey, {
         ...snap, runId, modelId: targetModelId, channel: effectiveChannel, kind: effectiveKind, mode: effectiveMode, message: nextMsg,
       }, policy.showValidate);
       setSnap(committed);
       await reload();
-    } catch (error) { setSnap((p) => ({ ...p, message: error instanceof Error ? error.message : '本次分析未完成，请重试。' })); }
-    finally { setBusy(false); }
+    } catch (error) {
+      const errMsg = error instanceof Error ? error.message : '本次分析未完成，请重试。';
+      setFeedbackTone('danger');
+      setSnap((p) => ({ ...p, message: errMsg }));
+      onNotify?.(errMsg, 'danger');
+    } finally { setBusy(false); }
   }
 
   const hasSpecialist = policy.showRunEvaluation || policy.showComfortReadout || policy.showRollSpectrum
@@ -309,6 +341,21 @@ function ScalarVesselModelWorkbench({
   const missingCruiseFull = resolvedCourseKey === 'cruise' && policy.stepSequence === 4
     && !selectableModels.some((m) => m.payload.structure.kind === 'roll_oscillator' && m.payload.structure.control_gain > 0);
   const showEmptyModelHint = selectableModels.length === 0 || missingCruiseFull;
+  const effectiveModelWarning = effectiveModel
+    ? validateIdentifiedModelForCourse(resolvedCourseKey, policy.stepSequence, effectiveModel)
+    : null;
+  const identifyDisabledReason = !runId
+    ? policy.emptyRunHint || '请先在左侧/控制页签完成并保存一次本步运行记录，再辨识并冻结模型。'
+    : policy.requireFreeDecayRun && !freeDecayRunId
+      ? '请先在第 2 步完成自由衰减运行并在此选择该记录，再联合辨识鳍控制效能模型。'
+      : '';
+  const compareDisabledReason = !runId
+    ? policy.emptyRunHint || '请先完成并保存一次独立验证运行记录，再运行独立对照。'
+    : !effectiveModel
+      ? policy.emptyModelHint || '请先从下方选择已冻结的本人船体/航速模型，再运行独立对照。'
+      : effectiveModel.channel.endsWith('-servo')
+        ? '当前选中为伺服执行器模型，请改选本人冻结的船体/被控对象模型进行独立对照。'
+        : '';
 
   return (
     <SimPanelSection title="辨识与模型对照" icon={Activity}>
@@ -387,12 +434,13 @@ function ScalarVesselModelWorkbench({
                   <div className="space-y-2">
                     {policy.requireFreeDecayRun && step2FreeDecayRuns.length === 0 ? <SimNotice tone="warning">请先在第 2 步完成自由衰减运行</SimNotice> : null}
                     <SimField label="控制效能辨识所用自由衰减记录">
-                      <select className="sim-hud-input" aria-label="自由衰减运行记录" value={freeDecayRunId} onChange={(e) => {
+                        <select className="sim-hud-input" aria-label="自由衰减运行记录" value={freeDecayRunId} onChange={(e) => {
                         const nextId = e.target.value;
                         const chosen = step2FreeDecayRuns.find((r) => r.id === nextId);
+                        const decayWin = chosen ? defaultWindowForRun(chosen) : null;
                         modifyCondition({
                           freeDecayRunId: nextId,
-                          ...(chosen ? { freeDecayStartS: Math.min(10, chosen.lastTimeS / 4), freeDecayEndS: chosen.lastTimeS } : {}),
+                          ...(decayWin ? { freeDecayStartS: decayWin.startS, freeDecayEndS: decayWin.endS } : {}),
                         });
                       }}>
                         <option value="">{policy.requireFreeDecayRun ? '选择第 2 步自由衰减记录' : '当前记录用于辨识自由衰减'}</option>
@@ -409,8 +457,27 @@ function ScalarVesselModelWorkbench({
                     ) : null}
                   </div>
                 ) : null}
-                <Button className={simulationUi.buttonOutline} size="sm" disabled={busy || !runId || (policy.requireFreeDecayRun && !freeDecayRunId)}
-                  onClick={() => { void analyze('identify'); }}>辨识并冻结模型</Button>
+                {(() => {
+                  const isIdentifyDisabled = busy || !runId || (policy.requireFreeDecayRun && !freeDecayRunId);
+                  const btn = (
+                    <Button
+                      className={isIdentifyDisabled && identifyDisabledReason ? `${simulationUi.buttonOutline} disabled:pointer-events-none` : simulationUi.buttonOutline}
+                      size="sm"
+                      disabled={isIdentifyDisabled}
+                      onClick={() => { void analyze('identify'); }}
+                    >
+                      辨识并冻结模型
+                    </Button>
+                  );
+                  if (isIdentifyDisabled && identifyDisabledReason) {
+                    return (
+                      <div className="inline-block cursor-not-allowed" onClick={() => onNotify?.(identifyDisabledReason, 'warning')}>
+                        {btn}
+                      </div>
+                    );
+                  }
+                  return btn;
+                })()}
               </div>
             ) : null}
 
@@ -429,6 +496,11 @@ function ScalarVesselModelWorkbench({
                 {effectiveModel ? (
                   <>
                     <p className="break-words text-xs leading-5 text-platform-fg-primary">{studentModelFormula(effectiveModel.payload.structure)}</p>
+                    {effectiveModelWarning ? (
+                      <SimNotice tone={effectiveModelWarning.tone} data-workbench-model-warning>
+                        {effectiveModelWarning.message}
+                      </SimNotice>
+                    ) : null}
                     {effectiveModel.payload.structure.kind === 'nomoto1' && effectiveModel.payload.structure.t_s < 0 ? (
                       <p className="text-xs leading-5 text-platform-fg-secondary">该局部模型具有开环不稳定极点。PD设计需满足K·Kp/T大于0及(1+K·Kd)/T大于0，请结合本人窗口、残差与独立验证判断适用范围。</p>
                     ) : null}
@@ -478,15 +550,38 @@ function ScalarVesselModelWorkbench({
                     {actuatorModels.length === 0 ? <p className="text-xs leading-5 text-platform-fg-secondary" data-empty-actuator-hint>{policy.cascadeActuator.emptyHint}</p> : null}
                   </div>
                 ) : null}
-                <Button className={simulationUi.buttonOutline} size="sm" disabled={busy || !runId || !effectiveModel || effectiveModel.channel.endsWith('-servo')}
-                  onClick={() => { void analyze('compare'); }}>运行独立对照</Button>
+                {(() => {
+                  const isCompareDisabled = busy || !runId || !effectiveModel || effectiveModel.channel.endsWith('-servo');
+                  const btn = (
+                    <Button
+                      className={isCompareDisabled && compareDisabledReason ? `${simulationUi.buttonOutline} disabled:pointer-events-none` : simulationUi.buttonOutline}
+                      size="sm"
+                      disabled={isCompareDisabled}
+                      onClick={() => { void analyze('compare'); }}
+                    >
+                      运行独立对照
+                    </Button>
+                  );
+                  if (isCompareDisabled && compareDisabledReason) {
+                    return (
+                      <div className="inline-block cursor-not-allowed" onClick={() => onNotify?.(compareDisabledReason, 'warning')}>
+                        {btn}
+                      </div>
+                    );
+                  }
+                  return btn;
+                })()}
                 {effectiveModel?.channel.endsWith('-servo') ? <p className="text-xs text-platform-fg-secondary">已冻结伺服模型可在B/C对照或运行前闭环预测中作为执行器模型选用。</p> : null}
                 {selectedComparison ? <ModelComparisonCurve comparison={selectedComparison} studentModel={effectiveModel} /> : null}
               </div>
             ) : null}
           </>
         )}
-        {message ? <p role="status" className="text-xs leading-5 text-platform-fg-secondary">{message}</p> : null}
+        {message ? (
+          <SimNotice tone={feedbackTone} data-workbench-feedback>
+            {message}
+          </SimNotice>
+        ) : null}
       </div>
     </SimPanelSection>
   );

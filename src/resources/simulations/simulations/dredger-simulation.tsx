@@ -2,18 +2,34 @@
 import {MarineGrid as Grid} from '../scene/lines/marine-grid';
 
 /** 天鲸原场景承载钢桩、锚缆、桥架和切削的常驻物理会话。 */
-import {Suspense, useState, useRef, useCallback, useEffect, type MutableRefObject, type RefObject} from 'react';
+import {Suspense, useState, useRef, useCallback, useEffect, useMemo, type MutableRefObject, type RefObject} from 'react';
 import {useFrame} from '@react-three/fiber';
 import {OrbitControls, Html, PerspectiveCamera} from '@react-three/drei';
 import type {OrbitControls as OrbitControlsImpl} from 'three-stdlib';
 import * as THREE from 'three';
 import {MarineCanvas} from '../scene/marine-canvas';
 import {MarineWater} from '../scene/water/marine-water';
+import {UnderwaterAtmosphere} from '../scene/water/underwater-atmosphere';
+import {resolveExperimentWaveVisual} from '../scene/water/experiment-wave-sync';
+import {resolveStepVisualLinkage} from '../scene';
 import {SimulationClock} from '@/lib/simulation';
-import {VersionedFleetShip} from '../components/versioned-fleet-ship';
+import {VersionedFleetShip, type FleetShipLivePose} from '../components/versioned-fleet-ship';
 import type {BindingTelemetrySource} from '../components/semantic-bindings-rig';
 import {RightClickFreeModeBridge} from '../components/camera-controller';
-import {SCENE_CAMERA_SHOTS, StayPutCameraController} from '../scene/camera';
+import {
+  IDLE_DIRECTOR_VISUAL_STATE,
+  SCENE_CAMERA_SHOTS,
+  StayPutCameraController,
+  getStepDirectorScript,
+  getVesselHullCollider,
+  resolveShipLocalWorldPoint,
+  type DirectorVisualState,
+} from '../scene/camera';
+import {
+  ONBOARDING_STORAGE_KEY,
+  SimulationOnboardingBridge,
+  shouldShowOnboardingTour,
+} from '../components/simulation-onboarding-tour';
 import {CameraViewSwitcher} from '../components/camera-view-switcher';
 import {ModelLoadingPlaceholder} from '../components/model-loading-placeholder';
 import {SimulationTopBar, simulationUi} from '../components/simulation-ui';
@@ -29,7 +45,11 @@ import {EnvironmentScene, MARINE_SCENE_LAYOUTS, marineLayoutSedimentPlume, Marin
   SceneEnvironmentProvider, useEnvironmentWaterColors} from '../scene/environment';
 import {GERSTNER_WATER_BASE_Y} from '../scene/water';
 import {SceneSoundscapeProvider, SoundscapeAmbienceDriver} from '../scene/audio';
-import {TeachingAnnotationsProvider, useTeachingAnnotations} from '../scene/annotations';
+import {
+  nedHeadingToLocalYawRad,
+  TeachingAnnotationsProvider,
+  useTeachingAnnotations,
+} from '../scene/annotations';
 import {SceneQualityDriver, SceneQualityProvider, useSceneQuality, MarinePerformanceEvidenceProbe} from '../scene/quality';
 import {ScenePostEffects} from '../scene/post';
 import {dredgerTianjingSceneVisual} from '../profiles/dredger-tianjing-scene';
@@ -39,7 +59,9 @@ import {ArrowDownFromLine, Compass, Crosshair, Orbit, Video} from 'lucide-react'
 import {SimNotice, SimPanelSection, SimPanelStack, SimReadout, SimReadoutGrid, SimStatusStrip} from '../components/simulation-panels';
 import type {Vector2} from '../core/types';
 import {toRadians, toDegrees, TIANJING_DREDGER_PARAMS} from '../core/constants';
-import {SIMULATION_FIXED_STEP_SECONDS, SIMULATION_MAX_SUB_STEPS, getSimulationDeltaFromMilliseconds} from '../lib/simulation-timing';
+import {SIMULATION_FIXED_STEP_SECONDS, SIMULATION_MAX_SUB_STEPS, getSimulationDeltaFromMilliseconds, planAdaptiveBatchStep} from '../lib/simulation-timing';
+
+import type {ExperimentWaveVisual} from '../scene/water/experiment-wave-sync';
 
 interface DredgerScenePose {x: number; y: number; psi: number; u: number; v: number}
 
@@ -50,21 +72,29 @@ function DredgerModel(props: {
   position: Vector2;
   heading: number;
   simRef: MutableRefObject<BindingTelemetrySource>;
+  poseRef?: MutableRefObject<FleetShipLivePose | null>;
   resetToken: number;
   heaveM: number;
   rollRad: number;
   pitchRad: number;
+  hullXRay?: boolean;
+  focusHighlightKey?: string | null;
+  onModelReady?: () => void;
 }) {
   return (
     <VersionedFleetShip
       logicalId="dredger"
       simRef={props.simRef}
+      poseRef={props.poseRef}
       position={props.position}
-      waterYSampler={() => GERSTNER_WATER_BASE_Y + props.heaveM}
+      waterY={GERSTNER_WATER_BASE_Y + props.heaveM}
       extraEuler={{x: props.pitchRad, z: props.rollRad}}
       headingRad={props.heading}
       sceneLengthMeters={120}
       resetToken={props.resetToken}
+      hullXRay={props.hullXRay}
+      focusHighlightKey={props.focusHighlightKey}
+      onMountedUrl={() => props.onModelReady?.()}
       legacyYawOffsetRad={0}
       fallbackDraftMeters={TIANJING_DREDGER_PARAMS.DRAFT}
     />
@@ -88,11 +118,13 @@ function TargetMarker({ position, heading }: { position: Vector2; heading: numbe
         <ringGeometry args={[8, 10, 32]} />
         <meshBasicMaterial color={simulationScenePalette.success} side={THREE.DoubleSide} transparent opacity={0.6} />
       </mesh>
-      {/* 航向箭头 */}
-      <mesh rotation={[0, -toRadians(heading), 0]} position={[0, 0, 0]}>
-        <coneGeometry args={[3, 10, 8]} />
-        <meshBasicMaterial color={simulationScenePalette.success} transparent opacity={0.8} />
-      </mesh>
+      {/* 航向箭头（锥体默认尖朝 +Y，先绕 Z 轴 -90° 放平至水平 +X，再按 NED 偏航旋转） */}
+      <group rotation={[0, nedHeadingToLocalYawRad(toRadians(heading)), 0]}>
+        <mesh rotation={[0, 0, -Math.PI / 2]} position={[0, 0, 0]}>
+          <coneGeometry args={[3, 10, 8]} />
+          <meshBasicMaterial color={simulationScenePalette.success} transparent opacity={0.8} />
+        </mesh>
+      </group>
       {/* 标签 */}
       <Html position={[0, 15, 0]} center>
         <div className="rounded bg-[hsl(var(--platform-brand-success)/0.78)] px-2 py-1 text-xs text-platform-fg-inverse">
@@ -160,6 +192,7 @@ const CAMERA_SHOT_VIEWS = [
   { id: SCENE_CAMERA_SHOTS.orbit.id, label: '环绕', shortLabel: '环', icon: Orbit, description: SCENE_CAMERA_SHOTS.orbit.description },
   { id: SCENE_CAMERA_SHOTS.tactical.id, label: '战术', shortLabel: '战', icon: Compass, description: SCENE_CAMERA_SHOTS.tactical.description },
   { id: SCENE_CAMERA_SHOTS.topDown.id, label: '顶视', shortLabel: '顶', icon: ArrowDownFromLine, description: SCENE_CAMERA_SHOTS.topDown.description },
+  { id: 'closeup', label: '特写', shortLabel: '写', icon: Crosshair, description: '按当前步骤自动聚焦绞刀桥架、绞车或定位钢桩' },
 ];
 
 /** QA 钩子：把质量档位与派生预算暴露为 DOM 属性（性能 spec 与视觉 QA 消费）。 */
@@ -182,13 +215,20 @@ function DredgerWater({
   poseRef,
   resetToken,
   playing,
+  plumeIntensityRef,
+  directorVisualRef,
+  waveCondition,
 }: {
   poseRef: RefObject<DredgerScenePose>;
   resetToken: number;
   playing: boolean;
+  plumeIntensityRef: RefObject<number>;
+  directorVisualRef: MutableRefObject<DirectorVisualState>;
+  waveCondition?: ExperimentWaveVisual;
 }) {
   const water = useEnvironmentWaterColors();
   const { params } = useSceneQuality();
+  const basePlume = marineLayoutSedimentPlume('shallow-construction-site');
   return (
     <MarineWater
       worldSpeedSampler={() => playing ? Math.hypot(poseRef.current.u, poseRef.current.v) : 0}
@@ -197,13 +237,41 @@ function DredgerWater({
       tier={params.waterTier}
       positionSampler={() => ({ x: poseRef.current.x, z: poseRef.current.y })}
       shipHeadingSampler={() => platformHeadingToSceneRad(toDegrees(poseRef.current.psi))}
+      waterCutawaySampler={() => {
+        const dv = directorVisualRef.current;
+        if (!dv.waterCutaway) return { enabled: false };
+        const pos = { x: poseRef.current.x, z: poseRef.current.y };
+        const focus = dv.waterCutawayFocusOffset
+          ? resolveShipLocalWorldPoint(
+              pos,
+              platformHeadingToSceneRad(toDegrees(poseRef.current.psi)),
+              { ...dv.waterCutawayFocusOffset, heightM: 0 },
+            )
+          : null;
+        return {
+          enabled: true,
+          centerX: focus ? focus.x : pos.x,
+          centerZ: focus ? focus.z : pos.z,
+          radiusM: dv.waterCutawayRadiusM ?? 68,
+          minAlpha: 0.18,
+        };
+      }}
       shoreSegments={MARINE_SCENE_LAYOUTS['shallow-construction-site'].shoreSegments}
-      sedimentPlume={marineLayoutSedimentPlume('shallow-construction-site')}
+      sedimentPlumeSampler={() => {
+        if (!basePlume) return null;
+        const intensity = plumeIntensityRef.current;
+        return {
+          ...basePlume,
+          radiusMeters: basePlume.radiusMeters * (0.45 + intensity * 0.75),
+          opacity: Math.min(1, Math.max(0.08, basePlume.opacity * (0.3 + intensity * 0.9))),
+        };
+      }}
       waterColor={water.waterColor}
       deepColor={water.deepColor}
       horizonColor={water.horizonColor}
       foamColor={simulationScenePalette.waterFoam}
-      seaState={3}
+      seaState={waveCondition?.equivalentSeaState ?? 3}
+      waveCondition={waveCondition}
       sunDirection={water.sunDirection}
       sunIllumination={water.sunIllumination}
     />
@@ -223,6 +291,169 @@ function TeachingAnnotationsGate({
   return <TargetMarker position={position} heading={heading} />;
 }
 
+function DredgerCanvasContent({
+  controlsRef,
+  poseRef,
+  livePoseRef,
+  plumeIntensityRef,
+  bindingRef,
+  frame,
+  trajectory,
+  showGrid,
+  sceneTheme,
+  cameraMode,
+  onRequestFreeMode,
+  onHeroIntroComplete,
+  activeSeq,
+  resetCount,
+  viewResetCount,
+  isRunning,
+  waveVisual,
+}: {
+  controlsRef: RefObject<OrbitControlsImpl | null>;
+  poseRef: MutableRefObject<DredgerScenePose>;
+  livePoseRef: MutableRefObject<FleetShipLivePose>;
+  plumeIntensityRef: MutableRefObject<number>;
+  bindingRef: MutableRefObject<BindingTelemetrySource>;
+  frame: VesselSessionFrame | null;
+  trajectory: Vector2[];
+  showGrid: boolean;
+  sceneTheme: ReturnType<typeof useSimulationSceneTheme>;
+  cameraMode: string;
+  onRequestFreeMode: () => void;
+  onHeroIntroComplete: () => void;
+  activeSeq: number;
+  resetCount: number;
+  viewResetCount: number;
+  isRunning: boolean;
+  waveVisual: ExperimentWaveVisual;
+}) {
+  const { directorEnabled, replayDirectorSignal, hullXRay: menuHullXRay } = useTeachingAnnotations();
+  const [modelReady, setModelReady] = useState(false);
+  const [directorHullXRay, setDirectorHullXRay] = useState(false);
+  const [focusHighlightKey, setFocusHighlightKey] = useState<string | null>(null);
+  const directorVisualRef = useRef<DirectorVisualState>(IDLE_DIRECTOR_VISUAL_STATE);
+  const directorScript = useMemo(() => getStepDirectorScript('dredger', activeSeq), [activeSeq]);
+  const hullCollider = useMemo(() => getVesselHullCollider('dredger'), []);
+  const activeEventId =
+    Boolean(frame?.dredgerController?.tripLatched) || (activeSeq === 18 && (frame?.timeS ?? 0) >= 180)
+      ? 'cable-snap'
+      : null;
+  const shipPosition = { x: poseRef.current.x, z: poseRef.current.y };
+  const shipHeading = poseRef.current.psi;
+
+  return (
+    <>
+      <PerspectiveCamera makeDefault position={[300, 200, 300]} fov={60} near={1} far={50000} />
+      <OrbitControls
+        ref={controlsRef}
+        enablePan
+        enableZoom
+        enableRotate
+        minDistance={10}
+        maxDistance={2500}
+        maxPolarAngle={Math.PI * 0.78}
+      />
+      <RightClickFreeModeBridge onRequestFreeMode={onRequestFreeMode} />
+
+      <Suspense fallback={null}>
+        <EnvironmentScene subjectPositionSampler={() => ({ x: poseRef.current.x, z: poseRef.current.y })} />
+        <MarineSceneLayoutObjects layoutId="shallow-construction-site" />
+      </Suspense>
+      <SoundscapeAmbienceDriver />
+      <SceneQualityDriver />
+      <MarinePerformanceEvidenceProbe contextInput={() => ({ vesselId: 'dredger', cameraView: String(cameraMode), seaState: waveVisual.equivalentSeaState })} />
+      <Suspense fallback={null}>
+        <DredgerWater
+          playing={isRunning}
+          poseRef={poseRef}
+          resetToken={resetCount}
+          plumeIntensityRef={plumeIntensityRef}
+          directorVisualRef={directorVisualRef}
+          waveCondition={waveVisual}
+        />
+      </Suspense>
+      <UnderwaterAtmosphere
+        subjectPositionSampler={() => ({ x: poseRef.current.x, z: poseRef.current.y })}
+        radiusM={95}
+      />
+
+      {/* 网格 */}
+      {showGrid ? (
+        <Grid name="marine-grid"
+          position={[0, 0.35, 0]}
+          args={[20000, 20000]}
+          cellSize={100}
+          cellThickness={0.5}
+          cellColor={sceneTheme.gridCellColor}
+          sectionSize={500}
+          sectionThickness={1}
+          sectionColor={sceneTheme.gridSectionColor}
+          fadeDistance={9000}
+          fadeStrength={1}
+        />
+      ) : null}
+
+      {/* 目标标记（教学标注门控，默认关闭；坐标在控制面板数值可读） */}
+      <TeachingAnnotationsGate position={{x: 0, z: 0}} heading={0} />
+
+      {/* 挖泥船 */}
+      <Suspense
+        fallback={(
+          <ModelLoadingPlaceholder
+            label="挖泥船模型加载中"
+            sublabel="场景已就绪，可先查看施工环境"
+          />
+        )}
+      >
+        <DredgerModel
+          position={shipPosition}
+          heading={shipHeading}
+          simRef={bindingRef}
+          poseRef={livePoseRef}
+          resetToken={resetCount}
+          heaveM={-(frame?.truth.position_ned[2] ?? 0)}
+          rollRad={(frame?.attitudeDeg.roll ?? 0) * Math.PI / 180}
+          pitchRad={(frame?.attitudeDeg.pitch ?? 0) * Math.PI / 180}
+          hullXRay={directorHullXRay}
+          focusHighlightKey={focusHighlightKey}
+          onModelReady={() => setModelReady(true)}
+        />
+      </Suspense>
+
+      {/* 航迹 */}
+      {trajectory.length > 1 && <TrajectoryLine points={trajectory} waterOriginSampler={() => ({ x: poseRef.current.x, z: poseRef.current.y })} />}
+
+      <StayPutCameraController
+        view={cameraMode}
+        positionSampler={() => ({ x: poseRef.current.x, z: poseRef.current.y })}
+        headingSampler={() => platformHeadingToSceneRad(toDegrees(poseRef.current.psi))}
+        shipLength={dredgerTianjingSceneVisual.shipLengthMeters}
+        controlsRef={controlsRef}
+        resetSignal={viewResetCount}
+        hullCollider={hullCollider}
+        allowInterior={menuHullXRay}
+        director={{
+          enabled: directorEnabled,
+          modelReady,
+          isRunning,
+          script: directorScript,
+          stepKey: `dredger:${activeSeq}`,
+          activeEventId,
+          replaySignal: replayDirectorSignal,
+          onHeroIntroComplete,
+          onVisualStateChange: (next) => {
+            directorVisualRef.current = next;
+            setDirectorHullXRay(Boolean(next.hullXRay));
+            setFocusHighlightKey(next.focusHighlightKey ?? null);
+          },
+        }}
+      />
+      <ScenePostEffects />
+    </>
+  );
+}
+
 // ============ 主组件 ============
 
 export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
@@ -230,6 +461,14 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
   const sessionRef = useRef(session);
   sessionRef.current = session;
   const poseRef = useRef<DredgerScenePose>({x: 0, y: 0, psi: 0, u: 0, v: 0});
+  const livePoseRef = useRef<FleetShipLivePose>({
+    position: {x: 0, z: 0},
+    headingRad: 0,
+    waterY: GERSTNER_WATER_BASE_Y,
+    pitchRad: 0,
+    rollRad: 0,
+  });
+  const plumeIntensityRef = useRef(0.25);
   const bindingRef = useRef<BindingTelemetrySource>({rudderDeg: 0, speedMps: 0, attainedCount: 0, advancing: false, cutterRpm: 0});
   const animationRef = useRef<number | null>(null);
   const lastTimeRef = useRef(0);
@@ -238,6 +477,7 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
   const markRef = useRef(-1);
   const speedScaleRef = useRef(8);
   const clockRef = useRef(new SimulationClock({dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS}));
+  const batchCarryRef = useRef(0);
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const [frame, setFrame] = useState<VesselSessionFrame | null>(null);
   const [trajectory, setTrajectory] = useState<Vector2[]>([]);
@@ -246,22 +486,57 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
   const [speedScale, setSpeedScale] = useState(8);
   const [resetCount, setResetCount] = useState(0);
   const [viewResetCount, setViewResetCount] = useState(0);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const sceneTheme = useSimulationSceneTheme();
+
+  const handleHeroIntroComplete = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.search).get('embed') === '1') return;
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
+    } catch {
+      stored = null;
+    }
+    if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
+      setOnboardingOpen(true);
+    }
+  }, []);
+
   const projectFrame = useCallback((next: VesselSessionFrame) => {
     const actual = next.truth.actuator_states;
+    const psi = (next.attitudeDeg.heading * Math.PI) / 180;
     poseRef.current = {x: next.truth.position_ned[0], y: next.truth.position_ned[1],
-      psi: next.attitudeDeg.heading * Math.PI / 180, u: next.waterVelocityBody[0], v: next.waterVelocityBody[1]};
-    bindingRef.current = {rudderDeg: (actual.control_surface_angles_rad[0] ?? 0) * 180 / Math.PI,
-      speedMps: Math.hypot(next.waterVelocityBody[0], next.waterVelocityBody[1]), attainedCount: 0,
-      advancing: sessionRef.current.course?.running ?? false, cutterRpm: next.dredger?.observation.cutterRpm ?? 0,
-      cutterPhaseRad: next.truth.specialist_states[2] ?? 0, ladderAngleRad: next.truth.specialist_states[0] ?? 0};
+      psi, u: next.waterVelocityBody[0], v: next.waterVelocityBody[1]};
+    livePoseRef.current = {
+      position: {x: next.truth.position_ned[0], z: next.truth.position_ned[1]},
+      headingRad: psi,
+      waterY: GERSTNER_WATER_BASE_Y - next.truth.position_ned[2],
+      pitchRad: (next.attitudeDeg.pitch * Math.PI) / 180,
+      rollRad: (next.attitudeDeg.roll * Math.PI) / 180,
+    };
+    const linkage = resolveStepVisualLinkage('dredger', sessionRef.current.activeSeq, {
+      timeS: next.timeS,
+      advancing: sessionRef.current.course?.running ?? false,
+      speedMps: Math.hypot(next.waterVelocityBody[0], next.waterVelocityBody[1]),
+      swaySpeedMps: next.waterVelocityBody[1],
+      rudderDeg: (actual.control_surface_angles_rad[0] ?? 0) * 180 / Math.PI,
+      cutterRpm: next.dredger?.observation.cutterRpm ?? 0,
+      cutterPhaseRad: next.truth.specialist_states[2] ?? 0,
+      ladderAngleRad: next.truth.specialist_states[0] ?? 0,
+      dredgerMode: next.dredger?.mode,
+      carriageM: next.dredger?.observation.carriageM,
+      tripLatched: Boolean(next.dredgerController?.tripLatched),
+    });
+    bindingRef.current = linkage.bindingPatch;
+    plumeIntensityRef.current = linkage.sedimentPlumeIntensity ?? 0.25;
   }, []);
   useEffect(() => {
     const initial = sessionRef.current.course?.ready ? sessionRef.current.course.read() : null;
     if (!initial) return;
     projectFrame(initial); setFrame(initial); setTrajectory([]); setResetCount((value) => value + 1);
-    clockRef.current.reset(); lastTimeRef.current = 0; lastHudRef.current = initial.timeS;
-    lastTrailRef.current = initial.timeS; markRef.current = vesselSampleMark(initial.timeS);
+    clockRef.current.reset(); batchCarryRef.current = 0; lastTimeRef.current = 0; lastHudRef.current = 0;
+    lastTrailRef.current = 0; markRef.current = vesselSampleMark(initial.timeS);
   }, [session.course?.ready, session.activeSeq, projectFrame]);
   const loop = useCallback((timestamp: number) => {
     const current = sessionRef.current;
@@ -269,32 +544,59 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
     if (!course?.ready || !course.running) return;
     const elapsed = getSimulationDeltaFromMilliseconds(timestamp, lastTimeRef.current, speedScaleRef.current);
     lastTimeRef.current = timestamp;
-    let next = course.read();
+    let pendingSeconds = 0;
     clockRef.current.advance(elapsed, (dt) => {
-      if (!course.running) return;
-      next = course.advance(dt);
-      if (!next) return;
-      projectFrame(next);
-      const point = course.latestPoint();
-      if (point) {
-        const sample = dredgerTraceSamples([point])[0];
-        current.trackLatest(sample);
-        const mark = vesselSampleMark(next.timeS);
-        if (mark > markRef.current) { markRef.current = mark; current.observe(sample); }
-      }
+      pendingSeconds += dt;
     });
-    if (next && (next.timeS - lastHudRef.current >= 0.1 || next.paused)) { setFrame(next); lastHudRef.current = next.timeS; }
-    if (next && next.timeS - lastTrailRef.current >= 0.5) {
-      lastTrailRef.current = next.timeS;
+    let next = course.read();
+    const plan = next
+      ? planAdaptiveBatchStep({
+          currentTimeS: next.timeS,
+          durationS: course.durationS,
+          budgetS: batchCarryRef.current + pendingSeconds,
+          speedScale: speedScaleRef.current,
+          schedule: course.inputSchedule(),
+        })
+      : { stepS: 0, carryS: 0 };
+    batchCarryRef.current = plan.carryS;
+    if (plan.stepS > 0 && course.running) {
+      const prevTraceLen = course.traceLength();
+      const advanced = course.advance(plan.stepS);
+      if (advanced) {
+        next = advanced;
+        const newPoints = course.traceSlice(prevTraceLen);
+        if (newPoints.length > 0) {
+          for (const pt of newPoints) {
+            const mark = vesselSampleMark(pt.timeS);
+            if (mark > markRef.current) {
+              markRef.current = mark;
+              const sample = dredgerTraceSamples([pt])[0];
+              if (sample) current.observe(sample);
+            }
+          }
+          const latestSample = dredgerTraceSamples([newPoints[newPoints.length - 1]])[0];
+          if (latestSample) current.trackLatest(latestSample);
+        }
+      }
+    }
+    if (next) {
+      projectFrame(next);
+    }
+    if (next && (timestamp - lastHudRef.current >= 125 || next.paused || !course.running)) {
+      setFrame(next);
+      lastHudRef.current = timestamp;
+    }
+    if (next && (timestamp - lastTrailRef.current >= 350 || !course.running)) {
+      lastTrailRef.current = timestamp;
       const point = {x: next.truth.position_ned[0], z: next.truth.position_ned[1]};
-      setTrajectory((previous) => [...previous.slice(-1200), point]);
+      setTrajectory((previous) => [...previous.slice(-600), point]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(loop);
   }, [projectFrame]);
   useEffect(() => { speedScaleRef.current = speedScale; }, [speedScale]);
   useEffect(() => {
     if (session.course?.running) {
-      clockRef.current.reset(); lastTimeRef.current = performance.now();
+      clockRef.current.reset(); batchCarryRef.current = 0; lastTimeRef.current = performance.now();
       animationRef.current = requestAnimationFrame(loop);
     } else {
       const next = sessionRef.current.course?.read();
@@ -304,8 +606,10 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
     return () => { if (animationRef.current !== null) cancelAnimationFrame(animationRef.current); };
   }, [session.course?.running, loop, projectFrame]);
   const isRunning = session.course?.running ?? false;
-  const shipPosition = {x: poseRef.current.x, z: poseRef.current.y};
-  const shipHeading = poseRef.current.psi;
+  const waveVisual = useMemo(
+    () => resolveExperimentWaveVisual(session.course?.configuration, 3),
+    [session.course?.configuration],
+  );
 
   return (
     <SceneEnvironmentProvider>
@@ -316,81 +620,25 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
       <SceneQualityAttributes />
       {/* 3D 场景 */}
       <MarineCanvas shadows={{ type: THREE.PCFShadowMap }}>
-        <PerspectiveCamera makeDefault position={[300, 200, 300]} fov={60} near={1} far={50000} />
-        <OrbitControls
-          ref={controlsRef}
-          enablePan
-          enableZoom
-          enableRotate
-          minDistance={50}
-          maxDistance={2000}
-          maxPolarAngle={Math.PI / 2.1}
-        />
-        <RightClickFreeModeBridge onRequestFreeMode={() => setCameraMode('free')} />
-
-        <Suspense fallback={null}>
-          <EnvironmentScene subjectPositionSampler={() => ({ x: poseRef.current.x, z: poseRef.current.y })} />
-        <MarineSceneLayoutObjects layoutId="shallow-construction-site" />
-        </Suspense>
-        <SoundscapeAmbienceDriver />
-        <SceneQualityDriver />
-        <MarinePerformanceEvidenceProbe contextInput={() => ({ vesselId: 'dredger', cameraView: String(cameraMode), seaState: 3 })} />
-        <Suspense fallback={null}>
-          <DredgerWater playing={isRunning} poseRef={poseRef} resetToken={resetCount} />
-        </Suspense>
-
-        {/* 网格 */}
-        {showGrid ? (
-          <Grid name="marine-grid"
-            position={[0, 0.35, 0]}
-            args={[20000, 20000]}
-            cellSize={100}
-            cellThickness={0.5}
-            cellColor={sceneTheme.gridCellColor}
-            sectionSize={500}
-            sectionThickness={1}
-            sectionColor={sceneTheme.gridSectionColor}
-            fadeDistance={9000}
-            fadeStrength={1}
-          />
-        ) : null}
-
-        {/* 目标标记（教学标注门控，默认关闭；坐标在控制面板数值可读） */}
-        <TeachingAnnotationsGate position={{x: 0, z: 0}} heading={0} />
-
-        {/* 挖泥船 */}
-        <Suspense
-          fallback={(
-            <ModelLoadingPlaceholder
-              label="挖泥船模型加载中"
-              sublabel="场景已就绪，可先查看施工环境"
-            />
-          )}
-        >
-          <DredgerModel
-            position={shipPosition}
-            heading={shipHeading}
-            simRef={bindingRef}
-            resetToken={resetCount}
-            heaveM={-(frame?.truth.position_ned[2] ?? 0)}
-            rollRad={(frame?.attitudeDeg.roll ?? 0) * Math.PI / 180}
-            pitchRad={(frame?.attitudeDeg.pitch ?? 0) * Math.PI / 180}
-          />
-        </Suspense>
-
-        {/* 航迹 */}
-        {trajectory.length > 1 && <TrajectoryLine points={trajectory} waterOriginSampler={() => ({ x: poseRef.current.x, z: poseRef.current.y })} />}
-
-
-        <StayPutCameraController
-          view={cameraMode}
-          positionSampler={() => ({ x: poseRef.current.x, z: poseRef.current.y })}
-          headingSampler={() => platformHeadingToSceneRad(toDegrees(poseRef.current.psi))}
-          shipLength={dredgerTianjingSceneVisual.shipLengthMeters}
+        <DredgerCanvasContent
           controlsRef={controlsRef}
-        resetSignal={viewResetCount}
+          poseRef={poseRef}
+          livePoseRef={livePoseRef}
+          plumeIntensityRef={plumeIntensityRef}
+          bindingRef={bindingRef}
+          frame={frame}
+          trajectory={trajectory}
+          showGrid={showGrid}
+          sceneTheme={sceneTheme}
+          cameraMode={cameraMode}
+          onRequestFreeMode={() => setCameraMode('free')}
+          onHeroIntroComplete={handleHeroIntroComplete}
+          activeSeq={session.activeSeq}
+          resetCount={resetCount}
+          viewResetCount={viewResetCount}
+          isRunning={isRunning}
+          waveVisual={waveVisual}
         />
-        <ScenePostEffects />
       </MarineCanvas>
 
       <CameraViewSwitcher
@@ -409,6 +657,8 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
       <VesselExperimentDocks
         experiment={dredgerExperiment}
         session={session}
+        hasExternalOnboardingTour
+        simTimeS={frame?.timeS ?? 0}
         status={<HUD frame={frame} isRunning={isRunning} />}
         controls={<DredgerCourseControls session={session} timeS={frame?.timeS ?? 0} />}
         assessment={
@@ -425,6 +675,11 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
         title="天鲸号工况切换与作业定位"
         subtitle="钢桩与弹性锚缆 · 桥架、绞刀及六自由度耦合"
         badge="天鲸号"
+      />
+      <SimulationOnboardingBridge
+        open={onboardingOpen}
+        onOpenReplay={() => setOnboardingOpen(true)}
+        onClose={() => setOnboardingOpen(false)}
       />
     </div>
     </SceneQualityProvider>

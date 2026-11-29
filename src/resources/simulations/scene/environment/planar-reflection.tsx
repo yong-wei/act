@@ -26,6 +26,8 @@ export interface MarinePlanarReflectionBinding {
 
 /** 反射目标最长复用秒数（复审）：覆盖未显式采样的姿态起伏（升沉/横摇）。 */
 const MAX_REFLECTION_AGE_SECONDS = 0.5;
+/** 运动状态下两次反射重画的最小时间间隔（秒），兼顾动态流畅与中端显卡负载。 */
+const MIN_REFLECTION_INTERVAL_SECONDS = 0.12;
 
 /** 裁剪偏置：NDC → 纹理 UV。 */
 const BIAS_MATRIX = new THREE.Matrix4().set(
@@ -61,6 +63,20 @@ export function MarinePlanarReflection({
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
   const mirrorCamera = useMemo(() => new THREE.PerspectiveCamera(), []);
+  const lookAtVecRef = useRef(new THREE.Vector3());
+  const publishedBindingRef = useRef<{
+    texture: THREE.Texture | null;
+    target: THREE.WebGLRenderTarget | null;
+    matrix: THREE.Matrix4;
+    strength: number;
+    planeY: number;
+  }>({
+    texture: null,
+    target: null,
+    matrix: new THREE.Matrix4(),
+    strength: 0,
+    planeY,
+  });
   // RT 按需创建/释放：禁用即 dispose（降档不滞留 GPU 资源），重启用重建。
   const renderTargetRef = useRef<THREE.WebGLRenderTarget | null>(null);
   const stateRef = useRef({
@@ -71,12 +87,23 @@ export function MarinePlanarReflection({
     textureMatrix: new THREE.Matrix4(),
     hasRendered: false,
     lastRenderTimeSeconds: Number.NaN,
+    cachedHideCandidates: [] as THREE.Object3D[],
+    hiddenBuffer: [] as THREE.Object3D[],
+    lastHideScanMs: -Infinity,
+    lastSceneChildrenCount: -1,
+    lastPropulsorsRef: undefined as unknown,
   });
 
   useEffect(() => {
+    const reflectionState = stateRef.current;
     return () => {
       renderTargetRef.current?.dispose();
       renderTargetRef.current = null;
+      reflectionState.cachedHideCandidates.length = 0;
+      reflectionState.hiddenBuffer.length = 0;
+      reflectionState.lastHideScanMs = -Infinity;
+      reflectionState.lastSceneChildrenCount = -1;
+      reflectionState.lastPropulsorsRef = undefined;
       if (scene.userData[MARINE_PLANAR_REFLECTION_SCENE_KEY]) {
         delete scene.userData[MARINE_PLANAR_REFLECTION_SCENE_KEY];
       }
@@ -90,6 +117,11 @@ export function MarinePlanarReflection({
     renderTargetRef.current?.dispose();
     renderTargetRef.current = null;
     stateRef.current.hasRendered = false;
+    stateRef.current.cachedHideCandidates.length = 0;
+    stateRef.current.hiddenBuffer.length = 0;
+    stateRef.current.lastHideScanMs = -Infinity;
+    stateRef.current.lastSceneChildrenCount = -1;
+    stateRef.current.lastPropulsorsRef = undefined;
   };
 
   useFrame(() => {
@@ -114,18 +146,29 @@ export function MarinePlanarReflection({
       Math.abs(camera.quaternion.angleTo(state.lastCameraQuaternion)) > 0.004;
     // 有界时效刷新（复审修复）：主体升沉/横摇等姿态变化不经显式采样——
     // 最长 MAX_REFLECTION_AGE_SECONDS 强制重画一次，倒影不冻结。
+    const nowSeconds = performance.now() / 1000;
     const stale =
       Number.isNaN(state.lastRenderTimeSeconds) ||
-      performance.now() / 1000 - state.lastRenderTimeSeconds > MAX_REFLECTION_AGE_SECONDS;
+      nowSeconds - state.lastRenderTimeSeconds > MAX_REFLECTION_AGE_SECONDS;
     if (state.hasRendered && !cameraMoved && !subjectMoved && !subjectTurned && !stale) {
       return; // 静止场景不重画（默认无每帧反射成本）。
     }
-    state.lastRenderTimeSeconds = performance.now() / 1000;
+    if (state.hasRendered && !stale && nowSeconds - state.lastRenderTimeSeconds < MIN_REFLECTION_INTERVAL_SECONDS) {
+      return;
+    }
+    state.lastRenderTimeSeconds = nowSeconds;
     state.lastCameraPosition.copy(camera.position);
     state.lastCameraQuaternion.copy(camera.quaternion);
     if (subject) state.lastSubject.set(subject.x, subject.z);
     if (subjectHeading !== undefined) state.lastSubjectHeading = subjectHeading;
 
+    if (
+      renderTargetRef.current &&
+      (renderTargetRef.current.width !== resolution || renderTargetRef.current.height !== resolution)
+    ) {
+      renderTargetRef.current.dispose();
+      renderTargetRef.current = null;
+    }
     if (!renderTargetRef.current) {
       renderTargetRef.current = new THREE.WebGLRenderTarget(resolution, resolution, {
         depthBuffer: true,
@@ -140,7 +183,7 @@ export function MarinePlanarReflection({
     mirrorCamera.near = source.near;
     mirrorCamera.far = source.far;
     mirrorCamera.position.set(source.position.x, 2 * planeY - source.position.y, source.position.z);
-    const lookAt = new THREE.Vector3();
+    const lookAt = lookAtVecRef.current;
     source.getWorldDirection(lookAt).multiplyScalar(1000).add(source.position);
     mirrorCamera.up.set(source.up.x, -source.up.y, source.up.z);
     mirrorCamera.lookAt(lookAt.x, 2 * planeY - lookAt.y, lookAt.z);
@@ -152,14 +195,37 @@ export function MarinePlanarReflection({
       .multiply(mirrorCamera.projectionMatrix)
       .multiply(mirrorCamera.matrixWorldInverse);
 
-    const hidden: THREE.Object3D[] = [];
-    scene.traverse((object) => {
-      if (object.visible && object.name.startsWith(REFLECTION_HIDDEN_NAME_PREFIX)) {
+    const reflectionState = stateRef.current;
+    const hideNowMs = performance.now();
+    const sceneChildrenCount = scene.children.length;
+    const propulsorsRef = scene.userData.marinePropulsors;
+    if (
+      hideNowMs - reflectionState.lastHideScanMs >= 750
+      || reflectionState.lastSceneChildrenCount !== sceneChildrenCount
+      || reflectionState.lastPropulsorsRef !== propulsorsRef
+    ) {
+      reflectionState.cachedHideCandidates.length = 0;
+      scene.traverse((object) => {
+        if (object.name.startsWith(REFLECTION_HIDDEN_NAME_PREFIX) || object.userData?.marineSkipReflection === true) {
+          reflectionState.cachedHideCandidates.push(object);
+        }
+      });
+      reflectionState.lastHideScanMs = hideNowMs;
+      reflectionState.lastSceneChildrenCount = sceneChildrenCount;
+      reflectionState.lastPropulsorsRef = propulsorsRef;
+    }
+    const hidden = reflectionState.hiddenBuffer;
+    hidden.length = 0;
+    for (let i = 0; i < reflectionState.cachedHideCandidates.length; i += 1) {
+      const object = reflectionState.cachedHideCandidates[i]!;
+      if (object.visible) {
         hidden.push(object);
         object.visible = false;
       }
-    });
+    }
     const previousTarget = gl.getRenderTarget();
+    const previousShadowAutoUpdate = gl.shadowMap.autoUpdate;
+    gl.shadowMap.autoUpdate = false;
     gl.setRenderTarget(renderTarget);
     gl.clear(true, true, true);
     // 真实 GPU 计时（#2120）：绑定**本组件的 R3F renderer**（查询与渲染同一
@@ -173,21 +239,23 @@ export function MarinePlanarReflection({
     try {
       gl.render(scene, mirrorCamera);
     } finally {
+      gl.shadowMap.autoUpdate = previousShadowAutoUpdate;
       if (legacyTimer) {
         marineGpuTimerEndPass();
         pollMarineGpuTimer();
       }
       gl.setRenderTarget(previousTarget);
       for (const object of hidden) object.visible = true;
+      hidden.length = 0;
     }
 
-    scene.userData[MARINE_PLANAR_REFLECTION_SCENE_KEY] = {
-      texture: renderTarget.texture,
-      target: renderTarget,
-      matrix: state.textureMatrix.clone(),
-      strength,
-      planeY,
-    } satisfies MarinePlanarReflectionBinding;
+    const published = publishedBindingRef.current;
+    published.texture = renderTarget.texture;
+    published.target = renderTarget;
+    published.matrix.copy(state.textureMatrix);
+    published.strength = strength;
+    published.planeY = planeY;
+    scene.userData[MARINE_PLANAR_REFLECTION_SCENE_KEY] = published as MarinePlanarReflectionBinding;
     state.hasRendered = true;
   });
 

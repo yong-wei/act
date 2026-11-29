@@ -1,0 +1,295 @@
+{
+  "schema": "pure-code-ship-manifest/1",
+  "version": "2.0.0",
+  "shipId": "msc-tessa",
+  "title": "地中海泰莎轮 MSC Tessa",
+  "metadata": {
+    "shipId": "msc-tessa",
+    "title": "地中海泰莎轮 MSC Tessa",
+    "loaM": 399.99,
+    "beamM": 61.5,
+    "dwlOffsetM": 0,
+    "originNote": "+Z Bow, +X Port, +Y Up, DWL Y=0"
+  },
+  "coordinates": {
+    "bow": "+Z",
+    "port": "+X",
+    "up": "+Y",
+    "waterlineY": 0,
+    "unit": "meter",
+    "handedness": "right"
+  },
+  "bounds": {
+    "min": [
+      -31.36,
+      -16.5,
+      -200.03
+    ],
+    "max": [
+      31.36,
+      66,
+      199.995
+    ],
+    "size": [
+      62.72,
+      82.5,
+      400.025
+    ]
+  },
+  "stats": {
+    "uniqueTriangles": 414723,
+    "effectiveTriangles": 4777125,
+    "meshCount": 91,
+    "instancedMeshCount": 33,
+    "instancedTotalCount": 3697,
+    "materialCount": 48
+  },
+  "components": [
+    {
+      "id": "hull",
+      "label": "主船体、球鼻艏与横剖面线型",
+      "category": "hull",
+      "triangleCount": 37707,
+      "explodeOffset": [
+        0,
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "superstructure",
+      "label": "前置八层驾驶室与艉部细窄烟囱",
+      "category": "superstructure",
+      "triangleCount": 19498,
+      "explodeOffset": [
+        8,
+        0,
+        12
+      ]
+    },
+    {
+      "id": "cargo",
+      "label": "舱盖、绑扎桥与 3,525 箱位集装箱",
+      "category": "detail",
+      "triangleCount": 4611580,
+      "explodeOffset": [
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "id": "equipment",
+      "label": "防浪墙、系泊、救生艇与船体涂装标识",
+      "category": "detail",
+      "triangleCount": 105420,
+      "explodeOffset": [
+        0,
+        10,
+        6
+      ]
+    },
+    {
+      "id": "propulsion",
+      "label": "单桨单舵推进系统",
+      "category": "propulsion",
+      "triangleCount": 2920,
+      "explodeOffset": [
+        -10,
+        0,
+        -5
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "ACT.Propeller",
+      "label": "螺旋桨旋转 (12 RPM 演示)",
+      "duration": 5,
+      "loop": true
+    },
+    {
+      "id": "ACT.Rudder",
+      "label": "舵叶摆动 (-30°~+30°)",
+      "duration": 5,
+      "loop": true
+    },
+    {
+      "id": "all_propulsion",
+      "label": "全船桨舵联合演示",
+      "duration": 5,
+      "loop": true
+    },
+    {
+      "id": "explode_demo",
+      "label": "全组件拆解演示",
+      "duration": 8,
+      "loop": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "rudderDeg",
+      "label": "舵角",
+      "min": -30,
+      "max": 30,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "propRpmScale",
+      "label": "推进转速倍率",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "defaultValue": 1,
+      "unit": "x"
+    },
+    {
+      "id": "cargoLoadRatio",
+      "label": "甲板集装箱载况",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "defaultValue": 1
+    }
+  ],
+  "coordinateFrame": "canonical-scene-z-bow-x-port-y-up",
+  "propulsionAnchors": [
+    {
+      "id": "ACT.Propeller",
+      "label": "单轴五叶定距桨",
+      "side": "center",
+      "kind": "propeller",
+      "nodeName": "ACT.Propeller",
+      "positionSceneM": [
+        0,
+        -9.2,
+        -189.5
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 10.4,
+      "immersionM": 9.2,
+      "designRpm": 80
+    }
+  ],
+  "rigChannels": [
+    "rudderDeg",
+    "propRpm",
+    "propRpmScale",
+    "cargoLoadRatio"
+  ],
+  "cargoInstancing": {
+    "bucketCount": 25,
+    "totalContainerSlots": 3525,
+    "decalBucketCount": 8,
+    "decalInstanceCount": 172,
+    "buckets": [
+      {
+        "name": "Cargo.instances.12.192|1",
+        "count": 286
+      },
+      {
+        "name": "Cargo.instances.12.192|4",
+        "count": 323
+      },
+      {
+        "name": "Cargo.instances.12.192|11",
+        "count": 128
+      },
+      {
+        "name": "Cargo.instances.12.192|0",
+        "count": 750
+      },
+      {
+        "name": "Cargo.instances.12.192|2",
+        "count": 272
+      },
+      {
+        "name": "Cargo.instances.12.192|5",
+        "count": 168
+      },
+      {
+        "name": "Cargo.instances.12.192|10",
+        "count": 167
+      },
+      {
+        "name": "Cargo.instances.12.192|12",
+        "count": 83
+      },
+      {
+        "name": "Cargo.instances.12.192|8",
+        "count": 188
+      },
+      {
+        "name": "Cargo.instances.12.192|9",
+        "count": 108
+      },
+      {
+        "name": "Cargo.instances.12.192|3",
+        "count": 263
+      },
+      {
+        "name": "Cargo.instances.12.192|7",
+        "count": 221
+      },
+      {
+        "name": "Cargo.instances.12.192|6",
+        "count": 324
+      },
+      {
+        "name": "Cargo.instances.6.058|4",
+        "count": 16
+      },
+      {
+        "name": "Cargo.instances.6.058|3",
+        "count": 26
+      },
+      {
+        "name": "Cargo.instances.6.058|9",
+        "count": 7
+      },
+      {
+        "name": "Cargo.instances.6.058|6",
+        "count": 29
+      },
+      {
+        "name": "Cargo.instances.6.058|0",
+        "count": 51
+      },
+      {
+        "name": "Cargo.instances.6.058|8",
+        "count": 20
+      },
+      {
+        "name": "Cargo.instances.6.058|10",
+        "count": 14
+      },
+      {
+        "name": "Cargo.instances.6.058|1",
+        "count": 17
+      },
+      {
+        "name": "Cargo.instances.6.058|11",
+        "count": 11
+      },
+      {
+        "name": "Cargo.instances.6.058|7",
+        "count": 20
+      },
+      {
+        "name": "Cargo.instances.6.058|2",
+        "count": 20
+      },
+      {
+        "name": "Cargo.instances.6.058|5",
+        "count": 13
+      }
+    ]
+  }
+}

@@ -6,8 +6,9 @@ import type { VesselTracePoint } from '@/features/simulations/run-evidence';
 import type { DestroyerComparisonEvidence, DestroyerModelEvidence } from './destroyer-evidence';
 import type { FrozenVesselStudentModel, VesselModelComparison } from './student-analysis';
 import type { VesselCourseKey } from './course-catalog';
+import type { SimulationInputSchedule } from '../lib/simulation-timing';
 import { LNG_COURSE_STEPS, lngCourseConfiguration, lngCourseDefaultSettings, lngCourseInput,
-  lngStudentSpeedModel, validateLngCourseSettings, type LngCourseSettings } from './lng-course';
+  lngCourseInputSchedule, lngStudentSpeedModel, validateLngCourseSettings, type LngCourseSettings } from './lng-course';
 import { lngCourseTraceSamples } from './lng-experiment';
 import { validateLngCourseEvidence } from './lng-evidence';
 import { forecastVesselSpeed } from './student-analysis';
@@ -32,6 +33,7 @@ export interface VesselCourseAdapter<Settings extends object> {
   defaultSettings(sequence: number): Settings;
   restoreSettings(value: unknown, sequence: number): Settings;
   configuration(sequence: number, settings: Settings): VesselSessionConfiguration;
+  inputSchedule?(sequence: number, settings: Settings): SimulationInputSchedule;
   input(sequence: number, settings: Settings, initial: VesselSessionInput, frame: VesselSessionFrame,
     models: FrozenVesselStudentModel[], designModelId: string): VesselSessionInput;
   traceSamples(trace: VesselTracePoint[]): VesselSample[];
@@ -55,6 +57,7 @@ export const lngCourseAdapter: VesselCourseAdapter<LngCourseSettings> = {
     return settings;
   },
   configuration: lngCourseConfiguration,
+  inputSchedule: lngCourseInputSchedule,
   input(sequence, settings, initial, frame, models, designModelId) {
     const step = LNG_COURSE_STEPS[sequence - 1];
     const model = step.speedControl ? lngStudentSpeedModel(models.find((item) => item.id === designModelId)) : undefined;

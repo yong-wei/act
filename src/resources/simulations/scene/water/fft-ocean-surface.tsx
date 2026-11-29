@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { getProceduralFoamNoiseTexture } from './procedural-foam-noise';
 
 import { useMarineVisualTime } from '../frame/marine-frame-provider';
 import type { MarineShoreSegment } from '../environment/scene-layouts';
@@ -102,7 +102,7 @@ export function FFTOceanSurface({
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const foamField = useMarineFoamField();
-  const foamTexture = useTexture('/assets/simulation-scene/textures/ocean-foam-noise-alpha.webp');
+  const foamTexture = useMemo(() => getProceduralFoamNoiseTexture(), []);
   foamTexture.wrapS = THREE.RepeatWrapping;
   foamTexture.wrapT = THREE.RepeatWrapping;
   const meshRef = useRef<THREE.Mesh>(null);

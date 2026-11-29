@@ -11,7 +11,7 @@ import {
 import { simulationUi } from '../components/simulation-ui';
 import { ModelComparisonCurve } from './model-comparison-curve';
 import { ContainerVoyageTradeoff } from './container-voyage-tradeoff';
-import { CONTAINER_COURSE_STEPS, type ContainerCourseSettings } from './container-course';
+import { CONTAINER_COURSE_STEPS, validateContainerCourseSettings, type ContainerCourseSettings } from './container-course';
 import {
   collectDistinctContainerOpModels, completeContainerBankForPrimary, CONTAINER_SCHEME_DIFF_FIELDS,
   diffContainerSchemeDimensions, formatContainerModelTag, hasValidContainerModelBank,
@@ -184,13 +184,35 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
   ];
   const aux0 = models.find((m) => m.id === settings.modelIds[0]);
   const aux2 = models.find((m) => m.id === settings.modelIds[2]);
+  const settingsError = validateContainerCourseSettings(settings);
+  const primaryDisabledReason = !course.ready
+    ? '仿真初态正在加载，请稍候再点击「开始」。'
+    : step.stepKind === 'analysis'
+      ? '本步为离线分析步骤，无需运行新仿真。'
+      : course.completed
+        ? '本次运行已结束，请先点击右侧「重置」按钮后再开始新一轮独立运行。'
+        : undefined;
 
   return (
     <SimPanelStack>
       {seq !== 20 ? (
-        <SimRunControls running={course.running} primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
-          disabled={session.busy} primaryDisabled={!course.ready || course.completed || step.stepKind === 'analysis'}
-          onPrimary={() => { void (course.running ? course.pause() : course.start()); }} onReset={() => { void course.reset(); }} />
+        <>
+          <SimRunControls running={course.running} primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
+            disabled={session.busy} primaryDisabled={!course.ready || course.completed || step.stepKind === 'analysis'}
+            primaryDisabledReason={primaryDisabledReason}
+            onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
+            onPrimary={() => { void (course.running ? course.pause() : course.start()); }} onReset={() => { void course.reset(); }} />
+          {settingsError ? (
+            <SimNotice tone="danger" title="参数超出允许范围" data-settings-validation-error>
+              {settingsError}
+            </SimNotice>
+          ) : null}
+          {course.completed ? (
+            <SimNotice tone="accent" data-run-completed-hint>
+              本次运行已结束。如需调整参数或再测一组工况，请先点击右侧「重置」。
+            </SimNotice>
+          ) : null}
+        </>
       ) : null}
 
       {seq === 1 ? <SimNotice tone="neutral" title="静水匀速直航观测">本步参数锁定（60% 中载 · 8.0 m/s · 60 s），请直接点击「开始」观察瞬时功率与累计燃油曲线差异。</SimNotice> : null}
@@ -356,8 +378,32 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
 
       {[7, 11].includes(seq) ? (
         <div className="space-y-2">
-          <Button size="sm" variant="outline" className={simulationUi.buttonOutline} disabled={locked || !course.ready || !course.designModelId}
-            onClick={() => { void course.freezePrediction(); }}>冻结理想速度与航次预测</Button>
+          {(() => {
+            const freezeDisabled = locked || !course.ready || !course.designModelId;
+            const freezeReason = !course.designModelId
+              ? '请先选择本人冻结的局部模型并配齐工作点，再点击「冻结理想速度与航次预测」。'
+              : timeS > 0 || course.running
+                ? '本次运行已开始，请先点击「重置」回到 0 s 后再冻结预测。'
+                : !course.ready
+                  ? '仿真初态正在加载，请稍候。'
+                  : '';
+            const btn = (
+              <Button
+                size="sm"
+                variant="outline"
+                className={freezeDisabled && freezeReason ? `${simulationUi.buttonOutline} disabled:pointer-events-none` : simulationUi.buttonOutline}
+                disabled={freezeDisabled}
+                onClick={() => { void course.freezePrediction(); }}
+              >
+                冻结理想速度与航次预测
+              </Button>
+            );
+            return freezeDisabled && freezeReason ? (
+              <div className="inline-block cursor-not-allowed" onClick={() => session.notifyFeedback?.(freezeReason, 'warning')}>
+                {btn}
+              </div>
+            ) : btn;
+          })()}
           {forecast ? (
             <>
               <ModelComparisonCurve comparison={forecast} />

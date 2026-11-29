@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -9,7 +9,6 @@ import {
 } from '../scene/environment/environment-presets';
 
 const ENV_DIR = path.join(process.cwd(), 'src/resources/simulations/scene/environment');
-const PUBLIC_ENV_DIR = path.join(process.cwd(), 'public/assets/simulation-scene/environment');
 
 const readSource = (file: string) => readFileSync(path.join(ENV_DIR, file), 'utf8');
 
@@ -32,15 +31,19 @@ describe('environment preset catalog', () => {
     expect(DEFAULT_ENVIRONMENT_PRESET_ID).toBe('open-sea');
   });
 
-  it('references only environment textures that exist on disk', () => {
+  it('defines complete procedural TSL sky, cloud, and horizon profiles without .webp texture dependencies', () => {
+    const presetsSrc = readSource('environment-presets.ts');
+    const sceneSrc = readSource('environment-scene.tsx');
+    expect(presetsSrc).not.toContain('/assets/simulation-scene/');
+    expect(presetsSrc).not.toContain('.webp');
+    expect(sceneSrc).not.toContain('useTexture');
+    expect(sceneSrc).not.toContain('.webp');
     for (const preset of SCENE_ENVIRONMENT_PRESETS) {
-      for (const texture of [preset.skyTexture, preset.horizonTexture, preset.cloudTexture]) {
-        const relative = texture.replace('/assets/simulation-scene/environment/', '');
-        expect(
-          existsSync(path.join(PUBLIC_ENV_DIR, relative)),
-          `${preset.id} references missing texture ${texture}`
-        ).toBe(true);
-      }
+      expect(preset.sky.zenithColor).toMatch(/^#/);
+      expect(preset.sky.horizonColor).toMatch(/^#/);
+      expect(preset.sky.mieExponent).toBeGreaterThan(0);
+      expect(preset.clouds.coverage).toBeGreaterThan(0);
+      expect(preset.horizon.peakHeightMeters).toBeGreaterThan(0);
     }
   });
 

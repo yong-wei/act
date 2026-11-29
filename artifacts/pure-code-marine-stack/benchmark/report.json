@@ -1,0 +1,121 @@
+{
+  "emulation": {
+    "cacheDisabled": true,
+    "cpuThrottlingRate": 4,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "recordedAt": "2026-11-27T13:34:53.446Z"
+  },
+  "records": [
+    {
+      "route": "/",
+      "label": "首页动态预览",
+      "firstCanvasPaintMs": 1862,
+      "shipReadyMs": 1872,
+      "avgFrameMs": 16.62,
+      "p95FrameMs": 18.2,
+      "fps": 60.2,
+      "glbRequests": 0,
+      "sceneWebpRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "route": "/simulations/fft-ocean-comparison?api=webgl&backend=fft&scene=feature-parity",
+      "label": "海面对照实验室",
+      "firstCanvasPaintMs": 486,
+      "shipReadyMs": 3715,
+      "avgFrameMs": 67.51,
+      "p95FrameMs": 73.5,
+      "fps": 14.8,
+      "glbRequests": 0,
+      "sceneWebpRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "route": "/simulations/destroyer",
+      "label": "destroyer",
+      "firstCanvasPaintMs": 1147,
+      "shipReadyMs": 5591,
+      "avgFrameMs": 25.59,
+      "p95FrameMs": 31.6,
+      "fps": 39.1,
+      "glbRequests": 0,
+      "sceneWebpRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "route": "/simulations/lng",
+      "label": "lng",
+      "firstCanvasPaintMs": 798,
+      "shipReadyMs": 7043,
+      "avgFrameMs": 16.64,
+      "p95FrameMs": 18.5,
+      "fps": 60.1,
+      "glbRequests": 0,
+      "sceneWebpRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "route": "/simulations/container",
+      "label": "container",
+      "firstCanvasPaintMs": 770,
+      "shipReadyMs": 7862,
+      "avgFrameMs": 16.46,
+      "p95FrameMs": 18.6,
+      "fps": 60.8,
+      "glbRequests": 0,
+      "sceneWebpRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "route": "/simulations/cruise",
+      "label": "cruise",
+      "firstCanvasPaintMs": 886,
+      "shipReadyMs": 9262,
+      "avgFrameMs": 20.91,
+      "p95FrameMs": 30.3,
+      "fps": 47.8,
+      "glbRequests": 0,
+      "sceneWebpRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "route": "/simulations/drilling",
+      "label": "drilling",
+      "firstCanvasPaintMs": 815,
+      "shipReadyMs": 3937,
+      "avgFrameMs": 16.41,
+      "p95FrameMs": 22,
+      "fps": 60.9,
+      "glbRequests": 0,
+      "sceneWebpRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "route": "/simulations/icebreaker",
+      "label": "icebreaker",
+      "firstCanvasPaintMs": 718,
+      "shipReadyMs": 5709,
+      "avgFrameMs": 29.77,
+      "p95FrameMs": 42.4,
+      "fps": 33.6,
+      "glbRequests": 0,
+      "sceneWebpRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "route": "/simulations/dredger",
+      "label": "dredger",
+      "firstCanvasPaintMs": 784,
+      "shipReadyMs": 5419,
+      "avgFrameMs": 16.43,
+      "p95FrameMs": 18.8,
+      "fps": 60.9,
+      "glbRequests": 0,
+      "sceneWebpRequests": 0,
+      "pageErrors": 0
+    }
+  ]
+}

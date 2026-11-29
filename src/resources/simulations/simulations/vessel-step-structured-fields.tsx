@@ -8,6 +8,10 @@ import { cn } from '@/lib/utils';
 import { simulationUi } from '../components/simulation-ui';
 import type { FrozenVesselStudentModel, VesselModelComparison } from '../experiments/student-analysis';
 import { studentModelFormula } from '../experiments/student-model-presentation';
+import {
+  isVerticalCurveUnit,
+  normalizeUnitKey,
+} from './curve-series-grouping';
 import { SketchPad } from './sketch-pad';
 import {
   vesselValue, type StepInterpretationSpec, type StepObservationMetricDef, type StepObservationSpec,
@@ -229,17 +233,25 @@ export function StepPredictionStage({
           ) : null}
         </div>
       ) : null}
-      {(spec.kind === 'numeric_target' || (spec.kind === 'choice' && spec.unit)) ? (
-        <label className="block space-y-1 text-platform-fg-secondary">
-          <span className="flex items-center justify-between">
-            <span>预期数值靶标（同步显示曲线黄虚线）</span>
-            {spec.unit ? <span className="font-mono text-[10px] text-platform-fg-muted">{spec.unit}</span> : null}
-          </span>
-          <input type="text" inputMode="decimal" disabled={locked} className="sim-hud-input font-mono tabular-nums" aria-label="预期数值靶标"
-            placeholder={spec.targetPlaceholder ?? '输入预期数值'} value={readings.predictionTarget ?? ''}
-            onChange={(event) => updateField({ predictionTarget: event.target.value })} />
-        </label>
-      ) : null}
+      {(spec.kind === 'numeric_target' || (spec.kind === 'choice' && spec.unit)) ? (() => {
+        const normalizedTargetUnit = normalizeUnitKey(spec.unit);
+        const overlayable = spec.targetChartable !== false && isVerticalCurveUnit(normalizedTargetUnit);
+        return (
+          <label className="block space-y-1 text-platform-fg-secondary">
+            <span className="flex items-center justify-between gap-2">
+              <span>
+                {overlayable
+                  ? `预期数值靶标（同步显示在 ${normalizedTargetUnit} 实时曲线顶层黄虚线）`
+                  : '预期数值靶标（用于运行后对照，不叠加至异量纲纵轴）'}
+              </span>
+              {spec.unit ? <span className="font-mono text-[10px] text-platform-fg-muted">{spec.unit}</span> : null}
+            </span>
+            <input type="text" inputMode="decimal" disabled={locked} className="sim-hud-input font-mono tabular-nums" aria-label="预期数值靶标"
+              placeholder={spec.targetPlaceholder ?? '输入预期数值'} value={readings.predictionTarget ?? ''}
+              onChange={(event) => updateField({ predictionTarget: event.target.value })} />
+          </label>
+        );
+      })() : null}
       {spec.kind === 'text' ? (
         <textarea rows={3} disabled={locked} className="sim-hud-input" aria-label="运行前预测与方案依据"
           placeholder={spec.targetPlaceholder ?? spec.rationalePlaceholder ?? '写下运行前预测与理由...'}

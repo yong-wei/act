@@ -64,6 +64,19 @@ export function SimulationShell({
     { label: title },
   ];
   const hasStructuredSlots = Boolean(contextStrip || evidenceRail || supportDrawer || commandBar);
+  const hasBelowFoldContent = Boolean(taskContext || hasStructuredSlots);
+  const guideAction = guideHref ? (
+    <a
+      href={guideHref}
+      target="_blank"
+      rel="noopener"
+      className="inline-flex h-8 shrink-0 items-center rounded-md border border-platform-border bg-platform-surface px-3 text-xs font-medium text-platform-fg-primary transition hover:border-primary/50"
+      data-simulation-guide-entry="supporting-material"
+      data-simulation-guide-open="supporting-material"
+    >
+      查看本实验指导书
+    </a>
+  ) : undefined;
 
   return (
     <AppShell
@@ -73,7 +86,9 @@ export function SimulationShell({
       title={title}
       subtitle={subtitle}
       breadcrumbs={breadcrumbs}
+      actions={guideAction}
       journeyControl={<AdaptivePathJourneyControlFromRoute />}
+      fillViewport={!hasBelowFoldContent}
       className="bg-platform-canvas"
     >
       <SimulationSceneFrame
@@ -81,26 +96,11 @@ export function SimulationShell({
         launchProvenance={launchProvenance}
         returnHref={returnHref}
         localToolTemplate={localToolTemplate}
+        fillViewport={!hasBelowFoldContent}
         className={className}
       >
         {children}
       </SimulationSceneFrame>
-      {guideHref ? (
-        <div className="mt-3 flex items-center justify-between rounded-lg border border-platform-border bg-platform-surface px-4 py-2.5" data-simulation-guide-entry="supporting-material">
-          <p className="text-xs text-platform-fg-secondary">
-            首次进入建议先阅读本实验指导书：实验目的、操作步骤与读数方法都以指导书为准。
-          </p>
-          <a
-            href={guideHref}
-            target="_blank"
-            rel="noopener"
-            className="ml-4 inline-flex h-8 shrink-0 items-center rounded-md border border-platform-border px-3 text-xs font-medium text-platform-fg-primary transition hover:border-primary/50"
-            data-simulation-guide-open="supporting-material"
-          >
-            查看本实验指导书
-          </a>
-        </div>
-      ) : null}
       {taskContext ? (
         <SimulationTaskContextPanel context={taskContext} />
       ) : null}
@@ -159,6 +159,7 @@ function SimulationSceneFrame({
   launchProvenance,
   returnHref,
   localToolTemplate,
+  fillViewport,
   className,
   children,
 }: {
@@ -166,12 +167,18 @@ function SimulationSceneFrame({
   launchProvenance: string;
   returnHref: string;
   localToolTemplate?: SimulationLocalToolTemplateId;
+  fillViewport: boolean;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <div
-      className={cn('relative min-h-[calc(100vh-10rem)] overflow-hidden rounded-lg border border-platform-border bg-platform-canvas text-platform-fg-primary shadow-2xl', className)}
+      className={cn(
+        fillViewport
+          ? 'relative flex min-h-[560px] flex-1 flex-col overflow-hidden bg-platform-canvas text-platform-fg-primary lg:min-h-0'
+          : 'relative flex h-[calc(100dvh-5rem)] min-h-[560px] flex-col overflow-hidden rounded-lg border border-platform-border bg-platform-canvas text-platform-fg-primary shadow-2xl',
+        className,
+      )}
       data-commercial-workspace="simulation-scene"
       data-task-workspace-archetype="immersive-scene"
       data-product-design-handoff-source="artifacts/product-design-audits/virtual-simulation-2026-06-13/design-handoff.md"

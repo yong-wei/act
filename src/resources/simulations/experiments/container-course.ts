@@ -3,6 +3,7 @@ import { STEP_SCORE_DISTRIBUTION, validateExperiment } from '../contracts/experi
 import { VESSEL_COURSES } from './course-catalog';
 import { VESSEL_COURSE_VERSION } from './destroyer-course';
 import type { VesselCourseAdapter, VesselCourseStep } from './course-adapter';
+import type { SimulationInputSchedule } from '../lib/simulation-timing';
 import { lngStudentSpeedModel } from './lng-course';
 import { forecastContainerSpeed, type FrozenVesselStudentModel } from './student-analysis';
 import { validateContainerCourseEvidence } from './container-evidence';
@@ -162,6 +163,12 @@ export function containerCourseTraceSamples(trace: VesselTracePoint[]) {
   });
 }
 
+export function containerCourseInputSchedule(sequence: number): SimulationInputSchedule {
+  if (sequence === 10) return { eventTimesS: [30, 450] };
+  if (sequence >= 3 && sequence <= 9) return { eventTimesS: [30] };
+  return {};
+}
+
 export const containerCourseAdapter: VesselCourseAdapter<ContainerCourseSettings> = {
   courseKey: 'container', experimentKey: 'container-voyage', steps: CONTAINER_COURSE_STEPS,
   defaultSettings: containerCourseDefaultSettings,
@@ -172,6 +179,7 @@ export const containerCourseAdapter: VesselCourseAdapter<ContainerCourseSettings
     return settings;
   },
   configuration: containerCourseConfiguration,
+  inputSchedule: (sequence) => containerCourseInputSchedule(sequence),
   input: (sequence, settings, initial, frame, models) => containerCourseInput(sequence, settings, initial, frame, models),
   traceSamples: containerCourseTraceSamples,
   validateEvidence: (step, evidence) => validateContainerCourseEvidence(CONTAINER_COURSE_STEPS[step.sequence - 1], evidence),

@@ -65,6 +65,10 @@ export interface FFTOceanSpectrumInput {
   /** 海况 1-6 → 能量缩放。 */
   readonly seaState: number;
   readonly seed: number;
+  /** 可选实验物理覆盖：有效波高 Hs (m)、谱峰周期 Tp (s) 及单频规则横浪标记。 */
+  readonly targetHsMeters?: number;
+  readonly peakPeriodSeconds?: number;
+  readonly regularWave?: boolean;
   /** 为 true 时保留未按目标 Hs 归一化的旧系数场，供反例回归。 */
   readonly legacyUnnormalized?: boolean;
 }
@@ -77,6 +81,9 @@ export function fftOceanStaticSpectrum(input: FFTOceanSpectrumInput): ComplexGri
   const { resolution: n, domainMeters: domain } = input;
   const data = new Float32Array(n * n * 2);
   const omegas = new Float32Array(n * n);
+  if (input.targetHsMeters !== undefined && input.targetHsMeters <= 1e-4) {
+    return { data, omegas, resolution: n };
+  }
   const random = seededRandom(input.seed);
   // 峰值频率（Hz）：0.8g/U 是角频率（rad/s）——除以 2π 换算（12m/s → ~0.104Hz，
   // 峰值周期 ~9.6s，与 Gerstner 主波段同量级）。
@@ -89,7 +96,13 @@ export function fftOceanStaticSpectrum(input: FFTOceanSpectrumInput): ComplexGri
   // Phillips 谱：方差按 exp(-1/(kL)^2)/k^4 落在涌浪，而不是每个波数箱同等振幅。
   // 旧高斯箱把 Hs 堆进 Nyquist 细纹，远看像布。L = U²/g。
   // 保留方向扩散，不按船长人为抬高特定短波频带。
-  const phillipsFetchMeters = (input.windSpeedMps * input.windSpeedMps) / 9.81;
+  const kPeak =
+    input.peakPeriodSeconds && input.peakPeriodSeconds > 0
+      ? Math.pow((2 * Math.PI) / input.peakPeriodSeconds, 2) / 9.81
+      : 0;
+  const phillipsFetchMeters = kPeak > 0
+    ? Math.max(4, 1.15 / kPeak)
+    : (input.windSpeedMps * input.windSpeedMps) / 9.81;
   for (let m = 0; m < n; m += 1) {
     const kz = binWaveNumber(m, n, domain);
     for (let ix = 0; ix < n; ix += 1) {
@@ -111,11 +124,19 @@ export function fftOceanStaticSpectrum(input: FFTOceanSpectrumInput): ComplexGri
       const directionSpread = Math.pow(Math.cos(Math.min(directionDelta, Math.PI / 2)), 6);
       const unit = random();
       const phase = random() * Math.PI * 2;
+      const regularAmplitude =
+        input.regularWave && kPeak > 0
+          ? Math.exp(-Math.pow((kMagnitude - kPeak) / Math.max(0.18 * kPeak, 1e-4), 2))
+            * directionalLobe(waveDirection, input.windDirectionRad, 16)
+            * (0.85 + 0.3 * unit)
+          : null;
       const amplitude = input.legacyUnnormalized
         ? energyScale * frequencyFactor * directionSpread * (0.7 + 0.6 * unit)
-        : Math.sqrt(phillipsAmplitudeSquared(kMagnitude, phillipsFetchMeters))
-          * normalizedSpread(waveDirection, input.windDirectionRad)
-          * (0.7 + 0.6 * unit);
+        : regularAmplitude !== null
+          ? regularAmplitude
+          : Math.sqrt(phillipsAmplitudeSquared(kMagnitude, phillipsFetchMeters))
+            * normalizedSpread(waveDirection, input.windDirectionRad)
+            * (0.7 + 0.6 * unit);
       const index = (m * n + ix) * 2;
       data[index] = amplitude * Math.cos(phase);
       data[index + 1] = amplitude * Math.sin(phase);
@@ -125,8 +146,10 @@ export function fftOceanStaticSpectrum(input: FFTOceanSpectrumInput): ComplexGri
   const spectrum = { data, omegas, resolution: n };
   if (input.legacyUnnormalized) return spectrum;
   const targetHs =
-    FFT_OCEAN_HS_CALIBRATION.seaState4TargetHsMeters
-    * Math.pow(Math.max(input.seaState, 1) / 4, 1.6);
+    input.targetHsMeters !== undefined
+      ? input.targetHsMeters
+      : FFT_OCEAN_HS_CALIBRATION.seaState4TargetHsMeters
+        * Math.pow(Math.max(input.seaState, 1) / 4, 1.6);
   scaleSpectrumToTargetHs(spectrum, domain, targetHs);
   return spectrum;
 }

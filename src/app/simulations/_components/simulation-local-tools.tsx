@@ -5,6 +5,10 @@ import { useState, type ReactNode } from 'react';
 import { ChevronDown, Lightbulb, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import {
+  SimulationStepHintProvider,
+  useSimulationStepHint,
+} from '@/resources/simulations/components/simulation-step-hint-context';
 
 export type SimulationLocalToolTemplateId =
   | 'heading-control'
@@ -118,14 +122,41 @@ export function SimulationLocalToolWorkspace({
   className?: string;
   panelLayout?: 'side-rails' | 'stacked';
 }) {
+  return (
+    <SimulationStepHintProvider>
+      <SimulationLocalToolWorkspaceInner
+        templateId={templateId}
+        panelLayout={panelLayout}
+        className={className}
+      >
+        {children}
+      </SimulationLocalToolWorkspaceInner>
+    </SimulationStepHintProvider>
+  );
+}
+
+function SimulationLocalToolWorkspaceInner({
+  templateId,
+  children,
+  className,
+  panelLayout = 'side-rails',
+}: {
+  templateId: SimulationLocalToolTemplateId;
+  children: ReactNode;
+  className?: string;
+  panelLayout?: 'side-rails' | 'stacked';
+}) {
   const template = simulationLocalToolTemplates[templateId];
-  const [hintVisible, setHintVisible] = useState(true);
+  const activeStepHint = useSimulationStepHint();
+  const [dismissedStepKey, setDismissedStepKey] = useState<string | null>(null);
+  const activeKey = activeStepHint?.stepKey ?? template.id;
+  const hintVisible = dismissedStepKey !== activeKey;
 
   return (
     <div
       className={cn(
-        'relative flex min-h-[calc(100vh-10rem)] min-w-0 flex-col gap-3 overflow-hidden rounded-lg',
-        panelLayout === 'side-rails' ? 'lg:block' : 'grid grid-cols-1',
+        'relative flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden',
+        panelLayout === 'side-rails' ? 'lg:flex-row lg:gap-0 lg:h-full' : 'grid grid-cols-1',
         className,
       )}
       data-simulation-local-workspace={template.id}
@@ -140,7 +171,7 @@ export function SimulationLocalToolWorkspace({
     >
       <div className="order-1 flex min-w-0 flex-1 flex-col" data-simulation-local-primary-column>
         <section
-          className="relative min-h-[560px] overflow-hidden rounded-lg lg:min-h-[calc(100vh-10rem)] [&_[data-sim-ui]]:h-[560px] [&_[data-sim-ui]]:min-h-[560px] lg:[&_[data-sim-ui]]:h-[calc(100vh-10rem)] lg:[&_[data-sim-ui]]:min-h-[620px]"
+          className="relative flex min-h-[560px] flex-1 flex-col overflow-hidden lg:min-h-0 [&_[data-sim-ui]]:h-[560px] [&_[data-sim-ui]]:min-h-[560px] lg:[&_[data-sim-ui]]:h-full lg:[&_[data-sim-ui]]:min-h-0"
           data-commercial-workspace-zone="instrument-area"
           data-instrument-nonblank-contract="simulation-scene"
           data-command-deck-scene-primacy="true"
@@ -153,8 +184,9 @@ export function SimulationLocalToolWorkspace({
           />
           {hintVisible ? (
             <div
-              className="sim-hud-hint absolute inset-x-3 bottom-[4.75rem] z-30 flex items-start gap-3 rounded-xl py-2.5 pl-3 pr-9 text-xs leading-5 text-platform-fg-primary lg:inset-x-[min(25rem,27vw)]"
+              className="sim-hud-hint absolute inset-x-3 bottom-[4.75rem] z-30 flex items-start gap-3 rounded-xl py-2 pl-3 pr-9 text-xs leading-5 text-platform-fg-primary lg:inset-x-[min(25rem,27vw)]"
               data-simulation-local-hint-strip
+              data-simulation-step-key={activeKey}
               data-simulation-dock-offset-anchor="hint-strip"
               data-simulation-state-role="hint"
               data-command-deck-hint-placement="above-bottom-toolbar"
@@ -163,15 +195,37 @@ export function SimulationLocalToolWorkspace({
                 <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold tracking-[0.2em] text-[hsl(var(--platform-brand-evidence))]">{template.family} · 操作提示</p>
-                {template.hints.map((hint) => (
-                  <p key={hint}>{hint}</p>
-                ))}
+                {activeStepHint ? (
+                  <>
+                    <p className="text-[10px] font-semibold tracking-[0.14em] text-[hsl(var(--platform-brand-evidence))]">
+                      第 {String(activeStepHint.seq).padStart(2, '0')}/{String(activeStepHint.total).padStart(2, '0')} 步 · {activeStepHint.title}
+                    </p>
+                    <p className="text-xs leading-[1.35rem] text-platform-fg-primary" title={activeStepHint.taskSummary}>
+                      {activeStepHint.taskSummary}
+                    </p>
+                    {activeStepHint.foolproofTip ? (
+                      <p
+                        className="mt-0.5 text-[11px] leading-4 text-[hsl(var(--platform-brand-evidence))]"
+                        data-simulation-local-foolproof-tip
+                        title={activeStepHint.foolproofTip}
+                      >
+                        防呆：{activeStepHint.foolproofTip}
+                      </p>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <p className="text-[10px] font-semibold tracking-[0.2em] text-[hsl(var(--platform-brand-evidence))]">{template.family} · 任务概要</p>
+                    {template.hints.map((hint) => (
+                      <p key={hint}>{hint}</p>
+                    ))}
+                  </>
+                )}
               </div>
               <button
                 type="button"
                 aria-label="关闭提示"
-                onClick={() => setHintVisible(false)}
+                onClick={() => setDismissedStepKey(activeKey)}
                 className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-md text-platform-fg-muted transition hover:bg-platform-fg-primary/10 hover:text-platform-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-platform-action-primary"
               >
                 <X className="h-3.5 w-3.5" />
