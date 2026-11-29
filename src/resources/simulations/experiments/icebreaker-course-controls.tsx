@@ -14,7 +14,7 @@ import {
 } from '../components/simulation-panels';
 import { simulationUi } from '../components/simulation-ui';
 import { ModelComparisonCurve } from './model-comparison-curve';
-import { ICEBREAKER_COURSE_STEPS, type IcebreakerCourseSettings } from './icebreaker-course';
+import { ICEBREAKER_COURSE_STEPS, validateIcebreakerSettings, type IcebreakerCourseSettings } from './icebreaker-course';
 
 export function IcebreakerCourseControls({
   session,
@@ -92,6 +92,17 @@ export function IcebreakerCourseControls({
     ...(settings.integralEnabled ? [['integralTimeS', '积分时间 / s', 50, 400] as ['integralTimeS', string, number, number]] : []),
   ];
 
+  const settingsError = validateIcebreakerSettings(settings);
+  const primaryDisabledReason = !course.ready
+    ? '仿真初态正在加载，请稍候再点击「开始」。'
+    : step.stepKind === 'analysis'
+      ? sequence === 9
+        ? '第 9 步为冰接触离线分析步骤，无需运行新仿真，请前往右侧「评估」页签展开第 8 步冰接触记录分析并在下方提交。'
+        : '本步为离线分析步骤，无需运行新仿真，请在右侧完成分析与提交。'
+      : course.completed
+        ? '本次运行已结束，请先点击右侧「重置」按钮后再开始新一轮独立运行。'
+        : undefined;
+
   return (
     <SimPanelStack>
       <SimRunControls
@@ -99,6 +110,8 @@ export function IcebreakerCourseControls({
         primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
         disabled={session.busy || session.tour.active}
         primaryDisabled={!course.ready || course.completed || step.stepKind === 'analysis'}
+        primaryDisabledReason={primaryDisabledReason}
+        onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
         onPrimary={() => {
           void (course.running ? course.pause() : course.start());
         }}
@@ -106,6 +119,16 @@ export function IcebreakerCourseControls({
           void course.reset();
         }}
       />
+      {settingsError ? (
+        <SimNotice tone="danger" title="参数超出允许范围" data-settings-validation-error>
+          {settingsError}
+        </SimNotice>
+      ) : null}
+      {course.completed ? (
+        <SimNotice tone="accent" data-run-completed-hint>
+          本次运行已结束。如需修改参数或继续下一组对比工况，请先点击右侧「重置」。
+        </SimNotice>
+      ) : null}
       {sequence === 9 ? (
         <SimNotice tone="neutral">
           本步无需运行新仿真，请保持开始按钮禁用状态，前往右侧「评估」页签查看第 8 步冰接触分析。
@@ -333,17 +356,34 @@ export function IcebreakerCourseControls({
             航向增益来自本人冻结模型。负时间常数表示局部开环方向不稳定，需结合残差与独立窗口判断。
             航速PI使用同一推进平衡点与60秒标称时间尺度的标称设计模板，其适用性需由实际响应检验。双吊舱功率和转向速率受实际约束。
           </p>
-          <Button
-            size="sm"
-            variant="outline"
-            className={simulationUi.buttonOutline}
-            disabled={locked || !course.ready || !course.designModelId}
-            onClick={() => {
-              void course.freezePrediction();
-            }}
-          >
-            冻结独立航向预测
-          </Button>
+          {(() => {
+            const freezeDisabled = locked || !course.ready || !course.designModelId;
+            const freezeReason = !course.designModelId
+              ? '请先在上方选择本人冻结的吊舱—转艏速率局部模型，再点击「冻结独立航向预测」。'
+              : timeS > 0 || course.running
+                ? '本次运行已开始，请先点击「重置」回到 0 s 后再冻结预测。'
+                : !course.ready
+                  ? '仿真初态正在加载，请稍候。'
+                  : '';
+            const btn = (
+              <Button
+                size="sm"
+                variant="outline"
+                className={freezeDisabled && freezeReason ? `${simulationUi.buttonOutline} disabled:pointer-events-none` : simulationUi.buttonOutline}
+                disabled={freezeDisabled}
+                onClick={() => {
+                  void course.freezePrediction();
+                }}
+              >
+                冻结独立航向预测
+              </Button>
+            );
+            return freezeDisabled && freezeReason ? (
+              <div className="inline-block cursor-not-allowed" onClick={() => session.notifyFeedback?.(freezeReason, 'warning')}>
+                {btn}
+              </div>
+            ) : btn;
+          })()}
           {forecast ? (
             <ModelComparisonCurve
               comparison={forecast}

@@ -329,7 +329,9 @@ export const DRILLING_STEP_SPECS_LATE: Record<number, DrillingStepSpec> = {
     predictionSpec: {
       kind: 'numeric_target',
       prompt: '在 8 兆瓦可用推进功率与 45° 来风的静态对齐假定下，你预估平台能够保持静态推力平衡的最大风速上限是多少？',
-      unit: 'm/s', targetPlaceholder: '输入 8~30 之间的预估风速上限（如 30）',
+      unit: 'm/s',
+      targetChartable: false,
+      targetPlaceholder: '输入 8~30 之间的预估风速上限（如 30）',
       allowRationale: true, rationalePlaceholder: '估算风载随风速平方增长与推进器耗功立方关系，并说明动态波浪/转向限制差异...',
     },
     observationSpec: {

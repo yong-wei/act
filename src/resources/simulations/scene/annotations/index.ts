@@ -9,9 +9,23 @@ export {
 export {
   AnnotationsGridToggle,
   TeachingAnnotationsProvider,
+  useOptionalTeachingAnnotations,
   useTeachingAnnotations,
+  type WaterCutawayMode,
 } from './annotations-state';
 export { ActualPathTrail } from './actual-path-trail';
 export type { ActualPathTrailProps } from './actual-path-trail';
 export { TeachingAnnotations } from './teaching-annotations';
 export type { TeachingAnnotationsProps } from './teaching-annotations';
+export {
+  composeFleetShipWorldTransform,
+  createFinLiftSmoother,
+  nedDirectionXZ,
+  nedHeadingToLocalYawRad,
+  resolveShipLocalNodeAnchor,
+  stepFinLiftSmoother,
+  type FinLiftSmootherOptions,
+  type FinLiftSmootherOutput,
+  type FinLiftSmootherState,
+  type ShipNodeAnchorMode,
+} from './component-anchor';

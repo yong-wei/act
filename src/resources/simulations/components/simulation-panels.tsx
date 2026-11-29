@@ -351,6 +351,8 @@ export function SimRunControls({
   resetLabel = '重置',
   disabled = false,
   primaryDisabled = false,
+  primaryDisabledReason,
+  onDisabledPrimaryClick,
 }: {
   /** 运行中时主按钮显示为暂停样式。 */
   running: boolean;
@@ -362,23 +364,40 @@ export function SimRunControls({
   resetLabel?: string;
   disabled?: boolean;
   primaryDisabled?: boolean;
+  primaryDisabledReason?: string;
+  onDisabledPrimaryClick?: (reason: string) => void;
 }) {
   const PrimaryIcon = running ? Pause : Play;
+  const isPrimaryDisabled = disabled || primaryDisabled;
+  const primaryButton = (
+    <button
+      type="button"
+      data-sound-start={primarySoundStart ? '' : undefined}
+      disabled={isPrimaryDisabled}
+      onClick={onPrimary}
+      className={cn(
+        'inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50',
+        isPrimaryDisabled && primaryDisabledReason && onDisabledPrimaryClick && 'disabled:pointer-events-none',
+        running ? simulationUi.buttonSecondary : simulationUi.buttonPrimary,
+      )}
+    >
+      <PrimaryIcon className="h-4 w-4" aria-hidden="true" />
+      {primaryLabel}
+    </button>
+  );
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-      <button
-        type="button"
-        data-sound-start={primarySoundStart ? '' : undefined}
-        disabled={disabled || primaryDisabled}
-        onClick={onPrimary}
-        className={cn(
-          'inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50',
-          running ? simulationUi.buttonSecondary : simulationUi.buttonPrimary,
-        )}
-      >
-        <PrimaryIcon className="h-4 w-4" aria-hidden="true" />
-        {primaryLabel}
-      </button>
+      {isPrimaryDisabled && primaryDisabledReason && onDisabledPrimaryClick ? (
+        <div
+          className="min-w-0 cursor-not-allowed"
+          data-disabled-primary-wrapper
+          onClick={() => onDisabledPrimaryClick(primaryDisabledReason)}
+        >
+          {primaryButton}
+        </div>
+      ) : (
+        primaryButton
+      )}
       <button
         type="button"
         disabled={disabled}

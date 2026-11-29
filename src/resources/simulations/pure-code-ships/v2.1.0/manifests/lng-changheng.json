@@ -1,0 +1,233 @@
+{
+  "schema": "pure-code-ship-manifest/1",
+  "version": "2.1.0",
+  "shipId": "lng-changheng",
+  "title": "长恒号 174,000 m³ LNG 船",
+  "metadata": {
+    "shipId": "lng-changheng",
+    "title": "长恒号 174,000 m³ LNG 船",
+    "loaM": 299,
+    "beamM": 46.4,
+    "dwlOffsetM": 0,
+    "originNote": "+Z Bow, +X Port, +Y Up, DWL Y=0"
+  },
+  "coordinates": {
+    "bow": "+Z",
+    "port": "+X",
+    "up": "+Y",
+    "waterlineY": 0,
+    "unit": "meter",
+    "handedness": "right"
+  },
+  "bounds": {
+    "min": [
+      -24.1,
+      -11.5,
+      -149.55
+    ],
+    "max": [
+      24.1,
+      46.9456,
+      149.5498
+    ],
+    "size": [
+      48.2,
+      58.4456,
+      299.0998
+    ]
+  },
+  "stats": {
+    "uniqueTriangles": 331442,
+    "effectiveTriangles": 331478,
+    "meshCount": 90,
+    "instancedMeshCount": 0,
+    "instancedTotalCount": 0,
+    "materialCount": 35
+  },
+  "components": [
+    {
+      "id": "hull",
+      "label": "双尾鳍船体与球鼻艏",
+      "category": "hull",
+      "triangleCount": 90966,
+      "explodeOffset": [
+        0,
+        0,
+        -4
+      ]
+    },
+    {
+      "id": "cargo",
+      "label": "4 座薄膜型液货舱围护",
+      "category": "detail",
+      "triangleCount": 32384,
+      "explodeOffset": [
+        0,
+        0,
+        7
+      ]
+    },
+    {
+      "id": "piping",
+      "label": "液货管廊与集管平台",
+      "category": "detail",
+      "triangleCount": 88224,
+      "explodeOffset": [
+        0,
+        0,
+        12
+      ]
+    },
+    {
+      "id": "superstructure",
+      "label": "艉部六层甲板室与双烟囱",
+      "category": "superstructure",
+      "triangleCount": 21942,
+      "explodeOffset": [
+        -8,
+        0,
+        10
+      ]
+    },
+    {
+      "id": "equipment",
+      "label": "前桅、吊机、系泊与全封闭救生艇",
+      "category": "detail",
+      "triangleCount": 87810,
+      "explodeOffset": [
+        0,
+        10,
+        6
+      ]
+    },
+    {
+      "id": "propulsion",
+      "label": "双桨双舵推进系统",
+      "category": "propulsion",
+      "triangleCount": 10152,
+      "explodeOffset": [
+        -8,
+        0,
+        -4
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "ACT.Propeller.port",
+      "label": "左舷螺旋桨旋转",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "ACT.Propeller.starboard",
+      "label": "右舷螺旋桨旋转",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "ACT.Rudder.port",
+      "label": "左舷舵偏转演示",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "ACT.Rudder.starboard",
+      "label": "右舷舵偏转演示",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "all_propulsion",
+      "label": "全船双桨双舵联合演示",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "explode_demo",
+      "label": "全组件拆解演示",
+      "duration": 8,
+      "loop": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "rudderPortDeg",
+      "label": "左舷舵角",
+      "min": -35,
+      "max": 35,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "rudderStarboardDeg",
+      "label": "右舷舵角",
+      "min": -35,
+      "max": 35,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "propRpmScale",
+      "label": "推进转速倍率",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "defaultValue": 1,
+      "unit": "x"
+    }
+  ],
+  "coordinateFrame": "canonical-scene-z-bow-x-port-y-up",
+  "propulsionAnchors": [
+    {
+      "id": "ACT.Propeller.port",
+      "label": "左舷定距桨",
+      "side": "port",
+      "kind": "propeller",
+      "nodeName": "ACT.Propeller.port",
+      "positionSceneM": [
+        8.4,
+        -7.25,
+        -138.6
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 6.5,
+      "immersionM": 7.25,
+      "designRpm": 90
+    },
+    {
+      "id": "ACT.Propeller.starboard",
+      "label": "右舷定距桨",
+      "side": "starboard",
+      "kind": "propeller",
+      "nodeName": "ACT.Propeller.starboard",
+      "positionSceneM": [
+        -8.4,
+        -7.25,
+        -138.6
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 6.5,
+      "immersionM": 7.25,
+      "designRpm": 90
+    }
+  ],
+  "rigChannels": [
+    "rudderDeg",
+    "rudderPortDeg",
+    "rudderStarboardDeg",
+    "propPortRpm",
+    "propStarboardRpm",
+    "propRpmScale"
+  ]
+}

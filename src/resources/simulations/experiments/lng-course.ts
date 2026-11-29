@@ -1,6 +1,7 @@
 import type { VesselSessionConfiguration, VesselSessionFrame, VesselSessionInput,
   VesselSpeedPiInput } from '@/lib/control-engine/vessel-session';
 import { STEP_SCORE_DISTRIBUTION, validateExperiment, type ExperimentStep } from '../contracts/experiment-step';
+import type { SimulationInputSchedule } from '../lib/simulation-timing';
 import { VESSEL_COURSES } from './course-catalog';
 import { VESSEL_COURSE_VERSION } from './destroyer-course';
 import type { FrozenVesselStudentModel } from './student-analysis';
@@ -198,4 +199,12 @@ export function lngCourseInput(step: LngCourseStep, settings: LngCourseSettings,
       ...([16, 18, 19].includes(sequence) && settings.headingNodes ? {headingNodes: structuredClone(settings.headingNodes)} : {}) };
   }
   return input;
+}
+
+export function lngCourseInputSchedule(sequence: number, settings: LngCourseSettings): SimulationInputSchedule {
+  const eventTimesS = [2, 4, 5, 6, 10, 11, 12].includes(sequence) ? [20] : [];
+  const ramps = [13, 14, 15].includes(sequence)
+    ? [{ startS: 20, endS: 20 + ([13, 15].includes(sequence) ? settings.headingRampS : 20) }]
+    : [];
+  return { eventTimesS, ramps };
 }

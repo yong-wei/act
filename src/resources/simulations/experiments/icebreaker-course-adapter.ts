@@ -1,6 +1,6 @@
 import type { VesselCourseAdapter } from './course-adapter';
 import { ICEBREAKER_COURSE_STEPS, icebreakerDefaultSettings, icebreakerConfiguration, icebreakerCourseInput,
-  icebreakerHeadingReference, validateIcebreakerSettings, type IcebreakerCourseSettings } from './icebreaker-course';
+  icebreakerCourseInputSchedule, icebreakerHeadingReference, validateIcebreakerSettings, type IcebreakerCourseSettings } from './icebreaker-course';
 import { icebreakerTraceSamples } from './icebreaker-experiment';
 import { validateIcebreakerEvidence } from './icebreaker-evidence';
 import { vesselComparisonFactors } from './comparison-factors';
@@ -18,6 +18,7 @@ export const icebreakerCourseAdapter: VesselCourseAdapter<IcebreakerCourseSettin
     return settings;
   },
   configuration: icebreakerConfiguration,
+  inputSchedule: icebreakerCourseInputSchedule,
   input: icebreakerCourseInput,
   traceSamples: icebreakerTraceSamples,
   validateEvidence: (step, evidence) => validateIcebreakerEvidence(ICEBREAKER_COURSE_STEPS[step.sequence - 1], evidence),

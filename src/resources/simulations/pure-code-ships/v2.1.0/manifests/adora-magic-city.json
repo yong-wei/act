@@ -1,0 +1,326 @@
+{
+  "schema": "pure-code-ship-manifest/1",
+  "version": "2.1.0",
+  "shipId": "adora-magic-city",
+  "title": "爱达·魔都号 Adora Magic City",
+  "metadata": {
+    "shipId": "adora-magic-city",
+    "title": "爱达·魔都号 Adora Magic City",
+    "loaM": 323.6,
+    "beamM": 37.2,
+    "dwlOffsetM": 0,
+    "originNote": "+Z Bow, +X Port, +Y Up, DWL Y=0"
+  },
+  "coordinates": {
+    "bow": "+Z",
+    "port": "+X",
+    "up": "+Y",
+    "waterlineY": 0,
+    "unit": "meter",
+    "handedness": "right"
+  },
+  "bounds": {
+    "min": [
+      -23.55,
+      -8.26,
+      -161.5595
+    ],
+    "max": [
+      23.55,
+      84.18,
+      161.8
+    ],
+    "size": [
+      47.1,
+      92.44,
+      323.3595
+    ]
+  },
+  "stats": {
+    "uniqueTriangles": 554993,
+    "effectiveTriangles": 903033,
+    "meshCount": 305,
+    "instancedMeshCount": 25,
+    "instancedTotalCount": 2300,
+    "materialCount": 51
+  },
+  "components": [
+    {
+      "id": "hull",
+      "label": "船壳、敦煌彩带涂装与舷窗格栅",
+      "category": "hull",
+      "triangleCount": 194188,
+      "explodeOffset": [
+        0,
+        0,
+        -6
+      ]
+    },
+    {
+      "id": "superstructure",
+      "label": "十五层上层建筑、阳台与驾驶室",
+      "category": "superstructure",
+      "triangleCount": 108520,
+      "explodeOffset": [
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "id": "boats",
+      "label": "20 艘主救生艇、2 艘救助艇与吊艇架",
+      "category": "detail",
+      "triangleCount": 185856,
+      "explodeOffset": [
+        0,
+        12,
+        4
+      ]
+    },
+    {
+      "id": "top_equipment",
+      "label": "标志性烟囱格栅、主桅雷达与球罩",
+      "category": "sensor",
+      "triangleCount": 49308,
+      "explodeOffset": [
+        0,
+        0,
+        16
+      ]
+    },
+    {
+      "id": "amenities",
+      "label": "露天泳池、太阳椅与阳光休闲甲板",
+      "category": "deck",
+      "triangleCount": 253108,
+      "explodeOffset": [
+        -6,
+        0,
+        13
+      ]
+    },
+    {
+      "id": "waterpark",
+      "label": "前部水上乐园（大喇叭漩涡碗与滑道）",
+      "category": "deck",
+      "triangleCount": 77305,
+      "explodeOffset": [
+        8,
+        0,
+        15
+      ]
+    },
+    {
+      "id": "outfitting",
+      "label": "系泊锚泊甲板机械与导航旗帜",
+      "category": "detail",
+      "triangleCount": 31884,
+      "explodeOffset": [
+        10,
+        0,
+        5
+      ]
+    },
+    {
+      "id": "propulsion",
+      "label": "双全回转吊舱推进器",
+      "category": "propulsion",
+      "triangleCount": 2312,
+      "explodeOffset": [
+        -10,
+        0,
+        -6
+      ]
+    },
+    {
+      "id": "stabilizers",
+      "label": "水下收放式减摇鳍",
+      "category": "propulsion",
+      "triangleCount": 552,
+      "explodeOffset": [
+        0,
+        -8,
+        -4
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "radar_0_spin",
+      "label": "主桅第 1 部导航雷达旋转",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "radar_1_spin",
+      "label": "主桅第 2 部导航雷达旋转",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "radar_2_spin",
+      "label": "主桅第 3 部导航雷达旋转",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "prop_s_spin",
+      "label": "右舷吊舱螺旋桨旋转",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "pod_s_azimuth",
+      "label": "右舷吊舱全回转转向",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "prop_p_spin",
+      "label": "左舷吊舱螺旋桨旋转",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "pod_p_azimuth",
+      "label": "左舷吊舱全回转转向",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "all_systems",
+      "label": "全船雷达、双吊舱推进与减摇鳍联合演示",
+      "duration": 6,
+      "loop": true
+    },
+    {
+      "id": "explode_demo",
+      "label": "全组件拆解演示",
+      "duration": 8,
+      "loop": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "podPortDeg",
+      "label": "左舷吊舱舵角",
+      "min": -180,
+      "max": 180,
+      "step": 5,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "podStarboardDeg",
+      "label": "右舷吊舱舵角",
+      "min": -180,
+      "max": 180,
+      "step": 5,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "finPortDeg",
+      "label": "左舷减摇鳍倾角",
+      "min": -25,
+      "max": 25,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "finStarboardDeg",
+      "label": "右舷减摇鳍倾角",
+      "min": -25,
+      "max": 25,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "rpmScale",
+      "label": "雷达/螺旋桨转速倍率",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "defaultValue": 1,
+      "unit": "x"
+    }
+  ],
+  "coordinateFrame": "canonical-scene-z-bow-x-port-y-up",
+  "propulsionAnchors": [
+    {
+      "id": "AMC_OUT_PROP_S",
+      "label": "右舷全回转吊舱桨",
+      "side": "starboard",
+      "kind": "azipod",
+      "nodeName": "AMC_OUT_PROP_S",
+      "positionSceneM": [
+        -7,
+        -6.548705032613361,
+        -134.15
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.1,
+      "immersionM": 6.548705032613361,
+      "azimuthPivotSceneM": [
+        -7,
+        -4.548705032613361,
+        -136
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 130,
+      "azipodSlot": "starboard"
+    },
+    {
+      "id": "AMC_OUT_PROP_P",
+      "label": "左舷全回转吊舱桨",
+      "side": "port",
+      "kind": "azipod",
+      "nodeName": "AMC_OUT_PROP_P",
+      "positionSceneM": [
+        7,
+        -6.548705032613361,
+        -134.15
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.1,
+      "immersionM": 6.548705032613361,
+      "azimuthPivotSceneM": [
+        7,
+        -4.548705032613361,
+        -136
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 130,
+      "azipodSlot": "port"
+    }
+  ],
+  "rigChannels": [
+    "podPortDeg",
+    "podStarboardDeg",
+    "podPortRpm",
+    "podStarboardRpm",
+    "finPortDeg",
+    "finStarboardDeg",
+    "rudderDeg",
+    "rpmScale"
+  ]
+}

@@ -10,12 +10,15 @@ const MODEL_POSTER: Record<string, string> = {
 
 const PACKAGE_POSTERS: ReadonlyArray<readonly [string, string]> = [
   ['type055-nanchang-101', '/assets/destroyer.webp'],
+  ['type055', '/assets/destroyer.webp'],
   ['lng-changheng', '/assets/Lng-carrier.webp'],
   ['msc-tessa', '/assets/container.webp'],
   ['xue-long-2', '/assets/icebreaker.webp'],
   ['adora-magic-city', '/assets/luxury-liner.webp'],
   ['hysy-981', '/assets/drilling-rig.webp'],
+  ['hysy981', '/assets/drilling-rig.webp'],
   ['dredger-tianjing', '/assets/dredger-tianjing.webp'],
+  ['tianjing', '/assets/dredger-tianjing.webp'],
 ]
 
 export function getShipModelPosterPath(modelPath: string) {

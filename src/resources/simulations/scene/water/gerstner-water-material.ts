@@ -673,12 +673,13 @@ export function createGerstnerWaterMaterial(options: GerstnerWaterMaterialOption
         if (uPlanarStrength > 0.001) {
           vec3 mirrored = vec3(vWorldPos.x, 2.0 * uPlanarPlaneY - vWorldPos.y, vWorldPos.z);
           vec4 planarUv = uPlanarMatrix * vec4(mirrored, 1.0);
+          planarUv.xy += normal.xz * planarUv.w * 0.065;
           vec3 planarColor = texture2DProj(uPlanarTex, planarUv).rgb;
           float planarFade = 1.0 - smoothstep(120.0, 900.0, length(vWorldPos.xz - cameraPosition.xz));
           reflectionTint = mix(
             reflectionTint,
             mix(reflectionTint, planarColor, uPlanarStrength * planarFade),
-            viewFresnel
+            max(viewFresnel, 0.22)
           );
         }
         color = mix(color, reflectionTint, viewFresnel * 0.45);

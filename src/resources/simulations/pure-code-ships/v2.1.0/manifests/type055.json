@@ -1,0 +1,633 @@
+{
+  "schema": "pure-code-ship-manifest/1",
+  "version": "2.1.0",
+  "shipId": "type055",
+  "title": "055型南昌舰 (101)",
+  "metadata": {
+    "shipId": "type055",
+    "title": "055型南昌舰 (101)",
+    "loaM": 180,
+    "beamM": 20,
+    "dwlOffsetM": 0,
+    "originNote": "+Z Bow, +Y Up, +X Port, DWL Y=0"
+  },
+  "coordinates": {
+    "bow": "+Z",
+    "port": "+X",
+    "up": "+Y",
+    "waterlineY": 0,
+    "unit": "meter",
+    "handedness": "right"
+  },
+  "bounds": {
+    "min": [
+      -10.415,
+      -7.838,
+      -89.89
+    ],
+    "max": [
+      10.415,
+      39.0092,
+      89.76
+    ],
+    "size": [
+      20.83,
+      46.8472,
+      179.65
+    ]
+  },
+  "stats": {
+    "uniqueTriangles": 75856,
+    "effectiveTriangles": 81768,
+    "meshCount": 588,
+    "instancedMeshCount": 5,
+    "instancedTotalCount": 248,
+    "materialCount": 19
+  },
+  "components": [
+    {
+      "id": "HULL_MAIN",
+      "label": "主船体 (HULL_MAIN · 型值表放样)",
+      "category": "hull",
+      "triangleCount": 22352,
+      "explodeOffset": [
+        0,
+        -5,
+        0
+      ]
+    },
+    {
+      "id": "SONAR_FAIRING",
+      "label": "球鼻声呐罩 (SONAR_FAIRING)",
+      "category": "hull",
+      "triangleCount": 26428,
+      "explodeOffset": [
+        0,
+        -6,
+        10
+      ]
+    },
+    {
+      "id": "FOREDECK",
+      "label": "前甲板 (FOREDECK)",
+      "category": "deck",
+      "triangleCount": 108,
+      "explodeOffset": [
+        0,
+        4,
+        8
+      ]
+    },
+    {
+      "id": "MAIN_DECK",
+      "label": "主甲板 (MAIN_DECK)",
+      "category": "deck",
+      "triangleCount": 40,
+      "explodeOffset": [
+        0,
+        3.5,
+        0
+      ]
+    },
+    {
+      "id": "AFT_VLS_DECK",
+      "label": "后垂发甲板 (AFT_VLS_DECK)",
+      "category": "deck",
+      "triangleCount": 2,
+      "explodeOffset": [
+        0,
+        4,
+        -2
+      ]
+    },
+    {
+      "id": "FLIGHT_DECK",
+      "label": "飞行甲板 (FLIGHT_DECK)",
+      "category": "deck",
+      "triangleCount": 70,
+      "explodeOffset": [
+        0,
+        4,
+        -10
+      ]
+    },
+    {
+      "id": "HULL_BUILDING_CONTACT_FAIRINGS",
+      "label": "上建与甲板过渡整流 (CONTACT_FAIRINGS)",
+      "category": "hull",
+      "triangleCount": 360,
+      "explodeOffset": [
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "BRIDGE_BLOCK",
+      "label": "舰桥主体 (BRIDGE_BLOCK)",
+      "category": "superstructure",
+      "triangleCount": 88,
+      "explodeOffset": [
+        0,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "BRIDGE_UPPER_OUTBOARD_PLATFORM_PORT",
+      "label": "左舷桥翼平台",
+      "category": "superstructure",
+      "triangleCount": 12,
+      "explodeOffset": [
+        7,
+        6,
+        4
+      ]
+    },
+    {
+      "id": "BRIDGE_UPPER_OUTBOARD_PLATFORM_STARBOARD",
+      "label": "右舷桥翼平台",
+      "category": "superstructure",
+      "triangleCount": 12,
+      "explodeOffset": [
+        -7,
+        6,
+        4
+      ]
+    },
+    {
+      "id": "BRIDGE_WINDOW_BAND",
+      "label": "舰桥窗带与支撑带 (BRIDGE_WINDOW_BAND)",
+      "category": "superstructure",
+      "triangleCount": 220,
+      "explodeOffset": [
+        0,
+        10,
+        9
+      ]
+    },
+    {
+      "id": "CIWS_FORWARD_BASE",
+      "label": "前1130平台基座 (CIWS_FORWARD_BASE)",
+      "category": "superstructure",
+      "triangleCount": 228,
+      "explodeOffset": [
+        0,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "MIDSHIP_ISLAND_BASE",
+      "label": "舯部上层建筑主体 (MIDSHIP_ISLAND_BASE)",
+      "category": "superstructure",
+      "triangleCount": 100,
+      "explodeOffset": [
+        0,
+        9,
+        0
+      ]
+    },
+    {
+      "id": "MIDSHIP_ISLAND_WING_PORT",
+      "label": "舯部左舷侧翼",
+      "category": "superstructure",
+      "triangleCount": 36,
+      "explodeOffset": [
+        6,
+        6,
+        0
+      ]
+    },
+    {
+      "id": "MIDSHIP_ISLAND_WING_STARBOARD",
+      "label": "舯部右舷侧翼",
+      "category": "superstructure",
+      "triangleCount": 36,
+      "explodeOffset": [
+        -6,
+        6,
+        0
+      ]
+    },
+    {
+      "id": "SUPERSTRUCTURE_ACCESS_DOORS",
+      "label": "上建水密门 (ACCESS_DOORS)",
+      "category": "detail",
+      "triangleCount": 96,
+      "explodeOffset": [
+        0,
+        7,
+        0
+      ]
+    },
+    {
+      "id": "MIDSHIP_VENTS",
+      "label": "舯部进排气格栅与排风扇 (MIDSHIP_VENTS)",
+      "category": "detail",
+      "triangleCount": 4368,
+      "explodeOffset": [
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "id": "INTEGRATED_MAST_MAIN",
+      "label": "一体化主桅杆 (INTEGRATED_MAST_MAIN)",
+      "category": "superstructure",
+      "triangleCount": 12,
+      "explodeOffset": [
+        0,
+        14,
+        2
+      ]
+    },
+    {
+      "id": "INTEGRATED_MAST_TOP",
+      "label": "主桅顶塔组 (INTEGRATED_MAST_TOP)",
+      "category": "superstructure",
+      "triangleCount": 1136,
+      "explodeOffset": [
+        0,
+        19,
+        2
+      ]
+    },
+    {
+      "id": "HANGAR_MAIN",
+      "label": "直升机机库主体 (HANGAR_MAIN)",
+      "category": "superstructure",
+      "triangleCount": 1372,
+      "explodeOffset": [
+        0,
+        7,
+        -8
+      ]
+    },
+    {
+      "id": "HANGAR_TOP_NARROW",
+      "label": "机库上层建筑 (HANGAR_TOP_NARROW)",
+      "category": "superstructure",
+      "triangleCount": 140,
+      "explodeOffset": [
+        0,
+        11,
+        -8
+      ]
+    },
+    {
+      "id": "HANGAR_DOOR_PORT",
+      "label": "左舷分段机库门 (HANGAR_DOOR_PORT)",
+      "category": "superstructure",
+      "triangleCount": 96,
+      "explodeOffset": [
+        3,
+        6,
+        -12
+      ]
+    },
+    {
+      "id": "HANGAR_DOOR_STARBOARD",
+      "label": "右舷分段机库门 (HANGAR_DOOR_STARBOARD)",
+      "category": "superstructure",
+      "triangleCount": 96,
+      "explodeOffset": [
+        -3,
+        6,
+        -12
+      ]
+    },
+    {
+      "id": "FIXED_RF_ARRAYS",
+      "label": "六面固定相控阵阵面 (FIXED_RF_ARRAYS)",
+      "category": "sensor",
+      "triangleCount": 552,
+      "explodeOffset": [
+        0,
+        10,
+        6
+      ]
+    },
+    {
+      "id": "COMM_ANTENNA_GROUP",
+      "label": "11根通信鞭状天线 (COMM_ANTENNA_GROUP)",
+      "category": "sensor",
+      "triangleCount": 880,
+      "explodeOffset": [
+        0,
+        15,
+        0
+      ]
+    },
+    {
+      "id": "NATIONAL_FLAG",
+      "label": "五星红旗与桅杆钢索 (NATIONAL_FLAG)",
+      "category": "decal",
+      "triangleCount": 272,
+      "explodeOffset": [
+        0,
+        18,
+        0
+      ]
+    },
+    {
+      "id": "MAIN_GUN",
+      "label": "130mm 主炮系统 (MAIN_GUN)",
+      "category": "weapon",
+      "triangleCount": 304,
+      "explodeOffset": [
+        0,
+        6,
+        12
+      ]
+    },
+    {
+      "id": "CIWS_1130",
+      "label": "H/PJ-11 1130 近防炮 (CIWS_1130)",
+      "category": "weapon",
+      "triangleCount": 724,
+      "explodeOffset": [
+        0,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "VLS_FORWARD_ARRAY",
+      "label": "前64单元垂发 (VLS_FORWARD_ARRAY)",
+      "category": "weapon",
+      "triangleCount": 1548,
+      "explodeOffset": [
+        0,
+        5.5,
+        11
+      ]
+    },
+    {
+      "id": "VLS_AFT_ARRAY",
+      "label": "后48单元垂发 (VLS_AFT_ARRAY)",
+      "category": "weapon",
+      "triangleCount": 1164,
+      "explodeOffset": [
+        0,
+        5.5,
+        -4
+      ]
+    },
+    {
+      "id": "HQ10_LAUNCHER",
+      "label": "HQ-10 防空导弹发射架 (HQ10_LAUNCHER)",
+      "category": "weapon",
+      "triangleCount": 456,
+      "explodeOffset": [
+        0,
+        10,
+        -10
+      ]
+    },
+    {
+      "id": "DECOY_LAUNCHERS",
+      "label": "4具箔条/红外诱饵发射器 (DECOY_LAUNCHERS)",
+      "category": "weapon",
+      "triangleCount": 608,
+      "explodeOffset": [
+        0,
+        9,
+        -8
+      ]
+    },
+    {
+      "id": "PROPULSION_PROPS",
+      "label": "双轴五叶大侧斜螺旋桨/轴系/支架",
+      "category": "propulsion",
+      "triangleCount": 1124,
+      "explodeOffset": [
+        0,
+        -5,
+        -10
+      ]
+    },
+    {
+      "id": "PROPULSION_RUDDERS",
+      "label": "双NACA剖面悬挂舵",
+      "category": "propulsion",
+      "triangleCount": 824,
+      "explodeOffset": [
+        0,
+        -6,
+        -12
+      ]
+    },
+    {
+      "id": "SENSORS_RADAR_SATCOM_EOIR",
+      "label": "导航雷达/卫通/ESM/光电传感组",
+      "category": "sensor",
+      "triangleCount": 5400,
+      "explodeOffset": [
+        0,
+        15,
+        2
+      ]
+    },
+    {
+      "id": "DECK_DETAILS_AND_LIGHTS",
+      "label": "救生筏/航行灯/甲板护栏",
+      "category": "detail",
+      "triangleCount": 6728,
+      "explodeOffset": [
+        0,
+        8,
+        0
+      ]
+    },
+    {
+      "id": "DECAL_MARKINGS",
+      "label": "101舷号(随形几何)与飞行甲板标线",
+      "category": "decal",
+      "triangleCount": 3776,
+      "explodeOffset": [
+        0,
+        5,
+        -5
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "showcase_all",
+      "label": "全舰综合程序动画展示",
+      "duration": 10,
+      "loop": true
+    },
+    {
+      "id": "main_gun_sweep",
+      "label": "130mm 主炮回转俯仰与后坐",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "ciws_1130_fire",
+      "label": "1130 近防炮扫描与11管旋转",
+      "duration": 3,
+      "loop": true
+    },
+    {
+      "id": "vls_forward_ripple",
+      "label": "前64单元垂发交替开盖序列",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "vls_aft_ripple",
+      "label": "后48单元垂发交替开盖序列",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "hq10_sweep",
+      "label": "HQ-10 防空发射架追踪",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "hangar_doors",
+      "label": "双机库8段门分段升降收纳",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "propulsion_rudder",
+      "label": "双五叶桨旋转与双舵±30°摆动",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "radar_flag_antennas",
+      "label": "雷达连续扫描 + 红旗飘动 + 天线后倾",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "vent_fans",
+      "label": "舯部排风扇叶轮旋转",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "id": "explode_demo",
+      "label": "全舰组件爆炸拆装演示",
+      "duration": 4,
+      "loop": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "mainGunYawDeg",
+      "label": "主炮方位角",
+      "min": -150,
+      "max": 150,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "mainGunPitchDeg",
+      "label": "主炮仰角",
+      "min": -5,
+      "max": 65,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "vlsOpen",
+      "label": "垂发开盖进度",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "defaultValue": 0
+    },
+    {
+      "id": "hangarDoorOpen",
+      "label": "机库门开启度",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "defaultValue": 0
+    },
+    {
+      "id": "rudderDeg",
+      "label": "双舵舵角",
+      "min": -30,
+      "max": 30,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "shipSpeed",
+      "label": "航速 (驱动桨/天线/旗帜)",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "defaultValue": 0.35
+    }
+  ],
+  "coordinateFrame": "canonical-scene-z-bow-x-port-y-up",
+  "propulsionAnchors": [
+    {
+      "id": "prop-port",
+      "label": "左舷五叶螺旋桨",
+      "side": "port",
+      "kind": "propeller",
+      "nodeName": "PROP_PORT",
+      "positionSceneM": [
+        4.8,
+        -4.347,
+        -82.97
+      ],
+      "shaftAxisScene": [
+        0,
+        0.036188177142737754,
+        0.9993449934007204
+      ],
+      "diameterM": 4.38,
+      "immersionM": 4.347,
+      "designRpm": 160
+    },
+    {
+      "id": "prop-starboard",
+      "label": "右舷五叶螺旋桨",
+      "side": "starboard",
+      "kind": "propeller",
+      "nodeName": "PROP_STARBOARD",
+      "positionSceneM": [
+        -4.8,
+        -4.347,
+        -82.97
+      ],
+      "shaftAxisScene": [
+        0,
+        0.036188177142737754,
+        0.9993449934007204
+      ],
+      "diameterM": 4.38,
+      "immersionM": 4.347,
+      "designRpm": 160
+    }
+  ],
+  "rigChannels": [
+    "rudderDeg",
+    "rudderPortDeg",
+    "rudderStarboardDeg",
+    "propRpm",
+    "propPortRpm",
+    "propStarboardRpm",
+    "shipSpeed",
+    "mainGunYawDeg",
+    "mainGunPitchDeg",
+    "vlsOpen",
+    "hangarDoorOpen"
+  ]
+}

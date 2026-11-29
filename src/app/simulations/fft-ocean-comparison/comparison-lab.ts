@@ -21,7 +21,7 @@ export const COMPARISON_VESSEL_LENGTH_METERS = 180;
 export const COMPARISON_BOW_OFFSET_METERS = 85;
 export const COMPARISON_QUERY_SPAN_METERS = 170;
 export const COMPARISON_VESSEL_QUERY_HZ = 4;
-export const COMPARISON_MISSING_VESSEL_URL = '/assets/__comparison-missing-vessel.glb';
+export const COMPARISON_MISSING_VESSEL_URL = 'pure-code://missing-vessel-test';
 
 export type ComparisonBackend = 'fft' | 'gerstner';
 export type ComparisonSceneId = 'wave-only' | 'feature-parity';

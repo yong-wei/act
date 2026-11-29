@@ -11,7 +11,7 @@ import {
 } from '../components/simulation-panels';
 import { simulationUi } from '../components/simulation-ui';
 import { ModelComparisonCurve } from './model-comparison-curve';
-import { LNG_COURSE_STEPS, type LngCourseSettings } from './lng-course';
+import { LNG_COURSE_STEPS, validateLngCourseSettings, type LngCourseSettings } from './lng-course';
 import {
   extractLngRunScheme, formatLngModelTag, getLngSelectControls,
   LNG_CONTROL_NOTICES, matchesLngRunScheme,
@@ -179,18 +179,40 @@ export function LngCourseControls({
 
   const selectControls = getLngSelectControls(seq);
   const stepNotice = LNG_CONTROL_NOTICES[seq];
+  const settingsError = validateLngCourseSettings(settings);
+  const primaryDisabledReason = !course.ready
+    ? '仿真初态正在加载，请稍候再点击「开始」。'
+    : definition.stepKind === 'analysis'
+      ? '本步为离线分析步骤，无需运行新仿真，请前往右侧「评估」页签辨识模型并在下方提交。'
+      : course.completed
+        ? '本次运行已结束，请先点击右侧「重置」按钮后再开始新一轮独立运行。'
+        : undefined;
 
   return (
     <SimPanelStack>
       {seq !== 20 ? (
-        <SimRunControls
-          running={course.running}
-          primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
-          disabled={session.busy}
-          primaryDisabled={!course.ready || course.completed || definition.stepKind === 'analysis'}
-          onPrimary={() => { void (course.running ? course.pause() : course.start()); }}
-          onReset={() => { void course.reset(); }}
-        />
+        <>
+          <SimRunControls
+            running={course.running}
+            primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
+            disabled={session.busy}
+            primaryDisabled={!course.ready || course.completed || definition.stepKind === 'analysis'}
+            primaryDisabledReason={primaryDisabledReason}
+            onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
+            onPrimary={() => { void (course.running ? course.pause() : course.start()); }}
+            onReset={() => { void course.reset(); }}
+          />
+          {settingsError ? (
+            <SimNotice tone="danger" title="参数超出允许范围" data-settings-validation-error>
+              {settingsError}
+            </SimNotice>
+          ) : null}
+          {course.completed ? (
+            <SimNotice tone="accent" data-run-completed-hint>
+              本次运行已结束。如需调整参数或继续下一轮实验，请先点击右侧「重置」。
+            </SimNotice>
+          ) : null}
+        </>
       ) : null}
 
       {definition.berthTask && definition.stepKind === 'run' ? (
@@ -311,10 +333,32 @@ export function LngCourseControls({
 
       {definition.berthTask ? (
         <>
-          <Button size="sm" variant="outline" className={simulationUi.buttonOutline}
-            disabled={locked || !course.ready || !course.designModelId} onClick={() => { void course.freezePrediction(); }}>
-            冻结速度与距离预测
-          </Button>
+          {(() => {
+            const freezeDisabled = locked || !course.ready || !course.designModelId;
+            const freezeReason = !course.designModelId
+              ? '请先从上方选择本人冻结的航速模型，再点击「冻结速度与距离预测」。'
+              : timeS > 0 || course.running
+                ? '本次运行已开始，请先点击「重置」回到 0 s 后再冻结预测。'
+                : !course.ready
+                  ? '仿真初态正在加载，请稍候。'
+                  : '';
+            const btn = (
+              <Button
+                size="sm"
+                variant="outline"
+                className={freezeDisabled && freezeReason ? `${simulationUi.buttonOutline} disabled:pointer-events-none` : simulationUi.buttonOutline}
+                disabled={freezeDisabled}
+                onClick={() => { void course.freezePrediction(); }}
+              >
+                冻结速度与距离预测
+              </Button>
+            );
+            return freezeDisabled && freezeReason ? (
+              <div className="inline-block cursor-not-allowed" onClick={() => session.notifyFeedback?.(freezeReason, 'warning')}>
+                {btn}
+              </div>
+            ) : btn;
+          })()}
           {forecast ? <ModelComparisonCurve comparison={forecast} /> : null}
         </>
       ) : null}

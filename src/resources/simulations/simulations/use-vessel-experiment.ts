@@ -4,6 +4,8 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 import { useSession } from 'next-auth/react';
 
 import { stableStringify } from '@/lib/control-engine/envelope';
+import type { VesselSessionConfiguration } from '@/lib/control-engine/vessel-session';
+import type { SimulationInputSchedule } from '../lib/simulation-timing';
 import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
 import { clearIlabOriginSessionStorage, describeIlabConnection, stripIlabUrlParams } from '@/features/ilab/client-grant';
 import { applyLocalSketchVerdict } from '@/features/ilab/sketch-client';
@@ -14,6 +16,8 @@ import {
   type HighlightTourNodeId,
 } from '../experiments/highlight-tour';
 import { VesselCourseWorkspace } from '@/features/simulations/course-workspace';
+import { resolveValidatedCourseStepConfig } from './course-step-draft-recovery';
+import { useLocalAdminStepBypass } from './local-admin-step-bypass';
 import { listRunEvidence, readRunEvidence, readExperimentDraft, readStepExperimentDraft, saveExperimentDraft,
   listFrozenStudentModels, listModelComparisons, saveModelComparison, listLocalStepAttempts,
   saveLocalStepAttempt, listExperimentDrafts, type VesselExperimentDraft, type VesselRunSummary } from '@/features/simulations/local-evidence-store';
@@ -26,8 +30,12 @@ import type { VesselReportSections } from '@/features/ilab/course-artifact-contr
 import { VESSEL_COURSE_VERSION } from '../experiments/destroyer-course';
 import { getMarineCanvasStatus } from '../lib/marine-status-store';
 import type { LngCourseSettings } from '../experiments/lng-course';
+import type { SimulationFeedbackTone } from '../components/simulation-action-alert';
 import { lngCourseAdapter, type VesselCourseAdapter } from '../experiments/course-adapter';
 import { evaluateVesselHeadingRun, type FrozenVesselStudentModel, type VesselModelComparison } from '../experiments/student-analysis';
+import {
+  resolveStepDefaultVisibleSeries,
+} from './curve-series-grouping';
 import {
   assertVesselStepOrder,
   buildVesselReportHtml,
@@ -109,6 +117,8 @@ function writeLocalDraftStore(key: string, payload: { activeSeq: number; bySeq: 
   }
 }
 
+export type { SimulationFeedbackTone };
+
 export function useVesselExperiment<Settings extends object = LngCourseSettings>(experiment: VesselExperiment, ticket = '',
   courseAdapter: VesselCourseAdapter<Settings> = lngCourseAdapter as unknown as VesselCourseAdapter<Settings>) {
   const ai = useOptionalGlobalAI();
@@ -119,6 +129,20 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const [records, setRecords] = useState<StoredStepRecord[]>([]);
   const [readings, setReadings] = useState<VesselReadings>({});
   const [message, setMessage] = useState('');
+  const [alertMessage, setAlertMessage] = useState('');
+  const [feedbackSeq, setFeedbackSeq] = useState(0);
+  const [feedbackTone, setFeedbackTone] = useState<SimulationFeedbackTone>('info');
+  const notifyFeedback = useCallback((text: string, tone: SimulationFeedbackTone = 'warning') => {
+    setMessage(text);
+    setAlertMessage(text);
+    setFeedbackTone(tone);
+    setFeedbackSeq((value) => value + 1);
+  }, []);
+  const clearFeedback = useCallback(() => {
+    setMessage('');
+    setAlertMessage('');
+    setFeedbackTone('info');
+  }, []);
   const [busy, setBusy] = useState(false);
   const [originId, setOriginId] = useState('');
   const [ilabUserId, setIlabUserId] = useState<string | null>(null);
@@ -138,11 +162,13 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const [pastReports, setPastReports] = useState<VesselReportSummary[] | null>(null);
   const [reportRevision, setReportRevision] = useState(0);
   const [seriesVisible, setSeriesVisible] = useState<Record<string, boolean>>(
-    () => Object.fromEntries(experiment.series.map((series) => [series.id, true])),
+    () => resolveStepDefaultVisibleSeries(experiment, experiment.steps[0]),
   );
   const stepStartedAt = useRef(Date.now());
   const liveRef = useRef<Record<string, number>>({});
   const latestSampleRef = useRef<VesselSample | null>(null);
+  const pendingSamplesRef = useRef<VesselSample[]>([]);
+  const lastSampleFlushMsRef = useRef(0);
   const stepDraftsRef = useRef<Record<string, VesselReadings>>({});
   const updateSessionRef = useRef(updateSession);
   const sessionSyncTarget = useRef('');
@@ -157,6 +183,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const [recoveryFailed, setRecoveryFailed] = useState(false);
   const [round, setRound] = useState<{base: string; scope: string} | null>(null);
   const effectiveUserId = ilabUserId ?? session?.user?.id;
+  const adminStepBypass = useLocalAdminStepBypass(session?.user?.role);
   const awaitingIlabIdentity = Boolean(ticket && ticket !== verifiedTicket);
   const canUseCloudEvidence = !awaitingIlabIdentity && sessionStatus === 'authenticated'
     && (!ilabUserId || session?.user?.id === ilabUserId);
@@ -330,12 +357,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const activateCourseStep = useCallback(async (sequence: number, scope: string, initial = false,
     replacementSettings?: Settings) => {
     const token = ++activation.current;
-    setCourseRunning(false);
-    setReadyScope('');
     setRecoveryFailed(false);
-    const previous = workspace.current;
-    await previous?.dispose();
-    if (token !== activation.current || scopeRef.current !== scope) return;
     let draft = replacementSettings ? undefined : initial ? await readExperimentDraft(scope)
       : await readStepExperimentDraft(scope, sequence);
     if (initial && courseAdapter.courseKey === 'drilling') {
@@ -379,13 +401,23 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     if (initial) sequence = draft?.stepSequence ?? sequence;
     const previousPlan = courseAdapter.previousPlanSequence?.(sequence);
     const planDraft = draft ?? (previousPlan && !replacementSettings ? await readStepExperimentDraft(scope, previousPlan) : undefined);
-    const restoredSettings = courseAdapter.restoreSettings(replacementSettings ?? planDraft?.courseSettings
-      ?? (courseAdapter.courseKey === 'lng' ? planDraft?.lngSettings : undefined), sequence);
     const nativeSequence = courseAdapter.nativeSequence?.(sequence) ?? sequence;
+    // 在销毁当前 WASM 会话之前先校验参数与配置：live 非法输入直接抛错并保留当前步可用；仅历史损坏草稿安全回退默认设置
+    const resolvedConfig = resolveValidatedCourseStepConfig({
+      courseAdapter,
+      sequence,
+      replacementSettings,
+      draftSettings: planDraft?.courseSettings ?? (courseAdapter.courseKey === 'lng' ? planDraft?.lngSettings : undefined),
+      legacyWaveProfile: roundWaveProfile.current.scope === scope && roundWaveProfile.current.legacy,
+    });
+    const { settings: restoredSettings, configuration } = resolvedConfig;
     let run = planDraft?.activeRunId ? await readRunEvidence(planDraft.activeRunId) : undefined;
     if (run && (run.scopeKey !== scope || run.stepSequence !== nativeSequence)) run = undefined;
-    const configuration = courseAdapter.configuration(nativeSequence, restoredSettings);
-    if (roundWaveProfile.current.scope === scope && roundWaveProfile.current.legacy) delete configuration.waveTableProfile;
+    setCourseRunning(false);
+    setReadyScope('');
+    const previous = workspace.current;
+    await previous?.dispose();
+    if (token !== activation.current || scopeRef.current !== scope) return;
     const current = await VesselCourseWorkspace.open({scopeKey: scope, courseKey: courseAdapter.courseKey, courseVersion: VESSEL_COURSE_VERSION,
       stepSequence: nativeSequence, durationS: courseAdapter.steps[nativeSequence - 1].runDurationS ?? 1200,
       configuration, courseSettings: Object.fromEntries(Object.entries(restoredSettings))}, run);
@@ -398,15 +430,22 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     const restoredAnswers = replacementSettings ? courseLive.current.readings : draft?.answers ?? {};
     setSettings(restoredSettings); setDesignModelId(restoredModel);
     setReadings(restoredAnswers); setReportRunIds(draft?.reportRunIds ?? (initial ? [] : courseLive.current.reportRunIds));
+    pendingSamplesRef.current = []; lastSampleFlushMsRef.current = 0;
     setActiveSeq(sequence); setViewSeq(sequence); setSamples(run ? courseAdapter.traceSamples(run.trace) : []); latestSampleRef.current = null;
     courseLive.current = {...courseLive.current, settings: restoredSettings, designModelId: restoredModel,
       readings: restoredAnswers, activeSeq: sequence};
     await reloadCourseEvidence(scope);
     if (token === activation.current) setReadyScope(scope);
+    if (token === activation.current && resolvedConfig.recoveredFromCorruptedDraft) {
+      notifyFeedback(
+        `检测到此前保存的第 ${sequence} 步草稿参数异常（${resolvedConfig.corruptionReason}），已重置为默认参数，请重新核对参数与所选模型。`,
+        'warning',
+      );
+    }
     if (initial && (draft?.originId || originIdRef.current)) {
       void refreshAuditTelemetry(draft?.originId);
     }
-  }, [reloadCourseEvidence, courseAdapter, canUseCloudEvidence, effectiveUserId, refreshAuditTelemetry]);
+  }, [reloadCourseEvidence, courseAdapter, canUseCloudEvidence, effectiveUserId, refreshAuditTelemetry, notifyFeedback]);
 
   useEffect(() => {
     if (!nativeCourse || !connectionReady || !accountReady || sessionStatus === 'loading') return;
@@ -451,8 +490,28 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     return () => { window.removeEventListener('pagehide', persist); document.removeEventListener('visibilitychange', onHidden); };
   }, [nativeCourse, saveCourseDraft]);
 
+  const flushPendingSamples = useCallback(() => {
+    const queued = pendingSamplesRef.current;
+    if (queued.length === 0) return;
+    pendingSamplesRef.current = [];
+    lastSampleFlushMsRef.current = Date.now();
+    setSamples((prev) => {
+      let next = prev;
+      for (const sample of queued) {
+        const last = next[next.length - 1];
+        if (last && sample.time < last.time + 0.9) continue;
+        if (sample.time > step.duration + 0.05) continue;
+        if (next === prev) next = [...prev];
+        next.push(sample);
+      }
+      return next.length > 2000 ? next.slice(next.length - 2000) : next;
+    });
+  }, [step.duration]);
+
   const clearSamples = useCallback(() => {
     if (tourActiveRef.current) return;
+    pendingSamplesRef.current = [];
+    lastSampleFlushMsRef.current = 0;
     setSamples([]);
     latestSampleRef.current = null;
     stepStartedAt.current = Date.now();
@@ -468,17 +527,20 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const observe = useCallback((sample: VesselSample) => {
     if (tourActiveRef.current) return;
     liveRef.current = { time: sample.time, ...sample.values };
-    setSamples((prev) => {
-      const last = prev[prev.length - 1];
-      if (last && sample.time < last.time + 0.9) return prev;
-      if (sample.time > step.duration + 0.05) return prev;
-      const next = [...prev, sample];
-      return next.length > 2000 ? next.slice(next.length - 2000) : next;
-    });
-  }, [step.duration]);
+    if (sample.time > step.duration + 0.05) return;
+    const lastQueued = pendingSamplesRef.current[pendingSamplesRef.current.length - 1];
+    if (lastQueued && sample.time < lastQueued.time + 0.9) return;
+    pendingSamplesRef.current.push(sample);
+    const nowMs = Date.now();
+    if (nowMs - lastSampleFlushMsRef.current >= 250) {
+      flushPendingSamples();
+    }
+  }, [flushPendingSamples, step.duration]);
 
   useEffect(() => {
     if (nativeCourse) return;
+    pendingSamplesRef.current = [];
+    lastSampleFlushMsRef.current = 0;
     setReadings(stepDraftsRef.current[String(activeSeq)] ?? {});
     setSamples([]);
     latestSampleRef.current = null;
@@ -746,8 +808,8 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   function courseFailure(error: unknown) {
     setCourseRunning(false);
     if (workspace.current?.plan.scopeKey === scopeRef.current) setReadyScope(scopeRef.current);
-    const message = error instanceof Error ? error.message : '这次操作未完成，请读取已保存的运行后继续。';
-    setMessage(message);
+    const nextMsg = error instanceof Error ? error.message : '这次操作未完成，请读取已保存的运行后继续。';
+    notifyFeedback(nextMsg, 'danger');
     void workspace.current?.pause().catch((failure: unknown) => console.error(failure));
   }
 
@@ -760,6 +822,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   async function pauseCourseRun() {
     if (tourActiveRef.current) return;
     setCourseRunning(false);
+    flushPendingSamples();
     await workspace.current?.pause();
     await saveCourseDraft();
     await reloadCourseEvidence();
@@ -767,19 +830,36 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
 
   async function startCourseRun() {
     if (tourActiveRef.current) {
-      setMessage('只读高光工况导览模式下严禁运行正式实验工作区，请先退出导览。');
+      notifyFeedback('只读高光工况导览模式下严禁运行正式实验工作区，请先退出导览。', 'warning');
       return;
     }
-    if (!nativeCourse || !accountReady || readyScope !== scopeKey || busy
-      || courseAdapter.steps[activeSeq - 1].stepKind === 'analysis') return;
-    if (getMarineCanvasStatus() !== 'runnable') { setMessage('请等待三维画面就绪后开始。'); return; }
-    setBusy(true); setMessage('');
+    if (!nativeCourse || !accountReady) {
+      notifyFeedback('实验账号状态尚未就绪，请稍候重试。', 'info');
+      return;
+    }
+    if (courseAdapter.steps[activeSeq - 1]?.stepKind === 'analysis') {
+      notifyFeedback('本步为离线分析或报告步骤，无需运行新仿真，请前往右侧「评估」或下方提交区完成操作。', 'info');
+      return;
+    }
+    if (readyScope !== scopeKey) {
+      notifyFeedback('仿真环境正在准备初态，请稍候再点击「开始」。', 'info');
+      return;
+    }
+    if (busy) {
+      notifyFeedback('系统正在处理上一步请求，请稍候。', 'info');
+      return;
+    }
+    if (getMarineCanvasStatus() !== 'runnable') {
+      notifyFeedback('三维海洋画面尚未就绪，请等待画面渲染完成后再点击「开始」。', 'warning');
+      return;
+    }
+    setBusy(true); clearFeedback();
     try {
       let current = workspace.current;
       if (!current) throw new Error('请等待实验初态就绪。');
-      if (current.run()?.stoppedAtMs != null) throw new Error('这次运行已结束，请重置后保留新的独立运行。');
+      if (current.run()?.stoppedAtMs != null) throw new Error('这次运行已结束，请点击「重置」后再开始新的独立运行。');
       if (JSON.stringify(current.plan.courseSettings) !== JSON.stringify(settings)) {
-        if (current.read().timeS > 0) throw new Error('控制方案已随本次运行冻结，请先重置，再应用修订参数。');
+        if (current.read().timeS > 0) throw new Error('控制方案已随本次运行冻结，请先点击「重置」，再应用修订参数。');
         await activateCourseStep(activeSeq, scopeKey, false, settings);
         current = workspace.current!;
       }
@@ -788,7 +868,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       if (courseAdapter.requiresForecast?.(activeSeq) && !(await listModelComparisons(scopeKey)).some((comparison) =>
         comparison.runId === plannedRunRef.current && comparison.purpose === 'forecast'
         && comparison.modelId === designModelId && stableStringify(comparison.controllerInput) === stableStringify(openingInput))) {
-        throw new Error('请先冻结与本次方案一致的本人模型预测，再执行本步。');
+        throw new Error('请先在下方冻结与当前方案一致的本人模型预测，再点击「开始」执行本步。');
       }
       await current.start(plannedRunRef.current, readings.prediction ?? '', input, designModelId || undefined);
       await saveCourseDraft();
@@ -799,12 +879,18 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
 
   async function resetCourseRun() {
     if (tourActiveRef.current) {
-      setMessage('只读高光工况导览模式下严禁重置正式实验工作区，请先退出导览。');
+      notifyFeedback('只读高光工况导览模式下严禁重置正式实验工作区，请先退出导览。', 'warning');
       return;
     }
-    if (busy || !accountReady || readyScope !== scopeKey) return;
+    if (busy || !accountReady || readyScope !== scopeKey) {
+      notifyFeedback('实验环境正在同步中，请稍候再重置。', 'info');
+      return;
+    }
     setBusy(true);
     try {
+      clearFeedback();
+      pendingSamplesRef.current = [];
+      lastSampleFlushMsRef.current = 0;
       await workspace.current?.pause('student');
       await saveCourseDraft();
       await activateCourseStep(activeSeq, scopeKey, false, settings);
@@ -815,7 +901,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
 
   async function finishCourseRun() {
     if (tourActiveRef.current) {
-      setMessage('只读高光工况导览模式下严禁结束或写入正式实验工作区，请先退出导览。');
+      notifyFeedback('只读高光工况导览模式下严禁结束或写入正式实验工作区，请先退出导览。', 'warning');
       return;
     }
     const current = workspace.current;
@@ -826,10 +912,10 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       || run.stoppedAtMs !== null) return;
     setBusy(true); setCourseRunning(false);
     try {
-      await current.pause('student'); await saveCourseDraft(); await reloadCourseEvidence();
-      setMessage(current.plan.configuration.ice
+      await current.pause('student'); flushPendingSamples(); await saveCourseDraft(); await reloadCourseEvidence();
+      notifyFeedback(current.plan.configuration.ice
         ? '本次故障工况已按实际时刻结束，请解释停桨、停滞、通道与能量记录。'
-        : '本次靠泊已按实际时刻结束，请核对停止距离、对地航速、末60秒横偏、航向和液面适用域。');
+        : '本次靠泊已按实际时刻结束，请核对停止距离、对地航速、末60秒横偏、航向和液面适用域。', 'success');
     } catch (error) { courseFailure(error); }
     finally { setBusy(false); }
   }
@@ -840,16 +926,43 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     if (!current || !current.running) return current?.read() ?? null;
     try {
       const result = current.advance(seconds, courseInput(current));
-      if (result.saved) void result.saved.then(async () => {
-        if (workspace.current !== current || current.plan.scopeKey !== scopeRef.current) return;
-        await saveCourseDraft();
-        if (!current.running) await reloadCourseEvidence();
-      }).catch((error: unknown) => { if (workspace.current === current) courseFailure(error); });
-      if (!current.running) {
+      const finishedNow = !current.running;
+      const stopByBerth = result.frame.berth?.termination?.reason === 'stop_line_crossed';
+      if (finishedNow) {
         setCourseRunning(false);
-        setMessage(result.frame.berth?.termination?.reason === 'stop_line_crossed'
-          ? '船艏已越过停止线，本次未满足靠泊目标，实际轨迹已保留。'
-          : '本次运行已结束，请结合完整记录评价目标与约束。');
+        flushPendingSamples();
+        if (result.saved) {
+          notifyFeedback(
+            stopByBerth ? '船艏已越过停止线，正在保存实际轨迹记录…' : '本次运行已到达终点，正在保存完整运行记录…',
+            stopByBerth ? 'warning' : 'info',
+          );
+        } else {
+          notifyFeedback(
+            stopByBerth
+              ? '船艏已越过停止线，本次未满足靠泊目标，实际轨迹已保留。'
+              : '本次运行已结束，请结合完整记录评价目标与约束。',
+            stopByBerth ? 'warning' : 'success',
+          );
+        }
+      }
+      if (result.saved) {
+        void result.saved
+          .then(async () => {
+            if (!finishedNow) return;
+            if (workspace.current !== current || current.plan.scopeKey !== scopeRef.current) return;
+            await saveCourseDraft();
+            await reloadCourseEvidence();
+            if (workspace.current !== current || current.plan.scopeKey !== scopeRef.current) return;
+            notifyFeedback(
+              stopByBerth
+                ? '船艏已越过停止线，本次未满足靠泊目标，实际轨迹已保留。'
+                : '本次运行已结束，请结合完整记录评价目标与约束。',
+              stopByBerth ? 'warning' : 'success',
+            );
+          })
+          .catch((error: unknown) => {
+            if (workspace.current === current) courseFailure(error);
+          });
       }
       return result.frame;
     } catch (error) {
@@ -861,10 +974,17 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
 
   async function freezeCoursePrediction() {
     if (tourActiveRef.current) {
-      setMessage('只读高光工况导览模式下严禁冻结或修改正式预测工件，请先退出导览。');
+      notifyFeedback('只读高光工况导览模式下严禁冻结或修改正式预测工件，请先退出导览。', 'warning');
       return;
     }
-    if (busy || !workspace.current || workspace.current.read().timeS > 0) return;
+    if (busy || !workspace.current) {
+      notifyFeedback('仿真环境正在同步，请稍候再冻结预测。', 'info');
+      return;
+    }
+    if (workspace.current.read().timeS > 0) {
+      notifyFeedback('本次运行已开始，请先点击「重置」回到 0 s 后再冻结运行前预测。', 'warning');
+      return;
+    }
     setBusy(true);
     try {
       if (JSON.stringify(workspace.current.plan.courseSettings) !== JSON.stringify(settings)) {
@@ -879,7 +999,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       await saveModelComparison(forecast);
       await saveCourseDraft();
       await reloadCourseEvidence();
-      setMessage('本人模型预测已冻结，开始对应的独立运行后可上传证据。');
+      notifyFeedback('本人模型预测已冻结，现在可以点击「开始」执行独立运行并保存证据。', 'success');
     } catch (error) { courseFailure(error); }
     finally { setBusy(false); }
   }
@@ -969,7 +1089,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     }
     setBusy(true);
     try {
-      await workspace.current?.pause(); setCourseRunning(false);
+      await workspace.current?.pause(); setCourseRunning(false); flushPendingSamples();
       await saveCourseDraft();
       const [allRuns, allModels, allComparisons] = await Promise.all([
         listRunEvidence(scopeKey), listFrozenStudentModels(scopeKey), listModelComparisons(scopeKey)]);
@@ -1012,9 +1132,9 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
           }
         } catch (error) { uploadFailure = error instanceof Error ? error.message : '上传失败，本机证据已保留。'; }
       }
-      if (problem || uploadFailure) { setMessage(`这次尝试已保留。${uploadFailure ?? problem}`); return; }
+      if (problem || uploadFailure) { notifyFeedback(`这次尝试已保留。${uploadFailure ?? problem}`, 'danger'); return; }
       void refreshAuditTelemetry();
-      setMessage(`本步证据已保存，各次尝试均会保留，成绩由教师复核。${uploadFailure ? `上传尚未完成。${uploadFailure}` : ''}`);
+      notifyFeedback(`本步证据已保存，各次尝试均会保留，成绩由教师复核。${uploadFailure ? `上传尚未完成。${uploadFailure}` : ''}`, 'success');
       if (!doneSeqs.includes(activeSeq) && activeSeq < 20) {
         await activateCourseStep(activeSeq + 1, scopeKey);
         await saveCourseDraft();
@@ -1052,25 +1172,50 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
 
   async function openStep(sequence: number) {
     if (activeTourNode) {
-      setMessage('只读高光工况导览中，请通过顶部导览节点切换或退出导览后进入正式步骤。');
+      notifyFeedback('只读高光工况导览中，请通过顶部导览节点切换或退出导览后进入正式步骤。', 'warning');
       return;
     }
-    if (!nativeCourse) { setViewSeq(sequence); setActiveSeq(sequence); return; }
-    if (busy || readyScope !== scopeKey || assertVesselStepOrder(experiment.steps, doneSeqs, sequence)) return;
+    if (!nativeCourse) { clearFeedback(); setViewSeq(sequence); setActiveSeq(sequence); return; }
+    if (!adminStepBypass) {
+      const order = assertVesselStepOrder(experiment.steps, doneSeqs, sequence);
+      if (order) {
+        notifyFeedback(order, 'warning');
+        return;
+      }
+    }
+    if (busy) {
+      notifyFeedback('系统正在处理当前操作，请稍候再切换步骤。', 'info');
+      return;
+    }
+    if (readyScope !== scopeKey) {
+      notifyFeedback('当前步骤初态仍在加载，请稍候片刻再切换步骤。', 'info');
+      return;
+    }
     setBusy(true);
-    try { await pauseCourseRun(); await activateCourseStep(sequence, scopeKey); await saveCourseDraft(); }
+    try {
+      clearFeedback();
+      await pauseCourseRun(); await activateCourseStep(sequence, scopeKey); await saveCourseDraft();
+    }
     catch (error) { courseFailure(error); }
     finally { setBusy(false); }
   }
 
+  function adminSkipToNextStep() {
+    if (!adminStepBypass || activeTourNode) return;
+    const nextSeq = displayActiveSeq + 1;
+    if (nextSeq > experiment.steps.length) return;
+    void openStep(nextSeq);
+  }
+
   async function selectCourseRound(nextScope: string) {
     if (tourActiveRef.current) {
-      setMessage('只读高光工况导览模式下严禁切换正式实验轮次，请先退出导览。');
+      notifyFeedback('只读高光工况导览模式下严禁切换正式实验轮次，请先退出导览。', 'warning');
       return;
     }
     if (busy || (nextScope !== baseScope && !nextScope.startsWith(`${baseScope}:round:`))) return;
     setBusy(true);
     try {
+      clearFeedback();
       await pauseCourseRun();
       setReadyScope('');
       window.localStorage.setItem(`act-vessel-course-round:${baseScope}`, nextScope);
@@ -1104,25 +1249,27 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
 
   async function submitStep() {
     if (activeTourNode) {
-      setMessage('只读高光工况导览模式下严禁正式提交或触发成绩回传，请先退出导览。');
+      notifyFeedback('只读高光工况导览模式下严禁正式提交或触发成绩回传，请先退出导览。', 'warning');
       return;
     }
     const order = assertVesselStepOrder(experiment.steps, doneSeqs, step.seq);
     if (order) {
-      setMessage(order);
+      notifyFeedback(order, 'warning');
       return;
     }
     if (nativeCourse) { await submitCourseStep(); return; }
     const hasSketch = step.fields.some((field) => field.kind === 'sketch');
     const prepared = await applyLocalSketchVerdict(readings, hasSketch, Boolean(originId));
     if (!prepared.ok) {
-      setMessage(prepared.message);
+      notifyFeedback(prepared.message, 'danger');
       return;
     }
-    const storedSamples = thinVesselSamples(withLatestSample(samples, latestSampleRef.current));
+    const mergedQueued = pendingSamplesRef.current.length > 0 ? [...samples, ...pendingSamplesRef.current] : samples;
+    flushPendingSamples();
+    const storedSamples = thinVesselSamples(withLatestSample(mergedQueued, latestSampleRef.current));
     const scored = prepared.skipLocalScore ? null : experiment.score(step, storedSamples, prepared.readings);
     if (scored && !scored.ok) {
-      setMessage(scored.message);
+      notifyFeedback(scored.message, 'danger');
       return;
     }
     const record = scored ? {
@@ -1272,6 +1419,8 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     setRecords(nextRecords);
     setReadings({});
     if (!redoing && step.seq < lastSeq) {
+      pendingSamplesRef.current = [];
+      lastSampleFlushMsRef.current = 0;
       setActiveSeq(step.seq + 1);
       setViewSeq(step.seq + 1);
     }
@@ -1369,10 +1518,11 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
 
   async function restartIlabSession() {
     if (activeTourNode) {
-      setMessage('只读高光工况导览模式下禁止新建正式实验轮次，请先退出导览。');
+      notifyFeedback('只读高光工况导览模式下禁止新建正式实验轮次，请先退出导览。', 'warning');
       return;
     }
     if (busy) return;
+    clearFeedback();
     if (nativeCourse) {
       setBusy(true);
       try {
@@ -1446,12 +1596,18 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     setModels(nextModels); setComparisons(nextComparisons);
   }, []);
 
+  useEffect(() => {
+    setSeriesVisible(resolveStepDefaultVisibleSeries(experiment, step));
+  }, [experiment, step]);
+
   return {
     step,
     viewed,
     activeSeq: displayActiveSeq,
     viewSeq: displayViewSeq,
     openStep,
+    adminStepBypass,
+    adminSkipToNextStep,
     samples,
     shownSamples,
     observe,
@@ -1485,6 +1641,10 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       exit: exitHighlightTour,
     },
     message,
+    alertMessage,
+    feedbackSeq,
+    feedbackTone,
+    notifyFeedback,
     connectionStatus: originId ? describeIlabConnection(uploadMode) : '',
     busy: busy || awaitingIlabIdentity,
     sessionCompleted,
@@ -1498,6 +1658,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     sessionStatus,
     seriesVisible,
     toggleSeries: (id: string) => setSeriesVisible((prev) => ({ ...prev, [id]: prev[id] === false })),
+    resetSeriesVisible: () => setSeriesVisible(resolveStepDefaultVisibleSeries(experiment, step)),
     doneSeqs,
     earnedPoints: nativeCourse ? null : records.reduce((sum, record) => sum + record.earnedPoints, 0),
     maxPoints: experiment.steps.reduce((sum, item) => sum + item.maxPoints, 0),
@@ -1517,6 +1678,8 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             selectRound: selectCourseRound,
             settings: tourSettings,
             setSettings: setTourSettings,
+            configuration: null as VesselSessionConfiguration | null,
+            durationS: step.duration,
             designModelId: tourDesignModelId,
             setDesignModelId: setTourDesignModelId,
             reportRunIds: tourReportRunIds,
@@ -1531,6 +1694,9 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             finish: finishCourseRun,
             read: (): ReturnType<VesselCourseWorkspace['read']> | null => null,
             latestPoint: (): VesselRunEvidence['trace'][number] | undefined => undefined,
+            traceLength: (): number => 0,
+            traceSlice: (_startIndex: number): readonly VesselRunEvidence['trace'][number][] => [],
+            inputSchedule: (): SimulationInputSchedule => ({}),
             start: startCourseRun,
             pause: async () => undefined,
             reset: resetCourseRun,
@@ -1542,7 +1708,10 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             scopeKey, plannedRunId: plannedRunRef.current, ready: accountReady && readyScope === scopeKey, running: courseRunning,
             canSelectRound: accountReady && connectionReady && (readyScope === scopeKey || recoveryFailed),
             rounds, selectRound: selectCourseRound,
-            settings, setSettings, designModelId, setDesignModelId, reportRunIds, setReportRunIds,
+            settings, setSettings,
+            configuration: workspace.current?.plan.configuration ?? null,
+            durationS: workspace.current?.plan.durationS ?? step.duration,
+            designModelId, setDesignModelId, reportRunIds, setReportRunIds,
             models: models.filter((model) => model.scopeKey === scopeKey),
             comparisons: comparisons.filter((comparison) => comparison.scopeKey === scopeKey),
             runs: runs.filter((run) => run.scopeKey === scopeKey), onArtifactsChange,
@@ -1553,6 +1722,11 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
               && workspace.current.run()?.stoppedAtMs === null), finish: finishCourseRun,
             read: (): ReturnType<VesselCourseWorkspace['read']> | null => workspace.current?.read() ?? null,
             latestPoint: (): VesselRunEvidence['trace'][number] | undefined => workspace.current?.run()?.trace.at(-1),
+            traceLength: (): number => workspace.current?.run()?.trace.length ?? 0,
+            traceSlice: (startIndex: number): readonly VesselRunEvidence['trace'][number][] =>
+              workspace.current?.run()?.trace.slice(startIndex) ?? [],
+            inputSchedule: (): SimulationInputSchedule =>
+              courseAdapter.inputSchedule?.(courseLive.current.activeSeq, courseLive.current.settings) ?? {},
             start: startCourseRun, pause: () => pauseCourseRun().catch(courseFailure), reset: resetCourseRun, advance: advanceCourse,
             freezePrediction: freezeCoursePrediction, upload: saveCourseToPlatform, canSaveToPlatform: canUseCloudEvidence,
           }

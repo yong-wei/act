@@ -231,6 +231,8 @@ export function ExperimentStepAreas({
   conditionText,
   hint,
   hintAttribute,
+  headerAction,
+  actionNotice,
   prediction,
   controls,
   submission,
@@ -243,6 +245,8 @@ export function ExperimentStepAreas({
   conditionText?: string;
   hint?: string;
   hintAttribute?: string;
+  headerAction?: ReactNode;
+  actionNotice?: ReactNode;
   prediction?: ReactNode;
   controls: ReactNode;
   submission?: ReactNode;
@@ -257,15 +261,18 @@ export function ExperimentStepAreas({
   return (
     <div className="space-y-4">
       <section className="sim-hud-brief p-3 pl-4" data-step-brief>
-        <div className="flex items-start gap-3">
-          <div className="flex shrink-0 flex-col items-center rounded-md border border-platform-action-primary/35 bg-platform-canvas/50 px-2 py-1">
-            <span className="text-[9px] font-semibold tracking-[0.2em] text-platform-fg-muted">任务</span>
-            <span className="sim-hud-value text-lg font-bold leading-none">{String(seq).padStart(2, '0')}</span>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="flex shrink-0 flex-col items-center rounded-md border border-platform-action-primary/35 bg-platform-canvas/50 px-2 py-1">
+              <span className="text-[9px] font-semibold tracking-[0.2em] text-platform-fg-muted">任务</span>
+              <span className="sim-hud-value text-lg font-bold leading-none">{String(seq).padStart(2, '0')}</span>
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold tracking-[0.2em] text-platform-action-primary">任务简报</p>
+              <p className="mt-0.5 text-sm font-semibold leading-5 text-platform-fg-primary">第 {seq} 步 · {title}</p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold tracking-[0.2em] text-platform-action-primary">任务简报</p>
-            <p className="mt-0.5 text-sm font-semibold leading-5 text-platform-fg-primary">第 {seq} 步 · {title}</p>
-          </div>
+          {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
         </div>
         <div className="mt-3 space-y-2 text-xs leading-5">
           <p className="flex gap-2 text-platform-fg-primary" data-step-goal>
@@ -330,6 +337,7 @@ export function ExperimentStepAreas({
       >
         <p className={simulationUi.sectionTitle}>控制</p>
         <SimulationReadinessGate status={readiness} />
+        {actionNotice}
         <fieldset
           disabled={readiness !== 'runnable'}
           className={`m-0 min-w-0 border-0 p-0${readiness === 'runnable' ? '' : ' pointer-events-none opacity-60'}`}
@@ -354,6 +362,10 @@ export function SimulationMissionTracker({
   doneSeqs,
   earnedPoints,
   maxPoints,
+  simTimeS,
+  simDurationS,
+  simRunning = false,
+  simCompleted = false,
   actions,
   drawer,
   banner,
@@ -364,14 +376,21 @@ export function SimulationMissionTracker({
   doneSeqs: number[];
   earnedPoints: number | null;
   maxPoints: number;
+  simTimeS?: number;
+  simDurationS?: number;
+  simRunning?: boolean;
+  simCompleted?: boolean;
   actions?: ReactNode;
   drawer?: ReactNode;
   banner?: ReactNode;
 }) {
   const ticks = Array.from({ length: total }, (_, index) => index + 1);
+  const hasSimProgress = typeof simDurationS === 'number' && Number.isFinite(simDurationS) && simDurationS > 0;
+  const clampedSimTime = hasSimProgress ? Math.max(0, Math.min(simTimeS ?? 0, simDurationS)) : 0;
+  const simPercent = hasSimProgress ? Math.min(100, Math.max(0, (clampedSimTime / simDurationS) * 100)) : 0;
   return (
     <div
-      className="sim-hud-tracker pointer-events-none absolute left-1/2 top-4 z-10 hidden w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 px-3.5 py-2.5 md:block"
+      className="sim-hud-tracker pointer-events-none absolute left-1/2 top-4 z-10 hidden w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 px-3.5 py-2.5 md:block xl:left-[calc(50%-1rem)] xl:w-[min(28rem,calc(100%-50rem))]"
       data-simulation-mission-tracker
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -379,6 +398,35 @@ export function SimulationMissionTracker({
           <span className="sim-hud-led" aria-hidden="true" />
           <span className="text-[10px] font-semibold tracking-[0.2em] text-platform-fg-muted">当前任务</span>
           <span className="sim-hud-value text-xs font-bold">{String(seq).padStart(2, '0')}/{String(total).padStart(2, '0')}</span>
+          {hasSimProgress ? (
+            <div
+              className="flex items-center gap-1.5 pl-1"
+              data-mission-sim-progress="true"
+              role="progressbar"
+              aria-label="仿真时间进度"
+              aria-valuenow={Math.round(clampedSimTime)}
+              aria-valuemin={0}
+              aria-valuemax={Math.round(simDurationS)}
+              title={`仿真时间 ${clampedSimTime.toFixed(1)} / ${simDurationS.toFixed(0)} s (${Math.round(simPercent)}%)`}
+            >
+              <div className="h-1.5 w-14 overflow-hidden rounded-full bg-platform-fg-primary/15 sm:w-16">
+                <div
+                  className={cn(
+                    'h-full rounded-full transition-[width] duration-150',
+                    simCompleted
+                      ? 'bg-[hsl(var(--platform-brand-success))]'
+                      : simRunning
+                        ? 'bg-platform-action-primary shadow-[0_0_8px_hsl(var(--platform-action-primary))]'
+                        : 'bg-platform-action-primary/65',
+                  )}
+                  style={{ width: `${simPercent}%` }}
+                />
+              </div>
+              <span className="sim-hud-value text-[10px] tabular-nums text-platform-fg-secondary">
+                {Math.round(clampedSimTime)}/{Math.round(simDurationS)}s
+              </span>
+            </div>
+          ) : null}
         </div>
         <div className="pointer-events-auto flex shrink-0 items-center gap-2">
           {actions}

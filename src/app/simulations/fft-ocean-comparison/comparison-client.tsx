@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, PerspectiveCamera, useGLTF } from '@react-three/drei';
+import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { AmbientLight, DirectionalLight, RenderTarget, WebGPURenderer } from 'three/webgpu';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -12,10 +12,9 @@ import { createComparisonRenderer } from './comparison-renderer';
 
 import { VersionedFleetShip } from '@/resources/simulations/components/versioned-fleet-ship';
 import { ModelAssetErrorBoundary } from '@/resources/simulations/components/fallback-gltf-model';
-import { isDescriptorArtifactUrl } from '@/resources/simulations/model-packages/types';
 import { matchActivatedFleetPackage } from '@/resources/simulations/model-packages/fleet-packages';
 import { resolveVersionedDefault } from '@/lib/browser-delivery/client';
-import { SceneEnvironmentProvider } from '@/resources/simulations/scene/environment';
+import { EnvironmentScene, SceneEnvironmentProvider } from '@/resources/simulations/scene/environment';
 import {
   MarineStagePerformanceProbe,
   SceneQualityDriver,
@@ -133,9 +132,8 @@ export function FarFieldRing({ surfaceRef }: { surfaceRef?: React.MutableRefObje
   );
 }
 
-function MissingVesselAsset() {
-  useGLTF(COMPARISON_MISSING_VESSEL_URL, true, true);
-  return null;
+function MissingVesselAsset(): null {
+  throw new Error(`simulated-missing-vessel:${COMPARISON_MISSING_VESSEL_URL}`);
 }
 
 export function ComparisonVessel({
@@ -588,15 +586,15 @@ function ComparisonScene({
   });
 
   const onMountedUrl = useCallback((url: string) => {
-    const versioned = activated ? isDescriptorArtifactUrl(activated, url) : false;
+    const pureCode = url.startsWith('pure-code://');
     identityRef.current = {
       ...identityRef.current,
       vesselUrl: url,
-      vesselFallback: !versioned,
+      vesselFallback: !pureCode,
       vesselLoaded: true,
       vesselLoadFailed: false,
     };
-  }, [activated]);
+  }, []);
 
   const onLoadFailed = useCallback(() => {
     identityRef.current = {
@@ -653,6 +651,16 @@ function ComparisonScene({
         opticsRef={opticsRef}
         resolution={resolution}
       />
+      {scene === 'feature-parity' ? (
+        <Suspense fallback={null}>
+          <EnvironmentScene
+            subjectPositionSampler={() => {
+              const pose = comparisonVesselPose(surfaceRef.current?.identity().time ?? 0);
+              return { x: pose.x, z: pose.z };
+            }}
+          />
+        </Suspense>
+      ) : null}
       <FarFieldRing surfaceRef={surfaceRef} />
       <ComparisonVessel
         surfaceRef={surfaceRef}

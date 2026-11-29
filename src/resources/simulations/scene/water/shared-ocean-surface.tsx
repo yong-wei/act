@@ -2,16 +2,26 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
 import {
-  Color, EquirectangularReflectionMapping, Mesh, MeshBasicNodeMaterial, PlaneGeometry,
-  RenderTarget, RepeatWrapping, Scene, SRGBColorSpace, OrthographicCamera, FloatType, type WebGPURenderer,
+  Color, DoubleSide, FrontSide, Mesh, MeshBasicNodeMaterial, PlaneGeometry,
+  RenderTarget, Scene, OrthographicCamera, FloatType, type WebGPURenderer,
 } from 'three/webgpu';
 import Color4 from 'three/src/renderers/common/Color4.js';
 import { Fn, float, vec4, uv, smoothstep, min, mix } from 'three/tsl';
+import {
+  DEFAULT_ENVIRONMENT_PRESET_ID,
+  getEnvironmentPreset,
+  type SceneEnvironmentPresetId,
+} from '../environment/environment-presets';
+import {
+  getCachedProceduralSkyTexture,
+  releaseProceduralSkyTextureCache,
+  retainProceduralSkyTextureCache,
+} from '../environment/procedural-sky';
 import { createComparisonOceanPipeline, type ComparisonOceanPipeline } from '@/resources/simulations/scene/water/comparison-ocean-pipeline';
 import { createComparisonWaterMaterial } from '@/resources/simulations/scene/water/comparison-water-material';
-import { createMarineSurfaceGeometry } from './marine-surface-geometry';
+import { SHIP_WAVE_RESOLUTION } from './ship-wave-config';
+import { createMarineSurfaceGeometry, SHIP_SURFACE_CELL_METERS } from './marine-surface-geometry';
 import { fftOceanStaticSpectrum, fftOceanFieldAt, fftOceanSnapshot, significantWaveHeight, fftOceanRenderedHeightAt, type ComplexGrid } from '@/resources/simulations/scene/water/fft-ocean';
 import { gerstnerAmplitudeScale } from '@/resources/simulations/scene/water/gerstner-water';
 import { MarinePlanarReflection } from '@/resources/simulations/scene/environment/planar-reflection';
@@ -20,16 +30,29 @@ import { MAIN_THREAD_POINT_QUERY_KIND } from '../quality/stage-performance';
 import type { MarineShoreSegment } from '../environment/scene-layouts';
 import type { HullExclusionBox } from './hull-exclusion';
 import type { SurfaceHistoryPose, MarineFoamEmitter } from './comparison-surface-history';
+import * as THREE from 'three';
 import type { Vector3 } from 'three';
 type ComparisonBackend = 'fft' | 'gerstner';
 type ComparisonSceneId = 'wave-only' | 'feature-parity';
 export interface SharedOceanConfig {
-  spectrum: { domainMeters: number; windSpeedMps: number; windDirectionRad: number; seaState: number; seed: number };
+  spectrum: {
+    domainMeters: number;
+    windSpeedMps: number;
+    windDirectionRad: number;
+    seaState: number;
+    seed: number;
+    targetHsMeters?: number;
+    peakPeriodSeconds?: number;
+    regularWave?: boolean;
+  };
+  calmWater?: boolean;
   poseAt: (time: number) => SurfaceHistoryPose;
   timeSampler?: (time: number) => number;
   shore?: MarineShoreSegment;
   shores?: readonly MarineShoreSegment[];
-  skyTexture: string;
+  presetId?: SceneEnvironmentPresetId;
+  skyTexture?: string;
+  fogColor?: string;
   colors?: { waterColor: string; deepColor: string; horizonColor: string };
   sunDirection?: Vector3;
   sunIllumination?: number;
@@ -37,9 +60,18 @@ export interface SharedOceanConfig {
   foamEmitters?: (pose: SurfaceHistoryPose) => readonly MarineFoamEmitter[];
   hullExclusions?: readonly HullExclusionBox[];
   sedimentPlume?: { x: number; z: number; radiusMeters: number; opacity: number } | null;
+  sedimentPlumeSampler?: () => { x: number; z: number; radiusMeters: number; opacity: number } | null;
   lengthMeters?: number;
   beamMeters?: number;
   positionSampler?: () => { x: number; z: number };
+  /** 科普教学水面局部透视窗采样（每帧更新聚焦中心、半径与开关）。 */
+  waterCutawaySampler?: () => {
+    enabled: boolean;
+    centerX?: number;
+    centerZ?: number;
+    radiusM?: number;
+    minAlpha?: number;
+  };
 }
 import { createComparisonSurfaceHistory, type ComparisonSurfaceHistory } from '@/resources/simulations/scene/water/comparison-surface-history';
 import { marineRendererIdentity as comparisonRendererIdentity } from '../marine-renderer';
@@ -96,8 +128,14 @@ export function ShallowBackdrop({ enabled, shores }: { enabled: boolean; shores?
     }
     return { scene, target: new RenderTarget(320, 180) };
   }, [enabled, shores]);
+  const motionRef = useRef({
+    lastCamPos: new THREE.Vector3(Infinity, 0, 0),
+    lastCamQuat: new THREE.Quaternion(),
+    lastRenderedMs: -Infinity,
+  });
   useEffect(() => {
     if (!bundle) return;
+    motionRef.current.lastRenderedMs = -Infinity;
     root.userData.marineShallowBackdrop = { texture: bundle.target.texture };
     return () => {
       delete root.userData.marineShallowBackdrop;
@@ -110,43 +148,50 @@ export function ShallowBackdrop({ enabled, shores }: { enabled: boolean; shores?
       });
     };
   }, [bundle, root]);
+  const savedClearColor = useMemo(() => new Color4(), []);
   useFrame(() => {
     if (!bundle) return;
+    const state = motionRef.current;
+    const nowMs = performance.now();
+    const moved =
+      camera.position.distanceTo(state.lastCamPos) > 1.0 ||
+      Math.abs(camera.quaternion.angleTo(state.lastCamQuat)) > 0.005;
+    if (state.lastRenderedMs > 0 && (!moved || nowMs - state.lastRenderedMs < 100)) {
+      return;
+    }
+    state.lastCamPos.copy(camera.position);
+    state.lastCamQuat.copy(camera.quaternion);
+    state.lastRenderedMs = nowMs;
     const previous = renderer.getRenderTarget();
-    const clear = renderer.getClearColor(new Color4()).clone();
+    renderer.getClearColor(savedClearColor);
     const alpha = renderer.getClearAlpha();
     try {
       renderer.setRenderTarget(bundle.target);
       renderer.setClearColor(0xffffff, 1);
       renderer.render(bundle.scene, camera);
     } finally {
-      renderer.setClearColor(clear, alpha);
+      renderer.setClearColor(savedClearColor, alpha);
       renderer.setRenderTarget(previous);
     }
   });
   return null;
 }
 
-export function SharedOceanSurface({ config, backend, scene: sceneId, tier, resolution, shallowEnabled, resetToken, surfaceRef }: {
+export function SharedOceanSurface({ config, backend, scene: sceneId, tier, resolution, waveResolution, shallowEnabled, resetToken, surfaceRef }: {
   config: SharedOceanConfig; backend: ComparisonBackend; scene: ComparisonSceneId; tier: 'high' | 'medium' | 'low';
-  resolution: 128 | 256 | 512; shallowEnabled: boolean; resetToken: number;
+  resolution: 128 | 256 | 512; waveResolution?: 128 | 256 | 512; shallowEnabled: boolean; resetToken: number;
   surfaceRef: React.MutableRefObject<ComparisonOceanProbe | null>;
 }) {
+  const effectiveWaveResolution = waveResolution ?? SHIP_WAVE_RESOLUTION;
   const renderer = useThree(s => s.gl) as unknown as WebGPURenderer;
   const scene = useThree(s => s.scene);
+  const camera = useThree(s => s.camera);
   const visualTime = useMarineVisualTime();
-  const [noise, skySource] = useTexture([
-    '/assets/simulation-scene/textures/ocean-foam-noise-alpha.webp',
-    config.skyTexture,
-  ]);
+  const lastSeeThroughRef = useRef<boolean | null>(null);
   const sky = useMemo(() => {
-    const result = skySource.clone();
-    result.mapping = EquirectangularReflectionMapping;
-    result.colorSpace = SRGBColorSpace;
-    result.needsUpdate = true;
-    return result;
-  }, [skySource]);
-  noise.wrapS = noise.wrapT = RepeatWrapping;
+    const preset = getEnvironmentPreset(config.presetId ?? DEFAULT_ENVIRONMENT_PRESET_ID);
+    return getCachedProceduralSkyTexture(preset);
+  }, [config.presetId]);
   const [pipeline, setPipeline] = useState<ComparisonOceanPipeline | null>(null);
   const spectrum = useMemo(() => fftOceanStaticSpectrum({ ...config.spectrum, resolution }), [resolution, config.spectrum]);
   useEffect(() => {
@@ -155,30 +200,34 @@ export function SharedOceanSurface({ config, backend, scene: sceneId, tier, reso
     return () => next.dispose();
   }, [backend, renderer, spectrum, config.spectrum.domainMeters]);
   useEffect(() => {
+    retainProceduralSkyTextureCache();
     if (!config.production && sceneId === 'feature-parity') scene.environment = sky;
     return () => {
       if (scene.environment === sky) scene.environment = null;
-      sky.dispose();
+      releaseProceduralSkyTextureCache();
     };
   }, [scene, sceneId, sky, config.production]);
-  const materialTier = config.production ? 'high' : tier;
+  const materialTier = tier;
+  const foamResolution = tier === 'high' ? 512 : tier === 'medium' ? 256 : 128;
+  const nearCellMeters = tier === 'high' ? SHIP_SURFACE_CELL_METERS : tier === 'medium' ? 4 : 8;
   const bundle = useMemo(() => {
     if (!pipeline) return null;
     return createComparisonWaterMaterial({
-      wakeResolution: resolution, pipeline: backend === 'fft' ? pipeline : null, domain: config.spectrum.domainMeters,
-      neutral: sceneId === 'wave-only', tier: materialTier, foamNoise: noise, environment: sky,
+      wakeResolution: effectiveWaveResolution, foamResolution, pipeline: backend === 'fft' ? pipeline : null, domain: config.spectrum.domainMeters,
+      neutral: sceneId === 'wave-only', tier: materialTier, environment: sky,
       amplitudeScale: gerstnerAmplitudeScale(config.spectrum.seaState),
       shore: config.shore, shores: config.shores, worldSpace: config.production,
       hullExclusions: config.hullExclusions, sedimentPlume: config.sedimentPlume,
-      colors: config.colors, sunDirection: config.sunDirection, sunIllumination: config.sunIllumination,
+      colors: config.colors, fogColor: config.fogColor, sunDirection: config.sunDirection, sunIllumination: config.sunIllumination,
     });
-  }, [backend, pipeline, sceneId, materialTier, noise, sky, resolution, config]);
+  }, [backend, pipeline, sceneId, materialTier, foamResolution, sky, effectiveWaveResolution, config]);
   const [history, setHistory] = useState<ComparisonSurfaceHistory | null>(null);
   useEffect(() => {
     if (!pipeline || !bundle) return;
     const next = createComparisonSurfaceHistory(renderer, pipeline, bundle, config.spectrum.domainMeters,
       config.poseAt, seconds => { if (backend === 'fft') pipeline.run(seconds); },
       { followFoam: config.production, lengthMeters: config.lengthMeters, beamMeters: config.beamMeters,
+        waveResolution: effectiveWaveResolution, foamResolution,
         foamEmitters: pose => {
           const anchors: readonly MarineFoamEmitter[] = scene.userData.marinePropulsors?.sample(pose) ?? [];
           if (!config.foamEmitters) return anchors;
@@ -194,38 +243,75 @@ export function SharedOceanSurface({ config, backend, scene: sceneId, tier, reso
       if (scene.userData.marineFoamField === next) delete scene.userData.marineFoamField;
       next.dispose();
     };
-  }, [renderer, pipeline, bundle, backend, scene, config]);
-  useEffect(() => { history?.reset(); }, [history, resetToken]);
+  }, [renderer, pipeline, bundle, backend, scene, effectiveWaveResolution, foamResolution, config]);
+  useEffect(() => { history?.reset(); lastBgFftTimeRef.current = -Infinity; }, [history, resetToken]);
   const geometry = useMemo(() => {
     // 周期 FFT 的 N 个样本对应 N 个间隔；闭合端点复用第 0 个样本。
     const intervals = backend === 'fft' ? resolution : 256;
     const domain = config.spectrum.domainMeters;
-    return createMarineSurfaceGeometry(domain, intervals);
-  }, [backend, resolution, config.spectrum.domainMeters]);
+    return createMarineSurfaceGeometry(domain, intervals, nearCellMeters);
+  }, [backend, resolution, nearCellMeters, config.spectrum.domainMeters]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  useEffect(() => () => bundle?.dispose(), [bundle]);
+  useEffect(() => () => {
+    lastSeeThroughRef.current = null;
+    bundle?.dispose();
+  }, [bundle]);
   const farGeometry = useMemo(() => config.production ? new PlaneGeometry(60000, 60000).rotateX(-Math.PI / 2) : null, [config.production]);
   const farMaterial = useMemo(() => config.production ? bundle?.createFarMaterial() : null, [config.production, bundle]);
   useEffect(() => () => { farGeometry?.dispose(); }, [farGeometry]);
   useEffect(() => () => { farMaterial?.dispose(); }, [farMaterial]);
   const farRef = useRef<Mesh>(null);
   const meshRef = useRef<Mesh>(null);
+  const lastBgFftTimeRef = useRef(-Infinity);
   const metrics = useRef({ frames: 0, time: 0, validating: false });
-  const advance = (seconds: number) => {
+  const advance = (seconds: number, deltaSec = 1 / 60) => {
     if (!bundle || metrics.current.validating) return;
-    bundle.opticalOctaves.value = tier === 'high' ? 8 : tier === 'medium' ? 3 : 0;
+    bundle.opticalOctaves.value = config.calmWater ? 0 : (tier === 'high' ? 8 : tier === 'medium' ? 3 : 0);
     const pose = config.poseAt(seconds);
     if (!history || history.stats().steps === 0) {
       bundle.wakeOrigin.value.set(Math.round(pose.x / 48) * 48, Math.round(pose.z / 48) * 48);
     }
     bundle.shipPose.value.set(pose.x, pose.z, pose.headingRad);
+    bundle.shipDynamics.value.set(
+      pose.speedMps,
+      config.lengthMeters ?? 180,
+      config.beamMeters ?? 20,
+      history?.stats().vesselSource === false ? 0 : 1,
+    );
+    const plume = config.sedimentPlumeSampler?.() ?? config.sedimentPlume;
+    if (plume) {
+      bundle.plumeParams.value.set(plume.x, plume.z, plume.radiusMeters, plume.opacity);
+    } else {
+      bundle.plumeParams.value.set(0, 0, 0, 0);
+    }
+    const cutaway = config.waterCutawaySampler?.();
+    const targetStrength = cutaway?.enabled ? 1 : 0;
+    const blendAlpha = Math.min(1, Math.max(0.02, deltaSec * 3.5));
+    bundle.cutawayStrength.value += (targetStrength - bundle.cutawayStrength.value) * blendAlpha;
+    bundle.cutawayCenter.value.set(cutaway?.centerX ?? pose.x, cutaway?.centerZ ?? pose.z);
+    bundle.cutawayRadius.value = cutaway?.radiusM ?? 120;
+    bundle.cutawayMinAlpha.value = cutaway?.minAlpha ?? 0.2;
+    const seeThrough = sceneId !== 'wave-only' && (bundle.cutawayStrength.value > 0.005 || camera.position.y < 0.15);
+    if (lastSeeThroughRef.current !== seeThrough) {
+      lastSeeThroughRef.current = seeThrough;
+      bundle.material.transparent = seeThrough;
+      bundle.material.depthWrite = !seeThrough;
+      bundle.material.side = seeThrough ? DoubleSide : FrontSide;
+      bundle.material.needsUpdate = true;
+    }
     history?.advance(seconds);
     // 整个局部波域必须落在细网格内；网格与波域同原点，背景相位仍锚定世界。
     bundle.origin.value.copy(bundle.wakeOrigin.value);
     meshRef.current?.position.set(bundle.origin.value.x, -1, bundle.origin.value.y);
     farRef.current?.position.set(bundle.origin.value.x, -1, bundle.origin.value.y);
     const renderedTime = history?.stats().time ?? seconds;
-    if (backend === 'fft') pipeline?.run(renderedTime);
+    if (backend === 'fft' && pipeline) {
+      const throttleBg = Boolean(config.production && tier !== 'high');
+      if (!throttleBg || renderedTime - lastBgFftTimeRef.current >= 1 / 30 || renderedTime < lastBgFftTimeRef.current) {
+        pipeline.run(renderedTime);
+        lastBgFftTimeRef.current = renderedTime;
+      }
+    }
     bundle.time.value = renderedTime;
     bundle.shallowEnabled.value = shallowEnabled ? 1 : 0;
     const backdrop = scene.userData.marineShallowBackdrop;
@@ -243,7 +329,7 @@ export function SharedOceanSurface({ config, backend, scene: sceneId, tier, reso
   advanceRef.current = advance;
   useFrame((state, delta) => {
     const seconds = visualTime(state, delta);
-    advanceRef.current(config.timeSampler?.(seconds) ?? seconds);
+    advanceRef.current(config.timeSampler?.(seconds) ?? seconds, Math.min(0.05, Math.max(0, delta)));
   });
   useEffect(() => {
     const metricsState = metrics.current;

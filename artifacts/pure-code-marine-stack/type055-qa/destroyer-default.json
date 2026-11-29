@@ -1,0 +1,22 @@
+{
+  "url": "pure-code://type055@v2.0.0",
+  "boxInView": true,
+  "skinnedIntact": true,
+  "advancing": false,
+  "propPortQuat": [
+    0,
+    0,
+    0,
+    1
+  ],
+  "propStarboardQuat": [
+    0,
+    0,
+    0,
+    1
+  ],
+  "ledger": {
+    "glbUrls": [],
+    "sceneWebpUrls": []
+  }
+}

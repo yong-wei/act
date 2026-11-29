@@ -10,6 +10,7 @@ import { useMarineVisualTime } from '../frame/marine-frame-provider';
 import { ANNOTATION_STYLE } from './annotation-logic';
 
 const RIG_SAMPLE_INTERVAL_SECONDS = 1 / 15;
+const NORTH_SCENE_RAD = Math.PI / 2;
 
 export interface TeachingAnnotationsProps {
   /** 逐帧采样船舶世界位置与航向（弧度，forward = (sin h, 0, cos h)）。 */
@@ -33,10 +34,15 @@ interface AnnotationSnapshot {
 function HeadingArc({ snapshot, shipLength }: { readonly snapshot: AnnotationSnapshot; readonly shipLength: number }) {
   const radius = shipLength * ANNOTATION_STYLE.headingArc.radiusFactor;
   const currentPoints = useMemo(() => {
+    const delta = Math.atan2(
+      Math.sin(snapshot.headingRad - NORTH_SCENE_RAD),
+      Math.cos(snapshot.headingRad - NORTH_SCENE_RAD),
+    );
+    if (Math.abs(delta) < 1e-3) return null;
     const points: THREE.Vector3[] = [];
     const segments = 24;
     for (let index = 0; index <= segments; index += 1) {
-      const angle = (index / segments) * snapshot.headingRad;
+      const angle = NORTH_SCENE_RAD + (index / segments) * delta;
       points.push(new THREE.Vector3(Math.sin(angle) * radius, 1.2, Math.cos(angle) * radius));
     }
     return points;
@@ -44,10 +50,15 @@ function HeadingArc({ snapshot, shipLength }: { readonly snapshot: AnnotationSna
 
   const targetPoints = useMemo(() => {
     if (snapshot.targetHeadingRad === undefined) return null;
+    const delta = Math.atan2(
+      Math.sin(snapshot.targetHeadingRad - NORTH_SCENE_RAD),
+      Math.cos(snapshot.targetHeadingRad - NORTH_SCENE_RAD),
+    );
+    if (Math.abs(delta) < 1e-3) return null;
     const points: THREE.Vector3[] = [];
     const segments = 24;
     for (let index = 0; index <= segments; index += 1) {
-      const angle = (index / segments) * snapshot.targetHeadingRad;
+      const angle = NORTH_SCENE_RAD + (index / segments) * delta;
       points.push(new THREE.Vector3(Math.sin(angle) * radius * 1.15, 1.2, Math.cos(angle) * radius * 1.15));
     }
     return points;
@@ -55,13 +66,15 @@ function HeadingArc({ snapshot, shipLength }: { readonly snapshot: AnnotationSna
 
   return (
     <>
-      <Line name="marine-annotations"
-        points={currentPoints}
-        color={ANNOTATION_STYLE.headingArc.color}
-        lineWidth={ANNOTATION_STYLE.headingArc.lineWidth}
-        transparent
-        opacity={ANNOTATION_STYLE.headingArc.opacity}
-      />
+      {currentPoints ? (
+        <Line name="marine-annotations"
+          points={currentPoints}
+          color={ANNOTATION_STYLE.headingArc.color}
+          lineWidth={ANNOTATION_STYLE.headingArc.lineWidth}
+          transparent
+          opacity={ANNOTATION_STYLE.headingArc.opacity}
+        />
+      ) : null}
       {targetPoints ? (
         <Line name="marine-annotations"
           points={targetPoints}
@@ -156,7 +169,7 @@ function WorldLabel({ label, shipLength }: { readonly label?: string; readonly s
   );
 }
 
-/** 教学标注组合件：内部按 15Hz 采样驱动子件，仅在开关打开时由父组件挂载。 */
+/** 教学标注组合件：根组每帧 60Hz 直接跟随船位；航向角度变更按 15Hz 节拍更新。 */
 export function TeachingAnnotations({
   positionSampler,
   headingSampler,
@@ -165,24 +178,43 @@ export function TeachingAnnotations({
   label,
 }: TeachingAnnotationsProps) {
   const [snapshot, setSnapshot] = useState<AnnotationSnapshot | null>(null);
+  const rootGroupRef = useRef<THREE.Group>(null);
   const lastSampleRef = useRef(0);
+  const lastAnglesRef = useRef<{ headingRad: number; targetHeadingRad?: number }>({
+    headingRad: NaN,
+    targetHeadingRad: undefined,
+  });
 
   const marineVisualTime = useMarineVisualTime();
 
   useFrame((state, delta) => {
+    const position = positionSampler();
+    if (rootGroupRef.current) {
+      rootGroupRef.current.position.set(position.x, position.y ?? 0, position.z);
+    }
     const now = marineVisualTime(state, delta);
     // 共享视觉时钟回退（epoch 重置/QA seek）时同步归零采样节拍。
     if (now < lastSampleRef.current) lastSampleRef.current = 0;
-    if (now - lastSampleRef.current < RIG_SAMPLE_INTERVAL_SECONDS) return;
+    const shouldSampleAngles = lastAnglesRef.current.headingRad !== lastAnglesRef.current.headingRad
+      || now - lastSampleRef.current >= RIG_SAMPLE_INTERVAL_SECONDS;
+    if (!shouldSampleAngles) return;
     lastSampleRef.current = now;
-    const position = positionSampler();
-    setSnapshot({
-      x: position.x,
-      y: position.y ?? 0,
-      z: position.z,
-      headingRad: headingSampler(),
-      targetHeadingRad: targetHeadingSampler?.(),
-    });
+    const nextHeadingRad = headingSampler();
+    const nextTargetRad = targetHeadingSampler?.();
+    if (
+      Number.isNaN(lastAnglesRef.current.headingRad) ||
+      Math.abs(nextHeadingRad - lastAnglesRef.current.headingRad) > 1e-4 ||
+      nextTargetRad !== lastAnglesRef.current.targetHeadingRad
+    ) {
+      lastAnglesRef.current = { headingRad: nextHeadingRad, targetHeadingRad: nextTargetRad };
+      setSnapshot({
+        x: position.x,
+        y: position.y ?? 0,
+        z: position.z,
+        headingRad: nextHeadingRad,
+        targetHeadingRad: nextTargetRad,
+      });
+    }
   });
 
   if (!snapshot) return null;
@@ -190,7 +222,7 @@ export function TeachingAnnotations({
   return (
     // marine- 前缀命名（#2118 复审）：整个教学标注组（含 WorldLabel sprite）
     // 一起从平面反射 pass 隐藏——逐子件命名会漏掉新增子件。
-    <group name="marine-annotations" position={[snapshot.x, snapshot.y, snapshot.z]}>
+    <group ref={rootGroupRef} name="marine-annotations" position={[snapshot.x, snapshot.y, snapshot.z]}>
       <HeadingArc snapshot={snapshot} shipLength={shipLength} />
       <TargetCourseLine snapshot={snapshot} shipLength={shipLength} />
       <DirectionArrow snapshot={snapshot} shipLength={shipLength} />

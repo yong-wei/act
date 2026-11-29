@@ -1,0 +1,26 @@
+{
+  "boxInView": true,
+  "skinnedIntact": true,
+  "decals": [
+    {
+      "name": "MAT_HULL_GRAY",
+      "transparent": false,
+      "alphaTest": 0
+    },
+    {
+      "name": "NATIONAL_FLAG",
+      "transparent": false,
+      "alphaTest": 0
+    },
+    {
+      "name": "MAT_HULL_NUMBER_WHITE",
+      "transparent": false,
+      "alphaTest": 0
+    },
+    {
+      "name": "DECAL_MARKINGS",
+      "transparent": true,
+      "alphaTest": 0.15
+    }
+  ]
+}

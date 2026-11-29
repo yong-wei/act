@@ -1,5 +1,6 @@
 import type { VesselSessionConfiguration, VesselSessionFrame, VesselSessionInput } from '@/lib/control-engine/vessel-session';
 import { STEP_SCORE_DISTRIBUTION, validateExperiment, type ExperimentStep } from '../contracts/experiment-step';
+import type { SimulationInputSchedule } from '../lib/simulation-timing';
 import { VESSEL_COURSES } from './course-catalog';
 import { VESSEL_COURSE_VERSION } from './destroyer-course';
 import { designStudentHeadingController, type FrozenVesselStudentModel } from './student-analysis';
@@ -218,4 +219,25 @@ export function icebreakerCourseInput(sequence: number, settings: IcebreakerCour
     for (const shaft of input.actuators.shafts) shaft.speed_reference_rad_s = 0;
   }
   return input;
+}
+
+export function icebreakerCourseInputSchedule(
+  sequence: number,
+  settings: IcebreakerCourseSettings,
+): SimulationInputSchedule {
+  const eventTimesS: number[] = [];
+  if (sequence === 2) eventTimesS.push(20, 80, 140);
+  if (sequence === 3 || sequence === 4) eventTimesS.push(20);
+  if (sequence === 11) eventTimesS.push(20, 300);
+  if (sequence === 19 && settings.jamFault && settings.stopOnJam) eventTimesS.push(180);
+
+  const ramps: Array<{ startS: number; endS: number }> = [];
+  const step = ICEBREAKER_COURSE_STEPS[sequence - 1];
+  if (step.closedLoop && sequence !== 11) {
+    const target = sequence <= 7 ? 10 : sequence === 15 ? 15 : sequence === 14 ? 5 : sequence >= 17 ? settings.headingBiasDeg ?? 0 : 0;
+    if (target !== 0) {
+      ramps.push({ startS: 20, endS: 20 + (sequence === 15 ? settings.rampS : 10) });
+    }
+  }
+  return { eventTimesS, ramps };
 }

@@ -2,7 +2,7 @@ import type { ComparisonModeValue } from '@/lib/student-model-artifact-contract'
 import type { VesselSessionFrame } from '@/lib/control-engine/vessel-session';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
-import type { IdentificationChannel } from './student-analysis';
+import type { IdentificationChannel, FrozenVesselStudentModel } from './student-analysis';
 
 export type VesselCourseKey = 'destroyer' | 'container' | 'cruise' | 'drilling' | 'lng' | 'icebreaker' | 'dredger';
 export type ModelKindValue = 'nomoto1' | 'nomoto2' | 'fopdt' | 'roll_oscillator' | 'dredge';
@@ -78,7 +78,56 @@ export function defaultWindowForRun(run: VesselRunSummary): { startS: number; en
   if (run.configuration.vessel === 'icebreaker-xuelong2' && run.stepSequence === 3) {
     return { startS: 0, endS: Math.min(120, run.lastTimeS) };
   }
+  if (run.configuration.vessel === 'cruise-adora' && run.stepSequence === 2) {
+    return { startS: 0, endS: Math.min(150, run.lastTimeS) };
+  }
   return { startS: Math.min(10, run.lastTimeS / 4), endS: run.lastTimeS };
+}
+
+export function validateIdentifiedModelForCourse(
+  courseKey: VesselCourseKey,
+  stepSequence: number,
+  model: FrozenVesselStudentModel,
+): { tone: 'warning' | 'danger'; message: string } | null {
+  const structure = model.payload.structure;
+  if (courseKey === 'cruise' && structure.kind === 'roll_oscillator') {
+    const periodS = structure.natural_freq_rad_s > 0 ? (2 * Math.PI) / structure.natural_freq_rad_s : Number.NaN;
+    if (!Number.isFinite(periodS) || periodS < 3.72 || periodS > 23) {
+      return {
+        tone: 'danger',
+        message: `当前辨识得到的横摇固有周期 T = ${Number.isFinite(periodS) ? periodS.toFixed(2) : '无效'} s 超出邮轮允许范围（3.72–23.0 s），后续第 6 步规则波共振与减摇控制将无法采用该模型！请调整分析窗口至主自由衰减振荡段（建议 0–150 s）后重新辨识并冻结。`,
+      };
+    }
+    if (stepSequence === 3 && structure.control_gain <= 0) {
+      return {
+        tone: 'danger',
+        message: '辨识得到的减摇鳍控制效能 G ≤ 0，请核对第 3 步差动鳍脉冲窗口与第 2 步自由衰减记录，重新辨识并冻结完整横摇模型。',
+      };
+    }
+  }
+  if (structure.kind === 'nomoto1') {
+    if (!Number.isFinite(structure.k) || !Number.isFinite(structure.t_s) || structure.k === 0) {
+      return {
+        tone: 'danger',
+        message: '辨识得到的一阶船体模型参数无效（K 为零或非有限值），请重新选择含有效舵角阶跃响应的分析窗口。',
+      };
+    }
+  }
+  if (structure.kind === 'fopdt') {
+    if (
+      !Number.isFinite(structure.k) ||
+      !Number.isFinite(structure.t_s) ||
+      structure.t_s <= 0 ||
+      !Number.isFinite(structure.delay_s) ||
+      structure.delay_s < 0
+    ) {
+      return {
+        tone: 'danger',
+        message: '辨识得到的一阶惯性与纯时延模型参数无效（需满足 T > 0 且 L ≥ 0），请重新选择覆盖阶跃前后稳态的分析窗口。',
+      };
+    }
+  }
+  return null;
 }
 
 export function extractContainerVoyageProps(run: VesselRunEvidence) {

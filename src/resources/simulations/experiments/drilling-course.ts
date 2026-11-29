@@ -3,6 +3,7 @@ import type { VesselActuatorCommands, VesselSemisubDpInput, VesselSessionConfigu
 import type { VesselTracePoint } from '@/features/simulations/run-evidence';
 import type { FrozenVesselStudentModel } from './student-analysis';
 import type { VesselCourseAdapter, VesselCourseStep } from './course-adapter';
+import type { SimulationInputSchedule } from '../lib/simulation-timing';
 import { STEP_SCORE_DISTRIBUTION, validateExperiment } from '../contracts/experiment-step';
 import { VESSEL_COURSES } from './course-catalog';
 import { VESSEL_COURSE_VERSION } from './destroyer-course';
@@ -177,6 +178,21 @@ export function drillingCourseTraceSamples(trace: VesselTracePoint[]) {
   });
 }
 
+export function drillingCourseInputSchedule(
+  sequence: number,
+  settings: DrillingCourseSettings,
+): SimulationInputSchedule {
+  if (sequence === 2) return { eventTimesS: [30, 60] };
+  if (sequence === 3) return { eventTimesS: [30, 60, 90, 120, 150, 180, 210, 240] };
+  if (sequence >= 5 && sequence <= 7) {
+    return { ramps: [{ startS: 30, endS: 31, maxStepS: 0.05 }] };
+  }
+  if (sequence === 14) {
+    return { ramps: [{ startS: 30, endS: 30 + settings.referenceRampS }] };
+  }
+  return {};
+}
+
 export const drillingCourseAdapter: VesselCourseAdapter<DrillingCourseSettings> = {
   courseKey: 'drilling', experimentKey: 'drilling-dp', steps: DRILLING_COURSE_STEPS,
   defaultSettings: drillingCourseDefaultSettings,
@@ -187,6 +203,7 @@ export const drillingCourseAdapter: VesselCourseAdapter<DrillingCourseSettings> 
     return settings;
   },
   configuration: drillingCourseConfiguration,
+  inputSchedule: drillingCourseInputSchedule,
   input: (sequence, settings, initial, frame, models, id) => drillingCourseInput(sequence, settings, initial, frame, models.find((model) => model.id === id)),
   traceSamples: drillingCourseTraceSamples,
   validateEvidence: (step, evidence) => validateDrillingCourseEvidence(DRILLING_COURSE_STEPS[step.sequence - 1], evidence),

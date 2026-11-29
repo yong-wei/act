@@ -1,5 +1,5 @@
 import type {VesselCourseAdapter} from './course-adapter';
-import {DREDGER_COURSE_STEPS, dredgerConfiguration, dredgerCourseInput, dredgerDefaultSettings,
+import {DREDGER_COURSE_STEPS, dredgerConfiguration, dredgerCourseInput, dredgerCourseInputSchedule, dredgerDefaultSettings,
   validateDredgerSettings, type DredgerCourseSettings} from './dredger-course';
 import {dredgerTraceSamples} from './dredger-experiment';
 import {validateDredgerEvidence} from './dredger-evidence';
@@ -15,7 +15,7 @@ export const dredgerCourseAdapter: VesselCourseAdapter<DredgerCourseSettings> = 
     if (error) throw new Error(error);
     return settings;
   },
-  configuration: dredgerConfiguration, input: dredgerCourseInput, traceSamples: dredgerTraceSamples,
+  configuration: dredgerConfiguration, inputSchedule: (sequence) => dredgerCourseInputSchedule(sequence), input: dredgerCourseInput, traceSamples: dredgerTraceSamples,
   validateEvidence: (step, evidence) => validateDredgerEvidence(DREDGER_COURSE_STEPS[step.sequence - 1], evidence),
   requiresForecast: (sequence) => DREDGER_COURSE_STEPS[sequence - 1].closedLoop,
   forecast(scopeKey, runId, _sequence, configuration, durationS, input, frame, model) {

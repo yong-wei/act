@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Chart, registerables } from 'chart.js';
 import { Compass, FileText, Radio, Target } from 'lucide-react';
 
@@ -34,6 +34,14 @@ import { SketchPad } from './sketch-pad';
 import type { VesselSample } from './vessel-experiment';
 import { StepNode } from './vessel-experiment-panels';
 import { StepInterpretationStage, StepObservationStage } from './vessel-step-structured-fields';
+import {
+  ACTUAL_DATASET_DRAW_ORDER,
+  PREDICTION_TARGET_DRAW_ORDER,
+  groupSeriesByUnit,
+  isVerticalCurveUnit,
+  normalizeUnitKey,
+  type GroupedSeriesBucket,
+} from './curve-series-grouping';
 
 Chart.register(...registerables);
 
@@ -47,20 +55,25 @@ const SERIES_COLOR: Record<DestroyerSeriesId, string> = {
   crossTrackError: simulationScenePalette.warning,
 };
 
-export function DestroyerStepList({
+export const DestroyerStepList = memo(function DestroyerStepList({
   activeSeq,
   viewSeq,
   doneSeqs,
   onOpen,
+  onLockedOpen,
   steps = DESTROYER_EXPERIMENT_STEPS,
+  adminStepBypass = false,
 }: {
   activeSeq: number;
   viewSeq: number;
   doneSeqs: number[];
   onOpen: (seq: number) => void;
+  onLockedOpen?: (step: DestroyerExperimentStep, frontierStep: DestroyerExperimentStep | undefined) => void;
   steps?: readonly DestroyerExperimentStep[];
+  adminStepBypass?: boolean;
 }) {
   const frontier = destroyerFrontierSeq(doneSeqs);
+  const frontierStep = steps.find((item) => item.seq === frontier);
   const progress = Math.round((doneSeqs.length / steps.length) * 100);
   return (
     <div className="w-full space-y-3" data-destroyer-step-nav>
@@ -72,49 +85,68 @@ export function DestroyerStepList({
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-platform-fg-primary/10">
           <div className="h-full rounded-full bg-platform-action-primary shadow-[0_0_10px_hsl(var(--platform-action-primary))] transition-[width] duration-500" style={{ width: `${progress}%` }} />
         </div>
-        <p className="mt-2 text-[11px] leading-4 text-platform-fg-muted">当前进行第 {activeSeq} 步。{steps[0]?.courseDefinition
-          ? '已记录的步骤可以重做，各次运行和提交均会保留，成绩等待教师复核。'
-          : '已完成的步骤可以回去重做，只保留更好的成绩。'}还没完成的后续步骤不能打开。</p>
+        <p className="mt-2 text-[11px] leading-4 text-platform-fg-muted">
+          当前进行第 {activeSeq} 步。
+          {adminStepBypass
+            ? '本地管理员审核模式：可直接点击任意步骤或免填跳下一步。'
+            : `${steps[0]?.courseDefinition
+              ? '已记录的步骤可以重做，各次运行和提交均会保留，成绩等待教师复核。'
+              : '已完成的步骤可以回去重做，只保留更好的成绩。'}还没完成的后续步骤不能打开。`}
+        </p>
       </div>
       <ol className="relative space-y-1.5 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-px before:bg-platform-fg-primary/10">
         {steps.map((step) => {
           const done = doneSeqs.includes(step.seq);
-          const locked = step.seq > frontier;
+          const locked = !adminStepBypass && step.seq > frontier;
           const viewing = step.seq === viewSeq;
+          const buttonEl = (
+            <button
+              type="button"
+              disabled={locked}
+              onClick={() => onOpen(step.seq)}
+              data-destroyer-step={step.seq}
+              data-destroyer-step-state={done ? 'done' : locked ? 'locked' : 'current'}
+              className={cn(
+                'flex w-full items-start gap-2.5 rounded-lg border px-2 py-2 text-left text-xs transition',
+                viewing
+                  ? 'border-platform-action-primary/60 bg-platform-action-primary/12 shadow-[0_0_18px_-8px_hsl(var(--platform-action-primary))]'
+                  : 'border-transparent hover:border-platform-fg-primary/15 hover:bg-platform-fg-primary/5',
+                'disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-transparent disabled:hover:bg-transparent',
+                locked && onLockedOpen && 'disabled:pointer-events-none',
+              )}
+            >
+              <StepNode done={done} locked={locked} viewing={viewing} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-platform-fg-primary">{step.seq}. {step.title}</span>
+                <span className="mt-0.5 block leading-4 text-platform-fg-secondary">
+                  <span className={done ? 'text-[hsl(var(--platform-brand-success))]' : locked ? '' : 'text-platform-action-primary'}>
+                    {done ? '已完成，可重做' : locked ? '未解锁' : '进行中'}
+                  </span>
+                  {' · '}{step.goal}
+                </span>
+              </span>
+            </button>
+          );
           return (
             <li key={step.seq} className="relative">
-              <button
-                type="button"
-                disabled={locked}
-                onClick={() => onOpen(step.seq)}
-                data-destroyer-step={step.seq}
-                data-destroyer-step-state={done ? 'done' : locked ? 'locked' : 'current'}
-                className={cn(
-                  'flex w-full items-start gap-2.5 rounded-lg border px-2 py-2 text-left text-xs transition',
-                  viewing
-                    ? 'border-platform-action-primary/60 bg-platform-action-primary/12 shadow-[0_0_18px_-8px_hsl(var(--platform-action-primary))]'
-                    : 'border-transparent hover:border-platform-fg-primary/15 hover:bg-platform-fg-primary/5',
-                  'disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-transparent disabled:hover:bg-transparent',
-                )}
-              >
-                <StepNode done={done} locked={locked} viewing={viewing} />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold text-platform-fg-primary">{step.seq}. {step.title}</span>
-                  <span className="mt-0.5 block leading-4 text-platform-fg-secondary">
-                    <span className={done ? 'text-[hsl(var(--platform-brand-success))]' : locked ? '' : 'text-platform-action-primary'}>
-                      {done ? '已完成，可重做' : locked ? '未解锁' : '进行中'}
-                    </span>
-                    {' · '}{step.goal}
-                  </span>
-                </span>
-              </button>
+              {locked && onLockedOpen ? (
+                <div
+                  className="cursor-not-allowed"
+                  data-locked-step-wrapper={step.seq}
+                  onClick={() => onLockedOpen(step, frontierStep)}
+                >
+                  {buttonEl}
+                </div>
+              ) : (
+                buttonEl
+              )}
             </li>
           );
         })}
       </ol>
     </div>
   );
-}
+});
 
 export function DestroyerStatusPanel({
   heading,
@@ -131,6 +163,10 @@ export function DestroyerStatusPanel({
   visible,
   onToggle,
   courseMeasurements,
+  predictionTarget = null,
+  predictionTargetUnit,
+  predictionTargetChartable = true,
+  onResetVisible,
 }: {
   heading: number;
   yawRate: number;
@@ -146,6 +182,10 @@ export function DestroyerStatusPanel({
   visible: Record<DestroyerSeriesId, boolean>;
   onToggle: (id: DestroyerSeriesId) => void;
   courseMeasurements?: VesselTracePoint['measurements'];
+  predictionTarget?: number | null;
+  predictionTargetUnit?: string | null;
+  predictionTargetChartable?: boolean;
+  onResetVisible?: () => void;
 }) {
   const readout = (name: string) => ({ 'data-destroyer-readout': name });
   const value = (signal: string, fallback: number, digits: number) => {
@@ -176,28 +216,63 @@ export function DestroyerStatusPanel({
           <SimReadout label="平均误差" value={avgError.toFixed(1)} unit="m" />
         </SimReadoutGrid>
       </SimPanelSection>
-      <DestroyerCurve samples={samples} visible={visible} onToggle={onToggle} />
+      <DestroyerCurve
+        samples={samples}
+        visible={visible}
+        onToggle={onToggle}
+        predictionTarget={predictionTarget}
+        predictionTargetUnit={predictionTargetUnit}
+        predictionTargetChartable={predictionTargetChartable}
+        onResetVisible={onResetVisible}
+      />
     </SimPanelStack>
   );
 }
 
-export function DestroyerCurve({
+type DestroyerSeriesItem = (typeof DESTROYER_CURVE_SERIES)[number];
+
+type DestroyerChartDataset = {
+  label: string;
+  data: number[];
+  borderColor: string;
+  borderDash?: number[];
+  pointRadius: number;
+  borderWidth: number;
+  tension: number;
+  fill: boolean;
+  order: number;
+};
+
+const DestroyerUnitGroupChart = memo(function DestroyerUnitGroupChart({
+  group,
   samples,
-  visible,
-  onToggle,
+  chartTheme,
+  predictionTarget,
 }: {
+  group: GroupedSeriesBucket<DestroyerSeriesItem>;
   samples: DestroyerSample[];
-  visible: Record<DestroyerSeriesId, boolean>;
-  onToggle: (id: DestroyerSeriesId) => void;
+  chartTheme: ReturnType<typeof useSimulationChartTheme>;
+  predictionTarget: number | null;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartRef = useRef<Chart | null>(null);
-  const chartTheme = useSimulationChartTheme();
-
-  const last = samples[samples.length - 1];
-  const headings = samples.map((sample) => sample.actualHeading).filter(Number.isFinite);
-  const headingMin = headings.length ? Math.min(...headings) : null;
-  const headingMax = headings.length ? Math.max(...headings) : null;
+  const chartStateRef = useRef<{
+    seriesKey: string;
+    targetValue: number | null;
+    count: number;
+    firstSample: DestroyerSample | null;
+    lastAppendedSample: DestroyerSample | null;
+    minRaw: number;
+    maxRaw: number;
+  }>({
+    seriesKey: '',
+    targetValue: null,
+    count: -1,
+    firstSample: null,
+    lastAppendedSample: null,
+    minRaw: Infinity,
+    maxRaw: -Infinity,
+  });
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -216,6 +291,15 @@ export function DestroyerCurve({
         },
       },
     });
+    chartStateRef.current = {
+      seriesKey: '',
+      targetValue: null,
+      count: -1,
+      firstSample: null,
+      lastAppendedSample: null,
+      minRaw: Infinity,
+      maxRaw: -Infinity,
+    };
     return () => {
       chartRef.current?.destroy();
       chartRef.current = null;
@@ -225,32 +309,137 @@ export function DestroyerCurve({
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
-    const datasets = DESTROYER_CURVE_SERIES.filter((series) => visible[series.id]).map((series) => ({
-      label: series.label,
-      data: samples.map((sample) => sample[series.id]),
-      borderColor: SERIES_COLOR[series.id],
-      pointRadius: 0,
-      borderWidth: 1.75,
-      tension: 0.25,
-      fill: false,
-    }));
-    const values = datasets.flatMap((dataset) => dataset.data);
+    const hasSamples = samples.length > 0;
+    const hasTarget = typeof predictionTarget === 'number' && Number.isFinite(predictionTarget);
+    const targetValue = hasTarget ? predictionTarget : null;
+    const seriesKey = group.series.map((item) => item.id).join(',');
+    const expectedDatasetCount = group.series.length + (hasTarget ? 1 : 0);
+    const prev = chartStateRef.current;
+
+    const canAppendIncrementally =
+      hasSamples &&
+      prev.count > 0 &&
+      samples.length > prev.count &&
+      samples[0] === prev.firstSample &&
+      samples[prev.count - 1] === prev.lastAppendedSample &&
+      prev.seriesKey === seriesKey &&
+      prev.targetValue === targetValue &&
+      chart.data.datasets.length === expectedDatasetCount &&
+      Array.isArray(chart.data.labels);
+
+    let minRaw = Infinity;
+    let maxRaw = -Infinity;
+
+    if (canAppendIncrementally) {
+      const labels = chart.data.labels as string[];
+      minRaw = prev.minRaw;
+      maxRaw = prev.maxRaw;
+      for (let i = prev.count; i < samples.length; i += 1) {
+        const sample = samples[i]!;
+        labels.push(sample.time.toFixed(0));
+        for (let s = 0; s < group.series.length; s += 1) {
+          const val = sample[group.series[s]!.id];
+          (chart.data.datasets[s]!.data as number[]).push(val);
+          if (Number.isFinite(val)) {
+            if (val < minRaw) minRaw = val;
+            if (val > maxRaw) maxRaw = val;
+          }
+        }
+        if (targetValue !== null) {
+          (chart.data.datasets[group.series.length]!.data as number[]).push(targetValue);
+        }
+      }
+      chartStateRef.current = {
+        seriesKey,
+        targetValue,
+        count: samples.length,
+        firstSample: samples[0]!,
+        lastAppendedSample: samples[samples.length - 1]!,
+        minRaw,
+        maxRaw,
+      };
+    } else {
+      const labels: string[] = hasSamples
+        ? new Array<string>(samples.length)
+        : targetValue !== null
+          ? ['0', '运行前预览']
+          : [];
+      const datasets: DestroyerChartDataset[] = group.series.map((series) => ({
+        label: series.label,
+        data: hasSamples ? new Array<number>(samples.length) : [],
+        borderColor: SERIES_COLOR[series.id],
+        pointRadius: 0,
+        borderWidth: 1.75,
+        tension: 0.25,
+        fill: false,
+        order: ACTUAL_DATASET_DRAW_ORDER,
+      }));
+      const targetData: number[] | null = targetValue !== null
+        ? hasSamples
+          ? new Array<number>(samples.length)
+          : [targetValue, targetValue]
+        : null;
+
+      if (hasSamples) {
+        for (let i = 0; i < samples.length; i += 1) {
+          const sample = samples[i]!;
+          labels[i] = sample.time.toFixed(0);
+          for (let s = 0; s < group.series.length; s += 1) {
+            const val = sample[group.series[s]!.id];
+            datasets[s]!.data[i] = val;
+            if (Number.isFinite(val)) {
+              if (val < minRaw) minRaw = val;
+              if (val > maxRaw) maxRaw = val;
+            }
+          }
+          if (targetData) targetData[i] = targetValue!;
+        }
+      }
+      if (targetValue !== null && targetData) {
+        if (targetValue < minRaw) minRaw = targetValue;
+        if (targetValue > maxRaw) maxRaw = targetValue;
+        datasets.push({
+          label: `预估靶标 (${targetValue.toFixed(2)} ${group.unitLabel})`,
+          data: targetData,
+          borderColor: '#f59e0b',
+          borderDash: [6, 4],
+          pointRadius: 0,
+          borderWidth: 2,
+          tension: 0,
+          fill: false,
+          order: PREDICTION_TARGET_DRAW_ORDER,
+        });
+      }
+
+      chart.data.labels = labels;
+      chart.data.datasets = datasets;
+      chartStateRef.current = {
+        seriesKey,
+        targetValue,
+        count: samples.length,
+        firstSample: samples[0] ?? null,
+        lastAppendedSample: samples[samples.length - 1] ?? null,
+        minRaw,
+        maxRaw,
+      };
+    }
+
     let min = 0;
     let max = 1;
-    if (values.length > 0) {
-      min = Math.min(...values);
-      max = Math.max(...values);
+    if (Number.isFinite(minRaw) && Number.isFinite(maxRaw) && minRaw <= maxRaw) {
+      min = minRaw;
+      max = maxRaw;
       if (min === max) {
-        min -= 1;
-        max += 1;
+        const pad = Math.max(1, Math.abs(min) * 0.15);
+        min -= pad;
+        max += pad;
       } else {
         const pad = (max - min) * 0.08;
         min -= pad;
         max += pad;
       }
     }
-    chart.data.labels = samples.map((sample) => sample.time.toFixed(0));
-    chart.data.datasets = datasets;
+
     const { x, y } = chart.options.scales ?? {};
     if (x) {
       if (x.ticks) x.ticks.color = chartTheme.tick;
@@ -263,13 +452,128 @@ export function DestroyerCurve({
       if (y.grid) y.grid.color = chartTheme.grid;
     }
     chart.update('none');
-  }, [samples, visible, chartTheme]);
+  }, [chartTheme, group.series, group.unitLabel, predictionTarget, samples]);
+
+  const hasTarget = typeof predictionTarget === 'number' && Number.isFinite(predictionTarget);
+  return (
+    <div className="space-y-1" data-curve-unit-group={group.unitKey}>
+      <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-platform-fg-secondary">
+        <span className="font-medium text-platform-fg-primary">
+          {group.groupTitle} · {group.series.map((item) => item.label).join(' + ')}
+        </span>
+        {hasTarget ? (
+          <span className="rounded bg-amber-500/12 px-1 py-0.5 font-mono text-amber-800 dark:text-amber-200">
+            靶标 {predictionTarget.toFixed(2)} {group.unitLabel}
+          </span>
+        ) : null}
+      </div>
+      <div className="sim-hud-tile h-40 w-full p-1.5">
+        <canvas ref={canvasRef} />
+      </div>
+    </div>
+  );
+});
+
+export const DestroyerCurve = memo(function DestroyerCurve({
+  samples,
+  visible,
+  onToggle,
+  predictionTarget = null,
+  predictionTargetUnit,
+  predictionTargetChartable = true,
+  onResetVisible,
+}: {
+  samples: DestroyerSample[];
+  visible: Record<DestroyerSeriesId, boolean>;
+  onToggle: (id: DestroyerSeriesId) => void;
+  predictionTarget?: number | null;
+  predictionTargetUnit?: string | null;
+  predictionTargetChartable?: boolean;
+  onResetVisible?: () => void;
+}) {
+  const chartTheme = useSimulationChartTheme();
+
+  const last = samples[samples.length - 1];
+  const { headingMin, headingMax } = useMemo(() => {
+    let min = Infinity;
+    let max = -Infinity;
+    for (let i = 0; i < samples.length; i += 1) {
+      const h = samples[i]!.actualHeading;
+      if (Number.isFinite(h)) {
+        if (h < min) min = h;
+        if (h > max) max = h;
+      }
+    }
+    return Number.isFinite(min) && Number.isFinite(max)
+      ? { headingMin: min, headingMax: max }
+      : { headingMin: null as number | null, headingMax: null as number | null };
+  }, [samples]);
+
+  const unitGroups = useMemo(() => groupSeriesByUnit(DESTROYER_CURVE_SERIES), []);
+  const activeUnitGroups = useMemo(
+    () =>
+      unitGroups
+        .map((group) => ({
+          ...group,
+          series: group.series.filter((item) => Boolean(visible[item.id])),
+        }))
+        .filter((group) => group.series.length > 0),
+    [unitGroups, visible],
+  );
+
+  const hasNumericTarget = typeof predictionTarget === 'number' && Number.isFinite(predictionTarget);
+  const explicitTargetUnit =
+    typeof predictionTargetUnit === 'string' && predictionTargetUnit.trim() !== ''
+      ? normalizeUnitKey(predictionTargetUnit)
+      : null;
+  const targetIsVertical = explicitTargetUnit ? isVerticalCurveUnit(explicitTargetUnit) : true;
+  const targetCanPlot = hasNumericTarget && predictionTargetChartable !== false && targetIsVertical;
+  const targetGroupKey = targetCanPlot
+    ? explicitTargetUnit ?? activeUnitGroups[0]?.unitKey ?? unitGroups[0]?.unitKey ?? null
+    : null;
+  const targetMatchedActive = Boolean(
+    targetGroupKey && activeUnitGroups.some((group) => group.unitKey === targetGroupKey),
+  );
+  const targetUnitExistsInSeries = Boolean(
+    targetGroupKey && unitGroups.some((group) => group.unitKey === targetGroupKey),
+  );
+  const targetBadgeText = hasNumericTarget
+    ? !targetCanPlot
+      ? `预期参考: ${predictionTarget.toFixed(2)}${explicitTargetUnit ? ` ${explicitTargetUnit}` : ''}（非纵轴量纲对照）`
+      : targetMatchedActive
+        ? `黄虚线预估靶标: ${predictionTarget.toFixed(2)}${targetGroupKey ? ` (${targetGroupKey})` : ''}`
+        : targetUnitExistsInSeries
+          ? `预估靶标: ${predictionTarget.toFixed(2)} ${targetGroupKey}（勾选该单位曲线后显示）`
+          : `预期参考: ${predictionTarget.toFixed(2)}${targetGroupKey ? ` ${targetGroupKey}` : ''}（用于运行后对照）`
+    : null;
 
   return (
     <div className="w-full min-w-0 space-y-2">
-      <p className={simulationUi.sectionTitle}>
-        <span className="flex items-center gap-1.5"><Radio className="h-3 w-3" aria-hidden="true" />实时曲线</span>
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <p className={simulationUi.sectionTitle}>
+          <span className="flex items-center gap-1.5"><Radio className="h-3 w-3" aria-hidden="true" />实时曲线</span>
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {targetBadgeText ? (
+            <span
+              className="rounded border border-amber-500/40 bg-amber-500/12 px-1.5 py-0.5 font-mono text-[10px] text-amber-800 dark:text-amber-200"
+              data-prediction-target-badge
+            >
+              {targetBadgeText}
+            </span>
+          ) : null}
+          {onResetVisible ? (
+            <button
+              type="button"
+              onClick={onResetVisible}
+              data-curve-reset-default
+              className="rounded border border-platform-border-subtle px-1.5 py-0.5 text-[10px] text-platform-fg-secondary hover:border-platform-action-primary/50 hover:text-platform-fg-primary"
+            >
+              恢复本步默认
+            </button>
+          ) : null}
+        </div>
+      </div>
       <div className="flex flex-wrap gap-1.5" data-destroyer-series>
         {DESTROYER_CURVE_SERIES.map((series) => {
           const on = visible[series.id];
@@ -303,12 +607,29 @@ export function DestroyerCurve({
           实际航向范围 <span className="sim-hud-value">{headingMin.toFixed(1)}° ~ {headingMax.toFixed(1)}°</span>
         </p>
       ) : null}
-      <div className="sim-hud-tile h-44 w-full p-1.5">
-        <canvas ref={canvasRef} />
-      </div>
+      {activeUnitGroups.length === 0 ? (
+        <div
+          className="sim-hud-tile flex h-24 w-full items-center justify-center px-3 text-center text-xs text-platform-fg-secondary"
+          data-curve-empty-hint
+        >
+          未勾选任何实时曲线通道，请勾选上方通道查看对应物理量波形。
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {activeUnitGroups.map((group) => (
+            <DestroyerUnitGroupChart
+              key={group.unitKey}
+              group={group}
+              samples={samples}
+              chartTheme={chartTheme}
+              predictionTarget={targetCanPlot && targetGroupKey === group.unitKey ? predictionTarget : null}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
-}
+});
 
 function formatSeriesValue(sample: DestroyerSample | undefined, id: DestroyerSeriesId): string {
   if (!sample || !Number.isFinite(sample[id])) return '—';
@@ -330,6 +651,9 @@ export function DestroyerStepForm({
   runs = [],
   samples = [],
   originId,
+  adminStepBypass = false,
+  hasNextStep = false,
+  onAdminNextStep,
   onChange,
   onSubmit,
   onReport,
@@ -349,6 +673,9 @@ export function DestroyerStepForm({
   runs?: VesselRunSummary[];
   samples?: VesselSample[];
   originId?: string;
+  adminStepBypass?: boolean;
+  hasNextStep?: boolean;
+  onAdminNextStep?: () => void;
   onChange: (key: string, value: string) => void;
   onSubmit: () => void;
   onReport: () => void;
@@ -407,6 +734,11 @@ export function DestroyerStepForm({
         <Button type="button" size="sm" disabled={busy} onClick={onSubmit} data-destroyer-submit className={cn(simulationUi.buttonPrimary, 'col-span-2 h-9')}>
           提交本步
         </Button>
+        {adminStepBypass && hasNextStep && onAdminNextStep ? (
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onAdminNextStep} data-admin-next-step="true" className={cn(simulationUi.buttonOutline, 'col-span-2 h-8')}>
+            下一步（管理员跳过）
+          </Button>
+        ) : null}
         <Button type="button" size="sm" variant="outline" onClick={onAsk} className={cn(simulationUi.buttonOutline, showReport ? '' : 'col-span-2')}>
           问控灵这一步
         </Button>
@@ -429,7 +761,7 @@ export function DestroyerStepForm({
   );
 }
 
-export function DestroyerReportHistory({
+export const DestroyerReportHistory = memo(function DestroyerReportHistory({
   signedIn,
   reports,
   onOpen,
@@ -463,4 +795,4 @@ export function DestroyerReportHistory({
       ) : null}
     </div>
   );
-}
+});

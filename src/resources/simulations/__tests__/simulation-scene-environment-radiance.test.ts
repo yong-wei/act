@@ -66,6 +66,75 @@ describe('subject-following sun frame (#2099)', () => {
       6,
     );
   });
+
+  it('snaps shadow target in light XY plane by integer texels across all presets and shadow sizes', () => {
+    const worldPoint = new THREE.Vector3(3752.4, 14.2, -18.7);
+    const projectToTexels = (
+      frame: ReturnType<typeof marineSunFrameForSubject>,
+      shadowMapSize: number,
+    ) => {
+      const cam = new THREE.OrthographicCamera(
+        -MARINE_SHADOW_BOUNDS_METERS,
+        MARINE_SHADOW_BOUNDS_METERS,
+        MARINE_SHADOW_BOUNDS_METERS,
+        -MARINE_SHADOW_BOUNDS_METERS,
+        100,
+        2200,
+      );
+      cam.position.copy(frame.lightPosition);
+      cam.up.set(0, 1, 0);
+      cam.lookAt(frame.targetPosition);
+      cam.updateMatrixWorld(true);
+      cam.updateProjectionMatrix();
+      const ndc = worldPoint.clone().project(cam);
+      return {
+        x: (ndc.x * 0.5 + 0.5) * shadowMapSize,
+        y: (ndc.y * 0.5 + 0.5) * shadowMapSize,
+      };
+    };
+
+    for (const candidatePreset of SCENE_ENVIRONMENT_PRESETS) {
+      for (const shadowMapSize of [1024, 2048]) {
+        const texelSize = (2 * MARINE_SHADOW_BOUNDS_METERS) / shadowMapSize;
+        const baseSubject = { x: 3752.13, z: -12.37 };
+        const baseFrame = marineSunFrameForSubject(candidatePreset, baseSubject, { shadowMapSize });
+        const baseTexel = projectToTexels(baseFrame, shadowMapSize);
+
+        for (const delta of [
+          { dx: 0.17, dz: 0.03 },
+          { dx: 0.91, dz: -0.44 },
+          { dx: 3.33, dz: 1.79 },
+        ]) {
+          const movedSubject = { x: baseSubject.x + delta.dx, z: baseSubject.z + delta.dz };
+          const movedFrame = marineSunFrameForSubject(candidatePreset, movedSubject, { shadowMapSize });
+          const movedTexel = projectToTexels(movedFrame, shadowMapSize);
+          const dxTexel = movedTexel.x - baseTexel.x;
+          const dyTexel = movedTexel.y - baseTexel.y;
+          expect(Math.abs(dxTexel - Math.round(dxTexel))).toBeLessThan(1e-5);
+          expect(Math.abs(dyTexel - Math.round(dyTexel))).toBeLessThan(1e-5);
+
+          const snapOffset = movedFrame.targetPosition.distanceTo(
+            new THREE.Vector3(movedSubject.x, 0, movedSubject.z),
+          );
+          expect(snapOffset).toBeLessThanOrEqual(Math.SQRT1_2 * texelSize + 1e-9);
+
+          const sunOffset = movedFrame.lightPosition.clone().sub(movedFrame.targetPosition);
+          expect(sunOffset.length()).toBeCloseTo(MARINE_SHADOW_SUN_DISTANCE_METERS, 6);
+          expect(sunOffset.normalize().dot(worldSunDirection(candidatePreset))).toBeCloseTo(1, 9);
+        }
+      }
+    }
+  });
+
+  it('falls back to unsnapped target position when shadowMapSize is missing or non-positive', () => {
+    const subject = { x: 3752.37, z: -18.91 };
+    for (const invalidSize of [undefined, 0, -1024, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const frame = marineSunFrameForSubject(preset, subject, { shadowMapSize: invalidSize });
+      expect(frame.targetPosition.x).toBe(subject.x);
+      expect(frame.targetPosition.y).toBe(0);
+      expect(frame.targetPosition.z).toBe(subject.z);
+    }
+  });
 });
 
 describe('environment radiance cache (#2099)', () => {
@@ -148,6 +217,8 @@ describe('environment scene and fleet wiring (#2099 source contracts)', () => {
     expect(source).toContain('sunLight.target = sunTarget;');
     expect(source).toContain('left: -MARINE_SHADOW_BOUNDS_METERS');
     expect(source).toContain(`shadow.bias = -0.0004`);
+    expect(source).not.toContain('nodeLights.sun.position.copy(sunPosition)');
+    expect(source).toContain('shadowMapSize: params.shadowsEnabled ? params.shadowMapSize : undefined');
     expect(String(MARINE_SHADOW_BOUNDS_METERS)).toBe('260');
     expect(String(MARINE_ENVIRONMENT_IBL_INTENSITY)).toBe('0.85');
   });

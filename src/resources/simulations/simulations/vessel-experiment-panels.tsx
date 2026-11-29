@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Chart, registerables } from 'chart.js';
-import { CheckCircle2, Crosshair, FileText, Lock, Radio, Sparkles } from 'lucide-react';
+import { CheckCircle2, Crosshair, FileText, Lock, Radio, RotateCcw, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
@@ -38,14 +38,32 @@ import {
   synthesizeObservationSummary,
 } from './vessel-step-structured-fields';
 import type { VesselExperimentController } from './use-vessel-experiment';
+import { SimulationActionAlert } from '../components/simulation-action-alert';
+import { SimNotice } from '../components/simulation-panels';
 import { VesselModelWorkbench } from '../experiments/model-workbench';
 import { ThreeLayerTopology } from '../experiments/three-layer-topology';
 import { computeResidualDiagnostics } from '../experiments/mismatch-diagnostics';
 import { detectVesselCurveAnomalies } from '../experiments/curve-anomaly-detector';
+import {
+  ACTUAL_DATASET_DRAW_ORDER,
+  PREDICTION_TARGET_DRAW_ORDER,
+  extractSeriesUnit,
+  groupSeriesByUnit,
+  isVerticalCurveUnit,
+  normalizeUnitKey,
+  parsePredictionTargetNumber,
+  type GroupedSeriesBucket,
+} from './curve-series-grouping';
 import { IlabTelemetryDrawer, IlabTelemetryToggleButton } from '../experiments/ilab-telemetry-inspector';
 import { HighlightTourBanner, HighlightTourToggleButton } from '../experiments/highlight-tour-bar';
 import { Step20EvidenceWorkbench, type Step20RunSummary } from '../experiments/step20-evidence-workbench';
 import type { FrozenVesselStudentModel, IdentificationChannel, VesselModelComparison } from '../experiments/student-analysis';
+import { useOptionalTeachingAnnotations } from '../scene/annotations';
+import { SimulationOnboardingTour } from '../components/simulation-onboarding-tour';
+import {
+  buildStepTaskHintSummary,
+  usePublishSimulationStepHint,
+} from '../components/simulation-step-hint-context';
 
 Chart.register(...registerables);
 
@@ -157,6 +175,7 @@ export function VesselCourseEvidencePanel<Settings extends object>({
           defaultChannel={defaultChannel}
           courseKey={resolvedCourseKey}
           stepSequence={resolvedStepSequence}
+          onNotify={session.notifyFeedback}
         />
       )}
     </div>
@@ -178,20 +197,25 @@ function seriesColor(index: number): string {
   return SERIES_COLORS[index % SERIES_COLORS.length];
 }
 
-export function VesselStepList({
+export const VesselStepList = memo(function VesselStepList({
   experiment,
   activeSeq,
   viewSeq,
   doneSeqs,
   onOpen,
+  onLockedOpen,
+  adminStepBypass = false,
 }: {
   experiment: VesselExperiment;
   activeSeq: number;
   viewSeq: number;
   doneSeqs: number[];
   onOpen: (seq: number) => void;
+  onLockedOpen?: (step: VesselStep, frontierStep: VesselStep | undefined) => void;
+  adminStepBypass?: boolean;
 }) {
   const frontier = vesselFrontierSeq(experiment.steps, doneSeqs);
+  const frontierStep = experiment.steps.find((item) => item.seq === frontier);
   const progress = Math.round((doneSeqs.length / Math.max(experiment.steps.length, 1)) * 100);
   return (
     <div className="w-full space-y-3" data-vessel-experiment={experiment.key} data-vessel-step-nav={experiment.key}>
@@ -203,48 +227,67 @@ export function VesselStepList({
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-platform-fg-primary/10">
           <div className="h-full rounded-full bg-platform-action-primary shadow-[0_0_10px_hsl(var(--platform-action-primary))] transition-[width] duration-500" style={{ width: `${progress}%` }} />
         </div>
-        <p className="mt-2 text-[11px] leading-4 text-platform-fg-muted">当前进行第 {activeSeq} 步。{experiment.courseVersion
-          ? '各次提交和运行均保留，成绩由教师复核。' : '已完成的步骤可以回去重做，只保留更好的成绩。'}还没完成的后续步骤不能打开。</p>
+        <p className="mt-2 text-[11px] leading-4 text-platform-fg-muted">
+          当前进行第 {activeSeq} 步。
+          {adminStepBypass
+            ? '本地管理员审核模式：可直接点击任意步骤或免填跳下一步。'
+            : `${experiment.courseVersion
+              ? '各次提交和运行均保留，成绩由教师复核。' : '已完成的步骤可以回去重做，只保留更好的成绩。'}还没完成的后续步骤不能打开。`}
+        </p>
       </div>
       <ol className="relative space-y-1.5 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-px before:bg-platform-fg-primary/10">
         {experiment.steps.map((step) => {
           const done = doneSeqs.includes(step.seq);
-          const locked = step.seq > frontier;
+          const locked = !adminStepBypass && step.seq > frontier;
           const viewing = step.seq === viewSeq;
+          const buttonEl = (
+            <button
+              type="button"
+              disabled={locked}
+              onClick={() => onOpen(step.seq)}
+              data-vessel-step={step.seq}
+              data-vessel-step-state={done ? 'done' : locked ? 'locked' : 'current'}
+              className={cn(
+                'group flex w-full items-start gap-2.5 rounded-lg border px-2 py-2 text-left text-xs transition',
+                viewing
+                  ? 'border-platform-action-primary/60 bg-platform-action-primary/12 shadow-[0_0_18px_-8px_hsl(var(--platform-action-primary))]'
+                  : 'border-transparent hover:border-platform-fg-primary/15 hover:bg-platform-fg-primary/5',
+                'disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-transparent disabled:hover:bg-transparent',
+                locked && onLockedOpen && 'disabled:pointer-events-none',
+              )}
+            >
+              <StepNode done={done} locked={locked} viewing={viewing} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-platform-fg-primary">{step.seq}. {step.title}</span>
+                <span className="mt-0.5 block leading-4 text-platform-fg-secondary">
+                  <span className={done ? 'text-[hsl(var(--platform-brand-success))]' : locked ? '' : 'text-platform-action-primary'}>
+                    {done ? '已完成，可重做' : locked ? '未解锁' : '进行中'}
+                  </span>
+                  {' · '}{step.goal}
+                </span>
+              </span>
+            </button>
+          );
           return (
             <li key={step.seq} className="relative">
-              <button
-                type="button"
-                disabled={locked}
-                onClick={() => onOpen(step.seq)}
-                data-vessel-step={step.seq}
-                data-vessel-step-state={done ? 'done' : locked ? 'locked' : 'current'}
-                className={cn(
-                  'group flex w-full items-start gap-2.5 rounded-lg border px-2 py-2 text-left text-xs transition',
-                  viewing
-                    ? 'border-platform-action-primary/60 bg-platform-action-primary/12 shadow-[0_0_18px_-8px_hsl(var(--platform-action-primary))]'
-                    : 'border-transparent hover:border-platform-fg-primary/15 hover:bg-platform-fg-primary/5',
-                  'disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-transparent disabled:hover:bg-transparent',
-                )}
-              >
-                <StepNode done={done} locked={locked} viewing={viewing} />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold text-platform-fg-primary">{step.seq}. {step.title}</span>
-                  <span className="mt-0.5 block leading-4 text-platform-fg-secondary">
-                    <span className={done ? 'text-[hsl(var(--platform-brand-success))]' : locked ? '' : 'text-platform-action-primary'}>
-                      {done ? '已完成，可重做' : locked ? '未解锁' : '进行中'}
-                    </span>
-                    {' · '}{step.goal}
-                  </span>
-                </span>
-              </button>
+              {locked && onLockedOpen ? (
+                <div
+                  className="cursor-not-allowed"
+                  data-locked-step-wrapper={step.seq}
+                  onClick={() => onLockedOpen(step, frontierStep)}
+                >
+                  {buttonEl}
+                </div>
+              ) : (
+                buttonEl
+              )}
             </li>
           );
         })}
       </ol>
     </div>
   );
-}
+});
 
 export function StepNode({ done, locked, viewing }: { done: boolean; locked: boolean; viewing: boolean }) {
   return (
@@ -265,82 +308,62 @@ export function StepNode({ done, locked, viewing }: { done: boolean; locked: boo
   );
 }
 
-export function VesselCurve({
-  experiment,
+type CurveChartDataset = {
+  label: string;
+  data: number[];
+  borderColor: string;
+  borderDash?: number[];
+  pointRadius: number;
+  borderWidth: number;
+  tension: number;
+  fill: boolean;
+  order: number;
+};
+
+const VesselUnitGroupChart = memo(function VesselUnitGroupChart({
+  group,
   samples,
-  visible,
-  onToggle,
-  stepSeq = 1,
-  stepTitle = '',
-  predictionTarget = null,
-  comparison = null,
-  onPickSample,
+  colorById,
+  chartTheme,
+  predictionTarget,
+  primarySeriesId,
+  onPickPoint,
 }: {
-  experiment: VesselExperiment;
+  group: GroupedSeriesBucket<VesselExperiment['series'][number]>;
   samples: VesselSample[];
-  visible: Record<string, boolean>;
-  onToggle: (id: string) => void;
-  stepSeq?: number;
-  stepTitle?: string;
-  predictionTarget?: number | null;
-  comparison?: VesselModelComparison | null;
-  onPickSample?: (
-    snippet: string,
-    detail?: { seriesId: string; timeS: number; value: number; formattedValue: string },
-  ) => void;
+  colorById: ReadonlyMap<string, string>;
+  chartTheme: ReturnType<typeof useSimulationChartTheme>;
+  predictionTarget: number | null;
+  primarySeriesId?: string;
+  onPickPoint?: (series: VesselExperiment['series'][number], sample: VesselSample) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartRef = useRef<Chart | null>(null);
-  const chartTheme = useSimulationChartTheme();
-  const globalAi = useOptionalGlobalAI();
-  const last = samples[samples.length - 1];
-  const [focusedSeriesId, setFocusedSeriesId] = useState<string | null>(null);
-  const visibleSeries = useMemo(
-    () => experiment.series.filter((item) => visible[item.id] !== false),
-    [experiment.series, visible],
-  );
-  const primarySeries =
-    visibleSeries.find((item) => item.id === focusedSeriesId) ??
-    visibleSeries[0] ??
-    experiment.series[0];
-  const [pickedHint, setPickedHint] = useState('');
-
   const samplesRef = useRef(samples);
-  const visibleSeriesRef = useRef(visibleSeries);
-  const primarySeriesRef = useRef(primarySeries);
-  const onPickSampleRef = useRef(onPickSample);
+  const groupSeriesRef = useRef(group.series);
+  const primarySeriesIdRef = useRef(primarySeriesId);
+  const onPickPointRef = useRef(onPickPoint);
+  const chartStateRef = useRef<{
+    seriesKey: string;
+    targetValue: number | null;
+    count: number;
+    firstSample: VesselSample | null;
+    lastAppendedSample: VesselSample | null;
+    minRaw: number;
+    maxRaw: number;
+  }>({
+    seriesKey: '',
+    targetValue: null,
+    count: -1,
+    firstSample: null,
+    lastAppendedSample: null,
+    minRaw: Infinity,
+    maxRaw: -Infinity,
+  });
   samplesRef.current = samples;
-  visibleSeriesRef.current = visibleSeries;
-  primarySeriesRef.current = primarySeries;
-  onPickSampleRef.current = onPickSample;
-
-  const anomalies = useMemo(
-    () =>
-      primarySeries
-        ? detectVesselCurveAnomalies({
-            shipKey: experiment.vesselId,
-            stepSeq,
-            stepTitle: stepTitle || experiment.title,
-            samples,
-            targetValue: predictionTarget,
-            primarySignalKey: primarySeries.id,
-            primaryLabel: primarySeries.label,
-            unit: primarySeries.label.split(' ').at(-1) ?? '',
-          })
-        : [],
-    [experiment.title, experiment.vesselId, predictionTarget, primarySeries, samples, stepSeq, stepTitle],
-  );
-
-  const comparisonDiagnostics = useMemo(() => {
-    if (!comparison || comparison.actual.length === 0 || comparison.predicted.length === 0) return null;
-    return computeResidualDiagnostics({
-      actual: comparison.actual,
-      predicted: comparison.predicted,
-      timeS: comparison.timeS,
-      outputChannel: comparison.outputChannel,
-      outputUnit: comparison.outputUnit,
-    });
-  }, [comparison]);
+  groupSeriesRef.current = group.series;
+  primarySeriesIdRef.current = primarySeriesId;
+  onPickPointRef.current = onPickPoint;
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -356,27 +379,35 @@ export function VesselCurve({
         onClick: (_event, elements) => {
           const first = elements[0];
           const idx = first?.index;
-          const seriesItem =
-            (first?.datasetIndex != null ? visibleSeriesRef.current[first.datasetIndex] : undefined) ??
-            primarySeriesRef.current;
+          const clicked =
+            first?.datasetIndex != null && first.datasetIndex < groupSeriesRef.current.length
+              ? groupSeriesRef.current[first.datasetIndex]
+              : groupSeriesRef.current.find((item) => item.id === primarySeriesIdRef.current) ??
+                groupSeriesRef.current[0];
           const sampleList = samplesRef.current;
-          if (idx == null || !seriesItem || !sampleList[idx] || !onPickSampleRef.current) return;
-          setFocusedSeriesId(seriesItem.id);
-          const sample = sampleList[idx];
-          const val = vesselValue(sample, seriesItem.id);
-          if (!Number.isFinite(val)) return;
-          const formattedValue = val.toFixed(seriesItem.digits ?? 2);
-          const text = `[实测 t=${sample.time.toFixed(1)}s: ${seriesItem.label}=${formattedValue}]`;
-          onPickSampleRef.current(text, { seriesId: seriesItem.id, timeS: sample.time, value: val, formattedValue });
-          setPickedHint(text);
+          if (idx == null || !clicked || !sampleList[idx] || !onPickPointRef.current) return;
+          onPickPointRef.current(clicked, sampleList[idx]);
         },
         plugins: { legend: { display: false } },
         scales: {
           x: { ticks: { maxTicksLimit: 6, font: { size: 10 } }, grid: {}, border: { display: false } },
-          y: { ticks: { maxTicksLimit: 5, font: { size: 10 }, callback: (value) => formatAxisTick(Number(value)) }, grid: {}, border: { display: false } },
+          y: {
+            ticks: { maxTicksLimit: 5, font: { size: 10 }, callback: (value) => formatAxisTick(Number(value)) },
+            grid: {},
+            border: { display: false },
+          },
         },
       },
     });
+    chartStateRef.current = {
+      seriesKey: '',
+      targetValue: null,
+      count: -1,
+      firstSample: null,
+      lastAppendedSample: null,
+      minRaw: Infinity,
+      maxRaw: -Infinity,
+    };
     return () => {
       chartRef.current?.destroy();
       chartRef.current = null;
@@ -386,59 +417,137 @@ export function VesselCurve({
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
-    const datasets: Array<{
-      label: string;
-      data: number[];
-      borderColor: string;
-      backgroundColor?: string;
-      borderDash?: number[];
-      pointRadius: number;
-      borderWidth: number;
-      tension: number;
-      fill: boolean | string;
-    }> = experiment.series
-      .map((series, index) => ({ series, color: seriesColor(index) }))
-      .filter(({ series }) => visible[series.id] !== false)
-      .map(({ series, color }) => ({
+    const hasSamples = samples.length > 0;
+    const hasTarget = typeof predictionTarget === 'number' && Number.isFinite(predictionTarget);
+    const targetValue = hasTarget ? predictionTarget : null;
+    const seriesKey = group.series.map((item) => item.id).join(',');
+    const expectedDatasetCount = group.series.length + (hasTarget ? 1 : 0);
+    const prev = chartStateRef.current;
+
+    const canAppendIncrementally =
+      hasSamples &&
+      prev.count > 0 &&
+      samples.length > prev.count &&
+      samples[0] === prev.firstSample &&
+      samples[prev.count - 1] === prev.lastAppendedSample &&
+      prev.seriesKey === seriesKey &&
+      prev.targetValue === targetValue &&
+      chart.data.datasets.length === expectedDatasetCount &&
+      Array.isArray(chart.data.labels);
+
+    let minRaw = Infinity;
+    let maxRaw = -Infinity;
+
+    if (canAppendIncrementally) {
+      const labels = chart.data.labels as string[];
+      minRaw = prev.minRaw;
+      maxRaw = prev.maxRaw;
+      for (let i = prev.count; i < samples.length; i += 1) {
+        const sample = samples[i]!;
+        labels.push(sample.time.toFixed(0));
+        for (let s = 0; s < group.series.length; s += 1) {
+          const val = vesselValue(sample, group.series[s]!.id);
+          (chart.data.datasets[s]!.data as number[]).push(val);
+          if (Number.isFinite(val)) {
+            if (val < minRaw) minRaw = val;
+            if (val > maxRaw) maxRaw = val;
+          }
+        }
+        if (targetValue !== null) {
+          (chart.data.datasets[group.series.length]!.data as number[]).push(targetValue);
+        }
+      }
+      chartStateRef.current = {
+        seriesKey,
+        targetValue,
+        count: samples.length,
+        firstSample: samples[0]!,
+        lastAppendedSample: samples[samples.length - 1]!,
+        minRaw,
+        maxRaw,
+      };
+    } else {
+      const labels: string[] = hasSamples
+        ? new Array<string>(samples.length)
+        : targetValue !== null
+          ? ['0', '运行前预览']
+          : [];
+      const datasets: CurveChartDataset[] = group.series.map((series) => ({
         label: series.label,
-        data: samples.map((sample) => vesselValue(sample, series.id)),
-        borderColor: color,
+        data: hasSamples ? new Array<number>(samples.length) : [],
+        borderColor: colorById.get(series.id) ?? simulationScenePalette.headingPrimary,
         pointRadius: 0,
         borderWidth: 1.75,
         tension: 0.25,
         fill: false,
+        order: ACTUAL_DATASET_DRAW_ORDER,
       }));
+      const targetData: number[] | null = targetValue !== null
+        ? hasSamples
+          ? new Array<number>(samples.length)
+          : [targetValue, targetValue]
+        : null;
 
-    if (typeof predictionTarget === 'number' && Number.isFinite(predictionTarget) && samples.length > 0) {
-      datasets.push({
-        label: `预估靶标 (${predictionTarget.toFixed(2)})`,
-        data: samples.map(() => predictionTarget),
-        borderColor: '#f59e0b',
-        borderDash: [6, 4],
-        pointRadius: 0,
-        borderWidth: 1.5,
-        tension: 0,
-        fill: false,
-      });
+      if (hasSamples) {
+        for (let i = 0; i < samples.length; i += 1) {
+          const sample = samples[i]!;
+          labels[i] = sample.time.toFixed(0);
+          for (let s = 0; s < group.series.length; s += 1) {
+            const val = vesselValue(sample, group.series[s]!.id);
+            datasets[s]!.data[i] = val;
+            if (Number.isFinite(val)) {
+              if (val < minRaw) minRaw = val;
+              if (val > maxRaw) maxRaw = val;
+            }
+          }
+          if (targetData) targetData[i] = targetValue!;
+        }
+      }
+      if (targetValue !== null && targetData) {
+        if (targetValue < minRaw) minRaw = targetValue;
+        if (targetValue > maxRaw) maxRaw = targetValue;
+        datasets.push({
+          label: `预估靶标 (${targetValue.toFixed(2)} ${group.unitLabel})`,
+          data: targetData,
+          borderColor: '#f59e0b',
+          borderDash: [6, 4],
+          pointRadius: 0,
+          borderWidth: 2,
+          tension: 0,
+          fill: false,
+          order: PREDICTION_TARGET_DRAW_ORDER,
+        });
+      }
+
+      chart.data.labels = labels;
+      chart.data.datasets = datasets;
+      chartStateRef.current = {
+        seriesKey,
+        targetValue,
+        count: samples.length,
+        firstSample: samples[0] ?? null,
+        lastAppendedSample: samples[samples.length - 1] ?? null,
+        minRaw,
+        maxRaw,
+      };
     }
 
-    const values = datasets.flatMap((dataset) => dataset.data).filter((value) => Number.isFinite(value));
     let min = 0;
     let max = 1;
-    if (values.length > 0) {
-      min = Math.min(...values);
-      max = Math.max(...values);
+    if (Number.isFinite(minRaw) && Number.isFinite(maxRaw) && minRaw <= maxRaw) {
+      min = minRaw;
+      max = maxRaw;
       if (min === max) {
-        min -= 1;
-        max += 1;
+        const pad = Math.max(1, Math.abs(min) * 0.15);
+        min -= pad;
+        max += pad;
       } else {
         const pad = (max - min) * 0.08;
         min -= pad;
         max += pad;
       }
     }
-    chart.data.labels = samples.map((sample) => sample.time.toFixed(0));
-    chart.data.datasets = datasets;
+
     const { x, y } = chart.options.scales ?? {};
     if (x) {
       if (x.ticks) x.ticks.color = chartTheme.tick;
@@ -451,7 +560,142 @@ export function VesselCurve({
       if (y.grid) y.grid.color = chartTheme.grid;
     }
     chart.update('none');
-  }, [experiment.series, predictionTarget, samples, visible, chartTheme]);
+  }, [chartTheme, colorById, group.series, group.unitLabel, predictionTarget, samples]);
+
+  const hasTarget = typeof predictionTarget === 'number' && Number.isFinite(predictionTarget);
+  return (
+    <div className="space-y-1" data-curve-unit-group={group.unitKey}>
+      <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-platform-fg-secondary">
+        <span className="font-medium text-platform-fg-primary">
+          {group.groupTitle} · {group.series.map((item) => item.label).join(' + ')}
+        </span>
+        {hasTarget ? (
+          <span className="rounded bg-amber-500/12 px-1 py-0.5 font-mono text-amber-800 dark:text-amber-200">
+            靶标 {predictionTarget.toFixed(2)} {group.unitLabel}
+          </span>
+        ) : null}
+      </div>
+      <div className="sim-hud-tile h-40 w-full p-1.5">
+        <canvas ref={canvasRef} />
+      </div>
+    </div>
+  );
+});
+
+export const VesselCurve = memo(function VesselCurve({
+  experiment,
+  samples,
+  visible,
+  onToggle,
+  stepSeq = 1,
+  stepTitle = '',
+  predictionTarget = null,
+  predictionTargetUnit,
+  predictionTargetChartable = true,
+  comparison = null,
+  onPickSample,
+  onResetVisible,
+}: {
+  experiment: VesselExperiment;
+  samples: VesselSample[];
+  visible: Record<string, boolean>;
+  onToggle: (id: string) => void;
+  stepSeq?: number;
+  stepTitle?: string;
+  predictionTarget?: number | null;
+  predictionTargetUnit?: string | null;
+  predictionTargetChartable?: boolean;
+  comparison?: VesselModelComparison | null;
+  onPickSample?: (
+    snippet: string,
+    detail?: { seriesId: string; timeS: number; value: number; formattedValue: string },
+  ) => void;
+  onResetVisible?: () => void;
+}) {
+  const chartTheme = useSimulationChartTheme();
+  const globalAi = useOptionalGlobalAI();
+  const last = samples[samples.length - 1];
+  const [focusedSeriesId, setFocusedSeriesId] = useState<string | null>(null);
+  const visibleSeries = useMemo(
+    () => experiment.series.filter((item) => visible[item.id] !== false),
+    [experiment.series, visible],
+  );
+  const colorById = useMemo(
+    () => new Map(experiment.series.map((item, index) => [item.id, seriesColor(index)])),
+    [experiment.series],
+  );
+  const unitGroups = useMemo(() => groupSeriesByUnit(experiment.series), [experiment.series]);
+  const activeUnitGroups = useMemo(
+    () =>
+      unitGroups
+        .map((group) => ({
+          ...group,
+          series: group.series.filter((item) => visible[item.id] !== false),
+        }))
+        .filter((group) => group.series.length > 0),
+    [unitGroups, visible],
+  );
+  const primarySeries =
+    visibleSeries.find((item) => item.id === focusedSeriesId) ??
+    visibleSeries[0] ??
+    experiment.series[0];
+  const [pickedHint, setPickedHint] = useState('');
+
+  const hasNumericTarget = typeof predictionTarget === 'number' && Number.isFinite(predictionTarget);
+  const explicitTargetUnit =
+    typeof predictionTargetUnit === 'string' && predictionTargetUnit.trim() !== ''
+      ? normalizeUnitKey(predictionTargetUnit)
+      : null;
+  const targetIsVertical = explicitTargetUnit ? isVerticalCurveUnit(explicitTargetUnit) : true;
+  const targetCanPlot = hasNumericTarget && predictionTargetChartable !== false && targetIsVertical;
+  const targetGroupKey = targetCanPlot
+    ? explicitTargetUnit ?? activeUnitGroups[0]?.unitKey ?? unitGroups[0]?.unitKey ?? null
+    : null;
+  const targetMatchedActive = Boolean(
+    targetGroupKey && activeUnitGroups.some((group) => group.unitKey === targetGroupKey),
+  );
+  const targetUnitExistsInSeries = Boolean(
+    targetGroupKey && unitGroups.some((group) => group.unitKey === targetGroupKey),
+  );
+
+  const anomalies = useMemo(
+    () =>
+      primarySeries
+        ? detectVesselCurveAnomalies({
+            shipKey: experiment.vesselId,
+            stepSeq,
+            stepTitle: stepTitle || experiment.title,
+            samples,
+            targetValue: targetCanPlot ? predictionTarget : null,
+            primarySignalKey: primarySeries.id,
+            primaryLabel: primarySeries.label,
+            unit: extractSeriesUnit(primarySeries),
+          })
+        : [],
+    [experiment.title, experiment.vesselId, predictionTarget, primarySeries, samples, stepSeq, stepTitle, targetCanPlot],
+  );
+
+  const comparisonDiagnostics = useMemo(() => {
+    if (!comparison || comparison.actual.length === 0 || comparison.predicted.length === 0) return null;
+    return computeResidualDiagnostics({
+      actual: comparison.actual,
+      predicted: comparison.predicted,
+      timeS: comparison.timeS,
+      outputChannel: comparison.outputChannel,
+      outputUnit: comparison.outputUnit,
+    });
+  }, [comparison]);
+
+  const handlePickPoint = (seriesItem: VesselExperiment['series'][number], sample: VesselSample) => {
+    if (!onPickSample) return;
+    setFocusedSeriesId(seriesItem.id);
+    const val = vesselValue(sample, seriesItem.id);
+    if (!Number.isFinite(val)) return;
+    const formattedValue = val.toFixed(seriesItem.digits ?? 2);
+    const text = `[实测 t=${sample.time.toFixed(1)}s: ${seriesItem.label}=${formattedValue}]`;
+    onPickSample(text, { seriesId: seriesItem.id, timeS: sample.time, value: val, formattedValue });
+    setPickedHint(text);
+  };
 
   const handlePickExtrema = (mode: 'peak' | 'steady') => {
     if (!primarySeries || samples.length === 0 || !onPickSample) return;
@@ -471,6 +715,15 @@ export function VesselCurve({
   };
 
   const topAnomaly = anomalies[0] ?? null;
+  const targetBadgeText = hasNumericTarget
+    ? !targetCanPlot
+      ? `预期参考: ${predictionTarget.toFixed(2)}${explicitTargetUnit ? ` ${explicitTargetUnit}` : ''}（非纵轴量纲对照）`
+      : targetMatchedActive
+        ? `黄虚线预估靶标: ${predictionTarget.toFixed(2)}${targetGroupKey ? ` (${targetGroupKey})` : ''}`
+        : targetUnitExistsInSeries
+          ? `预估靶标: ${predictionTarget.toFixed(2)} ${targetGroupKey}（勾选该单位曲线后显示）`
+          : `预期参考: ${predictionTarget.toFixed(2)}${targetGroupKey ? ` ${targetGroupKey}` : ''}（用于运行后对照）`
+    : null;
 
   return (
     <div className="w-full min-w-0 space-y-2">
@@ -478,14 +731,26 @@ export function VesselCurve({
         <p className={simulationUi.sectionTitle}>
           <span className="flex items-center gap-1.5"><Radio className="h-3 w-3" aria-hidden="true" />实时曲线</span>
         </p>
-        {typeof predictionTarget === 'number' && Number.isFinite(predictionTarget) ? (
-          <span
-            className="rounded border border-amber-500/40 bg-amber-500/12 px-1.5 py-0.5 font-mono text-[10px] text-amber-800 dark:text-amber-200"
-            data-prediction-target-badge
-          >
-            黄虚线预估靶标: {predictionTarget.toFixed(2)}
-          </span>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {targetBadgeText ? (
+            <span
+              className="rounded border border-amber-500/40 bg-amber-500/12 px-1.5 py-0.5 font-mono text-[10px] text-amber-800 dark:text-amber-200"
+              data-prediction-target-badge
+            >
+              {targetBadgeText}
+            </span>
+          ) : null}
+          {onResetVisible ? (
+            <button
+              type="button"
+              onClick={onResetVisible}
+              data-curve-reset-default
+              className="rounded border border-platform-border-subtle px-1.5 py-0.5 text-[10px] text-platform-fg-secondary hover:border-platform-action-primary/50 hover:text-platform-fg-primary"
+            >
+              恢复本步默认
+            </button>
+          ) : null}
+        </div>
       </div>
       <div className="flex flex-wrap gap-1.5" data-vessel-series>
         {experiment.series.map((series, index) => {
@@ -528,9 +793,29 @@ export function VesselCurve({
           当前拾取曲线：{primarySeries.label}（点击曲线点或数值芯片可快速切换拾取通道）
         </p>
       ) : null}
-      <div className="sim-hud-tile h-44 w-full p-1.5">
-        <canvas ref={canvasRef} />
-      </div>
+      {activeUnitGroups.length === 0 ? (
+        <div
+          className="sim-hud-tile flex h-24 w-full items-center justify-center px-3 text-center text-xs text-platform-fg-secondary"
+          data-curve-empty-hint
+        >
+          未勾选任何实时曲线通道，请勾选上方通道查看对应物理量波形。
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {activeUnitGroups.map((group) => (
+            <VesselUnitGroupChart
+              key={group.unitKey}
+              group={group}
+              samples={samples}
+              colorById={colorById}
+              chartTheme={chartTheme}
+              predictionTarget={targetCanPlot && targetGroupKey === group.unitKey ? predictionTarget : null}
+              primarySeriesId={primarySeries?.id}
+              onPickPoint={onPickSample ? handlePickPoint : undefined}
+            />
+          ))}
+        </div>
+      )}
       {comparisonDiagnostics?.isExceeded ? (
         <div
           className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-900 dark:text-amber-200"
@@ -597,9 +882,9 @@ export function VesselCurve({
       ) : null}
     </div>
   );
-}
+});
 
-export function VesselStatusReadouts({ rows }: { rows: Array<{ label: string; value: string; readout?: string }> }) {
+export const VesselStatusReadouts = memo(function VesselStatusReadouts({ rows }: { rows: Array<{ label: string; value: string; readout?: string }> }) {
   return (
     <div className="grid grid-cols-2 gap-1.5">
       {rows.map((row) => (
@@ -610,7 +895,7 @@ export function VesselStatusReadouts({ rows }: { rows: Array<{ label: string; va
       ))}
     </div>
   );
-}
+});
 
 export function VesselStepForm({
   step,
@@ -632,8 +917,12 @@ export function VesselStepForm({
   showInlinePrediction = true,
   stepDone = false,
   tourActive = false,
+  adminStepBypass = false,
+  hasNextStep = false,
+  onAdminNextStep,
   activePickSlot,
   onChangeActivePickSlot,
+  onBlockedSubmit,
   onChange,
   onSubmit,
   onReport,
@@ -660,8 +949,12 @@ export function VesselStepForm({
   showInlinePrediction?: boolean;
   stepDone?: boolean;
   tourActive?: boolean;
+  adminStepBypass?: boolean;
+  hasNextStep?: boolean;
+  onAdminNextStep?: () => void;
   activePickSlot?: string | null;
   onChangeActivePickSlot?: (slotKey: string) => void;
+  onBlockedSubmit?: (reason: string) => void;
   onChange: (key: string, value: string) => void;
   onSubmit: () => void;
   onReport: () => void;
@@ -875,9 +1168,44 @@ export function VesselStepForm({
         </p>
       ) : null}
       <div className="grid grid-cols-2 gap-2">
-        <Button type="button" size="sm" disabled={submitDisabled} onClick={onSubmit} data-vessel-submit className={cn(simulationUi.buttonPrimary, 'col-span-2 h-9')}>
-          {tourActive ? '导览只读锁定' : '提交本步'}
-        </Button>
+        {(() => {
+          const blockedReason = tourActive
+            ? '只读高光工况导览模式下严禁正式提交或向实验空间回传成绩，请先退出导览。'
+            : windowBlockedReason ?? (busy ? '当前系统正在处理或尚未完成初态加载，请稍候后再提交。' : null);
+          const submitButton = (
+            <Button
+              type="button"
+              size="sm"
+              disabled={submitDisabled}
+              onClick={onSubmit}
+              data-vessel-submit
+              className={cn(
+                simulationUi.buttonPrimary,
+                'h-9',
+                submitDisabled && blockedReason && onBlockedSubmit ? 'w-full disabled:pointer-events-none' : 'col-span-2',
+              )}
+            >
+              {tourActive ? '导览只读锁定' : '提交本步'}
+            </Button>
+          );
+          if (submitDisabled && blockedReason && onBlockedSubmit) {
+            return (
+              <div
+                className="col-span-2 cursor-not-allowed"
+                data-disabled-submit-wrapper
+                onClick={() => onBlockedSubmit(blockedReason)}
+              >
+                {submitButton}
+              </div>
+            );
+          }
+          return submitButton;
+        })()}
+        {adminStepBypass && !tourActive && hasNextStep && onAdminNextStep ? (
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onAdminNextStep} data-admin-next-step="true" className={cn(simulationUi.buttonOutline, 'col-span-2 h-8')}>
+            下一步（管理员跳过）
+          </Button>
+        ) : null}
         <Button type="button" size="sm" variant="outline" onClick={onAsk} className={cn(simulationUi.buttonOutline, showReport ? '' : 'col-span-2')}>问控灵这一步</Button>
         {showReport ? (
           <Button type="button" size="sm" variant="outline" disabled={!reportEnabled || tourActive} onClick={onReport} data-vessel-report className={simulationUi.buttonOutline}>查看实验报告</Button>
@@ -895,7 +1223,7 @@ export function VesselStepForm({
   );
 }
 
-export function VesselReportHistory({
+export const VesselReportHistory = memo(function VesselReportHistory({
   signedIn,
   reports,
   onOpen,
@@ -942,7 +1270,7 @@ export function VesselReportHistory({
       </div>
     </details>
   );
-}
+});
 
 export function VesselExperimentDocks<Settings extends object>({
   experiment,
@@ -950,18 +1278,68 @@ export function VesselExperimentDocks<Settings extends object>({
   status,
   controls,
   assessment,
+  hasExternalOnboardingTour = false,
+  simTimeS,
+  simDurationS,
 }: {
   experiment: VesselExperiment;
   session: VesselExperimentController<Settings>;
   status?: ReactNode;
   controls: ReactNode;
   assessment?: ReactNode;
+  hasExternalOnboardingTour?: boolean;
+  simTimeS?: number;
+  simDurationS?: number;
 }) {
   const [telemetryOpen, setTelemetryOpen] = useState(false);
   const [activePickSlot, setActivePickSlot] = useState<string | null>(null);
+  const [localOnboardingOpen, setLocalOnboardingOpen] = useState(false);
+  const annotations = useOptionalTeachingAnnotations();
+  const prevReplaySignalRef = useRef(annotations?.replayOnboardingSignal ?? 0);
+  useEffect(() => {
+    const signal = annotations?.replayOnboardingSignal ?? 0;
+    if (signal !== prevReplaySignalRef.current) {
+      prevReplaySignalRef.current = signal;
+      if (!hasExternalOnboardingTour) {
+        setLocalOnboardingOpen(true);
+      }
+    }
+  }, [annotations?.replayOnboardingSignal, hasExternalOnboardingTour]);
   useEffect(() => {
     setActivePickSlot(null);
   }, [session.step.seq]);
+
+  const hintCourseKey: VesselCourseKey = useMemo(() => {
+    const slug = experiment.route.split('/').at(-1) ?? 'cruise';
+    return (['destroyer', 'lng', 'container', 'cruise', 'drilling', 'icebreaker', 'dredger'].includes(slug)
+      ? slug
+      : 'cruise') as VesselCourseKey;
+  }, [experiment.route]);
+
+  const stepHintSummary = useMemo(
+    () =>
+      buildStepTaskHintSummary({
+        courseKey: hintCourseKey,
+        seq: session.step.seq,
+        total: experiment.steps.length,
+        title: session.step.title,
+        goal: session.step.goal,
+        actionSteps: session.step.actionSteps,
+        watch: session.step.watch,
+        suggestion: session.step.suggestion,
+      }),
+    [
+      hintCourseKey,
+      session.step.seq,
+      experiment.steps.length,
+      session.step.title,
+      session.step.goal,
+      session.step.actionSteps,
+      session.step.watch,
+      session.step.suggestion,
+    ],
+  );
+  usePublishSimulationStepHint(stepHintSummary);
 
   const last = session.shownSamples[session.shownSamples.length - 1];
   const tourActive = Boolean(session.tour?.active);
@@ -995,62 +1373,89 @@ export function VesselExperimentDocks<Settings extends object>({
     });
   }, [latestComparison]);
 
-  const explicitTargetStr = session.readings.predictionTarget?.trim() ?? '';
-  const explicitTarget = explicitTargetStr !== '' ? Number(explicitTargetStr) : Number.NaN;
-  const predictionMatch =
-    typeof session.readings.prediction === 'string'
-      ? /-?\d+(?:\.\d+)?/.exec(session.readings.prediction)
-      : null;
-  const fallbackTarget =
-    predictionMatch && Number.isFinite(Number(predictionMatch[0]))
-      ? Number(predictionMatch[0])
-      : null;
   const predictionTarget =
-    session.step.seq <= 18
-      ? Number.isFinite(explicitTarget)
-        ? explicitTarget
-        : fallbackTarget
-      : null;
+    session.step.seq <= 18 ? parsePredictionTargetNumber(session.readings.predictionTarget) : null;
 
   const stepHasRunStarted = Boolean(session.course?.hasStarted || (session.shownSamples?.length ?? 0) > 0);
   const predictionLocked = Boolean(session.course?.running || stepHasRunStarted);
 
-  const handlePickSample = (
+  const pickSampleCtxRef = useRef({
+    step: session.step,
+    readings: session.readings,
+    activePickSlot,
+    setReading: session.setReading,
+  });
+  pickSampleCtxRef.current = {
+    step: session.step,
+    readings: session.readings,
+    activePickSlot,
+    setReading: session.setReading,
+  };
+
+  const handlePickSample = useCallback((
     snippet: string,
     detail?: { seriesId: string; timeS: number; value: number; formattedValue: string },
   ) => {
-    const obsSpec = session.step.observationSpec;
+    const { step, readings, activePickSlot: slotKey, setReading } = pickSampleCtxRef.current;
+    const obsSpec = step.observationSpec;
     if (obsSpec && (obsSpec.kind === 'structured_metrics' || obsSpec.kind === 'multi_run_slots')) {
       const targetKey = resolveActiveObservationSlotKey(
         obsSpec,
-        activePickSlot,
+        slotKey,
         detail?.seriesId,
-        session.readings,
+        readings,
       );
       if (targetKey) {
         const nextVal = detail ? detail.formattedValue : snippet;
-        const nextReadings: VesselReadings = { ...session.readings, [targetKey]: nextVal };
-        session.setReading(targetKey, nextVal);
-        session.setReading('observation', synthesizeObservationSummary(obsSpec, nextReadings));
+        const nextReadings: VesselReadings = { ...readings, [targetKey]: nextVal };
+        setReading(targetKey, nextVal);
+        setReading('observation', synthesizeObservationSummary(obsSpec, nextReadings));
         return;
       }
     }
     if (obsSpec && (obsSpec.kind === 'channel_match' || obsSpec.kind === 'artifact_binding')) {
-      const prevNote = session.readings.obs_note?.trim() ?? '';
+      const prevNote = readings.obs_note?.trim() ?? '';
       const nextNote = prevNote ? `${prevNote}\n${snippet}` : snippet;
-      const nextReadings: VesselReadings = { ...session.readings, obs_note: nextNote };
-      session.setReading('obs_note', nextNote);
-      session.setReading('observation', synthesizeObservationSummary(obsSpec, nextReadings));
+      const nextReadings: VesselReadings = { ...readings, obs_note: nextNote };
+      setReading('obs_note', nextNote);
+      setReading('observation', synthesizeObservationSummary(obsSpec, nextReadings));
       return;
     }
     const obsField =
-      session.step.fields.find((field) => field.key === 'observation') ??
-      session.step.fields.find((field) => field.kind === 'text') ??
-      session.step.fields[0];
+      step.fields.find((field) => field.key === 'observation') ??
+      step.fields.find((field) => field.kind === 'text') ??
+      step.fields[0];
     if (!obsField) return;
-    const prev = session.readings[obsField.key]?.trim() ?? '';
-    session.setReading(obsField.key, prev ? `${prev}\n${snippet}` : snippet);
-  };
+    const prev = readings[obsField.key]?.trim() ?? '';
+    setReading(obsField.key, prev ? `${prev}\n${snippet}` : snippet);
+  }, []);
+
+  const notifyFeedbackRef = useRef(session.notifyFeedback);
+  notifyFeedbackRef.current = session.notifyFeedback;
+  const handleLockedStepOpen = useCallback((lockedStep: VesselStep, frontierStep: VesselStep | undefined) => {
+    notifyFeedbackRef.current?.(
+      `第 ${lockedStep.seq} 步「${lockedStep.title}」尚未解锁：请先完成并提交第 ${frontierStep?.seq ?? 1} 步「${frontierStep?.title ?? ''}」。`,
+      'warning',
+    );
+  }, []);
+
+  const openStoredReportRef = useRef(session.openStoredReport);
+  openStoredReportRef.current = session.openStoredReport;
+  const handleOpenPastReport = useCallback((id: string) => {
+    void openStoredReportRef.current(id);
+  }, []);
+
+  const statusReadoutRows = useMemo(
+    () =>
+      experiment.series.map((series) => ({
+        label: series.label,
+        readout: series.id,
+        value: Number.isFinite(vesselValue(last, series.id))
+          ? vesselValue(last, series.id).toFixed(series.digits ?? 1)
+          : '—',
+      })),
+    [experiment.series, last],
+  );
 
   const chunkCount = session.auditTelemetry?.persistedChunkCount ?? 0;
   const currentRunId = session.course?.plannedRunId;
@@ -1062,8 +1467,25 @@ export function VesselExperimentDocks<Settings extends object>({
       ? Math.max(run.sampleCount, liveControlCount) : run.sampleCount), 0) + (activeStoredRun ? 0 : liveControlCount)
     : undefined;
 
+  const resolvedTimeS = typeof simTimeS === 'number' ? simTimeS : (session.course?.read()?.timeS ?? last?.time ?? 0);
+  const resolvedDurationS =
+    typeof simDurationS === 'number'
+      ? simDurationS
+      : session.step.seq === experiment.steps.length && !session.course?.durationS
+        ? undefined
+        : (session.course?.durationS ?? session.step.duration);
+  const resolvedCompleted = Boolean(
+    session.course?.completed ||
+      (typeof resolvedDurationS === 'number' && resolvedDurationS > 0 && resolvedTimeS >= resolvedDurationS - 0.05),
+  );
+
   return (
     <>
+      <SimulationActionAlert
+        message={session.alertMessage ?? ''}
+        tone={session.feedbackTone ?? 'info'}
+        triggerSeq={session.feedbackSeq ?? 0}
+      />
       <SimulationMissionTracker
         seq={session.activeSeq}
         total={experiment.steps.length}
@@ -1071,6 +1493,10 @@ export function VesselExperimentDocks<Settings extends object>({
         doneSeqs={session.doneSeqs}
         earnedPoints={session.earnedPoints}
         maxPoints={session.maxPoints}
+        simTimeS={resolvedTimeS}
+        simDurationS={resolvedDurationS}
+        simRunning={Boolean(session.course?.running)}
+        simCompleted={resolvedCompleted}
         actions={
           <>
             <HighlightTourToggleButton
@@ -1136,7 +1562,9 @@ export function VesselExperimentDocks<Settings extends object>({
                 activeSeq={session.activeSeq}
                 viewSeq={session.viewSeq}
                 doneSeqs={session.doneSeqs}
+                adminStepBypass={session.adminStepBypass}
                 onOpen={session.openStep}
+                onLockedOpen={handleLockedStepOpen}
               />
             ),
           },
@@ -1155,15 +1583,7 @@ export function VesselExperimentDocks<Settings extends object>({
                 {status ? <div className="sim-hud-tile p-2.5">{status}</div> : null}
                 <div className="space-y-2">
                   <p className={simulationUi.sectionTitle}>关键读数</p>
-                  <VesselStatusReadouts
-                    rows={experiment.series.map((series) => ({
-                      label: series.label,
-                      readout: series.id,
-                      value: Number.isFinite(vesselValue(last, series.id))
-                        ? vesselValue(last, series.id).toFixed(series.digits ?? 1)
-                        : '—',
-                    }))}
-                  />
+                  <VesselStatusReadouts rows={statusReadoutRows} />
                 </div>
                 <VesselCurve
                   experiment={experiment}
@@ -1173,8 +1593,11 @@ export function VesselExperimentDocks<Settings extends object>({
                   stepSeq={session.step.seq}
                   stepTitle={session.step.title}
                   predictionTarget={predictionTarget}
+                  predictionTargetUnit={session.step.predictionSpec?.unit ?? null}
+                  predictionTargetChartable={session.step.predictionSpec?.targetChartable !== false}
                   comparison={latestComparison}
                   onPickSample={handlePickSample}
+                  onResetVisible={session.resetSeriesVisible}
                 />
               </div>
             ),
@@ -1198,6 +1621,32 @@ export function VesselExperimentDocks<Settings extends object>({
                 watch={session.step.watch}
                 conditionText={session.step.conditionText}
                 hint={session.step.suggestion}
+                headerAction={session.step.seq === 1 ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    data-step1-replay-onboarding="true"
+                    className={cn(simulationUi.buttonOutline, 'h-7 px-2 text-[11px]')}
+                    onClick={() => {
+                      if (annotations?.triggerReplayOnboarding) {
+                        annotations.triggerReplayOnboarding();
+                      } else {
+                        setLocalOnboardingOpen(true);
+                      }
+                    }}
+                  >
+                    <RotateCcw className="mr-1 h-3 w-3" aria-hidden="true" />
+                    重放引导
+                  </Button>
+                ) : undefined}
+                actionNotice={
+                  session.alertMessage && (session.feedbackTone === 'danger' || session.feedbackTone === 'warning') ? (
+                    <SimNotice tone={session.feedbackTone} data-step-action-notice>
+                      {session.alertMessage}
+                    </SimNotice>
+                  ) : undefined
+                }
                 prediction={session.step.predictionSpec ? (
                   <StepPredictionStage
                     spec={session.step.predictionSpec}
@@ -1239,8 +1688,12 @@ export function VesselExperimentDocks<Settings extends object>({
                       showInlinePrediction={!session.step.predictionSpec}
                       stepDone={session.doneSeqs.includes(session.step.seq)}
                       tourActive={tourActive}
+                      adminStepBypass={session.adminStepBypass}
+                      hasNextStep={session.step.seq < experiment.steps.length}
+                      onAdminNextStep={session.adminSkipToNextStep}
                       activePickSlot={activePickSlot}
                       onChangeActivePickSlot={setActivePickSlot}
+                      onBlockedSubmit={(reason) => session.notifyFeedback?.(reason, 'warning')}
                       onChange={session.setReading}
                       onSubmit={() => { void session.submitStep(); }}
                       onReport={session.openReport}
@@ -1269,7 +1722,7 @@ export function VesselExperimentDocks<Settings extends object>({
                 <VesselReportHistory
                   signedIn={session.sessionStatus === 'authenticated'}
                   reports={session.pastReports ?? []}
-                  onOpen={(id) => { void session.openStoredReport(id); }}
+                  onOpen={handleOpenPastReport}
                   defaultExpanded={session.step.seq === experiment.steps.length}
                 />
                 {assessment}
@@ -1278,6 +1731,9 @@ export function VesselExperimentDocks<Settings extends object>({
           },
         ]}
       />
+      {!hasExternalOnboardingTour ? (
+        <SimulationOnboardingTour open={localOnboardingOpen} onClose={() => setLocalOnboardingOpen(false)} />
+      ) : null}
     </>
   );
 }

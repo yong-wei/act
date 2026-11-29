@@ -3,12 +3,16 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 export const SHIP_SURFACE_CELL_METERS = 2;
 
 /** 单一网格：船周细化，粗细边界共享顶点，没有重叠水面或 T 接缝。 */
-export function createMarineSurfaceGeometry(domain: number, backgroundResolution: number) {
+export function createMarineSurfaceGeometry(
+  domain: number,
+  backgroundResolution: number,
+  nearCellMeters = SHIP_SURFACE_CELL_METERS,
+) {
   const half = domain / 2;
   const levels = [
-    { extent: Math.min(384, half), cell: SHIP_SURFACE_CELL_METERS },
-    { extent: Math.min(512, half), cell: 4 },
-    { extent: half, cell: Math.max(4, domain / backgroundResolution) },
+    { extent: Math.min(256, half), cell: nearCellMeters },
+    { extent: Math.min(512, half), cell: Math.max(4, nearCellMeters * 2) },
+    { extent: half, cell: Math.max(8, domain / backgroundResolution, nearCellMeters * 4) },
   ].filter((level, i, all) => i === 0 || level.extent > all[i - 1].extent);
   const positions: number[] = [], indices: number[] = [], vertices = new Map<string, number>();
   const vertex = (x: number, z: number) => {

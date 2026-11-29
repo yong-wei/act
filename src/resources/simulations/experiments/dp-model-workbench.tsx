@@ -11,6 +11,7 @@ import type { VesselRunEvidence, VesselRunMetrics } from '@/features/simulations
 import {
   SimChip, SimField, SimMeter, SimNotice, SimPanelSection, SimReadout, SimReadoutGrid,
 } from '../components/simulation-panels';
+import type { SimulationFeedbackTone } from '../components/simulation-action-alert';
 import { simulationUi } from '../components/simulation-ui';
 import { evaluateVesselHeadingRun, type FrozenVesselStudentModel, type VesselModelComparison } from './student-analysis';
 import { identifyDpStudentModel, compareDpStudentModel } from './dp-student-analysis';
@@ -108,13 +109,14 @@ function DpRunEvaluation({ step, metrics, tailAxisRms }: { step: number; metrics
 }
 
 export function DpModelWorkbench({
-  scopeKey, runs, onArtifactsChange, courseKey = 'drilling', stepSequence,
+  scopeKey, runs, onArtifactsChange, courseKey = 'drilling', stepSequence, onNotify,
 }: {
   scopeKey: string;
   runs: VesselRunSummary[];
   onArtifactsChange: (models: FrozenVesselStudentModel[], comparisons: VesselModelComparison[], scopeKey: string) => void;
   courseKey?: VesselCourseKey;
   stepSequence?: number;
+  onNotify?: (message: string, tone: SimulationFeedbackTone) => void;
 }) {
   const policy = useMemo(
     () => getVesselWorkbenchPolicy(resolveVesselCourseKey(courseKey, 'dp-low-frequency'), stepSequence),
@@ -136,6 +138,7 @@ export function DpModelWorkbench({
   const [comparisons, setComparisons] = useState<VesselModelComparison[]>(() => initialArtifacts?.comparisons ?? []);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(seed.message);
+  const [feedbackTone, setFeedbackTone] = useState<'neutral' | 'success' | 'warning' | 'danger'>('neutral');
   const [analyzedConditionKey, setAnalyzedConditionKey] = useState<string | null>(seed.analyzedConditionKey);
   const [userModifiedCondition, setUserModifiedCondition] = useState(seed.userModifiedCondition);
   const [evaluation, setEvaluation] = useState<{ step: number; metrics: VesselRunMetrics; tailAxisRms: TailAxisRms } | null>(null);
@@ -190,6 +193,7 @@ export function DpModelWorkbench({
     const target = saved ?? defaultDpSnapshot();
     setTrainingIds(target.trainingIds); setValidationId(target.validationId); setModelId(target.modelId);
     setStartS(target.startS); setEndS(target.endS); setMessage(target.message);
+    setFeedbackTone('neutral');
     setAnalyzedConditionKey(target.analyzedConditionKey); setUserModifiedCondition(target.userModifiedCondition);
     lastStepRef.current = saved ? policy.stepSequence : null;
     setHydratedKey(cacheKey);
@@ -213,14 +217,19 @@ export function DpModelWorkbench({
 
   useEffect(() => {
     const stepChanged = lastStepRef.current !== policy.stepSequence;
-    if (!stepChanged && validationId && (available.length === 0 || available.some((r) => r.id === validationId))) return;
+    const currentRun = available.find((r) => r.id === validationId);
+    const preferredRuns = policy.stepSequence > 0
+      ? available.filter((r) => r.stepSequence === policy.stepSequence && !r.remoteOnly)
+      : [];
+    const shouldAutoSwitch = Boolean(
+      !userModifiedCondition && preferredRuns.length > 0 && (!currentRun || currentRun.stepSequence !== policy.stepSequence),
+    );
+    if (!stepChanged && !shouldAutoSwitch && validationId && (available.length === 0 || currentRun)) return;
     lastStepRef.current = policy.stepSequence;
-    const preferred = (policy.stepSequence > 0
-      ? available.filter((r) => r.stepSequence === policy.stepSequence && !r.remoteOnly).at(-1)
-      : undefined) ?? available.filter((r) => !r.remoteOnly).at(-1);
+    const preferred = preferredRuns.at(-1) ?? available.filter((r) => !r.remoteOnly).at(-1);
     setValidationId(preferred?.id ?? '');
     if (preferred) { setStartS(Math.min(10, preferred.lastTimeS / 4)); setEndS(preferred.lastTimeS); }
-  }, [available, policy.stepSequence, validationId]);
+  }, [available, policy.stepSequence, validationId, userModifiedCondition]);
 
   useEffect(() => {
     let cancelled = false;
@@ -235,6 +244,7 @@ export function DpModelWorkbench({
 
   const markConditionModified = (clearModel = policy.showIdentify && !policy.showValidate) => {
     setUserModifiedCondition(true);
+    setFeedbackTone('neutral');
     if (!analyzedConditionKey) return;
     setAnalyzedConditionKey(null);
     if (clearModel) setModelId('');
@@ -247,18 +257,23 @@ export function DpModelWorkbench({
     if (busy) return;
     setBusy(true); setMessage('');
     try {
+      if (!Number.isFinite(startS) || !Number.isFinite(endS) || endS <= startS) {
+        throw new Error('分析窗口起点与终点设置无效，请确保终点大于起点。');
+      }
       if (operation === 'identify') {
         const sources = await Promise.all(trainingIds.map((id) => readRunEvidence(id)));
-        if (sources.some((run) => !run || run.scopeKey !== scopeKey)) throw new Error('请选择本人的三次独立激励运行。');
+        if (sources.some((run) => !run || run.scopeKey !== scopeKey)) throw new Error('请选择本人的三次独立激励运行（纯纵向、纯横向与纯艏摇）。');
         const model = identifyDpStudentModel(sources.map((run) => run!), startS, endS);
         await saveFrozenStudentModel(model);
         const condKey = buildDpConditionKey({ trainingIds, validationId, modelId: model.id, startS, endS, showValidate: false });
         const nextMsg = '本人三通道模型已冻结，三次训练窗口和参数均已保存。';
+        setFeedbackTone('success');
         if (currentScope.current === scopeKey) {
           setModelId(model.id); setUserModifiedCondition(false); setAnalyzedConditionKey(condKey); setMessage(nextMsg);
           const ids: [string, string, string] = [trainingIds[0] ?? '', trainingIds[1] ?? '', trainingIds[2] ?? ''];
           setDpWorkbenchSnapshot(cacheKey, { trainingIds: ids, validationId, modelId: model.id, startS, endS, message: nextMsg, analyzedConditionKey: condKey, userModifiedCondition: false });
         }
+        onNotify?.(nextMsg, 'success');
       } else {
         const run = await readRunEvidence(visibleId);
         if (!run || run.scopeKey !== scopeKey || !selected) throw new Error('请选择本人冻结模型与独立验证运行。');
@@ -266,13 +281,19 @@ export function DpModelWorkbench({
         await saveModelComparison(result);
         const condKey = buildDpConditionKey({ trainingIds, validationId: visibleId, modelId: selected.id, startS, endS, showValidate: true });
         const nextMsg = '已保存北向、东向和航向的独立对照。';
+        setFeedbackTone('success');
         setUserModifiedCondition(false); setAnalyzedConditionKey(condKey); setMessage(nextMsg);
         const ids: [string, string, string] = [trainingIds[0] ?? '', trainingIds[1] ?? '', trainingIds[2] ?? ''];
         setDpWorkbenchSnapshot(cacheKey, { trainingIds: ids, validationId: visibleId, modelId: selected.id, startS, endS, message: nextMsg, analyzedConditionKey: condKey, userModifiedCondition: false });
+        onNotify?.(nextMsg, 'success');
       }
       await reload();
-    } catch (error) { setMessage(error instanceof Error ? error.message : '本次分析未完成。'); }
-    finally { setBusy(false); }
+    } catch (error) {
+      const errMsg = error instanceof Error ? error.message : '本次分析未完成。';
+      setFeedbackTone('danger');
+      setMessage(errMsg);
+      onNotify?.(errMsg, 'danger');
+    } finally { setBusy(false); }
   }
 
   const seq = policy.stepSequence;
@@ -364,7 +385,31 @@ export function DpModelWorkbench({
                 {available.map((run) => <option key={run.id} value={run.id}>第{run.stepSequence}步 · {run.lastTimeS.toFixed(1)}s · {new Date(run.createdAtMs).toLocaleTimeString('zh-CN')}</option>)}
               </select>
             </SimField>
-            <Button className={simulationUi.buttonPrimary} disabled={busy || !selected || !visibleId} onClick={() => { void analyze('compare'); }}>保存独立三通道对照</Button>
+            {(() => {
+              const compareDisabledReason = !selected
+                ? policy.emptyModelHint || '请先从上方选择第 4 步冻结的三通道模型，再运行独立对照。'
+                : !visibleId
+                  ? '请先完成并选择一次独立验证运行记录，再运行独立对照。'
+                  : '';
+              const compareDisabled = busy || !selected || !visibleId;
+              const btn = (
+                <Button
+                  className={compareDisabled && compareDisabledReason ? `${simulationUi.buttonPrimary} disabled:pointer-events-none` : simulationUi.buttonPrimary}
+                  disabled={compareDisabled}
+                  onClick={() => { void analyze('compare'); }}
+                >
+                  保存独立三通道对照
+                </Button>
+              );
+              if (compareDisabled && compareDisabledReason) {
+                return (
+                  <div className="inline-block cursor-not-allowed" onClick={() => onNotify?.(compareDisabledReason, 'warning')}>
+                    {btn}
+                  </div>
+                );
+              }
+              return btn;
+            })()}
             {comparison ? (
               <>
                 <p className="text-xs text-platform-fg-secondary">北向位置 / m</p>
@@ -430,7 +475,11 @@ export function DpModelWorkbench({
         <p className="text-xs leading-5 text-platform-fg-secondary">
           三次独立初态分别参与回归，跨运行的相邻点不会作为物理过渡。模型保留局部低阶近似、交叉响应和独立验证误差。
         </p>
-        {message ? <p className="text-xs text-platform-fg-secondary" role="status">{message}</p> : null}
+        {message ? (
+          <SimNotice tone={feedbackTone} data-workbench-feedback>
+            {message}
+          </SimNotice>
+        ) : null}
       </div>
     </SimPanelSection>
   );

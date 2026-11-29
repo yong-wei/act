@@ -6,6 +6,7 @@ import type {
 } from '@/lib/control-engine/vessel-session';
 import { STEP_SCORE_DISTRIBUTION, validateExperiment } from '../contracts/experiment-step';
 import type { VesselCourseAdapter, VesselCourseStep } from './course-adapter';
+import type { SimulationInputSchedule } from '../lib/simulation-timing';
 import { VESSEL_COURSES } from './course-catalog';
 import { VESSEL_COURSE_VERSION } from './destroyer-course';
 import type { FrozenVesselStudentModel } from './student-analysis';
@@ -51,9 +52,16 @@ export function cruiseCourseDefaultSettings(sequence: number): CruiseCourseSetti
 }
 
 export function validateCruiseCourseSettings(settings: CruiseCourseSettings): string | null {
+  if (!settings || typeof settings !== 'object') {
+    return '邮轮参数格式无效，请刷新或重置当前步骤参数。';
+  }
+  if (!Number.isFinite(settings.identifiedPeriodS) || settings.identifiedPeriodS < 3.72 || settings.identifiedPeriodS > 23) {
+    return '本人横摇固有周期 T 超出允许范围（3.72–23.0 s），请返回第 2 步「评估」页签选择主振荡段（建议 0–150 s）重新辨识并冻结模型。';
+  }
+  if (!Number.isFinite(settings.notchCenterHz) || settings.notchCenterHz < 0.02 || settings.notchCenterHz > 2) {
+    return '陷波中心频率需在 0.02–2.00 Hz 范围内，请结合本人横摇频谱主峰重新填写。';
+  }
   if (
-    !settings ||
-    typeof settings !== 'object' ||
     ![0, 2, 4, 8, 10].includes(settings.speedMps) ||
     typeof settings.finsEnabled !== 'boolean' ||
     typeof settings.notchEnabled !== 'boolean' ||
@@ -61,14 +69,8 @@ export function validateCruiseCourseSettings(settings: CruiseCourseSettings): st
     ![0, 0.2, 0.5].includes(settings.stiffnessFraction) ||
     ![0.15, 0.3, 0.6].includes(settings.lowPassCutoffHz) ||
     ![0.03, 0.06, 0.1].includes(settings.notchBandwidthHz) ||
-    !Number.isFinite(settings.notchCenterHz) ||
-    settings.notchCenterHz < 0.02 ||
-    settings.notchCenterHz > 2 ||
     ![10, 40, 80].includes(settings.headingRampS) ||
     ![0.7, 1, 1.3].includes(settings.resonanceRatio) ||
-    !Number.isFinite(settings.identifiedPeriodS) ||
-    settings.identifiedPeriodS < 3.72 ||
-    settings.identifiedPeriodS > 23 ||
     !['keep', 'slow', 'long-turn'].includes(settings.faultStrategy)
   )
     return '请选择允许的航速、鳍反馈、滤波和转向参数。';
@@ -88,8 +90,13 @@ export function cruiseStudentRollModel(
     !Number.isFinite(inertia) ||
     inertia <= 0 ||
     (requireControlGain && structure.control_gain <= 0)
-  )
-    throw new Error('请先完成本人自由衰减与差动鳍激励，冻结有效横摇模型。');
+  ) {
+    throw new Error(
+      requireControlGain
+        ? '请先完成本人自由衰减与差动鳍激励，冻结有效横摇模型。'
+        : '请先在第 2 步完成自由衰减运行并在「评估」页签辨识冻结有效横摇模型，再在本步选用。',
+    );
+  }
   return {
     inertiaKgM2: inertia,
     dampingNmSRad: 2 * structure.damping * structure.natural_freq_rad_s * inertia,
@@ -256,10 +263,16 @@ export function cruiseCourseInput(
   if (sequence === 6) {
     cruiseStudentRollModel(model, false);
     const structure = model!.payload.structure;
-    if (
-      structure.kind !== 'roll_oscillator' ||
-      Math.abs(settings.identifiedPeriodS - (2 * Math.PI) / structure.natural_freq_rad_s) > 1e-6
-    ) {
+    if (structure.kind !== 'roll_oscillator') {
+      throw new Error('规则波周期需要引用本人冻结的固有周期。');
+    }
+    const periodS = structure.natural_freq_rad_s > 0 ? (2 * Math.PI) / structure.natural_freq_rad_s : Number.NaN;
+    if (!Number.isFinite(periodS) || periodS < 3.72 || periodS > 23) {
+      throw new Error(
+        `所选横摇模型的固有周期 T = ${Number.isFinite(periodS) ? periodS.toFixed(2) : '无效'} s 超出允许范围（3.72–23.0 s），请返回第 2 步「评估」页签调整窗口至主振荡段（建议 0–150 s）重新辨识并冻结模型。`,
+      );
+    }
+    if (Math.abs(settings.identifiedPeriodS - periodS) > 1e-6) {
       throw new Error('规则波周期需要引用本人冻结的固有周期。');
     }
   }
@@ -305,6 +318,30 @@ export function cruiseCourseTraceSamples(trace: VesselTracePoint[]) {
     });
 }
 
+export function cruiseCourseInputSchedule(
+  sequence: number,
+  settings: CruiseCourseSettings,
+): SimulationInputSchedule {
+  const eventTimesS: number[] = [];
+  if (sequence === 3) eventTimesS.push(20, 30, 60, 70);
+  if (sequence === 4) eventTimesS.push(20, 30);
+  if (sequence === 7) eventTimesS.push(20);
+  if (sequence === 19 && settings.faultStrategy === 'slow') eventTimesS.push(180);
+
+  const ramps: Array<{ startS: number; endS: number }> = [];
+  if ([11, 12, 16, 17, 18, 19].includes(sequence)) {
+    const startS = sequence === 19 ? 180 : 20;
+    const ramp =
+      sequence === 11
+        ? 10
+        : sequence === 19 && settings.faultStrategy === 'long-turn'
+          ? 80
+          : settings.headingRampS;
+    ramps.push({ startS, endS: startS + ramp });
+  }
+  return { eventTimesS, ramps };
+}
+
 export const cruiseCourseAdapter: VesselCourseAdapter<CruiseCourseSettings> = {
   courseKey: 'cruise',
   experimentKey: 'cruise-comfort',
@@ -317,6 +354,7 @@ export const cruiseCourseAdapter: VesselCourseAdapter<CruiseCourseSettings> = {
     return settings;
   },
   configuration: cruiseCourseConfiguration,
+  inputSchedule: cruiseCourseInputSchedule,
   input: (seq, settings, initial, frame, models, id) =>
     cruiseCourseInput(
       seq,

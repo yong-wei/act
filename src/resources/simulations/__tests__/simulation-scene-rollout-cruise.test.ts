@@ -50,7 +50,7 @@ describe('cruise pipeline integration', () => {
     const rigEnd = source.indexOf('\n}\n', rigStart);
     const rig = source.slice(rigStart, rigEnd > rigStart ? rigEnd : rigStart + 1600);
     expect(rig).toContain('worldSpeedSampler');
-    expect(rig).toContain('state.speed');
+    expect(rig).toContain('liveSpeedRef.current');
     expect(rig).toContain('resetToken={resetToken}');
   });
 
@@ -72,8 +72,8 @@ describe('cruise pipeline integration', () => {
 describe('cruise heading convention adaptation', () => {
   it('feeds wake and camera samplers through the adapter, never bare toRadians', () => {
     const source = read(CRUISE);
-    expect(source).toContain('shipHeadingSampler={() => platformHeadingToSceneRad(state.heading)}');
-    expect(source).toContain('headingSampler={() => platformHeadingToSceneRad(state.heading)}');
+    expect(source).toContain('shipHeadingSampler={() => platformHeadingToSceneRad(toDegrees(livePoseRef.current.headingRad))}');
+    expect(source).toContain('headingSampler={() => platformHeadingToSceneRad(toDegrees(livePoseRef.current.headingRad))}');
     expect(source).not.toContain('headingSampler={() => toRadians(');
   });
 });

@@ -10,7 +10,7 @@ import {
   type ArenaResolvedSubmissionContext,
 } from '@/features/arena/teacher/publication-store';
 import { resolveArenaWorkbenchContext } from '@/features/arena/workbench/context';
-import { describeExperienceLaunch } from '@/components/platform/platform-ui-contracts';
+import type { ExperienceLaunchKind } from '@/components/platform/platform-ui-contracts';
 import { getServerAuthSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { CruiseSimulation } from '../_components/simulation-loaders';
@@ -65,8 +65,9 @@ export default async function CruiseSimulationPage(props: CruiseSimulationPagePr
     }
   }
   const canRenderBlackBoxPanel = Boolean(blackBoxTask) && (!requestedPublicationId || Boolean(publicationContext));
-  const launchKind = blackBoxTask ? (publicationContext ? 'official-evaluation' : 'arena-preview') : 'standalone';
-  const launchDescription = describeExperienceLaunch(launchKind);
+  const launchKind: ExperienceLaunchKind = blackBoxTask
+    ? (publicationContext ? 'official-evaluation' : 'arena-preview')
+    : 'standalone';
   const blackBoxSubmissions = blackBoxTask && canRenderBlackBoxPanel
     ? await prismaArenaSubmissionStore.listSubmissions({
       taskId: blackBoxTask.id,
@@ -117,28 +118,6 @@ export default async function CruiseSimulationPage(props: CruiseSimulationPagePr
       returnLabel={blackBoxTask ? '竞技场' : '虚拟仿真'}
       launchProvenance={launchKind}
       localToolTemplate="comfort-frequency"
-      contextStrip={(
-        <div className="text-xs leading-5 text-platform-fg-secondary" data-commercial-workspace-zone="context-strip">
-          <div className="font-semibold text-platform-fg-primary">{launchDescription.label}</div>
-          <div className="mt-1">{launchDescription.summary}</div>
-        </div>
-      )}
-      commandBar={(
-        <div
-          className="text-xs leading-5 text-platform-fg-secondary"
-          data-commercial-workspace-zone="command-bar"
-        >
-          场景相机、参数和任务工具属于仿真局部控制；Konling、角色座舱和账户设置属于全局外层控制。
-        </div>
-      )}
-      supportDrawer={(
-        <details className="text-xs leading-5 text-platform-fg-secondary" data-commercial-workspace-zone="support-drawer">
-          <summary className="cursor-pointer font-semibold text-platform-fg-primary">支持与证据状态</summary>
-          <p className="mt-2">
-            仿真模型、回放、竞技场预览和官方评价边界由场景与竞技场域提供；当前无可回放记录时以预览或不可用状态呈现。
-          </p>
-        </details>
-      )}
       evidenceRail={blackBoxTask && canRenderBlackBoxPanel ? (
         <div data-commercial-workspace-zone="evidence-rail">
           <ArenaBlackBoxSubmissionPanel
