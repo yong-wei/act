@@ -200,7 +200,9 @@ export function DredgerCourseControls({ session, timeS }: {
   const staticNotice = STATIC_STEP_NOTICES[sequence];
   const settingsError = validateDredgerSettings(settings);
   const primaryDisabledReason = !course.ready
-    ? '仿真初态正在加载，请稍候再点击「开始」。'
+    ? course.recoveryFailed
+      ? '实验进度恢复失败，请刷新页面或前往登录页重新登录后重试。'
+      : '仿真初态正在加载，请稍候再点击「开始」。'
     : step.stepKind === 'analysis'
       ? '本步为离线分析与报告步骤，无需运行新仿真。'
       : course.completed
@@ -450,7 +452,9 @@ export function DredgerCourseControls({ session, timeS }: {
                     : timeS > 0 || course.running
                       ? '本次运行已开始，请先点击「重置」回到 0 s 后再冻结预测。'
                       : !course.ready
-                        ? '仿真初态正在加载，请稍候。'
+                        ? course.recoveryFailed
+                          ? '实验进度恢复失败，请刷新页面或前往登录页重新登录后重试。'
+                          : '仿真初态正在加载，请稍候。'
                         : '';
                 const btn = (
                   <Button

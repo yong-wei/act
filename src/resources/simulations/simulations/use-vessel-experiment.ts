@@ -4,6 +4,7 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 import { useSession } from 'next-auth/react';
 
 import { stableStringify } from '@/lib/control-engine/envelope';
+import { describeClientSessionError, hasActivePlatformSession } from '@/lib/client-session-auth';
 import type { VesselSessionConfiguration } from '@/lib/control-engine/vessel-session';
 import type { SimulationInputSchedule } from '../lib/simulation-timing';
 import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
@@ -182,18 +183,20 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const [readyScope, setReadyScope] = useState('');
   const [recoveryFailed, setRecoveryFailed] = useState(false);
   const [round, setRound] = useState<{base: string; scope: string} | null>(null);
-  const effectiveUserId = ilabUserId ?? session?.user?.id;
-  const adminStepBypass = useLocalAdminStepBypass(session?.user?.role);
+  const hasPlatformSession = hasActivePlatformSession(sessionStatus, session);
+  const authenticatedUserId = hasPlatformSession ? session?.user?.id ?? undefined : undefined;
+  const effectiveUserId = ilabUserId ?? authenticatedUserId;
+  const adminStepBypass = useLocalAdminStepBypass(hasPlatformSession ? session?.user?.role : undefined);
   const awaitingIlabIdentity = Boolean(ticket && ticket !== verifiedTicket);
-  const canUseCloudEvidence = !awaitingIlabIdentity && sessionStatus === 'authenticated'
-    && (!ilabUserId || session?.user?.id === ilabUserId);
+  const canUseCloudEvidence = !awaitingIlabIdentity && hasPlatformSession
+    && (!ilabUserId || authenticatedUserId === ilabUserId);
   const accountReady = !awaitingIlabIdentity && (!ilabUserId || canUseCloudEvidence);
 
   useEffect(() => {
     if (!connectionReady || !ilabUserId || sessionStatus === 'loading'
-      || session?.user?.id === ilabUserId || sessionSyncTarget.current === ilabUserId) return;
+      || authenticatedUserId === ilabUserId || sessionSyncTarget.current === ilabUserId) return;
     sessionSyncTarget.current = ilabUserId;
-    if (sessionStatus === 'unauthenticated') {
+    if (!hasPlatformSession) {
       // NextAuth v4 update() ignores calls without an existing client session.
       window.location.replace(stripIlabUrlParams(experiment.route, window.location.search));
       return;
@@ -201,7 +204,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     void updateSessionRef.current().catch(() => {
       setMessage('账号状态暂时无法同步，请刷新重试。已保存的实验记录将继续保留。');
     });
-  }, [connectionReady, ilabUserId, sessionStatus, session?.user?.id, experiment.route]);
+  }, [connectionReady, ilabUserId, sessionStatus, hasPlatformSession, authenticatedUserId, experiment.route]);
   const baseScope = `${effectiveUserId ? `account:${effectiveUserId}` : originId ? `ilab:${originId}` : 'local'}:${experiment.key}:${experiment.courseVersion ?? 'legacy-v1'}`;
   const scopeKey = round?.base === baseScope ? round.scope : baseScope;
   const baseScopeRef = useRef(baseScope);
@@ -458,15 +461,26 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   useEffect(() => {
     if (!nativeCourse || !connectionReady || !accountReady || sessionStatus === 'loading' || readyRoundBase !== baseScope) return;
     void activateCourseStep(1, scopeKey, true).catch((error: unknown) => {
+      const nextMsg = error instanceof Error ? error.message : '实验恢复失败。';
       setRecoveryFailed(true);
-      setMessage(error instanceof Error ? error.message : '实验恢复失败。');
+      notifyFeedback(nextMsg, 'danger');
     });
     return () => {
       activation.current += 1;
       const previous = workspace.current;
       void previous?.dispose().catch((error: unknown) => console.error(error));
     };
-  }, [nativeCourse, connectionReady, accountReady, sessionStatus, scopeKey, baseScope, readyRoundBase, activateCourseStep]);
+  }, [nativeCourse, connectionReady, accountReady, sessionStatus, scopeKey, baseScope, readyRoundBase, activateCourseStep, notifyFeedback]);
+
+  useEffect(() => {
+    if (hasPlatformSession || !session?.error || originId || ticket || tourActive || readyScope !== scopeKey || message) {
+      return;
+    }
+    const hint = describeClientSessionError(session);
+    if (hint) {
+      setMessage(hint);
+    }
+  }, [hasPlatformSession, session, originId, ticket, tourActive, readyScope, scopeKey, message]);
 
   useEffect(() => {
     if (!nativeCourse || readyScope !== scopeKey || tourActive) return;
@@ -726,7 +740,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   }, [draftStorageKey, experiment.key, experiment.route, experiment.steps.length, ticket, verifiedTicket, nativeCourse]);
 
   useEffect(() => {
-    if (sessionStatus !== 'authenticated') {
+    if (!hasPlatformSession) {
       setPastReports(null);
       return;
     }
@@ -741,7 +755,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     return () => {
       cancelled = true;
     };
-  }, [experiment.key, nativeCourse, reportRevision, sessionStatus, courseAdapter.courseKey]);
+  }, [experiment.key, nativeCourse, reportRevision, hasPlatformSession, courseAdapter.courseKey]);
 
   const updatePageContext = ai?.updatePageContext;
   const clearDynamicPageContext = ai?.clearDynamicPageContext;
@@ -1225,7 +1239,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   }
 
   async function saveAccountReport(html: string, stored: typeof records): Promise<boolean> {
-    if (activeTourNode || sessionStatus !== 'authenticated') return false;
+    if (activeTourNode || !hasPlatformSession) return false;
     const response = await fetch('/api/simulations/reports', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -1656,6 +1670,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     restartIlabSession,
     pastReports,
     sessionStatus,
+    signedIn: hasPlatformSession,
     seriesVisible,
     toggleSeries: (id: string) => setSeriesVisible((prev) => ({ ...prev, [id]: prev[id] === false })),
     resetSeriesVisible: () => setSeriesVisible(resolveStepDefaultVisibleSeries(experiment, step)),
@@ -1672,6 +1687,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             scopeKey: `tour-readonly:${activeTourNode.id}`,
             plannedRunId: 'tour-planned-run',
             ready: false,
+            recoveryFailed: false,
             running: false,
             canSelectRound: false,
             rounds: [] as VesselExperimentDraft[],
@@ -1705,7 +1721,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             upload: saveCourseToPlatform, canSaveToPlatform: false,
           }
         : {
-            scopeKey, plannedRunId: plannedRunRef.current, ready: accountReady && readyScope === scopeKey, running: courseRunning,
+            scopeKey, plannedRunId: plannedRunRef.current, ready: accountReady && readyScope === scopeKey, recoveryFailed, running: courseRunning,
             canSelectRound: accountReady && connectionReady && (readyScope === scopeKey || recoveryFailed),
             rounds, selectRound: selectCourseRound,
             settings, setSettings,

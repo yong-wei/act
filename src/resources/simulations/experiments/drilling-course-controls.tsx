@@ -311,7 +311,9 @@ export function DrillingCourseControls({ session, timeS }: {
 
   const settingsError = validateDrillingCourseSettings(settings);
   const primaryDisabledReason = !course.ready
-    ? '仿真初态正在加载，请稍候再点击「开始」。'
+    ? course.recoveryFailed
+      ? '实验进度恢复失败，请刷新页面或前往登录页重新登录后重试。'
+      : '仿真初态正在加载，请稍候再点击「开始」。'
     : DRILLING_COURSE_STEPS[sequence - 1].stepKind === 'analysis'
       ? '本步为纯离线模型辨识/分析步，无需运行新仿真，请前往右侧「评估」页签冻结三通道模型。'
       : sequence === 11 && !latestStep10Run
