@@ -50,55 +50,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "模型依赖松动与 MPC 演进路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "mpc",
-                  "header": "① MPC 滚动时域优化：每拍向前预测 N 步、带约束寻优、只执行第一步！",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "状态预测",
-                      "sub": "未来 N 步轨线"
-                    },
-                    {
-                      "label": "显式约束寻优",
-                      "sub": "直接锁死舵限幅",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "滚动实施",
-                      "sub": "仅打第 1 拍控制",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "dd",
-                  "header": "② 数据驱动接入四条件：覆盖充分 · 在线可控 · 异常兜底 · 闭环验证",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "在线辨识更新",
-                      "sub": "跟踪慢漂移"
-                    },
-                    {
-                      "label": "灰箱融合",
-                      "sub": "机理骨架+数据校参",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "安全回退",
-                      "sub": "越界切经典骨干",
-                      "tone": "unstable"
-                    }
-                  ]
-                }
-              ]
-            }
+            "diagramRef": "5-4-mpc-roadmap"
           }
         },
         {
@@ -109,12 +63,12 @@
           "title": "核心追问",
           "payload": {
             "headline": "本课讨论的不是模型和数据二选一，而是在同一闭环中重新分配模型、数据、优化和安全保护的证据责任。",
-            "subtext": "一艘自主船在近岸航道中航行，名义模型仍能解释船体运动，但载荷、海况、横流和规划参考不断变化。控制系统应继续完全相信原模型、直接…",
+            "subtext": "一艘自主船在近岸航道航行，载荷、海况、横流与参考持续变化：控制系统应固守名义模型、直接全盘换用数据控制，还是在约束护栏下引入局部更新？",
             "items": [
               {
                 "id": "pt-1",
                 "title": "核心机理",
-                "text": "一艘自主船在近岸航道中航行，名义模型仍能解释船体运动，但载荷、海况、横流和规划参考不断变化。控制系统应继续完全相信原模型…"
+                "text": "当航向增益 K 与时间常数 T 随海况漂移时，分清模型结构保底、MPC 预测求解与在线数据更新的各自责任。"
               },
               {
                 "id": "pt-2",
@@ -147,7 +101,7 @@
         "duration_sec": 240,
         "talking_points": [
           "以 模型预测偏离真实对象的导入场景 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "可按需点击顶部控制栏“导入视频”播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
@@ -217,7 +171,7 @@
       },
       "media_bridge": {
         "intro_video_filename": "5-4-intro-video.mp4",
-        "caption": "剖析名义模型持续漂移时的控制压力，建立模型预测控制（MPC）滚动优化思想与数据…"
+        "caption": "剖析名义模型持续漂移时的控制压力，建立模型预测控制（MPC）滚动优化思想与数据更新分工。"
       }
     },
     "step-02": {
@@ -229,88 +183,31 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-02-roadmap",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
           "must_be_visible": true,
           "title": "本讲演进路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "压力",
-                  "name": "名义模型漂移",
-                  "sub": "预测偏差暴露",
-                  "group": 0,
-                  "tone": "amber"
-                },
-                {
-                  "title": "MPC",
-                  "name": "滚动预测优化",
-                  "sub": "显式处理硬约束",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "瓶颈",
-                  "name": "模型与算力依赖",
-                  "sub": "在线求解代价",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "title": "数据",
-                  "name": "在线辨识与融合",
-                  "sub": "四项准入条件",
-                  "group": 1,
-                  "tone": "stable"
-                },
-                {
-                  "title": "对照",
-                  "name": "长时漂移三路线",
-                  "sub": "收益与代价评估",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "MPC 擅管多约束",
-                  "desc": "把状态与执行器约束直接写进每拍求解",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "label": "数据须过准入门",
-                  "desc": "无激励覆盖与安全兜底不得进闭环",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "label": "灰箱融合最稳健",
-                  "desc": "机理保外推底线，数据补工况漂移",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "bottomTitle": "从模型驱动走向数据驱动：不是抛弃物理模型，而是让预测优化与在线数据在安全边界内协同增效",
-              "beforeLabel": "静态固定模型扛长时漂移",
-              "afterLabel": "机理骨干 + 滚动约束优化 + 在线校参"
-            }
+            "diagramRef": "5-4-mpc-roadmap"
           }
         },
         {
           "id": "step-02-goals",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
           "must_be_visible": true,
           "title": "核心学习目标",
@@ -439,7 +336,7 @@
     "step-03": {
       "id": "step-03",
       "title": "前置基础快测",
-      "boppps_stage": "P2",
+      "boppps_stage": "P1",
       "stage_layout": "live-poll-arena",
       "layout": {
         "template": "live-poll-arena",
@@ -591,7 +488,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "考察知识点：一阶对象 $G(s)=K/(Ts+1)$ 的参数影响、闭环误差 $e(t)=r(t)-y(t)$、执行限幅…",
+        "page_goal": "只检查对象参数、闭环误差和执行限幅基础。",
         "allowed_scope": [
           "前置基础快测"
         ],
@@ -621,35 +518,54 @@
       "id": "step-04",
       "title": "模型驱动控制的可解释关系",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-04-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-04-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "参数漂移 Bode 频域对比",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《模型驱动控制的可解释关系》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-4-model-mismatch-prediction"
           }
         },
         {
-          "id": "step-04-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-04-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "模型驱动控制的可解释关系",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "名义模型 (0.18, 8 s) 高估响应导致 14.04° 偏差；32 s 早段拟合 (0.15, 14.65 s) 压低至 5.48°，但低频未建模海流外推仍需检验。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "物理解释透明可追溯",
+                "text": "增益 K 降低压低中低频幅值，时间常数 T 增大左移转折频率并加重相位拖滞。"
+              },
+              {
+                "id": "pt-2",
+                "title": "早段修正外推边界",
+                "text": "前 32 s 样本有效修正了工作点漂移，却不能保证覆盖后期新增海流与低幅激励变化。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -709,28 +625,29 @@
           },
           {
             "id": "model-evidence",
-            "prompt": "模型结构可信时，哪些判断更容易建立证据？",
+            "prompt": "在模型结构清楚且参数局部可信的前提下，模型驱动控制能直接导出哪一组完整工程证据？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "稳定性"
+                "label": "稳定性边界（极点/裕度）、动态性能预估及执行约束影响"
               },
               {
                 "value": "B",
-                "label": "性能"
+                "label": "只需要训练样本数量够大，无需稳定性或性能分析"
               },
               {
                 "value": "C",
-                "label": "约束影响"
+                "label": "只需观察开环曲线颜色，无法预估约束与裕度"
               },
               {
                 "value": "D",
-                "label": "不需要验证"
+                "label": "直接省略一切闭环稳定性与故障注入验证"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "清晰物理结构可以直接支持极点/裕度稳定性、时频性能分析以及执行器约束介入位置判断。"
           }
         ]
       },
@@ -755,7 +672,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "模型驱动控制先把对象动态关系写清楚，再根据这个关系分析稳定性、性能和约束。",
+        "page_goal": "结合一阶通道频域响应图谱，对比名义模型与漂移失配差异并建立可解释关系。",
         "allowed_scope": [
           "模型驱动控制的可解释关系"
         ],
@@ -768,12 +685,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-04-scenario",
-        "step-04-poll"
+        "step-04-svg",
+        "step-04-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -852,24 +769,25 @@
         "activity_cards": [
           {
             "id": "pressure-match",
-            "prompt": "将左侧完整现象匹配到右侧压力类别。",
+            "prompt": "对照表 5-4-1，下列哪一组对“复杂自主链路下单一固定模型三重压力”的归因对应完全正确？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "参数难以固定：载荷、速度、海况或对象有效参数变化，使同一模型只在局部工况内可信。"
+                "label": "工况漂移→增益/惯性改变｜硬约束介入→动作撞边界｜上游波动→输入参考与反馈失真"
               },
               {
                 "value": "B",
-                "label": "约束不断进入闭环：舵角、舵速、推进器功率或安全距离限制反复生效，使无约束设计给出的动作不可执行。"
+                "label": "工况漂移→舵角永久不超限｜硬约束介入→物理方程失效｜上游波动→模型精确无误"
               },
               {
                 "value": "C",
-                "label": "链路输入质量变化：感知、估计和规划环节改变控制参考或反馈质量，使控制器面对的对象不再等同于设计对象。"
+                "label": "三类压力完全等同于增加采样率即可消失"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "表 5-4-1 将三类压力明确区分为工况参数漂移、硬约束反复介入与上游感知/规划信号波动。"
           }
         ]
       },
@@ -894,7 +812,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "模型压力来自模型独自承担的任务过重，而不是模型失去价值。",
+        "page_goal": "把复杂链路现象归类为工况漂移、硬约束介入与上游信息波动三种压力来源。",
         "allowed_scope": [
           "单一模型在复杂链路中的压力"
         ],
@@ -941,11 +859,11 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "名义模型随载荷/海况漂移的闭环退化观测台",
+          "title": "惯性漂移与增益补偿频域退化观测台（线性替代模型）",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "bode_nyquist_lab",
-            "title": "名义模型随载荷/海况漂移的闭环退化观测台",
+            "title": "惯性漂移与增益补偿频域退化观测台（线性替代模型）",
             "initialParams": {
               "gain": 2.5,
               "T": 1.6
@@ -959,17 +877,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "改变时间常数 $T$ 模拟船体长时参数漂移，直观感受固定参数控制器在失配下的超调放大与裕度收缩！",
+            "mission": "在三阶线性频域替代对象上观察 T 增大对相角裕度的侵蚀（纯线性演示，不含舵角限幅或在线优化）。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "名义模型 $K_m=0.18$，$T_m=8.0\\ \\mathrm{s}$，真实对象 $K_a=0.125$…"
+                "title": "惯性漂移退化观察",
+                "text": "固定 gain=2.5，增大 T (0.8→1.6→2.4 s) 观察穿越频率下降、相角裕度从 19.28° 降至 9.82° 及 Mp 升至 75.24%。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "先看红色名义预测和黑色真实对象的后段分离，再读最大预测误差约 $14.04^\\circ$；最后看蓝色数据修正曲线把最大误差…"
+                "title": "降增益恢复裕度与边界",
+                "text": "切至 gain=1.2, T=2.4 可将相角裕度拉回 23.77°（以降低带宽为代价）；需同步区分线性裕度演示与实际非线性 MPC 约束求解。"
               }
             ]
           }
@@ -980,11 +898,11 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "改变时间常数 $T$ 模拟船体长时参数漂移，直观感受固定参数控制器在失配下的超调放大与裕度收缩！",
+          "plot_state": {
             "gain": 2.5,
             "T": 1.6
-          },
-          "cue": "改变时间常数 $T$ 模拟船体长时参数漂移，直观感受固定参数控制器在失配下的超调放大与裕度收缩！"
+          }
         },
         {
           "id": "b2",
@@ -999,13 +917,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "名义模型 $K_m=0.18$，$T_m=8.0\\ \\mathrm{s}$，真实对象 $K_a=0.125$，$T_a=11.5\\ \\mathrm{s}$。同一舵角序列输入后，名义模型预测更快转向，真实对象转向较慢。",
+        "summary": "在三阶线性频域替代对象 G(s)=K/[s(Ts+1)(0.25s+1)] 上直观观察时间常数 T 增大如何侵蚀相角裕度并激发超调。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-problem",
             "title": "要点阐释",
-            "body": "名义模型 $K_m=0.18$，$T_m=8.0\\ \\mathrm{s}$，真实对象 $K_a=0.125$，$T_a=11.5\\ \\mathrm{s}$。同一舵角序列输入后，名义模型预测更快转向，真实对象转向较慢。"
+            "body": "先固定 gain=2.5，把 T 从 0.8 s 调高至 2.4 s 观察相角裕度从 19.28° 退化至 9.82°；再将增益降至 gain=1.2 体验以带宽换回 23.77° 裕度的权衡（不含舵角饱和与在线 MPC）。"
           },
           {
             "id": "h-figure_reading",
@@ -1039,7 +957,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用三曲线读图区分预测改善和闭环安全证据。",
+        "page_goal": "在三阶线性替代实验台观察惯性 T 增大导致的相角裕度退化及降增益补偿权衡。",
         "allowed_scope": [
           "名义航向模型预测偏差读图"
         ],
@@ -1069,35 +987,54 @@
       "id": "step-07",
       "title": "MPC 的滚动预测与约束优化结构",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-07-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-07-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "MPC 滚动约束优化闭环图",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《MPC 的滚动预测与约束优化结构》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-4-mpc-principle-block"
           }
         },
         {
-          "id": "step-07-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-07-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "MPC 的滚动预测与约束优化结构",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "MPC 每拍前瞻未来 N 步在 |δ|<=12° 等硬约束内求最优序列，但只向舵机下发第一步 u_k*，并在下一拍实测后前移重算。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "前瞻 N 步与只发首步",
+                "text": "滚动时域提前避开即将触及的饱和墙，并通过每拍实测反馈抑制单次预测累积误差。"
+              },
+              {
+                "id": "pt-2",
+                "title": "依然立足模型驱动",
+                "text": "MPC 高度依赖预测模型窗口精度，且每拍带约束求解耗时必须稳定小于采样周期 Δt。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -1157,28 +1094,29 @@
           },
           {
             "id": "mpc-elements",
-            "prompt": "MPC 的三个核心要素是什么？",
+            "prompt": "模型预测控制（MPC）区别于固定单步反馈律的三大核心组成要素是哪一项？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "模型预测"
+                "label": "前向模型预测 + 滚动优化代价权衡 + 显式输入/状态硬约束"
               },
               {
                 "value": "B",
-                "label": "优化权衡"
+                "label": "取消物理模型 + 仅看历史误差 + 无限大舵角"
               },
               {
                 "value": "C",
-                "label": "显式约束"
+                "label": "只算当前误差 + 跳过约束检查 + 一次性全序列开环下发"
               },
               {
                 "value": "D",
-                "label": "取消模型"
+                "label": "纯频域滞后超前拟合 + 忽略未来参考变化"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "MPC 的核心就是用预测模型在 N 步窗口内优化跟踪误差与控制代价，并把幅值/速率/安全硬约束直接写进求解问题。"
           }
         ]
       },
@@ -1216,12 +1154,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-07"
       },
       "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-07-scenario",
-        "step-07-poll"
+        "step-07-svg",
+        "step-07-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1252,7 +1190,7 @@
           "must_be_visible": true,
           "title": "作答引导",
           "payload": {
-            "text": "未来 $20\\ \\mathrm{s}$ 内航向角增加 $18^\\circ$，舵角限制 $|\\delta|\\le 12^\\circ$。名义模型响应偏快…"
+            "text": "未来 20 s 内航向角增加 18°，舵角限制 |δ| <= 12°。名义模型响应偏快、真实对象响应偏慢，请区分 MPC 在预测窗口与在线求解上的收益及依赖。"
           }
         },
         {
@@ -1284,7 +1222,7 @@
         ]
       },
       "handout_drawer": {
-        "summary": "未来 $20\\ \\mathrm{s}$ 内航向角增加 $18^\\circ$，舵角限制 $|\\delta|\\le 12^\\circ$。名义模型响应偏快，真实对象响应较慢。MPC 改善了是否考虑预测窗口和约束的问题，但没有…",
+        "summary": "未来 20 s 内航向角增加 18°，舵角限制 |δ| <= 12°。MPC 显式纳入了预测窗口和执行约束，但依然依赖预测模型精度与采样周期内计算收敛。",
         "estimated_minutes": 5,
         "sections": [
           {
@@ -1391,7 +1329,7 @@
           "must_be_visible": true,
           "title": "作答引导",
           "payload": {
-            "text": "数据驱动控制把实验数据、运行数据、仿真轨迹或在线反馈作为重要设计依据，用样本规律补足难以完整解析建模的对象关系。数据驱动的驱动不等于凭数据自动生成正确…"
+            "text": "数据驱动控制把实验轨迹与在线样本纳入设计依据，用样本规律补足参数漂移，但仍须承担数据覆盖、实时算力与独立验证责任。"
           }
         },
         {
@@ -1537,76 +1475,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-10-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "在线辨识与数据驱动 MPC 局部责任",
+          "title": "数据驱动 MPC 局部更新方框图",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：在线辨识与数据驱动 MPC 局部责任",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "把数据驱动放入 MPC 的…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "说明在线辨识在数据驱动 M…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-4-data-driven-mpc-block"
           }
         },
         {
           "id": "step-10-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
           "must_be_visible": true,
           "title": "在线辨识与数据驱动 MPC 局部责任",
           "payload": {
-            "summary": "把数据驱动放入 MPC 的保守做法，是保持控制目标、舵角约束和滚动优化结构不变，只改变预测模型的来源。",
+            "summary": "在线辨识在数据驱动 MPC 中只承担局部预测模型更新责任，物理硬约束与安全护栏仍由显式框架锁死。",
             "items": [
               {
                 "id": "pt-1",
                 "title": "核心机理",
-                "text": "把数据驱动放入 MPC 的保守做法，是保持控制目标、舵角约束和滚动优化结构不变，只改变预测模型的来源。"
+                "text": "仅用最近闭环滑窗样本通过加权正则最小二乘刷新预测参数（0.88K/1.12T 经验偏置）。"
               },
               {
                 "id": "pt-2",
                 "title": "工程判据",
-                "text": "说明在线辨识在数据驱动 MPC 中只承担局部预测模型更新责任。"
+                "text": "MPC 目标函数、舵角/舵速硬约束与安全护栏保持显式锁死，数据绝不接管硬边界。"
               }
             ]
           }
@@ -1763,28 +1671,29 @@
         "activity_cards": [
           {
             "id": "condition-gaps",
-            "prompt": "该案例缺少哪些进入条件证据？",
+            "prompt": "结合表 5-4-3，某团队仅凭晴天平流样本把离线误差压低即要求上线强横流避碰，该方案还缺少哪一组闭环准入证据？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "数据覆盖"
+                "label": "大舵角/强扰动样本覆盖、故障注入与外推验证、以及算力是否小于 Δt 的实时检查"
               },
               {
                 "value": "B",
-                "label": "验证"
+                "label": "仅补充更多晴天低激励稳态样本即可证明极端海况安全"
               },
               {
                 "value": "C",
-                "label": "泛化"
+                "label": "只要离线拟合 R^2 升高，就无需检查在线求解耗时和泛化评估"
               },
               {
                 "value": "D",
-                "label": "若障碍物数量增加导致优化时间变化，还应检查算力"
+                "label": "取消所有安全护栏以降低优化器计算负担"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "表 5-4-3 四项门槛缺一不可：样本边界覆盖、单步小于采样周期 Δt 的实时算力、跨场景/故障验证及物理护栏边界保留。"
           }
         ]
       },
@@ -1858,7 +1767,7 @@
           "must_be_visible": true,
           "title": "作答引导",
           "payload": {
-            "text": "近岸航迹保持与避碰协同任务限制舵角、舵速、推进器功率和乘坐舒适性；上游感知提供目标位置和障碍物估计，规划模块给出期望航迹。"
+            "text": "近岸航迹保持与避碰协同任务限制舵角、舵速、推进功率和舒适性；上游感知提供目标与障碍估计，规划环节给出期望航迹。"
           }
         },
         {
@@ -1890,13 +1799,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "近岸航迹保持与避碰协同任务限制舵角、舵速、推进器功率和乘坐舒适性；上游感知提供目标位置和障碍物估计，规划模块给出期望航迹。",
+        "summary": "将近岸避碰与航迹保持中的局部模型更新职责准确切分给数据驱动与物理控制。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-task",
             "title": "要点阐释",
-            "body": "近岸航迹保持与避碰协同任务限制舵角、舵速、推进器功率和乘坐舒适性；上游感知提供目标位置和障碍物估计，规划模块给出期望航迹。"
+            "body": "近岸航迹保持与避碰协同任务下，数据驱动仅更新局部参数或估计误差范围，船体模型骨架与安全边界保持显式。"
           }
         ]
       },
@@ -1915,11 +1824,11 @@
               },
               {
                 "value": "B",
-                "label": "完全交给样本规律"
+                "label": "完全交给黑箱样本规律取代动力学模型"
               },
               {
                 "value": "C",
-                "label": "只看规划模块"
+                "label": "只依赖上游规划轨迹而不建动力学模型"
               }
             ],
             "reference_answer": "A",
@@ -1999,35 +1908,64 @@
       "id": "step-13",
       "title": "长时漂移任务中的三路线设定",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-13-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-13-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "参数漂移与在线辨识轨迹",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "名义模型 $G_m(s)=K_m/(T_m s+1)$，$K_m=0.18$，$T_m=8.0\\ \\mathrm{s}$。真实对象从…"
+            "diagramRef": "5-4-model-parameter-drift"
           }
         },
         {
-          "id": "step-13-poll",
-          "region": "stage",
-          "kind": "activity.panel",
+          "id": "step-13-cmp",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "三路线闭环指标定量对比",
           "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-4-mpc-drift-comparison"
+          }
+        },
+        {
+          "id": "step-13-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "长时漂移任务中的三路线设定",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "0~180 s 独立闭环下，K 由 0.18 漂至 0.065、T 由 8 s 增至 18 s 且叠加横流；在线更新使 IAE 从 859.80 降至 622.52（-27.60%）。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "预览搜索 + 在线更新收益",
+                "text": "数据驱动路线将 MAE 压至 3.45°、最大误差降至 12.19°，显著优于固定 PID（25.41°）。"
+              },
+              {
+                "id": "pt-2",
+                "title": "触边率代价同步显现",
+                "text": "辨识出舵效衰减后优化器更积极压满舵角，触边比例由 12.99% 升至 19.31%，需核查磨损。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -2050,7 +1988,7 @@
         ]
       },
       "handout_drawer": {
-        "summary": "名义模型 $G_m(s)=K_m/(T_m s+1)$，$K_m=0.18$，$T_m=8.0\\ \\mathrm{s}$。真实对象从 $K=0.18,T=8.0\\ \\mathrm{s}$ 漂移到…",
+        "summary": "在相同物理对象、舵角限幅 ±12° 与长时渐漂 (K:0.18->0.065, T:8->18 s) 条件下对比传统 PID、名义 MPC 与数据驱动 MPC。",
         "estimated_minutes": 5,
         "sections": [
           {
@@ -2066,24 +2004,25 @@
         "activity_cards": [
           {
             "id": "route-match",
-            "prompt": "将传统固定控制、名义模型 MPC、数据驱动模型 MPC 匹配到对应信息来源和主要局限。",
+            "prompt": "对照表 5-4-4 的三路线实验口径，下列哪一项对信息来源与核心局限的对应完全准确？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "传统固定控制 -> 只使用名义参数和当前误差；不能显式处理预测窗口和约束"
+                "label": "固定 PID 仅用当前误差无预览｜名义 MPC 用预览但预测仍按旧参数｜数据驱动 MPC 滚动更新参数仍须覆盖与触边验证"
               },
               {
                 "value": "B",
-                "label": "名义模型 MPC -> 使用名义模型预测未来；预测仍按旧对象进行"
+                "label": "固定 PID 自带未来预览｜名义 MPC 无需任何模型｜数据驱动 MPC 可彻底消除舵角触边"
               },
               {
                 "value": "C",
-                "label": "数据驱动模型 MPC -> 估计有效模型参数；需要数据覆盖、在线更新和额外验证"
+                "label": "三种方法使用完全相同的信息输入，差异仅来自积分步长"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "固定 PID 无预测预览且无法显式限幅优化；名义 MPC 虽可预测限幅但模型参数固定；数据驱动 MPC 补足参数漂移后仍受样本覆盖与执行代价约束。"
           }
         ]
       },
@@ -2121,12 +2060,13 @@
         "demo_path": "/interactive-learning/courses/unit-5-4-data-driven-mpc-transition/student/demo?step=step-13"
       },
       "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-13-scenario",
-        "step-13-poll"
+        "step-13-svg",
+        "step-13-cmp",
+        "step-13-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -2175,17 +2115,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "通过在线更新控制参数（模拟数据驱动自适应校正），对比校准前后调节时间与裕度的显著改善！",
+            "mission": "在归一化二阶线性替代对象 1/[s(1.2s+1)] 上观察 PID 重校准带宽与归一化控制能量的权衡（不含 MPC 硬约束）。",
             "items": [
               {
                 "id": "pt-1",
                 "title": "核心机理",
-                "text": "本页比较性能收益和新增代价，不按单一指标给出方法排名。"
+                "text": "观察提升比例/积分增益如何以更大归一化控制峰值与能耗 Eu 换取更短调节时间。"
               },
               {
                 "id": "pt-2",
                 "title": "工程判据",
-                "text": "让学生同时报告三路线比较中的收益和代价。"
+                "text": "同步汇报控制精度收益与控制代价上升（对照 5-4 表 5-4-4 中 IAE 降 27.60% 与触边升至 19.31%）。"
               }
             ]
           }
@@ -2196,12 +2136,12 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "通过在线更新控制参数（模拟数据驱动自适应校正），对比校准前后调节时间与裕度的显著改善！",
+          "plot_state": {
             "kp": 2.4,
             "ki": 0.35,
             "kd": 1.0
-          },
-          "cue": "通过在线更新控制参数（模拟数据驱动自适应校正），对比校准前后调节时间与裕度的显著改善！"
+          }
         },
         {
           "id": "b2",
@@ -2216,7 +2156,7 @@
         ]
       },
       "handout_drawer": {
-        "summary": "本页比较性能收益和新增代价，不按单一指标给出方法排名。",
+        "summary": "结合名义模型 (0.18, 8.0 s) 与长时漂移 (0.065, 18.0 s) 下三条路线的定量对比，同步观察精度收益与执行代价。",
         "estimated_minutes": 5,
         "sections": [
           {
@@ -2286,76 +2226,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-15-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "模型数据责任分配与边界情况",
+          "title": "三路线长时漂移定量对照与验证责任",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：模型数据责任分配与边界情况",
-                  "tone": "stable",
-                  "nodes": [
-                    {
-                      "label": "数据量大但覆盖不足",
-                      "sub": "优先补边界样本和故障注入测…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "模型很粗但责任仍要保留",
-                      "sub": "舵角、功率和安全距离不能由…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "在线计算无法满足采样周期",
-                      "sub": "控制动作会滞后。",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "数据量大但覆盖不足 → 模型很粗但责任仍要保留 → 在线计算无法满…",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "在线计算无法满足采样周"
-                }
-              ]
-            }
+            "diagramRef": "5-4-mpc-drift-comparison"
           }
         },
         {
           "id": "step-15-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
           "must_be_visible": true,
           "title": "模型数据责任分配与边界情况",
           "payload": {
-            "summary": "把数据驱动放回模型、优化和安全保护的证据责任链中。",
+            "summary": "数据驱动方法必须嵌入模型结构、显式优化与安全护栏构成的证据责任链，无法凭单纯跟踪误差降幅取代验证。",
             "items": [
               {
                 "id": "pt-1",
                 "title": "数据量大但覆盖不足",
-                "text": "优先补边界样本和故障注入测试。"
+                "text": "优先补齐边界样本、强扰动与故障注入测试，不因温和工况高样本量跳过压力验证。"
               },
               {
                 "id": "pt-2",
                 "title": "模型很粗但责任仍要保留",
-                "text": "舵角、功率和安全距离不能由学习器自行突破。"
+                "text": "舵角、推进功率与安全净空硬约束绝不能由黑箱学习替代。"
               },
               {
                 "id": "pt-3",
@@ -2412,7 +2322,7 @@
         ]
       },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
+        "interaction_kind": "quiz_group",
         "activity_cards": [
           {
             "id": "no-whole-switch",
@@ -2437,30 +2347,32 @@
           },
           {
             "id": "simulation-validation",
-            "prompt": "仿真数据表现良好时，部署前仍需检查什么？",
+            "prompt": "在闭环仿真获得 IAE 降幅后，真实实船部署前仍必须追加检查哪一组综合证据？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "真实对象差异"
+                "label": "实船与模型失配差异、传感器噪声与延迟、执行器触边磨损及极端扰动分布"
               },
               {
                 "value": "B",
-                "label": "传感器噪声"
+                "label": "只核对正常海况单次平均误差，其余工况默认等价"
               },
               {
                 "value": "C",
-                "label": "执行器滞后"
+                "label": "只提高图表采样点数，不验证执行器速率与疲劳风险"
               },
               {
                 "value": "D",
-                "label": "扰动分布和异常工况"
+                "label": "撤除经典回退通道以简化控制律代码结构"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "仿真指标优异只是一步证据，上线前必须校验实船模型差、测量污染、高频触边磨损与异常故障分布。"
           }
-        ]
+        ],
+        "student_task": "逐一完成模型数据责任分配与部署前真实验证两项判断并提交核对。"
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
@@ -2601,28 +2513,29 @@
           },
           {
             "id": "closed-loop-evidence",
-            "prompt": "误差降低后，仍需补充哪些闭环证据？",
+            "prompt": "航向拟合预测误差下降 50% 之后，证明系统具备闭环安全上线资格还必须补充哪些证据？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "数据覆盖"
+                "label": "大工况数据覆盖、闭环稳定性裕度、执行器约束满足及极端扰动表现"
               },
               {
                 "value": "B",
-                "label": "闭环稳定性"
+                "label": "只需要继续加大训练集轮数，闭环稳定性会自动成立"
               },
               {
                 "value": "C",
-                "label": "约束满足"
+                "label": "开环误差下降 50% 即可证明所有约束永远不触边"
               },
               {
                 "value": "D",
-                "label": "极端扰动表现"
+                "label": "删去名义参数保护上限，放开任意舵角搜索区间"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "开环拟合误差减半绝不等价于闭环稳定与约束安全，必须补足数据覆盖、稳定性、物理限幅和故障扰动检验。"
           }
         ]
       },
@@ -2694,39 +2607,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "单元 5-4 全景知识总览",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "模型驱动",
-              "hubBottom": "数据与 MPC",
-              "quadrants": [
-                {
-                  "title": "① MPC 三核心机制",
-                  "formula": "预测模型 + 滚动约束优化 + 反馈校正",
-                  "desc": "天然擅长多变量耦合与舵角/速率显式硬约束",
-                  "tone": "accent"
-                },
-                {
-                  "title": "② MPC 的两重依赖",
-                  "formula": "预测模型质量 + 实时在线算力",
-                  "desc": "模型严重失配或算力超时都会直接削弱滚动优化收益",
-                  "tone": "amber"
-                },
-                {
-                  "title": "③ 数据驱动四条件",
-                  "formula": "数据覆盖 · 持续激励 · 漂移检测 · 经典兜底",
-                  "desc": "脱离训练分布外推风险高，必须绑定安全监测与回退",
-                  "tone": "violet"
-                },
-                {
-                  "title": "④ 工程最佳演进",
-                  "formula": "灰箱融合 = 机理骨架 + 数据在线精修",
-                  "desc": "在可解释稳定性与自适应精度间取得最优工程平衡",
-                  "tone": "stable"
-                }
-              ]
-            }
+            "diagramRef": "5-4-interactive-overview"
           }
         },
         {
@@ -2741,7 +2624,7 @@
               {
                 "id": "pt-1",
                 "title": "核心机理",
-                "text": "总结：数据驱动方法的收益与代价"
+                "text": "保留船体机理骨架、MPC 硬约束与安全护栏，让在线数据仅刷新局部漂移参数与扰动偏置。"
               },
               {
                 "id": "pt-2",

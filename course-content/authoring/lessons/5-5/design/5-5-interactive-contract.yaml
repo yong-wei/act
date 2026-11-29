@@ -50,54 +50,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "策略学习入口与安全边界路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "rl",
-                  "header": "① 强化学习闭环交互：状态 s_t → 策略 π(a|s) → 长期累计回报 R",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "船舶状态 s_t",
-                      "sub": "误差与角速度"
-                    },
-                    {
-                      "label": "学习策略 π",
-                      "sub": "Q 值 / 策略网"
-                    },
-                    {
-                      "label": "长期回报 Σγ^k r",
-                      "sub": "序贯权衡",
-                      "tone": "accent"
-                    }
-                  ]
-                },
-                {
-                  "id": "shield",
-                  "header": "② 工程部署生死线：策略输出必须穿过“安全外壳 + 经典回退器”！",
-                  "tone": "unstable",
-                  "nodes": [
-                    {
-                      "label": "RL 候选动作",
-                      "sub": "可能含未见越界"
-                    },
-                    {
-                      "label": "安全外壳校验",
-                      "sub": "限幅/稳定约束",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "经典 PID 兜底",
-                      "sub": "异常零延迟接管",
-                      "tone": "stable"
-                    }
-                  ]
-                }
-              ]
-            }
+            "diagramRef": "5-5-policy-roadmap"
           }
         },
         {
@@ -108,12 +63,12 @@
           "title": "核心追问",
           "payload": {
             "headline": "本课讨论强化学习的合法入口，不讨论用前沿方法绕开控制目标、执行约束和工程责任。",
-            "subtext": "一艘自主船在静水中靠 PID 能保持航向，但在侧风、横流、对象参数漂移和传感器噪声下需要频繁重新整定。此时应让策略学习直接接管…",
+            "subtext": "自主船在静水中靠 PID 可稳妥保持航向，但在侧风、横流、参数漂移下频繁重整定。此时应直接用强化学习接管舵机，还是先划清入口条件与安全外壳？",
             "items": [
               {
                 "id": "pt-1",
                 "title": "核心机理",
-                "text": "一艘自主船在静水中靠 PID 能保持航向，但在侧风、横流、对象参数漂移和传感器噪声下需要频繁重新整定。此时应让策略学习直接…"
+                "text": "引入学习策略不会免除控制工程责任，必须先把五项入口条件、回报安全对齐与传统底座回退机制放进同一证明链。"
               },
               {
                 "id": "pt-2",
@@ -146,7 +101,7 @@
         "duration_sec": 240,
         "talking_points": [
           "以 策略学习进入控制问题的导入场景 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "可按需点击顶部控制栏“导入视频”播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
@@ -216,7 +171,7 @@
       },
       "media_bridge": {
         "intro_video_filename": "5-5-intro-video.mp4",
-        "caption": "理性审视强化学习（RL）策略进入控制任务的准入条件、证明责任与安全外壳（Saf…"
+        "caption": "理性审视强化学习（RL）策略进入控制任务的准入条件、证明责任与安全外壳（Safety Shield）保护边界。"
       }
     },
     "step-02": {
@@ -228,88 +183,31 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-02-roadmap",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
           "must_be_visible": true,
           "title": "本讲演进路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "对比",
-                  "name": "显式律 vs 策略",
-                  "sub": "证明责任差异",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "原理",
-                  "name": "序贯回报 Q 学习",
-                  "sub": "试错探索利用",
-                  "group": 0,
-                  "tone": "violet"
-                },
-                {
-                  "title": "门槛",
-                  "name": "五项准入条件",
-                  "sub": "何时才用 RL",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "title": "结构",
-                  "name": "三类 RL 介入法",
-                  "sub": "调参/残差/端到端",
-                  "group": 1,
-                  "tone": "accent"
-                },
-                {
-                  "title": "底线",
-                  "name": "安全外壳兜底",
-                  "sub": "仿真覆盖与回退",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "不盲目端到端",
-                  "desc": "优先“RL 整定参数”或“残差修正”",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "label": "正视证明缺口",
-                  "desc": "黑箱策略难以解析证明全局稳定",
-                  "group": 1,
-                  "tone": "unstable"
-                },
-                {
-                  "label": "安全壳不可省",
-                  "desc": "出界瞬间无缝切回经典安全控制器",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "bottomTitle": "负责任的智能控制观：学习策略负责挖掘复杂非线性收益，经典控制与安全外壳永远守住安全底线",
-              "beforeLabel": "盲信黑箱端到端直接上船",
-              "afterLabel": "残差/调参 RL + 安全外壳兜底"
-            }
+            "diagramRef": "5-5-policy-roadmap"
           }
         },
         {
           "id": "step-02-goals",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
           "must_be_visible": true,
           "title": "核心学习目标",
@@ -439,7 +337,7 @@
     "step-03": {
       "id": "step-03",
       "title": "前置基础快测",
-      "boppps_stage": "P2",
+      "boppps_stage": "P1",
       "stage_layout": "live-poll-arena",
       "layout": {
         "template": "live-poll-arena",
@@ -617,35 +515,54 @@
       "id": "step-04",
       "title": "显式控制律的结构证据",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-04-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-04-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "显式律与带安全壳学习策略闭环",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《显式控制律的结构证据》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-5-explicit-vs-policy"
           }
         },
         {
-          "id": "step-04-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-04-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "显式控制律的结构证据",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "显式控制律可直接推导极点与稳定裕度；引入学习策略时必须经由六判据安全外壳拦截并保留传统 PD 底座秒级接管。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "证明责任转移不减",
+                "text": "即使动作来自交互试错，物理限幅 |δ|<=25° 与舵速边界仍必须显式锁死。"
+              },
+              {
+                "id": "pt-2",
+                "title": "越界退化切回 PD",
+                "text": "当角速度或舵角大幅越过外壳安全阈值时，即时旁路学习网络由显式 PD 兜底。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -760,12 +677,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-5-policy-learning-entry-risk/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-04-scenario",
-        "step-04-poll"
+        "step-04-svg",
+        "step-04-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -844,24 +761,25 @@
         "activity_cards": [
           {
             "id": "pressure-match",
-            "prompt": "将左侧压力来源匹配到右侧设计影响。",
+            "prompt": "面对复杂高维航行工况，促使考虑策略学习的三类工程压力对应关系哪一项完全正确？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "控制输入不再只由少量误差量决定"
+                "label": "高维状态难全看少量误差｜组合场景难人工穷举规则｜多目标需综合权衡序列动作"
               },
               {
                 "value": "B",
-                "label": "固定规则难以覆盖所有组合"
+                "label": "经典 PID 的比例积分公式在数学上已完全失效，无法控制任何稳定对象"
               },
               {
                 "value": "C",
-                "label": "单一性能指标难以表达完整任务"
+                "label": "只需删去执行器限幅约束，所有规则就不再需要人为设计"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "迁移压力源于高维态多目标耦合导致的规则枚举复杂度激增，而非底层显式控制理论失效。"
           }
         ]
       },
@@ -1076,35 +994,54 @@
       "id": "step-07",
       "title": "强化学习的序贯决策与长期回报",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-07-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-07-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "一维横向误差微基准对照",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《强化学习的序贯决策与长期回报》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-5-rl-toy-demo"
           }
         },
         {
-          "id": "step-07-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-07-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "强化学习的序贯决策与长期回报",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "种子 5505 一维基准显示：表格 Q-learning 经 240 轮训练后收敛到 (0.03, -5.54)，与免训练显式比例规则结果完全重合。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "多目标安全回报项",
+                "text": "步回报 R_k 必须同时写进误差、舵量、舵速平滑惩罚与碰撞越界项，防止投机刷分。"
+              },
+              {
+                "id": "pt-2",
+                "title": "低维任务不必用 RL",
+                "text": "状态维度低且规律清楚时，显式控制零试错成本且无样本盲区，优先选用显式设计。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -1219,12 +1156,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-5-policy-learning-entry-risk/student/demo?step=step-07"
       },
       "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-07-scenario",
-        "step-07-poll"
+        "step-07-svg",
+        "step-07-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1253,11 +1190,11 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "经典显式 PID 骨干基准（RL 对比与安全回退底座）",
+          "title": "经典显式 PID 骨干基准与安全回退底座（线性替代模型）",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "compensator_design_lab",
-            "title": "经典显式 PID 骨干基准（RL 对比与安全回退底座）",
+            "title": "经典显式 PID 骨干基准与安全回退底座（线性替代模型）",
             "initialParams": {
               "kp": 2.5,
               "ki": 0.3,
@@ -1273,17 +1210,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "先调校好可解析验证相角裕度的经典 PID 安全底座——任何 RL 残差方案都必须以它作为安全回退底线！",
+            "mission": "在归一化对象 1/[s(1.2s+1)] 上核验不同 PID 参数档位作为安全回退底座的相角裕度与控制代价（纯线性替代演示，不含 RL 训练回路）。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "移动体存在横向误差 $y_k$，每一步只能选择向左修正、保持、向右修正；回报奖励误差减小，同时惩罚过大动作和越界风险。小仿…"
+                "title": "显式底座定量裕度",
+                "text": "同时调整 (kp, ki, kd) 完整参数组合：(1.4, 0.20, 0.60) 得稳健底座 PM=55.35°；对比 (4.6, 0.80, 0.35) 则退化至 PM=26.66°、Mp=50.01%。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "当对象简单、误差结构清楚时，显式比例修正已经足够；学习策略达到类似结果，但付出训练和验证成本。"
+                "title": "对照一维基准启示",
+                "text": "结合表 5-5-2 种子 5505 结论（0.03/-5.54）：低维任务直接采用显式基准即可达标，无须绕道 RL 试错。"
               }
             ]
           }
@@ -1294,12 +1231,12 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "先调校好可解析验证相角裕度的经典 PID 安全底座——任何 RL 残差方案都必须以它作为安全回退底线！",
+          "plot_state": {
             "kp": 2.5,
             "ki": 0.3,
             "kd": 0.9
-          },
-          "cue": "先调校好可解析验证相角裕度的经典 PID 安全底座——任何 RL 残差方案都必须以它作为安全回退底线！"
+          }
         },
         {
           "id": "b2",
@@ -1310,17 +1247,17 @@
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "现场拖动《经典显式 PID 骨干基准（RL 对比与安全回退底座）》滑块演示实时响应变化，引导学生总结定量规律。"
+          "现场分别设完整 (kp, ki, kd) 组合对比稳健显式 PID 底座与过积分弱阻尼边缘，并对照表 5-5-2 说明低维任务无须用 RL 替代。"
         ]
       },
       "handout_drawer": {
-        "summary": "移动体存在横向误差 $y_k$，每一步只能选择向左修正、保持、向右修正；回报奖励误差减小，同时惩罚过大动作和越界风险。小仿真只说明状态、动作和回报怎样形成策略，不证明 RL 在简单误差修正中优于显式控制。",
+        "summary": "在归一化对象 1/[s(1.2s+1)] 上核验完整 (kp, ki, kd) 底座档位，对照一维基准阐明为何简单任务坚守显式控制。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-task",
             "title": "要点阐释",
-            "body": "移动体存在横向误差 $y_k$，每一步只能选择向左修正、保持、向右修正；回报奖励误差减小，同时惩罚过大动作和越界风险。小仿真只说明状态、动作和回报怎样形成策略，不证明 RL 在简单误差修正中优于显式控制。"
+            "body": "完整切换 (1.4, 0.20, 0.60) 与 (4.6, 0.80, 0.35) 三参数档位可观测 55.35° 与 26.66° 相角裕度差距；结合种子 5505 微基准（0.03/-5.54），低维简单任务可直接选用显式律底座。"
           },
           {
             "id": "h-summary",
@@ -1354,7 +1291,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用小型 Q-learning 训练面板说明学习策略由回报形成，同时限定其证明范围。",
+        "page_goal": "在经典线性 PID 底座实验台对比稳健显式基准设计，同时对照一维横向误差微基准的证明范围。",
         "allowed_scope": [
           "横向误差修正实时训练"
         ],
@@ -1451,28 +1388,29 @@
         "activity_cards": [
           {
             "id": "entry-evidence",
-            "prompt": "某团队要在强扰动航向保持中引入策略学习，进入前必须补齐哪些证据？",
+            "prompt": "对照表 5-5-3，团队拟在强扰动航向保持中引入策略学习，上线前至少必须集齐哪组完整准入证据？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "关键边界样本覆盖"
+                "label": "边界/极端工况样本覆盖 + 含安全与舵速代价回报 + 独立域随机压力测试 + 在线外壳与底座接管"
               },
               {
                 "value": "B",
-                "label": "包含安全和动作代价的回报"
+                "label": "只需训练回合平均得分持续上升即可跳过边界测试"
               },
               {
                 "value": "C",
-                "label": "独立测试与压力测试"
+                "label": "只需在静水无扰动条件下测试一次即可直接替换自动舵"
               },
               {
                 "value": "D",
-                "label": "异常检测和接管机制"
+                "label": "只需增加神经网络隐藏层参数量，无需设置异常处理与人工接管"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "表 5-5-3 五项准入条件环环相扣，覆盖盲区、安全回报、域随机验证与在线接管缺一不可。"
           }
         ]
       },
@@ -1527,35 +1465,54 @@
       "id": "step-10",
       "title": "进入条件与风险矩阵",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-10-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-10-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "五项准入门槛与风险裁决矩阵",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《进入条件与风险矩阵》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-5-rl-entry-risk-matrix"
           }
         },
         {
-          "id": "step-10-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-10-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "进入条件与风险矩阵",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "判断能否引入强化学习应逐条审查任务必要性、边界覆盖度、回报安全对齐、独立压力验证及在线监控，而非追逐算法热点。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "五项一票否决串联",
+                "text": "任一项处于暂不满足（例如静态库房已有可靠 MPC 或样本只覆晴天）都不得切换主控。"
+              },
+              {
+                "id": "pt-2",
+                "title": "先补证据再扩权限",
+                "text": "欠缺压力测试与退化监控的策略仅限离线仿真评估或外围受限辅助调度。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -1594,28 +1551,29 @@
         "activity_cards": [
           {
             "id": "risk-match",
-            "prompt": "把四种条件状态分别匹配到暂不进入、需要补证据或适合进入。",
+            "prompt": "对照表 5-5-3 五项门槛，下列哪种情形应当直接裁决为“适合在受限保护下进入试点”？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "暂不进入"
+                "label": "高维权衡显著 + 覆盖极端扰动与故障注入 + 回报惩罚高舵速越界 + 带安全外壳与 PD 秒级接管"
               },
               {
                 "value": "B",
-                "label": "需要补证据：补边缘样本"
+                "label": "仅低维稳态任务且已有成熟 MPC 稳定达标，仅因算法新颖想全盘替代"
               },
               {
                 "value": "C",
-                "label": "需要补证据：闭合监控"
+                "label": "训练回报虽高但安全外壳关探索探测每百轮仍频繁触边且无回退机制"
               },
               {
                 "value": "D",
-                "label": "适合进入"
+                "label": "回报函数只惩罚当前跟踪误差平方，完全忽略舵角、舵速与安全净空"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "唯有高维必要、覆盖充足、回报对齐安全并配备独立压力验证与物理回退护栏，才具备受限进入资格。"
           }
         ]
       },
@@ -1653,12 +1611,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-5-policy-learning-entry-risk/student/demo?step=step-10"
       },
       "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-10-scenario",
-        "step-10-poll"
+        "step-10-svg",
+        "step-10-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1974,76 +1932,56 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-13-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "训练汇报与安全外壳探测",
           "must_be_visible": true,
-          "title": "航向保持奖励与 Q-learning 更新",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：航向保持奖励与 Q-learning 更新",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "航向保持奖励与 Q-lea…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "逐层说明奖励项如何表达跟踪…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "r_k=-w_e e_(\\\\psi,k)^2-w_r r_k^2-…",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-5-rl-heading-control-training"
+          }
+        },
+        {
+          "id": "step-13-edge",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "边缘漂移场景 Nomoto Bode",
+          "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-5-rl-heading-control-edge-scenarios"
           }
         },
         {
           "id": "step-13-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "航向保持奖励与 Q-learning 更新",
+          "must_be_visible": true,
           "payload": {
-            "summary": "逐层说明奖励项如何表达跟踪、平稳、执行器保护和安全边界。",
+            "summary": "直接控舵（5000 轮）与参数调度（2200 轮）回报虽持续上升，但关探索探测的外壳触发滑均末段停在 20 余次仍未归零。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "航向保持奖励与 Q-learning 更新"
+                "title": "奖励对齐与安全代价",
+                "text": "回报项同时约束航向误差、角速度、错向大舵角及外壳退化次数（惩罚 8.0），并奖励稳态收敛。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "逐层说明奖励项如何表达跟踪、平稳、执行器保护和安全边界。"
+                "title": "探测未归零警示",
+                "text": "Nomoto 在边缘场景叠加 T+32% 与 K-28% 漂移；即使后期训练得分高，少见角落仍依赖安全外壳拦截。"
               }
             ]
           }
@@ -2069,7 +2007,7 @@
         ]
       },
       "handout_drawer": {
-        "summary": "航向保持奖励与 Q-learning 更新",
+        "summary": "通过多目标奖励项与关探索安全外壳探测曲线，认清训练高分与边界残余风险的并存关系。",
         "estimated_minutes": 5,
         "sections": [
           {
@@ -2121,6 +2059,7 @@
       ],
       "evidence_sequence": [
         "step-13-svg",
+        "step-13-edge",
         "step-13-cards"
       ],
       "student_access": {
@@ -2133,35 +2072,64 @@
       "id": "step-14",
       "title": "训练覆盖、安全外壳与部署验证",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-14-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-14-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "边缘漂移场景 Bode 对照",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "围绕《训练覆盖、安全外壳与部署验证》完成实时课堂判断并核对解析。"
+            "diagramRef": "5-5-rl-heading-control-edge-scenarios"
           }
         },
         {
-          "id": "step-14-poll",
-          "region": "stage",
-          "kind": "activity.panel",
+          "id": "step-14-eval",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "四路线全时域定量评价",
           "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-5-rl-heading-control-evaluation"
+          }
+        },
+        {
+          "id": "step-14-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "训练覆盖、安全外壳与部署验证",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "种子 5599 边缘评测中，无外壳直接控舵产生 58.04° 超调；加安全外壳拦下 42 次越界降至 22.12°；受限调度四档 PD 达 4.20° RMS。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "安全外壳仅能兜底",
+                "text": "外壳截住了 42 次冒险动作，但直接控舵调节仍延至 295.0 s，无法把劣质策略变为优异。"
+              },
+              {
+                "id": "pt-2",
+                "title": "五阶渐进实船部署",
+                "text": "优先选 RL 调度预设 PD 档位，并按离线多海况、回放、HIL 延迟、只建言观察和受限上线推进。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -2276,12 +2244,13 @@
         "demo_path": "/interactive-learning/courses/unit-5-5-policy-learning-entry-risk/student/demo?step=step-14"
       },
       "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-14-scenario",
-        "step-14-poll"
+        "step-14-svg",
+        "step-14-eval",
+        "step-14-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -2310,11 +2279,11 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "航向策略高裕度残差精修对比验证台",
+          "title": "航向策略高裕度残差精修对比验证台（线性替代模型）",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "compensator_design_lab",
-            "title": "航向策略高裕度残差精修对比验证台",
+            "title": "航向策略高裕度残差精修对比验证台（线性替代模型）",
             "initialParams": {
               "gain": 2.8,
               "tau": 0.65,
@@ -2330,17 +2299,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "对比常规整定与精修后相角裕度与超调改善幅度，体会“收益必须经由边缘工况与安全壳双重验真”！",
+            "mission": "在归一化对象 1/[s(1.2s+1)] 上调节 alpha 对比超前裕度与控制能量（纯线性演示，不含 RL 推理；结果对照表 5-5-5 四路线评价）。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "评价场景包含目标航向变化、持续侧风或横流、反向扰动、短时脉冲、船体时间常数增大和舵效下降。三类 RL 路线必须在同一场景中…"
+                "title": "超前相位与峰值权衡",
+                "text": "对比 alpha=0.80（PM=35.40°, Mp=35.19%）与 0.20（PM=61.25°, Eu=15.78 s），理解调相带宽代价。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "同一边缘场景下，训练回报只能说明策略在训练目标上改善；是否适合进入控制系统，还必须同时看闭环误差、舵角代价、安全退化和与…"
+                "title": "对照边缘四路线评价",
+                "text": "训练高分不代表闭环安全；同步检视误差、舵速与外壳退化（直接无壳 58.04° vs 调度 PD 4.20° RMS）。"
               }
             ]
           }
@@ -2351,12 +2320,12 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "对比常规整定与精修后相角裕度与超调改善幅度，体会“收益必须经由边缘工况与安全壳双重验真”！",
+          "plot_state": {
             "gain": 2.8,
             "tau": 0.65,
             "alpha": 0.24
-          },
-          "cue": "对比常规整定与精修后相角裕度与超调改善幅度，体会“收益必须经由边缘工况与安全壳双重验真”！"
+          }
         },
         {
           "id": "b2",
@@ -2371,13 +2340,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "评价场景包含目标航向变化、持续侧风或横流、反向扰动、短时脉冲、船体时间常数增大和舵效下降。三类 RL 路线必须在同一场景中训练，并与同一 PID 基准比较，不能只看训练回报。",
+        "summary": "对比线性超前残差精修参数权衡，并对照表 5-5-5 中四类航向方案在边缘工况的实测表现。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-task",
             "title": "要点阐释",
-            "body": "评价场景包含目标航向变化、持续侧风或横流、反向扰动、短时脉冲、船体时间常数增大和舵效下降。三类 RL 路线必须在同一场景中训练，并与同一 PID 基准比较，不能只看训练回报。"
+            "body": "先在归一化对象 1/[s(1.2s+1)] 上调节超前比 alpha (0.20~0.80) 体验相位裕度提升与控制能量增大的取舍，再对照表 5-5-5 认识 RL 调度四档 PD 的工程稳健性。"
           },
           {
             "id": "h-summary",
@@ -2411,7 +2380,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "在同一航向边缘场景中训练并比较 RL直接、RL安全外壳和RL调度PID，所有结果都与 PID 基准比较。",
+        "page_goal": "在超前补偿精修线性替代台对比相位裕度与控制峰值权衡，同步对照三类 RL 边缘工况评价结论。",
         "allowed_scope": [
           "三类航向 RL 策略训练与评价"
         ],
@@ -2529,28 +2498,29 @@
           },
           {
             "id": "post-limited-entry",
-            "prompt": "受限 RL 进入传统自动舵升级时，哪些做法更合理？",
+            "prompt": "面向传统自动舵的渐进受限强化学习升级方案，下列哪一组组合措施最具工程可信度？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "PID 参数调度"
+                "label": "采用 RL 参数档位调度/参考重塑 + 保留底层显式限幅与 PD 稳定内环 + 六判据安全外壳接管"
               },
               {
                 "value": "B",
-                "label": "参考航向修正"
+                "label": "撤除舵角与舵速限制并取消传统自动舵降级通路，由未加保护的 RL 直接控舵"
               },
               {
                 "value": "C",
-                "label": "扰动补偿"
+                "label": "在回报函数中删去舵速平滑与越界惩罚以加快前 100 轮分数爬升"
               },
               {
                 "value": "D",
-                "label": "安全外壳和传统控制器接管"
+                "label": "省去硬件在环延迟测试与观察模式试运行，训练结束后立即远海全权接管"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "参数档位调度与参考重塑把动作约束在显式安全底座上，配合六判据安全外壳和五阶部署验证方能兼顾性能与可控风险。"
           }
         ]
       },
@@ -2622,39 +2592,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "单元 5-5 全景知识总览",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "策略学习",
-              "hubBottom": "安全边界",
-              "quadrants": [
-                {
-                  "title": "① 显式律 vs 学习策略",
-                  "formula": "解析可证裕度 ↔ 数据驱动试错优化",
-                  "desc": "学习策略承担更重的分布外风险与验证证明责任",
-                  "tone": "accent"
-                },
-                {
-                  "title": "② 强化学习核心要素",
-                  "formula": "状态 S · 动作 A · 奖励 R · 长期回报",
-                  "desc": "奖励函数设计失当会导致策略“钻空子刷分”破坏平稳性",
-                  "tone": "violet"
-                },
-                {
-                  "title": "③ 三类介入架构优选",
-                  "formula": "端到端 (高险) < 残差补偿 < RL 调参 (最稳)",
-                  "desc": "工业落地优先保留经典骨干，让 RL 负责外层调度或残差精修",
-                  "tone": "amber"
-                },
-                {
-                  "title": "④ 铁律：安全外壳必装",
-                  "formula": "Safety Shield + 经典控制热回退",
-                  "desc": "遇到未见极端工况立即拦截越界动作并无缝接管",
-                  "tone": "stable"
-                }
-              ]
-            }
+            "diagramRef": "5-5-interactive-overview"
           }
         },
         {
@@ -2669,7 +2609,7 @@
               {
                 "id": "pt-1",
                 "title": "核心机理",
-                "text": "总结：策略学习的收益、代价与边界"
+                "text": "先审必要性、边界覆盖与安全回报对齐，优先以受限参数调度接入并在外围保留六判据安全外壳与传统底座。"
               },
               {
                 "id": "pt-2",

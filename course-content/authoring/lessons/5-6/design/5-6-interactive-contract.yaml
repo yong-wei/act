@@ -50,65 +50,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "冷链同题对比与全书方法选择路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "quad-waveforms",
-              "cards": [
-                {
-                  "id": "c1",
-                  "title": "常规运行日",
-                  "badge": "经典 PI/PID 完胜",
-                  "tag": "简洁·透明·零超调",
-                  "tone": "stable",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 104 L 368 104",
-                  "respPath": "M 94 184 C 144 134, 212 106, 368 104"
-                },
-                {
-                  "id": "c2",
-                  "title": "入库热负荷高峰",
-                  "badge": "预测前馈 / MPC 领先",
-                  "tag": "提前预冷降峰",
-                  "tone": "accent",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 104 L 368 104",
-                  "respPath": "M 94 184 C 128 118, 178 96, 232 103 L 368 104"
-                },
-                {
-                  "id": "c3",
-                  "title": "监督层策略调度",
-                  "badge": "峰谷电价节能优化",
-                  "tag": "须配底层安全锁",
-                  "tone": "violet",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "上层调度设定值 · 底层 PID 锁温红线",
-                  "caption": "分层协作：绝不让黑箱直接绕开底层温控保护"
-                },
-                {
-                  "id": "c4",
-                  "title": "未见极端断电/开门",
-                  "badge": "覆盖外风险考验",
-                  "tag": "经典鲁棒兜底",
-                  "tone": "unstable",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "方法无绝对高低，唯有场景证据匹配！",
-                  "caption": "用同题指标与失效边界写就负责任的方法选择卡"
-                }
-              ]
-            }
+            "diagramRef": "5-6-cold-chain-roadmap"
           }
         },
         {
@@ -119,12 +63,12 @@
           "title": "核心追问",
           "payload": {
             "headline": "本课判断的不是方法新旧，而是同一任务中哪条路线的收益、风险和验证路径能够闭合。",
-            "subtext": "同一个生物制剂冷藏仓常规日稳定，但集中入库后货品核心温度恢复较慢。控制系统应继续使用经典 PI/PID、加入预测补偿，还是让策…",
+            "subtext": "生物制剂冷藏仓在常规日下经典 PID 稳定可靠，但集中入库后货品核心温度恢复滞后。控制系统应固守经典 PID、叠加数据前馈，还是交由策略监督调度？",
             "items": [
               {
                 "id": "pt-1",
                 "title": "核心机理",
-                "text": "同一个生物制剂冷藏仓常规日稳定，但集中入库后货品核心温度恢复较慢。控制系统应继续使用经典 PI/PID、加入预测补偿，还是…"
+                "text": "同一热对象与限幅约束考场下，以证据充实度与验证代价决定选用经典底座、预测前馈还是受限策略。"
               },
               {
                 "id": "pt-2",
@@ -157,11 +101,11 @@
         "duration_sec": 240,
         "talking_points": [
           "以 冷链方法选择压力的导入场景 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
+          "可按需点击顶部控制栏“导入视频”播放 3 分钟情景短片。"
         ]
       },
       "handout_drawer": {
-        "summary": "同一个生物制剂冷藏仓常规日稳定，但集中入库后货品核心温度恢复较慢。控制系统应继续使用经典 PI/PID、加入预测补偿，还是让策略学习接管。",
+        "summary": "以生物制剂冷链温控为统一基准，从性能收益、样本覆盖与验证负担三方面比较三条控制路线。",
         "estimated_minutes": 5,
         "sections": [
           {
@@ -232,7 +176,7 @@
       },
       "media_bridge": {
         "intro_video_filename": "5-6-intro-video.mp4",
-        "caption": "全学期压轴跨界总迁移：在冷链温控同题竞技场中客观比较经典 PI/PID、热负荷…"
+        "caption": "全课程收官同题比较：在 2~8°C 冷链温控考场客观比较经典 PI/PID、热负荷预测补偿与策略学习调度。"
       }
     },
     "step-02": {
@@ -244,93 +188,36 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-02-roadmap",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
           "must_be_visible": true,
           "title": "本讲演进路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "迁移",
-                  "name": "船舶 → 冷链",
-                  "sub": "二状态热模型",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "路线 1",
-                  "name": "经典 PI/PID",
-                  "sub": "常规日主力基线",
-                  "group": 0,
-                  "tone": "stable"
-                },
-                {
-                  "title": "路线 2",
-                  "name": "预测前馈/MPC",
-                  "sub": "入库高峰抢先机",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "title": "路线 3",
-                  "name": "学习监督调度",
-                  "sub": "分层节能带护壳",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "title": "收官",
-                  "name": "证据驱动择法",
-                  "sub": "全学期体系封顶",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "规律可跨界",
-                  "desc": "船舶与冷链共用一套控制语言",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "label": "按场景选武器",
-                  "desc": "常规用经典 · 强峰加预测 · 调度分层学",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "label": "拿证据说话",
-                  "desc": "不追技术噱头，用约束与成本服人",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "bottomTitle": "全学期终极工程素养：面对任何陌生对象，能把经典、预测与智能控制放在同一把证据尺上理性拍板",
-              "beforeLabel": "盲目追捧最新潮算法",
-              "afterLabel": "场景约束 + 证据链理性选型"
-            }
+            "diagramRef": "5-6-cold-chain-roadmap"
           }
         },
         {
           "id": "step-02-goals",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
           "must_be_visible": true,
           "title": "核心学习目标",
           "payload": {
-            "summary": "全学期压轴跨界总迁移：在冷链温控同题竞技场中客观比较经典 PI/PID、热负荷预测补偿与策略学习调度，形成可辩…",
+            "summary": "全课程收官同题比较：围绕二状态冷链热模型，客观比较经典 PI/PID、热负荷预测补偿与策略监督调度，形成可辩护工程选型结论。",
             "items": [
               {
                 "id": "pt-1",
@@ -386,7 +273,7 @@
         ]
       },
       "handout_drawer": {
-        "summary": "本次课程目标",
+        "summary": "围绕冷链同题基准系统掌握经典 PI/PID、预测前馈与策略监督层的选型与验证边界。",
         "estimated_minutes": 5,
         "sections": [
           {
@@ -455,7 +342,7 @@
     "step-03": {
       "id": "step-03",
       "title": "前置基础快测",
-      "boppps_stage": "P2",
+      "boppps_stage": "P1",
       "stage_layout": "live-poll-arena",
       "layout": {
         "template": "live-poll-arena",
@@ -544,7 +431,7 @@
           },
           {
             "id": "pre-actuator-limit",
-            "prompt": "执行器输出被限制在 $0\\\\leq u(k)\\\\leq 1$ 时，控制器计算出的候选动作仍必须经过执行边界限制。",
+            "prompt": "执行器输出被限制在 $0 \\leq u(k) \\leq 1$ 时，控制器计算出的候选动作仍必须经过执行边界限制。",
             "response_kind": "choice.single",
             "options": [
               {
@@ -661,7 +548,7 @@
                 "tokens": [
                   {
                     "id": "tk-1",
-                    "latex": "2\\\\leq T_a(k)\\\\leq 8",
+                    "latex": "2\\leq T_a(k)\\leq 8",
                     "colorRole": "known",
                     "emphasis": "normal"
                   }
@@ -674,7 +561,7 @@
                 "tokens": [
                   {
                     "id": "tk-2",
-                    "latex": "2\\\\leq T_p(k)\\\\leq 8",
+                    "latex": "2\\leq T_p(k)\\leq 8",
                     "colorRole": "transform",
                     "emphasis": "normal"
                   }
@@ -687,7 +574,7 @@
                 "tokens": [
                   {
                     "id": "tk-3",
-                    "latex": "0\\\\leq u(k)\\\\leq 1",
+                    "latex": "0\\leq u(k)\\leq 1",
                     "colorRole": "target",
                     "emphasis": "highlight"
                   }
@@ -757,7 +644,7 @@
         ]
       },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
+        "interaction_kind": "quiz_group",
         "activity_cards": [
           {
             "id": "same-task-fixed",
@@ -801,7 +688,8 @@
             "reference_answer": "A",
             "submit_scope": "per_step"
           }
-        ]
+        ],
+        "student_task": "完成同题比较固定条件与慢热货品风险两道课堂判断并核对解析。"
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
@@ -824,7 +712,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "生物制剂冷藏仓在集中入库和开门扰动下同时存在空气温度快速波动与货品核心温度慢热风险。本页固定同一个对象、温区、压缩机执行边界、扰动日志和评价指标，再把经典 P…",
+        "page_goal": "固定同一冷链热对象、温区、执行限幅与评价指标，将经典 PI/PID、预测补偿与策略监督放入同题对照。",
         "allowed_scope": [
           "冷链温控同题任务与约束证据"
         ],
@@ -853,54 +741,83 @@
       "id": "step-05",
       "title": "二状态热模型与实验场景",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-05-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-05-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "冷链一阶热滞后 Bode 对比",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "图中空气状态连接外界、货品、开门热负荷和压缩机制冷；货品核心状态变化更慢。"
+            "diagramRef": "5-6-temperature-log"
           }
         },
         {
-          "id": "step-05-poll",
-          "region": "stage",
-          "kind": "activity.panel",
+          "id": "step-05-blk",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "二状态热耦合与偏置方框图",
           "must_be_visible": true,
+          "payload": {
+            "diagramRef": "5-6-two-state-thermal-model"
+          }
+        },
+        {
+          "id": "step-05-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "二状态热模型与实验场景",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "空气 T_a 受制冷项直接控制，而货品核心 T_p 隔着 250 min 热惯性间接冷却；E1 检验充分性、E2 检验前馈收益、E3 检验未覆盖故障压力。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "三组关键时间常数",
+                "text": "外墙 420 min、空品换热 92 min 与货芯热容 250 min 决定“空气先回稳而货芯仍后升”的物理根源。"
+              },
+              {
+                "id": "pt-2",
+                "title": "稳态平衡与效率衰退",
+                "text": "正常 c=1.0 时基准占空比 0.4911，当 E3 衰退至 c=0.62 时升至 0.7921，严重挤压调节裕量。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
       "beats": [
         {
           "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+          "label": "对照图谱与方框图",
+          "cue": "先对照左侧一阶热滞后频域图谱与二状态热耦合方框图，辨明空气状态 T_a 与货品核心 T_p 的作用路径。"
         },
         {
           "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+          "label": "逐题提交与复盘",
+          "cue": "逐一提交同屏两组热通道判断，结合 E1/E2/E3 工况差异核对解析。"
         }
       ],
       "speaker_notes": {
         "duration_sec": 240,
         "talking_points": [
-          "按 R 键发题收集《二状态热模型与实验场景》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
+          "先切换左侧两幅实时图解（Bode 与二状态方框图）讲透空气直接受控、货芯慢变的机理，再引导学生依次提交本步 2 道热通道与 E3 工况选择题并对照解析讲评。"
         ]
       },
       "handout_drawer": {
@@ -983,7 +900,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用二状态热模型和三场景表建立同题比较对象。",
+        "page_goal": "用一阶冷链热滞后频域图谱与二状态热模型方框图建立同题比较对象。",
         "allowed_scope": [
           "二状态热模型与实验场景"
         ],
@@ -996,12 +913,13 @@
         "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-05"
       },
       "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-05-scenario",
-        "step-05-poll"
+        "step-05-svg",
+        "step-05-blk",
+        "step-05-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -1030,11 +948,11 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "冷链热惯性一阶核心响应基线（温度时间常数 T）",
+          "title": "冷链热惯性一阶开环锚点台（线性替代模型）",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "first_order_anchor",
-            "title": "冷链热惯性一阶核心响应基线（温度时间常数 T）",
+            "title": "冷链热惯性一阶开环锚点台（线性替代模型）",
             "initialParams": {
               "K": 1.0,
               "T": 2.4
@@ -1048,17 +966,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "感受冷库热容对应的大时间常数 $T$：温度变化缓慢滞后，是冷链控制既要稳又要抢先预判的物理根源！",
+            "mission": "调节一阶环节 G(s)=K/(Ts+1) 的 K 与 T，体验大时间常数 T=4.0 s 引发的滞后，对比纯反馈 PID 条件抗积分饱和机制（本台作一阶热滞后类比，不替代 48 h 限幅冷链模型）。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "经典 PI/PID 冷链基线"
+                "title": "快空气 vs 高热容滞后",
+                "text": "T=0.8 s (tr=1.76 s) 对应快空气通道，T=4.0 s (tr=8.79 s, ts=15.65 s) 对应慢核心，解释仅增加增益 K 不能加速时间常数。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "展开经典 PI/PID 的误差、限幅和抗饱和证据。"
+                "title": "经典 PID 抗饱和锁底",
+                "text": "实际冷链经典基线取 Kp=0.42, Ki=0.010, Kd=0.08，积分限 [-0.35, 0.70] 并配合条件冻结防退出饱和迟滞。"
               }
             ]
           }
@@ -1069,11 +987,11 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "感受冷库热容对应的大时间常数 $T$：温度变化缓慢滞后，是冷链控制既要稳又要抢先预判的物理根源！",
+          "plot_state": {
             "K": 1.0,
             "T": 2.4
-          },
-          "cue": "感受冷库热容对应的大时间常数 $T$：温度变化缓慢滞后，是冷链控制既要稳又要抢先预判的物理根源！"
+          }
         },
         {
           "id": "b2",
@@ -1088,13 +1006,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "经典 PI/PID 冷链基线",
+        "summary": "体验一阶开环热惯性时间常数 T 对响应快慢的硬约束，并理解经典 PID 条件抗积分饱和与 [0, 1] 占空比限幅机制。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-main",
             "title": "本幕讲义摘要",
-            "body": "经典 PI/PID 冷链基线"
+            "body": "对比 T=0.8 / 2.4 / 4.0 s 的爬升差异，厘清经典 PI/PID 靠 I(k) 条件冻结避免满载退出滞后的工程底线。"
           }
         ]
       },
@@ -1123,7 +1041,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "展开经典 PI/PID 的误差、限幅和抗饱和证据。",
+        "page_goal": "在一阶线性开环热惯性替代台调节 T 与 K 理解大时间常数滞后机理，并结合抗饱和界定经典基线。",
         "allowed_scope": [
           "经典 PI/PID 冷链基线"
         ],
@@ -1241,28 +1159,29 @@
           },
           {
             "id": "retained-responsibility",
-            "prompt": "这条路线必须保留哪些显式责任？",
+            "prompt": "在冷链 E2 入库高峰下引入未来 60 分钟热负荷预测补偿与预冷时，闭环仍必须显式保留哪一组底层责任？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "PI/PID 主结构"
+                "label": "条件抗积分饱和 PI/PID 主闭环 + [0, 1] 占空比限幅 + 温区监控与异常回退"
               },
               {
                 "value": "B",
-                "label": "限幅"
+                "label": "只要有未来 60 分钟入库排程预测，即可拆除底层反馈与占空比限幅"
               },
               {
                 "value": "C",
-                "label": "温区检查"
+                "label": "仅靠前馈项 u_ff 开环制冷，无需再检测实测温度反馈信号"
               },
               {
                 "value": "D",
-                "label": "异常回退"
+                "label": "只要不触发超温告警即可关闭一切冷库安全保护联锁"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "预测补偿只提供基于可观作业日志的前馈预冷补缺，底层抗饱和 PI/PID、硬限幅与异常退化通道永远不可或缺。"
           }
         ]
       },
@@ -1322,76 +1241,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-08-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "二状态闭环与抗饱和架构底座",
           "must_be_visible": true,
-          "title": "策略学习监督层调度边界",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：策略学习监督层调度边界",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "策略学习监督层调度边界",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "限定策略学习为上层模式调度…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "x(k)=[T_m(k),T_p(k),\\\\hat H_(60)(…",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-6-two-state-thermal-model"
           }
         },
         {
           "id": "step-08-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "策略学习监督层调度边界",
+          "must_be_visible": true,
           "payload": {
-            "summary": "限定策略学习为上层模式调度，保留底层 PI/PID 和安全壳。",
+            "summary": "策略监督层绝不直接输出连续占空比，而是收缩为“保守恢复/预冷/节能/正常”四档设定点与增益调度，外包显式限幅保护。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "策略学习监督层调度边界"
+                "title": "四模式阈值基于 E1/E2",
+                "text": "设定点切换阈值完全依据 E1/E2 制定；当 E3 出现 -0.78°C 负偏置时空气温度触发延迟，本压力测试另人为叠加 0.78 倍前馈衰减。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "限定策略学习为上层模式调度，保留底层 PI/PID 和安全壳。"
+                "title": "保留抗积分饱和 PID 底座",
+                "text": "无论上层采用预测补偿还是策略监督调度，底层条件抗饱和与 [0, 1] 硬限幅始终锁死。"
               }
             ]
           }
@@ -1417,13 +1306,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "策略学习监督层调度边界",
+        "summary": "策略监督层仅在经典抗饱和 PID 与物理限幅底座之上承担四模式有限状态调度，受测温偏置盲区影响。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-main",
             "title": "本幕讲义摘要",
-            "body": "策略学习监督层调度边界"
+            "body": "展示保守恢复 (4.10°C)、预冷 (4.35°C)、节能 (5.65°C) 与正常 (5.00°C) 四档模式边界及 E3 负偏置 -0.78°C 造成的触发滞后。"
           }
         ]
       },
@@ -1500,7 +1389,7 @@
           "must_be_visible": true,
           "title": "作答引导",
           "payload": {
-            "text": "先生成 48 小时扰动日志，再让三条路线分别在同一扰动日志上闭环运行，最后从轨迹中计算越界分钟、峰值温度、恢复时间、能耗、切换次数和验证负担。"
+            "text": "先生成 48 小时扰动日志，再让三条路线分别在同一扰动日志上闭环运行，最后从轨迹中计算越界分钟、峰值温度、恢复时间、能耗与切换次数，并依据工程证据审查确定验证负担。"
           }
         },
         {
@@ -1532,13 +1421,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "先生成 48 小时扰动日志，再让三条路线分别在同一扰动日志上闭环运行，最后从轨迹中计算越界分钟、峰值温度、恢复时间、能耗、切换次数和验证负担。",
+        "summary": "先生成 48 小时扰动日志，再让三条路线分别在同一扰动日志上闭环运行，最后从轨迹中计算越界分钟、峰值温度、恢复时间、能耗与切换次数，并依据工程证据审查确定验证负担。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-flow",
             "title": "要点阐释",
-            "body": "先生成 48 小时扰动日志，再让三条路线分别在同一扰动日志上闭环运行，最后从轨迹中计算越界分钟、峰值温度、恢复时间、能耗、切换次数和验证负担。"
+            "body": "先生成 48 小时扰动日志，再让三条路线分别在同一扰动日志上闭环运行，最后从轨迹中计算越界分钟、峰值温度、恢复时间、能耗与切换次数，并依据工程证据审查确定验证负担。"
           }
         ]
       },
@@ -1793,11 +1682,11 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "冷链入库高峰：经典 PI 与带微分/前馈提速响应对比台",
+          "title": "入库高峰类比：二阶热对象线性 PID 对比台（线性替代模型）",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "compensator_design_lab",
-            "title": "冷链入库高峰：经典 PI 与带微分/前馈提速响应对比台",
+            "title": "入库高峰类比：二阶热对象线性 PID 对比台（线性替代模型）",
             "initialParams": {
               "kp": 2.6,
               "ki": 0.55,
@@ -1821,17 +1710,17 @@
           "must_be_visible": true,
           "title": "实验观察任务",
           "payload": {
-            "mission": "调节 $K_p, K_i, K_d$ 对比单纯缓慢积分与加入预判项后的温漂压制速度，体会何时值得升级预测补偿！",
+            "mission": "在 1/(2.4s^2+1.4s+1) 线性替代对象上同时切换预设 (kp, ki, kd) 观察相位裕度与归一化能耗 Eu 的权衡（无 48 h 限幅与前馈；收益请对照表 5-6-2 E2 结果）。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "先比较恢复时间从 22 min 到 0 min，再看空气峰值和核心峰值略降，最后检查能耗和验证负担是否同步增加。"
+                "title": "组合改善 vs 代价升幅",
+                "text": "表 5-6-2 E2 中预测预冷+前馈+调参整组实现把恢复时间从 22 降至 0 min、核心峰降至 7.27°C、切换减为 6 次。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "读 E2 三路线图，判断预测补偿组合路线的收益与边界。"
+                "title": "线性替代台能耗权衡",
+                "text": "线性替代台中提速至 (3.6, 0.65, 1.60) 使归一化峰值跳至 35.60、Eu=47.47 s，激进 (4.6, 1.20, 0.80) 致 PM 跌至 30.46°、Mp 飙至 31.05%。"
               }
             ]
           }
@@ -1842,12 +1731,12 @@
         {
           "id": "b1",
           "label": "初始工况观察",
-          "plotState": {
+          "cue": "调节 $K_p, K_i, K_d$ 对比单纯缓慢积分与加入预判项后的温漂压制速度，体会何时值得升级预测补偿！",
+          "plot_state": {
             "kp": 2.6,
             "ki": 0.55,
             "kd": 0.9
-          },
-          "cue": "调节 $K_p, K_i, K_d$ 对比单纯缓慢积分与加入预判项后的温漂压制速度，体会何时值得升级预测补偿！"
+          }
         },
         {
           "id": "b2",
@@ -1897,7 +1786,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "读 E2 三路线图，判断预测补偿组合路线的收益与边界。",
+        "page_goal": "在二阶线性热滞后替代实验台观察微分预判增益对调节速度与能耗 Eu 的权衡，并对照 E2 收益与边界。",
         "allowed_scope": [
           "入库高峰与预测补偿收益判断"
         ],
@@ -1927,35 +1816,54 @@
       "id": "step-12",
       "title": "未见扰动与覆盖风险判断",
       "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-12-scenario",
-          "region": "stage",
-          "kind": "content.rich",
+          "id": "step-12-svg",
+          "region": "split-visual",
+          "kind": "content.figure",
+          "title": "E1~E3 三路线全定量对照",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "三条路线都没有越界，不等于策略学习监督层可以进入主闭环；E3 检查的是开发覆盖之外的风险。"
+            "diagramRef": "5-6-three-route-comparison"
           }
         },
         {
-          "id": "step-12-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
+          "id": "step-12-cards",
+          "region": "split-explain",
+          "kind": "content.cardSet",
           "title": "未见扰动与覆盖风险判断",
-          "payload": {}
+          "must_be_visible": true,
+          "payload": {
+            "summary": "E3 复合故障下漏热延续至第 2880 min 终点，三路线虽告警为 0 但终点 T_p 仍在 6.36~6.52°C（未低于 5.8°C），策略层切换升至 9 次。",
+            "items": [
+              {
+                "id": "pt-1",
+                "title": "解释 E3 恢复时间 0* min",
+                "text": "门封漏热持续至仿真结束按末点差记 0* min，绝非已降温达标；终点核心温度仍高达 6.36~6.52°C。"
+              },
+              {
+                "id": "pt-2",
+                "title": "策略监督为何暂不接管主环",
+                "text": "遭遇未覆盖测温负偏置与制冷衰减时，策略层高频切换至 9 次且能耗 38.78 h 高于经典基线 38.50 h。"
+              }
+            ]
+          }
         }
       ],
       "content_blocks": {},
@@ -2015,28 +1923,29 @@
           },
           {
             "id": "verification-needed",
-            "prompt": "E3 中应追加哪些验证证据？",
+            "prompt": "面对 E3 未见扰动（门封退化 + 制冷衰减 + 测温负偏置）的警示结果，策略监督层上线前必须追加哪一组完整证据？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "故障注入"
+                "label": "传感器偏置/门封故障注入 + 独立压力日志 + 显式安全外壳 + 异常拒绝与回退条件"
               },
               {
                 "value": "B",
-                "label": "独立日志"
+                "label": "只要 E3 告警次数统计为 0，即可无须任何故障注入直接上线"
               },
               {
                 "value": "C",
-                "label": "安全壳"
+                "label": "只需要继续调高 E1/E2 正常日仿真采样率，不必测试探头漂移"
               },
               {
                 "value": "D",
-                "label": "拒绝条件"
+                "label": "只要缩小恢复阈值字面数值即可消去末点滞留温度"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "E3 虽因 2~8°C 告警次数为 0 看似无越界，但终点核心仍达 6.36~6.52°C 且策略切换升至 9 次，必须补齐故障注入、独立日志与拒绝回退边界。"
           }
         ]
       },
@@ -2061,7 +1970,7 @@
         "aggregation": "step_level"
       },
       "ai_context_spec": {
-        "page_goal": "用 E3 指标表说明没有越界不等于可部署。",
+        "page_goal": "用 E3 三工况对比图谱与指标表说明零越界告警不等于可安全部署。",
         "allowed_scope": [
           "未见扰动与覆盖风险判断"
         ],
@@ -2074,12 +1983,12 @@
         "demo_path": "/interactive-learning/courses/unit-5-6-method-comparison-cold-chain/student/demo?step=step-12"
       },
       "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
+        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
         "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
       ],
       "evidence_sequence": [
-        "step-12-scenario",
-        "step-12-poll"
+        "step-12-svg",
+        "step-12-cards"
       ],
       "student_access": {
         "default_visibility": "visible",
@@ -2163,53 +2072,55 @@
         "activity_cards": [
           {
             "id": "data-responsibility",
-            "prompt": "数据驱动路线新增的证据责任包括什么？",
+            "prompt": "对照五维证据深度矩阵，相比经典 PI/PID，数据驱动热负荷预测补偿额外增加的核心证明责任是哪一项？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "数据来源"
+                "label": "作业/外温数据来源可信度 + 工况覆盖范围 + 预测误差界定 + 传感器/模型漂移监控"
               },
               {
                 "value": "B",
-                "label": "覆盖范围"
+                "label": "免除全部模型与温区约束审查，只需公布单一曲线颜色"
               },
               {
                 "value": "C",
-                "label": "预测误差"
+                "label": "只要算法名称包含预测二字即可自动覆盖未知门封破损"
               },
               {
                 "value": "D",
-                "label": "漂移监控"
+                "label": "仅需核对训练期平均功耗，无须设定防过度预冷冻伤阈值"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "预测前馈引入了外部作业流与外温预报输入，因此必须额外证明数据来源可靠、覆盖完整、预测误差受控并监控漂移。"
           },
           {
             "id": "policy-responsibility",
-            "prompt": "策略监督层新增的证据责任包括什么？",
+            "prompt": "若进一步评估让策略学习监督层接入安全关键冷链控制，它还必须在数据路线基础上追加哪组高门槛证明？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "状态-动作标签"
+                "label": "状态—动作边界可查标签 + 极端场景训练覆盖 + 复合故障注入测试 + 可回退安全外壳"
               },
               {
                 "value": "B",
-                "label": "训练覆盖"
+                "label": "只需要训练平均奖励高于随机策略即可免去安全外壳"
               },
               {
                 "value": "C",
-                "label": "故障注入"
+                "label": "只需要用 E1 常规日 48 小时晴天日志训练一轮即可"
               },
               {
                 "value": "D",
-                "label": "安全壳"
+                "label": "允许策略监督层绕过 [0, 1] 压缩机占空比限制自主决定越界动作"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "策略监督层具有黑箱试错边界盲区，因此需要状态—动作可追溯标注、充分边界训练、故障注入检验以及硬性安全外壳回退保证。"
           }
         ]
       },
@@ -2269,76 +2180,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-14-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "方法选择说明卡与五维证据矩阵",
           "must_be_visible": true,
-          "title": "方法选择说明卡工作区",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：方法选择说明卡工作区",
-                  "tone": "amber",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "某生物制剂冷藏仓每天上午集…",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "把路线选择写成可审查的工程…",
-                      "tone": "stable"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-6-risk-verification-matrix"
           }
         },
         {
           "id": "step-14-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "方法选择说明卡工作区",
+          "must_be_visible": true,
           "payload": {
-            "summary": "某生物制剂冷藏仓每天上午集中入库，当前 PI/PID 在常规日稳定，但入库高峰后货品核心温度接近 7.6°C…",
+            "summary": "面向生物制剂冷藏仓（2~8°C，E2 入库高峰经典核心峰 7.44°C）：常规日用经典 PID、入库高峰用预测预冷+前馈，策略监督留作离线候选。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "某生物制剂冷藏仓每天上午集中入库，当前 PI/PID 在常规日稳定，但入库高峰后货品核心温度接近 7.6°C，恢复较慢。仓…"
+                "title": "收益、风险与保底通道",
+                "text": "预测补偿靠可观测作业日志把 E2 恢复由 22 min 压至 0 min，但上线前须校验防冻伤阈值与探头负偏置注入。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "把路线选择写成可审查的工程说明卡。"
+                "title": "暂不升为主控制器的依据",
+                "text": "策略监督缺少全故障覆盖证明且 E3 切换高达 9 次，无法用未经充分压力验证的模式调度替代显式底座。"
               }
             ]
           }
@@ -2348,13 +2229,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：某生物制剂冷藏仓每天上午集中入库，当前 PI/PID 在常规日稳定，但入库高峰后货品核心温度接近 7.6°C，恢复较慢。仓…"
+          "label": "锚定高峰风险与基线",
+          "cue": "明确入库高峰后经典 PI/PID 货品核心峰值 7.44°C、恢复 22 min 的问题定位，同时守住日常 5.15°C 稳健底线。"
         },
         {
           "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：把路线选择写成可审查的工程说明卡。"
+          "label": "落盘方法选择说明卡",
+          "cue": "依表 5-6-3 完整填写推荐路线、防冻伤与负偏置注入校验清单，以及暂不启用策略主闭环的拒绝依据。"
         }
       ],
       "speaker_notes": {
@@ -2364,13 +2245,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "某生物制剂冷藏仓每天上午集中入库，当前 PI/PID 在常规日稳定，但入库高峰后货品核心温度接近 7.6°C，恢复较慢。仓库已有两个月开门记录、入库批次和环境温度日志，没有系统记录门封退化、传感器偏置和压缩机故障。",
+        "summary": "围绕生物制剂冷藏仓真实任务，撰写包含推荐路线、峰值指标（7.44°C→7.27°C）、核查清单与拒绝理由的工程说明卡。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-case_text",
             "title": "要点阐释",
-            "body": "某生物制剂冷藏仓每天上午集中入库，当前 PI/PID 在常规日稳定，但入库高峰后货品核心温度接近 7.6°C，恢复较慢。仓库已有两个月开门记录、入库批次和环境温度日志，没有系统记录门封退化、传感器偏置和压缩机故障。"
+            "body": "以表 5-6-3 为示范：定稿方案为“常规日用经典控制、入库高峰用经典反馈+预测预冷+前馈”，并锁定门封老化/探头负偏置注入验证要求。"
           }
         ]
       },
@@ -2447,7 +2328,7 @@
           "must_be_visible": true,
           "title": "作答引导",
           "payload": {
-            "text": "实践任务从证据辨析、定量判断、说明卡复核进入三分钟评审陈述。陈述应先说关键控制风险，再说经典 PI/PID 解决范围、数据驱动补足缺口、策略学习进入层…"
+            "text": "基于方法选择说明卡完成三分钟架构评审陈述：请严格按照“关键控制风险 → 经典充分范围 → 数据补偿缺口 → 策略受限边界”顺序展开。"
           }
         },
         {
@@ -2495,28 +2376,29 @@
         "activity_cards": [
           {
             "id": "review-order",
-            "prompt": "将评审陈述结构排序。",
+            "prompt": "代表控制团队向安全审查委员会作 3 分钟冷链控制路线汇报时，最合乎安全关键工程逻辑的陈述顺序是哪一项？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "关键控制风险"
+                "label": "关键控制风险与约束 → 经典 PI/PID 充分区间与底线角色 → 数据预测补足缺口 → 策略监督受限入口与降级条件"
               },
               {
                 "value": "B",
-                "label": "经典 PI/PID 解决范围"
+                "label": "策略网络参数规模 → 文献最新发表年份 → 省略故障测试的理由 → 最后才提温区指标"
               },
               {
                 "value": "C",
-                "label": "数据驱动补足缺口"
+                "label": "直接按算法复杂度从高到低淘汰经典控制律与数据前馈"
               },
               {
                 "value": "D",
-                "label": "策略学习进入层级"
+                "label": "仅展示 0 次超温告警截图，不再说明 E3 终点核心滞留与验证负担"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "工程架构评审必须从关键温区与慢热风险出发，依次论证经典底座、预测前馈的明确补缺，以及复杂策略的准入限制与回退护栏。"
           }
         ]
       },
@@ -2576,76 +2458,46 @@
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "stage",
-            "width": "full",
+            "id": "split-visual",
+            "width": "60%",
             "order": 1
+          },
+          {
+            "id": "split-explain",
+            "width": "40%",
+            "order": 2
           }
         ]
       },
       "modules": [
         {
           "id": "step-16-svg",
-          "region": "stage",
+          "region": "split-visual",
           "kind": "content.figure",
+          "title": "五维证据深度与误判防范矩阵",
           "must_be_visible": true,
-          "title": "边界情况与常见误判",
           "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 核心逻辑拆解：边界情况与常见误判",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "核心机理",
-                      "sub": "常见误判包括只看温度曲线更…",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "工程判据",
-                      "sub": "把常见误判转化为追加证据要…",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "工程结论",
-                      "sub": "性能判据",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 工程表达与判据锚点",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "核心机理 → 工程判据 → 工程结论",
-                  "badgeTitle": "核心抓手",
-                  "badgeValue": "工程结论"
-                }
-              ]
-            }
+            "diagramRef": "5-6-risk-verification-matrix"
           }
         },
         {
           "id": "step-16-cards",
-          "region": "stage",
+          "region": "split-explain",
           "kind": "content.cardSet",
-          "must_be_visible": true,
           "title": "边界情况与常见误判",
+          "must_be_visible": true,
           "payload": {
-            "summary": "常见误判包括只看温度曲线更低、把数据量大当作覆盖充分、认为策略学习更前沿所以优先、用更复杂路线替代说明责任。每…",
+            "summary": "严防四类落地认知误区：温度更低不等于更安全（严防 2°C 冻伤风险）、日志多不等于覆盖故障样本、绝不可撤除安全壳或免除责任说明书。",
             "items": [
               {
                 "id": "pt-1",
-                "title": "核心机理",
-                "text": "常见误判包括只看温度曲线更低、把数据量大当作覆盖充分、认为策略学习更前沿所以优先、用更复杂路线替代说明责任。每一类误判都需…"
+                "title": "避开低设定点与长日志假象",
+                "text": "过低设定点不仅推高压缩机电耗且掩盖负偏置探头；两年晴天正常日志内可能为零条故障样本。"
               },
               {
                 "id": "pt-2",
-                "title": "工程判据",
-                "text": "把常见误判转化为追加证据要求。"
+                "title": "复杂度升高须同步加证据",
+                "text": "机器学习不能减少工程论证责任，反而要求提交覆盖边界、故障注入回放与可解释安全退路清单。"
               }
             ]
           }
@@ -2655,13 +2507,13 @@
       "beats": [
         {
           "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：常见误判包括只看温度曲线更低、把数据量大当作覆盖充分、认为策略学习更前沿所以优先、用更复杂路线替代说明责任。每一类误判都需…"
+          "label": "拆解四大表面陷阱",
+          "cue": "重点辨析“设定点更低更好”“正常日志天数多等同于覆盖充分”两类隐蔽上线错觉。"
         },
         {
           "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：把常见误判转化为追加证据要求。"
+          "label": "转化为追加验证账单",
+          "cue": "坚持安全外壳与说明责任绝不撤除，把每种潜在盲区落成明确故障注入与拒止准则。"
         }
       ],
       "speaker_notes": {
@@ -2671,13 +2523,13 @@
         ]
       },
       "handout_drawer": {
-        "summary": "常见误判包括只看温度曲线更低、把数据量大当作覆盖充分、认为策略学习更前沿所以优先、用更复杂路线替代说明责任。每一类误判都需要追加对应证据。",
+        "summary": "逐条拆解冷链选型中的四类典型误判，把每一类表面指标陷阱转化为必须补齐的工程追加证据。",
         "estimated_minutes": 5,
         "sections": [
           {
             "id": "h-summary",
             "title": "要点阐释",
-            "body": "常见误判包括只看温度曲线更低、把数据量大当作覆盖充分、认为策略学习更前沿所以优先、用更复杂路线替代说明责任。每一类误判都需要追加对应证据。"
+            "body": "对比“盲目压低设定点”“日志多当覆盖全”“去掉保护外壳”“算法越新越省事”四类错误直觉及其对应工程防线。"
           }
         ]
       },
@@ -2823,28 +2675,29 @@
           },
           {
             "id": "post-policy-evidence",
-            "prompt": "策略监督层进入真实冷链前至少需要哪些证据？",
+            "prompt": "在策略监督层真正被允许跨入实仓冷链主控制考场之前，评审前至少必须补齐哪一组强制性证据？",
             "response_kind": "choice.single",
             "options": [
               {
                 "value": "A",
-                "label": "训练覆盖"
+                "label": "边界样本训练覆盖声明 + 复合故障注入实证 + 硬边界安全外壳 + 明确的拒绝与回退条件"
               },
               {
                 "value": "B",
-                "label": "故障注入"
+                "label": "只要在 E2 单一入库高峰中节能略有下降即可撤销全部回退条件"
               },
               {
                 "value": "C",
-                "label": "安全壳"
+                "label": "只需在常规日 E1 测试一次零告警即可接管全部冷库主闭环"
               },
               {
                 "value": "D",
-                "label": "拒绝条件"
+                "label": "用更高的奖励权重系数直接替换经典抗积分饱和逻辑"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "submit_scope": "per_step",
+            "explanation": "进入安全关键冷链主闭环必须拿出边界覆盖、故障注入、硬边界安全外壳及异常退回条件四重完整证据。"
           }
         ]
       },
@@ -2916,39 +2769,9 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "单元 5-6 全景知识总览",
           "payload": {
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "前沿比较",
-              "hubBottom": "全课收官",
-              "quadrants": [
-                {
-                  "title": "① 跨领域统一语言",
-                  "formula": "船舶航向 ↔ 冷链温控（同构动态）",
-                  "desc": "传递函数、极点、裕度与约束优化放之四海而皆准",
-                  "tone": "accent"
-                },
-                {
-                  "title": "② 经典控制不可替代",
-                  "formula": "常规日首选 + 一切智能系统的安全底座",
-                  "desc": "低算力、高透明、外推稳健，永远是第一道防线",
-                  "tone": "stable"
-                },
-                {
-                  "title": "③ 预测与学习各展所长",
-                  "formula": "可预知高峰→前馈/MPC · 多目标调度→分层 RL",
-                  "desc": "复杂方法必须拿出超过经典基线的可量化收益证据",
-                  "tone": "violet"
-                },
-                {
-                  "title": "④ 未见扰动检验真章",
-                  "formula": "标称性能 ∩ 分布外安全回退",
-                  "desc": "真正的控制工程师永远同时回答“能多好”和“何时退”",
-                  "tone": "amber"
-                }
-              ]
-            }
+            "diagramRef": "5-6-interactive-overview"
           }
         },
         {

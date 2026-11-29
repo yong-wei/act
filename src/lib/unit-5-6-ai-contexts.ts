@@ -20,6 +20,7 @@ function pageTypeFor(stepId: string) {
   if (pageType === 'summary') return 'summary';
   if (
     pageType === 'activity_card_set' ||
+    pageType === 'parameter_slider' ||
     pageType === 'drag_match' ||
     pageType === 'card_sort' ||
     pageType === 'interactive_figure_submit' ||
