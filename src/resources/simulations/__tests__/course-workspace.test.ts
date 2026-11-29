@@ -104,4 +104,122 @@ describe('原页面运行的释放与恢复', () => {
     expect(stored?.lastTimeS).toBe(590);
     await course.dispose();
   });
+
+  it('8x 高倍速期间前序落盘未完成时跳过中间周期检查点，终态完整落盘不排队滞后', async () => {
+    const session = sessionFixture();
+    const frame = session.read();
+    mocks.create.mockResolvedValueOnce(session);
+    const course = await VesselCourseWorkspace.open({ ...plan, courseKey: 'cruise', stepSequence: 9, durationS: 600 });
+    await course.start('cruise-step9-backpressure', '开启减摇鳍均方根下降但消耗电能', input);
+    expect(mocks.save).toHaveBeenCalledTimes(1);
+
+    let releasePeriodic!: () => void;
+    const baseSave = mocks.save.getMockImplementation()!;
+    mocks.save.mockImplementationOnce(async (...args: unknown[]) => {
+      await new Promise<void>((resolve) => {
+        releasePeriodic = resolve;
+      });
+      return baseSave(...args);
+    });
+
+    frame.timeS = 10;
+    const r1 = course.advance(1 / 60, input);
+    expect(r1.saved).not.toBeNull();
+    await Promise.resolve();
+    expect(mocks.save).toHaveBeenCalledTimes(2);
+
+    // 上一笔定期保存未完成时，继续跨越多个 5s（20s/30s/100s/410s）不应排队堆积中间写入
+    for (const nextT of [20, 30, 100, 410]) {
+      frame.timeS = nextT;
+      const mid = course.advance(1 / 60, input);
+      expect(mid.saved).toBeNull();
+    }
+    expect(mocks.save).toHaveBeenCalledTimes(2);
+
+    // 到达终点 600s 时必须强制落盘终态，不因背压跳过结束记录
+    session.advance.mockImplementationOnce(() => {
+      frame.timeS = 600;
+      return frame;
+    });
+    const finalRes = course.advance(1 / 60, input);
+    expect(course.running).toBe(false);
+    expect(finalRes.saved).not.toBeNull();
+
+    releasePeriodic();
+    await finalRes.saved;
+    expect(mocks.save).toHaveBeenCalledTimes(3);
+    expect(stored?.stopReason).toBe('duration');
+    expect(stored?.lastTimeS).toBe(600);
+    expect(stored?.stoppedAtMs).not.toBeNull();
+    await course.dispose();
+  });
+
+  it('在 2500ms 墙钟窗口内抑制高倍速连续周期检查点写入，结束后立即释放终态提交', async () => {
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(10_000);
+    try {
+      const session = sessionFixture();
+      const frame = session.read();
+      mocks.create.mockResolvedValueOnce(session);
+      const course = await VesselCourseWorkspace.open({ ...plan, courseKey: 'cruise', stepSequence: 9, durationS: 600 });
+      await course.start('cruise-step9-wallclock', '验证 2500ms 墙钟节流', input);
+      expect(mocks.save).toHaveBeenCalledTimes(1);
+
+      frame.timeS = 6;
+      const firstPeriodic = course.advance(1 / 60, input);
+      await firstPeriodic.saved;
+      expect(mocks.save).toHaveBeenCalledTimes(2);
+
+      nowSpy.mockReturnValue(11_000);
+      frame.timeS = 15;
+      expect(course.advance(1 / 60, input).saved).toBeNull();
+      expect(mocks.save).toHaveBeenCalledTimes(2);
+
+      nowSpy.mockReturnValue(12_600);
+      frame.timeS = 25;
+      const secondPeriodic = course.advance(1 / 60, input);
+      await secondPeriodic.saved;
+      expect(mocks.save).toHaveBeenCalledTimes(3);
+
+      await course.dispose();
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  it('运行中周期检查点跳过 session.restore 与重评估并清空 checkpointPreview，暂停后恢复完整校验预览', async () => {
+    const { evaluateVesselHeadingRun } = await import('@/resources/simulations/experiments/student-analysis');
+    const evalSpy = vi.mocked(evaluateVesselHeadingRun);
+    evalSpy.mockClear();
+
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(20_000);
+    try {
+      const session = sessionFixture();
+      const frame = session.read();
+      mocks.create.mockResolvedValueOnce(session);
+      const course = await VesselCourseWorkspace.open({ ...plan, courseKey: 'cruise', stepSequence: 10, durationS: 600 });
+      await course.start('cruise-step10-periodic-light', '验证运行中周期检查点跳过重校验', input);
+      expect(session.restore).toHaveBeenCalledTimes(1);
+      expect(evalSpy).toHaveBeenCalledTimes(1);
+      expect(stored?.checkpointPreview?.recoverable).toBe(true);
+
+      frame.timeS = 6;
+      const periodic = course.advance(1 / 60, input);
+      await periodic.saved;
+      expect(mocks.save).toHaveBeenCalledTimes(2);
+      expect(session.restore).toHaveBeenCalledTimes(1);
+      expect(evalSpy).toHaveBeenCalledTimes(1);
+      expect(stored?.checkpointPreview).toBeUndefined();
+
+      await course.pause();
+      expect(mocks.save).toHaveBeenCalledTimes(3);
+      expect(session.restore).toHaveBeenCalledTimes(2);
+      expect(evalSpy).toHaveBeenCalledTimes(2);
+      expect(stored?.checkpointPreview?.recoverable).toBe(true);
+      expect(stored?.checkpointPreview?.timeS).toBe(6);
+
+      await course.dispose();
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
 });

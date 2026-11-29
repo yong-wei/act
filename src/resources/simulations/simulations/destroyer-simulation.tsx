@@ -6,15 +6,18 @@ import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-l
  * 模块化重构版本 - 使用统一物理引擎和控制器
  */
 
-import { Suspense, useState, useRef, useCallback, useEffect, useEffectEvent, useMemo, type ReactNode } from 'react';
+import { Suspense, createContext, useContext, useState, useRef, useCallback, useEffect, useEffectEvent, useMemo, type ReactNode } from 'react';
 import { useSession } from 'next-auth/react';
 import { clearIlabOriginSessionStorage, describeIlabConnection, stripIlabUrlParams } from '@/features/ilab/client-grant';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useGLTF, PerspectiveCamera, OrbitControls } from '@react-three/drei';
+import { PerspectiveCamera, OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { MarineCanvas } from '../scene/marine-canvas';
 import { MarineWater } from '../scene/water/marine-water';
+import { UnderwaterAtmosphere } from '../scene/water/underwater-atmosphere';
+import { resolveExperimentWaveVisual, type ExperimentWaveVisual } from '../scene/water/experiment-wave-sync';
+import { resolveStepVisualLinkage } from '../scene';
 import { stableStringify } from '@/lib/control-engine/envelope';
 import { SimulationClock } from '@/lib/simulation';
 import {
@@ -22,22 +25,11 @@ import {
   createAttainmentState,
   type AttainmentState,
 } from '../lib/heading-attainment';
-import { resolveRegisteredSimulationModel, resolveVersionedDefault } from '@/lib/browser-delivery/client';
-import { FallbackGltfModel } from '@/resources/simulations/components/fallback-gltf-model';
-import { HeroModelBasis } from '@/resources/simulations/components/hero-model-basis';
-import { ShipVisualMarker, VersionedShipModel } from '@/resources/simulations/components/versioned-ship-model';
-import { cloneSkinnedScene, skinnedBindingsIntact } from '@/resources/simulations/model-packages/clone-skinned-scene';
-import {
-  TYPE055_V2_BASIS_YAW_RAD,
-  isType055VersionedAssetUrl,
-  matchActivatedType055Package,
-  matchType055DescriptorByUrl,
-  type VersionedModelPackageDescriptor,
-} from '@/resources/simulations/model-packages/type055-nanchang-101-v2';
-import { MarinePropulsorsRig, SemanticBindingsRig } from '@/resources/simulations/components/semantic-bindings-rig';
-import { isShipProxyUrl } from '@/resources/simulations/model-packages/types';
+import { PureCodeShipScene } from '@/resources/simulations/components/pure-code-ship-scene';
+import { getPureCodeShipManifest, type PureCodeShipAssembly } from '@/resources/simulations/pure-code-ships/loader';
+import { TYPE055_NANCHANG_101_V2 } from '@/resources/simulations/model-packages/type055-nanchang-101-v2';
 import { boxProjectsInsideNdc } from '@/resources/simulations/scene/camera';
-import { ArrowDownFromLine, Compass, Navigation, Orbit, Settings, SlidersHorizontal, Video } from 'lucide-react';
+import { ArrowDownFromLine, Compass, Crosshair, Navigation, Orbit, RotateCcw, Settings, SlidersHorizontal, Video } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import {
   SimField,
@@ -86,8 +78,18 @@ import {
   ActualPathTrail,
   TeachingAnnotations,
   TeachingAnnotationsProvider,
+  useOptionalTeachingAnnotations,
   useTeachingAnnotations,
 } from '../scene/annotations';
+import {
+  ONBOARDING_STORAGE_KEY,
+  SimulationOnboardingBridge,
+  shouldShowOnboardingTour,
+} from '../components/simulation-onboarding-tour';
+import {
+  buildStepTaskHintSummary,
+  usePublishSimulationStepHint,
+} from '../components/simulation-step-hint-context';
 import {
   SceneQualityDriver,
   SceneQualityProvider,
@@ -104,10 +106,19 @@ import {
   DEFAULT_PID_GAINS,
 } from '../core/constants';
 import { RightClickFreeModeBridge } from '../components/camera-controller';
-import { SCENE_CAMERA_SHOTS, StayPutCameraController } from '../scene/camera';
+import {
+  IDLE_DIRECTOR_VISUAL_STATE,
+  SCENE_CAMERA_SHOTS,
+  StayPutCameraController,
+  getStepDirectorScript,
+  getVesselHullCollider,
+  resolveShipLocalWorldPoint,
+  type DirectorVisualState,
+} from '../scene/camera';
 import { platformHeadingToSceneRad } from '../scene/heading';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
+import { SimulationActionAlert, type SimulationFeedbackTone } from '../components/simulation-action-alert';
 import { ExperimentStepAreas, SimulationTopBar, SimulationDock, SimulationAssessmentPanel, SimulationMissionTracker, simulationUi } from '../components/simulation-ui';
 import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
 import { applyLocalSketchVerdict } from '@/features/ilab/sketch-client';
@@ -130,7 +141,12 @@ import {
   type DestroyerSeriesId,
 } from './destroyer-experiment';
 import { withLatestSample } from './vessel-experiment';
+import {
+  parsePredictionTargetNumber,
+  resolveDestroyerDefaultVisibleSeries,
+} from './curve-series-grouping';
 import { DestroyerReportHistory, DestroyerStatusPanel, DestroyerStepForm, DestroyerStepList } from './destroyer-experiment-panels';
+import { useLocalAdminStepBypass } from './local-admin-step-bypass';
 import { StepPredictionStage } from './vessel-step-structured-fields';
 import {
   resolveDestroyerActiveHullModel,
@@ -142,6 +158,7 @@ import {
   SIMULATION_FIXED_STEP_SECONDS,
   SIMULATION_MAX_SUB_STEPS,
   getSimulationDeltaFromSeconds,
+  planAdaptiveBatchStep,
 } from '../lib/simulation-timing';
 import { getMarineCanvasStatus } from '../lib/marine-status-store';
 import {
@@ -196,6 +213,7 @@ interface HudState {
   avgError: number;
   currentError: number;
   time: number;
+  attainedCount?: number;
 }
 
 interface HeadingPoint {
@@ -227,6 +245,7 @@ interface SimulationState {
   advancing: boolean;
   physicalQuaternion?: [number, number, number, number];
   cgAboveWaterlineM?: number;
+  weaponShowcaseId?: string | null;
 }
 
 function applyPhysicalFrame(sim: SimulationState, frame: VesselSessionFrame) {
@@ -260,6 +279,7 @@ const CAMERA_SHOT_VIEWS = [
   { id: SCENE_CAMERA_SHOTS.orbit.id, label: '环绕', shortLabel: '环', icon: Orbit, description: SCENE_CAMERA_SHOTS.orbit.description },
   { id: SCENE_CAMERA_SHOTS.tactical.id, label: '战术', shortLabel: '战', icon: Compass, description: SCENE_CAMERA_SHOTS.tactical.description },
   { id: SCENE_CAMERA_SHOTS.topDown.id, label: '顶视', shortLabel: '顶', icon: ArrowDownFromLine, description: SCENE_CAMERA_SHOTS.topDown.description },
+  { id: 'closeup', label: '特写', shortLabel: '写', icon: Crosshair, description: '按当前步骤自动聚焦水下双舵与主推进器' },
 ];
 
 const REF_SPEED = nomotoParams.speedMps;
@@ -399,10 +419,21 @@ function MarineFrameRuntime({
   );
 }
 
+const DestroyerWaveContext = createContext<ExperimentWaveVisual | undefined>(undefined);
+
 /** 海面颜色随环境预设驱动、水面细分随质量档位驱动的桥接组件（Canvas 内消费 provider 状态）。 */
-function PresetWater({ simRef, resetToken }: { simRef: React.MutableRefObject<SimulationState>; resetToken: number }) {
+function PresetWater({
+  simRef,
+  resetToken,
+  directorVisualRef,
+}: {
+  simRef: React.MutableRefObject<SimulationState>;
+  resetToken: number;
+  directorVisualRef: React.MutableRefObject<DirectorVisualState>;
+}) {
   const water = useEnvironmentWaterColors();
   const { params } = useSceneQuality();
+  const waveVisual = useContext(DestroyerWaveContext);
   return (
     <MarineWater
       worldSpeedSampler={() => simRef.current.advancing ? simRef.current.speedMps : 0}
@@ -411,10 +442,31 @@ function PresetWater({ simRef, resetToken }: { simRef: React.MutableRefObject<Si
       tier={params.waterTier}
       positionSampler={() => ({ x: simRef.current.position.x, z: simRef.current.position.z })}
       shipHeadingSampler={() => platformHeadingToSceneRad(toDegrees(simRef.current.headingRad))}
+      waterCutawaySampler={() => {
+        const dv = directorVisualRef.current;
+        if (!dv.waterCutaway) return { enabled: false };
+        const pos = { x: simRef.current.position.x, z: simRef.current.position.z };
+        const focus = dv.waterCutawayFocusOffset
+          ? resolveShipLocalWorldPoint(
+              pos,
+              platformHeadingToSceneRad(toDegrees(simRef.current.headingRad)),
+              { ...dv.waterCutawayFocusOffset, heightM: 0 },
+            )
+          : null;
+        return {
+          enabled: true,
+          centerX: focus ? focus.x : pos.x,
+          centerZ: focus ? focus.z : pos.z,
+          radiusM: dv.waterCutawayRadiusM ?? 65,
+          minAlpha: 0.18,
+        };
+      }}
       waterColor={water.waterColor}
       deepColor={water.deepColor}
       horizonColor={water.horizonColor}
       foamColor={simulationScenePalette.waterFoam}
+      seaState={waveVisual?.equivalentSeaState}
+      waveCondition={waveVisual}
       sunDirection={water.sunDirection}
       sunIllumination={water.sunIllumination}
     />
@@ -532,126 +584,49 @@ declare global {
   }
 }
 
-// drei 的 useGLTF 第三参 useMeshopt=true 时内部装配 three-stdlib MeshoptDecoder（运行时解码）。
-const MODEL = resolveRegisteredSimulationModel('destroyer');
-
-/** 驱逐舰3D模型：生产默认由 registry 激活指针决定；失败只回退旧 browser-delivery 单文件链。 */
+/** 驱逐舰3D模型：直接挂载纯代码 055 型旗舰为唯一默认渲染资产（零 .glb 请求）。 */
 function DestroyerModel({
   simRef,
   resetToken,
+  hullXRay = false,
+  focusHighlightKey = null,
+  onModelReady,
 }: {
   simRef: React.MutableRefObject<SimulationState>;
   resetToken: number;
+  hullXRay?: boolean;
+  focusHighlightKey?: string | null;
+  onModelReady?: () => void;
 }) {
   const { tier } = useSceneQuality();
-  const descriptor = matchActivatedType055Package(resolveVersionedDefault('destroyer'));
-
-  if (!descriptor) {
-    return (
-      <FallbackGltfModel
-        candidates={MODEL.candidates}
-        render={(url) => <DestroyerModelScene url={url} simRef={simRef} markReady />}
-      />
-    );
-  }
-
-  return (
-    <VersionedShipModel
-      descriptor={descriptor}
-      resetToken={resetToken}
-      tier={tier}
-      legacyCandidates={MODEL.candidates}
-      renderScene={(url) => {
-        const resolved = matchType055DescriptorByUrl(url);
-        const useMatrix = Boolean(resolved?.modelToSceneMatrix);
-        return (
-          <DestroyerModelScene
-            url={url}
-            simRef={simRef}
-            resetToken={resetToken}
-            // 旧 2.1.x 仍用一次基 yaw；2.2.0 矩阵路径不再叠 yaw。旧单文件不施加。
-            basisYawRad={isType055VersionedAssetUrl(url) && !useMatrix ? TYPE055_V2_BASIS_YAW_RAD : 0}
-            descriptor={resolved}
-          />
-        );
-      }}
-    />
-  );
-}
-
-function DestroyerModelScene({
-  url,
-  simRef,
-  basisYawRad = 0,
-  descriptor = null,
-  resetToken = 0,
-  markReady = false,
-}: {
-  url: string;
-  simRef: React.MutableRefObject<SimulationState>;
-  /** 坐标基适配（唯一应用点）：v2 候选模型 +X 舰艏 → 场景 +Z 舰艏。 */
-  basisYawRad?: number;
-  /** 版本化包描述符：仅版本化路径传入，驱动水线锚定与声明式动画绑定。 */
-  descriptor?: VersionedModelPackageDescriptor | null;
-  /** 实验重置令牌：透传给彩蛋装配，触发状态随实验生命周期复位。 */
-  resetToken?: number;
-  markReady?: boolean;
-}) {
   const { camera } = useThree();
-  const { scene, animations } = useGLTF(url, true, true);
   const groupRef = useRef<THREE.Group>(null);
+  const onModelReadyRef = useRef(onModelReady);
+  onModelReadyRef.current = onModelReady;
   const physicalRotation = useRef(new THREE.Quaternion());
-  const modelHeadingBasis = useRef(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI/2));
+  const modelHeadingBasis = useRef(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2));
   const physicalAnchor = useRef(new THREE.Vector3());
+  const propNodesRef = useRef<{ port: THREE.Object3D | null; starboard: THREE.Object3D | null }>({
+    port: null,
+    starboard: null,
+  });
 
-  const useDeclaredMount = Boolean(descriptor?.modelToSceneMatrix);
+  const manifest = getPureCodeShipManifest('destroyer');
+  const scale = shipDimensions.length / (manifest.metadata.loaM || shipDimensions.length);
+  const modelUrl = 'pure-code://type055@v2.3.0';
+  const designSpeedMps = TYPE055_NANCHANG_101_V2.telemetryScale?.designSpeedMps ?? 15;
 
-  const { model, scale, waterlineOffset, propNodes } = useMemo(() => {
-    const cloned = cloneSkinnedScene(scene);
-    const box = new THREE.Box3().setFromObject(cloned);
-    const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
-    box.getSize(size);
-    box.getCenter(center);
-
-    if (!useDeclaredMount) cloned.position.sub(center);
-
-    cloned.traverse((child) => {
-      if (child instanceof THREE.Mesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
-        // meshopt 量化解码后几何包围球处于量化空间，按视锥剔除会在多数视角误剔除；
-        // 主模型关闭 frustumCulled（单艘船的成本可忽略，见 change design 第 7 节）。
-        child.frustumCulled = false;
-      }
-    });
-
-    const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    const targetLength = shipDimensions.length;
-    const calculatedScale = useDeclaredMount && descriptor?.modelLengthMeters
-      ? targetLength / descriptor.modelLengthMeters
-      : targetLength / maxDim;
-
-    // 整合包矩阵已含水线平移；旧版本化包按声明水线；无声明模型沿用 bbox 推导。
-    const offset = useDeclaredMount
-      ? 0
-      : descriptor?.verticalAnchor
-        ? (center.y - descriptor.verticalAnchor.designWaterlineY) * calculatedScale
-        : (size.y * calculatedScale) * 0.5 - shipDimensions.draft;
-
-    // 推进器语义节点解析（逐帧尾迹发射锚点）；节点缺失 fail closed 到静态锚点。
-    const resolvePropNode = (id: string) => {
-      const declaration = descriptor?.propulsors?.find((propulsor) => propulsor.id === id);
-      return declaration ? cloned.getObjectByName(declaration.node) ?? null : null;
+  const handleAssemblyReady = useCallback((assembly: PureCodeShipAssembly | null) => {
+    if (!assembly) {
+      propNodesRef.current = { port: null, starboard: null };
+      return;
+    }
+    propNodesRef.current = {
+      port: assembly.root.getObjectByName('PROP_PORT') ?? null,
+      starboard: assembly.root.getObjectByName('PROP_STARBOARD') ?? null,
     };
-
-    return {
-      model: cloned,
-      scale: calculatedScale,
-      waterlineOffset: offset,
-      propNodes: { port: resolvePropNode('prop-port'), starboard: resolvePropNode('prop-starboard') },
-    };
-  }, [scene, descriptor, useDeclaredMount]);
+    onModelReadyRef.current?.();
+  }, []);
 
   useFrame(() => {
     if (!groupRef.current) return;
@@ -661,43 +636,39 @@ function DestroyerModelScene({
       const [w, x, y, z] = sim.physicalQuaternion;
       const cgHeight = sim.cgAboveWaterlineM ?? 0;
       physicalRotation.current.set(x, -z, y, w);
-      physicalAnchor.current.set(0, waterlineOffset-cgHeight, 0).applyQuaternion(physicalRotation.current);
-      groupRef.current.position.set(sim.position.x, cgHeight+sim.waveY, sim.position.z).add(physicalAnchor.current);
+      physicalAnchor.current.set(0, -cgHeight, 0).applyQuaternion(physicalRotation.current);
+      groupRef.current.position.set(sim.position.x, cgHeight + sim.waveY, sim.position.z).add(physicalAnchor.current);
       groupRef.current.quaternion.copy(physicalRotation.current).multiply(modelHeadingBasis.current);
     } else {
-      groupRef.current.position.set(sim.position.x, sim.waveY + waterlineOffset, sim.position.z);
+      groupRef.current.position.set(sim.position.x, sim.waveY, sim.position.z);
       groupRef.current.rotation.set(sim.wavePitch, -sim.headingRad + Math.PI / 2, sim.waveRoll);
     }
 
-    // QA 门控（#2120 复审）：普通浏览器运行不做逐帧全模型 Box3 遍历与骨骼
-    // 绑定校验（热点成本）——页面置 window.__destroyerModelVisualProbe = true
-    // 才执行重观测；轻量字段（推进四元数/推进门控）始终写入。
     if (typeof window !== 'undefined') {
       const probe = window.__destroyerModelVisualProbe === true;
+      const propNodes = propNodesRef.current;
+      const propPortQuat: [number, number, number, number] | null = propNodes.port
+        ? [propNodes.port.quaternion.x, propNodes.port.quaternion.y, propNodes.port.quaternion.z, propNodes.port.quaternion.w]
+        : null;
+      const propStarboardQuat: [number, number, number, number] | null = propNodes.starboard
+        ? [propNodes.starboard.quaternion.x, propNodes.starboard.quaternion.y, propNodes.starboard.quaternion.z, propNodes.starboard.quaternion.w]
+        : null;
       if (probe) {
         const box = new THREE.Box3().setFromObject(groupRef.current);
         window.__destroyerModelVisual = {
-          url,
+          url: modelUrl,
           boxInView: boxProjectsInsideNdc(camera, box),
-          skinnedIntact: skinnedBindingsIntact(model),
+          skinnedIntact: true,
           advancing: sim.advancing,
-        propPortQuat: propNodes.port
-          ? [propNodes.port.quaternion.x, propNodes.port.quaternion.y, propNodes.port.quaternion.z, propNodes.port.quaternion.w]
-          : null,
-        propStarboardQuat: propNodes.starboard
-          ? [propNodes.starboard.quaternion.x, propNodes.starboard.quaternion.y, propNodes.starboard.quaternion.z, propNodes.starboard.quaternion.w]
-          : null,
+          propPortQuat,
+          propStarboardQuat,
         };
       } else {
         window.__destroyerModelVisual = {
-          url,
+          url: modelUrl,
           advancing: sim.advancing,
-          propPortQuat: propNodes.port
-            ? [propNodes.port.quaternion.x, propNodes.port.quaternion.y, propNodes.port.quaternion.z, propNodes.port.quaternion.w]
-            : null,
-          propStarboardQuat: propNodes.starboard
-            ? [propNodes.starboard.quaternion.x, propNodes.starboard.quaternion.y, propNodes.starboard.quaternion.z, propNodes.starboard.quaternion.w]
-            : null,
+          propPortQuat,
+          propStarboardQuat,
           boxInView: undefined,
           skinnedIntact: undefined,
         };
@@ -706,24 +677,20 @@ function DestroyerModelScene({
   });
 
   return (
-    <group ref={groupRef} name="fleet-ship-root" userData={{ modelUrl: url, modelScale: scale, mountMatrix: descriptor?.modelToSceneMatrix ?? null }}>
-      {markReady ? <ShipVisualMarker mode="full" /> : null}
-      <group rotation-y={basisYawRad}>
-        <HeroModelBasis matrix={descriptor?.modelToSceneMatrix}>
-          <primitive object={model} scale={scale} />
-          {descriptor ? <MarinePropulsorsRig model={model} animations={animations} descriptor={descriptor} simRef={simRef} /> : null}
-          {descriptor && !isShipProxyUrl(descriptor, url) ? (
-            <SemanticBindingsRig
-              key={resetToken}
-              model={model}
-              animations={animations}
-              descriptor={descriptor}
-              simRef={simRef}
-              modelScale={scale}
-            />
-          ) : null}
-        </HeroModelBasis>
-      </group>
+    <group ref={groupRef} name="fleet-ship-root" userData={{ modelUrl, modelScale: scale, mountMatrix: null }}>
+      <PureCodeShipScene
+        logicalId="destroyer"
+        simRef={simRef}
+        tier={tier}
+        scale={scale}
+        designSpeedMps={designSpeedMps}
+        resetToken={resetToken}
+        hullXRay={hullXRay}
+        allowTeachingInternals
+        focusHighlightKey={focusHighlightKey}
+        markVisualReady
+        onAssemblyReady={handleAssemblyReady}
+      />
     </group>
   );
 }
@@ -804,6 +771,7 @@ function SimulationEngine({
       maxSubSteps: SIMULATION_MAX_SUB_STEPS,
     })
   );
+  const batchCarryRef = useRef(0);
   const lastHudUpdateRef = useRef(0);
   const lastChartSampleRef = useRef(0);
   const totalErrorRef = useRef(0);
@@ -870,6 +838,7 @@ function SimulationEngine({
     attainmentRef.current = createAttainmentState();
     finishedRef.current = false;
     clockRef.current.reset();
+    batchCarryRef.current = 0;
   }, [resetToken, simTimeRef, latestSampleRef]);
 
   const interpolateHeading = useCallback(
@@ -993,6 +962,12 @@ function SimulationEngine({
       if (advanceAttainment(attainmentRef.current, targetHeading, headingErrorDeg, maxErrorDeg, dt, maxSettlingTimeSec)) {
         sim.attainedCount += 1;
       }
+      sim.weaponShowcaseId = resolveStepVisualLinkage('destroyer', courseStep?.sequence ?? 1, {
+        attainedCount: sim.attainedCount,
+        speedMps: sim.speedMps,
+        rudderDeg: sim.rudderDeg,
+        advancing: sim.advancing,
+      }).bindingPatch.weaponShowcaseId ?? null;
 
       // 误差计算
       const currentError = getCrossTrackError(courseStep ? trackSamplePosition.current : sim.position, guidePath,Boolean(courseStep));
@@ -1003,9 +978,10 @@ function SimulationEngine({
       const avgError =
         errorSampleCountRef.current > 0 ? totalErrorRef.current / errorSampleCountRef.current : 0;
 
-      // HUD 更新
-      if (simTime - lastHudUpdateRef.current > 0.1) {
-        lastHudUpdateRef.current = simTime;
+      // HUD 更新（按墙钟节流 ~8 Hz，物理与 3D 仍保持满帧）
+      const hudNowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      if (hudNowMs - lastHudUpdateRef.current >= 125 || simTime <= 0 || simTime >= duration - 1e-8) {
+        lastHudUpdateRef.current = hudNowMs;
         onHudUpdate({
           heading: normalizeHeading(toDegrees(sim.headingRad)),
           yawRate: toDegrees(sim.yawRateRad),
@@ -1015,6 +991,7 @@ function SimulationEngine({
           avgError,
           currentError,
           time: simTime,
+          attainedCount: sim.attainedCount,
         });
       }
 
@@ -1048,18 +1025,30 @@ function SimulationEngine({
       if (courseStep) {
         let pendingSeconds = 0;
         clockRef.current.advance(frameDt,(dt) => { pendingSeconds += dt; });
-        while (pendingSeconds > 1e-8 && !finishedRef.current) {
-          const time = simTimeRef.current;
-          if (time >= duration-1e-8) {
-            finishedRef.current = true;
-            simRef.current.advancing = false;
-            onFinished();
-            break;
+        const time = simTimeRef.current;
+        if (time >= duration - 1e-8) {
+          batchCarryRef.current = 0;
+          finishedRef.current = true;
+          simRef.current.advancing = false;
+          onFinished();
+        } else {
+          const plan = planAdaptiveBatchStep({
+            currentTimeS: time,
+            durationS: duration,
+            budgetS: batchCarryRef.current + pendingSeconds,
+            speedScale,
+            schedule: { eventTimesS: courseStep.events.map((event) => event.timeS) },
+          });
+          batchCarryRef.current = plan.carryS;
+          if (plan.stepS > 0 && !finishedRef.current) {
+            stepSimulation(plan.stepS);
+            if (simTimeRef.current >= duration - 1e-8 && !finishedRef.current) {
+              batchCarryRef.current = 0;
+              finishedRef.current = true;
+              simRef.current.advancing = false;
+              onFinished();
+            }
           }
-          const nextEventTime = courseStep.events.find((event) => event.timeS > time+1e-8)?.timeS ?? duration;
-          const seconds = Math.min(pendingSeconds,1,nextEventTime-time,duration-time);
-          stepSimulation(seconds);
-          pendingSeconds -= seconds;
         }
       } else if (finishedRef.current || simTimeRef.current >= duration - 1e-8) {
         if (!finishedRef.current) onFinished();
@@ -1067,6 +1056,7 @@ function SimulationEngine({
         executionRef.current = false;
         simRef.current.advancing = false;
         clockRef.current.reset();
+        batchCarryRef.current = 0;
       } else {
         clockRef.current.advance(frameDt, (dt) => {
           if (finishedRef.current || !executionRef.current) return false;
@@ -1132,6 +1122,8 @@ function ControlPanel({
   children,
   gainsLocked = false,
   gainBounds,
+  primaryDisabledReason,
+  onDisabledPrimaryClick,
 }: {
   isRunning: boolean;
   controlMode: ControlMode;
@@ -1150,6 +1142,8 @@ function ControlPanel({
   children?: React.ReactNode;
   gainsLocked?: boolean;
   gainBounds?: Partial<Record<'kp' | 'ki' | 'kd',{ min:number;max:number;step:number;digits:number }>>;
+  primaryDisabledReason?: string;
+  onDisabledPrimaryClick?: (reason: string) => void;
 }) {
   const gainSliders = [
     { id: 'kp' as const, label: 'Kp', max: 5, step: 0.1, digits: 1 },
@@ -1168,6 +1162,8 @@ function ControlPanel({
         primarySoundStart={!isRunning}
         onReset={onReset}
         disabled={!controlsEnabled}
+        primaryDisabledReason={primaryDisabledReason}
+        onDisabledPrimaryClick={onDisabledPrimaryClick}
       />
 
       <SimPanelSection title="控制模式" icon={Settings} aside={<SimLockedChip locked={!controlsEnabled} />}>
@@ -1233,6 +1229,7 @@ function ControlPanel({
 export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }) {
   const ai = useOptionalGlobalAI();
   const { data: session, status: sessionStatus, update: updateSession } = useSession();
+  const adminStepBypass = useLocalAdminStepBypass(session?.user?.role);
   const [ilabUserId, setIlabUserId] = useState<string | null>(null);
   const [verifiedTicket, setVerifiedTicket] = useState('');
   const [ilabConnectionStatus, setIlabConnectionStatus] = useState('');
@@ -1317,6 +1314,20 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   const activeSeqRef = useRef(activeSeq);
   activeSeqRef.current = activeSeq;
   const [message, setMessage] = useState('');
+  const [alertMessage, setAlertMessage] = useState('');
+  const [feedbackSeq, setFeedbackSeq] = useState(0);
+  const [feedbackTone, setFeedbackTone] = useState<SimulationFeedbackTone>('info');
+  const notifyFeedback = useCallback((text: string, tone: SimulationFeedbackTone = 'warning') => {
+    setMessage(text);
+    setAlertMessage(text);
+    setFeedbackTone(tone);
+    setFeedbackSeq((value) => value + 1);
+  }, []);
+  const clearFeedback = useCallback(() => {
+    setMessage('');
+    setAlertMessage('');
+    setFeedbackTone('info');
+  }, []);
   const [busy, setBusy] = useState(false);
   const [originId, setOriginId] = useState('');
   const originIdRef = useRef(originId);
@@ -1326,7 +1337,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   const [pastReports, setPastReports] = useState<Array<{ id: string; score: number; maxScore: number; createdAt: string }> | null>(null);
   const [reportRevision, setReportRevision] = useState(0);
   const [seriesVisible, setSeriesVisible] = useState<Record<DestroyerSeriesId, boolean>>(
-    () => Object.fromEntries(DESTROYER_CURVE_SERIES.map((series) => [series.id, series.id !== 'crossTrackError'])) as Record<DestroyerSeriesId, boolean>,
+    () => resolveDestroyerDefaultVisibleSeries({ seq: 1 }),
   );
   const stepStartedAt = useRef(Date.now());
   const hudRef = useRef(hudState);
@@ -1418,6 +1429,11 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     [studentModels, designStudentModelId, predictionModelId],
   );
   useEffect(() => {
+    setSeriesVisible(resolveDestroyerDefaultVisibleSeries({ seq: activeSeq }));
+  }, [activeSeq]);
+  const predictionTarget =
+    step.seq <= 18 ? parsePredictionTargetNumber(readings.predictionTarget) : null;
+  useEffect(() => {
     const stored = window.localStorage.getItem(`${baseScopeKey}:active-round`);
     setSelectedRound({base:baseScopeKey,scope:stored?.startsWith(`${baseScopeKey}:round:`) ? stored : baseScopeKey});
   }, [baseScopeKey]);
@@ -1459,15 +1475,15 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   }, []);
 
   const handleRuntimeFailure = useCallback((error: unknown) => {
-    const message = error instanceof Error ? error.message : typeof error === 'string' ? error : '运行记录保存失败，请重试。';
+    const nextMessage = error instanceof Error ? error.message : typeof error === 'string' ? error : '运行记录保存失败，请重试。';
     setIsRunning(false);
     executionRef.current = false;
     nativeSessionRef.current?.setPaused(true);
-    setMessage(message);
-    void persistCurrentRun('failure', message).catch((error: unknown) => {
-      setMessage(error instanceof Error ? error.message : '运行记录保存失败，请重试。');
+    notifyFeedback(nextMessage, 'danger');
+    void persistCurrentRun('failure', nextMessage).catch((err: unknown) => {
+      notifyFeedback(err instanceof Error ? err.message : '运行记录保存失败，请重试。', 'danger');
     });
-  }, [persistCurrentRun]);
+  }, [persistCurrentRun, notifyFeedback]);
 
   const handleCourseFrame = useCallback((frame: VesselSessionFrame) => {
     const recorder = recorderRef.current;
@@ -1486,33 +1502,53 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   }, [persistCurrentRun, handleRuntimeFailure]);
 
   async function startRun() {
-    if (!runtimeReady || !sessionReady || !draftReady || busy) return;
-    if (getMarineCanvasStatus() !== 'runnable') { setMessage('请等待三维画面就绪后开始。'); return; }
-    if (courseStep?.stepKind === 'analysis') return;
+    if (!runtimeReady || !sessionReady || !draftReady || busy) {
+      notifyFeedback('仿真初态或实验会话仍在准备中，请稍候再点击「开始」。', 'info');
+      return;
+    }
+    if (getMarineCanvasStatus() !== 'runnable') {
+      notifyFeedback('三维海洋画面尚未就绪，请等待画面渲染完成后再点击「开始」。', 'warning');
+      return;
+    }
+    if (courseStep?.stepKind === 'analysis') {
+      notifyFeedback('本步为离线分析或报告步骤，无需运行新仿真，请前往右侧「评估」或下方提交区完成操作。', 'info');
+      return;
+    }
     if (!courseStep) {
       if (simTimeRef.current >= motion.duration - 1e-8) {
-        setMessage('本次运行已结束，请重置后开始新的运行。');
+        notifyFeedback('本次运行已结束，请点击右侧「重置」后再开始新的运行。', 'warning');
         return;
       }
       executionRef.current = true;
+      clearFeedback();
       setIsRunning(true);
       return;
     }
     const physical = nativeSessionRef.current;
-    if (!physical) return;
+    if (!physical) {
+      notifyFeedback('物理引擎会话尚未建立，请稍候重试。', 'warning');
+      return;
+    }
     if (recorderRef.current?.run.stoppedAtMs !== null && recorderRef.current) {
-      setMessage('本次运行已结束，请重置后开始新的运行。');
+      notifyFeedback('本次运行已结束，请点击右侧「重置」后开始新的运行。', 'warning');
       return;
     }
     if (!recorderRef.current) {
       const prediction = readings.prediction?.trim();
-      if (!prediction) { setMessage('请先填写运行前预测与理由。'); return; }
+      if (!prediction) {
+        notifyFeedback('请先在上方填写运行前预测与理由，再点击「开始」。', 'warning');
+        return;
+      }
       if (step.seq >= 9) {
-        if (!activeHeadingDesign) { setMessage('请先选择本人冻结的一阶船体模型，生成控制设计建议与可调范围。'); return; }
+        if (!activeHeadingDesign) {
+          notifyFeedback('请先在下方选择本人冻结的 8 m/s 一阶船体模型，生成控制设计建议与可调范围。', 'warning');
+          return;
+        }
         if (pidGains.kp < activeHeadingDesign.kpMinimum || pidGains.kp > activeHeadingDesign.kpMaximum
           || (controlMode !== 'p' && (pidGains.kd < 0 || pidGains.kd > activeHeadingDesign.kdMaximum))
           || (controlMode === 'pid' && (pidGains.ki < 0 || pidGains.ki > pidGains.kp/30))) {
-          setMessage('当前控制参数超出本步基于辨识模型的允许范围，请调整后运行。'); return;
+          notifyFeedback('当前控制参数超出本步基于辨识模型的允许范围，请调整后再运行。', 'danger');
+          return;
         }
       }
       setBusy(true);
@@ -1549,7 +1585,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
       } catch (error) { handleRuntimeFailure(error); return; }
       finally { setBusy(false); }
     }
-    setMessage('');
+    clearFeedback();
     physical.setPaused(false);
     executionRef.current = true;
     setIsRunning(true);
@@ -1559,11 +1595,19 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     executionRef.current = false;
     nativeSessionRef.current?.setPaused(true);
     setIsRunning(false);
+    setHudState((previous) => ({ ...previous, time: nativeSessionRef.current?.read().timeS ?? previous.time }));
     void persistCurrentRun().catch(handleRuntimeFailure);
   }
 
   async function freezeModelPrediction() {
-    if (!courseStep || !nativeSessionRef.current || isRunning || hudState.time > 0) return;
+    if (!courseStep || !nativeSessionRef.current) {
+      notifyFeedback('物理仿真会话尚未就绪，请稍候再冻结独立闭环预测。', 'info');
+      return;
+    }
+    if (isRunning || hudState.time > 0) {
+      notifyFeedback('本次运行已开始或已有计时，请先点击右侧「重置」回到 0 s 后再冻结预测。', 'warning');
+      return;
+    }
     try {
       const model = studentModels.find((item) => item.id === predictionModelId);
       const actuator = studentModels.find((item) => item.id === predictionActuatorId);
@@ -1578,11 +1622,13 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
       const prediction = forecastDestroyerClosedLoop(scopeKey, plannedRunId, courseStep, frame.input, model, actuator);
       await saveModelComparison(prediction);
       setModelComparisons(await listModelComparisons(scopeKey));
-      setMessage('独立闭环预测已冻结，可以开始物理侧运行。');
+      notifyFeedback('独立闭环预测已冻结，现在可以点击「开始」执行物理侧运行。', 'success');
     } catch (error) { handleRuntimeFailure(error); }
   }
 
   const handleReset = useCallback(() => {
+    setAlertMessage('');
+    setFeedbackTone('info');
     executionRef.current = false;
     nativeSessionRef.current?.setPaused(true);
     void persistCurrentRun('student').catch(handleRuntimeFailure);
@@ -1758,8 +1804,18 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     manualRudder, derivativeFilterTauS, integralTrackingEnabled, integralTrackingTimeS, variants, plannedRunId, reportRunIds, controllerSourceRunId,designStudentModelId]);
 
   async function openCourseStep(sequence:number) {
-    if (!draftReady) return;
-    setMessage('');
+    if (!draftReady) {
+      notifyFeedback('实验进度仍在恢复中，请稍候再切换步骤。', 'info');
+      return;
+    }
+    if (!adminStepBypass) {
+      const order = assertDestroyerStepOrder(doneSeqs, sequence);
+      if (order) {
+        notifyFeedback(order, 'warning');
+        return;
+      }
+    }
+    clearFeedback();
     executionRef.current = false;
     nativeSessionRef.current?.setPaused(true);
     setIsRunning(false);
@@ -1787,7 +1843,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
 
   async function selectCourseRound(nextScope:string) {
     if (!draftReady || (nextScope !== baseScopeKey && !nextScope.startsWith(`${baseScopeKey}:round:`))) return;
-    setMessage('');
+    clearFeedback();
     executionRef.current = false;
     nativeSessionRef.current?.setPaused(true);
     setIsRunning(false);
@@ -2144,7 +2200,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   async function submitStep() {
     const order = assertDestroyerStepOrder(doneSeqs, step.seq);
     if (order) {
-      setMessage(order);
+      notifyFeedback(order, 'warning');
       return;
     }
     if (courseStep) {
@@ -2157,9 +2213,9 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
         const [runs, models, comparisons] = await Promise.all([listRunEvidence(scopeKey), listFrozenStudentModels(scopeKey), listModelComparisons(scopeKey)]);
         const usedRuns = step.seq === 20 ? runs.filter((run) => reportRunIds.includes(run.id)) : runs;
         const missingField = step.fields.find((field) => field.stage !== 'prediction' && !readings[field.key]?.trim());
-        if (missingField) { setMessage(`请填写${missingField.label}。`); return; }
+        if (missingField) { notifyFeedback(`请填写「${missingField.label}」后再提交本步。`, 'warning'); return; }
         const invalidNumber = step.fields.find((field) => field.kind === 'number' && !Number.isFinite(Number(readings[field.key])));
-        if (invalidNumber) { setMessage(`请为${invalidNumber.label}填写有效数值。`); return; }
+        if (invalidNumber) { notifyFeedback(`请为「${invalidNumber.label}」填写有效数值。`, 'danger'); return; }
         let problem = validateDestroyerCourseEvidence(courseStep, { runs: usedRuns, models,
           comparisons:comparisons.map((comparison)=>({...comparison,actualSampleCount:comparison.actual.length})), answers: readings,
           designKp:(model) => designStudentHeadingController(model).kp });
@@ -2209,11 +2265,11 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
             }
           } catch (error) { setEvidenceUploadMessage(error instanceof Error ? error.message : '上传失败，本机证据已保留。'); return; }
         }
-        if (problem) { setMessage(`这次提交已保留。${problem}`); return; }
+        if (problem) { notifyFeedback(`这次提交已保留。${problem}`, 'danger'); return; }
         const nextDrafts = { ...stepDraftsRef.current };
         delete nextDrafts[String(step.seq)];
         stepDraftsRef.current = nextDrafts;
-        setMessage('本步证据已保存在本机，各次尝试均已保留，上传后进入教师复核。');
+        notifyFeedback('本步证据已保存在本机，各次尝试均已保留，上传后进入教师复核。', 'success');
         if (!doneSeqs.includes(step.seq) && step.seq < steps.length) {
           await persistCurrentRun('student');
           recorderRef.current = null;
@@ -2227,13 +2283,13 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     const hasSketch = step.fields.some((field) => field.kind === 'sketch');
     const prepared = await applyLocalSketchVerdict(readings, hasSketch, Boolean(originId));
     if (!prepared.ok) {
-      setMessage(prepared.message);
+      notifyFeedback(prepared.message, 'danger');
       return;
     }
     const storedSamples = thinDestroyerSamples(withLatestSample(samples, latestSampleRef.current));
     const scored = prepared.skipLocalScore ? null : scoreDestroyerStep(step.seq, storedSamples, prepared.readings);
     if (scored && !scored.ok) {
-      setMessage(scored.message);
+      notifyFeedback(scored.message, 'danger');
       return;
     }
     const record = scored ? {
@@ -2375,6 +2431,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
 
   async function restartIlabSession() {
     if (busy) return;
+    clearFeedback();
     setBusy(true);
     try {
       setIlabUploadFailed(false);
@@ -2456,7 +2513,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
       }
       setMessage(body.error || '已重置本机实验记录，请从第 1 步开始。');
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '新一轮实验暂时无法建立，原记录已保留。');
+      notifyFeedback(error instanceof Error ? error.message : '新一轮实验暂时无法建立，原记录已保留。', 'danger');
       setReadyDraftScope(scopeKey);
     } finally {
       setBusy(false);
@@ -2600,77 +2657,76 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     window.open(url, 'destroyer-experiment-report', 'popup,width=960,height=720');
   }
 
+  const destroyerWaveVisual = useMemo(
+    () => resolveExperimentWaveVisual(courseStep?.configuration, 3),
+    [courseStep?.configuration],
+  );
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+
+  const handleHeroIntroComplete = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.search).get('embed') === '1') return;
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
+    } catch {
+      stored = null;
+    }
+    if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
+      setOnboardingOpen(true);
+    }
+  }, []);
+
+  const stepHintSummary = useMemo(
+    () =>
+      buildStepTaskHintSummary({
+        courseKey: 'destroyer',
+        seq: step.seq,
+        total: steps.length,
+        title: step.title,
+        goal: step.goal,
+        actionSteps: step.actionSteps,
+        watch: step.watch,
+        suggestion: step.suggestion,
+        useCuratedCatalog: Boolean(courseStep),
+      }),
+    [courseStep, step.seq, steps.length, step.title, step.goal, step.actionSteps, step.watch, step.suggestion],
+  );
+  usePublishSimulationStepHint(stepHintSummary);
+
   return (
+    <DestroyerWaveContext.Provider value={destroyerWaveVisual}>
     <SceneEnvironmentProvider>
     <SceneSoundscapeProvider>
     <TeachingAnnotationsProvider>
     <SceneQualityProvider>
     <div className={simulationUi.root} data-sim-ui data-course-version={experimentVersion}>
       <SceneQualityAttributes />
-      <MarineCanvas shadows={{ type: THREE.PCFShadowMap }}>
-        <PerspectiveCamera makeDefault position={[0, 200, 500]} fov={60} near={1} far={50000} />
-        <MarineFrameRuntime simRef={simRef} simTimeRef={simTimeRef} resetToken={resetToken} physicalPose={Boolean(step.courseDefinition)}>
-        <Suspense fallback={null}>
-          <EnvironmentScene subjectPositionSampler={() => ({ x: simRef.current.position.x, z: simRef.current.position.z })} />
-        <MarineSceneLayoutObjects layoutId="open-sea-distant-islands" />
-        </Suspense>
-        <SoundscapeAmbienceDriver />
-        <SceneQualityDriver />
-        <MarinePerformanceEvidenceProbe contextInput={() => ({ vesselId: 'destroyer', cameraView: String(cameraMode), seaState: 3 })} />
-        <Suspense fallback={null}>
-          <PresetWater simRef={simRef} resetToken={resetToken} />
-        </Suspense>
-        {showGrid ? <GridHelper simRef={simRef} sceneTheme={sceneTheme} /> : null}
-        <GuideRoute points={guidePath} />
-        <ActualPathTrail positionSampler={() => simRef.current.position} resetToken={resetToken} />
-        <TeachingAnnotationsGate
-          simRef={simRef}
-          targetHeadingSampler={() => platformHeadingToSceneRad(scenarioLogic.getDesiredHeading(hudState.time))}
-        />
-
-        <Suspense
-          fallback={(
-            <ModelLoadingPlaceholder
-              label="驱逐舰模型加载中"
-              sublabel="场景已就绪，可先查看海面与航迹"
-            />
-          )}
-        >
-          <DestroyerModel simRef={simRef} resetToken={resetToken} />
-        </Suspense>
-
-        <OrbitControls
-          ref={controlsRef}
-          enablePan
-          enableZoom
-          enableRotate
-          minDistance={100}
-          maxDistance={5000}
-          maxPolarAngle={Math.PI / 2.1}
-        />
-        <RightClickFreeModeBridge onRequestFreeMode={() => setCameraMode('free')} />
-        <StayPutCameraController
-          view={cameraMode}
-          positionSampler={() => ({ x: simRef.current.position.x, z: simRef.current.position.z })}
-          headingSampler={() => platformHeadingToSceneRad(toDegrees(simRef.current.headingRad))}
-          shipLength={shipDimensions.length}
-          controlsRef={controlsRef}
-          resetSignal={viewResetCount}
-        />
-        <SimulationEngine
+      <MarineCanvas preloadShipId="destroyer" shadows={{ type: THREE.PCFShadowMap }}>
+        <DestroyerCanvasContent
           simRef={simRef}
           shipRef={shipRef}
           simTimeRef={simTimeRef}
+          resetToken={resetToken}
+          viewResetCount={viewResetCount}
+          physicalPose={Boolean(step.courseDefinition)}
+          cameraMode={cameraMode}
+          setCameraMode={setCameraMode}
+          controlsRef={controlsRef}
+          seaState={destroyerWaveVisual.equivalentSeaState}
+          showGrid={showGrid}
+          sceneTheme={sceneTheme}
+          guidePath={guidePath}
+          targetHeading={scenarioLogic.getDesiredHeading(hudState.time)}
+          activeSeq={activeSeq}
           isRunning={isRunning}
+          attainedCount={hudState.attainedCount ?? 0}
+          onHeroIntroComplete={handleHeroIntroComplete}
           controlMode={controlMode}
           pidGains={pidGains}
           headingPoints={headingPoints}
           duration={motion.duration}
-          guidePath={guidePath}
-          resetToken={resetToken}
           speedScale={speedScale}
-          maxErrorDeg={5}
-          maxSettlingTimeSec={60}
           disturbanceEnabled={motion.disturbance}
           manualRudderAt={motion.manualRudder}
           onHudUpdate={setHudState}
@@ -2678,7 +2734,8 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
           latestSampleRef={latestSampleRef}
           courseStep={courseStep}
           derivativeFilterTauS={derivativeFilterTauS}
-          headingIntegralTracking={{ enabled: integralTrackingEnabled, timeS: integralTrackingTimeS }}
+          integralTrackingEnabled={integralTrackingEnabled}
+          integralTrackingTimeS={integralTrackingTimeS}
           nativeSessionRef={nativeSessionRef}
           onCourseFrame={handleCourseFrame}
           onRuntimeReady={setRuntimeReady}
@@ -2688,9 +2745,13 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
           executionRef={executionRef}
           restoredTrace={restoredRunRef.current?.checkpoint ? recorderRef.current?.run.trace ?? null : null}
         />
-        <ScenePostEffects />
-        </MarineFrameRuntime>
       </MarineCanvas>
+
+      <SimulationActionAlert
+          message={alertMessage}
+          tone={feedbackTone}
+          triggerSeq={feedbackSeq}
+      />
 
       <SimulationMissionTracker
           seq={activeSeq}
@@ -2699,6 +2760,10 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
           doneSeqs={doneSeqs}
           earnedPoints={courseStep ? null : records.reduce((sum, record) => sum + record.earnedPoints, 0)}
           maxPoints={steps.reduce((sum, item) => sum + item.maxPoints, 0)}
+          simTimeS={hudState.time}
+          simDurationS={courseStep?.runDurationS ?? step.duration}
+          simRunning={isRunning}
+          simCompleted={Boolean((courseStep?.runDurationS ?? step.duration) > 0 && hudState.time >= (courseStep?.runDurationS ?? step.duration) - 0.05)}
       />
       <SimulationDock
         side="left"
@@ -2715,8 +2780,15 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
                 activeSeq={activeSeq}
                 viewSeq={viewSeq}
                 doneSeqs={doneSeqs}
+                adminStepBypass={adminStepBypass}
                 onOpen={(seq) => {
                   void openCourseStep(seq).catch(handleRuntimeFailure);
+                }}
+                onLockedOpen={(lockedStep, frontierStep) => {
+                  notifyFeedback(
+                    `第 ${lockedStep.seq} 步「${lockedStep.title}」尚未解锁：请先完成并提交第 ${frontierStep?.seq ?? 1} 步「${frontierStep?.title ?? ''}」。`,
+                    'warning',
+                  );
                 }}
               />
             ),
@@ -2740,6 +2812,10 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
                 samples={shownSamples}
                 visible={seriesVisible}
                 onToggle={(id) => setSeriesVisible((prev) => ({ ...prev, [id]: !prev[id] }))}
+                predictionTarget={predictionTarget}
+                predictionTargetUnit={step.predictionSpec?.unit ?? null}
+                predictionTargetChartable={step.predictionSpec?.targetChartable !== false}
+                onResetVisible={() => setSeriesVisible(resolveDestroyerDefaultVisibleSeries(step))}
               />
             ),
           },
@@ -2768,6 +2844,24 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
                 conditionText={step.conditionText}
                 hint={step.suggestion}
                 hintAttribute="data-destroyer-suggestion"
+                headerAction={step.seq === 1 ? <DestroyerStep1ReplayButton /> : undefined}
+                actionNotice={(() => {
+                  const gainOutOfRange = courseStep && step.seq >= 9 && activeHeadingDesign && (
+                    pidGains.kp < activeHeadingDesign.kpMinimum || pidGains.kp > activeHeadingDesign.kpMaximum
+                    || (controlMode !== 'p' && (pidGains.kd < 0 || pidGains.kd > activeHeadingDesign.kdMaximum))
+                    || (controlMode === 'pid' && (pidGains.ki < 0 || pidGains.ki > pidGains.kp / 30))
+                  )
+                    ? `控制参数超出允许范围（Kp: ${activeHeadingDesign.kpMinimum.toFixed(3)}–${activeHeadingDesign.kpMaximum.toFixed(3)}，Kd: 0–${activeHeadingDesign.kdMaximum.toFixed(2)}，Ki ≤ Kp/30），请先调整参数后再开始运行。`
+                    : '';
+                  const alertPart = alertMessage && (feedbackTone === 'danger' || feedbackTone === 'warning')
+                    ? <SimNotice tone={feedbackTone} data-step-action-notice>{alertMessage}</SimNotice>
+                    : null;
+                  const gainPart = gainOutOfRange
+                    ? <SimNotice tone="danger" title="参数超出允许范围" data-settings-validation-error>{gainOutOfRange}</SimNotice>
+                    : null;
+                  if (!alertPart && !gainPart) return undefined;
+                  return <div className="space-y-2">{alertPart}{gainPart}</div>;
+                })()}
                 prediction={courseStep && step.predictionSpec ? (
                   <StepPredictionStage
                     spec={step.predictionSpec}
@@ -2814,6 +2908,13 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
                       ki:{ min:0,max:pidGains.kp/30,step:.0001,digits:4 },
                       kd:{ min:0,max:activeHeadingDesign.kdMaximum,step:.01,digits:2 },
                     } : undefined}
+                    primaryDisabledReason={
+                      step.scene === 'review' ? '本步为最终实验报告整理步骤，无需运行新仿真。'
+                        : (!runtimeReady || !sessionReady || !draftReady || sessionStatus === 'loading' || busy)
+                          ? '仿真引擎或实验进度仍在准备中，请稍候再点击「开始」。'
+                          : undefined
+                    }
+                    onDisabledPrimaryClick={(reason) => notifyFeedback(reason, 'warning')}
                   >
                     {courseStep && step.seq >= 9 && step.seq < 18 ? (() => {
                       const designModels = studentModels.filter((model) => model.channel === 'rudder-to-yaw'
@@ -2913,7 +3014,27 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
                             ].filter(Boolean).join(' ')}
                           </SimNotice>
                         ) : null}
-                        <button type="button" className={simulationUi.buttonOutline} disabled={isRunning || hudState.time > 0} onClick={() => { void freezeModelPrediction(); }}>冻结独立闭环预测</button>
+                        {(() => {
+                          const freezeDisabled = isRunning || hudState.time > 0;
+                          const btn = (
+                            <button
+                              type="button"
+                              className={freezeDisabled ? `${simulationUi.buttonOutline} disabled:pointer-events-none` : simulationUi.buttonOutline}
+                              disabled={freezeDisabled}
+                              onClick={() => { void freezeModelPrediction(); }}
+                            >
+                              冻结独立闭环预测
+                            </button>
+                          );
+                          return freezeDisabled ? (
+                            <div
+                              className="inline-block cursor-not-allowed"
+                              onClick={() => notifyFeedback('本次运行已开始或已有计时，请先点击右侧「重置」回到 0 s 后再冻结预测。', 'warning')}
+                            >
+                              {btn}
+                            </div>
+                          ) : btn;
+                        })()}
                         {modelComparisons.filter((comparison) => comparison.runId === plannedRunId && comparison.purpose === 'forecast').at(-1)
                           ? <ModelComparisonCurve comparison={modelComparisons.filter((comparison) => comparison.runId === plannedRunId && comparison.purpose === 'forecast').at(-1)!} /> : null}
                       </div>
@@ -2952,6 +3073,12 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
                     runs={runSummaries}
                     samples={shownVesselSamples}
                     originId={originId || undefined}
+                    adminStepBypass={adminStepBypass}
+                    hasNextStep={activeSeq < steps.length}
+                    onAdminNextStep={() => {
+                      if (!adminStepBypass || activeSeq >= steps.length) return;
+                      void openCourseStep(activeSeq + 1).catch(handleRuntimeFailure);
+                    }}
                     onChange={(key, value) => setReadings((prev) => ({ ...prev, [key]: value }))}
                     onSubmit={() => { void submitStep(); }}
                     onReport={() => { void openReport(); }}
@@ -2992,7 +3119,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
             content: (
               <div className="w-full min-w-0 space-y-4">
                 {!courseStep || draftReady ? <>
-                {courseStep ? <VesselModelWorkbench key={scopeKey} scopeKey={scopeKey} runs={runSummaries} onArtifactsChange={handleArtifactsChange} courseKey="destroyer" stepSequence={step.seq} /> : null}
+                {courseStep ? <VesselModelWorkbench key={scopeKey} scopeKey={scopeKey} runs={runSummaries} onArtifactsChange={handleArtifactsChange} courseKey="destroyer" stepSequence={step.seq} onNotify={notifyFeedback} /> : null}
                 {courseStep && step.seq >= 3 && step.seq <= 19 ? <SimPanelSection title="信号来源对照"><VesselSignalCurve trace={recorderRef.current?.run.trace ?? []}
                   postRun={recorderRef.current?.run.stoppedAtMs != null}
                   comparison={modelComparisons.filter((comparison) => comparison.runId === recorderRef.current?.run.id).at(-1)} /></SimPanelSection> : null}
@@ -3055,10 +3182,241 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
         subtitle="高保真航向控制"
         badge="Destroyer / OBE"
       />
+      <SimulationOnboardingBridge
+        open={onboardingOpen}
+        onOpenReplay={() => setOnboardingOpen(true)}
+        onClose={() => setOnboardingOpen(false)}
+      />
     </div>
     </SceneQualityProvider>
     </TeachingAnnotationsProvider>
     </SceneSoundscapeProvider>
     </SceneEnvironmentProvider>
+    </DestroyerWaveContext.Provider>
+  );
+}
+
+function DestroyerCanvasContent({
+  simRef,
+  shipRef,
+  simTimeRef,
+  resetToken,
+  viewResetCount,
+  physicalPose,
+  cameraMode,
+  setCameraMode,
+  controlsRef,
+  seaState,
+  showGrid,
+  sceneTheme,
+  guidePath,
+  targetHeading,
+  activeSeq,
+  isRunning,
+  attainedCount,
+  onHeroIntroComplete,
+  controlMode,
+  pidGains,
+  headingPoints,
+  duration,
+  speedScale,
+  disturbanceEnabled,
+  manualRudderAt,
+  onHudUpdate,
+  onChartDataUpdate,
+  latestSampleRef,
+  courseStep,
+  derivativeFilterTauS,
+  integralTrackingEnabled,
+  integralTrackingTimeS,
+  nativeSessionRef,
+  onCourseFrame,
+  onRuntimeReady,
+  onRuntimeFailure,
+  onFinished,
+  restoreCheckpoint,
+  executionRef,
+  restoredTrace,
+}: {
+  simRef: React.MutableRefObject<SimulationState>;
+  shipRef: React.MutableRefObject<THREE.Group | null>;
+  simTimeRef: React.MutableRefObject<number>;
+  resetToken: number;
+  viewResetCount: number;
+  physicalPose: boolean;
+  cameraMode: string;
+  setCameraMode: (mode: string) => void;
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  seaState: number;
+  showGrid: boolean;
+  sceneTheme: SimulationSceneTheme;
+  guidePath: THREE.Vector3[];
+  targetHeading: number;
+  activeSeq: number;
+  isRunning: boolean;
+  attainedCount: number;
+  onHeroIntroComplete: () => void;
+  controlMode: ControlMode;
+  pidGains: PIDGains;
+  headingPoints: HeadingPoint[];
+  duration: number;
+  speedScale: number;
+  disturbanceEnabled: boolean;
+  manualRudderAt: (time: number) => number | null;
+  onHudUpdate: (state: HudState) => void;
+  onChartDataUpdate: (sample: DestroyerSample) => void;
+  latestSampleRef: React.MutableRefObject<DestroyerSample | null>;
+  courseStep?: DestroyerCourseStep;
+  derivativeFilterTauS: number;
+  integralTrackingEnabled: boolean;
+  integralTrackingTimeS: number;
+  nativeSessionRef: React.MutableRefObject<VesselSession | null>;
+  onCourseFrame: (frame: VesselSessionFrame) => void;
+  onRuntimeReady: (ready: boolean) => void;
+  onRuntimeFailure: (error: string) => void;
+  onFinished: () => void;
+  restoreCheckpoint: string | null;
+  executionRef: React.MutableRefObject<boolean>;
+  restoredTrace: readonly import('@/features/simulations/run-evidence').VesselTracePoint[] | null;
+}) {
+  const { directorEnabled, replayDirectorSignal, hullXRay: menuHullXRay } = useTeachingAnnotations();
+  const [modelReady, setModelReady] = useState(false);
+  const [directorHullXRay, setDirectorHullXRay] = useState(false);
+  const [focusHighlightKey, setFocusHighlightKey] = useState<string | null>(null);
+  const directorVisualRef = useRef<DirectorVisualState>(IDLE_DIRECTOR_VISUAL_STATE);
+  const directorScript = useMemo(() => getStepDirectorScript('destroyer', activeSeq), [activeSeq]);
+  const hullCollider = useMemo(() => getVesselHullCollider('destroyer'), []);
+  const targetHeadingRef = useRef(targetHeading);
+  targetHeadingRef.current = targetHeading;
+  const activeEventId = attainedCount > 0 ? 'weapon-showcase' : null;
+
+  return (
+    <>
+      <PerspectiveCamera makeDefault position={[0, 200, 500]} fov={60} near={1} far={50000} />
+      <MarineFrameRuntime simRef={simRef} simTimeRef={simTimeRef} resetToken={resetToken} physicalPose={physicalPose}>
+        <Suspense fallback={null}>
+          <EnvironmentScene subjectPositionSampler={() => ({ x: simRef.current.position.x, z: simRef.current.position.z })} />
+          <MarineSceneLayoutObjects layoutId="open-sea-distant-islands" />
+        </Suspense>
+        <SoundscapeAmbienceDriver />
+        <SceneQualityDriver />
+        <MarinePerformanceEvidenceProbe contextInput={() => ({ vesselId: 'destroyer', cameraView: String(cameraMode), seaState })} />
+        <Suspense fallback={null}>
+          <PresetWater simRef={simRef} resetToken={resetToken} directorVisualRef={directorVisualRef} />
+        </Suspense>
+        <UnderwaterAtmosphere
+          subjectPositionSampler={() => ({ x: simRef.current.position.x, z: simRef.current.position.z })}
+          radiusM={95}
+        />
+        {showGrid ? <GridHelper simRef={simRef} sceneTheme={sceneTheme} /> : null}
+        <GuideRoute points={guidePath} />
+        <ActualPathTrail positionSampler={() => simRef.current.position} resetToken={resetToken} />
+        <TeachingAnnotationsGate
+          simRef={simRef}
+          targetHeadingSampler={() => platformHeadingToSceneRad(targetHeadingRef.current)}
+        />
+
+        <Suspense
+          fallback={(
+            <ModelLoadingPlaceholder
+              label="驱逐舰模型加载中"
+              sublabel="场景已就绪，可先查看海面与航迹"
+            />
+          )}
+        >
+          <DestroyerModel
+            simRef={simRef}
+            resetToken={resetToken}
+            hullXRay={directorHullXRay}
+            focusHighlightKey={focusHighlightKey}
+            onModelReady={() => setModelReady(true)}
+          />
+        </Suspense>
+
+        <OrbitControls
+          ref={controlsRef}
+          enablePan
+          enableZoom
+          enableRotate
+          minDistance={10}
+          maxDistance={5000}
+          maxPolarAngle={Math.PI * 0.78}
+        />
+        <RightClickFreeModeBridge onRequestFreeMode={() => setCameraMode('free')} />
+        <StayPutCameraController
+          view={cameraMode}
+          positionSampler={() => ({ x: simRef.current.position.x, z: simRef.current.position.z })}
+          headingSampler={() => platformHeadingToSceneRad(toDegrees(simRef.current.headingRad))}
+          shipLength={shipDimensions.length}
+          controlsRef={controlsRef}
+          resetSignal={viewResetCount}
+          hullCollider={hullCollider}
+          allowInterior={menuHullXRay}
+          director={{
+            enabled: directorEnabled,
+            modelReady,
+            isRunning,
+            script: directorScript,
+            stepKey: `destroyer:${activeSeq}`,
+            activeEventId,
+            replaySignal: replayDirectorSignal,
+            onHeroIntroComplete,
+            onVisualStateChange: (next) => {
+              directorVisualRef.current = next;
+              setDirectorHullXRay(Boolean(next.hullXRay));
+              setFocusHighlightKey(next.focusHighlightKey ?? null);
+            },
+          }}
+        />
+        <SimulationEngine
+          simRef={simRef}
+          shipRef={shipRef}
+          simTimeRef={simTimeRef}
+          isRunning={isRunning}
+          controlMode={controlMode}
+          pidGains={pidGains}
+          headingPoints={headingPoints}
+          duration={duration}
+          guidePath={guidePath}
+          resetToken={resetToken}
+          speedScale={speedScale}
+          maxErrorDeg={5}
+          maxSettlingTimeSec={60}
+          disturbanceEnabled={disturbanceEnabled}
+          manualRudderAt={manualRudderAt}
+          onHudUpdate={onHudUpdate}
+          onChartDataUpdate={onChartDataUpdate}
+          latestSampleRef={latestSampleRef}
+          courseStep={courseStep}
+          derivativeFilterTauS={derivativeFilterTauS}
+          headingIntegralTracking={{ enabled: integralTrackingEnabled, timeS: integralTrackingTimeS }}
+          nativeSessionRef={nativeSessionRef}
+          onCourseFrame={onCourseFrame}
+          onRuntimeReady={onRuntimeReady}
+          onRuntimeFailure={onRuntimeFailure}
+          onFinished={onFinished}
+          restoreCheckpoint={restoreCheckpoint}
+          executionRef={executionRef}
+          restoredTrace={restoredTrace}
+        />
+        <ScenePostEffects />
+      </MarineFrameRuntime>
+    </>
+  );
+}
+
+function DestroyerStep1ReplayButton() {
+  const annotations = useOptionalTeachingAnnotations();
+  if (!annotations) return null;
+  return (
+    <button
+      type="button"
+      data-step1-replay-onboarding="true"
+      className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium ${simulationUi.buttonOutline}`}
+      onClick={() => annotations.triggerReplayOnboarding()}
+    >
+      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+      重放引导
+    </button>
   );
 }

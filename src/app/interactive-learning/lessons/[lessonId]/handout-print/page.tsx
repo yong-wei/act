@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import 'katex/dist/katex.min.css';
@@ -131,14 +130,15 @@ export default async function LessonHandoutPrintPage(
         <div className="print-sheet mx-auto max-w-[820px] px-8 py-10">
           <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
             <span>网页 A4 排版预览（行间公式按 {params.lessonId}-N 连续编号）</span>
-            <Link
+            <a
               href={pdfHref}
               target="_blank"
+              rel="noopener noreferrer"
               data-testid="print-open-publication-pdf"
               className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 font-semibold text-white hover:bg-sky-800"
             >
               打开 / 下载出版级 PDF（XeLaTeX）
-            </Link>
+            </a>
           </div>
           <header className="mb-8 border-b-2 border-slate-800 pb-5">
             <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-slate-500">

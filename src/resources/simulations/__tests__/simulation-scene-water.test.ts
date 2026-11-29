@@ -101,9 +101,20 @@ describe('gerstner water material and component', () => {
     expect(source).toContain('shallowColor = mix(shallowColor, color * tint, bottomTransmission)');
   });
 
-  it('samples the copied foam noise texture for crest foam', () => {
-    const source = readSource('gerstner-water.tsx');
-    expect(source).toContain('ocean-foam-noise-alpha.webp');
+  it('synthesizes water foam procedurally without static .webp foam bitmaps', () => {
+    const sharedSurface = readSource('shared-ocean-surface.tsx');
+    const comparisonMat = readSource('comparison-water-material.ts');
+    const gerstnerWater = readSource('gerstner-water.tsx');
+    const fftSurface = readSource('fft-ocean-surface.tsx');
+    expect(comparisonMat).toContain('mx_noise_float');
+    for (const [name, src] of [
+      ['shared-ocean-surface.tsx', sharedSurface],
+      ['comparison-water-material.ts', comparisonMat],
+      ['gerstner-water.tsx', gerstnerWater],
+      ['fft-ocean-surface.tsx', fftSurface],
+    ] as const) {
+      expect(src, name).not.toContain('ocean-foam-noise-alpha.webp');
+    }
   });
 
   it('mounts GerstnerWater in the sample experiment and retires the local sine water', () => {

@@ -96,13 +96,13 @@ export interface DestroyerSceneMotion {
 }
 
 export const DESTROYER_CURVE_SERIES = [
-  { id: 'desiredHeading', label: '指令航向' },
-  { id: 'actualHeading', label: '实际航向' },
-  { id: 'yawRate', label: '转艏速率' },
-  { id: 'rudder', label: '舵角' },
-  { id: 'manualRudder', label: '手操舵角' },
-  { id: 'speed', label: '航速' },
-  { id: 'crossTrackError', label: '航迹误差' },
+  { id: 'desiredHeading', label: '指令航向', unit: '°' },
+  { id: 'actualHeading', label: '实际航向', unit: '°' },
+  { id: 'yawRate', label: '转艏速率', unit: '°/s' },
+  { id: 'rudder', label: '舵角', unit: '°' },
+  { id: 'manualRudder', label: '手操舵角', unit: '°' },
+  { id: 'speed', label: '航速', unit: 'm/s' },
+  { id: 'crossTrackError', label: '航迹误差', unit: 'm' },
 ] as const;
 
 export type DestroyerSeriesId = (typeof DESTROYER_CURVE_SERIES)[number]['id'];

@@ -1,32 +1,37 @@
 'use client';
 
 /**
- * 船队版本化模型共享挂载：质量档位 LOD、DWL 锚定、坐标基一次适配、语义绑定。
- * 旧单文件候选失败时沿用 bbox 居中与各船既有 yaw 补偿，保持可逆回退。
+ * 船队纯代码模型共享挂载：规范坐标系（+Z 艏、+X 左舷、+Y 上、DWL Y=0）、
+ * 质量档位分级、推进器尾迹对接与教学遥测联动。
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
+import type { SimulationModelId } from '@/lib/browser-delivery/types';
+import { FLEET_ACTIVE_PACKAGES } from '../model-packages/fleet-packages';
 import {
-  resolveRegisteredSimulationModel,
-  resolveVersionedDefault,
-  type SimulationModelId,
-} from '@/lib/browser-delivery/client';
-import { FallbackGltfModel } from './fallback-gltf-model';
-import { HeroModelBasis } from './hero-model-basis';
-import { ShipVisualMarker, VersionedShipModel } from './versioned-ship-model';
-import { MarinePropulsorsRig, SemanticBindingsRig, type BindingTelemetrySource } from './semantic-bindings-rig';
-import { cloneSkinnedScene } from '../model-packages/clone-skinned-scene';
-import { matchActivatedFleetPackage } from '../model-packages/fleet-packages';
-import { isDescriptorArtifactUrl, isShipProxyUrl, type VersionedModelPackageDescriptor } from '../model-packages/types';
+  getPureCodeShipManifest,
+  resolvePureCodeShipId,
+  type PureCodeShipAssembly,
+} from '../pure-code-ships/loader';
+import { PureCodeShipScene } from './pure-code-ship-scene';
+import type { BindingTelemetrySource } from './semantic-bindings-rig';
 import { useSceneQuality } from '../scene/quality';
+
+export interface FleetShipLivePose {
+  position: { x: number; z: number };
+  headingRad: number;
+  waterY?: number;
+  pitchRad?: number;
+  rollRad?: number;
+}
 
 export function VersionedFleetShip({
   logicalId,
   simRef,
+  poseRef,
   position,
   headingRad,
   extraEuler,
@@ -34,14 +39,14 @@ export function VersionedFleetShip({
   waterYSampler,
   sceneLengthMeters,
   resetToken = 0,
-  legacyYawOffsetRad,
-  fallbackDraftMeters,
-  verticalOffsetMeters = 0,
-  legacyOverlay,
+  hullXRay = false,
+  allowTeachingInternals = false,
+  focusHighlightKey = null,
   onMountedUrl,
 }: {
   logicalId: SimulationModelId;
   simRef: React.MutableRefObject<BindingTelemetrySource>;
+  poseRef?: React.MutableRefObject<FleetShipLivePose | null>;
   position: { x: number; z: number };
   headingRad: number;
   extraEuler?: { x?: number; z?: number };
@@ -50,194 +55,60 @@ export function VersionedFleetShip({
   waterYSampler?: () => number;
   sceneLengthMeters: number;
   resetToken?: number;
-  legacyYawOffsetRad: number;
-  fallbackDraftMeters: number;
+  hullXRay?: boolean;
+  allowTeachingInternals?: boolean;
+  focusHighlightKey?: string | null;
+  legacyYawOffsetRad?: number;
+  fallbackDraftMeters?: number;
   verticalOffsetMeters?: number;
   legacyOverlay?: (scale: number) => React.ReactNode;
   onMountedUrl?: (url: string) => void;
 }) {
   const { tier } = useSceneQuality();
-  const activated = matchActivatedFleetPackage(logicalId, resolveVersionedDefault(logicalId));
-  const MODEL = resolveRegisteredSimulationModel(logicalId);
-
-  if (!activated) {
-    return (
-      <FallbackGltfModel
-        candidates={MODEL.candidates}
-        render={(url) => (
-          <FleetModelScene
-            url={url}
-            descriptor={null}
-            markReady
-            simRef={simRef}
-            position={position}
-            headingRad={headingRad}
-            extraEuler={extraEuler}
-            waterY={waterY}
-            waterYSampler={waterYSampler}
-            sceneLengthMeters={sceneLengthMeters}
-            resetToken={resetToken}
-            basisYawRad={0}
-            outerYawOffsetRad={legacyYawOffsetRad}
-            bboxCenter
-            fallbackDraftMeters={fallbackDraftMeters}
-            verticalOffsetMeters={0}
-            legacyOverlay={legacyOverlay}
-            onMountedUrl={onMountedUrl}
-          />
-        )}
-      />
-    );
-  }
-
-  return (
-    <VersionedShipModel
-      descriptor={activated}
-      resetToken={resetToken}
-      tier={tier}
-      legacyCandidates={MODEL.candidates}
-      renderScene={(url) => {
-        const versioned = isDescriptorArtifactUrl(activated, url);
-        const useMatrix = Boolean(versioned && activated.modelToSceneMatrix);
-        return (
-          <FleetModelScene
-            url={url}
-            descriptor={versioned ? activated : null}
-            simRef={simRef}
-            position={position}
-            headingRad={headingRad}
-            extraEuler={extraEuler}
-            waterY={waterY}
-            waterYSampler={waterYSampler}
-            sceneLengthMeters={sceneLengthMeters}
-            resetToken={resetToken}
-            basisYawRad={versioned && !useMatrix ? activated.basisYawRad : 0}
-            modelToSceneMatrix={useMatrix ? activated.modelToSceneMatrix : undefined}
-            outerYawOffsetRad={versioned ? Math.PI / 2 : legacyYawOffsetRad}
-            bboxCenter={!versioned}
-            fallbackDraftMeters={fallbackDraftMeters}
-            verticalOffsetMeters={versioned && !useMatrix ? verticalOffsetMeters : 0}
-            legacyOverlay={versioned ? undefined : legacyOverlay}
-            onMountedUrl={onMountedUrl}
-          />
-        );
-      }}
-    />
-  );
-}
-
-function FleetModelScene({
-  url,
-  descriptor,
-  simRef,
-  position,
-  headingRad,
-  extraEuler,
-  waterY,
-  waterYSampler,
-  sceneLengthMeters,
-  resetToken,
-  basisYawRad,
-  modelToSceneMatrix,
-  outerYawOffsetRad,
-  bboxCenter,
-  fallbackDraftMeters,
-  verticalOffsetMeters,
-  legacyOverlay,
-  onMountedUrl,
-  markReady = false,
-}: {
-  url: string;
-  descriptor: VersionedModelPackageDescriptor | null;
-  simRef: React.MutableRefObject<BindingTelemetrySource>;
-  position: { x: number; z: number };
-  headingRad: number;
-  extraEuler?: { x?: number; z?: number };
-  waterY: number;
-  waterYSampler?: () => number;
-  sceneLengthMeters: number;
-  resetToken: number;
-  basisYawRad: number;
-  modelToSceneMatrix?: VersionedModelPackageDescriptor['modelToSceneMatrix'];
-  outerYawOffsetRad: number;
-  bboxCenter: boolean;
-  fallbackDraftMeters: number;
-  verticalOffsetMeters: number;
-  legacyOverlay?: (scale: number) => React.ReactNode;
-  onMountedUrl?: (url: string) => void;
-  markReady?: boolean;
-}) {
-  const { scene, animations } = useGLTF(url, true, true);
   const groupRef = useRef<THREE.Group>(null);
+  const pureShipId = resolvePureCodeShipId(logicalId);
+  const manifest = getPureCodeShipManifest(logicalId);
+  const scale = sceneLengthMeters / (manifest.metadata.loaM || sceneLengthMeters);
+  const designSpeedMps = FLEET_ACTIVE_PACKAGES[logicalId]?.telemetryScale?.designSpeedMps ?? 15;
+  const modelUrl = `pure-code://${pureShipId}@v2.3.0`;
 
-  useEffect(() => {
-    onMountedUrl?.(url);
-  }, [url, onMountedUrl]);
-
-  const { model, scale, waterlineOffset } = useMemo(() => {
-    const cloned = cloneSkinnedScene(scene);
-    const box = new THREE.Box3().setFromObject(cloned);
-    const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
-    box.getSize(size);
-    box.getCenter(center);
-
-    if (bboxCenter) cloned.position.sub(center);
-
-    cloned.traverse((child) => {
-      if (child instanceof THREE.Mesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
-        child.frustumCulled = false;
+  const handleAssemblyReady = useCallback(
+    (assembly: PureCodeShipAssembly | null) => {
+      if (assembly) {
+        onMountedUrl?.(modelUrl);
       }
-    });
-
-    const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    const calculatedScale = bboxCenter
-      ? sceneLengthMeters / maxDim
-      : sceneLengthMeters / (descriptor?.modelLengthMeters ?? sceneLengthMeters);
-    const offset = bboxCenter
-      ? (size.y * calculatedScale) * 0.5 - fallbackDraftMeters
-      : modelToSceneMatrix
-        ? 0
-        : -(descriptor?.verticalAnchor?.designWaterlineY ?? 0) * calculatedScale + verticalOffsetMeters;
-
-    return { model: cloned, scale: calculatedScale, waterlineOffset: offset };
-  }, [scene, descriptor, bboxCenter, modelToSceneMatrix, sceneLengthMeters, fallbackDraftMeters, verticalOffsetMeters]);
+    },
+    [modelUrl, onMountedUrl],
+  );
 
   useFrame(() => {
     if (!groupRef.current) return;
-    // 水线参考（#2117）：采样器优先（共享波面），缺省回退显式 waterY——
-    // 不再隐含 waterY=0；数值横摇（extraEuler）不受影响。
-    const resolvedWaterY = waterYSampler ? waterYSampler() : waterY;
-    groupRef.current.position.set(position.x, resolvedWaterY + waterlineOffset, position.z);
-    groupRef.current.rotation.set(
-      extraEuler?.x ?? 0,
-      -headingRad + outerYawOffsetRad,
-      extraEuler?.z ?? 0,
-    );
+    const live = poseRef?.current;
+    const px = live ? live.position.x : position.x;
+    const pz = live ? live.position.z : position.z;
+    const psi = live ? live.headingRad : headingRad;
+    const pitch = live?.pitchRad ?? extraEuler?.x ?? 0;
+    const roll = live?.rollRad ?? extraEuler?.z ?? 0;
+    const resolvedWaterY = waterYSampler ? waterYSampler() : (live?.waterY ?? waterY);
+    groupRef.current.position.set(px, resolvedWaterY, pz);
+    groupRef.current.rotation.set(pitch, -psi + Math.PI / 2, roll);
   });
 
   return (
-    <group ref={groupRef} name="fleet-ship-root" userData={{ modelUrl: url, modelScale: scale, mountMatrix: modelToSceneMatrix ?? null }}>
-      {markReady ? <ShipVisualMarker mode="full" /> : null}
-      <group rotation-y={basisYawRad}>
-        <HeroModelBasis matrix={modelToSceneMatrix}>
-          <primitive object={model} scale={scale} />
-          {descriptor ? <MarinePropulsorsRig model={model} animations={animations} descriptor={descriptor} simRef={simRef} /> : null}
-          {descriptor && !isShipProxyUrl(descriptor, url) ? (
-            <SemanticBindingsRig
-              key={resetToken}
-              model={model}
-              animations={animations}
-              descriptor={descriptor}
-              simRef={simRef}
-              modelScale={scale}
-            />
-          ) : null}
-          {legacyOverlay ? legacyOverlay(scale) : null}
-        </HeroModelBasis>
-      </group>
+    <group ref={groupRef} name="fleet-ship-root" userData={{ modelUrl, modelScale: scale, mountMatrix: null }}>
+      <PureCodeShipScene
+        logicalId={logicalId}
+        simRef={simRef}
+        tier={tier}
+        scale={scale}
+        designSpeedMps={designSpeedMps}
+        resetToken={resetToken}
+        hullXRay={hullXRay}
+        allowTeachingInternals={allowTeachingInternals}
+        focusHighlightKey={focusHighlightKey}
+        markVisualReady
+        onAssemblyReady={handleAssemblyReady}
+      />
     </group>
   );
 }

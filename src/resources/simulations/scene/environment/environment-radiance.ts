@@ -29,26 +29,65 @@ export interface MarineSunFrame {
   readonly targetPosition: THREE.Vector3;
 }
 
-/** 由预设派生世界空间太阳方向（单位向量；同一 preset 返回同一实例，视为不可变）。 */
-const sunDirectionCache = new Map<string, THREE.Vector3>();
+export interface MarineSunFrameOptions {
+  /** 启用阴影时的阴影贴图边长（像素）；缺省或非正有限数时不做纹素对齐。 */
+  readonly shadowMapSize?: number;
+}
 
-export function worldSunDirection(preset: SceneEnvironmentPreset): THREE.Vector3 {
-  const cached = sunDirectionCache.get(preset.id);
+interface MarineSunBasis {
+  readonly direction: THREE.Vector3;
+  readonly xAxis: THREE.Vector3;
+  readonly yAxis: THREE.Vector3;
+}
+
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
+const FALLBACK_UP = new THREE.Vector3(0, 0, 1);
+
+/** 由预设派生世界空间太阳正交基底（同一 preset 返回同一缓存，direction 视为不可变）。 */
+const sunBasisCache = new Map<string, MarineSunBasis>();
+
+function worldSunBasis(preset: SceneEnvironmentPreset): MarineSunBasis {
+  const cached = sunBasisCache.get(preset.id);
   if (cached) return cached;
   const direction = new THREE.Vector3(...preset.sun.position).normalize();
-  sunDirectionCache.set(preset.id, direction);
-  return direction;
+  const up = Math.abs(direction.y) > 0.9999 ? FALLBACK_UP : WORLD_UP;
+  const xAxis = new THREE.Vector3().crossVectors(up, direction).normalize();
+  const yAxis = new THREE.Vector3().crossVectors(direction, xAxis);
+  const basis: MarineSunBasis = { direction, xAxis, yAxis };
+  sunBasisCache.set(preset.id, basis);
+  return basis;
+}
+
+export function worldSunDirection(preset: SceneEnvironmentPreset): THREE.Vector3 {
+  return worldSunBasis(preset).direction;
 }
 
 /**
  * 主体跟随的太阳帧：同一预设下仅随主体平移，光照空间一致（仅旋转相机时不变）。
+ * 传入 shadowMapSize 时沿光源视图 XY 平面按纹素步长对齐，抑制运动中的阴影边缘抖动。
  */
 export function marineSunFrameForSubject(
   preset: SceneEnvironmentPreset,
   subject: { x: number; z: number },
+  options?: MarineSunFrameOptions,
 ): MarineSunFrame {
-  const direction = worldSunDirection(preset);
-  const targetPosition = new THREE.Vector3(subject.x, 0, subject.z);
+  const { direction, xAxis, yAxis } = worldSunBasis(preset);
+  const shadowMapSize = options?.shadowMapSize;
+  let targetPosition: THREE.Vector3;
+  if (typeof shadowMapSize === 'number' && Number.isFinite(shadowMapSize) && shadowMapSize > 0) {
+    const texelSize = (2 * MARINE_SHADOW_BOUNDS_METERS) / shadowMapSize;
+    const u = subject.x * xAxis.x + subject.z * xAxis.z;
+    const v = subject.x * yAxis.x + subject.z * yAxis.z;
+    const w = subject.x * direction.x + subject.z * direction.z;
+    const uSnapped = Math.round(u / texelSize) * texelSize;
+    const vSnapped = Math.round(v / texelSize) * texelSize;
+    targetPosition = new THREE.Vector3()
+      .addScaledVector(xAxis, uSnapped)
+      .addScaledVector(yAxis, vSnapped)
+      .addScaledVector(direction, w);
+  } else {
+    targetPosition = new THREE.Vector3(subject.x, 0, subject.z);
+  }
   const lightPosition = targetPosition
     .clone()
     .addScaledVector(direction, MARINE_SHADOW_SUN_DISTANCE_METERS);

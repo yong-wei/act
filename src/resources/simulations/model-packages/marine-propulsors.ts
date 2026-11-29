@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { BindingTelemetrySource } from '../components/semantic-bindings-rig';
 import type { LiveSpinBinding, VersionedModelPackageDescriptor } from './types';
 import type { MarineFoamEmitter, SurfaceHistoryPose } from '../scene/water/comparison-surface-history';
+import type { PureShipPropulsionAnchor } from '../pure-code-ships/v2.3.0/runtime/index';
 
 /** 只读取已显示模型的语义锚点。演示 clip 只用于确定轴，不能充当推进遥测。 */
 export function createMarinePropulsors(model: THREE.Object3D, animations: readonly THREE.AnimationClip[],
@@ -140,6 +141,104 @@ function createPublishedPropulsors(model: THREE.Object3D, descriptor: VersionedM
           headingRad: pose.headingRad + Math.atan2(-axisSide, axisAlong) + (ratio < 0 ? Math.PI : 0),
           activity: Math.min(1.5, ratio * ratio), diameterMeters: anchor.diameterM * Math.abs(scale.x),
           depthMeters: -1 - location.y, estimated: true };
+      });
+    },
+  };
+}
+
+/**
+ * 纯代码七船推进器尾迹适配器：消费场景规范坐标（+Z 艏、+X 左舷、+Y 上、DWL Y=0）的
+ * `propulsionAnchors`，每帧从真实关节节点（或回退到方位枢轴旋转）读取世界位置与推力方向。
+ */
+export function createPureCodeMarinePropulsors(
+  model: THREE.Object3D,
+  anchors: readonly PureShipPropulsionAnchor[],
+  designSpeedMps: number,
+  telemetry: () => BindingTelemetrySource,
+) {
+  model.updateWorldMatrix(true, true);
+  const forward = new THREE.Vector3(0, 0, 1);
+  const modelInverse = model.matrixWorld.clone().invert();
+  const sources = anchors.map((anchor) => {
+    const node = model.getObjectByName(anchor.nodeName)
+      ?? model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(anchor.nodeName))
+      ?? null;
+    const axisModel = new THREE.Vector3(...anchor.shaftAxisScene).normalize();
+    const axisLocal = node
+      ? axisModel.clone().transformDirection(modelInverse.clone().multiply(node.matrixWorld).invert())
+      : axisModel;
+    const directionSign = axisModel.dot(forward) < 0 ? -1 : 1;
+    const azSlot: 'P' | 'S' | null = anchor.azipodSlot === 'port' ? 'P' : anchor.azipodSlot === 'starboard' ? 'S' : null;
+    const id = anchor.thrusterId !== undefined ? `thruster-${anchor.thrusterId}` : anchor.id;
+    return { anchor, node, axisLocal, directionSign, azSlot, id };
+  });
+
+  const origin = new THREE.Vector3();
+  const location = new THREE.Vector3();
+  const axis = new THREE.Vector3();
+  const scale = new THREE.Vector3();
+  const worldForward = new THREE.Vector3();
+
+  return {
+    sample(pose: SurfaceHistoryPose): readonly MarineFoamEmitter[] {
+      const sim = telemetry();
+      model.updateWorldMatrix(true, false);
+      model.getWorldPosition(origin);
+      model.getWorldScale(scale);
+      worldForward.copy(forward).transformDirection(model.matrixWorld);
+      const norm = Math.hypot(worldForward.x, worldForward.z) || 1;
+      const fx = worldForward.x / norm;
+      const fz = worldForward.z / norm;
+      const safeDesignSpeed = designSpeedMps > 0 ? designSpeedMps : 15;
+
+      return sources.map(({ anchor, node, axisLocal, directionSign, azSlot, id }) => {
+        const pod = azSlot
+          ? sim.azipod?.[azSlot]
+          : anchor.thrusterId !== undefined
+            ? sim.thrusters?.find((item) => item.id === anchor.thrusterId)
+            : undefined;
+        if (node) {
+          node.getWorldPosition(location);
+          axis.copy(axisLocal).transformDirection(node.matrixWorld);
+        } else {
+          location.set(...anchor.positionSceneM);
+          axis.set(...anchor.shaftAxisScene);
+          if (anchor.azimuthPivotSceneM && anchor.azimuthAxisScene) {
+            const angle = pod?.azimuthRad ?? THREE.MathUtils.degToRad(
+              THREE.MathUtils.clamp(sim.rudderDeg, -35, 35),
+            );
+            const pivot = new THREE.Vector3(...anchor.azimuthPivotSceneM);
+            const yawAxis = new THREE.Vector3(...anchor.azimuthAxisScene).normalize();
+            location.sub(pivot).applyAxisAngle(yawAxis, angle).add(pivot);
+            axis.applyAxisAngle(yawAxis, angle);
+          }
+          location.applyMatrix4(model.matrixWorld);
+          axis.transformDirection(model.matrixWorld);
+        }
+        axis.multiplyScalar(directionSign);
+        const slotRpm = pod?.rpm
+          ?? (anchor.side === 'port' ? sim.propPortRpm : anchor.side === 'starboard' ? sim.propStarboardRpm : undefined);
+        const hasRpm = typeof slotRpm === 'number' && Number.isFinite(slotRpm);
+        const designRpm = anchor.designRpm ?? 90;
+        const ratio = hasRpm
+          ? (sim.advancing === false ? 0 : slotRpm / designRpm)
+          : (sim.advancing === false ? 0 : pose.speedMps / safeDesignSpeed);
+        const dx = location.x - origin.x;
+        const dz = location.z - origin.z;
+        const along = dx * fx + dz * fz;
+        const side = -dx * fz + dz * fx;
+        const axisAlong = axis.x * fx + axis.z * fz;
+        const axisSide = -axis.x * fz + axis.z * fx;
+        return {
+          id,
+          x: pose.x + Math.sin(pose.headingRad) * along - Math.cos(pose.headingRad) * side,
+          z: pose.z + Math.cos(pose.headingRad) * along + Math.sin(pose.headingRad) * side,
+          headingRad: pose.headingRad + Math.atan2(-axisSide, axisAlong) + (ratio < 0 ? Math.PI : 0),
+          activity: Math.min(1.5, ratio * ratio),
+          diameterMeters: anchor.diameterM * Math.abs(scale.x),
+          depthMeters: -1 - location.y,
+          estimated: true,
+        };
       });
     },
   };

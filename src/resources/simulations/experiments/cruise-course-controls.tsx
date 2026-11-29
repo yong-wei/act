@@ -16,7 +16,7 @@ import {
   SimSwitchInput,
   SimToggleRow,
 } from '../components/simulation-panels';
-import { CRUISE_COURSE_STEPS, type CruiseCourseSettings } from './cruise-course';
+import { CRUISE_COURSE_STEPS, validateCruiseCourseSettings, type CruiseCourseSettings } from './cruise-course';
 import { CruiseRollDesign } from './cruise-roll-design';
 
 type SelectSettingKey =
@@ -95,27 +95,46 @@ export function CruiseCourseControls({
         : allRollModels,
     [allRollModels, step?.finControl],
   );
+  const getModelPeriodS = (model: (typeof selectableModels)[number] | undefined): number => {
+    if (!model || model.payload.structure.kind !== 'roll_oscillator' || model.payload.structure.natural_freq_rad_s <= 0) {
+      return Number.NaN;
+    }
+    return (2 * Math.PI) / model.payload.structure.natural_freq_rad_s;
+  };
+  const isValidPeriod = (periodS: number) => Number.isFinite(periodS) && periodS >= 3.72 && periodS <= 23;
   const selected = selectableModels.find((m) => m.id === course?.designModelId);
+  const selectedPeriodS = getModelPeriodS(selected);
+  const selectedPeriodValid = isValidPeriod(selectedPeriodS);
+  const validPeriodModels = useMemo(
+    () => selectableModels.filter((m) => {
+      if (m.payload.structure.kind !== 'roll_oscillator' || m.payload.structure.natural_freq_rad_s <= 0) return false;
+      const p = (2 * Math.PI) / m.payload.structure.natural_freq_rad_s;
+      return Number.isFinite(p) && p >= 3.72 && p <= 23;
+    }),
+    [selectableModels],
+  );
 
   useEffect(() => {
     if (!course || !step || locked || (!step.finControl && seq !== 6)) return;
     if (selected) {
       if (seq === 6 && selected.payload.structure.kind === 'roll_oscillator') {
         const period = (2 * Math.PI) / selected.payload.structure.natural_freq_rad_s;
-        if (Math.abs(course.settings.identifiedPeriodS - period) > 1e-6) {
+        if (Number.isFinite(period) && period >= 3.72 && period <= 23 && Math.abs(course.settings.identifiedPeriodS - period) > 1e-6) {
           course.setSettings((prev) => ({ ...prev, identifiedPeriodS: period }));
         }
       }
       return;
     }
-    const latestValid = selectableModels.at(-1);
+    const latestValid = validPeriodModels.at(-1);
     if (!latestValid) return;
     course.setDesignModelId(latestValid.id);
     if (latestValid.payload.structure.kind === 'roll_oscillator') {
       const period = (2 * Math.PI) / latestValid.payload.structure.natural_freq_rad_s;
-      course.setSettings((prev) => ({ ...prev, identifiedPeriodS: period }));
+      if (Number.isFinite(period) && period >= 3.72 && period <= 23) {
+        course.setSettings((prev) => ({ ...prev, identifiedPeriodS: period }));
+      }
     }
-  }, [course, step, locked, seq, selected, selectableModels]);
+  }, [course, step, locked, seq, selected, validPeriodModels]);
 
   useEffect(() => {
     if (!course || locked) return;
@@ -235,6 +254,15 @@ export function CruiseCourseControls({
     </SimField>
   );
 
+  const settingsError = validateCruiseCourseSettings(settings);
+  const primaryDisabledReason = !course.ready
+    ? '仿真初态正在加载，请稍候再点击「开始」。'
+    : step.stepKind === 'analysis'
+      ? '本步为离线分析或报告整理步骤，无需运行新仿真，请前往下方或右侧完成提交。'
+      : course.completed
+        ? '本次运行已结束，请先点击右侧「重置」按钮后再开始新一轮独立运行。'
+        : undefined;
+
   return (
     <SimPanelStack>
       <SimRunControls
@@ -242,9 +270,21 @@ export function CruiseCourseControls({
         primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
         disabled={session.busy}
         primaryDisabled={!course.ready || course.completed || step.stepKind === 'analysis'}
+        primaryDisabledReason={primaryDisabledReason}
+        onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
         onPrimary={() => { void (course.running ? course.pause() : course.start()); }}
         onReset={() => { void course.reset(); }}
       />
+      {settingsError ? (
+        <SimNotice tone="danger" title="参数超出允许范围" data-settings-validation-error>
+          {settingsError}
+        </SimNotice>
+      ) : null}
+      {course.completed ? (
+        <SimNotice tone="accent" data-run-completed-hint>
+          本次运行已结束。如需修改参数或继续下一轮对比运行，请先点击右侧「重置」。
+        </SimNotice>
+      ) : null}
 
       {seq <= 5 ? (
         <SimNotice tone="neutral">本步采用预设物理激励或环境海况，无须手调控制器参数，按操作步骤直接运行与观测。</SimNotice>
@@ -323,12 +363,26 @@ export function CruiseCourseControls({
                 onChange={(event) => {
                   const model = selectableModels.find((item) => item.id === event.target.value);
                   course.setDesignModelId(event.target.value);
-                  if (model?.payload.structure.kind === 'roll_oscillator') {
-                    update({ identifiedPeriodS: (2 * Math.PI) / model.payload.structure.natural_freq_rad_s });
+                  const period = getModelPeriodS(model);
+                  if (Number.isFinite(period) && period >= 3.72 && period <= 23) {
+                    update({ identifiedPeriodS: period });
+                  } else if (model) {
+                    session.notifyFeedback?.(
+                      `所选模型的横摇固有周期 T = ${Number.isFinite(period) ? period.toFixed(2) : '无效'} s 超出允许范围（3.72–23.0 s），请返回第 2 步「评估」页签选择主振荡段（建议 0–150 s）重新辨识并冻结模型。`,
+                      'danger',
+                    );
                   }
                 }}>
                 <option value="">选择本人模型</option>
-                {selectableModels.map((model, index) => <option key={model.id} value={model.id}>{model.label} · 版本{index + 1}</option>)}
+                {selectableModels.map((model, index) => {
+                  const p = getModelPeriodS(model);
+                  const ok = isValidPeriod(p);
+                  return (
+                    <option key={model.id} value={model.id}>
+                      {model.label} · T={Number.isFinite(p) ? p.toFixed(1) : '?'}s{ok ? '' : '（周期超限）'} · 版本{index + 1}
+                    </option>
+                  );
+                })}
               </select>
             </SimField>
 
@@ -337,6 +391,14 @@ export function CruiseCourseControls({
                 {step.finControl
                   ? '尚未冻结含差动鳍控制效能的第 3 步完整横摇模型，请先完成第 2/3 步辨识冻结。'
                   : '尚未冻结第 2 步横摇自由衰减模型，请先完成第 2 步辨识冻结。'}
+              </SimNotice>
+            ) : selected && !selectedPeriodValid ? (
+              <SimNotice tone="danger" title="所选模型固有周期超限" data-cruise-invalid-period-notice>
+                当前选中模型的固有周期 T = {Number.isFinite(selectedPeriodS) ? selectedPeriodS.toFixed(2) : '无效'} s 超出邮轮合理范围（3.72–23.0 s）。请返回第 2 步「评估」页签将分析窗口调至主振荡段（建议 0–150 s）重新辨识并冻结。
+              </SimNotice>
+            ) : !selected && validPeriodModels.length === 0 ? (
+              <SimNotice tone="danger" title="无可用的有效周期横摇模型" data-cruise-invalid-period-notice>
+                已冻结的模型固有周期均超出允许范围（3.72–23.0 s），请返回第 2 步「评估」页签调整窗口至 0–150 s 重新辨识并冻结模型。
               </SimNotice>
             ) : null}
 

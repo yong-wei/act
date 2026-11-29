@@ -1,6 +1,7 @@
 import type {VesselDredgerInput, VesselDredgerMode, VesselSessionConfiguration, VesselSessionFrame,
   VesselSessionInput} from '@/lib/control-engine/vessel-session';
 import {STEP_SCORE_DISTRIBUTION, validateExperiment, type ExperimentStep} from '../contracts/experiment-step';
+import type {SimulationInputSchedule} from '../lib/simulation-timing';
 import {VESSEL_COURSES} from './course-catalog';
 import {VESSEL_COURSE_VERSION} from './destroyer-course';
 import type {FrozenVesselStudentModel} from './student-analysis';
@@ -159,4 +160,12 @@ export function dredgerCourseControl(sequence: number, settings: DredgerCourseSe
     control.localModel = localModel;
   }
   return control;
+}
+
+export function dredgerCourseInputSchedule(sequence: number): SimulationInputSchedule {
+  if (sequence === 3) return { eventTimesS: [60, 80, 120, 140] };
+  if (sequence === 4) return { eventTimesS: [30, 90] };
+  if (sequence === 5 || sequence === 6) return { eventTimesS: [40, 100, 160, 220] };
+  if (sequence === 14) return { eventTimesS: [180, 240, 360, 420] };
+  return {};
 }

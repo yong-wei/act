@@ -1,0 +1,39 @@
+{
+  "results": {
+    "rudder_port": {
+      "status": "moved",
+      "delta": 0.41887902047863923,
+      "clip": "rudder_port",
+      "node": "RUDDER_PORT"
+    },
+    "prop_port_spin": {
+      "status": "moved",
+      "delta": 1.2532860324678776,
+      "clip": "prop_port_spin",
+      "node": "PROP_PORT"
+    },
+    "main_gun_yaw": {
+      "status": "moved",
+      "delta": 1.0202312065217864,
+      "clip": "main_gun_yaw",
+      "node": "MAIN_GUN_TURRET"
+    },
+    "hangar_port_open": {
+      "status": "moved",
+      "delta": 6.698906694115413,
+      "clip": "hangar_port_open",
+      "node": "G05_HANGAR_PANEL_01"
+    }
+  },
+  "lifecycle": {
+    "templates": [
+      "MUNITION_HHQ9_TEMPLATE",
+      "MUNITION_YJ18_TEMPLATE",
+      "MUNITION_HQ10_TEMPLATE"
+    ],
+    "spawnResult": "spawned:5ae89929-5915-4b74-8ee4-0915f88815aa",
+    "spawnedCount": 1,
+    "destroyed": 1,
+    "remainingCount": 0
+  }
+}

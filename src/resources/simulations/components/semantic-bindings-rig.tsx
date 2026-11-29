@@ -47,6 +47,33 @@ export interface BindingTelemetrySource {
   readonly cutterRpm?: number;
   readonly cutterPhaseRad?: number;
   readonly ladderAngleRad?: number;
+  /** 纯代码船模共享扩展遥测字段（只读映射，不反写物理引擎）。 */
+  readonly rudderPortDeg?: number;
+  readonly rudderStarboardDeg?: number;
+  readonly propPortRpm?: number;
+  readonly propStarboardRpm?: number;
+  readonly ambientActive?: boolean;
+  readonly faultComponentIds?: readonly string[];
+  readonly finPortDeg?: number;
+  readonly finStarboardDeg?: number;
+  readonly finPortFault?: boolean;
+  readonly finStarboardFault?: boolean;
+  readonly spudPortTravelM?: number;
+  readonly spudStarboardTravelM?: number;
+  readonly carriageTravelM?: number;
+  readonly winchPortRad?: number;
+  readonly winchStarboardRad?: number;
+  readonly winchCableBrokenPort?: boolean;
+  readonly winchCableBrokenStarboard?: boolean;
+  readonly heliRotorActive?: boolean;
+  readonly topDriveTravelM?: number;
+  readonly edsActive?: boolean;
+  readonly cargoLoadRatio?: number;
+  readonly tankFillRatio?: number;
+  readonly sloshHeightM?: number;
+  readonly tankSloshTiltRad?: number;
+  readonly faultThrusterIds?: readonly number[];
+  readonly weaponShowcaseId?: string | null;
 }
 
 function createDemoPlayback() {

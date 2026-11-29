@@ -32,7 +32,7 @@ function identity(overrides: Partial<ComparisonLabIdentity> = {}): ComparisonLab
     farFieldInnerHalfExtent: farField.innerHalfExtent,
     farFieldOuterHalfExtent: farField.outerHalfExtent,
     vesselPackageId: 'type055-nanchang-101',
-    vesselUrl: '/assets/model-releases/type055-nanchang-101/v2.2.1/models/type055-nanchang-101-ship-lod2.glb',
+    vesselUrl: 'pure-code://type055@v2.3.0',
     vesselFallback: false,
     vesselLoaded: true,
     vesselLoadFailed: false,

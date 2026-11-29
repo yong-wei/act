@@ -21,7 +21,7 @@ function NodePostEffects() {
     const pipeline = new RenderPipeline(renderer);
     const scenePass = pass(scene, camera);
     const color = scenePass.getTextureNode('output');
-    const glow = bloom(color, 0.35, 0.2, 0.85);
+    const glow = tier === 'high' ? bloom(color, 0.35, 0.2, 0.85) : bloom(color, 0.25, 0.15, 0.9);
     const vignette = float(1).sub(screenUV.sub(vec2(0.5)).length().smoothstep(0.18, 0.75).mul(0.55));
     const antialias = tier === 'high' ? smaa(color) : null;
     pipeline.outputNode = (antialias?.getTextureNode() ?? color).add(glow).mul(vignette);
@@ -42,8 +42,13 @@ function LegacyPostEffects() {
   const { tier, params } = useSceneQuality();
   if (!params.postEnabled) return null;
   return (
-    <EffectComposer multisampling={tier === 'high' ? 0 : 4}>
-      <Bloom intensity={0.35} luminanceThreshold={0.85} luminanceSmoothing={0.2} mipmapBlur />
+    <EffectComposer multisampling={0}>
+      <Bloom
+        intensity={tier === 'high' ? 0.35 : 0.25}
+        luminanceThreshold={tier === 'high' ? 0.85 : 0.9}
+        luminanceSmoothing={0.2}
+        mipmapBlur
+      />
       {tier === 'high' ? <SMAA /> : <></>}
       <Vignette eskil={false} offset={0.18} darkness={0.55} />
     </EffectComposer>

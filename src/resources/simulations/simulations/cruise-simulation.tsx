@@ -13,16 +13,23 @@ import { OrbitControls, Html } from '@react-three/drei';
 import { useSearchParams } from 'next/navigation';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
-import { ArrowDownFromLine, Compass, Navigation, Orbit, Timer, Video, Waves } from 'lucide-react';
+import { ArrowDownFromLine, Compass, Crosshair, Navigation, Orbit, Timer, Video, Waves } from 'lucide-react';
 import { MarineCanvas } from '../scene/marine-canvas';
 import { MarineWater } from '../scene/water/marine-water';
+import { resolveStepVisualLinkage } from '../scene';
 import { SimulationClock } from '@/lib/simulation';
-import { VersionedFleetShip } from '@/resources/simulations/components/versioned-fleet-ship';
+import { VersionedFleetShip, type FleetShipLivePose } from '@/resources/simulations/components/versioned-fleet-ship';
 import type { BindingTelemetrySource } from '@/resources/simulations/components/semantic-bindings-rig';
 import { RightClickFreeModeBridge } from '../components/camera-controller';
-import { SCENE_CAMERA_SHOTS, StayPutCameraController } from '../scene/camera';
+import { SCENE_CAMERA_SHOTS, StayPutCameraController, getStepDirectorScript, getVesselHullCollider, IDLE_DIRECTOR_VISUAL_STATE, resolveShipLocalWorldPoint, type DirectorVisualState } from '../scene/camera';
+import { UnderwaterAtmosphere } from '../scene/water/underwater-atmosphere';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
+import {
+  ONBOARDING_STORAGE_KEY,
+  SimulationOnboardingTour,
+  shouldShowOnboardingTour,
+} from '../components/simulation-onboarding-tour';
 import { SimulationTopBar, simulationUi } from '../components/simulation-ui';
 import {
   SimChip,
@@ -49,7 +56,16 @@ import {
   useEnvironmentWaterColors,
 } from '../scene/environment';
 import { SceneSoundscapeProvider, SoundscapeAmbienceDriver } from '../scene/audio';
-import { TeachingAnnotationsProvider, useTeachingAnnotations } from '../scene/annotations';
+import {
+  composeFleetShipWorldTransform,
+  createFinLiftSmoother,
+  nedHeadingToLocalYawRad,
+  resolveShipLocalNodeAnchor,
+  stepFinLiftSmoother,
+  TeachingAnnotationsProvider,
+  useTeachingAnnotations,
+  type FinLiftSmootherState,
+} from '../scene/annotations';
 import {
   SceneQualityDriver,
   SceneQualityProvider,
@@ -60,12 +76,18 @@ import { ScenePostEffects } from '../scene/post';
 import { cruiseAdoraSceneVisual } from '../profiles/cruise-adora-scene';
 import { platformHeadingToSceneRad } from '../scene/heading';
 import { WaterHuggingLine } from '../scene/lines';
+import {
+  formatWaveDirectionLabel,
+  resolveExperimentWaveVisual,
+  type ExperimentWaveVisual,
+} from '../scene/water/experiment-wave-sync';
 
 import type { Vector2 } from '../core/types';
 import { readRunEvidence } from '@/features/simulations/local-evidence-store';
 import { cruiseCourseExperiment as cruiseExperiment } from '../experiments/cruise-experiment';
 import {
   cruiseCourseAdapter,
+  cruiseCourseConfiguration,
   cruiseCourseTraceSamples,
   CRUISE_COURSE_STEPS,
 } from '../experiments/cruise-course';
@@ -88,6 +110,7 @@ import {
   SIMULATION_FIXED_STEP_SECONDS,
   SIMULATION_MAX_SUB_STEPS,
   getSimulationDeltaFromMilliseconds,
+  planAdaptiveBatchStep,
 } from '../lib/simulation-timing';
 
 // ============ 类型定义 ============
@@ -115,6 +138,17 @@ interface CruiseSimulationState {
   starboardFinAngle: number;
   actuatorLoads: number[] | null;
   runDurationSec: number;
+}
+
+interface CruiseLiveActuatorTelemetry {
+  portFinDeg: number;
+  starboardFinDeg: number;
+  portPodDeg: number;
+  starboardPodDeg: number;
+  speedMps: number;
+  draftM: number;
+  finFaultLocked: boolean;
+  running: boolean;
 }
 
 const CRUISE_ROUTE_START: Vector2 = { x: 0, z: 0 };
@@ -195,30 +229,39 @@ function DirectionArrow({
 // ============ 邮轮模型组件 ============
 
 function CruiseShipModel(props: {
+  poseRef?: React.MutableRefObject<FleetShipLivePose>;
   position: Vector2;
   heading: number;
   rollAngle: number;
   pitchAngle: number;
   heaveM: number;
   draftM: number;
+  hullXRay?: boolean;
+  focusHighlightKey?: string | null;
+  onModelReady?: () => void;
   simRef: React.MutableRefObject<BindingTelemetrySource>;
   resetToken: number;
 }) {
   const scene = useThree((state) => state.scene);
   useFrame(() => {
-    scene.userData.marineShipTelemetry = { roll: props.rollAngle };
+    scene.userData.marineShipTelemetry = { roll: props.poseRef?.current.rollRad ?? props.rollAngle };
   });
   return (
     <group position={[0, 8.26 - props.draftM, 0]}>
       <VersionedFleetShip
         logicalId="luxury-liner"
         simRef={props.simRef}
+        poseRef={props.poseRef}
         position={props.position}
         waterY={props.heaveM}
         headingRad={props.heading}
         extraEuler={{ x: props.pitchAngle, z: props.rollAngle }}
         sceneLengthMeters={CRUISE_ADORA_PARAMS.LENGTH}
         resetToken={props.resetToken}
+        hullXRay={props.hullXRay}
+        allowTeachingInternals
+        focusHighlightKey={props.focusHighlightKey}
+        onMountedUrl={() => props.onModelReady?.()}
         legacyYawOffsetRad={0}
         fallbackDraftMeters={CRUISE_ADORA_PARAMS.DRAFT}
       />
@@ -286,44 +329,54 @@ function DesiredRouteLine({
 // ============ 航向指示器 ============
 
 function HeadingIndicator({
-  position,
+  livePoseRef,
   targetHeading,
-  currentHeading,
 }: {
-  position: Vector2;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
   targetHeading: number;
-  currentHeading: number;
 }) {
-  const length = 600;
+  const rootRef = useRef<THREE.Group>(null);
+  const targetRef = useRef<THREE.Group>(null);
+  const currentRef = useRef<THREE.Group>(null);
+  const targetHeadingRef = useRef(targetHeading);
+  targetHeadingRef.current = targetHeading;
 
-  const targetEnd: [number, number, number] = [
-    position.x + length * Math.cos(toRadians(targetHeading)),
-    2,
-    position.z + length * Math.sin(toRadians(targetHeading)),
-  ];
+  const targetEnd: [number, number, number] = [600, 2, 0];
+  const currentEnd: [number, number, number] = [480, 2, 0];
 
-  const currentEnd: [number, number, number] = [
-    position.x + length * 0.8 * Math.cos(toRadians(currentHeading)),
-    2,
-    position.z + length * 0.8 * Math.sin(toRadians(currentHeading)),
-  ];
+  useFrame(() => {
+    const pose = livePoseRef.current;
+    if (rootRef.current) {
+      rootRef.current.position.set(pose.position.x, 0, pose.position.z);
+    }
+    if (currentRef.current) {
+      currentRef.current.rotation.y = nedHeadingToLocalYawRad(pose.headingRad);
+    }
+    if (targetRef.current) {
+      targetRef.current.rotation.y = nedHeadingToLocalYawRad(toRadians(targetHeadingRef.current));
+    }
+  });
 
   return (
-    <>
-      <DirectionArrow
-        start={[position.x, 2, position.z]}
-        end={targetEnd}
-        color={CRUISE_HEADING_SECONDARY}
-        dashed
-        lineWidth={2.2}
-      />
-      <DirectionArrow
-        start={[position.x, 2, position.z]}
-        end={currentEnd}
-        color={CRUISE_HEADING_PRIMARY}
-        lineWidth={2.8}
-      />
-    </>
+    <group ref={rootRef} name="marine-annotations">
+      <group ref={targetRef}>
+        <DirectionArrow
+          start={[0, 2, 0]}
+          end={targetEnd}
+          color={CRUISE_HEADING_SECONDARY}
+          dashed
+          lineWidth={2.2}
+        />
+      </group>
+      <group ref={currentRef}>
+        <DirectionArrow
+          start={[0, 2, 0]}
+          end={currentEnd}
+          color={CRUISE_HEADING_PRIMARY}
+          lineWidth={2.8}
+        />
+      </group>
+    </group>
   );
 }
 
@@ -402,89 +455,356 @@ function CruiseActuatorDiagram({ state }: { state: CruiseSimulationState }) {
 }
 
 function CruiseForceVectors({
-  state,
+  livePoseRef,
+  liveActuatorRef,
   visible,
   finFaultLocked,
+  resetToken,
 }: {
-  state: CruiseSimulationState;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
+  liveActuatorRef: React.MutableRefObject<CruiseLiveActuatorTelemetry>;
   visible: boolean;
   finFaultLocked: boolean;
+  resetToken: number;
 }) {
+  const rootRef = useRef<THREE.Group>(null);
+  const finPortGroupRef = useRef<THREE.Group>(null);
+  const finStbdGroupRef = useRef<THREE.Group>(null);
+  const finPortRingRef = useRef<THREE.Mesh>(null);
+  const finStbdRingRef = useRef<THREE.Mesh>(null);
+  const finPortArrowGroupRef = useRef<THREE.Group>(null);
+  const finStbdArrowGroupRef = useRef<THREE.Group>(null);
+  const finPortShaftRef = useRef<THREE.Mesh>(null);
+  const finStbdShaftRef = useRef<THREE.Mesh>(null);
+  const finPortConeRef = useRef<THREE.Mesh>(null);
+  const finStbdConeRef = useRef<THREE.Mesh>(null);
+  const finFaultBadgeRef = useRef<THREE.Group>(null);
+
+  const podPortGroupRef = useRef<THREE.Group>(null);
+  const podStbdGroupRef = useRef<THREE.Group>(null);
+  const podPortShaftRef = useRef<THREE.Mesh>(null);
+  const podStbdShaftRef = useRef<THREE.Mesh>(null);
+  const podPortConeRef = useRef<THREE.Mesh>(null);
+  const podStbdConeRef = useRef<THREE.Mesh>(null);
+
+  const smoothersRef = useRef<{
+    port: FinLiftSmootherState;
+    starboard: FinLiftSmootherState;
+    snapPending: boolean;
+  }>({
+    port: createFinLiftSmoother(),
+    starboard: createFinLiftSmoother(),
+    snapPending: true,
+  });
+
+  const anchorCacheRef = useRef<{
+    resolved: boolean;
+    portFinLocal: THREE.Vector3;
+    stbdFinLocal: THREE.Vector3;
+    portPodLocal: THREE.Vector3;
+    stbdPodLocal: THREE.Vector3;
+    portPodNode: THREE.Object3D | null;
+    stbdPodNode: THREE.Object3D | null;
+  }>({
+    resolved: false,
+    portFinLocal: new THREE.Vector3(20.19, -5.6, -15.25),
+    stbdFinLocal: new THREE.Vector3(-20.19, -5.6, -15.25),
+    portPodLocal: new THREE.Vector3(7, -6.55, -134.15),
+    stbdPodLocal: new THREE.Vector3(-7, -6.55, -134.15),
+    portPodNode: null,
+    stbdPodNode: null,
+  });
+
+  useEffect(() => {
+    anchorCacheRef.current.resolved = false;
+    anchorCacheRef.current.portPodNode = null;
+    anchorCacheRef.current.stbdPodNode = null;
+    smoothersRef.current.port = createFinLiftSmoother();
+    smoothersRef.current.starboard = createFinLiftSmoother();
+    smoothersRef.current.snapPending = true;
+  }, [resetToken, visible]);
+
+  const {
+    finShaftGeo,
+    finConeGeo,
+    podShaftGeo,
+    podConeGeo,
+    ringGeo,
+    activeMat,
+    alertMat,
+    podMat,
+    idleRingMat,
+    alertRingMat,
+  } = useMemo(() => {
+    const finShaft = new THREE.CylinderGeometry(0.18, 0.18, 1, 10);
+    const finCone = new THREE.ConeGeometry(0.65, 1.8, 12);
+    const podShaft = new THREE.CylinderGeometry(0.24, 0.24, 1, 10);
+    podShaft.rotateX(Math.PI / 2);
+    const podCone = new THREE.ConeGeometry(0.85, 2.2, 12);
+    podCone.rotateX(Math.PI / 2);
+    // 内径 2.30m > 鳍叶半展 2.225m，配合 polygonOffset 彻底避免与 FIN_*_FOIL 共面闪烁。
+    const ring = new THREE.RingGeometry(2.30, 2.75, 32);
+    ring.rotateX(-Math.PI / 2);
+    const active = new THREE.MeshBasicMaterial({
+      color: simulationScenePalette.success,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+    });
+    const alert = new THREE.MeshBasicMaterial({
+      color: simulationScenePalette.danger,
+      transparent: true,
+      opacity: 0.94,
+      depthWrite: false,
+    });
+    const pod = new THREE.MeshBasicMaterial({
+      color: simulationScenePalette.cruiseHeadingPrimary,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+    });
+    const idleRing = new THREE.MeshBasicMaterial({
+      color: simulationScenePalette.success,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
+    const alertRing = new THREE.MeshBasicMaterial({
+      color: simulationScenePalette.danger,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.94,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
+    return {
+      finShaftGeo: finShaft,
+      finConeGeo: finCone,
+      podShaftGeo: podShaft,
+      podConeGeo: podCone,
+      ringGeo: ring,
+      activeMat: active,
+      alertMat: alert,
+      podMat: pod,
+      idleRingMat: idleRing,
+      alertRingMat: alertRing,
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      finShaftGeo.dispose();
+      finConeGeo.dispose();
+      podShaftGeo.dispose();
+      podConeGeo.dispose();
+      ringGeo.dispose();
+      activeMat.dispose();
+      alertMat.dispose();
+      podMat.dispose();
+      idleRingMat.dispose();
+      alertRingMat.dispose();
+    };
+  }, [finShaftGeo, finConeGeo, podShaftGeo, podConeGeo, ringGeo, activeMat, alertMat, podMat, idleRingMat, alertRingMat]);
+
+  useFrame(({ scene }, delta) => {
+    if (!visible || !rootRef.current) return;
+    const pose = livePoseRef.current;
+    const act = liveActuatorRef.current;
+    composeFleetShipWorldTransform(pose, 8.26 - act.draftM, 1, rootRef.current.position, rootRef.current.quaternion);
+
+    const cache = anchorCacheRef.current;
+    if (!cache.resolved) {
+      const shipRoot = scene.getObjectByName('fleet-ship-root');
+      const shipScale = CRUISE_ADORA_PARAMS.LENGTH / 323.6;
+      const okPortFin = resolveShipLocalNodeAnchor(
+        shipRoot,
+        'FIN_PORT_FOIL',
+        'box-center',
+        [20.19 * shipScale, -5.6 * shipScale, -15.25 * shipScale],
+        cache.portFinLocal,
+      );
+      const okStbdFin = resolveShipLocalNodeAnchor(
+        shipRoot,
+        'FIN_STARBOARD_FOIL',
+        'box-center',
+        [-20.19 * shipScale, -5.6 * shipScale, -15.25 * shipScale],
+        cache.stbdFinLocal,
+      );
+      const okPortPod = resolveShipLocalNodeAnchor(
+        shipRoot,
+        'AMC_OUT_PROP_P',
+        'origin',
+        [7 * shipScale, -6.55 * shipScale, -134.15 * shipScale],
+        cache.portPodLocal,
+      );
+      const okStbdPod = resolveShipLocalNodeAnchor(
+        shipRoot,
+        'AMC_OUT_PROP_S',
+        'origin',
+        [-7 * shipScale, -6.55 * shipScale, -134.15 * shipScale],
+        cache.stbdPodLocal,
+      );
+      if (shipRoot && okPortFin && okStbdFin && okPortPod && okStbdPod) {
+        cache.portPodNode = shipRoot.getObjectByName('AMC_OUT_POD_P') ?? null;
+        cache.stbdPodNode = shipRoot.getObjectByName('AMC_OUT_POD_S') ?? null;
+        cache.resolved = true;
+      }
+    }
+
+    const smoothers = smoothersRef.current;
+    const snap = !act.running || smoothers.snapPending;
+    smoothers.snapPending = false;
+    const dtSec = Math.min(Math.max(delta, 0), 0.1);
+    const faultedPort = finFaultLocked || act.finFaultLocked;
+
+    const updateFin = (
+      group: THREE.Group | null,
+      ring: THREE.Mesh | null,
+      arrowGroup: THREE.Group | null,
+      shaft: THREE.Mesh | null,
+      cone: THREE.Mesh | null,
+      localPos: THREE.Vector3,
+      angleDeg: number,
+      smoother: FinLiftSmootherState,
+      faulted: boolean,
+    ) => {
+      if (group) group.position.copy(localPos);
+      if (ring) {
+        ring.material = faulted ? alertRingMat : idleRingMat;
+        ring.renderOrder = 2;
+      }
+      const lift = stepFinLiftSmoother(smoother, angleDeg, dtSec, { snap });
+      if (arrowGroup) {
+        arrowGroup.visible = !faulted && lift.visible;
+        arrowGroup.rotation.set(lift.dirSign > 0 ? 0 : Math.PI, 0, 0);
+      }
+      if (!faulted && lift.visible) {
+        const mat = lift.stalled ? alertMat : activeMat;
+        if (shaft) {
+          shaft.material = mat;
+          shaft.position.set(0, lift.shaftLen * 0.5, 0);
+          shaft.scale.set(1, lift.shaftLen, 1);
+        }
+        if (cone) {
+          cone.material = mat;
+          cone.position.set(0, lift.shaftLen + 0.9 * lift.coneScale, 0);
+          cone.scale.setScalar(lift.coneScale);
+        }
+      }
+    };
+
+    updateFin(
+      finPortGroupRef.current,
+      finPortRingRef.current,
+      finPortArrowGroupRef.current,
+      finPortShaftRef.current,
+      finPortConeRef.current,
+      cache.portFinLocal,
+      act.portFinDeg,
+      smoothers.port,
+      faultedPort,
+    );
+    updateFin(
+      finStbdGroupRef.current,
+      finStbdRingRef.current,
+      finStbdArrowGroupRef.current,
+      finStbdShaftRef.current,
+      finStbdConeRef.current,
+      cache.stbdFinLocal,
+      act.starboardFinDeg,
+      smoothers.starboard,
+      false,
+    );
+
+    if (finFaultBadgeRef.current) {
+      finFaultBadgeRef.current.position.set(
+        cache.portFinLocal.x,
+        cache.portFinLocal.y + 3.2,
+        cache.portFinLocal.z,
+      );
+    }
+
+    const podArrowLen = Math.max(12, Math.min(36, 12 + Math.abs(act.speedMps) * 2.2));
+    const updatePod = (
+      group: THREE.Group | null,
+      shaft: THREE.Mesh | null,
+      cone: THREE.Mesh | null,
+      localPos: THREE.Vector3,
+      podNode: THREE.Object3D | null,
+      podDeg: number,
+    ) => {
+      if (group) {
+        group.position.copy(localPos);
+        group.rotation.set(0, podNode ? podNode.rotation.y : toRadians(podDeg), 0);
+      }
+      if (shaft) {
+        shaft.position.set(0, 0, podArrowLen * 0.5);
+        shaft.scale.set(1, 1, podArrowLen);
+      }
+      if (cone) {
+        cone.position.set(0, 0, podArrowLen + 1.1);
+      }
+    };
+
+    updatePod(
+      podPortGroupRef.current,
+      podPortShaftRef.current,
+      podPortConeRef.current,
+      cache.portPodLocal,
+      cache.portPodNode,
+      act.portPodDeg,
+    );
+    updatePod(
+      podStbdGroupRef.current,
+      podStbdShaftRef.current,
+      podStbdConeRef.current,
+      cache.stbdPodLocal,
+      cache.stbdPodNode,
+      act.starboardPodDeg,
+    );
+  });
+
   if (!visible) return null;
-  const psi = toRadians(state.heading);
-  const cosPsi = Math.cos(psi);
-  const sinPsi = Math.sin(psi);
-  const toWorld = (fwd: number, lat: number, y = 3.2): [number, number, number] => [
-    state.position.x + fwd * cosPsi - lat * sinPsi,
-    y,
-    state.position.z + fwd * sinPsi + lat * cosPsi,
-  ];
-  const podArrowLen = Math.max(26, Math.min(72, 26 + Math.abs(state.speed) * 4.2));
-  const pods = [
-    { key: 'port-pod', start: toWorld(-137.25, -8.184, 3.2), angleRad: psi + toRadians(state.portPodDeg) },
-    { key: 'stbd-pod', start: toWorld(-137.25, 8.184, 3.2), angleRad: psi + toRadians(state.starboardPodDeg) },
-  ];
-  const fins = [
-    {
-      key: 'port-fin',
-      start: toWorld(-15.25, -15, 2.8),
-      angleDeg: state.portFinAngle,
-      faulted: finFaultLocked,
-      sideSign: -1,
-    },
-    {
-      key: 'stbd-fin',
-      start: toWorld(-15.25, 15, 2.8),
-      angleDeg: state.starboardFinAngle,
-      faulted: false,
-      sideSign: 1,
-    },
-  ];
 
   return (
-    <group name="cruise-force-vectors">
-      {pods.map((pod) => {
-        const end: [number, number, number] = [
-          pod.start[0] + podArrowLen * Math.cos(pod.angleRad),
-          pod.start[1],
-          pod.start[2] + podArrowLen * Math.sin(pod.angleRad),
-        ];
-        return (
-          <DirectionArrow
-            key={pod.key}
-            start={pod.start}
-            end={end}
-            color={simulationScenePalette.cruiseHeadingPrimary}
-            lineWidth={3}
-          />
-        );
-      })}
-      {fins.map((fin) => {
-        const liftLen = Math.max(12, (Math.abs(fin.angleDeg) / 25) * 44) * (fin.angleDeg >= 0 ? 1 : -1) * fin.sideSign;
-        const end: [number, number, number] = [
-          fin.start[0] - liftLen * sinPsi,
-          fin.start[1] + Math.max(4, (Math.abs(fin.angleDeg) / 25) * 14),
-          fin.start[2] + liftLen * cosPsi,
-        ];
-        const stalled = Math.abs(fin.angleDeg) >= 22.5 || fin.faulted;
-        return (
-          <group key={fin.key}>
-            <DirectionArrow
-              start={fin.start}
-              end={end}
-              color={stalled ? simulationScenePalette.danger : simulationScenePalette.success}
-              lineWidth={stalled ? 3.4 : 2.6}
-            />
-            {fin.faulted ? (
-              <Html position={fin.start} center>
-                <div className="rounded border border-[hsl(var(--platform-brand-danger)/0.6)] bg-[hsl(var(--platform-brand-danger)/0.92)] px-2 py-0.5 text-[11px] font-medium text-platform-fg-inverse whitespace-nowrap shadow">
-                  左减摇鳍冻结（t≥180s）
-                </div>
-              </Html>
-            ) : null}
-          </group>
-        );
-      })}
+    <group ref={rootRef} name="marine-cruise-force-vectors">
+      <group ref={podPortGroupRef}>
+        <mesh ref={podPortShaftRef} geometry={podShaftGeo} material={podMat} />
+        <mesh ref={podPortConeRef} geometry={podConeGeo} material={podMat} />
+      </group>
+      <group ref={podStbdGroupRef}>
+        <mesh ref={podStbdShaftRef} geometry={podShaftGeo} material={podMat} />
+        <mesh ref={podStbdConeRef} geometry={podConeGeo} material={podMat} />
+      </group>
+      <group ref={finPortGroupRef}>
+        <mesh ref={finPortRingRef} geometry={ringGeo} material={finFaultLocked ? alertRingMat : idleRingMat} renderOrder={2} />
+        <group ref={finPortArrowGroupRef} visible={false}>
+          <mesh ref={finPortShaftRef} geometry={finShaftGeo} material={activeMat} />
+          <mesh ref={finPortConeRef} geometry={finConeGeo} material={activeMat} />
+        </group>
+      </group>
+      <group ref={finStbdGroupRef}>
+        <mesh ref={finStbdRingRef} geometry={ringGeo} material={idleRingMat} renderOrder={2} />
+        <group ref={finStbdArrowGroupRef} visible={false}>
+          <mesh ref={finStbdShaftRef} geometry={finShaftGeo} material={activeMat} />
+          <mesh ref={finStbdConeRef} geometry={finConeGeo} material={activeMat} />
+        </group>
+      </group>
+      {finFaultLocked ? (
+        <group ref={finFaultBadgeRef}>
+          <Html position={[0, 0, 0]} center>
+            <div className="rounded border border-[hsl(var(--platform-brand-danger)/0.6)] bg-[hsl(var(--platform-brand-danger)/0.92)] px-2 py-0.5 text-[11px] font-medium text-platform-fg-inverse whitespace-nowrap shadow">
+              左减摇鳍冻结（t≥180s）
+            </div>
+          </Html>
+        </group>
+      ) : null}
     </group>
   );
 }
@@ -497,6 +817,7 @@ function HUD({
   finFaultLocked,
   showForceVectors,
   onToggleForceVectors,
+  waveVisual,
 }: {
   state: CruiseSimulationState;
   activeSeq: number;
@@ -505,6 +826,7 @@ function HUD({
   finFaultLocked: boolean;
   showForceVectors: boolean;
   onToggleForceVectors: () => void;
+  waveVisual?: ExperimentWaveVisual;
 }) {
   const error = ((state.targetHeading - state.heading + 540) % 360) - 180;
   const roll = toDegrees(state.rollAngle);
@@ -570,6 +892,22 @@ function HUD({
           <SimNotice tone="warning">当前来流下鳍控制能力下降，请结合实际力矩评价。</SimNotice>
         ) : null}
       </SimPanelSection>
+      {waveVisual ? (
+        <SimPanelSection title="海浪工况对照" icon={Waves}>
+          <div data-cruise-wave-reference>
+            <SimReadoutGrid>
+              <SimReadout label="设定海况" value={waveVisual.summary} />
+              <SimReadout label="有效波高 Hs" value={waveVisual.waveEnabled ? waveVisual.hsMeters.toFixed(2) : '0.00'} unit="m" />
+              <SimReadout
+                label="谱峰周期 Tp"
+                value={waveVisual.waveEnabled && waveVisual.tpSeconds > 0 ? waveVisual.tpSeconds.toFixed(1) : '—'}
+                unit={waveVisual.waveEnabled && waveVisual.tpSeconds > 0 ? 's' : undefined}
+              />
+              <SimReadout label="传播浪向" value={waveVisual.waveEnabled ? formatWaveDirectionLabel(waveVisual.directionToDeg) : '无来浪'} />
+            </SimReadoutGrid>
+          </div>
+        </SimPanelSection>
+      ) : null}
       {showComfortFocus ? (
         <SimNotice tone={finFaultLocked ? 'danger' : finsEnabled ? 'accent' : 'warning'} data-cruise-hud-focus>
           {finFaultLocked
@@ -628,7 +966,34 @@ const CAMERA_SHOT_VIEWS = [
     icon: ArrowDownFromLine,
     description: SCENE_CAMERA_SHOTS.topDown.description,
   },
+  {
+    id: 'closeup',
+    label: '特写',
+    shortLabel: '写',
+    icon: Crosshair,
+    description: '按当前步骤自动聚焦核心运动部件',
+  },
 ];
+
+function CruiseOnboardingBridge({
+  open,
+  onOpenReplay,
+  onClose,
+}: {
+  open: boolean;
+  onOpenReplay: () => void;
+  onClose: () => void;
+}) {
+  const { replayOnboardingSignal } = useTeachingAnnotations();
+  const prevSignalRef = useRef(replayOnboardingSignal);
+  useEffect(() => {
+    if (replayOnboardingSignal !== prevSignalRef.current) {
+      prevSignalRef.current = replayOnboardingSignal;
+      onOpenReplay();
+    }
+  }, [replayOnboardingSignal, onOpenReplay]);
+  return <SimulationOnboardingTour open={open} onClose={onClose} />;
+}
 
 /** QA 钩子：把质量档位与派生预算暴露为 DOM 属性（性能 spec 与视觉 QA 消费）。 */
 function SceneQualityAttributes() {
@@ -645,25 +1010,59 @@ function SceneQualityAttributes() {
   );
 }
 
-/** 海面颜色随环境预设、细分随质量档位的桥接组件。 */
-function CruiseWater({ state, resetToken }: { state: CruiseSimulationState; resetToken: number }) {
+/** 海面颜色随环境预设、细分随质量档位及科普水面透视窗的桥接组件。 */
+function CruiseWater({
+  state,
+  livePoseRef,
+  liveSpeedRef,
+  resetToken,
+  directorVisualRef,
+  waveCondition,
+}: {
+  state: CruiseSimulationState;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
+  liveSpeedRef: React.MutableRefObject<number>;
+  resetToken: number;
+  directorVisualRef: React.MutableRefObject<DirectorVisualState>;
+  waveCondition?: ExperimentWaveVisual;
+}) {
   const water = useEnvironmentWaterColors();
   const { params } = useSceneQuality();
   return (
     <MarineWater
-      worldSpeedSampler={() => (state.isRunning && !state.isPaused ? state.speed : 0)}
+      worldSpeedSampler={() => (state.isRunning && !state.isPaused ? liveSpeedRef.current : 0)}
       vesselLengthMeters={323.6}
       vesselBeamMeters={37.2}
       resetToken={resetToken}
       tier={params.waterTier}
-      positionSampler={() => ({ x: state.position.x, z: state.position.z })}
-      shipHeadingSampler={() => platformHeadingToSceneRad(state.heading)}
+      positionSampler={() => livePoseRef.current.position}
+      shipHeadingSampler={() => platformHeadingToSceneRad(toDegrees(livePoseRef.current.headingRad))}
+      waterCutawaySampler={() => {
+        const dv = directorVisualRef.current;
+        if (!dv.waterCutaway) return { enabled: false };
+        const pos = livePoseRef.current.position;
+        const focus = dv.waterCutawayFocusOffset
+          ? resolveShipLocalWorldPoint(
+              pos,
+              platformHeadingToSceneRad(toDegrees(livePoseRef.current.headingRad)),
+              { ...dv.waterCutawayFocusOffset, heightM: 0 },
+            )
+          : null;
+        return {
+          enabled: true,
+          centerX: focus ? focus.x : pos.x,
+          centerZ: focus ? focus.z : pos.z,
+          radiusM: dv.waterCutawayRadiusM ?? 125,
+          minAlpha: 0.18,
+        };
+      }}
       shoreSegments={MARINE_SCENE_LAYOUTS['harbor-entrance-channel'].shoreSegments}
       waterColor={water.waterColor}
       deepColor={water.deepColor}
       horizonColor={water.horizonColor}
       foamColor={simulationScenePalette.waterFoam}
       seaState={state.seaState}
+      waveCondition={waveCondition}
       sunDirection={water.sunDirection}
       sunIllumination={water.sunIllumination}
     />
@@ -672,23 +1071,23 @@ function CruiseWater({ state, resetToken }: { state: CruiseSimulationState; rese
 
 /** 教学标注开关门控：默认关闭，开启时显示当前/目标航向指示。 */
 function TeachingAnnotationsGate({
-  position,
+  livePoseRef,
   targetHeading,
-  currentHeading,
 }: {
-  position: Vector2;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
   targetHeading: number;
-  currentHeading: number;
 }) {
   const { showAnnotations } = useTeachingAnnotations();
   if (!showAnnotations) return null;
-  return (
-    <HeadingIndicator position={position} targetHeading={targetHeading} currentHeading={currentHeading} />
-  );
+  return <HeadingIndicator livePoseRef={livePoseRef} targetHeading={targetHeading} />;
 }
 
-function VisualizationLayer({
+function CruiseCanvasContent({
   state,
+  livePoseRef,
+  liveActuatorRef,
+  liveSpeedRef,
+  activeSeq,
   showGrid,
   showForceVectors,
   finFaultLocked,
@@ -698,11 +1097,17 @@ function VisualizationLayer({
   cameraMode,
   controlsRef,
   onRequestFreeMode,
+  onHeroIntroComplete,
   resetToken,
   resetSignal,
   simRef,
+  waveVisual,
 }: {
   state: CruiseSimulationState;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
+  liveActuatorRef: React.MutableRefObject<CruiseLiveActuatorTelemetry>;
+  liveSpeedRef: React.MutableRefObject<number>;
+  activeSeq: number;
   showGrid: boolean;
   showForceVectors: boolean;
   finFaultLocked: boolean;
@@ -712,17 +1117,31 @@ function VisualizationLayer({
   cameraMode: string;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
   onRequestFreeMode: () => void;
+  onHeroIntroComplete: () => void;
   resetToken: number;
   resetSignal: number;
   simRef: React.MutableRefObject<BindingTelemetrySource>;
+  waveVisual?: ExperimentWaveVisual;
 }) {
+  const {
+    directorEnabled,
+    replayDirectorSignal,
+    showForceVectors: menuForceVectors,
+    hullXRay: menuHullXRay,
+  } = useTeachingAnnotations();
+  const [modelReady, setModelReady] = useState(false);
+  const [directorHullXRay, setDirectorHullXRay] = useState(false);
+  const [focusHighlightKey, setFocusHighlightKey] = useState<string | null>(null);
+  const directorVisualRef = useRef<DirectorVisualState>(IDLE_DIRECTOR_VISUAL_STATE);
+  const directorScript = useMemo(() => getStepDirectorScript('cruise', activeSeq), [activeSeq]);
+  const hullCollider = useMemo(() => getVesselHullCollider('cruise'), []);
+  const effectiveForceVectors = showForceVectors && menuForceVectors;
+  const isActivelyRunning = state.isRunning && !state.isPaused;
+
   return (
-    <MarineCanvas
-      shadows={{ type: THREE.PCFShadowMap }}
-      camera={{ position: [-500, 300, 800], fov: 60, near: 1, far: 50000 }}
-    >
+    <>
       <Suspense fallback={null}>
-        <EnvironmentScene subjectPositionSampler={() => ({ x: state.position.x, z: state.position.z })} />
+        <EnvironmentScene subjectPositionSampler={() => livePoseRef.current.position} />
         <MarineSceneLayoutObjects layoutId="harbor-entrance-channel" />
       </Suspense>
       <SoundscapeAmbienceDriver />
@@ -731,12 +1150,16 @@ function VisualizationLayer({
         contextInput={() => ({
           vesselId: 'cruise',
           cameraView: String(cameraMode),
-          seaState: state.seaState,
+          seaState: waveVisual?.equivalentSeaState ?? state.seaState,
         })}
       />
       <Suspense fallback={null}>
-        <CruiseWater state={state} resetToken={resetToken} />
+        <CruiseWater state={state} livePoseRef={livePoseRef} liveSpeedRef={liveSpeedRef} directorVisualRef={directorVisualRef} waveCondition={waveVisual} resetToken={resetToken} />
       </Suspense>
+      <UnderwaterAtmosphere
+        subjectPositionSampler={() => livePoseRef.current.position}
+        radiusM={115}
+      />
       {showGrid ? (
         <Grid
           name="marine-grid"
@@ -758,29 +1181,38 @@ function VisualizationLayer({
         }
       >
         <CruiseShipModel
+          poseRef={livePoseRef}
           position={state.position}
           pitchAngle={state.pitchAngle}
           heaveM={state.heaveM}
           draftM={state.draftM}
           heading={toRadians(state.heading)}
           rollAngle={state.rollAngle}
+          hullXRay={directorHullXRay}
+          focusHighlightKey={focusHighlightKey}
+          onModelReady={() => setModelReady(true)}
           simRef={simRef}
           resetToken={resetToken}
         />
       </Suspense>
       <DesiredRouteLine
         points={desiredRoutePoints}
-        waterOriginSampler={() => ({ x: state.position.x, z: state.position.z })}
+        waterOriginSampler={() => livePoseRef.current.position}
       />
       <TrajectoryLine
         points={trajectoryPoints}
-        waterOriginSampler={() => ({ x: state.position.x, z: state.position.z })}
+        waterOriginSampler={() => livePoseRef.current.position}
       />
-      <CruiseForceVectors state={state} visible={showForceVectors} finFaultLocked={finFaultLocked} />
+      <CruiseForceVectors
+        livePoseRef={livePoseRef}
+        liveActuatorRef={liveActuatorRef}
+        visible={effectiveForceVectors}
+        finFaultLocked={finFaultLocked}
+        resetToken={resetToken}
+      />
       <TeachingAnnotationsGate
-        position={state.position}
+        livePoseRef={livePoseRef}
         targetHeading={state.targetHeading}
-        currentHeading={state.heading}
       />
 
       <OrbitControls
@@ -788,20 +1220,69 @@ function VisualizationLayer({
         enablePan
         enableZoom
         enableRotate
-        maxPolarAngle={Math.PI / 2.2}
-        minDistance={200}
+        maxPolarAngle={Math.PI * 0.78}
+        minDistance={10}
         maxDistance={3000}
       />
       <RightClickFreeModeBridge onRequestFreeMode={onRequestFreeMode} />
       <StayPutCameraController
         view={cameraMode}
-        positionSampler={() => ({ x: state.position.x, z: state.position.z })}
-        headingSampler={() => platformHeadingToSceneRad(state.heading)}
+        positionSampler={() => livePoseRef.current.position}
+        headingSampler={() => platformHeadingToSceneRad(toDegrees(livePoseRef.current.headingRad))}
         shipLength={cruiseAdoraSceneVisual.shipLengthMeters}
         controlsRef={controlsRef}
         resetSignal={resetSignal}
+        hullCollider={hullCollider}
+        allowInterior={menuHullXRay}
+        director={{
+          enabled: directorEnabled,
+          modelReady,
+          isRunning: isActivelyRunning,
+          script: directorScript,
+          stepKey: `cruise:${activeSeq}`,
+          activeEventId: finFaultLocked ? 'fin-fault' : null,
+          replaySignal: replayDirectorSignal,
+          onHeroIntroComplete,
+          onVisualStateChange: (next) => {
+            directorVisualRef.current = next;
+            setDirectorHullXRay(Boolean(next.hullXRay));
+            setFocusHighlightKey(next.focusHighlightKey ?? null);
+          },
+        }}
       />
       <ScenePostEffects />
+    </>
+  );
+}
+
+function VisualizationLayer(props: {
+  state: CruiseSimulationState;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
+  liveActuatorRef: React.MutableRefObject<CruiseLiveActuatorTelemetry>;
+  liveSpeedRef: React.MutableRefObject<number>;
+  activeSeq: number;
+  showGrid: boolean;
+  showForceVectors: boolean;
+  finFaultLocked: boolean;
+  sceneTheme: SimulationSceneTheme;
+  desiredRoutePoints: Vector2[];
+  trajectoryPoints: Vector2[];
+  cameraMode: string;
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  onRequestFreeMode: () => void;
+  onHeroIntroComplete: () => void;
+  resetToken: number;
+  resetSignal: number;
+  simRef: React.MutableRefObject<BindingTelemetrySource>;
+  waveVisual?: ExperimentWaveVisual;
+}) {
+  return (
+    <MarineCanvas
+      preloadShipId="luxury-liner"
+      shadows={{ type: THREE.PCFShadowMap }}
+      camera={{ position: [-500, 300, 800], fov: 60, near: 1, far: 50000 }}
+    >
+      <CruiseCanvasContent {...props} />
     </MarineCanvas>
   );
 }
@@ -851,6 +1332,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
   const clockRef = useRef(
     new SimulationClock({ dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS }),
   );
+  const batchCarryRef = useRef(0);
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const speedScaleRef = useRef(8);
   const bindingRef = useRef<BindingTelemetrySource>({
@@ -859,6 +1341,24 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     attainedCount: 0,
     advancing: false,
   });
+  const livePoseRef = useRef<FleetShipLivePose>({
+    position: { x: 0, z: 0 },
+    headingRad: 0,
+    waterY: 0,
+    pitchRad: 0,
+    rollRad: 0,
+  });
+  const liveActuatorRef = useRef<CruiseLiveActuatorTelemetry>({
+    portFinDeg: 0,
+    starboardFinDeg: 0,
+    portPodDeg: 0,
+    starboardPodDeg: 0,
+    speedMps: 8,
+    draftM: 8.26,
+    finFaultLocked: false,
+    running: false,
+  });
+  const liveSpeedRef = useRef(8);
   const [cameraMode, setCameraMode] = useState('chase');
   const [showGrid, setShowGrid] = useState(true);
   const [showForceVectors, setShowForceVectors] = useState(true);
@@ -869,8 +1369,22 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
   const [viewResetCount, setViewResetCount] = useState(0);
   const [trajectory, setTrajectory] = useState<Vector2[]>([]);
   const sceneTheme = useSimulationSceneTheme();
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const searchParams = useSearchParams();
   const isEmbedded = searchParams.get('embed') === '1';
+
+  const handleHeroIntroComplete = useCallback(() => {
+    if (isEmbedded || typeof window === 'undefined') return;
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
+    } catch {
+      stored = null;
+    }
+    if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
+      setOnboardingOpen(true);
+    }
+  }, [isEmbedded]);
   const desiredRoutePoints = useMemo(
     () => buildCruiseDesiredRoute([11, 12, 16, 17, 18, 19].includes(session.activeSeq)),
     [session.activeSeq],
@@ -904,24 +1418,59 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     const course = current.course;
     const frame = course?.ready ? course.read() : null;
     if (!frame || !course) return;
-    setState(
-      cruiseStateFromFrame(
-        frame,
-        false,
-        course.completed,
-        CRUISE_COURSE_STEPS[current.activeSeq - 1].runDurationS ?? 600,
-      ),
+    const initialNext = cruiseStateFromFrame(
+      frame,
+      false,
+      course.completed,
+      CRUISE_COURSE_STEPS[current.activeSeq - 1].runDurationS ?? 600,
     );
+    livePoseRef.current = {
+      position: initialNext.position,
+      headingRad: toRadians(initialNext.heading),
+      waterY: initialNext.heaveM,
+      pitchRad: initialNext.pitchAngle,
+      rollRad: initialNext.rollAngle,
+    };
+    liveActuatorRef.current = {
+      portFinDeg: initialNext.portFinAngle,
+      starboardFinDeg: initialNext.starboardFinAngle,
+      portPodDeg: initialNext.portPodDeg,
+      starboardPodDeg: initialNext.starboardPodDeg,
+      speedMps: initialNext.speed,
+      draftM: initialNext.draftM,
+      finFaultLocked: Boolean(frame.timeS >= 180 && current.activeSeq === 19),
+      running: false,
+    };
+    liveSpeedRef.current = initialNext.speed;
+    setState(initialNext);
     clockRef.current.reset();
+    batchCarryRef.current = 0;
     lastTimeRef.current = 0;
-    lastHudUpdateRef.current = frame.timeS;
-    lastTrajectoryTime.current = frame.timeS;
+    lastHudUpdateRef.current = 0;
+    lastTrajectoryTime.current = 0;
     markRef.current = vesselSampleMark(frame.timeS);
     finWearRef.current = {
       lastPort: ((frame.truth.actuator_states.control_surface_angles_rad[0] ?? 0) * 180) / Math.PI,
       lastStbd: ((frame.truth.actuator_states.control_surface_angles_rad[1] ?? 0) * 180) / Math.PI,
       total: 0,
     };
+    bindingRef.current = resolveStepVisualLinkage('cruise', current.activeSeq, {
+      timeS: frame.timeS,
+      advancing: false,
+      speedMps: frame.waterVelocityBody[0],
+      finPortDeg: finWearRef.current.lastPort,
+      finStarboardDeg: finWearRef.current.lastStbd,
+      azipod: {
+        P: {
+          azimuthRad: frame.truth.actuator_states.azimuth_angles_rad[0] ?? 0,
+          rpm: ((frame.truth.actuator_states.propeller_shaft_speed_rad_s[0] ?? 0) * 30) / Math.PI,
+        },
+        S: {
+          azimuthRad: frame.truth.actuator_states.azimuth_angles_rad[1] ?? 0,
+          rpm: ((frame.truth.actuator_states.propeller_shaft_speed_rad_s[1] ?? 0) * 30) / Math.PI,
+        },
+      },
+    }).bindingPatch;
     setFinWearIntegralDeg(0);
     setTrajectory([]);
     setResetCount((value) => value + 1);
@@ -933,31 +1482,57 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     if (!course?.ready || !course.running) return;
     const elapsed = getSimulationDeltaFromMilliseconds(timestamp, lastTimeRef.current, speedScaleRef.current);
     lastTimeRef.current = timestamp;
-    let frame = course.read();
+    let pendingSeconds = 0;
     clockRef.current.advance(elapsed, (dt) => {
-      if (!course.running) return;
-      frame = course.advance(dt);
-      if (!frame) return;
-      const portDeg = ((frame.truth.actuator_states.control_surface_angles_rad[0] ?? 0) * 180) / Math.PI;
-      const stbdDeg = ((frame.truth.actuator_states.control_surface_angles_rad[1] ?? 0) * 180) / Math.PI;
-      finWearRef.current.total +=
-        Math.abs(portDeg - finWearRef.current.lastPort) +
-        Math.abs(stbdDeg - finWearRef.current.lastStbd);
-      finWearRef.current.lastPort = portDeg;
-      finWearRef.current.lastStbd = stbdDeg;
-      const point = course.latestPoint();
-      if (point) {
-        const sample = cruiseCourseTraceSamples([point])[0];
-        current.trackLatest(sample);
-        const mark = vesselSampleMark(frame.timeS);
-        if (mark > markRef.current) {
-          markRef.current = mark;
-          current.observe(sample);
+      pendingSeconds += dt;
+    });
+    let frame = course.read();
+    const plan = frame
+      ? planAdaptiveBatchStep({
+          currentTimeS: frame.timeS,
+          durationS: course.durationS,
+          budgetS: batchCarryRef.current + pendingSeconds,
+          speedScale: speedScaleRef.current,
+          schedule: course.inputSchedule(),
+        })
+      : { stepS: 0, carryS: 0 };
+    batchCarryRef.current = plan.carryS;
+    if (plan.stepS > 0 && course.running) {
+      const prevTraceLen = course.traceLength();
+      const advanced = course.advance(plan.stepS);
+      if (advanced) {
+        frame = advanced;
+        const newPoints = course.traceSlice(prevTraceLen);
+        if (newPoints.length > 0) {
+          for (const pt of newPoints) {
+            const p = pt.truth.surfaceDeg[0] ?? 0;
+            const s = pt.truth.surfaceDeg[1] ?? 0;
+            finWearRef.current.total +=
+              Math.abs(p - finWearRef.current.lastPort) +
+              Math.abs(s - finWearRef.current.lastStbd);
+            finWearRef.current.lastPort = p;
+            finWearRef.current.lastStbd = s;
+            const mark = vesselSampleMark(pt.timeS);
+            if (mark > markRef.current) {
+              markRef.current = mark;
+              const sample = cruiseCourseTraceSamples([pt])[0];
+              if (sample) current.observe(sample);
+            }
+          }
+          const latestSample = cruiseCourseTraceSamples([newPoints[newPoints.length - 1]])[0];
+          if (latestSample) current.trackLatest(latestSample);
         }
       }
-      bindingRef.current = {
+    }
+    if (frame) {
+      const portDeg = ((frame.truth.actuator_states.control_surface_angles_rad[0] ?? 0) * 180) / Math.PI;
+      const stbdDeg = ((frame.truth.actuator_states.control_surface_angles_rad[1] ?? 0) * 180) / Math.PI;
+      bindingRef.current = resolveStepVisualLinkage('cruise', current.activeSeq, {
+        timeS: frame.timeS,
         speedMps: frame.waterVelocityBody[0],
-        rudderDeg: 0,
+        advancing: course.running,
+        finPortDeg: portDeg,
+        finStarboardDeg: stbdDeg,
         azipod: {
           P: {
             azimuthRad: frame.truth.actuator_states.azimuth_angles_rad[0] ?? 0,
@@ -968,11 +1543,27 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
             rpm: ((frame.truth.actuator_states.propeller_shaft_speed_rad_s[1] ?? 0) * 30) / Math.PI,
           },
         },
-        attainedCount: 0,
-        advancing: course.running,
+      }).bindingPatch;
+      livePoseRef.current = {
+        position: { x: frame.truth.position_ned[0], z: frame.truth.position_ned[1] },
+        headingRad: toRadians(frame.attitudeDeg.heading),
+        waterY: -frame.truth.position_ned[2],
+        pitchRad: toRadians(frame.attitudeDeg.pitch),
+        rollRad: toRadians(frame.attitudeDeg.roll),
       };
-    });
-    if (frame && (frame.timeS - lastHudUpdateRef.current >= 0.1 || frame.paused)) {
+      liveActuatorRef.current = {
+        portFinDeg: portDeg,
+        starboardFinDeg: stbdDeg,
+        portPodDeg: ((frame.truth.actuator_states.azimuth_angles_rad[0] ?? 0) * 180) / Math.PI,
+        starboardPodDeg: ((frame.truth.actuator_states.azimuth_angles_rad[1] ?? 0) * 180) / Math.PI,
+        speedMps: frame.waterVelocityBody[0],
+        draftM: frame.parameters.draftM,
+        finFaultLocked: Boolean(frame.timeS >= 180 && current.activeSeq === 19),
+        running: course.running,
+      };
+      liveSpeedRef.current = frame.waterVelocityBody[0];
+    }
+    if (frame && (timestamp - lastHudUpdateRef.current >= 125 || frame.paused || !course.running)) {
       setFinWearIntegralDeg(finWearRef.current.total);
       setState(
         cruiseStateFromFrame(
@@ -982,12 +1573,12 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
           CRUISE_COURSE_STEPS[current.activeSeq - 1].runDurationS ?? 600,
         ),
       );
-      lastHudUpdateRef.current = frame.timeS;
+      lastHudUpdateRef.current = timestamp;
     }
-    if (frame && frame.timeS - lastTrajectoryTime.current >= 0.5) {
-      lastTrajectoryTime.current = frame.timeS;
+    if (frame && (timestamp - lastTrajectoryTime.current >= 350 || !course.running)) {
+      lastTrajectoryTime.current = timestamp;
       const position = { x: frame.truth.position_ned[0], z: frame.truth.position_ned[1] };
-      setTrajectory((previous) => [...previous.slice(-1200), position]);
+      setTrajectory((previous) => [...previous.slice(-600), position]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(simulate);
   }, []);
@@ -997,21 +1588,44 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
   }, [speedScale]);
   useEffect(() => {
     if (session.course?.running) {
+      setState((previous) =>
+        previous.isRunning && !previous.isPaused ? previous : { ...previous, isRunning: true, isPaused: false },
+      );
       clockRef.current.reset();
+      batchCarryRef.current = 0;
       lastTimeRef.current = performance.now();
       animationRef.current = requestAnimationFrame(simulate);
     } else {
       const current = sessionRef.current,
         frame = current.course?.read();
-      if (frame)
-        setState(
-          cruiseStateFromFrame(
-            frame,
-            false,
-            Boolean(current.course?.completed),
-            CRUISE_COURSE_STEPS[current.activeSeq - 1].runDurationS ?? 600,
-          ),
+      if (frame) {
+        const pausedNext = cruiseStateFromFrame(
+          frame,
+          false,
+          Boolean(current.course?.completed),
+          CRUISE_COURSE_STEPS[current.activeSeq - 1].runDurationS ?? 600,
         );
+        livePoseRef.current = {
+          position: pausedNext.position,
+          headingRad: toRadians(pausedNext.heading),
+          waterY: pausedNext.heaveM,
+          pitchRad: pausedNext.pitchAngle,
+          rollRad: pausedNext.rollAngle,
+        };
+        liveActuatorRef.current = {
+          portFinDeg: pausedNext.portFinAngle,
+          starboardFinDeg: pausedNext.starboardFinAngle,
+          portPodDeg: pausedNext.portPodDeg,
+          starboardPodDeg: pausedNext.starboardPodDeg,
+          speedMps: pausedNext.speed,
+          draftM: pausedNext.draftM,
+          finFaultLocked: Boolean(frame.timeS >= 180 && current.activeSeq === 19),
+          running: false,
+        };
+        setState(pausedNext);
+      } else {
+        liveActuatorRef.current.running = false;
+      }
       bindingRef.current = { ...bindingRef.current, advancing: false };
     }
     return () => {
@@ -1042,11 +1656,14 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
         msiPercent,
         finWearIntegralDeg,
       }),
+      Boolean(state.isCompleted || state.isPaused),
     );
   }, [
     session.course?.plannedRunId,
     state.time,
     state.comfort,
+    state.isCompleted,
+    state.isPaused,
     state.portFinAngle,
     state.starboardFinAngle,
     session.shownSamples,
@@ -1112,6 +1729,18 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     };
   }, [session.course?.runs, session.activeSeq]);
 
+  const waveVisual = useMemo(() => {
+    let resolvedConfiguration = session.course?.configuration;
+    if (!resolvedConfiguration) {
+      try {
+        resolvedConfiguration = cruiseCourseConfiguration(session.activeSeq, session.course?.settings);
+      } catch {
+        resolvedConfiguration = undefined;
+      }
+    }
+    return resolveExperimentWaveVisual(resolvedConfiguration, state.seaState);
+  }, [session.course?.configuration, session.activeSeq, session.course?.settings, state.seaState]);
+
   return (
     <SceneEnvironmentProvider>
       <SceneSoundscapeProvider>
@@ -1121,6 +1750,10 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
               <SceneQualityAttributes />
               <VisualizationLayer
                 state={state}
+                livePoseRef={livePoseRef}
+                liveActuatorRef={liveActuatorRef}
+                liveSpeedRef={liveSpeedRef}
+                activeSeq={session.activeSeq}
                 showGrid={showGrid}
                 showForceVectors={showForceVectors}
                 finFaultLocked={finFaultLocked}
@@ -1130,9 +1763,11 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
                 cameraMode={cameraMode}
                 controlsRef={controlsRef}
                 onRequestFreeMode={() => setCameraMode('free')}
+                onHeroIntroComplete={handleHeroIntroComplete}
                 resetToken={resetCount}
                 resetSignal={viewResetCount}
                 simRef={bindingRef}
+                waveVisual={waveVisual}
               />
               <CameraViewSwitcher
                 currentMode={cameraMode}
@@ -1149,6 +1784,9 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
               <VesselExperimentDocks
                 experiment={cruiseExperiment}
                 session={session}
+                hasExternalOnboardingTour
+                simTimeS={state.time}
+                simDurationS={state.runDurationSec}
                 status={
                   <HUD
                     state={state}
@@ -1158,6 +1796,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
                     finFaultLocked={finFaultLocked}
                     showForceVectors={showForceVectors}
                     onToggleForceVectors={() => setShowForceVectors((v) => !v)}
+                    waveVisual={waveVisual}
                   />
                 }
                 controls={<CruiseCourseControls session={session} timeS={state.time} />}
@@ -1182,6 +1821,11 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
               >
                 拖拽旋转 · 滚轮缩放 · 右键平移 · 浅蓝为期望航线，深蓝为实际航迹
               </div>
+              <CruiseOnboardingBridge
+                open={onboardingOpen}
+                onOpenReplay={() => setOnboardingOpen(true)}
+                onClose={() => setOnboardingOpen(false)}
+              />
             </SceneShell>
           </SceneQualityProvider>
         </TeachingAnnotationsProvider>

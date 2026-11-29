@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { getProceduralFoamNoiseTexture } from './procedural-foam-noise';
 
 import { computeGerstnerDisplacement, GERSTNER_WAVE_SETS, type GerstnerWave } from './gerstner-waves';
 import { packHullExclusion, type HullExclusionBox } from './hull-exclusion';
@@ -608,7 +608,7 @@ export function GerstnerWater({
   microSlopeScale = 1,
   overheadWaveShade = 0,
 }: GerstnerWaterProps) {
-  const foamTexture = useTexture('/assets/simulation-scene/textures/ocean-foam-noise-alpha.webp');
+  const foamTexture = useMemo(() => getProceduralFoamNoiseTexture(), []);
   // 共享视觉时间：Provider 场景同帧唯一（暂停/倍速政策一致）；未接入场景回退 R3F 时钟。
   const marineVisualTime = useMarineVisualTime();
 

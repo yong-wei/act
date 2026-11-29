@@ -7,21 +7,42 @@ import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-l
  * 长恒系列 LNG 运输船 - 带时滞和液货晃荡的高保真仿真
  */
 
-import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import {
   OrbitControls,
   PerspectiveCamera,
   } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
-import { Compass, Video, Orbit, ArrowDownFromLine, Droplets, Timer } from 'lucide-react';
+import { Compass, Crosshair, Video, Orbit, ArrowDownFromLine, Droplets, Timer } from 'lucide-react';
 import { MarineCanvas } from '../scene/marine-canvas';
 import { MarineWater } from '../scene/water/marine-water';
+import { UnderwaterAtmosphere } from '../scene/water/underwater-atmosphere';
+import { resolveExperimentWaveVisual, type ExperimentWaveVisual } from '../scene/water/experiment-wave-sync';
+import {
+  resolveBerthTargetRingPosition,
+  resolveStepVisualLinkage,
+  type BerthRingVisualState,
+} from '../scene';
 import { SimulationClock } from '@/lib/simulation';
-import { VersionedFleetShip } from '@/resources/simulations/components/versioned-fleet-ship';
+import { VersionedFleetShip, type FleetShipLivePose } from '@/resources/simulations/components/versioned-fleet-ship';
 import type { BindingTelemetrySource } from '@/resources/simulations/components/semantic-bindings-rig';
 import { RightClickFreeModeBridge } from '../components/camera-controller';
-import { SCENE_CAMERA_SHOTS, StayPutCameraController } from '../scene/camera';
+import {
+  IDLE_DIRECTOR_VISUAL_STATE,
+  SCENE_CAMERA_SHOTS,
+  StayPutCameraController,
+  getStepDirectorScript,
+  getVesselHullCollider,
+  resolveShipLocalWorldPoint,
+  type DirectorVisualState,
+} from '../scene/camera';
+import {
+  ONBOARDING_STORAGE_KEY,
+  SimulationOnboardingBridge,
+  shouldShowOnboardingTour,
+} from '../components/simulation-onboarding-tour';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
 import { SimulationTopBar, SimulationAssessmentPanel, simulationUi } from '../components/simulation-ui';
@@ -48,6 +69,7 @@ import {
   SoundscapeAmbienceDriver,
 } from '../scene/audio';
 import {
+  nedHeadingToLocalYawRad,
   TeachingAnnotationsProvider,
   useTeachingAnnotations,
 } from '../scene/annotations';
@@ -66,7 +88,7 @@ import type {
   ControlMode,
   Vector2,
 } from '../core/types';
-import { lngCourseExperiment as lngExperiment } from '../experiments/lng-experiment';
+import { lngCourseExperiment as lngExperiment, lngCourseTraceSamples } from '../experiments/lng-experiment';
 import { LngCourseControls } from '../experiments/lng-course-controls';
 import type { VesselSessionFrame, VesselFineStepMetrics } from '@/lib/control-engine/vessel-session';
 import { vesselSampleMark } from './vessel-experiment';
@@ -77,6 +99,7 @@ import {
   SIMULATION_FIXED_STEP_SECONDS,
   SIMULATION_MAX_SUB_STEPS,
   getSimulationDeltaFromMilliseconds,
+  planAdaptiveBatchStep,
 } from '../lib/simulation-timing';
 
 // ============ 类型定义 ============
@@ -117,7 +140,11 @@ function LNGShipModel(props: {
   pitchRad: number;
   heaveM: number;
   draftM: number;
+  hullXRay?: boolean;
+  focusHighlightKey?: string | null;
+  onModelReady?: () => void;
   simRef: React.MutableRefObject<BindingTelemetrySource>;
+  poseRef?: React.MutableRefObject<FleetShipLivePose | null>;
   resetToken: number;
 }) {
   return (
@@ -125,12 +152,17 @@ function LNGShipModel(props: {
     <VersionedFleetShip
       logicalId="lng-carrier"
       simRef={props.simRef}
+      poseRef={props.poseRef}
       position={props.position}
       waterY={props.heaveM}
       headingRad={props.heading}
       extraEuler={{ x: props.pitchRad, z: props.rollRad }}
       sceneLengthMeters={299}
       resetToken={props.resetToken}
+      hullXRay={props.hullXRay}
+      allowTeachingInternals
+      focusHighlightKey={props.focusHighlightKey}
+      onMountedUrl={() => props.onModelReady?.()}
       legacyYawOffsetRad={-Math.PI / 2}
       fallbackDraftMeters={LNG_CHANGHENG_PARAMS.DRAFT}
     />
@@ -148,66 +180,81 @@ function TrajectoryLine({ points, waterOriginSampler, }: { points: Vector2[]; wa
 // ============ 目标航向指示器 ============
 
 function HeadingIndicator({
-  position,
+  livePoseRef,
   targetHeading,
-  currentHeading,
 }: {
-  position: Vector2;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
   targetHeading: number;
-  currentHeading: number;
 }) {
+  const rootRef = useRef<THREE.Group>(null);
+  const targetRef = useRef<THREE.Group>(null);
+  const currentRef = useRef<THREE.Group>(null);
+  const targetHeadingRef = useRef(targetHeading);
+  targetHeadingRef.current = targetHeading;
+
   const length = 500;
-  const buildWings = (start: [number, number, number], end: [number, number, number]) => {
-    const dx = end[0] - start[0];
-    const dz = end[2] - start[2];
-    const len = Math.hypot(dx, dz) || 1;
-    const ux = dx / len;
-    const uz = dz / len;
-    const backX = end[0] - ux * 50;
-    const backZ = end[2] - uz * 50;
-    return {
-      left: [backX - uz * 20, end[1], backZ + ux * 20] as [number, number, number],
-      right: [backX + uz * 20, end[1], backZ - ux * 20] as [number, number, number],
+  const { targetEnd, currentEnd, targetWings, currentWings } = useMemo(() => {
+    const buildWings = (start: [number, number, number], end: [number, number, number]) => {
+      const dx = end[0] - start[0];
+      const dz = end[2] - start[2];
+      const len = Math.hypot(dx, dz) || 1;
+      const ux = dx / len;
+      const uz = dz / len;
+      const backX = end[0] - ux * 50;
+      const backZ = end[2] - uz * 50;
+      return {
+        left: [backX - uz * 20, end[1], backZ + ux * 20] as [number, number, number],
+        right: [backX + uz * 20, end[1], backZ - ux * 20] as [number, number, number],
+      };
     };
-  };
+    const tEnd: [number, number, number] = [length, 5, 0];
+    const cEnd: [number, number, number] = [length * 0.8, 5, 0];
+    return {
+      targetEnd: tEnd,
+      currentEnd: cEnd,
+      targetWings: buildWings([0, 5, 0], tEnd),
+      currentWings: buildWings([0, 5, 0], cEnd),
+    };
+  }, [length]);
 
-  // 目标航向线
-  const targetEnd: [number, number, number] = [
-    position.x + length * Math.cos(toRadians(targetHeading)),
-    5,
-    position.z + length * Math.sin(toRadians(targetHeading)),
-  ];
-
-  // 当前航向线
-  const currentEnd: [number, number, number] = [
-    position.x + length * 0.8 * Math.cos(toRadians(currentHeading)),
-    5,
-    position.z + length * 0.8 * Math.sin(toRadians(currentHeading)),
-  ];
-  const targetWings = buildWings([position.x, 5, position.z], targetEnd);
-  const currentWings = buildWings([position.x, 5, position.z], currentEnd);
+  useFrame(() => {
+    const pose = livePoseRef.current;
+    if (rootRef.current) {
+      rootRef.current.position.set(pose.position.x, 0, pose.position.z);
+    }
+    if (currentRef.current) {
+      currentRef.current.rotation.y = nedHeadingToLocalYawRad(pose.headingRad);
+    }
+    if (targetRef.current) {
+      targetRef.current.rotation.y = nedHeadingToLocalYawRad((targetHeadingRef.current * Math.PI) / 180);
+    }
+  });
 
   return (
-    <group>
-      {/* 目标航向 (浅蓝虚线箭头) */}
-      <Line name="marine-annotations"
-        points={[[position.x, 5, position.z], targetEnd]}
-        color={simulationScenePalette.headingSecondary}
-        lineWidth={2}
-        dashed
-        dashSize={20}
-        gapSize={10}
-      />
-      <Line name="marine-annotations" points={[targetWings.left, targetEnd]} color={simulationScenePalette.headingSecondary} lineWidth={2} />
-      <Line name="marine-annotations" points={[targetWings.right, targetEnd]} color={simulationScenePalette.headingSecondary} lineWidth={2} />
-      {/* 当前航向 (深蓝实线箭头) */}
-      <Line name="marine-annotations"
-        points={[[position.x, 5, position.z], currentEnd]}
-        color={simulationScenePalette.headingPrimary}
-        lineWidth={3}
-      />
-      <Line name="marine-annotations" points={[currentWings.left, currentEnd]} color={simulationScenePalette.headingPrimary} lineWidth={3} />
-      <Line name="marine-annotations" points={[currentWings.right, currentEnd]} color={simulationScenePalette.headingPrimary} lineWidth={3} />
+    <group ref={rootRef} name="marine-annotations">
+      <group ref={targetRef}>
+        {/* 目标航向 (浅蓝虚线箭头) */}
+        <Line name="marine-annotations"
+          points={[[0, 5, 0], targetEnd]}
+          color={simulationScenePalette.headingSecondary}
+          lineWidth={2}
+          dashed
+          dashSize={20}
+          gapSize={10}
+        />
+        <Line name="marine-annotations" points={[targetWings.left, targetEnd]} color={simulationScenePalette.headingSecondary} lineWidth={2} />
+        <Line name="marine-annotations" points={[targetWings.right, targetEnd]} color={simulationScenePalette.headingSecondary} lineWidth={2} />
+      </group>
+      <group ref={currentRef}>
+        {/* 当前航向 (深蓝实线箭头) */}
+        <Line name="marine-annotations"
+          points={[[0, 5, 0], currentEnd]}
+          color={simulationScenePalette.headingPrimary}
+          lineWidth={3}
+        />
+        <Line name="marine-annotations" points={[currentWings.left, currentEnd]} color={simulationScenePalette.headingPrimary} lineWidth={3} />
+        <Line name="marine-annotations" points={[currentWings.right, currentEnd]} color={simulationScenePalette.headingPrimary} lineWidth={3} />
+      </group>
     </group>
   );
 }
@@ -220,6 +267,7 @@ const CAMERA_SHOT_VIEWS = [
   { id: SCENE_CAMERA_SHOTS.orbit.id, label: '环绕', shortLabel: '环', icon: Orbit, description: SCENE_CAMERA_SHOTS.orbit.description },
   { id: SCENE_CAMERA_SHOTS.tactical.id, label: '战术', shortLabel: '战', icon: Compass, description: SCENE_CAMERA_SHOTS.tactical.description },
   { id: SCENE_CAMERA_SHOTS.topDown.id, label: '顶视', shortLabel: '顶', icon: ArrowDownFromLine, description: SCENE_CAMERA_SHOTS.topDown.description },
+  { id: 'closeup', label: '特写', shortLabel: '写', icon: Crosshair, description: '按当前步骤自动聚焦双桨或液舱晃荡结构' },
 ];
 
 /** QA 钩子：把质量档位与派生预算暴露为 DOM 属性（性能 spec 与视觉 QA 消费）。 */
@@ -238,46 +286,129 @@ function SceneQualityAttributes() {
 }
 
 /** 海面颜色随环境预设、细分随质量档位的桥接组件。 */
-function LNGWater({ state, resetToken }: { state: LNGSimulationState; resetToken: number }) {
+function LNGWater({
+  state,
+  resetToken,
+  livePoseRef,
+  liveSpeedRef,
+  directorVisualRef,
+  waveCondition,
+}: {
+  state: LNGSimulationState;
+  resetToken: number;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
+  liveSpeedRef: React.MutableRefObject<number>;
+  directorVisualRef: React.MutableRefObject<DirectorVisualState>;
+  waveCondition?: ExperimentWaveVisual;
+}) {
   const water = useEnvironmentWaterColors();
   const { params } = useSceneQuality();
   return (
     <MarineWater
-      worldSpeedSampler={() => state.isRunning && !state.isPaused ? state.speed : 0}
+      worldSpeedSampler={() => state.isRunning && !state.isPaused ? liveSpeedRef.current : 0}
       vesselLengthMeters={299} vesselBeamMeters={46.4}
       resetToken={resetToken}
       tier={params.waterTier}
-      positionSampler={() => ({ x: state.position.x, z: state.position.z })}
-      shipHeadingSampler={() => platformHeadingToSceneRad(state.heading)}
+      positionSampler={() => ({ x: livePoseRef.current.position.x, z: livePoseRef.current.position.z })}
+      shipHeadingSampler={() => platformHeadingToSceneRad(livePoseRef.current.headingRad * 180 / Math.PI)}
+      waterCutawaySampler={() => {
+        const dv = directorVisualRef.current;
+        if (!dv.waterCutaway) return { enabled: false };
+        const pos = livePoseRef.current.position;
+        const focus = dv.waterCutawayFocusOffset
+          ? resolveShipLocalWorldPoint(
+              pos,
+              platformHeadingToSceneRad((livePoseRef.current.headingRad * 180) / Math.PI),
+              { ...dv.waterCutawayFocusOffset, heightM: 0 },
+            )
+          : null;
+        return {
+          enabled: true,
+          centerX: focus ? focus.x : pos.x,
+          centerZ: focus ? focus.z : pos.z,
+          radiusM: dv.waterCutawayRadiusM ?? 95,
+          minAlpha: 0.18,
+        };
+      }}
       shoreSegments={MARINE_SCENE_LAYOUTS['harbor-entrance-channel'].shoreSegments}
       waterColor={water.waterColor}
       deepColor={water.deepColor}
       horizonColor={water.horizonColor}
       foamColor={simulationScenePalette.waterFoam}
-      seaState={state.seaState}
+      seaState={waveCondition?.equivalentSeaState ?? state.seaState}
+      waveCondition={waveCondition}
       sunDirection={water.sunDirection}
       sunIllumination={water.sunIllumination}
     />
   );
 }
 
+/** 靠泊目标 3D 水面引导光环（纯代码只读几何指示，60Hz 同步船舶实时位姿与距离，带 marine- 前缀避开反射）。 */
+function BerthTargetRing({
+  berthRing,
+  livePoseRef,
+  liveBowDistanceRef,
+}: {
+  berthRing: BerthRingVisualState;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
+  liveBowDistanceRef: React.MutableRefObject<number | null>;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const ringRef = useRef(berthRing);
+  ringRef.current = berthRing;
+
+  useFrame(() => {
+    if (!groupRef.current || !ringRef.current.visible) return;
+    const pose = livePoseRef.current;
+    const dist = liveBowDistanceRef.current ?? ringRef.current.distanceM;
+    const [cx, cy, cz] = resolveBerthTargetRingPosition(
+      pose.position,
+      (pose.headingRad * 180) / Math.PI,
+      dist,
+    );
+    groupRef.current.position.set(cx, cy, cz);
+  });
+
+  if (!berthRing.visible) return null;
+  const pose = livePoseRef.current;
+  const [cx, cy, cz] = resolveBerthTargetRingPosition(
+    pose.position,
+    (pose.headingRad * 180) / Math.PI,
+    liveBowDistanceRef.current ?? berthRing.distanceM,
+  );
+  const ringColor = berthRing.tone === 'danger'
+    ? simulationScenePalette.danger
+    : berthRing.tone === 'caution'
+      ? simulationScenePalette.dredgerPrimary
+      : simulationScenePalette.success;
+  return (
+    <group ref={groupRef} name="marine-lng-berth-target-ring" position={[cx, cy, cz]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[14, 17.5, 48]} />
+        <meshBasicMaterial color={ringColor} side={THREE.DoubleSide} transparent opacity={0.78} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.08, 0]}>
+        <ringGeometry args={[5.5, 7.5, 36]} />
+        <meshBasicMaterial color={ringColor} side={THREE.DoubleSide} transparent opacity={0.55} />
+      </mesh>
+    </group>
+  );
+}
+
 /** 教学标注开关门控：默认关闭，开启时显示当前/目标航向指示。 */
 function TeachingAnnotationsGate({
-  position,
+  livePoseRef,
   targetHeading,
-  currentHeading,
 }: {
-  position: Vector2;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
   targetHeading: number;
-  currentHeading: number;
 }) {
   const { showAnnotations } = useTeachingAnnotations();
   if (!showAnnotations) return null;
   return (
     <HeadingIndicator
-      position={position}
+      livePoseRef={livePoseRef}
       targetHeading={targetHeading}
-      currentHeading={currentHeading}
     />
   );
 }
@@ -339,41 +470,76 @@ function runStateOf(state: { isRunning: boolean; isPaused: boolean; isCompleted:
 
 function Scene({
   state,
+  activeSeq,
   trajectory,
   showGrid,
   sceneTheme,
   cameraMode,
   onCameraModeChange,
+  onHeroIntroComplete,
   controlsRef,
   resetToken,
   resetSignal,
   simRef,
+  berthRing,
+  livePoseRef,
+  liveBowDistanceRef,
+  liveSpeedRef,
+  waveVisual,
 }: {
   state: LNGSimulationState;
+  activeSeq: number;
   trajectory: Vector2[];
   showGrid: boolean;
   sceneTheme: SimulationSceneTheme;
   cameraMode: string;
   onCameraModeChange: (mode: string) => void;
+  onHeroIntroComplete: () => void;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
   resetToken: number;
   resetSignal: number;
   simRef: React.MutableRefObject<BindingTelemetrySource>;
+  berthRing: BerthRingVisualState;
+  livePoseRef: React.MutableRefObject<FleetShipLivePose>;
+  liveBowDistanceRef: React.MutableRefObject<number | null>;
+  liveSpeedRef: React.MutableRefObject<number>;
+  waveVisual?: ExperimentWaveVisual;
 }) {
+  const { directorEnabled, replayDirectorSignal, hullXRay: menuHullXRay } = useTeachingAnnotations();
+  const [modelReady, setModelReady] = useState(false);
+  const [directorHullXRay, setDirectorHullXRay] = useState(false);
+  const [focusHighlightKey, setFocusHighlightKey] = useState<string | null>(null);
+  const directorVisualRef = useRef<DirectorVisualState>(IDLE_DIRECTOR_VISUAL_STATE);
+  const directorScript = useMemo(() => getStepDirectorScript('lng', activeSeq), [activeSeq]);
+  const hullCollider = useMemo(() => getVesselHullCollider('lng'), []);
+  const isActivelyRunning = state.isRunning && !state.isPaused;
+  const activeEventId = state.shaftRpm < -5 ? 'reverse-brake' : state.sloshHeightM >= 0.9 ? 'slosh-alert' : null;
+
   return (
     <>
       <PerspectiveCamera makeDefault position={[-400, 300, 400]} fov={60} near={1} far={50000} />
 
       <Suspense fallback={null}>
-        <EnvironmentScene subjectPositionSampler={() => ({ x: state.position.x, z: state.position.z })} />
+        <EnvironmentScene subjectPositionSampler={() => ({ x: livePoseRef.current.position.x, z: livePoseRef.current.position.z })} />
         <MarineSceneLayoutObjects layoutId="harbor-entrance-channel" />
       </Suspense>
       <SoundscapeAmbienceDriver />
       <SceneQualityDriver />
-        <MarinePerformanceEvidenceProbe contextInput={() => ({ vesselId: 'lng', cameraView: String(cameraMode), seaState: 3 })} />
+        <MarinePerformanceEvidenceProbe contextInput={() => ({ vesselId: 'lng', cameraView: String(cameraMode), seaState: waveVisual?.equivalentSeaState ?? 3 })} />
       <Suspense fallback={null}>
-        <LNGWater state={state} resetToken={resetToken} />
+        <LNGWater
+          state={state}
+          livePoseRef={livePoseRef}
+          liveSpeedRef={liveSpeedRef}
+          directorVisualRef={directorVisualRef}
+          waveCondition={waveVisual}
+          resetToken={resetToken}
+        />
       </Suspense>
+      <UnderwaterAtmosphere
+        subjectPositionSampler={() => ({ x: livePoseRef.current.position.x, z: livePoseRef.current.position.z })}
+        radiusM={115}
+      />
 
       {showGrid ? (
         <Grid name="marine-grid"
@@ -405,18 +571,26 @@ function Scene({
           pitchRad={state.pitchRad}
           heaveM={state.heaveM}
           draftM={state.draftM}
+          hullXRay={directorHullXRay}
+          focusHighlightKey={focusHighlightKey}
+          onModelReady={() => setModelReady(true)}
           simRef={simRef}
+          poseRef={livePoseRef}
           resetToken={resetToken}
         />
       </Suspense>
 
-      <TrajectoryLine points={trajectory} waterOriginSampler={() => ({ x: state.position.x, z: state.position.z })} />
+      <TrajectoryLine points={trajectory} waterOriginSampler={() => ({ x: livePoseRef.current.position.x, z: livePoseRef.current.position.z })} />
 
+      <BerthTargetRing
+        berthRing={berthRing}
+        livePoseRef={livePoseRef}
+        liveBowDistanceRef={liveBowDistanceRef}
+      />
 
       <TeachingAnnotationsGate
-        position={state.position}
+        livePoseRef={livePoseRef}
         targetHeading={state.targetHeading}
-        currentHeading={state.heading}
       />
 
       <OrbitControls
@@ -424,18 +598,35 @@ function Scene({
         enablePan
         enableZoom
         enableRotate
-        minDistance={100}
+        minDistance={10}
         maxDistance={5000}
-        maxPolarAngle={Math.PI / 2.1}
+        maxPolarAngle={Math.PI * 0.78}
       />
       <RightClickFreeModeBridge onRequestFreeMode={() => onCameraModeChange('free')} />
       <StayPutCameraController
         view={cameraMode}
-        positionSampler={() => ({ x: state.position.x, z: state.position.z })}
-        headingSampler={() => platformHeadingToSceneRad(state.heading)}
+        positionSampler={() => ({ x: livePoseRef.current.position.x, z: livePoseRef.current.position.z })}
+        headingSampler={() => platformHeadingToSceneRad(livePoseRef.current.headingRad * 180 / Math.PI)}
         shipLength={lngChanghengSceneVisual.shipLengthMeters}
         controlsRef={controlsRef}
-      resetSignal={resetSignal}
+        resetSignal={resetSignal}
+        hullCollider={hullCollider}
+        allowInterior={menuHullXRay}
+        director={{
+          enabled: directorEnabled,
+          modelReady,
+          isRunning: isActivelyRunning,
+          script: directorScript,
+          stepKey: `lng:${activeSeq}`,
+          activeEventId,
+          replaySignal: replayDirectorSignal,
+          onHeroIntroComplete,
+          onVisualStateChange: (next) => {
+            directorVisualRef.current = next;
+            setDirectorHullXRay(Boolean(next.hullXRay));
+            setFocusHighlightKey(next.focusHighlightKey ?? null);
+          },
+        }}
       />
       <ScenePostEffects />
     </>
@@ -474,34 +665,89 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
   const lastTimeRef = useRef(0);
   const markRef = useRef(-1);
   const clockRef = useRef(new SimulationClock({dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS}));
+  const batchCarryRef = useRef(0);
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const speedScaleRef = useRef(8);
   const lastHudUpdateRef = useRef(0);
   const lastTrajectoryTimeRef = useRef(0);
   const bindingRef = useRef<BindingTelemetrySource>({rudderDeg: 0, speedMps: 4, attainedCount: 0, advancing: false});
+  const livePoseRef = useRef<FleetShipLivePose>({
+    position: {x: 0, z: 0},
+    headingRad: 0,
+    waterY: 0,
+    pitchRad: 0,
+    rollRad: 0,
+  });
+  const liveBowDistanceRef = useRef<number | null>(null);
+  const liveSpeedRef = useRef(4);
+  const [berthRing, setBerthRing] = useState<BerthRingVisualState>({visible: false, distanceM: null, tone: 'safe'});
   const [cameraMode, setCameraMode] = useState('chase');
   const [showGrid, setShowGrid] = useState(true);
   const [speedScale, setSpeedScale] = useState(8);
   const [resetCount, setResetCount] = useState(0);
   const [viewResetCount, setViewResetCount] = useState(0);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const sceneTheme = useSimulationSceneTheme();
+
+  const handleHeroIntroComplete = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.search).get('embed') === '1') return;
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
+    } catch {
+      stored = null;
+    }
+    if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
+      setOnboardingOpen(true);
+    }
+  }, []);
   const [state, setState] = useState<LNGSimulationState>({isRunning: false, isPaused: false, isCompleted: false, time: 0,
     position: {x: 0, z: 0}, heading: 0, yawRate: 0, rudder: 0, speed: 4, sloshHeightM: 0,
     liquidWithinDomain: true, liquidDepthM: 22.1, rollRad: 0, pitchRad: 0, heaveM: 0, draftM: 11.5,
     shaftRpm: 0, referenceRpm: 0, bowDistanceM: null, targetHeading: 0, controlMode: 'pd', smithEnabled: false, seaState: 0});
   const [trajectory, setTrajectory] = useState<Vector2[]>([]);
 
+  const syncLivePose = useCallback((frame: VesselSessionFrame) => {
+    livePoseRef.current = {
+      position: {x: frame.truth.position_ned[0], z: frame.truth.position_ned[1]},
+      headingRad: frame.attitudeDeg.heading * Math.PI / 180,
+      waterY: -frame.truth.position_ned[2],
+      pitchRad: frame.attitudeDeg.pitch * Math.PI / 180,
+      rollRad: frame.attitudeDeg.roll * Math.PI / 180,
+    };
+    liveSpeedRef.current = frame.waterVelocityBody[0];
+    liveBowDistanceRef.current = frame.berth?.bowClearanceM ?? null;
+  }, []);
+  const syncLivePoseRef = useRef(syncLivePose);
+  syncLivePoseRef.current = syncLivePose;
+
   useEffect(() => {
     if (!sessionRef.current.course?.ready) return;
     const frame = sessionRef.current.course.read();
     if (!frame) return;
-    setState(lngStateFromFrame(frame, false, sessionRef.current.course?.completed));
-    lastHudUpdateRef.current = frame.timeS;
-    lastTrajectoryTimeRef.current = frame.timeS;
+    syncLivePose(frame);
+    const nextState = lngStateFromFrame(frame, false, sessionRef.current.course?.completed);
+    const linkage = resolveStepVisualLinkage('lng', sessionRef.current.activeSeq, {
+      timeS: frame.timeS,
+      advancing: false,
+      speedMps: nextState.speed,
+      rudderDeg: nextState.rudder,
+      shaftRpm: nextState.shaftRpm,
+      liquidDepthM: nextState.liquidDepthM,
+      sloshHeightM: nextState.sloshHeightM,
+      rollRad: nextState.rollRad,
+      bowDistanceM: nextState.bowDistanceM,
+    });
+    bindingRef.current = linkage.bindingPatch;
+    if (linkage.berthRing) setBerthRing(linkage.berthRing);
+    setState(nextState);
+    lastHudUpdateRef.current = 0;
+    lastTrajectoryTimeRef.current = 0;
     markRef.current = vesselSampleMark(frame.timeS);
-    clockRef.current.reset(); lastTimeRef.current = 0;
+    clockRef.current.reset(); batchCarryRef.current = 0; lastTimeRef.current = 0;
     setTrajectory([]); setResetCount((value) => value + 1);
-  }, [session.course?.ready, session.activeSeq]);
+  }, [session.course?.ready, session.activeSeq, syncLivePose]);
 
   const simulationStep = useCallback((timestamp: number) => {
     const current = sessionRef.current;
@@ -509,34 +755,80 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
     if (!course?.ready || !course.running) return;
     const frameDt = getSimulationDeltaFromMilliseconds(timestamp, lastTimeRef.current, speedScaleRef.current);
     lastTimeRef.current = timestamp;
-    let frame = course.read();
+    let pendingSeconds = 0;
     clockRef.current.advance(frameDt, (dt) => {
-      if (!course.running) return;
-      frame = course.advance(dt);
-      if (!frame) return;
-      const point = course.latestPoint();
-      const measured = (key: string) => point?.measurements[key]?.quality === 'Good' ? point.measurements[key].value ?? NaN : NaN;
-      const sample = {time: frame.timeS, values: {heading: measured('Heading'), speed: measured('SpeedLog'),
-        speedReference: point?.longitudinal?.referenceMps ?? NaN, filteredSpeed: point?.longitudinal?.filteredMeasurementMps ?? NaN,
-        lowFrequencySpeed: point?.estimate.groundBodySpeedMps ?? NaN,
-        shaftRpm: measured('ShaftSpeed0'), referenceRpm: point?.command.shaftRpm[0] ?? NaN,
-        east: measured('East'), distance: frame.berth?.bowClearanceM ?? NaN,
-        north: frame.truth.position_ned[0], actuatorForce: (frame.dynamics?.external_components?.tau_actuator[0] ?? NaN) / 1000,
-        slosh: frame.liquidObservation ? Math.max(0, ...frame.liquidObservation.cornerHeightsM) : NaN}};
-      current.trackLatest(sample);
-      const mark = vesselSampleMark(frame.timeS);
-      if (mark > markRef.current) {markRef.current = mark;current.observe(sample);}
-      bindingRef.current = {rudderDeg: (frame.truth.actuator_states.control_surface_angles_rad[0] ?? 0) * 180 / Math.PI,
-        speedMps: frame.waterVelocityBody[0], attainedCount: 0, advancing: course.running};
+      pendingSeconds += dt;
     });
-    if (frame && frame.timeS - lastHudUpdateRef.current >= .1) {
-      lastHudUpdateRef.current = frame.timeS;
+    let frame = course.read();
+    const plan = frame
+      ? planAdaptiveBatchStep({
+          currentTimeS: frame.timeS,
+          durationS: course.durationS,
+          budgetS: batchCarryRef.current + pendingSeconds,
+          speedScale: speedScaleRef.current,
+          schedule: course.inputSchedule(),
+        })
+      : { stepS: 0, carryS: 0 };
+    batchCarryRef.current = plan.carryS;
+    if (plan.stepS > 0 && course.running) {
+      const prevTraceLen = course.traceLength();
+      const advanced = course.advance(plan.stepS);
+      if (advanced) {
+        frame = advanced;
+        const newPoints = course.traceSlice(prevTraceLen);
+        if (newPoints.length > 0) {
+          for (const pt of newPoints) {
+            const mark = vesselSampleMark(pt.timeS);
+            if (mark > markRef.current) {
+              markRef.current = mark;
+              const sample = lngCourseTraceSamples([pt])[0];
+              if (sample) current.observe(sample);
+            }
+          }
+          const latestSample = lngCourseTraceSamples([newPoints[newPoints.length - 1]])[0];
+          if (latestSample) current.trackLatest(latestSample);
+        }
+      }
+    }
+    if (frame) {
+      livePoseRef.current = {
+        position: {x: frame.truth.position_ned[0], z: frame.truth.position_ned[1]},
+        headingRad: frame.attitudeDeg.heading * Math.PI / 180,
+        waterY: -frame.truth.position_ned[2],
+        pitchRad: frame.attitudeDeg.pitch * Math.PI / 180,
+        rollRad: frame.attitudeDeg.roll * Math.PI / 180,
+      };
+      liveSpeedRef.current = frame.waterVelocityBody[0];
+      liveBowDistanceRef.current = frame.berth?.bowClearanceM ?? null;
+      const nextState = lngStateFromFrame(frame, course.running, course.completed);
+      const linkage = resolveStepVisualLinkage('lng', current.activeSeq, {
+        timeS: frame.timeS,
+        advancing: course.running,
+        speedMps: nextState.speed,
+        rudderDeg: nextState.rudder,
+        shaftRpm: nextState.shaftRpm,
+        liquidDepthM: nextState.liquidDepthM,
+        sloshHeightM: nextState.sloshHeightM,
+        rollRad: nextState.rollRad,
+        bowDistanceM: nextState.bowDistanceM,
+      });
+      bindingRef.current = linkage.bindingPatch;
+      if (linkage.berthRing) {
+        setBerthRing((prev) =>
+          prev.visible === linkage.berthRing!.visible && prev.tone === linkage.berthRing!.tone && prev.distanceM === linkage.berthRing!.distanceM
+            ? prev
+            : linkage.berthRing!,
+        );
+      }
+    }
+    if (frame && (timestamp - lastHudUpdateRef.current >= 125 || frame.paused || !course.running)) {
+      lastHudUpdateRef.current = timestamp;
       setState(lngStateFromFrame(frame, course.running, course.completed));
     }
-    if (frame && frame.timeS - lastTrajectoryTimeRef.current >= .5) {
-      lastTrajectoryTimeRef.current = frame.timeS;
+    if (frame && (timestamp - lastTrajectoryTimeRef.current >= 350 || !course.running)) {
+      lastTrajectoryTimeRef.current = timestamp;
       const position = {x: frame.truth.position_ned[0], z: frame.truth.position_ned[1]};
-      setTrajectory((previous) => [...previous.slice(-499), position]);
+      setTrajectory((previous) => [...previous.slice(-600), position]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(simulationStep);
   }, []);
@@ -544,16 +836,24 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
   useEffect(() => {speedScaleRef.current = speedScale;}, [speedScale]);
   useEffect(() => {
     if (session.course?.running) {
-      clockRef.current.reset(); lastTimeRef.current = performance.now();
+      clockRef.current.reset(); batchCarryRef.current = 0; lastTimeRef.current = performance.now();
       animationRef.current = requestAnimationFrame(simulationStep);
     } else {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
       const frame = sessionRef.current.course?.read();
-      if (frame) setState(lngStateFromFrame(frame, false, sessionRef.current.course?.completed));
+      if (frame) {
+        syncLivePoseRef.current(frame);
+        setState(lngStateFromFrame(frame, false, sessionRef.current.course?.completed));
+      }
       bindingRef.current = {...bindingRef.current, advancing: false};
     }
     return () => {if (animationRef.current) cancelAnimationFrame(animationRef.current);};
   }, [session.course?.running, simulationStep]);
+
+  const waveVisual = useMemo(
+    () => resolveExperimentWaveVisual(session.course?.configuration, state.seaState),
+    [session.course?.configuration, state.seaState],
+  );
 
   return (
     <SceneEnvironmentProvider>
@@ -562,24 +862,33 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
     <SceneQualityProvider>
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
-      <MarineCanvas shadows={{ type: THREE.PCFShadowMap }}>
+      <MarineCanvas preloadShipId="lng-carrier" shadows={{ type: THREE.PCFShadowMap }}>
         <Scene
           state={state}
+          activeSeq={session.activeSeq}
           trajectory={trajectory}
           showGrid={showGrid}
           sceneTheme={sceneTheme}
           cameraMode={cameraMode}
           onCameraModeChange={setCameraMode}
+          onHeroIntroComplete={handleHeroIntroComplete}
           controlsRef={controlsRef}
           resetToken={resetCount}
           resetSignal={viewResetCount}
           simRef={bindingRef}
+          berthRing={berthRing}
+          livePoseRef={livePoseRef}
+          liveBowDistanceRef={liveBowDistanceRef}
+          liveSpeedRef={liveSpeedRef}
+          waveVisual={waveVisual}
         />
       </MarineCanvas>
 
       <VesselExperimentDocks
         experiment={lngExperiment}
         session={session}
+        hasExternalOnboardingTour
+        simTimeS={state.time}
         status={<StatusPanel state={state} />}
         controls={<LngCourseControls session={session} timeS={state.time} />}
         assessment={(
@@ -625,6 +934,12 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
         onSpeedChange={setSpeedScale}
         maxSpeedScale={8}
         className={simulationUi.cameraSwitcherPosition}
+      />
+
+      <SimulationOnboardingBridge
+        open={onboardingOpen}
+        onOpenReplay={() => setOnboardingOpen(true)}
+        onClose={() => setOnboardingOpen(false)}
       />
     </div>
     </SceneQualityProvider>

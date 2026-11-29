@@ -9,7 +9,7 @@ import {
 } from '../components/simulation-panels';
 import { simulationUi } from '../components/simulation-ui';
 import type { VesselExperimentController } from '../simulations/use-vessel-experiment';
-import { DREDGER_COURSE_STEPS, type DredgerCourseSettings } from './dredger-course';
+import { DREDGER_COURSE_STEPS, validateDredgerSettings, type DredgerCourseSettings } from './dredger-course';
 import {
   DREDGER_INTEGRAL_POLICY_LABELS, diffDredgerStrategyFields, doesDredgerForecastMatch,
   dredgerSchemeMatchesRun, formatDredgerModelTag, isDredgerCompleteRun,
@@ -198,6 +198,14 @@ export function DredgerCourseControls({ session, timeS }: {
   );
 
   const staticNotice = STATIC_STEP_NOTICES[sequence];
+  const settingsError = validateDredgerSettings(settings);
+  const primaryDisabledReason = !course.ready
+    ? '仿真初态正在加载，请稍候再点击「开始」。'
+    : step.stepKind === 'analysis'
+      ? '本步为离线分析与报告步骤，无需运行新仿真。'
+      : course.completed
+        ? '本次运行已结束，请先点击右侧「重置」按钮后再开始新一轮独立运行。'
+        : undefined;
 
   return (
     <SimPanelStack>
@@ -206,9 +214,21 @@ export function DredgerCourseControls({ session, timeS }: {
         primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
         disabled={session.busy || tourActive}
         primaryDisabled={!course.ready || course.completed || step.stepKind === 'analysis'}
+        primaryDisabledReason={primaryDisabledReason}
+        onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
         onPrimary={() => { void (course.running ? course.pause() : course.start()); }}
         onReset={() => { void course.reset(); }}
       />
+      {settingsError ? (
+        <SimNotice tone="danger" title="参数超出允许范围" data-settings-validation-error>
+          {settingsError}
+        </SimNotice>
+      ) : null}
+      {course.completed ? (
+        <SimNotice tone="accent" data-run-completed-hint>
+          本次运行已结束。如需修改参数或继续下一组对比作业，请先点击右侧「重置」。
+        </SimNotice>
+      ) : null}
 
       {staticNotice ? <SimNotice tone="neutral" title={staticNotice.title}>{staticNotice.text}</SimNotice> : null}
 
@@ -421,11 +441,34 @@ export function DredgerCourseControls({ session, timeS }: {
             {sequence >= 10 && sequence <= 18 ? <DredgerSchemeSummary title="当前完整作业方案（含锁定基线参数）" settings={settings} model={selectedModel} /> : null}
 
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="outline" className={simulationUi.buttonOutline}
-                disabled={locked || !course.ready || !course.designModelId || (sequence === 19 && !blindMatchedRun)}
-                onClick={() => { void course.freezePrediction(); }}>
-                冻结独立横移预测
-              </Button>
+              {(() => {
+                const freezeDisabled = locked || !course.ready || !course.designModelId || (sequence === 19 && !blindMatchedRun);
+                const freezeReason = sequence === 19 && !blindMatchedRun
+                  ? '请先在上方引用第 17 或第 18 步完整方案，再冻结独立横移预测。'
+                  : !course.designModelId
+                    ? '请先在上方选择本人冻结的绞车联合模型，再冻结独立横移预测。'
+                    : timeS > 0 || course.running
+                      ? '本次运行已开始，请先点击「重置」回到 0 s 后再冻结预测。'
+                      : !course.ready
+                        ? '仿真初态正在加载，请稍候。'
+                        : '';
+                const btn = (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className={freezeDisabled && freezeReason ? `${simulationUi.buttonOutline} disabled:pointer-events-none` : simulationUi.buttonOutline}
+                    disabled={freezeDisabled}
+                    onClick={() => { void course.freezePrediction(); }}
+                  >
+                    冻结独立横移预测
+                  </Button>
+                );
+                return freezeDisabled && freezeReason ? (
+                  <div className="inline-block cursor-not-allowed" onClick={() => session.notifyFeedback?.(freezeReason, 'warning')}>
+                    {btn}
+                  </div>
+                ) : btn;
+              })()}
               {course.designModelId ? <SimChip tone={forecastCurrent ? 'success' : 'warning'}>{forecastCurrent ? '独立预测已对齐' : '待冻结预测'}</SimChip> : null}
             </div>
             <p className="text-xs leading-5 text-platform-fg-secondary">

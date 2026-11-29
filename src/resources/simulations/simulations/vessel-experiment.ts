@@ -28,6 +28,7 @@ export interface StepPredictionSpec {
   options?: Array<{ value: string; label: string; detail?: string }>;
   rankItems?: string[];
   unit?: string;
+  targetChartable?: boolean;
   targetPlaceholder?: string;
   allowRationale?: boolean;
   rationalePlaceholder?: string;
@@ -108,6 +109,7 @@ export interface VesselScore {
 export interface VesselSeries {
   id: string;
   label: string;
+  unit?: string;
   digits?: number;
 }
 

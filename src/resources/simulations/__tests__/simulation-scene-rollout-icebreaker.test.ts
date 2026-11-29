@@ -51,7 +51,7 @@ describe('icebreaker pipeline integration', () => {
     const rigEnd = source.indexOf('\n}\n', rigStart);
     const rig = source.slice(rigStart, rigEnd > rigStart ? rigEnd : rigStart + 1600);
     expect(rig).toContain('worldSpeedSampler');
-    expect(rig).toContain('playing ? speed : 0');
+    expect(rig).toContain('playing ? liveSpeedRef.current : 0');
     expect(rig).toContain('resetToken={resetToken}');
     expect(source).toContain('speed={frame?.waterVelocityBody[0] ?? 0}');
   });
@@ -74,8 +74,8 @@ describe('icebreaker pipeline integration', () => {
 describe('icebreaker heading convention adaptation', () => {
   it('feeds wake and camera samplers through the adapter on psi radians', () => {
     const source = read(ICEBREAKER);
-    expect(source).toContain('shipHeadingSampler={() => platformHeadingToSceneRad(toDegrees(heading))}');
-    expect(source).toContain('headingSampler={() => platformHeadingToSceneRad(toDegrees(heading))}');
+    expect(source).toContain('shipHeadingSampler={() => platformHeadingToSceneRad(toDegrees(livePoseRef.current.headingRad))}');
+    expect(source).toContain('headingSampler={() => platformHeadingToSceneRad(toDegrees(livePoseRef.current.headingRad))}');
     expect(source).not.toContain('headingSampler={() => toRadians(');
     expect(source).not.toContain('headingSampler={() => heading}');
   });

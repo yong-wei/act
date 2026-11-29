@@ -185,21 +185,15 @@ describe('fleet versioned model packages', () => {
   });
 });
 
-describe('homepage preview uses activated low LOD', () => {
-  it('points ship cards at activated low LOD', () => {
+describe('homepage preview uses pure-code seven ships with static posters', () => {
+  it('routes ship cards through resolvePureCodeShipId and preserves static poster mapping', () => {
     const source = readFileSync(path.join(process.cwd(), 'src/app/page.tsx'), 'utf8');
-    expect(source).toContain('shipLodMountPlan');
-    expect(source).not.toContain('isProceduralFleetPackage');
+    expect(source).toContain('resolvePureCodeShipId');
     expect(source).toContain("homePreviewModelPath('dredger')");
-    expect(source).toContain('homePreviewTier');
-    expect(source).toContain("logicalId === 'dredger' ? 'medium' : 'low'");
     expect(source).toContain("homePreviewModelPath('destroyer')");
-    expect(source).not.toContain("resolveRegisteredSimulationModel('destroyer').originalUrl");
     expect(source).toContain('getShipModelPosterPath(homePreviewModelPath(logicalId))');
-    expect(source).toContain('homePreviewFallbackPath');
-    expect(source).toContain('fallbackPath={currentScenario.fallbackPath}');
-    expect(source).toContain('.local');
-    expect(source).not.toContain('homePreviewCandidates(logicalId)[0]');
+    expect(source).toContain('logicalId={currentScenario.logicalId}');
+    expect(source).not.toContain('shipLodMountPlan');
   });
 });
 
@@ -218,20 +212,22 @@ describe('versioned ship model selects a stable source for progressive loading',
 });
 
 describe('shared fleet mount disables frustum culling', () => {
-  it('keeps the meshopt culling workaround on VersionedFleetShip', () => {
-    const source = readFileSync(
+  it('keeps frustum culling disabled on PureCodeShipScene and canonical heading offset on VersionedFleetShip', () => {
+    const fleetSrc = readFileSync(
       path.join(process.cwd(), 'src/resources/simulations/components/versioned-fleet-ship.tsx'),
       'utf8',
     );
-    expect(source).toContain('frustumCulled = false');
-    expect(source).toContain('matchActivatedFleetPackage');
-    expect(source).toContain('isDescriptorArtifactUrl');
-    expect(source).toContain('HeroModelBasis');
-    expect(source).toContain('modelToSceneMatrix');
-    expect(source).not.toContain('createDredgerModel');
-    expect(source).not.toContain('isProceduralFleetPackage');
-    expect(source).toContain('-headingRad + outerYawOffsetRad');
-    expect(source).toContain('Math.PI / 2');
+    const pureSceneSrc = readFileSync(
+      path.join(process.cwd(), 'src/resources/simulations/components/pure-code-ship-scene.tsx'),
+      'utf8',
+    );
+    expect(pureSceneSrc).toContain('frustumCulled = false');
+    expect(fleetSrc).toContain('PureCodeShipScene');
+    expect(fleetSrc).not.toContain('createDredgerModel');
+    expect(fleetSrc).not.toContain('isProceduralFleetPackage');
+    expect(fleetSrc).not.toContain('useGLTF');
+    expect(fleetSrc).toContain('const psi = live ? live.headingRad : headingRad;');
+    expect(fleetSrc).toContain('-psi + Math.PI / 2');
   });
 });
 
@@ -262,14 +258,12 @@ describe('homepage posters follow the activated package', () => {
     expect(getShipModelPosterPath('/assets/model-releases/dredger-tianjing/v1.3.0/models/dredger-tianjing-ship-lod2.glb')).toBe(
       '/assets/dredger-tianjing.webp',
     );
-    expect(getShipModelPosterPath('/assets/dredger.glb')).toBe('/assets/dredger-tianjing.webp');
+    expect(getShipModelPosterPath('pure-code://tianjing@v2.3.0')).toBe('/assets/dredger-tianjing.webp');
     const preview = readFileSync(path.join(process.cwd(), 'src/resources/simulations/ship-model-preview.tsx'), 'utf8');
-    expect(preview).toContain('useGLTF(modelPath, true, true)');
-    expect(preview).toContain('useGLTF.preload(modelPath, true, true)');
-    expect(preview).toContain('resolvePreviewForward');
-    expect(preview).toContain("modelPath.includes('dredger-tianjing')");
-    expect(preview).toContain('fallbackPath');
-    expect(preview).toContain('new THREE.Vector3(1, 0, 0)');
+    expect(preview).toContain('loadPureCodeShip');
+    expect(preview).toContain('preloadPureCodeShipModule');
+    expect(preview).not.toContain('useGLTF');
+    expect(preview).not.toContain('resolvePreviewForward');
   });
 
   it('does not preload the legacy single-file GLB on versioned fleet scenes', () => {

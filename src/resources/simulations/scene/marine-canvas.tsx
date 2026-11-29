@@ -2,7 +2,9 @@
 
 import { Component, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Canvas, type CanvasProps } from '@react-three/fiber';
+import type { SimulationModelId } from '@/lib/browser-delivery/types';
 import { createMarineRenderer, marineRendererIdentity, type MarineGraphicsApi } from './marine-renderer';
+import { preloadPureCodeShipModule } from '../pure-code-ships/loader';
 import {
   classifyGraphicsFailure,
   probeModelCapability,
@@ -56,12 +58,16 @@ function MarineFailurePanel({ kind, detail, backend }: { kind: GraphicsFailureKi
   );
 }
 
+export interface MarineCanvasProps extends Omit<CanvasProps, 'gl'> {
+  preloadShipId?: SimulationModelId;
+}
+
 /**
  * All marine consumers share the renderer; only device selection varies.
  * 三态（#2151）：preparing-model → preparing-graphics → runnable；失败面板按分类给出
  * 学生可理解的原因、支持环境与恢复建议，原始异常收进诊断折叠。
  */
-export function MarineCanvas({ children, ...props }: Omit<CanvasProps, 'gl'>) {
+export function MarineCanvas({ children, preloadShipId, ...props }: MarineCanvasProps) {
   const [api, setApi] = useState<MarineGraphicsApi | null>(null);
   const [modelReady, setModelReady] = useState(false);
   const [graphicsReady, setGraphicsReady] = useState<MarineGraphicsApi | null>(null);
@@ -72,6 +78,11 @@ export function MarineCanvas({ children, ...props }: Omit<CanvasProps, 'gl'>) {
     const value = new URLSearchParams(window.location.search).get('graphics');
     return value === 'webgl' || value === 'webgpu' ? value : null;
   });
+
+  useEffect(() => {
+    if (!preloadShipId) return;
+    void preloadPureCodeShipModule(preloadShipId).catch(() => {});
+  }, [preloadShipId]);
 
   useEffect(() => {
     let active = true;

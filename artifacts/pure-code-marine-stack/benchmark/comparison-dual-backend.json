@@ -1,0 +1,12 @@
+{
+  "webgl": {
+    "status": "rendered",
+    "graphicsApi": "WebGLBackend",
+    "vesselUrl": "pure-code://type055@v2.0.0"
+  },
+  "webgpu": {
+    "status": "rendered",
+    "graphicsApi": "WebGPUBackend",
+    "vesselUrl": "pure-code://type055@v2.0.0"
+  }
+}

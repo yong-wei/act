@@ -1,0 +1,1011 @@
+{
+  "schema": "pure-code-ship-manifest/1",
+  "version": "2.3.0",
+  "shipId": "hysy981-blender",
+  "title": "海洋石油981",
+  "metadata": {
+    "shipId": "hysy981-blender",
+    "title": "海洋石油981",
+    "loaM": 114.07,
+    "beamM": 89,
+    "dwlOffsetM": 0,
+    "originNote": "+Z Bow, +X Port, +Y Up, DWL Y=0"
+  },
+  "coordinates": {
+    "bow": "+Z",
+    "port": "+X",
+    "up": "+Y",
+    "waterlineY": 0,
+    "unit": "meter",
+    "handedness": "right"
+  },
+  "bounds": {
+    "min": [
+      -41.115,
+      -23.8131,
+      -57.035
+    ],
+    "max": [
+      40.26,
+      119.1,
+      57.035
+    ],
+    "size": [
+      81.375,
+      142.9131,
+      114.07
+    ]
+  },
+  "stats": {
+    "uniqueTriangles": 168276,
+    "effectiveTriangles": 168276,
+    "meshCount": 201,
+    "instancedMeshCount": 0,
+    "instancedTotalCount": 0,
+    "materialCount": 21
+  },
+  "components": [
+    {
+      "id": "pontoon_port",
+      "label": "左舷下浮体",
+      "category": "hull",
+      "triangleCount": 1908,
+      "explodeOffset": [
+        0,
+        13.176,
+        -1.462
+      ]
+    },
+    {
+      "id": "pontoon_port@Anchor.pontoon_port.origin",
+      "label": "左舷下浮体（Anchor.pontoon_port.origin）",
+      "category": "hull",
+      "triangleCount": 0,
+      "explodeOffset": [
+        0,
+        13.176,
+        -1.462
+      ]
+    },
+    {
+      "id": "column_port_forward",
+      "label": "左前立柱",
+      "category": "hull",
+      "triangleCount": 3788,
+      "explodeOffset": [
+        4.392,
+        13.4555,
+        0.0935
+      ]
+    },
+    {
+      "id": "column_port_forward@Anchor.column_port_forward.upper",
+      "label": "左前立柱（Anchor.column_port_forward.upper）",
+      "category": "hull",
+      "triangleCount": 0,
+      "explodeOffset": [
+        4.392,
+        13.4555,
+        0.0935
+      ]
+    },
+    {
+      "id": "column_port_aft",
+      "label": "左后立柱",
+      "category": "hull",
+      "triangleCount": 3788,
+      "explodeOffset": [
+        -4.392,
+        13.4555,
+        0.0935
+      ]
+    },
+    {
+      "id": "column_port_aft@Anchor.column_port_aft.upper",
+      "label": "左后立柱（Anchor.column_port_aft.upper）",
+      "category": "hull",
+      "triangleCount": 0,
+      "explodeOffset": [
+        -4.392,
+        13.4555,
+        0.0935
+      ]
+    },
+    {
+      "id": "pontoon_starboard",
+      "label": "右舷下浮体",
+      "category": "hull",
+      "triangleCount": 1908,
+      "explodeOffset": [
+        0,
+        -13.176,
+        -1.462
+      ]
+    },
+    {
+      "id": "pontoon_starboard@Anchor.pontoon_starboard.origin",
+      "label": "右舷下浮体（Anchor.pontoon_starboard.origin）",
+      "category": "hull",
+      "triangleCount": 0,
+      "explodeOffset": [
+        0,
+        -13.176,
+        -1.462
+      ]
+    },
+    {
+      "id": "column_starboard_forward",
+      "label": "右前立柱",
+      "category": "hull",
+      "triangleCount": 3788,
+      "explodeOffset": [
+        4.392,
+        -13.4555,
+        0.0935
+      ]
+    },
+    {
+      "id": "column_starboard_forward@Anchor.column_starboard_forward.upper",
+      "label": "右前立柱（Anchor.column_starboard_forward.upper）",
+      "category": "hull",
+      "triangleCount": 0,
+      "explodeOffset": [
+        4.392,
+        -13.4555,
+        0.0935
+      ]
+    },
+    {
+      "id": "column_starboard_aft",
+      "label": "右后立柱",
+      "category": "hull",
+      "triangleCount": 3788,
+      "explodeOffset": [
+        -4.392,
+        -13.4555,
+        0.0935
+      ]
+    },
+    {
+      "id": "column_starboard_aft@Anchor.column_starboard_aft.upper",
+      "label": "右后立柱（Anchor.column_starboard_aft.upper）",
+      "category": "hull",
+      "triangleCount": 0,
+      "explodeOffset": [
+        -4.392,
+        -13.4555,
+        0.0935
+      ]
+    },
+    {
+      "id": "lower_cross_braces",
+      "label": "下横撑与通道",
+      "category": "hull",
+      "triangleCount": 2032,
+      "explodeOffset": [
+        0,
+        0,
+        -0.7075
+      ]
+    },
+    {
+      "id": "deck_box",
+      "label": "主甲板箱体与月池",
+      "category": "deck",
+      "triangleCount": 24820,
+      "explodeOffset": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "deck_box@SocketBow",
+      "label": "主甲板箱体与月池（SocketBow）",
+      "category": "deck",
+      "triangleCount": 0,
+      "explodeOffset": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "deck_box@SocketStern",
+      "label": "主甲板箱体与月池（SocketStern）",
+      "category": "deck",
+      "triangleCount": 0,
+      "explodeOffset": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "deck_box@SocketBridge",
+      "label": "主甲板箱体与月池（SocketBridge）",
+      "category": "deck",
+      "triangleCount": 0,
+      "explodeOffset": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "deck_box@HotspotPropulsion",
+      "label": "主甲板箱体与月池（HotspotPropulsion）",
+      "category": "deck",
+      "triangleCount": 0,
+      "explodeOffset": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "deck_box@HotspotDrilling",
+      "label": "主甲板箱体与月池（HotspotDrilling）",
+      "category": "deck",
+      "triangleCount": 0,
+      "explodeOffset": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "deck_box@SocketMoonpool",
+      "label": "主甲板箱体与月池（SocketMoonpool）",
+      "category": "deck",
+      "triangleCount": 0,
+      "explodeOffset": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "derrick",
+      "label": "井架、钻台与顶驱",
+      "category": "superstructure",
+      "triangleCount": 53330,
+      "explodeOffset": [
+        -1.658,
+        1.174,
+        20.9114
+      ]
+    },
+    {
+      "id": "derrick@DerrickTopDriveTravel__Mount",
+      "label": "井架、钻台与顶驱（DerrickTopDriveTravel__Mount）",
+      "category": "superstructure",
+      "triangleCount": 308,
+      "explodeOffset": [
+        -1.658,
+        1.174,
+        20.9114
+      ]
+    },
+    {
+      "id": "derrick@DerrickSuspensionWire_0",
+      "label": "井架、钻台与顶驱（DerrickSuspensionWire_0）",
+      "category": "superstructure",
+      "triangleCount": 20,
+      "explodeOffset": [
+        -1.658,
+        1.174,
+        20.9114
+      ]
+    },
+    {
+      "id": "derrick@DerrickSuspensionWire_1",
+      "label": "井架、钻台与顶驱（DerrickSuspensionWire_1）",
+      "category": "superstructure",
+      "triangleCount": 20,
+      "explodeOffset": [
+        -1.658,
+        1.174,
+        20.9114
+      ]
+    },
+    {
+      "id": "accommodation",
+      "label": "生活楼与雷达/救生门",
+      "category": "superstructure",
+      "triangleCount": 10806,
+      "explodeOffset": [
+        7.0488,
+        -1.5412,
+        7.587
+      ]
+    },
+    {
+      "id": "accommodation@Door_1_Hinge__Mount",
+      "label": "生活楼与雷达/救生门（Door_1_Hinge__Mount）",
+      "category": "superstructure",
+      "triangleCount": 88,
+      "explodeOffset": [
+        7.0488,
+        -1.5412,
+        7.587
+      ]
+    },
+    {
+      "id": "accommodation@Door_2_Hinge__Mount",
+      "label": "生活楼与雷达/救生门（Door_2_Hinge__Mount）",
+      "category": "superstructure",
+      "triangleCount": 88,
+      "explodeOffset": [
+        7.0488,
+        -1.5412,
+        7.587
+      ]
+    },
+    {
+      "id": "helideck",
+      "label": "八边形直升机甲板",
+      "category": "superstructure",
+      "triangleCount": 2624,
+      "explodeOffset": [
+        10,
+        -6.7281,
+        7.014
+      ]
+    },
+    {
+      "id": "crane_port",
+      "label": "左舷重型吊机",
+      "category": "weapon",
+      "triangleCount": 592,
+      "explodeOffset": [
+        -8.5695,
+        6.6454,
+        14.5073
+      ]
+    },
+    {
+      "id": "crane_port@CranePort_SlewPivot__Mount",
+      "label": "左舷重型吊机（CranePort_SlewPivot__Mount）",
+      "category": "weapon",
+      "triangleCount": 4636,
+      "explodeOffset": [
+        -8.5695,
+        6.6454,
+        14.5073
+      ]
+    },
+    {
+      "id": "crane_starboard",
+      "label": "右舷重型吊机",
+      "category": "weapon",
+      "triangleCount": 592,
+      "explodeOffset": [
+        4.6038,
+        -8.1166,
+        14.5073
+      ]
+    },
+    {
+      "id": "crane_starboard@CraneStarboard_SlewPivot__Mount",
+      "label": "右舷重型吊机（CraneStarboard_SlewPivot__Mount）",
+      "category": "weapon",
+      "triangleCount": 4636,
+      "explodeOffset": [
+        4.6038,
+        -8.1166,
+        14.5073
+      ]
+    },
+    {
+      "id": "crane_auxiliary",
+      "label": "辅助吊机",
+      "category": "weapon",
+      "triangleCount": 464,
+      "explodeOffset": [
+        -8.104,
+        -5.5,
+        8.6803
+      ]
+    },
+    {
+      "id": "crane_auxiliary@CraneAuxiliary_SlewPivot__Mount",
+      "label": "辅助吊机（CraneAuxiliary_SlewPivot__Mount）",
+      "category": "weapon",
+      "triangleCount": 2572,
+      "explodeOffset": [
+        -8.104,
+        -5.5,
+        8.6803
+      ]
+    },
+    {
+      "id": "lifeboat_1",
+      "label": "右前救生艇",
+      "category": "detail",
+      "triangleCount": 1532,
+      "explodeOffset": [
+        6.25,
+        -9.4319,
+        6.7825
+      ]
+    },
+    {
+      "id": "lifeboat_2",
+      "label": "右后救生艇",
+      "category": "detail",
+      "triangleCount": 1532,
+      "explodeOffset": [
+        3,
+        -9.4319,
+        6.7825
+      ]
+    },
+    {
+      "id": "lifeboat_3",
+      "label": "左前救生艇",
+      "category": "detail",
+      "triangleCount": 1532,
+      "explodeOffset": [
+        6.25,
+        9.5681,
+        6.7825
+      ]
+    },
+    {
+      "id": "lifeboat_4",
+      "label": "左后救生艇",
+      "category": "detail",
+      "triangleCount": 1532,
+      "explodeOffset": [
+        3,
+        9.5681,
+        6.7825
+      ]
+    },
+    {
+      "id": "process_riser",
+      "label": "立管柱群与工艺橇块",
+      "category": "detail",
+      "triangleCount": 11756,
+      "explodeOffset": [
+        -0.6097,
+        -4.3437,
+        9.24
+      ]
+    },
+    {
+      "id": "process_pipe_rack",
+      "label": "甲板管架与泥浆泵组",
+      "category": "detail",
+      "triangleCount": 17684,
+      "explodeOffset": [
+        -3.75,
+        0.825,
+        6.8385
+      ]
+    },
+    {
+      "id": "thrusters",
+      "label": "水下 8 台全回转推进器",
+      "category": "propulsion",
+      "triangleCount": 764,
+      "explodeOffset": [
+        0,
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "thrusters@Thruster_2_AzimuthPivot__Mount",
+      "label": "水下 8 台全回转推进器（Thruster_2_AzimuthPivot__Mount）",
+      "category": "propulsion",
+      "triangleCount": 764,
+      "explodeOffset": [
+        0,
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "thrusters@Thruster_3_AzimuthPivot__Mount",
+      "label": "水下 8 台全回转推进器（Thruster_3_AzimuthPivot__Mount）",
+      "category": "propulsion",
+      "triangleCount": 764,
+      "explodeOffset": [
+        0,
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "thrusters@Thruster_4_AzimuthPivot__Mount",
+      "label": "水下 8 台全回转推进器（Thruster_4_AzimuthPivot__Mount）",
+      "category": "propulsion",
+      "triangleCount": 764,
+      "explodeOffset": [
+        0,
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "thrusters@Thruster_5_AzimuthPivot__Mount",
+      "label": "水下 8 台全回转推进器（Thruster_5_AzimuthPivot__Mount）",
+      "category": "propulsion",
+      "triangleCount": 764,
+      "explodeOffset": [
+        0,
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "thrusters@Thruster_6_AzimuthPivot__Mount",
+      "label": "水下 8 台全回转推进器（Thruster_6_AzimuthPivot__Mount）",
+      "category": "propulsion",
+      "triangleCount": 764,
+      "explodeOffset": [
+        0,
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "thrusters@Thruster_7_AzimuthPivot__Mount",
+      "label": "水下 8 台全回转推进器（Thruster_7_AzimuthPivot__Mount）",
+      "category": "propulsion",
+      "triangleCount": 764,
+      "explodeOffset": [
+        0,
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "thrusters@Thruster_8_AzimuthPivot__Mount",
+      "label": "水下 8 台全回转推进器（Thruster_8_AzimuthPivot__Mount）",
+      "category": "propulsion",
+      "triangleCount": 764,
+      "explodeOffset": [
+        0,
+        0,
+        -5
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "CranePortCycle",
+      "label": "左舷主吊机联合循环",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "CraneStarboardCycle",
+      "label": "右舷主吊机联合循环",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "CraneAuxiliaryCycle",
+      "label": "辅吊机联合循环",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "TopDriveTravel",
+      "label": "顶驱上下行程与吊索伸缩",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "ServiceDoor1",
+      "label": "生活楼机舱门 1 开关",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "ServiceDoor2",
+      "label": "生活楼机舱门 2 开关",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "Thruster01Cycle",
+      "label": "01 号全回转推进器摆转与转动",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "Thruster02Cycle",
+      "label": "02 号全回转推进器摆转与转动",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "Thruster03Cycle",
+      "label": "03 号全回转推进器摆转与转动",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "Thruster04Cycle",
+      "label": "04 号全回转推进器摆转与转动",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "Thruster05Cycle",
+      "label": "05 号全回转推进器摆转与转动",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "Thruster06Cycle",
+      "label": "06 号全回转推进器摆转与转动",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "Thruster07Cycle",
+      "label": "07 号全回转推进器摆转与转动",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "Thruster08Cycle",
+      "label": "08 号全回转推进器摆转与转动",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "all_cycles",
+      "label": "全船同步工况循环 (16s)",
+      "duration": 16,
+      "loop": true
+    },
+    {
+      "id": "explode_demo",
+      "label": "全组件拆解演示",
+      "duration": 8,
+      "loop": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "cranePortSlewDeg",
+      "label": "左舷吊机回转",
+      "min": -30,
+      "max": 30,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "cranePortLuffDeg",
+      "label": "左舷吊机变幅",
+      "min": 52,
+      "max": 70,
+      "step": 1,
+      "defaultValue": 70,
+      "unit": "°"
+    },
+    {
+      "id": "craneStarboardSlewDeg",
+      "label": "右舷吊机回转",
+      "min": -30,
+      "max": 30,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "craneStarboardLuffDeg",
+      "label": "右舷吊机变幅",
+      "min": 52,
+      "max": 70,
+      "step": 1,
+      "defaultValue": 70,
+      "unit": "°"
+    },
+    {
+      "id": "craneHoistLength",
+      "label": "吊机吊钩放绳",
+      "min": 7,
+      "max": 14,
+      "step": 0.2,
+      "defaultValue": 7,
+      "unit": "m"
+    },
+    {
+      "id": "topDriveM",
+      "label": "井架顶驱行程",
+      "min": 4,
+      "max": 22,
+      "step": 0.5,
+      "defaultValue": 4,
+      "unit": "m"
+    },
+    {
+      "id": "thrusterAzimuthDeg",
+      "label": "全回转推进器舵角",
+      "min": -45,
+      "max": 45,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "°"
+    },
+    {
+      "id": "doorOpenDeg",
+      "label": "生活楼机舱门开度",
+      "min": 0,
+      "max": 92,
+      "step": 2,
+      "defaultValue": 0,
+      "unit": "°"
+    }
+  ],
+  "coordinateFrame": "canonical-scene-z-bow-x-port-y-up",
+  "propulsionAnchors": [
+    {
+      "id": "Thruster_1",
+      "label": "01 号全回转推进器",
+      "side": "thruster",
+      "kind": "thruster",
+      "thrusterId": 1,
+      "nodeName": "Thruster_1_SpinPivot",
+      "positionSceneM": [
+        -23.8,
+        -21.8,
+        46.4
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.6,
+      "immersionM": 21.8,
+      "azimuthPivotSceneM": [
+        -23.8,
+        -19,
+        46.4
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 140
+    },
+    {
+      "id": "Thruster_2",
+      "label": "02 号全回转推进器",
+      "side": "thruster",
+      "kind": "thruster",
+      "thrusterId": 2,
+      "nodeName": "Thruster_2_SpinPivot",
+      "positionSceneM": [
+        -34.8,
+        -21.8,
+        46.4
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.6,
+      "immersionM": 21.8,
+      "azimuthPivotSceneM": [
+        -34.8,
+        -19,
+        46.4
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 140
+    },
+    {
+      "id": "Thruster_3",
+      "label": "03 号全回转推进器",
+      "side": "thruster",
+      "kind": "thruster",
+      "thrusterId": 3,
+      "nodeName": "Thruster_3_SpinPivot",
+      "positionSceneM": [
+        -34.8,
+        -21.8,
+        -46.4
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.6,
+      "immersionM": 21.8,
+      "azimuthPivotSceneM": [
+        -34.8,
+        -19,
+        -46.4
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 140
+    },
+    {
+      "id": "Thruster_4",
+      "label": "04 号全回转推进器",
+      "side": "thruster",
+      "kind": "thruster",
+      "thrusterId": 4,
+      "nodeName": "Thruster_4_SpinPivot",
+      "positionSceneM": [
+        -23.8,
+        -21.8,
+        -46.4
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.6,
+      "immersionM": 21.8,
+      "azimuthPivotSceneM": [
+        -23.8,
+        -19,
+        -46.4
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 140
+    },
+    {
+      "id": "Thruster_5",
+      "label": "05 号全回转推进器",
+      "side": "thruster",
+      "kind": "thruster",
+      "thrusterId": 5,
+      "nodeName": "Thruster_5_SpinPivot",
+      "positionSceneM": [
+        23.8,
+        -21.8,
+        -46.4
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.6,
+      "immersionM": 21.8,
+      "azimuthPivotSceneM": [
+        23.8,
+        -19,
+        -46.4
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 140
+    },
+    {
+      "id": "Thruster_6",
+      "label": "06 号全回转推进器",
+      "side": "thruster",
+      "kind": "thruster",
+      "thrusterId": 6,
+      "nodeName": "Thruster_6_SpinPivot",
+      "positionSceneM": [
+        34.8,
+        -21.8,
+        -46.4
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.6,
+      "immersionM": 21.8,
+      "azimuthPivotSceneM": [
+        34.8,
+        -19,
+        -46.4
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 140
+    },
+    {
+      "id": "Thruster_7",
+      "label": "07 号全回转推进器",
+      "side": "thruster",
+      "kind": "thruster",
+      "thrusterId": 7,
+      "nodeName": "Thruster_7_SpinPivot",
+      "positionSceneM": [
+        34.8,
+        -21.8,
+        46.4
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.6,
+      "immersionM": 21.8,
+      "azimuthPivotSceneM": [
+        34.8,
+        -19,
+        46.4
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 140
+    },
+    {
+      "id": "Thruster_8",
+      "label": "08 号全回转推进器",
+      "side": "thruster",
+      "kind": "thruster",
+      "thrusterId": 8,
+      "nodeName": "Thruster_8_SpinPivot",
+      "positionSceneM": [
+        23.8,
+        -21.8,
+        46.4
+      ],
+      "shaftAxisScene": [
+        0,
+        0,
+        1
+      ],
+      "diameterM": 3.6,
+      "immersionM": 21.8,
+      "azimuthPivotSceneM": [
+        23.8,
+        -19,
+        46.4
+      ],
+      "azimuthAxisScene": [
+        0,
+        1,
+        0
+      ],
+      "designRpm": 140
+    }
+  ],
+  "rigChannels": [
+    "cranePortSlewDeg",
+    "cranePortLuffDeg",
+    "craneStarboardSlewDeg",
+    "craneStarboardLuffDeg",
+    "craneHoistLength",
+    "topDriveM",
+    "thrusterAzimuthDeg",
+    "doorOpenDeg",
+    "edsActive"
+  ]
+}

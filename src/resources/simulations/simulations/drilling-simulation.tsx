@@ -1,21 +1,30 @@
 'use client';
 
-import { Suspense, useState, useRef, useCallback, useEffect, type MutableRefObject, type RefObject } from 'react';
+import { Suspense, useState, useRef, useCallback, useEffect, useMemo, type MutableRefObject, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { OrbitControls, Html, PerspectiveCamera } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
-import { Anchor, ArrowDownFromLine, Compass, Gauge, Orbit, Target, Video, Waves } from 'lucide-react';
+import { Anchor, ArrowDownFromLine, Compass, Crosshair, Gauge, Orbit, Target, Video, Waves } from 'lucide-react';
 import { MarineGrid as Grid } from '../scene/lines/marine-grid';
 import { MarineCanvas } from '../scene/marine-canvas';
 import { MarineWater } from '../scene/water/marine-water';
+import { resolveExperimentWaveVisual, type ExperimentWaveVisual } from '../scene/water/experiment-wave-sync';
+import { UnderwaterAtmosphere } from '../scene/water/underwater-atmosphere';
+import { DrillingThrusterVectors } from '../scene/effects/drilling-thruster-vectors';
+import { resolveStepVisualLinkage } from '../scene';
 import { SimulationClock } from '@/lib/simulation';
-import { VersionedFleetShip } from '../components/versioned-fleet-ship';
+import { VersionedFleetShip, type FleetShipLivePose } from '../components/versioned-fleet-ship';
 import type { BindingTelemetrySource } from '../components/semantic-bindings-rig';
 import { RightClickFreeModeBridge } from '../components/camera-controller';
-import { SCENE_CAMERA_SHOTS, StayPutCameraController } from '../scene/camera';
+import { SCENE_CAMERA_SHOTS, StayPutCameraController, getStepDirectorScript, getVesselHullCollider, IDLE_DIRECTOR_VISUAL_STATE, type DirectorVisualState } from '../scene/camera';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
+import {
+  ONBOARDING_STORAGE_KEY,
+  SimulationOnboardingTour,
+  shouldShowOnboardingTour,
+} from '../components/simulation-onboarding-tour';
 import { SimulationTopBar, simulationUi } from '../components/simulation-ui';
 import { useSimulationSceneTheme, simulationScenePalette } from '../components/simulation-theme';
 import { EnvironmentScene, MarineSceneLayoutObjects, SceneEnvironmentProvider, useEnvironmentWaterColors } from '../scene/environment';
@@ -38,7 +47,7 @@ import { DrillingCourseControls } from '../experiments/drilling-course-controls'
 import { vesselSampleMark } from './vessel-experiment';
 import { VesselExperimentDocks, VesselCourseEvidencePanel } from './vessel-experiment-panels';
 import { useVesselExperiment } from './use-vessel-experiment';
-import { SIMULATION_FIXED_STEP_SECONDS, SIMULATION_MAX_SUB_STEPS, getSimulationDeltaFromMilliseconds } from '../lib/simulation-timing';
+import { SIMULATION_FIXED_STEP_SECONDS, SIMULATION_MAX_SUB_STEPS, getSimulationDeltaFromMilliseconds, planAdaptiveBatchStep } from '../lib/simulation-timing';
 
 interface SimulationMetrics {
   positionError: number;
@@ -60,30 +69,47 @@ function DrillingPlatformModel(props: {
   position: Vector2;
   heading: number;
   simRef: MutableRefObject<BindingTelemetrySource>;
+  poseRef?: MutableRefObject<FleetShipLivePose | null>;
   resetToken: number;
   frame: VesselSessionFrame | null;
   t2FaultActive: boolean;
+  hullXRay?: boolean;
+  focusHighlightKey?: string | null;
+  onModelReady?: () => void;
 }) {
+  const faultBadgeRef = useRef<THREE.Group>(null);
+  useFrame(() => {
+    if (!faultBadgeRef.current) return;
+    const pos = props.poseRef?.current?.position ?? props.position;
+    faultBadgeRef.current.position.set(pos.x, 26, pos.z);
+  });
   return (
     <group>
       <VersionedFleetShip
         logicalId="drilling-rig"
         simRef={props.simRef}
+        poseRef={props.poseRef}
         position={props.position}
         waterY={-(props.frame?.truth.position_ned[2] ?? 0)}
         extraEuler={{ x: toRadians(props.frame?.attitudeDeg.pitch ?? 0), z: toRadians(props.frame?.attitudeDeg.roll ?? 0) }}
         headingRad={props.heading}
         sceneLengthMeters={HYSY981_PLATFORM_PARAMS.LENGTH}
         resetToken={props.resetToken}
+        hullXRay={props.hullXRay}
+        allowTeachingInternals
+        focusHighlightKey={props.focusHighlightKey}
+        onMountedUrl={() => props.onModelReady?.()}
         legacyYawOffsetRad={Math.PI / 2}
         fallbackDraftMeters={19}
       />
       {props.t2FaultActive ? (
-        <Html position={[props.position.x, 26, props.position.z]} center>
-          <div className="rounded border border-[hsl(var(--platform-brand-danger)/0.6)] bg-[hsl(var(--platform-brand-danger)/0.92)] px-2.5 py-1 text-xs font-semibold text-platform-fg-inverse whitespace-nowrap shadow">
-            T2 断桨故障 · 7 推力器重分配
-          </div>
-        </Html>
+        <group ref={faultBadgeRef} position={[props.position.x, 26, props.position.z]}>
+          <Html position={[0, 0, 0]} center>
+            <div className="rounded border border-[hsl(var(--platform-brand-danger)/0.6)] bg-[hsl(var(--platform-brand-danger)/0.92)] px-2.5 py-1 text-xs font-semibold text-platform-fg-inverse whitespace-nowrap shadow">
+              T2 断桨故障 · 7 推力器重分配
+            </div>
+          </Html>
+        </group>
       ) : null}
     </group>
   );
@@ -392,7 +418,28 @@ const CAMERA_SHOT_VIEWS = [
   { id: SCENE_CAMERA_SHOTS.orbit.id, label: '环绕', shortLabel: '环', icon: Orbit, description: SCENE_CAMERA_SHOTS.orbit.description },
   { id: SCENE_CAMERA_SHOTS.tactical.id, label: '战术', shortLabel: '战', icon: Compass, description: SCENE_CAMERA_SHOTS.tactical.description },
   { id: SCENE_CAMERA_SHOTS.topDown.id, label: '顶视', shortLabel: '顶', icon: ArrowDownFromLine, description: SCENE_CAMERA_SHOTS.topDown.description },
+  { id: 'closeup', label: '特写', shortLabel: '写', icon: Crosshair, description: '按当前步骤自动聚焦核心水下/井架组件' },
 ];
+
+function DrillingOnboardingBridge({
+  open,
+  onOpenReplay,
+  onClose,
+}: {
+  open: boolean;
+  onOpenReplay: () => void;
+  onClose: () => void;
+}) {
+  const { replayOnboardingSignal } = useTeachingAnnotations();
+  const prevSignalRef = useRef(replayOnboardingSignal);
+  useEffect(() => {
+    if (replayOnboardingSignal !== prevSignalRef.current) {
+      prevSignalRef.current = replayOnboardingSignal;
+      onOpenReplay();
+    }
+  }, [replayOnboardingSignal, onOpenReplay]);
+  return <SimulationOnboardingTour open={open} onClose={onClose} />;
+}
 
 /** QA 钩子：把质量档位与派生预算暴露为 DOM 属性（性能 spec 与视觉 QA 消费）。 */
 function SceneQualityAttributes() {
@@ -414,10 +461,14 @@ function DrillingWater({
   platformStateRef,
   resetToken,
   playing,
+  directorVisualRef,
+  waveCondition,
 }: {
   platformStateRef: RefObject<PlatformViewState>;
   resetToken: number;
   playing: boolean;
+  directorVisualRef: MutableRefObject<DirectorVisualState>;
+  waveCondition?: ExperimentWaveVisual;
 }) {
   const water = useEnvironmentWaterColors();
   const { params } = useSceneQuality();
@@ -444,11 +495,24 @@ function DrillingWater({
       tier={params.waterTier}
       positionSampler={() => ({ x: platformStateRef.current.x, z: platformStateRef.current.y })}
       shipHeadingSampler={() => platformHeadingToSceneRad(toDegrees(platformStateRef.current.psi))}
+      waterCutawaySampler={() => {
+        const dv = directorVisualRef.current;
+        if (!dv.waterCutaway) return { enabled: false };
+        const state = platformStateRef.current;
+        return {
+          enabled: true,
+          centerX: state.x,
+          centerZ: state.y,
+          radiusM: dv.waterCutawayRadiusM ?? 135,
+          minAlpha: 0.18,
+        };
+      }}
       waterColor={water.waterColor}
       deepColor={water.deepColor}
       horizonColor={water.horizonColor}
       foamColor={simulationScenePalette.waterFoam}
-      seaState={3}
+      seaState={waveCondition?.equivalentSeaState ?? 3}
+      waveCondition={waveCondition}
       sunDirection={water.sunDirection}
       sunIllumination={water.sunIllumination}
     />
@@ -468,6 +532,184 @@ function TeachingAnnotationsGate({
   return <TargetMarker position={position} heading={heading} />;
 }
 
+function DrillingCanvasContent({
+  activeSeq,
+  cameraMode,
+  showGrid,
+  showWellheadEnvelope,
+  seaStateLevel,
+  targetPosition,
+  targetHeading,
+  platformPosition,
+  platformHeading,
+  thrusters,
+  trajectory,
+  frame,
+  resetCount,
+  viewResetCount,
+  isRunning,
+  controlsRef,
+  platformStateRef,
+  livePoseRef,
+  bindingRef,
+  sceneTheme,
+  waveVisual,
+  onRequestFreeMode,
+  onHeroIntroComplete,
+}: {
+  activeSeq: number;
+  cameraMode: string;
+  showGrid: boolean;
+  showWellheadEnvelope: boolean;
+  seaStateLevel: number;
+  targetPosition: Vector2;
+  targetHeading: number;
+  platformPosition: Vector2;
+  platformHeading: number;
+  thrusters: PlatformViewState['thrusters'];
+  trajectory: Vector2[];
+  frame: VesselSessionFrame | null;
+  resetCount: number;
+  viewResetCount: number;
+  isRunning: boolean;
+  controlsRef: RefObject<OrbitControlsImpl | null>;
+  platformStateRef: RefObject<PlatformViewState>;
+  livePoseRef: MutableRefObject<FleetShipLivePose>;
+  bindingRef: MutableRefObject<BindingTelemetrySource>;
+  sceneTheme: ReturnType<typeof useSimulationSceneTheme>;
+  waveVisual?: ExperimentWaveVisual;
+  onRequestFreeMode: () => void;
+  onHeroIntroComplete: () => void;
+}) {
+  const { directorEnabled, replayDirectorSignal, showForceVectors, hullXRay: menuHullXRay } = useTeachingAnnotations();
+  const [modelReady, setModelReady] = useState(false);
+  const [directorHullXRay, setDirectorHullXRay] = useState(false);
+  const [focusHighlightKey, setFocusHighlightKey] = useState<string | null>(null);
+  const directorVisualRef = useRef<DirectorVisualState>(IDLE_DIRECTOR_VISUAL_STATE);
+  const directorScript = useMemo(() => getStepDirectorScript('drilling', activeSeq), [activeSeq]);
+  const hullCollider = useMemo(() => getVesselHullCollider('drilling'), []);
+  const t2FaultActive = thrusters.some((item) => item.id === 2 && item.failed);
+  const edsActive = Boolean(bindingRef.current.edsActive);
+  const activeEventId = edsActive ? 'eds-active' : t2FaultActive ? 't2-fault' : null;
+
+  return (
+    <>
+      <PerspectiveCamera makeDefault position={[400, 300, 400]} fov={60} near={1} far={50000} />
+      <OrbitControls
+        ref={controlsRef}
+        enablePan
+        enableZoom
+        enableRotate
+        minDistance={10}
+        maxDistance={2500}
+        maxPolarAngle={Math.PI * 0.78}
+      />
+      <RightClickFreeModeBridge onRequestFreeMode={onRequestFreeMode} />
+
+      <Suspense fallback={null}>
+        <EnvironmentScene subjectPositionSampler={() => ({ x: platformStateRef.current.x, z: platformStateRef.current.y })} />
+        <MarineSceneLayoutObjects layoutId="offshore-operations-area" />
+      </Suspense>
+      <SoundscapeAmbienceDriver />
+      <SceneQualityDriver />
+      <MarinePerformanceEvidenceProbe contextInput={() => ({ vesselId: 'drilling', cameraView: String(cameraMode), seaState: waveVisual?.equivalentSeaState ?? seaStateLevel })} />
+      <Suspense fallback={null}>
+        <DrillingWater
+          playing={isRunning}
+          platformStateRef={platformStateRef}
+          resetToken={resetCount}
+          directorVisualRef={directorVisualRef}
+          waveCondition={waveVisual}
+        />
+      </Suspense>
+      <UnderwaterAtmosphere
+        subjectPositionSampler={() => ({ x: platformStateRef.current.x, z: platformStateRef.current.y })}
+        radiusM={115}
+      />
+
+      {showGrid ? (
+        <Grid name="marine-grid"
+          position={[0, 0.35, 0]}
+          args={[20000, 20000]}
+          cellSize={100}
+          cellThickness={0.5}
+          cellColor={sceneTheme.gridCellColor}
+          sectionSize={500}
+          sectionThickness={1}
+          sectionColor={sceneTheme.gridSectionColor}
+          fadeDistance={9000}
+          fadeStrength={1}
+        />
+      ) : null}
+
+      <WellheadSafetyEnvelopeRings position={targetPosition} visible={showWellheadEnvelope} />
+      <TeachingAnnotationsGate position={targetPosition} heading={targetHeading} />
+
+      <Suspense
+        fallback={(
+          <ModelLoadingPlaceholder
+            label="钻井平台模型加载中"
+            sublabel="场景已就绪，可先查看海况与目标点"
+          />
+        )}
+      >
+        <DrillingPlatformModel
+          position={platformPosition}
+          heading={platformHeading}
+          simRef={bindingRef}
+          poseRef={livePoseRef}
+          resetToken={resetCount}
+          frame={frame}
+          t2FaultActive={t2FaultActive}
+          hullXRay={directorHullXRay}
+          focusHighlightKey={focusHighlightKey}
+          onModelReady={() => setModelReady(true)}
+        />
+      </Suspense>
+
+      <DrillingThrusterVectors
+        position={platformPosition}
+        headingRad={platformHeading}
+        thrusters={thrusters}
+        visible={showForceVectors}
+        livePoseRef={livePoseRef}
+        platformStateRef={platformStateRef}
+        resetToken={resetCount}
+        sceneLengthMeters={HYSY981_PLATFORM_PARAMS.LENGTH}
+      />
+
+      {trajectory.length > 1 && <TrajectoryLine points={trajectory} waterOriginSampler={() => ({ x: platformStateRef.current.x, z: platformStateRef.current.y })} />}
+
+      <StayPutCameraController
+        view={cameraMode}
+        positionSampler={() => ({ x: platformStateRef.current.x, z: platformStateRef.current.y })}
+        headingSampler={() => platformHeadingToSceneRad(toDegrees(platformStateRef.current.psi))}
+        shipLength={drillingHysy981SceneVisual.shipLengthMeters}
+        controlsRef={controlsRef}
+        resetSignal={viewResetCount}
+        hullCollider={hullCollider}
+        allowInterior={menuHullXRay}
+        director={{
+          enabled: directorEnabled,
+          modelReady,
+          isRunning,
+          script: directorScript,
+          stepKey: `drilling:${activeSeq}`,
+          activeEventId,
+          replaySignal: replayDirectorSignal,
+          onHeroIntroComplete,
+          onVisualStateChange: (next) => {
+            directorVisualRef.current = next;
+            setDirectorHullXRay(Boolean(next.hullXRay));
+            setFocusHighlightKey(next.focusHighlightKey ?? null);
+          },
+        }}
+      />
+      <ScenePostEffects />
+    </>
+  );
+}
+
 export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
   const session = useVesselExperiment(drillingExperiment, ticket, drillingCourseAdapter);
   const sessionRef = useRef(session);
@@ -480,8 +722,29 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
   const [speedScale, setSpeedScale] = useState(8);
   const [resetCount, setResetCount] = useState(0);
   const [viewResetCount, setViewResetCount] = useState(0);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const sceneTheme = useSimulationSceneTheme();
+
+  const handleHeroIntroComplete = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
+    } catch {
+      stored = null;
+    }
+    if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
+      setOnboardingOpen(true);
+    }
+  }, []);
   const platformStateRef = useRef<PlatformViewState>({ x: 0, y: 0, psi: 0, u: 0, v: 0, thrusters: [] });
+  const livePoseRef = useRef<FleetShipLivePose>({
+    position: { x: 0, z: 0 },
+    headingRad: 0,
+    waterY: 0,
+    pitchRad: 0,
+    rollRad: 0,
+  });
   const bindingRef = useRef<BindingTelemetrySource>({ rudderDeg: 0, speedMps: 0, attainedCount: 0, advancing: false });
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const animationRef = useRef<number | null>(null);
@@ -491,6 +754,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
   const lastTrajectoryRef = useRef(0);
   const markRef = useRef(-1);
   const clockRef = useRef(new SimulationClock({ dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS }));
+  const batchCarryRef = useRef(0);
   const isRunning = Boolean(session.course?.running);
   const target = frame?.input.semisubDp?.targetPositionM ?? [0, 0];
   const targetHeading = frame?.input.semisubDp?.targetHeadingDeg ?? 0;
@@ -515,10 +779,28 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
       positionBodyM: current.parameters.shaftConfigurations[index].positionBodyM,
       enabled: true, failed: Boolean(current.timeS >= 180 && current.input.semisubDp && index === 1
         && [15, 16, 19].includes(sessionRef.current.activeSeq)) }));
+    const headingRad = toRadians(current.attitudeDeg.heading);
     platformStateRef.current = { x: current.truth.position_ned[0], y: current.truth.position_ned[1],
-      psi: toRadians(current.attitudeDeg.heading), u: current.truth.body_velocity[0], v: current.truth.body_velocity[1], thrusters };
-    bindingRef.current = { rudderDeg: 0, speedMps: Math.hypot(current.truth.body_velocity[0], current.truth.body_velocity[1]),
-      attainedCount: 0, advancing: running, thrusters: thrusters.map((shaft) => ({ id: shaft.id, azimuthRad: toRadians(shaft.azimuth), rpm: shaft.rpm })) };
+      psi: headingRad, u: current.truth.body_velocity[0], v: current.truth.body_velocity[1], thrusters };
+    livePoseRef.current = {
+      position: { x: current.truth.position_ned[0], z: current.truth.position_ned[1] },
+      headingRad,
+      waterY: -current.truth.position_ned[2],
+      pitchRad: toRadians(current.attitudeDeg.pitch),
+      rollRad: toRadians(current.attitudeDeg.roll),
+    };
+    const dpPosErr = Math.hypot(
+      current.truth.position_ned[0] - (current.input.semisubDp?.targetPositionM?.[0] ?? 0),
+      current.truth.position_ned[1] - (current.input.semisubDp?.targetPositionM?.[1] ?? 0),
+    );
+    bindingRef.current = resolveStepVisualLinkage('drilling', sessionRef.current.activeSeq, {
+      timeS: current.timeS,
+      advancing: running,
+      speedMps: Math.hypot(current.truth.body_velocity[0], current.truth.body_velocity[1]),
+      thrusters: thrusters.map((shaft) => ({ id: shaft.id, azimuthRad: toRadians(shaft.azimuth), rpm: shaft.rpm })),
+      faultThrusterIds: thrusters.filter((shaft) => shaft.failed).map((shaft) => shaft.id),
+      edsTriggered: dpPosErr > 12 || Boolean(current.input.semisubDp && current.timeS >= 420 && sessionRef.current.activeSeq === 19),
+    }).bindingPatch;
   }, []);
 
   useEffect(() => {
@@ -530,9 +812,10 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     setTrajectory([]);
     setResetCount((value) => value + 1);
     clockRef.current.reset();
+    batchCarryRef.current = 0;
     lastTimeRef.current = 0;
-    lastHudUpdateRef.current = actual.timeS;
-    lastTrajectoryRef.current = actual.timeS;
+    lastHudUpdateRef.current = 0;
+    lastTrajectoryRef.current = 0;
     markRef.current = vesselSampleMark(actual.timeS);
   }, [session.course?.ready, session.activeSeq, projectFrame]);
 
@@ -542,27 +825,52 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     if (!course?.ready || !course.running) return;
     const elapsed = getSimulationDeltaFromMilliseconds(timestamp, lastTimeRef.current, speedScaleRef.current);
     lastTimeRef.current = timestamp;
-    let actual = course.read();
+    let pendingSeconds = 0;
     clockRef.current.advance(elapsed, (dt) => {
-      if (!course.running) return;
-      actual = course.advance(dt);
-      if (!actual) return;
-      projectFrame(actual, course.running);
-      const point = course.latestPoint();
-      if (!point) return;
-      const sample = drillingCourseTraceSamples([point])[0];
-      current.trackLatest(sample);
-      const mark = vesselSampleMark(actual.timeS);
-      if (mark > markRef.current) { markRef.current = mark; current.observe(sample); }
+      pendingSeconds += dt;
     });
-    if (actual && (actual.timeS - lastHudUpdateRef.current >= 0.1 || actual.paused)) {
-      setFrame(actual);
-      lastHudUpdateRef.current = actual.timeS;
+    let actual = course.read();
+    const plan = actual
+      ? planAdaptiveBatchStep({
+          currentTimeS: actual.timeS,
+          durationS: course.durationS,
+          budgetS: batchCarryRef.current + pendingSeconds,
+          speedScale: speedScaleRef.current,
+          schedule: course.inputSchedule(),
+        })
+      : { stepS: 0, carryS: 0 };
+    batchCarryRef.current = plan.carryS;
+    if (plan.stepS > 0 && course.running) {
+      const prevTraceLen = course.traceLength();
+      const advanced = course.advance(plan.stepS);
+      if (advanced) {
+        actual = advanced;
+        const newPoints = course.traceSlice(prevTraceLen);
+        if (newPoints.length > 0) {
+          for (const pt of newPoints) {
+            const mark = vesselSampleMark(pt.timeS);
+            if (mark > markRef.current) {
+              markRef.current = mark;
+              const sample = drillingCourseTraceSamples([pt])[0];
+              if (sample) current.observe(sample);
+            }
+          }
+          const latestSample = drillingCourseTraceSamples([newPoints[newPoints.length - 1]])[0];
+          if (latestSample) current.trackLatest(latestSample);
+        }
+      }
     }
-    if (actual && actual.timeS - lastTrajectoryRef.current >= 0.5) {
-      lastTrajectoryRef.current = actual.timeS;
+    if (actual) {
+      projectFrame(actual, course.running);
+    }
+    if (actual && (timestamp - lastHudUpdateRef.current >= 125 || actual.paused || !course.running)) {
+      setFrame(actual);
+      lastHudUpdateRef.current = timestamp;
+    }
+    if (actual && (timestamp - lastTrajectoryRef.current >= 350 || !course.running)) {
+      lastTrajectoryRef.current = timestamp;
       const point = { x: actual.truth.position_ned[0], z: actual.truth.position_ned[1] };
-      setTrajectory((previous) => [...previous.slice(-1200), point]);
+      setTrajectory((previous) => [...previous.slice(-600), point]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(simulate);
   }, [projectFrame]);
@@ -571,6 +879,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
   useEffect(() => {
     if (session.course?.running) {
       clockRef.current.reset();
+      batchCarryRef.current = 0;
       lastTimeRef.current = performance.now();
       animationRef.current = requestAnimationFrame(simulate);
     } else {
@@ -581,6 +890,11 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     return () => { if (animationRef.current !== null) cancelAnimationFrame(animationRef.current); };
   }, [session.course?.running, simulate, projectFrame]);
 
+  const waveVisual = useMemo(
+    () => resolveExperimentWaveVisual(session.course?.configuration, config.seaStateLevel),
+    [session.course?.configuration, config.seaStateLevel],
+  );
+
   return (
     <SceneEnvironmentProvider>
     <SceneSoundscapeProvider>
@@ -589,84 +903,32 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
       {/* 3D 场景 */}
-      <MarineCanvas shadows={{ type: THREE.PCFShadowMap }}>
-        <PerspectiveCamera makeDefault position={[400, 300, 400]} fov={60} near={1} far={50000} />
-        <OrbitControls
-          ref={controlsRef}
-          enablePan
-          enableZoom
-          enableRotate
-          minDistance={100}
-          maxDistance={2500}
-          maxPolarAngle={Math.PI / 2.1}
-        />
-        <RightClickFreeModeBridge onRequestFreeMode={() => setCameraMode('free')} />
-
-        <Suspense fallback={null}>
-          <EnvironmentScene subjectPositionSampler={() => ({ x: platformStateRef.current.x, z: platformStateRef.current.y })} />
-        <MarineSceneLayoutObjects layoutId="offshore-operations-area" />
-        </Suspense>
-        <SoundscapeAmbienceDriver />
-        <SceneQualityDriver />
-        <MarinePerformanceEvidenceProbe contextInput={() => ({ vesselId: 'drilling', cameraView: String(cameraMode), seaState: config.seaStateLevel })} />
-        <Suspense fallback={null}>
-          <DrillingWater playing={isRunning} platformStateRef={platformStateRef} resetToken={resetCount} />
-        </Suspense>
-
-        {/* 网格 */}
-        {showGrid ? (
-          <Grid name="marine-grid"
-            position={[0, 0.35, 0]}
-            args={[20000, 20000]}
-            cellSize={100}
-            cellThickness={0.5}
-            cellColor={sceneTheme.gridCellColor}
-            sectionSize={500}
-            sectionThickness={1}
-            sectionColor={sceneTheme.gridSectionColor}
-            fadeDistance={9000}
-            fadeStrength={1}
-          />
-        ) : null}
-
-        {/* 井口 1.0m / 1.5m / 2.5m(EDS) 同心安全包络圈 */}
-        <WellheadSafetyEnvelopeRings position={config.targetPosition} visible={showWellheadEnvelope} />
-
-        {/* 目标标记（教学标注门控，默认关闭；坐标在控制面板数值可读） */}
-        <TeachingAnnotationsGate position={config.targetPosition} heading={config.targetHeading} />
-
-        {/* 钻井平台 */}
-        <Suspense
-          fallback={(
-            <ModelLoadingPlaceholder
-              label="钻井平台模型加载中"
-              sublabel="场景已就绪，可先查看海况与目标点"
-            />
-          )}
-        >
-          <DrillingPlatformModel
-            position={platformPosition}
-            heading={platformHeading}
-            simRef={bindingRef}
-            resetToken={resetCount}
-            frame={frame}
-            t2FaultActive={thrusters.some((item) => item.id === 2 && item.failed)}
-          />
-        </Suspense>
-
-        {/* 航迹 */}
-        {trajectory.length > 1 && <TrajectoryLine points={trajectory} waterOriginSampler={() => ({ x: platformStateRef.current.x, z: platformStateRef.current.y })} />}
-
-
-        <StayPutCameraController
-          view={cameraMode}
-          positionSampler={() => ({ x: platformStateRef.current.x, z: platformStateRef.current.y })}
-          headingSampler={() => platformHeadingToSceneRad(toDegrees(platformStateRef.current.psi))}
-          shipLength={drillingHysy981SceneVisual.shipLengthMeters}
+      <MarineCanvas preloadShipId="drilling-rig" shadows={{ type: THREE.PCFShadowMap }}>
+        <DrillingCanvasContent
+          activeSeq={session.activeSeq}
+          cameraMode={cameraMode}
+          showGrid={showGrid}
+          showWellheadEnvelope={showWellheadEnvelope}
+          seaStateLevel={config.seaStateLevel}
+          targetPosition={config.targetPosition}
+          targetHeading={config.targetHeading}
+          platformPosition={platformPosition}
+          platformHeading={platformHeading}
+          thrusters={thrusters}
+          trajectory={trajectory}
+          frame={frame}
+          resetCount={resetCount}
+          viewResetCount={viewResetCount}
+          isRunning={isRunning}
           controlsRef={controlsRef}
-        resetSignal={viewResetCount}
+          platformStateRef={platformStateRef}
+          livePoseRef={livePoseRef}
+          bindingRef={bindingRef}
+          sceneTheme={sceneTheme}
+          onRequestFreeMode={() => setCameraMode('free')}
+          onHeroIntroComplete={handleHeroIntroComplete}
+          waveVisual={waveVisual}
         />
-        <ScenePostEffects />
       </MarineCanvas>
 
       <CameraViewSwitcher
@@ -685,6 +947,8 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
       <VesselExperimentDocks
         experiment={drillingExperiment}
         session={session}
+        hasExternalOnboardingTour
+        simTimeS={metrics.time}
         status={(
           <HUD
             metrics={metrics}
@@ -715,6 +979,11 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
         title="海洋石油981动力定位"
         subtitle="DP 解耦控制 · 推力分配 · 风浪流扰动"
         badge="Drilling / OBE"
+      />
+      <DrillingOnboardingBridge
+        open={onboardingOpen}
+        onOpenReplay={() => setOnboardingOpen(true)}
+        onClose={() => setOnboardingOpen(false)}
       />
 
     </div>
