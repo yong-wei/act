@@ -54,7 +54,13 @@ export class VesselCourseWorkspace {
     return this.frame.input;
   }
 
-  async prepare(id: string, prediction: string, input: VesselSessionInput, designStudentModelId?: string) {
+  async prepare(
+    id: string,
+    prediction: string,
+    input: VesselSessionInput,
+    designStudentModelId?: string,
+    controllerSourceRunId?: string,
+  ) {
     if (this.recorder && this.recorder.run.stoppedAtMs !== null) {
       throw new Error('这次运行已结束，请重置后保留新的独立运行。');
     }
@@ -66,7 +72,7 @@ export class VesselCourseWorkspace {
       this.session.setPaused(true);
       this.recorder = new VesselRunRecorder({ ...this.plan, id, prediction, createdAtMs: Date.now(),
         lastTimeS: 0, stoppedAtMs: null, initialInput: structuredClone(this.frame.input),
-        parameters: this.frame.parameters, designStudentModelId,
+        parameters: this.frame.parameters, designStudentModelId, controllerSourceRunId,
         parameterHash: this.frame.parameterHash, runtimeVersion: this.session.runtimeVersion,
         initialCheckpoint: checkpoint, checkpoint, trace: [], nativeSensorSamples: [], changes: [],
         stopReason: null, failure: null });
@@ -74,9 +80,15 @@ export class VesselCourseWorkspace {
     }
   }
 
-  async start(id: string, prediction: string, input: VesselSessionInput, designStudentModelId?: string) {
+  async start(
+    id: string,
+    prediction: string,
+    input: VesselSessionInput,
+    designStudentModelId?: string,
+    controllerSourceRunId?: string,
+  ) {
     if (this.disposal) throw new Error('运行已释放，请读取已保存的记录后继续。');
-    await this.prepare(id, prediction, input, designStudentModelId);
+    await this.prepare(id, prediction, input, designStudentModelId, controllerSourceRunId);
     this.session.setPaused(false);
     this.running = true;
   }

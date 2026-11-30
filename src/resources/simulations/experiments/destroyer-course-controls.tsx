@@ -1,0 +1,562 @@
+'use client';
+
+import { useMemo } from 'react';
+import { Activity, Compass, Navigation, Settings, SlidersHorizontal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import type { VesselExperimentController } from '../simulations/use-vessel-experiment';
+import { DEFAULT_NOMOTO_PARAMS } from '../core/constants';
+import {
+  SimChip,
+  SimField,
+  SimLockedChip,
+  SimNotice,
+  SimPanelSection,
+  SimPanelStack,
+  SimReadout,
+  SimReadoutGrid,
+  SimRunControls,
+  SimSegmented,
+  SimStatusStrip,
+} from '../components/simulation-panels';
+import { simulationUi } from '../components/simulation-ui';
+import { MeasurementWindow } from './measurement-window';
+import { ModelComparisonCurve } from './model-comparison-curve';
+import { DESTROYER_COURSE_STEPS, destroyerCourseVariants } from './destroyer-course';
+import type { DestroyerCourseSettings } from './destroyer-course-adapter';
+import { designStudentHeadingController } from './student-analysis';
+import { studentModelFormula } from './student-model-presentation';
+
+export function DestroyerCourseControls({
+  session,
+  timeS,
+}: {
+  session: VesselExperimentController<DestroyerCourseSettings>;
+  timeS: number;
+}) {
+  const course = session.course;
+  const sequence = session.step.seq;
+  const contract = DESTROYER_COURSE_STEPS[sequence - 1] ?? DESTROYER_COURSE_STEPS[0];
+  const models = course?.models ?? [];
+  const designModelId = course?.designModelId ?? '';
+
+  const designModels = useMemo(
+    () =>
+      models.filter(
+        (model) =>
+          model.channel === 'rudder-to-yaw' &&
+          model.payload.structure.kind === 'nomoto1' &&
+          Number(model.payload.operatingPoint.speedMps) === 8,
+      ),
+    [models],
+  );
+
+  const selectedDesignModel = useMemo(
+    () => designModels.find((model) => model.id === designModelId) ?? null,
+    [designModels, designModelId],
+  );
+  const activeHeadingDesign = useMemo(() => {
+    if (!selectedDesignModel) return null;
+    try {
+      return designStudentHeadingController(selectedDesignModel);
+    } catch {
+      return null;
+    }
+  }, [selectedDesignModel]);
+
+  const pidSettings = course?.settings.pid;
+  const modeSettings = course?.settings.controlMode;
+  const gainOutOfRange = useMemo(() => {
+    if (sequence < 9 || !activeHeadingDesign || !pidSettings || !modeSettings) return '';
+    const { kp, ki, kd } = pidSettings;
+    if (
+      kp < activeHeadingDesign.kpMinimum ||
+      kp > activeHeadingDesign.kpMaximum ||
+      (modeSettings !== 'p' && (kd < 0 || kd > activeHeadingDesign.kdMaximum)) ||
+      (modeSettings === 'pid' && (ki < 0 || ki > kp / 30))
+    ) {
+      return `控制参数超出允许范围（Kp: ${activeHeadingDesign.kpMinimum.toFixed(3)}–${activeHeadingDesign.kpMaximum.toFixed(3)}，Kd: 0–${activeHeadingDesign.kdMaximum.toFixed(2)}，Ki ≤ Kp/30），请先调整参数后再开始运行。`;
+    }
+    return '';
+  }, [sequence, activeHeadingDesign, pidSettings, modeSettings]);
+
+  if (!course) return null;
+
+  const settings = course.settings;
+  const tourActive = Boolean(session.tour?.active);
+  const locked = session.busy || course.running || timeS > 0 || tourActive;
+  const controlsEnabled = contract.stepKind !== 'analysis' && course.ready && !session.busy && !tourActive;
+  const variants = destroyerCourseVariants(sequence);
+  const scriptedRudder = contract.events.some((event) => event.rudderDeg !== undefined);
+
+  const update = (patch: Partial<DestroyerCourseSettings>) => {
+    course.setSettings((previous) => ({ ...previous, ...patch }));
+  };
+
+  const hullModels = models.filter((model) => model.channel === 'rudder-to-yaw');
+  const actuatorModels = models.filter((model) => model.channel === 'rudder-servo');
+
+  const gainBounds = activeHeadingDesign
+    ? {
+        kp: { min: activeHeadingDesign.kpMinimum, max: activeHeadingDesign.kpMaximum, step: 0.001, digits: 3 },
+        ki: { min: 0, max: settings.pid.kp / 30, step: 0.0001, digits: 4 },
+        kd: { min: 0, max: activeHeadingDesign.kdMaximum, step: 0.01, digits: 2 },
+      }
+    : undefined;
+
+  const gainSliders = [
+    { id: 'kp' as const, label: 'Kp', max: 5, step: 0.1, digits: 1 },
+    { id: 'kd' as const, label: 'Kd', max: 50, step: 1, digits: 0 },
+    { id: 'ki' as const, label: 'Ki', max: 0.1, step: 0.001, digits: 3 },
+  ]
+    .map((gain) => ({ ...gain, min: 0, ...gainBounds?.[gain.id] }))
+    .filter(
+      (gain) =>
+        contract.studentControls.some((control) => control.key === gain.id) &&
+        (gain.id !== 'ki' || settings.controlMode === 'pid') &&
+        (gain.id !== 'kd' || settings.controlMode === 'pd' || settings.controlMode === 'pid'),
+    );
+
+  const forecast = course.comparisons
+    .filter((item) => item.purpose === 'forecast' && item.runId === course.plannedRunId)
+    .at(-1);
+
+  const currentRun = course.currentRun?.();
+
+  if (contract.stepKind === 'analysis') {
+    return (
+      <SimPanelStack>
+        <p className="text-xs leading-5 text-platform-fg-secondary">
+          请在评估页签选择已保存的量测，完成模型辨识、特征分析或报告证据整理。
+        </p>
+        {sequence === 20 ? (
+          <SimPanelSection
+            title="报告引用的本人运行"
+            icon={Activity}
+            aside={<SimChip tone={course.reportRunIds.length >= 4 ? 'success' : 'warning'}>已选 {course.reportRunIds.length} 次</SimChip>}
+          >
+            <div className="space-y-1.5">
+              {course.runs
+                .filter((run) => run.stoppedAtMs !== null && run.sampleCount > 0)
+                .map((run) => (
+                  <label key={run.id} className="flex items-center gap-2 py-0.5 text-xs text-platform-fg-secondary">
+                    <input
+                      type="checkbox"
+                      checked={course.reportRunIds.includes(run.id)}
+                      onChange={(event) => {
+                        course.setReportRunIds((previous) =>
+                          event.target.checked
+                            ? [...previous, run.id]
+                            : previous.filter((id) => id !== run.id),
+                        );
+                      }}
+                    />
+                    第{run.stepSequence}步 · {run.durationS.toFixed(1)}s · {new Date(run.createdAtMs).toLocaleTimeString('zh-CN')}
+                  </label>
+                ))}
+            </div>
+          </SimPanelSection>
+        ) : null}
+      </SimPanelStack>
+    );
+  }
+
+  return (
+    <SimPanelStack>
+      {gainOutOfRange ? (
+        <SimNotice tone="danger" title="参数超出允许范围" data-settings-validation-error>
+          {gainOutOfRange}
+        </SimNotice>
+      ) : null}
+
+      <SimRunControls
+        running={course.running}
+        primaryLabel={course.running ? '暂停' : '开始'}
+        onPrimary={course.running ? () => void course.pause() : () => void course.start()}
+        primarySoundStart={!course.running}
+        onReset={() => void course.reset()}
+        disabled={!controlsEnabled}
+        primaryDisabledReason={
+          !course.ready ? '仿真引擎或实验进度仍在准备中，请稍候再点击「开始」。' : undefined
+        }
+        onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
+      />
+
+      <SimPanelSection title="控制模式" icon={Settings} aside={<SimLockedChip locked={!controlsEnabled} />}>
+        <SimSegmented
+          ariaLabel="控制模式"
+          value={settings.controlMode}
+          disabled={!controlsEnabled || [18, 19].includes(sequence)}
+          onChange={(mode) => update({ controlMode: mode as DestroyerCourseSettings['controlMode'] })}
+          options={(['manual', 'p', 'pd', 'pid'] as const).map((mode) => ({
+            value: mode,
+            label: mode,
+            disabled: !contract.allowedModes.includes(mode),
+          }))}
+        />
+      </SimPanelSection>
+
+      {settings.controlMode === 'manual' ? (
+        <SimPanelSection
+          title="手操舵"
+          icon={Navigation}
+          aside={scriptedRudder ? <SimLockedChip locked>舵角锁定</SimLockedChip> : null}
+        >
+          <SimField label="手操舵角" value={`${settings.manualRudderDeg.toFixed(0)}°`}>
+            <div data-destroyer-rudder-slider>
+              <Slider
+                value={[settings.manualRudderDeg]}
+                min={-DEFAULT_NOMOTO_PARAMS.maxRudderDeg}
+                max={DEFAULT_NOMOTO_PARAMS.maxRudderDeg}
+                step={1}
+                disabled={!controlsEnabled || scriptedRudder}
+                onValueChange={([value]) => update({ manualRudderDeg: value })}
+                aria-label="手操舵角"
+                className={simulationUi.slider}
+              />
+            </div>
+          </SimField>
+        </SimPanelSection>
+      ) : null}
+
+      {gainSliders.length > 0 ? (
+        <SimPanelSection
+          title="PID 参数整定"
+          icon={SlidersHorizontal}
+          aside={locked || [18, 19].includes(sequence) ? <SimLockedChip locked>参数锁定</SimLockedChip> : null}
+        >
+          <div className="space-y-3">
+            {gainSliders.map((gain) => (
+              <SimField key={gain.id} label={gain.label} value={settings.pid[gain.id].toFixed(gain.digits)}>
+                <Slider
+                  value={[settings.pid[gain.id]]}
+                  min={gain.min}
+                  max={gain.max}
+                  step={gain.step}
+                  disabled={!controlsEnabled || [18, 19].includes(sequence)}
+                  onValueChange={([value]) => {
+                    const nextPid = { ...settings.pid, [gain.id]: value };
+                    nextPid.ki = Math.min(nextPid.ki, nextPid.kp / 30);
+                    update({ pid: nextPid });
+                  }}
+                  aria-label={gain.label}
+                  className={simulationUi.slider}
+                />
+              </SimField>
+            ))}
+          </div>
+        </SimPanelSection>
+      ) : null}
+
+      {sequence >= 9 && sequence < 18 ? (
+        <SimPanelSection title="基于本人模型的控制设计" icon={Compass}>
+          <div className="space-y-2">
+            <select
+              className="sim-hud-input"
+              aria-label="用于控制设计的一阶船体模型"
+              value={course.designModelId}
+              disabled={locked}
+              onChange={(event) => course.setDesignModelId(event.target.value)}
+            >
+              <option value="">选择8 m/s工况的本人一阶模型</option>
+              {designModels.map((model, index) => (
+                <option key={model.id} value={model.id}>
+                  {model.label} · 版本{index + 1}
+                </option>
+              ))}
+            </select>
+            {designModels.length === 0 ? (
+              <SimNotice tone="warning" data-destroyer-empty-design-model-hint>
+                暂无可用的 8 m/s 本人一阶船体模型：请先在第 3 步完成 +5° 舵阶跃运行，并在第 4 步「评估」页签辨识并冻结 8 m/s 船体模型。
+              </SimNotice>
+            ) : null}
+            {activeHeadingDesign && selectedDesignModel ? (
+              <div className="space-y-2 text-xs text-platform-fg-secondary">
+                <p>{studentModelFormula(selectedDesignModel.payload.structure)}</p>
+                <p>
+                  阻尼比 ζ = {activeHeadingDesign.dampingRatio}，固有频率 ωₙ ={' '}
+                  {activeHeadingDesign.naturalFrequencyRadS.toFixed(4)} rad/s
+                </p>
+                <p>
+                  建议Kp = {activeHeadingDesign.kp.toFixed(3)}，Kd = {activeHeadingDesign.kd.toFixed(2)}。Kp可调为建议值的0.2–3倍，Ki上限为Kp/30。
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className={simulationUi.buttonOutline}
+                  disabled={locked}
+                  onClick={() => {
+                    update({
+                      pid: {
+                        kp: activeHeadingDesign.kp,
+                        ki: settings.controlMode === 'pid' ? activeHeadingDesign.ki : 0,
+                        kd:
+                          settings.controlMode === 'pd' || settings.controlMode === 'pid'
+                            ? activeHeadingDesign.kd
+                            : 0,
+                      },
+                    });
+                  }}
+                >
+                  应用建议初值
+                </Button>
+                {sequence === 9 ? (
+                  <SimSegmented
+                    ariaLabel="比例增益相对建议值"
+                    value={String(settings.pid.kp / activeHeadingDesign.kp)}
+                    onChange={(value) => {
+                      update({
+                        pid: { kp: activeHeadingDesign.kp * Number(value), ki: 0, kd: 0 },
+                      });
+                    }}
+                    disabled={locked}
+                    options={[
+                      { value: '0.5', label: '0.5倍' },
+                      { value: '1', label: '1倍' },
+                      { value: '2', label: '2倍' },
+                    ]}
+                  />
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </SimPanelSection>
+      ) : null}
+
+      {[18, 19].includes(sequence) ? (
+        <SimField label="已冻结的本人控制方案">
+          <select
+            className="sim-hud-input"
+            aria-label="已冻结的本人控制方案"
+            value={settings.controllerSourceRunId}
+            disabled={locked}
+            onChange={(event) => {
+              const source = course.runs.find((run) => run.id === event.target.value);
+              if (!source) return;
+              const savedInput = source.finalInput ?? source.initialInput;
+              course.setDesignModelId(source.designStudentModelId ?? '');
+              update({
+                controllerSourceRunId: source.id,
+                pid: savedInput.pid,
+                controlMode: savedInput.controlMode,
+                derivativeFilterTauS: (savedInput.derivativeFilterTauS ?? 0.2) as 0 | 0.2 | 1 | 3,
+                integralTrackingEnabled: savedInput.headingIntegralTracking?.enabled ?? true,
+                integralTrackingTimeS: savedInput.headingIntegralTracking?.timeS ?? 1,
+              });
+            }}
+          >
+            <option value="">选择第16或17步方案</option>
+            {course.runs
+              .filter((run) => [16, 17].includes(run.stepSequence) && run.lastTimeS >= 600 && run.stopReason !== 'failure')
+              .map((run) => (
+                <option key={run.id} value={run.id}>
+                  第{run.stepSequence}步 · {new Date(run.createdAtMs).toLocaleTimeString('zh-CN')}
+                </option>
+              ))}
+          </select>
+        </SimField>
+      ) : null}
+
+      {variants.length > 0 ? (
+        <SimField label="本次运行条件">
+          <select
+            className="sim-hud-input"
+            aria-label="本次运行条件"
+            value={settings.variant}
+            disabled={locked}
+            onChange={(event) => update({ variant: event.target.value })}
+          >
+            {variants.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </SimField>
+      ) : null}
+
+      {sequence >= 15 ? (
+        <SimField label="微分滤波时间常数" value="s">
+          <select
+            className="sim-hud-input"
+            aria-label="微分滤波时间常数"
+            value={settings.derivativeFilterTauS}
+            disabled={locked || [18, 19].includes(sequence)}
+            onChange={(event) => update({ derivativeFilterTauS: Number(event.target.value) as 0 | 0.2 | 1 | 3 })}
+          >
+            {[0, 0.2, 1, 3].map((value) => (
+              <option key={value} value={value}>
+                {value === 0 ? '原始微分' : `${value} s`}
+              </option>
+            ))}
+          </select>
+        </SimField>
+      ) : null}
+
+      {sequence === 12 ? (
+        <SimPanelSection title="积分抗饱和">
+          <div className="space-y-2">
+            <SimSegmented
+              ariaLabel="积分抗饱和"
+              value={settings.integralTrackingEnabled ? 'on' : 'off'}
+              disabled={locked}
+              onChange={(value) => update({ integralTrackingEnabled: value === 'on' })}
+              options={[
+                { value: 'off', label: '关闭' },
+                { value: 'on', label: '开启' },
+              ]}
+            />
+            <SimField label="积分回算时间" value="s">
+              <input
+                type="number"
+                className="sim-hud-input"
+                aria-label="积分回算时间"
+                disabled={locked}
+                min={0.05}
+                max={100}
+                step={0.05}
+                value={settings.integralTrackingTimeS}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  if (Number.isFinite(value) && value >= 0.05 && value <= 100) {
+                    update({ integralTrackingTimeS: value });
+                  }
+                }}
+              />
+            </SimField>
+          </div>
+        </SimPanelSection>
+      ) : null}
+
+      {sequence === 10 ? (
+        <SimPanelSection title="运行前的独立闭环预测">
+          <div className="space-y-2">
+            <select
+              className="sim-hud-input"
+              aria-label="预测采用的本人船体模型"
+              value={course.designModelId}
+              disabled={locked}
+              onChange={(event) => course.setDesignModelId(event.target.value)}
+            >
+              <option value="">选择本人船体模型</option>
+              {hullModels.map((model, index) => (
+                <option key={model.id} value={model.id}>
+                  {model.label} · 版本{index + 1}
+                </option>
+              ))}
+            </select>
+            <select
+              className="sim-hud-input"
+              aria-label="预测采用的本人舵机模型"
+              value={settings.predictionActuatorId}
+              disabled={locked}
+              onChange={(event) => update({ predictionActuatorId: event.target.value })}
+            >
+              <option value="">选择本人舵机模型</option>
+              {actuatorModels.map((model, index) => (
+                <option key={model.id} value={model.id}>
+                  {model.label} · 版本{index + 1}
+                </option>
+              ))}
+            </select>
+            {hullModels.length === 0 || actuatorModels.length === 0 ? (
+              <SimNotice tone="warning" data-destroyer-empty-prediction-model-hint>
+                {[
+                  hullModels.length === 0 ? '缺少本人船体模型：请先在第 4 步（基于第 3 步阶跃）评估页签冻结 8 m/s 船体模型。' : '',
+                  actuatorModels.length === 0 ? '缺少本人舵机模型：请先在第 2 步完成 ±5° 舵阶跃，并在评估页签选择「舵指令 → 实际舵角」冻结舵机模型。' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              </SimNotice>
+            ) : null}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className={simulationUi.buttonOutline}
+              disabled={locked || !course.ready}
+              onClick={() => void course.freezePrediction()}
+            >
+              冻结独立闭环预测
+            </Button>
+            {forecast ? <ModelComparisonCurve comparison={forecast} /> : null}
+          </div>
+        </SimPanelSection>
+      ) : null}
+
+      {sequence === 2 && currentRun && currentRun.trace.length > 0 ? (
+        <SimPanelSection title="量测窗口与两点依据">
+          <MeasurementWindow
+            run={currentRun}
+            startS={Number(session.readings.measurementWindowStartS || 20)}
+            endS={Number(session.readings.measurementWindowEndS || 23)}
+            onSelect={({ start, end }) => {
+              session.setReading('measurementWindowStartS', start.timeS.toFixed(2));
+              session.setReading('measurementWindowEndS', end.timeS.toFixed(2));
+              session.setReading(
+                'measurementPoint1',
+                `${start.timeS.toFixed(2)} s，${start.value?.toFixed(4) ?? '缺测'}°`,
+              );
+              session.setReading(
+                'measurementPoint2',
+                `${end.timeS.toFixed(2)} s，${end.value?.toFixed(4) ?? '缺测'}°`,
+              );
+            }}
+          />
+        </SimPanelSection>
+      ) : null}
+    </SimPanelStack>
+  );
+}
+
+export function DestroyerStatusCard({
+  heading,
+  yawRate,
+  rudder,
+  manualRudder,
+  speed,
+  currentError,
+  avgError,
+  time,
+  running,
+  mode,
+}: {
+  heading: number;
+  yawRate: number;
+  rudder: number;
+  manualRudder: number;
+  speed: number;
+  currentError: number;
+  avgError: number;
+  time: number;
+  running: boolean;
+  mode: string;
+}) {
+  const readout = (name: string) => ({ 'data-destroyer-readout': name });
+  return (
+    <SimPanelStack>
+      <SimStatusStrip
+        state={running ? 'running' : time > 0 ? 'paused' : 'idle'}
+        time={<span {...readout('time')}>{`${time.toFixed(1)} s`}</span>}
+      >
+        <SimChip tone="accent" className="font-mono uppercase">{mode}</SimChip>
+      </SimStatusStrip>
+      <SimPanelSection title="导航状态" icon={Compass}>
+        <SimReadoutGrid>
+          <SimReadout label="航向" value={heading.toFixed(1)} unit="°" size="lg" valueProps={readout('heading')} />
+          <SimReadout label="转艏速率" value={yawRate.toFixed(2)} unit="°/s" size="lg" valueProps={readout('yaw')} />
+          <SimReadout label="舵角" value={rudder.toFixed(1)} unit="°" valueProps={readout('rudder')} />
+          <SimReadout label="手操舵角" value={manualRudder.toFixed(1)} unit="°" valueProps={readout('manual-rudder')} />
+          <SimReadout label="航速" value={speed.toFixed(1)} unit="m/s" span valueProps={readout('speed')} />
+        </SimReadoutGrid>
+      </SimPanelSection>
+      <SimPanelSection title="航迹误差" icon={Activity}>
+        <SimReadoutGrid>
+          <SimReadout label="当前误差" value={currentError.toFixed(1)} unit="m" />
+          <SimReadout label="平均误差" value={avgError.toFixed(1)} unit="m" />
+        </SimReadoutGrid>
+      </SimPanelSection>
+    </SimPanelStack>
+  );
+}

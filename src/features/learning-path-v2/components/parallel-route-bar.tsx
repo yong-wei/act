@@ -52,6 +52,7 @@ export function ParallelRouteBar({
                 <span className="max-w-[180px] truncate">{item.title}</span>
                 <span className="rounded bg-platform-surface px-1.5 py-0.5 text-[11px] tabular-nums">
                   {item.progress.percent}%
+                  {item.progress.skipped > 0 ? ` (跳过${item.progress.skipped})` : ''}
                 </span>
               </button>
               <button

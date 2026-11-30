@@ -18,7 +18,8 @@ import {
   switchArchetypePreservingPrefix,
   type BuildPlanInput,
 } from './planner';
-import { collectLearnerSignals } from './signal-bus';
+import { computeSignalSnapshotFromEvidence, collectLearnerSignals } from './signal-bus';
+import { describeNodeCompletionSpec, verifyNodeCompletionEvidence } from './completion-rules';
 import type {
   LearnerSignalSnapshot,
   LearningPathPayloadV2,
@@ -28,6 +29,15 @@ import type {
 } from './types';
 
 export const PLANNER_VERSION_V2 = 'act-path-v2';
+
+export class EvidenceRequiredError extends Error {
+  readonly statusCode = 422;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'EvidenceRequiredError';
+  }
+}
 
 export interface LearningPathRecordV2 {
   id: string;
@@ -109,7 +119,6 @@ function summarizeRecord(row: {
   const total = payload.nodes.length;
   const completed = payload.nodes.filter((n) => n.status === 'completed').length;
   const skipped = payload.nodes.filter((n) => n.status === 'skipped').length;
-  const doneCount = completed + skipped;
   return {
     id: row.id,
     userId: row.userId,
@@ -128,7 +137,7 @@ function summarizeRecord(row: {
       completed,
       skipped,
       total,
-      percent: total > 0 ? Math.round((doneCount / total) * 100) : 0,
+      percent: total > 0 ? Math.round((completed / total) * 100) : 0,
     },
   };
 }
@@ -138,13 +147,35 @@ function syncPayloadWithSignals(
   signals: LearnerSignalSnapshot,
 ): { payload: LearningPathPayloadV2; changed: boolean } {
   let changed = false;
-  const completedSet = new Set(signals.completedAssetIds);
   const nextNodes = payload.nodes.map((node) => {
-    if (node.status === 'pending' && completedSet.has(node.assetId)) {
+    const spec = describeNodeCompletionSpec(node);
+    const enriched =
+      node.completionMode === spec.completionMode &&
+      node.scopeLabel === spec.scopeLabel &&
+      node.completionRuleText === spec.completionRuleText
+        ? node
+        : {
+            ...node,
+            completionMode: spec.completionMode,
+            scopeLabel: spec.scopeLabel,
+            completionRuleText: spec.completionRuleText,
+          };
+    if (enriched !== node) {
       changed = true;
-      return { ...node, status: 'completed' as const };
     }
-    return node;
+
+    if (enriched.status !== 'completed') {
+      const verdict = verifyNodeCompletionEvidence(enriched, signals);
+      if (verdict.satisfied) {
+        changed = true;
+        return {
+          ...enriched,
+          status: 'completed' as const,
+          completionEvidenceSummary: verdict.evidenceSummary ?? '已完成规定学习任务',
+        };
+      }
+    }
+    return enriched;
   });
 
   const nextCompletedIds = nextNodes
@@ -360,7 +391,7 @@ export async function recordNodeProgressV2(
   userRole: string,
   nodeId: string,
   action: {
-    action: 'start' | 'complete' | 'skip' | 'quickcheck_wrong' | 'quickcheck_pass';
+    action: 'start' | 'complete' | 'skip' | 'reopen' | 'quickcheck_wrong' | 'quickcheck_pass';
     reason?: string;
   },
 ): Promise<{
@@ -374,20 +405,107 @@ export async function recordNodeProgressV2(
   const current = summarizeRecord(row);
   if (!current) return null;
 
+  let signals = await collectLearnerSignals(userId);
+  const existingNode = current.payload.nodes.find((node) => node.nodeId === nodeId);
+  if (!existingNode) return null;
+
+  const spec = describeNodeCompletionSpec(existingNode);
+  let evidenceSummary = existingNode.completionEvidenceSummary;
+
+  if (action.action === 'complete') {
+    const verdict = verifyNodeCompletionEvidence(existingNode, signals);
+    if (spec.completionMode === 'evidence_required' && !verdict.satisfied) {
+      throw new EvidenceRequiredError(verdict.missingReason);
+    }
+    evidenceSummary = verdict.satisfied
+      ? verdict.evidenceSummary ?? '已完成规定学习任务'
+      : '已按引导确认完成本补救微步';
+  } else if (action.action === 'quickcheck_pass') {
+    if (existingNode.kind === 'handout_section') {
+      const rawKey = existingNode.assetId.startsWith('handout:')
+        ? existingNode.assetId.slice('handout:'.length)
+        : existingNode.assetId;
+      const hashIdx = rawKey.indexOf('#');
+      if (hashIdx > 0) {
+        const lessonId = rawKey.slice(0, hashIdx);
+        const anchor = rawKey.slice(hashIdx + 1);
+        const existingHandout = await prisma.handoutReadingProgress.findUnique({
+          where: { userId_lessonId: { userId, lessonId } },
+          select: { readSectionAnchors: true, completedBlockIds: true },
+        });
+        const mergedBlocks = Array.from(
+          new Set([
+            ...(existingHandout?.completedBlockIds ?? []),
+            `section-complete:${anchor}`,
+            `section-interact:${anchor}`,
+          ]),
+        );
+        const mergedAnchors = Array.from(
+          new Set([...(existingHandout?.readSectionAnchors ?? []), anchor]),
+        );
+        await prisma.handoutReadingProgress.upsert({
+          where: { userId_lessonId: { userId, lessonId } },
+          create: {
+            userId,
+            lessonId,
+            readSectionAnchors: mergedAnchors,
+            completedBlockIds: mergedBlocks,
+            quickCheckCompletedCount: 1,
+            quickCheckCorrectCount: 1,
+            lastSectionAnchor: anchor,
+            lastPathId: pathId,
+            lastNodeId: nodeId,
+          },
+          update: {
+            readSectionAnchors: mergedAnchors,
+            completedBlockIds: mergedBlocks,
+            quickCheckCompletedCount: { increment: 1 },
+            quickCheckCorrectCount: { increment: 1 },
+            lastSectionAnchor: anchor,
+            lastPathId: pathId,
+            lastNodeId: nodeId,
+            lastReadAt: new Date(),
+          },
+        });
+        signals = await collectLearnerSignals(userId);
+      }
+    }
+    evidenceSummary = '已通过随堂微自测并同步精读证据';
+  }
+
   let nextPayload = {
     ...current.payload,
     nodes: current.payload.nodes.map((node) => {
-      if (node.nodeId !== nodeId) return node;
+      const nodeSpec = describeNodeCompletionSpec(node);
+      const base =
+        node.completionMode === nodeSpec.completionMode &&
+        node.scopeLabel === nodeSpec.scopeLabel &&
+        node.completionRuleText === nodeSpec.completionRuleText
+          ? node
+          : {
+              ...node,
+              completionMode: nodeSpec.completionMode,
+              scopeLabel: nodeSpec.scopeLabel,
+              completionRuleText: nodeSpec.completionRuleText,
+            };
+      if (base.nodeId !== nodeId) return base;
       if (action.action === 'complete' || action.action === 'quickcheck_pass') {
-        return { ...node, status: 'completed' as const };
+        return {
+          ...base,
+          status: 'completed' as const,
+          completionEvidenceSummary: evidenceSummary,
+        };
       }
-      if (action.action === 'skip' && node.skippable) {
-        return { ...node, status: 'skipped' as const };
+      if (action.action === 'skip' && base.status !== 'completed') {
+        return { ...base, status: 'skipped' as const };
       }
-      if (action.action === 'start' && node.status === 'pending') {
-        return { ...node, status: 'in_progress' as const };
+      if (action.action === 'reopen' && base.status === 'skipped') {
+        return { ...base, status: 'pending' as const };
       }
-      return node;
+      if (action.action === 'start' && base.status === 'pending') {
+        return { ...base, status: 'in_progress' as const };
+      }
+      return base;
     }),
   };
 
@@ -418,7 +536,6 @@ export async function recordNodeProgressV2(
     nextPayload.sessionMinutes,
   );
 
-  const signals = await collectLearnerSignals(userId);
   const pbg = loadPbg();
   const index = loadPathAssetIndex();
 

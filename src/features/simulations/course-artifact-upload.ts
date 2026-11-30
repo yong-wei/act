@@ -100,9 +100,23 @@ function recoveryConflict(): never {
   throw new Error('这次运行在不同设备上产生了不同的记录。本机记录已保留，请选择原实验轮次或新建一轮实验。');
 }
 
+function isLegacyDestroyerScopeAlias(
+  storedScopeKey: string,
+  currentScopeKey: string,
+  courseKey: string,
+): boolean {
+  return (
+    courseKey === 'destroyer' &&
+    storedScopeKey.replace(':destroyer:', ':destroyer-course:') === currentScopeKey
+  );
+}
+
 function assertRecoveryIdentity(local: Pick<VesselRunEvidence, 'scopeKey' | 'parameterHash' | 'initialCheckpoint' | 'stepSequence' | 'courseKey' | 'courseVersion'>,
   remote: VesselRunEvidence, scopeKey: string) {
-  if (local.scopeKey !== scopeKey || local.parameterHash !== remote.parameterHash
+  const scopeMatches =
+    local.scopeKey === scopeKey ||
+    isLegacyDestroyerScopeAlias(local.scopeKey, scopeKey, remote.courseKey);
+  if (!scopeMatches || local.parameterHash !== remote.parameterHash
     || local.initialCheckpoint !== remote.initialCheckpoint || local.stepSequence !== remote.stepSequence
     || local.courseKey !== remote.courseKey || local.courseVersion !== remote.courseVersion) recoveryConflict();
 }
@@ -150,7 +164,11 @@ export async function hydrateRecoveredCourseSession(
   const headers = [...recovery.runs];
   for (const archive of recovery.archivedRuns ?? []) {
     const stored = await readRunEvidenceHeader(archive.id);
-    if (stored && (stored.scopeKey !== scopeKey || stored.parameterHash !== archive.parameterHash)) recoveryConflict();
+    const archiveScopeMatches =
+      !stored ||
+      stored.scopeKey === scopeKey ||
+      isLegacyDestroyerScopeAlias(stored.scopeKey, scopeKey, archive.courseKey);
+    if (stored && (!archiveScopeMatches || stored.parameterHash !== archive.parameterHash)) recoveryConflict();
     const receipt = archive.uploadReceipt;
     if (stored && (stored.lastTimeS !== archive.lastTimeS || stored.traceLength !== archive.sampleCount
       || stored.nativeSampleCount !== receipt?.nativeCount || (stored.fineSampleCount ?? 0) !== (receipt?.fineCount ?? 0)

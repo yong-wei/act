@@ -101,6 +101,7 @@ export function StageMetroRoadmap({
           .map((id) => nodeMap.get(id))
           .filter((n): n is PathNodeV2 => Boolean(n));
         const completedInStage = stageNodes.filter((n) => n.status === 'completed').length;
+        const skippedInStage = stageNodes.filter((n) => n.status === 'skipped').length;
         const groupedEntries = groupStageNodes(stageNodes);
         const stageIntro = narrative?.stageIntros?.[stage.stageId];
 
@@ -126,6 +127,7 @@ export function StageMetroRoadmap({
               </div>
               <span className="rounded-full border border-platform-border bg-platform-canvas-muted px-2.5 py-0.5 text-[11px] text-platform-fg-secondary tabular-nums">
                 {completedInStage}/{stageNodes.length} 步
+                {skippedInStage > 0 ? ` · 跳过 ${skippedInStage}` : ''}
               </span>
             </header>
 
@@ -168,6 +170,16 @@ export function StageMetroRoadmap({
                             >
                               {node.title}
                             </span>
+                            {node.scopeLabel ? (
+                              <span className="rounded border border-platform-border px-1.5 py-0.5 text-[10px] text-platform-fg-muted">
+                                {node.scopeLabel}
+                              </span>
+                            ) : null}
+                            {node.status === 'skipped' ? (
+                              <span className="rounded bg-platform-canvas px-1.5 py-0.5 text-[10px] text-platform-fg-muted">
+                                暂跳过
+                              </span>
+                            ) : null}
                             {isCurrent ? (
                               <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
                                 下一步

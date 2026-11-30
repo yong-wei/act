@@ -1,4 +1,5 @@
 import { collectReferenceAidsForSkills } from './index-loader';
+import { describeNodeCompletionSpec, verifyNodeCompletionEvidence } from './completion-rules';
 import type {
   EntryMode,
   LearnerSignalSnapshot,
@@ -52,10 +53,15 @@ function makeNode(
     completedOverride?: Set<string>;
   },
 ): PathNodeV2 {
-  const isCompleted =
-    options?.completedOverride?.has(asset.id) ||
-    signals.completedAssetIds.includes(asset.id);
-  return {
+  const spec = describeNodeCompletionSpec({
+    kind: asset.kind,
+    assetId: asset.id,
+    hasLab: asset.hasLab,
+    quickChecks: asset.quickChecks,
+    isDetour: false,
+    stepSequence: asset.stepSequence,
+  });
+  const baseNode: PathNodeV2 = {
     nodeId: options?.suffix ? `${asset.id}::${options.suffix}` : asset.id,
     assetId: asset.id,
     kind: asset.kind,
@@ -66,7 +72,10 @@ function makeNode(
     stageTitle,
     skillUnitIds: asset.skillUnitIds,
     estimatedMinutes: asset.estimatedMinutes,
-    status: isCompleted ? 'completed' : 'pending',
+    status: 'pending',
+    completionMode: spec.completionMode,
+    scopeLabel: spec.scopeLabel,
+    completionRuleText: spec.completionRuleText,
     groupId: options?.groupId,
     groupTitle: options?.groupTitle,
     vesselKey: asset.vesselKey,
@@ -77,6 +86,16 @@ function makeNode(
     interactionHint: asset.interactionHint,
     evidenceHint: asset.evidenceHint,
     referenceAids: collectReferenceAidsForSkills(index, asset.skillUnitIds, 5),
+  };
+  const verdict = verifyNodeCompletionEvidence(baseNode, signals);
+  const isCompleted =
+    Boolean(options?.completedOverride?.has(asset.id)) || verdict.satisfied;
+  return {
+    ...baseNode,
+    status: isCompleted ? 'completed' : 'pending',
+    ...(isCompleted && verdict.evidenceSummary
+      ? { completionEvidenceSummary: verdict.evidenceSummary }
+      : {}),
   };
 }
 

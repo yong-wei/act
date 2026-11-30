@@ -228,14 +228,17 @@ export function LearningPathWorkspace() {
     }
   };
 
+  const [nodeActionError, setNodeActionError] = useState<string | null>(null);
+
   const handleNodeAction = async (
     nodeId: string,
-    action: 'complete' | 'skip' | 'quickcheck_wrong' | 'quickcheck_pass',
+    action: 'complete' | 'skip' | 'reopen' | 'quickcheck_wrong' | 'quickcheck_pass',
     reason?: string,
   ) => {
     if (!activePath) return;
     try {
       setBusy(true);
+      setNodeActionError(null);
       const res = await fetch(
         `/api/learning-path-v2/${encodeURIComponent(activePath.id)}/nodes/${encodeURIComponent(nodeId)}/progress`,
         {
@@ -244,7 +247,11 @@ export function LearningPathWorkspace() {
           body: JSON.stringify({ action, reason }),
         },
       );
-      if (!res.ok) return;
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
+        setNodeActionError(errBody?.error ?? '操作失败，请稍后重试');
+        return;
+      }
       const json = (await res.json()) as {
         path: LearningPathRecordV2;
         addedDetours: Array<{ nodeId: string; title: string }>;
@@ -398,8 +405,10 @@ export function LearningPathWorkspace() {
               node={selectedNode}
               narrative={activePath.narrative}
               busy={busy}
+              actionError={nodeActionError}
               onCompleteNode={(nodeId) => void handleNodeAction(nodeId, 'complete')}
               onSkipDetour={(nodeId) => void handleNodeAction(nodeId, 'skip')}
+              onReopenNode={(nodeId) => void handleNodeAction(nodeId, 'reopen')}
               onSubmitQuickCheck={(nodeId, correct, reason) =>
                 void handleNodeAction(
                   nodeId,

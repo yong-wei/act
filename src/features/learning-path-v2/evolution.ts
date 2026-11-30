@@ -1,4 +1,5 @@
 import { collectReferenceAidsForSkills } from './index-loader';
+import { describeNodeCompletionSpec } from './completion-rules';
 import { computeSessionWindowNodeIds } from './planner';
 import type {
   LearnerSignalSnapshot,
@@ -70,25 +71,38 @@ export function applyRemediationDetour(
     if (fallbackHandout) selected.push(fallbackHandout);
   }
 
-  const detours: PathNodeV2[] = selected.map((asset, idx) => ({
-    nodeId: `detour:${afterNodeId}:${idx + 1}:${Date.now().toString(36)}`,
-    assetId: asset.id,
-    kind: asset.kind,
-    title: `补救微课 · ${asset.title}`,
-    subtitle: reason,
-    href: asset.href,
-    stageId: targetNode.stageId,
-    stageTitle: targetNode.stageTitle,
-    skillUnitIds: asset.skillUnitIds,
-    estimatedMinutes: Math.min(10, asset.estimatedMinutes),
-    status: 'pending',
-    isDetour: true,
-    skippable: true,
-    detourReason: reason,
-    hasLab: asset.hasLab,
-    quickChecks: asset.quickChecks,
-    referenceAids: collectReferenceAidsForSkills(index, asset.skillUnitIds, 4),
-  }));
+  const detours: PathNodeV2[] = selected.map((asset, idx) => {
+    const spec = describeNodeCompletionSpec({
+      kind: asset.kind,
+      assetId: asset.id,
+      hasLab: asset.hasLab,
+      quickChecks: asset.quickChecks,
+      isDetour: true,
+      stepSequence: asset.stepSequence,
+    });
+    return {
+      nodeId: `detour:${afterNodeId}:${idx + 1}:${Date.now().toString(36)}`,
+      assetId: asset.id,
+      kind: asset.kind,
+      title: `补救微课 · ${asset.title}`,
+      subtitle: reason,
+      href: asset.href,
+      stageId: targetNode.stageId,
+      stageTitle: targetNode.stageTitle,
+      skillUnitIds: asset.skillUnitIds,
+      estimatedMinutes: Math.min(10, asset.estimatedMinutes),
+      status: 'pending',
+      completionMode: spec.completionMode,
+      scopeLabel: spec.scopeLabel,
+      completionRuleText: spec.completionRuleText,
+      isDetour: true,
+      skippable: true,
+      detourReason: reason,
+      hasLab: asset.hasLab,
+      quickChecks: asset.quickChecks,
+      referenceAids: collectReferenceAidsForSkills(index, asset.skillUnitIds, 4),
+    };
+  });
 
   if (detours.length === 0) {
     return { payload: next, addedDetours: [] };
@@ -170,26 +184,39 @@ export function detectGentleSuffixEvolution(
     .slice(0, 2);
 
   const lastStage = payload.stages[payload.stages.length - 1];
-  const addedSuffixNodes: PathNodeV2[] = weakAssets.map((asset) => ({
-    nodeId: `${asset.id}::evo-${signals.totalEvidenceCount}`,
-    assetId: asset.id,
-    kind: asset.kind,
-    title: asset.title,
-    subtitle: '基于近期表现为你补充强化',
-    href: asset.href,
-    stageId: lastStage?.stageId ?? keptSuffix[0].stageId,
-    stageTitle: lastStage?.title ?? keptSuffix[0].stageTitle,
-    skillUnitIds: asset.skillUnitIds,
-    estimatedMinutes: asset.estimatedMinutes,
-    status: 'pending',
-    vesselKey: asset.vesselKey,
-    stepSequence: asset.stepSequence,
-    hasLab: asset.hasLab,
-    quickChecks: asset.quickChecks,
-    interactionHint: asset.interactionHint,
-    evidenceHint: asset.evidenceHint,
-    referenceAids: collectReferenceAidsForSkills(index, asset.skillUnitIds, 5),
-  }));
+  const addedSuffixNodes: PathNodeV2[] = weakAssets.map((asset) => {
+    const spec = describeNodeCompletionSpec({
+      kind: asset.kind,
+      assetId: asset.id,
+      hasLab: asset.hasLab,
+      quickChecks: asset.quickChecks,
+      isDetour: false,
+      stepSequence: asset.stepSequence,
+    });
+    return {
+      nodeId: `${asset.id}::evo-${signals.totalEvidenceCount}`,
+      assetId: asset.id,
+      kind: asset.kind,
+      title: asset.title,
+      subtitle: '基于近期表现为你补充强化',
+      href: asset.href,
+      stageId: lastStage?.stageId ?? keptSuffix[0].stageId,
+      stageTitle: lastStage?.title ?? keptSuffix[0].stageTitle,
+      skillUnitIds: asset.skillUnitIds,
+      estimatedMinutes: asset.estimatedMinutes,
+      status: 'pending',
+      completionMode: spec.completionMode,
+      scopeLabel: spec.scopeLabel,
+      completionRuleText: spec.completionRuleText,
+      vesselKey: asset.vesselKey,
+      stepSequence: asset.stepSequence,
+      hasLab: asset.hasLab,
+      quickChecks: asset.quickChecks,
+      interactionHint: asset.interactionHint,
+      evidenceHint: asset.evidenceHint,
+      referenceAids: collectReferenceAidsForSkills(index, asset.skillUnitIds, 5),
+    };
+  });
 
   const replacedSuffixNodes = [...keptSuffix, ...addedSuffixNodes];
   const currentIds = new Set(currentSuffix.map((n) => n.nodeId));

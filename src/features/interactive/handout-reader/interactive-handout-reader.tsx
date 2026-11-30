@@ -210,6 +210,9 @@ export function InteractiveHandoutReader({
       '',
   );
   const [readAnchors, setReadAnchors] = useState<string[]>([]);
+  const [completedSections, setCompletedSections] = useState<string[]>([]);
+  const [interactedSections, setInteractedSections] = useState<string[]>([]);
+  const [activeDwellSeconds, setActiveDwellSeconds] = useState(0);
   const [scrollPercent, setScrollPercent] = useState(0);
   const [widgetOverrides, setWidgetOverrides] = useState<
     Record<string, { params: Record<string, number>; seq: number }>
@@ -217,6 +220,9 @@ export function InteractiveHandoutReader({
   const [paramBanner, setParamBanner] = useState<string | null>(null);
   const activeLabSummariesRef = useRef<Record<string, ControlStageLabLiveSummary>>({});
   const readAnchorsRef = useRef<Set<string>>(new Set());
+  const completedSectionsRef = useRef<Set<string>>(new Set());
+  const interactedSectionsRef = useRef<Set<string>>(new Set());
+  const sectionDwellRef = useRef<Record<string, number>>({});
   const deltaSecondsRef = useRef<number>(0);
 
   // Restore saved reader theme & font scale + reading progress
@@ -241,6 +247,17 @@ export function InteractiveHandoutReader({
       local.readSectionAnchors.forEach((a) => readAnchorsRef.current.add(a));
       setReadAnchors(Array.from(readAnchorsRef.current));
     }
+    if (local?.completedBlockIds) {
+      for (const bid of local.completedBlockIds) {
+        if (bid.startsWith('section-complete:')) {
+          completedSectionsRef.current.add(bid.slice('section-complete:'.length));
+        } else if (bid.startsWith('section-interact:')) {
+          interactedSectionsRef.current.add(bid.slice('section-interact:'.length));
+        }
+      }
+      setCompletedSections(Array.from(completedSectionsRef.current));
+      setInteractedSections(Array.from(interactedSectionsRef.current));
+    }
   }, [doc.lessonId]);
 
   useEffect(() => {
@@ -257,13 +274,32 @@ export function InteractiveHandoutReader({
     let cancelled = false;
     fetch(`/api/handout-progress?lessonId=${encodeURIComponent(doc.lessonId)}`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { progress?: { readSectionAnchors?: string[]; lastSectionAnchor?: string | null } } | null) => {
-        if (cancelled || !data?.progress) return;
-        for (const a of data.progress.readSectionAnchors ?? []) {
-          readAnchorsRef.current.add(a);
-        }
-        setReadAnchors(Array.from(readAnchorsRef.current));
-      })
+      .then(
+        (
+          data: {
+            progress?: {
+              readSectionAnchors?: string[];
+              completedBlockIds?: string[];
+              lastSectionAnchor?: string | null;
+            };
+          } | null,
+        ) => {
+          if (cancelled || !data?.progress) return;
+          for (const a of data.progress.readSectionAnchors ?? []) {
+            readAnchorsRef.current.add(a);
+          }
+          for (const bid of data.progress.completedBlockIds ?? []) {
+            if (bid.startsWith('section-complete:')) {
+              completedSectionsRef.current.add(bid.slice('section-complete:'.length));
+            } else if (bid.startsWith('section-interact:')) {
+              interactedSectionsRef.current.add(bid.slice('section-interact:'.length));
+            }
+          }
+          setReadAnchors(Array.from(readAnchorsRef.current));
+          setCompletedSections(Array.from(completedSectionsRef.current));
+          setInteractedSections(Array.from(interactedSectionsRef.current));
+        },
+      )
       .catch(() => undefined);
     return () => {
       cancelled = true;
@@ -345,7 +381,104 @@ export function InteractiveHandoutReader({
     };
   }, [doc.lessonId, doc.sections, isAuthenticated]);
 
-  // Accumulate active read seconds & periodically sync reading progress
+  const broadcastPathRefresh = useCallback(
+    (source: string, anchor?: string) => {
+      if (typeof window === 'undefined') return;
+      window.dispatchEvent(
+        new CustomEvent('act:learning-path-v2:refresh', {
+          detail: { source, lessonId: doc.lessonId, anchor },
+        }),
+      );
+    },
+    [doc.lessonId],
+  );
+
+  const buildCompletedBlockIdsPayload = useCallback(() => {
+    return [
+      ...Array.from(completedSectionsRef.current).map((a) => `section-complete:${a}`),
+      ...Array.from(interactedSectionsRef.current).map((a) => `section-interact:${a}`),
+    ];
+  }, []);
+
+  const markSectionComplete = useCallback(
+    async (anchor: string) => {
+      if (!anchor || completedSectionsRef.current.has(anchor)) return;
+      completedSectionsRef.current.add(anchor);
+      setCompletedSections(Array.from(completedSectionsRef.current));
+      const allBlocks = buildCompletedBlockIdsPayload();
+      const anchors = Array.from(readAnchorsRef.current);
+      if (!anchors.includes(anchor)) {
+        readAnchorsRef.current.add(anchor);
+        anchors.push(anchor);
+        setReadAnchors(anchors);
+      }
+      writeLocalHandoutProgress({
+        lessonId: doc.lessonId,
+        lastSectionAnchor: anchor,
+        lastStepId: null,
+        readSectionAnchors: anchors,
+        completedBlockIds: allBlocks,
+        scrollPercent,
+        completionPercent: doc.sections.length
+          ? Math.min(100, Math.round((completedSectionsRef.current.size / doc.sections.length) * 100))
+          : scrollPercent,
+        activeReadSeconds: deltaSecondsRef.current,
+        popoverOpenCount: 0,
+        labInteractCount: 0,
+        quickCheckCompletedCount: 0,
+        quickCheckCorrectCount: 0,
+      });
+      if (isAuthenticated) {
+        await syncHandoutProgressToServer(isAuthenticated, {
+          lessonId: doc.lessonId,
+          lastSectionAnchor: anchor,
+          readSectionAnchors: [anchor],
+          completedBlockIds: [`section-complete:${anchor}`],
+          scrollPercent,
+          totalSections: doc.sections.length,
+          activeReadSecondsDelta: 1,
+          lastPathId: pathId ?? null,
+          lastNodeId: nodeId ?? null,
+        });
+        broadcastPathRefresh('handout-section-complete', anchor);
+      }
+    },
+    [
+      broadcastPathRefresh,
+      buildCompletedBlockIdsPayload,
+      doc.lessonId,
+      doc.sections.length,
+      isAuthenticated,
+      nodeId,
+      pathId,
+      scrollPercent,
+    ],
+  );
+
+  const markSectionInteract = useCallback(
+    async (anchor: string) => {
+      if (!anchor || interactedSectionsRef.current.has(anchor)) return;
+      interactedSectionsRef.current.add(anchor);
+      setInteractedSections(Array.from(interactedSectionsRef.current));
+      if (isAuthenticated) {
+        await syncHandoutProgressToServer(isAuthenticated, {
+          lessonId: doc.lessonId,
+          completedBlockIds: [`section-interact:${anchor}`],
+          labInteractDelta: 1,
+          lastPathId: pathId ?? null,
+          lastNodeId: nodeId ?? null,
+        });
+        broadcastPathRefresh('handout-section-interact', anchor);
+      }
+    },
+    [broadcastPathRefresh, doc.lessonId, isAuthenticated, nodeId, pathId],
+  );
+
+  useEffect(() => {
+    setActiveDwellSeconds(sectionDwellRef.current[activeAnchor] ?? 0);
+  }, [activeAnchor]);
+
+  // Accumulate active read seconds & per-section dwell (>=12s auto marks section complete)
   useEffect(() => {
     void emitHandoutLearningEvent({
       isAuthenticated,
@@ -356,22 +489,30 @@ export function InteractiveHandoutReader({
     });
 
     const secTimer = window.setInterval(() => {
-      if (window.document.visibilityState === 'visible') {
-        deltaSecondsRef.current += 5;
+      if (window.document.visibilityState !== 'visible') return;
+      deltaSecondsRef.current += 1;
+      if (activeAnchor) {
+        const nextDwell = (sectionDwellRef.current[activeAnchor] ?? 0) + 1;
+        sectionDwellRef.current[activeAnchor] = nextDwell;
+        setActiveDwellSeconds(nextDwell);
+        if (nextDwell >= 12 && !completedSectionsRef.current.has(activeAnchor)) {
+          void markSectionComplete(activeAnchor);
+        }
       }
-    }, 5000);
+    }, 1000);
 
     const syncTimer = window.setInterval(() => {
       const anchors = Array.from(readAnchorsRef.current);
+      const completedBlocks = buildCompletedBlockIdsPayload();
       const completionPercent = doc.sections.length
-        ? Math.min(100, Math.round((anchors.length / doc.sections.length) * 100))
+        ? Math.min(100, Math.round((completedSectionsRef.current.size / doc.sections.length) * 100))
         : scrollPercent;
       writeLocalHandoutProgress({
         lessonId: doc.lessonId,
         lastSectionAnchor: activeAnchor || null,
         lastStepId: null,
         readSectionAnchors: anchors,
-        completedBlockIds: [],
+        completedBlockIds: completedBlocks,
         scrollPercent,
         completionPercent,
         activeReadSeconds: deltaSecondsRef.current,
@@ -388,6 +529,7 @@ export function InteractiveHandoutReader({
           lessonId: doc.lessonId,
           lastSectionAnchor: activeAnchor || null,
           readSectionAnchors: anchors,
+          completedBlockIds: completedBlocks,
           scrollPercent,
           totalSections: doc.sections.length,
           activeReadSecondsDelta: delta,
@@ -401,7 +543,18 @@ export function InteractiveHandoutReader({
       window.clearInterval(secTimer);
       window.clearInterval(syncTimer);
     };
-  }, [activeAnchor, doc.lessonId, doc.sections.length, initialStepId, isAuthenticated, nodeId, pathId, scrollPercent]);
+  }, [
+    activeAnchor,
+    buildCompletedBlockIdsPayload,
+    doc.lessonId,
+    doc.sections.length,
+    initialStepId,
+    isAuthenticated,
+    markSectionComplete,
+    nodeId,
+    pathId,
+    scrollPercent,
+  ]);
 
   const currentSection = useMemo(
     () => doc.sections.find((s) => s.anchorId === activeAnchor) ?? doc.sections[0] ?? null,
@@ -478,8 +631,9 @@ export function InteractiveHandoutReader({
         sectionAnchor: activeAnchor,
         payload: { widgetId, params },
       });
+      if (activeAnchor) void markSectionInteract(activeAnchor);
     },
-    [activeAnchor, doc.lessonId, isAuthenticated],
+    [activeAnchor, doc.lessonId, isAuthenticated, markSectionInteract],
   );
 
   const handleOpenPopover = useCallback(
@@ -531,11 +685,18 @@ export function InteractiveHandoutReader({
       });
       void syncHandoutProgressToServer(isAuthenticated, {
         lessonId: doc.lessonId,
+        completedBlockIds: activeAnchor ? [`section-interact:${activeAnchor}`] : undefined,
         quickCheckCompletedDelta: 1,
         quickCheckCorrectDelta: isCorrect ? 1 : 0,
+      }).then(() => {
+        if (activeAnchor) {
+          interactedSectionsRef.current.add(activeAnchor);
+          setInteractedSections(Array.from(interactedSectionsRef.current));
+          broadcastPathRefresh('handout-quickcheck-submit', activeAnchor);
+        }
       });
     },
-    [activeAnchor, doc.lessonId, isAuthenticated],
+    [activeAnchor, broadcastPathRefresh, doc.lessonId, isAuthenticated],
   );
 
   const lessonIdx = bookIndex.lessons.findIndex((l) => l.lessonId === doc.lessonId);
@@ -549,7 +710,7 @@ export function InteractiveHandoutReader({
     fontScale === 'sm' ? 'text-[15.5px]' : fontScale === 'lg' ? 'text-[18.5px]' : 'text-[16.5px]';
 
   const completionPct = doc.sections.length
-    ? Math.min(100, Math.round((readAnchors.length / doc.sections.length) * 100))
+    ? Math.min(100, Math.round((completedSections.length / doc.sections.length) * 100))
     : scrollPercent;
 
   return (
@@ -777,7 +938,7 @@ export function InteractiveHandoutReader({
               <nav className="space-y-1">
                 {doc.sections.map((sec) => {
                   const isActive = sec.anchorId === activeAnchor;
-                  const isRead = readAnchors.includes(sec.anchorId);
+                  const isCompleted = completedSections.includes(sec.anchorId);
                   return (
                     <a
                       key={sec.anchorId}
@@ -799,7 +960,7 @@ export function InteractiveHandoutReader({
                         fontWeight: isActive ? 700 : 500,
                       }}
                     >
-                      {isRead ? (
+                      {isCompleted ? (
                         <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
                       ) : (
                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50" />
@@ -970,10 +1131,64 @@ export function InteractiveHandoutReader({
                         onExpandDeepDive={handleExpandDeepDive}
                         onLabInteract={(widgetId, summary) => {
                           activeLabSummariesRef.current[widgetId] = summary;
+                          void markSectionInteract(section.anchorId);
                         }}
                         onQuickCheckSubmit={handleQuickCheckSubmit}
                       />
                     ))}
+
+                    {section.order > 0 ? (() => {
+                      const secDone = completedSections.includes(section.anchorId);
+                      const hasInteractive = section.blocks.some(
+                        (b) => b.type === 'lab' || b.type === 'quickcheck' || b.type === 'compare-loop',
+                      );
+                      const secInteracted = interactedSections.includes(section.anchorId);
+                      const secDwell =
+                        section.anchorId === activeAnchor
+                          ? activeDwellSeconds
+                          : sectionDwellRef.current[section.anchorId] ?? 0;
+                      return (
+                        <div
+                          data-handout-section-status={section.anchorId}
+                          className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs"
+                          style={{
+                            borderColor: 'var(--handout-border)',
+                            backgroundColor: 'var(--handout-surface-elevated)',
+                          }}
+                        >
+                          {secDone ? (
+                            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              本节精读已达标
+                              {hasInteractive && !secInteracted
+                                ? ' · 建议再完成节内微实验或随堂检测'
+                                : ''}
+                            </span>
+                          ) : (
+                            <>
+                              <span style={{ color: 'var(--handout-ink-muted)' }}>
+                                精读进度：停留 {secDwell}/12 秒自动达标
+                              </span>
+                              {secDwell >= 5 ? (
+                                <button
+                                  type="button"
+                                  data-testid={`handout-confirm-section-${section.anchorId}`}
+                                  onClick={() => void markSectionComplete(section.anchorId)}
+                                  className="rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors"
+                                  style={{
+                                    borderColor: 'var(--handout-accent-border)',
+                                    backgroundColor: 'var(--handout-accent-soft)',
+                                    color: 'var(--handout-accent)',
+                                  }}
+                                >
+                                  我已读懂本节
+                                </button>
+                              ) : null}
+                            </>
+                          )}
+                        </div>
+                      );
+                    })() : null}
                   </section>
                 );
               })}

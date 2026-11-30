@@ -14,6 +14,8 @@ export interface RawLearnerEvidenceInput {
   handoutProgress: Array<{
     lessonId: string;
     readSectionAnchors: string[];
+    completedBlockIds?: string[];
+    activeReadSeconds?: number;
     completionPercent: number;
     labInteractCount: number;
     quickCheckCompletedCount: number;
@@ -35,32 +37,60 @@ export interface RawLearnerEvidenceInput {
   wrongAttributions: Array<{
     knowledgeNodeIds: string[];
   }>;
+  courseLessonKeys?: string[];
+  toolResourceKeys?: string[];
   portraitEvidenceCount?: number;
 }
 
 const EXPERIMENT_TO_VESSEL: Record<string, VesselKey> = {
   destroyer: 'destroyer',
+  'destroyer-course': 'destroyer',
   'exp-01-055-heading': 'destroyer',
   'destroyer-055': 'destroyer',
   lng: 'lng',
+  'lng-course': 'lng',
   'exp-02-lng-berthing': 'lng',
   'lng-changheng': 'lng',
   container: 'container',
+  'container-course': 'container',
   'exp-03-container-schedule': 'container',
   'container-msc': 'container',
   cruise: 'cruise',
+  'cruise-course': 'cruise',
   'exp-04-cruise-comfort': 'cruise',
   'cruise-adora': 'cruise',
   drilling: 'drilling',
+  'drilling-course': 'drilling',
   'exp-05-981-dp': 'drilling',
   'semisub-981': 'drilling',
   icebreaker: 'icebreaker',
+  'icebreaker-course': 'icebreaker',
   'exp-06-xuelong2-ice': 'icebreaker',
   'icebreaker-xuelong2': 'icebreaker',
   dredger: 'dredger',
+  'dredger-course': 'dredger',
   'exp-07-tianjing-dredging': 'dredger',
   'dredger-tianjing': 'dredger',
 };
+
+export function resolveVesselKeyFromExperimentKey(experimentKey: string): VesselKey | undefined {
+  const trimmed = experimentKey.trim();
+  if (!trimmed) return undefined;
+  const direct = EXPERIMENT_TO_VESSEL[trimmed];
+  if (direct) return direct;
+  const prefix = trimmed.split(':')[0]?.trim();
+  return prefix ? EXPERIMENT_TO_VESSEL[prefix] : undefined;
+}
+
+export function normalizeVesselStepKey(stepKey: string): string | null {
+  const trimmed = stepKey.trim();
+  if (!trimmed) return null;
+  const match = /(?:^|step-?)(\d+)$/i.exec(trimmed);
+  if (!match) return null;
+  const seq = Number(match[1]);
+  if (!Number.isInteger(seq) || seq < 1 || seq > 20) return null;
+  return `step-${String(seq).padStart(2, '0')}`;
+}
 
 function resolveSkillUnitsByTagOrDomain(
   tagOrDomain: string,
@@ -114,6 +144,13 @@ export function computeSignalSnapshotFromEvidence(
 
   const completedAssetIds = new Set<string>();
   const failedVesselStepIds = new Set<string>();
+  const verifiedHandoutSectionKeys = new Set<string>();
+  const interactedHandoutSectionKeys = new Set<string>();
+  const completedCourseLessonIds = new Set<string>();
+  const completedToolSlugs = new Set<string>();
+  const answeredSkillCounts: Record<string, number> = {};
+
+  const assetById = new Map(index.assets.map((asset) => [asset.id, asset]));
 
   const anchorToSkill = new Map<string, string[]>();
   for (const unit of pbg.skillUnits) {
@@ -132,18 +169,82 @@ export function computeSignalSnapshotFromEvidence(
 
   // 1. Handout reading, quickchecks & micro-labs
   for (const prog of raw.handoutProgress) {
+    const blocks = prog.completedBlockIds ?? [];
+    const lessonVerifiedAnchors = new Set<string>();
+    const lessonInteractedAnchors = new Set<string>();
+
+    for (const blockId of blocks) {
+      if (blockId.startsWith('section-complete:')) {
+        const anchor = blockId.slice('section-complete:'.length);
+        if (anchor) {
+          const sectionKey = `${prog.lessonId}#${anchor}`;
+          verifiedHandoutSectionKeys.add(sectionKey);
+          lessonVerifiedAnchors.add(anchor);
+        }
+      } else if (blockId.startsWith('section-interact:')) {
+        const anchor = blockId.slice('section-interact:'.length);
+        if (anchor) {
+          const sectionKey = `${prog.lessonId}#${anchor}`;
+          interactedHandoutSectionKeys.add(sectionKey);
+          lessonInteractedAnchors.add(anchor);
+        }
+      }
+    }
+
+    // 兼容历史数据：无 section-complete 标记但累计有效驻留 >=12s 且讲义进度 >=35% 时，认作历史精读完成
+    if (
+      lessonVerifiedAnchors.size === 0 &&
+      (prog.activeReadSeconds ?? 0) >= 12 &&
+      prog.completionPercent >= 35
+    ) {
+      for (const anchor of prog.readSectionAnchors) {
+        const sectionKey = `${prog.lessonId}#${anchor}`;
+        verifiedHandoutSectionKeys.add(sectionKey);
+        lessonVerifiedAnchors.add(anchor);
+      }
+    }
+
+    const lessonHasInteraction = prog.labInteractCount > 0 || prog.quickCheckCompletedCount > 0;
     for (const anchor of prog.readSectionAnchors) {
       const sectionKey = `${prog.lessonId}#${anchor}`;
-      completedAssetIds.add(`handout:${sectionKey}`);
+      const assetId = `handout:${sectionKey}`;
+      const asset = assetById.get(assetId);
+      const needsInteraction = Boolean(
+        asset?.hasLab || (asset?.quickChecks && asset.quickChecks.length > 0),
+      );
+      if (lessonHasInteraction && lessonVerifiedAnchors.has(anchor)) {
+        interactedHandoutSectionKeys.add(sectionKey);
+        lessonInteractedAnchors.add(anchor);
+      }
+      const isSectionVerified =
+        lessonVerifiedAnchors.has(anchor) &&
+        (!needsInteraction || lessonInteractedAnchors.has(anchor) || lessonHasInteraction);
+      if (isSectionVerified) {
+        completedAssetIds.add(assetId);
+      }
       for (const skillId of anchorToSkill.get(sectionKey) ?? []) {
         const b = buckets.get(skillId);
         if (!b) continue;
         b.readSectionKeys.add(sectionKey);
-        b.posWeight += 1.0;
-        b.totalWeight += 1.0;
+        const weight = isSectionVerified ? 1.0 : 0.35;
+        b.posWeight += weight;
+        b.totalWeight += weight;
         b.evidenceCount += 1;
       }
-      totalEvidenceCount += 1;
+      totalEvidenceCount += isSectionVerified ? 1 : 0;
+    }
+
+    for (const anchor of lessonVerifiedAnchors) {
+      const sectionKey = `${prog.lessonId}#${anchor}`;
+      const assetId = `handout:${sectionKey}`;
+      const asset = assetById.get(assetId);
+      const needsInteraction = Boolean(
+        asset?.hasLab || (asset?.quickChecks && asset.quickChecks.length > 0),
+      );
+      if (!needsInteraction || lessonInteractedAnchors.has(anchor) || lessonHasInteraction) {
+        completedAssetIds.add(assetId);
+        if (lessonHasInteraction) interactedHandoutSectionKeys.add(sectionKey);
+      }
     }
 
     if (prog.quickCheckCompletedCount > 0) {
@@ -170,11 +271,10 @@ export function computeSignalSnapshotFromEvidence(
   // 2. Vessel simulation 20-step attempts
   const stepMap = new Map(pbg.vesselSteps.map((s) => [s.id, s]));
   for (const attempt of raw.stepAttempts) {
-    const vesselKey = EXPERIMENT_TO_VESSEL[attempt.experimentKey];
+    const vesselKey = resolveVesselKeyFromExperimentKey(attempt.experimentKey);
     if (!vesselKey) continue;
-    const normalizedStepKey = attempt.stepKey.startsWith('step-')
-      ? attempt.stepKey
-      : `step-${String(Number(attempt.stepKey) || 1).padStart(2, '0')}`;
+    const normalizedStepKey = normalizeVesselStepKey(attempt.stepKey);
+    if (!normalizedStepKey) continue;
     const nodeId = `sim:${vesselKey}:${normalizedStepKey}`;
     const stepMeta = stepMap.get(nodeId);
     if (!stepMeta) continue;
@@ -208,6 +308,7 @@ export function computeSignalSnapshotFromEvidence(
       }
     }
     for (const skillId of matchedSkills) {
+      answeredSkillCounts[skillId] = (answeredSkillCounts[skillId] ?? 0) + 1;
       const b = buckets.get(skillId);
       if (!b) continue;
       b.evidenceCount += 1;
@@ -219,6 +320,34 @@ export function computeSignalSnapshotFromEvidence(
       }
     }
     totalEvidenceCount += 1;
+  }
+
+  for (const rawKey of raw.courseLessonKeys ?? []) {
+    const trimmed = rawKey.trim();
+    if (!trimmed) continue;
+    completedCourseLessonIds.add(trimmed);
+  }
+  for (const rawTool of raw.toolResourceKeys ?? []) {
+    const trimmed = rawTool.trim();
+    if (!trimmed) continue;
+    completedToolSlugs.add(trimmed);
+  }
+  for (const asset of index.assets) {
+    if (asset.kind === 'interactive_course') {
+      const slug = asset.id.startsWith('course:') ? asset.id.slice('course:'.length) : asset.id;
+      const shortId = slug.match(/^unit-(\d+-\d+)/)?.[1] ?? '';
+      if (completedCourseLessonIds.has(slug) || (shortId && completedCourseLessonIds.has(shortId))) {
+        completedAssetIds.add(asset.id);
+      }
+    } else if (asset.kind === 'interactive_tool') {
+      const slug = asset.id.startsWith('tool:') ? asset.id.slice('tool:'.length) : asset.id;
+      if (completedToolSlugs.has(slug) || completedToolSlugs.has(asset.id)) {
+        completedAssetIds.add(asset.id);
+      }
+    }
+  }
+  if (raw.assessmentAnswers.length >= 3) {
+    completedAssetIds.add('tool:adaptive-practice');
   }
 
   for (const attr of raw.wrongAttributions) {
@@ -296,6 +425,12 @@ export function computeSignalSnapshotFromEvidence(
     weakestSkillUnitIds,
     strongSkillUnitIds,
     completedAssetIds: [...completedAssetIds],
+    verifiedHandoutSectionKeys: [...verifiedHandoutSectionKeys],
+    interactedHandoutSectionKeys: [...interactedHandoutSectionKeys],
+    completedCourseLessonIds: [...completedCourseLessonIds],
+    completedToolSlugs: [...completedToolSlugs],
+    answeredSkillCounts,
+    totalAdaptiveAnswers: raw.assessmentAnswers.length,
     failedVesselStepIds: [...failedVesselStepIds],
     failedSkillUnitIds: [...failedSkillUnitIds],
     skillSignals,
@@ -313,12 +448,17 @@ export async function collectLearnerSignals(userId: string): Promise<LearnerSign
     rawAnswers,
     wrongAttributions,
     portraitCurrent,
+    courseStepResponses,
+    interactionLogs,
+    learningFacts,
   ] = await Promise.all([
     prisma.handoutReadingProgress.findMany({
       where: { userId },
       select: {
         lessonId: true,
         readSectionAnchors: true,
+        completedBlockIds: true,
+        activeReadSeconds: true,
         completionPercent: true,
         labInteractCount: true,
         quickCheckCompletedCount: true,
@@ -352,10 +492,44 @@ export async function collectLearnerSignals(userId: string): Promise<LearnerSign
       where: { userId },
       include: { stateVersion: { select: { stateKind: true, confidence: true } } },
     }),
+    prisma.studentStepResponse?.findMany({
+      where: { userId },
+      select: { lessonKey: true },
+      distinct: ['lessonKey'],
+    }) ?? Promise.resolve([]),
+    prisma.interactionLog?.findMany({
+      where: {
+        userId,
+        eventType: { in: ['submit', 'complete', 'interact', 'param_change'] },
+      },
+      select: { lessonKey: true, resourceKey: true },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    }) ?? Promise.resolve([]),
+    prisma.learningFact?.findMany({
+      where: { userId, outcome: { not: 'abandoned' } },
+      select: { lessonId: true, factType: true },
+      orderBy: { startedAt: 'desc' },
+      take: 100,
+    }) ?? Promise.resolve([]),
   ]);
 
   const portraitEvidenceCount =
     portraitCurrent?.stateVersion?.stateKind === 'SNAPSHOT' ? 2 : 0;
+
+  const courseLessonKeys = Array.from(
+    new Set([
+      ...courseStepResponses.map((r) => r.lessonKey).filter((v): v is string => Boolean(v)),
+      ...interactionLogs.map((l) => l.lessonKey).filter((v): v is string => Boolean(v)),
+      ...learningFacts.map((f) => f.lessonId).filter((v): v is string => Boolean(v)),
+    ]),
+  );
+
+  const toolResourceKeys = Array.from(
+    new Set(
+      interactionLogs.map((l) => l.resourceKey).filter((v): v is string => Boolean(v)),
+    ),
+  );
 
   return computeSignalSnapshotFromEvidence(userId, {
     handoutProgress,
@@ -369,6 +543,8 @@ export async function collectLearnerSignals(userId: string): Promise<LearnerSign
       domains: row.questionRef.domains,
     })),
     wrongAttributions,
+    courseLessonKeys,
+    toolResourceKeys,
     portraitEvidenceCount,
   });
 }

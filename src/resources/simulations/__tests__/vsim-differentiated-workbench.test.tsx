@@ -14,6 +14,8 @@ vi.mock('next-auth/react', () => ({
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/simulations/cruise',
+  useSearchParams: () =>
+    new URLSearchParams(typeof window !== 'undefined' ? window.location.search : ''),
 }));
 
 vi.mock('@ai-sdk/react', () => ({

@@ -89,6 +89,8 @@ describe('ACT Path 2.0 Deterministic Planner & Evolution', () => {
           {
             lessonId: '1-1',
             readSectionAnchors: ['h1-一条船穿起控制世界的四个追问'],
+            completedBlockIds: ['section-complete:h1-一条船穿起控制世界的四个追问'],
+            activeReadSeconds: 18,
             completionPercent: 40,
             labInteractCount: 2,
             quickCheckCompletedCount: 2,

@@ -194,6 +194,8 @@ export interface SkillUnitSignal {
   readSectionKeys: string[];
 }
 
+export type NodeCompletionMode = 'evidence_required' | 'guided_self_check';
+
 export interface LearnerSignalSnapshot {
   userId: string;
   coldStartStage: ColdStartStage;
@@ -201,6 +203,12 @@ export interface LearnerSignalSnapshot {
   weakestSkillUnitIds: string[];
   strongSkillUnitIds: string[];
   completedAssetIds: string[];
+  verifiedHandoutSectionKeys: string[];
+  interactedHandoutSectionKeys: string[];
+  completedCourseLessonIds: string[];
+  completedToolSlugs: string[];
+  answeredSkillCounts: Record<string, number>;
+  totalAdaptiveAnswers: number;
   failedVesselStepIds: string[];
   failedSkillUnitIds: string[];
   skillSignals: Record<string, SkillUnitSignal>;
@@ -219,6 +227,10 @@ export interface PathNodeV2 {
   skillUnitIds: string[];
   estimatedMinutes: number;
   status: 'pending' | 'in_progress' | 'completed' | 'skipped';
+  completionMode?: NodeCompletionMode;
+  scopeLabel?: string;
+  completionRuleText?: string;
+  completionEvidenceSummary?: string;
   groupId?: string;
   groupTitle?: string;
   vesselKey?: VesselKey;

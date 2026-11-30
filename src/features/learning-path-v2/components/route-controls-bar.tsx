@@ -48,7 +48,8 @@ export function RouteControlsBar({
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg font-bold text-foreground">{pathRecord.title}</h1>
               <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary tabular-nums">
-                已完成 {progress.completed}/{progress.total} 步 · {progress.percent}%
+                已达标 {progress.completed}/{progress.total} 步 · {progress.percent}%
+                {progress.skipped > 0 ? ` · 暂跳过 ${progress.skipped}` : ''}
               </span>
             </div>
             <p className="text-xs text-platform-fg-secondary">{pathRecord.description}</p>

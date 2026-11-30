@@ -13,7 +13,23 @@ const { mockGetServerAuthSession, mockResolveTeacherAccess, mockPrisma } = vi.ho
         updatedAt: new Date('2026-11-30T00:00:00Z'),
       })),
       findFirst: vi.fn(async () => null),
+      update: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+        id: 'lp-v2-test-1',
+        userId: 'stu-1',
+        title: '055 主线',
+        description: '测试路线',
+        estimatedTime: 30,
+        goalId: 'vessel:destroyer',
+        plannerVersion: 'act-path-v2',
+        pathStatus: 'active',
+        currentNodeId: 'sim:destroyer:step-01',
+        ...data,
+        explanationPayload: null,
+        createdAt: new Date('2026-11-30T00:00:00Z'),
+        updatedAt: new Date('2026-11-30T00:00:00Z'),
+      })),
     },
+    learningPathExecution: { upsert: vi.fn(async () => ({})) },
     handoutReadingProgress: { findMany: vi.fn(async () => []) },
     stepSubmissionAttempt: { findMany: vi.fn(async () => []) },
     studentModelArtifact: { count: vi.fn(async () => 0) },
@@ -22,6 +38,9 @@ const { mockGetServerAuthSession, mockResolveTeacherAccess, mockPrisma } = vi.ho
     adaptiveAssessmentAnswer: { findMany: vi.fn(async () => []) },
     wrongAnswerAttribution: { findMany: vi.fn(async () => []) },
     learnerPortraitCurrentState: { findUnique: vi.fn(async () => null) },
+    studentStepResponse: { findMany: vi.fn(async () => []) },
+    interactionLog: { findMany: vi.fn(async () => []) },
+    learningFact: { findMany: vi.fn(async () => []) },
   },
 }));
 
@@ -37,6 +56,7 @@ vi.mock('@/lib/data-governance/portrait-reconciliation-access', () => ({
 }));
 
 import { GET as getPaths, POST as createPath } from '@/app/api/learning-path-v2/route';
+import { POST as postNodeProgress } from '@/app/api/learning-path-v2/[id]/nodes/[nodeId]/progress/route';
 import { POST as postNarrative } from '@/app/api/learning-path-v2/[id]/narrative/route';
 import { GET as getTeacherStudentPaths } from '@/app/api/learning-path-v2/teacher/classes/[classId]/students/[studentId]/route';
 import { GET as getAdminOverview } from '@/app/api/learning-path-v2/admin/overview/route';
@@ -151,5 +171,105 @@ describe('ACT Path 2.0 Role & Zero-Blocking Permissions', () => {
     expect(narrativeRes.status).toBe(200);
     const narJson = (await narrativeRes.json()) as { status: string; narrative: unknown };
     expect(narJson).toEqual({ status: 'unavailable', narrative: null });
+  });
+
+  it('rejects unverified complete with 422 and allows zero-blocking skip without inflating percent', async () => {
+    mockGetServerAuthSession.mockResolvedValue({
+      user: { id: 'stu-1', role: 'STUDENT', name: '李明' },
+    });
+    const baseRow = {
+      id: 'lp-v2-test-1',
+      userId: 'stu-1',
+      title: '055 主线',
+      description: '测试路线',
+      estimatedTime: 20,
+      goalId: 'vessel:destroyer',
+      plannerVersion: 'act-path-v2',
+      pathStatus: 'active',
+      currentNodeId: 'sim:destroyer:step-01',
+      explanationPayload: null,
+      createdAt: new Date('2026-11-30T00:00:00Z'),
+      updatedAt: new Date('2026-11-30T00:00:00Z'),
+      pathPayload: {
+        schemaVersion: 'act-path-v2',
+        entryMode: 'vessel',
+        vesselKey: 'destroyer',
+        archetype: 'pbl-engineering',
+        sessionMinutes: 45,
+        targetSkillUnitIds: ['su-01'],
+        stages: [
+          { stageId: 'stage-1', title: '阶段一', subtitle: '', order: 1, nodeIds: ['sim:destroyer:step-01', 'sim:destroyer:step-02'] },
+        ],
+        nodes: [
+          {
+            nodeId: 'sim:destroyer:step-01',
+            assetId: 'sim:destroyer:step-01',
+            kind: 'simulation_step',
+            title: '055 驱逐舰 Step 1',
+            href: '/simulations/destroyer?step=1',
+            stageId: 'stage-1',
+            stageTitle: '阶段一',
+            skillUnitIds: ['su-01'],
+            estimatedMinutes: 10,
+            status: 'pending',
+            vesselKey: 'destroyer',
+            stepSequence: 1,
+            referenceAids: [],
+          },
+          {
+            nodeId: 'sim:destroyer:step-02',
+            assetId: 'sim:destroyer:step-02',
+            kind: 'simulation_step',
+            title: '055 驱逐舰 Step 2',
+            href: '/simulations/destroyer?step=2',
+            stageId: 'stage-1',
+            stageTitle: '阶段一',
+            skillUnitIds: ['su-01'],
+            estimatedMinutes: 10,
+            status: 'pending',
+            vesselKey: 'destroyer',
+            stepSequence: 2,
+            referenceAids: [],
+          },
+        ],
+        completedNodeIds: [],
+        skippedNodeIds: [],
+        sessionWindowNodeIds: ['sim:destroyer:step-01'],
+        signalBaselineEvidenceCount: 0,
+        pendingEvolution: null,
+        nextExtensionSuggestion: null,
+      },
+    };
+    mockPrisma.learningPath.findFirst.mockResolvedValueOnce(baseRow as never);
+
+    const rejected = await postNodeProgress(
+      new Request('http://localhost/api/learning-path-v2/lp-v2-test-1/nodes/sim%3Adestroyer%3Astep-01/progress', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'complete' }),
+      }),
+      { params: Promise.resolve({ id: 'lp-v2-test-1', nodeId: 'sim%3Adestroyer%3Astep-01' }) },
+    );
+    expect(rejected.status).toBe(422);
+
+    mockPrisma.learningPath.findFirst.mockResolvedValueOnce(baseRow as never);
+    const skippedRes = await postNodeProgress(
+      new Request('http://localhost/api/learning-path-v2/lp-v2-test-1/nodes/sim%3Adestroyer%3Astep-01/progress', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'skip' }),
+      }),
+      { params: Promise.resolve({ id: 'lp-v2-test-1', nodeId: 'sim%3Adestroyer%3Astep-01' }) },
+    );
+    expect(skippedRes.status).toBe(200);
+    const skippedJson = (await skippedRes.json()) as {
+      path: { progress: { completed: number; skipped: number; total: number; percent: number } };
+    };
+    expect(skippedJson.path.progress).toEqual({
+      completed: 0,
+      skipped: 1,
+      total: 2,
+      percent: 0,
+    });
   });
 });

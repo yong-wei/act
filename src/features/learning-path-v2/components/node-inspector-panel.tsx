@@ -7,12 +7,15 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   ExternalLink,
   HelpCircle,
+  RotateCcw,
   SkipForward,
 } from 'lucide-react';
 
 import type { LlmPathNarrative, PathNodeV2 } from '../types';
+import { describeNodeCompletionSpec } from '../completion-rules';
 import { cn } from '@/lib/utils';
 
 interface NodeInspectorPanelProps {
@@ -20,8 +23,10 @@ interface NodeInspectorPanelProps {
   node: PathNodeV2 | null;
   narrative: LlmPathNarrative | null;
   busy: boolean;
+  actionError?: string | null;
   onCompleteNode: (nodeId: string) => void;
   onSkipDetour: (nodeId: string) => void;
+  onReopenNode?: (nodeId: string) => void;
   onSubmitQuickCheck: (nodeId: string, correct: boolean, reason?: string) => void;
 }
 
@@ -41,8 +46,10 @@ export function NodeInspectorPanel({
   node,
   narrative,
   busy,
+  actionError,
   onCompleteNode,
   onSkipDetour,
+  onReopenNode,
   onSubmitQuickCheck,
 }: NodeInspectorPanelProps) {
   const [selectedChoices, setSelectedChoices] = useState<Record<string, string>>({});
@@ -59,6 +66,10 @@ export function NodeInspectorPanel({
 
   const targetHref = buildPathExecutionHref(node.href, pathId, node.nodeId);
   const llmHint = narrative?.nodeHints?.[node.nodeId];
+  const fallbackSpec = describeNodeCompletionSpec(node);
+  const scopeLabel = node.scopeLabel ?? fallbackSpec.scopeLabel;
+  const completionMode = node.completionMode ?? fallbackSpec.completionMode;
+  const completionRuleText = node.completionRuleText ?? fallbackSpec.completionRuleText;
 
   return (
     <aside
@@ -67,7 +78,12 @@ export function NodeInspectorPanel({
     >
       <div className="space-y-1.5 border-b border-platform-border/60 pb-3">
         <div className="flex items-center justify-between gap-2 text-[11px] text-primary">
-          <span>{node.stageTitle}</span>
+          <div className="flex items-center gap-1.5">
+            <span>{node.stageTitle}</span>
+            <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px]">
+              {scopeLabel}
+            </span>
+          </div>
           <span>预计 {node.estimatedMinutes} 分钟</span>
         </div>
         <h2 className="text-base font-semibold text-foreground">{node.title}</h2>
@@ -79,6 +95,31 @@ export function NodeInspectorPanel({
             {llmHint}
           </p>
         ) : null}
+      </div>
+
+      {/* 达标条件提示 */}
+      <div
+        className={cn(
+          'rounded-lg border px-3 py-2.5 text-xs leading-5',
+          node.status === 'completed'
+            ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+            : 'border-platform-border bg-platform-canvas-muted text-platform-fg-secondary',
+        )}
+      >
+        {node.status === 'completed' ? (
+          <div className="flex items-start gap-1.5">
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>{node.completionEvidenceSummary ?? '已达到本步要求并记为完成'}</span>
+          </div>
+        ) : (
+          <div className="flex items-start gap-1.5">
+            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+            <span>
+              <strong className="text-foreground">本步达标条件：</strong>
+              {completionRuleText}
+            </span>
+          </div>
+        )}
       </div>
 
       {node.interactionHint || node.evidenceHint ? (
@@ -105,33 +146,51 @@ export function NodeInspectorPanel({
           data-testid="launch-node-target-link"
           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition hover:opacity-90"
         >
-          进入学习 / 实船实验
+          进入学习 / 实验（达标后自动点亮）
           <ExternalLink className="h-3.5 w-3.5" />
         </Link>
-        {node.status !== 'completed' ? (
+        {node.status !== 'completed' && completionMode === 'guided_self_check' ? (
           <button
             type="button"
             disabled={busy}
             data-testid="mark-node-complete-btn"
             onClick={() => onCompleteNode(node.nodeId)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-platform-canvas px-3 py-2 text-xs font-medium text-foreground hover:border-primary disabled:opacity-50"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
-            标记完成
+            确认已完成
           </button>
         ) : null}
-        {node.skippable && node.status === 'pending' ? (
+        {node.status !== 'completed' && node.status !== 'skipped' ? (
           <button
             type="button"
             disabled={busy}
+            data-testid="skip-node-btn"
             onClick={() => onSkipDetour(node.nodeId)}
             className="inline-flex items-center gap-1 rounded-lg border border-platform-border px-3 py-2 text-xs text-platform-fg-secondary hover:border-amber-400"
           >
             <SkipForward className="h-3.5 w-3.5" />
-            跳过
+            暂先跳过（不计入完成度）
+          </button>
+        ) : null}
+        {node.status === 'skipped' && onReopenNode ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onReopenNode(node.nodeId)}
+            className="inline-flex items-center gap-1 rounded-lg border border-platform-border px-3 py-2 text-xs text-platform-fg-secondary hover:border-primary"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            恢复待学
           </button>
         ) : null}
       </div>
+
+      {actionError ? (
+        <p className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
+          {actionError}
+        </p>
+      ) : null}
 
       {/* 页内 QuickCheck 微检验（错题触发可跳过补救微支路） */}
       {node.quickChecks && node.quickChecks.length > 0 ? (
