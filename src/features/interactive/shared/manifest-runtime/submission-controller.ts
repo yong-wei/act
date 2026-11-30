@@ -7,7 +7,7 @@ import type {
   InteractiveRuntimeManifest,
   InteractiveRuntimeStepManifest,
 } from '@/lib/interactive-lesson-manifest';
-import { resolveAdaptivePathLaunchReturnContext } from '@/features/personalization/experience/adaptive-learning-center-contracts';
+import { resolvePathBridgeContextFromSearchParams } from '@/lib/path-bridge-v2';
 import { persistPathLaunchedCourseDemoIfCurrentStep } from '@/resources/simulations/persisted-run-client';
 import { buildManifestSubmissionTelemetry } from './submission-telemetry';
 
@@ -121,7 +121,7 @@ export function useManifestSubmissionController({ trackCourseEvent }: ManifestSu
         : `manifest-submit:${attemptKey}`;
       const launchContext = typeof window === 'undefined'
         ? null
-        : resolveAdaptivePathLaunchReturnContext(new URLSearchParams(window.location.search));
+        : resolvePathBridgeContextFromSearchParams(new URLSearchParams(window.location.search));
       const eventPayload = buildManifestSubmissionEventPayload({
         stepId,
         response,

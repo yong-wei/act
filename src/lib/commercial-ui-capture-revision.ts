@@ -18,7 +18,7 @@ export const ADAPTIVE_PATH_QA_PRODUCT_OUTPUT_ROOT =
  * and the development service probe use it without accepting caller input.
  */
 export const CAPTURE_REVISION_SOURCE_FILES = [
-  'src/app/assessment/adaptive-practice/page.tsx',
+  'src/app/learning-path/page.tsx',
   'src/app/globals.css',
   'src/app/api/ai/konling-continuity/route.ts',
   'src/app/api/assessment/next-question/route.ts',

@@ -14,7 +14,7 @@ import {
   resolveBindingViewerContentForType,
 } from '@/lib/authority-domain-shards/binding-viewer-content';
 import { launchRowsForResource, presentPublishedResourceAnchors } from '@/lib/resource-binding-release/query';
-import { loadPlanningKnowledgeLabels } from '@/features/personalization/path-planning/planning-resource-titles';
+import { loadPlanningKnowledgeLabels } from '@/lib/runtime-object-key-resolver';
 import {
   loadTextbookReaderProjection,
   parseTextbookReaderHref,

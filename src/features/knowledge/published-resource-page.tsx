@@ -8,12 +8,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Search } from 'lucide-react';
 import { InteractiveLearningShell } from '@/features/interactive/interactive-learning-shell';
 import {
-  buildAdaptivePathCompletionRequest,
-  buildAdaptivePathLaunchHref,
-  buildAdaptivePathUnavailableSkipRequest,
-  resolveAdaptivePathLaunchReturnContext,
-} from '@/features/personalization/experience/adaptive-learning-center-contracts';
-import { publishAdaptivePathJourneyResponse } from '@/features/personalization/experience/adaptive-path-journey-control';
+  buildPathBridgeLaunchHref,
+  completePathBridgeNode,
+  resolvePathBridgeContextFromSearchParams,
+} from '@/lib/path-bridge-v2';
 import { InspectorLearnerMarkdown } from './inspector-learner-markdown';
 import { KnowledgeCard } from './knowledge-card';
 import { toLearnerMathMarkdown } from '@/lib/learner-math-markdown';
@@ -43,7 +41,7 @@ export interface PublishedResourcePageData {
 export function PublishedResourcePage({ resource }: { resource: PublishedResourcePageData }) {
   const search = useSearchParams();
   const router = useRouter();
-  const context = resolveAdaptivePathLaunchReturnContext(search);
+  const context = resolvePathBridgeContextFromSearchParams(search);
   const [pending, setPending] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [skipping, setSkipping] = useState(false);
@@ -59,7 +57,7 @@ export function PublishedResourcePage({ resource }: { resource: PublishedResourc
   useEffect(() => { setMediaReady(false); }, [resource.media?.src]);
   const entries = useMemo(() => (resource.children ?? []).filter((item) =>
     item.title.toLocaleLowerCase().includes(query.toLocaleLowerCase())), [query, resource.children]);
-  const href = resource.href && context ? buildAdaptivePathLaunchHref(resource.href, context) : resource.href;
+  const href = resource.href && context ? buildPathBridgeLaunchHref(resource.href, context) : resource.href;
   const canCompleteReading = Boolean(context && (
     resource.kind === 'card'
     || resource.kind === 'infographic'
@@ -70,18 +68,11 @@ export function PublishedResourcePage({ resource }: { resource: PublishedResourc
 
   async function skipUnavailableResource() {
     if (!context || !canSkipUnavailable || skipping) return;
-    const request = buildAdaptivePathUnavailableSkipRequest(context);
     setSkipping(true);
     setError(null);
     try {
-      const response = await fetch(request.href, {
-        method: request.method,
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(request.body),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(typeof result.error === 'string' ? result.error : '跳过资源失败，请返回路径重试。');
-      publishAdaptivePathJourneyResponse(result);
+      const ok = await completePathBridgeNode(context.pathId, context.nodeId, 'skip');
+      if (!ok) throw new Error('跳过资源失败，请返回路径重试。');
       router.replace(context.returnHref);
     } catch (skipError) {
       setError(skipError instanceof Error ? skipError.message : '跳过资源失败，请返回路径重试。');
@@ -91,17 +82,11 @@ export function PublishedResourcePage({ resource }: { resource: PublishedResourc
 
   async function completeReading() {
     if (!context || !canCompleteReading) return;
-    const request = buildAdaptivePathCompletionRequest({ launchContext: context, completedAt: new Date().toISOString() });
-    if (!request) return;
     setPending(true);
     setError(null);
     try {
-      const response = await fetch(request.href, {
-        method: request.method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(request.body),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error('记录阅读完成失败，请重试。');
-      publishAdaptivePathJourneyResponse(result);
+      const ok = await completePathBridgeNode(context.pathId, context.nodeId, 'complete');
+      if (!ok) throw new Error('记录阅读完成失败，请重试。');
       setCompleted(true);
     } catch {
       setError('记录阅读完成失败，请重试。');
@@ -125,7 +110,7 @@ export function PublishedResourcePage({ resource }: { resource: PublishedResourc
 
   return (
     <InteractiveLearningShell
-      activeHref={context ? '/assessment/adaptive-practice' : '/knowledge'}
+      activeHref={context ? '/learning-path' : '/knowledge'}
       title={resource.title}
       subtitle={resource.kindLabel}
       breadcrumbs={[context ? { label: '学习路径', href: context.returnHref } : { label: '知识资源', href: '/knowledge' }, { label: resource.title }]}

@@ -8,14 +8,14 @@ import { Plus, Settings2, X } from 'lucide-react';
 
 import { AppShell } from '@/components/platform/app-shell';
 import { describeExperienceLaunch } from '@/components/platform/platform-ui-contracts';
-import { AdaptivePathJourneyControlFromRoute } from '@/features/personalization/experience/adaptive-path-journey-control';
+import { JourneyCompanionBar } from '@/features/learning-path-v2/components/journey-companion-bar';
 import {
   arenaMethodLabels,
   arenaWorkspaceLabels,
   formatArenaMetric,
 } from '@/features/arena/display-labels';
 import { ArenaWorkbenchSubmissionMount } from '@/features/arena/workbench/arena-workbench-submission-mount';
-import type { AdaptivePathLaunchContext } from '@/features/personalization/experience/adaptive-learning-center-contracts';
+import type { PathBridgeContext } from '@/lib/path-bridge-v2';
 import type { ControlWorkbenchResolutionResult, WorkbenchSessionContext } from '../types';
 import type { WorkbenchDesignFlow, WorkbenchViewConfig, WorkbenchViewId } from '../contracts';
 import {
@@ -308,7 +308,7 @@ function ResolvedControlWorkbenchShell({
 }: {
   session: WorkbenchSessionContext;
   accountHref?: string;
-  pathLaunchContext?: AdaptivePathLaunchContext | null;
+  pathLaunchContext?: PathBridgeContext | null;
 }) {
   const [session, setSession] = useState<WorkbenchSessionContext>(initialSession);
   const [objectSelectorExpanded, setObjectSelectorExpanded] = useState(false);
@@ -486,7 +486,7 @@ function ResolvedControlWorkbenchShell({
       subtitle={taskTitle}
       activeHref="/interactive-learning/control-workbench"
       sidebarMode="collapsible"
-      journeyControl={<AdaptivePathJourneyControlFromRoute />}
+      journeyControl={<JourneyCompanionBar />}
       breadcrumbs={[
         { label: '首页', href: '/' },
         { label: '竞技场', href: returnHref.startsWith('/arena') ? '/arena' : undefined },
@@ -706,7 +706,7 @@ export function ControlWorkbenchShell({
 }: {
   result: ControlWorkbenchResolutionResult;
   accountHref?: string;
-  pathLaunchContext?: AdaptivePathLaunchContext | null;
+  pathLaunchContext?: PathBridgeContext | null;
 }) {
   if (!result.ok) {
     return (

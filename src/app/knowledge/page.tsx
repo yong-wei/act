@@ -5,7 +5,7 @@ import {
   isCandidateGraphPubliclyActivated,
   resolveCandidateGraphAccess,
 } from '@/features/knowledge/candidate-graph-policy';
-import { AdaptivePathJourneyControlFromRoute } from '@/features/personalization/experience/adaptive-path-journey-control';
+import { JourneyCompanionBar } from '@/features/learning-path-v2/components/journey-companion-bar';
 import { getServerAuthSession } from '@/lib/auth';
 import type { PlatformRole } from '@/components/platform/platform-ui-contracts';
 
@@ -61,7 +61,7 @@ export default async function KnowledgePage() {
       subtitle="知识关系、证据来源与学习路径入口"
       activeHref="/knowledge"
       sidebarMode="collapsible"
-      journeyControl={<AdaptivePathJourneyControlFromRoute />}
+      journeyControl={<JourneyCompanionBar />}
       breadcrumbs={[
         { label: '首页', href: '/' },
         { label: '知识资源' },

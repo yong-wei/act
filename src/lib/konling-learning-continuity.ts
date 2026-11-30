@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { buildAdaptivePracticePathExecutionHref } from '@/lib/practice-path-navigation';
+import { buildPathBridgeReturnHref } from '@/lib/path-bridge-v2';
 
 export type KonlingContinuityState = 'unfinished_task' | 'recent_mistake' | 'cold_start';
 
@@ -101,11 +101,10 @@ export async function resolveKonlingContinuitySnapshot(
     // 与 AI 工坊路径任务同一导航口径：goal/path/node + path-execution 意图；
     // goal 无效时目标页无法恢复执行上下文，不进入 unfinished_task，
     // 落入后续诚实状态（#1910）
-    const continueHref = buildAdaptivePracticePathExecutionHref({
-      goalId: unfinishedTask.goalId,
-      pathId: unfinishedTask.id,
-      nodeId: unfinishedTask.currentNodeId,
-    });
+    const continueHref = buildPathBridgeReturnHref(
+      unfinishedTask.id,
+      unfinishedTask.currentNodeId,
+    );
     if (continueHref) {
       return {
         snapshotId: snapshotId(input.userId, 'unfinished_task', `${unfinishedTask.id}:${unfinishedTask.currentNodeId}:${unfinishedTask.updatedAt.toISOString()}`),

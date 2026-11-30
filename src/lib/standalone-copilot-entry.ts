@@ -113,7 +113,7 @@ export function buildStandaloneCopilotEntryPresentation(input: {
     || kind === 'evidence-unavailable'
   ) {
     const nextAction = input.evidenceNextAction ?? {
-      href: '/assessment/adaptive-practice?intent=practice',
+      href: '/interactive-learning/adaptive-practice',
       label: '去做一次自适应练习，补充学习证据',
     };
     const copyKey = kind === 'evidence-limited' && input.evidenceStatus === 'stale'
@@ -196,7 +196,7 @@ export function buildStandaloneCopilotEntryPresentation(input: {
     limitations: [NEUTRAL_LIMITATION],
     adjacentActions: [
       { href: '/interactive-learning', label: '进入互动课' },
-      { href: '/assessment/adaptive-practice?intent=practice', label: '去做一次练习' },
+      { href: '/interactive-learning/adaptive-practice', label: '去做一次练习' },
       { href: '/knowledge', label: '打开知识图谱' },
     ],
   };

@@ -586,7 +586,7 @@ function ResourcePanelContent({
     ? `/profile/evidence?lessonId=${encodeURIComponent(launchAction.lessonId)}&node=${encodeURIComponent(displayNode.id)}`
     : `/profile/evidence?node=${encodeURIComponent(displayNode.id)}`;
   const addToPlaylistHref = `/playlists/new?nodeId=${encodeURIComponent(displayNode.id)}`;
-  const learningTaskHref = `/assessment/adaptive-practice?nodeId=${encodeURIComponent(displayNode.id)}&intent=contextual-recommendation`;
+  const learningTaskHref = `/learning-path?intent=node&nodeId=${encodeURIComponent(displayNode.id)}`;
   const canAddToCourseFlow = viewerRole === 'teacher' || viewerRole === 'admin';
 
   const examples = toStringArray(metadata.examples);

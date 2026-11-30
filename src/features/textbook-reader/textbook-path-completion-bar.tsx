@@ -6,14 +6,13 @@ import { useSearchParams } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
 
 import {
-  buildAdaptivePathCompletionRequest,
-  resolveAdaptivePathLaunchReturnContext,
-} from '@/features/personalization/experience/adaptive-learning-center-contracts';
-import { publishAdaptivePathJourneyResponse } from '@/features/personalization/experience/adaptive-path-journey-control';
+  completePathBridgeNode,
+  resolvePathBridgeContextFromSearchParams,
+} from '@/lib/path-bridge-v2';
 
 export function TextbookPathCompletionBar() {
   const search = useSearchParams();
-  const context = resolveAdaptivePathLaunchReturnContext(search);
+  const context = resolvePathBridgeContextFromSearchParams(search);
   const [pending, setPending] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,22 +21,11 @@ export function TextbookPathCompletionBar() {
 
   async function completeReading() {
     if (!context || pending || completed) return;
-    const request = buildAdaptivePathCompletionRequest({
-      launchContext: context,
-      completedAt: new Date().toISOString(),
-    });
-    if (!request) return;
     setPending(true);
     setError(null);
     try {
-      const response = await fetch(request.href, {
-        method: request.method,
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(request.body),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error('complete-failed');
-      publishAdaptivePathJourneyResponse(result);
+      const ok = await completePathBridgeNode(context.pathId, context.nodeId, 'complete');
+      if (!ok) throw new Error('complete-failed');
       setCompleted(true);
     } catch {
       setError('记录阅读完成失败，请重试。');

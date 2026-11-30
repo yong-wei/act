@@ -2,7 +2,7 @@ import type { ActiveResourceViewerContent } from '@/features/knowledge/active-au
 import {
   loadPlanningKnowledgeLabels,
   loadPlanningKnowledgeMeanings,
-} from '@/features/personalization/path-planning/planning-resource-titles';
+} from '@/lib/runtime-object-key-resolver';
 import type { TeachingResourceRuntime, TeachingResourceType } from '@/lib/teaching-projection/contracts';
 
 import {

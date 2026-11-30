@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { AppShell, type AppBreadcrumbItem } from '@/components/platform/app-shell';
-import { AdaptivePathJourneyControlFromRoute } from '@/features/personalization/experience/adaptive-path-journey-control';
+import { JourneyCompanionBar } from '@/features/learning-path-v2/components/journey-companion-bar';
 
 const INTERACTIVE_LEARNING_BREADCRUMBS: Record<string, readonly AppBreadcrumbItem[]> = {
   '/interactive-learning': [
@@ -77,7 +77,7 @@ export function InteractiveLearningShell({
       actions={actions}
       activeHref={activeHref}
       sidebarMode="collapsible"
-      journeyControl={<AdaptivePathJourneyControlFromRoute />}
+      journeyControl={<JourneyCompanionBar />}
       fillViewport={fillViewport}
       className="surface-page"
     >

@@ -36,6 +36,7 @@ import { HandoutBlockHydrator } from './handout-block-hydrator';
 import { PlainMathMarkdownText } from './handout-inline-renderer';
 import { HandoutNotesPanel } from './handout-notes-panel';
 import { HandoutSearchModal } from './handout-search-modal';
+import { JourneyCompanionBar } from '@/features/learning-path-v2/components/journey-companion-bar';
 import {
   emitHandoutLearningEvent,
   readLocalHandoutProgress,
@@ -739,6 +740,10 @@ export function InteractiveHandoutReader({
           </div>
         </div>
       </header>
+
+      <div className="mx-auto max-w-[1600px] px-4 pt-3 sm:px-6">
+        <JourneyCompanionBar />
+      </div>
 
       {/* Main 3-pane Reader Layout */}
       <div className="mx-auto flex max-w-[1600px]">

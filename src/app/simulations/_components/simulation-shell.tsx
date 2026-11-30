@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { AppShell, type AppBreadcrumbItem } from '@/components/platform/app-shell';
-import { AdaptivePathJourneyControlFromRoute } from '@/features/personalization/experience/adaptive-path-journey-control';
+import { JourneyCompanionBar } from '@/features/learning-path-v2/components/journey-companion-bar';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -87,7 +87,7 @@ export function SimulationShell({
       subtitle={subtitle}
       breadcrumbs={breadcrumbs}
       actions={guideAction}
-      journeyControl={<AdaptivePathJourneyControlFromRoute />}
+      journeyControl={<JourneyCompanionBar />}
       fillViewport={!hasBelowFoldContent}
       className="bg-platform-canvas"
     >

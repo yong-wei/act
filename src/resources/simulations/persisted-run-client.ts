@@ -1,10 +1,9 @@
 'use client';
 
 import {
-  buildAdaptivePathCompletionRequest,
-  resolveAdaptivePathLaunchReturnContext,
-} from '@/features/personalization/experience/adaptive-learning-center-contracts';
-import { publishAdaptivePathJourneyResponse } from '@/features/personalization/experience/adaptive-path-journey-control';
+  completePathBridgeNode,
+  resolvePathBridgeContextFromSearchParams,
+} from '@/lib/path-bridge-v2';
 import type { ControlAnalysisRequest } from '@/resources/control-system/analysis/types';
 import type { CruiseTelemetryBridgeSummary } from './simulations/cruise/telemetry-bridge';
 
@@ -43,25 +42,9 @@ export async function completeAdaptivePathAfterPersistedRun(input: {
   resourceType: 'simulation' | 'control_workbench';
 }): Promise<void> {
   if (typeof window === 'undefined') return;
-  const launchContext = resolveAdaptivePathLaunchReturnContext(new URLSearchParams(window.location.search));
-  if (!launchContext || launchContext.resourceType !== input.resourceType) return;
-  const request = buildAdaptivePathCompletionRequest({
-    launchContext,
-    completedAt: new Date().toISOString(),
-    simulationRef: { id: input.simulationRunId },
-  });
-  if (!request) return;
-  try {
-    const response = await fetch(request.href, {
-      method: request.method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(request.body),
-    });
-    if (!response.ok) return;
-    publishAdaptivePathJourneyResponse(await response.json().catch(() => null));
-  } catch {
-    // Persist already succeeded; path write-back must not fail the run.
-  }
+  const launchContext = resolvePathBridgeContextFromSearchParams(new URLSearchParams(window.location.search));
+  if (!launchContext || (launchContext.resourceType && launchContext.resourceType !== input.resourceType)) return;
+  await completePathBridgeNode(launchContext.pathId, launchContext.nodeId, 'complete');
 }
 
 export function persistPathLaunchedControlWorkbenchRun(input: {
@@ -111,11 +94,12 @@ export function persistSceneTraceRun(input: {
 }
 
 export function shouldPersistPathLaunchedCourseDemo(input: {
-  launchContext: ReturnType<typeof resolveAdaptivePathLaunchReturnContext>;
+  launchContext: ReturnType<typeof resolvePathBridgeContextFromSearchParams>;
   currentStepId: string;
   targetStepId: string | null;
 }) {
-  return input.launchContext?.resourceType === 'simulation'
+  return (!input.launchContext?.resourceType || input.launchContext.resourceType === 'simulation')
+    && Boolean(input.launchContext)
     && Boolean(input.targetStepId)
     && input.currentStepId === input.targetStepId;
 }
@@ -129,7 +113,7 @@ export function persistPathLaunchedCourseDemoIfCurrentStep(input: {
 }) {
   if (typeof window === 'undefined') return;
   const params = new URLSearchParams(window.location.search);
-  const launchContext = resolveAdaptivePathLaunchReturnContext(params);
+  const launchContext = resolvePathBridgeContextFromSearchParams(params);
   if (!launchContext || !shouldPersistPathLaunchedCourseDemo({
     launchContext,
     currentStepId: input.stepId,

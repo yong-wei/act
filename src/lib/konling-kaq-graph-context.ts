@@ -1,4 +1,4 @@
-import { getLearningGoal, type LearningGoalDefinition } from '@/features/personalization/path-planning/public-api';
+import { getLearningGoal, type LearningGoalDefinition } from '@/features/personalization/goal-registry';
 import { resolvePersonalizationGoalContext } from '@/features/personalization/plugins/public-api';
 import {
   buildGraphCenterPayload,

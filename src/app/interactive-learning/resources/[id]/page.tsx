@@ -11,10 +11,9 @@ import { InteractiveLearningShell } from '@/features/interactive/interactive-lea
 import { useKonlingCompanionReporter } from '@/features/ai/companion/use-konling-companion-reporter';
 import { ResourceRenderer } from '@/features/lesson-engine/resource-renderer';
 import {
-  buildAdaptivePathCompletionRequest,
-  resolveAdaptivePathLaunchReturnContext,
-} from '@/features/personalization/experience/adaptive-learning-center-contracts';
-import { publishAdaptivePathJourneyResponse } from '@/features/personalization/experience/adaptive-path-journey-control';
+  completePathBridgeNode,
+  resolvePathBridgeContextFromSearchParams,
+} from '@/lib/path-bridge-v2';
 import { StudentFeedbackTaskPanel } from '@/features/assessment/student-feedback-task-panel';
 import { useVerifiedFeedbackTaskContext } from '@/features/assessment/use-verified-feedback-task-context';
 import { buildFeedbackTaskContext, buildFeedbackTaskHref } from '@/lib/student-feedback-task-contract';
@@ -29,7 +28,7 @@ export default function InteractiveResourcePage() {
   const resourceId = params?.id;
   const source = searchParams.get('source');
   const categorySlug = searchParams.get('category');
-  const pathLaunchContext = resolveAdaptivePathLaunchReturnContext(searchParams);
+  const pathLaunchContext = resolvePathBridgeContextFromSearchParams(searchParams);
   const localFeedbackContext = buildFeedbackTaskContext({
     assignment: searchParams.get('assignment'),
     criterion: searchParams.get('criterion'),
@@ -130,7 +129,7 @@ export default function InteractiveResourcePage() {
     fetchResource();
   }, [resourceId]);
 
-  const completePathResource = async (result?: WidgetResult) => {
+  const completePathResource = async (_result?: WidgetResult) => {
     if (!pathLaunchContext && feedbackContext) {
       window.location.assign(buildFeedbackTaskHref(feedbackContext.returnHref, feedbackContext, {
         status: 'completed',
@@ -138,29 +137,11 @@ export default function InteractiveResourcePage() {
       return null;
     }
     if (!pathLaunchContext) return null;
-    const completionResult = result && typeof result === 'object'
-      ? result as unknown as Record<string, unknown>
-      : undefined;
-    const request = buildAdaptivePathCompletionRequest({
-      launchContext: pathLaunchContext,
-      completedAt: new Date().toISOString(),
-      completionResult,
-    });
-    if (!request) {
-      return null;
+    const ok = await completePathBridgeNode(pathLaunchContext.pathId, pathLaunchContext.nodeId, 'complete');
+    if (!ok) {
+      throw new Error('Path resource completion rejected');
     }
-
-    const response = await fetch(request.href, {
-      method: request.method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(request.body),
-    });
-    if (!response.ok) {
-      throw new Error(`Path resource completion rejected with status ${response.status}`);
-    }
-    const payload = await response.json().catch(() => null);
-    publishAdaptivePathJourneyResponse(payload);
-    return payload;
+    return { ok: true };
   };
 
   const continuePathAfterResourceComplete = async (result?: WidgetResult) => {
@@ -229,7 +210,12 @@ export default function InteractiveResourcePage() {
         ) : resource ? (
           <ResourceRenderer
             resource={resource}
-            pathLaunch={pathLaunchContext}
+            pathLaunch={pathLaunchContext ? {
+              pathId: pathLaunchContext.pathId,
+              nodeId: pathLaunchContext.nodeId,
+              goalId: pathLaunchContext.goalId ?? 'adaptive-path',
+              resourceType: pathLaunchContext.resourceType ?? 'interactive-resource',
+            } : null}
             onComplete={resourceCompletionHandler}
             onMediaStateChange={isStudent ? reportMediaState : undefined}
           />

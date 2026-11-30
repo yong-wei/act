@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { classroomAuthenticationResponse } from '@/features/classroom/session/http';
-import { readGovernedCourseStudentDemoStep } from '@/features/personalization/path-planning/adaptive-path-destination-contract';
+import { readGovernedCourseStudentDemoStep } from '@/lib/course-demo-step-contract';
 import { prisma } from '@/lib/prisma';
 import { eventRateLimiter } from '@/lib/rate-limiter';
 import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';

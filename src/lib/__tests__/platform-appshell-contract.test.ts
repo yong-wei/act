@@ -430,7 +430,7 @@ describe('universal AppShell frame contract', () => {
     expect(UNIVERSAL_APP_SHELL_PRIMARY_ROUTE_MATRIX.map((route) => route.href)).toEqual([
       '/knowledge',
       '/interactive-learning',
-      '/assessment/adaptive-practice',
+      '/learning-path',
       '/arena',
       '/simulations',
       '/interactive-learning/control-workbench',

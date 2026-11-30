@@ -460,7 +460,7 @@ export default function CopilotPage() {
                     <p className="mt-1 text-amber-100/80">学习画像服务当前不可用，仅提供通用课程辅导。</p>
                   ) : null}
                   <Link
-                    href={copilotProfile?.nextAction.href ?? '/assessment/adaptive-practice?intent=practice'}
+                    href={copilotProfile?.nextAction.href ?? '/interactive-learning/adaptive-practice'}
                     className="mt-2 inline-flex text-xs text-amber-100/90 underline"
                     data-copilot-profile-next-action
                   >
@@ -503,7 +503,7 @@ export default function CopilotPage() {
                     <p className="mt-1 text-cyan-100/80">学习证据服务当前不可用。</p>
                   ) : null}
                   <Link
-                    href={evidenceProjection?.nextAction.href ?? '/assessment/adaptive-practice?intent=practice'}
+                    href={evidenceProjection?.nextAction.href ?? '/interactive-learning/adaptive-practice'}
                     className="mt-2 inline-flex text-xs text-cyan-100/90 underline"
                     data-evidence-copilot-next-action
                   >

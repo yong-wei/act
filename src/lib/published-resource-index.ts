@@ -20,7 +20,7 @@ import { resolveActiveEngineeringGraphAuthority, resolveConfiguredAuthorityRoot 
 import { resolveAuthorityStorePaths } from './authoritative-knowledge/authority-store';
 import { resolveActiveShardIdentity } from './authority-domain-shards/identity';
 import { createPublishedInfographReferenceIndex, readPublishedLearnerCardByToken } from './authority-domain-shards/learning-content';
-import { resolveRuntimeSourceObjectKey, type RuntimeReleaseFileIndex } from '@/features/personalization/path-planning/adaptive-path-runtime-binding';
+import { resolveRuntimeSourceObjectKey, type RuntimeReleaseFileIndex } from '@/lib/runtime-object-key-resolver';
 import type { AnyActRuntimeReleaseManifest } from './runtime-release';
 import { isStudentVisiblePathTarget } from './student-visible-path-target';
 import type { TeachingProjectionArtifacts, TeachingResourceRuntime, TeachingResourceType } from './teaching-projection/contracts';

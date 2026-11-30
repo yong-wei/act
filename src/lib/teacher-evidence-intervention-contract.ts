@@ -277,7 +277,7 @@ function buildStudentFacingTarget(
   common.set('goalId', goalId);
   common.set('pathId', input.pathId);
   common.set('intent', 'path-execution');
-  return { surface: 'adaptive-path', href: `/assessment/adaptive-practice?${common.toString()}`, label: '学生补练路径' };
+  return { surface: 'adaptive-path', href: `/learning-path?${common.toString()}`, label: '学生补练路径' };
 }
 
 function buildInterventionSummary(

@@ -22,7 +22,7 @@ const reviewEntries: ReviewEntry[] = [
   },
   {
     title: '自适应跨域题库系统',
-    href: '/assessment/adaptive-practice',
+    href: '/learning-path',
   },
   {
     title: '元提示词评价与过程一致性',

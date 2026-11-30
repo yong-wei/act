@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "resource-semantic-bindings.v1",
+  "interactiveCourseOverrides": {
+    "cruise-comfort-boppps": [
+      "su-4-4-cross-scenario-objective-rewrite",
+      "su-core-wave-filter-disturbance",
+      "su-4-3-two-dof-antiwindup-practice"
+    ]
+  },
+  "interactiveTools": [
+    {
+      "id": "tool:adaptive-practice",
+      "kind": "adaptive_quiz",
+      "title": "自适应智能刷题与诊断练习",
+      "subtitle": "按掌握度动态出题，精准诊断计算、概念与跨域理解缺口",
+      "href": "/interactive-learning/adaptive-practice",
+      "estimatedMinutes": 15,
+      "skillUnitIds": [
+        "su-1-5-tri-domain-stability",
+        "su-2-2-time-domain-metrics",
+        "su-3-2-routh-criterion",
+        "su-3-8-nyquist-bode-stability",
+        "su-3-9-compensation-selection"
+      ]
+    },
+    {
+      "id": "tool:control-workbench",
+      "kind": "interactive_tool",
+      "title": "经典控制系统多域工作台",
+      "subtitle": "自由输入传函与控制器结构，联合观察零极点、时域与频域裕度",
+      "href": "/interactive-learning/control-workbench",
+      "estimatedMinutes": 20,
+      "skillUnitIds": [
+        "su-3-9-compensation-selection",
+        "su-4-2-analytical-tuning-feedforward",
+        "su-4-4-multiobjective-pareto"
+      ]
+    },
+    {
+      "id": "tool:pid-simulator",
+      "kind": "interactive_tool",
+      "title": "PID 调节器实时参数实验台",
+      "subtitle": "交互调整比例、积分、微分参数，直观对比超调、稳态误差与调节时间",
+      "href": "/interactive-learning/pid-simulator",
+      "estimatedMinutes": 15,
+      "skillUnitIds": [
+        "su-3-5-lhp-zero-pd-lead",
+        "su-3-7-pi-lag-compensation",
+        "su-4-2-single-structure-benchmark"
+      ]
+    },
+    {
+      "id": "tool:argument-principle",
+      "kind": "interactive_tool",
+      "title": "幅角原理与 Nyquist 围线互动实验室",
+      "subtitle": "拖动 s 平面围线直观观察 F(s) 绕原点圈数与闭环判稳映射",
+      "href": "/interactive-learning/argument-principle",
+      "estimatedMinutes": 15,
+      "skillUnitIds": [
+        "su-2-4-nyquist-geometry",
+        "su-3-8-nyquist-bode-stability"
+      ]
+    },
+    {
+      "id": "tool:multi-representation-linkage",
+      "kind": "interactive_tool",
+      "title": "极点—时域—频域三面板协同实验室",
+      "subtitle": "拖动极点位置观察三域曲线同步跃迁，强化跨域直觉",
+      "href": "/interactive-learning/multi-representation-linkage",
+      "estimatedMinutes": 15,
+      "skillUnitIds": [
+        "su-1-5-tri-domain-stability",
+        "su-2-2-pole-metric-feasible",
+        "su-3-4-rl-engineering-window"
+      ]
+    },
+    {
+      "id": "tool:control-map",
+      "kind": "interactive_tool",
+      "title": "控制理论全局结构地图",
+      "subtitle": "建立建模、分析与设计的全课宏观视野",
+      "href": "/interactive-learning/control-map",
+      "estimatedMinutes": 10,
+      "skillUnitIds": [
+        "su-1-1-feedback-panorama",
+        "su-1-2-modeling-poles"
+      ]
+    },
+    {
+      "id": "tool:physics-modeling",
+      "kind": "interactive_tool",
+      "title": "物理建模与微分方程互动工坊",
+      "subtitle": "从物理参数推导传递函数与时间常数",
+      "href": "/interactive-learning/physics-modeling",
+      "estimatedMinutes": 15,
+      "skillUnitIds": [
+        "su-1-2-modeling-poles",
+        "su-2-1-laplace-blocks"
+      ]
+    }
+  ],
+  "handoutSectionOverrides": {}
+}

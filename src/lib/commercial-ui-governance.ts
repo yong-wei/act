@@ -1144,7 +1144,7 @@ export const DEFAULT_COMMERCIAL_VISUAL_ACCEPTANCE_ROUTES: CommercialVisualAccept
   { href: '/simulations', requiredWidths: [1440, 320] },
   { href: '/arena', requiredWidths: [1440, 320] },
   { href: '/assessment/document-feedback', requiredWidths: [1440, 320] },
-  { href: '/assessment/adaptive-practice', requiredWidths: [1440, 320] },
+  { href: '/learning-path', requiredWidths: [1440, 320] },
   { href: '/missions', requiredWidths: [1440, 320] },
   { href: '/profile', requiredWidths: [1440, 320] },
   { href: '/profile/evidence', requiredWidths: [1440, 320] },
@@ -1249,8 +1249,8 @@ export const PREMIUM_PLATFORM_VISUAL_QA_ROUTE_MATRIX: CommercialPremiumVisualQaR
     artifactDirectory: 'artifacts/commercial-ui/premium-foundation',
   },
   {
-    href: '/assessment/adaptive-practice',
-    routeFile: 'src/app/assessment/adaptive-practice/page.tsx',
+    href: '/learning-path',
+    routeFile: 'src/app/learning-path/page.tsx',
     requiredThemes: ['light', 'dark'],
     requiredWidths: [1440, 320],
     role: 'student',
@@ -1660,7 +1660,7 @@ const REQUIRED_STUDENT_DESTINATION_HREFS = [
   '/knowledge',
   '/arena',
   '/interactive-learning/control-workbench',
-  '/assessment/adaptive-practice',
+  '/learning-path',
   '/interactive-learning',
   '/profile/evidence',
 ];
@@ -1722,7 +1722,7 @@ export const DEFAULT_SECONDARY_NAVIGATION_ROUTE_GOVERNANCE_MATRIX: CommercialSec
   secondaryRouteGovernanceEntry('/interactive-learning/cross-domain-exploration', 'student', {
     upstreamDependencies: ['migrate-student-secondary-routes-to-unified-shell'],
   }),
-  secondaryRouteGovernanceEntry('/assessment/adaptive-practice', 'student', {
+  secondaryRouteGovernanceEntry('/learning-path', 'student', {
     upstreamDependencies: ['migrate-student-secondary-routes-to-unified-shell'],
   }),
   secondaryRouteGovernanceEntry('/knowledge', 'student', {
@@ -3861,7 +3861,7 @@ const REQUIRED_INTERACTIVE_LEARNING_PRODUCT_QA_MATRIX_METADATA = {
 >;
 const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
   'generation-main-desktop-light': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'frequency-response-foundations',
     role: 'student',
     theme: 'light',
@@ -3872,7 +3872,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[0],
   },
   'generation-main-mobile-dark': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'frequency-response-foundations',
     role: 'student',
     theme: 'dark',
@@ -3883,7 +3883,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[0],
   },
   'konling-parameter-panel-desktop-dark': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'frequency-response-foundations',
     role: 'student',
     theme: 'dark',
@@ -3894,7 +3894,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[0],
   },
   'cold-start-starter-paths-mobile-light': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'frequency-response-foundations',
     role: 'student',
     theme: 'light',
@@ -3905,7 +3905,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[0],
   },
   'path-comparison-desktop-light': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'control-correction',
     role: 'student',
     theme: 'light',
@@ -3916,7 +3916,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[1],
   },
   'path-comparison-mobile-dark': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'control-correction',
     role: 'student',
     theme: 'dark',
@@ -3927,7 +3927,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[1],
   },
   'active-path-execution-desktop-light': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'control-correction',
     role: 'student',
     theme: 'light',
@@ -3938,7 +3938,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[2],
   },
   'active-path-execution-mobile-dark': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'control-correction',
     role: 'student',
     theme: 'dark',
@@ -3949,7 +3949,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[2],
   },
   'node-detail-desktop-light': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'control-correction',
     role: 'student',
     theme: 'light',
@@ -3960,7 +3960,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[2],
   },
   'skip-warning-desktop-light': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'control-correction',
     role: 'student',
     theme: 'light',
@@ -3971,7 +3971,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[2],
   },
   'history-evidence-desktop-light': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'control-correction',
     role: 'student',
     theme: 'light',
@@ -3982,7 +3982,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[3],
   },
   'history-evidence-mobile-dark': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'control-correction',
     role: 'student',
     theme: 'dark',
@@ -3993,7 +3993,7 @@ const REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_MATRIX_METADATA = {
     sourceConcept: REQUIRED_ADAPTIVE_PATH_PRODUCT_QA_CONCEPT_IMAGES[3],
   },
   'app-shell-expanded-dock-desktop-dark': {
-    route: '/assessment/adaptive-practice',
+    route: '/learning-path',
     goal: 'control-correction',
     role: 'student',
     theme: 'dark',

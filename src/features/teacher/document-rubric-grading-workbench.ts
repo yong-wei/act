@@ -1517,7 +1517,7 @@ function buildStudentGradingFeedbackActionCards(
       criterionId: grade.criterionId,
       label: '查看练习入口',
       destinationType: 'path',
-      href: buildFeedbackTaskHref('/assessment/adaptive-practice', context, { intent: 'document-feedback' }),
+      href: buildFeedbackTaskHref('/learning-path', context, { intent: 'document-feedback' }),
       evidenceRefCount: grade.evidenceRefs.length,
     },
     {
@@ -1525,7 +1525,7 @@ function buildStudentGradingFeedbackActionCards(
       criterionId: grade.criterionId,
       label: '练习相关任务',
       destinationType: 'practice',
-      href: buildFeedbackTaskHref('/assessment/adaptive-practice?intent=practice', context, { action: 'practice' }),
+      href: buildFeedbackTaskHref('/interactive-learning/adaptive-practice', context, { action: 'practice' }),
       evidenceRefCount: grade.evidenceRefs.length,
     },
     {

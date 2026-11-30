@@ -40,7 +40,7 @@ describe('platform role navigation', () => {
     expect(entries.map((entry) => entry.href)).toEqual([
       '/knowledge',
       '/interactive-learning',
-      '/assessment/adaptive-practice',
+      '/learning-path',
       '/arena',
       '/simulations',
       '/interactive-learning/control-workbench',
@@ -389,7 +389,8 @@ describe('platform role navigation', () => {
       '/simulations/dredger',
       '/arena',
       '/arena/challenges/[taskId]',
-      '/assessment/adaptive-practice',
+      '/learning-path',
+      '/interactive-learning/adaptive-practice',
       '/missions',
       '/missions/assignments/[assignmentId]',
       '/interactive-learning/control-workbench',
@@ -453,7 +454,7 @@ describe('platform role navigation', () => {
       true,
     );
     expect(PLATFORM_PRIMARY_ROUTE_INVENTORY.map((route) => route.href)).toEqual(
-      expect.arrayContaining(['/arena', '/assessment/adaptive-practice', '/data-center', '/admin/data-governance']),
+      expect.arrayContaining(['/arena', '/learning-path', '/data-center', '/admin/data-governance']),
     );
     expect(PLATFORM_PRIMARY_ROUTE_INVENTORY.find((route) => route.href === '/login')).toMatchObject({
       frame: 'public-entry',
@@ -910,7 +911,7 @@ describe('platform role navigation', () => {
       expect.arrayContaining(['/', '/knowledge', '/arena']),
     );
     expect(getPlatformRouteNavigation('/missions', 'student').map((entry) => entry.href)).toContain(
-      '/assessment/adaptive-practice',
+      '/learning-path',
     );
     expect(getPlatformRouteNavigation('/classroom/join', 'student').map((entry) => entry.href)).toContain(
       '/interactive-learning',
@@ -1189,7 +1190,7 @@ describe('platform role navigation', () => {
       ['/interactive-learning/courses/unit-4-1-design-task-expression', 'learn'],
       ['/simulations', 'experiment'],
       ['/arena', 'challenge'],
-      ['/assessment/adaptive-practice', 'practice'],
+      ['/learning-path', 'practice'],
       ['/profile', 'review'],
     ]);
     expect(PLATFORM_PRIMARY_ROUTE_INVENTORY.find((route) => route.href === '/simulations')?.owningChange).toBe(
@@ -1250,8 +1251,8 @@ describe('platform role navigation', () => {
     expect(chapterCategorySource).toContain('source=chapter-components&category=');
     expect(crossDomainSource).toContain('source=cross-domain-exploration');
     expect(resourceSource).toContain('data-route-source={sourceContext.href}');
-    expect(resourceSource).toContain('resolveAdaptivePathLaunchReturnContext(searchParams)');
-    expect(resourceSource).toContain('buildAdaptivePathCompletionRequest');
+    expect(resourceSource).toContain('resolvePathBridgeContextFromSearchParams(searchParams)');
+    expect(resourceSource).toContain('completePathBridgeNode');
     expect(resourceSource).toContain('selectResourceCompletionHandler');
     expect(resourceSource).toContain('onComplete={resourceCompletionHandler}');
     expect(resourceSource).toContain("label: '学习路径'");
@@ -1288,11 +1289,11 @@ describe('platform role navigation', () => {
     expect(readSource('src/features/arena/arena-hall.tsx')).toContain(
       'data-entry-current-work-priority="active-arena-publication"',
     );
-    expect(readSource('src/app/assessment/adaptive-practice/page.tsx')).toContain(
-      'data-commercial-entry-intent="practice"',
+    expect(readSource('src/app/interactive-learning/adaptive-practice/page.tsx')).toContain(
+      'AdaptivePracticeWorkspace',
     );
-    expect(readSource('src/app/assessment/adaptive-practice/page.tsx')).toContain(
-      'data-student-entry-evidence-return="/profile/evidence"',
+    expect(readSource('src/app/learning-path/page.tsx')).toContain(
+      'LearningPathWorkspace',
     );
     for (const simulationRouteFile of [
       'src/app/simulations/cruise/page.tsx',

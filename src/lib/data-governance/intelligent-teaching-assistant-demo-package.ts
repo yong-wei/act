@@ -260,7 +260,7 @@ export interface CompetitionBaseline {
 
 const demoCitations = {
   diagnosis: { id: 'cit-diagnosis-alpha', owner: 'student', sourceFamily: 'role-based-learning-diagnosis', title: 'Synthetic diagnosis summary', confidence: 'high', href: '/profile/growth' },
-  path: { id: 'cit-path-alpha', owner: 'student', sourceFamily: 'adaptive-learning-path-planning', title: 'Recommended control-correction path', confidence: 'high', href: '/assessment/adaptive-practice?goal=control-correction' },
+  path: { id: 'cit-path-alpha', owner: 'student', sourceFamily: 'adaptive-learning-path-planning', title: 'Recommended control-correction path', confidence: 'high', href: '/learning-path?goal=control-correction' },
   resource: { id: 'cit-resource-alpha', owner: 'student', sourceFamily: 'resource-node-registry', title: 'Time-domain target resource', confidence: 'medium', href: '/interactive-learning/resources/lesson09-correction-precheck' },
   grading: { id: 'cit-grading-alpha', owner: 'teacher', sourceFamily: 'document-rubric-grading', title: 'Rubric criterion evidence', confidence: 'high', href: '/teacher/grading-workbench' },
   feedback: { id: 'cit-feedback-alpha', owner: 'student', sourceFamily: 'document-rubric-feedback', title: 'Student feedback explanation', confidence: 'medium', href: '/assessment/document-feedback' },
@@ -400,7 +400,7 @@ export const INTELLIGENT_TEACHING_ASSISTANT_DEMO_PACKAGE: IntelligentTeachingAss
     { id: 'konling-generic', modeId: 'generic-chat', actorRole: 'student', contextOwner: 'system', citations: [demoCitations.resource], unavailableStateCovered: true },
   ],
   routeChecks: [
-    { route: '/assessment/adaptive-practice?goal=control-correction', readyText: 'data-control-correction-center', actorRole: 'student' },
+    { route: '/learning-path?goal=control-correction', readyText: 'data-control-correction-center', actorRole: 'student' },
     { route: '/teacher/grading-workbench?demo=1', readyText: '报告评分工作台', actorRole: 'teacher' },
     { route: '/assessment/document-feedback?demo=1', readyText: '报告反馈', actorRole: 'student' },
     { route: '/teacher/classes/demo-ita-class/analytics-v2', readyText: '班级学情总览', actorRole: 'teacher', requiredStatusSemantics: 'ready', forbiddenTexts: ['加载班级学情总览', '加载失败', 'data-operations-status-semantics="loading"', 'data-operations-status-semantics="error"'] },
@@ -408,8 +408,8 @@ export const INTELLIGENT_TEACHING_ASSISTANT_DEMO_PACKAGE: IntelligentTeachingAss
   ],
   apiExamples: [
     { method: 'GET', path: '/api/adaptive/learner-state?goal=control-correction', asserts: ['goal slice', 'path context'], actorRole: 'student' },
-    { method: 'POST', path: '/api/learning-paths/plan', asserts: ['path id returned', 'multi-path context'], actorRole: 'teacher' },
-    { method: 'POST', path: '/api/learning-paths/demo-path-demo-ita-student-alpha-control-correction/execute', asserts: ['execution write response', 'resource execution context'], actorRole: 'student' },
+    { method: 'POST', path: '/api/learning-path-v2', asserts: ['path id returned', 'multi-path context'], actorRole: 'teacher' },
+    { method: 'POST', path: '/api/learning-path-v2/demo-path-demo-ita-student-alpha-control-correction/nodes/step-01/progress', asserts: ['execution write response', 'resource execution context'], actorRole: 'student' },
     { method: 'POST', path: '/api/teacher/document-grading/approve', asserts: ['legacy document-rubric draft writes return 410', 'native Assignment review remains the write path'], actorRole: 'teacher' },
     { method: 'POST', path: '/api/ai/chat', asserts: ['mode runtime contract', 'citation guard'], actorRole: 'mode' },
     { method: 'GET', path: '/api/teacher/classes/demo-ita-class/control-correction-report?export=true', asserts: ['redacted export', 'metric methodology'], actorRole: 'teacher' },
@@ -469,7 +469,7 @@ export const XH_202620_COMPETITION_BASELINE: CompetitionBaseline = {
         '/',
         '/profile/evidence',
         '/profile/growth',
-        '/assessment/adaptive-practice?goal=control-correction',
+        '/learning-path?goal=control-correction',
         '/assessment/document-feedback?demo=1',
         '/arena',
         '/arena/challenges/task-second-order-lead-pid',
@@ -537,7 +537,7 @@ export const XH_202620_COMPETITION_BASELINE: CompetitionBaseline = {
       id: 'student-adaptive-path',
       actorRole: 'student',
       label: 'Student follows control-correction adaptive path',
-      route: '/assessment/adaptive-practice?goal=control-correction',
+      route: '/learning-path?goal=control-correction',
       expectedEvidence: 'data-control-correction-center marker and path-alpha-main fixture',
       surfaceStatus: 'implemented',
       dataOrigin: 'synthetic-demo',
@@ -704,7 +704,7 @@ const REQUIRED_MODES = new Set([
 const REQUIRED_OMISSIONS = ['raw answer bodies', 'private memory', 'hidden Arena internals', 'raw traces', 'plaintext secrets'];
 const REVIEWABLE_HREFS = new Set(Object.values(demoCitations).map((citation) => citation.href));
 const REQUIRED_ROUTES = new Set([
-  '/assessment/adaptive-practice?goal=control-correction',
+  '/learning-path?goal=control-correction',
   '/teacher/grading-workbench?demo=1',
   '/assessment/document-feedback?demo=1',
   '/teacher/classes/demo-ita-class/analytics-v2',
@@ -712,8 +712,8 @@ const REQUIRED_ROUTES = new Set([
 ]);
 const REQUIRED_APIS = new Set([
   '/api/adaptive/learner-state?goal=control-correction',
-  '/api/learning-paths/plan',
-  '/api/learning-paths/demo-path-demo-ita-student-alpha-control-correction/execute',
+  '/api/learning-path-v2',
+  '/api/learning-path-v2/demo-path-demo-ita-student-alpha-control-correction/nodes/step-01/progress',
   '/api/teacher/document-grading/approve',
   '/api/ai/chat',
   '/api/teacher/classes/demo-ita-class/control-correction-report?export=true',

@@ -6,8 +6,8 @@ import { useState, type ReactNode } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Loader2, PanelRightClose, Route } from 'lucide-react';
 
 import { AppShell, PlatformSurface, type AppBreadcrumbItem } from '@/components/platform/app-shell';
-import { resolveAdaptivePathLaunchReturnContext } from '@/features/personalization/experience/adaptive-learning-center-contracts';
-import { AdaptivePathJourneyControlFromRoute } from '@/features/personalization/experience/adaptive-path-journey-control';
+import { resolvePathBridgeContextFromSearchParams } from '@/lib/path-bridge-v2';
+import { JourneyCompanionBar } from '@/features/learning-path-v2/components/journey-companion-bar';
 import { formatLessonStepMenuLabel } from '@/features/interactive/shared/course-step-labels';
 
 export type LessonRuntimeMode = 'student' | 'guest' | 'teacher' | 'invalid';
@@ -79,7 +79,7 @@ export function LessonRuntimeShell({
   runtimeAttributes,
 }: LessonRuntimeShellProps) {
   const searchParams = useSearchParams();
-  const pathLaunchContext = resolveAdaptivePathLaunchReturnContext(searchParams);
+  const pathLaunchContext = resolvePathBridgeContextFromSearchParams(searchParams);
   const [toolsOpen, setToolsOpen] = useState(toolsDefaultState === 'expanded');
   const hasSteps = steps.length > 0;
   const safeActiveIndex = hasSteps ? Math.min(Math.max(activeIndex, 0), steps.length - 1) : 0;
@@ -116,7 +116,7 @@ export function LessonRuntimeShell({
       breadcrumbs={breadcrumbs}
       activeHref={activeHref}
       sidebarMode="collapsible"
-      journeyControl={<AdaptivePathJourneyControlFromRoute />}
+      journeyControl={<JourneyCompanionBar />}
       routeMetadata={{
         frame: 'mission-workspace',
         themeSupport: ['light', 'dark'],

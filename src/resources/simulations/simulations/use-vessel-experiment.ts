@@ -401,7 +401,17 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     if (token !== activation.current || scopeRef.current !== scope) return;
     if (initial) roundOriginRef.current = { scope,
       originId: draft?.originId ?? (scope === baseScopeRef.current ? originIdRef.current || undefined : undefined) };
-    if (initial) sequence = draft?.stepSequence ?? sequence;
+    const rawUrlStep =
+      initial && typeof window !== 'undefined'
+        ? Number(new URLSearchParams(window.location.search).get('step') ?? '')
+        : Number.NaN;
+    const urlStep =
+      Number.isInteger(rawUrlStep) &&
+      rawUrlStep >= 1 &&
+      rawUrlStep <= courseAdapter.steps.length
+        ? rawUrlStep
+        : null;
+    if (initial) sequence = draft?.stepSequence ?? urlStep ?? sequence;
     const previousPlan = courseAdapter.previousPlanSequence?.(sequence);
     const planDraft = draft ?? (previousPlan && !replacementSettings ? await readStepExperimentDraft(scope, previousPlan) : undefined);
     const nativeSequence = courseAdapter.nativeSequence?.(sequence) ?? sequence;
@@ -434,7 +444,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     setSettings(restoredSettings); setDesignModelId(restoredModel);
     setReadings(restoredAnswers); setReportRunIds(draft?.reportRunIds ?? (initial ? [] : courseLive.current.reportRunIds));
     pendingSamplesRef.current = []; lastSampleFlushMsRef.current = 0;
-    setActiveSeq(sequence); setViewSeq(sequence); setSamples(run ? courseAdapter.traceSamples(run.trace) : []); latestSampleRef.current = null;
+    setActiveSeq(sequence); setViewSeq(urlStep ?? sequence); setSamples(run ? courseAdapter.traceSamples(run.trace) : []); latestSampleRef.current = null;
     courseLive.current = {...courseLive.current, settings: restoredSettings, designModelId: restoredModel,
       readings: restoredAnswers, activeSeq: sequence};
     await reloadCourseEvidence(scope);
