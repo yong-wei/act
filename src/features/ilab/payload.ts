@@ -117,6 +117,7 @@ export function buildIlabUploadBody(input: {
   title?: string;
   pointTotal?: number;
   runStartTimeMs?: number;
+  nowMs?: number;
 }): IlabUploadBody {
   if (!/^[A-Za-z0-9_]+$/.test(input.originId)) {
     throw new IlabPayloadError('originId 只能包含字母、数字和下划线。');
@@ -157,6 +158,9 @@ export function buildIlabUploadBody(input: {
     };
   });
 
+  const nowBoundMs = typeof input.nowMs === 'number' && Number.isFinite(input.nowMs)
+    ? Math.floor(input.nowMs)
+    : Date.now();
   let startTime: number;
   let endTime: number;
   let timeUsed: number;
@@ -166,22 +170,26 @@ export function buildIlabUploadBody(input: {
     const hasRunStart = typeof input.runStartTimeMs === 'number' && Number.isFinite(input.runStartTimeMs);
     const runStart = hasRunStart ? Math.floor(input.runStartTimeMs!) : minStepStart;
     const baseStart = Math.min(runStart, minStepStart);
-    const rawSpanMs = Math.max(1000, maxStepEnd - baseStart);
+    const targetEnd = input.status === 2 && typeof input.nowMs === 'number' && Number.isFinite(input.nowMs)
+      ? Math.max(maxStepEnd, Math.min(nowBoundMs, baseStart + 7200 * 1000))
+      : maxStepEnd;
+    const rawSpanMs = Math.max(1000, targetEnd - baseStart);
     timeUsed = Math.max(1, Math.ceil(rawSpanMs / 1000));
-    const anchoredStart = maxStepEnd - timeUsed * 1000;
+    const anchoredStart = targetEnd - timeUsed * 1000;
     if (hasRunStart && minStepStart >= runStart && anchoredStart < runStart) {
       startTime = runStart;
       endTime = startTime + timeUsed * 1000;
     } else {
-      endTime = maxStepEnd;
+      endTime = targetEnd;
       startTime = anchoredStart;
     }
   } else {
-    startTime = typeof input.runStartTimeMs === 'number' && Number.isFinite(input.runStartTimeMs)
-      ? Math.floor(input.runStartTimeMs)
-      : Date.now() - 1000;
-    timeUsed = 1;
-    endTime = startTime + 1000;
+    const hasRunStart = typeof input.runStartTimeMs === 'number' && Number.isFinite(input.runStartTimeMs);
+    startTime = hasRunStart
+      ? Math.min(Math.floor(input.runStartTimeMs!), nowBoundMs - 1000)
+      : nowBoundMs - 1000;
+    timeUsed = Math.max(1, Math.min(7200, Math.floor((nowBoundMs - startTime) / 1000)));
+    endTime = startTime + timeUsed * 1000;
   }
 
   for (const step of uploadSteps) {

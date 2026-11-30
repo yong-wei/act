@@ -876,7 +876,7 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
     <SceneQualityProvider>
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
-      <MarineCanvas preloadShipId="container" shadows={{ type: THREE.PCFShadowMap }}>
+      <MarineCanvas preloadShipId="container" shadows={{ type: THREE.PCFShadowMap }} idle={!Boolean(session.course?.running)} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
         <Scene
           state={simState}
           activeSeq={session.activeSeq}

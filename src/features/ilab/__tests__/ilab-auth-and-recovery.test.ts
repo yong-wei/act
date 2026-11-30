@@ -115,9 +115,12 @@ const { state, mocks } = vi.hoisted(() => {
           if (where.ilabUsername && r.ilabUsername !== where.ilabUsername) return false;
           if (where.reportId && r.reportId !== where.reportId) return false;
           if (where.experimentVersion && r.experimentVersion !== where.experimentVersion) return false;
+          const uploadCond = where.uploadStatus as { not?: string } | undefined;
+          if (uploadCond?.not && r.uploadStatus === uploadCond.not) return false;
           if (Array.isArray(where.OR)) {
             return where.OR.some((clause: Record<string, unknown>) => {
-              if (clause.status !== undefined && r.status === clause.status) return true;
+              const clauseNot = (clause.uploadStatus as { not?: string } | undefined)?.not;
+              if (clause.status !== undefined && r.status === clause.status && (!clauseNot || r.uploadStatus !== clauseNot)) return true;
               const us = clause.uploadStatus as { in?: string[] } | undefined;
               if (us?.in && us.in.includes(String(r.uploadStatus))) return true;
               return false;
@@ -132,6 +135,12 @@ const { state, mocks } = vi.hoisted(() => {
           return Array.from(hoistedState.ilabRuns.values()).find((r) => r.originId === where.originId) ?? null;
         }
         return null;
+      }),
+      create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const id = nextId('run');
+        const created = { id, updatedAt: new Date(), ...data };
+        hoistedState.ilabRuns.set(id, created);
+        return created;
       }),
       update: vi.fn(async ({ where, data }: { where: { id?: string; originId?: string }; data: Record<string, unknown> }) => {
         const target = where.id
@@ -148,6 +157,13 @@ const { state, mocks } = vi.hoisted(() => {
       findUnique: vi.fn(async ({ where }: { where: { id?: string } }) => {
         if (where.id) return hoistedState.reports.get(where.id) ?? null;
         return null;
+      }),
+      findFirst: vi.fn(async ({ where }: { where: Record<string, unknown> }) => {
+        return Array.from(hoistedState.reports.values()).find((r) => (
+          (!where.userId || r.userId === where.userId)
+          && (!where.experimentKey || r.experimentKey === where.experimentKey)
+          && (!where.clientRef || r.clientRef === where.clientRef)
+        )) ?? null;
       }),
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
         const cur = hoistedState.reports.get(where.id)!;
@@ -205,7 +221,10 @@ import {
   applyIlabNextAuthSessionCookie,
   ensureIlabPlatformUser,
 } from '@/features/ilab/adapters/ilab-account-service';
-import { uploadCourseReportToIlab } from '@/features/ilab/adapters/ilab-course-upload';
+import {
+  uploadCourseReportToIlab,
+  uploadPartialCourseProgressToIlab,
+} from '@/features/ilab/adapters/ilab-course-upload';
 import {
   findRecoverableIlabRun,
   assertIlabRunAccess,
@@ -549,7 +568,7 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
     state.reports.set(synced.reportId!, {
       ...state.reports.get(synced.reportId!)!,
       clientRef: '11111111-1111-4111-8111-111111111111',
-      status: 'submitted',
+      status: 'draft',
     });
 
     for (let seq = 1; seq <= 20; seq += 1) {
@@ -562,24 +581,25 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
         status: 'submitted',
         selectedFinalAt: null,
         explanation: `步骤 ${seq} 完成`,
+        createdAt: new Date(1_700_000_000_000 + seq * 3_000),
         updatedAt: new Date(1_700_000_000_000 + seq * 3_000),
       });
     }
 
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('ETIMEDOUT')));
 
-    const pendingOutcome = await uploadCourseReportToIlab({
+    const draftOutcome = await uploadCourseReportToIlab({
       reportId: synced.reportId!, actorUserId: 'user-1', originId: 'dds_up_1',
     });
-    expect(pendingOutcome).toMatchObject({ uploaded: false, retryableUpload: false });
+    expect(draftOutcome).toMatchObject({ uploaded: false, retryableUpload: false });
     expect(globalThis.fetch).not.toHaveBeenCalled();
-    const reviewSteps = Array.from({ length: 20 }, (_, index) => ({
-      stepSequence: index + 1, attemptId: `att-${index + 1}`, feedback: '保留未达到性能目标的结果',
-      ...vesselCourseStepReviewLimits('destroyer', index + 1), performance: 0,
-    }));
-    const confirmedScore = summarizeVesselReview(reviewSteps).finalScore;
-    state.reports.set(synced.reportId!, { ...state.reports.get(synced.reportId!)!,
-      status: 'finalized', finalizedAt: new Date(), score: confirmedScore, rubric: { steps: reviewSteps } });
+
+    // 20 步正式提交即应计算客观初评（20 步全 submitted = 100 分）并立即尝试回传，无需等待教师终审
+    state.reports.set(synced.reportId!, {
+      ...state.reports.get(synced.reportId!)!,
+      status: 'submitted',
+      score: 100,
+    });
 
     const failedOutcome = await uploadCourseReportToIlab({
       reportId: synced.reportId!,
@@ -589,7 +609,8 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
 
     expect(failedOutcome.uploaded).toBe(false);
     expect(failedOutcome.retryableUpload).toBe(true);
-    expect(state.reports.get(synced.reportId!)?.status).toBe('finalized');
+    expect(failedOutcome.score).toBe(100);
+    expect(state.reports.get(synced.reportId!)?.status).toBe('submitted');
     expect(state.ilabRuns.get(runId)?.uploadStatus).toBe('failed');
     expect(state.ilabRuns.get(runId)?.reportId).toBe(synced.reportId);
 
@@ -608,9 +629,102 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
 
     expect(retryOutcome.uploaded).toBe(true);
     expect(retryOutcome.retryableUpload).toBe(false);
+    expect(retryOutcome.score).toBe(100);
     expect(state.ilabRuns.get(runId)?.status).toBe(1);
     expect(state.ilabRuns.get(runId)?.uploadStatus).toBe('uploaded');
-    expect(state.ilabRuns.get(runId)?.score).toBe(confirmedScore);
+    expect(state.ilabRuns.get(runId)?.score).toBe(100);
     expect(state.reports.size).toBe(1);
+  });
+
+  it('uploads status=2 partial progress with isolated originId without locking primary session', async () => {
+    const startMs = Date.now() - 180_000;
+    state.ilabRuns.set('run-partial-1', {
+      id: 'run-partial-1',
+      originId: 'dds_main_round_1',
+      userId: 'user-1',
+      reportId: null,
+      vesselId: 'destroyer-055',
+      experimentVersion: 'seven-vessel-2026.11.14',
+      appId: 'app-test-1',
+      ilabUsername: 'ilab_u1',
+      displayName: '赵帆',
+      accessToken: 'valid-token',
+      tokenExpiresAt: new Date(Date.now() + 3600_000),
+      startTimeMs: BigInt(startMs),
+      status: 2,
+      score: 0,
+      uploadStatus: 'pending',
+      stepDrafts: { activeSeq: 2, bySeq: {}, courseState: { reportClientRef: 'ref-partial-1' } },
+      aiLedger: emptyAiLedger(),
+      reportHtml: null,
+      updatedAt: new Date(),
+    });
+
+    state.attempts.push({
+      id: 'att-part-1',
+      userId: 'user-1',
+      experimentKey: 'destroyer:ref-partial-1',
+      stepKey: 'destroyer-step-1',
+      attemptSeq: 1,
+      status: 'submitted',
+      selectedFinalAt: null,
+      explanation: '第一步完成',
+      createdAt: new Date(startMs + 60_000),
+      updatedAt: new Date(startMs + 60_000),
+    });
+
+    const sentPayloads: Array<{ url: string; body: Record<string, unknown> }> = [];
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      const body = url.includes('data_upload') && typeof init?.body === 'string'
+        ? JSON.parse(init.body) as Record<string, unknown>
+        : {};
+      sentPayloads.push({ url, body });
+      return new Response(JSON.stringify({ code: 0, msg: 'ok' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }));
+
+    const outcome = await uploadPartialCourseProgressToIlab({
+      courseKey: 'destroyer',
+      actorUserId: 'user-1',
+      originId: 'dds_main_round_1',
+      reportClientRef: 'ref-partial-1',
+    });
+
+    expect(outcome.uploaded).toBe(true);
+    expect(outcome.isPartial).toBe(true);
+    expect(outcome.originId).toBe('dds_main_round_1');
+    expect(outcome.uploadedStepCount).toBe(1);
+    expect(outcome.score).toBe(3);
+    expect(outcome.timeUsedSeconds).toBeGreaterThanOrEqual(170);
+
+    const scoreUpload = sentPayloads.find((item) => item.url.includes('data_upload'))?.body;
+    expect(scoreUpload?.status).toBe(2);
+    expect(scoreUpload?.originId).not.toBe('dds_main_round_1');
+    expect(String(scoreUpload?.originId)).toContain('_p');
+    expect(Array.isArray(scoreUpload?.steps)).toBe(true);
+    expect(scoreUpload?.steps as unknown[]).toHaveLength(1);
+
+    // 原主会话状态必须保持 pending / status=2，确保后续可继续完成第 20 步正式回传
+    const primary = state.ilabRuns.get('run-partial-1');
+    expect(primary?.status).toBe(2);
+    expect(primary?.uploadStatus).toBe('pending');
+    expect(primary?.originId).toBe('dds_main_round_1');
+
+    // findRecoverableIlabRun 仍只能找回主会话，不能误返回已上传的阶段快照
+    const recovered = await findRecoverableIlabRun({
+      vesselId: 'destroyer-055',
+      experimentVersion: 'seven-vessel-2026.11.14',
+      actor: {
+        kind: 'platform',
+        userId: 'user-1',
+        displayName: '赵帆',
+        user: null,
+        grantToSet: null,
+      },
+    });
+    expect(recovered?.originId).toBe('dds_main_round_1');
   });
 });

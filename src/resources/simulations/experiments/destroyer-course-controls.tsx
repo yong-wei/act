@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Activity, Compass, Navigation, Settings, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
+import { cn } from '@/lib/utils';
 import type { VesselExperimentController } from '../simulations/use-vessel-experiment';
 import { DEFAULT_NOMOTO_PARAMS } from '../core/constants';
 import {
@@ -80,14 +81,59 @@ export function DestroyerCourseControls({
     return '';
   }, [sequence, activeHeadingDesign, pidSettings, modeSettings]);
 
+  const tourActive = Boolean(session.tour?.active);
+  const controlsEnabled = Boolean(
+    course && contract.stepKind !== 'analysis' && course.ready && !session.busy && !tourActive,
+  );
+  const scriptedRudder = contract.events.some((event) => event.rudderDeg !== undefined);
+  const manualMode = course?.settings.controlMode === 'manual';
+  const courseCompleted = Boolean(course?.completed);
+  const setCourseSettings = course?.setSettings;
+
+  useEffect(() => {
+    if (!controlsEnabled || !manualMode || scriptedRudder || courseCompleted || !setCourseSettings) {
+      return;
+    }
+    const maxRudder = DEFAULT_NOMOTO_PARAMS.maxRudderDeg;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable ||
+          target.getAttribute('role') === 'slider')
+      ) {
+        return;
+      }
+      const stepDeg = event.shiftKey ? 5 : 1;
+      let delta: number | null = null;
+      let resetToZero = false;
+      if (event.key === 'ArrowLeft' || event.code === 'KeyA') delta = -stepDeg;
+      else if (event.key === 'ArrowRight' || event.code === 'KeyD') delta = stepDeg;
+      else if (event.key === '0' || event.key === 'Home') resetToZero = true;
+      if (delta === null && !resetToZero) return;
+
+      event.preventDefault();
+      setCourseSettings((previous) => {
+        const nextRudder = resetToZero
+          ? 0
+          : Math.max(-maxRudder, Math.min(maxRudder, Math.round(previous.manualRudderDeg + (delta ?? 0))));
+        if (nextRudder === previous.manualRudderDeg) return previous;
+        return { ...previous, manualRudderDeg: nextRudder };
+      });
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [controlsEnabled, manualMode, scriptedRudder, courseCompleted, setCourseSettings]);
+
   if (!course) return null;
 
   const settings = course.settings;
-  const tourActive = Boolean(session.tour?.active);
   const locked = session.busy || course.running || timeS > 0 || tourActive;
-  const controlsEnabled = contract.stepKind !== 'analysis' && course.ready && !session.busy && !tourActive;
   const variants = destroyerCourseVariants(sequence);
-  const scriptedRudder = contract.events.some((event) => event.rudderDeg !== undefined);
 
   const update = (patch: Partial<DestroyerCourseSettings>) => {
     course.setSettings((previous) => ({ ...previous, ...patch }));
@@ -171,16 +217,27 @@ export function DestroyerCourseControls({
 
       <SimRunControls
         running={course.running}
-        primaryLabel={course.running ? '暂停' : '开始'}
+        primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
         onPrimary={course.running ? () => void course.pause() : () => void course.start()}
         primarySoundStart={!course.running}
         onReset={() => void course.reset()}
         disabled={!controlsEnabled}
+        primaryDisabled={!controlsEnabled || course.completed}
         primaryDisabledReason={
-          !course.ready ? '仿真引擎或实验进度仍在准备中，请稍候再点击「开始」。' : undefined
+          !course.ready
+            ? '仿真引擎或实验进度仍在准备中，请稍候再点击「开始」。'
+            : course.completed
+              ? '本次仿真已到达终点。可直接继续完成下方观察配对与解释后提交，或点击右侧「重置」开始新一轮运行。'
+              : undefined
         }
         onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
       />
+
+      {course.completed ? (
+        <SimNotice tone="accent" data-run-completed-hint>
+          本次运行已结束。仍可继续完成或修改下方观察配对并提交本步；如需重新采集数据请点击「重置」。
+        </SimNotice>
+      ) : null}
 
       <SimPanelSection title="控制模式" icon={Settings} aside={<SimLockedChip locked={!controlsEnabled} />}>
         <SimSegmented
@@ -203,9 +260,10 @@ export function DestroyerCourseControls({
           aside={scriptedRudder ? <SimLockedChip locked>舵角锁定</SimLockedChip> : null}
         >
           <SimField label="手操舵角" value={`${settings.manualRudderDeg.toFixed(0)}°`}>
-            <div data-destroyer-rudder-slider>
+            <div data-destroyer-rudder-slider className="space-y-1.5">
               <Slider
                 value={[settings.manualRudderDeg]}
+                centeredOrigin={0}
                 min={-DEFAULT_NOMOTO_PARAMS.maxRudderDeg}
                 max={DEFAULT_NOMOTO_PARAMS.maxRudderDeg}
                 step={1}
@@ -214,6 +272,52 @@ export function DestroyerCourseControls({
                 aria-label="手操舵角"
                 className={simulationUi.slider}
               />
+              <div className="flex items-center justify-between font-mono text-[10px] text-platform-fg-muted">
+                <span>-{DEFAULT_NOMOTO_PARAMS.maxRudderDeg}° 左满舵</span>
+                <span>0° 正舵</span>
+                <span>+{DEFAULT_NOMOTO_PARAMS.maxRudderDeg}° 右满舵</span>
+              </div>
+              {!scriptedRudder ? (
+                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px] font-mono')}
+                      disabled={!controlsEnabled || course.completed}
+                      onClick={() => update({
+                        manualRudderDeg: Math.max(-DEFAULT_NOMOTO_PARAMS.maxRudderDeg, settings.manualRudderDeg - 5),
+                      })}
+                    >
+                      -5°
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
+                      disabled={!controlsEnabled || course.completed || settings.manualRudderDeg === 0}
+                      onClick={() => update({ manualRudderDeg: 0 })}
+                    >
+                      回正 0°
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px] font-mono')}
+                      disabled={!controlsEnabled || course.completed}
+                      onClick={() => update({
+                        manualRudderDeg: Math.min(DEFAULT_NOMOTO_PARAMS.maxRudderDeg, settings.manualRudderDeg + 5),
+                      })}
+                    >
+                      +5°
+                    </Button>
+                  </div>
+                  <span className="text-[10px] text-platform-fg-muted">键盘 ← / → 调舵 ±1°（Shift ±5°），0 键回正</span>
+                </div>
+              ) : null}
             </div>
           </SimField>
         </SimPanelSection>

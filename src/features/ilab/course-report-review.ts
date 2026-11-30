@@ -93,7 +93,7 @@ export async function reviewVesselCourseReport(actor:VesselReportActor,reportId:
       const summary = summarizeVesselReview(input.steps);
       rubric = {steps:input.steps,summary} as unknown as Prisma.JsonObject;
       status = summary.complete ? 'reviewed' : 'pending-review';
-      score = summary.finalScore ?? 0;
+      score = summary.complete ? (summary.finalScore ?? 0) : report.score;
     } else {
       const steps = (report.rubric as {steps?:VesselStepReview[]})?.steps ?? [];
       const summary = summarizeVesselReview(steps);

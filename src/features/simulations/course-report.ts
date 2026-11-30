@@ -95,14 +95,24 @@ function summarizeRunKeyMetric(run: VesselReportEvidence['runs'][number]): strin
 }
 
 /** 仅将已保存的本人证据排版，正文推理始终来自学生填写的六部分。 */
-export function buildVesselCourseReportHtml(title:string,sections:Record<string,string>,evidence?:VesselReportEvidence) {
+export function buildVesselCourseReportHtml(
+  title: string,
+  sections: Record<string, string>,
+  evidence?: VesselReportEvidence,
+  provisionalScore?: number | null,
+) {
   const orderedRuns = evidence ? [...evidence.runs].sort((a,b) => a.stepSequence - b.stepSequence) : [];
   const course = Object.values(VESSEL_COURSES).find((entry) => entry.vessel === orderedRuns[0]?.configuration.vessel);
+  const scoreBadge = typeof provisionalScore === 'number' && Number.isFinite(provisionalScore)
+    ? `<span class="meta-pill">系统客观初评 ${Math.round(provisionalScore)} / 100 分</span>`
+    : '';
   const guide = course
-    ? `<div class="meta-strip"><span>课程版本 ${escapeHtml(VESSEL_COURSE_VERSION)}，指导书版本 ${escapeHtml(VESSEL_GUIDE_EDITION)}。</span><a class="guide-link" href="https://act.adapt-learn.online/supporting/${VESSEL_GUIDE_EDITION}/${course.guideFile}">查看本版实验指导书</a><span class="meta-pill">运行记录 ${orderedRuns.length} 次</span><span class="meta-pill">冻结模型 ${evidence?.models.length ?? 0} 个</span><span class="meta-pill">独立对照 ${evidence?.comparisons.length ?? 0} 组</span></div>`
+    ? `<div class="meta-strip"><span>课程版本 ${escapeHtml(VESSEL_COURSE_VERSION)}，指导书版本 ${escapeHtml(VESSEL_GUIDE_EDITION)}。</span><a class="guide-link" href="https://act.adapt-learn.online/supporting/${VESSEL_GUIDE_EDITION}/${course.guideFile}">查看本版实验指导书</a>${scoreBadge}<span class="meta-pill">运行记录 ${orderedRuns.length} 次</span><span class="meta-pill">冻结模型 ${evidence?.models.length ?? 0} 个</span><span class="meta-pill">独立对照 ${evidence?.comparisons.length ?? 0} 组</span></div>`
     : evidence
-      ? `<div class="meta-strip"><span>课程版本 ${escapeHtml(VESSEL_COURSE_VERSION)}</span><span class="meta-pill">运行记录 ${orderedRuns.length} 次</span><span class="meta-pill">冻结模型 ${evidence.models.length} 个</span><span class="meta-pill">独立对照 ${evidence.comparisons.length} 组</span></div>`
-      : '';
+      ? `<div class="meta-strip"><span>课程版本 ${escapeHtml(VESSEL_COURSE_VERSION)}</span>${scoreBadge}<span class="meta-pill">运行记录 ${orderedRuns.length} 次</span><span class="meta-pill">冻结模型 ${evidence.models.length} 个</span><span class="meta-pill">独立对照 ${evidence.comparisons.length} 组</span></div>`
+      : scoreBadge
+        ? `<div class="meta-strip">${scoreBadge}</div>`
+        : '';
   const body = Object.entries(VESSEL_REPORT_SECTION_LABELS).map(([key,label], index) => {
     const rawText = (sections[key] ?? '').trim();
     const formatted = rawText ? escapeHtml(rawText).replace(/\n/g,'<br>') : '本节暂未填写说明。';

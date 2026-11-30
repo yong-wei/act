@@ -288,6 +288,8 @@ export async function triggerCourseReportIlabUpload(
   retryableUpload: boolean;
   uploadMode: 'local-only' | 'dev-bypass' | 'ilab-remote';
   originId: string | null;
+  score: number | null;
+  timeUsedSeconds: number | null;
   message: string;
 }> {
   const response = await fetch(`/api/ilab/experiment-reports/${encodeURIComponent(reportId)}/ilab-upload`, {
@@ -300,6 +302,8 @@ export async function triggerCourseReportIlabUpload(
     retryableUpload?: boolean;
     uploadMode?: 'local-only' | 'dev-bypass' | 'ilab-remote';
     originId?: string | null;
+    score?: number | null;
+    timeUsedSeconds?: number | null;
     message?: string;
     error?: string;
   };
@@ -311,7 +315,55 @@ export async function triggerCourseReportIlabUpload(
     retryableUpload: Boolean(payload.retryableUpload),
     uploadMode: payload.uploadMode ?? 'local-only',
     originId: payload.originId ?? null,
+    score: typeof payload.score === 'number' ? payload.score : null,
+    timeUsedSeconds: typeof payload.timeUsedSeconds === 'number' ? payload.timeUsedSeconds : null,
     message: payload.message ?? '实验报告已保存。',
+  };
+}
+
+export async function triggerPartialCourseIlabUpload(input: {
+  courseKey: VesselCourseKey;
+  originId?: string | null;
+  reportClientRef?: string | null;
+}): Promise<{
+  uploaded: boolean;
+  uploadMode: 'local-only' | 'dev-bypass' | 'ilab-remote';
+  originId: string | null;
+  score: number | null;
+  timeUsedSeconds: number | null;
+  uploadedStepCount: number;
+  message: string;
+}> {
+  const response = await fetch('/api/ilab/experiment-reports/partial-upload', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      courseKey: input.courseKey,
+      ...(input.originId ? { originId: input.originId } : {}),
+      ...(input.reportClientRef ? { reportClientRef: input.reportClientRef } : {}),
+    }),
+  });
+  const payload = await response.json() as {
+    uploaded?: boolean;
+    uploadMode?: 'local-only' | 'dev-bypass' | 'ilab-remote';
+    originId?: string | null;
+    score?: number | null;
+    timeUsedSeconds?: number | null;
+    uploadedStepCount?: number;
+    message?: string;
+    error?: string;
+  };
+  if (!response.ok) {
+    throw new Error(payload.error ?? '提前回传当前进度失败。');
+  }
+  return {
+    uploaded: Boolean(payload.uploaded),
+    uploadMode: payload.uploadMode ?? 'local-only',
+    originId: payload.originId ?? null,
+    score: typeof payload.score === 'number' ? payload.score : null,
+    timeUsedSeconds: typeof payload.timeUsedSeconds === 'number' ? payload.timeUsedSeconds : null,
+    uploadedStepCount: typeof payload.uploadedStepCount === 'number' ? payload.uploadedStepCount : 0,
+    message: payload.message ?? '已处理阶段进度回传。',
   };
 }
 

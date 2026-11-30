@@ -458,7 +458,7 @@ try {
     interpretation:vesselStepReviewLimits(index+1,index>=8 && index<19).interpretation,feedback:'fixture analysis credit only'}));
   const partialReview = {...reviews[0],interpretation:null};
   report = await reviewVesselCourseReport(actor,report.id,{expectedRevision:report.revision,action:'review',feedback:'fixture partial',steps:[partialReview]});
-  assert.equal(report.score,null);
+  assert.equal(report.status,'pending-review');
   report = await reviewVesselCourseReport(actor,report.id,{expectedRevision:report.revision,action:'review',feedback:'fixture complete',steps:reviews});
   assert.equal(report.status,'reviewed');assert.equal(report.score,29);
   report = await reviewVesselCourseReport(actor,report.id,{expectedRevision:report.revision,action:'finalize',feedback:'fixture final',steps:[]});

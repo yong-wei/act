@@ -1,7 +1,7 @@
 'use client';
 
-import { Component, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Canvas, type CanvasProps } from '@react-three/fiber';
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Canvas, useThree, type CanvasProps } from '@react-three/fiber';
 import type { SimulationModelId } from '@/lib/browser-delivery/types';
 import { createMarineRenderer, marineRendererIdentity, type MarineGraphicsApi } from './marine-renderer';
 import { preloadPureCodeShipModule } from '../pure-code-ships/loader';
@@ -60,6 +60,74 @@ function MarineFailurePanel({ kind, detail, backend }: { kind: GraphicsFailureKi
 
 export interface MarineCanvasProps extends Omit<CanvasProps, 'gl'> {
   preloadShipId?: SimulationModelId;
+  /** 仿真暂停或未运行（空闲态）时降低三维渲染帧率，释放主线程供页面交互与表单提交 */
+  idle?: boolean;
+  /** 相机切换/步序变化等需要重绘触发器 */
+  renderKey?: string | number;
+}
+
+function MarineIdleFrameDriver({
+  idle,
+  interacting,
+  renderKey,
+}: {
+  idle: boolean;
+  interacting: boolean;
+  renderKey?: string | number;
+}) {
+  const invalidate = useThree((state) => state.invalidate);
+  const lastFrameCostMsRef = useRef(0);
+
+  useEffect(() => {
+    if (!idle || interacting) return;
+
+    let cancelled = false;
+    let timerId: number | null = null;
+    let rafId = 0;
+    let transitionFramesRemaining = renderKey !== undefined ? 2 : 0;
+
+    const triggerFrameAndScheduleNext = () => {
+      if (cancelled) return;
+      if (document.visibilityState === 'hidden') {
+        timerId = window.setTimeout(triggerFrameAndScheduleNext, 1000);
+        return;
+      }
+      const startedAt = performance.now();
+      invalidate();
+      rafId = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+        const frameCost = performance.now() - startedAt;
+        lastFrameCostMsRef.current = frameCost;
+        let nextDelayMs = frameCost > 80
+          ? Math.min(2500, Math.max(800, Math.round(frameCost * 6)))
+          : 500;
+        if (transitionFramesRemaining > 0 && frameCost < 80) {
+          transitionFramesRemaining -= 1;
+          nextDelayMs = 120;
+        } else {
+          transitionFramesRemaining = 0;
+        }
+        timerId = window.setTimeout(triggerFrameAndScheduleNext, nextDelayMs);
+      });
+    };
+
+    const handleResize = () => {
+      if (!cancelled && document.visibilityState !== 'hidden') {
+        invalidate();
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    triggerFrameAndScheduleNext();
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', handleResize);
+      if (timerId !== null) window.clearTimeout(timerId);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [idle, interacting, renderKey, invalidate]);
+
+  return null;
 }
 
 /**
@@ -67,12 +135,22 @@ export interface MarineCanvasProps extends Omit<CanvasProps, 'gl'> {
  * 三态（#2151）：preparing-model → preparing-graphics → runnable；失败面板按分类给出
  * 学生可理解的原因、支持环境与恢复建议，原始异常收进诊断折叠。
  */
-export function MarineCanvas({ children, preloadShipId, ...props }: MarineCanvasProps) {
+export function MarineCanvas({
+  children,
+  preloadShipId,
+  idle = false,
+  renderKey,
+  frameloop: explicitFrameloop,
+  ...props
+}: MarineCanvasProps) {
   const [api, setApi] = useState<MarineGraphicsApi | null>(null);
   const [modelReady, setModelReady] = useState(false);
   const [graphicsReady, setGraphicsReady] = useState<MarineGraphicsApi | null>(null);
   const [failure, setFailure] = useState<{ kind: GraphicsFailureKind; detail?: string; backend?: string | null } | null>(null);
   const [fallback, setFallback] = useState(false);
+  const [pointerDragging, setPointerDragging] = useState(false);
+  const [wheelActive, setWheelActive] = useState(false);
+  const wheelTimerRef = useRef<number | null>(null);
   const [explicit] = useState<MarineGraphicsApi | null>(() => {
     if (typeof window === 'undefined') return null;
     const value = new URLSearchParams(window.location.search).get('graphics');
@@ -130,6 +208,38 @@ export function MarineCanvas({ children, preloadShipId, ...props }: MarineCanvas
     return () => publishMarineCanvasStatus(null);
   }, [status]);
 
+  useEffect(() => {
+    if (!pointerDragging) return;
+    const stopDragging = () => setPointerDragging(false);
+    window.addEventListener('pointerup', stopDragging);
+    window.addEventListener('pointercancel', stopDragging);
+    window.addEventListener('touchend', stopDragging);
+    window.addEventListener('blur', stopDragging);
+    return () => {
+      window.removeEventListener('pointerup', stopDragging);
+      window.removeEventListener('pointercancel', stopDragging);
+      window.removeEventListener('touchend', stopDragging);
+      window.removeEventListener('blur', stopDragging);
+    };
+  }, [pointerDragging]);
+
+  useEffect(() => () => {
+    if (wheelTimerRef.current !== null) window.clearTimeout(wheelTimerRef.current);
+  }, []);
+
+  const handleCanvasWheel = useCallback(() => {
+    if (!idle) return;
+    setWheelActive(true);
+    if (wheelTimerRef.current !== null) window.clearTimeout(wheelTimerRef.current);
+    wheelTimerRef.current = window.setTimeout(() => {
+      setWheelActive(false);
+      wheelTimerRef.current = null;
+    }, 600);
+  }, [idle]);
+
+  const interacting = pointerDragging || wheelActive;
+  const effectiveFrameloop = explicitFrameloop ?? (idle && !interacting ? 'demand' : 'always');
+
   if (failure) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-muted/30 p-6">
@@ -144,9 +254,18 @@ export function MarineCanvas({ children, preloadShipId, ...props }: MarineCanvas
     return <div role="status" data-marine-status="preparing-graphics" className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">正在准备海面画面…</div>;
   }
   return (
-    <div className="h-full w-full" data-marine-graphics={api} data-marine-fallback={fallback} data-marine-status={status}>
+    <div
+      className="h-full w-full"
+      data-marine-graphics={api}
+      data-marine-fallback={fallback}
+      data-marine-status={status}
+      data-marine-frameloop={effectiveFrameloop}
+      onPointerDown={() => { if (idle) setPointerDragging(true); }}
+      onTouchStart={() => { if (idle) setPointerDragging(true); }}
+      onWheel={handleCanvasWheel}
+    >
       <RendererBoundary key={api} onFailure={(error) => failed(error)}>
-        <Canvas {...props} onCreated={(state) => {
+        <Canvas {...props} frameloop={effectiveFrameloop} onCreated={(state) => {
           setGraphicsReady(api);
           props.onCreated?.(state);
         }} gl={async options => {
@@ -159,7 +278,10 @@ export function MarineCanvas({ children, preloadShipId, ...props }: MarineCanvas
             failed(canvasError instanceof Error ? canvasError : new Error('图形接口初始化失败。'));
             throw canvasError;
           }
-        }}>{children}</Canvas>
+        }}>
+          {idle ? <MarineIdleFrameDriver idle={idle} interacting={interacting} renderKey={renderKey} /> : null}
+          {children}
+        </Canvas>
       </RendererBoundary>
     </div>
   );

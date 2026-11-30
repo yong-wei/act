@@ -58,7 +58,7 @@ export const simulationUi = {
   collapsedDockButton:
     'simulation-command-restore-handle absolute top-4 z-20 flex h-10 items-center gap-2 px-3 text-xs font-semibold text-platform-fg-primary transition hover:text-platform-action-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-platform-action-primary',
   slider:
-    '[&_.bg-secondary]:bg-platform-canvas-muted [&_.bg-primary]:bg-platform-action-primary [&_.bg-background]:bg-platform-surface [&_.border-primary]:border-platform-action-primary [&_.ring-offset-background]:ring-offset-platform-canvas',
+    '[&_.bg-secondary]:bg-platform-fg-primary/20 [&_.bg-secondary]:ring-1 [&_.bg-secondary]:ring-inset [&_.bg-secondary]:ring-platform-fg-primary/15 [&_.bg-primary]:bg-platform-action-primary [&_.bg-background]:bg-platform-surface [&_.border-primary]:border-platform-action-primary [&_.ring-offset-background]:ring-offset-platform-canvas',
   nativeRange: 'w-full cursor-pointer accent-[hsl(var(--platform-action-primary))]',
   statusDockTheme: '',
   controlDockTheme: '',

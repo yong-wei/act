@@ -1255,7 +1255,10 @@ function CruiseCanvasContent({
   );
 }
 
-function VisualizationLayer(props: {
+function VisualizationLayer({
+  idle = false,
+  ...props
+}: {
   state: CruiseSimulationState;
   livePoseRef: React.MutableRefObject<FleetShipLivePose>;
   liveActuatorRef: React.MutableRefObject<CruiseLiveActuatorTelemetry>;
@@ -1275,12 +1278,15 @@ function VisualizationLayer(props: {
   resetSignal: number;
   simRef: React.MutableRefObject<BindingTelemetrySource>;
   waveVisual?: ExperimentWaveVisual;
+  idle?: boolean;
 }) {
   return (
     <MarineCanvas
       preloadShipId="luxury-liner"
       shadows={{ type: THREE.PCFShadowMap }}
       camera={{ position: [-500, 300, 800], fov: 60, near: 1, far: 50000 }}
+      idle={idle}
+      renderKey={`${props.activeSeq}-${props.cameraMode}-${props.resetSignal}-${props.resetToken}`}
     >
       <CruiseCanvasContent {...props} />
     </MarineCanvas>
@@ -1749,6 +1755,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
             <SceneShell>
               <SceneQualityAttributes />
               <VisualizationLayer
+                idle={!Boolean(session.course?.running)}
                 state={state}
                 livePoseRef={livePoseRef}
                 liveActuatorRef={liveActuatorRef}

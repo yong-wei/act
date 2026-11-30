@@ -91,7 +91,6 @@ import { resolveShipLocalWorldPoint } from '../scene/camera';
 import { platformHeadingToSceneRad } from '../scene/heading';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
-import { SimulationActionAlert } from '../components/simulation-action-alert';
 import { SimulationAssessmentPanel, SimulationTopBar, simulationUi } from '../components/simulation-ui';
 import { useSimulationSceneTheme, simulationScenePalette, type SimulationSceneTheme } from '../components/simulation-theme';
 import {
@@ -882,12 +881,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
             <SceneQualityProvider>
               <div className={simulationUi.root} data-sim-ui>
                 <SceneQualityAttributes />
-                <SimulationActionAlert
-                  message={session.alertMessage}
-                  triggerSeq={session.feedbackSeq}
-                  tone={session.feedbackTone}
-                />
-                <MarineCanvas preloadShipId="destroyer" shadows={{ type: THREE.PCFShadowMap }}>
+                <MarineCanvas preloadShipId="destroyer" shadows={{ type: THREE.PCFShadowMap }} idle={!courseRunning} renderKey={`${activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
                   <DestroyerCanvasContent
                     simRef={simRef}
                     simTimeRef={simTimeRef}

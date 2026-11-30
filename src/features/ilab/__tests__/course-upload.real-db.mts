@@ -69,7 +69,7 @@ try {
   assert.equal(typeof score, 'number');
   const report = await prisma.virtualSimulationReport.create({ data: {
     userId: user.id, clientRef: randomUUID(), experimentKey: 'cruise-comfort',
-    experimentVersion: VESSEL_COURSE_VERSION, status: 'submitted', title: 'Local protocol regression',
+    experimentVersion: VESSEL_COURSE_VERSION, status: 'draft', title: 'Local protocol regression',
     score: score!, maxScore: 100, reportHtml: '<html><body>本地协议回归报告</body></html>',
     stepScores: [], rubric: { steps },
   } });

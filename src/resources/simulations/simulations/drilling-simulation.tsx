@@ -903,7 +903,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
       {/* 3D 场景 */}
-      <MarineCanvas preloadShipId="drilling-rig" shadows={{ type: THREE.PCFShadowMap }}>
+      <MarineCanvas preloadShipId="drilling-rig" shadows={{ type: THREE.PCFShadowMap }} idle={!isRunning} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
         <DrillingCanvasContent
           activeSeq={session.activeSeq}
           cameraMode={cameraMode}

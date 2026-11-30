@@ -241,7 +241,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   const saved = await prisma.ilabExperimentRun.update({
     where: { originId: run.originId },
     data: {
-      status: 1,
+      status: upload.status,
       score: upload.score,
       endTimeMs: BigInt(upload.endTime),
       timeUsedSeconds: upload.timeUsed,

@@ -25,7 +25,7 @@ import { listRunEvidence, readRunEvidence, readExperimentDraft, readStepExperime
   saveLocalStepAttempt, listExperimentDrafts, type VesselExperimentDraft, type VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { VesselLocalStepAttempt, VesselRunEvidence } from '@/features/simulations/run-evidence';
 import { uploadVesselCourseArtifacts, saveVesselCourseDraftToPlatform, saveVesselCourseReport, fetchCourseSessionRecovery, hasRecoverableLocalDraft,
-  hydrateRecoveredCourseSession, resumeVesselVerifications, triggerCourseReportIlabUpload } from '@/features/simulations/course-artifact-upload';
+  hydrateRecoveredCourseSession, resumeVesselVerifications, triggerCourseReportIlabUpload, triggerPartialCourseIlabUpload } from '@/features/simulations/course-artifact-upload';
 import { hasPendingVesselCourseSave, withVesselCourseSaveAdmission } from '@/features/simulations/course-save-admission';
 import { buildVesselCourseReportHtml } from '@/features/simulations/course-report';
 import type { VesselReportSections } from '@/features/ilab/course-artifact-contract';
@@ -1202,12 +1202,33 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             await saveVesselCourseDraftToPlatform(courseAdapter.courseKey, scopeKey, reportRef.current,
               roundOriginRef.current.originId, !problem && !doneSeqs.includes(activeSeq) && activeSeq < 20 ? activeSeq + 1 : undefined);
           }
+          let step20SyncOutcome: Awaited<ReturnType<typeof syncNativeCourseReport>> | null = null;
           if (activeSeq === 20 && !problem) {
             const report = await saveVesselCourseReport(reportRef.current, courseAdapter.courseKey, readings as unknown as VesselReportSections, reportRunIds, 'submit');
             savedCourseReportId.current = report.id;
-            await syncNativeCourseReport(report.id);
+            step20SyncOutcome = await syncNativeCourseReport(report.id);
             setReportRevision((value) => value + 1);
           }
+          if (problem || uploadFailure) { notifyFeedback(`这次尝试已保留。${uploadFailure ?? problem}`, 'danger'); return; }
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('act:learning-path-v2:refresh', {
+              detail: { source: 'simulation-step-submit', courseKey: courseAdapter.courseKey, stepSequence: activeSeq },
+            }));
+          }
+          void refreshAuditTelemetry();
+          if (activeSeq === 20 && step20SyncOutcome) {
+            notifyFeedback(
+              step20SyncOutcome.message,
+              step20SyncOutcome.retryableUpload ? 'warning' : step20SyncOutcome.uploaded ? 'success' : 'info',
+            );
+          } else {
+            notifyFeedback('本步证据已保存，提交第 20 步报告后将立即生成客观初评并同步实验空间（教师可在平台复核）。', 'success');
+          }
+          if (!doneSeqs.includes(activeSeq) && activeSeq < 20) {
+            await activateCourseStep(activeSeq + 1, scopeKey);
+            await saveCourseDraft();
+          }
+          return;
         } catch (error) { uploadFailure = error instanceof Error ? error.message : '上传失败，本机证据已保留。'; }
       }
       if (problem || uploadFailure) { notifyFeedback(`这次尝试已保留。${uploadFailure ?? problem}`, 'danger'); return; }
@@ -1217,7 +1238,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         }));
       }
       void refreshAuditTelemetry();
-      notifyFeedback(`本步证据已保存，各次尝试均会保留，成绩由教师复核。${uploadFailure ? `上传尚未完成。${uploadFailure}` : ''}`, 'success');
+      notifyFeedback('本步证据已保存，提交第 20 步报告后将立即生成客观初评并同步实验空间（教师可在平台复核）。', 'success');
       if (!doneSeqs.includes(activeSeq) && activeSeq < 20) {
         await activateCourseStep(activeSeq + 1, scopeKey);
         await saveCourseDraft();
@@ -1596,6 +1617,37 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     if (result.uploaded) setSessionCompleted(true);
     setMessage(result.message);
     void refreshAuditTelemetry(result.originId ?? undefined);
+    return result;
+  }
+
+  async function uploadPartialIlabProgress() {
+    if (activeTourNode) {
+      notifyFeedback('只读高光工况导览模式下严禁向实验空间回传进度，请先退出导览。', 'warning');
+      return;
+    }
+    if (busy || !nativeCourse || !accountReady) return;
+    setBusy(true);
+    try {
+      await pauseCourseRun();
+      if (canUseCloudEvidence) {
+        await uploadCourseEvidence(true);
+      }
+      const activeOrigin = (roundOriginRef.current.scope === scopeKey
+        ? roundOriginRef.current.originId
+        : undefined) || originIdRef.current || null;
+      const result = await triggerPartialCourseIlabUpload({
+        courseKey: courseAdapter.courseKey,
+        originId: activeOrigin,
+        reportClientRef: reportRef.current || null,
+      });
+      setUploadMode(result.uploadMode);
+      notifyFeedback(result.message, result.uploaded ? 'success' : 'warning');
+      void refreshAuditTelemetry(result.originId ?? undefined);
+    } catch (error) {
+      courseFailure(error);
+    } finally {
+      setBusy(false);
+    }
   }
 
   function openReport() {
@@ -1751,8 +1803,13 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     connectionStatus: originId ? describeIlabConnection(uploadMode) : '',
     busy: busy || awaitingIlabIdentity,
     sessionCompleted,
+    uploadMode,
     uploadFailed,
     retryIlabUpload,
+    uploadPartialIlabProgress,
+    canPartialIlabUpload: Boolean(
+      nativeCourse && !tourActive && !sessionCompleted && originId && (uploadMode === 'ilab-remote' || uploadMode === 'dev-bypass'),
+    ),
     submitStep,
     openReport,
     openStoredReport,

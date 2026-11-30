@@ -320,6 +320,11 @@ export function StepObservationStage({
           <span className="rounded bg-platform-action-primary/12 px-1.5 py-0.5 font-mono text-[10px] text-platform-action-primary">已完成 {pairDone}/{pairs.length} 项</span>
         ) : null}
       </div>
+      {spec.kind === 'channel_match' ? (
+        <p className="text-[11px] leading-4 text-emerald-700 dark:text-emerald-300">
+          仿真运行中及 60 秒结束后均可随时点击下方配对按钮完成或修改选择。
+        </p>
+      ) : null}
       <p className="text-platform-fg-secondary">{spec.prompt}</p>
       {spec.kind === 'channel_match' ? pairs.map((pair) => {
         const val = readings[`obs_match_${pair.id}`] ?? '';

@@ -121,7 +121,7 @@ export async function loadCourseSessionRecovery(input: CourseSessionRecoveryInpu
           ...(requestedReport ? [{ reportId: requestedReport.id }] : []),
           { reportId: null, stepDrafts: { path: ['courseState', 'reportClientRef'], equals: input.reportClientRef } },
         ],
-      } : { OR: [{ status: 2 }, { uploadStatus: { in: ['failed', 'score-uploaded'] } }] }),
+      } : { OR: [{ status: 2, uploadStatus: { not: 'uploaded' } }, { uploadStatus: { in: ['failed', 'score-uploaded'] } }] }),
     },
     orderBy: [{ startTimeMs: input.reportClientRef && !input.originId ? 'asc' : 'desc' }, { id: 'desc' }],
   });

@@ -18,7 +18,7 @@ const TONE_STYLES: Record<
     button: 'border-rose-400/50 bg-rose-500/20 text-rose-50 hover:bg-rose-500/35',
   },
   warning: {
-    title: '操作提示：请先满足前置条件',
+    title: '操作提示',
     container:
       'border-amber-500/60 bg-amber-950/92 text-amber-50 shadow-[0_14px_36px_-10px_rgba(245,158,11,0.4)] dark:bg-amber-950/95',
     iconWrap: 'text-amber-300',
