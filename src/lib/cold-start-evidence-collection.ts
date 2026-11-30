@@ -141,8 +141,8 @@ const ACTIVITY_DIMENSION: Record<ColdStartCollectionActivityType, ColdStartEvide
 };
 
 const ACTIVITY_HREF: Record<ColdStartCollectionActivityType, string> = {
-  'short-diagnosis': '/assessment/adaptive-practice',
-  'resource-trial': '/assessment/adaptive-practice',
+  'short-diagnosis': '/learning-path',
+  'resource-trial': '/learning-path',
   'short-simulation': '/interactive-learning/control-workbench',
 };
 

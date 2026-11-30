@@ -38,6 +38,15 @@ export interface VesselCourseAdapter<Settings extends object> {
     models: FrozenVesselStudentModel[], designModelId: string): VesselSessionInput;
   traceSamples(trace: VesselTracePoint[]): VesselSample[];
   validateEvidence(step: VesselCourseStep, evidence: VesselCourseEvidence): string | null;
+  validateBeforeStart?(
+    scopeKey: string,
+    sequence: number,
+    settings: Settings,
+    models: FrozenVesselStudentModel[],
+    designModelId?: string,
+    runs?: VesselRunSummary[],
+  ): string | null;
+  controllerSourceRunId?(settings: Settings): string | undefined;
   nativeSequence?(sequence: number): number;
   previousPlanSequence?(sequence: number): number | undefined;
   forecastOnlySequence?: number;

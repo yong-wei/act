@@ -38,6 +38,7 @@ import { useTheme } from '@/components/providers/theme-provider';
 import { ActionStatusPanel } from '@/components/platform/action-status';
 import { createAuditedActionState } from '@/lib/action-status-contract';
 import { AdminConsoleHeader } from '../admin-console-header';
+import { AdminPathsOverviewCard } from '@/features/learning-path-v2/components/admin-paths-overview-card';
 import { adminStatesMockData } from './stats-data';
 import type { SystemUsageData } from './system-usage-data';
 import { DataCenterSourceMarker } from '@/features/data-center/shared/source-marker';
@@ -515,6 +516,8 @@ export function AdminStatesDashboard({ currentUser, initialExportQuery }: AdminS
             />
           </div>
         </section>
+
+        <AdminPathsOverviewCard isDark={isDark} />
 
       </main>
     </div>

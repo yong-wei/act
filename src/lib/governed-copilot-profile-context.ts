@@ -36,7 +36,7 @@ export interface GovernedCopilotProfileProjection {
 }
 
 const PRACTICE_NEXT_ACTION: GovernedCopilotProfileNextAction = {
-  href: '/assessment/adaptive-practice?intent=practice',
+  href: '/interactive-learning/adaptive-practice',
   label: '去做一次自适应练习，补充学习证据',
 };
 

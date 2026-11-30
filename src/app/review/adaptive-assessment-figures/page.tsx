@@ -14,14 +14,14 @@ const figureEntries: FigureEntry[] = [
     id: 'A',
     title: '图 A：题库稳定性与标准化评测',
     description: '展示能力诊断、薄弱点识别与经典题结构化展示，匹配“经典题保持 + 评测标准统一”。',
-    targetHref: '/assessment/adaptive-practice?demo=1&scene=stable',
+    targetHref: '/learning-path',
     screenshotName: 'adaptive-figure-a.png',
   },
   {
     id: 'B',
     title: '图 B：差异化生成与个性化训练',
     description: '展示 AI 现场生成题目、能力值 θ 与置信区间、补强建议，匹配“满足个性需求”。',
-    targetHref: '/assessment/adaptive-practice?demo=1&scene=generate',
+    targetHref: '/learning-path',
     screenshotName: 'adaptive-figure-b.png',
   },
   {

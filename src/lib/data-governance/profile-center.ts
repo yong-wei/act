@@ -229,7 +229,7 @@ export function buildAdaptivePracticeSummary(input: {
     weakAreas: input.weakAreas ?? [],
     recommendedFocus: input.recommendedFocus ?? [],
     questionCount: input.timeline?.length ?? 0,
-    actionUrl: '/assessment/adaptive-practice?intent=practice',
+    actionUrl: '/interactive-learning/adaptive-practice',
   };
 }
 

@@ -7,7 +7,7 @@ import {
 import type {
   AdaptiveLearningPathRegisteredGoalDefinition,
   LearningGoalDefinition,
-} from '@/features/personalization/path-planning/public-api';
+} from '@/features/personalization/goal-registry';
 import type {
   ResourceFieldCompletionAuditRow,
   ResourceFieldSourceWindow,

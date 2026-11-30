@@ -4,7 +4,7 @@ import { projectLearningFactServingIdentity } from '@/lib/canonical-learning-fac
 import {
   REGISTERED_ADAPTIVE_LEARNING_PATH_GOAL_IDS,
   isRegisteredAdaptiveLearningPathGoal,
-} from '@/features/personalization/path-planning/registered-goal-ids';
+} from '@/features/personalization/goal-registry';
 import {
   COMPETENCY_DIMENSIONS,
   type CompetencyDimension,

@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getAllRegisteredResourceMetadata } from '@/lib/resource-registry-metadata';
 import { sceneTraceSourceRefId } from '@/lib/data-governance/simulation-scene-run-persistence';
-import { buildAdaptivePracticePathExecutionHref } from '@/lib/practice-path-navigation';
+import { buildPathBridgeReturnHref } from '@/lib/path-bridge-v2';
 import { studentListAssignments, type StudentAssignmentDto } from '@/lib/assignments/public-api';
 import {
   AI_WORKSHOP_COLLECTION_ACTIONS,
@@ -136,12 +136,7 @@ function pathTaskItems(adoptedPath: Extract<AdoptedPathResult, { ok: true }>): A
   return adoptedPath.nodeIds
     .filter((nodeId) => !completed.has(nodeId))
     .map((nodeId): AiTaskItem | null => {
-      const href = buildAdaptivePracticePathExecutionHref({
-        goalId: path.goalId,
-        pathId: path.id,
-        nodeId,
-      });
-      if (!href) return null;
+      const href = buildPathBridgeReturnHref(path.id, nodeId);
       return {
         id: `path:${path.id}:${nodeId}`,
         title: adoptedPath.nodeTitle(nodeId),

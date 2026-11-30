@@ -2,10 +2,6 @@ import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
 import { getServerAuthSession } from '@/lib/auth';
-import {
-  LearningPathMutationBlockedError,
-} from '@/lib/canonical-learning-path-transition/mutation-guard';
-import { recordPathIntervention } from '@/features/personalization/path-planning/control-correction-path-rounds';
 import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';
 import { prisma } from '@/lib/prisma';
 import {
@@ -76,51 +72,17 @@ export async function POST(request: Request) {
     }
 
     if (draftAction.persistenceTarget === 'LearningPathIntervention' && parsed.pathId) {
-      const path = await prisma.learningPath.findFirst({
-        where: {
-          id: parsed.pathId,
-          userId: parsed.studentId ?? undefined,
-        },
-        select: {
-          id: true,
-          userId: true,
-          goalId: true,
-        },
-      });
-      if (!path) {
-        const reduced = buildTeacherEvidenceInterventionAction({
-          ...parsed,
-          teacherId: session.user.id,
-          actorRole: session.user.role,
-          pathId: null,
-          writebackState: 'pending',
-        });
-        const outboxRow = buildTeacherEvidenceInterventionOutboxRow(reduced);
-        if (outboxRow) {
-          await prisma.evidenceOutbox.createMany({ data: [toEvidenceOutboxCreateManyRow(outboxRow)], skipDuplicates: true });
-        }
-        return NextResponse.json({ action: reduced, outbox: outboxRow ? 'recorded' : 'skipped' }, { status: 202 });
-      }
-      const recordedPath = await recordPathIntervention(prisma as any, {
-        pathId: path.id,
-        userId: path.userId,
-        goalId: path.goalId ?? null,
-        interventionKind: 'fallback-path',
-        citedEvidence: parsed.sourceEvidenceRefs ?? [],
-        suggestedAction: '教师从证据页创建补练路径处置。',
-        studentOutcome: 'pending',
-        privacySafeSummary: draftAction.privacySafeSummary,
-        idempotencyKey: draftAction.idempotencyKey,
-        actorUserId: session.user.id,
-        actorRole: session.user.role,
-      });
-      const recorded = buildTeacherEvidenceInterventionAction({
+      const reduced = buildTeacherEvidenceInterventionAction({
         ...parsed,
         teacherId: session.user.id,
         actorRole: session.user.role,
         writebackState: 'recorded',
       });
-      return NextResponse.json({ action: recorded, interventionId: recordedPath.id });
+      const outboxRow = buildTeacherEvidenceInterventionOutboxRow(reduced);
+      if (outboxRow) {
+        await prisma.evidenceOutbox.createMany({ data: [toEvidenceOutboxCreateManyRow(outboxRow)], skipDuplicates: true });
+      }
+      return NextResponse.json({ action: reduced, outbox: outboxRow ? 'recorded' : 'skipped' }, { status: 202 });
     }
 
     const recorded = buildTeacherEvidenceInterventionAction({
@@ -138,14 +100,6 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     rethrowIfNextDynamicError(error);
-    if (error instanceof LearningPathMutationBlockedError) {
-      return NextResponse.json({
-        error: error.code,
-        reason: error.reason,
-        pathStatus: error.pathStatus,
-        pathId: error.pathId,
-      }, { status: 409 });
-    }
     console.error('[TeacherEvidenceIntervention] Error:', error);
     return NextResponse.json({ error: '创建教师证据处置失败' }, { status: 500 });
   }

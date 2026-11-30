@@ -277,7 +277,7 @@ const RECOMMENDATION_RULES: RecommendationRule[] = [
       title: '突破学习瓶颈',
       description: '近期能力值出现停滞。建议尝试不同类型的学习任务，调整学习策略。',
       reason: '检测到学习停滞：近期无显著提升',
-      actionUrl: '/assessment/adaptive-practice',
+      actionUrl: '/learning-path',
       actionLabel: '进行诊断评估',
       priority: 82,
       estimatedTime: '15分钟',

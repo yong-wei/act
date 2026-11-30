@@ -898,7 +898,7 @@ function buildAssessmentLearningEvent(params: {
     role: 'student',
     courseId: 'adaptive-assessment',
     sessionId: params.details.record.sessionId,
-    pagePath: '/assessment/adaptive-practice',
+    pagePath: '/interactive-learning/adaptive-practice',
     pageType: 'quiz',
     moduleId: 'adaptive-assessment',
     actionType: 'answer_submit',

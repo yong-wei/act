@@ -15,6 +15,7 @@ import type { VesselEvidenceOpening } from './course-evidence-contract';
 import { buildVesselCourseReportHtml, type VesselReportEvidence } from '@/features/simulations/course-report';
 import { studentModelSaveSchema } from '@/lib/student-model-artifact-contract';
 import { hasVerifiedVesselEvidence, verifyVesselEvidenceRun } from './course-evidence-chunks';
+import { computeObjectiveCourseProvisionalScore, groupAttemptsBySeq } from './course-provisional-score';
 export { buildVesselCourseReportHtml } from '@/features/simulations/course-report';
 
 const contentHash = (value: unknown) => createHash('sha256').update(canonicalJson(value)).digest('hex');
@@ -29,7 +30,7 @@ export function vesselReportView(report: VirtualSimulationReport) {
     evidenceRefs:report.evidenceRefs, rubric:report.rubric, teacherFeedback:report.teacherFeedback,
     hasReportHtml:Boolean(report.reportHtml),
     reviewProgress:reviewSteps ? summarizeVesselReview(reviewSteps) : null,
-    score:report.status === 'finalized' || report.status === 'reviewed' ? report.score : null,
+    score: ['submitted', 'pending-review', 'reviewed', 'finalized'].includes(report.status) ? report.score : null,
     maxScore:report.maxScore, reviewedAt:report.reviewedAt, finalizedAt:report.finalizedAt, updatedAt:report.updatedAt };
 }
 
@@ -217,21 +218,27 @@ export async function saveVesselCourseArtifact(userId: string, input: VesselCour
     const draft = input.report;
     if (draft.expectedRevision !== undefined && draft.expectedRevision !== current.revision) throw new IlabServiceError('报告已在另一页面更新，请重新读取后保存。',409);
     const runs = await ownedRuns(tx,userId,experimentKey,draft.runRefs);
+    let nextScore = current.score;
     if (draft.action === 'submit') {
       const minimum = input.courseKey === 'destroyer' ? 4 : ['lng','container','cruise'].includes(input.courseKey) ? 5 : 6;
       if (new Set(draft.runRefs).size < minimum || runs.some((run) => run.status === 'running')) throw new IlabServiceError(`报告需要至少${minimum}次独立的已结束运行，失败与修正前记录均可引用。`,400);
       if (Object.values(draft.sections).some((section)=>!section.trim())) throw new IlabServiceError('请完成报告的六部分说明。',400);
-      const steps = await tx.stepSubmissionAttempt.findMany({where:{userId,experimentKey},select:{stepKey:true}});
+      const steps = await tx.stepSubmissionAttempt.findMany({
+        where:{userId,experimentKey},
+        select:{stepKey:true,attemptSeq:true,status:true,selectedFinalAt:true,explanation:true},
+      });
       if (new Set(steps.map((step)=>step.stepKey)).size !== 20) throw new IlabServiceError('请保留全部20步的提交尝试后提交报告。',400);
       const validation = await validateSavedVesselAttempt(tx,userId,report.id,experimentKey,input.courseKey,
         {stepSequence:20,runRefs:draft.runRefs,modelClientRefs:[],comparisonClientRefs:[],answers:draft.sections,outcome:'submitted'},true);
       if (validation.feedback) throw new IlabServiceError(validation.feedback,400);
+      nextScore = computeObjectiveCourseProvisionalScore(groupAttemptsBySeq(steps)).totalScore;
     }
     const assembly = await assembleVesselReportEvidence(tx,userId,experimentKey,runs);
     const saved = await tx.virtualSimulationReport.update({where:{id:current.id},data:{
       sections:draft.sections,evidenceRefs:{runRefs:[...new Set(draft.runRefs)]},
+      score:nextScore,
       status:draft.action === 'submit' ? 'submitted' : current.status,revision:{increment:1},
-      reportHtml:buildVesselCourseReportHtml(current.title,draft.sections,assembly),
+      reportHtml:buildVesselCourseReportHtml(current.title,draft.sections,assembly,draft.action === 'submit' ? nextScore : undefined),
     }});
     return {kind:'report',report:vesselReportView(saved)};
   }, {timeout:15000});

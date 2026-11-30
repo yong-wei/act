@@ -114,7 +114,7 @@ function targetLabel(targetId: string): string {
 function nextActionFor(status: EvidenceCopilotStatus): EvidenceCopilotNextAction {
   if (status === 'missing' || status === 'unavailable') {
     return {
-      href: '/assessment/adaptive-practice?intent=practice',
+      href: '/interactive-learning/adaptive-practice',
       label: '去做一次自适应练习，补充学习证据',
     };
   }

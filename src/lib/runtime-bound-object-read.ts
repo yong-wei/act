@@ -4,7 +4,7 @@ import { lstat, readlink, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { canonicalRuntimeMediaPath, RUNTIME_PUBLIC_MEDIA_HELPER_NAME } from '@/lib/runtime-media-storage';
 
-import type { AdaptivePathObjectKeyVerifier } from '@/features/personalization/path-planning/adaptive-path-oss-provenance';
+import type { AdaptivePathObjectKeyVerifier } from '@/lib/runtime-object-key-resolver';
 
 const SHA256 = /^[a-f0-9]{64}$/;
 const HELPER = '.act-runtime-blobs';

@@ -232,7 +232,7 @@ export const VesselStepList = memo(function VesselStepList({
           {adminStepBypass
             ? '本地管理员审核模式：可直接点击任意步骤或免填跳下一步。'
             : `${experiment.courseVersion
-              ? '各次提交和运行均保留，成绩由教师复核。' : '已完成的步骤可以回去重做，只保留更好的成绩。'}还没完成的后续步骤不能打开。`}
+              ? '提交第 20 步报告后将立即生成客观初评并同步实验空间，教师可在平台复核。' : '已完成的步骤可以回去重做，只保留更好的成绩。'}还没完成的后续步骤不能打开。`}
         </p>
       </div>
       <ol className="relative space-y-1.5 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-px before:bg-platform-fg-primary/10">
@@ -906,6 +906,7 @@ export function VesselStepForm({
   showReport,
   showRestart = false,
   showRetryUpload = false,
+  showPartialUpload = false,
   connectionStatus = '',
   studentModel = null,
   models = [],
@@ -913,6 +914,7 @@ export function VesselStepForm({
   runs = [],
   samples,
   courseRunning = false,
+  courseCompleted = false,
   stepHasRunStarted = false,
   showInlinePrediction = true,
   stepDone = false,
@@ -929,6 +931,7 @@ export function VesselStepForm({
   onAsk,
   onRestart,
   onRetryUpload,
+  onPartialUpload,
 }: {
   step: VesselStep;
   readings: VesselReadings;
@@ -938,6 +941,7 @@ export function VesselStepForm({
   showReport: boolean;
   showRestart?: boolean;
   showRetryUpload?: boolean;
+  showPartialUpload?: boolean;
   connectionStatus?: string;
   studentModel?: FrozenVesselStudentModel | null;
   models?: FrozenVesselStudentModel[];
@@ -945,6 +949,7 @@ export function VesselStepForm({
   runs?: Array<VesselRunSummary | Step20RunSummary>;
   samples?: VesselSample[];
   courseRunning?: boolean;
+  courseCompleted?: boolean;
   stepHasRunStarted?: boolean;
   showInlinePrediction?: boolean;
   stepDone?: boolean;
@@ -961,6 +966,7 @@ export function VesselStepForm({
   onAsk: () => void;
   onRestart?: () => void;
   onRetryUpload?: () => void;
+  onPartialUpload?: () => void;
 }) {
   const [step20Section, setStep20Section] = useState<VesselReportSectionKey>('problem');
   const structuredRuns = useMemo(() => runs.map(asVesselRunSummary), [runs]);
@@ -980,18 +986,31 @@ export function VesselStepForm({
         run.stopReason === 'time_limit' ||
         run.lastTimeS >= requiredWindowS - 1e-6),
   );
-  const hasCompletedStepRun = stepCompletedRuns.length > 0;
+  const hasCompletedStepRun = courseCompleted || stepCompletedRuns.length > 0;
   const windowBlockedReason =
     !tourActive &&
     !stepDone &&
     step.seq < 20 &&
     requiredWindowS > 0 &&
-    !(hasCompletedStepRun && !courseRunning) &&
+    !hasCompletedStepRun &&
     ((courseRunning && (latestSampleTime === null || latestSampleTime < requiredWindowS)) ||
-      (!hasCompletedStepRun && latestSampleTime !== null && latestSampleTime > 0 && latestSampleTime < requiredWindowS))
+      (latestSampleTime !== null && latestSampleTime > 0 && latestSampleTime < requiredWindowS))
       ? `尚未到达有效稳态/故障观测窗口（当前 ${(latestSampleTime ?? 0).toFixed(1)}s，需运行至 ≥${requiredWindowS}s），暂不可正式提交。`
       : null;
   const submitDisabled = busy || tourActive || Boolean(windowBlockedReason);
+  const handleValidatedSubmit = () => {
+    if (!tourActive && step.observationSpec?.kind === 'channel_match') {
+      const pairs = step.observationSpec.pairs ?? [];
+      const filled = pairs.filter((pair) => Boolean(readings[`obs_match_${pair.id}`]?.trim())).length;
+      if (filled < pairs.length) {
+        onBlockedSubmit?.(
+          `请先完成上方通道角色配对（已完成 ${filled}/${pairs.length} 项）；仿真结束后仍可继续点击配对或修改。`,
+        );
+        return;
+      }
+    }
+    onSubmit();
+  };
   const predictionLocked = Boolean(courseRunning || stepHasRunStarted || (samples?.length ?? 0) > 0);
 
   return (
@@ -1177,7 +1196,7 @@ export function VesselStepForm({
               type="button"
               size="sm"
               disabled={submitDisabled}
-              onClick={onSubmit}
+              onClick={handleValidatedSubmit}
               data-vessel-submit
               className={cn(
                 simulationUi.buttonPrimary,
@@ -1212,6 +1231,19 @@ export function VesselStepForm({
         ) : null}
         {showRetryUpload && onRetryUpload ? (
           <Button type="button" size="sm" variant="outline" disabled={busy || tourActive} onClick={onRetryUpload} data-vessel-retry-upload className={cn(simulationUi.buttonPrimary, 'col-span-2')}>重新回传实验空间</Button>
+        ) : null}
+        {showPartialUpload && onPartialUpload ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={busy || tourActive}
+            onClick={onPartialUpload}
+            data-vessel-partial-upload
+            className={cn(simulationUi.buttonOutline, 'col-span-2')}
+          >
+            提前回传当前进度（累计次数与时长）
+          </Button>
         ) : null}
         {showRestart && onRestart ? (
           <Button type="button" size="sm" variant="outline" disabled={busy || tourActive} onClick={onRestart} data-vessel-restart className={cn(simulationUi.buttonOutline, 'col-span-2')}>开启新一轮实验</Button>
@@ -1664,10 +1696,7 @@ export function VesselExperimentDocks<Settings extends object>({
                 ) : undefined}
                 controls={controls}
                 submission={(
-                  <fieldset
-                    className="m-0 min-w-0 border-0 p-0"
-                    disabled={Boolean(!tourActive && session.course && !session.course.ready)}
-                  >
+                  <div className="min-w-0">
                     <VesselStepForm
                       step={session.step}
                       readings={session.readings}
@@ -1678,12 +1707,14 @@ export function VesselExperimentDocks<Settings extends object>({
                       showReport={session.step.seq === experiment.steps.length}
                       showRestart={session.sessionCompleted || Boolean(session.course && session.reportEnabled)}
                       showRetryUpload={session.uploadFailed}
+                      showPartialUpload={Boolean(session.canPartialIlabUpload)}
                       studentModel={latestModel}
                       models={effectiveModels}
                       comparisons={effectiveComparisons}
                       runs={effectiveCourseRuns}
                       samples={session.shownSamples}
                       courseRunning={Boolean(session.course?.running)}
+                      courseCompleted={resolvedCompleted}
                       stepHasRunStarted={stepHasRunStarted}
                       showInlinePrediction={!session.step.predictionSpec}
                       stepDone={session.doneSeqs.includes(session.step.seq)}
@@ -1700,6 +1731,7 @@ export function VesselExperimentDocks<Settings extends object>({
                       onAsk={session.ask}
                       onRestart={() => { void session.restartIlabSession(); }}
                       onRetryUpload={() => { void session.retryIlabUpload(); }}
+                      onPartialUpload={() => { void session.uploadPartialIlabProgress(); }}
                     />
                     {session.course && !tourActive ? <div className="mt-2 space-y-1">
                       {session.course.canSaveToPlatform ? (
@@ -1709,7 +1741,7 @@ export function VesselExperimentDocks<Settings extends object>({
                       ) : null}
                       <p className="text-xs text-platform-fg-secondary">普通操作保存在本机。保存到平台后可换设备继续。</p>
                     </div> : null}
-                  </fieldset>
+                  </div>
                 )}
               />
             ),

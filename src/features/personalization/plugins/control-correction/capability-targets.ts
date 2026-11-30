@@ -1,4 +1,4 @@
-import type { AdaptiveLearningCapabilityTarget } from '@/features/personalization/path-planning/contracts';
+import type { AdaptiveLearningCapabilityTarget } from '@/features/personalization/goal-registry';
 import { CONTROL_CORRECTION_GOAL_ID } from './mappings';
 
 export const CONTROL_CORRECTION_CAPABILITY_TARGETS: AdaptiveLearningCapabilityTarget[] = [

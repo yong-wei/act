@@ -20,7 +20,7 @@ import {
   getLearningGoal,
   type AdaptiveLearningPathEvidenceType,
   type LearningGoalDefinition,
-} from '@/features/personalization/path-planning/public-api';
+} from '@/features/personalization/goal-registry';
 
 export const GOAL_SUBGRAPH_EXPANSION_VERSION = 'goal-subgraph-expansion.v1';
 

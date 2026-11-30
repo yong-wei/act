@@ -1,7 +1,7 @@
 import { ControlWorkbenchShell } from '@/features/control-workbench/shell/control-workbench-shell';
 import { resolveControlWorkbenchSession } from '@/features/control-workbench/session-resolver';
 import type { ControlWorkbenchRouteParams } from '@/features/control-workbench/types';
-import { resolveAdaptivePathLaunchReturnContext } from '@/features/personalization/experience/adaptive-learning-center-contracts';
+import { resolvePathBridgeContextFromSearchParams } from '@/lib/path-bridge-v2';
 import { getServerAuthSession } from '@/lib/auth';
 import { getPlatformCockpitHref } from '@/lib/platform-role-navigation';
 
@@ -30,7 +30,7 @@ export default async function ControlWorkbenchRoute(
 ) {
   const searchParams = await props.searchParams;
   const session = await getServerAuthSession();
-  const pathLaunchContext = resolveAdaptivePathLaunchReturnContext(toSearchParams(searchParams));
+  const pathLaunchContext = resolvePathBridgeContextFromSearchParams(toSearchParams(searchParams));
   const result = resolveControlWorkbenchSession(parseRouteParams(searchParams));
   return (
     <ControlWorkbenchShell

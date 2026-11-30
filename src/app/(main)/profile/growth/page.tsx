@@ -29,7 +29,7 @@ import { AppShell } from '@/components/platform/app-shell';
 import { UserMenu } from '@/components/shared/user-menu';
 import { StudentFeedbackTaskPanel } from '@/features/assessment/student-feedback-task-panel';
 import { useVerifiedFeedbackTaskContext } from '@/features/assessment/use-verified-feedback-task-context';
-import { buildLearnerDataRouteShell } from '@/features/personalization/experience/adaptive-learning-center-contracts';
+import { buildLearnerDataRouteShell } from '@/lib/learner-data-route-shell';
 import { getPlatformCockpitHref } from '@/lib/platform-role-navigation';
 import { DiagnosisSurfacePanel } from '@/features/personalization/experience/diagnosis-surface-panel';
 import { buildFeedbackTaskContext } from '@/lib/student-feedback-task-contract';
@@ -647,7 +647,7 @@ export default function GrowthPage() {
                     : '尚无合格证据生成七维累计达成雷达。'}
                 </p>
                 <Link
-                  href="/assessment/adaptive-practice?intent=practice"
+                  href="/interactive-learning/adaptive-practice"
                   className="btn-ghost-themed mt-4 rounded-lg px-4 py-2 text-sm"
                   data-learner-record-next-action="adaptive-practice"
                 >

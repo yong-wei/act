@@ -14,7 +14,7 @@ import { ARENA_VISUAL_ASSETS } from '@/components/platform/visual-world-assets';
 import { getChallengeLeaderboardBrowserData } from './leaderboards/leaderboard-service';
 import { buildArenaLeaderboardHonors, buildArenaShowcaseSummaries } from './leaderboards/honors-showcase';
 import { AdaptivePathJourneyControlForArenaTask } from './arena-path-journey-control';
-import type { AdaptivePathLaunchContext } from '@/features/personalization/experience/adaptive-learning-center-contracts';
+import type { PathBridgeContext } from '@/lib/path-bridge-v2';
 import {
   ARENA_TRAINING_CAPABILITY_LABELS,
   ARENA_TRAINING_STAGE_LABELS,
@@ -41,7 +41,7 @@ interface ChallengeDetailProps {
   publicationId?: string;
   classId?: string;
   seasonId?: string;
-  pathContext?: AdaptivePathLaunchContext;
+  pathContext?: PathBridgeContext;
   publicationContext?: {
     assignmentTitle: string;
     classTitle: string;
@@ -73,14 +73,14 @@ export function ChallengeDetail({
   const workspaceContext = {
     ...(publicationId ? { publicationId, classId, seasonId } : {}),
     ...(pathContext ? {
-      source: pathContext.source,
-      goal: pathContext.goalId,
-      goalId: pathContext.goalId,
+      source: pathContext.source ?? undefined,
+      goal: pathContext.goalId ?? undefined,
+      goalId: pathContext.goalId ?? undefined,
       pathId: pathContext.pathId,
       nodeId: pathContext.nodeId,
-      intent: pathContext.routeIntent,
+      intent: pathContext.routeIntent ?? undefined,
       returnHref: pathContext.returnHref,
-      resourceType: pathContext.resourceType,
+      resourceType: pathContext.resourceType ?? undefined,
     } : {}),
   };
   const workspaceHref = getArenaWorkspaceHref(task, object, workspaceContext);

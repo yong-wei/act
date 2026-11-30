@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 
 import { canAccessClassroomSession } from '@/features/classroom/session';
-import { readGovernedCourseStudentDemoStep } from '@/features/personalization/path-planning/adaptive-path-destination-contract';
+import { readGovernedCourseStudentDemoStep } from '@/lib/course-demo-step-contract';
 import { authOptions } from '@/lib/auth';
 import { resolveTrustedControlWorkbenchContext } from '@/lib/data-governance/control-workbench-run-context';
 import {

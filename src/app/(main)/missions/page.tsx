@@ -373,7 +373,7 @@ function MissionAppShell({ children }: { children: ReactNode }) {
     <AppShell
       viewerRole="student"
       activeHref="/missions"
-      activeNavigationHref="/assessment/adaptive-practice"
+      activeNavigationHref="/learning-path"
       title="任务中心"
       subtitle="完成教师发布的主线作业，或继续个性化任务进阶。"
       breadcrumbs={[{ label: '首页', href: '/' }, { label: '任务中心' }]}

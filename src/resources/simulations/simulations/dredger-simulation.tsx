@@ -620,7 +620,7 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
       {/* 3D 场景 */}
-      <MarineCanvas preloadShipId="dredger" shadows={{ type: THREE.PCFShadowMap }}>
+      <MarineCanvas preloadShipId="dredger" shadows={{ type: THREE.PCFShadowMap }} idle={!isRunning} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
         <DredgerCanvasContent
           controlsRef={controlsRef}
           poseRef={poseRef}

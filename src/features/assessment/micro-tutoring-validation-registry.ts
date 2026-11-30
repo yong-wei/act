@@ -17,7 +17,7 @@ export const MICRO_TUTORING_VALIDATION_REGISTRY_SOURCE =
 export const MICRO_TUTORING_VALIDATION_REGISTRY_V1_FILE = 'micro-tutoring-validation-registry.json';
 export const MICRO_TUTORING_VALIDATION_REGISTRY_V2_FILE = 'micro-tutoring-validation-registry-v2.json';
 export const MICRO_TUTORING_VALIDATION_ESTIMATED_MINUTES = 2;
-export const MICRO_TUTORING_VALIDATION_ACTION_PATH = '/assessment/adaptive-practice';
+export const MICRO_TUTORING_VALIDATION_ACTION_PATH = '/interactive-learning/adaptive-practice';
 const GIT_REVISION = /^[a-f0-9]{40}$/u;
 
 export type MicroTutoringValidationRegistryIssueCode =

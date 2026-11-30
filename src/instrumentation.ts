@@ -1,7 +1,7 @@
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === 'edge') return;
-  const { warmupPlanningIndexes } = await import(
-    '@/features/personalization/path-planning/planning-index-warmup'
+  const { loadPathAssetIndex } = await import(
+    '@/features/learning-path-v2/index-loader'
   );
-  warmupPlanningIndexes();
+  loadPathAssetIndex();
 }

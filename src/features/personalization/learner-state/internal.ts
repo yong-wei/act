@@ -14,8 +14,10 @@ import type {
   StudentEvidenceWindow,
 } from '@/lib/data-governance/student-evidence-feature-cache';
 import { CONTROL_CORRECTION_CAPABILITY_TARGETS } from '@/features/personalization/plugins/control-correction/capability-targets';
-import type { AdaptiveLearningCapabilityTarget } from '@/features/personalization/path-planning/contracts';
-import { isRegisteredAdaptiveLearningPathGoal } from '@/features/personalization/path-planning/registered-goal-ids';
+import {
+  isRegisteredAdaptiveLearningPathGoal,
+  type AdaptiveLearningCapabilityTarget,
+} from '@/features/personalization/goal-registry';
 import type {
   PortraitV2ConsumerDb,
   PortraitV2Consumer,

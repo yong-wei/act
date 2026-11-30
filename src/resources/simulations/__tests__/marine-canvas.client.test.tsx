@@ -5,33 +5,45 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MarineCanvas } from '../scene/marine-canvas';
 import { getMarineCanvasStatus, resetMarineCanvasStatusForTest } from '../lib/marine-status-store';
 
-const mocks = vi.hoisted(() => ({create:vi.fn(),created:null as null | ((state:unknown) => void)}));
-vi.mock('@react-three/fiber', () => ({Canvas:({onCreated}:{onCreated:(state:unknown) => void}) => {
-  mocks.created=onCreated;
-  return <div data-canvas-fixture />;
-}}));
-vi.mock('../scene/marine-renderer', () => ({createMarineRenderer:mocks.create,marineRendererIdentity:() => ({api:'fixture'})}));
-vi.mock('../lib/simulation-capability', () => ({probeModelCapability:async () => ({ok:true}),classifyGraphicsFailure:() => 'context-unavailable'}));
+const mocks = vi.hoisted(() => ({
+  create: vi.fn(),
+  created: null as null | ((state: unknown) => void),
+  frameloops: [] as Array<string | undefined>,
+  invalidate: vi.fn(),
+}));
+vi.mock('@react-three/fiber', () => ({
+  Canvas: ({ onCreated, frameloop, children }: { onCreated: (state: unknown) => void; frameloop?: string; children?: React.ReactNode }) => {
+    mocks.created = onCreated;
+    mocks.frameloops.push(frameloop);
+    return <div data-canvas-fixture data-frameloop={frameloop}>{children}</div>;
+  },
+  useThree: (selector: (s: { invalidate: () => void }) => unknown) => selector({ invalidate: mocks.invalidate }),
+}));
+vi.mock('../scene/marine-renderer', () => ({ createMarineRenderer: mocks.create, marineRendererIdentity: () => ({ api: 'fixture' }) }));
+vi.mock('../lib/simulation-capability', () => ({ probeModelCapability: async () => ({ ok: true }), classifyGraphicsFailure: () => 'context-unavailable' }));
 
-let root:Root;
-let container:HTMLDivElement;
+let root: Root;
+let container: HTMLDivElement;
 beforeEach(() => {
   resetMarineCanvasStatusForTest();
-  window.history.replaceState({},'', '/?graphics=webgl');
-  mocks.create.mockReset(); mocks.created=null;
-  container=document.createElement('div');
+  window.history.replaceState({}, '', '/?graphics=webgl');
+  mocks.create.mockReset();
+  mocks.created = null;
+  mocks.frameloops.length = 0;
+  mocks.invalidate.mockReset();
+  container = document.createElement('div');
   document.body.append(container);
-  root=createRoot(container);
+  root = createRoot(container);
 });
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); });
 
 describe('画布实际就绪状态', () => {
   it('真实画布创建完成前保持准备状态，卸载时清除可运行状态', async () => {
-    const onCreated=vi.fn();
-    await act(async () => {root.render(<MarineCanvas onCreated={onCreated} />);});
+    const onCreated = vi.fn();
+    await act(async () => { root.render(<MarineCanvas onCreated={onCreated} />); });
     expect(getMarineCanvasStatus()).toBe('preparing-graphics');
     expect(container.querySelector('[data-marine-status="preparing-graphics"]')).not.toBeNull();
-    await act(async () => {mocks.created?.({});});
+    await act(async () => { mocks.created?.({}); });
     expect(onCreated).toHaveBeenCalledOnce();
     expect(getMarineCanvasStatus()).toBe('runnable');
     await act(async () => root.unmount());
@@ -39,13 +51,27 @@ describe('画布实际就绪状态', () => {
   });
 
   it('自动探测超时后切换回退画布，并等待实际创建回执', async () => {
-    window.history.replaceState({},'', '/');
+    window.history.replaceState({}, '', '/');
     mocks.create.mockRejectedValue(new Error('Graphics context unavailable: initialization timed out.'));
-    await act(async () => {root.render(<MarineCanvas />);});
-    const canvas=container.querySelector('[data-marine-graphics="webgl"]');
+    await act(async () => { root.render(<MarineCanvas />); });
+    const canvas = container.querySelector('[data-marine-graphics="webgl"]');
     expect(canvas?.getAttribute('data-marine-fallback')).toBe('true');
     expect(getMarineCanvasStatus()).toBe('preparing-graphics');
-    await act(async () => {mocks.created?.({});});
+    await act(async () => { mocks.created?.({}); });
     expect(getMarineCanvasStatus()).toBe('runnable');
+  });
+
+  it('空闲降帧模式在 paused/ended 切为 demand，指针拖拽与滚轮期间唤醒为 always', async () => {
+    await act(async () => { root.render(<MarineCanvas idle />); });
+    const wrapper = container.querySelector('[data-marine-frameloop]') as HTMLElement;
+    expect(wrapper.getAttribute('data-marine-frameloop')).toBe('demand');
+    await act(async () => {
+      wrapper.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    });
+    expect(wrapper.getAttribute('data-marine-frameloop')).toBe('always');
+    await act(async () => {
+      window.dispatchEvent(new Event('pointerup'));
+    });
+    expect(wrapper.getAttribute('data-marine-frameloop')).toBe('demand');
   });
 });

@@ -106,7 +106,7 @@ export const UNIVERSAL_APP_SHELL_CANONICAL_NAVIGATION_HREFS = [
   '/',
   '/knowledge',
   '/interactive-learning',
-  '/assessment/adaptive-practice',
+  '/learning-path',
   '/arena',
   '/simulations',
   '/interactive-learning/control-workbench',
@@ -129,7 +129,7 @@ export const UNIVERSAL_APP_SHELL_PRIMARY_ROUTE_MATRIX = [
     requiredWidths: UNIVERSAL_APP_SHELL_PRIMARY_ROUTE_RESPONSIVE_WIDTHS,
   },
   {
-    href: '/assessment/adaptive-practice',
+    href: '/learning-path',
     label: '学习路径',
     localCommandZone: 'adaptive-path-local-toolbar',
     requiredWidths: UNIVERSAL_APP_SHELL_PRIMARY_ROUTE_RESPONSIVE_WIDTHS,

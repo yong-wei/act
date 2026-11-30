@@ -71,7 +71,7 @@ assert.equal(
     navigationContent.includes('竞技场') &&
     navigationContent.includes('知识资源') &&
     navigationContent.includes('控制工作台') &&
-    navigationContent.includes('自适应学习') &&
+    navigationContent.includes('学习路径') &&
     navigationContent.includes('互动学习') &&
     navigationContent.includes('数据中心') &&
     navigationContent.includes('个人中心'),

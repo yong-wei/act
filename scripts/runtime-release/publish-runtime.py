@@ -564,8 +564,27 @@ class PublicationGuard:
         return False
 
 
+def refresh_learning_path_asset_index(root: Path, *, skip: bool) -> None:
+    if skip or root != DEFAULT_ROOT.resolve():
+        return
+    builder = REPO_ROOT / "scripts" / "learning-path" / "build-path-asset-index.ts"
+    if not builder.is_file():
+        raise PublishError("missing learning-path asset index compiler")
+    process = subprocess.run(
+        ["npx", "tsx", str(builder)],
+        cwd=str(REPO_ROOT),
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if process.returncode != 0:
+        detail = (process.stderr or process.stdout).strip()
+        raise PublishError(f"learning-path semantic binding/index failed: {detail or process.returncode}")
+
+
 def publish(args: argparse.Namespace) -> dict[str, object]:
     root = Path(args.root).resolve()
+    refresh_learning_path_asset_index(root, skip=getattr(args, "skip_path_index", False))
     index_path = Path(args.index)
     source_revision = (args.source_revision or git_head(REPO_ROOT)).lower()
     if args.store_dir:
@@ -693,6 +712,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--db-container', default='act-obe-postgres')
     parser.add_argument('--developer-lease-store', default='/var/lib/act-runtime-developer-gateway/leases.json')
     parser.add_argument('--publication-retention-seconds', type=int, default=86400)
+    parser.add_argument('--skip-path-index', action='store_true')
     return parser
 
 

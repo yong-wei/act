@@ -213,10 +213,17 @@ export async function saveRunEvidence(run: VesselRunEvidence, expectedRevision: 
       const priorLength = previous?.traceLength ?? 0;
       const priorNativeCount = previous?.nativeSampleCount ?? 0;
       const priorFineCount = previous?.fineSampleCount ?? 0;
+      const scopeMatches =
+        previous?.scopeKey === run.scopeKey ||
+        Boolean(
+          previous &&
+          run.courseKey === 'destroyer' &&
+          previous.scopeKey.replace(':destroyer:', ':destroyer-course:') === run.scopeKey,
+        );
       if ((previous?.revision ?? 0) !== expectedRevision || priorLength > run.trace.length
         || priorNativeCount > run.nativeSensorSamples.length
         || priorFineCount > (run.fineStepSamples?.length ?? 0)
-        || (previous && (previous.scopeKey !== run.scopeKey || previous.parameterHash !== run.parameterHash))) {
+        || (previous && (!scopeMatches || previous.parameterHash !== run.parameterHash))) {
         conflict = new Error('这次运行已在另一页面更新，请重新读取记录后继续。');
         transaction.abort();
         return;

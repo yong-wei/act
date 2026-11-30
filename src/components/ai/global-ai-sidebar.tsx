@@ -524,41 +524,12 @@ export function GlobalAISidebar() {
         const result = recordValue(invocation.result);
         if (result.status !== 'pending_commit') continue;
         const pathId = stringValue(result.pathId);
-        const batchId = stringValue(result.batchId);
-        const candidateId = stringValue(result.candidateId);
-        const selectedOptionId = stringValue(result.selectedOptionId);
-        const selectedStyleId = stringValue(result.selectedStyleId);
         const idempotencyKey = stringValue(result.idempotencyKey);
-        const toolRunId = stringValue(result.toolRunId);
-        if (!pathId || !batchId || !candidateId || !selectedOptionId || !selectedStyleId || !idempotencyKey || !toolRunId) continue;
-        const key = `${message.id}:${batchId}:${candidateId}:${idempotencyKey}`;
-        if (handledPathSelectionKeys.has(key) || inflightPathSelectionKeys.has(key)) continue;
-        inflightPathSelectionKeys.add(key);
-        void fetch(`/api/learning-paths/${encodeURIComponent(pathId)}/choices`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'selection',
-            batchId,
-            candidateId,
-            selectedOptionId,
-            selectedStyleId,
-            idempotencyKey,
-            toolRunId,
-          }),
-        }).then(async (response) => {
-          if (!response.ok) throw new Error('路径选择同步失败');
-          handledPathSelectionKeys.add(key);
-          window.dispatchEvent(new CustomEvent('konling:adaptive-path-updated', {
-            detail: { mode: 'path-advisor', batchId, candidateId, pathId, source: 'candidate-selection' },
-          }));
-          setActionStatus('路径选择已同步，等待你开始学习。');
-        }).catch(() => {
-          handledPathSelectionKeys.delete(key);
-          setActionStatus('路径选择未能同步，请重试。');
-        }).finally(() => {
-          inflightPathSelectionKeys.delete(key);
-        });
+        if (!pathId || !idempotencyKey) continue;
+        const key = `${message.id}:${pathId}:${idempotencyKey}`;
+        if (handledPathSelectionKeys.has(key)) continue;
+        handledPathSelectionKeys.add(key);
+        setActionStatus('请前往「学习路径」工作台查看并启停学习路线。');
       }
     }
   }, [activeAssistantBinding?.teachingAssistantModeId, messages]);

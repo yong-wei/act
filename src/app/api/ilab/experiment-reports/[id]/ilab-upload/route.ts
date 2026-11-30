@@ -33,6 +33,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       retryableUpload: outcome.retryableUpload,
       uploadMode: outcome.uploadMode,
       originId: outcome.originId,
+      score: outcome.score ?? null,
+      timeUsedSeconds: outcome.timeUsedSeconds ?? null,
+      uploadedStepCount: outcome.uploadedStepCount ?? null,
       message: outcome.message,
     });
 

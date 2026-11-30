@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import type { TeacherStudentInsightsPayload } from '@/app/api/teacher/classes/[classId]/students/[studentId]/insights/route';
+import { StudentPathsSummaryCard } from '@/features/learning-path-v2/components/student-paths-summary-card';
 import { DiagnosisSurfacePanel } from '@/features/personalization/experience/diagnosis-surface-panel';
 import { TeacherDiagnosisReportHistory } from '@/features/teacher/teacher-diagnosis-report-history';
 
@@ -413,6 +414,8 @@ export default function TeacherStudentInsightsPage() {
             description="专项诊断是累计七维能力达成的从属入口，不替代整体画像。"
           />
         </section>
+
+        <StudentPathsSummaryCard classId={classId} studentId={studentId} />
 
         <TeacherDiagnosisReportHistory
           classId={classId}

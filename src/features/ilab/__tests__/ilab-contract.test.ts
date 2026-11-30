@@ -512,4 +512,29 @@ describe('ilab experiment contract', () => {
     expect(body.endTime).toBeLessThanOrEqual(reviewNowMs);
     expect(body.steps.every((s) => s.endTime <= body.endTime && s.startTime >= body.startTime)).toBe(true);
   });
+
+  it('computes real elapsed timeUsed for zero-step partial (status=2) uploads', () => {
+    const startMs = Date.UTC(2026, 10, 30, 12, 0, 0);
+    const nowMs = startMs + 425 * 1000;
+    const body = buildIlabUploadBody({
+      username: 'stu01',
+      appId: '110382',
+      originId: 'dds_partial_zero_p1',
+      title: formatIlabProjectTitle('055型驱逐舰航向控制'),
+      childProjectTitle: '055型驱逐舰航向控制',
+      status: 2,
+      runStartTimeMs: startMs,
+      nowMs,
+      steps: [],
+      ledger: emptyAiLedger(),
+      pointTotal: 100,
+    });
+
+    expect(body.status).toBe(2);
+    expect(body.steps).toHaveLength(0);
+    expect(body.startTime).toBe(startMs);
+    expect(body.timeUsed).toBe(425);
+    expect(body.endTime).toBe(nowMs);
+    expect(body.score).toBe(0);
+  });
 });

@@ -18,7 +18,7 @@ import {
 } from './micro-tutoring-validation-registry';
 
 export const REMEDIATION_ORCHESTRATOR_VERSION = 'remediation-orchestrator.v1';
-export const REMEDIATION_MANUAL_PRACTICE_PATH = '/assessment/adaptive-practice?intent=practice';
+export const REMEDIATION_MANUAL_PRACTICE_PATH = '/interactive-learning/adaptive-practice';
 const REMEDIATION_VALIDATION_ESTIMATED_MINUTES = MICRO_TUTORING_VALIDATION_ESTIMATED_MINUTES;
 const REMEDIATION_VALIDATION_ACTION_PATH = MICRO_TUTORING_VALIDATION_ACTION_PATH;
 

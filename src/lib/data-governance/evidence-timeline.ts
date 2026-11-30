@@ -150,7 +150,7 @@ export function projectStudentSafeEvidenceSource(input: {
   return {
     sourceScope,
     summary: '自适应练习记录参与了该项能力判断。',
-    nextAction: { href: '/assessment/adaptive-practice?intent=practice', label: '继续自适应练习' },
+    nextAction: { href: '/interactive-learning/adaptive-practice', label: '继续自适应练习' },
   };
 }
 

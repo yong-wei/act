@@ -24,7 +24,7 @@ export function StudentFeedbackTaskPanel({
     intent: 'collect',
     status: context.lifecycleState,
   });
-  const practiceHref = buildFeedbackTaskHref('/assessment/adaptive-practice', context, {
+  const practiceHref = buildFeedbackTaskHref('/interactive-learning/adaptive-practice', context, {
     intent: 'document-feedback',
     status: context.lifecycleState,
   });

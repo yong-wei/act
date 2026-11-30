@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { ADAPTIVE_LEARNING_GOAL_DEFINITIONS } from '@/features/personalization/path-planning/public-api';
+import { ADAPTIVE_LEARNING_GOAL_DEFINITIONS } from '@/features/personalization/goal-registry';
 import type { CompetencyVector } from './competency-model';
 import {
   refreshStudentEvidenceFeatureCache,

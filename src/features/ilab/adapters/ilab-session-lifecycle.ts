@@ -227,7 +227,7 @@ export async function findRecoverableIlabRun(input: {
     vesselId: input.vesselId,
     ...(input.experimentVersion ? { experimentVersion: input.experimentVersion } : {}),
     OR: [
-      { status: 2 },
+      { status: 2, uploadStatus: { not: 'uploaded' } },
       { uploadStatus: { in: ['failed', 'score-uploaded'] } },
     ],
   };

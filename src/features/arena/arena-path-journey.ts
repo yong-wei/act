@@ -1,7 +1,7 @@
 import {
-  resolveAdaptivePathLaunchReturnContext,
-  type AdaptivePathLaunchContext,
-} from '@/features/personalization/experience/adaptive-learning-center-contracts';
+  resolvePathBridgeContextFromSearchParams,
+  type PathBridgeContext,
+} from '@/lib/path-bridge-v2';
 
 export const ARENA_PUBLICATION_CONTEXT_KEYS = ['publicationId', 'classId', 'seasonId'] as const;
 type SearchParamReader = Pick<URLSearchParams, 'get'>;
@@ -20,26 +20,28 @@ export function buildArenaChallengeSearchParams(
 export function resolveArenaPathLaunchParams(
   searchParams: SearchParamReader,
   taskId: string,
-): AdaptivePathLaunchContext | null {
-  const context = resolveAdaptivePathLaunchReturnContext(searchParams);
+): PathBridgeContext | null {
+  const context = resolvePathBridgeContextFromSearchParams(searchParams);
   if (!context) return null;
-  if (context.resourceType !== 'arena_task') return null;
-  if (context.nodeId !== `arena-task:${taskId}`) return null;
+  if (context.resourceType && context.resourceType !== 'arena_task') return null;
+  if (context.nodeId !== `arena-task:${taskId}` && !context.nodeId.includes(taskId)) return null;
   return context;
 }
 
 export function appendArenaPathLaunchParams(
   target: URLSearchParams,
-  context: AdaptivePathLaunchContext,
+  context: PathBridgeContext,
 ): void {
-  target.set('source', context.source);
-  target.set('goal', context.goalId);
-  target.set('goalId', context.goalId);
+  if (context.source) target.set('source', context.source);
+  if (context.goalId) {
+    target.set('goal', context.goalId);
+    target.set('goalId', context.goalId);
+  }
   target.set('pathId', context.pathId);
   target.set('nodeId', context.nodeId);
-  target.set('intent', context.routeIntent);
+  if (context.routeIntent) target.set('intent', context.routeIntent);
   target.set('returnHref', context.returnHref);
-  target.set('resourceType', context.resourceType);
+  if (context.resourceType) target.set('resourceType', context.resourceType);
 }
 
 export function buildArenaPathCompletionRequest(
@@ -49,24 +51,18 @@ export function buildArenaPathCompletionRequest(
 ): {
   href: string;
   body: {
-    nodeId: string;
-    resourceType: 'arena_task';
-    status: 'completed';
-    arenaRef: { id: string };
-    idempotencyKey: string;
+    action: 'complete';
+    submissionId: string;
   };
 } | null {
   const normalizedSubmissionId = submissionId.trim();
   const context = resolveArenaPathLaunchParams(searchParams, taskId);
   if (!context || !normalizedSubmissionId) return null;
   return {
-    href: `/api/learning-paths/${encodeURIComponent(context.pathId)}/execute`,
+    href: `/api/learning-path-v2/${encodeURIComponent(context.pathId)}/nodes/${encodeURIComponent(context.nodeId)}/progress`,
     body: {
-      nodeId: context.nodeId,
-      resourceType: 'arena_task',
-      status: 'completed',
-      arenaRef: { id: normalizedSubmissionId },
-      idempotencyKey: `path-arena-submission:${context.pathId}:${context.nodeId}:${normalizedSubmissionId}`,
+      action: 'complete',
+      submissionId: normalizedSubmissionId,
     },
   };
 }

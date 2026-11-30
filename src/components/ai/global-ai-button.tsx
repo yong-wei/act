@@ -18,7 +18,7 @@ export function GlobalAIFloatingButton() {
   const { registerControl } = usePageFloatingControls();
   const knowledgeProductQaRouteEnabled = mounted
     && typeof window !== 'undefined'
-    && ['/knowledge', '/assessment/adaptive-practice'].includes(window.location.pathname);
+    && ['/knowledge', '/learning-path'].includes(window.location.pathname);
   const knowledgeProductQaEnabled = mounted
     && process.env.NODE_ENV !== 'production'
     && typeof window !== 'undefined'

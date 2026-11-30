@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 
 import { stableStringify } from '@/lib/control-engine/envelope';
@@ -24,7 +25,7 @@ import { listRunEvidence, readRunEvidence, readExperimentDraft, readStepExperime
   saveLocalStepAttempt, listExperimentDrafts, type VesselExperimentDraft, type VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { VesselLocalStepAttempt, VesselRunEvidence } from '@/features/simulations/run-evidence';
 import { uploadVesselCourseArtifacts, saveVesselCourseDraftToPlatform, saveVesselCourseReport, fetchCourseSessionRecovery, hasRecoverableLocalDraft,
-  hydrateRecoveredCourseSession, resumeVesselVerifications, triggerCourseReportIlabUpload } from '@/features/simulations/course-artifact-upload';
+  hydrateRecoveredCourseSession, resumeVesselVerifications, triggerCourseReportIlabUpload, triggerPartialCourseIlabUpload } from '@/features/simulations/course-artifact-upload';
 import { hasPendingVesselCourseSave, withVesselCourseSaveAdmission } from '@/features/simulations/course-save-admission';
 import { buildVesselCourseReportHtml } from '@/features/simulations/course-report';
 import type { VesselReportSections } from '@/features/ilab/course-artifact-contract';
@@ -118,14 +119,30 @@ function writeLocalDraftStore(key: string, payload: { activeSeq: number; bySeq: 
   }
 }
 
+function parseStepParamValue(raw: string | null | undefined, maxSteps: number): number | null {
+  if (!raw || !/^\d+$/.test(raw.trim())) return null;
+  const seq = Number(raw.trim());
+  return Number.isInteger(seq) && seq >= 1 && seq <= maxSteps ? seq : null;
+}
+
+export function readUrlStepParam(search: string, maxSteps: number): number | null {
+  return parseStepParamValue(new URLSearchParams(search).get('step'), maxSteps);
+}
+
 export type { SimulationFeedbackTone };
 
 export function useVesselExperiment<Settings extends object = LngCourseSettings>(experiment: VesselExperiment, ticket = '',
   courseAdapter: VesselCourseAdapter<Settings> = lngCourseAdapter as unknown as VesselCourseAdapter<Settings>) {
   const ai = useOptionalGlobalAI();
+  const searchParams = useSearchParams();
+  const urlStepParam = useMemo(
+    () => parseStepParamValue(searchParams?.get('step'), experiment.steps.length),
+    [searchParams, experiment.steps.length],
+  );
   const { data: session, status: sessionStatus, update: updateSession } = useSession();
-  const [activeSeq, setActiveSeq] = useState(1);
-  const [viewSeq, setViewSeq] = useState(1);
+  const [activeSeq, setActiveSeq] = useState(() => urlStepParam ?? 1);
+  const [viewSeq, setViewSeq] = useState(() => urlStepParam ?? 1);
+  const lastSyncedUrlStepRef = useRef<number | null>(null);
   const [samples, setSamples] = useState<VesselSample[]>([]);
   const [records, setRecords] = useState<StoredStepRecord[]>([]);
   const [readings, setReadings] = useState<VesselReadings>({});
@@ -229,8 +246,8 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const [attempts, setAttempts] = useState<VesselLocalStepAttempt[]>([]);
   const [designModelId, setDesignModelId] = useState('');
   const [reportRunIds, setReportRunIds] = useState<string[]>([]);
-  const courseLive = useRef({settings, models, designModelId, readings, activeSeq, reportRunIds, attempts});
-  courseLive.current = {settings, models, designModelId, readings, activeSeq, reportRunIds, attempts};
+  const courseLive = useRef({settings, models, runs, designModelId, readings, activeSeq, reportRunIds, attempts});
+  courseLive.current = {settings, models, runs, designModelId, readings, activeSeq, reportRunIds, attempts};
 
   const activeTourNode = useMemo(
     () => (tourNodeId ? findHighlightTourNode(tourNodeId) ?? defaultTourNodeForVessel(tourVesselId) : null),
@@ -335,6 +352,15 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     if (current.plan.scopeKey === scopeRef.current) setRounds(nextRounds);
   }, []);
 
+  const ilabSessionBase = courseAdapter.courseKey === 'destroyer'
+    ? '/api/ilab/destroyer/session'
+    : '/api/ilab/vessel/session';
+  const buildIlabSessionPostBody = (extra: Record<string, unknown> = {}) => JSON.stringify({
+    ...(courseAdapter.courseKey === 'destroyer' ? {} : { experimentKey: experiment.key }),
+    ...(nativeCourse ? { experimentVersion: VESSEL_COURSE_VERSION } : {}),
+    ...extra,
+  });
+
   const refreshAuditTelemetry = useCallback(async (explicitOriginId?: string) => {
     if (tourActiveRef.current) return;
     const activeOrigin = explicitOriginId
@@ -344,7 +370,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         || originIdRef.current);
     if (!activeOrigin) return;
     try {
-      const response = await fetch(`/api/ilab/vessel/session/${encodeURIComponent(activeOrigin)}`, {
+      const response = await fetch(`${ilabSessionBase}/${encodeURIComponent(activeOrigin)}`, {
         cache: 'no-store',
       });
       if (!response.ok || tourActiveRef.current) return;
@@ -355,7 +381,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     } catch {
       // 网络波动时保留最近一次已取得的脱敏审计遥测
     }
-  }, [nativeCourse]);
+  }, [nativeCourse, ilabSessionBase]);
 
   const activateCourseStep = useCallback(async (sequence: number, scope: string, initial = false,
     replacementSettings?: Settings) => {
@@ -401,9 +427,23 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     if (token !== activation.current || scopeRef.current !== scope) return;
     if (initial) roundOriginRef.current = { scope,
       originId: draft?.originId ?? (scope === baseScopeRef.current ? originIdRef.current || undefined : undefined) };
-    if (initial) sequence = draft?.stepSequence ?? sequence;
+    const roundDraft = draft;
+    const urlStep =
+      initial && typeof window !== 'undefined'
+        ? readUrlStepParam(window.location.search, courseAdapter.steps.length)
+        : null;
+    if (initial) {
+      sequence = urlStep ?? roundDraft?.stepSequence ?? sequence;
+      lastSyncedUrlStepRef.current = urlStep;
+    }
+    const stepDraft = replacementSettings
+      ? undefined
+      : initial && roundDraft && roundDraft.stepSequence !== sequence
+        ? await readStepExperimentDraft(scope, sequence)
+        : roundDraft;
+    if (token !== activation.current || scopeRef.current !== scope) return;
     const previousPlan = courseAdapter.previousPlanSequence?.(sequence);
-    const planDraft = draft ?? (previousPlan && !replacementSettings ? await readStepExperimentDraft(scope, previousPlan) : undefined);
+    const planDraft = stepDraft ?? (previousPlan && !replacementSettings ? await readStepExperimentDraft(scope, previousPlan) : undefined);
     const nativeSequence = courseAdapter.nativeSequence?.(sequence) ?? sequence;
     // 在销毁当前 WASM 会话之前先校验参数与配置：live 非法输入直接抛错并保留当前步可用；仅历史损坏草稿安全回退默认设置
     const resolvedConfig = resolveValidatedCourseStepConfig({
@@ -426,13 +466,14 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       configuration, courseSettings: Object.fromEntries(Object.entries(restoredSettings))}, run);
     if (token !== activation.current || scopeRef.current !== scope) { await current.dispose(); return; }
     workspace.current = current;
-    if (initial) reportRef.current = draft?.reportClientRef ?? crypto.randomUUID();
+    if (initial) reportRef.current = roundDraft?.reportClientRef ?? crypto.randomUUID();
     plannedRunRef.current = run?.id ?? planDraft?.plannedRunId ?? crypto.randomUUID();
     const restoredModel = replacementSettings ? courseLive.current.designModelId
-      : run?.designStudentModelId ?? planDraft?.designStudentModelId ?? '';
-    const restoredAnswers = replacementSettings ? courseLive.current.readings : draft?.answers ?? {};
+      : run?.designStudentModelId ?? stepDraft?.designStudentModelId ?? planDraft?.designStudentModelId ?? '';
+    const restoredAnswers = replacementSettings ? courseLive.current.readings
+      : stepDraft?.answers ?? stepDraftsRef.current[String(sequence)] ?? {};
     setSettings(restoredSettings); setDesignModelId(restoredModel);
-    setReadings(restoredAnswers); setReportRunIds(draft?.reportRunIds ?? (initial ? [] : courseLive.current.reportRunIds));
+    setReadings(restoredAnswers); setReportRunIds(roundDraft?.reportRunIds ?? (initial ? [] : courseLive.current.reportRunIds));
     pendingSamplesRef.current = []; lastSampleFlushMsRef.current = 0;
     setActiveSeq(sequence); setViewSeq(sequence); setSamples(run ? courseAdapter.traceSamples(run.trace) : []); latestSampleRef.current = null;
     courseLive.current = {...courseLive.current, settings: restoredSettings, designModelId: restoredModel,
@@ -570,7 +611,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     });
     if (!originId) return;
     const timer = window.setTimeout(() => {
-      void fetch(`/api/ilab/vessel/session/${originId}`, {
+      void fetch(`${ilabSessionBase}/${originId}`, {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -618,15 +659,19 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         ...serverDrafts,
       };
       stepDraftsRef.current = mergedDrafts;
-      const nextSeq = body.draftActiveSeq && body.draftActiveSeq > 0
+      const urlStep = typeof window !== 'undefined'
+        ? readUrlStepParam(window.location.search, experiment.steps.length)
+        : null;
+      const serverActiveSeq = body.draftActiveSeq && body.draftActiveSeq > 0
         ? body.draftActiveSeq
         : body.currentSeq && body.currentSeq > 0
           ? body.currentSeq
           : localSeed.activeSeq ?? 1;
+      const nextSeq = urlStep ?? serverActiveSeq;
       setActiveSeq(nextSeq);
       setViewSeq(nextSeq);
       setReadings(mergedDrafts[String(nextSeq)] ?? {});
-      writeLocalDraftStore(draftStorageKey, { activeSeq: nextSeq, bySeq: mergedDrafts });
+      writeLocalDraftStore(draftStorageKey, { activeSeq: serverActiveSeq, bySeq: mergedDrafts });
 
       if (customMessage) {
         setMessage(customMessage);
@@ -660,25 +705,29 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     };
 
     const openFromSession = async () => {
-      const response = await fetch('/api/ilab/vessel/session', {
+      const response = await fetch(ilabSessionBase, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ experimentKey: experiment.key, ...(nativeCourse ? {experimentVersion: VESSEL_COURSE_VERSION} : {}) }),
+        body: buildIlabSessionPostBody(),
       });
+      const fallbackUrlStep = typeof window !== 'undefined'
+        ? readUrlStepParam(window.location.search, experiment.steps.length)
+        : null;
+      const fallbackSeq = fallbackUrlStep ?? localSeed.activeSeq;
       if (!response.ok || cancelled) {
-        if (!cancelled && localSeed.activeSeq) {
-          setActiveSeq(localSeed.activeSeq);
-          setViewSeq(localSeed.activeSeq);
-          setReadings(localSeed.bySeq[String(localSeed.activeSeq)] ?? {});
+        if (!cancelled && fallbackSeq) {
+          setActiveSeq(fallbackSeq);
+          setViewSeq(fallbackSeq);
+          setReadings(localSeed.bySeq[String(fallbackSeq)] ?? {});
         }
         return;
       }
       const body = await response.json() as VesselSessionApiPayload;
       if (cancelled || !body.connected || !body.originId) {
-        if (!cancelled && localSeed.activeSeq) {
-          setActiveSeq(localSeed.activeSeq);
-          setViewSeq(localSeed.activeSeq);
-          setReadings(localSeed.bySeq[String(localSeed.activeSeq)] ?? {});
+        if (!cancelled && fallbackSeq) {
+          setActiveSeq(fallbackSeq);
+          setViewSeq(fallbackSeq);
+          setReadings(localSeed.bySeq[String(fallbackSeq)] ?? {});
         }
         return;
       }
@@ -687,10 +736,10 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
 
     void (async () => {
       if (ticket) {
-        const response = await fetch('/api/ilab/vessel/session', {
+        const response = await fetch(ilabSessionBase, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ticket, experimentKey: experiment.key, ...(nativeCourse ? {experimentVersion: VESSEL_COURSE_VERSION} : {}) }),
+          body: buildIlabSessionPostBody({ ticket }),
         });
         const body = await response.json() as VesselSessionApiPayload;
         if (cancelled) return;
@@ -714,7 +763,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         await openFromSession();
         return;
       }
-      const response = await fetch(`/api/ilab/vessel/session/${stored}`);
+      const response = await fetch(`${ilabSessionBase}/${stored}`);
       if (response.status === 404 || response.status === 400 || response.status === 403) {
         window.sessionStorage.removeItem(storageKey);
         await openFromSession();
@@ -879,12 +928,27 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       }
       const input = current.run() ? courseInput(current) : current.previewInput(courseInput(current));
       const openingInput = current.run()?.initialInput ?? input;
+      const startGuardError = courseAdapter.validateBeforeStart?.(
+        scopeKey,
+        activeSeq,
+        settings,
+        courseLive.current.models,
+        designModelId,
+        courseLive.current.runs,
+      );
+      if (startGuardError) throw new Error(startGuardError);
       if (courseAdapter.requiresForecast?.(activeSeq) && !(await listModelComparisons(scopeKey)).some((comparison) =>
         comparison.runId === plannedRunRef.current && comparison.purpose === 'forecast'
         && comparison.modelId === designModelId && stableStringify(comparison.controllerInput) === stableStringify(openingInput))) {
         throw new Error('请先在下方冻结与当前方案一致的本人模型预测，再点击「开始」执行本步。');
       }
-      await current.start(plannedRunRef.current, readings.prediction ?? '', input, designModelId || undefined);
+      await current.start(
+        plannedRunRef.current,
+        readings.prediction ?? '',
+        input,
+        designModelId || undefined,
+        courseAdapter.controllerSourceRunId?.(settings),
+      );
       await saveCourseDraft();
       setCourseRunning(true);
     } catch (error) { courseFailure(error); }
@@ -1138,17 +1202,43 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             await saveVesselCourseDraftToPlatform(courseAdapter.courseKey, scopeKey, reportRef.current,
               roundOriginRef.current.originId, !problem && !doneSeqs.includes(activeSeq) && activeSeq < 20 ? activeSeq + 1 : undefined);
           }
+          let step20SyncOutcome: Awaited<ReturnType<typeof syncNativeCourseReport>> | null = null;
           if (activeSeq === 20 && !problem) {
             const report = await saveVesselCourseReport(reportRef.current, courseAdapter.courseKey, readings as unknown as VesselReportSections, reportRunIds, 'submit');
             savedCourseReportId.current = report.id;
-            await syncNativeCourseReport(report.id);
+            step20SyncOutcome = await syncNativeCourseReport(report.id);
             setReportRevision((value) => value + 1);
           }
+          if (problem || uploadFailure) { notifyFeedback(`这次尝试已保留。${uploadFailure ?? problem}`, 'danger'); return; }
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('act:learning-path-v2:refresh', {
+              detail: { source: 'simulation-step-submit', courseKey: courseAdapter.courseKey, stepSequence: activeSeq },
+            }));
+          }
+          void refreshAuditTelemetry();
+          if (activeSeq === 20 && step20SyncOutcome) {
+            notifyFeedback(
+              step20SyncOutcome.message,
+              step20SyncOutcome.retryableUpload ? 'warning' : step20SyncOutcome.uploaded ? 'success' : 'info',
+            );
+          } else {
+            notifyFeedback('本步证据已保存，提交第 20 步报告后将立即生成客观初评并同步实验空间（教师可在平台复核）。', 'success');
+          }
+          if (!doneSeqs.includes(activeSeq) && activeSeq < 20) {
+            await activateCourseStep(activeSeq + 1, scopeKey);
+            await saveCourseDraft();
+          }
+          return;
         } catch (error) { uploadFailure = error instanceof Error ? error.message : '上传失败，本机证据已保留。'; }
       }
       if (problem || uploadFailure) { notifyFeedback(`这次尝试已保留。${uploadFailure ?? problem}`, 'danger'); return; }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('act:learning-path-v2:refresh', {
+          detail: { source: 'simulation-step-submit', courseKey: courseAdapter.courseKey, stepSequence: activeSeq },
+        }));
+      }
       void refreshAuditTelemetry();
-      notifyFeedback(`本步证据已保存，各次尝试均会保留，成绩由教师复核。${uploadFailure ? `上传尚未完成。${uploadFailure}` : ''}`, 'success');
+      notifyFeedback('本步证据已保存，提交第 20 步报告后将立即生成客观初评并同步实验空间（教师可在平台复核）。', 'success');
       if (!doneSeqs.includes(activeSeq) && activeSeq < 20) {
         await activateCourseStep(activeSeq + 1, scopeKey);
         await saveCourseDraft();
@@ -1213,6 +1303,26 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     catch (error) { courseFailure(error); }
     finally { setBusy(false); }
   }
+
+  const syncUrlStepNavigation = useEffectEvent((targetStep: number) => {
+    if (targetStep === activeSeq) return;
+    if (!adminStepBypass) {
+      const order = assertVesselStepOrder(experiment.steps, doneSeqs, targetStep);
+      if (order) {
+        notifyFeedback(order, 'warning');
+        return;
+      }
+    }
+    void openStep(targetStep);
+  });
+
+  useEffect(() => {
+    if (urlStepParam === null || urlStepParam === lastSyncedUrlStepRef.current) return;
+    if (tourActive || busy) return;
+    if (nativeCourse ? readyScope !== scopeKey : !connectionReady) return;
+    lastSyncedUrlStepRef.current = urlStepParam;
+    syncUrlStepNavigation(urlStepParam);
+  }, [urlStepParam, tourActive, busy, nativeCourse, readyScope, scopeKey, connectionReady]);
 
   function adminSkipToNextStep() {
     if (!adminStepBypass || activeTourNode) return;
@@ -1357,7 +1467,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     if (originId) {
       setBusy(true);
       try {
-        const response = await fetch(`/api/ilab/vessel/session/${originId}/steps`, {
+        const response = await fetch(`${ilabSessionBase}/${originId}/steps`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
@@ -1388,7 +1498,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
           nextRecords.splice(0, nextRecords.length, ...body.steps);
         }
         if (response.status === 409 && body.retryReport) {
-          const done = await fetch(`/api/ilab/vessel/session/${originId}/complete`, { method: 'POST' });
+          const done = await fetch(`${ilabSessionBase}/${originId}/complete`, { method: 'POST' });
           await applyCompleteResponse(done, records);
           clearStepDraft(step.seq);
           setReadings({});
@@ -1407,7 +1517,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             setMessage('本次实验已经交卷，这次成绩只留在本机。');
           }
         } else if (step.seq === lastSeq) {
-          const done = await fetch(`/api/ilab/vessel/session/${originId}/complete`, { method: 'POST' });
+          const done = await fetch(`${ilabSessionBase}/${originId}/complete`, { method: 'POST' });
           const ok = await applyCompleteResponse(done, nextRecords);
           if (!ok) return;
         } else {
@@ -1460,7 +1570,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         await syncNativeCourseReport(reportId);
         return;
       }
-      const done = await fetch(`/api/ilab/vessel/session/${originId}/complete`, { method: 'POST' });
+      const done = await fetch(`${ilabSessionBase}/${originId}/complete`, { method: 'POST' });
       const doneBody = await done.json() as {
         error?: string;
         remote?: { message?: string };
@@ -1507,6 +1617,37 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     if (result.uploaded) setSessionCompleted(true);
     setMessage(result.message);
     void refreshAuditTelemetry(result.originId ?? undefined);
+    return result;
+  }
+
+  async function uploadPartialIlabProgress() {
+    if (activeTourNode) {
+      notifyFeedback('只读高光工况导览模式下严禁向实验空间回传进度，请先退出导览。', 'warning');
+      return;
+    }
+    if (busy || !nativeCourse || !accountReady) return;
+    setBusy(true);
+    try {
+      await pauseCourseRun();
+      if (canUseCloudEvidence) {
+        await uploadCourseEvidence(true);
+      }
+      const activeOrigin = (roundOriginRef.current.scope === scopeKey
+        ? roundOriginRef.current.originId
+        : undefined) || originIdRef.current || null;
+      const result = await triggerPartialCourseIlabUpload({
+        courseKey: courseAdapter.courseKey,
+        originId: activeOrigin,
+        reportClientRef: reportRef.current || null,
+      });
+      setUploadMode(result.uploadMode);
+      notifyFeedback(result.message, result.uploaded ? 'success' : 'warning');
+      void refreshAuditTelemetry(result.originId ?? undefined);
+    } catch (error) {
+      courseFailure(error);
+    } finally {
+      setBusy(false);
+    }
   }
 
   function openReport() {
@@ -1542,8 +1683,8 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       try {
         await pauseCourseRun();
         setReadyScope('');
-        const response = await fetch('/api/ilab/vessel/session', {method:'POST',headers:{'content-type':'application/json'},
-          body:JSON.stringify({experimentKey:experiment.key,experimentVersion:VESSEL_COURSE_VERSION,forceNew:true})});
+        const response = await fetch(ilabSessionBase, {method:'POST',headers:{'content-type':'application/json'},
+          body:buildIlabSessionPostBody({forceNew:true})});
         const body = await response.json() as VesselSessionApiPayload;
         if (!response.ok) throw new Error(body.error ?? '新一轮实验暂时无法建立，原记录已保留。');
         const clientRef = body.reportClientRef ?? crypto.randomUUID();
@@ -1581,10 +1722,10 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       clearSamples();
       setActiveSeq(1);
       setViewSeq(1);
-      const response = await fetch('/api/ilab/vessel/session', {
+      const response = await fetch(ilabSessionBase, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ experimentKey: experiment.key, forceNew: true, ...(nativeCourse ? {experimentVersion: VESSEL_COURSE_VERSION} : {}) }),
+        body: buildIlabSessionPostBody({ forceNew: true }),
       });
       const body = await response.json() as VesselSessionApiPayload;
       if (response.ok && body.connected && body.originId) {
@@ -1662,8 +1803,13 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     connectionStatus: originId ? describeIlabConnection(uploadMode) : '',
     busy: busy || awaitingIlabIdentity,
     sessionCompleted,
+    uploadMode,
     uploadFailed,
     retryIlabUpload,
+    uploadPartialIlabProgress,
+    canPartialIlabUpload: Boolean(
+      nativeCourse && !tourActive && !sessionCompleted && originId && (uploadMode === 'ilab-remote' || uploadMode === 'dev-bypass'),
+    ),
     submitStep,
     openReport,
     openStoredReport,
@@ -1709,6 +1855,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             canFinish: false,
             finish: finishCourseRun,
             read: (): ReturnType<VesselCourseWorkspace['read']> | null => null,
+            currentRun: (): VesselRunEvidence | undefined => undefined,
             latestPoint: (): VesselRunEvidence['trace'][number] | undefined => undefined,
             traceLength: (): number => 0,
             traceSlice: (_startIndex: number): readonly VesselRunEvidence['trace'][number][] => [],
@@ -1737,6 +1884,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
               || (workspace.current.plan.configuration.ice && workspace.current.plan.configuration.azimuthJamFault && workspace.current.read().timeS >= 180))
               && workspace.current.run()?.stoppedAtMs === null), finish: finishCourseRun,
             read: (): ReturnType<VesselCourseWorkspace['read']> | null => workspace.current?.read() ?? null,
+            currentRun: (): VesselRunEvidence | undefined => workspace.current?.run() ?? undefined,
             latestPoint: (): VesselRunEvidence['trace'][number] | undefined => workspace.current?.run()?.trace.at(-1),
             traceLength: (): number => workspace.current?.run()?.trace.length ?? 0,
             traceSlice: (startIndex: number): readonly VesselRunEvidence['trace'][number][] =>

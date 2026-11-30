@@ -100,9 +100,23 @@ function recoveryConflict(): never {
   throw new Error('这次运行在不同设备上产生了不同的记录。本机记录已保留，请选择原实验轮次或新建一轮实验。');
 }
 
+function isLegacyDestroyerScopeAlias(
+  storedScopeKey: string,
+  currentScopeKey: string,
+  courseKey: string,
+): boolean {
+  return (
+    courseKey === 'destroyer' &&
+    storedScopeKey.replace(':destroyer:', ':destroyer-course:') === currentScopeKey
+  );
+}
+
 function assertRecoveryIdentity(local: Pick<VesselRunEvidence, 'scopeKey' | 'parameterHash' | 'initialCheckpoint' | 'stepSequence' | 'courseKey' | 'courseVersion'>,
   remote: VesselRunEvidence, scopeKey: string) {
-  if (local.scopeKey !== scopeKey || local.parameterHash !== remote.parameterHash
+  const scopeMatches =
+    local.scopeKey === scopeKey ||
+    isLegacyDestroyerScopeAlias(local.scopeKey, scopeKey, remote.courseKey);
+  if (!scopeMatches || local.parameterHash !== remote.parameterHash
     || local.initialCheckpoint !== remote.initialCheckpoint || local.stepSequence !== remote.stepSequence
     || local.courseKey !== remote.courseKey || local.courseVersion !== remote.courseVersion) recoveryConflict();
 }
@@ -150,7 +164,11 @@ export async function hydrateRecoveredCourseSession(
   const headers = [...recovery.runs];
   for (const archive of recovery.archivedRuns ?? []) {
     const stored = await readRunEvidenceHeader(archive.id);
-    if (stored && (stored.scopeKey !== scopeKey || stored.parameterHash !== archive.parameterHash)) recoveryConflict();
+    const archiveScopeMatches =
+      !stored ||
+      stored.scopeKey === scopeKey ||
+      isLegacyDestroyerScopeAlias(stored.scopeKey, scopeKey, archive.courseKey);
+    if (stored && (!archiveScopeMatches || stored.parameterHash !== archive.parameterHash)) recoveryConflict();
     const receipt = archive.uploadReceipt;
     if (stored && (stored.lastTimeS !== archive.lastTimeS || stored.traceLength !== archive.sampleCount
       || stored.nativeSampleCount !== receipt?.nativeCount || (stored.fineSampleCount ?? 0) !== (receipt?.fineCount ?? 0)
@@ -270,6 +288,8 @@ export async function triggerCourseReportIlabUpload(
   retryableUpload: boolean;
   uploadMode: 'local-only' | 'dev-bypass' | 'ilab-remote';
   originId: string | null;
+  score: number | null;
+  timeUsedSeconds: number | null;
   message: string;
 }> {
   const response = await fetch(`/api/ilab/experiment-reports/${encodeURIComponent(reportId)}/ilab-upload`, {
@@ -282,6 +302,8 @@ export async function triggerCourseReportIlabUpload(
     retryableUpload?: boolean;
     uploadMode?: 'local-only' | 'dev-bypass' | 'ilab-remote';
     originId?: string | null;
+    score?: number | null;
+    timeUsedSeconds?: number | null;
     message?: string;
     error?: string;
   };
@@ -293,7 +315,55 @@ export async function triggerCourseReportIlabUpload(
     retryableUpload: Boolean(payload.retryableUpload),
     uploadMode: payload.uploadMode ?? 'local-only',
     originId: payload.originId ?? null,
+    score: typeof payload.score === 'number' ? payload.score : null,
+    timeUsedSeconds: typeof payload.timeUsedSeconds === 'number' ? payload.timeUsedSeconds : null,
     message: payload.message ?? '实验报告已保存。',
+  };
+}
+
+export async function triggerPartialCourseIlabUpload(input: {
+  courseKey: VesselCourseKey;
+  originId?: string | null;
+  reportClientRef?: string | null;
+}): Promise<{
+  uploaded: boolean;
+  uploadMode: 'local-only' | 'dev-bypass' | 'ilab-remote';
+  originId: string | null;
+  score: number | null;
+  timeUsedSeconds: number | null;
+  uploadedStepCount: number;
+  message: string;
+}> {
+  const response = await fetch('/api/ilab/experiment-reports/partial-upload', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      courseKey: input.courseKey,
+      ...(input.originId ? { originId: input.originId } : {}),
+      ...(input.reportClientRef ? { reportClientRef: input.reportClientRef } : {}),
+    }),
+  });
+  const payload = await response.json() as {
+    uploaded?: boolean;
+    uploadMode?: 'local-only' | 'dev-bypass' | 'ilab-remote';
+    originId?: string | null;
+    score?: number | null;
+    timeUsedSeconds?: number | null;
+    uploadedStepCount?: number;
+    message?: string;
+    error?: string;
+  };
+  if (!response.ok) {
+    throw new Error(payload.error ?? '提前回传当前进度失败。');
+  }
+  return {
+    uploaded: Boolean(payload.uploaded),
+    uploadMode: payload.uploadMode ?? 'local-only',
+    originId: payload.originId ?? null,
+    score: typeof payload.score === 'number' ? payload.score : null,
+    timeUsedSeconds: typeof payload.timeUsedSeconds === 'number' ? payload.timeUsedSeconds : null,
+    uploadedStepCount: typeof payload.uploadedStepCount === 'number' ? payload.uploadedStepCount : 0,
+    message: payload.message ?? '已处理阶段进度回传。',
   };
 }
 

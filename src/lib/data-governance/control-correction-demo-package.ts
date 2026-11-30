@@ -1,11 +1,9 @@
 import {
   ADAPTIVE_LEARNING_PATH_POLICY_FAMILIES,
-  type AdaptiveLearningPathPlan,
-} from '@/features/personalization/path-planning/public-api';
-import {
   isControlCorrectionPathRoundPersistenceEnabled,
   validateControlCorrectionPathPlanForPersistence,
-} from '@/features/personalization/path-planning/control-correction-path-rounds';
+  type AdaptiveLearningPathPlan,
+} from '@/features/personalization/goal-registry';
 import {
   getPathNodeSemanticsForResourceType,
   type ResourceNodeType,
@@ -425,12 +423,12 @@ export const CONTROL_CORRECTION_DEMO_PACKAGE: ControlCorrectionDemoPackage = {
     },
   },
   routeChecks: [
-    { route: '/assessment/adaptive-practice?goal=control-correction', expectedMarker: 'data-control-correction-center' },
+    { route: '/learning-path?goal=control-correction', expectedMarker: 'data-control-correction-center' },
     { route: '/api/teacher/classes/demo-control-correction-class/control-correction-report', expectedMarker: 'control-correction' },
   ],
   apiExamples: [
     { method: 'GET', path: '/api/adaptive/learner-state?goal=control-correction', asserts: ['goalId=control-correction', 'activePathId present'] },
-    { method: 'POST', path: '/api/learning-paths/plan', asserts: ['path id returned', 'resource graph node ids scoped'] },
+    { method: 'POST', path: '/api/learning-path-v2', asserts: ['path id returned', 'resource graph node ids scoped'] },
     { method: 'GET', path: '/api/teacher/classes/demo-control-correction-class/control-correction-report?export=true', asserts: ['redacted export', 'metric methodology present'] },
   ],
   featureFlags: [
@@ -468,13 +466,13 @@ const CANONICAL_RESOURCE_NODE_IDS = new Set([
 ]);
 
 const REQUIRED_ROUTE_CHECKS = new Set([
-  '/assessment/adaptive-practice?goal=control-correction',
+  '/learning-path?goal=control-correction',
   '/api/teacher/classes/demo-control-correction-class/control-correction-report',
 ]);
 
 const REQUIRED_API_EXAMPLES = new Set([
   '/api/adaptive/learner-state?goal=control-correction',
-  '/api/learning-paths/plan',
+  '/api/learning-path-v2',
   '/api/teacher/classes/demo-control-correction-class/control-correction-report?export=true',
 ]);
 

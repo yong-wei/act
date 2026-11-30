@@ -27,6 +27,13 @@ const ENTRY_ROUTES = [
     accent: 'border-primary/30 bg-primary/10 text-primary',
   },
   {
+    title: '自适应练习',
+    description: '进入按能力动态调题的自适应智能刷题与诊断练习，薄弱项表现将自动同步至个性化学习路径。',
+    href: '/interactive-learning/adaptive-practice',
+    badge: 'Adaptive Practice',
+    accent: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+  },
+  {
     title: '各章节互动组件',
     description: '按章节维度查看互动组件库，点击章节后展示对应组件并进入资源页面。',
     href: '/interactive-learning/chapter-components',
