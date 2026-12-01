@@ -8,14 +8,8 @@ import type {
   ReferenceAidItem,
 } from './types';
 
-const RUNTIME_LEARNING_PATH_DIR = path.join(
-  process.cwd(),
-  'course-content/runtime/learning-path',
-);
-const PBG_FILE = path.join(RUNTIME_LEARNING_PATH_DIR, 'pedagogical-backbone-graph.v1.json');
-const ASSET_INDEX_FILE = path.join(RUNTIME_LEARNING_PATH_DIR, 'asset-index.v2.json');
-
 interface CachedJson<T> {
+  filePath: string;
   mtimeMs: number;
   data: T;
 }
@@ -23,26 +17,35 @@ interface CachedJson<T> {
 let cachedPbg: CachedJson<PedagogicalBackboneGraph> | null = null;
 let cachedIndex: CachedJson<PathAssetIndex> | null = null;
 
+function resolveLearningPathDir(): string {
+  const runtimeRoot =
+    process.env.RUNTIME_CONTENT_DIR?.trim() ||
+    path.join(/*turbopackIgnore: true*/ process.cwd(), 'course-content', 'runtime');
+  return path.join(runtimeRoot, 'learning-path');
+}
+
 function readJsonCached<T>(
   filePath: string,
   cache: CachedJson<T> | null,
 ): { nextCache: CachedJson<T>; data: T } {
   const stat = fs.statSync(filePath);
-  if (cache && cache.mtimeMs === stat.mtimeMs) {
+  if (cache && cache.filePath === filePath && cache.mtimeMs === stat.mtimeMs) {
     return { nextCache: cache, data: cache.data };
   }
   const data = JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
-  return { nextCache: { mtimeMs: stat.mtimeMs, data }, data };
+  return { nextCache: { filePath, mtimeMs: stat.mtimeMs, data }, data };
 }
 
 export function loadPbg(): PedagogicalBackboneGraph {
-  const { nextCache, data } = readJsonCached(PBG_FILE, cachedPbg);
+  const filePath = path.join(resolveLearningPathDir(), 'pedagogical-backbone-graph.v1.json');
+  const { nextCache, data } = readJsonCached(filePath, cachedPbg);
   cachedPbg = nextCache;
   return data;
 }
 
 export function loadPathAssetIndex(): PathAssetIndex {
-  const { nextCache, data } = readJsonCached(ASSET_INDEX_FILE, cachedIndex);
+  const filePath = path.join(resolveLearningPathDir(), 'asset-index.v2.json');
+  const { nextCache, data } = readJsonCached(filePath, cachedIndex);
   cachedIndex = nextCache;
   return data;
 }
