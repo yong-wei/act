@@ -13,30 +13,34 @@ const TONE_STYLES: Record<
   danger: {
     title: '操作未执行，请先处理异常',
     container:
-      'border-rose-500/60 bg-rose-950/92 text-rose-50 shadow-[0_14px_36px_-10px_rgba(244,63,94,0.45)] dark:bg-rose-950/95',
-    iconWrap: 'text-rose-300',
-    button: 'border-rose-400/50 bg-rose-500/20 text-rose-50 hover:bg-rose-500/35',
+      'border-rose-500/50 bg-rose-50/95 text-rose-950 shadow-[0_14px_36px_-10px_rgba(244,63,94,0.28)] dark:border-rose-500/60 dark:bg-rose-950/95 dark:text-rose-50 dark:shadow-[0_14px_36px_-10px_rgba(244,63,94,0.45)]',
+    iconWrap: 'text-rose-600 dark:text-rose-300',
+    button:
+      'border-rose-500/40 bg-rose-500/15 text-rose-950 hover:bg-rose-500/25 dark:border-rose-400/50 dark:bg-rose-500/20 dark:text-rose-50 dark:hover:bg-rose-500/35',
   },
   warning: {
     title: '操作提示',
     container:
-      'border-amber-500/60 bg-amber-950/92 text-amber-50 shadow-[0_14px_36px_-10px_rgba(245,158,11,0.4)] dark:bg-amber-950/95',
-    iconWrap: 'text-amber-300',
-    button: 'border-amber-400/50 bg-amber-500/20 text-amber-50 hover:bg-amber-500/35',
+      'border-amber-500/55 bg-amber-50/95 text-amber-950 shadow-[0_14px_36px_-10px_rgba(245,158,11,0.28)] dark:border-amber-500/60 dark:bg-amber-950/95 dark:text-amber-50 dark:shadow-[0_14px_36px_-10px_rgba(245,158,11,0.4)]',
+    iconWrap: 'text-amber-600 dark:text-amber-300',
+    button:
+      'border-amber-600/35 bg-amber-500/15 text-amber-950 hover:bg-amber-500/25 dark:border-amber-400/50 dark:bg-amber-500/20 dark:text-amber-50 dark:hover:bg-amber-500/35',
   },
   success: {
     title: '操作已完成',
     container:
-      'border-emerald-500/60 bg-emerald-950/92 text-emerald-50 shadow-[0_14px_36px_-10px_rgba(16,185,129,0.4)] dark:bg-emerald-950/95',
-    iconWrap: 'text-emerald-300',
-    button: 'border-emerald-400/50 bg-emerald-500/20 text-emerald-50 hover:bg-emerald-500/35',
+      'border-emerald-500/50 bg-emerald-50/95 text-emerald-950 shadow-[0_14px_36px_-10px_rgba(16,185,129,0.26)] dark:border-emerald-500/60 dark:bg-emerald-950/95 dark:text-emerald-50 dark:shadow-[0_14px_36px_-10px_rgba(16,185,129,0.4)]',
+    iconWrap: 'text-emerald-600 dark:text-emerald-300',
+    button:
+      'border-emerald-600/35 bg-emerald-500/15 text-emerald-950 hover:bg-emerald-500/25 dark:border-emerald-400/50 dark:bg-emerald-500/20 dark:text-emerald-50 dark:hover:bg-emerald-500/35',
   },
   info: {
     title: '状态提示',
     container:
-      'border-sky-500/60 bg-slate-950/92 text-sky-50 shadow-[0_14px_36px_-10px_rgba(14,165,233,0.4)] dark:bg-slate-950/95',
-    iconWrap: 'text-sky-300',
-    button: 'border-sky-400/50 bg-sky-500/20 text-sky-50 hover:bg-sky-500/35',
+      'border-sky-500/50 bg-sky-50/95 text-slate-900 shadow-[0_14px_36px_-10px_rgba(14,165,233,0.26)] dark:border-sky-500/60 dark:bg-slate-950/95 dark:text-sky-50 dark:shadow-[0_14px_36px_-10px_rgba(14,165,233,0.4)]',
+    iconWrap: 'text-sky-600 dark:text-sky-300',
+    button:
+      'border-sky-600/35 bg-sky-500/15 text-slate-900 hover:bg-sky-500/25 dark:border-sky-400/50 dark:bg-sky-500/20 dark:text-sky-50 dark:hover:bg-sky-500/35',
   },
 };
 

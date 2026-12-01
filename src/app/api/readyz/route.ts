@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { APP_VERSION } from '@/lib/app-version';
 import { prisma } from '@/lib/prisma';
 import { redisClient } from '@/lib/redis-client';
 import {
@@ -62,7 +63,7 @@ export async function GET() {
     },
     runtime,
     timestamp,
-    version: process.env.npm_package_version ?? 'unknown',
+    version: APP_VERSION,
   };
 
   return NextResponse.json(payload, {

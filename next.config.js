@@ -1,4 +1,5 @@
 const path = require('node:path');
+const pkg = require('./package.json');
 const legacyRasterRedirects = require('./scripts/assets/legacy-raster-redirects.json');
 
 const buildFilesystemRoot = process.env.ACT_NEXT_BUILD_FILESYSTEM_ROOT;
@@ -66,6 +67,9 @@ const contentTraceExcludes = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    NEXT_PUBLIC_APP_VERSION: pkg.version,
+  },
   assetPrefix: staticAssetPrefix,
   allowedDevOrigins: ['127.0.0.1'],
   experimental: {

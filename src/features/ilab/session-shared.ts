@@ -23,6 +23,18 @@ export function ilabConfig() {
   };
 }
 
+const ILAB_GRANT_DERIVED_TTL_MS = 24 * 60 * 60 * 1000;
+
+function deriveIssuedAtMs(token: { createdAtMs?: number | null; expiresAtMs: number | null }): number {
+  if (typeof token.createdAtMs === 'number' && Number.isFinite(token.createdAtMs) && token.createdAtMs > 0) {
+    return Math.floor(token.createdAtMs);
+  }
+  if (typeof token.expiresAtMs === 'number' && Number.isFinite(token.expiresAtMs) && token.expiresAtMs > 0) {
+    return Math.floor(token.expiresAtMs) - ILAB_GRANT_DERIVED_TTL_MS;
+  }
+  return Date.now();
+}
+
 export async function resolveSessionAuth(
   ticket: string,
   existingGrant: IlabGrantPayload | null,
@@ -46,7 +58,7 @@ export async function resolveSessionAuth(
         username: token.username,
         displayName: token.displayName,
         accessToken: token.accessToken,
-        issuedAtMs: Date.now(),
+        issuedAtMs: deriveIssuedAtMs(token),
         expiresAtMs: token.expiresAtMs,
         bypass: token.bypass,
       },
@@ -152,7 +164,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
         username: refreshed.username || run.ilabUsername,
         displayName: refreshed.displayName || run.displayName,
         accessToken: currentAccessToken,
-        issuedAtMs: Date.now(),
+        issuedAtMs: deriveIssuedAtMs(refreshed),
         expiresAtMs: refreshed.expiresAtMs,
         bypass: refreshed.bypass,
         ...(run.userId ? { userId: run.userId } : {}),
@@ -254,6 +266,17 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   return { saved: saved as unknown as TRun, refreshedGrant };
 }
 
+function preserveRemoteBody(existing: unknown, fallbackError: string): Prisma.InputJsonValue {
+  if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
+    const record = existing as Record<string, unknown>;
+    if (typeof record.error === 'string' && record.error) {
+      return record as Prisma.InputJsonValue;
+    }
+    return { ...record, error: fallbackError } as Prisma.InputJsonValue;
+  }
+  return { error: fallbackError } as Prisma.InputJsonValue;
+}
+
 export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: string }>(input: {
   run: UploadRunTarget;
   config: ReturnType<typeof ilabConfig>;
@@ -285,8 +308,8 @@ export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: str
           reportHtml: input.reportHtml,
           uploadStatus: nextUploadStatus,
           ...(nextUploadStatus === 'score-uploaded'
-            ? { attachmentResult: { error: message } as Prisma.InputJsonValue }
-            : { uploadResult: { error: message } as Prisma.InputJsonValue }),
+            ? { attachmentResult: preserveRemoteBody(latest.attachmentResult, message) }
+            : { uploadResult: preserveRemoteBody(latest.uploadResult, message) }),
         },
       });
     });

@@ -211,6 +211,44 @@ export async function resolveUnifiedSessionActor(input: {
   return null;
 }
 
+const ILAB_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * 依据当前有效授权推导实验空间令牌的签发下界毫秒时间戳（含 +1000ms 余量），
+ * 优先按 `expiresAt - 24h` 对齐实验空间服务端时钟；若已临近当前时刻则收敛为 `nowMs - 1000`。
+ */
+export function resolveIlabTokenFloorMs(input: {
+  tokenExpiresAt?: Date | null;
+  grant?: IlabGrantPayload | null;
+  stepDrafts?: unknown;
+  nowMs?: number;
+}): number | null {
+  const nowMs = Math.floor(input.nowMs ?? Date.now());
+  let tokenCreateTimeMs: number | null = null;
+
+  const grantExpires = input.grant?.expiresAtMs;
+  if (typeof grantExpires === 'number' && Number.isFinite(grantExpires) && grantExpires > 0) {
+    tokenCreateTimeMs = Math.floor(grantExpires) - ILAB_TOKEN_TTL_MS;
+  } else if (input.tokenExpiresAt instanceof Date && Number.isFinite(input.tokenExpiresAt.getTime())) {
+    tokenCreateTimeMs = Math.floor(input.tokenExpiresAt.getTime()) - ILAB_TOKEN_TTL_MS;
+  } else if (typeof input.grant?.issuedAtMs === 'number' && Number.isFinite(input.grant.issuedAtMs) && input.grant.issuedAtMs > 0) {
+    tokenCreateTimeMs = Math.floor(input.grant.issuedAtMs);
+  } else {
+    const savedIssued = parseStepDrafts(input.stepDrafts).courseState?.tokenIssuedAtMs;
+    if (typeof savedIssued === 'number' && Number.isFinite(savedIssued) && savedIssued > 0) {
+      tokenCreateTimeMs = Math.floor(savedIssued);
+    }
+  }
+
+  if (tokenCreateTimeMs === null || !Number.isFinite(tokenCreateTimeMs) || tokenCreateTimeMs <= 0) {
+    return null;
+  }
+
+  const ceilingMs = Math.max(1000, nowMs - 1000);
+  const bufferedFloor = tokenCreateTimeMs + 1000;
+  return bufferedFloor <= ceilingMs ? bufferedFloor : Math.min(tokenCreateTimeMs, ceilingMs);
+}
+
 /**
  * 查找同一用户在当前船舶实验下的可恢复会话（进行中 status=2 或外网回传暂失败待重传），
  * 若传入新鲜的实验空间授权（如用户换新 ticket 重进），自动将新 accessToken 刷回原运行记录。
@@ -255,6 +293,21 @@ export async function findRecoverableIlabRun(input: {
 
   if (input.actor.kind === 'ilab') {
     const grant = input.actor.grantToSet;
+    const tokenExpiresAt = grant.expiresAtMs ? new Date(grant.expiresAtMs) : null;
+    const tokenFloorMs = resolveIlabTokenFloorMs({
+      tokenExpiresAt,
+      grant,
+      stepDrafts: existing.stepDrafts,
+    });
+    const nextStartTimeMs = existing.uploadStatus !== 'uploaded'
+      && tokenFloorMs !== null
+      && Number(existing.startTimeMs) < tokenFloorMs
+      ? BigInt(tokenFloorMs)
+      : existing.startTimeMs;
+    const nextDrafts = mergeStepDrafts(existing.stepDrafts, {
+      courseState: { tokenIssuedAtMs: grant.issuedAtMs },
+    });
+
     return db.ilabExperimentRun.update({
       where: { id: existing.id },
       data: {
@@ -263,7 +316,9 @@ export async function findRecoverableIlabRun(input: {
         ilabUsername: grant.username,
         displayName: grant.displayName,
         accessToken: grant.accessToken,
-        tokenExpiresAt: grant.expiresAtMs ? new Date(grant.expiresAtMs) : null,
+        tokenExpiresAt,
+        startTimeMs: nextStartTimeMs,
+        stepDrafts: nextDrafts as unknown as Prisma.InputJsonValue,
       },
     });
   }
