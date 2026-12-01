@@ -23,6 +23,8 @@ export interface MismatchDiagnostics {
   peakTimeS: number | null;
   thresholds: MismatchThresholds;
   intervals: MismatchInterval[];
+  globalRmseExceeded: boolean;
+  localIntervalExceeded: boolean;
   isExceeded: boolean;
   reasonHint: string;
 }
@@ -209,6 +211,8 @@ export function computeResidualDiagnostics({
       peakTimeS: null,
       thresholds,
       intervals: [],
+      globalRmseExceeded: false,
+      localIntervalExceeded: false,
       isExceeded: false,
       reasonHint: inferMismatchHint(outputChannel, []),
     };
@@ -216,6 +220,8 @@ export function computeResidualDiagnostics({
 
   const rmse = Math.sqrt(sqSum / validCount);
   const meanBias = signedSum / validCount;
+  const globalRmseExceeded = rmse > thresholds.rmseThreshold;
+  const minIntervalCount = globalRmseExceeded ? 2 : Math.max(2, Math.ceil(validCount * 0.02));
 
   // Compute local rolling RMSE on valid indices to identify contiguous mismatch intervals.
   const halfWin = Math.min(8, Math.max(2, Math.floor(validCount / 16)));
@@ -259,7 +265,7 @@ export function computeResidualDiagnostics({
         }
       }
       const rmsResidual = Math.sqrt(segSq / count);
-      if (count >= 2 || segPeak >= thresholds.pointThreshold * 1.25) {
+      if (count >= minIntervalCount && rmsResidual > thresholds.rmseThreshold) {
         intervals.push({
           startS: timeS[startIdx],
           endS: timeS[endIdx],
@@ -272,7 +278,8 @@ export function computeResidualDiagnostics({
     }
   }
 
-  const isExceeded = rmse > thresholds.rmseThreshold || intervals.length > 0;
+  const localIntervalExceeded = intervals.length > 0;
+  const isExceeded = globalRmseExceeded || localIntervalExceeded;
 
   return {
     validCount,
@@ -285,6 +292,8 @@ export function computeResidualDiagnostics({
     peakTimeS,
     thresholds,
     intervals,
+    globalRmseExceeded,
+    localIntervalExceeded,
     isExceeded,
     reasonHint: inferMismatchHint(outputChannel, intervals),
   };

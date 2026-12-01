@@ -836,14 +836,24 @@ export const VesselCurve = memo(function VesselCurve({
           ))}
         </div>
       )}
-      {comparisonDiagnostics?.isExceeded ? (
-        <div
-          className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-900 dark:text-amber-200"
-          data-vessel-curve-mismatch
-        >
-          线性模型失配区（|Truth - StudentModel| RMSE {comparisonDiagnostics.rmse.toFixed(3)} {comparisonDiagnostics.thresholds.unitLabel} 超阈值）
-        </div>
-      ) : null}
+      {comparisonDiagnostics?.isExceeded ? (() => {
+        const unit = comparisonDiagnostics.thresholds.unitLabel;
+        const thresholdText = comparisonDiagnostics.thresholds.rmseThreshold.toFixed(3);
+        const globalExceeded = comparisonDiagnostics.rmse > comparisonDiagnostics.thresholds.rmseThreshold;
+        const worst = comparisonDiagnostics.intervals.length > 0
+          ? comparisonDiagnostics.intervals.reduce((a, b) => (b.rmsResidual > a.rmsResidual ? b : a), comparisonDiagnostics.intervals[0])
+          : null;
+        return (
+          <div
+            className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-900 dark:text-amber-200"
+            data-vessel-curve-mismatch
+          >
+            {globalExceeded || !worst
+              ? `线性模型失配区（|Truth - StudentModel| 全段 RMSE ${comparisonDiagnostics.rmse.toFixed(3)} ${unit} > 阈值 ${thresholdText} ${unit}）`
+              : `线性模型局部失配区（全段 RMSE ${comparisonDiagnostics.rmse.toFixed(3)} ${unit} ≤ 阈值 ${thresholdText} ${unit}；${worst.startS.toFixed(1)}–${worst.endS.toFixed(1)}s 区间 RMSE ${worst.rmsResidual.toFixed(3)} ${unit} > 阈值）`}
+          </div>
+        );
+      })() : null}
       {onPickSample && samples.length > 0 && stepSeq <= 18 ? (
         <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
           <div className="flex items-center gap-1.5">
