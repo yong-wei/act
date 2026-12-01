@@ -589,7 +589,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     if (lastQueued && sample.time < lastQueued.time + 0.9) return;
     pendingSamplesRef.current.push(sample);
     const nowMs = Date.now();
-    if (nowMs - lastSampleFlushMsRef.current >= 250) {
+    if (nowMs - lastSampleFlushMsRef.current >= 250 || (step.duration > 0 && sample.time >= step.duration - 0.5)) {
       flushPendingSamples();
     }
   }, [flushPendingSamples, step.duration]);
@@ -1812,9 +1812,11 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       });
       attemptsBySeq.set(attempt.stepSequence, list);
     }
-    const summary = computeObjectiveCourseProvisionalScore(attemptsBySeq);
+    const summary = computeObjectiveCourseProvisionalScore(attemptsBySeq, {
+      onlyAccepted: !sessionCompleted && !doneSeqs.includes(20),
+    });
     return { earnedPoints: summary.totalScore, scoreLabel: '初评' };
-  }, [nativeCourse, attempts, scopeKey, pastReports]);
+  }, [nativeCourse, attempts, scopeKey, pastReports, sessionCompleted, doneSeqs]);
 
   return {
     step,
@@ -1828,6 +1830,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     shownSamples,
     observe,
     trackLatest,
+    flushSamples: flushPendingSamples,
     clearSamples,
     readings: effectiveReadings,
     setReading: (key: string, value: string) => {
@@ -1843,6 +1846,23 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       }
       setReadings((prev) => {
         const next = { ...prev, [key]: value };
+        stepDraftsRef.current = { ...stepDraftsRef.current, [String(activeSeq)]: next };
+        return next;
+      });
+    },
+    setReadingBatch: (patch: Record<string, string>) => {
+      if (activeTourNode) {
+        setTourReadingsMap((prev) => ({
+          ...prev,
+          [activeTourNode.id]: {
+            ...(prev[activeTourNode.id] ?? activeTourNode.readings),
+            ...patch,
+          },
+        }));
+        return;
+      }
+      setReadings((prev) => {
+        const next = { ...prev, ...patch };
         stepDraftsRef.current = { ...stepDraftsRef.current, [String(activeSeq)]: next };
         return next;
       });
@@ -1928,6 +1948,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             pause: async () => undefined,
             reset: resetCourseRun,
             advance: (_seconds: number): ReturnType<typeof advanceCourse> => null,
+            traceSamples: courseAdapter.traceSamples,
             freezePrediction: freezeCoursePrediction,
             upload: saveCourseToPlatform, canSaveToPlatform: false,
           }
@@ -1956,6 +1977,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             inputSchedule: (): SimulationInputSchedule =>
               courseAdapter.inputSchedule?.(courseLive.current.activeSeq, courseLive.current.settings) ?? {},
             start: startCourseRun, pause: () => pauseCourseRun().catch(courseFailure), reset: resetCourseRun, advance: advanceCourse,
+            traceSamples: courseAdapter.traceSamples,
             freezePrediction: freezeCoursePrediction, upload: saveCourseToPlatform, canSaveToPlatform: canUseCloudEvidence,
           }
       : undefined,

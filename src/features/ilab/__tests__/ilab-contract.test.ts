@@ -591,4 +591,58 @@ describe('ilab experiment contract', () => {
     expect(body.steps[0]!.startTime).toBeGreaterThanOrEqual(body.startTime);
     expect(body.steps[0]!.endTime).toBeLessThanOrEqual(body.endTime);
   });
+
+  it('strips multi-hour idle gaps (>120s) between step attempts instead of inflating total timeUsed', () => {
+    const tokenFloorMs = Date.UTC(2026, 11, 1, 0, 43, 53);
+    const step1At = Date.UTC(2026, 11, 1, 0, 51, 43); // 470s active
+    // 4h 14m lunch break before step 2, then ~68m across steps 2..8
+    const stepTimes = [
+      step1At,
+      Date.UTC(2026, 11, 1, 5, 5, 57),
+      Date.UTC(2026, 11, 1, 5, 16, 10),
+      Date.UTC(2026, 11, 1, 5, 28, 20),
+      Date.UTC(2026, 11, 1, 5, 40, 30),
+      Date.UTC(2026, 11, 1, 5, 52, 40),
+      Date.UTC(2026, 11, 1, 6, 3, 10),
+      Date.UTC(2026, 11, 1, 6, 13, 55),
+    ];
+    const attemptsBySeq = new Map<number, Array<{ createdAt: Date }>>(
+      stepTimes.map((ms, idx) => [idx + 1, [{ createdAt: new Date(ms) }]]),
+    );
+    const windows = buildCourseStepWindows({
+      runStartMs: tokenFloorMs,
+      attemptsBySeq,
+      seqs: [1, 2, 3, 4, 5, 6, 7, 8],
+      nowMs: Date.UTC(2026, 11, 1, 6, 44, 17),
+      minStartMs: tokenFloorMs,
+    });
+    expect(windows).toHaveLength(8);
+    expect(windows[1]!.startTime - windows[0]!.endTime).toBeLessThanOrEqual(120_000);
+
+    const steps: StoredIlabStep[] = windows.map((w, index) => ({
+      seq: index + 1,
+      ...stepMetaForCourse('destroyer', index + 1),
+      ...w,
+      earnedPoints: 3.5,
+      maxPoints: 3.5,
+      repeatCount: 1,
+      evaluation: '已完成并提交本步实验证据与推理',
+      remarks: '完成。',
+    }));
+    const body = buildIlabUploadBody({
+      username: 'mj_8063928',
+      appId: '110382',
+      originId: 'dds_no_lunch_gap',
+      title: formatIlabProjectTitle('055型驱逐舰航向控制'),
+      childProjectTitle: '055型驱逐舰航向控制',
+      status: 2,
+      runStartTimeMs: tokenFloorMs,
+      nowMs: Date.UTC(2026, 11, 1, 6, 44, 17),
+      steps,
+      ledger: emptyAiLedger(),
+      pointTotal: 100,
+    });
+    expect(body.timeUsed).toBeGreaterThan(3000);
+    expect(body.timeUsed).toBeLessThan(7000);
+  });
 });

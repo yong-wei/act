@@ -21,6 +21,7 @@ export interface DestroyerCourseSettings {
   integralTrackingTimeS: number;
   controllerSourceRunId: string;
   predictionActuatorId: string;
+  kpMultiplier?: number;
 }
 
 export function destroyerDefaultSettings(sequence: number): DestroyerCourseSettings {
@@ -84,6 +85,9 @@ export const destroyerCourseAdapter: VesselCourseAdapter<DestroyerCourseSettings
       integralTrackingTimeS: trackingTimeS,
       controllerSourceRunId: typeof partial.controllerSourceRunId === 'string' ? partial.controllerSourceRunId : '',
       predictionActuatorId: typeof partial.predictionActuatorId === 'string' ? partial.predictionActuatorId : '',
+      ...(typeof partial.kpMultiplier === 'number' && Number.isFinite(partial.kpMultiplier) && partial.kpMultiplier > 0
+        ? { kpMultiplier: partial.kpMultiplier }
+        : {}),
     };
   },
   configuration(sequence, settings) {

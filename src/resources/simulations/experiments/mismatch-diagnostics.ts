@@ -66,6 +66,14 @@ export function resolveMismatchThresholds(
   const unit = (outputUnit ?? '').toLowerCase();
   const channel = (outputChannel ?? '').toLowerCase();
 
+  if (
+    channel.includes('yawrate') ||
+    channel.includes('yaw_rate') ||
+    unit.includes('°/s') ||
+    unit.includes('deg/s')
+  ) {
+    return { rmseThreshold: 0.15, pointThreshold: 0.25, unitLabel: '°/s' };
+  }
   if (channel.includes('roll') || unit.includes('roll')) {
     return { rmseThreshold: 1.8, pointThreshold: 3.0, unitLabel: '°' };
   }

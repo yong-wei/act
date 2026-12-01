@@ -2,11 +2,11 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Chart, registerables } from 'chart.js';
-import { CheckCircle2, Crosshair, FileText, Lock, Radio, RotateCcw, Sparkles } from 'lucide-react';
+import { CheckCircle2, Crosshair, FileText, Loader2, Lock, Radio, RotateCcw, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
-import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import { readRunEvidence, type VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { VesselSessionConfiguration, VesselSessionInput } from '@/lib/control-engine/vessel-session';
 import { cn } from '@/lib/utils';
 import type { VesselCourseKey } from '../experiments/course-catalog';
@@ -58,6 +58,26 @@ import { IlabTelemetryDrawer, IlabTelemetryToggleButton } from '../experiments/i
 import { HighlightTourBanner, HighlightTourToggleButton } from '../experiments/highlight-tour-bar';
 import { Step20EvidenceWorkbench, type Step20RunSummary } from '../experiments/step20-evidence-workbench';
 import type { FrozenVesselStudentModel, IdentificationChannel, VesselModelComparison } from '../experiments/student-analysis';
+
+function resolveStepReferenceModel(
+  courseKey: VesselCourseKey,
+  stepSeq: number,
+  models: FrozenVesselStudentModel[],
+  designModelId?: string,
+): FrozenVesselStudentModel | null {
+  if (stepSeq >= 9 && designModelId) {
+    const selected = models.find((model) => model.id === designModelId);
+    if (selected) return selected;
+  }
+  if (courseKey === 'destroyer' && [4, 5, 6, 8].includes(stepSeq)) {
+    const hull8 = models.filter(
+      (model) => model.channel === 'rudder-to-yaw' && Number(model.payload.operatingPoint.speedMps) === 8,
+    );
+    const nomoto8 = hull8.filter((model) => model.payload.structure.kind === 'nomoto1').at(-1);
+    if (nomoto8 ?? hull8.at(-1)) return nomoto8 ?? hull8.at(-1)!;
+  }
+  return models.at(-1) ?? null;
+}
 import { useOptionalTeachingAnnotations } from '../scene/annotations';
 import { SimulationOnboardingTour } from '../components/simulation-onboarding-tour';
 import {
@@ -926,6 +946,8 @@ export function VesselStepForm({
   onChangeActivePickSlot,
   onBlockedSubmit,
   onChange,
+  onChangeBatch,
+  resolveRunSamples,
   onSubmit,
   onReport,
   onAsk,
@@ -961,6 +983,8 @@ export function VesselStepForm({
   onChangeActivePickSlot?: (slotKey: string) => void;
   onBlockedSubmit?: (reason: string) => void;
   onChange: (key: string, value: string) => void;
+  onChangeBatch?: (patch: Record<string, string>) => void;
+  resolveRunSamples?: (runId: string) => Promise<VesselSample[]>;
   onSubmit: () => void;
   onReport: () => void;
   onAsk: () => void;
@@ -1070,7 +1094,10 @@ export function VesselStepForm({
               models={models}
               comparisons={comparisons}
               stepSeq={step.seq}
+              referenceModel={studentModel}
               onChange={onChange}
+              onChangeBatch={onChangeBatch}
+              resolveRunSamples={resolveRunSamples}
               activePickSlot={activePickSlot}
               onChangeActivePickSlot={onChangeActivePickSlot}
             />
@@ -1129,7 +1156,10 @@ export function VesselStepForm({
           models={models}
           comparisons={comparisons}
           stepSeq={step.seq}
+          referenceModel={studentModel}
           onChange={onChange}
+          onChangeBatch={onChangeBatch}
+          resolveRunSamples={resolveRunSamples}
           activePickSlot={activePickSlot}
           onChangeActivePickSlot={onChangeActivePickSlot}
         />
@@ -1204,7 +1234,12 @@ export function VesselStepForm({
                 submitDisabled && blockedReason && onBlockedSubmit ? 'w-full disabled:pointer-events-none' : 'col-span-2',
               )}
             >
-              {tourActive ? '导览只读锁定' : '提交本步'}
+              {tourActive ? '导览只读锁定' : busy ? (
+                <>
+                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  <span>正在提交核验…</span>
+                </>
+              ) : '提交本步'}
             </Button>
           );
           if (submitDisabled && blockedReason && onBlockedSubmit) {
@@ -1242,7 +1277,12 @@ export function VesselStepForm({
             data-vessel-partial-upload
             className={cn(simulationUi.buttonOutline, 'col-span-2')}
           >
-            提前回传当前进度（累计次数与时长）
+            {busy ? (
+              <>
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <span>正在回传进度…</span>
+              </>
+            ) : '提前回传当前进度（累计次数与时长）'}
           </Button>
         ) : null}
         {showRestart && onRestart ? (
@@ -1390,8 +1430,25 @@ export function VesselExperimentDocks<Settings extends object>({
         : (session.course?.runs ?? []),
     [tourActive, session.tour?.node, session.course?.runs],
   );
-  const latestModel = effectiveModels.at(-1) ?? null;
-  const latestComparison = effectiveComparisons.at(-1) ?? null;
+  const resolvedCourseKey = resolveVesselCourseKey(experiment.key.replace(/-course$/, '') as VesselCourseKey);
+  const latestModel = useMemo(
+    () => resolveStepReferenceModel(resolvedCourseKey, session.step.seq, effectiveModels, session.course?.designModelId),
+    [resolvedCourseKey, session.step.seq, effectiveModels, session.course?.designModelId],
+  );
+  const stepRunIds = useMemo(
+    () => new Set(effectiveCourseRuns.filter((run) => run.stepSequence === session.step.seq).map((run) => run.id)),
+    [effectiveCourseRuns, session.step.seq],
+  );
+  const latestComparison = useMemo(
+    () => effectiveComparisons.filter((comparison) => stepRunIds.has(comparison.runId)).at(-1) ?? null,
+    [effectiveComparisons, stepRunIds],
+  );
+  const traceSamplesFn = session.course?.traceSamples;
+  const resolveRunSamples = useCallback(async (runId: string): Promise<VesselSample[]> => {
+    if (!traceSamplesFn) return [];
+    const run = await readRunEvidence(runId);
+    return run?.trace?.length ? traceSamplesFn(run.trace) : [];
+  }, [traceSamplesFn]);
   const latestDiagnostics = useMemo(() => {
     if (!latestComparison || latestComparison.actual.length === 0 || latestComparison.predicted.length === 0) {
       return null;
@@ -1727,6 +1784,8 @@ export function VesselExperimentDocks<Settings extends object>({
                       onChangeActivePickSlot={setActivePickSlot}
                       onBlockedSubmit={(reason) => session.notifyFeedback?.(reason, 'warning')}
                       onChange={session.setReading}
+                      onChangeBatch={session.setReadingBatch}
+                      resolveRunSamples={resolveRunSamples}
                       onSubmit={() => { void session.submitStep(); }}
                       onReport={session.openReport}
                       onAsk={session.ask}
@@ -1738,7 +1797,14 @@ export function VesselExperimentDocks<Settings extends object>({
                       {session.course.canSaveToPlatform ? (
                         <Button type="button" size="sm" variant="outline" className={simulationUi.buttonOutline}
                           disabled={session.busy || !session.course.ready}
-                          onClick={() => { void session.course?.upload(); }}>保存到平台</Button>
+                          onClick={() => { void session.course?.upload(); }}>
+                          {session.busy ? (
+                            <>
+                              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                              <span>保存同步中…</span>
+                            </>
+                          ) : '保存到平台'}
+                        </Button>
                       ) : null}
                       <p className="text-xs text-platform-fg-secondary">
                         {session.canPartialIlabUpload

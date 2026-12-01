@@ -32,6 +32,28 @@ function modelKindLabel(kind: FrozenVesselStudentModel['payload']['structure']['
   return '三自由度低频模型';
 }
 
+export function normalizeNumericDraft(nextValue: string, prevValue = ''): string {
+  const trimmed = nextValue.trim();
+  if (!trimmed) return '';
+  const dotCount = (trimmed.match(/\./g) ?? []).length;
+  if (dotCount > 1 && prevValue && trimmed.startsWith(prevValue) && trimmed.length > prevValue.length) {
+    const suffix = trimmed.slice(prevValue.length);
+    if (/^-?\d*\.?\d*$/.test(suffix) && suffix.length > 0) {
+      return suffix;
+    }
+  }
+  const cleaned = trimmed.replace(/[^0-9.-]/g, '');
+  const sign = cleaned.startsWith('-') ? '-' : '';
+  const unsigned = cleaned.replace(/-/g, '');
+  const firstDot = unsigned.indexOf('.');
+  if (firstDot === -1) return `${sign}${unsigned}`;
+  return `${sign}${unsigned.slice(0, firstDot + 1)}${unsigned.slice(firstDot + 1).replace(/\./g, '')}`;
+}
+
+function isNumericObservationMetric(metric: StepObservationMetricDef): boolean {
+  return Boolean(metric.unit || metric.seriesId || metric.key === 'kp' || metric.key.startsWith('model_'));
+}
+
 function extractMetricFromSamples(samples: VesselSample[], seriesId?: string, pickMode: StepObservationMetricDef['pickMode'] = 'steady'): string | null {
   if (!seriesId || samples.length === 0) return null;
   const valid = samples.map((item) => ({ t: item.time, v: vesselValue(item, seriesId) })).filter((item) => Number.isFinite(item.v));
@@ -68,17 +90,24 @@ function buildArtifactPreview(
   models: FrozenVesselStudentModel[],
   comparisons: VesselModelComparison[],
   stepRuns: VesselRunSummary[],
+  referenceModel?: FrozenVesselStudentModel | null,
 ): string {
   const lines: string[] = [];
   if (kind === 'model' || kind === 'dual_model' || kind === 'dp_model') {
-    const picked = kind === 'dp_model' ? models.filter((m) => m.channel === 'dp-low-frequency') : models;
+    const picked = kind === 'dp_model'
+      ? models.filter((m) => m.channel === 'dp-low-frequency')
+      : referenceModel && kind === 'model'
+        ? [referenceModel]
+        : models;
     for (const model of (kind === 'dual_model' ? picked.slice(-3) : picked.slice(-2))) {
       const rms = model.payload.identification.residualRms;
       lines.push(`${model.label}（${modelKindLabel(model.payload.structure.kind)}）：${studentModelFormula(model.payload.structure)}，残差RMS=${rms != null ? rms.toPrecision(3) : '—'} ${model.payload.ioContract.outputUnit}`);
     }
   }
-  if (kind === 'comparison' || comparisons.length > 0) {
-    const comp = comparisons.at(-1);
+  const stepRunIds = new Set(stepRuns.map((run) => run.id));
+  const stepComparisons = comparisons.filter((c) => stepRunIds.has(c.runId));
+  if (kind === 'comparison' || stepComparisons.length > 0) {
+    const comp = stepComparisons.at(-1);
     if (comp) {
       const rmse = typeof comp.metrics.rmse === 'number' ? comp.metrics.rmse.toFixed(4) : '—';
       const fit = typeof comp.metrics.fit_percent === 'number' ? `${comp.metrics.fit_percent.toFixed(1)}%` : '—';
@@ -285,19 +314,28 @@ export function StepPredictionStage({
 }
 
 export function StepObservationStage({
-  spec, readings, samples, runs, models, comparisons, stepSeq, onChange, activePickSlot, onChangeActivePickSlot,
+  spec, readings, samples, runs, models, comparisons, stepSeq, referenceModel, onChange, onChangeBatch, resolveRunSamples, activePickSlot, onChangeActivePickSlot,
 }: {
   spec: StepObservationSpec; readings: VesselReadings; samples: VesselSample[]; runs: VesselRunSummary[];
   models: FrozenVesselStudentModel[]; comparisons: VesselModelComparison[]; stepSeq: number;
-  onChange: (key: string, value: string) => void; activePickSlot?: string | null; onChangeActivePickSlot?: (slotKey: string) => void;
+  referenceModel?: FrozenVesselStudentModel | null;
+  onChange: (key: string, value: string) => void;
+  onChangeBatch?: (patch: Record<string, string>) => void;
+  resolveRunSamples?: (runId: string) => Promise<VesselSample[]>;
+  activePickSlot?: string | null; onChangeActivePickSlot?: (slotKey: string) => void;
 }) {
   const stepRuns = useMemo(() => runs.filter((run) => run.stepSequence === stepSeq), [runs, stepSeq]);
-  const artifactPreview = useMemo(() => buildArtifactPreview(spec.artifactKind, models, comparisons, stepRuns),
-    [spec.artifactKind, models, comparisons, stepRuns]);
+  const artifactPreview = useMemo(() => buildArtifactPreview(spec.artifactKind, models, comparisons, stepRuns, referenceModel),
+    [spec.artifactKind, models, comparisons, stepRuns, referenceModel]);
   const commitBatch = (patch: Record<string, string>) => {
     const next: VesselReadings = { ...readings, ...patch };
+    const summary = synthesizeObservationSummary(spec, next);
+    if (onChangeBatch) {
+      onChangeBatch({ ...patch, observation: summary });
+      return;
+    }
     for (const [k, v] of Object.entries(patch)) onChange(k, v);
-    onChange('observation', synthesizeObservationSummary(spec, next));
+    onChange('observation', summary);
   };
   if (spec.kind === 'text') {
     return (
@@ -344,6 +382,8 @@ export function StepObservationStage({
       }) : null}
       {spec.kind === 'structured_metrics' ? (spec.metrics ?? []).map((metric) => {
         const fieldKey = `obs_metric_${metric.key}`;
+        const numeric = isNumericObservationMetric(metric);
+        const canReadCurve = samples.length > 0 || Boolean(resolveRunSamples && stepRuns.some((r) => r.sampleCount > 0));
         return (
           <div key={metric.key} className="sim-hud-tile space-y-1 p-2">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -351,21 +391,51 @@ export function StepObservationStage({
               <div className="flex items-center gap-1">
                 {onChangeActivePickSlot && metric.seriesId ? <PickSlotButton active={activePickSlot === fieldKey} activeLabel="曲线拾取目标" idleLabel="设为拾取目标" onClick={() => onChangeActivePickSlot(fieldKey)} /> : null}
                 {metric.seriesId ? (
-                  <Button type="button" size="sm" variant="outline" disabled={samples.length === 0} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
-                    onClick={() => { const val = extractMetricFromSamples(samples, metric.seriesId, metric.pickMode); if (val !== null) commitBatch({ [fieldKey]: val }); }}>
+                  <Button type="button" size="sm" variant="outline" disabled={!canReadCurve} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
+                    onClick={() => {
+                      void (async () => {
+                        let val = extractMetricFromSamples(samples, metric.seriesId, metric.pickMode);
+                        if (val === null && resolveRunSamples && stepRuns.length > 0) {
+                          const targetRun = [...stepRuns].filter((r) => r.stoppedAtMs !== null).sort((a, b) => a.createdAtMs - b.createdAtMs).at(-1)
+                            ?? stepRuns.at(-1);
+                          if (targetRun) {
+                            const runSamples = await resolveRunSamples(targetRun.id);
+                            val = extractMetricFromSamples(runSamples, metric.seriesId, metric.pickMode);
+                          }
+                        }
+                        if (val !== null) commitBatch({ [fieldKey]: val });
+                      })();
+                    }}>
                     <Crosshair className="mr-1 h-3 w-3" aria-hidden="true" /><span>从当前曲线读取</span>
                   </Button>
                 ) : null}
               </div>
             </div>
-            <input type="text" className="sim-hud-input font-mono tabular-nums" aria-label={metric.label} placeholder={metric.placeholder ?? '输入或从曲线读取'} value={readings[fieldKey] ?? ''} onChange={(event) => commitBatch({ [fieldKey]: event.target.value })} />
+            <input
+              type="text"
+              inputMode={numeric ? 'decimal' : undefined}
+              className="sim-hud-input font-mono tabular-nums"
+              aria-label={metric.label}
+              placeholder={metric.placeholder ?? '输入或从曲线读取'}
+              value={readings[fieldKey] ?? ''}
+              onChange={(event) => {
+                const raw = event.target.value;
+                const val = numeric ? normalizeNumericDraft(raw, readings[fieldKey] ?? '') : raw;
+                commitBatch({ [fieldKey]: val });
+              }}
+            />
           </div>
         );
       }) : null}
       {spec.kind === 'multi_run_slots' ? (spec.slots ?? []).map((slot) => {
-        const matchedRun = slot.matcher ? stepRuns.find((r) => r.stoppedAtMs !== null && slot.matcher!(r)) ?? stepRuns.find((r) => slot.matcher!(r)) : undefined;
+        const matchedRun = slot.matcher
+          ? stepRuns.find((r) => r.stoppedAtMs !== null && slot.matcher!(r, models)) ?? stepRuns.find((r) => slot.matcher!(r, models))
+          : undefined;
         const done = Boolean(matchedRun && matchedRun.stoppedAtMs !== null);
-        const canExtract = Boolean((matchedRun && slot.metrics.some((m) => m.extract)) || (samples.length > 0 && slot.metrics.some((m) => m.seriesId)));
+        const canExtract = Boolean(
+          (matchedRun && (slot.metrics.some((m) => m.extract) || (resolveRunSamples && slot.metrics.some((m) => m.seriesId))))
+          || (samples.length > 0 && slot.metrics.some((m) => m.seriesId)),
+        );
         const badgeTone = done ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : matchedRun ? 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200' : 'border-platform-fg-primary/15 bg-platform-canvas/40 text-platform-fg-muted';
         return (
           <div key={slot.id} className="sim-hud-tile space-y-1.5 p-2">
@@ -382,10 +452,23 @@ export function StepObservationStage({
             <div className="grid gap-1.5">
               {slot.metrics.map((metric) => {
                 const slotKey = `obs_slot_${slot.id}_${metric.key}`;
+                const numeric = isNumericObservationMetric(metric);
                 return (
                   <div key={slotKey} className="flex items-center gap-1.5">
                     <span className="w-24 shrink-0 truncate text-[11px] text-platform-fg-secondary" title={metric.label}>{metric.label}{metric.unit ? `(${metric.unit})` : ''}</span>
-                    <input type="text" className="sim-hud-input h-7 min-w-0 flex-1 font-mono text-[11px] tabular-nums" aria-label={`${slot.label} ${metric.label}`} placeholder={metric.placeholder ?? '填读数'} value={readings[slotKey] ?? ''} onChange={(event) => commitBatch({ [slotKey]: event.target.value })} />
+                    <input
+                      type="text"
+                      inputMode={numeric ? 'decimal' : undefined}
+                      className="sim-hud-input h-7 min-w-0 flex-1 font-mono text-[11px] tabular-nums"
+                      aria-label={`${slot.label} ${metric.label}`}
+                      placeholder={metric.placeholder ?? '填读数'}
+                      value={readings[slotKey] ?? ''}
+                      onChange={(event) => {
+                        const raw = event.target.value;
+                        const val = numeric ? normalizeNumericDraft(raw, readings[slotKey] ?? '') : raw;
+                        commitBatch({ [slotKey]: val });
+                      }}
+                    />
                     {onChangeActivePickSlot && metric.seriesId ? <PickSlotButton active={activePickSlot === slotKey} activeLabel="拾取中" idleLabel="曲线填入" onClick={() => onChangeActivePickSlot(slotKey)} /> : null}
                   </div>
                 );
@@ -394,12 +477,20 @@ export function StepObservationStage({
             {slot.metrics.some((m) => m.extract || m.seriesId) ? (
               <Button type="button" size="sm" variant="outline" disabled={!canExtract} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
                 onClick={() => {
-                  const patch: Record<string, string> = {};
-                  for (const m of slot.metrics) {
-                    const val = (matchedRun && m.extract ? m.extract(matchedRun) : null) ?? (m.seriesId ? extractMetricFromSamples(samples, m.seriesId, m.pickMode) : null);
-                    if (val !== null) patch[`obs_slot_${slot.id}_${m.key}`] = val;
-                  }
-                  if (Object.keys(patch).length > 0) commitBatch(patch);
+                  void (async () => {
+                    let slotSamples = samples;
+                    if (matchedRun && resolveRunSamples && slot.metrics.some((m) => m.seriesId)) {
+                      const loaded = await resolveRunSamples(matchedRun.id);
+                      if (loaded.length > 0) slotSamples = loaded;
+                    }
+                    const patch: Record<string, string> = {};
+                    for (const m of slot.metrics) {
+                      const val = (matchedRun && m.extract ? m.extract(matchedRun, models) : null)
+                        ?? (m.seriesId ? extractMetricFromSamples(slotSamples, m.seriesId, m.pickMode) : null);
+                      if (val !== null) patch[`obs_slot_${slot.id}_${m.key}`] = val;
+                    }
+                    if (Object.keys(patch).length > 0) commitBatch(patch);
+                  })();
                 }}>
                 <Sparkles className="mr-1 h-3 w-3" aria-hidden="true" /><span>一键提取本工况读数</span>
               </Button>

@@ -112,6 +112,12 @@ export function validateIdentifiedModelForCourse(
         message: '辨识得到的一阶船体模型参数无效（K 为零或非有限值），请重新选择含有效舵角阶跃响应的分析窗口。',
       };
     }
+    if ((model.channel === 'rudder-to-yaw' || model.channel === 'azimuth-to-yaw') && (Math.abs(structure.k) > 5 || (courseKey === 'destroyer' && structure.t_s <= 0))) {
+      return {
+        tone: 'danger',
+        message: `当前辨识得到的一阶船体模型参数异常（K = ${structure.k.toFixed(3)}，T = ${structure.t_s.toFixed(2)} s），可能误将分析窗口设在了阶跃之后或稳态段，请将分析窗口覆盖舵角阶跃启动与上升过程（建议 15–200 s）后重新辨识并冻结。`,
+      };
+    }
   }
   if (structure.kind === 'fopdt') {
     if (

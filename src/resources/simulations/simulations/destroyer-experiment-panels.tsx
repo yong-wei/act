@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Chart, registerables } from 'chart.js';
-import { Compass, FileText, Radio, Target } from 'lucide-react';
+import { Compass, FileText, Loader2, Radio, Target } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
@@ -694,7 +694,7 @@ export function DestroyerStepForm({
       </> : null}
       {step.fields.filter((field) => field.stage !== 'prediction').map((field) => {
         if (isCourse && step.seq !== 20 && field.key === 'observation' && step.observationSpec) {
-          return <StepObservationStage key={field.key} spec={step.observationSpec} readings={readings} samples={samples} runs={runs} models={models} comparisons={comparisons} stepSeq={step.seq} onChange={onChange} />;
+          return <StepObservationStage key={field.key} spec={step.observationSpec} readings={readings} samples={samples} runs={runs} models={models} referenceModel={studentModel} comparisons={comparisons} stepSeq={step.seq} onChange={onChange} />;
         }
         if (isCourse && step.seq !== 20 && field.key === 'interpretation' && step.interpretationSpec) {
           return <StepInterpretationStage key={field.key} spec={step.interpretationSpec} value={readings.interpretation ?? ''} checksValue={readings.interpChecks ?? ''} onChange={onChange} />;
@@ -732,7 +732,12 @@ export function DestroyerStepForm({
       })}
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" size="sm" disabled={busy} onClick={onSubmit} data-destroyer-submit className={cn(simulationUi.buttonPrimary, 'col-span-2 h-9')}>
-          提交本步
+          {busy ? (
+            <>
+              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              <span>正在提交核验…</span>
+            </>
+          ) : '提交本步'}
         </Button>
         {adminStepBypass && hasNextStep && onAdminNextStep ? (
           <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onAdminNextStep} data-admin-next-step="true" className={cn(simulationUi.buttonOutline, 'col-span-2 h-8')}>

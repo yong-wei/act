@@ -194,7 +194,10 @@ pub fn identify_nomoto1(input: &[f64], output: &[f64], dt: f64) -> Identificatio
         let mean = values.iter().sum::<f64>() / values.len() as f64;
         values.iter().map(|value| (value - mean).powi(2)).sum::<f64>() / values.len() as f64
     };
-    if variance(input) < 1e-12 { return fail("输入激励不足（方差≈0）"); }
+    let input_energy = input.iter().map(|value| value * value).sum::<f64>() / input.len() as f64;
+    if variance(input) < 1e-12 && input_energy < 1e-12 {
+        return fail("输入激励不足（方差≈0）");
+    }
     if variance(output) < 1e-16 { return fail("输出响应不足，无法可靠识别"); }
     let lower = 0.2f64.ln();
     let upper = 2000.0f64.ln();

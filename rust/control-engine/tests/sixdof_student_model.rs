@@ -41,6 +41,27 @@ fn identification_fails_on_no_excitation() {
 }
 
 #[test]
+fn nomoto1_identification_recovers_post_step_window_with_constant_input() {
+    let dt = 0.05f64;
+    let k_true = 0.0607f64;
+    let t_true = 9.31f64;
+    let n = 6000;
+    let full_in: Vec<f64> = (0..n).map(|i| if i < 400 { 0.0 } else { 5.0 }).collect();
+    let full_out = predict(&ModelStructure::Nomoto1 { k: k_true, t_s: t_true }, &full_in, 0.0, dt);
+    // 截取 t=25s..300s 阶跃后恒定输入过渡段（500..6000）
+    let slice_in = &full_in[500..n];
+    let slice_out = &full_out[500..n];
+    let result = identify_nomoto1(slice_in, slice_out, dt);
+    assert!(result.identified_ok, "阶跃后恒定输入过渡段应能正确辨识: {:?}", result.failure_reason);
+    if let Some(ModelStructure::Nomoto1 { k, t_s }) = result.structure {
+        assert!((k - k_true).abs() / k_true < 0.02, "K 偏差过大: {k} vs {k_true}");
+        assert!((t_s - t_true).abs() / t_true < 0.02, "T 偏差过大: {t_s} vs {t_true}");
+    } else {
+        panic!("结构应为 Nomoto1");
+    }
+}
+
+#[test]
 fn identification_fails_on_insufficient_data() {
     let input = vec![1.0; 5];
     let output = vec![0.0; 5];

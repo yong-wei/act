@@ -63,18 +63,25 @@ export function selectRepresentativeStepAttempt<T extends ObjectiveAttemptLike>(
  */
 export function computeObjectiveCourseProvisionalScore(
   attemptsBySeq: ReadonlyMap<number, readonly ObjectiveAttemptLike[]>,
+  options?: { onlyAccepted?: boolean },
 ): ObjectiveCourseProvisionalSummary {
   const bySeq = new Map<number, ProvisionalStepScore>();
   let totalRaw = 0;
   let completedStepCount = 0;
+  const onlyAccepted = Boolean(options?.onlyAccepted);
 
   for (let seq = 1; seq <= 20; seq += 1) {
     const maxPoints = STEP_SCORE_DISTRIBUTION[seq - 1] ?? 5;
     const seqAttempts = attemptsBySeq.get(seq) ?? [];
     const representative = selectRepresentativeStepAttempt(seqAttempts);
-    const ratio = representative ? (ATTEMPT_STATUS_WEIGHT[representative.status]?.ratio ?? 0.5) : 0;
+    const rejectedInProgress = Boolean(
+      onlyAccepted && representative && (representative.status === 'model_mismatch' || representative.status === 'invalid_run'),
+    );
+    const ratio = representative && !rejectedInProgress
+      ? (ATTEMPT_STATUS_WEIGHT[representative.status]?.ratio ?? 0.5)
+      : 0;
     const earnedPoints = Math.max(0, Math.min(maxPoints, Math.round(maxPoints * ratio * 100) / 100));
-    if (representative) {
+    if (representative && !rejectedInProgress) {
       completedStepCount += 1;
     }
     totalRaw += earnedPoints;
