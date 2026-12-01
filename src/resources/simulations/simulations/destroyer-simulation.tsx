@@ -788,6 +788,9 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
           }
           const latestSample = destroyerCourseTraceSamples([newPoints[newPoints.length - 1]])[0];
           if (latestSample) current.trackLatest(latestSample);
+          if (frame && (course.completed || frame.timeS >= course.durationS - 1e-8)) {
+            current.flushSamples();
+          }
         }
       }
     }

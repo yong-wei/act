@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { VesselObservedSample, VesselSessionFrame } from '@/lib/control-engine/vessel-session';
 import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
+import { resolveMismatchThresholds } from '../experiments/mismatch-diagnostics';
 import { compareVesselStudentModel, evaluateVesselHeadingRun, forecastVesselSpeed, identifyVesselStudentModel, measuredWindow,
   type FrozenVesselStudentModel } from '../experiments/student-analysis';
 import { computeVirtualSimulationStep } from '../physics/simulation-engine-facade';
@@ -278,5 +279,56 @@ describe('学生运行评价', () => {
     const run = evidence();
     run.stoppedAtMs = null;
     expect(() => evaluateVesselHeadingRun(run)).toThrow('运行结束后');
+  });
+});
+
+describe('舵到转艏工作点零点与失配阈值单位', () => {
+  it('rudder-to-yaw 在阶跃后窗口辨识时保持 inputOrigin=0，避免常量舵角相减导致 K 放大百倍', () => {
+    const run = evidence();
+    run.nativeSensorSamples = [];
+    for (let tick = 0; tick <= 150; tick += 1) {
+      const time = tick * 0.02;
+      run.nativeSensorSamples.push({
+        signal: { SurfaceEncoder: 0 },
+        measurement: { t_sample_s: time, t_arrive_s: time, value: 5.0, quality: 'Good' },
+      });
+    }
+    for (let tick = 0; tick <= 60; tick += 1) {
+      const time = tick * 0.05;
+      run.nativeSensorSamples.push({
+        signal: 'YawRate',
+        measurement: {
+          t_sample_s: time,
+          t_arrive_s: time,
+          value: 0.3 * (1 - Math.exp(-time / 1.2)),
+          quality: 'Good',
+        },
+      });
+    }
+    run.trace = Array.from({ length: 61 }, (_, tick) => ({
+      ...run.trace[0],
+      timeS: tick * 0.05,
+      command: { headingDeg: 0, shaftRpm: [], surfaceDeg: [5] },
+    }));
+    vi.mocked(computeVirtualSimulationStep).mockReturnValue({
+      identifiedOk: true,
+      structure: { kind: 'nomoto1', k: 0.06, t_s: 11.2 },
+      predicted: [],
+      metrics: { rmse: 0.005 },
+    });
+    const model = identifyVesselStudentModel(run, 'rudder-to-yaw', 'nomoto1', 0.5, 2.0);
+    expect(vi.mocked(computeVirtualSimulationStep).mock.lastCall?.[0]).toMatchObject({
+      inputOrigin: 0,
+      outputOrigin: 0,
+    });
+    expect(model.payload.operatingPoint.inputOrigin).toBe(0);
+  });
+
+  it('YawRate 失配阈值保留 °/s 单位，不误显示为航向角 °', () => {
+    expect(resolveMismatchThresholds('°/s', 'YawRate')).toMatchObject({
+      unitLabel: '°/s',
+      rmseThreshold: 0.15,
+      pointThreshold: 0.25,
+    });
   });
 });

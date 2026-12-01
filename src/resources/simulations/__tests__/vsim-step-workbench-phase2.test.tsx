@@ -21,6 +21,8 @@ import type {
 import { DESTROYER_CURRENT_STEPS, DESTROYER_CURVE_SERIES } from '../simulations/destroyer-experiment';
 import { DestroyerStepForm } from '../simulations/destroyer-experiment-panels';
 import { SketchPad } from '../simulations/sketch-pad';
+import { VesselStepForm } from '../simulations/vessel-experiment-panels';
+import { destroyerCourseExperiment } from '../experiments/destroyer-experiment';
 import { LNG_COURSE_EXPERIMENT } from '../experiments/lng-experiment';
 import { lngCourseDefaultSettings } from '../experiments/lng-course';
 import { LngCourseControls } from '../experiments/lng-course-controls';
@@ -441,5 +443,104 @@ describe('vsim-step-workbench Phase 2 契约与界面验证', () => {
       await Promise.resolve();
     });
     expect(host.textContent).toContain('叠加本人模型参考特征');
+  });
+
+  it('055 第 8 步优先选用 8 m/s 船体模型而非第 7 步 12 m/s 模型，且 SketchPad 在 buttons=0 合成拖拽下正常落笔', async () => {
+    const model8: FrozenVesselStudentModel = {
+      id: 'hull-8mps',
+      scopeKey: 'destroyer:s8',
+      channel: 'rudder-to-yaw',
+      label: '8 m/s 船体模型',
+      createdAtMs: 100,
+      serverId: null,
+      contentHash: null,
+      payload: {
+        experimentKey: 'destroyer',
+        lineageKey: 'lin-8',
+        structure: { kind: 'nomoto1', k: 0.0612, t_s: 11.4 },
+        ioContract: { inputChannel: 'SurfaceEncoder0', outputChannel: 'YawRate', inputUnit: '°', outputUnit: '°/s' },
+        operatingPoint: { speedMps: 8, inputOrigin: 0, outputOrigin: 0 },
+        identification: { algorithm: 'oe', settings: {}, identifiedOk: true },
+        trainingRuns: [{ runRef: 'run-3', startS: 15, endS: 200 }],
+        validationRuns: [],
+        sampleDt: 0.05,
+      },
+    };
+    const model12: FrozenVesselStudentModel = {
+      ...model8,
+      id: 'hull-12mps',
+      label: '12 m/s 船体模型',
+      createdAtMs: 200,
+      payload: {
+        ...model8.payload,
+        lineageKey: 'lin-12',
+        structure: { kind: 'nomoto1', k: 0.118, t_s: 7.2 },
+        operatingPoint: { speedMps: 12, inputOrigin: 0, outputOrigin: 0 },
+      },
+    };
+
+    const step8Readings: Record<string, string> = {};
+    const step8 = destroyerCourseExperiment.steps[7]!;
+    const formHost = mount(
+      <VesselStepForm
+        step={step8}
+        readings={step8Readings}
+        message=""
+        busy={false}
+        reportEnabled={false}
+        showReport={false}
+        studentModel={model8}
+        models={[model8, model12]}
+        runs={[]}
+        samples={[]}
+        onChange={(k, v) => { step8Readings[k] = v; }}
+        onSubmit={vi.fn()}
+        onReport={vi.fn()}
+        onAsk={vi.fn()}
+      />,
+    );
+    expect(formHost.textContent).toContain('0.0612');
+    expect(formHost.textContent).not.toContain('0.118');
+
+    const drawOps: Array<[number, number]> = [];
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({
+      fillStyle: '#fff',
+      strokeStyle: '#000',
+      lineWidth: 2,
+      lineCap: 'round',
+      clearRect: vi.fn(),
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn((x: number, y: number) => drawOps.push([x, y])),
+      stroke: vi.fn(),
+    } as unknown as CanvasRenderingContext2D));
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(() => `data:image/png;base64,DRAWN_${drawOps.length}`);
+
+    const onSketchChange = vi.fn();
+    const padHost = mount(
+      <SketchPad
+        label="手绘频率响应"
+        hint="拖拽测试"
+        defaultPlotId="bode"
+        lockPlotId
+        value=""
+        studentModel={model8}
+        onChange={onSketchChange}
+      />,
+    );
+    const canvas = padHost.querySelector('canvas')!;
+    canvas.setPointerCapture = vi.fn();
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 420, height: 240, right: 420, bottom: 240, x: 0, y: 0, toJSON: () => '' }) as DOMRect;
+
+    await act(async () => {
+      canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, pointerType: 'mouse', buttons: 1, clientX: 40, clientY: 120, bubbles: true }));
+      canvas.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, pointerType: 'mouse', buttons: 0, clientX: 90, clientY: 95, bubbles: true }));
+      canvas.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, pointerType: 'mouse', buttons: 0, clientX: 150, clientY: 80, bubbles: true }));
+      canvas.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, pointerType: 'mouse', clientX: 150, clientY: 80, bubbles: true }));
+    });
+
+    expect(drawOps.length).toBeGreaterThanOrEqual(2);
+    expect(onSketchChange).toHaveBeenCalledWith(expect.stringMatching(/^data:image\/png;base64,DRAWN_/));
   });
 });

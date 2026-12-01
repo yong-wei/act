@@ -155,6 +155,7 @@ export function SketchPad({
   const published = useRef<string | undefined>(undefined);
   const strokesRef = useRef<SketchStroke[]>([]);
   const activeStrokeRef = useRef<SketchStroke | null>(null);
+  const activePointerIdRef = useRef<number | null>(null);
   const hadActualRef = useRef(Boolean(actualSeries && actualSeries.length > 0));
 
   const [selectedPlotId, setSelectedPlotId] = useState<SketchPlotId>(defaultPlotId);
@@ -219,6 +220,17 @@ export function SketchPad({
     onChange(image);
   }
 
+  function finishStroke() {
+    if (disabled || !activeStrokeRef.current) return;
+    if (activeStrokeRef.current.points.length > 1) {
+      strokesRef.current = [...strokesRef.current, activeStrokeRef.current];
+      setStrokeCount(strokesRef.current.length);
+    }
+    activeStrokeRef.current = null;
+    activePointerIdRef.current = null;
+    publish();
+  }
+
   function handleUndoStroke() {
     if (disabled) return;
     const canvas = canvasRef.current;
@@ -259,10 +271,17 @@ export function SketchPad({
     setRecognizeError(null);
     try {
       const visionImage = composeSketchVisionImage(canvas, rawDataUrl, template);
+      const modelFocus = studentModel
+        ? `当前引用模型：${studentModel.label}（speed=${studentModel.payload.operatingPoint.speedMps ?? '—'} m/s）`
+        : '';
+      const mergedPromptFocus = [context?.promptFocus, modelFocus].filter(Boolean).join('；') || undefined;
       const response = await fetch('/api/simulations/sketch-review', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ image: visionImage, context: { ...context, mode, plotId: selectedPlotId } }),
+        body: JSON.stringify({
+          image: visionImage,
+          context: { ...context, ...(mergedPromptFocus ? { promptFocus: mergedPromptFocus } : {}), mode, plotId: selectedPlotId },
+        }),
       });
       const body = (await response.json()) as {
         error?: string; sketchKind?: string; sketchBlank?: string; sketchEvaluation?: string;
@@ -333,45 +352,56 @@ export function SketchPad({
         <span className="text-[10px] text-platform-fg-muted">{template.subtitle}</span>
       </div>
 
-      <div className="relative inline-block w-full max-w-[420px] overflow-hidden rounded-md border border-platform-border bg-white">
+      <div className="relative inline-block w-full max-w-[420px] select-none overflow-hidden rounded-md border border-platform-border bg-white">
         <CoordinateTemplateLayer template={template} />
         <canvas
           ref={canvasRef}
           width={SKETCH_VIEW_W}
           height={SKETCH_VIEW_H}
-          className={`relative z-10 block h-auto w-full touch-none bg-transparent ${disabled ? 'cursor-not-allowed opacity-90' : 'cursor-crosshair'}`}
+          draggable={false}
+          className={`relative z-10 block h-auto w-full select-none touch-none bg-transparent ${disabled ? 'cursor-not-allowed opacity-90' : 'cursor-crosshair'}`}
           aria-label={label}
+          onDragStart={(event) => event.preventDefault()}
           onPointerDown={(event) => {
             if (disabled) return;
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            event.preventDefault();
             const ctx = event.currentTarget.getContext('2d');
             const cursor = point(event);
             activeStrokeRef.current = { color: penColor, points: [cursor] };
+            activePointerIdRef.current = event.pointerId;
             ctx?.beginPath();
             ctx?.moveTo(cursor.x, cursor.y);
-            event.currentTarget.setPointerCapture(event.pointerId);
+            try {
+              event.currentTarget.setPointerCapture(event.pointerId);
+            } catch {
+              // Ignore synthetic pointers without active browser capture table entries.
+            }
           }}
           onPointerMove={(event) => {
-            if (disabled || event.buttons !== 1) return;
+            const active = activeStrokeRef.current;
+            if (disabled || !active || activePointerIdRef.current !== event.pointerId) return;
+            if (event.pointerType === 'mouse' && event.buttons === 0) {
+              finishStroke();
+              return;
+            }
             const ctx = event.currentTarget.getContext('2d');
             if (!ctx) return;
+            const prev = active.points[active.points.length - 1] ?? point(event);
             const cursor = point(event);
-            activeStrokeRef.current?.points.push(cursor);
+            active.points.push(cursor);
+            ctx.beginPath();
+            ctx.moveTo(prev.x, prev.y);
             ctx.strokeStyle = penColor;
             ctx.lineWidth = 2;
             ctx.lineCap = 'round';
             ctx.lineTo(cursor.x, cursor.y);
             ctx.stroke();
-            moved.current += 1;
+            moved.current += Math.max(1, Math.hypot(cursor.x - prev.x, cursor.y - prev.y));
           }}
-          onPointerUp={() => {
-            if (disabled) return;
-            if (activeStrokeRef.current && activeStrokeRef.current.points.length > 1) {
-              strokesRef.current = [...strokesRef.current, activeStrokeRef.current];
-              setStrokeCount(strokesRef.current.length);
-            }
-            activeStrokeRef.current = null;
-            publish();
-          }}
+          onPointerUp={() => finishStroke()}
+          onPointerCancel={() => finishStroke()}
+          onLostPointerCapture={() => finishStroke()}
         />
         {mode === 'analysis' && overlaySpec?.supported && showOverlay ? (
           <ReadOnlyOverlaySvg viewBox={overlaySpec.viewBox} paths={overlaySpec.paths} markers={overlaySpec.markers} maxTextX={SKETCH_VIEW_W - 72} markerRadius={3.5} dataAttr="analytical" />

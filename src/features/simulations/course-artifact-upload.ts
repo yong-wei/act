@@ -441,7 +441,7 @@ async function waitForVerification(attempt: VesselLocalStepAttempt, initial?: Ve
         validationFeedback: receipt.error ?? '核验暂未完成，请重新提交。' });
       return;
     }
-    await new Promise(resolve => setTimeout(resolve, Math.min(10_000, 2500 + poll++ * 750) + Math.random() * 1000));
+    await new Promise(resolve => setTimeout(resolve, Math.min(5_000, 400 + poll++ * 500) + Math.random() * 250));
     if (signal?.aborted) return;
     try {
       const response = await fetch(`/api/ilab/experiment-reports?verification=${encodeURIComponent(attempt.id)}`,

@@ -126,14 +126,55 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   reportFilename: string;
   reportTitle: string;
   reportHtml: string;
+  forceReupload?: boolean;
+  targetUploadStatus?: 'uploaded' | 'partial-uploaded';
   scoreFetcher?: typeof fetch;
   reportFetcher?: typeof fetch;
   refreshFetcher?: typeof fetch;
 }): Promise<{ saved: TRun; refreshedGrant: IlabGrantPayload | null }> {
   const { run, config, upload, reportFilename, reportTitle, reportHtml } = input;
+  const targetUploadStatus = input.targetUploadStatus ?? 'uploaded';
   let currentAccessToken = run.accessToken;
   let currentExpiresAt = run.tokenExpiresAt;
   let refreshedGrant: IlabGrantPayload | null = null;
+
+  const adoptNewerDbToken = async (): Promise<boolean> => {
+    if (typeof prisma.ilabExperimentRun.findFirst !== 'function') return false;
+    try {
+      const candidate = await prisma.ilabExperimentRun.findFirst({
+        where: {
+          appId: run.appId,
+          ilabUsername: run.ilabUsername,
+          accessToken: { not: '' },
+          ...(currentExpiresAt ? { tokenExpiresAt: { gt: currentExpiresAt } } : {}),
+        },
+        orderBy: [{ tokenExpiresAt: 'desc' }, { updatedAt: 'desc' }],
+        select: { accessToken: true, tokenExpiresAt: true },
+      });
+      if (!candidate?.accessToken || candidate.accessToken === currentAccessToken) return false;
+      if (currentExpiresAt && (!candidate.tokenExpiresAt || candidate.tokenExpiresAt.getTime() <= currentExpiresAt.getTime())) {
+        return false;
+      }
+      currentAccessToken = candidate.accessToken;
+      currentExpiresAt = candidate.tokenExpiresAt;
+      if (candidate.tokenExpiresAt) {
+        refreshedGrant = {
+          v: 1,
+          appId: run.appId,
+          username: run.ilabUsername,
+          displayName: run.displayName,
+          accessToken: currentAccessToken,
+          issuedAtMs: Math.max(0, candidate.tokenExpiresAt.getTime() - 24 * 60 * 60 * 1000),
+          expiresAtMs: candidate.tokenExpiresAt.getTime(),
+          bypass: config.devBypass || currentAccessToken === 'dev-bypass-token',
+          ...(run.userId ? { userId: run.userId } : {}),
+        };
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   const tryRefresh = async (): Promise<boolean> => {
     try {
@@ -171,15 +212,16 @@ export async function uploadWithAutoRefresh<TRun>(input: {
       };
       return true;
     } catch {
-      return false;
+      return adoptNewerDbToken();
     }
   };
 
+  await adoptNewerDbToken();
   if (currentExpiresAt && currentExpiresAt.getTime() <= Date.now() + 60_000) {
     await tryRefresh();
   }
 
-  const scoreAlreadySent = run.uploadStatus === 'score-uploaded' || run.uploadStatus === 'uploaded';
+  const scoreAlreadySent = !input.forceReupload && (run.uploadStatus === 'score-uploaded' || run.uploadStatus === 'uploaded');
   let scoreCode = 0;
   if (!scoreAlreadySent) {
     let scoreResult: IlabRemoteResult = await uploadIlabScore({
@@ -205,7 +247,10 @@ export async function uploadWithAutoRefresh<TRun>(input: {
     }
     scoreCode = scoreResult.code;
     await prisma.ilabExperimentRun.updateMany({
-      where: { originId: run.originId, uploadStatus: { notIn: ['score-uploaded', 'uploaded'] } },
+      where: {
+        originId: run.originId,
+        ...(input.forceReupload ? { uploadStatus: { not: 'uploaded' } } : { uploadStatus: { notIn: ['score-uploaded', 'uploaded'] } }),
+      },
       data: {
         score: upload.score,
         endTimeMs: BigInt(upload.endTime),
@@ -227,7 +272,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
     html: reportHtml,
     fetcher: input.reportFetcher,
   });
-  if ((reportResult.code === 2 || reportResult.code === 3) && await tryRefresh()) {
+  if ((reportResult.code === 2 || reportResult.code === 3 || reportResult.code === 18) && await tryRefresh()) {
     reportResult = await uploadIlabReport({
       baseUrl: config.baseUrl,
       accessToken: currentAccessToken,
@@ -258,7 +303,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
       endTimeMs: BigInt(upload.endTime),
       timeUsedSeconds: upload.timeUsed,
       reportHtml,
-      uploadStatus: 'uploaded',
+      uploadStatus: targetUploadStatus,
       uploadResult: { code: scoreCode },
       attachmentResult: reportResult.body as Prisma.InputJsonValue,
     },
@@ -284,6 +329,8 @@ export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: str
   reportFilename: string;
   reportTitle: string;
   reportHtml: string;
+  forceReupload?: boolean;
+  targetUploadStatus?: 'uploaded' | 'partial-uploaded';
   scoreFetcher?: typeof fetch;
   reportFetcher?: typeof fetch;
   refreshFetcher?: typeof fetch;

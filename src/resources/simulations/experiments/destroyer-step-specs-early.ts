@@ -8,6 +8,7 @@ import type {
   VesselSample,
 } from '../simulations/vessel-experiment';
 import type { SketchActualCurveSeries } from './sketch-coordinate-templates';
+import { designStudentHeadingController, type FrozenVesselStudentModel } from './student-analysis';
 
 export interface DestroyerStepWorkbenchSpec {
   seq: number;
@@ -47,9 +48,35 @@ export function extractDestroyerHeadingOverlay(samples: VesselSample[], maxTimeS
     : [{ id: 'destroyer-actual-heading', label: '实测实际航向 (°)', color: '#06b6d4', points }];
 }
 
-export function extractDestroyerKpMultiplier(run: VesselRunSummary): number | null {
+export function extractDestroyerKpMultiplier(
+  run: VesselRunSummary,
+  models: FrozenVesselStudentModel[] = [],
+): number | null {
   const value = run.courseSettings?.kpMultiplier;
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value;
+  const designModel = models.find(
+    (model) => model.id === run.designStudentModelId && model.payload.structure.kind === 'nomoto1',
+  );
+  if (designModel) {
+    try {
+      const recKp = designStudentHeadingController(designModel).kp;
+      if (Number.isFinite(recKp) && recKp > 0) {
+        const ratio = run.initialInput.pid.kp / recKp;
+        const snapped = [0.5, 1, 2].find((mult) => Math.abs(ratio - mult) < 1e-3);
+        if (snapped !== undefined) return snapped;
+      }
+    } catch {
+      // Ignore malformed historical model parameters.
+    }
+  }
+  return null;
+}
+
+function findStep7HullModel(run: VesselRunSummary, speedMps: number, models: FrozenVesselStudentModel[] = []) {
+  return (
+    models.find((m) => m.channel === 'rudder-to-yaw' && m.payload.trainingRuns.some((w) => w.runRef === run.id))
+    ?? models.find((m) => m.channel === 'rudder-to-yaw' && Number(m.payload.operatingPoint.speedMps) === speedMps)
+  );
 }
 
 function step7SpeedSlot(id: string, label: string, speedMps: number): StepObservationSlotDef {
@@ -61,8 +88,26 @@ function step7SpeedSlot(id: string, label: string, speedMps: number): StepObserv
     metrics: [
       { key: 'init_speed', label: '初始航速', unit: 'm/s', extract: (r) => r.configuration.initialWaterSpeedMps?.toFixed(1) ?? null },
       { key: 'steady_yaw_rate', label: '稳态转艏速率', unit: '°/s', seriesId: 'yawRate', pickMode: 'steady' },
-      { key: 'model_k', label: '冻结模型 K', unit: '1/s', placeholder: '见评估页签' },
-      { key: 'model_t', label: '冻结模型 T', unit: 's', placeholder: '见评估页签' },
+      {
+        key: 'model_k',
+        label: '冻结模型 K',
+        unit: '1/s',
+        placeholder: '见评估页签',
+        extract: (r, models) => {
+          const s = findStep7HullModel(r, speedMps, models)?.payload.structure;
+          return s && 'k' in s && typeof s.k === 'number' && Number.isFinite(s.k) ? s.k.toFixed(4) : null;
+        },
+      },
+      {
+        key: 'model_t',
+        label: '冻结模型 T',
+        unit: 's',
+        placeholder: '见评估页签',
+        extract: (r, models) => {
+          const s = findStep7HullModel(r, speedMps, models)?.payload.structure;
+          return s && 't_s' in s && typeof s.t_s === 'number' && Number.isFinite(s.t_s) ? s.t_s.toFixed(2) : null;
+        },
+      },
     ],
   };
 }
@@ -130,7 +175,7 @@ export const DESTROYER_STEP_SPECS_EARLY: readonly DestroyerStepWorkbenchSpec[] =
       kind: 'structured_metrics',
       prompt: '在「量测窗口与两点依据」采集爬升段两点后，拾取舵机阶跃稳态特性，并在「评估」页签冻结舵机模型：',
       metrics: [
-        { key: 'steadyRudderDeg', label: '稳态实际舵角', unit: '°', seriesId: 'rudder', pickMode: 'steady', placeholder: '点击从当前曲线读取' },
+        { key: 'steadyRudderDeg', label: '稳态实际舵角', unit: '°', seriesId: 'rudder', pickMode: 'peak', placeholder: '点击从当前曲线读取' },
         { key: 'peakYawRateDegS', label: '峰值转艏速率', unit: '°/s', seriesId: 'yawRate', pickMode: 'peak', placeholder: '点击从当前曲线读取' },
       ],
     },
@@ -196,7 +241,7 @@ export const DESTROYER_STEP_SPECS_EARLY: readonly DestroyerStepWorkbenchSpec[] =
     goal: '基于第 3 步阶跃响应拖选有效辨识窗口，剔除启动伺服畸变段或按物理输入辨识并冻结 8 m/s 船体局部模型。',
     actionSteps: [
       '前往右侧「评估」页签，选用第 3 步 +5° 舵阶跃运行，核对量测通道为「实际舵角 → 转艏速率」。',
-      '将分析窗口起点设在 t=20 s 之后的有效阶跃段（比较一阶与二阶拟合残差），点击「辨识并冻结模型」。',
+      '将分析窗口设为涵盖 t=20 s 阶跃过渡响应的有效段（推荐默认 15–200 s 或 20–300 s，比较一阶与二阶拟合残差），点击「辨识并冻结模型」。',
       '回到本栏点击「一键引用已冻结工件摘要」绑定模型公式与残差，并阐明物理输入与窗口处理依据。',
     ],
     watch: '不同窗口起止时间与一阶/二阶结构下模型增益 K、时间常数 T 及拟合残差均方根的变化。',
@@ -366,8 +411,8 @@ export const DESTROYER_STEP_SPECS_EARLY: readonly DestroyerStepWorkbenchSpec[] =
         id: `kp_${String(mult).replace('.', '')}`,
         label: `比例增益 ${mult} 倍建议值`,
         conditionHint: '至少完成两档对照 · 300 s',
-        matcher: (run) => {
-          const v = extractDestroyerKpMultiplier(run);
+        matcher: (run, models) => {
+          const v = extractDestroyerKpMultiplier(run, models);
           return v !== null && Math.abs(v - mult) < 1e-4;
         },
         metrics: [

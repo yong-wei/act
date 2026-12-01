@@ -23,6 +23,8 @@ import { clearWorkbenchStateCache } from '../experiments/workbench-state-cache';
 import { buildSketchAnalyticalOverlay } from '../experiments/sketch-analytical-overlay';
 import { buildSketchCoordinateTemplate } from '../experiments/sketch-coordinate-templates';
 import { CONTAINER_COURSE_EXPERIMENT } from '../experiments/container-experiment';
+import { destroyerCourseExperiment } from '../experiments/destroyer-experiment';
+import { DESTROYER_STEP_SPECS_EARLY, extractDestroyerKpMultiplier } from '../experiments/destroyer-step-specs-early';
 import { cruiseCourseExperiment } from '../experiments/cruise-experiment';
 import { DRILLING_COURSE_EXPERIMENT } from '../experiments/drilling-experiment';
 import { ContainerCourseControls } from '../experiments/container-course-controls';
@@ -32,10 +34,10 @@ import { CruiseRollDesign } from '../experiments/cruise-roll-design';
 import { containerCourseDefaultSettings } from '../experiments/container-course';
 import { cruiseCourseDefaultSettings } from '../experiments/cruise-course';
 import { drillingCourseDefaultSettings } from '../experiments/drilling-course';
-import type { FrozenVesselStudentModel } from '../experiments/student-analysis';
+import type { FrozenVesselStudentModel, VesselModelComparison } from '../experiments/student-analysis';
 import { SketchPad } from '../simulations/sketch-pad';
 import { VesselStepForm } from '../simulations/vessel-experiment-panels';
-import { resolveActiveObservationSlotKey, StepObservationStage, StepPredictionStage } from '../simulations/vessel-step-structured-fields';
+import { normalizeNumericDraft, resolveActiveObservationSlotKey, StepObservationStage, StepPredictionStage } from '../simulations/vessel-step-structured-fields';
 import type { VesselExperimentController } from '../simulations/use-vessel-experiment';
 
 vi.mock('@/features/simulations/local-evidence-store', () => ({
@@ -620,5 +622,99 @@ describe('3. 核心三船 60 步教学规约与结构化三段论', () => {
     } as unknown as VesselExperimentController<ReturnType<typeof cruiseCourseDefaultSettings>>;
     const crHost = mount(<CruiseCourseControls session={cr18} timeS={0} />);
     expect(crHost.querySelector('select[aria-label="引用邮轮联合方案"]')).not.toBeNull();
+  });
+
+  it('步骤 6 不残留步骤 5 对照摘要、数值输入规范防粘连、且步骤 2/9 提取规则正确', async () => {
+    const step6 = destroyerCourseExperiment.steps[5]!;
+    const step5Run = {
+      id: 'run-step-5',
+      scopeKey: 'destroyer:r1',
+      courseKey: 'destroyer',
+      stepSequence: 5,
+      createdAtMs: 1,
+      lastTimeS: 300,
+      stoppedAtMs: 2,
+      stopReason: 'duration',
+      durationS: 300,
+      configuration: { initialWaterSpeedMps: 8 },
+      initialInput: { controlMode: 'manual', pid: { kp: 0, ki: 0, kd: 0 }, targetHeadingDeg: 0, feedback: 'measurement', actuators: { shafts: [], surfaces: [] } },
+      designStudentModelId: null,
+      courseSettings: {},
+    } as unknown as VesselRunSummary;
+    const step5Comparison: VesselModelComparison = {
+      id: 'comp-step-5',
+      runId: 'run-step-5',
+      modelId: 'model-4',
+      purpose: 'hull_model',
+      startS: 20,
+      endS: 300,
+      outputChannel: 'YawRate',
+      outputUnit: '°/s',
+      actuatorModelId: null,
+      timeS: [20, 30],
+      actual: [0.2, 0.3],
+      predicted: [4000, 4500],
+      metrics: { rmse: 4455.0226, fit_percent: -500000 },
+    };
+
+    const obsHost = mount(
+      <StepObservationStage
+        spec={step6.observationSpec!}
+        readings={{}}
+        samples={[]}
+        runs={[step5Run]}
+        models={[]}
+        comparisons={[step5Comparison]}
+        stepSeq={6}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(obsHost.textContent).not.toContain('4455.0226');
+
+    expect(normalizeNumericDraft('0.00030.0003', '0.0003')).toBe('0.0003');
+    expect(normalizeNumericDraft('0.00031', '0.0003')).toBe('0.00031');
+
+    const step2Spec = DESTROYER_STEP_SPECS_EARLY.find((s) => s.seq === 2)!;
+    const rudderMetric = step2Spec.observationSpec!.metrics!.find((m) => m.key === 'steadyRudderDeg');
+    expect(rudderMetric?.pickMode).toBe('peak');
+
+    const hullModel: FrozenVesselStudentModel = {
+      id: 'hull-8mps',
+      scopeKey: 'destroyer:r1',
+      channel: 'rudder-to-yaw',
+      label: '8 m/s 一阶模型',
+      createdAtMs: 1,
+      serverId: null,
+      contentHash: null,
+      payload: {
+        experimentKey: 'destroyer',
+        lineageKey: 'lin-1',
+        structure: { kind: 'nomoto1', k: 0.06, t_s: 11.2 },
+        ioContract: { inputChannel: 'SurfaceEncoder0', outputChannel: 'YawRate', inputUnit: '°', outputUnit: '°/s' },
+        operatingPoint: { speedMps: 8, inputOrigin: 0, outputOrigin: 0 },
+        identification: { algorithm: 'oe', settings: {}, identifiedOk: true },
+        trainingRuns: [{ runRef: 'run-3', startS: 15, endS: 200 }],
+        validationRuns: [],
+        sampleDt: 0.05,
+      },
+    };
+    const explicitRun = {
+      ...step5Run,
+      stepSequence: 9,
+      courseSettings: { kpMultiplier: 2 },
+    } as unknown as VesselRunSummary;
+    expect(extractDestroyerKpMultiplier(explicitRun, [hullModel])).toBe(2);
+
+    const recRun = {
+      ...step5Run,
+      stepSequence: 9,
+      designStudentModelId: 'hull-8mps',
+      courseSettings: {},
+      initialInput: { ...step5Run.initialInput, pid: { kp: 11.2 / 0.06 * 0.5 / (10 * 1.1) /* placeholder overridden */, ki: 0, kd: 0 } },
+    } as unknown as VesselRunSummary;
+    // Use exact recommended Kp * 0.5 via student-analysis helper
+    const { designStudentHeadingController } = await import('../experiments/student-analysis');
+    recRun.initialInput.pid.kp = designStudentHeadingController(hullModel).kp * 0.5;
+    expect(extractDestroyerKpMultiplier(recRun, [hullModel])).toBe(0.5);
   });
 });

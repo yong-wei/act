@@ -1131,7 +1131,7 @@ async function startWorkers() {
         .catch((error: unknown) => logWithThrottle('simulation-verification', 'warn', '实验核验暂未完成', error))
         .finally(() => { verificationTicks.delete(tick); });
       verificationTicks.add(tick);
-    }, 1000);
+    }, 500);
     verificationTimer.unref();
   }
   await ensureCoursewareGenerationWorker(redis);

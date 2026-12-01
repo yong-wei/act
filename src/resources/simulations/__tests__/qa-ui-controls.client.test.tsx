@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { preloadServerControlEngine } from '@/lib/control-engine/wasm-server';
 import { Slider } from '@/components/ui/slider';
 import { SimulationActionAlert } from '../components/simulation-action-alert';
 import { SimulationMissionTracker } from '../components/simulation-ui';
 import { DestroyerCourseControls } from '../experiments/destroyer-course-controls';
 import { VesselStepForm } from '../simulations/vessel-experiment-panels';
 import { destroyerCourseExperiment } from '../experiments/destroyer-experiment';
+import { preloadVirtualSimulationRuntime } from '../physics/simulation-engine-facade';
+import type { FrozenVesselStudentModel } from '../experiments/student-analysis';
 import type { VesselExperimentController } from '../simulations/use-vessel-experiment';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -23,6 +26,11 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 
 let root: Root;
 let container: HTMLDivElement;
+
+beforeAll(async () => {
+  preloadServerControlEngine();
+  await preloadVirtualSimulationRuntime();
+}, 30000);
 
 beforeEach(() => {
   container = document.createElement('div');
@@ -208,5 +216,104 @@ describe('QA 修复验证：居中双极滑块、键盘舵角、Step 1 结束后
     expect(tracker.textContent).toContain('初评 3');
     expect(tracker.textContent).toContain('/ 100');
     expect(tracker.querySelector('[data-app-version]')).not.toBeNull();
+  });
+
+  it('提交等待状态展示「正在提交核验…」文案，第 9 步异常小 Kp 警告与 0.5/1/2 倍快捷按钮正确联动', async () => {
+    await act(async () => {
+      root.render(
+        <VesselStepForm
+          step={destroyerCourseExperiment.steps[8]!}
+          readings={{}}
+          message=""
+          busy
+          reportEnabled={false}
+          showReport={false}
+          courseRunning={false}
+          courseCompleted
+          stepHasRunStarted
+          samples={[]}
+          onChange={vi.fn()}
+          onSubmit={vi.fn()}
+          onReport={vi.fn()}
+          onAsk={vi.fn()}
+        />,
+      );
+    });
+    const busySubmit = container.querySelector('[data-vessel-submit]') as HTMLButtonElement;
+    expect(busySubmit.disabled).toBe(true);
+    expect(busySubmit.textContent).toContain('正在提交核验…');
+
+    const badHullModel: FrozenVesselStudentModel = {
+      id: 'bad-hull-8',
+      scopeKey: 'destroyer:s9',
+      channel: 'rudder-to-yaw',
+      label: '异常高增益 8 m/s 模型',
+      createdAtMs: 1,
+      serverId: null,
+      contentHash: null,
+      payload: {
+        experimentKey: 'destroyer',
+        lineageKey: 'bad-lin',
+        structure: { kind: 'nomoto1', k: 579.5, t_s: 11.56 },
+        ioContract: { inputChannel: 'SurfaceEncoder0', outputChannel: 'YawRate', inputUnit: '°', outputUnit: '°/s' },
+        operatingPoint: { speedMps: 8, inputOrigin: 5, outputOrigin: 0 },
+        identification: { algorithm: 'oe', settings: {}, identifiedOk: true },
+        trainingRuns: [{ runRef: 'run-3', startS: 25, endS: 300 }],
+        validationRuns: [],
+        sampleDt: 0.05,
+      },
+    };
+    let settings = {
+      controlMode: 'p' as const,
+      manualRudderDeg: 0,
+      pid: { kp: 0, ki: 0, kd: 0 },
+      derivativeFilterTauS: 0.2 as const,
+      integralTrackingEnabled: true,
+      integralTrackingTimeS: 1,
+      kpMultiplier: undefined as number | undefined,
+      variant: 'default',
+      predictionActuatorId: '',
+      controllerSourceRunId: '',
+    };
+    const setSettings = vi.fn((updater: ((prev: typeof settings) => typeof settings) | typeof settings) => {
+      settings = typeof updater === 'function' ? updater(settings) : updater;
+    });
+    const step9Session = {
+      step: destroyerCourseExperiment.steps[8]!,
+      activeSeq: 9,
+      busy: false,
+      tour: { active: false },
+      notifyFeedback: vi.fn(),
+      course: {
+        ready: true,
+        running: false,
+        completed: false,
+        settings,
+        setSettings,
+        models: [badHullModel],
+        comparisons: [],
+        runs: [],
+        designModelId: 'bad-hull-8',
+        setDesignModelId: vi.fn(),
+        reportRunIds: [],
+        setReportRunIds: vi.fn(),
+        plannedRunId: 'plan-9',
+        start: vi.fn(),
+        pause: vi.fn(),
+        reset: vi.fn(),
+        freezePrediction: vi.fn(),
+      },
+    } as unknown as VesselExperimentController<typeof settings>;
+
+    await act(async () => {
+      root.render(<DestroyerCourseControls session={step9Session} timeS={0} />);
+    });
+    expect(container.querySelector('[data-destroyer-abnormal-kp-warning]')).not.toBeNull();
+    const btn2x = Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.trim() === '2倍');
+    expect(btn2x).toBeDefined();
+    await act(async () => {
+      btn2x!.click();
+    });
+    expect(settings.kpMultiplier).toBe(2);
   });
 });

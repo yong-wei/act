@@ -341,7 +341,10 @@ export function DestroyerCourseControls({
                   onValueChange={([value]) => {
                     const nextPid = { ...settings.pid, [gain.id]: value };
                     nextPid.ki = Math.min(nextPid.ki, nextPid.kp / 30);
-                    update({ pid: nextPid });
+                    update({
+                      pid: nextPid,
+                      ...(gain.id === 'kp' ? { kpMultiplier: undefined } : {}),
+                    });
                   }}
                   aria-label={gain.label}
                   className={simulationUi.slider}
@@ -382,8 +385,13 @@ export function DestroyerCourseControls({
                   {activeHeadingDesign.naturalFrequencyRadS.toFixed(4)} rad/s
                 </p>
                 <p>
-                  建议Kp = {activeHeadingDesign.kp.toFixed(3)}，Kd = {activeHeadingDesign.kd.toFixed(2)}。Kp可调为建议值的0.2–3倍，Ki上限为Kp/30。
+                  建议Kp = {activeHeadingDesign.kp >= 0.001 ? activeHeadingDesign.kp.toFixed(3) : activeHeadingDesign.kp.toExponential(2)}，Kd = {activeHeadingDesign.kd.toFixed(2)}。Kp可调为建议值的0.2–3倍，Ki上限为Kp/30。
                 </p>
+                {activeHeadingDesign.kp < 0.005 ? (
+                  <SimNotice tone="warning" data-destroyer-abnormal-kp-warning>
+                    当前选中的 8 m/s 船体模型建议 Kp 异常偏小（{activeHeadingDesign.kp.toExponential(2)}），通常是第 4 步模型增益异常偏大所致；请前往第 4 步「评估」页签将窗口覆盖舵阶跃过程（如 15–200 s）重新辨识并冻结 8 m/s 模型后再做本步。
+                  </SimNotice>
+                ) : null}
                 <Button
                   type="button"
                   size="sm"
@@ -392,6 +400,7 @@ export function DestroyerCourseControls({
                   disabled={locked}
                   onClick={() => {
                     update({
+                      kpMultiplier: 1,
                       pid: {
                         kp: activeHeadingDesign.kp,
                         ki: settings.controlMode === 'pid' ? activeHeadingDesign.ki : 0,
@@ -408,10 +417,12 @@ export function DestroyerCourseControls({
                 {sequence === 9 ? (
                   <SimSegmented
                     ariaLabel="比例增益相对建议值"
-                    value={String(settings.pid.kp / activeHeadingDesign.kp)}
+                    value={String(settings.kpMultiplier ?? (settings.pid.kp / activeHeadingDesign.kp))}
                     onChange={(value) => {
+                      const mult = Number(value);
                       update({
-                        pid: { kp: activeHeadingDesign.kp * Number(value), ki: 0, kd: 0 },
+                        kpMultiplier: mult,
+                        pid: { kp: activeHeadingDesign.kp * mult, ki: 0, kd: 0 },
                       });
                     }}
                     disabled={locked}

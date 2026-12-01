@@ -244,9 +244,9 @@ export function identifyVesselStudentModel(run: VesselRunEvidence, channel: Iden
   const decay = freeDecay ? measuredWindow(freeDecay.run,'fin-to-roll',freeDecay.startS,freeDecay.endS) : undefined;
   if (freeDecay && (freeDecay.run.scopeKey !== run.scopeKey || freeDecay.run.courseKey !== 'cruise'
     || Math.abs(decay!.dtS-window.dtS) > 1e-8)) throw new Error('请选择同一实验轮次、相同采样时钟的本人自由衰减记录。');
-  // 吊舱航向模型的直航工作点为零偏转、零转艏率。冰区截窗首帧可能仍在转弯，
-  // 该非稳态初值交给原生预测器推进，不能当作恒定平衡偏置扣除。
-  const zeroOrigin = channel === 'fin-to-roll' || channel === 'azimuth-to-yaw' || channel.startsWith('winch-');
+  // 直航工作点（舵角、转艏率、鳍角、绞车）平衡初值均为 0；仅保留航速工作点以计入初始水速偏置。
+  const zeroOrigin = channel === 'fin-to-roll' || channel === 'azimuth-to-yaw' || channel === 'azimuth-servo'
+    || channel === 'rudder-to-yaw' || channel === 'rudder-servo' || channel.startsWith('winch-');
   const inputOrigin = zeroOrigin ? 0 : window.input[0], outputOrigin = zeroOrigin ? 0 : window.output[0];
   const result = computeVirtualSimulationStep<AnalysisResult>({ modelId: 'student_model_analysis', operation: 'identify',
     structureKind: channel.startsWith('winch-') ? 'dredge' : kind, input: window.input, output: window.output, dtS: window.dtS, inputOrigin, outputOrigin,

@@ -170,7 +170,7 @@ export function buildIlabUploadBody(input: {
     const hasRunStart = typeof input.runStartTimeMs === 'number' && Number.isFinite(input.runStartTimeMs);
     const runStart = hasRunStart ? Math.floor(input.runStartTimeMs!) : minStepStart;
     const baseStart = Math.min(runStart, minStepStart);
-    const activeIdleBoundMs = 1800 * 1000;
+    const activeIdleBoundMs = 600 * 1000;
     const isRecentOperation = input.status === 2
       && typeof input.nowMs === 'number'
       && Number.isFinite(input.nowMs)

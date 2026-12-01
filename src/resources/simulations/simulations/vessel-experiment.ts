@@ -2,6 +2,7 @@ import type { SketchPlotId } from '@/features/ilab/sketch-plots';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { ControlMode } from '../core/types';
 import type { SketchActualCurveSeries, SketchAxisBounds } from '../experiments/sketch-coordinate-templates';
+import type { FrozenVesselStudentModel } from '../experiments/student-analysis';
 
 export interface VesselField {
   key: string;
@@ -42,14 +43,14 @@ export interface StepObservationMetricDef {
   seriesId?: string;
   pickMode?: 'peak' | 'steady' | 'min' | 'max' | 'manual';
   placeholder?: string;
-  extract?: (run: VesselRunSummary) => string | null;
+  extract?: (run: VesselRunSummary, models?: FrozenVesselStudentModel[]) => string | null;
 }
 
 export interface StepObservationSlotDef {
   id: string;
   label: string;
   conditionHint?: string;
-  matcher?: (run: VesselRunSummary) => boolean;
+  matcher?: (run: VesselRunSummary, models?: FrozenVesselStudentModel[]) => boolean;
   metrics: StepObservationMetricDef[];
 }
 
