@@ -1,7 +1,7 @@
 'use client';
 
-import { ArrowRight, AlertTriangle, Eye, Layers, Sparkles } from 'lucide-react';
-import type { MismatchDiagnostics } from './mismatch-diagnostics';
+import { ArrowRight, AlertTriangle, CheckCircle2, Eye, Layers, Sparkles } from 'lucide-react';
+import type { MismatchDiagnostics, MismatchInterval } from './mismatch-diagnostics';
 
 export interface ThreeLayerTopologyProps {
   truthActive?: boolean;
@@ -28,7 +28,10 @@ export function ThreeLayerTopology({
   onInspectMismatch,
 }: ThreeLayerTopologyProps) {
   const unit = diagnostics?.thresholds.unitLabel ?? '';
-  const peakWindow = diagnostics?.intervals[0] ?? null;
+  const peakWindow: MismatchInterval | null = diagnostics && diagnostics.intervals.length > 0
+    ? diagnostics.intervals.reduce((best, cur) => (cur.rmsResidual > best.rmsResidual ? cur : best), diagnostics.intervals[0])
+    : null;
+  const globalExceeded = Boolean(diagnostics && diagnostics.rmse > diagnostics.thresholds.rmseThreshold);
 
   return (
     <div
@@ -105,15 +108,31 @@ export function ThreeLayerTopology({
           <div className="min-w-0 flex-1 space-y-0.5">
             <p className="flex items-center gap-1 font-semibold">
               <AlertTriangle className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-              <span>线性模型失配区（RMSE 超阈值）</span>
+              <span>{globalExceeded ? '线性模型失配区（RMSE 超阈值）' : '线性模型局部失配区（局部区间 RMSE 超阈值）'}</span>
             </p>
             <p className="text-[11px] opacity-90">
-              RMSE {diagnostics.rmse.toFixed(2)}
-              {unit} &gt; 阈值 {diagnostics.thresholds.rmseThreshold.toFixed(2)}
-              {unit} · 峰值残差 {diagnostics.peakResidual.toFixed(2)}
-              {unit}
-              {diagnostics.peakTimeS !== null ? ` @ t=${diagnostics.peakTimeS.toFixed(1)}s` : ''}
-              {peakWindow ? ` · 失配区间 ${peakWindow.startS.toFixed(1)}–${peakWindow.endS.toFixed(1)}s` : ''}
+              {globalExceeded ? (
+                <>
+                  全段 RMSE {diagnostics.rmse.toFixed(2)}
+                  {unit} &gt; 阈值 {diagnostics.thresholds.rmseThreshold.toFixed(2)}
+                  {unit} · 峰值残差 {diagnostics.peakResidual.toFixed(2)}
+                  {unit}
+                  {diagnostics.peakTimeS !== null ? ` @ t=${diagnostics.peakTimeS.toFixed(1)}s` : ''}
+                  {peakWindow ? ` · 失配区间 ${peakWindow.startS.toFixed(1)}–${peakWindow.endS.toFixed(1)}s` : ''}
+                </>
+              ) : (
+                <>
+                  全段 RMSE {diagnostics.rmse.toFixed(2)}
+                  {unit} ≤ 阈值 {diagnostics.thresholds.rmseThreshold.toFixed(2)}
+                  {unit}
+                  {peakWindow
+                    ? ` · 局部区间 ${peakWindow.startS.toFixed(1)}–${peakWindow.endS.toFixed(1)}s RMSE ${peakWindow.rmsResidual.toFixed(2)}${unit} > 阈值 ${diagnostics.thresholds.rmseThreshold.toFixed(2)}${unit}`
+                    : ''}
+                  {' · '}峰值残差 {diagnostics.peakResidual.toFixed(2)}
+                  {unit}
+                  {diagnostics.peakTimeS !== null ? ` @ t=${diagnostics.peakTimeS.toFixed(1)}s` : ''}
+                </>
+              )}
             </p>
             <p className="text-[10px] opacity-80">{diagnostics.reasonHint}</p>
           </div>
@@ -127,6 +146,27 @@ export function ThreeLayerTopology({
               <span>问控灵成因</span>
             </button>
           ) : null}
+        </div>
+      ) : diagnostics && diagnostics.validCount > 0 ? (
+        <div
+          role="status"
+          data-model-fit-ok
+          className="sim-panel-notice flex flex-wrap items-start justify-between gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-2 text-[11px] leading-4 text-emerald-900 dark:text-emerald-100"
+          data-sim-tone="success"
+        >
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <p className="flex items-center gap-1 font-semibold">
+              <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <span>线性模型拟合良好（RMSE 在阈值内）</span>
+            </p>
+            <p className="text-[11px] opacity-90">
+              全段 RMSE {diagnostics.rmse.toFixed(2)}
+              {unit} ≤ 阈值 {diagnostics.thresholds.rmseThreshold.toFixed(2)}
+              {unit} · 峰值残差 {diagnostics.peakResidual.toFixed(2)}
+              {unit}
+              {diagnostics.peakTimeS !== null ? ` @ t=${diagnostics.peakTimeS.toFixed(1)}s` : ''}
+            </p>
+          </div>
         </div>
       ) : null}
     </div>

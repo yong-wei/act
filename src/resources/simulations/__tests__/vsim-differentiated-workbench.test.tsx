@@ -277,42 +277,97 @@ beforeEach(() => {
 });
 
 describe('1. 三层物理隔离拓扑与模型失配阴影诊断', () => {
-  it('正确识别 |Truth - StudentModel| RMSE 超阈值区间并在拓扑组件给出提示', () => {
+  it('正确区分阈值内拟合良好、局部 sustained 失配与全段 RMSE 超阈值，且绝不输出自相矛盾比较文案', () => {
+    // 1. 第 10 步 QA 回归场景：300s @ 20Hz，全段贴合（RMSE≈0.02°/s ≤ 0.15°/s），仅阶跃前沿有 0.5s 尖峰
+    const t300 = Array.from({ length: 6001 }, (_, i) => i * 0.05);
+    const predYawRate = t300.map(() => 0.4);
+    const actualYawRate = t300.map((sec) => {
+      if (sec >= 20 && sec <= 20.5) return 0.7;
+      return 0.41;
+    });
+    const fitOkDiag = computeResidualDiagnostics({
+      timeS: t300,
+      actual: actualYawRate,
+      predicted: predYawRate,
+      outputChannel: 'YawRate',
+      outputUnit: '°/s',
+    });
+    expect(fitOkDiag.rmse).toBeLessThan(0.05);
+    expect(fitOkDiag.isExceeded).toBe(false);
+    expect(fitOkDiag.globalRmseExceeded).toBe(false);
+    expect(fitOkDiag.localIntervalExceeded).toBe(false);
+
+    const fitOkHtml = renderToStaticMarkup(
+      <ThreeLayerTopology
+        truthActive
+        observerActive
+        studentModelLabel="8 m/s 模型"
+        studentModelActive
+        diagnostics={fitOkDiag}
+      />,
+    );
+    expect(fitOkHtml).toContain('data-model-fit-ok');
+    expect(fitOkHtml).toContain('线性模型拟合良好（RMSE 在阈值内）');
+    expect(fitOkHtml).toContain('≤ 阈值 0.15°/s');
+    expect(fitOkHtml).not.toContain('data-mismatch-alert');
+    expect(fitOkHtml).not.toContain('&gt; 阈值');
+
+    // 2. 全段在阈值内但后半程持久大失配：应标注「局部失配区」而非误写全段 > 阈值
     const t = Array.from({ length: 24 }, (_, i) => i * 5);
     const pred = t.map(() => 1.0);
-    const lowActual = t.map(() => 1.05);
-    const lowDiag = computeResidualDiagnostics({
+    const localActual = t.map((sec) => (sec >= 60 ? 3.2 : 1.05));
+    const localDiag = computeResidualDiagnostics({
       timeS: t,
-      actual: lowActual,
-      predicted: pred,
-      outputUnit: '°',
-    });
-    expect(lowDiag.isExceeded).toBe(false);
-
-    const highActual = t.map((sec) => (sec >= 60 ? 3.2 : 1.05));
-    const highDiag = computeResidualDiagnostics({
-      timeS: t,
-      actual: highActual,
+      actual: localActual,
       predicted: pred,
       outputChannel: 'roll_deg',
       outputUnit: '°',
     });
-    expect(highDiag.isExceeded).toBe(true);
-    expect(highDiag.intervals.length).toBeGreaterThan(0);
+    expect(localDiag.isExceeded).toBe(true);
+    expect(localDiag.globalRmseExceeded).toBe(false);
+    expect(localDiag.localIntervalExceeded).toBe(true);
+    expect(localDiag.intervals.length).toBeGreaterThan(0);
 
-    const html = renderToStaticMarkup(
+    const localHtml = renderToStaticMarkup(
       <ThreeLayerTopology
         truthActive
         observerActive
         studentModelLabel="二阶横摇模型"
         studentModelActive
-        diagnostics={highDiag}
+        diagnostics={localDiag}
       />,
     );
-    expect(html).toContain('TruthPlant');
-    expect(html).toContain('Observer');
-    expect(html).toContain('StudentModel');
-    expect(html).toContain('线性模型失配区（RMSE 超阈值）');
+    expect(localHtml).toContain('TruthPlant');
+    expect(localHtml).toContain('Observer');
+    expect(localHtml).toContain('StudentModel');
+    expect(localHtml).toContain('线性模型局部失配区（局部区间 RMSE 超阈值）');
+    expect(localHtml).toContain(`全段 RMSE ${localDiag.rmse.toFixed(2)}° ≤ 阈值 1.80°`);
+    expect(localHtml).toContain('2.20° &gt; 阈值 1.80°');
+    expect(localHtml).not.toContain(`RMSE ${localDiag.rmse.toFixed(2)}° &gt; 阈值 1.80°`);
+
+    // 3. 全段均超阈值：显示全段超阈值告警
+    const globalActual = t.map((sec) => (sec >= 40 ? 4.0 : 1.05));
+    const globalDiag = computeResidualDiagnostics({
+      timeS: t,
+      actual: globalActual,
+      predicted: pred,
+      outputChannel: 'roll_deg',
+      outputUnit: '°',
+    });
+    expect(globalDiag.isExceeded).toBe(true);
+    expect(globalDiag.globalRmseExceeded).toBe(true);
+
+    const globalHtml = renderToStaticMarkup(
+      <ThreeLayerTopology
+        truthActive
+        observerActive
+        studentModelLabel="二阶横摇模型"
+        studentModelActive
+        diagnostics={globalDiag}
+      />,
+    );
+    expect(globalHtml).toContain('线性模型失配区（RMSE 超阈值）');
+    expect(globalHtml).toContain(`全段 RMSE ${globalDiag.rmse.toFixed(2)}° &gt; 阈值 1.80°`);
   });
 });
 
