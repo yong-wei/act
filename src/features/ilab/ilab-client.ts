@@ -21,9 +21,30 @@ export interface IlabTokenResult {
   accessToken: string;
   username: string;
   displayName: string;
+  createdAtMs?: number | null;
   expiresAtMs: number | null;
   bypass: boolean;
   profileClaims?: IlabUserProfileClaims;
+}
+
+const ILAB_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+export function parseIlabTimestampMs(value: unknown): number | null {
+  const numeric = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
+  if (!Number.isFinite(numeric) || numeric <= 0) return null;
+  if (numeric >= 1e12) return Math.floor(numeric);
+  if (numeric >= 1e9) return Math.floor(numeric * 1000);
+  return null;
+}
+
+function resolveTokenTimestamps(body: { create_time?: unknown; expires_time?: unknown }): {
+  createdAtMs: number | null;
+  expiresAtMs: number | null;
+} {
+  const expiresAtMs = parseIlabTimestampMs(body.expires_time);
+  const explicitCreatedAtMs = parseIlabTimestampMs(body.create_time);
+  const createdAtMs = explicitCreatedAtMs ?? (expiresAtMs !== null ? expiresAtMs - ILAB_TOKEN_TTL_MS : null);
+  return { createdAtMs, expiresAtMs };
 }
 
 export interface IlabRemoteResult {
@@ -230,16 +251,26 @@ export async function refreshIlabAccessToken(input: {
     method: 'GET',
     signal: AbortSignal.timeout(15000),
   });
-  const body = await response.json() as Record<string, unknown> & { code?: number; msg?: string; access_token?: string; un?: string; dis?: string; expires_time?: number };
+  const body = await response.json() as Record<string, unknown> & {
+    code?: number;
+    msg?: string;
+    access_token?: string;
+    un?: string;
+    dis?: string;
+    create_time?: number;
+    expires_time?: number;
+  };
   if (body.code !== 0 || !body.access_token) {
     throw new Error(body.msg ? `${body.msg}（code ${body.code ?? response.status}）` : `实验空间令牌刷新失败（code ${body.code ?? response.status}）。`);
   }
   const claims = extractIlabUserProfileClaims(body, body.access_token);
+  const { createdAtMs, expiresAtMs } = resolveTokenTimestamps(body);
   return {
     accessToken: body.access_token,
     username: body.un || claims.username || '',
     displayName: body.dis || body.un || claims.displayName || '',
-    expiresAtMs: typeof body.expires_time === 'number' ? body.expires_time : null,
+    createdAtMs,
+    expiresAtMs,
     bypass: false,
     ...(hasExtraClaims(claims) ? { profileClaims: claims } : {}),
   };
@@ -289,16 +320,26 @@ export async function exchangeIlabTicket(input: {
   }
   const body = await response.json().catch(() => {
     throw new Error('实验空间服务响应无法识别，请保留当前链接并稍后刷新重试。');
-  }) as Record<string, unknown> & { code?: number; msg?: string; access_token?: string; un?: string; dis?: string; expires_time?: number };
+  }) as Record<string, unknown> & {
+    code?: number;
+    msg?: string;
+    access_token?: string;
+    un?: string;
+    dis?: string;
+    create_time?: number;
+    expires_time?: number;
+  };
   if (body.code !== 0 || !body.access_token || !body.un) {
     throw new Error(body.msg || `实验空间票据校验失败（code ${body.code ?? response.status}）。`);
   }
   const profileClaims = extractIlabUserProfileClaims(body, body.access_token, input.ticket);
+  const { createdAtMs, expiresAtMs } = resolveTokenTimestamps(body);
   return {
     accessToken: body.access_token,
     username: body.un,
     displayName: body.dis || profileClaims.displayName || body.un,
-    expiresAtMs: typeof body.expires_time === 'number' ? body.expires_time : null,
+    createdAtMs,
+    expiresAtMs,
     bypass: false,
     profileClaims,
   };
@@ -307,8 +348,12 @@ export async function exchangeIlabTicket(input: {
 async function readRemote(response: Response): Promise<IlabRemoteResult> {
   const text = await response.text();
   try {
-    const body = JSON.parse(text) as { code?: number; msg?: string };
-    return { code: typeof body.code === 'number' ? body.code : -1, message: body.msg || '', body };
+    const body = JSON.parse(text) as { code?: number; msg?: string; error?: string };
+    return {
+      code: typeof body.code === 'number' ? body.code : -1,
+      message: body.msg || body.error || '',
+      body,
+    };
   } catch {
     return { code: -1, message: text.slice(0, 200) || `HTTP ${response.status}`, body: text.slice(0, 200) };
   }

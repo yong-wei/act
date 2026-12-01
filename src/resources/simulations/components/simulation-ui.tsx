@@ -4,6 +4,7 @@ import { READINESS_LABEL } from '../lib/simulation-capability';
 import { useSimulationReadiness } from '../lib/use-simulation-readiness';
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { APP_VERSION } from '@/lib/app-version';
 import {
   Activity,
   ChevronLeft,
@@ -361,6 +362,7 @@ export function SimulationMissionTracker({
   title,
   doneSeqs,
   earnedPoints,
+  scoreLabel,
   maxPoints,
   simTimeS,
   simDurationS,
@@ -375,6 +377,7 @@ export function SimulationMissionTracker({
   title: string;
   doneSeqs: number[];
   earnedPoints: number | null;
+  scoreLabel?: string;
   maxPoints: number;
   simTimeS?: number;
   simDurationS?: number;
@@ -430,10 +433,28 @@ export function SimulationMissionTracker({
         </div>
         <div className="pointer-events-auto flex shrink-0 items-center gap-2">
           {actions}
-          <span className="flex shrink-0 items-center gap-1 text-[11px] text-platform-fg-secondary">
+          <span
+            className="flex shrink-0 items-center gap-1 text-[11px] text-platform-fg-secondary"
+            title={scoreLabel === '初评'
+              ? '基于已完成步骤实时计算的客观初评；提交第 20 步报告后将立即回传实验空间（教师可在平台复核）。'
+              : undefined}
+          >
             <Trophy className="h-3.5 w-3.5 text-[hsl(var(--platform-brand-evidence))]" aria-hidden="true" />
-            <span className="sim-hud-value font-semibold">{earnedPoints ?? '待复核'}</span>
+            <span className="sim-hud-value font-semibold">
+              {earnedPoints === null
+                ? '待复核'
+                : scoreLabel
+                  ? `${scoreLabel} ${earnedPoints}`
+                  : earnedPoints}
+            </span>
             <span className="text-platform-fg-muted">/ {maxPoints}</span>
+          </span>
+          <span
+            className="hidden font-mono text-[10px] text-platform-fg-muted sm:inline"
+            data-app-version={APP_VERSION}
+            title={`平台版本 v${APP_VERSION}`}
+          >
+            v{APP_VERSION}
           </span>
         </div>
       </div>

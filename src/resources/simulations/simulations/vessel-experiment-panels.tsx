@@ -1524,6 +1524,7 @@ export function VesselExperimentDocks<Settings extends object>({
         title={session.step.title}
         doneSeqs={session.doneSeqs}
         earnedPoints={session.earnedPoints}
+        scoreLabel={session.scoreLabel}
         maxPoints={session.maxPoints}
         simTimeS={resolvedTimeS}
         simDurationS={resolvedDurationS}
@@ -1739,7 +1740,11 @@ export function VesselExperimentDocks<Settings extends object>({
                           disabled={session.busy || !session.course.ready}
                           onClick={() => { void session.course?.upload(); }}>保存到平台</Button>
                       ) : null}
-                      <p className="text-xs text-platform-fg-secondary">普通操作保存在本机。保存到平台后可换设备继续。</p>
+                      <p className="text-xs text-platform-fg-secondary">
+                        {session.canPartialIlabUpload
+                          ? '保存后可换设备继续，并自动同步当前阶段进度与时长至实验空间。'
+                          : '普通操作保存在本机。保存到平台后可换设备继续。'}
+                      </p>
                     </div> : null}
                   </div>
                 )}

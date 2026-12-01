@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Slider } from '@/components/ui/slider';
 import { SimulationActionAlert } from '../components/simulation-action-alert';
+import { SimulationMissionTracker } from '../components/simulation-ui';
 import { DestroyerCourseControls } from '../experiments/destroyer-course-controls';
 import { VesselStepForm } from '../simulations/vessel-experiment-panels';
 import { destroyerCourseExperiment } from '../experiments/destroyer-experiment';
@@ -169,6 +170,9 @@ describe('QA 修复验证：居中双极滑块、键盘舵角、Step 1 结束后
     const alertEl = container.querySelector('[data-sim-action-alert]') as HTMLElement;
     expect(alertEl.textContent).toContain('操作提示');
     expect(alertEl.textContent).not.toContain('请先满足前置条件');
+    expect(alertEl.className).toContain('bg-amber-50/95');
+    expect(alertEl.className).toContain('text-amber-950');
+    expect(alertEl.className).not.toContain('bg-amber-950/92');
 
     const pairBtn = container.querySelector('[data-step-observation] button') as HTMLButtonElement;
     expect(pairBtn.disabled).toBe(false);
@@ -184,5 +188,25 @@ describe('QA 修复验证：居中双极滑块、键盘舵角、Step 1 结束后
     });
     expect(onSubmit).not.toHaveBeenCalled();
     expect(onBlockedSubmit).toHaveBeenCalledWith(expect.stringContaining('0/6'));
+  });
+
+  it('SimulationMissionTracker 展示实时初评标签与平台版本号', async () => {
+    await act(async () => {
+      root.render(
+        <SimulationMissionTracker
+          seq={2}
+          total={20}
+          title="测量舵机动态"
+          doneSeqs={[1]}
+          earnedPoints={3}
+          scoreLabel="初评"
+          maxPoints={100}
+        />,
+      );
+    });
+    const tracker = container.querySelector('[data-simulation-mission-tracker]') as HTMLElement;
+    expect(tracker.textContent).toContain('初评 3');
+    expect(tracker.textContent).toContain('/ 100');
+    expect(tracker.querySelector('[data-app-version]')).not.toBeNull();
   });
 });

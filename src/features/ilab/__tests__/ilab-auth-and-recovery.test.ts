@@ -151,7 +151,21 @@ const { state, mocks } = vi.hoisted(() => {
         hoistedState.ilabRuns.set(String(target.id), updated);
         return updated;
       }),
-      updateMany: vi.fn(async () => ({ count: 0 })),
+      updateMany: vi.fn(async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+        let count = 0;
+        for (const [id, run] of hoistedState.ilabRuns.entries()) {
+          if (where.originId && run.originId !== where.originId) continue;
+          if (where.appId && run.appId !== where.appId) continue;
+          if (where.ilabUsername && run.ilabUsername !== where.ilabUsername) continue;
+          const notIn = (where.uploadStatus as { notIn?: string[] } | undefined)?.notIn;
+          if (notIn && notIn.includes(String(run.uploadStatus))) continue;
+          const notVal = (where.uploadStatus as { not?: string } | undefined)?.not;
+          if (notVal && run.uploadStatus === notVal) continue;
+          hoistedState.ilabRuns.set(id, { ...run, ...data, updatedAt: new Date() });
+          count += 1;
+        }
+        return { count };
+      }),
     },
     virtualSimulationReport: {
       findUnique: vi.fn(async ({ where }: { where: { id?: string } }) => {
@@ -233,7 +247,7 @@ import {
 } from '@/features/ilab/adapters/ilab-session-lifecycle';
 import { syncPlatformReportForIlabRun } from '@/features/ilab/adapters/ilab-report-sync';
 import { recordSimulationKonlingAiUsage } from '@/features/ilab/adapters/konling-ai-ledger';
-import { extractIlabUserProfileClaims } from '@/features/ilab/ilab-client';
+import { exchangeIlabTicket, extractIlabUserProfileClaims } from '@/features/ilab/ilab-client';
 import { resolveServerOwnedChatPageContext } from '@/lib/ai/chat-context-boundary';
 import { getStepAIContext } from '@/lib/course-ai-contexts';
 import { summarizeVesselReview, vesselCourseStepReviewLimits } from '../course-report-review-contract';
@@ -726,5 +740,124 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
       },
     });
     expect(recovered?.originId).toBe('dds_main_round_1');
+  });
+
+  it('clamps stale resumed run startTimeMs to current token floor, updates run via findRecoverableIlabRun, and preserves upstream error code', async () => {
+    const yesterdayStartMs = Date.now() - 12 * 60 * 60 * 1000;
+    const tokenIssuedMs = Date.now() - 60 * 60 * 1000;
+    const tokenExpiresMs = tokenIssuedMs + 24 * 60 * 60 * 1000;
+
+    state.ilabRuns.set('run-cross-day', {
+      id: 'run-cross-day',
+      originId: 'dds_cross_day_1',
+      userId: 'user-1',
+      vesselId: 'destroyer-055',
+      experimentVersion: 'seven-vessel-2026.11.14',
+      appId: '110382',
+      ilabUsername: 'mj_8063928',
+      displayName: '张敏',
+      accessToken: 'fresh-token',
+      tokenExpiresAt: new Date(tokenExpiresMs),
+      startTimeMs: BigInt(yesterdayStartMs),
+      status: 2,
+      score: 0,
+      uploadStatus: 'pending',
+      stepDrafts: { activeSeq: 2, bySeq: {}, courseState: { reportClientRef: 'ref-cross-day' } },
+      aiLedger: emptyAiLedger(),
+      reportHtml: null,
+      updatedAt: new Date(),
+    });
+
+    state.attempts.push({
+      id: 'att-cross-day-1',
+      userId: 'user-1',
+      experimentKey: 'destroyer:ref-cross-day',
+      stepKey: 'destroyer-step-1',
+      attemptSeq: 1,
+      status: 'submitted',
+      selectedFinalAt: null,
+      explanation: '已完成通道配对',
+      createdAt: new Date(tokenIssuedMs + 5 * 60 * 1000),
+      updatedAt: new Date(tokenIssuedMs + 5 * 60 * 1000),
+    });
+
+    const sentPayloads: Array<Record<string, unknown>> = [];
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('data_upload') && typeof init?.body === 'string') {
+        sentPayloads.push(JSON.parse(init.body) as Record<string, unknown>);
+        return new Response(JSON.stringify({ code: 11, error: '数据错误：非法实验开始时间' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ code: 0, msg: 'ok' }), { status: 200 });
+    }));
+
+    const outcome = await uploadPartialCourseProgressToIlab({
+      courseKey: 'destroyer',
+      actorUserId: 'user-1',
+      originId: 'dds_cross_day_1',
+      reportClientRef: 'ref-cross-day',
+    });
+
+    expect(outcome.uploaded).toBe(false);
+    expect(outcome.message).toContain('数据错误：非法实验开始时间');
+    expect(sentPayloads).toHaveLength(1);
+    expect(Number(sentPayloads[0]?.startTime)).toBeGreaterThanOrEqual(tokenIssuedMs + 1000);
+
+    const snapshotEntry = Array.from(state.ilabRuns.values()).find((r) => String(r.originId).includes('dds_cross_day_1_p'));
+    expect(snapshotEntry?.uploadStatus).toBe('failed');
+    expect(snapshotEntry?.uploadResult).toMatchObject({
+      code: 11,
+      error: '数据错误：非法实验开始时间',
+    });
+
+    // findRecoverableIlabRun 在新 ticket 刷新时也应推进陈旧的 startTimeMs 并记录 tokenIssuedAtMs
+    const recovered = await findRecoverableIlabRun({
+      vesselId: 'destroyer-055',
+      experimentVersion: 'seven-vessel-2026.11.14',
+      actor: {
+        kind: 'ilab',
+        userId: 'user-1',
+        displayName: '张敏',
+        user: { id: 'user-1', email: 'mj@example.com', name: '张敏', role: 'USER', accountSource: ACCOUNT_SOURCE_ILAB },
+        grantToSet: {
+          v: 1,
+          appId: '110382',
+          username: 'mj_8063928',
+          displayName: '张敏',
+          accessToken: 'newer-token',
+          issuedAtMs: tokenIssuedMs,
+          expiresAtMs: tokenExpiresMs,
+          bypass: false,
+          userId: 'user-1',
+        },
+      },
+    });
+    expect(Number(recovered?.startTimeMs)).toBeGreaterThanOrEqual(tokenIssuedMs + 1000);
+    expect((recovered?.stepDrafts as { courseState?: { tokenIssuedAtMs?: number } })?.courseState?.tokenIssuedAtMs).toBe(tokenIssuedMs);
+  });
+
+  it('exchangeIlabTicket parses create_time into createdAtMs', async () => {
+    const createMs = Date.UTC(2026, 11, 1, 0, 43, 52);
+    const expiresMs = createMs + 24 * 60 * 60 * 1000;
+    const token = await exchangeIlabTicket({
+      ticket: 'tkt-1',
+      appId: '110382',
+      secret: 'sec-1',
+      baseUrl: 'https://www.ilab-x.com',
+      devBypass: false,
+      fetcher: vi.fn(async () => new Response(JSON.stringify({
+        code: 0,
+        access_token: 'tok-abc',
+        un: 'mj_8063928',
+        dis: '张敏',
+        create_time: createMs,
+        expires_time: expiresMs,
+      }), { status: 200 })),
+    });
+    expect(token.createdAtMs).toBe(createMs);
+    expect(token.expiresAtMs).toBe(expiresMs);
   });
 });

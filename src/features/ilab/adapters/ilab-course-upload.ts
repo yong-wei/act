@@ -30,7 +30,7 @@ import {
 } from '../payload';
 import { IlabServiceError } from '../run-lock';
 import { ilabConfig, safeUploadWithAutoRefresh } from '../session-shared';
-import { mergeStepDrafts, parseStepDrafts, resolveIlabUploadMode } from './ilab-session-lifecycle';
+import { mergeStepDrafts, parseStepDrafts, resolveIlabTokenFloorMs, resolveIlabUploadMode } from './ilab-session-lifecycle';
 
 const VESSEL_ID_BY_COURSE_KEY: Record<VesselCourseKey, string> = {
   destroyer: 'destroyer-055',
@@ -95,24 +95,51 @@ export interface ComputedStepWindow {
   timeUsed: number;
 }
 
+export function resolveSafeIlabRunStartMs(input: {
+  runStartMs: number;
+  tokenExpiresAt?: Date | null;
+  grant?: IlabGrantPayload | null;
+  stepDrafts?: unknown;
+  nowMs?: number;
+}): number {
+  const tokenFloorMs = resolveIlabTokenFloorMs({
+    tokenExpiresAt: input.tokenExpiresAt,
+    grant: input.grant,
+    stepDrafts: input.stepDrafts,
+    nowMs: input.nowMs,
+  });
+  const baseStart = Math.floor(input.runStartMs);
+  return tokenFloorMs !== null ? Math.max(baseStart, tokenFloorMs) : baseStart;
+}
+
 /**
  * 根据实验启动时间与各步骤不可变创建时间 `createdAt` 计算不重叠、无挤压且绝不超出当前时刻的起止时间窗口。
  * 忽略会被教师复核 `@updatedAt` 覆盖的 `updatedAt`，若中间存在超过 1800 秒的长时间停顿则把空闲停顿留在两步之间，
- * 并在所有情况下将每步结束时间严格钳制在 `nowMs - 2000` 以内。
+ * 并在所有情况下将每步结束时间严格钳制在 `nowMs - 2000` 以内；当指定 `minStartMs` 时起点绝不早于令牌签发下界。
  */
 export function buildCourseStepWindows(input: {
   runStartMs: number;
   attemptsBySeq: ReadonlyMap<number, readonly StepAttemptTimestamp[]>;
   seqs?: readonly number[];
   nowMs?: number;
+  minStartMs?: number;
 }): ComputedStepWindow[] {
   const targetSeqs = input.seqs ?? Array.from({ length: 20 }, (_, i) => i + 1);
   if (targetSeqs.length === 0) return [];
 
   const ceilingMs = Math.floor((input.nowMs ?? Date.now()) - 2000);
-  const minWindowSpanMs = targetSeqs.length * 2000;
-  const effectiveStartMs = Math.min(Math.floor(input.runStartMs), ceilingMs - minWindowSpanMs);
-  let maxAttemptMs = effectiveStartMs + minWindowSpanMs;
+  const floorStartMs = input.minStartMs !== undefined && Number.isFinite(input.minStartMs)
+    ? Math.floor(input.minStartMs)
+    : null;
+  const clampedRawStart = floorStartMs !== null
+    ? Math.max(Math.floor(input.runStartMs), floorStartMs)
+    : Math.floor(input.runStartMs);
+  const maxAllowedStartForFloor = Math.max(1000, ceilingMs - 1000);
+  const effectiveStartMs = floorStartMs !== null
+    ? Math.min(clampedRawStart, maxAllowedStartForFloor)
+    : Math.min(clampedRawStart, ceilingMs - targetSeqs.length * 2000);
+
+  let maxAttemptMs = effectiveStartMs + 1000;
   for (const seq of targetSeqs) {
     const list = input.attemptsBySeq.get(seq) ?? [];
     for (const item of list) {
@@ -122,7 +149,20 @@ export function buildCourseStepWindows(input: {
       if (ms > maxAttemptMs) maxAttemptMs = ms;
     }
   }
-  const effectiveEndMs = Math.min(ceilingMs, maxAttemptMs);
+  const effectiveEndMs = Math.max(effectiveStartMs + 1000, Math.min(ceilingMs, maxAttemptMs));
+  const availableSpanMs = Math.max(1000, effectiveEndMs - effectiveStartMs);
+
+  // 若换票到提交之间窗口不足以逐秒留白，收缩步间留白并在极端情况下共享窗口，绝不回退到 minStartMs 之前
+  if (availableSpanMs < targetSeqs.length * 1000) {
+    return targetSeqs.map(() => ({
+      startTime: effectiveStartMs,
+      endTime: effectiveStartMs + 1000,
+      timeUsed: 1,
+    }));
+  }
+
+  const gapMs = availableSpanMs >= targetSeqs.length * 2000 ? 1000 : 0;
+  const strideMs = 1000 + gapMs;
 
   let cursorMs = effectiveStartMs;
   let prevActualEndMs = effectiveStartMs;
@@ -131,7 +171,7 @@ export function buildCourseStepWindows(input: {
   for (let index = 0; index < targetSeqs.length; index += 1) {
     const seq = targetSeqs[index]!;
     const remainingSteps = targetSeqs.length - 1 - index;
-    const maxAllowedEndMs = effectiveEndMs - remainingSteps * 2000;
+    const maxAllowedEndMs = effectiveEndMs - remainingSteps * strideMs;
     const maxDurationHere = Math.max(1, Math.min(1800, Math.floor((maxAllowedEndMs - cursorMs) / 1000)));
     const seqAttempts = input.attemptsBySeq.get(seq) ?? [];
     const createdTimestamps = seqAttempts
@@ -152,13 +192,13 @@ export function buildCourseStepWindows(input: {
       const startTime = anchoredStartMs >= cursorMs ? anchoredStartMs : cursorMs;
       const endTime = startTime + timeUsed * 1000;
       prevActualEndMs = Math.max(prevActualEndMs, clampedEndMs);
-      cursorMs = endTime + 1000;
+      cursorMs = endTime + gapMs;
       windows.push({ startTime, endTime, timeUsed });
     } else {
       const startTime = cursorMs;
       const timeUsed = 1;
       const endTime = startTime + 1000;
-      cursorMs = endTime + 1000;
+      cursorMs = endTime + gapMs;
       windows.push({ startTime, endTime, timeUsed });
     }
   }
@@ -381,8 +421,26 @@ export async function uploadCourseReportToIlab(input: {
     };
   }
 
-  const runStartMs = Number(run.startTimeMs);
-  const stepWindows = buildCourseStepWindows({ runStartMs, attemptsBySeq });
+  const nowMs = Date.now();
+  const tokenFloorMs = resolveIlabTokenFloorMs({
+    tokenExpiresAt: run.tokenExpiresAt,
+    grant: input.grant,
+    stepDrafts: run.stepDrafts,
+    nowMs,
+  });
+  const runStartMs = resolveSafeIlabRunStartMs({
+    runStartMs: Number(run.startTimeMs),
+    tokenExpiresAt: run.tokenExpiresAt,
+    grant: input.grant,
+    stepDrafts: run.stepDrafts,
+    nowMs,
+  });
+  const stepWindows = buildCourseStepWindows({
+    runStartMs,
+    attemptsBySeq,
+    nowMs,
+    minStartMs: tokenFloorMs ?? undefined,
+  });
   const storedSteps: StoredIlabStep[] = [];
 
   for (let seq = 1; seq <= 20; seq += 1) {
@@ -568,7 +626,19 @@ export async function uploadPartialCourseProgressToIlab(input: {
 
   const uploadMode = resolveIlabUploadMode(run);
   const nowMs = Date.now();
-  const runStartMs = Number(run.startTimeMs);
+  const tokenFloorMs = resolveIlabTokenFloorMs({
+    tokenExpiresAt: run.tokenExpiresAt,
+    grant: input.grant,
+    stepDrafts: run.stepDrafts,
+    nowMs,
+  });
+  const runStartMs = resolveSafeIlabRunStartMs({
+    runStartMs: Number(run.startTimeMs),
+    tokenExpiresAt: run.tokenExpiresAt,
+    grant: input.grant,
+    stepDrafts: run.stepDrafts,
+    nowMs,
+  });
 
   if (uploadMode === 'local-only') {
     const elapsedSeconds = Math.max(1, Math.min(7200, Math.floor((nowMs - runStartMs) / 1000)));
@@ -624,6 +694,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
     attemptsBySeq,
     seqs: partialSeqs,
     nowMs,
+    minStartMs: tokenFloorMs ?? undefined,
   });
 
   const storedSteps: StoredIlabStep[] = partialSeqs.map((seq, idx) => {

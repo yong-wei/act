@@ -10,6 +10,7 @@ import type { VesselSessionConfiguration } from '@/lib/control-engine/vessel-ses
 import type { SimulationInputSchedule } from '../lib/simulation-timing';
 import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
 import { clearIlabOriginSessionStorage, describeIlabConnection, stripIlabUrlParams } from '@/features/ilab/client-grant';
+import { computeObjectiveCourseProvisionalScore, type ObjectiveAttemptLike } from '@/features/ilab/course-provisional-score';
 import { applyLocalSketchVerdict } from '@/features/ilab/sketch-client';
 import type { VesselAuditTelemetry } from '@/features/ilab/telemetry-redaction';
 import {
@@ -52,6 +53,7 @@ import {
 
 export interface VesselReportSummary {
   id: string;
+  clientRef?: string | null;
   score: number | null;
   maxScore: number;
   createdAt: string;
@@ -355,11 +357,11 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const ilabSessionBase = courseAdapter.courseKey === 'destroyer'
     ? '/api/ilab/destroyer/session'
     : '/api/ilab/vessel/session';
-  const buildIlabSessionPostBody = (extra: Record<string, unknown> = {}) => JSON.stringify({
+  const buildIlabSessionPostBody = useCallback((extra: Record<string, unknown> = {}) => JSON.stringify({
     ...(courseAdapter.courseKey === 'destroyer' ? {} : { experimentKey: experiment.key }),
     ...(nativeCourse ? { experimentVersion: VESSEL_COURSE_VERSION } : {}),
     ...extra,
-  });
+  }), [courseAdapter.courseKey, experiment.key, nativeCourse]);
 
   const refreshAuditTelemetry = useCallback(async (explicitOriginId?: string) => {
     if (tourActiveRef.current) return;
@@ -622,7 +624,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       }).catch(() => undefined);
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [activeSeq, draftStorageKey, originId, readings, nativeCourse, tourActive]);
+  }, [activeSeq, draftStorageKey, originId, readings, nativeCourse, tourActive, ilabSessionBase]);
 
   useEffect(() => {
     if (ticket && ticket === verifiedTicket) return;
@@ -786,7 +788,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     return () => {
       cancelled = true;
     };
-  }, [draftStorageKey, experiment.key, experiment.route, experiment.steps.length, ticket, verifiedTicket, nativeCourse]);
+  }, [draftStorageKey, experiment.key, experiment.route, experiment.steps.length, ticket, verifiedTicket, nativeCourse, ilabSessionBase, buildIlabSessionPostBody]);
 
   useEffect(() => {
     if (!hasPlatformSession) {
@@ -1142,9 +1144,40 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         }});
       }, scopeKey, signal);
       if (!saved || scopeRef.current !== scopeKey) return;
-      setMessage(saved.pendingCount
-        ? '进度已保存到平台。尚未关联运行的预测仍保存在本机。'
-        : '已保存到平台，可在其他设备继续本次实验。');
+
+      const canAutoSyncIlab = Boolean(
+        nativeCourse && !sessionCompleted && originId && (uploadMode === 'ilab-remote' || uploadMode === 'dev-bypass'),
+      );
+      if (canAutoSyncIlab) {
+        try {
+          const partial = await triggerPartialCourseIlabUpload({
+            courseKey: courseAdapter.courseKey,
+            originId,
+            reportClientRef,
+          });
+          setUploadMode(partial.uploadMode);
+          if (partial.uploaded) {
+            notifyFeedback(`已保存到平台。${partial.message}`, 'success');
+          } else if (partial.uploadMode === 'dev-bypass') {
+            notifyFeedback(`已保存到平台。${partial.message}`, 'info');
+          } else {
+            notifyFeedback(
+              `进度已保存到平台（可换设备继续），但实验空间阶段同步暂未成功：${partial.message}。可点击“提前回传当前进度”重试。`,
+              'warning',
+            );
+          }
+        } catch (syncError) {
+          const detail = syncError instanceof Error ? syncError.message : '实验空间网络通信异常';
+          notifyFeedback(
+            `进度已保存到平台（可换设备继续），但实验空间阶段同步暂未成功：${detail}。可点击“提前回传当前进度”重试。`,
+            'warning',
+          );
+        }
+      } else {
+        setMessage(saved.pendingCount
+          ? '进度已保存到平台。尚未关联运行的预测仍保存在本机。'
+          : '已保存到平台，可在其他设备继续本次实验。');
+      }
       void refreshAuditTelemetry();
     } catch (error) { if (!signal?.aborted) courseFailure(error); }
     finally { setBusy(false); }
@@ -1755,6 +1788,34 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     setSeriesVisible(resolveStepDefaultVisibleSeries(experiment, step));
   }, [experiment, step]);
 
+  const liveCourseScoreState = useMemo(() => {
+    if (!nativeCourse) {
+      return { earnedPoints: null as number | null, scoreLabel: undefined as string | undefined };
+    }
+    const currentRoundRef = reportRef.current;
+    const finalizedReport = currentRoundRef
+      ? pastReports?.find((report) => report.clientRef === currentRoundRef && report.status === 'finalized' && report.score !== null)
+      : undefined;
+    if (finalizedReport && typeof finalizedReport.score === 'number') {
+      return { earnedPoints: finalizedReport.score, scoreLabel: '成绩' };
+    }
+    const attemptsBySeq = new Map<number, ObjectiveAttemptLike[]>();
+    const scopedAttempts = attempts.filter((attempt) => attempt.scopeKey === scopeKey && !attempt.verificationPending);
+    for (let i = 0; i < scopedAttempts.length; i += 1) {
+      const attempt = scopedAttempts[i]!;
+      const list = attemptsBySeq.get(attempt.stepSequence) ?? [];
+      list.push({
+        attemptSeq: list.length + 1,
+        status: attempt.status === 'pending-review' ? 'submitted' : attempt.status,
+        selectedFinalAt: null,
+        explanation: attempt.validationFeedback ?? null,
+      });
+      attemptsBySeq.set(attempt.stepSequence, list);
+    }
+    const summary = computeObjectiveCourseProvisionalScore(attemptsBySeq);
+    return { earnedPoints: summary.totalScore, scoreLabel: '初评' };
+  }, [nativeCourse, attempts, scopeKey, pastReports]);
+
   return {
     step,
     viewed,
@@ -1821,7 +1882,10 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     toggleSeries: (id: string) => setSeriesVisible((prev) => ({ ...prev, [id]: prev[id] === false })),
     resetSeriesVisible: () => setSeriesVisible(resolveStepDefaultVisibleSeries(experiment, step)),
     doneSeqs,
-    earnedPoints: nativeCourse ? null : records.reduce((sum, record) => sum + record.earnedPoints, 0),
+    earnedPoints: nativeCourse
+      ? liveCourseScoreState.earnedPoints
+      : records.reduce((sum, record) => sum + record.earnedPoints, 0),
+    scoreLabel: nativeCourse ? liveCourseScoreState.scoreLabel : undefined,
     maxPoints: experiment.steps.reduce((sum, item) => sum + item.maxPoints, 0),
     reportEnabled,
     command,

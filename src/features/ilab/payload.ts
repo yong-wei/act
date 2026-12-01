@@ -170,7 +170,12 @@ export function buildIlabUploadBody(input: {
     const hasRunStart = typeof input.runStartTimeMs === 'number' && Number.isFinite(input.runStartTimeMs);
     const runStart = hasRunStart ? Math.floor(input.runStartTimeMs!) : minStepStart;
     const baseStart = Math.min(runStart, minStepStart);
-    const targetEnd = input.status === 2 && typeof input.nowMs === 'number' && Number.isFinite(input.nowMs)
+    const activeIdleBoundMs = 1800 * 1000;
+    const isRecentOperation = input.status === 2
+      && typeof input.nowMs === 'number'
+      && Number.isFinite(input.nowMs)
+      && nowBoundMs - maxStepEnd <= activeIdleBoundMs;
+    const targetEnd = isRecentOperation
       ? Math.max(maxStepEnd, Math.min(nowBoundMs, baseStart + 7200 * 1000))
       : maxStepEnd;
     const rawSpanMs = Math.max(1000, targetEnd - baseStart);
@@ -188,7 +193,7 @@ export function buildIlabUploadBody(input: {
     startTime = hasRunStart
       ? Math.min(Math.floor(input.runStartTimeMs!), nowBoundMs - 1000)
       : nowBoundMs - 1000;
-    timeUsed = Math.max(1, Math.min(7200, Math.floor((nowBoundMs - startTime) / 1000)));
+    timeUsed = Math.max(1, Math.min(1800, Math.floor((nowBoundMs - startTime) / 1000)));
     endTime = startTime + timeUsed * 1000;
   }
 

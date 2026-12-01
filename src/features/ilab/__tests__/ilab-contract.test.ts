@@ -232,6 +232,7 @@ describe('ilab experiment contract', () => {
       accessToken: 'new_token',
       username: 'stu01',
       displayName: '张三',
+      createdAtMs: 1_900_000_000_000 - 24 * 60 * 60 * 1000,
       expiresAtMs: 1_900_000_000_000,
       bypass: false,
     });
@@ -536,5 +537,58 @@ describe('ilab experiment contract', () => {
     expect(body.timeUsed).toBe(425);
     expect(body.endTime).toBe(nowMs);
     expect(body.score).toBe(0);
+  });
+
+  it('clamps step windows to minStartMs and avoids padding idle hours (>30m) into status=2 uploads', () => {
+    const yesterdayStartMs = Date.UTC(2026, 10, 30, 13, 48, 41);
+    const tokenFloorMs = Date.UTC(2026, 11, 1, 0, 43, 53);
+    const step1CreatedMs = Date.UTC(2026, 11, 1, 0, 51, 43);
+    const partialClickNowMs = Date.UTC(2026, 11, 1, 3, 30, 3);
+
+    const attemptsBySeq = new Map([[1, [{ createdAt: new Date(step1CreatedMs) }]]]);
+    const windows = buildCourseStepWindows({
+      runStartMs: yesterdayStartMs,
+      attemptsBySeq,
+      seqs: [1],
+      nowMs: partialClickNowMs,
+      minStartMs: tokenFloorMs,
+    });
+
+    expect(windows).toHaveLength(1);
+    expect(windows[0]!.startTime).toBe(tokenFloorMs);
+    expect(windows[0]!.endTime).toBe(step1CreatedMs);
+
+    const body = buildIlabUploadBody({
+      username: 'mj_8063928',
+      appId: '110382',
+      originId: 'dds_mx3bq5lx_2c72cb05_ptest',
+      title: formatIlabProjectTitle('055型驱逐舰航向控制'),
+      childProjectTitle: '055型驱逐舰航向控制',
+      status: 2,
+      runStartTimeMs: tokenFloorMs,
+      nowMs: partialClickNowMs,
+      steps: [{
+        seq: 1,
+        title: '[055驱逐舰] 认识控制通道',
+        startTime: windows[0]!.startTime,
+        endTime: windows[0]!.endTime,
+        timeUsed: windows[0]!.timeUsed,
+        expectTime: 60,
+        earnedPoints: 3,
+        maxPoints: 3,
+        repeatCount: 1,
+        evaluation: '已完成并提交本步实验证据与推理',
+        scoringModel: '预测+仿真采样+因果解释',
+        remarks: '第一步完成',
+      }],
+      ledger: emptyAiLedger(),
+      pointTotal: 100,
+    });
+
+    expect(body.startTime).toBe(tokenFloorMs);
+    expect(body.endTime).toBe(step1CreatedMs);
+    expect(body.timeUsed).toBe(Math.round((step1CreatedMs - tokenFloorMs) / 1000));
+    expect(body.steps[0]!.startTime).toBeGreaterThanOrEqual(body.startTime);
+    expect(body.steps[0]!.endTime).toBeLessThanOrEqual(body.endTime);
   });
 });

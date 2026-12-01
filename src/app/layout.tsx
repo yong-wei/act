@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { APP_VERSION } from '@/lib/app-version'
 import { SessionProvider } from '@/components/providers/session-provider'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { PageFloatingControlsProvider } from '@/components/shared/page-floating-controls'
@@ -26,8 +27,9 @@ export default async function RootLayout({
   const session = await getRenderAuthSession()
 
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang="zh-CN" data-app-version={APP_VERSION} suppressHydrationWarning>
       <head>
+        <meta name="app-version" content={APP_VERSION} />
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: buildThemeInitScript() }} />
       </head>
       <body>
