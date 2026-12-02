@@ -1000,12 +1000,15 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     setBusy(true);
     try {
       clearFeedback();
+      notifyFeedback('正在重置仿真初态，完成后即可切换工况参数…', 'info');
       pendingSamplesRef.current = [];
       lastSampleFlushMsRef.current = 0;
-      await workspace.current?.pause('student');
-      await saveCourseDraft();
+      if (workspace.current?.running || workspace.current?.run()?.stoppedAtMs === null) {
+        await workspace.current.pause('student');
+      }
       await activateCourseStep(activeSeq, scopeKey, false, settings);
       await saveCourseDraft();
+      notifyFeedback('仿真初态已重置，现可切换工况参数并开始新一轮运行。', 'success');
     } catch (error) { courseFailure(error); }
     finally { setBusy(false); }
   }
@@ -1256,13 +1259,23 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       for (const runId of forecastComparisonRunIds) {
         if (allRuns.some((run) => run.id === runId)) runIds.add(runId);
       }
-      const retrying = (await listLocalStepAttempts(scopeKey)).find(item => item.stepSequence === activeSeq && item.verificationPending);
-      const attempt: VesselLocalStepAttempt = retrying ?? {id: crypto.randomUUID(), scopeKey, stepSequence: activeSeq,
-        runIds: [...runIds], studentModelIds: allModels.map((model) => model.id),
+      const existingStepAttempts = (await listLocalStepAttempts(scopeKey)).filter((item) => item.stepSequence === activeSeq);
+      const queuedAttempt = existingStepAttempts.find((item) => item.verificationPending && item.verificationReceipt);
+      const unackedAttempt = existingStepAttempts.find((item) => item.verificationPending && !item.verificationReceipt && !item.serverId);
+      const attempt: VesselLocalStepAttempt = queuedAttempt ?? {
+        id: unackedAttempt?.id ?? crypto.randomUUID(),
+        scopeKey,
+        stepSequence: activeSeq,
+        runIds: [...runIds],
+        studentModelIds: allModels.map((model) => model.id),
         comparisonIds: evidenceComparisons.filter((comparison) => runIds.has(comparison.runId) || forecastComparisonRunIds.has(comparison.runId)).map((comparison) => comparison.id),
-        answers: {...readings}, createdAtMs: Date.now(),
-        status: problem ? 'model_mismatch' : 'pending-review', validationFeedback: problem, serverId: null,
-        verificationPending: canUseCloudEvidence};
+        answers: {...readings},
+        createdAtMs: Date.now(),
+        status: problem ? 'model_mismatch' : 'pending-review',
+        validationFeedback: problem,
+        serverId: null,
+        verificationPending: canUseCloudEvidence,
+      };
       await saveLocalStepAttempt(attempt); await reloadCourseEvidence();
       let uploadFailure: string | null = null;
       if (canUseCloudEvidence) {

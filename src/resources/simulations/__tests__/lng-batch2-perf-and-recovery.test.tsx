@@ -19,8 +19,12 @@ vi.mock('../scene/audio', () => ({ SoundscapeMuteToggle: () => <span data-mock="
 vi.mock('../scene/annotations', () => ({ AnnotationsGridToggle: () => <span data-mock="grid" /> }));
 
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
-import { VesselStepList } from '../simulations/vessel-experiment-panels';
+import { lngCourseDefaultSettings, type LngCourseSettings } from '../experiments/lng-course';
+import { LngCourseControls } from '../experiments/lng-course-controls';
+import { LNG_CONTROL_NOTICES } from '../experiments/lng-step-specs';
 import { LNG_COURSE_EXPERIMENT } from '../experiments/lng-experiment';
+import type { VesselExperimentController } from '../simulations/use-vessel-experiment';
+import { VesselStepList } from '../simulations/vessel-experiment-panels';
 
 const roots: Array<{ root: Root; host: HTMLElement }> = [];
 function mount(element: React.ReactElement): HTMLElement {
@@ -116,5 +120,50 @@ describe('阶段二：实测倍速、极速计算切换与刷新恢复提示', (
       />,
     );
     expect(hostDone.querySelector('[data-course-recovering]')).toBeNull();
+  });
+
+  it('LngCourseControls 第 7 步显示无需点「开始」的靠泊规划提示，点击禁用「开始」按钮时给出明确引导', () => {
+    const notifyFeedback = vi.fn();
+    const session = {
+      activeSeq: 7,
+      viewSeq: 7,
+      busy: false,
+      tour: { active: false },
+      notifyFeedback,
+      course: {
+        scopeKey: 'lng:qa:step7-ui',
+        ready: true,
+        recoveryFailed: false,
+        running: false,
+        completed: false,
+        canFinish: false,
+        settings: lngCourseDefaultSettings(7),
+        setSettings: vi.fn(),
+        setDesignModelId: vi.fn(),
+        designModelId: '',
+        plannedRunId: '00000000-0000-4000-8000-000000000799',
+        models: [],
+        runs: [],
+        comparisons: [],
+        read: () => null,
+        start: vi.fn(async () => undefined),
+        pause: vi.fn(async () => undefined),
+        reset: vi.fn(async () => undefined),
+        finish: vi.fn(async () => undefined),
+        freezePrediction: vi.fn(async () => undefined),
+      },
+    } as unknown as VesselExperimentController<LngCourseSettings>;
+
+    const host = mount(<LngCourseControls session={session} timeS={0} />);
+    expect(host.textContent).toContain(LNG_CONTROL_NOTICES[7]!.body);
+
+    const disabledStartWrapper = host.querySelector('[data-disabled-primary-wrapper]') as HTMLElement | null;
+    expect(disabledStartWrapper).not.toBeNull();
+    act(() => {
+      disabledStartWrapper!.click();
+    });
+    expect(notifyFeedback).toHaveBeenCalledTimes(1);
+    expect(notifyFeedback.mock.calls[0][0]).toContain('无需点击「开始」跑实船');
+    expect(notifyFeedback.mock.calls[0][1]).toBe('warning');
   });
 });

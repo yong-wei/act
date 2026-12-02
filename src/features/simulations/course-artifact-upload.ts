@@ -522,8 +522,11 @@ export async function uploadVesselCourseArtifacts(reportClientRef: string, cours
     await saveFrozenStudentModel({...model,serverId:receipt.id,contentHash:receipt.contentHash});
     uploadedModelIds.add(model.id);
   }
+  const localRunIds = new Set(localRuns.map((s) => s.id));
+  const localComparisons = await listModelComparisons(scopeKey);
+  const forecastRunIds = new Set(localComparisons.filter((c) => (c.purpose ?? 'validation') === 'forecast').map((c) => c.runId));
   const uploadedComparisonIds = new Set<string>();
-  for (const comparison of await listModelComparisons(scopeKey)) {
+  for (const comparison of localComparisons) {
     checkScope?.();
     if (comparison.serverId) {uploadedComparisonIds.add(comparison.id);continue;}
     const requiresUploadedRun = (comparison.purpose ?? 'validation') !== 'forecast';
@@ -555,21 +558,28 @@ export async function uploadVesselCourseArtifacts(reportClientRef: string, cours
       await waitForVerification(attempt);
       continue;
     }
-    if (attempt.runIds.some((id) => !uploadedRunIds.has(id))
-      || attempt.studentModelIds.some((id) => !uploadedModelIds.has(id))
-      || attempt.comparisonIds.some((id) => !uploadedComparisonIds.has(id))) {pendingCount++;continue;}
+    const cleanedRunIds = attempt.runIds.filter((id) => uploadedRunIds.has(id) || localRunIds.has(id) || !forecastRunIds.has(id));
+    const effectiveAttempt = cleanedRunIds.length !== attempt.runIds.length
+      ? { ...attempt, runIds: cleanedRunIds }
+      : attempt;
+    if (effectiveAttempt !== attempt) {
+      await saveLocalStepAttempt(effectiveAttempt);
+    }
+    if (effectiveAttempt.runIds.some((id) => !uploadedRunIds.has(id))
+      || effectiveAttempt.studentModelIds.some((id) => !uploadedModelIds.has(id))
+      || effectiveAttempt.comparisonIds.some((id) => !uploadedComparisonIds.has(id))) {pendingCount++;continue;}
     const receipt = await requestVesselEvidence<VerifiedAttempt | VerificationReceipt>('/api/ilab/experiment-reports?queue=1', {
-      ...context, attempt:{clientRef:attempt.id,stepSequence:attempt.stepSequence,runRefs:attempt.runIds,
-        modelClientRefs:attempt.studentModelIds,comparisonClientRefs:attempt.comparisonIds,answers:attempt.answers,
-        validationFeedback:attempt.validationFeedback ?? null,outcome:attempt.status === 'pending-review' ? 'submitted' : attempt.status},
+      ...context, attempt:{clientRef:effectiveAttempt.id,stepSequence:effectiveAttempt.stepSequence,runRefs:effectiveAttempt.runIds,
+        modelClientRefs:effectiveAttempt.studentModelIds,comparisonClientRefs:effectiveAttempt.comparisonIds,answers:effectiveAttempt.answers,
+        validationFeedback:effectiveAttempt.validationFeedback ?? null,outcome:effectiveAttempt.status === 'pending-review' ? 'submitted' : effectiveAttempt.status},
     });
     if ('verification' in receipt) {
-      const accepted = { ...attempt, verificationPending: true, verificationReceipt: true };
+      const accepted = { ...effectiveAttempt, verificationPending: true, verificationReceipt: true };
       await saveLocalStepAttempt(accepted);
       onQueued?.();
       await waitForVerification(accepted, receipt);
     } else {
-      await saveVerifiedAttempt(attempt, receipt);
+      await saveVerifiedAttempt(effectiveAttempt, receipt);
     }
   }
   return {pendingCount};

@@ -132,6 +132,12 @@ export function validateIdentifiedModelForCourse(
         message: '辨识得到的一阶惯性与纯时延模型参数无效（需满足 T > 0 且 L ≥ 0），请重新选择覆盖阶跃前后稳态的分析窗口。',
       };
     }
+    if ((courseKey === 'container' || courseKey === 'lng') && model.channel === 'shaft-reference-to-speed' && structure.k <= 0) {
+      return {
+        tone: 'danger',
+        message: `当前辨识得到的航速模型增益为负或零（K = ${structure.k.toFixed(4)}），通常是主机持续触及功率上限饱和（如 0.9 重载 8.0 m/s 施加 +5% 正阶跃顶死 65 MW）所致；请切换为 −5% 反向阶跃重新运行，再辨识并冻结正增益局部模型。`,
+      };
+    }
   }
   return null;
 }

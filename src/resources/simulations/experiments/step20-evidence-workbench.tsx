@@ -115,7 +115,7 @@ export function buildStep20EvidenceCapsules({
   const { activeComparisons } = partitionModelComparisons(comparisons, models);
 
   for (const model of activeModels) {
-    const formula = studentModelFormula(model.payload.structure);
+    const formula = studentModelFormula(model.payload.structure, model.payload.ioContract);
     const rms = model.payload.identification.residualRms;
     capsules.push({
       id: `model-${model.id}`,

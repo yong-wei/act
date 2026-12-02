@@ -509,7 +509,7 @@ export function DestroyerCourseControls({
             ) : null}
             {activeHeadingDesign && selectedDesignModel ? (
               <div className="space-y-2 text-xs text-platform-fg-secondary">
-                <p>{studentModelFormula(selectedDesignModel.payload.structure)}</p>
+                <p>{studentModelFormula(selectedDesignModel.payload.structure, selectedDesignModel.payload.ioContract)}</p>
                 <p>
                   阻尼比 ζ = {activeHeadingDesign.dampingRatio}，固有频率 ωₙ ={' '}
                   {activeHeadingDesign.naturalFrequencyRadS.toFixed(4)} rad/s

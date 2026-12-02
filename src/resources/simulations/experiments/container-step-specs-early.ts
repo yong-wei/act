@@ -37,7 +37,7 @@ const loadSlotMetrics = (): StepObservationMetricDef[] => [
 const opPointMetrics = (first: StepObservationMetricDef): StepObservationMetricDef[] => [
   first,
   { key: 'steady_speed', label: '稳态航速', unit: 'm/s', seriesId: 'speed', pickMode: 'steady' },
-  { key: 'model_k', label: '冻结模型 K', unit: '(m/s)/rpm', placeholder: '从评估页签读取' },
+  { key: 'model_k', label: '冻结模型 K', unit: '(m/s)/(r/min)', placeholder: '从评估页签读取' },
   { key: 'model_t', label: '冻结模型 T', unit: 's', placeholder: '从评估页签读取' },
 ];
 
@@ -98,16 +98,16 @@ export const CONTAINER_STEP_SPECS_EARLY: Record<number, ContainerStepWorkbenchSp
       '依次选择装载率 0.2、0.6、0.9，每次点击「开始」完成 20 秒静水平衡后点击「重置」切换下一档。',
       '在下方三档工况槽点击「一键提取本工况读数」，自动回填装载率、质量、吃水、横稳心高及侧向与正向风面积 6 项状态参数。',
     ],
-    watch: '随装载率由 0.2 增至 0.9，排水质量 (千吨) 与吃水 (m) 单调增大，横稳心高 (m) 与侧向/正向受风面积 (m²) 随甲板堆箱与压载同步改变。',
+    watch: '随装载率由 0.2 增至 0.9，排水质量 (千吨) 与吃水 (m) 单调增大；横稳心高 GM = KB + BM − KG 受底舱压载调整、甲板高处堆箱与排水体积变化共同作用而呈大幅非单调/递减跨度。',
     conditionText: '平静静水静止平衡工况，分别采集 20% 轻载、60% 中载与 90% 重载三档各 20 秒静水平衡状态，需保留全部 3 次运行。',
     suggestion: '每测完一档装载的 20 秒平衡后，必须先点击「重置」再切换下一档装载率。',
     predictionSpec: {
       kind: 'ranking',
       prompt: '按排水质量与吃水从小到大的顺序排列三种真实装载状态（排在最前为质量与吃水最小工况）：',
       rankItems: [
-        '0.2 轻载（排水质量与吃水最小，压载比例与甲板受风形态显著不同）',
-        '0.6 中载（甲板堆箱趋于满载层，吃水与惯量居于中间）',
-        '0.9 重载（舱内货重继续增加，总质量与吃水达到最大）',
+        '0.6 中载（常规箱位配载）',
+        '0.9 重载（高配载满舱工况）',
+        '0.2 轻载（少箱压载工况）',
       ],
       allowRationale: true,
       rationalePlaceholder: '简述装载变化如何同时作用于水下吃水惯量与水上甲板受风面积...',
@@ -122,8 +122,8 @@ export const CONTAINER_STEP_SPECS_EARLY: Record<number, ContainerStepWorkbenchSp
       ],
     },
     interpretationSpec: {
-      checklist: ['列举 0.2/0.6/0.9 三组质量与吃水实测读数', '分析稳性高与受风面积的变化规律', '说明为何装载改变不能简化为仅调整时间常数'],
-      placeholder: '结合三组平衡读数，说明装载改变怎样同时影响惯性、吃水阻力、横稳心高复原力与受风外力链...',
+      checklist: ['列举 0.2/0.6/0.9 三组质量与吃水实测读数', '结合 GM = KB + BM − KG（压载、甲板堆箱与排水体积）解释横稳心高大幅变化与受风面积变化规律', '说明为何装载改变不能简化为仅调整时间常数'],
+      placeholder: '结合三组平衡读数，说明装载改变怎样同时影响惯性、吃水阻力、横稳心高复原力（KB/BM/KG变化）与受风外力链...',
     },
   },
   3: {
@@ -133,7 +133,7 @@ export const CONTAINER_STEP_SPECS_EARLY: Record<number, ContainerStepWorkbenchSp
       '点击「开始」完成 600 秒航速阶跃运行，并在运行结束后开关实测曲线叠加对照。',
       '前往右侧「评估」页签框选有效阶跃窗口，点击「辨识并冻结模型」后在下方引用模型摘要。',
     ],
-    watch: 't=30 s 轴速参考跳升 +5% 后，实测轴速先经伺服惯性爬升，对水航速由 8.0 m/s 经纯时滞后指数上升至约 8.3–8.5 m/s 新稳态。',
+    watch: '0–30 s 保持 8.0 m/s 初态平稳段；t=30 s 轴速参考跳升 +5% 后，对水航速经短纯时滞单调爬升，因大型集装箱船纵向惯性大，在 30–600 s 内持续缓慢上升并渐近高于初值的新稳态（约 8.3–8.5 m/s）。',
     conditionText: '平静无风浪流环境，60% 中载、初始航速 8.0 m/s，t=30 s 自动施加 +5% 轴速参考阶跃，总时长 600 秒。',
     suggestion: '辨识分析窗口起点请设在阶跃前（约 15–25 s），终点延伸至曲线走平阶段。',
     predictionSpec: {
@@ -148,8 +148,8 @@ export const CONTAINER_STEP_SPECS_EARLY: Record<number, ContainerStepWorkbenchSp
         plotId: 'time-response',
         lockPlotId: true,
         label: '运行前手绘预测：+5% 轴速参考阶跃后的对水航速响应',
-        hint: '以 t=30 s 为阶跃起点，从 8.0 m/s 起笔描绘包含纯时滞平直段与一阶惯性上升的曲线。',
-        promptFocus: '预期 +5% 轴速参考阶跃后的对水航速响应与 30s 阶跃起点',
+        hint: '0–30 s 沿 8.0 m/s 初态虚线平直保持；t=30 s 阶跃后经短纯时滞单调上升，在 30–600 s 持续爬升并渐近高于 8.0 m/s 的新稳态（不会在 30 s 立刻趋平或回落到初值）。',
+        promptFocus: '0–30 s 保持 8.0 m/s 初态水平段，t=30 s 施加 +5% 轴速正向阶跃后经短纯时滞单调上升；因大型集装箱船纵向惯性大，曲线在 30–600 s 内持续缓慢爬升并渐近高于 8.0 m/s 的新稳态（终点必须高于初值，不可在 30 s 处立刻趋平）',
         coordinateOverride: {
           title: '航速阶跃辨识预测坐标系',
           subtitle: '0–600 s 时域响应（t=30 s 施加 +5% 轴速参考阶跃）',
@@ -200,8 +200,8 @@ export const CONTAINER_STEP_SPECS_EARLY: Record<number, ContainerStepWorkbenchSp
         plotId: 'time-response',
         lockPlotId: true,
         label: '运行前手绘预测：-4% 减速阶跃下的对水航速下降曲线',
-        hint: '从 8.0 m/s 起笔，于 t=30 s 阶跃点后画出带纯时滞的指数减速轨迹。',
-        promptFocus: '预期 -4% 减速阶跃的航速下降趋势与模型外推方向',
+        hint: '0–30 s 沿 8.0 m/s 初态虚线平直保持；t=30 s 阶跃后经短纯时滞单调下降，在 30–600 s 持续平滑下降并渐近低于 8.0 m/s 的新稳态。',
+        promptFocus: '0–30 s 保持 8.0 m/s 初态水平段，t=30 s 施加 -4% 轴速负向阶跃后经短纯时滞单调下降；因船体惯性大，曲线在 30–600 s 内持续平滑下降并渐近低于 8.0 m/s 的新稳态（终点应低于初值，不可在 30 s 处立刻趋平）',
         coordinateOverride: {
           title: '减速独立验证预测坐标系',
           subtitle: '0–600 s 时域响应（t=30 s 施加 -4% 轴速参考阶跃）',
@@ -228,37 +228,37 @@ export const CONTAINER_STEP_SPECS_EARLY: Record<number, ContainerStepWorkbenchSp
     },
   },
   5: {
-    goal: '分别在 0.2 轻载与 0.9 重载下辨识冻结航速模型并对比原中载模型外推误差，厘清工况参数漂移与纯粹辨识误差的边界。',
+    goal: '分别在 0.2 轻载与 0.9 重载下辨识冻结航速模型并对比原中载模型外推误差，理解大吃水功率墙饱和与工况参数漂移的物理机制。',
     actionSteps: [
-      '在预测区按时间常数 T 从短到长排列 0.2、0.6、0.9 三档装载的响应快慢顺序。',
-      '依次选择装载率 0.2 与 0.9 完成各 600 秒阶跃运行，在「评估」页签先用第 3 步中载模型外推对照。',
+      '在预测区判断时间常数 T ≈ (m + m₁₁)/(∂R/∂v − ∂Tₚ/∂v) 随装载变化规律，理解并非单纯随装载率单调递增。',
+      '依次选择 0.2 轻载（+5% 阶跃）与 0.9 重载（注意 8.0 m/s 已贴近 65 MW 主机功率墙，请使用推荐的 −5% 反向阶跃避开重非线性饱和区）各完成 600 秒运行；在「评估」页签先用第 3 步中载模型外推对照。',
       '随后分别框选 0.2 与 0.9 运行窗口辨识冻结新模型，并在下方录入两端稳态航速与 K/T 参数。',
     ],
-    watch: '相同激励幅值下，0.2 轻载加速响应快、T 更短；0.9 重载质量与水动力附加质量剧增，导致过渡段明显拉长、T 显著增大。',
-    conditionText: '平静无风浪流环境，初始航速 8.0 m/s，分别在 20% 轻载与 90% 重载工况施加轴速参考阶跃（各 600 秒，需保留 2 次运行与 2 个冻结模型）。',
-    suggestion: '务必确保第 5 步的 0.2 与 0.9 两次运行各自都已在「评估」页签冻结对应局部航速模型。',
+    watch: '0.2 轻载加速响应与 0.6 中载 T 相近（约 149–157 s）；0.9 重载（288 千吨、吃水 16.81 m）已逼近 65 MW 主机功率墙：若用 +5% 正向阶跃会因功率限幅饱和而倒掉速，采用 −5% 反向阶跃可脱离强饱和区并辨识出显著拉长的时间常数 T（约 176–200 s）。',
+    conditionText: '平静无风浪流环境，初始航速 8.0 m/s，分别在 20% 轻载（+5%）与 90% 重载（推荐 −5% 避开 65 MW 功率饱和区）施加轴速参考阶跃各 600 秒（需保留 2 次运行与 2 个冻结模型）。',
+    suggestion: '第 3 步（0.6 中载）与第 5 步（0.2 / 0.9）模型会在评估下拉框同时保留；若在 0.9 重载误用 +5% 正阶跃触发 65 MW 功率饱和导致 K 为负值，请改选 −5% 反向阶跃重跑并冻结模型。',
     predictionSpec: {
-      kind: 'ranking',
-      prompt: '按一阶模型时间常数 T 从小到大（过渡过程由快到慢）排列三种装载工况：',
-      rankItems: [
-        '0.2 轻载（质量与附加质量最小，惯性滞后时间常数 T 最短）',
-        '0.6 中载（中等排水质量，时间常数 T 居于中间）',
-        '0.9 重载（总排水质量最大，时间常数 T 最长）',
+      kind: 'choice',
+      prompt: '基于纵向一阶时间常数 T ≈ (m + m₁₁)/(∂R/∂v − ∂Tₚ/∂v)，从 0.2 轻载、0.6 中载变化到 0.9 重载时 T 更可能呈现何种规律？',
+      options: [
+        choiceOpt('heavy_longest_nonmonotonic_mid', '0.9 重载质量剧增使 T 最长，而 0.2 与 0.6 因压载水及吃水阻力斜率同步变化、T 相近而非严格线性递增', '时间常数由惯性质量与阻尼/推力斜率比值共同决定：0.2 轻载因约 54 千吨压载水且吃水浅使阻尼偏小，T 可略高于或接近 0.6 中载'),
+        choiceOpt('strictly_linear_proportional', '严格按装载率等比例线性递增（0.9 是 0.2 的 4.5 倍）', '误以为 0.2 装载率只有总质量 20% 而忽略了空船质量、底舱压载水与阻力导数随吃水的变化'),
+        choiceOpt('invariant_constant_t', '三种装载的时间常数 T 严格不变，只有纯时延改变', '忽略了 0.9 重载排水质量增至 288 千吨带来的惯性时间常数放大效应'),
       ],
       allowRationale: true,
-      rationalePlaceholder: '结合纵向运动惯性质量与水动力线性阻尼之比说明 T 随装载变化规律...',
+      rationalePlaceholder: '结合压载水分配、附加质量与 65 MW 功率上限等非线性因素简述判断依据...',
     },
     observationSpec: {
       kind: 'multi_run_slots',
-      prompt: '完成 0.2 与 0.9 阶跃运行并冻结各自模型后，提取稳态航速并补录「评估」页签冻结的 K 与 T 参数：',
+      prompt: '完成 0.2（+5%）与 0.9（−5%）阶跃运行并冻结各自模型后，提取稳态航速并补录「评估」页签冻结的 K 与 T 参数：',
       slots: [
-        { id: 'op_02', label: '轻载 0.2 工作点', conditionHint: '装载率 0.20 · 8.0 m/s', matcher: (r) => isLoad(r, 0.2), metrics: opPointMetrics({ key: 'loading', label: '装载率', extract: extractContainerLoadingRatio }) },
-        { id: 'op_09', label: '重载 0.9 工作点', conditionHint: '装载率 0.90 · 8.0 m/s', matcher: (r) => isLoad(r, 0.9), metrics: opPointMetrics({ key: 'loading', label: '装载率', extract: extractContainerLoadingRatio }) },
+        { id: 'op_02', label: '轻载 0.2 工作点', conditionHint: '装载率 0.20 · 8.0 m/s · +5%', matcher: (r) => isLoad(r, 0.2), metrics: opPointMetrics({ key: 'loading', label: '装载率', extract: extractContainerLoadingRatio }) },
+        { id: 'op_09', label: '重载 0.9 工作点', conditionHint: '装载率 0.90 · 8.0 m/s · 推荐 −5%', matcher: (r) => isLoad(r, 0.9), metrics: opPointMetrics({ key: 'loading', label: '装载率', extract: extractContainerLoadingRatio }) },
       ],
     },
     interpretationSpec: {
-      checklist: ['对比 0.2 与 0.9 的 K、T 参数差异', '对比中载模型直接外推失配误差与重辨识残差', '说明工况参数漂移对固定控制律的挑战'],
-      placeholder: '对比轻载与重载局部模型参数，解释为何中载模型外推误差主要来自工况参数变化而非算法识别偏差...',
+      checklist: ['对比 0.2、0.6 与 0.9 的 K、T 参数差异（解释为何 T 非简单单调）', '说明 0.9 重载 65 MW 主机功率墙及反向阶跃避开重非线性的意义', '对比中载模型直接外推失配误差与重辨识残差'],
+      placeholder: '对比轻载、中载与重载模型参数，阐明压载与吃水阻力斜率如何影响 T、65 MW 功率限幅如何引起 +5% 正阶跃失真，以及工况漂移对固定控制律的挑战...',
     },
   },
   6: {

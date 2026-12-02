@@ -115,22 +115,18 @@ export function resolveMismatchThresholds(
   };
 }
 
-function inferMismatchHint(outputChannel?: string | null, intervals: MismatchInterval[] = []): string {
+function inferMismatchHint(outputChannel?: string | null, _intervals: MismatchInterval[] = []): string {
   const channel = (outputChannel ?? '').toLowerCase();
-  const hasFaultWindow = intervals.some((item) => item.endS >= 180 || item.peakTimeS >= 180);
-  if (hasFaultWindow) {
-    return 't ≥ 180 s 后模型偏差扩大，建议排查执行器故障/饱和削顶与物理工况跃变。';
-  }
   if (channel.includes('roll')) {
-    return '大横摇或减摇鳍饱和/失速区间偏离小角度线性假设。';
+    return '大横摇、减摇鳍限幅/失速或波浪非线性耦合偏离小角度线性假设。';
   }
-  if (channel.includes('speed')) {
-    return '大舵角机动掉速或阻力平方项导致线性近似失配。';
+  if (channel.includes('speed') || channel.includes('surge')) {
+    return '工作点偏移（装载/航速变化）、阻力二次项非线性或推进功率限幅导致线性近似失配。';
   }
   if (channel.includes('east') || channel.includes('clearance') || channel.includes('dp')) {
     return '低频线性化工作点外漂，或推力重分配与尾流耦合引发非线性偏差。';
   }
-  return '执行器饱和、水动力非线性耦合或工作点外推导致实测偏离线性预测。';
+  return '水动力非线性耦合、工作点外推或执行器限幅导致实测偏离线性预测。';
 }
 
 /**

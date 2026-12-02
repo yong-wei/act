@@ -45,6 +45,10 @@ export const LNG_CONTROL_NOTICES: Readonly<Record<number, { title: string; body:
     title: '自由滑行停车观测',
     body: '初速 4.0 m/s、85% 装载，t=20 s 自动将电机转矩置零自由滑行，请运行至 1200 s 并记录是否降至 0.2 m/s。',
   },
+  7: {
+    title: '分析步骤：仅冻结运行前预测',
+    body: '本步无需点击「开始」跑实船。请先配置减速起点与速度节点并点击下方「冻结速度与距离预测」，随后前往提交区一键引用预测摘要并提交，进入第 8 步再执行实船对照。',
+  },
 };
 
 export interface LngSelectControlDef {
