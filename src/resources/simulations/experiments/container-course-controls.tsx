@@ -67,7 +67,8 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
   const course = session.course;
   const seq = session.activeSeq;
   const settings = course?.settings;
-  const locked = session.busy || Boolean(course?.running) || timeS > 0;
+  const [resetting, setResetting] = useState(false);
+  const locked = resetting || session.busy || Boolean(course?.running) || !course?.ready || timeS > 0;
   const [selectedStep17Id, setSelectedStep17Id] = useState('');
   const [selectedBlindSchemeId, setSelectedBlindSchemeId] = useState('');
 
@@ -77,6 +78,17 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
   const completedRuns = useMemo(() => (course?.runs ?? []).filter((r) => r.stoppedAtMs !== null), [course?.runs]);
   const step17Runs = useMemo(() => completedRuns.filter((r) => r.stepSequence === 17), [completedRuns]);
   const frozen17Or18Runs = useMemo(() => completedRuns.filter((r) => r.stepSequence === 17 || r.stepSequence === 18), [completedRuns]);
+  const step2CompletedLoads = useMemo(() => {
+    if (seq !== 2) return [] as number[];
+    const ratios = completedRuns
+      .filter((r) => r.stepSequence === 2 && typeof r.configuration.loadingRatio === 'number')
+      .map((r) => Number(r.configuration.loadingRatio!.toFixed(2)));
+    return [...new Set(ratios)];
+  }, [seq, completedRuns]);
+  const step2MissingLoads = useMemo(
+    () => (seq === 2 ? ([0.2, 0.6, 0.9] as const).filter((v) => !step2CompletedLoads.includes(v)) : []),
+    [seq, step2CompletedLoads],
+  );
 
   useEffect(() => {
     if (!course || !settings || locked || seq < 7 || seq > 19) return;
@@ -151,7 +163,7 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
       {withTable ? (
         <div className="overflow-x-auto rounded-md border border-platform-fg-primary/10 bg-platform-canvas/40 p-2 text-[11px]">
           <table className="w-full text-left tabular-nums text-platform-fg-secondary">
-            <thead><tr className="text-platform-fg-primary"><th>点位</th><th>装载/航速</th><th>K</th><th>T / s</th><th>L / s</th></tr></thead>
+            <thead><tr className="text-platform-fg-primary"><th>点位</th><th>装载/航速</th><th>K / ((m/s)/(r/min))</th><th>T / s</th><th>L / s</th></tr></thead>
             <tbody>{settings.modelIds.map((id, idx) => {
               const m = models.find((item) => item.id === id);
               const s = m?.payload.structure.kind === 'fopdt' ? m.payload.structure : null;
@@ -195,15 +207,36 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
         ? '本次运行已结束，请先点击右侧「重置」按钮后再开始新一轮独立运行。'
         : undefined;
 
+  const currentLoadDone = seq === 2 && step2CompletedLoads.includes(Number(settings.loadingRatio.toFixed(2)));
+  const isResettingWait = resetting || (session.busy && !course.running) || !course.ready;
+  const selectLockedReason = isResettingWait
+    ? '正在重置并重建仿真初态，完成后即可切换参数…'
+    : course.running
+      ? '运行中已锁定，请先暂停或重置后再切换。'
+      : timeS > 0
+        ? `当前工况已产生记录（t=${timeS.toFixed(0)} s），请先点击「重置」后再切换下一档。`
+        : null;
+
   return (
     <SimPanelStack>
       {seq !== 20 ? (
         <>
           <SimRunControls running={course.running} primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
-            disabled={session.busy} primaryDisabled={!course.ready || course.completed || step.stepKind === 'analysis'}
+            resetLabel={resetting ? '重置中…' : '重置'}
+            disabled={session.busy || resetting} primaryDisabled={!course.ready || course.completed || step.stepKind === 'analysis'}
             primaryDisabledReason={primaryDisabledReason}
             onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
-            onPrimary={() => { void (course.running ? course.pause() : course.start()); }} onReset={() => { void course.reset(); }} />
+            onPrimary={() => { void (course.running ? course.pause() : course.start()); }}
+            onReset={() => {
+              if (resetting) return;
+              setResetting(true);
+              void course.reset().finally(() => setResetting(false));
+            }} />
+          {isResettingWait ? (
+            <SimNotice tone="accent" data-resetting-hint>
+              正在重置并重建仿真初态，请稍候完成后再切换装载率或点击「开始」…
+            </SimNotice>
+          ) : null}
           {settingsError ? (
             <SimNotice tone="danger" title="参数超出允许范围" data-settings-validation-error>
               {settingsError}
@@ -226,12 +259,56 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
       ) : null}
 
       {numericSelects.filter((item) => item.visible).map((item) => (
-        <SimField key={item.key} label={item.label}>
-          <select className="sim-hud-input" aria-label={item.label} disabled={locked} value={settings[item.key]}
-            onChange={(event) => update({ [item.key]: Number(event.target.value) } as Partial<ContainerCourseSettings>)}>
-            {item.options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-          </select>
-        </SimField>
+        <div key={item.key} className="space-y-1">
+          <SimField label={item.label}>
+            <select className="sim-hud-input" aria-label={item.label} disabled={locked} value={settings[item.key]}
+              onChange={(event) => {
+                const nextValue = Number(event.target.value);
+                if (seq === 5 && item.key === 'loadingRatio') {
+                  const nextLoading = nextValue as ContainerCourseSettings['loadingRatio'];
+                  update({
+                    loadingRatio: nextLoading,
+                    excitationPercent: nextLoading === 0.9 ? -5 : 5,
+                  });
+                  return;
+                }
+                update({ [item.key]: nextValue } as Partial<ContainerCourseSettings>);
+              }}>
+              {item.options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+            </select>
+          </SimField>
+          {locked && selectLockedReason ? (
+            <p className="text-[11px] leading-4 text-amber-700 dark:text-amber-300" data-select-locked-reason={item.key}>
+              {selectLockedReason}
+            </p>
+          ) : null}
+          {seq === 5 && item.key === 'loadingRatio' ? (
+            <SimNotice tone="neutral" title="知识点：0.9 重载 65 MW 主机功率墙与非线性限幅" data-step5-power-wall-hint>
+              0.9 重载（288 千吨、吃水 16.81 m）在 8.0 m/s 航速下所需推力与功率已贴近主机 65 MW 额定功率上限。若在 0.9 重载施加 +5% 正向阶跃，主机会持续顶在 65 MW 功率墙上触发扭矩限制与掉速、导致辨识增益失真为负；切换至 0.9 重载时系统已默认推荐 −5% 反向阶跃，使运行脱离重非线性饱和区。
+            </SimNotice>
+          ) : null}
+          {seq === 5 && item.key === 'excitationPercent' && settings.loadingRatio === 0.9 && settings.excitationPercent > 0 ? (
+            <SimNotice tone="warning" title="当前组合将触发 65 MW 功率饱和" data-step5-positive-step-warning>
+              0.9 重载 + 8.0 m/s 下选择 +5% 正向阶跃会顶在 65 MW 功率墙上导致航速倒降与负增益失真；若需辨识可用局部模型，请改选 −5% 反向阶跃（对比正向饱和现象后务必以 −5% 冻结模型）。
+            </SimNotice>
+          ) : null}
+          {item.key === 'loadingRatio' && seq === 2 ? (
+            <div className="space-y-2">
+              {!isResettingWait && currentLoadDone && step2MissingLoads.length > 0 ? (
+                <SimNotice tone="warning" title="防止误重跑提醒" data-step2-repeat-warning>
+                  当前装载率 {settings.loadingRatio.toFixed(1)} 已保留 20 s 完整运行；尚缺 {step2MissingLoads.map((v) => v.toFixed(1)).join('、')}，请先切换至下一档装载率再点击「开始」。
+                </SimNotice>
+              ) : !isResettingWait && step2MissingLoads.length === 0 ? (
+                <p className="text-[11px] leading-4 text-emerald-700 dark:text-emerald-300" data-step2-all-loads-done>
+                  三档装载（0.2、0.6、0.9）均已留存 20 s 记录，请前往下方「一键提取本工况读数」。
+                </p>
+              ) : null}
+              <SimNotice tone="neutral" title="横稳心高（GM）变化机理说明" data-step2-gm-explainer>
+                基于稳性公式 GM = KB + BM − KG：0.2 轻载需注入约 54 千吨底舱压载水压低重心（KG≈18.2 m），同时吃水浅、宽水线面带来大稳心半径（BM≈30.8 m），故 GM 高达约 18.7 m；0.6 中载排出底舱压载并在甲板高处大量堆箱，重心升至 KG≈30.1 m、BM 降至约 24.9 m，GM 骤降至约 2.0 m；0.9 重载甲板箱层已满、新增货重集中于较低舱内（KG≈26.7 m），但排水体积继续增大令 BM 回落至约 18.7 m，GM 缓降至约 1.16 m。
+              </SimNotice>
+            </div>
+          ) : null}
+        </div>
       ))}
 
       {seq === 7 ? (

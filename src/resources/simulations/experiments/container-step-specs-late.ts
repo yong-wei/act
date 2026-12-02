@@ -116,9 +116,9 @@ export const CONTAINER_STEP_SPECS_LATE: Record<number, ContainerStepWorkbenchSpe
       kind: 'ranking',
       prompt: '在相同 6000 m 总航程、均满足 900 s 到达与相同末动能前提下，按累计教学油耗由省到费排序：',
       rankItems: [
-        '恒定均速方案（各段维持相近经济航速，避免高速立方惩罚）',
-        '温和微调方案（小幅前快后慢并在末段平稳回落至 8.0 m/s）',
-        '大起大落变速方案（某段大幅提速引起功率随速度三次方陡增与加减速额外耗功）',
+        '大起大落变速方案（部分航段显著提速后再减速）',
+        '恒定均速方案（各航段维持相近目标航速）',
+        '温和微调方案（小幅前快后慢并在末段平滑衔接 8.0 m/s）',
       ],
       allowRationale: true,
       rationalePlaceholder: '利用推进功率近似与航速三次方成正比的凸函数性质解释为何大幅变速更费油...',

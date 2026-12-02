@@ -72,7 +72,7 @@ function ReadOnlyModelsSummary({ models }: { models: FrozenVesselStudentModel[] 
               <span className="font-medium text-platform-fg-primary">{model.label} · 最新有效（第{index + 1}组）</span>
               <span className="font-mono text-[11px] text-platform-fg-secondary">残差 {model.payload.identification.residualRms?.toPrecision(3) ?? '—'} {model.payload.ioContract.outputUnit}</span>
             </div>
-            <p className="mt-0.5 break-words text-[11px] text-platform-fg-secondary">{studentModelFormula(model.payload.structure)}</p>
+            <p className="mt-0.5 break-words text-[11px] text-platform-fg-secondary">{studentModelFormula(model.payload.structure, model.payload.ioContract)}</p>
           </div>
         ))
       )}
@@ -88,7 +88,7 @@ function ReadOnlyModelsSummary({ models }: { models: FrozenVesselStudentModel[] 
                   <span className="font-medium text-platform-fg-secondary">{model.label}</span>
                   <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-800 dark:text-amber-200">{reasonLabel}</span>
                 </div>
-                <p className="mt-0.5 break-words text-[11px] text-platform-fg-muted">{studentModelFormula(model.payload.structure)}</p>
+                <p className="mt-0.5 break-words text-[11px] text-platform-fg-muted">{studentModelFormula(model.payload.structure, model.payload.ioContract)}</p>
               </div>
             ))}
           </div>
@@ -556,7 +556,7 @@ function ScalarVesselModelWorkbench({
                 {showEmptyModelHint ? <p className="text-xs leading-5 text-platform-fg-secondary" data-empty-model-hint>{policy.emptyModelHint}</p> : null}
                 {effectiveModel ? (
                   <>
-                    <p className="break-words text-xs leading-5 text-platform-fg-primary">{studentModelFormula(effectiveModel.payload.structure)}</p>
+                    <p className="break-words text-xs leading-5 text-platform-fg-primary">{studentModelFormula(effectiveModel.payload.structure, effectiveModel.payload.ioContract)}</p>
                     {effectiveModelWarning ? (
                       <SimNotice tone={effectiveModelWarning.tone} data-workbench-model-warning>
                         {effectiveModelWarning.message}

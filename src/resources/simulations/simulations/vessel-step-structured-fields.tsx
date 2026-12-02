@@ -103,7 +103,7 @@ export function buildArtifactPreview(
         : models;
     for (const model of (kind === 'dual_model' ? picked.slice(-3) : picked.slice(-2))) {
       const rms = model.payload.identification.residualRms;
-      lines.push(`${model.label}（${modelKindLabel(model.payload.structure.kind)}）：${studentModelFormula(model.payload.structure)}，残差RMS=${rms != null ? rms.toPrecision(3) : '—'} ${model.payload.ioContract.outputUnit}`);
+      lines.push(`${model.label}（${modelKindLabel(model.payload.structure.kind)}）：${studentModelFormula(model.payload.structure, model.payload.ioContract)}，残差RMS=${rms != null ? rms.toPrecision(3) : '—'} ${model.payload.ioContract.outputUnit}`);
     }
   }
   const stepRunIds = new Set(stepRuns.map((run) => run.id));
@@ -264,7 +264,10 @@ export function StepPredictionStage({
         </div>
       ) : null}
       {spec.kind === 'ranking' && currentRank.length > 0 ? (
-        <div className="space-y-1.5">
+        <div className="space-y-1.5" data-step-prediction-ranking>
+          <p className="text-[11px] leading-4 text-platform-fg-secondary">
+            选项初始顺序已打乱，请使用右侧 ↑/↓ 按钮排定你预测的顺序。
+          </p>
           {currentRank.map((item, idx) => (
             <div key={item} className="sim-hud-tile flex items-center gap-2 px-2 py-1.5">
               <span className="w-5 shrink-0 font-mono font-bold text-platform-action-primary">#{idx + 1}</span>
@@ -276,8 +279,16 @@ export function StepPredictionStage({
             </div>
           ))}
           {!readings.predictionRank ? (
-            <Button type="button" size="sm" variant="outline" className={simulationUi.buttonOutline} disabled={locked} onClick={() => updateField({ predictionRank: currentRank.join(' > ') })}>确认当前排序作为预估</Button>
-          ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" size="sm" variant="outline" className={simulationUi.buttonOutline} disabled={locked} onClick={() => updateField({ predictionRank: currentRank.join(' > ') })}>确认以上排序作为预估</Button>
+              <span className="text-[11px] text-amber-700 dark:text-amber-300">待调整并确认后才可写入预测</span>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-emerald-700 dark:text-emerald-300" data-ranking-confirmed>
+              <span className="rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 font-medium">已确认排序</span>
+              <span>{locked ? '已随运行锁定' : '可在运行前继续使用 ↑/↓ 微调'}</span>
+            </div>
+          )}
         </div>
       ) : null}
       {(spec.kind === 'numeric_target' || (spec.kind === 'choice' && spec.unit)) ? (() => {

@@ -34,8 +34,17 @@ export function isAbnormalStudentModel(model: FrozenVesselStudentModel): boolean
 }
 
 function modelGroupKey(model: FrozenVesselStudentModel): string {
-  const speed = model.payload.operatingPoint?.speedMps ?? 'default';
-  return `${model.channel}::${model.payload.structure.kind}::${String(speed)}`;
+  const op = model.payload.operatingPoint;
+  const speed = op?.speedMps ?? 'default';
+  const loading = typeof op?.loadingRatio === 'number' && Number.isFinite(op.loadingRatio)
+    ? op.loadingRatio.toFixed(2)
+    : 'default';
+  const ice = typeof op?.iceThicknessM === 'number' && Number.isFinite(op.iceThicknessM)
+    ? op.iceThicknessM.toFixed(2)
+    : 'none';
+  const soil = op?.dredgerSoil ?? 'none';
+  const mode = op?.dredgerMode ?? 'none';
+  return `${model.channel}::${model.payload.structure.kind}::${String(speed)}::${loading}::${ice}::${soil}::${mode}`;
 }
 
 /**

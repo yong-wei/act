@@ -97,6 +97,7 @@ export interface ComputedStepWindow {
 
 export function resolveSafeIlabRunStartMs(input: {
   runStartMs: number;
+  createdAtMs?: number;
   tokenExpiresAt?: Date | null;
   grant?: IlabGrantPayload | null;
   stepDrafts?: unknown;
@@ -108,7 +109,10 @@ export function resolveSafeIlabRunStartMs(input: {
     stepDrafts: input.stepDrafts,
     nowMs: input.nowMs,
   });
-  const baseStart = Math.floor(input.runStartMs);
+  const rawStart = Math.floor(input.runStartMs);
+  const baseStart = typeof input.createdAtMs === 'number' && Number.isFinite(input.createdAtMs)
+    ? Math.min(rawStart, Math.floor(input.createdAtMs))
+    : rawStart;
   return tokenFloorMs !== null ? Math.max(baseStart, tokenFloorMs) : baseStart;
 }
 
@@ -119,6 +123,7 @@ export function resolveSafeIlabRunStartMs(input: {
  */
 export function buildCourseStepWindows(input: {
   runStartMs: number;
+  historicalStartMs?: number;
   attemptsBySeq: ReadonlyMap<number, readonly StepAttemptTimestamp[]>;
   seqs?: readonly number[];
   nowMs?: number;
@@ -166,7 +171,7 @@ export function buildCourseStepWindows(input: {
 
   let cursorMs = effectiveStartMs;
   let prevActualEndMs = effectiveStartMs;
-  let prevRawAttemptMs = Math.floor(input.runStartMs);
+  let prevRawAttemptMs = Math.floor(input.historicalStartMs ?? input.runStartMs);
   const windows: ComputedStepWindow[] = [];
 
   for (let index = 0; index < targetSeqs.length; index += 1) {
@@ -457,8 +462,10 @@ export async function uploadCourseReportToIlab(input: {
     stepDrafts: run.stepDrafts,
     nowMs,
   });
+  const trueOriginStartMs = Math.min(Number(run.startTimeMs), run.createdAt.getTime());
   const runStartMs = resolveSafeIlabRunStartMs({
     runStartMs: Number(run.startTimeMs),
+    createdAtMs: run.createdAt.getTime(),
     tokenExpiresAt: run.tokenExpiresAt,
     grant: input.grant,
     stepDrafts: run.stepDrafts,
@@ -466,6 +473,7 @@ export async function uploadCourseReportToIlab(input: {
   });
   const stepWindows = buildCourseStepWindows({
     runStartMs,
+    historicalStartMs: trueOriginStartMs,
     attemptsBySeq,
     nowMs,
     minStartMs: tokenFloorMs ?? undefined,
@@ -663,8 +671,10 @@ export async function uploadPartialCourseProgressToIlab(input: {
     stepDrafts: run.stepDrafts,
     nowMs,
   });
+  const trueOriginStartMs = Math.min(Number(run.startTimeMs), run.createdAt.getTime());
   const runStartMs = resolveSafeIlabRunStartMs({
     runStartMs: Number(run.startTimeMs),
+    createdAtMs: run.createdAt.getTime(),
     tokenExpiresAt: run.tokenExpiresAt,
     grant: input.grant,
     stepDrafts: run.stepDrafts,
@@ -727,6 +737,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
   const partialSeqs = acceptedSeqs.length >= 20 ? acceptedSeqs.slice(0, 19) : acceptedSeqs;
   const stepWindows = buildCourseStepWindows({
     runStartMs,
+    historicalStartMs: trueOriginStartMs,
     attemptsBySeq,
     seqs: partialSeqs,
     nowMs,
@@ -869,6 +880,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
   await prisma.ilabExperimentRun.update({
     where: { id: run.id },
     data: {
+      ...(Number(run.startTimeMs) > run.createdAt.getTime() ? { startTimeMs: BigInt(trueOriginStartMs) } : {}),
       stepDrafts: nextDrafts as unknown as Prisma.InputJsonValue,
     },
   });

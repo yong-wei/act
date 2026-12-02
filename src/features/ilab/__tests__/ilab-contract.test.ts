@@ -23,6 +23,7 @@ import {
 } from '@/features/ilab/ilab-client';
 import {
   buildCourseStepWindows,
+  resolveSafeIlabRunStartMs,
   stepMetaForCourse,
 } from '@/features/ilab/adapters/ilab-course-upload';
 import {
@@ -722,5 +723,43 @@ describe('ilab experiment contract', () => {
     expect(windows[1]!.timeUsed).toBe(1800);
     expect(windows[2]!.timeUsed).toBe(420);
     expect(windows[0]!.startTime).toBeGreaterThanOrEqual(refreshedFloorMs);
+  });
+
+  it('uses createdAtMs / historicalStartMs to recover step 1-5 active durations when stored run.startTimeMs was previously overwritten past them', () => {
+    const createdAtMs = Date.UTC(2026, 11, 1, 23, 38, 41);
+    const pollutedStartMs = Date.UTC(2026, 11, 2, 3, 27, 6);
+    const tokenFloorMs = pollutedStartMs;
+    const s1 = Date.UTC(2026, 11, 2, 0, 0, 33);
+    const s2 = Date.UTC(2026, 11, 2, 0, 36, 40);
+    const s3 = Date.UTC(2026, 11, 2, 0, 43, 38);
+    const s6 = Date.UTC(2026, 11, 2, 3, 57, 16);
+    const s7 = Date.UTC(2026, 11, 2, 7, 30, 0);
+
+    const safeStart = resolveSafeIlabRunStartMs({
+      runStartMs: pollutedStartMs,
+      createdAtMs,
+      nowMs: s7 + 2_000,
+    });
+    expect(safeStart).toBe(createdAtMs);
+
+    const attemptsBySeq = new Map<number, Array<{ createdAt: Date }>>([
+      [1, [{ createdAt: new Date(s1) }]],
+      [2, [{ createdAt: new Date(s2) }]],
+      [3, [{ createdAt: new Date(s3) }]],
+      [6, [{ createdAt: new Date(s6) }]],
+      [7, [{ createdAt: new Date(s7) }]],
+    ]);
+    const windows = buildCourseStepWindows({
+      runStartMs: pollutedStartMs,
+      historicalStartMs: Math.min(pollutedStartMs, createdAtMs),
+      attemptsBySeq,
+      seqs: [1, 2, 3, 6, 7],
+      nowMs: s7 + 5_000,
+      minStartMs: tokenFloorMs,
+    });
+    expect(windows[0]!.timeUsed).toBe(Math.round((s1 - createdAtMs) / 1000));
+    expect(windows[1]!.timeUsed).toBe(1800);
+    expect(windows[2]!.timeUsed).toBe(Math.round((s3 - s2) / 1000));
+    expect(windows[0]!.startTime).toBeGreaterThanOrEqual(tokenFloorMs);
   });
 });
