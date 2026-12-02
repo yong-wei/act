@@ -134,4 +134,66 @@ export interface ArenaCruiseRollPreviewResult {
   readonly modelRelation: ControlEngineModelRelation;
 }
 
+export interface ArenaBlackBoxExperimentWasmRequest {
+  readonly modelId: 'arena_blackbox_experiment';
+  readonly vesselId?: string;
+  readonly signalType: 'step' | 'impulse' | 'prbs' | 'sine' | 'chirp';
+  readonly amplitude: number;
+  readonly duration: number;
+  readonly sampleTime: number;
+  readonly initialRoll?: number;
+  readonly disturbanceLevel?: number;
+  readonly seed: number;
+}
+
+export interface ArenaBlackBoxExperimentWasmResult {
+  readonly modelVersion: string;
+  readonly vesselId: string;
+  readonly sampleCount: number;
+  readonly series: Array<{ readonly t: number; readonly u: number; readonly y: number }>;
+  readonly summary: {
+    readonly peakOutput: number;
+    readonly finalOutput: number;
+    readonly rmsInput: number;
+  };
+}
+
+export interface ArenaBlackBoxOfficialEvalWasmScenario {
+  readonly id: string;
+  readonly duration: number;
+  readonly sampleTime: number;
+  readonly initialRoll: number;
+  readonly environmentPreset?: string;
+  readonly waveHsM?: number;
+  readonly waveTpS?: number;
+  readonly windSpeedMps?: number;
+  readonly currentSpeedMps?: number;
+  readonly seed?: number;
+  readonly rollLimit: number;
+  readonly controlLimit: number;
+  readonly finFailureTimeS?: number;
+  readonly failedFinIndex?: number;
+}
+
+export interface ArenaBlackBoxOfficialEvalWasmRequest {
+  readonly modelId: 'arena_blackbox_official_eval';
+  readonly vesselId?: string;
+  readonly scenarioSetId: string;
+  readonly scenarios: readonly ArenaBlackBoxOfficialEvalWasmScenario[];
+  readonly controller: {
+    readonly experimentCount: number;
+    readonly controllerGain: number;
+    readonly dampingCompensation: number;
+    readonly energyBudget: number;
+  };
+}
+
+export interface ArenaBlackBoxOfficialEvalWasmResult {
+  readonly modelVersion: string;
+  readonly vesselId: string;
+  readonly scenarioSetId: string;
+  readonly scenarioCount: number;
+  readonly metrics: Record<string, number>;
+}
+
 export const CLIENT_RESULT_FIELDS = ['trace', 'summary', 'checksum'] as const;

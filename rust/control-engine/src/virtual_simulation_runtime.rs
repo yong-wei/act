@@ -1799,7 +1799,9 @@ pub fn compute_virtual_simulation_step_json(request_json: &str) -> Result<String
         "mmg3dof" => compute_mmg3dof(&request),
         "semisub3dof" => compute_semisub3dof(&request),
         "azipod3dof" => compute_azipod3dof(&request),
-        "arena_cruise_roll_preview" => crate::arena_preview::compute_arena_cruise_roll_preview(&request),
+        "arena_cruise_roll_preview" => crate::sixdof::arena_blackbox::compute_arena_cruise_roll_preview(&request),
+        "arena_blackbox_experiment" => crate::sixdof::arena_blackbox::compute_arena_blackbox_experiment(&request),
+        "arena_blackbox_official_eval" => crate::sixdof::arena_blackbox::compute_arena_blackbox_official_eval(&request),
         model_id => Err(format!("不支持的虚拟仿真模型: {model_id}")),
     }
 }

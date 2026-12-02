@@ -10,6 +10,7 @@
 
 pub mod actuators;
 pub mod actuator_system;
+pub mod arena_blackbox;
 pub mod control_law;
 pub mod destroyer_plant;
 pub mod dynamics;
