@@ -1046,7 +1046,7 @@ describe('arena submissions and leaderboards', () => {
           studentLabel: 'existing',
           artifactHash: duplicate.artifactHash,
           artifact: pidArtifact,
-          evaluation: evaluationRows.get(`${duplicate.taskId}:${duplicate.artifactHash}:analysis-whitebox-v1`)?.result ?? {
+          evaluation: evaluationRows.get(`${duplicate.taskId}:${duplicate.artifactHash}:analysis-whitebox-v2`)?.result ?? {
             taskId: duplicate.taskId,
             artifact: pidArtifact,
             valid: true,
@@ -1111,10 +1111,10 @@ describe('arena submissions and leaderboards', () => {
     expect(first.reusedEvaluation).toBe(false);
     expect(second.reusedEvaluation).toBe(true);
     expect(peer.reusedEvaluation).toBe(false);
-    expect(store.findEvaluationByHash).toHaveBeenCalledWith(pidArtifact.taskId, artifactHash, 'analysis-whitebox-v1');
+    expect(store.findEvaluationByHash).toHaveBeenCalledWith(pidArtifact.taskId, artifactHash, 'analysis-whitebox-v2');
     expect(store.createEvaluation).toHaveBeenCalledTimes(1);
     expect(store.createEvaluation).toHaveBeenCalledWith(expect.objectContaining({
-      protocolVersion: 'analysis-whitebox-v1',
+      protocolVersion: 'analysis-whitebox-v2',
     }));
     expect(store.createSubmission).toHaveBeenCalledTimes(3);
   });

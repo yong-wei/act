@@ -153,11 +153,12 @@ describe('prismaArenaSubmissionStore', () => {
     await expect(prismaArenaSubmissionStore.listSubmissions()).rejects.toBe(error);
   });
 
-  it('excludes legacy whitebox-v1 submissions by default', async () => {
+  it('excludes legacy v1 submissions by default', async () => {
     mocks.prisma.arenaSubmission.findMany.mockResolvedValueOnce([
       submissionRow('legacy', 'whitebox-v1'),
-      submissionRow('current', 'analysis-whitebox-v1'),
-      submissionRow('blackbox-current', 'blackbox-official-v1', {
+      submissionRow('legacy-v1-analysis', 'analysis-whitebox-v1'),
+      submissionRow('current', 'analysis-whitebox-v2'),
+      submissionRow('blackbox-current', 'blackbox-official-v2', {
         taskId: 'task-cruise-roll-blackbox-identification',
         method: 'black-box-control',
         params: {
@@ -171,7 +172,7 @@ describe('prismaArenaSubmissionStore', () => {
           energyBudget: 12,
         },
       }),
-      submissionRow('mpc-current', 'template-whitebox-v1', {
+      submissionRow('mpc-current', 'analysis-whitebox-v2', {
         taskId: 'task-ship-roll-mpc-hidden-scenarios',
         method: 'mpc',
         params: {
@@ -195,30 +196,32 @@ describe('prismaArenaSubmissionStore', () => {
       'mpc-current',
     ]);
     expect(submissions.map((submission) => submission.evaluationProtocolVersion)).toEqual([
-      'analysis-whitebox-v1',
-      'blackbox-official-v1',
-      'template-whitebox-v1',
+      'analysis-whitebox-v2',
+      'blackbox-official-v2',
+      'analysis-whitebox-v2',
     ]);
   });
 
-  it('includes legacy whitebox-v1 submissions only when explicitly requested', async () => {
+  it('includes legacy whitebox-v1 and analysis-whitebox-v1 submissions only when explicitly requested', async () => {
     mocks.prisma.arenaSubmission.findMany.mockResolvedValueOnce([
       submissionRow('legacy', 'whitebox-v1'),
-      submissionRow('current', 'analysis-whitebox-v1'),
+      submissionRow('legacy-v1-analysis', 'analysis-whitebox-v1'),
+      submissionRow('current', 'analysis-whitebox-v2'),
     ]);
 
     const submissions = await prismaArenaSubmissionStore.listSubmissions({ includeLegacyProtocols: true });
 
-    expect(submissions.map((submission) => submission.id)).toEqual(['legacy', 'current']);
+    expect(submissions.map((submission) => submission.id)).toEqual(['legacy', 'legacy-v1-analysis', 'current']);
     expect(submissions.map((submission) => submission.evaluationProtocolVersion)).toEqual([
       'whitebox-v1',
       'analysis-whitebox-v1',
+      'analysis-whitebox-v2',
     ]);
   });
 
   it('assembles student numbers from student profiles for leaderboard display', async () => {
     mocks.prisma.arenaSubmission.findMany.mockResolvedValueOnce([
-      submissionRow('current', 'analysis-whitebox-v1'),
+      submissionRow('current', 'analysis-whitebox-v2'),
     ]);
 
     const submissions = await prismaArenaSubmissionStore.listSubmissions();
@@ -241,7 +244,7 @@ describe('prismaArenaSubmissionStore', () => {
 
   it('attaches persisted evidence writeback outcomes from the shared outbox ledger', async () => {
     mocks.prisma.arenaSubmission.findMany.mockResolvedValueOnce([
-      submissionRow('current', 'analysis-whitebox-v1'),
+      submissionRow('current', 'analysis-whitebox-v2'),
     ]);
     mocks.prisma.evidenceOutbox.findMany.mockResolvedValueOnce([
       {
@@ -281,7 +284,7 @@ describe('prismaArenaSubmissionStore', () => {
   });
 
   it('finds duplicate submissions only after a prior same-context accepted writeback was processed', async () => {
-    const first = submissionRow('first', 'analysis-whitebox-v1');
+    const first = submissionRow('first', 'analysis-whitebox-v2');
     first.publicationId = 'publication-a';
     mocks.prisma.arenaSubmission.findMany.mockResolvedValueOnce([first]);
     mocks.prisma.evidenceOutbox.findMany.mockResolvedValueOnce([
@@ -310,7 +313,7 @@ describe('prismaArenaSubmissionStore', () => {
       userId: first.userId,
       publicationId: first.publicationId,
       artifactHash: first.artifactHash,
-      protocolVersion: 'analysis-whitebox-v1',
+      protocolVersion: 'analysis-whitebox-v2',
     });
 
     expect(mocks.prisma.arenaSubmission.findMany).toHaveBeenCalledWith(expect.objectContaining({
@@ -325,7 +328,7 @@ describe('prismaArenaSubmissionStore', () => {
   });
 
   it('does not treat an orphan prior submission without accepted writeback as duplicate on retry', async () => {
-    const orphan = submissionRow('orphan', 'analysis-whitebox-v1');
+    const orphan = submissionRow('orphan', 'analysis-whitebox-v2');
     orphan.publicationId = 'publication-a';
     mocks.prisma.arenaSubmission.findMany.mockResolvedValueOnce([orphan]);
     mocks.prisma.evidenceOutbox.findMany.mockResolvedValueOnce([]);
@@ -335,7 +338,7 @@ describe('prismaArenaSubmissionStore', () => {
       userId: orphan.userId,
       publicationId: orphan.publicationId,
       artifactHash: orphan.artifactHash,
-      protocolVersion: 'analysis-whitebox-v1',
+      protocolVersion: 'analysis-whitebox-v2',
     });
 
     expect(duplicate).toBeNull();
@@ -343,8 +346,8 @@ describe('prismaArenaSubmissionStore', () => {
 
   it('returns the atomically claimed submission as effective when the attempt key collides', async () => {
     const existing = {
-      ...submissionRow('first', 'analysis-whitebox-v1'),
-      submissionAttemptKey: 'user-first:publication-a:task-second-order-lead-pid:artifact-hash-first:analysis-whitebox-v1',
+      ...submissionRow('first', 'analysis-whitebox-v2'),
+      submissionAttemptKey: 'user-first:publication-a:task-second-order-lead-pid:artifact-hash-first:analysis-whitebox-v2',
     };
     existing.publicationId = 'publication-a';
     const conflict = Object.assign(new Error('Unique constraint failed on the fields: (`submissionAttemptKey`)'), {
@@ -374,7 +377,7 @@ describe('prismaArenaSubmissionStore', () => {
         penalties: [],
         explanation: [],
       },
-      evaluationProtocolVersion: 'analysis-whitebox-v1',
+      evaluationProtocolVersion: 'analysis-whitebox-v2',
       submissionAttemptKey: existing.submissionAttemptKey,
       submittedAt: '2026-05-15T10:00:00.000Z',
       artifactId: 'artifact-row',
@@ -396,8 +399,8 @@ describe('prismaArenaSubmissionStore', () => {
   });
 
   it('rebuilds same-student duplicate-only submissions from persisted duplicate evaluation keys and excludes blocked writebacks from ranking', async () => {
-    const first = submissionRow('first', 'analysis-whitebox-v1');
-    const duplicate = submissionRow('duplicate', 'analysis-whitebox-v1');
+    const first = submissionRow('first', 'analysis-whitebox-v2');
+    const duplicate = submissionRow('duplicate', 'analysis-whitebox-v2');
     first.publicationId = 'publication-a';
     duplicate.userId = first.userId;
     duplicate.publicationId = first.publicationId;
@@ -469,8 +472,8 @@ describe('prismaArenaSubmissionStore', () => {
   });
 
   it('does not mark different students as duplicate-only when they submit the same evaluated artifact', async () => {
-    const first = submissionRow('first', 'analysis-whitebox-v1');
-    const peer = submissionRow('peer', 'analysis-whitebox-v1');
+    const first = submissionRow('first', 'analysis-whitebox-v2');
+    const peer = submissionRow('peer', 'analysis-whitebox-v2');
     first.publicationId = 'publication-a';
     peer.publicationId = first.publicationId;
     peer.artifactHash = first.artifactHash;
@@ -536,8 +539,8 @@ describe('prismaArenaSubmissionStore', () => {
   });
 
   it('lets a retry become effective when the earlier same-student submission has no accepted persisted writeback', async () => {
-    const orphan = submissionRow('orphan', 'analysis-whitebox-v1');
-    const retry = submissionRow('retry', 'analysis-whitebox-v1');
+    const orphan = submissionRow('orphan', 'analysis-whitebox-v2');
+    const retry = submissionRow('retry', 'analysis-whitebox-v2');
     orphan.publicationId = 'publication-a';
     retry.userId = orphan.userId;
     retry.publicationId = orphan.publicationId;
@@ -594,7 +597,7 @@ describe('prismaArenaSubmissionStore', () => {
       id: 'eval-stale-runtime',
       taskId: artifact.taskId,
       artifactHash: 'artifact-hash-stale',
-      protocolVersion: 'analysis-whitebox-v1',
+      protocolVersion: 'analysis-whitebox-v2',
       artifactPayload: artifact,
       valid: true,
       score: 80,
@@ -613,7 +616,7 @@ describe('prismaArenaSubmissionStore', () => {
     await expect(prismaArenaSubmissionStore.findEvaluationByHash(
       artifact.taskId,
       'artifact-hash-stale',
-      'analysis-whitebox-v1',
+      'analysis-whitebox-v2',
     )).resolves.toBeNull();
   });
 
@@ -622,7 +625,7 @@ describe('prismaArenaSubmissionStore', () => {
       id: 'eval-historical',
       taskId: artifact.taskId,
       artifactHash: 'artifact-hash-historical',
-      protocolVersion: 'analysis-whitebox-v1',
+      protocolVersion: 'analysis-whitebox-v2',
       artifactPayload: artifact,
       valid: true,
       score: 80,
@@ -638,7 +641,7 @@ describe('prismaArenaSubmissionStore', () => {
     const stored = await prismaArenaSubmissionStore.findEvaluationByHash(
       artifact.taskId,
       'artifact-hash-historical',
-      'analysis-whitebox-v1',
+      'analysis-whitebox-v2',
     );
     expect(stored?.id).toBe('eval-historical');
     expect(stored?.result.score).toBe(80);
@@ -650,7 +653,7 @@ describe('prismaArenaSubmissionStore', () => {
       id: 'eval-conflict',
       taskId: artifact.taskId,
       artifactHash: 'artifact-hash-conflict',
-      protocolVersion: 'analysis-whitebox-v1',
+      protocolVersion: 'analysis-whitebox-v2',
       metadata: withArenaEvaluationCacheBinding(undefined, {
         ...current,
         specIdentity: 'stale-spec',
@@ -660,7 +663,7 @@ describe('prismaArenaSubmissionStore', () => {
     await expect(prismaArenaSubmissionStore.createEvaluation({
       taskId: artifact.taskId,
       artifactHash: 'artifact-hash-conflict',
-      protocolVersion: 'analysis-whitebox-v1',
+      protocolVersion: 'analysis-whitebox-v2',
       completedAt: '2026-05-15T10:00:00.000Z',
       result: {
         taskId: artifact.taskId,
@@ -688,7 +691,7 @@ describe('prismaArenaSubmissionStore', () => {
       id: 'eval-raced',
       taskId: artifact.taskId,
       artifactHash: 'artifact-hash-raced',
-      protocolVersion: 'analysis-whitebox-v1',
+      protocolVersion: 'analysis-whitebox-v2',
       artifactPayload: artifact,
       valid: true,
       score: 64,
@@ -707,7 +710,7 @@ describe('prismaArenaSubmissionStore', () => {
     await expect(prismaArenaSubmissionStore.createEvaluation({
       taskId: artifact.taskId,
       artifactHash: 'artifact-hash-raced',
-      protocolVersion: 'analysis-whitebox-v1',
+      protocolVersion: 'analysis-whitebox-v2',
       completedAt: '2026-05-15T10:00:00.000Z',
       result: {
         taskId: artifact.taskId,

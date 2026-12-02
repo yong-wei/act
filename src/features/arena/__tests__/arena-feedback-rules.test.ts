@@ -370,13 +370,13 @@ describe('arena student diagnostic feedback rules', () => {
           overshoot: 0.79,
           hiddenScenarioWorst: 0.51,
         },
-        evaluationProtocolVersion: 'analysis-whitebox-v1',
+        evaluationProtocolVersion: 'analysis-whitebox-v2',
       }),
       mode: 'white-box',
       officialOnlyMetricIds: ['hiddenScenarioWorst'],
     });
 
-    expect(feedback.protocolVersion).toBe('analysis-whitebox-v1');
+    expect(feedback.protocolVersion).toBe('analysis-whitebox-v2');
     expect(feedback.scoreComposition.map((item) => item.metricId)).toEqual([
       'settlingTime',
       'overshoot',
@@ -429,7 +429,7 @@ describe('arena student diagnostic feedback rules', () => {
         method: 'black-box-control',
         submittedAt: '2026-05-16T08:45:00.000Z',
         satisfaction: { trackingError: 0.76, hiddenScenarioWorst: 0.49, controlEnergy: 0.61 },
-        evaluationProtocolVersion: 'blackbox-official-v1',
+        evaluationProtocolVersion: 'blackbox-official-v2',
         metadata: {
           hiddenScenarioOrder: ['quartering-sea-private'],
           scenarioParameter: 'private-wave-height',
@@ -439,7 +439,7 @@ describe('arena student diagnostic feedback rules', () => {
       officialOnlyMetricIds: ['hiddenScenarioWorst'],
     });
 
-    expect(feedback.protocolVersion).toBe('blackbox-official-v1');
+    expect(feedback.protocolVersion).toBe('blackbox-official-v2');
     expect(feedback.officialOnlyMetricNotes.join('\n')).toContain('隐藏场景最差表现');
     expect(feedback.privacyNote).toContain('隐藏场景');
     expect(JSON.stringify(feedback)).not.toContain('quartering-sea-private');
@@ -496,7 +496,7 @@ describe('arena personal feedback component', () => {
       valid: true,
       submittedAt: '2026-05-16T08:50:00.000Z',
       satisfaction: { settlingTime: 0.84, overshoot: 0.79, hiddenScenarioWorst: 0.51 },
-      evaluationProtocolVersion: 'analysis-whitebox-v1',
+      evaluationProtocolVersion: 'analysis-whitebox-v2',
     });
     const html = renderToStaticMarkup(createElement(ArenaPersonalFeedback as any, {
       latest,
@@ -506,7 +506,7 @@ describe('arena personal feedback component', () => {
     }));
 
     expect(html).toContain('官方结果解释');
-    expect(html).toContain('analysis-whitebox-v1');
+    expect(html).toContain('analysis-whitebox-v2');
     expect(html).toContain('工作台预览');
     expect(html).toContain('官方评测');
     expect(html).toContain('隐藏场景最差表现');

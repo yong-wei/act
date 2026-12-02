@@ -45,8 +45,9 @@ function formatEvidenceWritebackStatus(value: 'accepted' | 'degraded' | 'blocked
 }
 
 function lifecycleToneClass(tone: 'success' | 'warning' | 'neutral' | 'muted'): string {
+  if (tone === 'success') return 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
+  if (tone === 'warning') return 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300';
   if (tone === 'neutral') return 'border-primary/35 bg-primary/10 text-primary';
-  if (tone === 'success' || tone === 'warning') return 'border-primary/35 bg-primary/10 text-primary';
   return 'border-border bg-muted/40 text-subtle';
 }
 

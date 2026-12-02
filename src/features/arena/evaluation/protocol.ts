@@ -1,9 +1,11 @@
 import { getArenaChallengeObject, getArenaChallengeTask } from '../data/seed-challenges';
 import type { ControllerMethod } from '../types';
 import {
+  ANALYSIS_WHITEBOX_PROTOCOL_VERSION,
   BLACKBOX_PROTOCOL_VERSION,
   BLACKBOX_OFFICIAL_PROTOCOL_VERSION,
   CODE_SANDBOX_DISABLED_PROTOCOL_VERSION,
+  LEGACY_ARENA_PROTOCOL_VERSIONS,
   TEMPLATE_WHITEBOX_PROTOCOL_VERSION,
 } from './protocol-versions';
 import { isTemplateWhiteBoxMethod, selectWhiteBoxMetricProvider } from './whitebox-metric-provider';
@@ -14,7 +16,12 @@ export {
   BLACKBOX_PROTOCOL_VERSION,
   BLACKBOX_OFFICIAL_PROTOCOL_VERSION,
   CODE_SANDBOX_DISABLED_PROTOCOL_VERSION,
-} from './protocol-versions';
+  LEGACY_ARENA_PROTOCOL_VERSIONS,
+};
+
+export function isLegacyArenaProtocolVersion(version: string): boolean {
+  return LEGACY_ARENA_PROTOCOL_VERSIONS.has(version);
+}
 
 export function getArenaEvaluationProtocolVersion(input: {
   taskId: string;
@@ -32,5 +39,5 @@ export function getArenaEvaluationProtocolVersion(input: {
   if (method && isTemplateWhiteBoxMethod(method)) {
     return selectWhiteBoxMetricProvider(method).protocolVersion;
   }
-  return TEMPLATE_WHITEBOX_PROTOCOL_VERSION;
+  return ANALYSIS_WHITEBOX_PROTOCOL_VERSION;
 }

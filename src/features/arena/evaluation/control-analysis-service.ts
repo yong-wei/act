@@ -1,14 +1,8 @@
-import type {
-  ControlAnalysisRequest,
-  ControlAnalysisResult,
-} from '@/resources/control-system/analysis/types';
+import type { ControlAnalysisService } from './whitebox-metric-provider';
 import { computeAnalysisServer, getControlEngineWasmPath } from '@/lib/control-engine/server';
 
 export { getControlEngineWasmPath };
-
-export interface ControlAnalysisService {
-  compute(request: ControlAnalysisRequest): Promise<ControlAnalysisResult>;
-}
+export type { ControlAnalysisService };
 
 export const defaultControlAnalysisService: ControlAnalysisService = {
   async compute(request) {
