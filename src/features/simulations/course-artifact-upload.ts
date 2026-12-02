@@ -1,5 +1,6 @@
 import type { VesselCourseKey } from '@/resources/simulations/experiments/course-catalog';
 import { VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';
+import { recoverLngBerthingSettings } from '@/resources/simulations/experiments/lng-course';
 import type { VesselReportSections } from '@/features/ilab/course-artifact-contract';
 import type { FrozenVesselStudentModel, VesselModelComparison } from '@/resources/simulations/experiments/student-analysis';
 import { requestVesselEvidence, uploadVesselRunEvidence, type VesselEvidenceProgress } from './evidence-upload';
@@ -143,6 +144,7 @@ function assertRecoveryPrefix(local: VesselRunEvidence, remote: VesselRunEvidenc
 export async function hydrateRecoveredCourseSession(
   scopeKey: string,
   recovery: CourseSessionRecoveryPayload<CourseRunRecovery>,
+  courseKey?: VesselCourseKey,
 ): Promise<{ hydratedCount: number }> {
   if (recovery.matchesLocalSave) {
     const current = new Map((await listLocalStepAttempts(scopeKey)).map(attempt => [attempt.id, attempt]));
@@ -275,6 +277,16 @@ export async function hydrateRecoveredCourseSession(
     const stepRuns = recovery.runs.filter((run) => run.stepSequence === draftStep && run.resumable !== false);
     const savedRun = stepRuns.find((run) => run.id === courseState?.activeRunId)
       ?? stepRuns.filter((run) => run.stoppedAtMs === null).at(-1);
+    const acceptedPlan = recovery.attempts.filter((attempt) => attempt.stepSequence === 7
+      && !attempt.verificationPending && ['pending-review', 'below_target'].includes(attempt.status)).at(-1);
+    const legacyForecast = courseKey === 'lng' && draftStep === 8 && !savedRun && !courseState?.plannedRunId
+      ? recovery.comparisons.filter((comparison) => comparison.purpose === 'forecast'
+        && acceptedPlan?.comparisonIds.includes(comparison.id)
+        && recovery.models.some((model) => model.id === comparison.modelId))
+        .sort((left, right) => right.createdAtMs - left.createdAtMs)[0]
+      : undefined;
+    const legacyPlanSettings = legacyForecast && recoverLngBerthingSettings(legacyForecast.controllerInput);
+    const restoredForecast = legacyPlanSettings ? legacyForecast : undefined;
     const preserveLocalDraft = localDraft && (hasLocalAdvance
       || (!hasRemoteAdvance && localDraft.updatedAtMs > (recovery.ilabRun?.updatedAtMs ?? 0)));
     await saveExperimentDraft({
@@ -290,10 +302,11 @@ export async function hydrateRecoveredCourseSession(
       updatedAtMs: recovery.ilabRun?.updatedAtMs ?? Date.now(),
       answers: draftAnswers,
       reportClientRef: recovery.reportClientRef ?? (typeof courseState?.reportClientRef === 'string' ? courseState.reportClientRef : undefined),
-      plannedRunId: typeof courseState?.plannedRunId === 'string' ? courseState.plannedRunId : savedRun?.id,
+      plannedRunId: courseState?.plannedRunId ?? savedRun?.id ?? restoredForecast?.runId,
       reportRunIds: Array.isArray(courseState?.reportRunIds) ? courseState.reportRunIds : [],
-      courseSettings: courseState?.courseSettings ?? savedRun?.courseSettings,
-      designStudentModelId: courseState?.designStudentModelId ?? savedRun?.designStudentModelId,
+      courseSettings: courseState?.courseSettings ?? savedRun?.courseSettings
+        ?? (legacyPlanSettings ? { ...legacyPlanSettings } : undefined),
+      designStudentModelId: courseState?.designStudentModelId ?? savedRun?.designStudentModelId ?? restoredForecast?.modelId,
       controls: courseState?.controls,
       ...(preserveLocalDraft ? localDraft : {}),
       originId: recovery.ilabRun?.originId ?? localDraft?.originId,
@@ -421,6 +434,8 @@ export async function saveVesselCourseDraftToPlatform(courseKey: VesselCourseKey
   if (!target) throw new Error('本机进度已保存。请恢复平台连接后再次保存到平台。');
   const activeSeq = advanceTo ?? draft.stepSequence;
   const advances = activeSeq !== draft.stepSequence;
+  const advancesWithBerthPlan = courseKey === 'lng' && draft.stepSequence === 7 && activeSeq === 8;
+  const clearPlan = advances && !advancesWithBerthPlan;
   const platformSaveId = crypto.randomUUID();
   const response = await fetch(`/api/ilab/${courseKey === 'destroyer' ? 'destroyer' : 'vessel'}/session/${encodeURIComponent(target)}`, {
     method: 'PATCH',
@@ -430,10 +445,10 @@ export async function saveVesselCourseDraftToPlatform(courseKey: VesselCourseKey
       courseState: {
         reportClientRef, platformSaveId, reportRunIds: draft.reportRunIds ?? [],
         activeRunId: advances ? null : draft.activeRunId,
-        plannedRunId: advances ? null : draft.plannedRunId ?? null,
+        plannedRunId: clearPlan ? null : draft.plannedRunId ?? null,
         controls: advances ? null : draft.controls ?? null,
-        courseSettings: advances ? null : draft.courseSettings ?? null,
-        designStudentModelId: advances ? null : draft.designStudentModelId ?? null,
+        courseSettings: clearPlan ? null : draft.courseSettings ?? null,
+        designStudentModelId: clearPlan ? null : draft.designStudentModelId ?? null,
       },
     }),
   });
@@ -491,12 +506,38 @@ export async function resumeVesselVerifications(scopeKey: string, settled: () =>
 
 export async function uploadVesselCourseArtifacts(reportClientRef: string, courseKey: VesselCourseKey, scopeKey: string,
   onQueued?: () => void, beforeAttempts?: () => Promise<void>, checkScope?: () => void,
-  onProgress?: (message: string) => void) {
+  onProgress?: (message: string) => void, attemptId?: string) {
   const context = {reportClientRef,courseKey,courseVersion:VESSEL_COURSE_VERSION};
+  const [allRuns, allModels, allComparisons, allAttempts] = await Promise.all([
+    listRunEvidence(scopeKey), listFrozenStudentModels(scopeKey), listModelComparisons(scopeKey), listLocalStepAttempts(scopeKey),
+  ]);
+  const attempts = attemptId ? allAttempts.filter((attempt) => attempt.id === attemptId) : allAttempts;
+  const requiredComparisons = new Set(attempts.flatMap((attempt) => attempt.comparisonIds));
+  const localComparisons = attemptId ? allComparisons.filter((comparison) => requiredComparisons.has(comparison.id)) : allComparisons;
+  const requiredModels = new Set(attempts.flatMap((attempt) => attempt.studentModelIds));
+  for (const comparison of localComparisons) {
+    requiredModels.add(comparison.modelId);
+    if (comparison.actuatorModelId) requiredModels.add(comparison.actuatorModelId);
+  }
+  const models = attemptId ? allModels.filter((model) => requiredModels.has(model.id)) : allModels;
+  const requiredRuns = new Set(attempts.flatMap((attempt) => attempt.runIds));
+  for (const model of models) {
+    if (!model.serverId) for (const training of model.payload.trainingRuns) requiredRuns.add(training.runRef);
+  }
+  for (const comparison of localComparisons) {
+    if (comparison.purpose !== 'forecast' && !comparison.serverId) requiredRuns.add(comparison.runId);
+  }
+  if (attemptId) {
+    const runsById = new Map(allRuns.map((run) => [run.id, run]));
+    for (const runId of requiredRuns) {
+      const sourceRunId = runsById.get(runId)?.controllerSourceRunId;
+      if (sourceRunId) requiredRuns.add(sourceRunId);
+    }
+  }
+  const localRuns = attemptId ? allRuns.filter((run) => requiredRuns.has(run.id)) : allRuns;
   const uploadedRunIds = new Set<string>();
   let pendingCount = 0;
-  const localRuns = await listRunEvidence(scopeKey);
-  const toUploadCount = localRuns.filter((s) => s.uploadedToReportRef !== reportClientRef).length;
+  const toUploadCount = localRuns.filter((run) => run.uploadedToReportRef !== reportClientRef).length;
   let uploadedIdx = 0;
   for (const summary of localRuns) {
     checkScope?.();
@@ -509,7 +550,6 @@ export async function uploadVesselCourseArtifacts(reportClientRef: string, cours
       uploadedRunIds.add(run.id);
     }
   }
-  const models = await listFrozenStudentModels(scopeKey);
   const uploadedModelIds = new Set<string>();
   for (const model of models) {
     checkScope?.();
@@ -522,8 +562,7 @@ export async function uploadVesselCourseArtifacts(reportClientRef: string, cours
     await saveFrozenStudentModel({...model,serverId:receipt.id,contentHash:receipt.contentHash});
     uploadedModelIds.add(model.id);
   }
-  const localRunIds = new Set(localRuns.map((s) => s.id));
-  const localComparisons = await listModelComparisons(scopeKey);
+  const localRunIds = new Set(allRuns.map((run) => run.id));
   const forecastRunIds = new Set(localComparisons.filter((c) => (c.purpose ?? 'validation') === 'forecast').map((c) => c.runId));
   const uploadedComparisonIds = new Set<string>();
   for (const comparison of localComparisons) {
@@ -550,7 +589,7 @@ export async function uploadVesselCourseArtifacts(reportClientRef: string, cours
     uploadedComparisonIds.add(comparison.id);
   }
   await beforeAttempts?.();
-  for (const attempt of await listLocalStepAttempts(scopeKey)) {
+  for (const attempt of attempts) {
     checkScope?.();
     if (attempt.serverId || (attempt.verificationReceipt && !attempt.verificationPending)) continue;
     if (attempt.verificationPending && attempt.verificationReceipt) {

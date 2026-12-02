@@ -36,31 +36,45 @@ beforeEach(() => {
 
 describe('原页面运行的释放与恢复', () => {
   it('暂停后读取的版本可以继续保存，释放已暂停实例不会再次推进版本', async () => {
+    const firstSession = sessionFixture();
+    mocks.create.mockResolvedValueOnce(firstSession);
     const first=await VesselCourseWorkspace.open(plan);
     await first.start('run','lifecycle fixture',input);
+    firstSession.read().timeS = 1;
+    first.advance(1 / 60, input);
     await first.pause();
     const saved=stored!;
+    const restoredSession = sessionFixture();
+    mocks.create.mockResolvedValueOnce(restoredSession);
     const restored=await VesselCourseWorkspace.open(plan,saved);
     await first.dispose();
     expect(revision).toBe(saved.revision);
     await restored.start('run','lifecycle fixture',input);
+    restoredSession.read().timeS = 2;
+    restored.advance(1 / 60, input);
     await expect(restored.pause()).resolves.toBeUndefined();
     expect(revision).toBe(saved.revision+1);
     await restored.dispose();
   });
 
   it('重入释放等待同一次保存，未启动的恢复实例释放后保持原版本', async () => {
+    const firstSession = sessionFixture();
+    mocks.create.mockResolvedValueOnce(firstSession);
     const first=await VesselCourseWorkspace.open(plan);
     await first.start('run','lifecycle fixture',input);
+    firstSession.read().timeS = 1;
+    first.advance(1 / 60, input);
     const save=mocks.save.getMockImplementation()!;
-    let release!:() => void;
-    mocks.save.mockImplementationOnce(async (...args:unknown[]) => {
-      await new Promise<void>((resolve) => {release=resolve;});
+    let release!: () => void;
+    let markWriting!: () => void;
+    const writing = new Promise<void>((resolve) => { markWriting = resolve; });
+    mocks.save.mockImplementationOnce(async (...args: unknown[]) => {
+      await new Promise<void>((resolve) => { release = resolve; markWriting(); });
       return save(...args);
     });
     const disposing=first.dispose();
     expect(first.dispose()).toBe(disposing);
-    await Promise.resolve();await Promise.resolve();
+    await writing;
     expect(first.session.dispose).not.toHaveBeenCalled();
     release();await disposing;
     expect(first.session.dispose).toHaveBeenCalledTimes(1);
@@ -70,6 +84,28 @@ describe('原页面运行的释放与恢复', () => {
     expect(revision).toBe(2);
     expect(restored.session.dispose).toHaveBeenCalledTimes(1);
     await expect(restored.start('run','lifecycle fixture',input)).rejects.toThrow('运行已释放');
+  });
+
+  it('终态落盘失败时重试同一终态，版本只在成功后推进', async () => {
+    const session = sessionFixture();
+    mocks.create.mockResolvedValueOnce(session);
+    const course = await VesselCourseWorkspace.open({ ...plan, durationS: 10 });
+    await course.start('retry-final', '记录落盘重试', input);
+    const error = new DOMException('transient write abort', 'AbortError');
+    mocks.save.mockRejectedValueOnce(error);
+    session.advance.mockImplementationOnce(() => {
+      session.read().timeS = 10;
+      return session.read();
+    });
+    await expect(course.advance(1 / 60, input).saved).rejects.toBe(error);
+    expect(revision).toBe(1);
+
+    await course.pause();
+    expect(revision).toBe(2);
+    expect(stored).toMatchObject({ lastTimeS: 10, stopReason: 'duration' });
+    expect(stored?.stoppedAtMs).not.toBeNull();
+    await course.dispose();
+    expect(revision).toBe(2);
   });
 
   it('实际航次到达即停止记录，重载后保持终止状态', async () => {
@@ -114,10 +150,13 @@ describe('原页面运行的释放与恢复', () => {
     expect(mocks.save).toHaveBeenCalledTimes(1);
 
     let releasePeriodic!: () => void;
+    let markWriting!: () => void;
+    const writing = new Promise<void>((resolve) => { markWriting = resolve; });
     const baseSave = mocks.save.getMockImplementation()!;
     mocks.save.mockImplementationOnce(async (...args: unknown[]) => {
       await new Promise<void>((resolve) => {
         releasePeriodic = resolve;
+        markWriting();
       });
       return baseSave(...args);
     });
@@ -125,7 +164,7 @@ describe('原页面运行的释放与恢复', () => {
     frame.timeS = 10;
     const r1 = course.advance(1 / 60, input);
     expect(r1.saved).not.toBeNull();
-    await Promise.resolve();
+    await writing;
     expect(mocks.save).toHaveBeenCalledTimes(2);
 
     // 上一笔定期保存未完成时，继续跨越多个 5s（20s/30s/100s/410s）不应排队堆积中间写入

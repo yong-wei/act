@@ -1,3 +1,4 @@
+import { stableStringify } from '@/lib/control-engine/envelope';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { VesselCourseEvidence, VesselCourseStep } from './course-adapter';
 
@@ -7,13 +8,13 @@ function scheme(run: VesselRunSummary, ignored: string[] = []) {
   const settings = { ...run.courseSettings };
   delete settings.validationSeed;
   for (const key of ignored) delete settings[key];
-  return JSON.stringify([run.designStudentModelId, settings]);
+  return stableStringify([run.designStudentModelId ?? '', settings]);
 }
 
 function condition(run: VesselRunSummary, ignored: string[] = []) {
   const configuration = { ...run.configuration } as Record<string, unknown>;
   for (const key of ignored) delete configuration[key];
-  return JSON.stringify(configuration);
+  return stableStringify(configuration);
 }
 
 export function validateDrillingCourseEvidence(step: VesselCourseStep, evidence: VesselCourseEvidence): string | null {
@@ -42,7 +43,7 @@ export function validateDrillingCourseEvidence(step: VesselCourseStep, evidence:
   if (own.some((run) => run.initialInput.semisubDp?.decoupling && !dpModels.some((model) =>
     model.id === run.designStudentModelId && model.createdAtMs <= run.createdAtMs
     && model.payload.structure.kind === 'dp_low_freq3'
-    && JSON.stringify(run.initialInput.semisubDp?.studentModel) === JSON.stringify({ a: model.payload.structure.a, b: model.payload.structure.b })))) {
+    && stableStringify(run.initialInput.semisubDp?.studentModel) === stableStringify({ a: model.payload.structure.a, b: model.payload.structure.b })))) {
     return '解耦方案需要绑定运行开始前已冻结的本人三通道模型。';
   }
   const variable: Record<number, string> = { 6: 'bandwidthRadS', 7: 'decoupling', 8: 'integralEnabled',

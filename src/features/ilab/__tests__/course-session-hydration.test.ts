@@ -1,12 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { VesselLocalStepAttempt, VesselRunEvidence } from '@/features/simulations/run-evidence';
 import type { VesselExperimentDraft } from '@/features/simulations/local-evidence-store';
+import { mergeStepDrafts } from '@/features/ilab/adapters/ilab-session-lifecycle';
+import { LNG_COURSE_STEPS, lngCourseDefaultSettings, lngCourseInput } from '@/resources/simulations/experiments/lng-course';
+import type { FrozenVesselStudentModel, VesselModelComparison } from '@/resources/simulations/experiments/student-analysis';
 
 const storage = vi.hoisted(() => ({
   runs: new Map<string, VesselRunEvidence & { revision: number }>(),
   drafts: new Map<string, VesselExperimentDraft>(),
   saveRun: vi.fn(), saveDraft: vi.fn(), receipt: vi.fn(),
   archive: vi.fn(),
+  attempts: [] as VesselLocalStepAttempt[],
 }));
 vi.mock('@/features/simulations/local-evidence-store', () => ({
   readRunEvidence: async (id: string) => storage.runs.get(id),
@@ -19,9 +23,9 @@ vi.mock('@/features/simulations/local-evidence-store', () => ({
   saveRunEvidence: storage.saveRun, saveExperimentDraft: storage.saveDraft, saveRunUploadReceipt: storage.receipt,
   saveRunArchive: storage.archive,
   listRunEvidence: async () => [...storage.runs.values()], listFrozenStudentModels: async () => [], listModelComparisons: async () => [],
-  listLocalStepAttempts: async () => [], saveFrozenStudentModel: vi.fn(), saveModelComparison: vi.fn(), saveLocalStepAttempt: vi.fn(),
+  listLocalStepAttempts: async () => storage.attempts, saveFrozenStudentModel: vi.fn(), saveModelComparison: vi.fn(), saveLocalStepAttempt: vi.fn(),
 }));
-import { fetchCourseSessionRecovery, hydrateRecoveredCourseSession, type CourseSessionRecoveryPayload } from '@/features/simulations/course-artifact-upload';
+import { fetchCourseSessionRecovery, hydrateRecoveredCourseSession, saveVesselCourseDraftToPlatform, uploadVesselCourseArtifacts, type CourseSessionRecoveryPayload } from '@/features/simulations/course-artifact-upload';
 
 function run(timeS: number): VesselRunEvidence {
   return { id: 'run-a', scopeKey: 'round-a', courseKey: 'cruise', courseVersion: 'course-v1',
@@ -48,9 +52,78 @@ function recovery(timeS: number): CourseSessionRecoveryPayload {
 
 describe('本机与云端运行前缀对账', () => {
   beforeEach(() => {
-    vi.clearAllMocks(); storage.runs.clear(); storage.drafts.clear();
+    vi.clearAllMocks(); storage.runs.clear(); storage.drafts.clear(); storage.attempts.length = 0;
     storage.saveDraft.mockImplementation(async (value: VesselExperimentDraft) => { storage.drafts.set(value.scopeKey, value); });
     storage.runs.set('run-a', { ...run(10), revision: 7 }); storage.drafts.set('round-a', draft());
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('LNG 第 7 步提交后通过云端草稿恢复同一冻结方案到第 8 步', async () => {
+    const settings = { ...lngCourseDefaultSettings(7), brakingDistanceM: 950, kpMultiplier: 1.5 };
+    storage.drafts.set('round-a', { ...draft(), stepSequence: 7, activeRunId: null,
+      plannedRunId: 'plan-8', courseSettings: { ...settings }, designStudentModelId: 'speed-model' });
+    const patch = vi.fn(async (_url: string, request: RequestInit) => {
+      expect(request.method).toBe('PATCH');
+      return new Response(JSON.stringify({ ok: true }));
+    });
+    vi.stubGlobal('fetch', patch);
+
+    await saveVesselCourseDraftToPlatform('lng', 'round-a', 'report-a', 'origin-a', 8);
+    const server = mergeStepDrafts({}, JSON.parse(String(patch.mock.calls[0]![1].body)));
+    storage.drafts.clear();
+    const remote = recovery(20);
+    remote.runs = [];
+    remote.ilabRun = { ...remote.ilabRun!, draftActiveSeq: 8, stepDrafts: server.bySeq, courseState: server.courseState };
+    await hydrateRecoveredCourseSession('round-b', remote, 'lng');
+    expect(storage.drafts.get('round-b')).toMatchObject({
+      stepSequence: 8, plannedRunId: 'plan-8', designStudentModelId: 'speed-model', courseSettings: settings,
+    });
+  });
+
+  it('旧 LNG 云端草稿从已验收预测记录恢复原船模、计划和增益', async () => {
+    const settings = { ...lngCourseDefaultSettings(7), brakingDistanceM: 950, kpMultiplier: 1.5 };
+    const initial = { controlMode: 'manual', pid: { kp: 0, ki: 0, kd: 0 }, targetHeadingDeg: 0,
+      feedback: 'measurement', actuators: { shafts: [], surfaces: [] } } as const;
+    const controllerInput = lngCourseInput(LNG_COURSE_STEPS[6]!, settings,
+      { ...initial, actuators: { shafts: [], surfaces: [] } }, { timeS: 0, parameters: {} as never },
+      { structure: { kind: 'fopdt', k: 1, t_s: 20, delay_s: 1 }, speedMps: 4, shaftReferenceRpm: 60 });
+    const remote = recovery(20);
+    remote.runs = [];
+    remote.models = [{ id: 'speed-model' } as FrozenVesselStudentModel];
+    remote.comparisons = [{
+      id: 'accepted-forecast', purpose: 'forecast', runId: 'plan-8', modelId: 'speed-model', controllerInput, createdAtMs: 10,
+    } as VesselModelComparison, {
+      id: 'unused-forecast', purpose: 'forecast', runId: 'other-plan', modelId: 'speed-model', controllerInput, createdAtMs: 20,
+    } as VesselModelComparison];
+    remote.attempts = [{
+      id: 'attempt-7', scopeKey: 'round-a', stepSequence: 7, runIds: [], studentModelIds: ['speed-model'],
+      comparisonIds: ['accepted-forecast'], status: 'pending-review', answers: {}, createdAtMs: 11, serverId: 'server-7',
+    }];
+    remote.ilabRun = { ...remote.ilabRun!, draftActiveSeq: 8, courseState: { reportClientRef: 'report-a' } };
+
+    await hydrateRecoveredCourseSession('round-b', remote, 'lng');
+    expect(storage.drafts.get('round-b')).toMatchObject({
+      plannedRunId: 'plan-8', designStudentModelId: 'speed-model', courseSettings: settings,
+    });
+  });
+
+  it('正式提交当前步骤时不读取或上传其他步骤的未保存运行', async () => {
+    storage.attempts.push({ id: 'attempt-8', scopeKey: 'round-a', stepSequence: 8, runIds: [], studentModelIds: [],
+      comparisonIds: [], answers: {}, createdAtMs: 50, serverId: null, status: 'pending-review' });
+    const submit = vi.fn(async (_url: string, request: RequestInit) => {
+      const headers = new Headers(request.headers);
+      const response = new Response(request.body);
+      const body = headers.get('content-encoding') === 'gzip'
+        ? await new Response(response.body!.pipeThrough(new DecompressionStream('gzip'))).json()
+        : await response.json();
+      expect(body.attempt.clientRef).toBe('attempt-8');
+      return new Response(JSON.stringify({ id: 'server-8', status: 'submitted' }));
+    });
+    vi.stubGlobal('fetch', submit);
+    await expect(uploadVesselCourseArtifacts('report-a', 'lng', 'round-a',
+      undefined, undefined, undefined, undefined, 'attempt-8')).resolves.toEqual({ pendingCount: 0 });
+    expect(submit).toHaveBeenCalledTimes(1);
   });
 
   it('已有本机草稿时补齐另一设备追加的运行、检查点和回执', async () => {

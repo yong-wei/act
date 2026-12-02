@@ -469,6 +469,26 @@ describe('3. 全 7 艘船不完美操作阻止与明确中文提示矩阵', () =
     ).toBeTruthy();
   });
 
+  it('首次冻结的航向模型可以继续用于驱逐舰和破冰船后续控制设计', () => {
+    const answers = { prediction: 'p', observation: 'o', interpretation: 'i' };
+    const secondOrder = { kind: 'nomoto2', k: 0.08, t1_s: 20, t2_s: 3 } as const;
+    const firstOrder = { kind: 'nomoto1', k: 0.08, t_s: 20 } as const;
+    const destroyerRun = makeSummary('d-3', 3, 120, DESTROYER_COURSE_STEPS[2]!.configuration);
+    const iceRun = makeSummary('ice-3', 3, 300, ICEBREAKER_COURSE_STEPS[2]!.configuration);
+    const checkDestroyer = (structure: ModelStructureValue) => validateDestroyerCourseEvidence(DESTROYER_COURSE_STEPS[3]!, {
+      runs: [destroyerRun], comparisons: [], answers,
+      models: [makeModel('d-hull', 'rudder-to-yaw', 'd:r1', structure, [destroyerRun.id], { speedMps: 8 })],
+    });
+    const checkIcebreaker = (structure: ModelStructureValue) => validateIcebreakerEvidence(ICEBREAKER_COURSE_STEPS[2]!, {
+      runs: [iceRun], comparisons: [], answers,
+      models: [makeModel('ice-hull', 'azimuth-to-yaw', 'ice:r1', structure, [iceRun.id], { speedMps: 4, iceThicknessM: 0 })],
+    });
+    expect(checkDestroyer(secondOrder)).toContain('一阶');
+    expect(checkDestroyer(firstOrder)).toBeNull();
+    expect(checkIcebreaker(secondOrder)).toContain('一阶');
+    expect(checkIcebreaker(firstOrder)).toBeNull();
+  });
+
   it('绞吸挖泥船（dredger）：第 5 步只冻结单通道、缺模型开第 9 步、数值字段越界、第 4 步缺双舷全部阻止', () => {
     expect(() =>
       dredgerCourseInput(9, dredgerDefaultSettings(9), baseInput, { timeS: 0 } as VesselSessionFrame, []),

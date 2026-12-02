@@ -577,6 +577,7 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
       accessToken: 'valid-token',
       tokenExpiresAt: new Date(Date.now() + 3600_000),
       startTimeMs: BigInt(1_700_000_000_000),
+      createdAt: new Date(1_700_000_000_000),
       status: 2,
       score: 0,
       uploadStatus: 'pending',
@@ -647,12 +648,23 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
     expect(state.ilabRuns.get(runId)?.uploadStatus).toBe('failed');
     expect(state.ilabRuns.get(runId)?.reportId).toBe(synced.reportId);
 
-    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => (
-      new Response(JSON.stringify({ code: 0, msg: 'ok' }), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      })
-    )));
+    const uploadInput = {
+      reportId: synced.reportId!, actorUserId: 'user-1', originId: 'dds_up_1',
+    };
+    const attachmentFailure = vi.fn(async (request: RequestInfo | URL) =>
+      String(request).includes('data_upload')
+        ? new Response(JSON.stringify({ code: 0, msg: 'ok' }))
+        : new Response(JSON.stringify({ code: 11, msg: '附件暂不可用' })));
+    vi.stubGlobal('fetch', attachmentFailure);
+    await expect(uploadCourseReportToIlab(uploadInput)).resolves.toMatchObject({ uploaded: false, retryableUpload: true });
+    const scoreReceipt = state.ilabRuns.get(runId)!;
+    expect(scoreReceipt).toMatchObject({ status: 1, uploadStatus: 'score-uploaded', score: 100 });
+    state.ilabRuns.set(runId, {
+      ...scoreReceipt, accessToken: 'renewed-token', tokenExpiresAt: new Date(Date.now() + 24 * 3600_000 - 6000),
+    });
+
+    const attachmentRetry = vi.fn(async () => new Response(JSON.stringify({ code: 0, msg: 'ok' })));
+    vi.stubGlobal('fetch', attachmentRetry);
 
     const retryOutcome = await uploadCourseReportToIlab({
       reportId: synced.reportId!,
@@ -661,6 +673,8 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
     });
 
     expect(retryOutcome.uploaded).toBe(true);
+    expect(attachmentRetry).toHaveBeenCalledTimes(1);
+    expect(state.ilabRuns.get(runId)?.timeUsedSeconds).toBe(scoreReceipt.timeUsedSeconds);
     expect(retryOutcome.retryableUpload).toBe(false);
     expect(retryOutcome.score).toBe(100);
     expect(state.ilabRuns.get(runId)?.status).toBe(1);
@@ -684,6 +698,7 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
       accessToken: 'valid-token',
       tokenExpiresAt: new Date(Date.now() + 3600_000),
       startTimeMs: BigInt(startMs),
+      createdAt: new Date(startMs),
       status: 2,
       score: 0,
       uploadStatus: 'pending',
@@ -778,6 +793,7 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
       accessToken: 'fresh-token',
       tokenExpiresAt: new Date(tokenExpiresMs),
       startTimeMs: BigInt(yesterdayStartMs),
+      createdAt: new Date(yesterdayStartMs),
       status: 2,
       score: 0,
       uploadStatus: 'pending',
@@ -896,6 +912,7 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
       accessToken: 'valid-token',
       tokenExpiresAt: new Date(Date.now() + 3600_000),
       startTimeMs: BigInt(startMs),
+      createdAt: new Date(startMs),
       status: 2,
       score: 0,
       uploadStatus: 'pending',

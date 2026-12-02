@@ -11,6 +11,7 @@ export class VesselRunRecorder {
   private revision: number;
   private writes: Promise<void> = Promise.resolve();
   private inFlightWrites = 0;
+  private failedSnapshot: VesselRunEvidence | null = null;
   private lastPeriodicSaveRealMs = 0;
   private lastSavedTimeS: number;
   private lastInput: string;
@@ -60,6 +61,7 @@ export class VesselRunRecorder {
     if (
       this.revision > 0
       && !this.hasUnsavedSamples
+      && !this.failedSnapshot
       && reason === null
       && (options?.periodic === true || this.run.checkpointPreview !== undefined)
     ) return this.writes;
@@ -85,22 +87,30 @@ export class VesselRunRecorder {
       this.run.failure = failure;
       this.run.stoppedAtMs ??= Date.now();
     }
-    this.lastSavedTimeS = this.run.lastTimeS;
     this.hasUnsavedSamples = false;
     const snapshot: VesselRunEvidence = { ...this.run, trace: this.run.trace.slice(),
       nativeSensorSamples: this.run.nativeSensorSamples.slice(), fineStepSamples:this.run.fineStepSamples?.slice(),
       changes: this.run.changes.slice() };
+    return this.enqueue(snapshot);
+  }
+
+  private enqueue(snapshot: VesselRunEvidence) {
     this.inFlightWrites += 1;
-    const writePromise = this.writes.then(async () => {
-      this.revision = await saveRunEvidence(snapshot, this.revision);
+    const write = this.writes.catch(() => undefined).then(async () => {
+      try {
+        this.revision = await saveRunEvidence(snapshot, this.revision);
+        this.lastSavedTimeS = snapshot.lastTimeS;
+        this.failedSnapshot = null;
+      } catch (error) {
+        this.failedSnapshot = snapshot;
+        throw error;
+      } finally {
+        this.inFlightWrites -= 1;
+      }
     });
-    this.writes = writePromise;
-    void writePromise
-      .finally(() => {
-        this.inFlightWrites = Math.max(0, this.inFlightWrites - 1);
-      })
-      .catch(() => undefined);
-    return this.writes;
+    this.writes = write;
+    void write.catch(() => undefined);
+    return write;
   }
 
   saveIfDue(session: VesselSession) {
@@ -116,5 +126,7 @@ export class VesselRunRecorder {
     return this.save(session, null, null, { periodic: true });
   }
 
-  settled() { return this.writes; }
+  settled() {
+    return this.failedSnapshot && this.inFlightWrites === 0 ? this.enqueue(this.failedSnapshot) : this.writes;
+  }
 }

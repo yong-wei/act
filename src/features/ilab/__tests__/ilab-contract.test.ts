@@ -712,17 +712,28 @@ describe('ilab experiment contract', () => {
       [3, [{ createdAt: new Date(s3) }]],
       [4, [{ createdAt: new Date(s4) }]],
     ]);
-    const windows = buildCourseStepWindows({
-      runStartMs,
-      attemptsBySeq,
-      seqs: [1, 2, 3, 4],
-      nowMs: s4 + 5_000,
-      minStartMs: refreshedFloorMs,
-    });
+    const input = { runStartMs, attemptsBySeq, seqs: [1, 2, 3, 4], minStartMs: refreshedFloorMs };
+    expect(() => buildCourseStepWindows({ ...input, nowMs: s4 + 5_000 })).toThrow('时间窗口尚不足');
+    const windows = buildCourseStepWindows({ ...input, nowMs: s4 + 30 * 60_000 });
     expect(windows[0]!.timeUsed).toBe(33);
     expect(windows[1]!.timeUsed).toBe(1800);
     expect(windows[2]!.timeUsed).toBe(420);
     expect(windows[0]!.startTime).toBeGreaterThanOrEqual(refreshedFloorMs);
+  });
+
+  it('续票六秒内不把二十步一小时的记录回传为一秒，窗口充足后保留全部用时', () => {
+    const nowMs = Date.UTC(2026, 11, 2, 12);
+    const historicalStartMs = nowMs - 2 * 3600_000;
+    const minStartMs = nowMs - 6000;
+    const attemptsBySeq = new Map(Array.from({ length: 20 }, (_, index) =>
+      [index + 1, [{ createdAt: new Date(historicalStartMs + (index + 1) * 180_000) }]]));
+    const input = { runStartMs: historicalStartMs, minStartMs, attemptsBySeq };
+    expect(() => buildCourseStepWindows({ ...input, nowMs })).toThrow('时间窗口尚不足');
+    const windows = buildCourseStepWindows({ ...input, nowMs: nowMs + 3600_000 });
+    expect(windows.map((window) => window.timeUsed)).toEqual(Array(20).fill(180));
+    expect(windows[0]?.startTime).toBeGreaterThanOrEqual(minStartMs);
+    expect(windows.at(-1)?.endTime).toBeLessThanOrEqual(nowMs + 3600_000 - 2000);
+    expect(windows.slice(1).every((window, index) => window.startTime >= windows[index]!.endTime)).toBe(true);
   });
 
   it('uses createdAtMs / historicalStartMs to recover step 1-5 active durations when stored run.startTimeMs was previously overwritten past them', () => {

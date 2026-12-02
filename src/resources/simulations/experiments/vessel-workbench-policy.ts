@@ -135,7 +135,9 @@ export function validateIdentifiedModelForCourse(
     if ((courseKey === 'container' || courseKey === 'lng') && model.channel === 'shaft-reference-to-speed' && structure.k <= 0) {
       return {
         tone: 'danger',
-        message: `当前辨识得到的航速模型增益为负或零（K = ${structure.k.toFixed(4)}），通常是主机持续触及功率上限饱和（如 0.9 重载 8.0 m/s 施加 +5% 正阶跃顶死 65 MW）所致；请切换为 −5% 反向阶跃重新运行，再辨识并冻结正增益局部模型。`,
+        message: courseKey === 'lng'
+          ? `航速模型增益 K = ${structure.k.toFixed(4)}，无法用于靠泊控制。请确认分析窗口覆盖轴速阶跃前的稳态和阶跃后的主要上升段；若输入或航速没有明显变化，请重跑本步允许的小信号工况。`
+          : `当前辨识得到的航速模型增益为负或零（K = ${structure.k.toFixed(4)}），通常是主机持续触及功率上限饱和（如 0.9 重载 8.0 m/s 施加 +5% 正阶跃顶死 65 MW）所致；请切换为 −5% 反向阶跃重新运行，再辨识并冻结正增益局部模型。`,
       };
     }
   }

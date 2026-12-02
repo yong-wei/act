@@ -81,6 +81,23 @@ export function validateLngCourseSettings(settings: LngCourseSettings): string |
   return null;
 }
 
+export function recoverLngBerthingSettings(input: VesselSessionInput | undefined): LngCourseSettings | undefined {
+  const { berthPlan, longitudinal } = input ?? {};
+  if (!berthPlan || !longitudinal) return undefined;
+  const { filterTauS } = longitudinal;
+  if (filterTauS !== 0.2 && filterTauS !== 1 && filterTauS !== 3) return undefined;
+  const settings: LngCourseSettings = {
+    ...lngCourseDefaultSettings(8),
+    brakingDistanceM: berthPlan.brakingDistanceM,
+    speedNodes: berthPlan.nodes,
+    kpMultiplier: longitudinal.kpMultiplier,
+    tiMultiplier: longitudinal.tiMultiplier,
+    antiWindup: longitudinal.antiWindup,
+    filterTauS,
+  };
+  return validateLngCourseSettings(settings) ? undefined : settings;
+}
+
 export function lngStudentSpeedModel(model: FrozenVesselStudentModel | undefined): VesselSpeedPiInput['localModel'] {
   if (!model || model.channel !== 'shaft-reference-to-speed' || model.payload.structure.kind !== 'fopdt') {
     throw new Error('请先在评估页签辨识并冻结本人轴速参考—航速的一阶惯性与时延模型。');

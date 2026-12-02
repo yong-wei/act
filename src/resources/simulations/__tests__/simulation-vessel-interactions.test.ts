@@ -113,7 +113,8 @@ describe('vessel interaction wiring (#2101 source contracts)', () => {
     const source = readFileSync(path.join(ROOT, 'src/resources/simulations/simulations/drilling-simulation.tsx'), 'utf-8');
     expect(source).toContain('foamEmittersSampler=');
     expect(source).toContain('computeThrusterWashActivity({ totalThrustPower: Math.abs(thruster.power)');
-    expect(source).toContain('HYSY981_THRUSTER_LAYOUT.find');
+    expect(source).toContain('const position = thruster.positionBodyM');
+    expect(source).toContain('positionBodyM: current.parameters.shaftConfigurations[index].positionBodyM');
     expect(source).not.toContain('hullExclusionSampler=');
     expect(source).not.toContain('halfX: 100');
     expect(source).toContain('shipHeadingSampler={() => platformHeadingToSceneRad(toDegrees(platformStateRef.current.psi))}');

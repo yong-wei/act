@@ -1,5 +1,7 @@
 'use client';
 
+import { stableStringify } from '@/lib/control-engine/envelope';
+
 import { useEffect, useMemo, useState } from 'react';
 import { Gauge, Navigation, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -49,7 +51,7 @@ function resolvePowerBudgetMw(run: VesselRunSummary): 8 | 16 | 32 {
 function schemeSignature(designModelId: string, settings: Partial<DrillingCourseSettings> | Record<string, unknown>): string {
   const copy = { ...settings };
   delete copy.validationSeed;
-  return JSON.stringify([designModelId || '', copy]);
+  return stableStringify([designModelId || '', copy]);
 }
 
 function SelectControl({ label, ariaLabel, value, disabled, options, onChange }: {
@@ -152,8 +154,8 @@ function CapacitySection({ capacity, capacityError, disabled, onCompute }: {
             <div className="flex flex-wrap gap-1.5">
               {([32, 16, 8] as const).map((budget) => {
                 const ok = capacity.filter((r) => Math.round(r.powerBudgetW / 1e6) === budget && r.withinNominalStaticCapacity);
-                const maxW = ok.length > 0 ? Math.max(...ok.map((r) => r.windSpeedMps)) : 0;
-                return <SimChip key={budget} tone={maxW >= 30 ? 'success' : 'warning'}>{budget}MW 静态上限：{maxW}m/s</SimChip>;
+                const maxW = ok.length > 0 ? Math.max(...ok.map((r) => r.windSpeedMps)) : null;
+                return <SimChip key={budget} tone={maxW === 30 ? 'success' : 'warning'}>{budget} MW · {maxW === null ? '未测得可行点' : `最高可行测试点 ${maxW} m/s`}</SimChip>;
               })}
             </div>
             <div className="overflow-x-auto text-xs">
@@ -249,9 +251,9 @@ export function DrillingCourseControls({ session, timeS }: {
       setCapacityError('');
       const limits = ([32, 16, 8] as const).map((b) => {
         const ok = rows.filter((r) => Math.round(r.powerBudgetW / 1e6) === b && r.withinNominalStaticCapacity);
-        return `${b}MW→${ok.length ? Math.max(...ok.map((r) => r.windSpeedMps)) : 0}m/s`;
+        return `${b} MW → ${ok.length ? `${Math.max(...ok.map((r) => r.windSpeedMps))} m/s` : '未测得可行点'}`;
       });
-      session.setReading('capacity', `静态可行风速上限：${limits.join('，')}。\n`
+      session.setReading('capacity', `最高可行测试风速：${limits.join('，')}。\n`
         + rows.map((r) => `风速${r.windSpeedMps}m/s，可用${r.powerBudgetW / 1e6}MW，预计正机械功率${(r.allocation.predictedPowerW / 1e6).toFixed(3)}MW，归一化残差${r.allocation.normalizedResidual.toFixed(5)}，${r.withinNominalStaticCapacity ? '处于本次静态能力范围' : '静态能力不足'}。`).join('\n')
         + '\n静态计算采用公开教学风投影、零流速和方位对齐，动态故障、阵风和波浪通过本人实际运行验证。');
     } catch (error) {

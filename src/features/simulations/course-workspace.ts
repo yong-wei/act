@@ -77,6 +77,8 @@ export class VesselCourseWorkspace {
         initialCheckpoint: checkpoint, checkpoint, trace: [], nativeSensorSamples: [], changes: [],
         stopReason: null, failure: null });
       await this.recorder.save(this.session);
+    } else {
+      await this.recorder.settled();
     }
   }
 
@@ -131,7 +133,13 @@ export class VesselCourseWorkspace {
   dispose() {
     if (!this.disposal) {
       const saved = this.running ? this.pause() : this.recorder?.settled() ?? Promise.resolve();
-      this.disposal = saved.finally(() => this.session.dispose());
+      this.disposal = saved.then(
+        () => this.session.dispose(),
+        (error: unknown) => {
+          this.disposal = null;
+          throw error;
+        },
+      );
     }
     return this.disposal;
   }

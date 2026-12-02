@@ -27,6 +27,7 @@ import {
   formatIlabProjectTitle,
   formatIlabStepTitle,
   type StoredIlabStep,
+  type IlabUploadBody,
 } from '../payload';
 import { IlabServiceError } from '../run-lock';
 import { ilabConfig, safeUploadWithAutoRefresh } from '../session-shared';
@@ -116,6 +117,24 @@ export function resolveSafeIlabRunStartMs(input: {
   return tokenFloorMs !== null ? Math.max(baseStart, tokenFloorMs) : baseStart;
 }
 
+class CourseUploadTimingPending extends Error {
+  constructor(retryAtMs: number) {
+    const retryAt = new Date(retryAtMs).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false });
+    super(`本轮记录已保留。本次授权后的时间窗口尚不足以容纳历史步骤，请于北京时间 ${retryAt} 后重试回传。`);
+  }
+}
+
+function compactCourseWindows(durations: readonly number[], floorMs: number, lastAttemptMs: number, ceilingMs: number) {
+  const durationMs = durations.reduce((total, seconds) => total + seconds * 1000, 0);
+  if (floorMs + durationMs > ceilingMs) throw new CourseUploadTimingPending(floorMs + durationMs + 2000);
+  let cursor = Math.max(floorMs + durationMs, Math.min(lastAttemptMs, ceilingMs)) - durationMs;
+  return durations.map((timeUsed) => {
+    const startTime = cursor;
+    cursor += timeUsed * 1000;
+    return { startTime, endTime: cursor, timeUsed };
+  });
+}
+
 /**
  * 根据实验启动时间与各步骤不可变创建时间 `createdAt` 计算不重叠、无挤压且绝不超出当前时刻的起止时间窗口。
  * 忽略会被教师复核 `@updatedAt` 覆盖的 `updatedAt`，若中间存在超过 1800 秒的长时间停顿则把空闲停顿留在两步之间，
@@ -154,16 +173,28 @@ export function buildCourseStepWindows(input: {
       if (ms > maxAttemptMs) maxAttemptMs = ms;
     }
   }
+  const historicalStartMs = Math.floor(input.historicalStartMs ?? input.runStartMs);
+  if (floorStartMs !== null && floorStartMs > historicalStartMs && targetSeqs.some((seq) =>
+    (input.attemptsBySeq.get(seq) ?? []).some((attempt) => (attempt.createdAt ?? attempt.updatedAt)?.getTime() < floorStartMs))) {
+    // 把凭据签发约束与历史用时估计分开。换票不会清除已完成步骤的用时。
+    let previousEnd = historicalStartMs;
+    const durations = targetSeqs.map((seq) => {
+      const attempts = (input.attemptsBySeq.get(seq) ?? []).map((item) => (item.createdAt ?? item.updatedAt)?.getTime())
+        .filter((time): time is number => Number.isFinite(time));
+      if (!attempts.length) return 1;
+      const first = Math.min(...attempts);
+      const last = Math.min(ceilingMs, Math.max(...attempts));
+      const measured = last - (last > previousEnd ? previousEnd : first);
+      previousEnd = Math.max(previousEnd, last);
+      return Math.max(1, Math.min(1800, Math.round(measured / 1000)));
+    });
+    return compactCourseWindows(durations, floorStartMs, maxAttemptMs, ceilingMs);
+  }
   const effectiveEndMs = Math.max(effectiveStartMs + 1000, Math.min(ceilingMs, maxAttemptMs));
-  const availableSpanMs = Math.max(1000, effectiveEndMs - effectiveStartMs);
-
-  // 若换票到提交之间窗口不足以逐秒留白，收缩步间留白并在极端情况下共享窗口，绝不回退到 minStartMs 之前
-  if (availableSpanMs < targetSeqs.length * 1000) {
-    return targetSeqs.map(() => ({
-      startTime: effectiveStartMs,
-      endTime: effectiveStartMs + 1000,
-      timeUsed: 1,
-    }));
+  const availableSpanMs = effectiveEndMs - effectiveStartMs;
+  if (availableSpanMs < targetSeqs.length * 1000 || effectiveEndMs > ceilingMs
+    || (floorStartMs !== null && effectiveStartMs < floorStartMs)) {
+    return compactCourseWindows(targetSeqs.map(() => 1), floorStartMs ?? effectiveStartMs, maxAttemptMs, ceilingMs);
   }
 
   const gapMs = availableSpanMs >= targetSeqs.length * 2000 ? 1000 : 0;
@@ -238,6 +269,43 @@ export function buildCourseStepWindows(input: {
   }
 
   return windows;
+}
+
+function retimeCourseUpload(input: {
+  upload: IlabUploadBody;
+  historicalStartMs: number;
+  attemptsBySeq: ReadonlyMap<number, readonly StepAttemptTimestamp[]>;
+  tokenExpiresAt: Date | null;
+  grant?: IlabGrantPayload | null;
+  stepDrafts: unknown;
+}): IlabUploadBody {
+  const { upload, historicalStartMs, attemptsBySeq, tokenExpiresAt, grant, stepDrafts } = input;
+  const nowMs = Date.now();
+  const minStartMs = resolveIlabTokenFloorMs({ tokenExpiresAt, grant, stepDrafts, nowMs });
+  if (minStartMs === null || upload.startTime >= minStartMs) return upload;
+  if (upload.steps.length === 0) {
+    const endTime = nowMs - 2000;
+    const timeUsed = Math.min(upload.timeUsed, Math.floor((endTime - minStartMs) / 1000));
+    if (timeUsed < 1) throw new CourseUploadTimingPending(minStartMs + 3000);
+    return { ...upload, startTime: endTime - timeUsed * 1000, endTime, timeUsed };
+  }
+  const windows = buildCourseStepWindows({
+    runStartMs: historicalStartMs,
+    historicalStartMs,
+    attemptsBySeq,
+    seqs: upload.steps.map((step) => step.seq),
+    nowMs,
+    minStartMs,
+  });
+  const startTime = windows[0]!.startTime;
+  const endTime = windows.at(-1)!.endTime;
+  return {
+    ...upload,
+    startTime,
+    endTime,
+    timeUsed: (endTime - startTime) / 1000,
+    steps: upload.steps.map((step, index) => ({ ...step, ...windows[index]! })),
+  };
 }
 
 function stepEvaluationLabel(status: string): string {
@@ -456,27 +524,11 @@ export async function uploadCourseReportToIlab(input: {
   }
 
   const nowMs = Date.now();
-  const tokenFloorMs = resolveIlabTokenFloorMs({
-    tokenExpiresAt: run.tokenExpiresAt,
-    grant: input.grant,
-    stepDrafts: run.stepDrafts,
-    nowMs,
-  });
   const trueOriginStartMs = Math.min(Number(run.startTimeMs), run.createdAt.getTime());
-  const runStartMs = resolveSafeIlabRunStartMs({
-    runStartMs: Number(run.startTimeMs),
-    createdAtMs: run.createdAt.getTime(),
-    tokenExpiresAt: run.tokenExpiresAt,
-    grant: input.grant,
-    stepDrafts: run.stepDrafts,
-    nowMs,
-  });
   const stepWindows = buildCourseStepWindows({
-    runStartMs,
-    historicalStartMs: trueOriginStartMs,
+    runStartMs: trueOriginStartMs,
     attemptsBySeq,
     nowMs,
-    minStartMs: tokenFloorMs ?? undefined,
   });
   const storedSteps: StoredIlabStep[] = [];
 
@@ -529,7 +581,7 @@ export async function uploadCourseReportToIlab(input: {
     steps: storedSteps,
     ledger,
     pointTotal: 100,
-    runStartTimeMs: stepWindows[0]?.startTime ?? runStartMs,
+    runStartTimeMs: stepWindows[0]?.startTime ?? trueOriginStartMs,
   });
 
   if (bypass) {
@@ -559,7 +611,16 @@ export async function uploadCourseReportToIlab(input: {
     };
   }
 
+  const stepDrafts = run.stepDrafts;
   const uploadOutcome = await safeUploadWithAutoRefresh<typeof run>({
+    prepareScoreUpload: (tokenExpiresAt, refreshedGrant) => retimeCourseUpload({
+      upload,
+      historicalStartMs: trueOriginStartMs,
+      attemptsBySeq,
+      tokenExpiresAt,
+      grant: refreshedGrant ?? (tokenExpiresAt ? null : input.grant),
+      stepDrafts,
+    }),
     run,
     config: ilabConfig(),
     upload,
@@ -589,8 +650,8 @@ export async function uploadCourseReportToIlab(input: {
     retryableUpload: false,
     uploadMode: 'ilab-remote',
     originId: run.originId,
-    score: upload.score,
-    timeUsedSeconds: upload.timeUsed,
+    score: uploadOutcome.saved.score ?? upload.score,
+    timeUsedSeconds: uploadOutcome.saved.timeUsedSeconds ?? upload.timeUsed,
     uploadedStepCount: 20,
     message: isFinalized
       ? `实验最终成绩（${upload.score} 分）、控灵 AI 账本与课程报告已同步回传至实验空间并保存本平台副本。`
@@ -665,24 +726,10 @@ export async function uploadPartialCourseProgressToIlab(input: {
 
   const uploadMode = resolveIlabUploadMode(run);
   const nowMs = Date.now();
-  const tokenFloorMs = resolveIlabTokenFloorMs({
-    tokenExpiresAt: run.tokenExpiresAt,
-    grant: input.grant,
-    stepDrafts: run.stepDrafts,
-    nowMs,
-  });
   const trueOriginStartMs = Math.min(Number(run.startTimeMs), run.createdAt.getTime());
-  const runStartMs = resolveSafeIlabRunStartMs({
-    runStartMs: Number(run.startTimeMs),
-    createdAtMs: run.createdAt.getTime(),
-    tokenExpiresAt: run.tokenExpiresAt,
-    grant: input.grant,
-    stepDrafts: run.stepDrafts,
-    nowMs,
-  });
 
   if (uploadMode === 'local-only') {
-    const elapsedSeconds = Math.max(1, Math.min(7200, Math.floor((nowMs - runStartMs) / 1000)));
+    const elapsedSeconds = Math.max(1, Math.min(7200, Math.floor((nowMs - trueOriginStartMs) / 1000)));
     return {
       uploaded: false,
       retryableUpload: false,
@@ -736,12 +783,10 @@ export async function uploadPartialCourseProgressToIlab(input: {
   // 未完成交卷态（status: 2）只上报真实已通过且最多前 19 步，避免被拒步骤计入已完成数或拖高耗时
   const partialSeqs = acceptedSeqs.length >= 20 ? acceptedSeqs.slice(0, 19) : acceptedSeqs;
   const stepWindows = buildCourseStepWindows({
-    runStartMs,
-    historicalStartMs: trueOriginStartMs,
+    runStartMs: trueOriginStartMs,
     attemptsBySeq,
     seqs: partialSeqs,
     nowMs,
-    minStartMs: tokenFloorMs ?? undefined,
   });
 
   const storedSteps: StoredIlabStep[] = partialSeqs.map((seq, idx) => {
@@ -780,7 +825,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
     steps: storedSteps,
     ledger,
     pointTotal: 100,
-    runStartTimeMs: stepWindows[0]?.startTime ?? runStartMs,
+    runStartTimeMs: stepWindows[0]?.startTime ?? trueOriginStartMs,
     nowMs,
   });
 
@@ -840,7 +885,16 @@ export async function uploadPartialCourseProgressToIlab(input: {
     };
   }
 
+  const stepDrafts = run.stepDrafts;
   const uploadOutcome = await safeUploadWithAutoRefresh<typeof run>({
+    prepareScoreUpload: (tokenExpiresAt, refreshedGrant) => retimeCourseUpload({
+      upload,
+      historicalStartMs: trueOriginStartMs,
+      attemptsBySeq,
+      tokenExpiresAt,
+      grant: refreshedGrant ?? (tokenExpiresAt ? null : input.grant),
+      stepDrafts,
+    }),
     run,
     config: ilabConfig(),
     upload,
@@ -854,11 +908,11 @@ export async function uploadPartialCourseProgressToIlab(input: {
   if (!uploadOutcome.ok) {
     return {
       uploaded: false,
-      retryableUpload: false,
+      retryableUpload: true,
       uploadMode: 'ilab-remote',
       originId: run.originId,
       score: upload.score,
-      timeUsedSeconds: upload.timeUsed,
+      timeUsedSeconds: uploadOutcome.saved.timeUsedSeconds ?? upload.timeUsed,
       uploadedStepCount: storedSteps.length,
       isPartial: true,
       message: `当前实验数据已保留在本平台，但实验空间阶段回传暂未成功（${uploadOutcome.errorMessage}），可稍后重试。`,
@@ -873,7 +927,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
         uploadedAtMs: nowMs,
         completedStepCount: storedSteps.length,
         score: upload.score,
-        timeUsedSeconds: upload.timeUsed,
+        timeUsedSeconds: uploadOutcome.saved.timeUsedSeconds ?? upload.timeUsed,
       },
     },
   });
@@ -891,10 +945,10 @@ export async function uploadPartialCourseProgressToIlab(input: {
     uploadMode: 'ilab-remote',
     originId: run.originId,
     score: upload.score,
-    timeUsedSeconds: upload.timeUsed,
+    timeUsedSeconds: uploadOutcome.saved.timeUsedSeconds ?? upload.timeUsed,
     uploadedStepCount: storedSteps.length,
     isPartial: true,
-    message: `已将当前进度回传至实验空间（已完成 ${storedSteps.length}/20 步，累计用时 ${upload.timeUsed} 秒，阶段初评 ${upload.score} 分），不影响继续完成剩余步骤。`,
+    message: `已将当前进度回传至实验空间（已完成 ${storedSteps.length}/20 步，累计用时 ${uploadOutcome.saved.timeUsedSeconds ?? upload.timeUsed} 秒，阶段初评 ${upload.score} 分），不影响继续完成剩余步骤。`,
     refreshedGrant: uploadOutcome.refreshedGrant,
   };
 }

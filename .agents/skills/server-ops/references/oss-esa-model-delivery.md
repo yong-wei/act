@@ -45,3 +45,9 @@
 - 先抽取 ESA 到源文件的正文 SHA-256、`image/webp`、CORS、`immutable` 和 `HIT` 证据，再更新应用网关中 `/assets/simulation-scene/` 的静态修订指针。只对已暂存文件发 307，重定向采用 `Cache-Control: no-store`，带 `?scene_origin=1` 时走应用镜像。用 `nginx -t` 校验并等待新 worker 接管后验证两条路径。切换前保留该 location 的配置快照，用于同范围回滚。
 - 网关的场景修订可以跨应用版本使用，条件是贴图字节一致。贴图变化须先发布新目录、验证缓存、再切换指针。仅更换应用镜像或程序静态文件时，现有贴图指针仍可继续使用。检查冷浏览器的最终响应主机及摘要，集中回放按路径分辨源站超时与 ESA 回源。此路径使用公开程序源站，无需扩大私有 OSS 模型桶的权限。
 - 发布前同时核验应用镜像的 main revision、Runtime current 身份、图谱/资源激活证据和模型 ESA smoke；任一凭据、Runtime 或图谱读取失败时保持既有应用、Runtime 指针与 authority，不以模型链路成功掩盖其他失败。
+
+## 应用程序静态文件与应用修订
+
+- 阿里云 `deploy:app` 通过健康检查后执行 `scripts/release/publish-esa-program-assets.sh`。脚本核对运行中容器修订，提取公开 JS/CSS，生成 gzip，再比较 ESA 返回的正文。
+- 当前程序指针位于 `/etc/nginx/act-program-current.rules`。通过 `nginx -t` 后加载。保留同源 Worker 和历史资源回退。新程序制品失败时保留既有路由，可从已部署修订重新执行发布脚本。
+- 分别核对当前修订 JS/CSS 经 ESA 返回的 200、内容编码、缓存和初始 307。用浏览器验证 Worker 同源与 WASM 可加载。应用程序缓存复用公开 ECS 回源，无需修改 OSS 角色、ESA 防火墙或模型缓存规则。

@@ -40,8 +40,9 @@ export function validateIcebreakerEvidence(step:IcebreakerCourseStep,evidence:Ve
   }
   if (step.sequence===2 && !models.some((model)=>model.channel==='azimuth-servo'
     && model.payload.trainingRuns.some((window)=>ids.has(window.runRef)))) return '请从本步实际吊舱量测辨识并冻结伺服模型。';
-  if (step.sequence===3 && !hull.some((model)=>model.payload.trainingRuns.some((window)=>ids.has(window.runRef)))) {
-    return '请在评估页签冻结本步实际等效偏转—转艏速率模型。';
+  if (step.sequence===3 && !hull.some((model)=>model.payload.structure.kind==='nomoto1'
+    && model.payload.trainingRuns.some((window)=>ids.has(window.runRef)))) {
+    return '请冻结本步一阶开水转向模型，供后续闭环使用。二阶模型可保留作对照。';
   }
   if ([4,10,11].includes(step.sequence) && !comparisons.some((comparison)=>ids.has(comparison.runId)
     && comparison.purpose!=='forecast' && comparison.actualSampleCount>0
@@ -66,8 +67,9 @@ export function validateIcebreakerEvidence(step:IcebreakerCourseStep,evidence:Ve
   if (step.sequence===7 && !pair('filter',(a,b)=>a.initialInput.derivativeFilterTauS!==b.initialInput.derivativeFilterTauS)) {
     return '请固定其余条件，比较至少两档测量微分滤波。';
   }
-  if (step.sequence===11 && !hull.some((model)=>model.payload.trainingRuns.some((window)=>ids.has(window.runRef)))) {
-    return '请从本步冰区窗口辨识局部模型，并保留非重叠验证窗口。';
+  if (step.sequence===11 && !hull.some((model)=>model.payload.structure.kind==='nomoto1'
+    && model.payload.trainingRuns.some((window)=>ids.has(window.runRef)))) {
+    return '请从本步冰区窗口冻结一阶局部模型，供两工况调度使用，并保留非重叠验证窗口。';
   }
   if (step.sequence===12 && ![.3,.6,.9].every((h)=>own.some((run)=>run.configuration.ice?.thicknessM===h))) {
     return '请保留0.30、0.60和0.90m冰厚的同推进计划对照。';

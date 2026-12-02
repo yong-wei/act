@@ -48,8 +48,9 @@ export function validateDestroyerCourseEvidence(step: DestroyerCourseStep, evide
   const hullModels = models.filter((model) => model.channel === 'rudder-to-yaw');
   const ownRunIds = new Set(ownRuns.map((run) => run.id));
   const independent = comparisons.filter((comparison) => ownRunIds.has(comparison.runId));
-  if (step.sequence === 4 && !hullModels.some((model) => model.payload.trainingRuns.some((window) => runs.some((run) => run.id === window.runRef && run.stepSequence === 3)))) {
-    return '请在评估页签选择第3步的量测窗口，辨识并冻结本人船体模型。';
+  if (step.sequence === 4 && !hullModels.some((model) => model.payload.structure.kind === 'nomoto1'
+    && model.payload.trainingRuns.some((window) => runs.some((run) => run.id === window.runRef && run.stepSequence === 3)))) {
+    return '请从第 3 步量测冻结一阶船体模型，供后续控制设计使用。二阶模型可保留作对照。';
   }
   if ([5,6].includes(step.sequence) && !independent.some((comparison) => comparison.mode === 'hull_model')) return '请在评估页签保存本步运行的独立船体模型对照。';
   if (step.sequence === 5 && !independent.some((comparison) => {

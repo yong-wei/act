@@ -328,9 +328,9 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const displayViewSeq = activeTourNode ? activeTourNode.stepSeq : viewSeq;
   const step = experiment.steps[displayActiveSeq - 1] ?? experiment.steps[0];
   const viewed = experiment.steps[displayViewSeq - 1] ?? step;
-  const doneSeqs = nativeCourse ? [...new Set(attempts.filter((attempt) => attempt.scopeKey === scopeKey
+  const doneSeqs = useMemo(() => nativeCourse ? [...new Set(attempts.filter((attempt) => attempt.scopeKey === scopeKey
     && !attempt.verificationPending && !['invalid_run', 'model_mismatch'].includes(attempt.status)).map((attempt) => attempt.stepSequence))]
-    : records.map((record) => record.seq);
+    : records.map((record) => record.seq), [nativeCourse, attempts, scopeKey, records]);
   const viewedRecord = records.find((record) => record.seq === viewSeq);
   const shownSamples = activeTourNode
     ? activeTourNode.samples
@@ -449,7 +449,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
           }
           savedCourseReportId.current = recovery.report?.id ?? '';
           if (recovery.reportClientRef || recovery.ilabRun) {
-            await hydrateRecoveredCourseSession(scope, recovery);
+            await hydrateRecoveredCourseSession(scope, recovery, courseAdapter.courseKey);
             draft = await readExperimentDraft(scope);
           }
         }
@@ -1140,7 +1140,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
 
   async function uploadCourseEvidence(bindBeforeVerification = false, saveAdmission?: {
     checkScope: () => void; beforeAttempts: () => Promise<void>;
-  }) {
+  }, attemptId?: string) {
     if (activeTourNode) {
       setMessage('只读高光工况导览模式下严禁上传或回传正式证据。');
       return;
@@ -1153,7 +1153,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         () => setMessage('已上传并收件，正在排队核验…'), saveAdmission?.beforeAttempts ?? (bindBeforeVerification ? () => {
           if (scopeRef.current !== scopeKey) throw new Error('实验轮次已切换。');
           return saveVesselCourseDraftToPlatform(courseAdapter.courseKey, scopeKey, reportClientRef, roundOriginRef.current.originId);
-        } : undefined), saveAdmission?.checkScope, setMessage);
+        } : undefined), saveAdmission?.checkScope, setMessage, attemptId);
     });
     courseUploads.current = upload;
     const result = await upload;
@@ -1254,11 +1254,23 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       let problem = courseAdapter.validateEvidence(definition, {runs: usedRuns, models: allModels,
         comparisons: evidenceComparisons.map((item) => ({...item, actualSampleCount: item.actual.length})), answers: readings});
       const runIds = new Set(activeSeq === 20 ? reportRunIds : allRuns.filter((run) => run.stepSequence === activeSeq).map((run) => run.id));
-      if (definition.stepKind === 'analysis') for (const model of allModels) for (const training of model.payload.trainingRuns) runIds.add(training.runRef);
+      const sourceRuns = activeSeq === 20 ? usedRuns : allRuns.filter((run) =>
+        run.stepSequence === activeSeq || (definition.stepKind === 'analysis' && run.stepSequence === activeSeq - 1));
+      const sourceRunIds = new Set(sourceRuns.map((run) => run.id));
       const forecastComparisonRunIds = new Set(activeSeq === courseAdapter.forecastOnlySequence ? evidenceComparisons.map((c) => c.runId) : []);
       for (const runId of forecastComparisonRunIds) {
         if (allRuns.some((run) => run.id === runId)) runIds.add(runId);
       }
+      const referencedComparisons = evidenceComparisons.filter((comparison) =>
+        runIds.has(comparison.runId) || sourceRunIds.has(comparison.runId) || forecastComparisonRunIds.has(comparison.runId));
+      const referencedModels = new Set<string>([designModelId]);
+      for (const run of sourceRuns) if (run.designStudentModelId) referencedModels.add(run.designStudentModelId);
+      for (const comparison of referencedComparisons) {
+        referencedModels.add(comparison.modelId);
+        if (comparison.actuatorModelId) referencedModels.add(comparison.actuatorModelId);
+      }
+      const attemptModels = allModels.filter((model) => model.serverId || referencedModels.has(model.id)
+        || model.payload.trainingRuns.some((window) => sourceRunIds.has(window.runRef)));
       const existingStepAttempts = (await listLocalStepAttempts(scopeKey)).filter((item) => item.stepSequence === activeSeq);
       const queuedAttempt = existingStepAttempts.find((item) => item.verificationPending && item.verificationReceipt);
       const unackedAttempt = existingStepAttempts.find((item) => item.verificationPending && !item.verificationReceipt && !item.serverId);
@@ -1267,8 +1279,8 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         scopeKey,
         stepSequence: activeSeq,
         runIds: [...runIds],
-        studentModelIds: allModels.map((model) => model.id),
-        comparisonIds: evidenceComparisons.filter((comparison) => runIds.has(comparison.runId) || forecastComparisonRunIds.has(comparison.runId)).map((comparison) => comparison.id),
+        studentModelIds: attemptModels.map((model) => model.id),
+        comparisonIds: referencedComparisons.map((comparison) => comparison.id),
         answers: {...readings},
         createdAtMs: Date.now(),
         status: problem ? 'model_mismatch' : 'pending-review',
@@ -1281,7 +1293,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       if (canUseCloudEvidence) {
         try {
           if (scopeRef.current !== scopeKey) return;
-          await uploadCourseEvidence(true);
+          await uploadCourseEvidence(true, undefined, attempt.id);
           const savedAttempt = (await listLocalStepAttempts(scopeKey)).find((item) => item.id === attempt.id);
           if (!savedAttempt?.serverId && !savedAttempt?.validationFeedback) throw new Error('证据暂未齐备，本机提交已保留。');
           problem = savedAttempt?.validationFeedback ?? (savedAttempt?.status === 'pending-review' || savedAttempt?.status === 'below_target'

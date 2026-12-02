@@ -319,19 +319,19 @@ export const DRILLING_STEP_SPECS_LATE: Record<number, DrillingStepSpec> = {
   18: {
     goal: '计算不同风速与电力预算下的静态推力能力包络，并用两组动态实测区分静态可行与动态边界差异',
     actionSteps: [
-      '运行前先输入预判 8 兆瓦供电预算下的静态风速能力上限与物理依据',
+      '运行前预测 8 兆瓦预算下最高可行的测试风速并说明依据',
       '点击控制区「计算并保存十五组能力预测」，生成 3 档供电预算与 5 档风速能力表并自动同步静态摘要框',
-      '选取两组不同风速或功率预算（建议涵盖温和工况与高风速/低预算临界工况）各运行 600 秒并提取对比读数后提交',
+      '选取两组不同风速或功率预算（建议涵盖温和工况与高风速或低预算工况）各运行 600 秒并提取对比读数后提交',
     ],
     watch: '十五组静态预测功率与归一化分配残差分布，以及动态实测中阵风波浪载荷引起的实际位置误差和功率裕度',
     conditionText: '稳态风场（来向 45°、风速可选 8/12/18/24/30 米/秒、含传感噪声与时延），供电预算可选 32/16/8 兆瓦；先做 15 组静态计算，再选 2 组各跑 600 秒',
     suggestion: '切记静态能力不足与控制器参数没调好本质不同；若十五组在静态对齐假定下均可行，亦应如实报告并对比动态裕度差异。',
     predictionSpec: {
       kind: 'numeric_target',
-      prompt: '在 8 兆瓦可用推进功率与 45° 来风的静态对齐假定下，你预估平台能够保持静态推力平衡的最大风速上限是多少？',
+      prompt: '在 8 兆瓦预算与 45° 来风的静态对齐假定下，五个测试风速中，你预估最高可行的风速是多少？',
       unit: 'm/s',
       targetChartable: false,
-      targetPlaceholder: '输入 8~30 之间的预估风速上限（如 30）',
+      targetPlaceholder: '输入一个预计可行的测试点（8、12、18、24、30）',
       allowRationale: true, rationalePlaceholder: '估算风载随风速平方增长与推进器耗功立方关系，并说明动态波浪/转向限制差异...',
     },
     observationSpec: {
@@ -343,7 +343,7 @@ export const DRILLING_STEP_SPECS_LATE: Record<number, DrillingStepSpec> = {
             { key: 'cond', label: '风速与预算', extract: (r) => `${r.courseSettings?.windSpeedMps ?? 8}m/s · ${r.courseSettings?.powerBudgetMw ?? 32}MW` },
             met('north', '北向误差峰值', 'm', 'north', 'peak'), met('power', '正机械功率峰值', 'MW', 'power', 'max'),
           ]),
-        slot('cap_critical', '高风速/低预算临界实测', '建议风速 24–30 m/s 或 8 MW 预算',
+        slot('cap_critical', '高风速或低预算实测', '建议风速 24–30 m/s 或 8 MW 预算',
           (r) => Number(r.courseSettings?.windSpeedMps ?? 8) >= 24 || Number(r.courseSettings?.powerBudgetMw ?? 32) === 8, [
             { key: 'cond', label: '风速与预算', extract: (r) => `${r.courseSettings?.windSpeedMps ?? 8}m/s · ${r.courseSettings?.powerBudgetMw ?? 32}MW` },
             met('north', '北向误差峰值', 'm', 'north', 'peak'), met('power', '正机械功率峰值', 'MW', 'power', 'max'),
@@ -351,7 +351,7 @@ export const DRILLING_STEP_SPECS_LATE: Record<number, DrillingStepSpec> = {
       ],
     },
     interpretationSpec: {
-      placeholder: '对照静态能力表与两组动态实测，区分「物理执行器能力上限」与「控制器未整定好」，如实汇报范围内全部可行或临界压力情况。',
+      placeholder: '对照静态能力表与两组动态实测，区分「物理执行器能力上限」与「控制器未整定好」，说明测试范围内是否出现不可行点，以及两组动态工况的裕度差异。',
       checklist: ['已完成并同步十五组静态能力预测结果', '保留两组不同风速或预算的 600 秒实测运行', '阐明静态对齐假设与动态风浪阵风裕度差异'],
     },
   },

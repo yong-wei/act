@@ -853,6 +853,11 @@ else
   fail "学生画像 fence 未收敛（migration-in-progress）：请按当前 PORTRAIT_V2_CALCULATION_VERSION 完成迁移收尾后重跑本验收（scripts/db/verify-cumulative-portrait-fence-readiness.ts）"
 fi
 
+if [[ "${PUBLIC_URL%/}" == "https://act.adapt-learn.online" ]]; then
+  log "- 发布当前应用修订的 ESA 程序静态文件"
+  remote bash -s -- "${PROVENANCE_APP_REVISION}" "${APP_NAME_HINT}"     < "${ROOT_DIR}/scripts/release/publish-esa-program-assets.sh"
+fi
+
 log
 log "远端部署完成并验证通过"
 log "  公网地址: ${PUBLIC_URL}"

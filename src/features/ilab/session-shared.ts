@@ -126,13 +126,15 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   reportFilename: string;
   reportTitle: string;
   reportHtml: string;
+  prepareScoreUpload?: (tokenExpiresAt: Date | null, refreshedGrant: IlabGrantPayload | null) => IlabUploadBody;
   forceReupload?: boolean;
   targetUploadStatus?: 'uploaded' | 'partial-uploaded';
   scoreFetcher?: typeof fetch;
   reportFetcher?: typeof fetch;
   refreshFetcher?: typeof fetch;
 }): Promise<{ saved: TRun; refreshedGrant: IlabGrantPayload | null }> {
-  const { run, config, upload, reportFilename, reportTitle, reportHtml } = input;
+  const { run, config, reportFilename, reportTitle, reportHtml } = input;
+  let upload = input.upload;
   const targetUploadStatus = input.targetUploadStatus ?? 'uploaded';
   let currentAccessToken = run.accessToken;
   let currentExpiresAt = run.tokenExpiresAt;
@@ -224,6 +226,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   const scoreAlreadySent = !input.forceReupload && (run.uploadStatus === 'score-uploaded' || run.uploadStatus === 'uploaded');
   let scoreCode = 0;
   if (!scoreAlreadySent) {
+    upload = input.prepareScoreUpload?.(currentExpiresAt, refreshedGrant) ?? upload;
     let scoreResult: IlabRemoteResult = await uploadIlabScore({
       baseUrl: config.baseUrl,
       accessToken: currentAccessToken,
@@ -231,6 +234,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
       fetcher: input.scoreFetcher,
     });
     if ((scoreResult.code === 2 || scoreResult.code === 18) && await tryRefresh()) {
+      upload = input.prepareScoreUpload?.(currentExpiresAt, refreshedGrant) ?? upload;
       scoreResult = await uploadIlabScore({
         baseUrl: config.baseUrl,
         accessToken: currentAccessToken,
@@ -252,6 +256,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
         ...(input.forceReupload ? { uploadStatus: { not: 'uploaded' } } : { uploadStatus: { notIn: ['score-uploaded', 'uploaded'] } }),
       },
       data: {
+        status: upload.status,
         score: upload.score,
         endTimeMs: BigInt(upload.endTime),
         timeUsedSeconds: upload.timeUsed,
@@ -299,9 +304,11 @@ export async function uploadWithAutoRefresh<TRun>(input: {
     where: { originId: run.originId },
     data: {
       status: upload.status,
-      score: upload.score,
-      endTimeMs: BigInt(upload.endTime),
-      timeUsedSeconds: upload.timeUsed,
+      ...(!scoreAlreadySent ? {
+        score: upload.score,
+        endTimeMs: BigInt(upload.endTime),
+        timeUsedSeconds: upload.timeUsed,
+      } : {}),
       reportHtml,
       uploadStatus: targetUploadStatus,
       uploadResult: { code: scoreCode },
@@ -329,6 +336,7 @@ export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: str
   reportFilename: string;
   reportTitle: string;
   reportHtml: string;
+  prepareScoreUpload?: (tokenExpiresAt: Date | null, refreshedGrant: IlabGrantPayload | null) => IlabUploadBody;
   forceReupload?: boolean;
   targetUploadStatus?: 'uploaded' | 'partial-uploaded';
   scoreFetcher?: typeof fetch;
@@ -349,9 +357,11 @@ export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: str
       return tx.ilabExperimentRun.update({
         where: { id: latest.id },
         data: {
-          score: input.upload.score,
-          endTimeMs: BigInt(input.upload.endTime),
-          timeUsedSeconds: input.upload.timeUsed,
+          ...(nextUploadStatus === 'failed' ? {
+            score: input.upload.score,
+            endTimeMs: BigInt(input.upload.endTime),
+            timeUsedSeconds: input.upload.timeUsed,
+          } : {}),
           reportHtml: input.reportHtml,
           uploadStatus: nextUploadStatus,
           ...(nextUploadStatus === 'score-uploaded'
