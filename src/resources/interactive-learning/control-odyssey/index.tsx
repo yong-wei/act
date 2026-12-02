@@ -44,6 +44,7 @@ import {
 import { cn } from '@/lib/utils';
 import { readAITextStream } from '@/lib/ai/stream-compat';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
 import { useArenaPathSubmissionCompletion } from '@/features/arena/arena-path-journey-control';
 import { resolveArenaPathLaunchParams } from '@/features/arena/arena-path-journey';
 import { getOdysseyLevelForArenaTask } from '@/features/arena/odyssey/assignment';
@@ -710,6 +711,47 @@ export const ControlOdysseyGame: React.FC<ControlOdysseyProps> = ({
   })();
   const tierLabel = TIER_OPTIONS.find((option) => option.id === currentTier)?.label ?? currentTier;
   const selectedLevel = levels.find((level) => level.id === selectedLevelId);
+  const ai = useOptionalGlobalAI();
+  const updateAiContext = ai?.updatePageContext;
+  const clearAiContext = ai?.clearDynamicPageContext;
+  const odysseyUrl = arenaTaskId
+    ? `/interactive-learning/control-odyssey?arenaTask=${encodeURIComponent(arenaTaskId)}`
+    : '/interactive-learning/control-odyssey';
+
+  useEffect(() => {
+    if (!updateAiContext) return;
+    const levelTitle = selectedLevel?.name ?? selectedLevelId;
+    updateAiContext({
+      courseId: 'interactive',
+      courseTitle: '控制奥德赛',
+      pageType: 'practice',
+      stepId: '/interactive-learning/control-odyssey',
+      url: odysseyUrl,
+      topic: `${levelTitle}（${tierLabel} · ${controlMode === 'AUTO' ? controllerId : '手动直控'}）`,
+      learningObjectives: selectedLevel?.description ? [selectedLevel.description] : [],
+      knowledgeType: 'C',
+      quickQuestions: [
+        { label: '当前关卡怎么调参？', question: `在“${levelTitle}（${tierLabel}）”中，我使用 ${controllerId} 控制器，应如何权衡超调与调节时间？` },
+        { label: '扰动与延时怎么抑制？', question: '当航道出现暗流扰动或输入延时时，测速反馈、前馈与史密斯预估分别起什么作用？' },
+      ],
+      assistantEntryPoint: null,
+      systemPromptExtension: `控制奥德赛当前状态：关卡=${levelTitle}，难度=${tierLabel}，模式=${controlMode}，控制器=${controllerId}。给出启发式调参建议，不要直接代答唯一数值。`,
+    });
+  }, [
+    controlMode,
+    controllerId,
+    currentTier,
+    odysseyUrl,
+    selectedLevel?.description,
+    selectedLevel?.name,
+    selectedLevelId,
+    tierLabel,
+    updateAiContext,
+  ]);
+
+  useEffect(() => () => {
+    clearAiContext?.();
+  }, [clearAiContext]);
   const highestTier = tierProgress[selectedLevelId] ?? 'bronze';
   const isTierUnlocked = (tier: LevelTier) => TIER_ORDER.indexOf(tier) <= TIER_ORDER.indexOf(highestTier);
   const effectiveTier = isTierUnlocked(currentTier) ? currentTier : highestTier;
@@ -1568,7 +1610,18 @@ export const ControlOdysseyGame: React.FC<ControlOdysseyProps> = ({
                 <TuningPanel aiSection={aiConfigPanel} />
               </div>
 
-              <div className="flex justify-end gap-4 mt-10">
+              <div className="flex flex-wrap items-center justify-end gap-4 mt-10">
+                {ai ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => ai.openSidebar()}
+                    className="h-14 border-slate-700 bg-slate-900/70 px-5 text-slate-200 hover:bg-slate-800 hover:text-white"
+                  >
+                    <Bot className="mr-2 h-4 w-4" aria-hidden="true" />
+                    问控灵调参思路
+                  </Button>
+                ) : null}
                 <Button onClick={handleStartGame} className="bg-blue-600 hover:bg-blue-500 text-white px-12 h-14 text-xl shadow-xl shadow-blue-900/20 rounded-xl font-bold">
                   <Play className="w-6 h-6 mr-2" />
                   启动引擎
@@ -1754,6 +1807,18 @@ export const ControlOdysseyGame: React.FC<ControlOdysseyProps> = ({
                     {(distance).toFixed(0)} <span className="text-sm text-slate-500">/ {maxDistance}m</span>
                   </div>
                 </div>
+                {ai ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => ai.openSidebar()}
+                    className="border-slate-700 text-slate-300 hover:text-white"
+                  >
+                    <Bot className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                    问控灵助手
+                  </Button>
+                ) : null}
                 <Button size="sm" variant="outline" onClick={() => resetGame(maxDistance)} className="border-slate-700 text-slate-400">
                    <RotateCcw className="w-4 h-4 mr-2" /> 重置
                 </Button>

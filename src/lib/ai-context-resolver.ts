@@ -122,11 +122,12 @@ const INFERENCE_RULES: InferenceRule[] = [
     tools: ['general_assistance'],
   },
   {
-    pattern: /^\/arena$/,
+    pattern: /^\/arena(?:\/challenges\/[^/]+)?$/,
     courseId: 'arena',
     courseTitle: '控制竞技场',
     pageType: 'workspace',
-    getTopic: () => '控制竞技场',
+    getTopic: (pathname) =>
+      pathname.startsWith('/arena/challenges/') ? '竞技场挑战解题' : '控制竞技场',
     tools: ['general_assistance'],
   },
   {

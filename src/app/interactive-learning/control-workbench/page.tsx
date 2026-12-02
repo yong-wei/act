@@ -36,6 +36,7 @@ export default async function ControlWorkbenchRoute(
     <ControlWorkbenchShell
       result={result}
       accountHref={getPlatformCockpitHref(session?.user?.role)}
+      isAuthenticated={Boolean(session?.user?.id)}
       pathLaunchContext={pathLaunchContext}
     />
   );

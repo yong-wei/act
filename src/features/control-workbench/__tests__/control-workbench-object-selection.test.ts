@@ -75,6 +75,6 @@ describe('control workbench object selection', () => {
     expect(source).toContain('InlineMath');
     expect(source).toContain('对象选择');
     expect(source).toContain('aria-disabled');
-    expect(source).toContain('dark:border-cyan');
+    expect(source).toContain('border-primary');
   });
 });

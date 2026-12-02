@@ -40,6 +40,9 @@ import type {
   WorkbenchViewId,
 } from '../contracts';
 import type { WorkbenchPanelInstance } from '../views';
+import { WorkbenchCurveChart } from '../components/workbench-curve-chart';
+import { WorkbenchMetricStrip } from '../components/workbench-metric-strip';
+import type { PresetDraftSnapshotPayload } from './composite-control-preset';
 
 type ExperimentDatasetResponse = ArenaBlackBoxExperimentDataset & {
   id: string;
@@ -54,6 +57,9 @@ interface BlackBoxIdentificationPanelProps {
   viewerUserId?: string;
   officialTargetHidden?: boolean;
   panelInstances?: WorkbenchPanelInstance[];
+  externalDraft?: Record<string, string> | null;
+  externalDraftVersion?: number;
+  onSnapshotDataChange?: (payload: PresetDraftSnapshotPayload) => void;
 }
 
 function qualityStatus(value: number): NominalModelArtifact['validationMetrics'][number]['status'] {
@@ -133,14 +139,14 @@ function BlackBoxExperimentEvidence({
   evidence: BlackBoxExperimentBudgetCoverageEvidence;
 }) {
   return (
-    <div className="mt-4 grid gap-2 rounded-lg border border-cyan-300/20 bg-cyan-950/20 p-3 text-xs text-cyan-50">
-      <div className="font-medium text-cyan-100">实验预算与覆盖证据</div>
-      <div>{evidence.summary}</div>
-      <div>
+    <div className="mt-4 grid gap-2 rounded-lg border border-primary/25 bg-primary/5 p-3 text-xs text-foreground">
+      <div className="font-medium text-primary">实验预算与覆盖证据</div>
+      <div className="text-subtle">{evidence.summary}</div>
+      <div className="text-subtle">
         信号 {evidence.signalType} · 输入覆盖 {evidence.inputRange.toFixed(2)} · 输出覆盖 {evidence.outputRange.toFixed(2)}
       </div>
       {evidence.suggestions.length > 0 ? (
-        <div className="text-cyan-100">{evidence.suggestions[0]}</div>
+        <div className="text-primary">{evidence.suggestions[0]}</div>
       ) : null}
     </div>
   );
@@ -152,12 +158,12 @@ function BlackBoxNominalEvidence({
   evidence: BlackBoxNominalModelConfidenceEvidence;
 }) {
   return (
-    <div className="mt-4 grid gap-2 rounded-lg border border-white/10 bg-slate-950/50 p-3 text-xs text-slate-300">
-      <div className="font-medium text-slate-100">名义模型置信度与预演偏差</div>
+    <div className="mt-4 grid gap-2 rounded-lg border border-border bg-background/60 p-3 text-xs text-subtle">
+      <div className="font-medium text-foreground">名义模型置信度与预演偏差</div>
       <div>{evidence.summary}</div>
       <div>{evidence.boundaryNote}</div>
       {evidence.suggestions.length > 0 ? (
-        <div className="text-amber-100">{evidence.suggestions[0]}</div>
+        <div className="text-amber-700 dark:text-amber-300">{evidence.suggestions[0]}</div>
       ) : null}
     </div>
   );
@@ -189,6 +195,9 @@ export function BlackBoxIdentificationPanel({
   viewerUserId,
   officialTargetHidden = true,
   panelInstances,
+  externalDraft,
+  externalDraftVersion,
+  onSnapshotDataChange,
 }: BlackBoxIdentificationPanelProps) {
   const pathSync = useArenaOfficialSubmissionPathSync(task.id);
   const [submissions, setSubmissions] = useState<ArenaSubmissionRecord[]>(initialSubmissions);
@@ -210,6 +219,7 @@ export function BlackBoxIdentificationPanel({
   const submitInFlightRef = useRef(false);
   const submitAbortRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(true);
+  const userEditedRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -218,6 +228,56 @@ export function BlackBoxIdentificationPanel({
       submitAbortRef.current?.abort();
     };
   }, []);
+
+  useEffect(() => {
+    if (!externalDraft) return;
+    userEditedRef.current = false;
+    if (typeof externalDraft.identificationQuality === 'string') setIdentificationQuality(externalDraft.identificationQuality);
+    if (typeof externalDraft.experimentCount === 'string') setExperimentCount(externalDraft.experimentCount);
+    if (typeof externalDraft.controllerGain === 'string') setControllerGain(externalDraft.controllerGain);
+    if (typeof externalDraft.dampingCompensation === 'string') setDampingCompensation(externalDraft.dampingCompensation);
+    if (typeof externalDraft.energyBudget === 'string') setEnergyBudget(externalDraft.energyBudget);
+  }, [externalDraft, externalDraftVersion]);
+
+  useEffect(() => {
+    if (!onSnapshotDataChange) return;
+    onSnapshotDataChange({
+      draft: {
+        identificationQuality,
+        experimentCount,
+        controllerGain,
+        dampingCompensation,
+        energyBudget,
+      },
+      controllerSpec: {
+        method: 'black-box-control',
+        params: {
+          identificationQuality: Number(identificationQuality),
+          experimentCount: Number(experimentCount),
+          controllerGain: Number(controllerGain),
+          dampingCompensation: Number(dampingCompensation),
+          energyBudget: Number(energyBudget),
+        },
+      },
+      metricsSummary: previewRun
+        ? {
+            trackingError: previewRun.summary.trackingError,
+            maxDeviation: previewRun.summary.maxDeviation,
+            controlEnergy: previewRun.summary.controlEnergy,
+            safetyViolations: previewRun.summary.safetyViolations,
+          }
+        : {},
+      isUserEdit: userEditedRef.current,
+    });
+  }, [
+    controllerGain,
+    dampingCompensation,
+    energyBudget,
+    experimentCount,
+    identificationQuality,
+    onSnapshotDataChange,
+    previewRun,
+  ]);
   const personalSubmissions = viewerUserId
     ? submissions.filter((submission) => submission.userId === viewerUserId)
     : [];
@@ -372,7 +432,7 @@ export function BlackBoxIdentificationPanel({
     try {
       await preloadBrowserControlEngine();
       if (isBrowserControlEngineReady() && latestDataset) {
-        setStatus('正在用 Control Engine 预览内核计算展示结果...');
+        setStatus('正在用控制引擎预览内核计算展示结果...');
         await computeArenaVirtualPreviewBrowser({
           modelId: ARENA_CRUISE_ROLL_PREVIEW_MODEL_ID,
           taskId: task.id,
@@ -388,10 +448,10 @@ export function BlackBoxIdentificationPanel({
           modelRelation: 'surrogate',
         });
       } else {
-        setStatus('浏览器内核未就绪，改由服务端 Control Engine 重算预演...');
+        setStatus('浏览器内核尚未就绪，改由服务端控制引擎重算预演...');
       }
     } catch {
-      setStatus('浏览器预览不可用，改由服务端 Control Engine 重算预演...');
+      setStatus('浏览器预览不可用，改由服务端控制引擎重算预演...');
     }
 
     const response = await fetch('/api/arena/virtual-simulation-runs', {
@@ -503,19 +563,19 @@ export function BlackBoxIdentificationPanel({
   };
 
   return (
-    <section className="rounded-lg border border-white/10 bg-slate-950/40 p-6">
+    <section className="surface-card rounded-lg border border-border p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <Radar className="h-4 w-4 text-cyan-200" />
-            <h2 className="text-xl font-semibold text-slate-50">黑箱辨识工作台</h2>
+            <Radar className="h-4 w-4 text-primary" />
+            <h2 className="text-xl font-semibold text-foreground">黑箱辨识工作台</h2>
           </div>
-          <p className="mt-2 text-sm leading-6 text-slate-300">
+          <p className="mt-2 text-sm leading-6 text-subtle">
             实验数据来自竞技场持久化服务；学生名义模型只用于工作台分析、预演和控制器草稿。
           </p>
         </div>
         {officialTargetHidden ? (
-          <div className="inline-flex items-center gap-2 rounded-md border border-amber-300/25 bg-amber-950/30 px-3 py-2 text-xs text-amber-100">
+          <div className="inline-flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
             <EyeOff className="h-4 w-4" />
             官方隐藏对象不展示
           </div>
@@ -523,28 +583,28 @@ export function BlackBoxIdentificationPanel({
       </div>
 
       {viewLabels.length ? (
-        <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-300">
+        <div className="mt-4 flex flex-wrap gap-2 text-xs text-subtle">
           {viewLabels.map((label) => (
-            <span key={label} className="rounded-md border border-white/10 px-2 py-1">{label}</span>
+            <span key={label} className="rounded-md border border-border px-2 py-1">{label}</span>
           ))}
         </div>
       ) : null}
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           {showExperimentDataset ? (
-          <section className="rounded-md border border-white/10 bg-slate-900/60 p-4">
+          <section className="rounded-md border border-border bg-card/60 p-4">
             <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 text-cyan-200" />
-              <h3 className="text-base font-semibold">黑箱实验数据</h3>
+              <Database className="h-4 w-4 text-primary" />
+              <h3 className="text-base font-semibold text-foreground">黑箱实验数据</h3>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-4">
-              <label className="grid gap-1 text-xs text-slate-300">
+              <label className="grid gap-1 text-xs text-subtle">
                 实验信号
                 <select
                   value={signalType}
                   onChange={(event) => setSignalType(event.target.value as ArenaBlackBoxSignalType)}
-                  className="rounded-lg border border-white/15 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-cyan-300"
+                  className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary"
                 >
                   <option value="step">阶跃</option>
                   <option value="impulse">脉冲</option>
@@ -559,14 +619,36 @@ export function BlackBoxIdentificationPanel({
             <button
               type="button"
               onClick={runExperiment}
-              className="mt-3 inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm text-slate-100 hover:bg-white/10"
+              className="btn-ghost-themed mt-3 inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm text-foreground"
             >
               <Radar className="h-4 w-4" />
               运行黑箱实验并导入数据集
             </button>
             {latestDataset ? (
-              <div className="mt-4 rounded-lg border border-cyan-300/20 bg-cyan-950/20 p-3 text-xs text-cyan-50">
-                数据集 {latestDataset.datasetHash} · {latestDataset.samples.length} 个采样点 · 数据质量 {latestDataset.summary.dataQuality.toFixed(2)}
+              <div className="mt-4 space-y-3">
+                <div className="rounded-lg border border-primary/25 bg-primary/5 p-3 text-xs text-foreground">
+                  数据集 {latestDataset.datasetHash} · {latestDataset.samples.length} 个采样点 · 数据质量 {latestDataset.summary.dataQuality.toFixed(2)}
+                </div>
+                <WorkbenchCurveChart
+                  title="公开黑箱实验输入/输出响应"
+                  subtitle="仅展示持久化数据集中的输入激励与横摇观测样本"
+                  xLabel="时间 (s)"
+                  yLabel="幅值"
+                  series={[
+                    {
+                      id: 'dataset-output',
+                      label: '横摇输出 y(t)',
+                      points: latestDataset.samples.map((s) => ({ x: s.t, y: s.output })),
+                    },
+                    {
+                      id: 'dataset-input',
+                      label: '激励输入 u(t)',
+                      points: latestDataset.samples.map((s) => ({ x: s.t, y: s.input })),
+                      strokeColor: '#f59e0b',
+                      dashed: true,
+                    },
+                  ]}
+                />
               </div>
             ) : null}
             {experimentEvidence ? (
@@ -576,27 +658,27 @@ export function BlackBoxIdentificationPanel({
           ) : null}
 
           {showModelAndResponse ? (
-          <section className="rounded-md border border-white/10 bg-slate-900/60 p-4">
+          <section className="rounded-md border border-border bg-card/60 p-4">
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-cyan-200" />
-              <h3 className="text-base font-semibold">学生名义模型与响应对照</h3>
+              <BarChart3 className="h-4 w-4 text-primary" />
+              <h3 className="text-base font-semibold text-foreground">学生名义模型与响应对照</h3>
             </div>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-subtle">
               名义模型由当前学生拥有的数据集生成，响应图和频域图均标注为名义结果。
             </p>
             {showIdentificationModel ? (
               <button
                 type="button"
                 onClick={saveNominalModel}
-                className="mt-3 inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm text-slate-100 hover:bg-white/10"
+                className="btn-ghost-themed mt-3 inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm text-foreground"
               >
                 <Save className="h-4 w-4" />
                 保存学生名义模型
               </button>
             ) : null}
             {nominalModel ? (
-              <div className="mt-4 grid gap-2 rounded-lg border border-white/10 bg-slate-950/50 p-3 text-xs text-slate-300">
-                <span>模型编号：{nominalModelId(nominalModel)}</span>
+              <div className="mt-4 grid gap-2 rounded-lg border border-border bg-background/60 p-3 text-xs text-subtle">
+                <span className="text-foreground">模型编号：{nominalModelId(nominalModel)}</span>
                 <span>来源数据集：{nominalModel.sourceDatasetHash}</span>
                 <span>{nominalModel.notes}</span>
               </div>
@@ -604,30 +686,84 @@ export function BlackBoxIdentificationPanel({
             {nominalModel && nominalEvidence ? (
               <BlackBoxNominalEvidence evidence={nominalEvidence} />
             ) : null}
+            {previewRun && showPreviewResponse ? (
+              <div className="mt-4 grid gap-4">
+                <WorkbenchMetricStrip
+                  title="六自由度虚拟预演摘要（非官方）"
+                  items={[
+                    { id: 'tracking', label: '预演跟踪误差', valueText: previewRun.summary.trackingError.toFixed(3), status: 'neutral' },
+                    { id: 'deviation', label: '最大横摇偏差', valueText: previewRun.summary.maxDeviation.toFixed(3), status: 'neutral' },
+                    { id: 'energy', label: '预演控制能耗', valueText: previewRun.summary.controlEnergy.toFixed(2), status: 'neutral' },
+                    {
+                      id: 'safety',
+                      label: '安全违反次数',
+                      valueText: String(previewRun.summary.safetyViolations),
+                      status: previewRun.summary.safetyViolations === 0 ? 'good' : 'warn',
+                    },
+                    { id: 'smooth', label: '平滑度指标', valueText: previewRun.summary.smoothness.toFixed(3), status: 'neutral' },
+                    { id: 'official', label: '官方隐藏评分', valueText: '仅官方提交评测', status: 'official-only' },
+                  ]}
+                />
+                <WorkbenchCurveChart
+                  title="虚拟仿真预演横摇轨迹（非官方评测）"
+                  subtitle="基于邮轮六自由度预演内核"
+                  xLabel="时间 (s)"
+                  yLabel="横摇角度"
+                  series={[
+                    {
+                      id: 'preview-roll',
+                      label: '预演横摇 y(t)',
+                      points: previewRun.trace.map((pt) => ({ x: pt.t, y: pt.output })),
+                    },
+                    {
+                      id: 'preview-ref',
+                      label: '目标参考 r(t)',
+                      points: previewRun.trace.map((pt) => ({ x: pt.t, y: pt.reference })),
+                      strokeColor: '#94a3b8',
+                      dashed: true,
+                    },
+                  ]}
+                />
+                <WorkbenchCurveChart
+                  title="预演减摇鳍控制指令"
+                  xLabel="时间 (s)"
+                  yLabel="舵/鳍指令 u(t)"
+                  series={[
+                    {
+                      id: 'preview-fin',
+                      label: '减摇鳍指令 u(t)',
+                      points: previewRun.trace.map((pt) => ({ x: pt.t, y: pt.control })),
+                      strokeColor: '#0ea5e9',
+                    },
+                  ]}
+                />
+              </div>
+            ) : null}
           </section>
           ) : null}
           {!showExperimentDataset && !showModelAndResponse ? (
-            <section className="rounded-md border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-300">
+            <section className="rounded-md border border-border bg-card/60 p-4 text-sm text-subtle">
               当前视图配置未启用黑箱实验或名义模型视图。
             </section>
           ) : null}
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-md border border-white/10 bg-slate-900/60 p-4">
-            <h3 className="text-base font-semibold">黑箱控制器草稿</h3>
+          <section className="rounded-md border border-border bg-card/60 p-4">
+            <h3 className="text-base font-semibold text-foreground">黑箱控制器草稿</h3>
             <div className="mt-4 grid gap-3">
-              <NumberInput label="辨识质量" value={identificationQuality} onChange={setIdentificationQuality} />
-              <NumberInput label="实验次数" value={experimentCount} onChange={setExperimentCount} />
-              <NumberInput label="控制增益" value={controllerGain} onChange={setControllerGain} />
-              <NumberInput label="阻尼补偿" value={dampingCompensation} onChange={setDampingCompensation} />
-              <NumberInput label="能耗预算" value={energyBudget} onChange={setEnergyBudget} />
+              <NumberInput label="辨识质量" value={identificationQuality} onChange={(val) => { userEditedRef.current = true; setIdentificationQuality(val); }} />
+              <NumberInput label="实验次数" value={experimentCount} onChange={(val) => { userEditedRef.current = true; setExperimentCount(val); }} />
+              <NumberInput label="控制增益" value={controllerGain} onChange={(val) => { userEditedRef.current = true; setControllerGain(val); }} />
+              <NumberInput label="阻尼补偿" value={dampingCompensation} onChange={(val) => { userEditedRef.current = true; setDampingCompensation(val); }} />
+              <NumberInput label="能耗预算" value={energyBudget} onChange={(val) => { userEditedRef.current = true; setEnergyBudget(val); }} />
             </div>
             <div className="mt-4 grid gap-2">
               <button
                 type="button"
                 onClick={applyControllerPreview}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm text-slate-100 hover:bg-white/10"
+                onMouseEnter={() => void preloadBrowserControlEngine()}
+                className="btn-ghost-themed inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm text-foreground"
               >
                 <Radar className="h-4 w-4" />
                 导入虚拟仿真预演
@@ -636,16 +772,16 @@ export function BlackBoxIdentificationPanel({
                 type="button"
                 onClick={submitController}
                 disabled={submitting || pathSync.isSynchronizing}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-300 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
                 {submitting ? '提交中…' : '提交黑箱评测'}
               </button>
             </div>
-            {status ? <div className="mt-3 text-xs text-slate-300">{status}</div> : null}
+            {status ? <div className="mt-3 text-xs text-subtle">{status}</div> : null}
             {pathSync.hasArenaPathContext && pathSync.state !== 'idle' ? (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs" aria-live="polite">
-                <span className={pathSync.state === 'failed' ? 'text-rose-200' : 'text-slate-300'}>
+                <span className={pathSync.state === 'failed' ? 'text-destructive' : 'text-subtle'}>
                   {pathSync.state === 'pending' ? '官方提交已创建，正在同步学习路径…' : null}
                   {pathSync.state === 'succeeded' ? '官方提交已创建，学习路径已同步。' : null}
                   {pathSync.state === 'failed' ? '官方提交已创建，但学习路径尚未同步，请重试。' : null}
@@ -655,7 +791,7 @@ export function BlackBoxIdentificationPanel({
                     type="button"
                     onClick={() => void pathSync.retry()}
                     disabled={pathSync.isSynchronizing}
-                    className="font-medium text-cyan-200 underline disabled:opacity-50"
+                    className="font-medium text-primary underline disabled:opacity-50"
                   >
                     重试同步路径
                   </button>
@@ -665,15 +801,15 @@ export function BlackBoxIdentificationPanel({
           </section>
 
           {previewRun && showPreviewResponse ? (
-            <section className="rounded-md border border-cyan-300/20 bg-cyan-950/20 p-4 text-sm">
+            <section className="rounded-md border border-primary/25 bg-primary/5 p-4 text-sm text-foreground">
               <div className="flex items-center justify-between">
-                <span className="text-cyan-100">虚拟仿真预演</span>
-                <span className="font-semibold text-cyan-200">误差 {previewRun.summary.trackingError.toFixed(3)}</span>
+                <span className="font-medium text-primary">虚拟仿真预演</span>
+                <span className="font-semibold text-primary">误差 {previewRun.summary.trackingError.toFixed(3)}</span>
               </div>
-              <div className="mt-2 text-xs text-cyan-50">
+              <div className="mt-2 text-xs text-subtle">
                 最大偏差 {previewRun.summary.maxDeviation.toFixed(3)} · 能耗 {previewRun.summary.controlEnergy.toFixed(2)} · 安全违反 {previewRun.summary.safetyViolations}
               </div>
-              <div className="mt-2 text-xs text-cyan-100">
+              <div className="mt-2 text-xs text-primary">
                 虚拟仿真预演不是官方隐藏评测，正式提交会重新执行隐藏场景批量评测。
               </div>
             </section>
@@ -689,17 +825,17 @@ export function BlackBoxIdentificationPanel({
           ) : null}
 
           {showMetricSummary ? (
-          <section className="rounded-md border border-white/10 bg-slate-900/60 p-4">
-            <h3 className="text-base font-semibold">黑箱榜单摘录</h3>
+          <section className="rounded-md border border-border bg-card/60 p-4">
+            <h3 className="text-base font-semibold text-foreground">黑箱榜单摘录</h3>
             <div className="mt-3 grid gap-2">
               {leaderboard.entries.slice(0, 4).map((entry) => (
-                <div key={entry.submissionId} className="flex items-center justify-between rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-sm">
-                  <span className="text-slate-100">#{entry.rank} {entry.studentLabel}</span>
-                  <span className="text-cyan-200">{entry.score.toFixed(1)}</span>
+                <div key={entry.submissionId} className="flex items-center justify-between rounded-lg border border-border bg-background/60 px-3 py-2 text-sm">
+                  <span className="text-foreground">#{entry.rank} {entry.studentLabel}</span>
+                  <span className="font-mono text-primary">{entry.score.toFixed(1)}</span>
                 </div>
               ))}
               {leaderboard.entries.length === 0 ? (
-                <div className="rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-sm text-slate-400">
+                <div className="rounded-lg border border-border bg-background/60 px-3 py-2 text-sm text-subtle">
                   暂无真实黑箱提交记录。
                 </div>
               ) : null}
@@ -715,9 +851,15 @@ export function BlackBoxIdentificationPanel({
 export function BlackBoxIdentificationPreset({
   session,
   panelInstances,
+  externalDraft,
+  externalDraftVersion,
+  onSnapshotDataChange,
 }: {
   session: WorkbenchSessionContext;
   panelInstances?: WorkbenchPanelInstance[];
+  externalDraft?: Record<string, string> | null;
+  externalDraftVersion?: number;
+  onSnapshotDataChange?: (payload: PresetDraftSnapshotPayload) => void;
 }) {
   const task = 'task' in session ? session.task : null;
   const publicationId = 'publicationId' in session ? session.publicationId : undefined;
@@ -780,7 +922,7 @@ export function BlackBoxIdentificationPreset({
 
   if (incompatibleMessage) {
     return (
-      <section className="rounded-lg border border-amber-400/40 bg-amber-950/20 p-5 text-sm text-amber-100">
+      <section className="surface-card rounded-lg border border-amber-500/40 bg-amber-500/10 p-5 text-sm text-foreground">
         {incompatibleMessage}
       </section>
     );
@@ -790,7 +932,7 @@ export function BlackBoxIdentificationPreset({
 
   if (!task || loadedSubmissionState === null) {
     return (
-      <section className="rounded-lg border border-white/10 bg-slate-950/40 p-6 text-sm text-slate-300">
+      <section className="surface-card rounded-lg border border-border p-6 text-sm text-subtle">
         正在加载黑箱工作台数据...
       </section>
     );
@@ -805,6 +947,9 @@ export function BlackBoxIdentificationPreset({
       viewerUserId={loadedSubmissionState.viewerUserId}
       officialTargetHidden={officialTargetHidden}
       panelInstances={panelInstances}
+      externalDraft={externalDraft}
+      externalDraftVersion={externalDraftVersion}
+      onSnapshotDataChange={onSnapshotDataChange}
     />
   );
 }

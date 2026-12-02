@@ -445,9 +445,9 @@ export const DEEP_PRODUCT_APP_SHELL_ROUTE_MATRIX: readonly DeepProductAppShellRo
   {
     routePattern: '/interactive-learning/control-odyssey',
     sourceFile: 'src/app/interactive-learning/control-odyssey/page.tsx',
-    shellEvidence: 'governed-exception',
+    shellEvidence: 'direct-appshell',
     routeFamily: 'legacy-interactive',
-    acceptanceIds: ['AC1', 'AC5'],
+    acceptanceIds: ['AC1', 'AC3', 'AC4', 'AC5'],
   },
 ] as const;
 
@@ -723,15 +723,6 @@ export const UNIVERSAL_APP_SHELL_ROUTE_EXCEPTIONS: readonly UniversalAppShellExc
   },
   {
     routePattern: '/interactive-learning/argument-principle',
-    category: 'legacy-interactive-demo',
-    type: 'legacy-demo-only',
-    owner: DEEP_PRODUCT_APP_SHELL_CHANGE_ID,
-    reason: 'Legacy standalone interactive demo pending migration into the Interactive Learning shell.',
-    violatedShellRules: ['global-navigation-frame', 'breadcrumb'],
-    removalCondition: 'The demo is migrated into InteractiveLearningShell or removed from app routes.',
-  },
-  {
-    routePattern: '/interactive-learning/control-odyssey',
     category: 'legacy-interactive-demo',
     type: 'legacy-demo-only',
     owner: DEEP_PRODUCT_APP_SHELL_CHANGE_ID,

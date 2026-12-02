@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/game-store';
 import { OdysseyExecution } from '../engine/run-execution';
 import { type OdysseyRunConfig } from '../engine/input-trace';
@@ -65,10 +65,34 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     resetToken: state.resetToken, difficultyScale: state.difficultyScale, setAutoOffset: state.setAutoOffset,
   })));
 
-  // 键盘事件监听
-  useEffect(() => {
-    void preloadControlOdysseyRuntime();
+  const [runtimeStatus, setRuntimeStatus] = useState<'ready' | 'loading' | 'error'>(() =>
+    isControlOdysseyRuntimeReady() ? 'ready' : 'loading',
+  );
+  const mountedRef = useRef(true);
+
+  const loadEngine = useCallback(() => {
+    if (isControlOdysseyRuntimeReady()) {
+      setRuntimeStatus('ready');
+      return;
+    }
+    setRuntimeStatus('loading');
+    void preloadControlOdysseyRuntime()
+      .then(() => {
+        if (mountedRef.current) setRuntimeStatus('ready');
+      })
+      .catch(() => {
+        if (mountedRef.current) setRuntimeStatus('error');
+      });
   }, []);
+
+  // 引擎预加载与生命周期跟踪
+  useEffect(() => {
+    mountedRef.current = true;
+    loadEngine();
+    return () => {
+      mountedRef.current = false;
+    };
+  }, [loadEngine]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -346,13 +370,35 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   ]); // 更新依赖
 
   return (
-    <div className="w-full h-full min-h-[400px] relative rounded-xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-950">
+    <div className="w-full h-full min-h-[400px] relative rounded-xl overflow-hidden border border-border shadow-2xl bg-slate-950">
       <canvas
         ref={canvasRef}
         width={width}
         height={height}
         className="block w-full h-full"
       />
+      {runtimeStatus !== 'ready' ? (
+        <div
+          className="absolute inset-x-4 top-4 z-20 flex items-center justify-between gap-3 rounded-lg border border-border bg-card/95 px-3.5 py-2.5 text-xs text-foreground shadow-lg backdrop-blur"
+          role="status"
+          data-odyssey-engine-status={runtimeStatus}
+        >
+          <span>
+            {runtimeStatus === 'loading'
+              ? '正在准备飞船控制引擎…'
+              : '控制引擎加载失败，请检查网络连接后重试。'}
+          </span>
+          {runtimeStatus === 'error' ? (
+            <button
+              type="button"
+              onClick={loadEngine}
+              className="rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground transition hover:opacity-90"
+            >
+              重试加载
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <div
         ref={shipLayerRef}
         className="absolute left-0 top-0 z-10 pointer-events-none"
