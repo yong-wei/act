@@ -429,3 +429,12 @@ rtk npm run runtime:activate -- --store-dir /home/projects/act/data/runtime/cas-
 - **Classroom 2.0 互动课程与全互动讲义**：全 5 卷 31 门课程完成 Manifest v2 迁移，配套 16:9 舞台、双屏教师控制台、共享 Rust/WASM 实验台与全互动 HTML 讲义（`Cmd+K` 检索、三主题阅读、进度与笔记持久化、31 讲 XeLaTeX 出版 PDF）。
 - **自适应学习路径 v2**：重建路径规划引擎与达标实证链路，统一七船评估体系并退役旧版规划器，兼容只读 `ossfs-blob-view` 与外部 `RUNTIME_CONTENT_DIR`。
 - **ACT 统一身份与课堂高并发治理**：落地中心统一身份映射与过期会话平滑降级机制，配合版本化 JS/CSS/WASM 压缩分发、Redis 候场排队与并发核验队列支撑大班课堂稳定运行。
+
+## 2026-12-02 v1.1.0 竞技场、控制工作台与长恒号仿真升级
+
+`1.1.0` 版本围绕竞技场、控制工作台、控制奥德赛与长恒号 LNG 虚拟仿真交付四项核心升级：
+
+- **统一控制引擎内核与 v2 官方评测协议**：Rust `control-engine/analysis` 新增复合补偿（`composite-compensation`）、有界线性预测控制（`mpc`）与确定性搜索最优 PID（`optimized-pid`）求解；Rust `control-engine/sixdof` 承接黑盒实验、预演与隐藏官方多工况回放；白盒/黑盒官方评测协议升级至 `analysis-whitebox-v2` 与 `blackbox-official-v2`，历史 v1 榜单隔离为显式只读检索。
+- **控制工作台与控制奥德赛统一改版及云端持久化**：新增 `ControlWorkbenchState` 与 `ControlWorkbenchSnapshot` Prisma 模型、PostgreSQL 迁移及 `/api/control-workbench/**` 登录态 API；重构控制工作台三区工作室布局，统一共享实时曲线、滑块参数条、指标条与快照对比组件，并将 `/interactive-learning/control-odyssey` 接入统一 `AppShell` 与就地控灵助教。
+- **竞技场学生端与教师端界面重构**：精简大厅 Hero 并增加训练阶段/模型公开度快捷筛选及能力映射联动；挑战详情页集成不泄露隐藏参数的就地控灵助教与现行/历史榜单只读切换；教师配置页去除重复顶栏、划分为三段发布步骤，并用中文显示映射替换机读标识。
+- **长恒号 LNG 20 步仿真与实验空间稳定性修复**：打通第 1–7 步教学激励、选项与手绘/停船/`forecast` 预判提交流程，修复跨刷新阶段回传累计用时回退问题，补充离线 IndexedDB 预恢复提示条与 3D 极速计算降载模式。
