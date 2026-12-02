@@ -34,12 +34,17 @@ export interface ContainerCourseStep extends VesselCourseStep {
   voyageTask: boolean;
 }
 
+export const CONTAINER_STEP12_PLANS = {
+  steady: [7.3, 7.3, 7.3, 7.8],
+  variable: [6.5, 8, 8, 7.8],
+} as const;
+
 export function containerCourseDefaultSettings(sequence: number): ContainerCourseSettings {
   return {loadingRatio: [2, 5, 8, 9, 14].includes(sequence) ? .2 : .6,
     initialSpeedMps: sequence === 6 ? 6 : 8, excitationPercent: sequence === 6 ? -5 : 5,
     modelIds: ['', '', ''], schedulingEnabled: sequence >= 9, bumpless: true,
     kpMultiplier: 1, tiMultiplier: 1, antiWindup: true, filterTauS: .2, feedback: 'water',
-    losLookaheadM: 400, segmentSpeedsMps: [8, 8, 8, 8], validationSeed: 17,
+    losLookaheadM: 400, segmentSpeedsMps: sequence === 12 ? [...CONTAINER_STEP12_PLANS.steady] : [8, 8, 8, 8], validationSeed: 17,
     ...(sequence >= 15 ? {meanWaveResistanceEnabled: true} : {})};
 }
 
@@ -116,9 +121,18 @@ export const CONTAINER_COURSE_STEPS: readonly ContainerCourseStep[] = VESSEL_COU
 const errors = validateExperiment(CONTAINER_COURSE_STEPS);
 if (errors.length) throw new Error(`集装箱船教学步骤无效 ${JSON.stringify(errors)}`);
 
+export function isUsableContainerSpeedModel(model: FrozenVesselStudentModel): boolean {
+  const structure = model.payload.structure;
+  return model.channel === 'shaft-reference-to-speed' && structure.kind === 'fopdt'
+    && Number.isFinite(structure.k) && structure.k > 0;
+}
+
 export function containerModelBank(settings: ContainerCourseSettings, models: FrozenVesselStudentModel[]): VesselContainerSpeedInput['models'] {
   const selected = settings.modelIds.map((id) => models.find((model) => model.id === id));
   if (new Set(settings.modelIds).size !== 3 || selected.some((model) => !model)) throw new Error('请选定三个不同的本人冻结航速模型。');
+  if (selected.some((model) => model && !isUsableContainerSpeedModel(model))) {
+    throw new Error('三点表含非正增益航速模型。请返回辨识步骤，重跑有调速余量的工况并冻结正增益模型，再用同一套方案完成对照。');
+  }
   return selected.map((model) => ({loadingRatio: Number(model!.payload.operatingPoint.loadingRatio),
     operatingModel: lngStudentSpeedModel(model)})) as VesselContainerSpeedInput['models'];
 }

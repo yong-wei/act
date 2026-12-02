@@ -1,5 +1,6 @@
 import type { VesselCourseEvidence } from './course-adapter';
 import { CONTAINER_COURSE_STEPS, type ContainerCourseStep } from './container-course';
+import { stableStringify } from '@/lib/control-engine/envelope';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 
 function condition(run: VesselRunSummary, variable?: 'loading' | 'seed' | 'meanResistance') {
@@ -7,7 +8,7 @@ function condition(run: VesselRunSummary, variable?: 'loading' | 'seed' | 'meanR
   if (variable === 'loading') delete config.loadingRatio;
   if (variable === 'seed') {delete config.loadingRatio; delete config.seed;}
   if (variable === 'meanResistance') delete config.meanWaveResistanceModel;
-  return JSON.stringify(config);
+  return stableStringify(config);
 }
 
 function scheme(run: VesselRunSummary, variable?: 'bumpless' | 'feedback' | 'filter' | 'plan') {
@@ -16,7 +17,7 @@ function scheme(run: VesselRunSummary, variable?: 'bumpless' | 'feedback' | 'fil
   if (controller && variable === 'feedback') controller.feedback = 'water';
   if (controller && variable === 'filter') {controller.filterTauS = .2; controller.losLookaheadM = 400;}
   const voyage = variable === 'plan' ? null : run.configuration.containerVoyage;
-  return JSON.stringify([controller, voyage, run.initialInput.pid, run.initialInput.controlMode]);
+  return stableStringify([controller, voyage, run.initialInput.pid, run.initialInput.controlMode]);
 }
 
 export function validateContainerCourseEvidence(step: ContainerCourseStep, evidence: VesselCourseEvidence): string | null {
@@ -26,9 +27,14 @@ export function validateContainerCourseEvidence(step: ContainerCourseStep, evide
       || (run.stepSequence === 2 && run.stopReason === 'duration' && run.lastTimeS >= 1 - 1e-7)
       || Boolean(run.configuration.containerVoyage && ['arrival', 'time_limit'].includes(run.stopReason ?? '')));
   const speedModels = models.filter((model) => model.channel === 'shaft-reference-to-speed' && model.payload.structure.kind === 'fopdt');
-  const own = runs.filter((run) => run.stepSequence === step.sequence && complete(run));
+  const completed = runs.filter((run) => run.stepSequence === step.sequence && complete(run));
+  const own = step.speedControl ? completed.filter((run) => !run.initialInput.containerSpeed?.models.some((point) =>
+    !Number.isFinite(point.operatingModel.structure.k) || point.operatingModel.structure.k <= 0)) : completed;
   if (step.sequence !== 20 && (!answers.prediction?.trim() || !answers.observation?.trim() || !answers.interpretation?.trim())) {
     return '请先填写运行前预测、记录本人观察，并解释因果关系及模型边界。';
+  }
+  if (own.length < step.minimumRuns && completed.length > own.length) {
+    return '历史运行的三点表含非正增益模型，已保留供分析。请用有效正增益模型完成本步所需的独立对照。';
   }
   if (step.stepKind === 'run' && own.length < step.minimumRuns) return `本步需要至少${step.minimumRuns}次完整独立运行。`;
   if (step.speedControl && own.some((run) => !run.initialInput.containerSpeed?.models.every((point) =>
@@ -74,7 +80,8 @@ export function validateContainerCourseEvidence(step: ContainerCourseStep, evide
   if (step.sequence === 12 && new Set(own.map((run) => JSON.stringify(run.configuration.containerVoyage))).size < 2) {
     return '请保存至少两种不同四段速度计划的实际航次。';
   }
-  if (step.sequence === 14 && !own.some((a, i) => own.slice(i + 1).some((b) => condition(a, 'loading') === condition(b, 'loading')
+  if (step.sequence === 14 && !own.some((a, i) => own.slice(i + 1).some((b) =>
+    a.configuration.loadingRatio !== b.configuration.loadingRatio && condition(a, 'loading') === condition(b, 'loading')
     && scheme(a) === scheme(b)))) return '请保持相同计划和控制参数，比较两种装载的风力航次。';
   if (step.sequence === 15 && !own.some((a, i) => own.slice(i + 1).some((b) =>
     condition(a, 'meanResistance') === condition(b, 'meanResistance') && scheme(a) === scheme(b)

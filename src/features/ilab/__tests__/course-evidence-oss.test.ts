@@ -95,7 +95,7 @@ describe('本人实验OSS上传、确认与下载', () => {
     expect(confirmSimulationOssUpload).toHaveBeenCalledOnce();
     expect(rows.get(reference)).toMatchObject({ purpose: 'checkpoint', metadata: { upload: { receipt } } });
     expect(closeDirectVesselEvidenceRun).toHaveBeenCalledWith('owner', runRef, close,
-      { uri: reference, checksum: 'a'.repeat(64), storedBytes: 100, uncompressedBytes: 200 });
+      { uri: reference, checksum: 'a'.repeat(64), storedBytes: 100, uncompressedBytes: 200 }, false);
     expect((await authorizeOwnedVesselUploads('owner', runRef, [descriptor])).objects)
       .toEqual([{ reference, confirmed: true }]);
   });

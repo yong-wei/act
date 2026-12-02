@@ -60,11 +60,11 @@ function extractMetricFromSamples(samples: VesselSample[], seriesId?: string, pi
   const valid = samples.map((item) => ({ t: item.time, v: vesselValue(item, seriesId) })).filter((item) => Number.isFinite(item.v));
   if (valid.length === 0) return null;
   let chosen = valid[valid.length - 1];
-  if (pickMode === 'peak') chosen = valid.reduce((a, b) => (Math.abs(b.v) >= Math.abs(a.v) ? b : a), valid[0]);
+  if (pickMode === 'peak' || pickMode === 'absolute_peak') chosen = valid.reduce((a, b) => (Math.abs(b.v) >= Math.abs(a.v) ? b : a), valid[0]);
   else if (pickMode === 'max') chosen = valid.reduce((a, b) => (b.v >= a.v ? b : a), valid[0]);
   else if (pickMode === 'min') chosen = valid.reduce((a, b) => (b.v <= a.v ? b : a), valid[0]);
   const abs = Math.abs(chosen.v);
-  return chosen.v.toFixed(abs >= 100 ? 1 : abs < 1 ? 3 : 2);
+  return (pickMode === 'absolute_peak' ? abs : chosen.v).toFixed(abs >= 100 ? 1 : abs < 1 ? 3 : 2);
 }
 
 function buildPredictionSummary(spec: StepPredictionSpec, next: VesselReadings): string {
@@ -109,28 +109,38 @@ export function buildArtifactPreview(
   const stepRunIds = new Set(stepRuns.map((run) => run.id));
   const stepComparisons = comparisons.filter((c) => stepRunIds.has(c.runId));
   if (kind === 'comparison' || stepComparisons.length > 0) {
-    const comp = stepComparisons.at(-1);
-    if (comp) {
-      const rmse = typeof comp.metrics.rmse === 'number' ? comp.metrics.rmse.toFixed(4) : '—';
-      const fit = typeof comp.metrics.fit_percent === 'number' ? `${comp.metrics.fit_percent.toFixed(1)}%` : '—';
-      const ch = comp.outputChannel ? (CHANNEL_LABELS[comp.outputChannel] ?? comp.outputChannel) : '目标通道';
-      lines.push(`独立对照（${ch}，${comp.startS.toFixed(0)}–${comp.endS.toFixed(0)}s）：RMSE=${rmse} ${comp.outputUnit ?? ''}，FIT=${fit}`);
-    } else if (kind === 'comparison' && stepRuns.length === 0) {
-      const forecast =
-        (plannedRunId ? comparisons.filter((c) => c.purpose === 'forecast' && c.runId === plannedRunId).at(-1) : undefined)
-        ?? comparisons.filter((c) => c.purpose === 'forecast').at(-1);
-      if (forecast) {
-        const ch = forecast.outputChannel ? (CHANNEL_LABELS[forecast.outputChannel] ?? forecast.outputChannel) : '目标通道';
-        const endVal = forecast.predicted.at(-1);
-        const endText = typeof endVal === 'number' && Number.isFinite(endVal)
-          ? `，预计末值 ${endVal.toFixed(2)}${forecast.outputUnit ? ` ${forecast.outputUnit}` : ''}`
-          : '';
-        const endClear = forecast.predictedBowClearanceM?.at(-1);
-        const clearText = typeof endClear === 'number' && Number.isFinite(endClear)
-          ? `，预计末态船艏余量 ${endClear.toFixed(1)} m`
-          : '';
-        lines.push(`运行前冻结预测（${ch}，${forecast.startS.toFixed(0)}–${forecast.endS.toFixed(0)}s${endText}${clearText}）`);
-      }
+    const forecast = (plannedRunId ? comparisons.filter((item) => item.purpose === 'forecast' && item.runId === plannedRunId).at(-1) : undefined)
+      ?? stepComparisons.filter((item) => item.purpose === 'forecast').at(-1);
+    const matched = stepComparisons.filter((item) => item.purpose !== 'forecast' && item.actual.length > 0).at(-1);
+    const idealArrival = forecast?.metrics.ideal_arrival_s;
+    const idealFuel = forecast?.metrics.ideal_fuel_kg;
+    const voyageForecast = forecast && ('ideal_arrival_s' in forecast.metrics || 'ideal_fuel_kg' in forecast.metrics);
+    if (voyageForecast) {
+      const arrival = typeof idealArrival === 'number' ? `${idealArrival.toFixed(1)} s` : '预测窗内未到达';
+      const fuel = typeof idealFuel === 'number' ? `${idealFuel.toFixed(1)} kg` : '暂缺';
+      const predictedEnd = forecast.predicted.at(-1);
+      const reference = forecast.controllerInput?.containerSpeed?.referenceMps;
+      const speeds = [
+        typeof reference === 'number' ? `参考对水航速 ${reference.toFixed(1)} m/s` : null,
+        typeof predictedEnd === 'number' && Number.isFinite(predictedEnd)
+          ? `预测窗末值（${forecast.endS.toFixed(0)} s）${predictedEnd.toFixed(2)} m/s`
+          : null,
+      ].filter(Boolean).join('，');
+      lines.push(`运行前冻结预测：理想到达时间 ${arrival}，理想燃油 ${fuel}${speeds ? `，${speeds}` : ''}。`);
+    } else if (forecast && !matched) {
+      const end = forecast.predicted.at(-1);
+      const endText = typeof end === 'number' && Number.isFinite(end)
+        ? `，预测窗末值 ${end.toFixed(2)}${forecast.outputUnit ? ` ${forecast.outputUnit}` : ''}` : '';
+      const clear = forecast.predictedBowClearanceM?.at(-1);
+      const clearText = typeof clear === 'number' && Number.isFinite(clear) ? `，预计末态船艏余量 ${clear.toFixed(1)} m` : '';
+      const channel = forecast.outputChannel ? (CHANNEL_LABELS[forecast.outputChannel] ?? forecast.outputChannel) : '目标通道';
+      lines.push(`运行前冻结预测（${channel}，${forecast.startS.toFixed(0)}–${forecast.endS.toFixed(0)} s${endText}${clearText}）`);
+    }
+    if (matched) {
+      const rmse = typeof matched.metrics.rmse === 'number' ? `${matched.metrics.rmse.toFixed(4)} ${matched.outputUnit ?? ''}`.trim() : '暂无量测指标';
+      const fit = typeof matched.metrics.fit_percent === 'number' ? `${matched.metrics.fit_percent.toFixed(1)}%` : '暂不可计算';
+      const ch = matched.outputChannel ? (CHANNEL_LABELS[matched.outputChannel] ?? matched.outputChannel) : '目标通道';
+      lines.push(`独立对照（${ch}，${matched.startS.toFixed(0)}–${matched.endS.toFixed(0)} s）：RMSE=${rmse}，FIT=${fit}`);
     }
   }
   if ((kind === 'capacity' || kind === 'spectrum' || lines.length === 0) && stepRuns.length > 0) {
@@ -478,93 +488,109 @@ export function StepObservationStage({
           </div>
         );
       }) : null}
-      {spec.kind === 'multi_run_slots' ? (spec.slots ?? []).map((slot) => {
+      {spec.kind === 'multi_run_slots' ? (() => {
         const sortedRuns = [...stepRuns].sort((a, b) => a.createdAtMs - b.createdAtMs);
-        const matchedRun = slot.matcher
-          ? sortedRuns.filter((r) => r.stoppedAtMs !== null && slot.matcher!(r, models)).at(-1)
-            ?? sortedRuns.filter((r) => slot.matcher!(r, models)).at(-1)
-          : undefined;
-        const done = Boolean(matchedRun && matchedRun.stoppedAtMs !== null);
-        const canExtract = Boolean(
-          (matchedRun && (slot.metrics.some((m) => m.extract) || (resolveRunSamples && slot.metrics.some((m) => m.seriesId))))
-          || (samples.length > 0 && slot.metrics.some((m) => m.seriesId)),
-        );
-        const badgeTone = done ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : matchedRun ? 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200' : 'border-platform-fg-primary/15 bg-platform-canvas/40 text-platform-fg-muted';
-        return (
-          <div key={slot.id} className="sim-hud-tile space-y-1.5 p-2">
-            <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <div className="min-w-0">
-                <span className="font-medium text-platform-fg-primary">{slot.label}</span>
-                {slot.conditionHint ? <span className="ml-1.5 text-[10px] text-platform-fg-muted">{slot.conditionHint}</span> : null}
+        const claimedConditions = new Set<string>();
+        return (spec.slots ?? []).map((slot) => {
+          const eligible = slot.matcher ? sortedRuns.filter((run) => slot.matcher!(run, models)) : sortedRuns;
+          const completed = eligible.filter((run) => run.stoppedAtMs !== null);
+          const group = slot.distinctBy;
+          let matchedRun: VesselRunSummary | undefined;
+          if (group) {
+            const condition = completed.map(group).find((key) => key !== null && !claimedConditions.has(key));
+            if (condition !== undefined && condition !== null) {
+              claimedConditions.add(condition);
+              matchedRun = completed.filter((run) => group(run) === condition).at(-1);
+            }
+          } else if (slot.matcher) {
+            matchedRun = completed.at(-1) ?? eligible.at(-1);
+          }
+          const keyedSlot = Boolean(slot.matcher || group);
+          const done = Boolean(matchedRun && matchedRun.stoppedAtMs !== null);
+          const missedArrival = Boolean(done && matchedRun?.configuration.containerVoyage && matchedRun.stopReason !== 'arrival');
+          const doneLabel = missedArrival ? '未到达' : matchedRun?.stopReason === 'arrival' ? '已到达' : '已采集';
+          const canExtract = Boolean(
+            (matchedRun && (slot.metrics.some((m) => m.extract) || ((resolveRunSamples || samples.length) && slot.metrics.some((m) => m.seriesId))))
+            || (!keyedSlot && samples.length > 0 && slot.metrics.some((m) => m.seriesId)),
+          );
+          const badgeTone = missedArrival || (matchedRun && !done)
+            ? 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200'
+            : done ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+              : 'border-platform-fg-primary/15 bg-platform-canvas/40 text-platform-fg-muted';
+          return (
+            <div key={slot.id} className="sim-hud-tile space-y-1.5 p-2">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="min-w-0">
+                  <span className="font-medium text-platform-fg-primary">{slot.label}</span>
+                  {slot.conditionHint ? <span className="ml-1.5 text-[10px] text-platform-fg-muted">{slot.conditionHint}</span> : null}
+                </div>
+                <span className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium', badgeTone)}>
+                  {done && !missedArrival ? <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> : null}
+                  <span>{done ? `${doneLabel} · ${matchedRun!.lastTimeS.toFixed(1)}s` : matchedRun ? `运行中 · ${matchedRun.lastTimeS.toFixed(1)}s` : '待运行'}</span>
+                </span>
               </div>
-              <span className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium', badgeTone)}>
-                {done ? <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> : null}
-                <span>{done ? `已采集 · ${matchedRun!.lastTimeS.toFixed(1)}s` : matchedRun ? `运行中 · ${matchedRun.lastTimeS.toFixed(1)}s` : '待运行'}</span>
-              </span>
+              <div className="grid gap-1.5">
+                {slot.metrics.map((metric) => {
+                  const slotKey = `obs_slot_${slot.id}_${metric.key}`;
+                  const numeric = isNumericObservationMetric(metric);
+                  return (
+                    <div key={slotKey} className="flex items-center gap-1.5">
+                      <span className="w-24 shrink-0 truncate text-[11px] text-platform-fg-secondary" title={metric.label}>{metric.label}{metric.unit ? `(${metric.unit})` : ''}</span>
+                      <input
+                        type="text"
+                        inputMode={numeric ? 'decimal' : undefined}
+                        className="sim-hud-input h-7 min-w-0 flex-1 font-mono text-[11px] tabular-nums"
+                        aria-label={`${slot.label} ${metric.label}`}
+                        placeholder={metric.placeholder ?? '填读数'}
+                        value={readings[slotKey] ?? ''}
+                        onChange={(event) => {
+                          const raw = event.target.value;
+                          const val = numeric ? normalizeNumericDraft(raw, readings[slotKey] ?? '') : raw;
+                          commitBatch({ [slotKey]: val });
+                        }}
+                      />
+                      {onChangeActivePickSlot && metric.seriesId ? <PickSlotButton active={activePickSlot === slotKey} activeLabel="拾取中" idleLabel="曲线填入" onClick={() => onChangeActivePickSlot(slotKey)} /> : null}
+                    </div>
+                  );
+                })}
+              </div>
+              {slot.metrics.some((m) => m.extract || m.seriesId) ? (
+                <Button type="button" size="sm" variant="outline" disabled={!canExtract || extractingKey === slot.id} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
+                  onClick={() => {
+                    void (async () => {
+                      setExtractingKey(slot.id);
+                      try {
+                        let slotSamples = samples;
+                        if (matchedRun && resolveRunSamples && slot.metrics.some((m) => m.seriesId)) {
+                          slotSamples = await resolveRunSamples(matchedRun.id);
+                        }
+                        const patch: Record<string, string> = {};
+                        for (const m of slot.metrics) {
+                          const val = (matchedRun && m.extract ? m.extract(matchedRun, models) : null)
+                            ?? (m.seriesId ? extractMetricFromSamples(slotSamples, m.seriesId, m.pickMode) : null);
+                          if (val !== null) patch[`obs_slot_${slot.id}_${m.key}`] = val;
+                        }
+                        if (Object.keys(patch).length > 0) {
+                          commitBatch(patch);
+                          setExtractHintByKey((prev) => ({ ...prev, [slot.id]: '已提取' }));
+                        } else {
+                          setExtractHintByKey((prev) => ({ ...prev, [slot.id]: '暂无可提取数据' }));
+                        }
+                      } catch {
+                        setExtractHintByKey((prev) => ({ ...prev, [slot.id]: '读取失败，请重试' }));
+                      } finally {
+                        setExtractingKey((curr) => (curr === slot.id ? null : curr));
+                      }
+                    })();
+                  }}>
+                  <Sparkles className="mr-1 h-3 w-3" aria-hidden="true" />
+                  <span>{extractingKey === slot.id ? '提取中…' : extractHintByKey[slot.id] ? `一键提取本工况读数（${extractHintByKey[slot.id]}）` : '一键提取本工况读数'}</span>
+                </Button>
+              ) : null}
             </div>
-            <div className="grid gap-1.5">
-              {slot.metrics.map((metric) => {
-                const slotKey = `obs_slot_${slot.id}_${metric.key}`;
-                const numeric = isNumericObservationMetric(metric);
-                return (
-                  <div key={slotKey} className="flex items-center gap-1.5">
-                    <span className="w-24 shrink-0 truncate text-[11px] text-platform-fg-secondary" title={metric.label}>{metric.label}{metric.unit ? `(${metric.unit})` : ''}</span>
-                    <input
-                      type="text"
-                      inputMode={numeric ? 'decimal' : undefined}
-                      className="sim-hud-input h-7 min-w-0 flex-1 font-mono text-[11px] tabular-nums"
-                      aria-label={`${slot.label} ${metric.label}`}
-                      placeholder={metric.placeholder ?? '填读数'}
-                      value={readings[slotKey] ?? ''}
-                      onChange={(event) => {
-                        const raw = event.target.value;
-                        const val = numeric ? normalizeNumericDraft(raw, readings[slotKey] ?? '') : raw;
-                        commitBatch({ [slotKey]: val });
-                      }}
-                    />
-                    {onChangeActivePickSlot && metric.seriesId ? <PickSlotButton active={activePickSlot === slotKey} activeLabel="拾取中" idleLabel="曲线填入" onClick={() => onChangeActivePickSlot(slotKey)} /> : null}
-                  </div>
-                );
-              })}
-            </div>
-            {slot.metrics.some((m) => m.extract || m.seriesId) ? (
-              <Button type="button" size="sm" variant="outline" disabled={!canExtract || extractingKey === slot.id} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
-                onClick={() => {
-                  void (async () => {
-                    setExtractingKey(slot.id);
-                    try {
-                      let slotSamples = samples;
-                      if (matchedRun && resolveRunSamples && slot.metrics.some((m) => m.seriesId)) {
-                        const loaded = await resolveRunSamples(matchedRun.id);
-                        if (loaded.length > 0) slotSamples = loaded;
-                      }
-                      if (slotSamples.length === 0 && samples.length > 0) {
-                        slotSamples = samples;
-                      }
-                      const patch: Record<string, string> = {};
-                      for (const m of slot.metrics) {
-                        const val = (matchedRun && m.extract ? m.extract(matchedRun, models) : null)
-                          ?? (m.seriesId ? extractMetricFromSamples(slotSamples, m.seriesId, m.pickMode) : null);
-                        if (val !== null) patch[`obs_slot_${slot.id}_${m.key}`] = val;
-                      }
-                      if (Object.keys(patch).length > 0) {
-                        commitBatch(patch);
-                        setExtractHintByKey((prev) => ({ ...prev, [slot.id]: '已提取' }));
-                      } else {
-                        setExtractHintByKey((prev) => ({ ...prev, [slot.id]: '暂无可提取数据' }));
-                      }
-                    } finally {
-                      setExtractingKey((curr) => (curr === slot.id ? null : curr));
-                    }
-                  })();
-                }}>
-                <Sparkles className="mr-1 h-3 w-3" aria-hidden="true" />
-                <span>{extractingKey === slot.id ? '提取中…' : extractHintByKey[slot.id] ? `一键提取本工况读数（${extractHintByKey[slot.id]}）` : '一键提取本工况读数'}</span>
-              </Button>
-            ) : null}
-          </div>
-        );
-      }) : null}
+          );
+        });
+      })() : null}
       {spec.kind === 'artifact_binding' ? (
         <div className="sim-hud-tile space-y-2 p-2">
           <div className="flex items-center justify-between gap-2">

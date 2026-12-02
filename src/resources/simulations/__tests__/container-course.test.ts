@@ -46,6 +46,31 @@ describe('集装箱船原页面课程合同', () => {
     expect(validateContainerCourseSettings({...settings,segmentSpeedsMps:[8,8,13,8]})).toBeTruthy();
   });
 
+  it('历史负增益不会再进入闭环，同方案正增益的两种装载可重新验收', () => {
+    const settings = { ...containerCourseDefaultSettings(14), modelIds: ['model-0', 'model-1', 'model-2'] as [string, string, string] };
+    const negative = models.map((model) => structuredClone(model));
+    const heavy = negative[2].payload.structure;
+    if (heavy.kind !== 'fopdt') throw new Error('test fixture');
+    heavy.k = -0.0495;
+    expect(() => containerCourseInput(14, settings, input, frame(0), negative)).toThrow('非正增益');
+
+    const run = (loadingRatio: .2 | .9, historic = false) => {
+      const runSettings = { ...settings, loadingRatio };
+      const initialInput = structuredClone(containerCourseInput(14, runSettings, input, frame(0), models));
+      if (historic) initialInput.containerSpeed!.models[2].operatingModel.structure.k = heavy.k;
+      return { id: `run-${loadingRatio}-${historic}`, stepSequence: 14, stoppedAtMs: 2,
+        stopReason: historic ? 'time_limit' : 'arrival', lastTimeS: historic ? 1200 : 800, createdAtMs: 1,
+        configuration: containerCourseConfiguration(14, runSettings), initialInput } as VesselRunSummary;
+    };
+    const light = run(.2);
+    const archived = run(.9, true);
+    const current = run(.9);
+    const evidence = { runs: [light, archived], models: models.map((model) => ({ ...model, createdAtMs: 0 })),
+      comparisons: [], answers: { prediction: '轻载风面积更大', observation: '比较两组', interpretation: '侧向阻尼不同' } };
+    expect(validateContainerCourseEvidence(CONTAINER_COURSE_STEPS[13]!, evidence)).toContain('非正增益');
+    expect(validateContainerCourseEvidence(CONTAINER_COURSE_STEPS[13]!, { ...evidence, runs: [...evidence.runs, current] })).toBeNull();
+  });
+
   it('旧LNG草稿与冻结的第7/8步计划仍按原设置恢复', () => {
     const settings=lngCourseAdapter.defaultSettings(7);
     expect(lngCourseAdapter.restoreSettings(settings,8)).toEqual(settings);

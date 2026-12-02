@@ -13,7 +13,7 @@ type OssClient = {
   getStream(key: string, options?: { versionId?: string }): Promise<{ stream: Readable }>;
 };
 let credentialClient: CredentialClient | undefined;
-const cachedOssClients = new Map<string, Promise<OssClient>>();
+const cachedOssClients = new Map<string, { credential: Credential; oss: OssClient }>();
 
 export function simulationEvidenceOssConfigured() {
   return Boolean(process.env.SIMULATION_EVIDENCE_OSS_BUCKET);
@@ -51,36 +51,27 @@ async function client(internal: boolean) {
   const credential = await credClient.getCredential();
   if (!credential?.accessKeyId || !credential.accessKeySecret) throw new Error('私有实验存储凭据暂不可用。');
   const useInternal = internal && Boolean(config.roleName);
-  const cacheKey = `${config.bucket}:${config.region}:${useInternal ? 'internal' : 'public'}:${Boolean(credential.securityToken)}`;
-  let ossPromise = cachedOssClients.get(cacheKey);
-  if (!ossPromise) {
-    const Oss = require('ali-oss') as new (options: unknown) => OssClient;
-    ossPromise = Promise.resolve(new Oss({
-      bucket: config.bucket,
-      region: config.region,
-      secure: true,
-      authorizationV4: true,
-      internal: useInternal,
-      accessKeyId: credential.accessKeyId,
-      accessKeySecret: credential.accessKeySecret,
-      ...(credential.securityToken ? {
-        stsToken: credential.securityToken,
-        refreshSTSTokenInterval: 5 * 60 * 1000,
-        refreshSTSToken: async () => {
-          const refreshed = await credClient.getCredential();
-          return {
-            accessKeyId: refreshed.accessKeyId,
-            accessKeySecret: refreshed.accessKeySecret,
-            stsToken: refreshed.securityToken,
-          };
-        },
-      } : {}),
-      timeout: 20_000,
-    }));
-    cachedOssClients.set(cacheKey, ossPromise);
-    void ossPromise.catch(() => { cachedOssClients.delete(cacheKey); });
+  const cacheKey = `${config.bucket}:${config.region}:${useInternal ? 'internal' : 'public'}`;
+  const cached = cachedOssClients.get(cacheKey);
+  if (cached && cached.credential.accessKeyId === credential.accessKeyId
+    && cached.credential.accessKeySecret === credential.accessKeySecret
+    && cached.credential.securityToken === credential.securityToken) {
+    return { ...config, credential, oss: cached.oss };
   }
-  const oss = await ossPromise;
+  const Oss = require('ali-oss') as new (options: unknown) => OssClient;
+  // 签名和凭据声明使用同一快照。OSS 的表单签名不会触发 SDK 内部续期。
+  const oss = new Oss({
+    bucket: config.bucket,
+    region: config.region,
+    secure: true,
+    authorizationV4: true,
+    internal: useInternal,
+    accessKeyId: credential.accessKeyId,
+    accessKeySecret: credential.accessKeySecret,
+    ...(credential.securityToken ? { stsToken: credential.securityToken } : {}),
+    timeout: 20_000,
+  });
+  cachedOssClients.set(cacheKey, { credential: { ...credential }, oss });
   return { ...config, credential, oss };
 }
 

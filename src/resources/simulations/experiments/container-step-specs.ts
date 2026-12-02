@@ -88,7 +88,7 @@ export function resolveContainerPriorStepSettings(
   if (seq < 7 || seq > 19 || hasValidContainerModelBank(current.modelIds, models)) return null;
   if (seq === 18 || seq === 19) {
     const src = completedRuns.find((r) => (seq === 18 ? r.stepSequence === 17 : r.stepSequence === 17 || r.stepSequence === 18) && r.courseSettings);
-    if (src?.courseSettings) {
+    if (src?.courseSettings && hasValidContainerModelBank(src.courseSettings.modelIds, models)) {
       const frozen = src.courseSettings as unknown as ContainerCourseSettings;
       return { settings: { ...frozen, validationSeed: current.validationSeed }, designModelId: src.designStudentModelId ?? frozen.modelIds?.[1] ?? '', sourceRunId: src.id };
     }

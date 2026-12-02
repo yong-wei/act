@@ -41,7 +41,7 @@ export interface StepObservationMetricDef {
   label: string;
   unit?: string;
   seriesId?: string;
-  pickMode?: 'peak' | 'steady' | 'min' | 'max' | 'manual';
+  pickMode?: 'peak' | 'absolute_peak' | 'steady' | 'min' | 'max' | 'manual';
   placeholder?: string;
   allowNonNumeric?: boolean;
   extract?: (run: VesselRunSummary, models?: FrozenVesselStudentModel[]) => string | null;
@@ -52,6 +52,7 @@ export interface StepObservationSlotDef {
   label: string;
   conditionHint?: string;
   matcher?: (run: VesselRunSummary, models?: FrozenVesselStudentModel[]) => boolean;
+  distinctBy?: (run: VesselRunSummary) => string | null;
   metrics: StepObservationMetricDef[];
 }
 

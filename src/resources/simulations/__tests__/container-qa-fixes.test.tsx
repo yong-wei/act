@@ -12,12 +12,12 @@ import { CONTAINER_STEP_SPECS } from '../experiments/container-step-specs';
 import { partitionFrozenModels } from '../experiments/artifact-hygiene';
 import { ContainerCourseControls } from '../experiments/container-course-controls';
 import { computeResidualDiagnostics } from '../experiments/mismatch-diagnostics';
-import type { FrozenVesselStudentModel } from '../experiments/student-analysis';
+import type { FrozenVesselStudentModel, VesselModelComparison } from '../experiments/student-analysis';
 import { studentModelFormula, studentModelGainUnit } from '../experiments/student-model-presentation';
 import { validateIdentifiedModelForCourse } from '../experiments/vessel-workbench-policy';
 import type { VesselExperimentController } from '../simulations/use-vessel-experiment';
 import { containerCourseDefaultSettings, type ContainerCourseSettings } from '../experiments/container-course';
-import { StepPredictionStage, buildArtifactPreview } from '../simulations/vessel-step-structured-fields';
+import { StepObservationStage, StepPredictionStage, buildArtifactPreview } from '../simulations/vessel-step-structured-fields';
 
 const roots: Array<{ root: Root; host: HTMLElement }> = [];
 function mount(element: React.ReactElement): HTMLElement {
@@ -132,14 +132,13 @@ function makeController(overrides?: {
 }
 
 describe('MSC (集装箱船) QA 第 2/3/5 步反馈修复验证', () => {
-  it('第 2/12 步排序题默认选项已打乱、不含剧透且需手动调整确认', () => {
+  it('第 2 步排序题需手动确认，第 12 步预测明确功率约束', () => {
     const step2Items = CONTAINER_STEP_SPECS[2].predictionSpec.rankItems ?? [];
     expect(step2Items.map((item) => item.slice(0, 3))).not.toEqual(['0.2', '0.6', '0.9']);
     expect(step2Items.join(' ')).not.toMatch(/最小|最大|居于中间/);
 
-    const step12Items = CONTAINER_STEP_SPECS[12].predictionSpec.rankItems ?? [];
-    expect(step12Items[0]).not.toContain('恒定均速');
-    expect(step12Items.join(' ')).not.toMatch(/避免高速立方惩罚|更费油/);
+    expect(CONTAINER_STEP_SPECS[12].predictionSpec.kind).toBe('choice');
+    expect(CONTAINER_STEP_SPECS[12].predictionSpec.options?.[0]?.label).toContain('功率饱和');
 
     const onChange = vi.fn();
     const host = mount(
@@ -390,5 +389,64 @@ describe('MSC (集装箱船) QA 第 2/3/5 步反馈修复验证', () => {
     expect(issue?.tone).toBe('danger');
     expect(issue?.message).toContain('65 MW');
     expect(issue?.message).toContain('−5%');
+  });
+});
+
+describe('MSC 第 11 至 14 步真实读取与状态', () => {
+  const run = (id: string, stepSequence: number, createdAtMs: number,
+    plan: [number, number, number, number], stopReason: 'arrival' | 'time_limit', loadingRatio = .6): VesselRunSummary => {
+    const base = makeStep2Run(id, loadingRatio);
+    return { ...base, stepSequence, createdAtMs, stopReason, lastTimeS: stopReason === 'arrival' ? 800 : 1200,
+      configuration: { ...base.configuration, containerVoyage: { segmentSpeedsMps: plan } } };
+  };
+
+  it('第 12 步按互异计划采集各自曲线，同方案重跑不抢占第二槽，手填保留斜线', async () => {
+    const a = run('a', 12, 1, [7.3, 7.3, 7.3, 7.8], 'arrival');
+    const b = run('b', 12, 3, [6.5, 8, 8, 7.8], 'arrival');
+    const resolve = vi.fn(async (id: string) => [{ time: 800, values: { fuel: id === 'b' ? 1957 : 1819, speed: 7.8 } }]);
+    const patches = vi.fn();
+    const host = mount(<StepObservationStage stepSeq={12} spec={CONTAINER_STEP_SPECS[12]!.observationSpec}
+      readings={{}} samples={[]} runs={[a, { ...a, id: 'a-repeat', createdAtMs: 2 }, b]}
+      models={[]} comparisons={[]} onChange={vi.fn()} onChangeBatch={patches} resolveRunSamples={resolve} />);
+    const extract = [...host.querySelectorAll('button')].filter((button) => button.textContent?.includes('一键提取'));
+    expect(extract).toHaveLength(2);
+    await act(async () => { extract[0]!.click(); });
+    await act(async () => { extract[1]!.click(); });
+    expect(resolve.mock.calls.map(([id]) => id)).toEqual(['a-repeat', 'b']);
+    expect(patches).toHaveBeenCalledWith(expect.objectContaining({ obs_slot_plan_a_plan: '7.3 / 7.3 / 7.3 / 7.8', obs_slot_plan_a_fuel: '1819.0' }));
+    expect(patches).toHaveBeenCalledWith(expect.objectContaining({ obs_slot_plan_b_plan: '6.5 / 8.0 / 8.0 / 7.8', obs_slot_plan_b_fuel: '1957.0' }));
+    const field = host.querySelector<HTMLInputElement>('input[aria-label="计划一 四段航速"]')!;
+    expect(field.inputMode).toBe('');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, '8.0 / 8.0 / 8.0 / 8.0');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(patches).toHaveBeenLastCalledWith(expect.objectContaining({ obs_slot_plan_a_plan: '8.0 / 8.0 / 8.0 / 8.0' }));
+  });
+
+  it('第 14 步未到达与横偏绝对值分别记录，时间上限不会填成 ETA', async () => {
+    const heavy = run('heavy', 14, 2, [8, 8, 8, 8], 'time_limit', .9);
+    const writes = vi.fn();
+    const host = mount(<StepObservationStage stepSeq={14} spec={CONTAINER_STEP_SPECS[14]!.observationSpec}
+      readings={{}} samples={[]} runs={[heavy]} models={[]} comparisons={[]} onChange={vi.fn()}
+      onChangeBatch={writes} resolveRunSamples={async () => [{ time: 1200, values: { east: -67.93, fuel: 4069.5 } }]} />);
+    expect(host.textContent).toContain('未到达 · 1200.0s');
+    const buttons = [...host.querySelectorAll('button')].filter((button) => button.textContent?.includes('一键提取'));
+    expect(buttons[0]?.disabled).toBe(true);
+    await act(async () => { buttons[1]!.click(); });
+    expect(writes).toHaveBeenCalledWith(expect.objectContaining({ obs_slot_wind_09_eta: '未到达', obs_slot_wind_09_cross_track: '67.93' }));
+  });
+
+  it('第 11 步引用保存后的预测，区分理论 ETA、燃油、目标和模型预测窗末速', () => {
+    const voyage = run('voyage', 11, 2, [8, 8, 8, 8], 'arrival');
+    const comparison = { id: 'theory', runId: voyage.id, purpose: 'forecast', actual: [], predicted: [8, 8.98],
+      endS: 1200, metrics: { ideal_arrival_s: 750, ideal_fuel_kg: 2113.6 },
+      controllerInput: { containerSpeed: { referenceMps: 8 } } } as VesselModelComparison;
+    const result = buildArtifactPreview('comparison', [], [comparison], [voyage]);
+    expect(result).toContain('理想到达时间 750.0 s');
+    expect(result).toContain('理想燃油 2113.6 kg');
+    expect(result).toContain('参考对水航速 8.0 m/s');
+    expect(result).toContain('预测窗末值（1200 s）8.98 m/s');
+    expect(result).not.toMatch(/RMSE|FIT/);
   });
 });

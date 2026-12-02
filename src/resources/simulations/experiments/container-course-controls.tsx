@@ -11,7 +11,7 @@ import {
 import { simulationUi } from '../components/simulation-ui';
 import { ModelComparisonCurve } from './model-comparison-curve';
 import { ContainerVoyageTradeoff } from './container-voyage-tradeoff';
-import { CONTAINER_COURSE_STEPS, validateContainerCourseSettings, type ContainerCourseSettings } from './container-course';
+import { CONTAINER_COURSE_STEPS, CONTAINER_STEP12_PLANS, isUsableContainerSpeedModel, validateContainerCourseSettings, type ContainerCourseSettings } from './container-course';
 import {
   collectDistinctContainerOpModels, completeContainerBankForPrimary, CONTAINER_SCHEME_DIFF_FIELDS,
   diffContainerSchemeDimensions, formatContainerModelTag, hasValidContainerModelBank,
@@ -72,7 +72,10 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
   const [selectedStep17Id, setSelectedStep17Id] = useState('');
   const [selectedBlindSchemeId, setSelectedBlindSchemeId] = useState('');
 
-  const models = useMemo(() => (course?.models ?? []).filter((m) => m.channel === 'shaft-reference-to-speed' && m.payload.structure.kind === 'fopdt'), [course?.models]);
+  const allModels = course?.models;
+  const models = useMemo(() => (allModels ?? []).filter(isUsableContainerSpeedModel), [allModels]);
+  const hasInvalidSelection = settings?.modelIds.some((id) => allModels?.some((model) =>
+    model.id === id && !isUsableContainerSpeedModel(model))) ?? false;
   const distinctOpModels = useMemo(() => collectDistinctContainerOpModels(models), [models]);
   const missingSteps = useMemo(() => missingContainerModelSteps(models), [models]);
   const completedRuns = useMemo(() => (course?.runs ?? []).filter((r) => r.stoppedAtMs !== null), [course?.runs]);
@@ -91,7 +94,7 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
   );
 
   useEffect(() => {
-    if (!course || !settings || locked || seq < 7 || seq > 19) return;
+    if (!course || !settings || locked || hasInvalidSelection || seq < 7 || seq > 19) return;
     const inherited = resolveContainerPriorStepSettings(seq, settings, completedRuns, models, distinctOpModels);
     if (inherited) {
       if (seq === 18 && inherited.sourceRunId) setSelectedStep17Id(inherited.sourceRunId);
@@ -103,7 +106,7 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
     if (settings.modelIds[1] && models.some((m) => m.id === settings.modelIds[1]) && course.designModelId !== settings.modelIds[1]) {
       course.setDesignModelId(settings.modelIds[1]);
     }
-  }, [course, settings, locked, seq, models, distinctOpModels, completedRuns]);
+  }, [course, settings, locked, hasInvalidSelection, seq, models, distinctOpModels, completedRuns]);
 
   useEffect(() => {
     if (seq === 18 && !selectedStep17Id && step17Runs[0]) setSelectedStep17Id(step17Runs[0].id);
@@ -125,6 +128,10 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
     ? liveFrame.truth.actuator_states.motor_torques_nm.reduce((sum, t, i) => sum + t * (liveFrame.truth.actuator_states.propeller_shaft_speed_rad_s[i] ?? 0), 0)
     : 0;
   const update = (patch: Partial<ContainerCourseSettings>) => course.setSettings((prev) => ({ ...prev, ...patch }));
+  const modelWarning = hasInvalidSelection ? '上次保存的三点表含非正增益模型。可采用本人已冻结的正增益方案；缺少工作点时，请返回辨识步骤重跑有调速余量的阶跃，再用同一套方案完成本步对照。' : null;
+  const repairedBank = hasInvalidSelection
+    ? resolveContainerPriorStepSettings(seq, settings, completedRuns, models, distinctOpModels)
+    : null;
   const forecast = course.comparisons.filter((item) => item.purpose === 'forecast' && item.runId === course.plannedRunId).at(-1);
 
   const baselineRun17 = step17Runs.find((r) => r.id === selectedStep17Id) ?? step17Runs[0];
@@ -201,7 +208,9 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
     ? course.recoveryFailed
       ? '实验进度恢复失败，请刷新页面或前往登录页重新登录后重试。'
       : '仿真初态正在加载，请稍候再点击「开始」。'
-    : step.stepKind === 'analysis'
+    : modelWarning && !course.running
+      ? modelWarning
+      : step.stepKind === 'analysis'
       ? '本步为离线分析步骤，无需运行新仿真。'
       : course.completed
         ? '本次运行已结束，请先点击右侧「重置」按钮后再开始新一轮独立运行。'
@@ -219,11 +228,22 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
 
   return (
     <SimPanelStack>
+      {modelWarning ? (
+        <SimNotice tone="danger" title="历史辨识模型不可用于航速闭环">
+          <p>{modelWarning}</p>
+          {repairedBank ? (
+            <Button type="button" size="sm" variant="outline" disabled={locked} className="mt-2" onClick={() => {
+              course.setSettings(repairedBank.settings);
+              course.setDesignModelId(repairedBank.designModelId);
+            }}>采用本人正增益方案</Button>
+          ) : null}
+        </SimNotice>
+      ) : null}
       {seq !== 20 ? (
         <>
           <SimRunControls running={course.running} primaryLabel={course.completed ? '已结束' : course.running ? '暂停' : '开始'}
             resetLabel={resetting ? '重置中…' : '重置'}
-            disabled={session.busy || resetting} primaryDisabled={!course.ready || course.completed || step.stepKind === 'analysis'}
+            disabled={session.busy || resetting} primaryDisabled={!course.ready || course.completed || step.stepKind === 'analysis' || (hasInvalidSelection && !course.running)}
             primaryDisabledReason={primaryDisabledReason}
             onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
             onPrimary={() => { void (course.running ? course.pause() : course.start()); }}
@@ -418,9 +438,17 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
                 <span className="font-mono font-semibold text-platform-fg-primary">8.0 / 8.0 / 8.0 / 8.0 m/s（锁定）</span>
               </div>
             ) : null}
+            {seq === 12 ? (
+              <div className="flex flex-wrap gap-2" aria-label="第 12 步参考航速方案">
+                <Button size="sm" variant="outline" disabled={locked} onClick={() =>
+                  update({ segmentSpeedsMps: [...CONTAINER_STEP12_PLANS.steady] })}>采用方案一 · 近匀速</Button>
+                <Button size="sm" variant="outline" disabled={locked} onClick={() =>
+                  update({ segmentSpeedsMps: [...CONTAINER_STEP12_PLANS.variable] })}>采用方案二 · 分段变速</Button>
+              </div>
+            ) : null}
             {[12, 17, 18].includes(seq) ? settings.segmentSpeedsMps.map((speed, index) => (
               <SimField key={index} label={`第${index + 1}段航速 / m/s`}>
-                <input className="sim-hud-input" type="number" aria-label={`第${index + 1}段航速`} min={6} max={12} step={0.2}
+                <input className="sim-hud-input" type="number" aria-label={`第${index + 1}段航速`} min={6} max={12} step={0.1}
                   disabled={locked} value={speed} onChange={(event) => {
                     const speeds: ContainerCourseSettings['segmentSpeedsMps'] = [...settings.segmentSpeedsMps];
                     speeds[index] = Number(event.target.value);
@@ -442,6 +470,9 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
                   value={settings.losLookaheadM} onChange={(event) => update({ losLookaheadM: Number(event.target.value) })} />
               </SimField>
             ) : null}
+            {seq === 13 ? <p className="text-xs leading-5 text-platform-fg-secondary">
+              首轮对照建议两组均用默认 400 m 前视距，仅切换速度反馈。另选前视距时，两组都需重跑后再比较。
+            </p> : null}
             {[11, 12, 13, 14, 15, 16].includes(seq) ? (
               <BaselineReadOnlyDetails summary="已固定的控制与航次基线参数" settings={settings} models={models} includeVoyage={seq >= 13} />
             ) : null}
@@ -458,8 +489,8 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
       {[7, 11].includes(seq) ? (
         <div className="space-y-2">
           {(() => {
-            const freezeDisabled = locked || !course.ready || !course.designModelId;
-            const freezeReason = !course.designModelId
+            const freezeDisabled = locked || !course.ready || !course.designModelId || hasInvalidSelection;
+            const freezeReason = modelWarning ?? (!course.designModelId
               ? '请先选择本人冻结的局部模型并配齐工作点，再点击「冻结理想速度与航次预测」。'
               : timeS > 0 || course.running
                 ? '本次运行已开始，请先点击「重置」回到 0 s 后再冻结预测。'
@@ -467,7 +498,7 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
                   ? course.recoveryFailed
                     ? '实验进度恢复失败，请刷新页面或前往登录页重新登录后重试。'
                     : '仿真初态正在加载，请稍候。'
-                  : '';
+                  : '');
             const btn = (
               <Button
                 size="sm"
@@ -493,6 +524,7 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
                   理想到达时间 {forecast.metrics.ideal_arrival_s == null ? '窗口内未到达' : `${forecast.metrics.ideal_arrival_s.toFixed(1)}s`}，
                   理想燃油 {forecast.metrics.ideal_fuel_kg == null ? '缺少工作点' : `${forecast.metrics.ideal_fuel_kg.toFixed(1)}kg`}。
                   采用固定工作点速度立方近似与教学发动机曲线，实际燃油由轴功率积分。
+                  参考对水航速为 8.0 m/s。预测曲线给出本人模型的对水航速，受控制器偏差和局部模型性质影响。
                 </p>
               ) : null}
             </>

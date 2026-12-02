@@ -93,13 +93,16 @@ export function ContainerVoyageTradeoff({
   });
 
   const etaStatusLabel =
-    metrics.etaDeltaS === null
-      ? '待起航测算'
+    voyage?.progress.termination?.reason === 'time_limit'
+      ? '运行到时限，未到达'
+      : metrics.etaDeltaS === null
+        ? timeS > 0 && speedMps <= 0.3 ? '航速不足，暂无法预计到达' : '待起航测算'
       : metrics.etaDeltaS <= 0
         ? `提前 ${Math.abs(metrics.etaDeltaS).toFixed(0)}s（达标）`
         : `预计超时 +${metrics.etaDeltaS.toFixed(0)}s`;
 
-  const etaDanger = metrics.etaDeltaS !== null && metrics.etaDeltaS > 0;
+  const etaDanger = voyage?.progress.termination?.reason === 'time_limit'
+    || (timeS > 0 && speedMps <= 0.3) || (metrics.etaDeltaS !== null && metrics.etaDeltaS > 0);
   const needlePct = ((metrics.balanceNormalized + 1) / 2) * 100;
 
   return (

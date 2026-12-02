@@ -2,7 +2,6 @@ import type { VesselRunSummary } from '@/features/simulations/local-evidence-sto
 import type { StepObservationMetricDef } from '../simulations/vessel-experiment';
 import {
   choiceOpt,
-  extractContainerArrivalEta,
   extractContainerLoadingRatio,
   extractContainerSpeedActualSeries,
   type ContainerStepWorkbenchSpec,
@@ -11,6 +10,16 @@ import {
 function extractContainerVoyagePlan(run: VesselRunSummary): string | null {
   const speeds = run.configuration.containerVoyage?.segmentSpeedsMps;
   return speeds ? speeds.map((value) => value.toFixed(1)).join(' / ') : null;
+}
+
+function extractArrivalStatus(run: VesselRunSummary): string | null {
+  if (run.stoppedAtMs === null) return null;
+  return run.stopReason === 'arrival' ? run.lastTimeS.toFixed(1) : '未到达';
+}
+
+function voyagePlanKey(run: VesselRunSummary): string | null {
+  const plan = run.configuration.containerVoyage?.segmentSpeedsMps;
+  return plan ? JSON.stringify(plan) : null;
 }
 
 function extractFilterAndLos(run: VesselRunSummary): string | null {
@@ -25,22 +34,22 @@ function voyageComparisonMetrics(
 ): StepObservationMetricDef[] {
   return [
     { key: firstKey, label: firstLabel, extract: extractFirst },
-    { key: 'eta', label: '实际 ETA', unit: 's', extract: extractContainerArrivalEta },
+    { key: 'eta', label: '实际到达时间', unit: 's', allowNonNumeric: true, extract: extractArrivalStatus },
     { key: 'fuel', label: '累计教学燃油', unit: 'kg', seriesId: 'fuel', pickMode: 'steady' },
-    { key: 'cross_track', label: '最大横偏', unit: 'm', seriesId: 'east', pickMode: 'peak' },
+    { key: 'cross_track', label: '最大横偏绝对值', unit: 'm', seriesId: 'east', pickMode: 'absolute_peak' },
   ];
 }
 
 const planMetrics = (): StepObservationMetricDef[] => [
-  { key: 'plan', label: '四段航速', unit: 'm/s', extract: extractContainerVoyagePlan },
-  { key: 'eta', label: '实际 ETA', unit: 's', extract: extractContainerArrivalEta },
+  { key: 'plan', label: '四段航速', unit: 'm/s', allowNonNumeric: true, placeholder: '如 7.3 / 7.3 / 7.3 / 7.8', extract: extractContainerVoyagePlan },
+  { key: 'eta', label: '实际到达时间', unit: 's', allowNonNumeric: true, extract: extractArrivalStatus },
   { key: 'fuel', label: '累计教学燃油', unit: 'kg', seriesId: 'fuel', pickMode: 'steady' },
   { key: 'end_speed', label: '终点航速', unit: 'm/s', seriesId: 'speed', pickMode: 'steady' },
 ];
 
 const waveMetrics = (): StepObservationMetricDef[] => [
   { key: 'mode', label: '附加阻力', extract: (r) => (r.configuration.meanWaveResistanceModel ? '已开启' : '已关闭') },
-  { key: 'eta', label: '实际 ETA', unit: 's', extract: extractContainerArrivalEta },
+  { key: 'eta', label: '实际到达时间', unit: 's', allowNonNumeric: true, extract: extractArrivalStatus },
   { key: 'fuel', label: '累计教学燃油', unit: 'kg', seriesId: 'fuel', pickMode: 'steady' },
   { key: 'second_order', label: '二阶波浪力', unit: 'kN', seriesId: 'secondOrder', pickMode: 'steady' },
 ];
@@ -103,66 +112,54 @@ export const CONTAINER_STEP_SPECS_LATE: Record<number, ContainerStepWorkbenchSpe
     },
   },
   12: {
-    goal: '在相同 6000 m 航程与相近到达约束下比较至少两组四段航速计划，检验均速分配与分段变速的经济性差异。',
+    goal: '在 6000 m 航程与相近到达时间、末速下比较两组配速，观察分段加减速与主机功率约束如何共同影响累计燃油。',
     actionSteps: [
-      '运行前在预测区按预计累计教学燃油从低到高排序三类四段速度分配策略。',
-      '保持第一组为基准均速或前高后低（如 8.0/8.0/8.0/8.0 m/s），点击「开始」跑完 6000 m。',
-      '点击「重置」并修改为第二组对比四段速度计划（第 4 段贴近 8.0 m/s 保持末动能一致），跑完后提取两组结果。',
+      '预测配速和功率限制会怎样影响实际燃油差异。',
+      '选择「采用方案一 · 近匀速」设置 7.3 / 7.3 / 7.3 / 7.8 m/s，完成 6000 m 航次。',
+      '重置后选择「采用方案二 · 分段变速」设置 6.5 / 8.0 / 8.0 / 7.8 m/s，完成航次后从两组槽位分别提取读数。',
     ],
-    watch: '对比两组计划在权衡天平上的 ETA 裕量与累计教学燃油 (kg)，核对第 4 段末速是否落在 8.0±0.3 m/s 口径区间内。',
-    conditionText: '平静无风浪流环境，60% 中载，6000 m 四段航程（每段 1500 m，时限 900 s），至少保存 2 组不同四段速度计划。',
-    suggestion: '为保证油耗比较公平，两方案均应实际到达 6000 m 且末段速度保持接近 8.0 m/s。',
+    watch: '比较实际到达时间、末速、累计教学燃油，以及轴功率升高和触及 65 MW 的时段。',
+    conditionText: '静水、60% 中载、四段各 1500 m。两组采用同一控制器和初态，末段均设 7.8 m/s，到达时限为 900 s。',
+    suggestion: '主机受 65 MW 约束，设置更高的参考速度可能只让功率保持在上限。结论以两组实测速、到达时间、末速和累计燃油为依据。',
     predictionSpec: {
-      kind: 'ranking',
-      prompt: '在相同 6000 m 总航程、均满足 900 s 到达与相同末动能前提下，按累计教学油耗由省到费排序：',
-      rankItems: [
-        '大起大落变速方案（部分航段显著提速后再减速）',
-        '恒定均速方案（各航段维持相近目标航速）',
-        '温和微调方案（小幅前快后慢并在末段平滑衔接 8.0 m/s）',
+      kind: 'choice',
+      prompt: '到达时间和末速相近时，怎样判断两种配速的累计燃油差异？',
+      options: [
+        choiceOpt('measured_power', '同一工作点附近可用速度三次方估计功率趋势，仍需比较实际航速、功率饱和与燃油积分。', '速度指令可能因功率上限无法达到。'),
+        choiceOpt('reference_only', '可以仅用四段参考航速判定实际油耗顺序。', '参考与实测速之间会有动态误差。'),
+        choiceOpt('same_distance', '航程相同就能确定累计燃油完全相同。', '累计燃油还受速度分配和推进效率影响。'),
       ],
       allowRationale: true,
-      rationalePlaceholder: '利用推进功率近似与航速三次方成正比的凸函数性质解释为何大幅变速更费油...',
+      rationalePlaceholder: '说明功率近似、执行器约束与燃油积分的关系。',
     },
     observationSpec: {
       kind: 'multi_run_slots',
-      prompt: '完成至少两组不同四段速度计划的完整航次后，分别一键提取速度计划、ETA、累计燃油与末态航速：',
+      prompt: '从本步两种不同的四段计划分别提取航速设置、实际到达时间、累计燃油和末速。',
       slots: [
-        {
-          id: 'plan_a',
-          label: '计划一（均速或前段提速）',
-          conditionHint: '第一组四段航速方案',
-          matcher: (r) => { const s = r.configuration.containerVoyage?.segmentSpeedsMps; return Boolean(s && (s.every((v) => Math.abs(v - 8) < 1e-6) || s[0] > s[3])); },
-          metrics: planMetrics(),
-        },
-        {
-          id: 'plan_b',
-          label: '计划二（分段变速对比）',
-          conditionHint: '第二组不同四段航速方案',
-          matcher: (r) => { const s = r.configuration.containerVoyage?.segmentSpeedsMps; return Boolean(s && !s.every((v) => Math.abs(v - 8) < 1e-6) && s[0] <= s[3]); },
-          metrics: planMetrics(),
-        },
+        { id: 'plan_a', label: '计划一', conditionHint: '第一组四段航速', distinctBy: voyagePlanKey, metrics: planMetrics() },
+        { id: 'plan_b', label: '计划二', conditionHint: '第二组不同四段航速', distinctBy: voyagePlanKey, metrics: planMetrics() },
       ],
     },
     interpretationSpec: {
-      checklist: ['确认两方案的到达时间、末速与横偏达标情况', '用 P∝V³ 功率三次方特征解释流速或计划波动带来的附加油耗', '总结相同任务条件下的经济航速分配准则'],
-      placeholder: '定量对比两组四段航速方案的 ETA 与教学燃油差额，阐明初末动能一致前提下的经济性机制...',
+      checklist: ['核对两组均到达且到达时间、末速相近', '根据实际功率和航速曲线解释燃油增减', '交代功率饱和与近似适用范围'],
+      placeholder: '定量对比两组到达时间、末速和累计燃油，说明功率饱和是否改变了你的预测。',
     },
   },
   13: {
     goal: '在恒定海流扰动下对比对水计程仪反馈与低频对地航速反馈，辨析经济航速定义与大地准点率之间的差异。',
     actionSteps: [
       '在预测区判断存在向东横流时，选用「低频对地航速估计」与「对水计程仪」反馈对 ETA 和功耗的影响。',
-      '选定四段航速与 LOS 前视距离后，先以「对水计程仪」反馈完成 1 次 6000 m 航次。',
+      '保留四段航速计划，两组 LOS 前视距离都先用默认 400 m，以「对水计程仪」反馈完成 1 次 6000 m 航次。',
       '点击「重置」，保持航速计划与前视距不变，切换为「低频对地航速估计」完成第 2 次并提取对照数据。',
     ],
     watch: '曲线上关注「对水航速 (m/s)」与「低频对地航速估计 (m/s)」的差值，以及航迹纠偏时的东向横偏 (m) 与到达时间变化。',
     conditionText: '存在 0.3 m/s 东向定常均匀海流（无风无浪），60% 中载，在相同速度计划下对比对水计程仪与对地速度估计反馈。',
-    suggestion: '切勿在两次运行之间更改四段航速计划或 LOS 前视距离，确保单因素对比严谨有效。',
+    suggestion: '400 m 前视距仍可能产生数十米横偏。缩短前视距可能使纠偏更激烈；要比较它，请另用同一前视距重跑两种反馈。',
     predictionSpec: {
       kind: 'choice',
       prompt: '存在海流干扰且需守住 900 s 准点到达门限时，将速度反馈切换为「低频对地航速估计」相比「对水计程仪」会怎样？',
       options: [
-        choiceOpt('ground_locks_eta', '对地反馈直接锁定大地到达时间，但在顶流或纠偏分流下水动力推力与油耗会相应抬升', '推进能耗取决于船体相对水速，而北向航程推进取决于相对地速'),
+        choiceOpt('ground_locks_eta', '对地反馈更直接调节大地航速；纠偏和功率限制仍会影响到达时间，推进油耗可能增加', '推进能耗取决于船体相对水速，而北向航程推进取决于相对地速'),
         choiceOpt('water_ignores_current', '对水反馈能无视任意顺逆流影响并始终保持完全不变的到达时间', '混淆了对水相对速度与对地绝对速度的物理参照系'),
         choiceOpt('same_speed_reading', '海流中对水计程仪读数与低频对地估计数值永远相等', '两者矢量差恰好体现海流流速与漂角投影'),
       ],

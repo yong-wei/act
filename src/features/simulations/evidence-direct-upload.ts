@@ -18,8 +18,13 @@ async function uploadObject(object: PreparedVesselOssSave['objects'][number], au
   form.append('file', new Blob([object.body], { type: 'application/gzip' }), 'evidence.json.gz');
   const response = await fetch(authorization.url, { method: 'POST', body: form, credentials: 'omit' });
   if (response.ok) return;
-  if (response.status === 409 && (await response.text()).includes('<Code>FileAlreadyExists</Code>')) return;
-  throw Object.assign(new Error('实验记录直传暂未完成，本机记录已保留，请重试。'), { status: response.status });
+  const body = await response.text().catch(() => '');
+  const code = /<Code>([A-Za-z]{1,64})<\/Code>/.exec(body)?.[1];
+  if (response.status === 409 && code === 'FileAlreadyExists') return;
+  const reason = code === 'SignatureDoesNotMatch' || code === 'InvalidAccessKeyId' || code === 'SecurityTokenExpired'
+    ? '上传授权校验失败'
+    : code === 'AccessDenied' ? '对象存储拒绝上传' : '实验记录直传暂未完成';
+  throw Object.assign(new Error(`${reason}，本机记录已保留，请重试。`), { status: response.status });
 }
 
 export async function uploadDirectVesselRunEvidence(reportClientRef: string,
