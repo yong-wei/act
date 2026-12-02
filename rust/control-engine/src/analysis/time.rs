@@ -76,10 +76,10 @@ pub(super) fn compute_time_metrics(
 }
 
 pub(super) struct CanonicalStateSpace {
-    a: Vec<Vec<f64>>,
-    b: Vec<f64>,
-    c: Vec<f64>,
-    d: f64,
+    pub(super) a: Vec<Vec<f64>>,
+    pub(super) b: Vec<f64>,
+    pub(super) c: Vec<f64>,
+    pub(super) d: f64,
 }
 
 pub(super) fn create_canonical_state_space(num: &[f64], den: &[f64]) -> Option<CanonicalStateSpace> {
@@ -504,6 +504,12 @@ pub(super) fn default_control_metrics() -> ControlMetrics {
         phase_crossover_rad_per_sec: None,
         phase_crossover_status: None,
         bandwidth_rad_per_sec: None,
+        closed_loop_stable: None,
+        control_energy: None,
+        control_energy_integral: None,
+        control_peak: None,
+        comfort_band_peak: None,
+        hidden_scenario_worst: None,
     }
 }
 

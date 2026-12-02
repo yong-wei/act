@@ -1283,6 +1283,28 @@ impl FleetSimulation {
         &self.input
     }
 
+    pub(crate) fn roll_state(&self) -> (f64, f64) {
+        let state = self.plant.state();
+        let attitude = super::state::euler_from_quaternion(state.quaternion);
+        (attitude.roll_rad, state.body_velocity[3])
+    }
+
+    pub(crate) fn surface_geometry(&self) -> Option<Vec<(f64, f64)>> {
+        let system = self.plant.actuator_system()?;
+        Some(
+            system
+                .surfaces
+                .iter()
+                .map(|surface| {
+                    (
+                        surface.installation.position_body_m[1].signum(),
+                        surface.servo.max_angle_rad,
+                    )
+                })
+                .collect(),
+        )
+    }
+
     pub fn set_paused(&mut self, paused: bool) {
         self.paused = paused || self.berth_termination.is_some()
             || self.voyage_progress.as_ref().is_some_and(|progress| progress.termination.is_some());

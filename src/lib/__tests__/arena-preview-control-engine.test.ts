@@ -60,7 +60,10 @@ describe('arena preview control-engine migration', () => {
       'code-controller',
     ]);
     expect(isSupportedArenaPreviewMethod('pid')).toBe(true);
-    expect(isSupportedArenaPreviewMethod('mpc')).toBe(false);
+    expect(isSupportedArenaPreviewMethod('mpc')).toBe(true);
+    expect(isSupportedArenaPreviewMethod('composite-compensation')).toBe(true);
+    expect(isSupportedArenaPreviewMethod('optimized-pid')).toBe(true);
+    expect(isSupportedArenaPreviewMethod('code-controller')).toBe(false);
     expect(ARENA_PREVIEW_CAPABILITY_MATRIX.filter((entry) => entry.supportedByControlEngine).every((entry) => (
       entry.capability === 'computeArenaVirtualPreview' || entry.capability === 'computeAnalysis'
     ))).toBe(true);

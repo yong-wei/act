@@ -9,12 +9,17 @@ use std::collections::HashMap;
 
 use crate::controllers::{StructureSpec, tf_from_structure};
 
+mod arena_advanced;
 mod tf;
 mod time;
 mod frequency;
 mod root_locus;
 mod nonlinear;
 
+use arena_advanced::{
+    AdvancedControllerSpec, PerturbationScenarioSpec, compute_advanced_analysis,
+    populate_standard_arena_metrics,
+};
 use tf::*;
 pub(crate) use tf::tf_mul;
 use time::*;
@@ -138,6 +143,12 @@ pub(crate) struct ControlAnalysisRequest {
     nyquist: Option<NyquistConfig>,
     root_locus: RootLocusConfig,
     feasible_region: Option<FeasibleRegionConfig>,
+    #[serde(default)]
+    advanced_controller: Option<AdvancedControllerSpec>,
+    #[serde(default)]
+    perturbation_scenarios: Option<Vec<PerturbationScenarioSpec>>,
+    #[serde(default)]
+    evaluate_arena_metrics: Option<bool>,
 }
 
 #[derive(Debug, Serialize)]
@@ -375,6 +386,18 @@ struct ControlMetrics {
     phase_crossover_rad_per_sec: Option<f64>,
     phase_crossover_status: Option<PhaseCrossoverStatus>,
     bandwidth_rad_per_sec: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    closed_loop_stable: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    control_energy: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    control_energy_integral: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    control_peak: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    comfort_band_peak: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hidden_scenario_worst: Option<f64>,
 }
 
 #[derive(Debug, Serialize, Clone, Copy, PartialEq, Eq)]
@@ -547,6 +570,10 @@ pub(crate) struct ControlAnalysisResult {
     root_locus: RootLocusData,
     #[serde(skip_serializing_if = "Option::is_none")]
     teaching_annotations: Option<TeachingTimeAnnotations>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    control_signal: Option<Vec<CurvePoint>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    solved_controller_params: Option<HashMap<String, f64>>,
 }
 
 #[derive(Debug, Serialize)]
@@ -698,13 +725,17 @@ pub(crate) struct NonlinearAnalysisResult {
     summary: NonlinearSummary,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub(crate) struct TransferFunction {
     pub(crate) numerator: Vec<f64>,
     pub(crate) denominator: Vec<f64>,
 }
 
 pub(crate) fn compute_analysis_inner(request: &ControlAnalysisRequest) -> ControlAnalysisResult {
+    if let Some(advanced) = &request.advanced_controller {
+        return compute_advanced_analysis(request, advanced);
+    }
+
     let loop_tf = build_plant_tf(request, true);
     let frequency_readings = exact_frequency_readings(
         &loop_tf,
@@ -714,6 +745,7 @@ pub(crate) fn compute_analysis_inner(request: &ControlAnalysisRequest) -> Contro
     let needs_step = output_requested(request, &["step_response"]);
     let needs_frequency = output_requested(request, &["magnitude", "phase", "nyquist", "bode"]);
     let needs_root_locus = output_requested(request, &["root_locus"]);
+    let mut control_signal_out = None;
     let (step_points, mut metrics, teaching_annotations) = if needs_step {
         let evaluated_tf = match request.feedback_mode.unwrap_or(FeedbackMode::UnityFeedback) {
             FeedbackMode::UnityFeedback => tf_unity_feedback(&loop_tf),
@@ -723,12 +755,27 @@ pub(crate) fn compute_analysis_inner(request: &ControlAnalysisRequest) -> Contro
             .settling_band_ratio
             .filter(|ratio| ratio.is_finite() && *ratio > 0.0 && *ratio < 1.0)
             .unwrap_or(0.02);
-        let (points, computed_metrics) = step_response(
+        let (points, mut computed_metrics) = step_response(
             &evaluated_tf,
             &request.time_range,
             request.response_type,
             settling_band_ratio,
         );
+        if request.evaluate_arena_metrics == Some(true)
+            || output_requested(request, &["control_signal"])
+        {
+            control_signal_out = populate_standard_arena_metrics(
+                request,
+                &loop_tf,
+                &evaluated_tf,
+                &mut computed_metrics,
+            );
+        } else if matches!(request.feedback_mode.unwrap_or(FeedbackMode::UnityFeedback), FeedbackMode::UnityFeedback) {
+            computed_metrics.closed_loop_stable =
+                Some(arena_advanced::is_poly_hurwitz(&evaluated_tf.denominator));
+            computed_metrics.comfort_band_peak =
+                arena_advanced::compute_comfort_band_peak_from_tf(&evaluated_tf);
+        }
         let annotations = if request.include_teaching_annotations == Some(true) {
             Some(compute_teaching_time_annotations(
                 &evaluated_tf,
@@ -850,6 +897,8 @@ pub(crate) fn compute_analysis_inner(request: &ControlAnalysisRequest) -> Contro
         nyquist,
         root_locus: root_locus_data,
         teaching_annotations,
+        control_signal: control_signal_out,
+        solved_controller_params: None,
     }
 }
 
@@ -910,6 +959,9 @@ mod tests {
                 sampling_mode: None,
             },
             feasible_region: None,
+            advanced_controller: None,
+            perturbation_scenarios: None,
+            evaluate_arena_metrics: None,
         };
 
         let result = compute_analysis_inner(&request);
@@ -1256,6 +1308,9 @@ mod tests {
                 mp_ratio: Some(0.15),
                 settling_time: Some(45.0),
             }),
+            advanced_controller: None,
+            perturbation_scenarios: None,
+            evaluate_arena_metrics: None,
         }
     }
 
@@ -1317,6 +1372,9 @@ mod tests {
                 mp_ratio: Some(0.1),
                 settling_time: Some(0.2),
             }),
+            advanced_controller: None,
+            perturbation_scenarios: None,
+            evaluate_arena_metrics: None,
         }
     }
 
@@ -1359,6 +1417,9 @@ mod tests {
                 sampling_mode: None,
             },
             feasible_region: None,
+            advanced_controller: None,
+            perturbation_scenarios: None,
+            evaluate_arena_metrics: None,
         }
     }
 
@@ -2289,5 +2350,135 @@ mod tests {
             Some("outputs 不能为空。")
         );
         assert_eq!(analysis_request_errors("analysis", false), None);
+    }
+
+    #[test]
+    fn arena_whitebox_all_five_methods_and_comfort_robust_metrics_compute() {
+        // 1. PID on ship roll comfort plant
+        let pid_req: ControlAnalysisRequest = serde_json::from_value(serde_json::json!({
+            "runtimeMode": "analysis",
+            "evaluateArenaMetrics": true,
+            "plant": { "numerator": [0.8], "denominator": [1.0, 0.5, 1.44] },
+            "structures": [{
+                "kind": "pid",
+                "enabled": true,
+                "params": { "kp": 1.6, "ki": 0.9, "kd": 0.7 }
+            }],
+            "outputs": ["step_response", "root_locus", "bode"],
+            "timeRange": { "start": 0.0, "end": 20.0, "samples": 401 },
+            "frequencyRange": { "min": 0.1, "max": 100.0, "samples": 140 },
+            "rootLocus": { "minGain": 0.0, "maxGain": 40.0, "samples": 48, "currentGain": 1.0 }
+        }))
+        .expect("pid req");
+        let pid_res = compute_analysis_inner(&pid_req);
+        assert_eq!(pid_res.metrics.closed_loop_stable, Some(true));
+        let comfort_peak = pid_res.metrics.comfort_band_peak.expect("comfort_band_peak");
+        assert!(comfort_peak > 0.0 && comfort_peak < 2.8, "comfort_peak={comfort_peak}");
+        let pid_energy = pid_res.metrics.control_energy.expect("control_energy");
+        assert!(pid_energy > 0.0 && pid_energy < 16.0, "pid_energy={pid_energy}");
+        assert!(pid_res.metrics.hidden_scenario_worst.expect("hidden_worst") > 0.0);
+
+        // 2. Composite compensation on third-order pure pole plant
+        let comp_req: ControlAnalysisRequest = serde_json::from_value(serde_json::json!({
+            "runtimeMode": "analysis",
+            "evaluateArenaMetrics": true,
+            "plant": { "numerator": [20.0], "denominator": [1.0, 11.0, 34.0, 24.0] },
+            "structures": [],
+            "outputs": ["step_response", "bode"],
+            "timeRange": { "start": 0.0, "end": 15.0, "samples": 301 },
+            "frequencyRange": { "min": 0.01, "max": 100.0, "samples": 140 },
+            "rootLocus": { "minGain": 0.0, "maxGain": 40.0, "samples": 24, "currentGain": 1.0 },
+            "advancedController": {
+                "method": "composite-compensation",
+                "prefilterGain": 0.9,
+                "forwardGain": 2.2,
+                "localFeedbackGain": 0.7,
+                "disturbanceCompensation": 0.4
+            }
+        }))
+        .expect("comp req");
+        let comp_res = compute_analysis_inner(&comp_req);
+        assert_eq!(comp_res.metrics.closed_loop_stable, Some(true));
+        assert!(comp_res.metrics.control_energy.unwrap_or(0.0) > 0.0);
+        assert!(comp_res.control_signal.as_ref().is_some_and(|s| s.len() == 301));
+
+        // 3. Bounded MPC on ship roll plant
+        let mpc_req: ControlAnalysisRequest = serde_json::from_value(serde_json::json!({
+            "runtimeMode": "analysis",
+            "evaluateArenaMetrics": true,
+            "plant": { "numerator": [0.8], "denominator": [1.0, 0.5, 1.44] },
+            "structures": [],
+            "outputs": ["step_response", "bode"],
+            "timeRange": { "start": 0.0, "end": 20.0, "samples": 401 },
+            "frequencyRange": { "min": 0.01, "max": 100.0, "samples": 140 },
+            "rootLocus": { "minGain": 0.0, "maxGain": 40.0, "samples": 24, "currentGain": 1.0 },
+            "advancedController": {
+                "method": "mpc",
+                "predictionHorizon": 18,
+                "controlHorizon": 5,
+                "outputWeight": 1.4,
+                "controlWeight": 0.32,
+                "terminalWeight": 2.0,
+                "inputLimit": 4.5,
+                "sampleTime": 0.1
+            }
+        }))
+        .expect("mpc req");
+        let mpc_res = compute_analysis_inner(&mpc_req);
+        assert_eq!(mpc_res.metrics.closed_loop_stable, Some(true));
+        let mpc_worst = mpc_res.metrics.hidden_scenario_worst.expect("mpc hidden_worst");
+        assert!(mpc_worst > 0.0 && mpc_worst < 2.4, "mpc_worst={mpc_worst}");
+
+        // 4. Optimized PID on ship roll plant
+        let opt_req: ControlAnalysisRequest = serde_json::from_value(serde_json::json!({
+            "runtimeMode": "analysis",
+            "evaluateArenaMetrics": true,
+            "plant": { "numerator": [0.8], "denominator": [1.0, 0.5, 1.44] },
+            "structures": [],
+            "outputs": ["step_response", "bode"],
+            "timeRange": { "start": 0.0, "end": 20.0, "samples": 401 },
+            "frequencyRange": { "min": 0.01, "max": 100.0, "samples": 140 },
+            "rootLocus": { "minGain": 0.0, "maxGain": 40.0, "samples": 24, "currentGain": 1.0 },
+            "advancedController": {
+                "method": "optimized-pid",
+                "speedWeight": 1.2,
+                "energyWeight": 0.7,
+                "robustnessWeight": 1.4,
+                "overshootWeight": 0.9,
+                "searchBudget": 80
+            }
+        }))
+        .expect("opt req");
+        let opt_res = compute_analysis_inner(&opt_req);
+        assert_eq!(opt_res.metrics.closed_loop_stable, Some(true));
+        assert!(opt_res.solved_controller_params.as_ref().is_some_and(|p| p.contains_key("kp")));
+        let opt_worst = opt_res.metrics.hidden_scenario_worst.expect("opt hidden_worst");
+        assert!(opt_worst > 0.0 && opt_worst < 2.5, "opt_worst={opt_worst}");
+
+        // 5. Diverging MPC on an unstable plant stabilized by C(s)=1 MUST NOT fall back to unity feedback
+        let diverging_mpc_req: ControlAnalysisRequest = serde_json::from_value(serde_json::json!({
+            "runtimeMode": "analysis",
+            "evaluateArenaMetrics": true,
+            "plant": { "numerator": [2.0], "denominator": [1.0, -1.0] },
+            "structures": [],
+            "outputs": ["step_response", "bode"],
+            "timeRange": { "start": 0.0, "end": 15.0, "samples": 120 },
+            "frequencyRange": { "min": 0.01, "max": 100.0, "samples": 80 },
+            "rootLocus": { "minGain": 0.0, "maxGain": 10.0, "samples": 16, "currentGain": 1.0 },
+            "advancedController": {
+                "method": "mpc",
+                "predictionHorizon": 4,
+                "controlHorizon": 2,
+                "outputWeight": 1.0,
+                "controlWeight": 0.5,
+                "terminalWeight": 0.5,
+                "inputLimit": 0.05,
+                "sampleTime": 0.1
+            }
+        }))
+        .expect("diverging mpc req");
+        let diverging_mpc_res = compute_analysis_inner(&diverging_mpc_req);
+        assert_eq!(diverging_mpc_res.metrics.closed_loop_stable, Some(false));
+        assert_eq!(diverging_mpc_res.metrics.hidden_scenario_worst, Some(9.99));
     }
 }

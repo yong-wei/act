@@ -5,11 +5,10 @@ import {
   getArenaMetricProfile,
 } from '../data/seed-challenges';
 import type { ChallengeObject, ChallengeTask, ControllerArtifact, MetricProfile, TransferFunctionModel } from '../types';
-import type { ArenaEvaluationPenalty, ArenaEvaluationResult, HardConstraintResult, WhiteBoxEvaluationInput } from './types';
-import { normalizeMetricValue } from './scoring';
+import type { ArenaEvaluationResult, HardConstraintResult, WhiteBoxEvaluationInput } from './types';
 import { evaluateMetricProfile } from './metric-profile-evaluator';
 import {
-  createHeuristicWhiteBoxMetricProvider,
+  createInvalidWhiteBoxMetricOutput,
   isAnalysisWhiteBoxMethod,
   normalizeWhiteBoxMetricProviderOutput,
   selectWhiteBoxMetricProvider,
@@ -74,88 +73,7 @@ function dcGain(model: TransferFunctionModel): number {
   return Math.abs(numeratorConstant / denominatorConstant);
 }
 
-function trimPolynomial(poly: number[]): number[] {
-  const firstNonZero = poly.findIndex((value) => Math.abs(value) > 1e-9);
-  return firstNonZero === -1 ? [0] : poly.slice(firstNonZero);
-}
-
-function addPolynomials(left: number[], right: number[]): number[] {
-  const length = Math.max(left.length, right.length);
-  const paddedLeft = Array.from({ length }, (_, index) => left[index - (length - left.length)] ?? 0);
-  const paddedRight = Array.from({ length }, (_, index) => right[index - (length - right.length)] ?? 0);
-  return trimPolynomial(paddedLeft.map((value, index) => value + paddedRight[index]));
-}
-
-function multiplyPolynomials(left: number[], right: number[]): number[] {
-  const result = Array(left.length + right.length - 1).fill(0) as number[];
-  for (let leftIndex = 0; leftIndex < left.length; leftIndex += 1) {
-    for (let rightIndex = 0; rightIndex < right.length; rightIndex += 1) {
-      result[leftIndex + rightIndex] += left[leftIndex] * right[rightIndex];
-    }
-  }
-  return trimPolynomial(result);
-}
-
-function isHurwitzStable(polynomial: number[]): boolean {
-  const coefficients = trimPolynomial(polynomial);
-  if (coefficients.length < 2 || coefficients.some((value) => !Number.isFinite(value))) return false;
-
-  const leading = coefficients[0] ?? 0;
-  if (Math.abs(leading) < 1e-9) return false;
-  const normalized = leading < 0 ? coefficients.map((value) => -value) : coefficients;
-  if (normalized.some((value) => value <= 0)) return false;
-
-  const columns = Math.ceil(normalized.length / 2);
-  const rows = normalized.length;
-  const table = Array.from({ length: rows }, () => Array(columns).fill(0) as number[]);
-
-  for (let index = 0; index < columns; index += 1) {
-    table[0][index] = normalized[index * 2] ?? 0;
-    table[1][index] = normalized[index * 2 + 1] ?? 0;
-  }
-
-  for (let row = 2; row < rows; row += 1) {
-    if (table[row - 1].every((value) => Math.abs(value) < 1e-9)) {
-      const degree = rows - row + 1;
-      for (let column = 0; column < columns; column += 1) {
-        table[row - 1][column] = table[row - 2][column] * (degree - 2 * column);
-      }
-    }
-    const pivot = Math.abs(table[row - 1][0]) < 1e-9 ? 1e-9 : table[row - 1][0];
-    for (let column = 0; column < columns - 1; column += 1) {
-      table[row][column] = ((pivot * table[row - 2][column + 1]) - (table[row - 2][0] * table[row - 1][column + 1])) / pivot;
-    }
-  }
-
-  return table.every((row) => row[0] > 0);
-}
-
-function closedLoopStable(model: TransferFunctionModel, controllerNumerator: number[], controllerDenominator: number[]): boolean {
-  const characteristic = addPolynomials(
-    multiplyPolynomials(controllerDenominator, model.denominator),
-    multiplyPolynomials(controllerNumerator, model.numerator),
-  );
-  return isHurwitzStable(characteristic);
-}
-
-function buildPidFamilyTransferFunction({
-  kp,
-  ki,
-  kd,
-}: {
-  kp: number;
-  ki: number;
-  kd: number;
-}): { numerator: number[]; denominator: number[] } {
-  if (ki > 0) {
-    return { numerator: [kd, kp, ki], denominator: [1, 0] };
-  }
-  if (kd > 0) {
-    return { numerator: [kd, kp], denominator: [1] };
-  }
-  return { numerator: [kp], denominator: [1] };
-}
-
+/** Parameter schema and physical-bound validator; closed-loop stability itself is decided by Rust analysis. */
 export function summarizeController(artifact: ControllerArtifact, model: TransferFunctionModel): ControllerSummary {
   if (artifact.method === 'pid') {
     const kp = numberParam(artifact, 'kp');
@@ -174,11 +92,6 @@ export function summarizeController(artifact: ControllerArtifact, model: Transfe
     const safeKp = kp ?? 0;
     const safeKi = ki ?? 0;
     const safeKd = kd ?? 0;
-    const controllerTransfer = buildPidFamilyTransferFunction({
-      kp: safeKp,
-      ki: safeKi,
-      kd: safeKd,
-    });
 
     return {
       effectiveGain: dcGain(model) * (safeKp + 0.45 * safeKi + 0.25 * safeKd),
@@ -190,11 +103,7 @@ export function summarizeController(artifact: ControllerArtifact, model: Transfe
       causal: true,
       finite: values.every((value) => value !== undefined),
       nonNegative: [safeKp, safeKi, safeKd].every((value) => value >= 0),
-      closedLoopStable: validValues && closedLoopStable(
-        model,
-        controllerTransfer.numerator,
-        controllerTransfer.denominator,
-      ),
+      closedLoopStable: validValues,
       validationErrors,
     };
   }
@@ -216,9 +125,6 @@ export function summarizeController(artifact: ControllerArtifact, model: Transfe
     const safeGain = gain ?? 0;
     const safeZero = zero ?? 0;
     const safePole = pole ?? 1;
-    const serialShape = safeZero > 0 ? safePole / safeZero : 0;
-    const controllerNumerator = [safeGain * serialShape, safeGain * safePole];
-    const controllerDenominator = [1, safePole];
 
     return {
       effectiveGain: dcGain(model) * safeGain,
@@ -230,7 +136,7 @@ export function summarizeController(artifact: ControllerArtifact, model: Transfe
       causal: validValues,
       finite: values.every((value) => value !== undefined),
       nonNegative: [safeGain, safeZero, safePole].every((value) => value >= 0),
-      closedLoopStable: validValues && closedLoopStable(model, controllerNumerator, controllerDenominator),
+      closedLoopStable: validValues,
       validationErrors,
     };
   }
@@ -274,18 +180,13 @@ export function summarizeController(artifact: ControllerArtifact, model: Transfe
     const safeLocalFeedbackGain = localFeedbackGain ?? 0;
     const safeDisturbanceCompensation = disturbanceCompensation ?? 0;
     const loopGain = (safePrefilterGain * safeForwardGain) / (1 + safeLocalFeedbackGain);
-    const disturbanceLoopBoost = 1 + 0.2 * safeDisturbanceCompensation;
-    const controllerNumerator = [loopGain * disturbanceLoopBoost];
-    const controllerDenominator = [1];
 
     return {
-      effectiveGain: dcGain(model) * loopGain * disturbanceLoopBoost,
+      effectiveGain: dcGain(model) * loopGain * (1 + 0.2 * safeDisturbanceCompensation),
       proportional: safeForwardGain,
       integral: 2 * safeDisturbanceCompensation,
       derivative: safeLocalFeedbackGain / (1 + safeLocalFeedbackGain),
-      shapeBoost: 1 +
-        (safeLocalFeedbackGain / (1 + safeLocalFeedbackGain)) +
-        0.2 * safeDisturbanceCompensation,
+      shapeBoost: 1 + (safeLocalFeedbackGain / (1 + safeLocalFeedbackGain)) + 0.2 * safeDisturbanceCompensation,
       robustnessBoost: 1 + safeLocalFeedbackGain / (1 + safeLocalFeedbackGain),
       causal: validValues,
       finite: values.every((value) => value !== undefined),
@@ -295,7 +196,7 @@ export function summarizeController(artifact: ControllerArtifact, model: Transfe
         safeLocalFeedbackGain,
         safeDisturbanceCompensation,
       ].every((value) => value >= 0),
-      closedLoopStable: validValues && closedLoopStable(model, controllerNumerator, controllerDenominator),
+      closedLoopStable: validValues,
       validationErrors,
     };
   }
@@ -336,20 +237,14 @@ export function summarizeController(artifact: ControllerArtifact, model: Transfe
     const safeRobustnessWeight = robustnessWeight ?? 0;
     const safeOvershootWeight = overshootWeight ?? 0;
     const safeSearchBudget = searchBudget ?? 0;
-    const budgetBoost = Math.min(1.5, Math.log1p(safeSearchBudget) / Math.log1p(OPTIMIZATION_LIMITS.maxSearchBudget));
-    const effectiveGain = dcGain(model) *
-      (0.7 + 0.55 * safeSpeedWeight + 0.25 * safeOvershootWeight + 0.18 * safeRobustnessWeight) *
-      budgetBoost /
-      (1 + 0.32 * safeEnergyWeight);
-    const dampingShape = 1 + 0.22 * safeOvershootWeight + 0.18 * safeRobustnessWeight + 0.12 * budgetBoost;
 
     return {
-      effectiveGain,
+      effectiveGain: dcGain(model) * (0.7 + 0.55 * safeSpeedWeight),
       proportional: safeSpeedWeight,
       integral: 0.18 * (safeSpeedWeight + safeRobustnessWeight),
       derivative: (safeOvershootWeight + safeRobustnessWeight) / (1 + safeEnergyWeight),
-      shapeBoost: dampingShape,
-      robustnessBoost: 1 + 0.22 * safeRobustnessWeight + 0.08 * budgetBoost,
+      shapeBoost: 1 + 0.2 * safeOvershootWeight,
+      robustnessBoost: 1 + 0.2 * safeRobustnessWeight,
       causal: validValues,
       finite: values.every((value) => value !== undefined),
       nonNegative: [
@@ -359,7 +254,7 @@ export function summarizeController(artifact: ControllerArtifact, model: Transfe
         safeOvershootWeight,
         safeSearchBudget,
       ].every((value) => value >= 0),
-      closedLoopStable: validValues && closedLoopStable(model, [Math.max(effectiveGain, 0.001)], [1]),
+      closedLoopStable: validValues,
       validationErrors,
     };
   }
@@ -424,42 +319,29 @@ export function summarizeController(artifact: ControllerArtifact, model: Transfe
         : undefined,
     ].filter(Boolean) as string[];
     const validValues = validationErrors.length === 0;
-    const safePredictionHorizon = predictionHorizon ?? 0;
-    const safeControlHorizon = controlHorizon ?? 0;
     const safeOutputWeight = outputWeight ?? 0;
     const safeControlWeight = controlWeight ?? 0;
     const safeTerminalWeight = terminalWeight ?? 0;
-    const safeInputLimit = inputLimit ?? 0;
-    const horizonRatio = safePredictionHorizon > 0 ? safeControlHorizon / safePredictionHorizon : 0;
-    const loopGain = dcGain(model) *
-      safeOutputWeight *
-      (1 + 0.08 * safeTerminalWeight) *
-      (0.8 + 1.7 * horizonRatio) /
-      (1 + 1.4 * safeControlWeight);
-    const dampingShape = 1 +
-      0.2 * Math.log1p(safePredictionHorizon) +
-      0.12 * Math.log1p(safeTerminalWeight) +
-      0.05 * safeInputLimit;
 
     return {
-      effectiveGain: loopGain,
+      effectiveGain: dcGain(model) * safeOutputWeight,
       proportional: safeOutputWeight,
       integral: 0.2 * safeTerminalWeight,
-      derivative: Math.max(0, horizonRatio),
-      shapeBoost: dampingShape,
-      robustnessBoost: 1 + 0.12 * Math.log1p(safePredictionHorizon) + 0.08 * Math.log1p(safeInputLimit),
+      derivative: safeControlWeight,
+      shapeBoost: 1 + 0.1 * safeTerminalWeight,
+      robustnessBoost: 1 + 0.1 * (inputLimit ?? 0),
       causal: validValues,
       finite: values.every((value) => value !== undefined),
       nonNegative: [
-        safePredictionHorizon,
-        safeControlHorizon,
+        predictionHorizon ?? 0,
+        controlHorizon ?? 0,
         safeOutputWeight,
         safeControlWeight,
         safeTerminalWeight,
-        safeInputLimit,
+        inputLimit ?? 0,
         sampleTime ?? 0,
       ].every((value) => value >= 0),
-      closedLoopStable: validValues && closedLoopStable(model, [Math.max(loopGain, 0.001)], [1]),
+      closedLoopStable: validValues,
       validationErrors,
     };
   }
@@ -551,58 +433,6 @@ function evaluateHardConstraints(
   return results;
 }
 
-export function estimateMetrics(model: TransferFunctionModel, controller: ControllerSummary): Record<string, number> {
-  if (!controller.finite || !Number.isFinite(controller.effectiveGain)) {
-    return {
-      settlingTime: 0,
-      overshoot: 0,
-      steadyStateError: 0,
-      itae: 0,
-      controlEnergy: 0,
-      comfortBandPeak: 0,
-      hiddenScenarioWorst: 0,
-    };
-  }
-  const gain = Math.max(0.05, controller.effectiveGain);
-  const inertia = Math.max(1, model.denominator.length - 1);
-  const dampingBoost = 1 + controller.derivative + 0.12 * controller.shapeBoost;
-  const integralBoost = controller.integral > 0 ? controller.integral : 0;
-  const settlingTime = Math.max(0.4, (7.5 * inertia) / (1 + 0.9 * gain + dampingBoost));
-  const overshoot = Math.max(0, 34 / dampingBoost + 0.18 * gain - 3 * Math.min(integralBoost, 2));
-  const steadyStateError = Math.max(0.001, 1 / (1 + gain + 8 * integralBoost));
-  const itae = settlingTime * (0.55 + steadyStateError) + overshoot / 18;
-  const controlEnergy = gain * (1 + 0.4 * controller.derivative + 0.2 * integralBoost);
-  const comfortBandPeak = Math.max(0.1, overshoot / 11 + controlEnergy / 18);
-  const hiddenScenarioWorst = Math.max(
-    0.08,
-    ((settlingTime / 5) + (overshoot / 34) + (controlEnergy / 18)) /
-      Math.max(controller.robustnessBoost, 0.5),
-  );
-
-  const round = (value: number, scale: number) => (Number.isFinite(value) ? Math.round(value * scale) / scale : 0);
-
-  return {
-    settlingTime: round(settlingTime, 1000),
-    overshoot: round(overshoot, 1000),
-    steadyStateError: round(steadyStateError, 10000),
-    itae: round(itae, 1000),
-    controlEnergy: round(controlEnergy, 1000),
-    comfortBandPeak: round(comfortBandPeak, 1000),
-    hiddenScenarioWorst: round(hiddenScenarioWorst, 1000),
-  };
-}
-
-function computePenalties(metrics: Record<string, number>): ArenaEvaluationPenalty[] {
-  const penalties: ArenaEvaluationPenalty[] = [];
-  if ((metrics.controlEnergy ?? 0) > 24) {
-    penalties.push({ id: 'control_energy_high', label: '控制能量偏高', value: 4 });
-  }
-  if ((metrics.overshoot ?? 0) > 28) {
-    penalties.push({ id: 'overshoot_high', label: '超调量偏高', value: 3 });
-  }
-  return penalties;
-}
-
 export async function evaluateWhiteBoxSubmission(input: WhiteBoxEvaluationInput): Promise<ArenaEvaluationResult> {
   const task = getArenaChallengeTask(input.taskId);
   if (!task) {
@@ -639,17 +469,27 @@ export async function evaluateWhiteBoxSubmission(input: WhiteBoxEvaluationInput)
       retryable: false,
     });
   }
-  const provider = !previewMode && (input.metricProviderMode === 'template-preview' || controller.validationErrors.length > 0)
-    ? createHeuristicWhiteBoxMetricProvider()
-    : selectWhiteBoxMetricProvider(input.artifact.method, {
-      controlAnalysisService: input.controlAnalysisService,
-    });
-  const providerOutput = normalizeWhiteBoxMetricProviderOutput(await provider.evaluate({
+
+  const providerOutput = controller.validationErrors.length > 0
+    ? createInvalidWhiteBoxMetricOutput(controller.validationErrors)
+    : normalizeWhiteBoxMetricProviderOutput(
+      await selectWhiteBoxMetricProvider(input.artifact.method, {
+        controlAnalysisService: input.controlAnalysisService,
+      }).evaluate({
+        task,
+        object,
+        artifact: input.artifact,
+      }),
+    );
+
+  const hardConstraintResults = evaluateHardConstraints(
     task,
     object,
-    artifact: input.artifact,
-  }));
-  const hardConstraintResults = evaluateHardConstraints(task, object, metricProfile, controller, providerOutput.metrics, providerOutput);
+    metricProfile,
+    controller,
+    providerOutput.metrics,
+    providerOutput,
+  );
 
   const result = evaluateMetricProfile({
     taskId: task.id,
@@ -667,13 +507,4 @@ export async function evaluateWhiteBoxSubmission(input: WhiteBoxEvaluationInput)
       ...providerOutput.explanation,
     ],
   };
-}
-
-function buildSatisfaction(metricProfile: MetricProfile, metrics: Record<string, number>): Record<string, number> {
-  return Object.fromEntries(
-    metricProfile.rankingMetrics.map((metric) => [
-      metric.id,
-      Math.round(normalizeMetricValue(metric, metrics[metric.id] ?? Number.POSITIVE_INFINITY) * 1000) / 1000,
-    ]),
-  );
 }

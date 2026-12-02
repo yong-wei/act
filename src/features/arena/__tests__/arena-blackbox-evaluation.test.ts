@@ -105,7 +105,7 @@ describe('arena black-box identification evaluation', () => {
     expect(result.metrics.trackingError).toBeGreaterThan(0);
     expect(result.metrics.identificationFit).toBeGreaterThan(0);
     expect(result.metrics.identificationFit).not.toBe(0.82);
-    expect(result.metadata?.scenarioSetId).toBe('cruise-roll-hidden-official-v1');
+    expect(result.metadata?.scenarioSetId).toBe('cruise-roll-hidden-official-v2');
     expect(result.explanation.join(' ')).not.toContain('G(s)');
     expect(result.explanation.join(' ')).not.toContain('calm-sea');
     expect(result.explanation.join(' ')).not.toContain('strong-wave');
@@ -189,13 +189,13 @@ describe('arena black-box identification evaluation', () => {
   });
 
   it('keeps white-box and black-box protocols separate, partitioned by method family', () => {
-    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-second-order-lead-pid', method: 'pid' })).toBe('analysis-whitebox-v1');
-    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-second-order-lead-pid', method: 'serial-compensator' })).toBe('analysis-whitebox-v1');
-    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-third-order-block-diagram', method: 'composite-compensation' })).toBe('template-whitebox-v1');
-    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-ship-roll-optimized-pid-robust', method: 'optimized-pid' })).toBe('template-whitebox-v1');
-    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-ship-roll-mpc-hidden-scenarios', method: 'mpc' })).toBe('template-whitebox-v1');
-    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-cruise-roll-blackbox-identification', method: 'black-box-control' })).toBe('blackbox-official-v1');
-    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-second-order-lead-pid' })).toBe('analysis-whitebox-v1');
+    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-second-order-lead-pid', method: 'pid' })).toBe('analysis-whitebox-v2');
+    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-second-order-lead-pid', method: 'serial-compensator' })).toBe('analysis-whitebox-v2');
+    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-third-order-block-diagram', method: 'composite-compensation' })).toBe('analysis-whitebox-v2');
+    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-ship-roll-optimized-pid-robust', method: 'optimized-pid' })).toBe('analysis-whitebox-v2');
+    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-ship-roll-mpc-hidden-scenarios', method: 'mpc' })).toBe('analysis-whitebox-v2');
+    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-cruise-roll-blackbox-identification', method: 'black-box-control' })).toBe('blackbox-official-v2');
+    expect(getArenaEvaluationProtocolVersion({ taskId: 'task-second-order-lead-pid' })).toBe('analysis-whitebox-v2');
     expect(getArenaEvaluationProtocolVersion({ taskId: 'task-second-order-lead-pid', method: 'code-controller' })).toBe('code-sandbox-disabled-v1');
   });
 
@@ -250,13 +250,13 @@ describe('arena black-box identification evaluation', () => {
     expect(store.findEvaluationByHash).toHaveBeenCalledWith(
       'task-cruise-roll-blackbox-identification',
       submission.artifactHash,
-      'blackbox-official-v1',
+      'blackbox-official-v2',
     );
     expect(store.createEvaluation).toHaveBeenCalledWith(expect.objectContaining({
-      protocolVersion: 'blackbox-official-v1',
+      protocolVersion: 'blackbox-official-v2',
       result: expect.objectContaining({
         metadata: expect.objectContaining({
-          scenarioSetId: 'cruise-roll-hidden-official-v1',
+          scenarioSetId: 'cruise-roll-hidden-official-v2',
         }),
       }),
     }));
@@ -328,7 +328,7 @@ describe('arena black-box identification evaluation', () => {
     expect(store.findEvaluationByHash).toHaveBeenCalledWith(
       'task-cruise-roll-blackbox-identification',
       submission.artifactHash,
-      'blackbox-official-v1',
+      'blackbox-official-v2',
     );
     expect(store.createEvaluation).toHaveBeenCalledWith(expect.objectContaining({
       result: expect.objectContaining({
@@ -410,7 +410,7 @@ describe('arena black-box identification evaluation', () => {
     expect(store.findEvaluationByHash).toHaveBeenCalledWith(
       'task-cruise-roll-blackbox-identification',
       submission.artifactHash,
-      'blackbox-official-v1',
+      'blackbox-official-v2',
     );
     expect(store.createEvaluation).toHaveBeenCalled();
   });

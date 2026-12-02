@@ -251,6 +251,32 @@ describe('arena white-box evaluation', () => {
     expect(result.explanation.join(' ')).toContain('predictionHorizon 必须在 4 到 60 之间');
   });
 
+  it('never falls back to unity feedback when bounded MPC diverges on an unstable plant', async () => {
+    const unstablePlantMpcResult = await defaultControlAnalysisService.compute({
+      runtimeMode: 'analysis',
+      evaluateArenaMetrics: true,
+      plant: { numerator: [2], denominator: [1, -1] },
+      structures: [],
+      outputs: ['step_response', 'bode'],
+      timeRange: { start: 0, end: 15, samples: 120 },
+      frequencyRange: { min: 0.01, max: 100, samples: 80 },
+      rootLocus: { minGain: 0, maxGain: 10, samples: 16, currentGain: 1 },
+      advancedController: {
+        method: 'mpc',
+        predictionHorizon: 4,
+        controlHorizon: 2,
+        outputWeight: 1,
+        controlWeight: 0.5,
+        terminalWeight: 0.5,
+        inputLimit: 0.05,
+        sampleTime: 0.1,
+      },
+    });
+
+    expect(unstablePlantMpcResult.metrics.closedLoopStable).toBe(false);
+    expect(unstablePlantMpcResult.metrics.hiddenScenarioWorst).toBe(9.99);
+  });
+
   it('evaluates optimization-assisted PID templates with robust hidden scenario metrics', async () => {
     const result = await evaluateOfficialWhiteBox({
       taskId: 'task-ship-roll-optimized-pid-robust',
@@ -300,14 +326,24 @@ describe('arena white-box evaluation', () => {
     expect(result.explanation.join(' ')).toContain('searchBudget 必须在 10 到 240 之间');
   });
 
-  it('fails robust disturbance analysis when hidden-scenario metrics are unavailable', async () => {
+  it('evaluates ship roll comfort and robust disturbance tasks with Rust analysis metrics', async () => {
+    const comfortResult = await evaluateOfficialWhiteBox({
+      taskId: 'task-ship-roll-comfort',
+      artifact: {
+        id: 'artifact-comfort-pid-good',
+        taskId: 'task-ship-roll-comfort',
+        method: 'pid',
+        params: { kp: 2.1, ki: 1.2, kd: 0.8 },
+        createdAt: '2026-05-11T10:00:00.000Z',
+      },
+    });
     const strong = await evaluateOfficialWhiteBox({
       taskId: 'task-ship-roll-robust-disturbance',
       artifact: {
-        id: 'artifact-robust-serial-good',
+        id: 'artifact-robust-pid-good',
         taskId: 'task-ship-roll-robust-disturbance',
-        method: 'serial-compensator',
-        params: { gain: 2.4, zero: 0.8, pole: 6 },
+        method: 'pid',
+        params: { kp: 1.8, ki: 1.0, kd: 0.7 },
         createdAt: '2026-05-11T10:00:00.000Z',
       },
     });
@@ -322,10 +358,11 @@ describe('arena white-box evaluation', () => {
       },
     });
 
-    expect(strong.valid).toBe(false);
-    expect(strong.metrics.hiddenScenarioWorst).toBeUndefined();
-    expect(strong.hardConstraintResults.find((item) => item.id === 'analysis_metrics_available')?.passed).toBe(false);
-    expect(strong.explanation.join(' ')).toContain('hiddenScenarioWorst');
+    expect(comfortResult.valid).toBe(true);
+    expect(comfortResult.metrics.comfortBandPeak).toBeGreaterThan(0);
+    expect(strong.valid).toBe(true);
+    expect(strong.metrics.hiddenScenarioWorst).toBeGreaterThan(0);
+    expect(strong.hardConstraintResults.every((item) => item.passed)).toBe(true);
     expect(weak.valid).toBe(false);
     expect(weak.hardConstraintResults.find((item) => item.id === 'hidden_scenarios_passed')?.passed).toBe(false);
   });

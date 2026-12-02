@@ -44,6 +44,7 @@ import {
 export interface WorkbenchProps {
   scopeKey: string;
   runs: VesselRunSummary[];
+  courseModels?: FrozenVesselStudentModel[];
   onArtifactsChange: (models: FrozenVesselStudentModel[], comparisons: VesselModelComparison[], scopeKey: string) => void;
   defaultChannel?: IdentificationChannel | 'dp-low-frequency';
   courseKey?: VesselCourseKey;
@@ -133,7 +134,7 @@ export function VesselModelWorkbench(props: WorkbenchProps) {
 }
 
 function ScalarVesselModelWorkbench({
-  scopeKey, runs, onArtifactsChange, resolvedCourseKey, stepSequence, onNotify,
+  scopeKey, runs, courseModels, onArtifactsChange, resolvedCourseKey, stepSequence, onNotify,
 }: WorkbenchProps & { resolvedCourseKey: VesselCourseKey }) {
   const policy = useMemo(() => getVesselWorkbenchPolicy(resolvedCourseKey, stepSequence), [resolvedCourseKey, stepSequence]);
   const allowedChannels = policy.allowedChannels;
@@ -144,11 +145,16 @@ function ScalarVesselModelWorkbench({
   const initialSnap = getScalarWorkbenchSnapshot(cacheKey);
   const initialArtifacts = getScopeArtifactsSnapshot(scopeKey);
 
-  const [loadedModels, setModels] = useState<FrozenVesselStudentModel[]>(() => initialArtifacts?.models ?? []);
+  const [loadedModels, setModels] = useState<FrozenVesselStudentModel[]>(() => initialArtifacts?.models ?? courseModels ?? []);
   const [loadedComparisons, setComparisons] = useState<VesselModelComparison[]>(() => initialArtifacts?.comparisons ?? []);
+  const [hasLoadedArtifacts, setHasLoadedArtifacts] = useState(() => Boolean(initialArtifacts?.models));
   const activeScope = useRef(scopeKey);
   activeScope.current = scopeKey;
-  const models = useMemo(() => loadedModels.filter((m) => m.scopeKey === scopeKey), [loadedModels, scopeKey]);
+  const scopedCourseModels = useMemo(() => (courseModels ?? []).filter((m) => m.scopeKey === scopeKey), [courseModels, scopeKey]);
+  const models = useMemo(() => {
+    const diskModels = loadedModels.filter((m) => m.scopeKey === scopeKey);
+    return diskModels.length > 0 || hasLoadedArtifacts ? diskModels : scopedCourseModels;
+  }, [loadedModels, scopeKey, hasLoadedArtifacts, scopedCourseModels]);
   const comparisons = useMemo(() => loadedComparisons.filter((c) => c.scopeKey === scopeKey), [loadedComparisons, scopeKey]);
 
   const [snap, setSnap] = useState<ScalarWorkbenchSnapshot>(() => initialSnap ?? defaultScalarSnapshot(fallbackChannel, policy.defaultKind, defaultMode));
@@ -207,7 +213,7 @@ function ScalarVesselModelWorkbench({
     const [nextModels, nextComparisons] = await Promise.all([listFrozenStudentModels(scopeKey), listModelComparisons(scopeKey)]);
     if (activeScope.current !== scopeKey) return;
     nextComparisons.sort((a, b) => a.createdAtMs - b.createdAtMs);
-    setModels(nextModels); setComparisons(nextComparisons);
+    setModels(nextModels); setComparisons(nextComparisons); setHasLoadedArtifacts(true);
     setScopeArtifactsSnapshot(scopeKey, { models: nextModels, comparisons: nextComparisons });
     onArtifactsChange(nextModels, nextComparisons, scopeKey);
   }, [scopeKey, onArtifactsChange]);
@@ -216,12 +222,25 @@ function ScalarVesselModelWorkbench({
     if (prevCacheKeyRef.current === cacheKey) return;
     prevCacheKeyRef.current = cacheKey;
     const saved = getScalarWorkbenchSnapshot(cacheKey);
+    const cachedArtifacts = getScopeArtifactsSnapshot(scopeKey);
+    if (cachedArtifacts) {
+      setModels(cachedArtifacts.models);
+      setComparisons(cachedArtifacts.comparisons);
+      setHasLoadedArtifacts(true);
+    } else {
+      setHasLoadedArtifacts(false);
+    }
     setSnap(saved ?? defaultScalarSnapshot(fallbackChannel, policy.defaultKind, preferredDefaultMode));
     setFeedbackTone('neutral');
     lastRunStepRef.current = saved ? policy.stepSequence : null;
     lastModeStepRef.current = saved ? policy.stepSequence : null;
     setHydratedKey(cacheKey);
-  }, [cacheKey, fallbackChannel, policy.defaultKind, policy.stepSequence, preferredDefaultMode]);
+  }, [cacheKey, scopeKey, fallbackChannel, policy.defaultKind, policy.stepSequence, preferredDefaultMode]);
+  useEffect(() => {
+    if (scopedCourseModels.length > 0 && loadedModels.filter((m) => m.scopeKey === scopeKey).length === 0) {
+      void reload().catch(() => undefined);
+    }
+  }, [scopedCourseModels.length, loadedModels, scopeKey, reload]);
   useEffect(() => {
     if (hydratedKey !== cacheKey) return;
     setScalarWorkbenchSnapshot(cacheKey, { ...snap, channel: effectiveChannel, kind: effectiveKind, mode: effectiveMode });

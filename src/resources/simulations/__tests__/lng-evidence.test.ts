@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { DestroyerComparisonEvidence, DestroyerModelEvidence } from '../experiments/destroyer-evidence';
 import { LNG_COURSE_STEPS, lngCourseDefaultSettings, lngCourseInput } from '../experiments/lng-course';
+import { LNG_STEP_SPECS } from '../experiments/lng-step-specs';
 import { validateLngCourseEvidence } from '../experiments/lng-evidence';
 import type { VesselSessionFrame, VesselSessionInput } from '@/lib/control-engine/vessel-session';
 
@@ -99,5 +100,14 @@ describe('LNG专项证据验收', () => {
     revised.initialInput = structuredClone(revised.initialInput);
     revised.initialInput.berthPlan!.brakingDistanceM = 1400;
     expect(validate(19, [source, first, second, revised])).toBeNull();
+  });
+
+  it('第5步耗时/距离允许填「未达到」，第6步停船距离使用峰值口径，第7步支持预览forecast摘要', () => {
+    const step5Metrics = LNG_STEP_SPECS[5]?.observationSpec?.metrics ?? [];
+    expect(step5Metrics.find((m) => m.key === 'reach_02_time')?.allowNonNumeric).toBe(true);
+    expect(step5Metrics.find((m) => m.key === 'reach_02_dist')?.allowNonNumeric).toBe(true);
+    const step6Slots = LNG_STEP_SPECS[6]?.observationSpec?.slots ?? [];
+    expect(step6Slots[0]?.metrics.find((m) => m.key === 'north_dist')?.pickMode).toBe('max');
+    expect(LNG_STEP_SPECS[5]?.predictionSpec?.sketch?.promptFocus).toContain('严禁将参考线数值当作学生画出的终点');
   });
 });

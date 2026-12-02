@@ -18,6 +18,10 @@ import {
 } from './arena-preview-support';
 import {
   ARENA_PREVIEW_TEACHING_SEMANTICS,
+  type ArenaBlackBoxExperimentWasmRequest,
+  type ArenaBlackBoxExperimentWasmResult,
+  type ArenaBlackBoxOfficialEvalWasmRequest,
+  type ArenaBlackBoxOfficialEvalWasmResult,
   type ArenaCruiseRollPreviewRequest,
   type ArenaCruiseRollPreviewResult,
   type ControlEngineEnvelope,
@@ -80,6 +84,26 @@ export function createControlOdysseyReplayStep(): (request: RustSimulationReques
 
 export function computeVirtualSimulationServerStep<TResult>(request: unknown): TResult {
   return parseWasmJson<TResult>('compute_virtual_simulation_step', request, 'computeVirtualSimulationStep');
+}
+
+export function computeArenaBlackBoxExperimentServer(
+  request: ArenaBlackBoxExperimentWasmRequest,
+): ArenaBlackBoxExperimentWasmResult {
+  return parseWasmJson<ArenaBlackBoxExperimentWasmResult>(
+    'compute_virtual_simulation_step',
+    request,
+    'computeArenaBlackBoxExperiment',
+  );
+}
+
+export function computeArenaBlackBoxOfficialEvalServer(
+  request: ArenaBlackBoxOfficialEvalWasmRequest,
+): ArenaBlackBoxOfficialEvalWasmResult {
+  return parseWasmJson<ArenaBlackBoxOfficialEvalWasmResult>(
+    'compute_virtual_simulation_step',
+    request,
+    'computeArenaBlackBoxOfficialEval',
+  );
 }
 
 export function computeRlTrainingServer<TResult>(request: unknown): TResult {

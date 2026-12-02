@@ -5,11 +5,8 @@ import { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   BarChart3,
+  RotateCcw,
   Search,
-  FlaskConical,
-  Gauge,
-  ListChecks,
-  Medal,
 } from 'lucide-react';
 
 import { ArenaPageShell } from './arena-page-shell';
@@ -92,13 +89,6 @@ const capabilityOptions: Array<{ value: ArenaTrainingCapabilityId | 'all'; label
   })),
 ];
 
-const phaseItems = [
-  { label: '对象来源', value: '典型、作业、奥德赛、仿真', icon: FlaskConical },
-  { label: '挑战任务', value: '对象 + 目标 + 方法 + 评测', icon: ListChecks },
-  { label: '评分协议', value: '硬约束 + 指标满意度', icon: Gauge },
-  { label: '榜单结构', value: '主榜、方法榜、指标榜', icon: Medal },
-];
-
 function getArenaHallEntryLabel(source: ChallengeObjectSource | undefined, workspaceMode: WorkspaceMode): string {
   return source === 'control-odyssey' || workspaceMode === 'control-odyssey'
     ? '控制奥德赛'
@@ -179,6 +169,31 @@ export function ArenaHall({
   const [leaderboard, setLeaderboard] = useState<LeaderboardType | 'all'>('all');
   const [trainingStage, setTrainingStage] = useState<ArenaTrainingStageId | 'all'>('all');
   const [capability, setCapability] = useState<ArenaTrainingCapabilityId | 'all'>('all');
+
+  const activeFilterCount = [
+    query.trim() !== '',
+    source !== 'all',
+    method !== 'all',
+    difficulty !== 'all',
+    visibility !== 'all',
+    homework !== 'all',
+    leaderboard !== 'all',
+    trainingStage !== 'all',
+    capability !== 'all',
+  ].filter(Boolean).length;
+
+  const resetFilters = () => {
+    setQuery('');
+    setSource('all');
+    setMethod('all');
+    setDifficulty('all');
+    setVisibility('all');
+    setHomework('all');
+    setLeaderboard('all');
+    setTrainingStage('all');
+    setCapability('all');
+  };
+
   const filteredTasks = useMemo(
     () => filterArenaChallengeTasks(ARENA_CHALLENGE_TASKS, {
       query,
@@ -197,6 +212,7 @@ export function ArenaHall({
   const capabilityGroups = useMemo(() => getArenaTrainingCapabilityGroups(filteredTasks), [filteredTasks]);
   const entryIntents = getCommercialStudentEntryIntentGroups();
   const activePublication = selectArenaHallCurrentPublication(studentPublications);
+  const totalSubmissions = Object.values(taskStats).reduce((sum, item) => sum + item.submissionCount, 0);
 
   return (
     <ArenaPageShell
@@ -213,7 +229,7 @@ export function ArenaHall({
       >
         <div className="grid items-stretch gap-4 lg:grid-cols-2">
           <div
-            className="surface-card relative flex min-h-[260px] overflow-hidden rounded-lg p-5"
+            className="surface-card relative flex min-h-[240px] overflow-hidden rounded-lg p-5"
             data-entry-current-work-priority="active-arena-publication"
           >
             <div
@@ -221,52 +237,64 @@ export function ArenaHall({
               className="pointer-events-none absolute -inset-px bg-cover bg-center opacity-24 mix-blend-luminosity dark:opacity-20"
               style={{ backgroundImage: `url(${ARENA_VISUAL_ASSETS['challenge-map'].src})` }}
             />
-            <div className="relative z-10 flex min-h-full w-full flex-col justify-between">
+            <div className="relative z-10 flex min-h-full w-full flex-col justify-between gap-4">
               <div>
-                <div className="mb-2 text-xs font-medium uppercase tracking-[0.24em] text-primary">挑战任务</div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/70 px-3 py-1 text-xs text-subtle">
-                  <BarChart3 className="h-4 w-4 text-primary" />
-                  能力训练地图
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-medium uppercase tracking-[0.2em] text-primary">挑战任务</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/70 px-2.5 py-0.5 text-subtle">
+                    <BarChart3 className="h-3.5 w-3.5 text-primary" />
+                    能力训练地图
+                  </span>
+                  <span className="rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-primary">
+                    现行统一控制引擎评测
+                  </span>
                 </div>
-                <h1 className="mt-4 text-3xl font-semibold tracking-normal text-foreground md:text-4xl">竞技场大厅</h1>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-subtle">
+                <h1 className="mt-3 text-3xl font-semibold tracking-normal text-foreground md:text-4xl">竞技场大厅</h1>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-subtle">
                   从训练阶段进入控制设计：每个任务标明训练能力、前置能力、预计用时和官方隐藏评测边界。
                 </p>
-              </div>
-              {activePublication ? (
-                <Link
-                  href={`/arena/challenges/${activePublication.taskId}?publicationId=${activePublication.id}`}
-                  className="mt-5 inline-flex w-fit rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-                  data-entry-primary-action="active-arena-publication"
-                >
-                  继续当前挑战
-                </Link>
-              ) : null}
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {entryIntents.filter((intent) => intent.intent === 'challenge' || intent.intent === 'experiment').map((intent) => (
-                  <Link key={intent.intent} href={intent.hrefs[0] ?? '/arena'} className="rounded-lg border border-border/60 bg-background/68 p-3 transition hover:border-primary/40">
-                    <div className="text-sm font-semibold text-foreground">{intent.label}</div>
-                    <div className="mt-1 text-xs text-subtle">{intent.summary}</div>
-                  </Link>
-                ))}
-                {phaseItems.map((item) => (
-                  <div key={item.label} className="hidden rounded-lg border border-border/60 bg-background/68 p-3 sm:block">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                        <item.icon className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-semibold text-foreground">{item.label}</div>
-                        <div className="mt-1 text-xs text-subtle">{item.value}</div>
-                      </div>
-                    </div>
+                <div className="mt-4 grid grid-cols-3 gap-2.5">
+                  <div className="rounded-md border border-border/70 bg-background/70 px-3 py-2">
+                    <div className="text-[11px] text-subtle">挑战任务总数</div>
+                    <div className="mt-0.5 font-mono text-lg font-semibold text-foreground">{ARENA_CHALLENGE_TASKS.length}</div>
                   </div>
-                ))}
+                  <div className="rounded-md border border-border/70 bg-background/70 px-3 py-2">
+                    <div className="text-[11px] text-subtle">当前开放发布</div>
+                    <div className="mt-0.5 font-mono text-lg font-semibold text-primary">{studentPublications.length}</div>
+                  </div>
+                  <div className="rounded-md border border-border/70 bg-background/70 px-3 py-2">
+                    <div className="text-[11px] text-subtle">现行累计提交</div>
+                    <div className="mt-0.5 font-mono text-lg font-semibold text-foreground">{totalSubmissions}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {activePublication ? (
+                  <Link
+                    href={`/arena/challenges/${activePublication.taskId}?publicationId=${activePublication.id}`}
+                    className="inline-flex w-fit rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                    data-entry-primary-action="active-arena-publication"
+                  >
+                    继续当前挑战
+                  </Link>
+                ) : null}
+                <div className="flex flex-wrap gap-2">
+                  {entryIntents.filter((intent) => intent.intent === 'challenge' || intent.intent === 'experiment').map((intent) => (
+                    <Link
+                      key={intent.intent}
+                      href={intent.hrefs[0] ?? '/arena'}
+                      className="rounded-md border border-border/70 bg-background/75 px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-primary/50"
+                    >
+                      {intent.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="surface-card relative flex min-h-[260px] flex-col overflow-hidden rounded-lg p-5">
+          <div className="surface-card relative flex min-h-[240px] flex-col overflow-hidden rounded-lg p-5">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-px bg-cover bg-center opacity-18 mix-blend-luminosity dark:opacity-16"
@@ -275,12 +303,67 @@ export function ArenaHall({
             <div className="relative z-10 flex items-start justify-between gap-4">
               <div>
                 <div className="text-sm font-semibold text-foreground">筛选挑战任务</div>
-                <div className="mt-1 text-xs text-subtle">任务优先，不按技术入口分流</div>
+                <div className="mt-1 text-xs text-subtle">支持快捷阶段切换、多维属性筛选与一键重置</div>
               </div>
-              <Search className="h-5 w-5 text-primary" />
+              <div className="flex items-center gap-2">
+                {activeFilterCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/15"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    重置筛选 ({activeFilterCount})
+                  </button>
+                ) : (
+                  <Search className="h-5 w-5 text-primary" />
+                )}
+              </div>
             </div>
-            <div className="relative z-10 mt-4 grid flex-1 content-start gap-3 md:grid-cols-2 xl:grid-cols-3">
-              <input aria-label="搜索对象、目标或知识点"
+
+            <div className="relative z-10 mt-3 flex flex-wrap gap-1.5" aria-label="快捷训练阶段">
+              {trainingStageOptions.map((item) => {
+                const active = trainingStage === item.value;
+                return (
+                  <button
+                    key={`quick-stage-${item.value}`}
+                    type="button"
+                    onClick={() => setTrainingStage(item.value)}
+                    className={`rounded-full border px-2.5 py-1 text-xs transition ${
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border/70 bg-background/75 text-subtle hover:border-primary/40 hover:text-foreground'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative z-10 mt-2 flex flex-wrap gap-1.5" aria-label="快捷公开程度">
+              {visibilityOptions.map((item) => {
+                const active = visibility === item.value;
+                return (
+                  <button
+                    key={`quick-visibility-${item.value}`}
+                    type="button"
+                    onClick={() => setVisibility(item.value)}
+                    className={`rounded-full border px-2.5 py-1 text-xs transition ${
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border/70 bg-background/75 text-subtle hover:border-primary/40 hover:text-foreground'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative z-10 mt-3 grid flex-1 content-start gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+              <input
+                aria-label="搜索对象、目标或知识点"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="搜索对象、目标或知识点"
@@ -323,9 +406,9 @@ export function ArenaHall({
               <div className="text-sm font-semibold text-foreground">能力训练地图</div>
               <div className="mt-1 text-xs text-subtle">按训练阶段组织，同时保留对象、方法、难度和榜单筛选</div>
             </div>
-            <div className="text-xs text-subtle">{filteredTasks.length} 个任务</div>
+            <div className="font-mono text-xs text-subtle">{filteredTasks.length} 个任务</div>
           </div>
-          <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+          <div className="grid gap-5 xl:grid-cols-[1fr_300px]">
             <div className="space-y-5">
               {stageGroups.map((group) => (
                 <section key={group.stage} className="space-y-3">
@@ -350,66 +433,70 @@ export function ArenaHall({
                         : null;
 
                       return (
-                        <article key={challenge.id} className="surface-card rounded-lg p-5">
-                          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                            <div>
-                              <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
-                                <span>{object ? arenaSourceLabels[object.source] : '未知对象来源'}</span>
-                                <span>·</span>
-                                <span>{challenge.difficulty}</span>
-                                <span>·</span>
-                                <span>预计 {challenge.training.estimatedEffortMinutes} 分钟</span>
-                              </div>
-                              <h3 className="mt-2 text-xl font-semibold text-foreground">{challenge.title}</h3>
-                              {object ? (
-                                <p className="mt-1 text-xs text-muted-foreground">对象：{object.name}</p>
-                              ) : null}
-                              <p className="mt-2 max-w-3xl text-sm leading-6 text-subtle">{challenge.training.goal}</p>
-                              {publication && publicationLifecycle ? (
-                                <div
-                                  className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary"
-                                  data-arena-publication-lifecycle={publicationLifecycle.state}
-                                >
-                                  <span>{publicationLifecycle.label}</span>
+                        <article key={challenge.id} className="surface-card flex flex-col justify-between rounded-lg p-5 transition hover:border-primary/40">
+                          <div>
+                            <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
+                                  <span>{object ? arenaSourceLabels[object.source] : '未知对象来源'}</span>
                                   <span>·</span>
-                                  <span>{getArenaHallPublicationBoundary(publication)}</span>
+                                  <span>{object ? arenaVisibilityLabels[object.visibility] : '未知公开度'}</span>
                                   <span>·</span>
-                                  <span>截止 {new Date(publication.deadline).toLocaleString('zh-CN')}</span>
+                                  <span>{challenge.difficulty}</span>
                                   <span>·</span>
-                                  <span>{publicationLifecycle.actionLabel}</span>
+                                  <span>预计 {challenge.training.estimatedEffortMinutes} 分钟</span>
                                 </div>
-                              ) : null}
-                            </div>
-                            <div className="min-w-28 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-right">
-                              <div className="text-xs text-subtle">当前最高分</div>
-                              <div className="mt-1 text-2xl font-semibold text-primary">
-                                {stats.topScore === null ? '暂无' : stats.topScore.toFixed(1)}
+                                <h3 className="mt-2 text-xl font-semibold text-foreground">{challenge.title}</h3>
+                                {object ? (
+                                  <p className="mt-1 text-xs text-muted-foreground">对象：{object.name}</p>
+                                ) : null}
+                                <p className="mt-2 max-w-3xl text-sm leading-6 text-subtle">{challenge.training.goal}</p>
+                                {publication && publicationLifecycle ? (
+                                  <div
+                                    className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary"
+                                    data-arena-publication-lifecycle={publicationLifecycle.state}
+                                  >
+                                    <span>{publicationLifecycle.label}</span>
+                                    <span>·</span>
+                                    <span>{getArenaHallPublicationBoundary(publication)}</span>
+                                    <span>·</span>
+                                    <span>截止 {new Date(publication.deadline).toLocaleString('zh-CN')}</span>
+                                    <span>·</span>
+                                    <span>{publicationLifecycle.actionLabel}</span>
+                                  </div>
+                                ) : null}
+                              </div>
+                              <div className="min-w-24 shrink-0 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-right">
+                                <div className="text-[11px] text-subtle">当前最高分</div>
+                                <div className="mt-1 font-mono text-xl font-semibold text-primary">
+                                  {stats.topScore === null ? '暂无' : stats.topScore.toFixed(1)}
+                                </div>
                               </div>
                             </div>
+
+                            <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                              {challenge.training.capabilityTags.map((item) => (
+                                <span key={item} className="rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs text-primary">
+                                  {ARENA_TRAINING_CAPABILITY_LABELS[item]}
+                                </span>
+                              ))}
+                              {challenge.allowedMethods.map((itemMethod) => (
+                                <span key={itemMethod} className="rounded-full border border-border/70 bg-accent/45 px-2.5 py-0.5 text-xs text-muted-foreground">
+                                  {arenaMethodLabels[itemMethod]}
+                                </span>
+                              ))}
+                            </div>
+
+                            <div className="mt-3.5 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs leading-5 text-subtle">
+                              常见失误：{challenge.training.commonFailurePoints[0]}
+                            </div>
                           </div>
 
-                          <div className="mt-5 flex flex-wrap items-center gap-2">
-                            {challenge.training.capabilityTags.map((item) => (
-                              <span key={item} className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs text-primary">
-                                {ARENA_TRAINING_CAPABILITY_LABELS[item]}
-                              </span>
-                            ))}
-                            {challenge.allowedMethods.map((method) => (
-                              <span key={method} className="rounded-full border border-border/70 bg-accent/45 px-3 py-1 text-xs text-muted-foreground">
-                                {arenaMethodLabels[method]}
-                              </span>
-                            ))}
-                          </div>
-
-                          <div className="mt-4 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs leading-5 text-subtle">
-                            常见失误：{challenge.training.commonFailurePoints[0]}
-                          </div>
-
-                          <div className="mt-5 flex flex-col gap-3 border-t border-border/70 pt-4 text-sm text-subtle md:flex-row md:items-center md:justify-between">
+                          <div className="mt-4 flex flex-col gap-3 border-t border-border/70 pt-3.5 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
                             <div>
                               {stats.participantCount} 人参与 · {stats.submissionCount} 次提交 · 推荐进入{getArenaHallEntryLabel(object?.source, challenge.workspaceMode)}
                             </div>
-                            <Link href={challengeHref} className="btn-ghost-themed inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm">
+                            <Link href={challengeHref} className="btn-ghost-themed inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium">
                               查看挑战
                               <ArrowUpRight className="h-4 w-4" />
                             </Link>
@@ -422,14 +509,42 @@ export function ArenaHall({
               ))}
             </div>
             <aside className="surface-card h-fit rounded-lg p-5">
-              <h2 className="text-sm font-semibold text-foreground">训练能力覆盖</h2>
-              <div className="mt-4 grid gap-3">
-                {capabilityGroups.map((group) => (
-                  <div key={group.capability} className="rounded-lg border border-border/70 bg-background/60 p-3">
-                    <div className="text-sm font-medium text-foreground">{group.label}</div>
-                    <div className="mt-1 text-xs text-subtle">{group.tasks.length} 个任务</div>
-                  </div>
-                ))}
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-foreground">训练能力覆盖</h2>
+                {capability !== 'all' ? (
+                  <button
+                    type="button"
+                    onClick={() => setCapability('all')}
+                    className="text-xs text-primary hover:underline"
+                  >
+                    显示全部
+                  </button>
+                ) : null}
+              </div>
+              <div className="mt-3 grid gap-2.5">
+                {capabilityGroups.map((group) => {
+                  const active = capability === group.capability;
+                  return (
+                    <button
+                      key={group.capability}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        setCapability((current) => (current === group.capability ? 'all' : group.capability))
+                      }
+                      className={`rounded-lg border p-3 text-left transition ${
+                        active
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border/70 bg-background/60 hover:border-primary/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-medium text-foreground">{group.label}</span>
+                        <span className="font-mono text-xs text-primary">{group.tasks.length} 个任务</span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </aside>
             {filteredTasks.length === 0 ? (
@@ -440,7 +555,17 @@ export function ArenaHall({
                   style={{ backgroundImage: `url(${ARENA_VISUAL_ASSETS['empty-state'].src})` }}
                 />
                 <div className="text-sm font-semibold text-foreground">暂无匹配的挑战任务</div>
-                <div className="mt-2 text-sm text-subtle">请减少筛选条件，或先查看全部白箱对象挑战。</div>
+                <div className="mt-2 text-sm text-subtle">请减少筛选条件，或点击重置筛选查看全部白箱对象挑战。</div>
+                {activeFilterCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="btn-ghost-themed mt-4 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    重置筛选
+                  </button>
+                ) : null}
               </div>
             ) : null}
           </div>

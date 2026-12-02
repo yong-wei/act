@@ -11,6 +11,7 @@ import {
   getArenaMetricProfile,
   toArenaStatsPublicationContext,
 } from '@/features/arena/domain';
+import { isLegacyArenaProtocolVersion } from '@/features/arena/evaluation/protocol';
 import { prismaArenaSubmissionStore } from '@/features/arena/submissions/prisma-store';
 import {
   ArenaPublicationAccessError,
@@ -161,18 +162,25 @@ export default async function ArenaChallengePage(
     }
   }
 
-  const submissions = usePlaywrightPathFixture
+  const allWithLegacy = usePlaywrightPathFixture
     ? []
     : await prismaArenaSubmissionStore.listSubmissions({
         taskId: task.id,
         publicationId,
         ...(publicationContext?.visibility === 'class' && publicationContext.classId ? { classId: publicationContext.classId } : {}),
+        includeLegacyProtocols: true,
       });
+  const submissions = allWithLegacy.filter(
+    (submission) => !isLegacyArenaProtocolVersion(submission.evaluationProtocolVersion ?? ''),
+  );
+  const legacySubmissionsRaw = allWithLegacy.filter(
+    (submission) => isLegacyArenaProtocolVersion(submission.evaluationProtocolVersion ?? ''),
+  );
   const submissionPublicationIds = publicationId
     ? []
     : Array.from(
       new Set(
-        submissions
+        allWithLegacy
           .map((submission) => submission.publicationId)
           .filter((id): id is string => typeof id === 'string'),
       ),
@@ -186,16 +194,20 @@ export default async function ArenaChallengePage(
   const hideFullPublicationLeaderboard =
     publicationContext?.gradingPolicy.hideFullLeaderboardBeforeDeadline === true &&
     publicationContext.isLate !== true;
-  const taskVisibleSubmissions = publicationId
-    ? submissions
-    : filterArenaSubmissionsForHiddenPublicationPolicy(
-      submissions,
-      publicationRows.map(toArenaStatsPublicationContext),
-      new Date(),
-    );
-  const visibleSubmissions = hideFullPublicationLeaderboard && viewerUserId
-    ? taskVisibleSubmissions.filter((submission) => submission.userId === viewerUserId)
-    : taskVisibleSubmissions;
+  const applyLeaderboardVisibility = (items: typeof allWithLegacy) => {
+    const taskVisible = publicationId
+      ? items
+      : filterArenaSubmissionsForHiddenPublicationPolicy(
+          items,
+          publicationRows.map(toArenaStatsPublicationContext),
+          new Date(),
+        );
+    return hideFullPublicationLeaderboard && viewerUserId
+      ? taskVisible.filter((submission) => submission.userId === viewerUserId)
+      : taskVisible;
+  };
+  const visibleSubmissions = applyLeaderboardVisibility(submissions);
+  const visibleLegacySubmissions = applyLeaderboardVisibility(legacySubmissionsRaw);
 
   return (
     <ChallengeDetail
@@ -204,6 +216,7 @@ export default async function ArenaChallengePage(
       metricProfile={metricProfile}
       leaderboardPolicy={leaderboardPolicy}
       submissions={visibleSubmissions}
+      legacySubmissions={visibleLegacySubmissions}
       publicationId={publicationId}
       classId={publicationContext?.classId}
       seasonId={publicationContext?.seasonId}

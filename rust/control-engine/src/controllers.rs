@@ -11,7 +11,7 @@ use std::collections::HashMap;
 
 use crate::analysis::{TransferFunction, tf_mul};
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct StructureSpec {
     pub(crate) kind: String,

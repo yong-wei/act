@@ -63,8 +63,8 @@ const reverseMetrics = (): StepObservationMetricDef[] => [
   { key: 'rev_ratio', label: '反车比例', extract: extractLngReverseFraction },
   { key: 'min_rpm', label: '反转轴速谷值', unit: 'r/min', seriesId: 'shaftRpm', pickMode: 'min' },
   { key: 'peak_force', label: '纵向制动合力峰值', unit: 'kN', seriesId: 'actuatorForce', pickMode: 'min' },
-  { key: 'north_dist', label: '末态北向位置', unit: 'm', seriesId: 'north', pickMode: 'steady' },
-  { key: 'end_speed', label: '末态对水航速', unit: 'm/s', seriesId: 'speed', pickMode: 'steady' },
+  { key: 'north_dist', label: '最大前冲停船距离', unit: 'm', seriesId: 'north', pickMode: 'max' },
+  { key: 'end_speed', label: '1200 s 末态对水航速', unit: 'm/s', seriesId: 'speed', pickMode: 'steady' },
 ];
 
 const antiWindupMetrics = (): StepObservationMetricDef[] => [
@@ -79,11 +79,11 @@ export const LNG_STEP_SPECS_EARLY: Record<number, LngStepWorkbenchSpec> = {
     goal: '标注双轴推进系统从轴速指令到航程位移的因果传递阶梯，区分瞬时给定与多级惯性滞后。',
     actionSteps: [
       '运行前在预测区按响应由先到后排定 5 个推进与运动通道的因果先后顺序。',
-      '点击「开始」完成 120 秒静水直航基线运行。',
+      '点击「开始」完成 120 秒 +5% 轴速参考阶跃因果观察运行（t=20 s 自动阶跃）。',
       '观察左侧曲线响应节奏后，完成下方 5 个通道的瞬时/滞后因果阶梯配对。',
     ],
-    watch: '轴速指令 (r/min) 先于实际轴速与纵向推力变化，而对水航速 (m/s) 与北向位置 (m) 受大排水量惯性和积分关系约束呈逐级滞后。',
-    conditionText: '平静无风浪流环境与无噪基准，85% 装载率，初始对水航速 4.0 m/s 直航 120 秒。',
+    watch: 't=20 s 阶跃后轴速指令 (r/min) 先于实际轴速与纵向推力变化，而对水航速 (m/s) 与北向位置 (m) 受大排水量惯性和积分关系约束呈逐级滞后。',
+    conditionText: '平静无风浪流环境与无噪基准，85% 装载率，初始对水航速 4.0 m/s，t=20 s 自动施加 +5% 轴速参考阶跃，总时长 120 秒。',
     suggestion: '注意区分船艏剩余距离与船体重心北向位移，切勿把航速变化视为随轴速指令瞬时跳变。',
     predictionSpec: {
       kind: 'ranking',
@@ -220,7 +220,7 @@ export const LNG_STEP_SPECS_EARLY: Record<number, LngStepWorkbenchSpec> = {
         mode: 'prediction', plotId: 'time-response', lockPlotId: true,
         label: '运行前手绘预测：t=20s 自由停车滑行对水航速响应',
         hint: '从 4.0 m/s 起笔，经过 t=20 s 停车滑行竖线后，绘制随时间渐近衰减的曲线并与 0.2 m/s 参考线比较。',
-        promptFocus: '关注 t=20s 停车后长惯性拖尾斜率及末态与 0.2 m/s 参考线的相对位置',
+        promptFocus: '客观读取学生手绘墨迹在 t=20s 后的衰减形态及 t=1200s 实际终点纵坐标数值，并与 0.2 m/s 虚线比较实际高低位置（严禁将参考线数值当作学生画出的终点）',
         coordinateOverride: {
           title: '自由停车滑行航速预测坐标系', subtitle: '0–1200 s 时域响应（t=20 s 停车滑行，含 0.2 m/s 停车参考线）',
           xMin: 0, xMax: 1200, yMin: 0, yMax: 4.5, xLabel: '时间 t', yLabel: '对水航速', xUnit: 's', yUnit: 'm/s',
@@ -238,8 +238,8 @@ export const LNG_STEP_SPECS_EARLY: Record<number, LngStepWorkbenchSpec> = {
       metrics: [
         { key: 'end_speed', label: '1200 s 末态对水航速', unit: 'm/s', seriesId: 'speed', pickMode: 'steady' },
         { key: 'travel_north', label: '1200 s 北向滑行航程', unit: 'm', seriesId: 'north', pickMode: 'steady' },
-        { key: 'reach_02_time', label: '降至 0.2 m/s 耗时', unit: 's', placeholder: '未降至 0.2 m/s 请填「未达到」' },
-        { key: 'reach_02_dist', label: '降至 0.2 m/s 距离', unit: 'm', placeholder: '未降至 0.2 m/s 请填「未达到」' },
+        { key: 'reach_02_time', label: '降至 0.2 m/s 耗时', unit: 's', placeholder: '未降至 0.2 m/s 请填「未达到」', allowNonNumeric: true },
+        { key: 'reach_02_dist', label: '降至 0.2 m/s 距离', unit: 'm', placeholder: '未降至 0.2 m/s 请填「未达到」', allowNonNumeric: true },
       ],
     },
     interpretationSpec: {
@@ -251,12 +251,12 @@ export const LNG_STEP_SPECS_EARLY: Record<number, LngStepWorkbenchSpec> = {
     goal: '比较 0.3 与 0.6 两档额定转速比例反车制动与第 5 步自由停车，厘清四象限轴系过零时间与制动力/功率物理约束。',
     actionSteps: [
       '运行前判断两档反车强度的停船效果，并在下方坐标画板手绘 t=20 s 下达反车后的对水航速走势（含负向倒退区间）。',
-      '依次选择反车额定转速比例 0.3 与 0.6，分别运行完整 1200 秒（每次结束后先点击「重置」再切换下一档）。',
-      '在下方两档反车工况槽一键提取反转轴速谷值、纵向制动合力峰值、北向停船滑行距离与末态航速。',
+      '依次选择反车额定转速比例 0.3 与 0.6，分别运行完整 1200 秒（每次结束后先点击「重置」再切换下一档）；因倒车指令持续保持，船速过零后将继续倒退。',
+      '在下方两档反车工况槽一键提取反转轴速谷值、纵向制动合力峰值、最大前冲停船距离（过零前峰值）与 1200 s 末态航速。',
     ],
     watch: 't=20 s 下达倒车后实际轴速 (r/min) 先经水动力拖拽减速再过零反转的耗时，以及纵向制动力峰值与推进电机功率限幅特性。',
     conditionText: '平静无风浪流环境与无噪基准，85% 装载率，初速 4.0 m/s，t=20 s 下达反车命令，需完成 0.3 与 0.6 两档反车各 1200 秒运行。',
-    suggestion: '切勿把反车视作瞬间反向满推力；四象限水动力倒车阻力与电机功率上限共同限制实际轴速过零和制动加速度。',
+    suggestion: '切勿把反车视作瞬间反向满推力或套用零航速系桩平方律：前进水流进速比与船速衰减耦合导致 0.6 档制动力峰值与 0.3 档呈约 2 倍关系而非 4 倍；此外持续倒车过零后会倒退，停船距离以最大前冲位移（峰值）计。',
     predictionSpec: {
       kind: 'choice',
       prompt: '相比第 5 步自由停车，于 t=20 s 下达 0.3 与 0.6 两档反车制动时最符合实船特性的判断是？',

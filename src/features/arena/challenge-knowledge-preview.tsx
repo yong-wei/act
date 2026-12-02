@@ -59,8 +59,15 @@ function ChallengeKnowledgePreviewDetail({ selected }: { selected: RelatedKnowle
     () => resolveKnowledgeInfographSrc(extractInfographResource(node?.resources)),
     [node?.resources],
   );
-  const tags = node?.tags ?? [];
-  const relations = node?.relatedNodes ?? [];
+  const tags = useMemo(() => Array.from(new Set(node?.tags ?? [])), [node?.tags]);
+  const relations = useMemo(() => {
+    const seen = new Set<string>();
+    return (node?.relatedNodes ?? []).filter((rel) => {
+      if (seen.has(rel.id)) return false;
+      seen.add(rel.id);
+      return true;
+    });
+  }, [node?.relatedNodes]);
 
   return (
     <div className="rounded-lg border border-border/70 bg-background/60 p-4">

@@ -21,6 +21,7 @@ export const vesselCourseArtifactSchema = z.object({
   comparison:z.object({
     clientRef:z.string().uuid(), modelClientRef:z.string().uuid(), actuatorModelClientRef:z.string().uuid().nullable(),
     runRef:z.string().uuid(), mode:comparisonModeSchema, startS:finite.min(0), endS:finite.min(0),
+    stepSequence:z.number().int().min(1).max(20).optional(),
     timeS:series, actual:series, predicted:series, measuredInput:series,
     predictedInput:series.nullable(), metrics:z.record(finite.nullable()),
     outputUnit:z.string().max(40).optional(),outputChannel:z.string().max(80).optional(),

@@ -40,10 +40,10 @@ export const ARENA_CRUISE_ROLL_SURROGATE_BASELINE_FIXTURE = {
 } as const;
 
 export const ARENA_CRUISE_ROLL_SURROGATE_BASELINE_SUMMARY = {
-  trackingError: 0.025,
-  maxDeviation: 0.183,
-  controlEnergy: 0.053,
-  smoothness: 0.991,
+  trackingError: 0.091,
+  maxDeviation: 0.175,
+  controlEnergy: 0.317,
+  smoothness: 0.994,
   safetyViolations: 0,
 } as const;
 
@@ -95,27 +95,24 @@ export const ARENA_PREVIEW_CAPABILITY_MATRIX: readonly ArenaPreviewCapability[] 
   },
   {
     method: 'composite-compensation',
-    supportedByControlEngine: false,
-    modelId: null,
-    capability: null,
-    executor: 'none',
-    reason: 'No registered Rust preview capability; official template-whitebox-v1 is not a preview substitute.',
+    supportedByControlEngine: true,
+    modelId: 'control_analysis',
+    capability: 'computeAnalysis',
+    executor: 'browser',
   },
   {
     method: 'optimized-pid',
-    supportedByControlEngine: false,
-    modelId: null,
-    capability: null,
-    executor: 'none',
-    reason: 'No registered Rust preview capability; official template-whitebox-v1 is not a preview substitute.',
+    supportedByControlEngine: true,
+    modelId: 'control_analysis',
+    capability: 'computeAnalysis',
+    executor: 'browser',
   },
   {
     method: 'mpc',
-    supportedByControlEngine: false,
-    modelId: null,
-    capability: null,
-    executor: 'none',
-    reason: 'No registered Rust preview capability; official template-whitebox-v1 is not a preview substitute.',
+    supportedByControlEngine: true,
+    modelId: 'control_analysis',
+    capability: 'computeAnalysis',
+    executor: 'browser',
   },
   {
     method: 'code-controller',

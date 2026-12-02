@@ -6,7 +6,41 @@ export type AnalysisOutputKind =
   | 'magnitude'
   | 'phase'
   | 'nyquist'
-  | 'bode';
+  | 'bode'
+  | 'control_signal';
+
+export type AdvancedControllerSpec =
+  | {
+      method: 'composite-compensation';
+      prefilterGain: number;
+      forwardGain: number;
+      localFeedbackGain: number;
+      disturbanceCompensation: number;
+    }
+  | {
+      method: 'mpc';
+      predictionHorizon: number;
+      controlHorizon: number;
+      outputWeight: number;
+      controlWeight: number;
+      terminalWeight: number;
+      inputLimit: number;
+      sampleTime: number;
+    }
+  | {
+      method: 'optimized-pid';
+      speedWeight: number;
+      energyWeight: number;
+      robustnessWeight: number;
+      overshootWeight: number;
+      searchBudget: number;
+    };
+
+export interface PerturbationScenarioSpec {
+  gainScale?: number;
+  poleScale?: number;
+  disturbanceStep?: number;
+}
 
 export type StructureKind =
   | 'gain'
@@ -103,6 +137,9 @@ export interface ControlAnalysisRequest {
   stateSpaceSpec?: StateSpaceSpec;
   referenceProfile?: SignalProfilePoint[];
   disturbanceProfile?: SignalProfilePoint[];
+  advancedController?: AdvancedControllerSpec;
+  perturbationScenarios?: PerturbationScenarioSpec[];
+  evaluateArenaMetrics?: boolean;
 }
 
 export interface ControlMetrics {
@@ -117,6 +154,12 @@ export interface ControlMetrics {
   phaseCrossoverRadPerSec: number | null;
   phaseCrossoverStatus?: 'finite' | 'notObservedInFrequencyRange';
   bandwidthRadPerSec: number | null;
+  closedLoopStable?: boolean;
+  controlEnergy?: number;
+  controlEnergyIntegral?: number;
+  controlPeak?: number;
+  comfortBandPeak?: number;
+  hiddenScenarioWorst?: number;
 }
 
 export interface CurvePoint {
@@ -395,6 +438,8 @@ export interface ControlAnalysisResult {
   nyquist: NyquistData;
   rootLocus: RootLocusData;
   teachingAnnotations?: TeachingTimeAnnotations;
+  controlSignal?: CurvePoint[];
+  solvedControllerParams?: Record<string, number>;
   isFallback?: boolean;
   fallbackMessage?: string;
   source?: 'fallback' | 'runtime';

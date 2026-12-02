@@ -61,11 +61,8 @@ describe('arena white-box metric provider selection', () => {
       '../evaluation/whitebox-metric-provider',
     );
 
-    for (const method of ['pid', 'serial-compensator']) {
-      expect(actual.selectWhiteBoxMetricProvider(method).protocolVersion).toBe('analysis-whitebox-v1');
-    }
-    for (const method of ['composite-compensation', 'optimized-pid', 'mpc']) {
-      expect(actual.selectWhiteBoxMetricProvider(method).protocolVersion).toBe('template-whitebox-v1');
+    for (const method of ['pid', 'serial-compensator', 'composite-compensation', 'optimized-pid', 'mpc']) {
+      expect(actual.selectWhiteBoxMetricProvider(method).protocolVersion).toBe('analysis-whitebox-v2');
     }
   });
 });

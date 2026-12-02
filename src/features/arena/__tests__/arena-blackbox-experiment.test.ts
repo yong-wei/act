@@ -231,7 +231,7 @@ describe('arena black-box experiment interface', () => {
     expect(previewPollutedResult.metrics).toEqual(baseResult.metrics);
     expect(previewPollutedResult.score).toBe(baseResult.score);
     expect(previewPollutedResult.metadata).toEqual(expect.objectContaining({
-      scenarioSetId: 'cruise-roll-hidden-official-v1',
+      scenarioSetId: 'cruise-roll-hidden-official-v2',
     }));
   });
 

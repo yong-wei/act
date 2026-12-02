@@ -43,6 +43,7 @@ export interface StepObservationMetricDef {
   seriesId?: string;
   pickMode?: 'peak' | 'steady' | 'min' | 'max' | 'manual';
   placeholder?: string;
+  allowNonNumeric?: boolean;
   extract?: (run: VesselRunSummary, models?: FrozenVesselStudentModel[]) => string | null;
 }
 

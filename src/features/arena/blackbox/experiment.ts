@@ -1,10 +1,9 @@
 import { createHash } from 'node:crypto';
 
+import { computeArenaBlackBoxExperimentServer } from '@/lib/control-engine/server';
 import {
-  createSeededRng,
   createSimulationRunContext,
   normalizeSeed,
-  type RandomNumberGenerator,
   type SimulationReplayMetadata,
 } from '@/resources/simulations/core/seeded-rng';
 import { buildSimulationReplayMetadata } from '@/resources/simulations/lib/replay-checksum';
@@ -13,7 +12,7 @@ import {
   getArenaChallengeTask,
 } from '../data/seed-challenges';
 
-export type ArenaBlackBoxSignalType = 'step' | 'impulse' | 'prbs' | 'sine';
+export type ArenaBlackBoxSignalType = 'step' | 'impulse' | 'prbs' | 'sine' | 'chirp';
 
 export interface ArenaBlackBoxExperimentInput {
   signalType: ArenaBlackBoxSignalType;
@@ -62,7 +61,7 @@ export interface ArenaIdentificationArtifactReference {
   createdAt: string;
 }
 
-const allowedSignalTypes = new Set<ArenaBlackBoxSignalType>(['step', 'impulse', 'prbs', 'sine']);
+const allowedSignalTypes = new Set<ArenaBlackBoxSignalType>(['step', 'impulse', 'prbs', 'sine', 'chirp']);
 
 function assertFiniteInRange(name: string, value: number, min: number, max: number): number {
   if (!Number.isFinite(value) || value < min || value > max) {
@@ -73,20 +72,6 @@ function assertFiniteInRange(name: string, value: number, min: number, max: numb
 
 function round(value: number, scale = 1000): number {
   return Math.round(value * scale) / scale;
-}
-
-function inputValue(
-  signalType: ArenaBlackBoxSignalType,
-  amplitude: number,
-  t: number,
-  sampleTime: number,
-  rng: RandomNumberGenerator,
-): number {
-  if (signalType === 'step') return t >= sampleTime ? amplitude : 0;
-  if (signalType === 'impulse') return t < sampleTime ? amplitude / sampleTime : 0;
-  if (signalType === 'sine') return amplitude * Math.sin(2 * Math.PI * 0.25 * t);
-
-  return rng() >= 0.5 ? amplitude : -amplitude;
 }
 
 function hashDataset(payload: Omit<ArenaBlackBoxExperimentDataset, 'datasetHash' | 'createdAt'>): string {
@@ -131,31 +116,28 @@ export function runArenaBlackBoxExperiment({
     input.seed,
     `${task.id}:${scenarioId}:${input.signalType}:${amplitude}:${duration}:${sampleTime}:${initialRoll}:${disturbanceLevel}`
   );
-  const rng = createSeededRng(seed, `arena-blackbox/${task.id}/${scenarioId}/${input.signalType}`);
 
   if (sampleCount > 260) {
     throw new Error('Black-box experiment sample count exceeds 260.');
   }
 
-  const samples: ArenaBlackBoxExperimentSample[] = [];
-  let roll = initialRoll;
-  let rollRate = 0;
+  const rustResult = computeArenaBlackBoxExperimentServer({
+    modelId: 'arena_blackbox_experiment',
+    vesselId: 'cruise-adora',
+    signalType: input.signalType,
+    amplitude,
+    duration,
+    sampleTime,
+    initialRoll,
+    disturbanceLevel,
+    seed: seed || 20261106,
+  });
 
-  for (let index = 0; index < sampleCount; index += 1) {
-    const t = round(index * sampleTime);
-    const u = inputValue(input.signalType, amplitude, t, sampleTime, rng.next);
-    const wave = disturbanceLevel * 0.08 * Math.sin(0.7 * t + 0.4) +
-      disturbanceLevel * 0.035 * Math.sin(1.9 * t);
-    const acceleration = -0.62 * rollRate - 1.32 * roll + 0.74 * u + wave;
-    rollRate += acceleration * sampleTime;
-    roll += rollRate * sampleTime;
-
-    samples.push({
-      t,
-      input: round(u),
-      output: round(roll),
-    });
-  }
+  const samples: ArenaBlackBoxExperimentSample[] = rustResult.series.map((point) => ({
+    t: point.t,
+    input: point.u,
+    output: point.y,
+  }));
 
   const outputs = samples.map((sample) => sample.output);
   const inputs = samples.map((sample) => sample.input);
@@ -176,9 +158,9 @@ export function runArenaBlackBoxExperiment({
     budgetCost,
     samples,
     summary: {
-      peakOutput: round(peakOutput),
-      finalOutput: round(finalOutput),
-      meanAbsOutput: round(meanAbsOutput),
+      peakOutput: round(peakOutput, 10000),
+      finalOutput: round(finalOutput, 10000),
+      meanAbsOutput: round(meanAbsOutput, 10000),
       inputEnergy: round(inputEnergy),
       dataQuality: round(dataQuality),
     },
@@ -188,8 +170,8 @@ export function runArenaBlackBoxExperiment({
     sceneId: `arena/${task.id}/public-experiment`,
     scenarioId,
     seed,
-    runtimeVersion: 'arena-blackbox-runtime-v1',
-    modelVersion: 'cruise-roll-blackbox-public-v1',
+    runtimeVersion: 'arena-blackbox-runtime-v2',
+    modelVersion: rustResult.modelVersion || 'sixdof-arena-blackbox-v2',
   });
   const replay = buildSimulationReplayMetadata(runContext, payloadWithoutReplay);
   const payload = {

@@ -13,6 +13,13 @@ export interface ThreeLayerTopologyProps {
   onInspectMismatch?: () => void;
 }
 
+function formatDiagnosticNumber(value: number): string {
+  const abs = Math.abs(value);
+  if (abs > 0 && abs < 0.01) return value.toFixed(4);
+  if (abs > 0 && abs < 0.1) return value.toFixed(3);
+  return value.toFixed(2);
+}
+
 /**
  * Displays the real-time three-layer isolation dataflow:
  * TruthPlant (black-box physical simulation) -> Observer (noisy filtered sensors) -> StudentModel (student prediction),
@@ -113,22 +120,22 @@ export function ThreeLayerTopology({
             <p className="text-[11px] opacity-90">
               {globalExceeded ? (
                 <>
-                  全段 RMSE {diagnostics.rmse.toFixed(2)}
-                  {unit} &gt; 阈值 {diagnostics.thresholds.rmseThreshold.toFixed(2)}
-                  {unit} · 峰值残差 {diagnostics.peakResidual.toFixed(2)}
+                  全段 RMSE {formatDiagnosticNumber(diagnostics.rmse)}
+                  {unit} &gt; 阈值 {formatDiagnosticNumber(diagnostics.thresholds.rmseThreshold)}
+                  {unit} · 峰值残差 {formatDiagnosticNumber(diagnostics.peakResidual)}
                   {unit}
                   {diagnostics.peakTimeS !== null ? ` @ t=${diagnostics.peakTimeS.toFixed(1)}s` : ''}
                   {peakWindow ? ` · 失配区间 ${peakWindow.startS.toFixed(1)}–${peakWindow.endS.toFixed(1)}s` : ''}
                 </>
               ) : (
                 <>
-                  全段 RMSE {diagnostics.rmse.toFixed(2)}
-                  {unit} ≤ 阈值 {diagnostics.thresholds.rmseThreshold.toFixed(2)}
+                  全段 RMSE {formatDiagnosticNumber(diagnostics.rmse)}
+                  {unit} ≤ 阈值 {formatDiagnosticNumber(diagnostics.thresholds.rmseThreshold)}
                   {unit}
                   {peakWindow
-                    ? ` · 局部区间 ${peakWindow.startS.toFixed(1)}–${peakWindow.endS.toFixed(1)}s RMSE ${peakWindow.rmsResidual.toFixed(2)}${unit} > 阈值 ${diagnostics.thresholds.rmseThreshold.toFixed(2)}${unit}`
+                    ? ` · 局部区间 ${peakWindow.startS.toFixed(1)}–${peakWindow.endS.toFixed(1)}s RMSE ${formatDiagnosticNumber(peakWindow.rmsResidual)}${unit} > 阈值 ${formatDiagnosticNumber(diagnostics.thresholds.rmseThreshold)}${unit}`
                     : ''}
-                  {' · '}峰值残差 {diagnostics.peakResidual.toFixed(2)}
+                  {' · '}峰值残差 {formatDiagnosticNumber(diagnostics.peakResidual)}
                   {unit}
                   {diagnostics.peakTimeS !== null ? ` @ t=${diagnostics.peakTimeS.toFixed(1)}s` : ''}
                 </>
@@ -160,9 +167,9 @@ export function ThreeLayerTopology({
               <span>线性模型拟合良好（RMSE 在阈值内）</span>
             </p>
             <p className="text-[11px] opacity-90">
-              全段 RMSE {diagnostics.rmse.toFixed(2)}
-              {unit} ≤ 阈值 {diagnostics.thresholds.rmseThreshold.toFixed(2)}
-              {unit} · 峰值残差 {diagnostics.peakResidual.toFixed(2)}
+              全段 RMSE {formatDiagnosticNumber(diagnostics.rmse)}
+              {unit} ≤ 阈值 {formatDiagnosticNumber(diagnostics.thresholds.rmseThreshold)}
+              {unit} · 峰值残差 {formatDiagnosticNumber(diagnostics.peakResidual)}
               {unit}
               {diagnostics.peakTimeS !== null ? ` @ t=${diagnostics.peakTimeS.toFixed(1)}s` : ''}
             </p>

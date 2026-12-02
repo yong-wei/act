@@ -214,6 +214,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const [connectionReady, setConnectionReady] = useState(false);
   const [readyScope, setReadyScope] = useState('');
   const [recoveryFailed, setRecoveryFailed] = useState(false);
+  const [recovering, setRecovering] = useState(false);
   const [round, setRound] = useState<{base: string; scope: string} | null>(null);
   const hasPlatformSession = hasActivePlatformSession(sessionStatus, session);
   const authenticatedUserId = hasPlatformSession ? session?.user?.id ?? undefined : undefined;
@@ -402,107 +403,124 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     replacementSettings?: Settings) => {
     const token = ++activation.current;
     setRecoveryFailed(false);
-    let draft = replacementSettings ? undefined : initial ? await readExperimentDraft(scope)
-      : await readStepExperimentDraft(scope, sequence);
-    if (initial && courseAdapter.courseKey === 'drilling') {
-      const history = await listRunEvidence(scope);
-      roundWaveProfile.current = { scope, legacy: history.some((run) => run.configuration.waveTableProfile === undefined) };
-    }
-    const localReady = initial && await hasRecoverableLocalDraft(scope, draft);
-    if (initial) savedCourseReportId.current = '';
-    if (initial && canUseCloudEvidence) {
-      const restored = await fetchCourseSessionRecovery(courseAdapter.courseKey, VESSEL_COURSE_VERSION,
-        draft ? { originId: draft.originId, reportClientRef: draft.reportClientRef, localScope: localReady ? scope : undefined }
-          : scope === baseScopeRef.current ? { originId: originIdRef.current || undefined }
-            : { reportClientRef: scope.slice(`${baseScopeRef.current}:round:`.length) }).catch((error: unknown) => {
-        if (!localReady) throw error;
-        return null;
-      });
+    if (initial) setRecovering(true);
+    try {
+      let draft = replacementSettings ? undefined : initial ? await readExperimentDraft(scope)
+        : await readStepExperimentDraft(scope, sequence);
+      if (initial && courseAdapter.courseKey === 'drilling') {
+        const history = await listRunEvidence(scope);
+        roundWaveProfile.current = { scope, legacy: history.some((run) => run.configuration.waveTableProfile === undefined) };
+      }
+      const localReady = initial && await hasRecoverableLocalDraft(scope, draft);
+      if (initial && localReady && draft && token === activation.current && scopeRef.current === scope) {
+        const quickUrlStep = typeof window !== 'undefined'
+          ? readUrlStepParam(window.location.search, courseAdapter.steps.length)
+          : null;
+        const quickSeq = quickUrlStep ?? draft.stepSequence;
+        setActiveSeq(quickSeq);
+        setViewSeq(quickSeq);
+        setReadings(draft.answers ?? {});
+        setReportRunIds(draft.reportRunIds ?? []);
+        if (draft.designStudentModelId) setDesignModelId(draft.designStudentModelId);
+        await reloadCourseEvidence(scope);
+      }
+      if (initial) savedCourseReportId.current = '';
+      if (initial && canUseCloudEvidence) {
+        const restored = await fetchCourseSessionRecovery(courseAdapter.courseKey, VESSEL_COURSE_VERSION,
+          draft ? { originId: draft.originId, reportClientRef: draft.reportClientRef, localScope: localReady ? scope : undefined }
+            : scope === baseScopeRef.current ? { originId: originIdRef.current || undefined }
+              : { reportClientRef: scope.slice(`${baseScopeRef.current}:round:`.length) }).catch((error: unknown) => {
+          if (!localReady) throw error;
+          return null;
+        });
+        if (token !== activation.current || scopeRef.current !== scope) return;
+        if (restored && (!restored.authenticated || restored.userId !== effectiveUserId || !restored.recovery)) {
+          throw new Error('账号或云端进度暂时无法恢复，请刷新重试。已保存的实验记录将继续保留。');
+        }
+        if (restored?.recovery) {
+          const recovery = restored.recovery;
+          if (courseAdapter.courseKey === 'drilling' && [...recovery.runs, ...(recovery.archivedRuns ?? [])]
+            .some((run) => run.configuration.waveTableProfile === undefined)) {
+            roundWaveProfile.current = { scope, legacy: true };
+          }
+          if (recovery.ilabRun) {
+            stepDraftsRef.current = {...recovery.ilabRun.stepDrafts};
+            setUploadFailed(recovery.ilabRun.retryableUpload);
+          }
+          savedCourseReportId.current = recovery.report?.id ?? '';
+          if (recovery.reportClientRef || recovery.ilabRun) {
+            await hydrateRecoveredCourseSession(scope, recovery);
+            draft = await readExperimentDraft(scope);
+          }
+        }
+      }
       if (token !== activation.current || scopeRef.current !== scope) return;
-      if (restored && (!restored.authenticated || restored.userId !== effectiveUserId || !restored.recovery)) {
-        throw new Error('账号或云端进度暂时无法恢复，请刷新重试。已保存的实验记录将继续保留。');
+      if (initial) roundOriginRef.current = { scope,
+        originId: draft?.originId ?? (scope === baseScopeRef.current ? originIdRef.current || undefined : undefined) };
+      const roundDraft = draft;
+      const urlStep =
+        initial && typeof window !== 'undefined'
+          ? readUrlStepParam(window.location.search, courseAdapter.steps.length)
+          : null;
+      if (initial) {
+        sequence = urlStep ?? roundDraft?.stepSequence ?? sequence;
+        lastSyncedUrlStepRef.current = urlStep;
       }
-      if (restored?.recovery) {
-        const recovery = restored.recovery;
-        if (courseAdapter.courseKey === 'drilling' && [...recovery.runs, ...(recovery.archivedRuns ?? [])]
-          .some((run) => run.configuration.waveTableProfile === undefined)) {
-          roundWaveProfile.current = { scope, legacy: true };
-        }
-        if (recovery.ilabRun) {
-          stepDraftsRef.current = {...recovery.ilabRun.stepDrafts};
-          setUploadFailed(recovery.ilabRun.retryableUpload);
-        }
-        savedCourseReportId.current = recovery.report?.id ?? '';
-        if (recovery.reportClientRef || recovery.ilabRun) {
-          await hydrateRecoveredCourseSession(scope, recovery);
-          draft = await readExperimentDraft(scope);
-        }
+      const stepDraft = replacementSettings
+        ? undefined
+        : initial && roundDraft && roundDraft.stepSequence !== sequence
+          ? await readStepExperimentDraft(scope, sequence)
+          : roundDraft;
+      if (token !== activation.current || scopeRef.current !== scope) return;
+      const previousPlan = courseAdapter.previousPlanSequence?.(sequence);
+      const planDraft = stepDraft ?? (previousPlan && !replacementSettings ? await readStepExperimentDraft(scope, previousPlan) : undefined);
+      const nativeSequence = courseAdapter.nativeSequence?.(sequence) ?? sequence;
+      // 在销毁当前 WASM 会话之前先校验参数与配置：live 非法输入直接抛错并保留当前步可用；仅历史损坏草稿安全回退默认设置
+      const resolvedConfig = resolveValidatedCourseStepConfig({
+        courseAdapter,
+        sequence,
+        replacementSettings,
+        draftSettings: planDraft?.courseSettings ?? (courseAdapter.courseKey === 'lng' ? planDraft?.lngSettings : undefined),
+        legacyWaveProfile: roundWaveProfile.current.scope === scope && roundWaveProfile.current.legacy,
+      });
+      const { settings: restoredSettings, configuration } = resolvedConfig;
+      let run = planDraft?.activeRunId ? await readRunEvidence(planDraft.activeRunId) : undefined;
+      if (run && (run.scopeKey !== scope || run.stepSequence !== nativeSequence)) run = undefined;
+      setCourseRunning(false);
+      setReadyScope('');
+      const previous = workspace.current;
+      await previous?.dispose();
+      if (token !== activation.current || scopeRef.current !== scope) return;
+      const current = await VesselCourseWorkspace.open({scopeKey: scope, courseKey: courseAdapter.courseKey, courseVersion: VESSEL_COURSE_VERSION,
+        stepSequence: nativeSequence, durationS: courseAdapter.steps[nativeSequence - 1].runDurationS ?? 1200,
+        configuration, courseSettings: Object.fromEntries(Object.entries(restoredSettings))}, run);
+      if (token !== activation.current || scopeRef.current !== scope) { await current.dispose(); return; }
+      workspace.current = current;
+      if (initial) reportRef.current = roundDraft?.reportClientRef ?? crypto.randomUUID();
+      plannedRunRef.current = run?.id ?? planDraft?.plannedRunId ?? crypto.randomUUID();
+      const restoredModel = replacementSettings ? courseLive.current.designModelId
+        : run?.designStudentModelId ?? stepDraft?.designStudentModelId ?? planDraft?.designStudentModelId ?? '';
+      const restoredAnswers = replacementSettings ? courseLive.current.readings
+        : stepDraft?.answers ?? stepDraftsRef.current[String(sequence)] ?? {};
+      setSettings(restoredSettings); setDesignModelId(restoredModel);
+      setReadings(restoredAnswers); setReportRunIds(roundDraft?.reportRunIds ?? (initial ? [] : courseLive.current.reportRunIds));
+      pendingSamplesRef.current = []; lastSampleFlushMsRef.current = 0;
+      setActiveSeq(sequence); setViewSeq(sequence); setSamples(run ? courseAdapter.traceSamples(run.trace) : []); latestSampleRef.current = null;
+      courseLive.current = {...courseLive.current, settings: restoredSettings, designModelId: restoredModel,
+        readings: restoredAnswers, activeSeq: sequence};
+      await reloadCourseEvidence(scope);
+      if (token === activation.current) setReadyScope(scope);
+      if (token === activation.current && resolvedConfig.recoveredFromCorruptedDraft) {
+        notifyFeedback(
+          `检测到此前保存的第 ${sequence} 步草稿参数异常（${resolvedConfig.corruptionReason}），已重置为默认参数，请重新核对参数与所选模型。`,
+          'warning',
+        );
       }
-    }
-    if (token !== activation.current || scopeRef.current !== scope) return;
-    if (initial) roundOriginRef.current = { scope,
-      originId: draft?.originId ?? (scope === baseScopeRef.current ? originIdRef.current || undefined : undefined) };
-    const roundDraft = draft;
-    const urlStep =
-      initial && typeof window !== 'undefined'
-        ? readUrlStepParam(window.location.search, courseAdapter.steps.length)
-        : null;
-    if (initial) {
-      sequence = urlStep ?? roundDraft?.stepSequence ?? sequence;
-      lastSyncedUrlStepRef.current = urlStep;
-    }
-    const stepDraft = replacementSettings
-      ? undefined
-      : initial && roundDraft && roundDraft.stepSequence !== sequence
-        ? await readStepExperimentDraft(scope, sequence)
-        : roundDraft;
-    if (token !== activation.current || scopeRef.current !== scope) return;
-    const previousPlan = courseAdapter.previousPlanSequence?.(sequence);
-    const planDraft = stepDraft ?? (previousPlan && !replacementSettings ? await readStepExperimentDraft(scope, previousPlan) : undefined);
-    const nativeSequence = courseAdapter.nativeSequence?.(sequence) ?? sequence;
-    // 在销毁当前 WASM 会话之前先校验参数与配置：live 非法输入直接抛错并保留当前步可用；仅历史损坏草稿安全回退默认设置
-    const resolvedConfig = resolveValidatedCourseStepConfig({
-      courseAdapter,
-      sequence,
-      replacementSettings,
-      draftSettings: planDraft?.courseSettings ?? (courseAdapter.courseKey === 'lng' ? planDraft?.lngSettings : undefined),
-      legacyWaveProfile: roundWaveProfile.current.scope === scope && roundWaveProfile.current.legacy,
-    });
-    const { settings: restoredSettings, configuration } = resolvedConfig;
-    let run = planDraft?.activeRunId ? await readRunEvidence(planDraft.activeRunId) : undefined;
-    if (run && (run.scopeKey !== scope || run.stepSequence !== nativeSequence)) run = undefined;
-    setCourseRunning(false);
-    setReadyScope('');
-    const previous = workspace.current;
-    await previous?.dispose();
-    if (token !== activation.current || scopeRef.current !== scope) return;
-    const current = await VesselCourseWorkspace.open({scopeKey: scope, courseKey: courseAdapter.courseKey, courseVersion: VESSEL_COURSE_VERSION,
-      stepSequence: nativeSequence, durationS: courseAdapter.steps[nativeSequence - 1].runDurationS ?? 1200,
-      configuration, courseSettings: Object.fromEntries(Object.entries(restoredSettings))}, run);
-    if (token !== activation.current || scopeRef.current !== scope) { await current.dispose(); return; }
-    workspace.current = current;
-    if (initial) reportRef.current = roundDraft?.reportClientRef ?? crypto.randomUUID();
-    plannedRunRef.current = run?.id ?? planDraft?.plannedRunId ?? crypto.randomUUID();
-    const restoredModel = replacementSettings ? courseLive.current.designModelId
-      : run?.designStudentModelId ?? stepDraft?.designStudentModelId ?? planDraft?.designStudentModelId ?? '';
-    const restoredAnswers = replacementSettings ? courseLive.current.readings
-      : stepDraft?.answers ?? stepDraftsRef.current[String(sequence)] ?? {};
-    setSettings(restoredSettings); setDesignModelId(restoredModel);
-    setReadings(restoredAnswers); setReportRunIds(roundDraft?.reportRunIds ?? (initial ? [] : courseLive.current.reportRunIds));
-    pendingSamplesRef.current = []; lastSampleFlushMsRef.current = 0;
-    setActiveSeq(sequence); setViewSeq(sequence); setSamples(run ? courseAdapter.traceSamples(run.trace) : []); latestSampleRef.current = null;
-    courseLive.current = {...courseLive.current, settings: restoredSettings, designModelId: restoredModel,
-      readings: restoredAnswers, activeSeq: sequence};
-    await reloadCourseEvidence(scope);
-    if (token === activation.current) setReadyScope(scope);
-    if (token === activation.current && resolvedConfig.recoveredFromCorruptedDraft) {
-      notifyFeedback(
-        `检测到此前保存的第 ${sequence} 步草稿参数异常（${resolvedConfig.corruptionReason}），已重置为默认参数，请重新核对参数与所选模型。`,
-        'warning',
-      );
-    }
-    if (initial && (draft?.originId || originIdRef.current)) {
-      void refreshAuditTelemetry(draft?.originId);
+      if (initial && (draft?.originId || originIdRef.current)) {
+        void refreshAuditTelemetry(draft?.originId);
+      }
+    } finally {
+      if (initial && token === activation.current) setRecovering(false);
     }
   }, [reloadCourseEvidence, courseAdapter, canUseCloudEvidence, effectiveUserId, refreshAuditTelemetry, notifyFeedback]);
 
@@ -1087,12 +1105,20 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       const model = courseLive.current.models.find((item) => item.id === courseLive.current.designModelId);
       if (!model) throw new Error('请选择本人冻结的局部模型。');
       if (!courseAdapter.forecast) throw new Error('请在评估页签中保存本步骤需要的分析工件。');
-      const forecast = courseAdapter.forecast(scopeKey, plannedRunRef.current, current.plan.stepSequence, current.plan.configuration,
-        current.plan.durationS, current.previewInput(courseInput(current)), current.read(), model, settings, courseLive.current.models);
+      const forecast = {
+        ...courseAdapter.forecast(scopeKey, plannedRunRef.current, current.plan.stepSequence, current.plan.configuration,
+          current.plan.durationS, current.previewInput(courseInput(current)), current.read(), model, settings, courseLive.current.models),
+        stepSequence: activeSeq,
+      };
       await saveModelComparison(forecast);
       await saveCourseDraft();
       await reloadCourseEvidence();
-      notifyFeedback('本人模型预测已冻结，现在可以点击「开始」执行独立运行并保存证据。', 'success');
+      notifyFeedback(
+        activeSeq === courseAdapter.forecastOnlySequence
+          ? '本人模型预测已冻结，请回到下方一键引用预测摘要并提交本步，随后进入下一步执行实船靠泊对照。'
+          : '本人模型预测已冻结，现在可以点击「开始」执行独立运行并保存证据。',
+        'success',
+      );
     } catch (error) { courseFailure(error); }
     finally { setBusy(false); }
   }
@@ -1226,11 +1252,14 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         comparisons: evidenceComparisons.map((item) => ({...item, actualSampleCount: item.actual.length})), answers: readings});
       const runIds = new Set(activeSeq === 20 ? reportRunIds : allRuns.filter((run) => run.stepSequence === activeSeq).map((run) => run.id));
       if (definition.stepKind === 'analysis') for (const model of allModels) for (const training of model.payload.trainingRuns) runIds.add(training.runRef);
-      if (activeSeq === courseAdapter.forecastOnlySequence) for (const comparison of evidenceComparisons) runIds.add(comparison.runId);
+      const forecastComparisonRunIds = new Set(activeSeq === courseAdapter.forecastOnlySequence ? evidenceComparisons.map((c) => c.runId) : []);
+      for (const runId of forecastComparisonRunIds) {
+        if (allRuns.some((run) => run.id === runId)) runIds.add(runId);
+      }
       const retrying = (await listLocalStepAttempts(scopeKey)).find(item => item.stepSequence === activeSeq && item.verificationPending);
       const attempt: VesselLocalStepAttempt = retrying ?? {id: crypto.randomUUID(), scopeKey, stepSequence: activeSeq,
         runIds: [...runIds], studentModelIds: allModels.map((model) => model.id),
-        comparisonIds: evidenceComparisons.filter((comparison) => runIds.has(comparison.runId)).map((comparison) => comparison.id),
+        comparisonIds: evidenceComparisons.filter((comparison) => runIds.has(comparison.runId) || forecastComparisonRunIds.has(comparison.runId)).map((comparison) => comparison.id),
         answers: {...readings}, createdAtMs: Date.now(),
         status: problem ? 'model_mismatch' : 'pending-review', validationFeedback: problem, serverId: null,
         verificationPending: canUseCloudEvidence};
@@ -1930,6 +1959,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             scopeKey: `tour-readonly:${activeTourNode.id}`,
             plannedRunId: 'tour-planned-run',
             ready: false,
+            recovering: false,
             recoveryFailed: false,
             running: false,
             canSelectRound: false,
@@ -1966,7 +1996,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             upload: saveCourseToPlatform, canSaveToPlatform: false,
           }
         : {
-            scopeKey, plannedRunId: plannedRunRef.current, ready: accountReady && readyScope === scopeKey, recoveryFailed, running: courseRunning,
+            scopeKey, plannedRunId: plannedRunRef.current, ready: accountReady && readyScope === scopeKey, recovering, recoveryFailed, running: courseRunning,
             canSelectRound: accountReady && connectionReady && (readyScope === scopeKey || recoveryFailed),
             rounds, selectRound: selectCourseRound,
             settings, setSettings,

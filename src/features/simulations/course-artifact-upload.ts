@@ -162,21 +162,45 @@ export async function hydrateRecoveredCourseSession(
   }
   const recoveredIds = new Set([...recovery.runs, ...(recovery.archivedRuns ?? [])].map((run) => run.id));
   const headers = [...recovery.runs];
-  for (const archive of recovery.archivedRuns ?? []) {
-    const stored = await readRunEvidenceHeader(archive.id);
+  const archivedRuns = recovery.archivedRuns ?? [];
+  const storedArchiveHeaders = await Promise.all(archivedRuns.map((archive) => readRunEvidenceHeader(archive.id)));
+  const archiveOps: Array<{ archive: VesselRunArchive; needsRefetch: boolean; skipSaveArchive: boolean }> = [];
+  for (let i = 0; i < archivedRuns.length; i += 1) {
+    const archive = archivedRuns[i]!;
+    const stored = storedArchiveHeaders[i];
     const archiveScopeMatches =
       !stored ||
       stored.scopeKey === scopeKey ||
       isLegacyDestroyerScopeAlias(stored.scopeKey, scopeKey, archive.courseKey);
     if (stored && (!archiveScopeMatches || stored.parameterHash !== archive.parameterHash)) recoveryConflict();
     const receipt = archive.uploadReceipt;
-    if (stored && (stored.lastTimeS !== archive.lastTimeS || stored.traceLength !== archive.sampleCount
+    const needsRefetch = Boolean(stored && (stored.lastTimeS !== archive.lastTimeS || stored.traceLength !== archive.sampleCount
       || stored.nativeSampleCount !== receipt?.nativeCount || (stored.fineSampleCount ?? 0) !== (receipt?.fineCount ?? 0)
-      || (stored.stoppedAtMs === null) !== (archive.stoppedAtMs === null))) {
-      headers.push(await fetchRecoveredRunHeader(archive.id));
-    }
-    await saveRunArchive({ ...archive, scopeKey });
+      || (stored.stoppedAtMs === null) !== (archive.stoppedAtMs === null)));
+    const receiptMatches = Boolean(stored && (
+      (!receipt && !stored.uploadReceipt)
+      || (receipt && stored.uploadReceipt
+        && stored.uploadReceipt.reportClientRef === receipt.reportClientRef
+        && stored.uploadReceipt.status === receipt.status
+        && stored.uploadReceipt.savedReason === receipt.savedReason
+        && stored.uploadReceipt.controlCount === receipt.controlCount
+        && stored.uploadReceipt.nativeCount === receipt.nativeCount
+        && (stored.uploadReceipt.fineCount ?? 0) === (receipt.fineCount ?? 0)
+        && Math.abs(stored.uploadReceipt.lastTimeS - receipt.lastTimeS) < 1e-7)
+    ));
+    archiveOps.push({
+      archive,
+      needsRefetch,
+      skipSaveArchive: Boolean(stored && !needsRefetch && receiptMatches),
+    });
   }
+  const refetchedArchives = await Promise.all(
+    archiveOps.filter((item) => item.needsRefetch).map((item) => fetchRecoveredRunHeader(item.archive.id)),
+  );
+  headers.push(...refetchedArchives);
+  await Promise.all(
+    archiveOps.filter((item) => !item.skipSaveArchive).map((item) => saveRunArchive({ ...item.archive, scopeKey })),
+  );
   let hasLocalAdvance = (await listRunEvidence(scopeKey)).some((run) => !recoveredIds.has(run.id));
   let hasRemoteAdvance = false;
   // 按运行逐一恢复，已有相同恢复点仅同步回执，避免读取整份实验的全部采样。
@@ -502,12 +526,15 @@ export async function uploadVesselCourseArtifacts(reportClientRef: string, cours
   for (const comparison of await listModelComparisons(scopeKey)) {
     checkScope?.();
     if (comparison.serverId) {uploadedComparisonIds.add(comparison.id);continue;}
-    if (!uploadedRunIds.has(comparison.runId) || !uploadedModelIds.has(comparison.modelId)
+    const requiresUploadedRun = (comparison.purpose ?? 'validation') !== 'forecast';
+    if ((requiresUploadedRun && !uploadedRunIds.has(comparison.runId)) || !uploadedModelIds.has(comparison.modelId)
       || (comparison.actuatorModelId && !uploadedModelIds.has(comparison.actuatorModelId))) {pendingCount++;continue;}
     const receipt = await requestVesselEvidence<{id:string}>('/api/ilab/experiment-reports', {
       ...context, comparison:{clientRef:comparison.id,modelClientRef:comparison.modelId,
         actuatorModelClientRef:comparison.actuatorModelId,runRef:comparison.runId,mode:comparison.mode,
-        startS:comparison.startS,endS:comparison.endS,timeS:comparison.timeS,actual:comparison.actual,
+        startS:comparison.startS,endS:comparison.endS,
+        ...(typeof comparison.stepSequence === 'number' ? {stepSequence: comparison.stepSequence} : {}),
+        timeS:comparison.timeS,actual:comparison.actual,
         predicted:comparison.predicted,measuredInput:comparison.measuredInput,predictedInput:comparison.predictedInput,
         metrics:comparison.metrics,purpose:comparison.purpose ?? 'validation',controllerInput:comparison.controllerInput,
         outputUnit:comparison.outputUnit,outputChannel:comparison.outputChannel,

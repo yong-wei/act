@@ -7,6 +7,7 @@ import type { ArenaSubmissionRecord } from './submissions/submission-service';
 import { buildArenaTaskStats } from './stats';
 import { getArenaWorkspaceHref } from './workspace-routing';
 import { ArenaChallengeTelemetry, ArenaWorkspaceLink } from './arena-telemetry-client';
+import { ArenaChallengeKonlingButton } from './arena-challenge-konling-button';
 import { ArenaPageShell } from './arena-page-shell';
 import { ChallengeKnowledgePreview } from './challenge-knowledge-preview';
 import { ChallengeLeaderboardBrowser } from './challenge-leaderboard-browser';
@@ -38,6 +39,7 @@ interface ChallengeDetailProps {
   metricProfile: MetricProfile;
   leaderboardPolicy: LeaderboardPolicy;
   submissions: ArenaSubmissionRecord[];
+  legacySubmissions?: ArenaSubmissionRecord[];
   publicationId?: string;
   classId?: string;
   seasonId?: string;
@@ -59,6 +61,7 @@ export function ChallengeDetail({
   metricProfile,
   leaderboardPolicy,
   submissions,
+  legacySubmissions = [],
   publicationId,
   classId,
   seasonId,
@@ -91,6 +94,15 @@ export function ChallengeDetail({
     classId,
     seasonId,
   });
+  const legacyLeaderboardBrowser = legacySubmissions.length > 0
+    ? getChallengeLeaderboardBrowserData({
+        taskId: task.id,
+        submissions: legacySubmissions,
+        leaderboardPolicyId: leaderboardPolicy.id,
+        classId,
+        seasonId,
+      })
+    : undefined;
   const studentLeaderboardTypes = leaderboardBrowser.categories
     .map((category) => category.type)
     .filter((type) => ARENA_STUDENT_LEADERBOARD_TYPES.includes(type));
@@ -298,12 +310,22 @@ export function ChallengeDetail({
             </div>
           </div>
 
-          <aside className="space-y-4">
+          <aside className="space-y-4 xl:sticky xl:top-4 xl:self-start">
             <div className="surface-card rounded-lg p-6 shadow-sm" data-commercial-workspace-zone="command-bar">
-              <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-                <Rocket className="h-5 w-5 text-primary" />
-                进入控制工作台
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+                  <Rocket className="h-5 w-5 text-primary" />
+                  进入控制工作台
+                </h2>
+                <ArenaChallengeKonlingButton
+                  taskId={task.id}
+                  taskTitle={task.title}
+                  taskGoal={task.goal}
+                  visibility={object.visibility}
+                  allowedMethods={task.allowedMethods}
+                  publicationId={publicationId}
+                />
+              </div>
               <p className="mt-2 text-sm leading-6 text-subtle">
                 推荐预设：{arenaWorkspaceLabels[task.workspaceMode]}。仿真调试与方案提交均在控制工作台内完成。
               </p>
@@ -347,7 +369,11 @@ export function ChallengeDetail({
                   <DetailItem label="同分决胜" value={leaderboardPolicy.tieBreakers.map(formatArenaTieBreaker).join(' / ')} />
                   <DetailItem label="荣誉记录" value={honors.length === 0 ? '暂无荣誉' : `${honors.length} 项`} />
                 </div>
-                <ChallengeLeaderboardBrowser browser={leaderboardBrowser} />
+                <ChallengeLeaderboardBrowser
+                  browser={leaderboardBrowser}
+                  legacyBrowser={legacyLeaderboardBrowser}
+                  legacySubmissionCount={legacySubmissions.length}
+                />
                 <ArenaShowcaseList showcase={showcase} />
               </div>
             </div>

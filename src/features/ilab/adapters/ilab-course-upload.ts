@@ -166,6 +166,7 @@ export function buildCourseStepWindows(input: {
 
   let cursorMs = effectiveStartMs;
   let prevActualEndMs = effectiveStartMs;
+  let prevRawAttemptMs = Math.floor(input.runStartMs);
   const windows: ComputedStepWindow[] = [];
 
   for (let index = 0; index < targetSeqs.length; index += 1) {
@@ -181,9 +182,15 @@ export function buildCourseStepWindows(input: {
       const sortedCreatedMs = createdTimestamps.map((item) => Math.floor(item.getTime())).sort((a, b) => a - b);
       const firstCreatedMs = sortedCreatedMs[0]!;
       const lastCreatedMs = sortedCreatedMs[sortedCreatedMs.length - 1]!;
+      const historicalDurationS = lastCreatedMs > prevRawAttemptMs
+        ? Math.round((lastCreatedMs - prevRawAttemptMs) / 1000)
+        : Math.round((lastCreatedMs - firstCreatedMs) / 1000);
+      prevRawAttemptMs = Math.max(prevRawAttemptMs, lastCreatedMs);
       const clampedEndMs = Math.max(cursorMs + 1000, Math.min(maxAllowedEndMs, lastCreatedMs));
       const baselineStartMs = Math.max(cursorMs, prevActualEndMs);
-      let rawSeconds = Math.round((clampedEndMs - baselineStartMs) / 1000);
+      let rawSeconds = lastCreatedMs <= cursorMs
+        ? historicalDurationS
+        : Math.round((clampedEndMs - baselineStartMs) / 1000);
       if (rawSeconds <= 0) {
         rawSeconds = Math.round((lastCreatedMs - firstCreatedMs) / 1000);
       }
@@ -862,7 +869,6 @@ export async function uploadPartialCourseProgressToIlab(input: {
   await prisma.ilabExperimentRun.update({
     where: { id: run.id },
     data: {
-      startTimeMs: BigInt(upload.startTime),
       stepDrafts: nextDrafts as unknown as Prisma.InputJsonValue,
     },
   });

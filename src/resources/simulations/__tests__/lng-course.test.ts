@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { VesselSessionFrame, VesselSessionInput } from '@/lib/control-engine/vessel-session';
 import { validateExperiment } from '../contracts/experiment-step';
 import { LNG_COURSE_STEPS, lngCourseConfiguration, lngCourseDefaultSettings, lngCourseInput,
-  validateLngCourseSettings } from '../experiments/lng-course';
+  lngCourseInputSchedule, validateLngCourseSettings } from '../experiments/lng-course';
 
 const initial: VesselSessionInput = {controlMode:'manual',pid:{kp:0,ki:0,kd:0},targetHeadingDeg:0,feedback:'measurement',
   actuators:{shafts:[0,1].map(()=>({speed_reference_rad_s:10,motor_torque_override_nm:null,
@@ -24,6 +24,9 @@ describe('LNG专项课程命令合同',()=>{
   it('小阶跃、自由停车和反车只修改命令，初始命令保持独立',()=>{
     const settings = lngCourseDefaultSettings(2);
     const before = structuredClone(initial);
+    expect(lngCourseInput(LNG_COURSE_STEPS[0],settings,initial,{timeS:19,parameters}).actuators.shafts[0].speed_reference_rad_s).toBe(10);
+    expect(lngCourseInput(LNG_COURSE_STEPS[0],settings,initial,{timeS:20,parameters}).actuators.shafts[0].speed_reference_rad_s).toBe(10.5);
+    expect(lngCourseInputSchedule(1,settings).eventTimesS).toContain(20);
     expect(lngCourseInput(LNG_COURSE_STEPS[1],settings,initial,{timeS:19,parameters}).actuators.shafts[0].speed_reference_rad_s).toBe(10);
     expect(lngCourseInput(LNG_COURSE_STEPS[1],settings,initial,{timeS:20,parameters}).actuators.shafts[0].speed_reference_rad_s).toBe(10.5);
     expect(lngCourseInput(LNG_COURSE_STEPS[4],settings,initial,{timeS:20,parameters}).actuators.shafts[0].motor_torque_override_nm).toBe(0);

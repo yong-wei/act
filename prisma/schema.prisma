@@ -659,6 +659,8 @@ model User {
   arenaIdentificationModels            ArenaIdentificationModel[]
   arenaVirtualSimulationRuns           ArenaVirtualSimulationRun[]
   simulationRuns                       SimulationRun[]
+  controlWorkbenchStates               ControlWorkbenchState[]
+  controlWorkbenchSnapshots            ControlWorkbenchSnapshot[]
   arenaChallengePublications           ArenaChallengePublication[]               @relation("ArenaChallengePublications")
   authoredAssignments                  Assignment[]                              @relation("AssignmentAuthor")
   assignmentContentAssets              AssignmentContentAsset[]                  @relation("AssignmentContentAssetUploader")
@@ -7655,4 +7657,48 @@ model AggregateGovernanceReceipt {
   @@index([captureRevision])
   @@index([importCaptureRevision])
   @@index([deltaCaptureRevision])
+}
+
+model ControlWorkbenchState {
+  id               String   @id @default(cuid())
+  userId           String
+  scopeKey         String
+  preset           String   @default("classic")
+  objectId         String?
+  taskId           String?
+  odysseyLevelId   String?
+  layoutConfig     Json     @default("{}")
+  controllerDraft  Json     @default("{}")
+  scenarioConfig   Json     @default("{}")
+  lastRunSummary   Json?
+  version          Int      @default(1)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, scopeKey])
+  @@index([userId, updatedAt])
+}
+
+model ControlWorkbenchSnapshot {
+  id             String   @id @default(cuid())
+  userId         String
+  name           String
+  scopeKey       String
+  preset         String   @default("classic")
+  objectId       String?
+  taskId         String?
+  odysseyLevelId String?
+  controllerSpec Json
+  metricsSummary Json     @default("{}")
+  notes          String?
+  pinned         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, scopeKey, createdAt])
+  @@index([userId, createdAt])
 }

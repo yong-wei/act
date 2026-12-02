@@ -41,6 +41,11 @@ export {
   WORKER_RETRY_MS,
 } from './types';
 export type {
+  ArenaBlackBoxExperimentWasmRequest,
+  ArenaBlackBoxExperimentWasmResult,
+  ArenaBlackBoxOfficialEvalWasmRequest,
+  ArenaBlackBoxOfficialEvalWasmResult,
+  ArenaBlackBoxOfficialEvalWasmScenario,
   ArenaCruiseRollPreviewPoint,
   ArenaCruiseRollPreviewRequest,
   ArenaCruiseRollPreviewResult,

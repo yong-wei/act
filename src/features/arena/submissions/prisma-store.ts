@@ -1,4 +1,5 @@
 import { getArenaEvaluationProtocolVersion } from '../evaluation/evaluator';
+import { isLegacyArenaProtocolVersion } from '../evaluation/protocol';
 import type { ArenaEvaluationResult } from '../evaluation/types';
 import type { ControllerArtifact } from '../types';
 import type { ArenaSubmissionRecord } from './submission-service';
@@ -427,7 +428,7 @@ export const prismaArenaSubmissionStore: ArenaSubmissionStore & {
       const method = (controllerArtifact?.payload as Record<string, unknown>)?.method as string | undefined;
       const expectedVersion = getArenaEvaluationProtocolVersion({ taskId: String(row.taskId), method: method as any });
       return storedVersion === expectedVersion ||
-        (options?.includeLegacyProtocols === true && storedVersion === 'whitebox-v1');
+        (options?.includeLegacyProtocols === true && isLegacyArenaProtocolVersion(storedVersion));
     });
     const baseSubmissions = protocolMatchedRows.map((row: Record<string, unknown>) => toSubmissionRecord(row));
     const writebacks = await readArenaSubmissionEvidenceWritebacks(

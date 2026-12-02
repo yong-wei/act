@@ -81,19 +81,13 @@ describe('arena analysis-backed white-box evaluation', () => {
     }));
   });
 
-  it('uses analysis-whitebox-v1 for supported PID and serial-compensator methods', () => {
-    expect(getArenaEvaluationProtocolVersion({
-      taskId: 'task-second-order-lead-pid',
-      method: 'pid',
-    })).toBe('analysis-whitebox-v1');
-    expect(getArenaEvaluationProtocolVersion({
-      taskId: 'task-second-order-lead-pid',
-      method: 'serial-compensator',
-    })).toBe('analysis-whitebox-v1');
-    expect(getArenaEvaluationProtocolVersion({
-      taskId: 'task-ship-roll-mpc-hidden-scenarios',
-      method: 'mpc',
-    })).toBe('template-whitebox-v1');
+  it('uses analysis-whitebox-v2 for all five supported white-box methods', () => {
+    for (const method of ['pid', 'serial-compensator', 'composite-compensation', 'optimized-pid', 'mpc'] as const) {
+      expect(getArenaEvaluationProtocolVersion({
+        taskId: 'task-second-order-lead-pid',
+        method,
+      })).toBe('analysis-whitebox-v2');
+    }
   });
 
   it('derives official PID metrics from the selected analysis provider', async () => {
@@ -112,7 +106,7 @@ describe('arena analysis-backed white-box evaluation', () => {
     expect(result.metrics.settlingTime).toBe(2.2);
     expect(result.metrics.overshoot).toBe(6.5);
     expect(result.metrics.phaseMargin).toBe(54);
-    expect(result.explanation.join(' ')).toContain('ControlAnalysisResult');
+    expect(result.explanation.join(' ')).toContain('Control Engine Rust');
   });
 
   it('does not convert unavailable required analysis metrics to zero', async () => {
@@ -145,19 +139,41 @@ describe('arena analysis-backed white-box evaluation', () => {
     expect(result.explanation.join(' ')).toContain('settlingTime');
   });
 
-  it('labels response-derived control effort separately from direct actuator energy', async () => {
-    const provider = createAnalysisWhiteBoxMetricProvider({
+  it('marks controlEnergy from Rust control-analysis or unavailable when missing instead of pseudo-deriving from output delta', async () => {
+    const providerWithoutControlEnergy = createAnalysisWhiteBoxMetricProvider({
       compute: vi.fn(async () => makeAnalysisResult()),
     });
     const task = getArenaChallengeTask('task-second-order-lead-pid')!;
     const object = getArenaChallengeObject(task.objectId)!;
 
-    const output = normalizeWhiteBoxMetricProviderOutput(
-      await provider.evaluate({ task, object, artifact: pidArtifact }),
+    const missingOutput = normalizeWhiteBoxMetricProviderOutput(
+      await providerWithoutControlEnergy.evaluate({ task, object, artifact: pidArtifact }),
     );
+    expect(missingOutput.metricSources.controlEnergy).toBe('unavailable');
 
-    expect(output.metricSources.controlEnergy).toBe('derived-from-response');
-    expect(output.explanation.join(' ')).toContain('derived');
+    const providerWithRustEnergy = createAnalysisWhiteBoxMetricProvider({
+      compute: vi.fn(async () => makeAnalysisResult({
+        metrics: {
+          overshootPct: 6.5,
+          riseTimeSec: 0.7,
+          settlingTimeSec: 2.2,
+          peakTimeSec: 1.1,
+          finalValue: 0.99,
+          phaseMarginDeg: 54,
+          gainMarginDb: 11,
+          gainCrossoverRadPerSec: 3.4,
+          phaseCrossoverRadPerSec: 8.2,
+          bandwidthRadPerSec: 5.1,
+          closedLoopStable: true,
+          controlEnergy: 4.25,
+        },
+      })),
+    });
+    const rustOutput = normalizeWhiteBoxMetricProviderOutput(
+      await providerWithRustEnergy.evaluate({ task, object, artifact: pidArtifact }),
+    );
+    expect(rustOutput.metricSources.controlEnergy).toBe('control-analysis');
+    expect(rustOutput.metrics.controlEnergy).toBe(4.25);
   });
 
   it('ignores forged client score, trace, and checksum when deriving official metrics', async () => {

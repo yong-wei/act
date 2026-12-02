@@ -23,6 +23,8 @@ export interface ExtractedMetrics {
   gainMargin: MetricField;
   bandwidth: MetricField;
   controlEnergy: MetricField;
+  comfortBandPeak: MetricField;
+  hiddenScenarioWorst: MetricField;
 }
 
 export function extractMetricsFromAnalysisResult(
@@ -30,11 +32,19 @@ export function extractMetricsFromAnalysisResult(
 ): ExtractedMetrics {
   const metrics = result.metrics;
   const currentPoles = result.rootLocus.currentPoles ?? [];
-  const closedLoopStable = currentPoles.length > 0
-    ? !currentPoles.some((pole) => pole.re > 0)
-    : false;
+  const closedLoopStable = typeof metrics.closedLoopStable === 'boolean'
+    ? metrics.closedLoopStable
+    : (currentPoles.length > 0 && !currentPoles.some((pole) => pole.re > -1e-6));
 
-  const controlEnergy = deriveControlEnergy(result);
+  const controlEnergyValue = typeof metrics.controlEnergy === 'number' && Number.isFinite(metrics.controlEnergy)
+    ? metrics.controlEnergy
+    : null;
+  const comfortBandPeakValue = typeof metrics.comfortBandPeak === 'number' && Number.isFinite(metrics.comfortBandPeak)
+    ? metrics.comfortBandPeak
+    : null;
+  const hiddenScenarioWorstValue = typeof metrics.hiddenScenarioWorst === 'number' && Number.isFinite(metrics.hiddenScenarioWorst)
+    ? metrics.hiddenScenarioWorst
+    : null;
   const itae = computeITAE(result);
 
   return {
@@ -54,7 +64,18 @@ export function extractMetricsFromAnalysisResult(
     phaseMargin: { value: metrics.phaseMarginDeg ?? null, source: 'control-analysis' },
     gainMargin: { value: metrics.gainMarginDb ?? null, source: 'control-analysis' },
     bandwidth: { value: metrics.bandwidthRadPerSec ?? null, source: 'control-analysis' },
-    controlEnergy: { value: controlEnergy, source: 'derived-from-response' },
+    controlEnergy: {
+      value: controlEnergyValue,
+      source: controlEnergyValue !== null ? 'control-analysis' : 'unavailable',
+    },
+    comfortBandPeak: {
+      value: comfortBandPeakValue,
+      source: comfortBandPeakValue !== null ? 'control-analysis' : 'unavailable',
+    },
+    hiddenScenarioWorst: {
+      value: hiddenScenarioWorstValue,
+      source: hiddenScenarioWorstValue !== null ? 'scenario-evaluation' : 'unavailable',
+    },
   };
 }
 
@@ -63,7 +84,7 @@ function computeITAE(result: ControlAnalysisResult): number | null {
   if (!points || points.length < 2) return null;
 
   let sum = 0;
-  for (let i = 1; i < points.length; i++) {
+  for (let i = 1; i < points.length; i += 1) {
     const t = points[i].x;
     const error = Math.abs(1 - points[i].y);
     const dt = points[i].x - points[i - 1].x;
@@ -72,18 +93,4 @@ function computeITAE(result: ControlAnalysisResult): number | null {
   }
 
   return Number.isFinite(sum) ? sum : null;
-}
-
-function deriveControlEnergy(result: ControlAnalysisResult): number | null {
-  const points = result.stepResponse?.points;
-  if (!points || points.length < 2) return null;
-
-  let energy = 0;
-  for (let i = 1; i < points.length; i++) {
-    const dt = points[i].x - points[i - 1].x;
-    if (dt <= 0) continue;
-    energy += 0.5 * (Math.abs(points[i].y - points[i - 1].y) / dt) * dt;
-  }
-
-  return Number.isFinite(energy) ? energy : null;
 }

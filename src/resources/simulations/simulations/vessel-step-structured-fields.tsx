@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, CheckCircle2, ClipboardCheck, Crosshair, Link2, Lock, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, CheckCircle2, ClipboardCheck, Crosshair, Link2, Lock, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import { cn } from '@/lib/utils';
@@ -51,6 +51,7 @@ export function normalizeNumericDraft(nextValue: string, prevValue = ''): string
 }
 
 function isNumericObservationMetric(metric: StepObservationMetricDef): boolean {
+  if (metric.allowNonNumeric) return false;
   return Boolean(metric.unit || metric.seriesId || metric.key === 'kp' || metric.key.startsWith('model_'));
 }
 
@@ -85,12 +86,13 @@ function buildPredictionSummary(spec: StepPredictionSpec, next: VesselReadings):
   return parts.join('；');
 }
 
-function buildArtifactPreview(
+export function buildArtifactPreview(
   kind: StepObservationSpec['artifactKind'],
   models: FrozenVesselStudentModel[],
   comparisons: VesselModelComparison[],
   stepRuns: VesselRunSummary[],
   referenceModel?: FrozenVesselStudentModel | null,
+  plannedRunId?: string,
 ): string {
   const lines: string[] = [];
   if (kind === 'model' || kind === 'dual_model' || kind === 'dp_model') {
@@ -113,6 +115,22 @@ function buildArtifactPreview(
       const fit = typeof comp.metrics.fit_percent === 'number' ? `${comp.metrics.fit_percent.toFixed(1)}%` : '—';
       const ch = comp.outputChannel ? (CHANNEL_LABELS[comp.outputChannel] ?? comp.outputChannel) : '目标通道';
       lines.push(`独立对照（${ch}，${comp.startS.toFixed(0)}–${comp.endS.toFixed(0)}s）：RMSE=${rmse} ${comp.outputUnit ?? ''}，FIT=${fit}`);
+    } else if (kind === 'comparison' && stepRuns.length === 0) {
+      const forecast =
+        (plannedRunId ? comparisons.filter((c) => c.purpose === 'forecast' && c.runId === plannedRunId).at(-1) : undefined)
+        ?? comparisons.filter((c) => c.purpose === 'forecast').at(-1);
+      if (forecast) {
+        const ch = forecast.outputChannel ? (CHANNEL_LABELS[forecast.outputChannel] ?? forecast.outputChannel) : '目标通道';
+        const endVal = forecast.predicted.at(-1);
+        const endText = typeof endVal === 'number' && Number.isFinite(endVal)
+          ? `，预计末值 ${endVal.toFixed(2)}${forecast.outputUnit ? ` ${forecast.outputUnit}` : ''}`
+          : '';
+        const endClear = forecast.predictedBowClearanceM?.at(-1);
+        const clearText = typeof endClear === 'number' && Number.isFinite(endClear)
+          ? `，预计末态船艏余量 ${endClear.toFixed(1)} m`
+          : '';
+        lines.push(`运行前冻结预测（${ch}，${forecast.startS.toFixed(0)}–${forecast.endS.toFixed(0)}s${endText}${clearText}）`);
+      }
     }
   }
   if ((kind === 'capacity' || kind === 'spectrum' || lines.length === 0) && stepRuns.length > 0) {
@@ -314,11 +332,12 @@ export function StepPredictionStage({
 }
 
 export function StepObservationStage({
-  spec, readings, samples, runs, models, comparisons, stepSeq, referenceModel, onChange, onChangeBatch, resolveRunSamples, activePickSlot, onChangeActivePickSlot,
+  spec, readings, samples, runs, models, comparisons, stepSeq, referenceModel, plannedRunId, onChange, onChangeBatch, resolveRunSamples, activePickSlot, onChangeActivePickSlot,
 }: {
   spec: StepObservationSpec; readings: VesselReadings; samples: VesselSample[]; runs: VesselRunSummary[];
   models: FrozenVesselStudentModel[]; comparisons: VesselModelComparison[]; stepSeq: number;
   referenceModel?: FrozenVesselStudentModel | null;
+  plannedRunId?: string;
   onChange: (key: string, value: string) => void;
   onChangeBatch?: (patch: Record<string, string>) => void;
   resolveRunSamples?: (runId: string) => Promise<VesselSample[]>;
@@ -329,8 +348,8 @@ export function StepObservationStage({
   const readingsRef = useRef(readings);
   readingsRef.current = readings;
   const stepRuns = useMemo(() => runs.filter((run) => run.stepSequence === stepSeq), [runs, stepSeq]);
-  const artifactPreview = useMemo(() => buildArtifactPreview(spec.artifactKind, models, comparisons, stepRuns, referenceModel),
-    [spec.artifactKind, models, comparisons, stepRuns, referenceModel]);
+  const artifactPreview = useMemo(() => buildArtifactPreview(spec.artifactKind, models, comparisons, stepRuns, referenceModel, plannedRunId),
+    [spec.artifactKind, models, comparisons, stepRuns, referenceModel, plannedRunId]);
   const commitBatch = (patch: Record<string, string>) => {
     const next: VesselReadings = { ...readingsRef.current, ...patch };
     readingsRef.current = next;
@@ -379,7 +398,12 @@ export function StepObservationStage({
             </div>
             <div className="flex flex-wrap gap-1">
               {pair.choices.map((choice) => (
-                <Button key={choice} type="button" size="sm" variant={val === choice ? 'default' : 'outline'} className={val === choice ? simulationUi.buttonPrimary : simulationUi.buttonOutline} onClick={() => commitBatch({ [`obs_match_${pair.id}`]: choice })}>{choice}</Button>
+                <Button key={choice} type="button" size="sm" aria-pressed={val === choice} variant={val === choice ? 'default' : 'outline'}
+                  className={val === choice ? cn(simulationUi.buttonPrimary, 'ring-2 ring-platform-action-primary/45') : simulationUi.buttonOutline}
+                  onClick={() => commitBatch({ [`obs_match_${pair.id}`]: choice })}>
+                  {val === choice ? <Check className="mr-1 h-3 w-3 shrink-0" aria-hidden="true" /> : null}
+                  <span>{choice}</span>
+                </Button>
               ))}
             </div>
           </div>

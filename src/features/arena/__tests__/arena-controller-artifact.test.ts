@@ -176,8 +176,8 @@ describe('arena controller artifact builder', () => {
     }));
   });
 
-  it('returns unavailable for white-box methods without a Rust preview capability', async () => {
-    await expect(buildArenaWorkbenchPreview({
+  it('evaluates MPC workbench previews via Rust control-engine and rejects unsupported code-controller preview', async () => {
+    const mpcPreview = await buildArenaWorkbenchPreview({
       task: mpcTask,
       method: 'mpc',
       values: {
@@ -186,9 +186,17 @@ describe('arena controller artifact builder', () => {
         outputWeight: '1',
         controlWeight: '0.2',
         terminalWeight: '0.5',
-        inputLimit: '1',
+        inputLimit: '4.5',
         sampleTime: '0.1',
       },
+      analysisService: defaultControlAnalysisService,
+    });
+    expect(mpcPreview.evaluation.metrics.hiddenScenarioWorst).toBeGreaterThan(0);
+
+    await expect(buildArenaWorkbenchPreview({
+      task: codeControllerTask,
+      method: 'code-controller',
+      values: {},
       analysisService: defaultControlAnalysisService,
     })).rejects.toBeInstanceOf(ControlEngineFailure);
   });
