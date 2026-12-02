@@ -69,6 +69,7 @@ function buildSketchPrompt(context?: SketchRecognitionContext): string {
 
   const modeDirective = context?.mode === 'prediction'
     ? '当前为「运行前物理预测」模式：请结合坐标轴标尺与工程物理机理，判断学生手绘预测曲线的起终点、变化趋势、峰值/临界线或安全警戒圈关系是否合理；' +
+      '描述曲线起终点时必须严格依据图像中手绘墨迹的真实像素坐标读数，严禁把提示词或底图中的参考线数值误说成学生实际画出的曲线终点，也严禁在评价中暗示标准答案的真实末态数值；' +
       'featureChecks 列出 2~3 条具体物理特征核查要点；socraticHint 必须以苏格拉底式启发反问引导学生自行检验机理，严禁直接说出标准答案的数值或完整结论。'
     : '当前为「机理辨识与图形核验」模式：判断手绘曲线属于哪一类图并检查主要图形特征是否自洽；可附带 1~3 条 featureChecks 与 1 条引导反思的 socraticHint。';
 

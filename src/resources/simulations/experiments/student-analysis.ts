@@ -86,6 +86,7 @@ export interface VesselModelComparison {
   createdAtMs: number;
   serverId: string | null;
   purpose?: 'forecast' | 'validation';
+  stepSequence?: number;
   controllerInput?: VesselSessionInput;
   outputUnit?:string;
   outputChannel?:string;

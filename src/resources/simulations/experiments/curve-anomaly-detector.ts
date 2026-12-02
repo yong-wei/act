@@ -134,27 +134,38 @@ export function detectComparisonAnomalies({
   }
 
   // 2. Actuator saturation clipping in measured input or factorFlags.
+  // 24.5° 阈值仅适用于舵角/鳍角/吊舱偏转角，不能用于单位为 r/min 或 m/s 的航速/轴速通道。
+  const normalizedChannel = (comparison.outputChannel ?? '').toLowerCase();
+  const normalizedUnit = unit.toLowerCase();
+  const isAngleActuatorChannel =
+    normalizedChannel !== 'speedlog'
+    && normalizedChannel !== 'dredgerswayspeed'
+    && !normalizedUnit.includes('m/s')
+    && !normalizedUnit.includes('r/min')
+    && !normalizedUnit.includes('rpm');
   const inputArr = comparison.measuredInput ?? [];
   let satTime: number | null = null;
   let satPeak = 0;
   let satRun = 0;
-  for (let i = 0; i < Math.min(len, inputArr.length); i += 1) {
-    const absIn = Math.abs(inputArr[i] ?? 0);
-    if (absIn >= 24.5) {
-      satRun += 1;
-      if (satRun >= 3 && absIn >= satPeak) {
-        satPeak = absIn;
-        satTime = timeS[i];
+  if (isAngleActuatorChannel) {
+    for (let i = 0; i < Math.min(len, inputArr.length); i += 1) {
+      const absIn = Math.abs(inputArr[i] ?? 0);
+      if (absIn >= 24.5) {
+        satRun += 1;
+        if (satRun >= 3 && absIn >= satPeak) {
+          satPeak = absIn;
+          satTime = timeS[i];
+        }
+      } else {
+        satRun = 0;
       }
-    } else {
-      satRun = 0;
     }
   }
   const hasSaturationFlag = Boolean(
     comparison.factorFlags?.physical?.some((item) => item.includes('饱和') || item.includes('限幅')) ||
       comparison.factorFlags?.unmodeled?.some((item) => item.includes('饱和') || item.includes('限幅')),
   );
-  if ((satTime !== null && satPeak >= 24.5) || (hasSaturationFlag && diagnostics.peakTimeS !== null)) {
+  if ((satTime !== null && satPeak >= 24.5) || (hasSaturationFlag && diagnostics.isExceeded && diagnostics.peakTimeS !== null)) {
     const triggerT = satTime ?? diagnostics.peakTimeS ?? timeS[len - 1];
     anomalies.push({
       id: `sat-${comparison.id}`,

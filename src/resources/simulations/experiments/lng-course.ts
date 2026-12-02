@@ -177,7 +177,7 @@ export function lngCourseInput(step: LngCourseStep, settings: LngCourseSettings,
     shaft.motor_torque_override_nm = null;
     shaft.drive_cut = false;
     if (time >= 20) {
-      if ([2, 12].includes(sequence)) shaft.speed_reference_rad_s *= 1 + (sequence === 2 ? settings.excitationPercent : 5) / 100;
+      if ([1, 2, 12].includes(sequence)) shaft.speed_reference_rad_s *= 1 + (sequence === 2 ? settings.excitationPercent : 5) / 100;
       if (sequence === 4) shaft.speed_reference_rad_s *= .96;
       if (sequence === 5) shaft.motor_torque_override_nm = 0;
       if (sequence === 6) {
@@ -202,7 +202,7 @@ export function lngCourseInput(step: LngCourseStep, settings: LngCourseSettings,
 }
 
 export function lngCourseInputSchedule(sequence: number, settings: LngCourseSettings): SimulationInputSchedule {
-  const eventTimesS = [2, 4, 5, 6, 10, 11, 12].includes(sequence) ? [20] : [];
+  const eventTimesS = [1, 2, 4, 5, 6, 10, 11, 12].includes(sequence) ? [20] : [];
   const ramps = [13, 14, 15].includes(sequence)
     ? [{ startS: 20, endS: 20 + ([13, 15].includes(sequence) ? settings.headingRampS : 20) }]
     : [];

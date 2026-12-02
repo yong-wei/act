@@ -186,4 +186,40 @@ describe('本机与云端运行前缀对账', () => {
       expect(storage.saveRun).toHaveBeenCalledWith(expect.objectContaining({ checkpoint: 'checkpoint-20', stoppedAtMs: 2 }), 7);
     } finally { vi.unstubAllGlobals(); }
   });
+
+  it('本机已有完整一致的归档运行与回执时跳过冗余 saveRunArchive 磁盘重写，但冲突时仍拒绝', async () => {
+    const doneRun = {
+      ...run(20),
+      stoppedAtMs: 2,
+      stopReason: 'duration' as const,
+      uploadReceipt: {
+        runRef: 'run-a',
+        reportId: 'server-report',
+        experimentKey: 'cruise:report-a',
+        status: 'completed' as const,
+        savedReason: 'duration' as const,
+        chunkCount: 1,
+        controlCount: 20,
+        nativeCount: 0,
+        fineCount: 0,
+        lastTimeS: 20,
+        parameterHash: 'parameters',
+        reportClientRef: 'report-a',
+      },
+    };
+    storage.runs.set('run-a', { ...doneRun, revision: 3 });
+    const remote = recovery(10);
+    remote.runs = [];
+    remote.archivedRuns = [{
+      ...doneRun,
+      scopeKey: '',
+      sampleCount: 20,
+      remoteOnly: true,
+    }];
+    await hydrateRecoveredCourseSession('round-a', remote);
+    expect(storage.archive).not.toHaveBeenCalled();
+
+    remote.archivedRuns[0]!.parameterHash = 'different-hash';
+    await expect(hydrateRecoveredCourseSession('round-a', remote)).rejects.toThrow('不同设备');
+  });
 });

@@ -118,9 +118,22 @@ export async function saveVesselCourseArtifact(userId: string, input: VesselCour
         return {kind:'comparison',id:existing.id};
       }
       assertReportEditable(current);
-      const [physical] = await ownedRuns(tx,userId,experimentKey,[comparison.runRef]);
-      const summary = vesselRunStorageSummary(physical);
-      const opening = await readSimulationTraceChunk<VesselEvidenceOpening>(summary.openingReference);
+      const physical = await tx.simulationRun.findFirst({
+        where:{ownerUserId:userId,sourceDomain:VESSEL_EVIDENCE_DOMAIN,sourceRefId:comparison.runRef},
+      });
+      if (comparison.purpose === 'validation') {
+        if (!physical || vesselRunStorageSummary(physical).experimentKey !== experimentKey) {
+          throw new IlabServiceError('引用的运行记录不属于本次实验。',404);
+        }
+      } else if (physical) {
+        if (vesselRunStorageSummary(physical).experimentKey !== experimentKey) {
+          throw new IlabServiceError('引用的运行记录不属于本次实验。',404);
+        }
+      } else if (comparison.actual.length > 0) {
+        throw new IlabServiceError('运行前预测不得携带实际运行采样。',400);
+      }
+      const summary = physical ? vesselRunStorageSummary(physical) : null;
+      const opening = summary ? await readSimulationTraceChunk<VesselEvidenceOpening>(summary.openingReference) : null;
       const model = await tx.studentModelArtifact.findFirst({where:{clientRef:comparison.modelClientRef,userId,experimentKey}});
       const actuator = comparison.actuatorModelClientRef ? await tx.studentModelArtifact.findFirst({where:{clientRef:comparison.actuatorModelClientRef,userId,experimentKey}}) : null;
       const io = model?.ioContract as {inputChannel?:string;outputChannel?:string;outputUnit?:string} | undefined;
@@ -151,28 +164,33 @@ export async function saveVesselCourseArtifact(userId: string, input: VesselCour
         throw new IlabServiceError('对照输出通道或单位与冻结模型不一致。',400);
       }
       if (speedReference && comparison.mode === 'independent_closed_loop'
-        && (!(opening.input.longitudinal || opening.input.containerSpeed)
+        && ((opening && !(opening.input.longitudinal || opening.input.containerSpeed))
           || !(comparison.controllerInput?.longitudinal || comparison.controllerInput?.containerSpeed)
-          || contentHash(comparison.controllerInput) !== contentHash(opening.input))) {
+          || (opening && contentHash(comparison.controllerInput) !== contentHash(opening.input)))) {
         throw new IlabServiceError('独立航速闭环需要本次物理运行的冻结控制器。',400);
       }
       if (winchReference && comparison.mode === 'independent_closed_loop'
-        && (!opening.input.dredger || !comparison.controllerInput?.dredger
-          || contentHash(comparison.controllerInput) !== contentHash(opening.input))) {
+        && ((opening && !opening.input.dredger) || !comparison.controllerInput?.dredger
+          || (opening && contentHash(comparison.controllerInput) !== contentHash(opening.input)))) {
         throw new IlabServiceError('独立横移闭环需要本次物理运行的冻结控制器。',400);
       }
-      if (comparison.purpose === 'validation' && comparison.endS > summary.lastTimeS + 1e-7) throw new IlabServiceError('对照窗口超出已上传的原始采样。',400);
+      if (comparison.purpose === 'validation' && (!summary || comparison.endS > summary.lastTimeS + 1e-7)) throw new IlabServiceError('对照窗口超出已上传的原始采样。',400);
       const training = model.trainingRuns as Array<{runRef:string;startS:number;endS:number}>;
       if (comparison.purpose === 'validation' && training.some((window) => window.runRef === comparison.runRef && window.startS < comparison.endS && comparison.startS < window.endS)) {
         throw new IlabServiceError('独立验证窗口与训练窗口重叠。',400);
       }
+      const forecastStepSeq = comparison.stepSequence ?? (input.courseKey === 'lng' ? 7 : 0);
+      const stepKey = summary ? `${input.courseKey}-step-${summary.stepSequence}` : `${input.courseKey}-step-${forecastStepSeq}`;
+      const factorFlags = opening && summary
+        ? { ...vesselComparisonFactors(opening.configuration, comparison.mode, summary.appliedFactors) }
+        : { physical: [], student: [], unmodeled: [] };
       const saved = await tx.comparisonArtifact.create({data:{
-        clientRef:comparison.clientRef,userId,experimentKey,stepKey:`${input.courseKey}-step-${summary.stepSequence}`,
+        clientRef:comparison.clientRef,userId,experimentKey,stepKey,
         mode:comparison.mode,studentModelId:model.id,physicalRunRef:comparison.runRef,
         controllerArtifactHash:comparison.controllerInput ? contentHash(comparison.controllerInput) : null,
         inputSource:dpModel ? 'estimated_thrust' : comparison.mode === 'hull_model' ? 'actuator_measurement' : 'command',
         alignmentWindow:{startS:comparison.startS,endS:comparison.endS},
-        factorFlags:{...vesselComparisonFactors(opening.configuration,comparison.mode,summary.appliedFactors)},
+        factorFlags,
         metrics:comparison.metrics,curveRefs:{uri:curve.uri,checksum:curve.checksum,recordHash,
           purpose:comparison.purpose,actuatorModelId:actuator?.id ?? null,clientFrozenAtMs:comparison.createdAtMs,
           modelClientRef:comparison.modelClientRef,actuatorModelClientRef:comparison.actuatorModelClientRef,

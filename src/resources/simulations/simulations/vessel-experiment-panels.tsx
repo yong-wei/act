@@ -193,6 +193,7 @@ export function VesselCourseEvidencePanel<Settings extends object>({
         <VesselModelWorkbench
           scopeKey={course.scopeKey}
           runs={course.runs}
+          courseModels={course.models}
           onArtifactsChange={course.onArtifactsChange}
           defaultChannel={defaultChannel}
           courseKey={resolvedCourseKey}
@@ -227,6 +228,7 @@ export const VesselStepList = memo(function VesselStepList({
   onOpen,
   onLockedOpen,
   adminStepBypass = false,
+  recovering = false,
 }: {
   experiment: VesselExperiment;
   activeSeq: number;
@@ -235,6 +237,7 @@ export const VesselStepList = memo(function VesselStepList({
   onOpen: (seq: number) => void;
   onLockedOpen?: (step: VesselStep, frontierStep: VesselStep | undefined) => void;
   adminStepBypass?: boolean;
+  recovering?: boolean;
 }) {
   const frontier = vesselFrontierSeq(experiment.steps, doneSeqs);
   const frontierStep = experiment.steps.find((item) => item.seq === frontier);
@@ -249,6 +252,12 @@ export const VesselStepList = memo(function VesselStepList({
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-platform-fg-primary/10">
           <div className="h-full rounded-full bg-platform-action-primary shadow-[0_0_10px_hsl(var(--platform-action-primary))] transition-[width] duration-500" style={{ width: `${progress}%` }} />
         </div>
+        {recovering ? (
+          <div role="status" data-course-recovering className="mt-2 flex items-center gap-1.5 rounded border border-platform-action-primary/30 bg-platform-action-primary/10 px-2 py-1 text-[11px] text-platform-action-primary">
+            <Loader2 className="h-3 w-3 shrink-0 animate-spin" aria-hidden="true" />
+            <span>正在同步云端实验进度与证据，请稍候…</span>
+          </div>
+        ) : null}
         <p className="mt-2 text-[11px] leading-4 text-platform-fg-muted">
           当前进行第 {activeSeq} 步。
           {adminStepBypass
@@ -943,6 +952,7 @@ export function VesselStepForm({
   showPartialUpload = false,
   connectionStatus = '',
   studentModel = null,
+  plannedRunId,
   models = [],
   comparisons = [],
   runs = [],
@@ -982,6 +992,7 @@ export function VesselStepForm({
   showPartialUpload?: boolean;
   connectionStatus?: string;
   studentModel?: FrozenVesselStudentModel | null;
+  plannedRunId?: string;
   models?: FrozenVesselStudentModel[];
   comparisons?: VesselModelComparison[];
   runs?: Array<VesselRunSummary | Step20RunSummary>;
@@ -1128,6 +1139,7 @@ export function VesselStepForm({
               comparisons={comparisons}
               stepSeq={step.seq}
               referenceModel={studentModel}
+              plannedRunId={plannedRunId}
               onChange={onChange}
               onChangeBatch={onChangeBatch}
               resolveRunSamples={resolveRunSamples}
@@ -1190,6 +1202,7 @@ export function VesselStepForm({
           comparisons={comparisons}
           stepSeq={step.seq}
           referenceModel={studentModel}
+          plannedRunId={plannedRunId}
           onChange={onChange}
           onChangeBatch={onChangeBatch}
           resolveRunSamples={resolveRunSamples}
@@ -1686,6 +1699,7 @@ export function VesselExperimentDocks<Settings extends object>({
                 viewSeq={session.viewSeq}
                 doneSeqs={session.doneSeqs}
                 adminStepBypass={session.adminStepBypass}
+                recovering={Boolean(session.course?.recovering)}
                 onOpen={session.openStep}
                 onLockedOpen={handleLockedStepOpen}
               />
@@ -1768,6 +1782,10 @@ export function VesselExperimentDocks<Settings extends object>({
                     <SimNotice tone={session.feedbackTone} data-step-action-notice>
                       {session.alertMessage}
                     </SimNotice>
+                  ) : session.course?.recovering ? (
+                    <SimNotice tone="accent" data-course-recovering-notice>
+                      正在同步云端实验进度与证据，请稍候…
+                    </SimNotice>
                   ) : undefined
                 }
                 prediction={session.step.predictionSpec ? (
@@ -1802,6 +1820,7 @@ export function VesselExperimentDocks<Settings extends object>({
                       showRetryUpload={session.uploadFailed}
                       showPartialUpload={Boolean(session.canPartialIlabUpload)}
                       studentModel={latestModel}
+                      plannedRunId={session.course?.plannedRunId}
                       models={effectiveModels}
                       comparisons={effectiveComparisons}
                       runs={effectiveCourseRuns}

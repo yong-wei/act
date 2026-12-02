@@ -696,4 +696,31 @@ describe('ilab experiment contract', () => {
     expect(body.startTime).toBeGreaterThanOrEqual(firstSessionStart);
     expect(body.timeUsed).toBeLessThan(5000);
   });
+
+  it('preserves earlier step active durations via historicalDurationS when minStartMs moves past early attempts', () => {
+    const runStartMs = Date.UTC(2026, 11, 2, 0, 0, 0);
+    const s1 = runStartMs + 33 * 1000;
+    const s2 = runStartMs + 36 * 60 * 1000;
+    const s3 = runStartMs + 43 * 60 * 1000;
+    const refreshedFloorMs = runStartMs + 40 * 60 * 1000;
+    const s4 = runStartMs + 90 * 60 * 1000;
+
+    const attemptsBySeq = new Map<number, Array<{ createdAt: Date }>>([
+      [1, [{ createdAt: new Date(s1) }]],
+      [2, [{ createdAt: new Date(s2) }]],
+      [3, [{ createdAt: new Date(s3) }]],
+      [4, [{ createdAt: new Date(s4) }]],
+    ]);
+    const windows = buildCourseStepWindows({
+      runStartMs,
+      attemptsBySeq,
+      seqs: [1, 2, 3, 4],
+      nowMs: s4 + 5_000,
+      minStartMs: refreshedFloorMs,
+    });
+    expect(windows[0]!.timeUsed).toBe(33);
+    expect(windows[1]!.timeUsed).toBe(1800);
+    expect(windows[2]!.timeUsed).toBe(420);
+    expect(windows[0]!.startTime).toBeGreaterThanOrEqual(refreshedFloorMs);
+  });
 });

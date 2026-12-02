@@ -5,7 +5,7 @@
  * 提供三种预设视角按钮和自由视角状态显示
  */
 
-import { Video, Eye, Compass, Move3d, Minus, Plus, Gauge } from 'lucide-react';
+import { Video, Eye, Compass, Move3d, Minus, Plus, Gauge, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { ChromePopoverButton } from '../scene/chrome';
@@ -50,6 +50,12 @@ export interface CameraViewSwitcherProps {
   minSpeedScale?: number;
   /** 最大仿真速度倍率 */
   maxSpeedScale?: number;
+  /** 运行期间滑动窗口实测倍速（低于目标倍速 75% 时展示） */
+  actualSpeedScale?: number | null;
+  /** 是否开启 3D 降频极速计算模式 */
+  fastComputeMode?: boolean;
+  /** 切换 3D 降频极速计算模式 */
+  onToggleFastCompute?: () => void;
 }
 
 const viewModes: Array<{
@@ -103,10 +109,16 @@ export function CameraViewSwitcher({
   onSpeedChange,
   minSpeedScale = 0.5,
   maxSpeedScale = 8,
+  actualSpeedScale = null,
+  fastComputeMode = false,
+  onToggleFastCompute,
 }: CameraViewSwitcherProps) {
   const modes = views ?? viewModes;
   const viewOptions = [...modes, { id: 'free', label: '自由', shortLabel: '自', icon: Move3d, description: '自由观察（不以船为中心）' }];
   const speedPresets = [0.5, 1, 2, 4, 8].filter((value) => value >= minSpeedScale && value <= maxSpeedScale);
+  const hasActualLag = typeof actualSpeedScale === 'number'
+    && Number.isFinite(actualSpeedScale)
+    && actualSpeedScale < speedScale * 0.75;
 
   const findNextSpeed = (direction: -1 | 1): number => {
     if (speedPresets.length === 0) {
@@ -170,12 +182,12 @@ export function CameraViewSwitcher({
       )}
 
       {onSpeedChange ? (
-        <div data-simulation-local-bottom-tool-segment="speed-controls">
+        <div data-simulation-local-bottom-tool-segment="speed-controls" className="flex items-center gap-1">
           <ChromePopoverButton
             icon={<Gauge className="h-4 w-4" />}
             label="速率"
             currentLabel={`${speedScale.toFixed(1)}x`}
-            tooltip={`仿真速率：调整播放倍率（当前：${speedScale.toFixed(1)}x）`}
+            tooltip={`仿真速率：调整播放倍率（当前目标 ${speedScale.toFixed(1)}x${hasActualLag ? `，实测 ${actualSpeedScale!.toFixed(1)}x` : ''}）`}
             options={[]}
             currentId={null}
             onSelect={() => undefined}
@@ -193,7 +205,36 @@ export function CameraViewSwitcher({
               </div>
             )}
           />
+          {hasActualLag ? (
+            <Badge
+              variant="outline"
+              data-actual-speed-scale={actualSpeedScale!.toFixed(2)}
+              title="当前浏览器三维渲染或后台标签限频导致实际推进速度低于目标倍速，可开启「极速计算」释放主线程算力"
+              className="border-amber-500/45 bg-amber-500/12 px-1.5 py-0.5 font-mono text-[10px] text-amber-800 dark:text-amber-200"
+            >
+              实测 {actualSpeedScale!.toFixed(1)}x
+            </Badge>
+          ) : null}
         </div>
+      ) : null}
+
+      {onToggleFastCompute ? (
+        <button
+          type="button"
+          data-fast-compute-toggle
+          aria-pressed={Boolean(fastComputeMode)}
+          onClick={onToggleFastCompute}
+          title="降低 3D 画面刷新频率以释放主线程算力，适合长时长仿真或无独显环境，不影响物理精度与曲线采样"
+          className={cn(
+            'inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition',
+            fastComputeMode
+              ? 'border-platform-action-primary bg-platform-action-primary/18 text-platform-action-primary shadow-[0_0_12px_-4px_hsl(var(--platform-action-primary))]'
+              : 'border-platform-fg-primary/15 bg-platform-canvas/40 text-platform-fg-secondary hover:border-platform-action-primary/50 hover:text-platform-fg-primary',
+          )}
+        >
+          <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{fastComputeMode ? '极速计算已开' : '极速计算'}</span>
+        </button>
       ) : null}
 
       {/* 底部 chrome 家族单排：环境/画质/音效/标注（网格+教学标注合并控件） */}
