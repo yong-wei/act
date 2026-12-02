@@ -43,13 +43,13 @@ export async function uploadDirectVesselRunEvidence(reportClientRef: string,
     void prepared.catch(() => { if (cached?.prepared === prepared) cached = undefined; });
   }
   const prepared = await cached.prepared;
-  for (let first = 0; first < prepared.objects.length; first += 16) {
-    const batch = prepared.objects.slice(first, first + 16);
+  for (let first = 0; first < prepared.objects.length; first += 64) {
+    const batch = prepared.objects.slice(first, first + 64);
     const grants = await request<{ objects: Authorization[] }>(`/api/ilab/experiment-runs/${run.id}/objects`,
       { objects: batch.map(object => object.descriptor) });
     const indexed = new Map(grants.objects.map(authorization => [authorization.reference, authorization]));
-    for (let start = 0; start < batch.length; start += 4) {
-      await Promise.all(batch.slice(start, start + 4).map(async object => {
+    for (let start = 0; start < batch.length; start += 8) {
+      await Promise.all(batch.slice(start, start + 8).map(async object => {
         const authorization = indexed.get(object.descriptor.reference);
         if (!authorization) throw new Error('实验上传授权不完整，请保留本机记录后重试。');
         try { await uploadObject(object, authorization); }

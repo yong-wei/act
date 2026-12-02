@@ -25,7 +25,11 @@ import { MeasurementWindow } from './measurement-window';
 import { ModelComparisonCurve } from './model-comparison-curve';
 import { DESTROYER_COURSE_STEPS, destroyerCourseVariants } from './destroyer-course';
 import type { DestroyerCourseSettings } from './destroyer-course-adapter';
+import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import type { FrozenVesselStudentModel } from './student-analysis';
+import { partitionFrozenModels, partitionModelComparisons } from './artifact-hygiene';
 import { designStudentHeadingController } from './student-analysis';
+import { headingControllerSignature } from './destroyer-evidence';
 import { studentModelFormula } from './student-model-presentation';
 
 export function DestroyerCourseControls({
@@ -38,19 +42,53 @@ export function DestroyerCourseControls({
   const course = session.course;
   const sequence = session.step.seq;
   const contract = DESTROYER_COURSE_STEPS[sequence - 1] ?? DESTROYER_COURSE_STEPS[0];
-  const models = course?.models ?? [];
+  const models = useMemo(() => course?.models ?? [], [course?.models]);
+  const comparisons = useMemo(() => course?.comparisons ?? [], [course?.comparisons]);
   const designModelId = course?.designModelId ?? '';
+  const predictionActuatorId = course?.settings.predictionActuatorId ?? '';
 
-  const designModels = useMemo(
-    () =>
-      models.filter(
-        (model) =>
-          model.channel === 'rudder-to-yaw' &&
-          model.payload.structure.kind === 'nomoto1' &&
-          Number(model.payload.operatingPoint.speedMps) === 8,
-      ),
-    [models],
+  const { activeModels } = useMemo(() => partitionFrozenModels(models), [models]);
+  const { activeComparisons } = useMemo(
+    () => partitionModelComparisons(comparisons, models),
+    [comparisons, models],
   );
+
+  const isHull8Model = (model: FrozenVesselStudentModel) =>
+    model.channel === 'rudder-to-yaw' &&
+    model.payload.structure.kind === 'nomoto1' &&
+    Number(model.payload.operatingPoint.speedMps) === 8;
+
+  const activeDesignModels = useMemo(() => activeModels.filter(isHull8Model), [activeModels]);
+  const designModels = useMemo(() => {
+    const selectedIfArchived = designModelId && !activeDesignModels.some((m) => m.id === designModelId)
+      ? models.find((m) => m.id === designModelId && isHull8Model(m))
+      : undefined;
+    return selectedIfArchived ? [...activeDesignModels, selectedIfArchived] : activeDesignModels;
+  }, [activeDesignModels, models, designModelId]);
+
+  const hullModels = useMemo(() => {
+    const activeHulls = activeModels.filter((model) => model.channel === 'rudder-to-yaw');
+    if (designModelId && !activeHulls.some((m) => m.id === designModelId)) {
+      const selected = models.find((m) => m.id === designModelId && m.channel === 'rudder-to-yaw');
+      if (selected) return [...activeHulls, selected];
+    }
+    return activeHulls;
+  }, [activeModels, models, designModelId]);
+  const actuatorModels = useMemo(() => {
+    const activeActuators = activeModels.filter((model) => model.channel === 'rudder-servo');
+    if (predictionActuatorId && !activeActuators.some((m) => m.id === predictionActuatorId)) {
+      const selected = models.find((m) => m.id === predictionActuatorId && m.channel === 'rudder-servo');
+      if (selected) return [...activeActuators, selected];
+    }
+    return activeActuators;
+  }, [activeModels, models, predictionActuatorId]);
+
+  const setCourseDesignModelId = course?.setDesignModelId;
+  useEffect(() => {
+    if (sequence >= 9 && sequence < 18 && !designModelId && activeDesignModels.length > 0 && setCourseDesignModelId) {
+      setCourseDesignModelId(activeDesignModels[activeDesignModels.length - 1]!.id);
+    }
+  }, [sequence, designModelId, activeDesignModels, setCourseDesignModelId]);
 
   const selectedDesignModel = useMemo(
     () => designModels.find((model) => model.id === designModelId) ?? null,
@@ -139,9 +177,6 @@ export function DestroyerCourseControls({
     course.setSettings((previous) => ({ ...previous, ...patch }));
   };
 
-  const hullModels = models.filter((model) => model.channel === 'rudder-to-yaw');
-  const actuatorModels = models.filter((model) => model.channel === 'rudder-servo');
-
   const gainBounds = activeHeadingDesign
     ? {
         kp: { min: activeHeadingDesign.kpMinimum, max: activeHeadingDesign.kpMaximum, step: 0.001, digits: 3 },
@@ -170,6 +205,72 @@ export function DestroyerCourseControls({
   const currentRun = course.currentRun?.();
 
   if (contract.stepKind === 'analysis') {
+    const finishedRuns = course.runs.filter((run) => run.stoppedAtMs !== null && run.sampleCount > 0);
+    const activeHullList = activeModels.filter((m) => m.channel === 'rudder-to-yaw');
+    const trainingRunIds = new Set(activeHullList.flatMap((m) => m.payload.trainingRuns.map((w) => w.runRef)));
+    const validationRunIds = new Set(
+      activeComparisons
+        .filter((comp) => {
+          if (comp.purpose === 'forecast' || comp.actual.length === 0) return false;
+          const model = activeHullList.find((m) => m.id === comp.modelId);
+          const run = finishedRuns.find((r) => r.id === comp.runId);
+          return Boolean(
+            model &&
+              run &&
+              model.createdAtMs < run.createdAtMs &&
+              !model.payload.trainingRuns.some((w) => w.runRef === comp.runId),
+          );
+        })
+        .map((c) => c.runId),
+    );
+    const runRoleTag = (run: VesselRunSummary): string => {
+      if (trainingRunIds.has(run.id)) return '模型辨识';
+      if (validationRunIds.has(run.id)) return '独立验证';
+      if ([11, 12, 15, 16, 17].includes(run.stepSequence)) return '方案对照';
+      if ([18, 19].includes(run.stepSequence)) return '边界验证';
+      return '实测运行';
+    };
+    const pickRecommendedRunIds = (): string[] => {
+      const picked: string[] = [];
+      const add = (id?: string) => {
+        if (id && !picked.includes(id)) picked.push(id);
+      };
+      const trainRun = finishedRuns.find((r) => trainingRunIds.has(r.id));
+      add(trainRun?.id);
+      const valRun = finishedRuns.find((r) => validationRunIds.has(r.id));
+      add(valRun?.id);
+      const controlled = finishedRuns.filter(
+        (run) =>
+          run.stopReason !== 'failure' &&
+          run.initialInput.controlMode !== 'manual' &&
+          run.lastTimeS + 1e-7 >= (DESTROYER_COURSE_STEPS[run.stepSequence - 1]?.runDurationS ?? Infinity),
+      );
+      let pairFound = false;
+      for (let i = 0; i < controlled.length && !pairFound; i += 1) {
+        const first = controlled[i]!;
+        for (let j = i + 1; j < controlled.length; j += 1) {
+          const second = controlled[j]!;
+          if (
+            first.durationS === second.durationS &&
+            JSON.stringify(first.configuration) === JSON.stringify(second.configuration) &&
+            JSON.stringify(DESTROYER_COURSE_STEPS[first.stepSequence - 1].events) ===
+              JSON.stringify(DESTROYER_COURSE_STEPS[second.stepSequence - 1].events) &&
+            headingControllerSignature(first.finalInput ?? first.initialInput) !==
+              headingControllerSignature(second.finalInput ?? second.initialInput)
+          ) {
+            add(first.id);
+            add(second.id);
+            pairFound = true;
+            break;
+          }
+        }
+      }
+      for (const run of finishedRuns) {
+        if (picked.length >= 4) break;
+        if (run.stopReason !== 'failure') add(run.id);
+      }
+      return picked;
+    };
     return (
       <SimPanelStack>
         <p className="text-xs leading-5 text-platform-fg-secondary">
@@ -182,9 +283,18 @@ export function DestroyerCourseControls({
             aside={<SimChip tone={course.reportRunIds.length >= 4 ? 'success' : 'warning'}>已选 {course.reportRunIds.length} 次</SimChip>}
           >
             <div className="space-y-1.5">
-              {course.runs
-                .filter((run) => run.stoppedAtMs !== null && run.sampleCount > 0)
-                .map((run) => (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className={simulationUi.buttonOutline}
+                data-destroyer-auto-select-report-runs
+                disabled={finishedRuns.length === 0}
+                onClick={() => course.setReportRunIds(pickRecommendedRunIds())}
+              >
+                一键补选推荐证据运行
+              </Button>
+              {finishedRuns.map((run) => (
                   <label key={run.id} className="flex items-center gap-2 py-0.5 text-xs text-platform-fg-secondary">
                     <input
                       type="checkbox"
@@ -197,7 +307,12 @@ export function DestroyerCourseControls({
                         );
                       }}
                     />
-                    第{run.stepSequence}步 · {run.durationS.toFixed(1)}s · {new Date(run.createdAtMs).toLocaleTimeString('zh-CN')}
+                    <span className="min-w-0 flex-1">
+                      第{run.stepSequence}步 · {run.durationS.toFixed(1)}s · {new Date(run.createdAtMs).toLocaleTimeString('zh-CN')}
+                    </span>
+                    <span className="shrink-0 rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] text-cyan-800 dark:text-cyan-200">
+                      {runRoleTag(run)}
+                    </span>
                   </label>
                 ))}
             </div>
@@ -207,11 +322,24 @@ export function DestroyerCourseControls({
     );
   }
 
+  const preStartMissingReason =
+    sequence >= 18 && !settings.controllerSourceRunId
+      ? '请先在下方「已冻结的本人控制方案」选择第 16 或第 17 步保存的控制方案，再点击「开始」。'
+      : sequence >= 9 && !selectedDesignModel
+        ? '请先在下方「基于本人模型的控制设计」选择 8 m/s 本人一阶船体模型，再点击「开始」。'
+        : '';
+
   return (
     <SimPanelStack>
       {gainOutOfRange ? (
         <SimNotice tone="danger" title="参数超出允许范围" data-settings-validation-error>
           {gainOutOfRange}
+        </SimNotice>
+      ) : null}
+
+      {!course.running && timeS === 0 && !course.completed && preStartMissingReason ? (
+        <SimNotice tone="warning" data-destroyer-prestart-warning>
+          {preStartMissingReason}
         </SimNotice>
       ) : null}
 
@@ -222,13 +350,15 @@ export function DestroyerCourseControls({
         primarySoundStart={!course.running}
         onReset={() => void course.reset()}
         disabled={!controlsEnabled}
-        primaryDisabled={!controlsEnabled || course.completed}
+        primaryDisabled={!controlsEnabled || course.completed || (!course.running && timeS === 0 && Boolean(preStartMissingReason))}
         primaryDisabledReason={
           !course.ready
             ? '仿真引擎或实验进度仍在准备中，请稍候再点击「开始」。'
             : course.completed
               ? '本次仿真已到达终点。可直接继续完成下方观察配对与解释后提交，或点击右侧「重置」开始新一轮运行。'
-              : undefined
+              : !course.running && timeS === 0 && preStartMissingReason
+                ? preStartMissingReason
+                : undefined
         }
         onDisabledPrimaryClick={(reason) => session.notifyFeedback?.(reason, 'warning')}
       />
@@ -450,7 +580,8 @@ export function DestroyerCourseControls({
               const source = course.runs.find((run) => run.id === event.target.value);
               if (!source) return;
               const savedInput = source.finalInput ?? source.initialInput;
-              course.setDesignModelId(source.designStudentModelId ?? '');
+              const fallbackModelId = activeDesignModels.at(-1)?.id ?? '';
+              course.setDesignModelId(source.designStudentModelId || fallbackModelId);
               update({
                 controllerSourceRunId: source.id,
                 pid: savedInput.pid,

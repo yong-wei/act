@@ -24,6 +24,7 @@ import { useLocalAdminStepBypass } from './local-admin-step-bypass';
 import { listRunEvidence, readRunEvidence, readExperimentDraft, readStepExperimentDraft, saveExperimentDraft,
   listFrozenStudentModels, listModelComparisons, saveModelComparison, listLocalStepAttempts,
   saveLocalStepAttempt, listExperimentDrafts, type VesselExperimentDraft, type VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import { subscribeLocalEvidenceDegraded } from '@/features/simulations/local-evidence-health';
 import type { VesselLocalStepAttempt, VesselRunEvidence } from '@/features/simulations/run-evidence';
 import { uploadVesselCourseArtifacts, saveVesselCourseDraftToPlatform, saveVesselCourseReport, fetchCourseSessionRecovery, hasRecoverableLocalDraft,
   hydrateRecoveredCourseSession, resumeVesselVerifications, triggerCourseReportIlabUpload, triggerPartialCourseIlabUpload } from '@/features/simulations/course-artifact-upload';
@@ -163,6 +164,18 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     setAlertMessage('');
     setFeedbackTone('info');
   }, []);
+  const notifiedIdbDegradedRef = useRef(false);
+  useEffect(() => {
+    if (typeof subscribeLocalEvidenceDegraded !== 'function') return;
+    return subscribeLocalEvidenceDegraded(() => {
+      if (notifiedIdbDegradedRef.current) return;
+      notifiedIdbDegradedRef.current = true;
+      notifyFeedback(
+        '检测到浏览器本地数据库异常，已自动切换为本次会话内存暂存；仿真可正常继续，请完成步骤后及时点击「保存到平台」避免刷新丢失。',
+        'warning',
+      );
+    });
+  }, [notifyFeedback]);
   const [busy, setBusy] = useState(false);
   const [originId, setOriginId] = useState('');
   const [ilabUserId, setIlabUserId] = useState<string | null>(null);
@@ -1108,10 +1121,10 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     const upload = courseUploads.current.catch(() => undefined).then(() => {
       if (scopeRef.current !== scopeKey || tourActiveRef.current) return;
       return uploadVesselCourseArtifacts(reportClientRef, courseAdapter.courseKey, scopeKey,
-        () => setMessage('已收件，等待核验。'), saveAdmission?.beforeAttempts ?? (bindBeforeVerification ? () => {
+        () => setMessage('已上传并收件，正在排队核验…'), saveAdmission?.beforeAttempts ?? (bindBeforeVerification ? () => {
           if (scopeRef.current !== scopeKey) throw new Error('实验轮次已切换。');
           return saveVesselCourseDraftToPlatform(courseAdapter.courseKey, scopeKey, reportClientRef, roundOriginRef.current.originId);
-        } : undefined), saveAdmission?.checkScope);
+        } : undefined), saveAdmission?.checkScope, setMessage);
     });
     courseUploads.current = upload;
     const result = await upload;

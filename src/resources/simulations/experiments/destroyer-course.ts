@@ -55,7 +55,7 @@ const settings: readonly Setting[] = [
   { durationS: 400, mode: 'pid', environment: 'W1', events: [{ timeS: 0, headingDeg: 10 }], minimumRuns: 2 },
   { durationS: 500, mode: 'pid', events: [{ timeS: 20, headingDeg: 60 }, { timeS: 250, headingDeg: 0 }], minimumRuns: 2 },
   { durationS: 400, mode: 'pid', environment: 'C1' },
-  { durationS: 600, mode: 'pid', environment: 'V1', minimumRuns: 2 },
+  { durationS: 600, mode: 'pid', environment: 'V1', events: heading10, minimumRuns: 2 },
   { durationS: 400, mode: 'pd', noise: 'N1', events: heading10, minimumRuns: 2 },
   { durationS: 600, mode: 'pid', environment: 'E1', noise: 'N1', events: heading10 },
   { durationS: 600, mode: 'pid', environment: 'E1', noise: 'N1', events: heading10,
@@ -76,7 +76,16 @@ export const DESTROYER_COURSE_STEPS: readonly DestroyerCourseStep[] = VESSEL_COU
     initialWaterSpeedMps: setting.speedMps ?? 8, initialHeadingDeg: 0, initialPositionNed: [-1800, 0, 0],
     environment: setting.environment ?? 'P0', noiseLevel: setting.noise ?? 'N0', seed: setting.seed ?? 20261106,
     courseEvidence:{rollWarningDeg:8} };
-  if (source.sequence === 19) configuration.environmentOverrides = { windSpeedMps: 12, gustSigmaMps: 2 };
+  if (source.sequence === 11) {
+    configuration.environmentOverrides = { windSpeedMps: 26, gustSigmaMps: 1.5, windFromDeg: 135 };
+  }
+  if (source.sequence === 19) {
+    configuration.environmentOverrides = {
+      windSpeedMps: 12,
+      gustSigmaMps: 2,
+      wave: { hs_m: 0.55, tp_s: 6.5, direction_to_deg: 45, water_depth_m: 200 },
+    };
+  }
   const controls = setting.mode === 'manual' ? [{ key: 'manualRudderDeg', label: '手操舵角', min: -35, max: 35, unit: '°' }]
     : [{ key: 'kp', label: '比例增益相对建议值', min: .2, max: 3, unit: '倍' },
       { key: 'ki', label: '积分增益相对Kp/30', min: 0, max: 1, unit: '倍' },

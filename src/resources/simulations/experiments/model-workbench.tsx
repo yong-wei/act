@@ -33,6 +33,9 @@ import {
   validateIdentifiedModelForCourse, type ModelKindValue, type VesselCourseKey,
 } from './vessel-workbench-policy';
 import {
+  partitionFrozenModels,
+} from './artifact-hygiene';
+import {
   buildScalarConditionKey, commitScalarAnalysisSnapshot, defaultScalarSnapshot,
   findMatchingFrozenModelForRun, getScalarWorkbenchSnapshot, getScopeArtifactsSnapshot,
   setScalarWorkbenchSnapshot, setScopeArtifactsSnapshot, workbenchCacheKey, type ScalarWorkbenchSnapshot,
@@ -50,18 +53,46 @@ export interface WorkbenchProps {
 
 function ReadOnlyModelsSummary({ models }: { models: FrozenVesselStudentModel[] }) {
   if (!models.length) return <p className="text-xs text-platform-fg-secondary">本轮次暂未冻结学生辨识模型。</p>;
+  const { activeModels, archivedModels } = partitionFrozenModels(models);
+  const shownModels = activeModels.length > 0 ? activeModels : [];
   return (
     <div className="space-y-1.5" data-readonly-models-summary>
-      <p className="text-xs font-medium text-platform-fg-primary">已冻结模型只读摘要（{models.length} 个）</p>
-      {models.map((model, index) => (
-        <div key={model.id} className="sim-hud-tile p-2 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-medium text-platform-fg-primary">{model.label} · 版本{index + 1}</span>
-            <span className="font-mono text-[11px] text-platform-fg-secondary">残差 {model.payload.identification.residualRms?.toPrecision(3) ?? '—'} {model.payload.ioContract.outputUnit}</span>
+      <p className="text-xs font-medium text-platform-fg-primary">
+        已冻结模型只读摘要（有效 {shownModels.length} 个{archivedModels.length > 0 ? ` · 已归档 ${archivedModels.length} 个旧版` : ''}）
+      </p>
+      {shownModels.length === 0 ? (
+        <p className="text-xs text-amber-700 dark:text-amber-300">
+          暂无最新有效模型，请检查窗口并重新辨识冻结；旧版或异常模型已自动折叠归档。
+        </p>
+      ) : (
+        shownModels.map((model, index) => (
+          <div key={model.id} className="sim-hud-tile p-2 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium text-platform-fg-primary">{model.label} · 最新有效（第{index + 1}组）</span>
+              <span className="font-mono text-[11px] text-platform-fg-secondary">残差 {model.payload.identification.residualRms?.toPrecision(3) ?? '—'} {model.payload.ioContract.outputUnit}</span>
+            </div>
+            <p className="mt-0.5 break-words text-[11px] text-platform-fg-secondary">{studentModelFormula(model.payload.structure)}</p>
           </div>
-          <p className="mt-0.5 break-words text-[11px] text-platform-fg-secondary">{studentModelFormula(model.payload.structure)}</p>
-        </div>
-      ))}
+        ))
+      )}
+      {archivedModels.length > 0 ? (
+        <details className="rounded border border-platform-border/60 bg-platform-canvas/30 px-2 py-1.5 text-[11px] text-platform-fg-muted">
+          <summary className="cursor-pointer select-none font-medium text-platform-fg-secondary">
+            查看已替代/异常历史版本（{archivedModels.length} 个）
+          </summary>
+          <div className="mt-1.5 space-y-1.5">
+            {archivedModels.map(({ model, reasonLabel }) => (
+              <div key={model.id} className="sim-hud-tile p-2 text-xs opacity-75">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium text-platform-fg-secondary">{model.label}</span>
+                  <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-800 dark:text-amber-200">{reasonLabel}</span>
+                </div>
+                <p className="mt-0.5 break-words text-[11px] text-platform-fg-muted">{studentModelFormula(model.payload.structure)}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+      ) : null}
     </div>
   );
 }
@@ -138,9 +169,19 @@ function ScalarVesselModelWorkbench({
 
   const effectiveChannel = allowedChannels.includes(channel) ? channel : fallbackChannel;
   const effectiveKind = policy.allowedKinds.includes(kind) ? kind : policy.defaultKind;
-  const selectableModels = useMemo(() => (policy.stepSequence > 0
-    ? models.filter((m) => m.channel !== 'dp-low-frequency' && allowedChannels.includes(m.channel))
-    : models), [models, policy.stepSequence, allowedChannels]);
+  const { activeModels } = useMemo(() => partitionFrozenModels(models), [models]);
+  const selectableModels = useMemo(() => {
+    const scoped = policy.stepSequence > 0
+      ? activeModels.filter((m) => m.channel !== 'dp-low-frequency' && allowedChannels.includes(m.channel))
+      : activeModels;
+    if (modelId && !scoped.some((m) => m.id === modelId)) {
+      const selectedArchived = models.find(
+        (m) => m.id === modelId && (policy.stepSequence <= 0 || (m.channel !== 'dp-low-frequency' && allowedChannels.includes(m.channel))),
+      );
+      if (selectedArchived) return [...scoped, selectedArchived];
+    }
+    return scoped;
+  }, [activeModels, models, modelId, policy.stepSequence, allowedChannels]);
   const effectiveModel = selectableModels.find((m) => m.id === modelId);
   const effectiveModelId = effectiveModel?.id ?? '';
 
@@ -216,11 +257,12 @@ function ScalarVesselModelWorkbench({
     setSnap((p) => (p.runId === nextRunId && (!win || (p.startS === win.startS && p.endS === win.endS)) ? p : { ...p, runId: nextRunId, ...(win ?? {}) }));
   }, [runId, eligibleRuns, policy.stepSequence, resolvedCourseKey, userModifiedCondition]);
   useEffect(() => {
-    if (!policy.showValidate || policy.showIdentify || effectiveModelId || !selectableModels.length) return;
-    const candidate = selectableModels.filter((m) => !m.channel.endsWith('-servo')
+    if (!policy.showValidate || policy.showIdentify || effectiveModelId || !activeModels.length) return;
+    const activeScoped = activeModels.filter((m) => m.channel !== 'dp-low-frequency' && allowedChannels.includes(m.channel));
+    const candidate = activeScoped.filter((m) => !m.channel.endsWith('-servo')
       && (resolvedCourseKey !== 'cruise' || (m.payload.structure.kind === 'roll_oscillator' && m.payload.structure.control_gain > 0))).at(-1);
     if (candidate) setSnap((p) => ({ ...p, modelId: candidate.id }));
-  }, [policy.showValidate, policy.showIdentify, effectiveModelId, selectableModels, resolvedCourseKey]);
+  }, [policy.showValidate, policy.showIdentify, effectiveModelId, activeModels, allowedChannels, resolvedCourseKey]);
   useEffect(() => {
     if (!policy.showIdentify || policy.showValidate || userModifiedCondition || effectiveModelId || !runId || !selectableModels.length) return;
     const found = findMatchingFrozenModelForRun(selectableModels, effectiveChannel, runId);

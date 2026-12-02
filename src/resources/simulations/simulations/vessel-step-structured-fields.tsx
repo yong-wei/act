@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, CheckCircle2, ClipboardCheck, Crosshair, Link2, Lock, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
@@ -324,11 +324,16 @@ export function StepObservationStage({
   resolveRunSamples?: (runId: string) => Promise<VesselSample[]>;
   activePickSlot?: string | null; onChangeActivePickSlot?: (slotKey: string) => void;
 }) {
+  const [extractingKey, setExtractingKey] = useState<string | null>(null);
+  const [extractHintByKey, setExtractHintByKey] = useState<Record<string, string>>({});
+  const readingsRef = useRef(readings);
+  readingsRef.current = readings;
   const stepRuns = useMemo(() => runs.filter((run) => run.stepSequence === stepSeq), [runs, stepSeq]);
   const artifactPreview = useMemo(() => buildArtifactPreview(spec.artifactKind, models, comparisons, stepRuns, referenceModel),
     [spec.artifactKind, models, comparisons, stepRuns, referenceModel]);
   const commitBatch = (patch: Record<string, string>) => {
-    const next: VesselReadings = { ...readings, ...patch };
+    const next: VesselReadings = { ...readingsRef.current, ...patch };
+    readingsRef.current = next;
     const summary = synthesizeObservationSummary(spec, next);
     if (onChangeBatch) {
       onChangeBatch({ ...patch, observation: summary });
@@ -391,22 +396,33 @@ export function StepObservationStage({
               <div className="flex items-center gap-1">
                 {onChangeActivePickSlot && metric.seriesId ? <PickSlotButton active={activePickSlot === fieldKey} activeLabel="曲线拾取目标" idleLabel="设为拾取目标" onClick={() => onChangeActivePickSlot(fieldKey)} /> : null}
                 {metric.seriesId ? (
-                  <Button type="button" size="sm" variant="outline" disabled={!canReadCurve} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
+                  <Button type="button" size="sm" variant="outline" disabled={!canReadCurve || extractingKey === fieldKey} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
                     onClick={() => {
                       void (async () => {
-                        let val = extractMetricFromSamples(samples, metric.seriesId, metric.pickMode);
-                        if (val === null && resolveRunSamples && stepRuns.length > 0) {
-                          const targetRun = [...stepRuns].filter((r) => r.stoppedAtMs !== null).sort((a, b) => a.createdAtMs - b.createdAtMs).at(-1)
-                            ?? stepRuns.at(-1);
-                          if (targetRun) {
-                            const runSamples = await resolveRunSamples(targetRun.id);
-                            val = extractMetricFromSamples(runSamples, metric.seriesId, metric.pickMode);
+                        setExtractingKey(fieldKey);
+                        try {
+                          let val = extractMetricFromSamples(samples, metric.seriesId, metric.pickMode);
+                          if (val === null && resolveRunSamples && stepRuns.length > 0) {
+                            const targetRun = [...stepRuns].filter((r) => r.stoppedAtMs !== null).sort((a, b) => a.createdAtMs - b.createdAtMs).at(-1)
+                              ?? [...stepRuns].sort((a, b) => a.createdAtMs - b.createdAtMs).at(-1);
+                            if (targetRun) {
+                              const runSamples = await resolveRunSamples(targetRun.id);
+                              val = extractMetricFromSamples(runSamples.length > 0 ? runSamples : samples, metric.seriesId, metric.pickMode);
+                            }
                           }
+                          if (val !== null) {
+                            commitBatch({ [fieldKey]: val });
+                            setExtractHintByKey((prev) => ({ ...prev, [fieldKey]: '已读取' }));
+                          } else {
+                            setExtractHintByKey((prev) => ({ ...prev, [fieldKey]: '暂无可提取采样' }));
+                          }
+                        } finally {
+                          setExtractingKey((curr) => (curr === fieldKey ? null : curr));
                         }
-                        if (val !== null) commitBatch({ [fieldKey]: val });
                       })();
                     }}>
-                    <Crosshair className="mr-1 h-3 w-3" aria-hidden="true" /><span>从当前曲线读取</span>
+                    <Crosshair className="mr-1 h-3 w-3" aria-hidden="true" />
+                    <span>{extractingKey === fieldKey ? '读取中…' : extractHintByKey[fieldKey] === '已读取' ? '已读取（可重读）' : '从当前曲线读取'}</span>
                   </Button>
                 ) : null}
               </div>
@@ -428,8 +444,10 @@ export function StepObservationStage({
         );
       }) : null}
       {spec.kind === 'multi_run_slots' ? (spec.slots ?? []).map((slot) => {
+        const sortedRuns = [...stepRuns].sort((a, b) => a.createdAtMs - b.createdAtMs);
         const matchedRun = slot.matcher
-          ? stepRuns.find((r) => r.stoppedAtMs !== null && slot.matcher!(r, models)) ?? stepRuns.find((r) => slot.matcher!(r, models))
+          ? sortedRuns.filter((r) => r.stoppedAtMs !== null && slot.matcher!(r, models)).at(-1)
+            ?? sortedRuns.filter((r) => slot.matcher!(r, models)).at(-1)
           : undefined;
         const done = Boolean(matchedRun && matchedRun.stoppedAtMs !== null);
         const canExtract = Boolean(
@@ -475,24 +493,38 @@ export function StepObservationStage({
               })}
             </div>
             {slot.metrics.some((m) => m.extract || m.seriesId) ? (
-              <Button type="button" size="sm" variant="outline" disabled={!canExtract} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
+              <Button type="button" size="sm" variant="outline" disabled={!canExtract || extractingKey === slot.id} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
                 onClick={() => {
                   void (async () => {
-                    let slotSamples = samples;
-                    if (matchedRun && resolveRunSamples && slot.metrics.some((m) => m.seriesId)) {
-                      const loaded = await resolveRunSamples(matchedRun.id);
-                      if (loaded.length > 0) slotSamples = loaded;
+                    setExtractingKey(slot.id);
+                    try {
+                      let slotSamples = samples;
+                      if (matchedRun && resolveRunSamples && slot.metrics.some((m) => m.seriesId)) {
+                        const loaded = await resolveRunSamples(matchedRun.id);
+                        if (loaded.length > 0) slotSamples = loaded;
+                      }
+                      if (slotSamples.length === 0 && samples.length > 0) {
+                        slotSamples = samples;
+                      }
+                      const patch: Record<string, string> = {};
+                      for (const m of slot.metrics) {
+                        const val = (matchedRun && m.extract ? m.extract(matchedRun, models) : null)
+                          ?? (m.seriesId ? extractMetricFromSamples(slotSamples, m.seriesId, m.pickMode) : null);
+                        if (val !== null) patch[`obs_slot_${slot.id}_${m.key}`] = val;
+                      }
+                      if (Object.keys(patch).length > 0) {
+                        commitBatch(patch);
+                        setExtractHintByKey((prev) => ({ ...prev, [slot.id]: '已提取' }));
+                      } else {
+                        setExtractHintByKey((prev) => ({ ...prev, [slot.id]: '暂无可提取数据' }));
+                      }
+                    } finally {
+                      setExtractingKey((curr) => (curr === slot.id ? null : curr));
                     }
-                    const patch: Record<string, string> = {};
-                    for (const m of slot.metrics) {
-                      const val = (matchedRun && m.extract ? m.extract(matchedRun, models) : null)
-                        ?? (m.seriesId ? extractMetricFromSamples(slotSamples, m.seriesId, m.pickMode) : null);
-                      if (val !== null) patch[`obs_slot_${slot.id}_${m.key}`] = val;
-                    }
-                    if (Object.keys(patch).length > 0) commitBatch(patch);
                   })();
                 }}>
-                <Sparkles className="mr-1 h-3 w-3" aria-hidden="true" /><span>一键提取本工况读数</span>
+                <Sparkles className="mr-1 h-3 w-3" aria-hidden="true" />
+                <span>{extractingKey === slot.id ? '提取中…' : extractHintByKey[slot.id] ? `一键提取本工况读数（${extractHintByKey[slot.id]}）` : '一键提取本工况读数'}</span>
               </Button>
             ) : null}
           </div>

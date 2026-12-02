@@ -214,6 +214,17 @@ export function buildCourseStepWindows(input: {
     }
   }
 
+  // 将消除离线停顿后的紧凑窗口整体右移锚定到真实末次提交时刻（effectiveEndMs），
+  // 确保回传 endTime 与实际交卷时间一致，同时维持 startTime >= effectiveStartMs 与精确活跃耗时不变
+  const lastWindow = windows[windows.length - 1];
+  if (lastWindow && lastWindow.endTime < effectiveEndMs) {
+    const shiftRightMs = effectiveEndMs - lastWindow.endTime;
+    for (const window of windows) {
+      window.startTime += shiftRightMs;
+      window.endTime += shiftRightMs;
+    }
+  }
+
   return windows;
 }
 
@@ -503,7 +514,7 @@ export async function uploadCourseReportToIlab(input: {
     steps: storedSteps,
     ledger,
     pointTotal: 100,
-    runStartTimeMs: runStartMs,
+    runStartTimeMs: stepWindows[0]?.startTime ?? runStartMs,
   });
 
   if (bypass) {
@@ -751,7 +762,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
     steps: storedSteps,
     ledger,
     pointTotal: 100,
-    runStartTimeMs: runStartMs,
+    runStartTimeMs: stepWindows[0]?.startTime ?? runStartMs,
     nowMs,
   });
 

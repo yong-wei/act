@@ -28,8 +28,10 @@ import {
   SimReadoutGrid,
   SimStatusStrip,
 } from '../components/simulation-panels';
+import { DESTROYER_COURSE_STEPS } from '../experiments/destroyer-course';
+import { validateDestroyerCourseEvidence } from '../experiments/destroyer-evidence';
 import { Step20EvidenceWorkbench, type VesselReportSectionKey } from '../experiments/step20-evidence-workbench';
-import type { FrozenVesselStudentModel, VesselModelComparison } from '../experiments/student-analysis';
+import { designStudentHeadingController, type FrozenVesselStudentModel, type VesselModelComparison } from '../experiments/student-analysis';
 import { SketchPad } from './sketch-pad';
 import type { VesselSample } from './vessel-experiment';
 import { StepNode } from './vessel-experiment-panels';
@@ -654,7 +656,10 @@ export function DestroyerStepForm({
   adminStepBypass = false,
   hasNextStep = false,
   onAdminNextStep,
+  reportRunIds,
   onChange,
+  onChangeBatch,
+  resolveRunSamples,
   onSubmit,
   onReport,
   onAsk,
@@ -676,7 +681,10 @@ export function DestroyerStepForm({
   adminStepBypass?: boolean;
   hasNextStep?: boolean;
   onAdminNextStep?: () => void;
+  reportRunIds?: string[];
   onChange: (key: string, value: string) => void;
+  onChangeBatch?: (patch: Record<string, string>) => void;
+  resolveRunSamples?: (runId: string) => Promise<VesselSample[]>;
   onSubmit: () => void;
   onReport: () => void;
   onAsk: () => void;
@@ -685,16 +693,28 @@ export function DestroyerStepForm({
   const [step20Section, setStep20Section] = useState<VesselReportSectionKey>('problem');
   const isCourse = Boolean(step.courseDefinition);
   const showReport = isCourse ? step.seq === 20 : step.scene === 'review';
+  const step20ServerFeedback = useMemo(() => {
+    if (!isCourse || step.seq !== 20 || reportRunIds === undefined) return null;
+    const selectedRuns = runs.filter((run) => reportRunIds.includes(run.id));
+    return validateDestroyerCourseEvidence(DESTROYER_COURSE_STEPS[19]!, {
+      runs: selectedRuns,
+      models,
+      comparisons: comparisons.map((item) => ({ ...item, actualSampleCount: item.actual.length })),
+      answers: readings,
+      designKp: (model) => designStudentHeadingController(model).kp,
+    });
+  }, [isCourse, step.seq, reportRunIds, runs, models, comparisons, readings]);
   return (
     <div className="space-y-2.5">
       {isCourse && step.seq === 20 ? <>
         {step.observationSpec?.prompt ? <p className="text-xs leading-5 text-platform-fg-secondary">{step.observationSpec.prompt}</p> : null}
         <Step20EvidenceWorkbench readings={readings} activeSection={step20Section} onSelectSection={setStep20Section}
-          onInsertSnippet={(section, nextText) => onChange(section, nextText)} models={models} comparisons={comparisons} runs={runs} />
+          onInsertSnippet={(section, nextText) => onChange(section, nextText)} models={models} comparisons={comparisons} runs={runs}
+          autoRouteSections reportRunIds={reportRunIds} serverEvidenceFeedback={step20ServerFeedback} />
       </> : null}
       {step.fields.filter((field) => field.stage !== 'prediction').map((field) => {
         if (isCourse && step.seq !== 20 && field.key === 'observation' && step.observationSpec) {
-          return <StepObservationStage key={field.key} spec={step.observationSpec} readings={readings} samples={samples} runs={runs} models={models} referenceModel={studentModel} comparisons={comparisons} stepSeq={step.seq} onChange={onChange} />;
+          return <StepObservationStage key={field.key} spec={step.observationSpec} readings={readings} samples={samples} runs={runs} models={models} referenceModel={studentModel} comparisons={comparisons} stepSeq={step.seq} onChange={onChange} onChangeBatch={onChangeBatch} resolveRunSamples={resolveRunSamples} />;
         }
         if (isCourse && step.seq !== 20 && field.key === 'interpretation' && step.interpretationSpec) {
           return <StepInterpretationStage key={field.key} spec={step.interpretationSpec} value={readings.interpretation ?? ''} checksValue={readings.interpChecks ?? ''} onChange={onChange} />;

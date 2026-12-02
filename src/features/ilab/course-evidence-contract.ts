@@ -171,7 +171,7 @@ export const vesselEvidenceOssObjectSchema = z.discriminatedUnion('purpose', [
   ossObject.extend({ purpose: z.literal('checkpoint'), close: vesselEvidenceCloseMetadataSchema }),
 ]);
 export type VesselEvidenceOssObject = z.infer<typeof vesselEvidenceOssObjectSchema>;
-export const vesselEvidenceOssGrantSchema = z.object({ objects: z.array(vesselEvidenceOssObjectSchema).min(1).max(32) });
+export const vesselEvidenceOssGrantSchema = z.object({ objects: z.array(vesselEvidenceOssObjectSchema).min(1).max(64) });
 
 export interface VesselEvidenceRunMetadata {
   id: string;

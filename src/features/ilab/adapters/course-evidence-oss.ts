@@ -89,17 +89,16 @@ export async function authorizeOwnedVesselUploads(userId: string, runRef: string
     const registered = await prisma.simulationEvidenceObject.findMany({ where: { runId: run.id, reference: { in: references } } });
     for (const row of registered) existing.set(row.reference, row);
   }
-  const authorizations = [];
-  for (const { descriptor, metadata } of objects) {
+  const authorizations = await Promise.all(objects.map(async ({ descriptor, metadata }) => {
     const row = existing.get(descriptor.reference);
     if (!row || checkedMetadata(run, row).upload.descriptorHash !== metadata.upload.descriptorHash) {
       throw new IlabServiceError('实验对象登记发生冲突，请读取上传状态。', 409);
     }
     const confirmed = row.purpose === descriptor.purpose && Boolean(checkedMetadata(run, row).upload.receipt);
-    authorizations.push(confirmed ? { reference: descriptor.reference, confirmed: true as const }
+    return confirmed ? { reference: descriptor.reference, confirmed: true as const }
       : { ...await authorizeSimulationOssUpload(descriptor.reference, descriptor.storedBytes, metadata.upload.descriptorHash),
-        confirmed: false as const });
-  }
+        confirmed: false as const };
+  }));
   return { objects: authorizations };
 }
 
@@ -108,8 +107,8 @@ async function confirmOwnedObjects(run: SimulationRun, references: string[]) {
   const rows = await prisma.simulationEvidenceObject.findMany({ where: { runId: run.id, reference: { in: references } } });
   const indexed = new Map(rows.map(row => [row.reference, row]));
   const confirmed = new Map<string, { row: SimulationEvidenceObject; metadata: OssObjectMetadata }>();
-  for (let start = 0; start < references.length; start += 4) {
-    await Promise.all(references.slice(start, start + 4).map(async reference => {
+  for (let start = 0; start < references.length; start += 16) {
+    await Promise.all(references.slice(start, start + 16).map(async reference => {
       const row = indexed.get(reference);
       if (!row) throw new IlabServiceError('实验对象尚未登记上传，请重新请求保存。', 409);
       const metadata = checkedMetadata(run, row);

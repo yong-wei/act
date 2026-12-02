@@ -466,15 +466,24 @@ export async function resumeVesselVerifications(scopeKey: string, settled: () =>
 }
 
 export async function uploadVesselCourseArtifacts(reportClientRef: string, courseKey: VesselCourseKey, scopeKey: string,
-  onQueued?: () => void, beforeAttempts?: () => Promise<void>, checkScope?: () => void) {
+  onQueued?: () => void, beforeAttempts?: () => Promise<void>, checkScope?: () => void,
+  onProgress?: (message: string) => void) {
   const context = {reportClientRef,courseKey,courseVersion:VESSEL_COURSE_VERSION};
   const uploadedRunIds = new Set<string>();
   let pendingCount = 0;
-  for (const summary of await listRunEvidence(scopeKey)) {
+  const localRuns = await listRunEvidence(scopeKey);
+  const toUploadCount = localRuns.filter((s) => s.uploadedToReportRef !== reportClientRef).length;
+  let uploadedIdx = 0;
+  for (const summary of localRuns) {
     checkScope?.();
     if (summary.uploadedToReportRef === reportClientRef) {uploadedRunIds.add(summary.id);continue;}
     const run = await readRunEvidence(summary.id);
-    if (run) {await uploadVesselCourseRun(reportClientRef,run);uploadedRunIds.add(run.id);}
+    if (run) {
+      uploadedIdx += 1;
+      onProgress?.(`正在上传运行证据（${uploadedIdx}/${Math.max(uploadedIdx, toUploadCount)}）…`);
+      await uploadVesselCourseRun(reportClientRef,run);
+      uploadedRunIds.add(run.id);
+    }
   }
   const models = await listFrozenStudentModels(scopeKey);
   const uploadedModelIds = new Set<string>();

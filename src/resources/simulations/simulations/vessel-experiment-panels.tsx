@@ -56,8 +56,10 @@ import {
 } from './curve-series-grouping';
 import { IlabTelemetryDrawer, IlabTelemetryToggleButton } from '../experiments/ilab-telemetry-inspector';
 import { HighlightTourBanner, HighlightTourToggleButton } from '../experiments/highlight-tour-bar';
+import { DESTROYER_COURSE_STEPS } from '../experiments/destroyer-course';
+import { validateDestroyerCourseEvidence } from '../experiments/destroyer-evidence';
 import { Step20EvidenceWorkbench, type Step20RunSummary } from '../experiments/step20-evidence-workbench';
-import type { FrozenVesselStudentModel, IdentificationChannel, VesselModelComparison } from '../experiments/student-analysis';
+import { designStudentHeadingController, type FrozenVesselStudentModel, type IdentificationChannel, type VesselModelComparison } from '../experiments/student-analysis';
 
 function resolveStepReferenceModel(
   courseKey: VesselCourseKey,
@@ -934,6 +936,8 @@ export function VesselStepForm({
   busy,
   reportEnabled,
   showReport,
+  courseKey,
+  reportRunIds,
   showRestart = false,
   showRetryUpload = false,
   showPartialUpload = false,
@@ -971,6 +975,8 @@ export function VesselStepForm({
   busy: boolean;
   reportEnabled: boolean;
   showReport: boolean;
+  courseKey?: VesselCourseKey;
+  reportRunIds?: string[];
   showRestart?: boolean;
   showRetryUpload?: boolean;
   showPartialUpload?: boolean;
@@ -1046,6 +1052,20 @@ export function VesselStepForm({
     onSubmit();
   };
   const predictionLocked = Boolean(courseRunning || stepHasRunStarted || (samples?.length ?? 0) > 0);
+  const step20ServerFeedback = useMemo(() => {
+    if (step.seq !== 20 || reportRunIds === undefined) return null;
+    const selectedRuns = structuredRuns.filter((run) => reportRunIds.includes(run.id));
+    if (courseKey === 'destroyer') {
+      return validateDestroyerCourseEvidence(DESTROYER_COURSE_STEPS[19]!, {
+        runs: selectedRuns,
+        models,
+        comparisons: comparisons.map((item) => ({ ...item, actualSampleCount: item.actual.length })),
+        answers: readings,
+        designKp: (model) => designStudentHeadingController(model).kp,
+      });
+    }
+    return null;
+  }, [step.seq, reportRunIds, courseKey, structuredRuns, models, comparisons, readings]);
 
   return (
     <div className="w-full space-y-2.5">
@@ -1058,6 +1078,9 @@ export function VesselStepForm({
           models={models}
           comparisons={comparisons}
           runs={runs}
+          autoRouteSections
+          reportRunIds={reportRunIds}
+          serverEvidenceFeedback={step20ServerFeedback}
         />
       ) : null}
       {step.seq !== 20 && showInlinePrediction && step.predictionSpec && !hasPredictionField ? (
@@ -1773,6 +1796,8 @@ export function VesselExperimentDocks<Settings extends object>({
                       busy={session.busy || Boolean(!tourActive && session.course && !session.course.ready)}
                       reportEnabled={session.reportEnabled}
                       showReport={session.step.seq === experiment.steps.length}
+                      courseKey={resolvedCourseKey}
+                      reportRunIds={session.course?.reportRunIds}
                       showRestart={session.sessionCompleted || Boolean(session.course && session.reportEnabled)}
                       showRetryUpload={session.uploadFailed}
                       showPartialUpload={Boolean(session.canPartialIlabUpload)}

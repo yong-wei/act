@@ -636,7 +636,7 @@ describe('ilab experiment contract', () => {
       title: formatIlabProjectTitle('055型驱逐舰航向控制'),
       childProjectTitle: '055型驱逐舰航向控制',
       status: 2,
-      runStartTimeMs: tokenFloorMs,
+      runStartTimeMs: windows[0]!.startTime,
       nowMs: Date.UTC(2026, 11, 1, 6, 44, 17),
       steps,
       ledger: emptyAiLedger(),
@@ -644,5 +644,56 @@ describe('ilab experiment contract', () => {
     });
     expect(body.timeUsed).toBeGreaterThan(3000);
     expect(body.timeUsed).toBeLessThan(7000);
+    // 消除跨时段空白后，末步及整份回传 endTime 必须锚定在真实末次提交时刻（06:13:55），而非左偏在早间时段
+    expect(body.endTime).toBe(stepTimes[stepTimes.length - 1]);
+  });
+
+  it('anchors overnight course endTime to real final submission timestamp while keeping active duration compact', () => {
+    // 真实场景：12 月 1 日 08:43 换票并做第 1 步（471s），隔夜至 12 月 2 日 02:25 完成第 20 步提交
+    const firstSessionStart = Date.UTC(2026, 11, 1, 0, 43, 53);
+    const step1At = firstSessionStart + 471 * 1000;
+    const overnightStart = Date.UTC(2026, 11, 1, 17, 50, 0);
+    const attemptsBySeq = new Map<number, Array<{ createdAt: Date }>>();
+    attemptsBySeq.set(1, [{ createdAt: new Date(step1At) }]);
+    let prev = overnightStart;
+    for (let seq = 2; seq <= 20; seq += 1) {
+      prev += 110 * 1000;
+      attemptsBySeq.set(seq, [{ createdAt: new Date(prev) }]);
+    }
+    const finalSubmitNow = prev + 5_000;
+    const windows = buildCourseStepWindows({
+      runStartMs: firstSessionStart,
+      attemptsBySeq,
+      nowMs: finalSubmitNow,
+      minStartMs: firstSessionStart,
+    });
+    expect(windows).toHaveLength(20);
+    expect(windows[19]!.endTime).toBe(prev);
+    expect(windows[0]!.startTime).toBeGreaterThan(firstSessionStart);
+
+    const steps: StoredIlabStep[] = windows.map((w, index) => ({
+      seq: index + 1,
+      ...stepMetaForCourse('destroyer', index + 1),
+      ...w,
+      earnedPoints: 5,
+      maxPoints: 5,
+      repeatCount: 1,
+      evaluation: '已核验',
+      remarks: '完成。',
+    }));
+    const body = buildIlabUploadBody({
+      username: 'mj_8063928',
+      appId: '110382',
+      originId: 'dds_overnight_anchor',
+      title: formatIlabProjectTitle('055型驱逐舰航向控制'),
+      childProjectTitle: '055型驱逐舰航向控制',
+      status: 1,
+      runStartTimeMs: windows[0]!.startTime,
+      steps,
+      ledger: emptyAiLedger(),
+    });
+    expect(body.endTime).toBe(prev);
+    expect(body.startTime).toBeGreaterThanOrEqual(firstSessionStart);
+    expect(body.timeUsed).toBeLessThan(5000);
   });
 });

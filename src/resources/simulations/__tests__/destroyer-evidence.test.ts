@@ -3,6 +3,10 @@ import type { VesselRunSummary } from '@/features/simulations/local-evidence-sto
 import type { StudentModelSaveInput } from '@/lib/student-model-artifact-contract';
 import { DESTROYER_COURSE_STEPS } from '../experiments/destroyer-course';
 import { validateDestroyerCourseEvidence, type DestroyerModelEvidence } from '../experiments/destroyer-evidence';
+import { DESTROYER_STEP_SPECS_LATE } from '../experiments/destroyer-step-specs-late';
+import { partitionFrozenModels, partitionModelComparisons } from '../experiments/artifact-hygiene';
+import { buildStep20EvidenceCapsules, evaluateStep20Rubric } from '../experiments/step20-evidence-workbench';
+import type { FrozenVesselStudentModel, VesselModelComparison } from '../experiments/student-analysis';
 
 const input = {controlMode:'p' as const,pid:{kp:1,ki:0,kd:0},targetHeadingDeg:10,
   feedback:'measurement' as const,actuators:{shafts:[],surfaces:[]}};
@@ -120,5 +124,82 @@ describe('055本人控制方案与报告证据', () => {
     expect(validateDestroyerCourseEvidence(DESTROYER_COURSE_STEPS[19],evidence)).toContain('公平对照');
     second.configuration = first.configuration;
     expect(validateDestroyerCourseEvidence(DESTROYER_COURSE_STEPS[19],{...evidence,comparisons:[]})).toContain('独立运行');
+  });
+
+  it('QA 回归护栏：第11/14/19步工况、第17步滤波快照、旧坏模型过滤与第20步预检/插槽对齐', () => {
+    const step11 = DESTROYER_COURSE_STEPS[10]!;
+    expect(step11.configuration.environmentOverrides?.windSpeedMps).toBeGreaterThanOrEqual(24);
+    const step14 = DESTROYER_COURSE_STEPS[13]!;
+    expect(step14.events.length).toBeGreaterThan(0);
+    expect(step14.events[0]?.headingDeg).toBe(10);
+    const step19 = DESTROYER_COURSE_STEPS[18]!;
+    expect(step19.configuration.environmentOverrides?.wave?.direction_to_deg).toBe(45);
+
+    const step17Spec = DESTROYER_STEP_SPECS_LATE.find((s) => s.seq === 17)!;
+    const scheme2Slot = step17Spec.observationSpec!.slots!.find((s) => s.id === 'scheme_2')!;
+    const ctrlMetric = scheme2Slot.metrics.find((m) => m.key === 'controller')!;
+    const r17 = run('r17', 17, 1.5);
+    r17.initialInput = { ...r17.initialInput, derivativeFilterTauS: 3 };
+    expect(ctrlMetric.extract!(r17, [])).toContain('τd=3s');
+    r17.initialInput = { ...r17.initialInput, derivativeFilterTauS: 0 };
+    expect(ctrlMetric.extract!(r17, [])).toContain('原始微分');
+
+    const badOld: FrozenVesselStudentModel = {
+      id: 'm-bad', scopeKey: 's', channel: 'rudder-to-yaw', label: '旧异常模型', createdAtMs: 10,
+      payload: {
+        experimentKey: 'destroyer', lineageKey: 'l1',
+        structure: { kind: 'nomoto1', k: 579.5, t_s: 11.5 },
+        ioContract: { inputChannel: 'SurfaceEncoder0', outputChannel: 'YawRate', inputUnit: '°', outputUnit: '°/s' },
+        operatingPoint: { speedMps: 8 }, identification: { algorithm: 'oe', settings: {}, identifiedOk: true },
+        trainingRuns: [{ runRef: 'r3', startS: 20, endS: 300 }], validationRuns: [], sampleDt: 0.05,
+      },
+    };
+    const oldGood: FrozenVesselStudentModel = {
+      ...badOld, id: 'm-old-ok', label: '旧版正常模型', createdAtMs: 20,
+      payload: { ...badOld.payload, structure: { kind: 'nomoto1', k: 0.058, t_s: 9.8 } },
+    };
+    const newGood: FrozenVesselStudentModel = {
+      ...badOld, id: 'm-new-ok', label: '最新版模型', createdAtMs: 30,
+      payload: { ...badOld.payload, structure: { kind: 'nomoto1', k: 0.062, t_s: 10.1 } },
+    };
+    const { activeModels, archivedModels } = partitionFrozenModels([badOld, oldGood, newGood]);
+    expect(activeModels.map((m) => m.id)).toEqual(['m-new-ok']);
+    expect(archivedModels.map((a) => `${a.model.id}:${a.reason}`)).toEqual(['m-bad:abnormal', 'm-old-ok:superseded']);
+
+    const badComp: VesselModelComparison = {
+      id: 'c-bad', scopeKey: 's', runId: 'r5', modelId: 'm-bad', mode: 'hull_model',
+      startS: 0, endS: 300, timeS: [0], actual: [0], predicted: [0],
+      metrics: { rmse: 8206, fit_percent: -3518328 }, createdAtMs: 15,
+    };
+    const goodComp: VesselModelComparison = {
+      ...badComp, id: 'c-good', modelId: 'm-new-ok', metrics: { rmse: 0.05, fit_percent: 96.2 }, createdAtMs: 35,
+    };
+    const { activeComparisons } = partitionModelComparisons([badComp, goodComp], [badOld, oldGood, newGood]);
+    expect(activeComparisons.map((c) => c.id)).toEqual(['c-good']);
+
+    const capsules = buildStep20EvidenceCapsules({
+      models: [badOld, oldGood, newGood],
+      comparisons: [badComp, goodComp],
+      runs: [{ id: 'r16', stepSequence: 16, lastTimeS: 600, stopReason: 'duration', createdAtMs: 50 }],
+    });
+    expect(capsules.map((c) => c.id)).toEqual(['model-m-new-ok', 'comp-c-good', 'run-r16']);
+    expect(capsules[0]!.recommendedSection).toBe('identification');
+    expect(capsules[1]!.recommendedSection).toBe('validation');
+    expect(capsules[2]!.recommendedSection).toBe('comparison');
+
+    const rubricBlocked = evaluateStep20Rubric(
+      {
+        problem: '一阶模型假设工作点 8 m/s，K/T 适用域说明完整',
+        identification: '模型 K=0.062，T=10.1s 辨识拟合完成',
+        validation: 'RMSE=0.05 FIT=96.2% 实测验证',
+        comparison: '对比方案一和方案二的代价权衡',
+        revision: '限幅 35° 边界修正降速验证',
+        conclusion: '明确安全包络与适用边界结论。',
+      },
+      { models: 1, comparisons: 1, runs: 4 },
+      { serverEvidenceFeedback: '报告引用需要包含本人冻结模型在独立运行中的验证对照。' },
+    );
+    expect(rubricBlocked.totalPreviewScore).toBeLessThan(10);
+    expect(rubricBlocked.dimensions.find((d) => d.key === 'evidence')?.met).toBe(false);
   });
 });

@@ -8,6 +8,7 @@ import type { VesselSessionConfiguration } from '@/lib/control-engine/vessel-ses
 export type VesselReportSectionKey = keyof VesselReportSections;
 import type { FrozenVesselStudentModel, VesselModelComparison } from './student-analysis';
 import { studentModelFormula } from './student-model-presentation';
+import { partitionFrozenModels, partitionModelComparisons } from './artifact-hygiene';
 
 export interface Step20RunSummary {
   id: string;
@@ -67,6 +68,7 @@ export function resolveRunFaultEvidence(run: Step20RunSummary): {
 export interface EvidenceCapsule {
   id: string;
   category: 'model' | 'comparison' | 'fault_run' | 'run';
+  recommendedSection: VesselReportSectionKey;
   badge: string;
   summary: string;
   snippet: string;
@@ -89,8 +91,15 @@ export interface Step20RubricResult {
 
 const SECTION_KEYS = Object.keys(VESSEL_REPORT_SECTION_LABELS) as VesselReportSectionKey[];
 
+function recommendedSectionForRun(run: Step20RunSummary, isFault: boolean): VesselReportSectionKey {
+  if (isFault || run.stepSequence >= 18) return 'revision';
+  if (run.stepSequence >= 9) return 'comparison';
+  if (run.stepSequence >= 4 && run.stepSequence <= 6) return 'validation';
+  return 'problem';
+}
+
 /**
- * Build quantitative evidence capsules from frozen models, comparisons, and completed runs.
+ * Build quantitative evidence capsules from active frozen models, comparisons, and completed runs.
  */
 export function buildStep20EvidenceCapsules({
   models,
@@ -102,25 +111,29 @@ export function buildStep20EvidenceCapsules({
   runs: Step20RunSummary[];
 }): EvidenceCapsule[] {
   const capsules: EvidenceCapsule[] = [];
+  const { activeModels } = partitionFrozenModels(models);
+  const { activeComparisons } = partitionModelComparisons(comparisons, models);
 
-  for (const model of models) {
+  for (const model of activeModels) {
     const formula = studentModelFormula(model.payload.structure);
     const rms = model.payload.identification.residualRms;
     capsules.push({
       id: `model-${model.id}`,
       category: 'model',
+      recommendedSection: 'identification',
       badge: '冻结模型',
       summary: `${model.label} · ${formula}`,
       snippet: `[冻结模型 ${model.label}] ${formula}，采样周期 ${model.payload.sampleDt}s，训练残差 RMS=${rms != null ? rms.toPrecision(4) : '—'} ${model.payload.ioContract.outputUnit}。`,
     });
   }
 
-  for (const comp of comparisons) {
+  for (const comp of activeComparisons) {
     const rmse = typeof comp.metrics.rmse === 'number' ? comp.metrics.rmse.toFixed(4) : '—';
     const fit = typeof comp.metrics.fit_percent === 'number' ? `${comp.metrics.fit_percent.toFixed(1)}%` : '—';
     capsules.push({
       id: `comp-${comp.id}`,
       category: 'comparison',
+      recommendedSection: 'validation',
       badge: '模型对照',
       summary: `${comp.outputChannel ?? '通道'} · RMSE ${rmse} · FIT ${fit}`,
       snippet: `[对照验证 ${comp.startS.toFixed(1)}–${comp.endS.toFixed(1)}s] ${comp.outputChannel ?? '通道'} 实测与预测 RMSE=${rmse} ${comp.outputUnit ?? ''}，FIT=${fit}。`,
@@ -132,6 +145,7 @@ export function buildStep20EvidenceCapsules({
     capsules.push({
       id: `run-${run.id}`,
       category: faultEvidence.isFault ? 'fault_run' : 'run',
+      recommendedSection: recommendedSectionForRun(run, faultEvidence.isFault),
       badge: faultEvidence.isFault ? '故障/异常工况' : '实测运行',
       summary: `第 ${run.stepSequence} 步 · ${run.lastTimeS.toFixed(1)} s`,
       snippet: `[第${run.stepSequence}步实测] 运行时长 ${run.lastTimeS.toFixed(1)}s${faultEvidence.detail ? `（${faultEvidence.detail}）` : ''}。`,
@@ -147,6 +161,7 @@ export function buildStep20EvidenceCapsules({
 export function evaluateStep20Rubric(
   readings: Record<string, string | undefined>,
   counts: { models: number; comparisons: number; runs: number },
+  options?: { serverEvidenceFeedback?: string | null },
 ): Step20RubricResult {
   const joined = [
     ...SECTION_KEYS.map((key) => readings[key] ?? ''),
@@ -169,7 +184,13 @@ export function evaluateStep20Rubric(
     /(模型|一阶|二阶|时滞|振子|线性化|工作点|假设|惯性|适用域|K|T|ζ|ωn)/i.test(assumptionText) &&
     (identText.length >= 12 || assumptionText.length >= 24);
 
+  const serverFeedback = options?.serverEvidenceFeedback ?? null;
+  const serverEvidenceBlocked = Boolean(
+    serverFeedback && serverFeedback !== '请完成报告的六部分说明。',
+  );
+
   const hasQuantitativeEvidence =
+    !serverEvidenceBlocked &&
     counts.runs + counts.comparisons + counts.models > 0 &&
     /(RMSE|FIT|实测|t=|第\d+步|残差|误差|秒|\d+\.\d+)/i.test(joined);
 
@@ -178,7 +199,7 @@ export function evaluateStep20Rubric(
     comparisonText.length >= 12;
 
   const hasSafety =
-    /(边界|饱和|限幅|35°|32MW|失速|180s|断桨|警戒|解脱|2\.5m|外推|失配|卡阻)/i.test(safetyText) &&
+    /(边界|饱和|限幅|35°|32MW|失速|180s|断桨|警戒|解脱|2\.5m|外推|失配|卡阻|降速|包络)/i.test(safetyText) &&
     conclusionText.length >= 10;
 
   const dimensions: Step20RubricDimension[] = [
@@ -196,7 +217,9 @@ export function evaluateStep20Rubric(
       maxPoints: 3,
       previewPoints: hasQuantitativeEvidence ? 3 : counts.runs > 0 ? 1 : 0,
       met: hasQuantitativeEvidence,
-      hint: '插入至少一条带时间戳/RMSE/FIT 的本人实测或对照胶囊。',
+      hint: serverEvidenceBlocked && serverFeedback
+        ? serverFeedback
+        : '插入至少一条带时间戳/RMSE/FIT 的本人实测或对照胶囊。',
     },
     {
       key: 'tradeoff',
@@ -231,6 +254,9 @@ export function Step20EvidenceWorkbench({
   models,
   comparisons,
   runs,
+  autoRouteSections = false,
+  serverEvidenceFeedback = null,
+  reportRunIds,
 }: {
   readings: Record<string, string | undefined>;
   activeSection: VesselReportSectionKey;
@@ -239,19 +265,38 @@ export function Step20EvidenceWorkbench({
   models: FrozenVesselStudentModel[];
   comparisons: VesselModelComparison[];
   runs: Step20RunSummary[];
+  autoRouteSections?: boolean;
+  serverEvidenceFeedback?: string | null;
+  reportRunIds?: string[];
 }) {
   const [insertedId, setInsertedId] = useState<string | null>(null);
+  const [sectionMode, setSectionMode] = useState<'auto' | VesselReportSectionKey>(() =>
+    autoRouteSections ? 'auto' : activeSection,
+  );
   const capsules = buildStep20EvidenceCapsules({ models, comparisons, runs });
-  const rubric = evaluateStep20Rubric(readings, {
-    models: models.length,
-    comparisons: comparisons.length,
-    runs: runs.length,
-  });
+  const rubric = evaluateStep20Rubric(
+    readings,
+    {
+      models: models.length,
+      comparisons: comparisons.length,
+      runs: runs.length,
+    },
+    { serverEvidenceFeedback },
+  );
+
+  const effectiveSectionForCapsule = (capsule: EvidenceCapsule): VesselReportSectionKey => {
+    if (!autoRouteSections) return activeSection;
+    return sectionMode === 'auto' ? capsule.recommendedSection : sectionMode;
+  };
 
   const handleInsert = (capsule: EvidenceCapsule) => {
-    const existing = readings[activeSection]?.trim() ?? '';
+    const targetSection = effectiveSectionForCapsule(capsule);
+    const existing = readings[targetSection]?.trim() ?? '';
     const nextText = existing ? `${existing}\n${capsule.snippet}` : capsule.snippet;
-    onInsertSnippet(activeSection, nextText);
+    if (autoRouteSections && sectionMode === 'auto') {
+      onSelectSection(targetSection);
+    }
+    onInsertSnippet(targetSection, nextText);
     setInsertedId(capsule.id);
   };
 
@@ -268,6 +313,20 @@ export function Step20EvidenceWorkbench({
             自检覆盖 {rubric.totalPreviewScore}/{rubric.maxTotalScore} 分
           </span>
         </div>
+        {reportRunIds !== undefined ? (
+          <div
+            data-step20-server-precheck
+            className={`rounded border px-2 py-1.5 text-[11px] ${
+              serverEvidenceFeedback
+                ? 'border-amber-500/45 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+                : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+            }`}
+          >
+            {serverEvidenceFeedback
+              ? `提交资格预检未通过（已选 ${reportRunIds.length} 次运行）：${serverEvidenceFeedback}`
+              : `提交资格预检已通过（已选 ${reportRunIds.length} 次运行，覆盖模型辨识、独立验证与公平对照）。`}
+          </div>
+        ) : null}
         <div className="grid gap-1.5 sm:grid-cols-2">
           {rubric.dimensions.map((dim) => (
             <div
@@ -300,9 +359,16 @@ export function Step20EvidenceWorkbench({
           <select
             aria-label="插入证据目标章节"
             className="sim-hud-input h-7 w-auto px-2 py-0.5 text-[11px]"
-            value={activeSection}
-            onChange={(event) => onSelectSection(event.target.value as VesselReportSectionKey)}
+            value={autoRouteSections ? sectionMode : activeSection}
+            onChange={(event) => {
+              const val = event.target.value as 'auto' | VesselReportSectionKey;
+              if (autoRouteSections) setSectionMode(val);
+              if (val !== 'auto') onSelectSection(val);
+            }}
           >
+            {autoRouteSections ? (
+              <option value="auto">智能匹配推荐章节（推荐）</option>
+            ) : null}
             {SECTION_KEYS.map((key) => (
               <option key={key} value={key}>
                 插入至：{VESSEL_REPORT_SECTION_LABELS[key]}
@@ -312,32 +378,40 @@ export function Step20EvidenceWorkbench({
         </div>
         {capsules.length === 0 ? (
           <p className="text-[11px] text-platform-fg-muted">
-            尚无本轮冻结模型或独立对照，可在运行实验并冻结模型后返回一键引用。
+            尚无本轮有效冻结模型或独立对照，可在运行实验并冻结模型后返回一键引用。
           </p>
         ) : (
           <ul className="max-h-44 space-y-1.5 overflow-y-auto pr-0.5">
-            {capsules.map((capsule) => (
-              <li
-                key={capsule.id}
-                className="flex items-start justify-between gap-2 rounded border border-platform-border/70 bg-platform-surface/50 px-2 py-1.5"
-              >
-                <div className="min-w-0 flex-1">
-                  <span className="mr-1.5 rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-medium text-cyan-800 dark:text-cyan-200">
-                    {capsule.badge}
-                  </span>
-                  <span className="text-[11px] text-platform-fg-secondary">{capsule.summary}</span>
-                </div>
-                <button
-                  type="button"
-                  data-insert-capsule={capsule.id}
-                  onClick={() => handleInsert(capsule)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20"
+            {capsules.map((capsule) => {
+              const targetSection = effectiveSectionForCapsule(capsule);
+              const targetLabel = VESSEL_REPORT_SECTION_LABELS[targetSection];
+              return (
+                <li
+                  key={capsule.id}
+                  className="flex items-start justify-between gap-2 rounded border border-platform-border/70 bg-platform-surface/50 px-2 py-1.5"
                 >
-                  <PlusCircle className="size-3" aria-hidden="true" />
-                  <span>{insertedId === capsule.id ? '已插入' : '+ 插入证据胶囊'}</span>
-                </button>
-              </li>
-            ))}
+                  <div className="min-w-0 flex-1">
+                    <span className="mr-1.5 rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-medium text-cyan-800 dark:text-cyan-200">
+                      {capsule.badge}
+                    </span>
+                    <span className="text-[11px] text-platform-fg-secondary">{capsule.summary}</span>
+                  </div>
+                  <button
+                    type="button"
+                    data-insert-capsule={capsule.id}
+                    onClick={() => handleInsert(capsule)}
+                    className="inline-flex shrink-0 items-center gap-1 rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20"
+                  >
+                    <PlusCircle className="size-3" aria-hidden="true" />
+                    <span>
+                      {insertedId === capsule.id
+                        ? `已插入「${targetLabel}」`
+                        : `+ 插入至「${targetLabel}」`}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

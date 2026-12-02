@@ -108,8 +108,8 @@ export const DESTROYER_STEP_SPECS_LATE: readonly DestroyerStepWorkbenchSpec[] = 
       '保持本人模型、Kp 与 Kd 完全固定：先选控制模式「pd」运行 400 秒；重置后切为「pid」并设定合适积分增益 Ki 运行第 2 次 400 秒。',
       '在下方两槽分别提取控制模式、积分增益、末态航向与稳态舵角，对比抗风静差消除机制。',
     ],
-    watch: '恒定风持续推偏船体时，纯比例微分残留的稳态航向偏角，以及启用积分后舵角逐步积蓄形成抗风平衡偏角的过程。',
-    conditionText: '存在恒定定常风扰动（无波浪与海流、无传感附加噪声），初始航速 8 m/s，全程指令航向 +10°，分别以无积分与含积分模式运行各 400 秒。',
+    watch: '恒定强斜风持续推偏船体时，纯比例微分残留的显著稳态航向偏角，以及启用积分后舵角逐步积蓄形成抗风平衡偏角的过程。',
+    conditionText: '存在恒定强斜风扰动（风速 26 m/s 含阵风，无波浪与海流、无传感附加噪声），初始航速 8 m/s，全程指令航向 +10°，分别以无积分与含积分模式运行各 400 秒。',
     suggestion: '两次对比除「控制模式」与「Ki」外严禁修改 Kp 或 Kd；同时记录稳态平衡舵角以体现平衡外部风力矩的物理意义。',
     predictionSpec: {
       kind: 'choice',
@@ -194,8 +194,8 @@ export const DESTROYER_STEP_SPECS_LATE: readonly DestroyerStepWorkbenchSpec[] = 
       '选定本人模型与控制参数后点击「开始」运行完整 400 秒，同步观察三维尾迹偏离与左侧航迹误差曲线。',
       '运行结束后点击下方「从当前曲线读取」采集稳态航向、对水航速与航迹横偏误差。',
     ],
-    watch: '实际航向稳稳保持在 0° 附近，但估计航迹误差与三维尾迹持续侧向偏离基准航线，展现对水速度与对地合成速度的矢量差异。',
-    conditionText: '存在定常横向海流扰动（无波浪与风扰动、无传感附加噪声），初始对水航速 8 m/s，指令航向全程保持 0°，总时长 400 秒。',
+    watch: '均匀定常横流对船体不产生偏航力矩，因此实际航向稳稳保持在 0°、稳态舵角接近 0° 属于正常物理现象；但同时船舶随水体持续横漂（约 0.3 m/s，400 秒累计横偏约 120 m），直观展现对水速度与对地合成速度的矢量差异。',
+    conditionText: '存在定常均匀横向海流扰动（流速 0.3 m/s，无偏航风浪扰动、无传感附加噪声），初始对水航速 8 m/s，指令航向全程保持 0°，总时长 400 秒。',
     suggestion: '航向角只反映船艏朝向，当水体自身存在横向流速时，必须通过外环航迹制导或给出逆流漂角才能实现航迹保持。',
     predictionSpec: {
       kind: 'choice',
@@ -232,7 +232,7 @@ export const DESTROYER_STEP_SPECS_LATE: readonly DestroyerStepWorkbenchSpec[] = 
       '在下方两槽提取转艏速率与舵角峰值，并从「评估」页签补填最大横摇与舵总变差，严禁仅靠三维画面晃动替代定量证据。',
     ],
     watch: '有波海况下叠加在曲线上的周期性高频往复振荡，以及评估页签中最大横摇角、航向 RMSE 与舵角总变差的明显抬升。',
-    conditionText: '对比无风无流无传感噪声的平静水面与不规则波浪海况，初始航速 8 m/s，保持同一控制器与随机序列运行各 600 秒。',
+    conditionText: '对比无风无流无传感噪声的平静水面与不规则波浪海况，初始航速 8 m/s，t=20 s 转向 +10°，保持同一控制器与随机序列运行各 600 秒。',
     suggestion: '两次运行必须固定完全相同的控制器；请到「评估」页签读取确定性横摇峰值、航向 RMSE 与实际舵角总变差作为对比依据。',
     predictionSpec: {
       kind: 'choice',
@@ -368,7 +368,12 @@ export const DESTROYER_STEP_SPECS_LATE: readonly DestroyerStepWorkbenchSpec[] = 
             {
               key: 'controller',
               label: '方案二参数快照',
-              extract: (r) => `${r.initialInput.controlMode.toUpperCase()} Kp=${r.initialInput.pid.kp.toFixed(2)} Ki=${r.initialInput.pid.ki.toFixed(3)} Kd=${r.initialInput.pid.kd.toFixed(1)}`,
+              extract: (r) => {
+                const input = r.finalInput ?? r.initialInput;
+                const tau = input.derivativeFilterTauS ?? 0.2;
+                const filterLabel = tau === 0 ? '原始微分' : `τd=${tau}s`;
+                return `${input.controlMode.toUpperCase()} Kp=${input.pid.kp.toFixed(2)} Ki=${input.pid.ki.toFixed(3)} Kd=${input.pid.kd.toFixed(1)} ${filterLabel}`;
+              },
             },
             { key: 'peak_heading', label: '最大实际航向', unit: '°', seriesId: 'actualHeading', pickMode: 'max' },
             { key: 'steady_heading', label: '末态实际航向', unit: '°', seriesId: 'actualHeading', pickMode: 'steady' },
@@ -423,7 +428,7 @@ export const DESTROYER_STEP_SPECS_LATE: readonly DestroyerStepWorkbenchSpec[] = 
       '点击「重置」，保持同一个冻结方案不变，仅将「本次运行条件」切为「降速验证 8 m/s」跑完第 2 次 600 秒，在下方两槽提取对比。',
     ],
     watch: '10 m/s 高速与强阵风下评估页签里的最大横摇、横摇告警累计时间及舵受限占比，以及主动降速至 8 m/s 后约束指标的恢复幅度。',
-    conditionText: '强风（平均风速 12 m/s 含阵风脉动）、波浪、海流与标准测量噪声组合恶劣海况，同一冻结方案下对比 10 m/s 边界与降速 8 m/s 修正运行（各 600 秒）。',
+    conditionText: '强风（平均风速 12 m/s 含阵风脉动）、斜尾浪高频波浪、海流与标准测量噪声组合恶劣海况，同一冻结方案下对比 10 m/s 边界与降速 8 m/s 修正运行（各 600 秒）。',
     suggestion: '切勿删除或掩盖 10 m/s 下暴露超限的失败或边界记录；必须同时保留 10 m/s 边界与 8 m/s 降速两次完整运行以论证修正策略。',
     predictionSpec: {
       kind: 'choice',
