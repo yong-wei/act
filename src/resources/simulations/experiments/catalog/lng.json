@@ -68,14 +68,14 @@
     {
       "sequence": 10,
       "title": "设计航速PI",
-      "condition": "P0，600s，4→3m/s速度参考",
+      "condition": "P0，600s，新实验采用4→2m/s速度参考与3倍比例倍率",
       "interaction": "设计并运行PI，比较原始与抗饱和实现",
       "evidence": "闭环性能、真实速度状态；峰值推力和末段误差"
     },
     {
       "sequence": 11,
       "title": "检验时延补偿",
-      "condition": "P0，600s，同参考，额外时延0/5s",
+      "condition": "P0，600s，4→3m/s速度参考，额外时延0/5s",
       "interaction": "先预测影响，分别运行；比较给定Smith结构开/关",
       "evidence": "补偿依赖模型，不承诺消除全部现实误差"
     },

@@ -54,14 +54,14 @@
     {
       "sequence": 8,
       "title": "检验固定控制器",
-      "condition": "lambda=.2/.9，600s各",
+      "condition": "lambda=.2/.9，600s各，新实验采用7→7.4m/s速度参考",
       "interaction": "使用同一PI，标记超调/调节差异",
       "evidence": "固定控制器鲁棒性边界"
     },
     {
       "sequence": 9,
       "title": "建立三点调度表",
-      "condition": "同上",
+      "condition": "与第8步同装载、同参考航速，600s各",
       "interaction": "填写三点调度表，选择插值并重跑",
       "evidence": "增益调度是随工况设计，不是任意随机改参数"
     },
