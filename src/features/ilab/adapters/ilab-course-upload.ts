@@ -271,16 +271,17 @@ export function buildCourseStepWindows(input: {
   return windows;
 }
 
-function retimeCourseUpload(input: {
+export function retimeCourseUpload(input: {
   upload: IlabUploadBody;
   historicalStartMs: number;
   attemptsBySeq: ReadonlyMap<number, readonly StepAttemptTimestamp[]>;
   tokenExpiresAt: Date | null;
   grant?: IlabGrantPayload | null;
   stepDrafts: unknown;
+  nowMs?: number;
 }): IlabUploadBody {
   const { upload, historicalStartMs, attemptsBySeq, tokenExpiresAt, grant, stepDrafts } = input;
-  const nowMs = Date.now();
+  const nowMs = input.nowMs ?? Date.now();
   const minStartMs = resolveIlabTokenFloorMs({ tokenExpiresAt, grant, stepDrafts, nowMs });
   if (minStartMs === null || upload.startTime >= minStartMs) return upload;
   if (upload.steps.length === 0) {
@@ -289,14 +290,23 @@ function retimeCourseUpload(input: {
     if (timeUsed < 1) throw new CourseUploadTimingPending(minStartMs + 3000);
     return { ...upload, startTime: endTime - timeUsed * 1000, endTime, timeUsed };
   }
-  const windows = buildCourseStepWindows({
-    runStartMs: historicalStartMs,
-    historicalStartMs,
-    attemptsBySeq,
-    seqs: upload.steps.map((step) => step.seq),
-    nowMs,
-    minStartMs,
-  });
+  let windows: ComputedStepWindow[];
+  try {
+    windows = buildCourseStepWindows({
+      runStartMs: historicalStartMs,
+      historicalStartMs,
+      attemptsBySeq,
+      seqs: upload.steps.map((step) => step.seq),
+      nowMs,
+      minStartMs,
+    });
+  } catch (error) {
+    if (!(error instanceof CourseUploadTimingPending)) throw error;
+    // A renewed token authenticates submission of the same exercise. Preserve
+    // the original verified timeline when it cannot fit after reauthorization.
+    // The upstream service still decides whether the submission is accepted.
+    return upload;
+  }
   const firstStepStart = windows[0]!.startTime;
   const lastStepEnd = windows.at(-1)!.endTime;
   // Step intervals are whole seconds, but the gaps between them may include milliseconds.

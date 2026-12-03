@@ -24,6 +24,7 @@ import {
 import {
   buildCourseStepWindows,
   resolveSafeIlabRunStartMs,
+  retimeCourseUpload,
   stepMetaForCourse,
 } from '@/features/ilab/adapters/ilab-course-upload';
 import {
@@ -734,6 +735,24 @@ describe('ilab experiment contract', () => {
     expect(windows[0]?.startTime).toBeGreaterThanOrEqual(minStartMs);
     expect(windows.at(-1)?.endTime).toBeLessThanOrEqual(nowMs + 3600_000 - 2000);
     expect(windows.slice(1).every((window, index) => window.startTime >= windows[index]!.endTime)).toBe(true);
+  });
+
+  it('submits the verified history immediately when a renewed authorization cannot fit the finished steps', () => {
+    const historicalStartMs = Date.UTC(2026, 11, 2, 10);
+    const completedAt = historicalStartMs + 3600_000;
+    const nowMs = completedAt + 86_400_000;
+    const attemptsBySeq = new Map([[1, [{ createdAt: new Date(completedAt) }]]]);
+    const upload = buildIlabUploadBody({
+      username: 'fixture', appId: '10000', originId: 'renewed_round',
+      title: '仿真实验', childProjectTitle: '邮轮', status: 2, nowMs,
+      runStartTimeMs: historicalStartMs, ledger: emptyAiLedger(), pointTotal: 100,
+      steps: [{ ...stepMetaForCourse('cruise', 1), seq: 1, startTime: historicalStartMs,
+        endTime: completedAt, timeUsed: 3600, earnedPoints: 2, maxPoints: 3,
+        repeatCount: 1, evaluation: '已完成', remarks: '' }],
+    });
+    const tokenExpiresAt = new Date(nowMs - 10_000 + 86_400_000);
+    expect(retimeCourseUpload({ upload, historicalStartMs, attemptsBySeq, tokenExpiresAt,
+      nowMs, stepDrafts: {} })).toEqual(upload);
   });
 
   it('uses createdAtMs / historicalStartMs to recover step 1-5 active durations when stored run.startTimeMs was previously overwritten past them', () => {
