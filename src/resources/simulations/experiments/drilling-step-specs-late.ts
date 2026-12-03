@@ -2,6 +2,7 @@ import type { VesselRunSummary } from '@/features/simulations/local-evidence-sto
 import type { SketchActualCurveSeries } from './sketch-coordinate-templates';
 import type { StepObservationMetricDef, StepObservationSlotDef, VesselSample } from '../simulations/vessel-experiment';
 import type { DrillingStepSpec } from './drilling-step-specs-early';
+import { isFirstOrderDrillingReference, readDrillingLateWaveMean } from './drilling-evidence';
 
 const LOSS_STRATEGY_LABEL: Record<string, string> = {
   predict: '继续模型预测', freeze_integral: '继续预测并冻结积分', safe_exit: '退出定位并降低出力',
@@ -42,11 +43,11 @@ export const DRILLING_STEP_SPECS_LATE: Record<number, DrillingStepSpec> = {
     actionSteps: [
       '运行前先预测在相同波场下额外开启二阶慢漂载荷后，平台低频位置均值与推进平均功率将如何变化',
       '确认控制面板已自动同步并锁定第 10 步控制器方案，点击「开始」完成 600 秒运行',
-      '填入第 10 步参考均值并点击提取第 11 步实测数据，比较一阶振动与二阶慢漂机理差异后提交',
+      '分别提取第 10、11 步同一末段窗口的低频位置和平均功率，比较变化方向和量级后提交',
     ],
-    watch: '低频北向/低频东向偏移均值、低频漂移包络以及稳态正机械功率底值相比第 10 步的抬升量',
+    watch: '末段低频北向和东向均值、平均正机械功率与第 10 步的实测差值',
     conditionText: '与第 10 步相同的中等波浪（有效波高 1.5 米、周期 8.0 秒），同时开启一阶波频与二阶差频慢漂载荷，控制器保持不变，运行 600 秒',
-    suggestion: '本步禁止修改控制器参数，以确保观测到的位置偏移与功率抬升纯粹源于二阶差频慢漂波浪载荷。',
+    suggestion: '保持控制器与波场相同，用同一时段的均值讨论偏移和平均功率变化。比较结果随慢漂方向和控制器出力而变。',
     predictionSpec: {
       kind: 'choice',
       prompt: '保持第 10 步控制器完全不变、仅在同波场叠加二阶差频慢漂载荷后，平台低频位置均值与推进平均出力会如何变化？',
@@ -61,15 +62,18 @@ export const DRILLING_STEP_SPECS_LATE: Record<number, DrillingStepSpec> = {
       kind: 'multi_run_slots',
       prompt: '对照第 10 步（仅一阶波）与第 11 步（一阶 + 二阶慢漂）的低频位置与平均出力差异：',
       slots: [
-        slot('step10_first_order', '第 10 步仅一阶波浪参考（手动或拾取填入）', '仅一阶波频载荷', undefined, [
-          met('north', '北向均值/末值', 'm', undefined, undefined, '对照第10步填入'),
-          met('east', '东向均值/末值', 'm', undefined, undefined, '对照第10步填入'),
-          met('power', '末段机械功率', 'MW', undefined, undefined, '对照第10步填入'),
-        ]),
+        {
+          ...slot('step10_first_order', '第 10 步同方案一阶波浪基线', '仅一阶波频载荷', undefined, [
+            { key: 'north', label: '420–600 s 低频北向均值', unit: 'm', extractEvidence: (run) => readDrillingLateWaveMean(run, 'north') },
+            { key: 'east', label: '420–600 s 低频东向均值', unit: 'm', extractEvidence: (run) => readDrillingLateWaveMean(run, 'east') },
+            { key: 'power', label: '420–600 s 正机械功率均值', unit: 'MW', extractEvidence: (run) => readDrillingLateWaveMean(run, 'power') },
+          ]),
+          referenceMatcher: isFirstOrderDrillingReference,
+        },
         slot('step11_second_order', '第 11 步一阶 + 二阶慢漂实测', '已开启二阶差频慢漂', (r) => r.configuration.secondOrderEnabled === true, [
-          met('lfNorth', '低频北向稳态值', 'm', 'lfNorth', 'steady'),
-          met('lfEast', '低频东向稳态值', 'm', 'lfEast', 'steady'),
-          met('power', '末段机械功率', 'MW', 'power', 'steady'),
+          { key: 'lfNorth', label: '420–600 s 低频北向均值', unit: 'm', extractEvidence: (run) => readDrillingLateWaveMean(run, 'north') },
+          { key: 'lfEast', label: '420–600 s 低频东向均值', unit: 'm', extractEvidence: (run) => readDrillingLateWaveMean(run, 'east') },
+          { key: 'power', label: '420–600 s 正机械功率均值', unit: 'MW', extractEvidence: (run) => readDrillingLateWaveMean(run, 'power') },
         ]),
       ],
     },

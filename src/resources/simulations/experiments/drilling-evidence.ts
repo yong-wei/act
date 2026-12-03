@@ -1,5 +1,6 @@
 import { stableStringify } from '@/lib/control-engine/envelope';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
 import type { VesselCourseEvidence, VesselCourseStep } from './course-adapter';
 
 export const DRILLING_RUN_DURATIONS_S = [120, 300, 300, 0, 300, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 0] as const;
@@ -15,6 +16,23 @@ function condition(run: VesselRunSummary, ignored: string[] = []) {
   const configuration = { ...run.configuration } as Record<string, unknown>;
   for (const key of ignored) delete configuration[key];
   return stableStringify(configuration);
+}
+
+export function isFirstOrderDrillingReference(source: VesselRunSummary, run: VesselRunSummary) {
+  return source.stepSequence === 10 && run.stepSequence === 11 && source.stoppedAtMs !== null
+    && source.stopReason !== 'failure' && source.lastTimeS + 1e-7 >= 600
+    && source.configuration.secondOrderEnabled !== true && run.configuration.secondOrderEnabled === true
+    && scheme(source) === scheme(run) && condition(source, ['secondOrderEnabled']) === condition(run, ['secondOrderEnabled']);
+}
+
+export function readDrillingLateWaveMean(run: VesselRunEvidence, channel: 'north' | 'east' | 'power') {
+  if (run.stoppedAtMs === null || run.stopReason === 'failure' || run.lastTimeS + 1e-7 < 600) return null;
+  const values = run.trace.filter((point) => point.timeS >= 420 && point.timeS <= 600).map((point) => {
+    if (channel === 'north') return point.estimate.northM;
+    if (channel === 'east') return point.estimate.eastM;
+    return point.truth.motorPowerW.reduce((sum, power) => sum + Math.max(0, power), 0) / 1e6;
+  }).filter(Number.isFinite);
+  return values.length > 0 ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(3) : null;
 }
 
 export function validateDrillingCourseEvidence(step: VesselCourseStep, evidence: VesselCourseEvidence): string | null {
@@ -53,8 +71,7 @@ export function validateDrillingCourseEvidence(step: VesselCourseStep, evidence:
     && a.courseSettings?.[variable[step.sequence]] !== b.courseSettings?.[variable[step.sequence]]))) {
     return '请固定其余条件和方案，保留本步指定的单因素完整对照。';
   }
-  if (step.sequence === 11 && !own.some((run) => runs.some((source) => source.stepSequence === 10 && complete(source)
-    && scheme(source) === scheme(run) && condition(source, ['secondOrderEnabled']) === condition(run, ['secondOrderEnabled'])))) {
+  if (step.sequence === 11 && !own.some((run) => runs.some((source) => isFirstOrderDrillingReference(source, run)))) {
     return '请保持第10步控制器和同一波场，只开启差频载荷完成对照。';
   }
   if (step.sequence === 18 && (own.length < 2 || !own.some((a, index) => own.slice(index + 1).some((b) =>

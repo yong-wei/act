@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { isSketchPlotId } from '@/features/ilab/sketch-plots';
 import { recognizeSketch, type SketchRecognitionContext } from '@/features/ilab/sketch-recognition';
+import { reviewCruiseFaultSketch } from '@/features/ilab/cruise-fault-sketch';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,9 +42,13 @@ export async function POST(request: Request) {
   let image = '';
   let context: SketchRecognitionContext | undefined;
   try {
-    const body = await request.json() as { image?: unknown; context?: unknown };
+    const body = await request.json() as { image?: unknown; context?: unknown; reviewProfile?: unknown };
     image = typeof body.image === 'string' ? body.image : '';
     context = parseContext(body.context);
+    if (body.reviewProfile === 'cruise-fin-fault' && context?.stepSeq === 19 && context.plotId === 'time-response') {
+      const result = await reviewCruiseFaultSketch(image);
+      return result ? NextResponse.json(result) : NextResponse.json({ error: '无法读取本次手绘墨迹，请重画或重新核验。' }, { status: 422 });
+    }
   } catch {
     return NextResponse.json({ error: '手绘图无法识别，请重画一张较小的图。' }, { status: 400 });
   }

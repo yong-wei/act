@@ -950,6 +950,7 @@ export function VesselStepForm({
   showReport,
   courseKey,
   reportRunIds,
+  validateReportEvidence,
   showRestart = false,
   showRetryUpload = false,
   showPartialUpload = false,
@@ -990,6 +991,7 @@ export function VesselStepForm({
   showReport: boolean;
   courseKey?: VesselCourseKey;
   reportRunIds?: string[];
+  validateReportEvidence?: (evidence: import('../experiments/course-adapter').VesselCourseEvidence) => string | null;
   showRestart?: boolean;
   showRetryUpload?: boolean;
   showPartialUpload?: boolean;
@@ -1069,17 +1071,21 @@ export function VesselStepForm({
   const step20ServerFeedback = useMemo(() => {
     if (step.seq !== 20 || reportRunIds === undefined) return null;
     const selectedRuns = structuredRuns.filter((run) => reportRunIds.includes(run.id));
+    const evidence = {
+      runs: selectedRuns,
+      models,
+      comparisons: comparisons.map((item) => ({ ...item, actualSampleCount: item.actual.length })),
+      answers: readings,
+    };
+    if (validateReportEvidence) return validateReportEvidence(evidence);
     if (courseKey === 'destroyer') {
       return validateDestroyerCourseEvidence(DESTROYER_COURSE_STEPS[19]!, {
-        runs: selectedRuns,
-        models,
-        comparisons: comparisons.map((item) => ({ ...item, actualSampleCount: item.actual.length })),
-        answers: readings,
+        ...evidence,
         designKp: (model) => designStudentHeadingController(model).kp,
       });
     }
     return null;
-  }, [step.seq, reportRunIds, courseKey, structuredRuns, models, comparisons, readings]);
+  }, [step.seq, reportRunIds, courseKey, structuredRuns, models, comparisons, readings, validateReportEvidence]);
 
   return (
     <div className="w-full space-y-2.5">
@@ -1826,6 +1832,7 @@ export function VesselExperimentDocks<Settings extends object>({
                       showReport={session.step.seq === experiment.steps.length}
                       courseKey={resolvedCourseKey}
                       reportRunIds={session.course?.reportRunIds}
+                      validateReportEvidence={session.course?.validateReportEvidence}
                       showRestart={session.sessionCompleted || Boolean(session.course && session.reportEnabled)}
                       showRetryUpload={session.uploadFailed}
                       showPartialUpload={Boolean(session.canPartialIlabUpload)}

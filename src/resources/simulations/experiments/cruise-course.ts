@@ -144,7 +144,7 @@ export function cruiseCourseConfiguration(
     noiseLevel: [14, 15, 16, 17, 18, 19].includes(sequence) ? 'N1' : 'N0',
     courseEvidence: { rollWarningDeg: 6 },
     cruise: {
-      statisticsStartS: waveSteps.has(sequence) && duration === 600 ? 120 : 0,
+      statisticsStartS: sequence === 19 ? 180 : waveSteps.has(sequence) && duration === 600 ? 120 : 0,
       statisticsEndS: duration,
       finFailureTimeS: sequence === 19 ? 180 : null,
       failedFinIndex: sequence === 19 ? 0 : null,

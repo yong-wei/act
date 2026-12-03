@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { CruiseShipEngine } from '../src/resources/simulations/physics/engine-factory';
-import { cruiseAdoraProfile } from '../src/resources/simulations/profiles/cruise-adora';
-import { toDegrees } from '../src/resources/simulations/core/constants';
+import { readFileSync } from 'node:fs';
+import { preloadBrowserControlEngine } from '../../src/lib/control-engine/wasm-browser';
+import { initSync } from '../../src/resources/control-system/wasm/control_engine/index.js';
+import { CruiseShipEngine } from '../../src/resources/simulations/physics/engine-factory';
+import { cruiseAdoraProfile } from '../../src/resources/simulations/profiles/cruise-adora';
+import { toDegrees } from '../../src/resources/simulations/core/constants';
 
 type RunConfig = {
   seaState: number;
@@ -45,7 +48,9 @@ function runScenario(config: RunConfig): RunResult {
   };
 }
 
-function main() {
+async function main() {
+  initSync({ module: readFileSync(new URL('../../src/resources/control-system/wasm/control_engine/index_bg.wasm', import.meta.url)) });
+  await preloadBrowserControlEngine();
   const lowSea = runScenario({ seaState: 1, waveDirection: 90, finEnabled: true, notchEnabled: true });
   const highSea = runScenario({ seaState: 7, waveDirection: 90, finEnabled: true, notchEnabled: true });
   const headSea = runScenario({ seaState: 7, waveDirection: 0, finEnabled: true, notchEnabled: true });

@@ -1,5 +1,6 @@
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { SketchActualCurveSeries } from './sketch-coordinate-templates';
+import { readDrillingLateWaveMean } from './drilling-evidence';
 import type {
   StepObservationMetricDef, StepObservationSlotDef, VesselSample, VesselStep,
 } from '../simulations/vessel-experiment';
@@ -406,7 +407,9 @@ export const DRILLING_STEP_SPECS_EARLY: Record<number, DrillingStepSpec> = {
         met('roll', '横摇峰值幅度', '°', 'roll', 'peak'),
         met('pitch', '纵摇峰值幅度', '°', 'pitch', 'peak'),
         met('power', '正机械功率峰值', 'MW', 'power', 'max'),
-        met('north', '北向末段稳态均值参考', 'm', 'north', 'steady'),
+        { key: 'north', label: '420–600 s 低频北向均值', unit: 'm', extractEvidence: (run) => readDrillingLateWaveMean(run, 'north') },
+        { key: 'east', label: '420–600 s 低频东向均值', unit: 'm', extractEvidence: (run) => readDrillingLateWaveMean(run, 'east') },
+        { key: 'powerMean', label: '420–600 s 正机械功率均值', unit: 'MW', extractEvidence: (run) => readDrillingLateWaveMean(run, 'power') },
       ],
     },
     interpretationSpec: {

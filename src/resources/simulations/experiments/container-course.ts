@@ -25,6 +25,7 @@ export interface ContainerCourseSettings {
   segmentSpeedsMps: [number, number, number, number];
   validationSeed: 17 | 29;
   meanWaveResistanceEnabled?: boolean;
+  loadComparisonTargetMps?: 7.4;
 }
 
 export interface ContainerCourseStep extends VesselCourseStep {
@@ -39,12 +40,15 @@ export const CONTAINER_STEP12_PLANS = {
   variable: [6.5, 8, 8, 7.8],
 } as const;
 
+export const CONTAINER_LOAD_COMPARISON_SPEED = { initialMps: 7, targetMps: 7.4 } as const;
+
 export function containerCourseDefaultSettings(sequence: number): ContainerCourseSettings {
   return {loadingRatio: [2, 5, 8, 9, 14].includes(sequence) ? .2 : .6,
     initialSpeedMps: sequence === 6 ? 6 : 8, excitationPercent: sequence === 6 ? -5 : 5,
     modelIds: ['', '', ''], schedulingEnabled: sequence >= 9, bumpless: true,
     kpMultiplier: 1, tiMultiplier: 1, antiWindup: true, filterTauS: .2, feedback: 'water',
     losLookaheadM: 400, segmentSpeedsMps: sequence === 12 ? [...CONTAINER_STEP12_PLANS.steady] : [8, 8, 8, 8], validationSeed: 17,
+    ...([8, 9].includes(sequence) ? { loadComparisonTargetMps: CONTAINER_LOAD_COMPARISON_SPEED.targetMps } : {}),
     ...(sequence >= 15 ? {meanWaveResistanceEnabled: true} : {})};
 }
 
@@ -63,6 +67,9 @@ export function validateContainerCourseSettings(settings: ContainerCourseSetting
   if (settings.meanWaveResistanceEnabled !== undefined && typeof settings.meanWaveResistanceEnabled !== 'boolean') {
     return '请选择是否启用教学平均附加阻力。';
   }
+  if (settings.loadComparisonTargetMps !== undefined && settings.loadComparisonTargetMps !== CONTAINER_LOAD_COMPARISON_SPEED.targetMps) {
+    return '请选择本步规定的装载对照航速。';
+  }
   return null;
 }
 
@@ -78,7 +85,8 @@ export function containerCourseConfiguration(sequence: number,
     parameterVersion: VESSEL_COURSES.container.parameterVersion,
     loadingRatio: sequence === 19 ? settings.validationSeed === 17 ? .35 : .8
       : [2, 5, 8, 9, 14].includes(sequence) ? settings.loadingRatio : .6,
-    initialWaterSpeedMps: sequence === 2 ? 0 : sequence === 6 ? settings.initialSpeedMps : 8,
+    initialWaterSpeedMps: sequence === 2 ? 0 : sequence === 6 ? settings.initialSpeedMps
+      : containerReferenceMps(sequence, 0, settings.loadComparisonTargetMps),
     initialHeadingDeg: 0, initialPositionNed: [0, 0, 0], waterDepthM: 200,
     seed: sequence === 19 ? settings.validationSeed : 20261106,
     environment: [17, 18, 19].includes(sequence) ? 'E1' : [13, 16].includes(sequence) ? 'C1'
@@ -150,7 +158,8 @@ export function containerCourseInput(sequence: number, settings: ContainerCourse
     for (const shaft of input.actuators.shafts) shaft.speed_reference_rad_s *= 1 + percent / 100;
   }
   if (sequence >= 7 && sequence <= 19) {
-    input.containerSpeed = {models: containerModelBank(settings, models), referenceMps: containerReferenceMps(sequence, frame.timeS),
+    input.containerSpeed = {models: containerModelBank(settings, models),
+      referenceMps: containerReferenceMps(sequence, frame.timeS, settings.loadComparisonTargetMps),
       fixedModelIndex: 1, schedulingEnabled: sequence >= 9 && settings.schedulingEnabled,
       bumpless: settings.bumpless, kpMultiplier: settings.kpMultiplier, tiMultiplier: settings.tiMultiplier,
       antiWindup: settings.antiWindup, filterTauS: settings.filterTauS,
@@ -160,8 +169,11 @@ export function containerCourseInput(sequence: number, settings: ContainerCourse
   return input;
 }
 
-export function containerReferenceMps(sequence: number, timeS: number) {
+export function containerReferenceMps(sequence: number, timeS: number, loadComparisonTargetMps?: ContainerCourseSettings['loadComparisonTargetMps']) {
   if (sequence === 10) return timeS < 30 || timeS >= 450 ? 8 : 10;
+  if ((sequence === 8 || sequence === 9) && loadComparisonTargetMps === CONTAINER_LOAD_COMPARISON_SPEED.targetMps) {
+    return timeS < 30 ? CONTAINER_LOAD_COMPARISON_SPEED.initialMps : loadComparisonTargetMps;
+  }
   return sequence >= 7 && sequence <= 9 && timeS >= 30 ? 9 : 8;
 }
 

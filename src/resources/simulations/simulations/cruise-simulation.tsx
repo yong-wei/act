@@ -927,6 +927,7 @@ function HUD({
         timeS={state.time}
         finWearIntegralDeg={finWearIntegralDeg}
         finFaultLocked={finFaultLocked}
+        rollAuthority={state.controller}
       />
     </SimPanelStack>
   );

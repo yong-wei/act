@@ -4,6 +4,7 @@ import { AlertTriangle, Smile } from 'lucide-react';
 import type { VesselCruiseComfort } from '@/lib/control-engine/vessel-session';
 import { SimPanelSection, SimReadout, SimReadoutGrid } from '../components/simulation-panels';
 import { simulationScenePalette } from '../components/simulation-theme';
+import { cruiseMsiPercent } from './cruise-evidence';
 
 export interface CruiseMultiObjectiveMetrics {
   msiPercent: number | null;
@@ -25,37 +26,28 @@ export function computeCruiseMultiObjectiveMetrics(input: {
   timeS?: number;
   finWearIntegralDeg?: number;
   finFaultLocked?: boolean;
+  rollAuthority?: { requestedMomentNm: number; availableMomentNm: number } | null;
 }): CruiseMultiObjectiveMetrics {
-  const { comfort, finAnglesDeg, finWearIntegralDeg = 0, finFaultLocked = false } = input;
-  const passengerAccels =
-    comfort?.passengers
-      .map((item) => item.horizontalAccelerationRmsMps2)
-      .filter((val): val is number => typeof val === 'number' && Number.isFinite(val)) ?? [];
-  const effectiveAccel =
-    passengerAccels.length > 0
-      ? Math.max(...passengerAccels)
-      : comfort?.rollRmsDeg != null
-        ? comfort.rollRmsDeg * 0.035
-        : null;
-
-  const msiPercent =
-    effectiveAccel === null
-      ? null
-      : Math.min(100, Math.max(0, 100 * (1 - Math.exp(-Math.pow(effectiveAccel / 0.55, 1.6)))));
+  const { comfort, finAnglesDeg, finWearIntegralDeg = 0, finFaultLocked = false, rollAuthority } = input;
+  const msiPercent = cruiseMsiPercent(comfort);
 
   const finWorkMj = (comfort?.finServoElectricWorkJ ?? 0) / 1e6;
   const propulsionWorkMj = (comfort?.positivePropulsionWorkJ ?? 0) / 1e6;
   const maxFinAbsDeg = finAnglesDeg
     ? Math.max(Math.abs(finAnglesDeg[0]), Math.abs(finAnglesDeg[1]))
     : 0;
-  const finSaturated = maxFinAbsDeg >= 22.5;
+  const requestNm = Math.abs(rollAuthority?.requestedMomentNm ?? 0);
+  const capacityNm = rollAuthority?.availableMomentNm ?? 0;
+  const momentSaturated = requestNm > capacityNm + 1e-6;
+  const nearAngleLimit = maxFinAbsDeg >= 22.5;
+  const finSaturated = momentSaturated || nearAngleLimit;
   const finFaultActive = Boolean(finFaultLocked);
-
-  const stallOrFaultLabel = finFaultActive
-    ? '左减摇鳍卡阻/冻结（t≥180s）'
-    : finSaturated
-      ? `减摇鳍达到限幅 ${maxFinAbsDeg.toFixed(1)}°（失速削顶警戒）`
-      : '双减摇鳍工作在安全攻角区';
+  const status: string[] = [];
+  if (finFaultActive) status.push('左减摇鳍卡阻/冻结（t≥180s）');
+  if (momentSaturated) status.push(capacityNm > 0
+    ? `减摇力矩已饱和，请求为可用力矩的 ${(requestNm / capacityNm).toFixed(1)} 倍`
+    : '减摇力矩已饱和，当前无可用力矩');
+  if (nearAngleLimit) status.push(`实际鳍角 ${maxFinAbsDeg.toFixed(1)}° 接近或达到行程限值`);
 
   return {
     msiPercent,
@@ -65,7 +57,7 @@ export function computeCruiseMultiObjectiveMetrics(input: {
     maxFinAbsDeg,
     finSaturated,
     finFaultActive,
-    stallOrFaultLabel,
+    stallOrFaultLabel: status.join('；') || (rollAuthority ? '当前减摇力矩请求在可用范围内' : '当前实际鳍角未触发行程提示'),
   };
 }
 
@@ -75,12 +67,14 @@ export function CruiseComfortReadout({
   timeS,
   finWearIntegralDeg,
   finFaultLocked,
+  rollAuthority,
 }: {
   comfort: VesselCruiseComfort | null;
   finAnglesDeg?: [number, number];
   timeS?: number;
   finWearIntegralDeg?: number;
   finFaultLocked?: boolean;
+  rollAuthority?: { requestedMomentNm: number; availableMomentNm: number } | null;
 }) {
   const rms = comfort?.rollRmsDeg;
   const angle = Math.min((rms ?? 0) / 6, 1) * Math.PI;
@@ -92,6 +86,7 @@ export function CruiseComfortReadout({
     timeS,
     finWearIntegralDeg,
     finFaultLocked,
+    rollAuthority,
   });
   const msiTone =
     multiObj.msiPercent === null

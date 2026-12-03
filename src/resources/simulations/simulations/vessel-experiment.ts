@@ -19,6 +19,7 @@ export interface StepSketchSpec {
   label: string;
   hint: string;
   lockPlotId?: boolean;
+  reviewProfile?: 'cruise-fin-fault';
   coordinateOverride?: Partial<SketchAxisBounds> & { title?: string; subtitle?: string };
   promptFocus: string;
   overlayExtractor?: (samples: VesselSample[], runs: VesselRunSummary[]) => SketchActualCurveSeries[];
@@ -54,6 +55,7 @@ export interface StepObservationSlotDef {
   label: string;
   conditionHint?: string;
   matcher?: (run: VesselRunSummary, models?: FrozenVesselStudentModel[]) => boolean;
+  referenceMatcher?: (candidate: VesselRunSummary, current: VesselRunSummary) => boolean;
   distinctBy?: (run: VesselRunSummary) => string | null;
   metrics: StepObservationMetricDef[];
 }

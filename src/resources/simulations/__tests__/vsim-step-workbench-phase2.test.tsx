@@ -536,11 +536,13 @@ describe('vsim-step-workbench Phase 2 契约与界面验证', () => {
     await act(async () => {
       canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, pointerType: 'mouse', buttons: 1, clientX: 40, clientY: 120, bubbles: true }));
       canvas.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, pointerType: 'mouse', buttons: 0, clientX: 90, clientY: 95, bubbles: true }));
-      canvas.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, pointerType: 'mouse', buttons: 0, clientX: 150, clientY: 80, bubbles: true }));
+      const batched = new PointerEvent('pointermove', { pointerId: 7, pointerType: 'mouse', buttons: 0, clientX: 150, clientY: 80, bubbles: true });
+      Object.defineProperty(batched, 'getCoalescedEvents', { value: () => [{ clientX: 110, clientY: 134 }, { clientX: 130, clientY: 72 }] });
+      canvas.dispatchEvent(batched);
       canvas.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, pointerType: 'mouse', clientX: 150, clientY: 80, bubbles: true }));
     });
 
-    expect(drawOps.length).toBeGreaterThanOrEqual(2);
+    expect(drawOps).toEqual([[90, 95], [110, 134], [130, 72], [150, 80]]);
     expect(onSketchChange).toHaveBeenCalledWith(expect.stringMatching(/^data:image\/png;base64,DRAWN_/));
   });
 });

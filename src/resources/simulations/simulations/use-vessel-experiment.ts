@@ -475,17 +475,22 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       const previousPlan = courseAdapter.previousPlanSequence?.(sequence);
       const planDraft = stepDraft ?? (previousPlan && !replacementSettings ? await readStepExperimentDraft(scope, previousPlan) : undefined);
       const nativeSequence = courseAdapter.nativeSequence?.(sequence) ?? sequence;
+      // The first checkpoint can finish before the draft records activeRunId.
+      const savedRunId = planDraft?.activeRunId ?? planDraft?.plannedRunId;
+      const candidate = savedRunId ? await readRunEvidence(savedRunId) : undefined;
+      if (token !== activation.current || scopeRef.current !== scope) return;
+      const run = candidate?.scopeKey === scope && candidate.stepSequence === nativeSequence
+        && candidate.courseKey === courseAdapter.courseKey && candidate.courseVersion === VESSEL_COURSE_VERSION
+        ? candidate : undefined;
       // 在销毁当前 WASM 会话之前先校验参数与配置：live 非法输入直接抛错并保留当前步可用；仅历史损坏草稿安全回退默认设置
       const resolvedConfig = resolveValidatedCourseStepConfig({
         courseAdapter,
         sequence,
         replacementSettings,
-        draftSettings: planDraft?.courseSettings ?? (courseAdapter.courseKey === 'lng' ? planDraft?.lngSettings : undefined),
+        draftSettings: run?.courseSettings ?? planDraft?.courseSettings ?? (courseAdapter.courseKey === 'lng' ? planDraft?.lngSettings : undefined),
         legacyWaveProfile: roundWaveProfile.current.scope === scope && roundWaveProfile.current.legacy,
       });
       const { settings: restoredSettings, configuration } = resolvedConfig;
-      let run = planDraft?.activeRunId ? await readRunEvidence(planDraft.activeRunId) : undefined;
-      if (run && (run.scopeKey !== scope || run.stepSequence !== nativeSequence)) run = undefined;
       setCourseRunning(false);
       setReadyScope('');
       const previous = workspace.current;
@@ -497,7 +502,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       if (token !== activation.current || scopeRef.current !== scope) { await current.dispose(); return; }
       workspace.current = current;
       if (initial) reportRef.current = roundDraft?.reportClientRef ?? crypto.randomUUID();
-      plannedRunRef.current = run?.id ?? planDraft?.plannedRunId ?? crypto.randomUUID();
+      plannedRunRef.current = run?.id ?? (!candidate ? planDraft?.plannedRunId : undefined) ?? crypto.randomUUID();
       const restoredModel = replacementSettings ? courseLive.current.designModelId
         : run?.designStudentModelId ?? stepDraft?.designStudentModelId ?? planDraft?.designStudentModelId ?? '';
       const restoredAnswers = replacementSettings ? courseLive.current.readings
@@ -954,6 +959,11 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       let current = workspace.current;
       if (!current) throw new Error('请等待实验初态就绪。');
       if (current.run()?.stoppedAtMs != null) throw new Error('这次运行已结束，请点击「重置」后再开始新的独立运行。');
+      const sketchProfile = experiment.steps[activeSeq - 1]?.predictionSpec?.sketch?.reviewProfile;
+      if (sketchProfile && !current.run() && (readings.sketchReviewProfile !== sketchProfile || readings.sketchKind !== 'time-response'
+        || !readings.sketchImage?.startsWith('data:image/') || readings.sketchBlank !== '0')) {
+        throw new Error('请先完成故障前后的横摇草图并通过识图核验，再开始仿真。');
+      }
       if (JSON.stringify(current.plan.courseSettings) !== JSON.stringify(settings)) {
         if (current.read().timeS > 0) throw new Error('控制方案已随本次运行冻结，请先点击「重置」，再应用修订参数。');
         await activateCourseStep(activeSeq, scopeKey, false, settings);
@@ -2028,6 +2038,8 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             configuration: workspace.current?.plan.configuration ?? null,
             durationS: workspace.current?.plan.durationS ?? step.duration,
             designModelId, setDesignModelId, reportRunIds, setReportRunIds,
+            validateReportEvidence: (evidence: Parameters<typeof courseAdapter.validateEvidence>[1]) =>
+              courseAdapter.validateEvidence(courseAdapter.steps[19]!, evidence),
             models: models.filter((model) => model.scopeKey === scopeKey),
             comparisons: comparisons.filter((comparison) => comparison.scopeKey === scopeKey),
             runs: runs.filter((run) => run.scopeKey === scopeKey), onArtifactsChange,

@@ -412,6 +412,12 @@ export function DpModelWorkbench({
             })()}
             {comparison ? (
               <>
+                {[comparison.metrics.fit_percent, comparison.metrics.east_fit_percent, comparison.metrics.heading_fit_percent]
+                  .some((fit) => typeof fit === 'number' && fit <= 0) ? (
+                    <SimNotice tone="warning" data-dp-holdout-mismatch>
+                      至少一个通道的独立预测误差大于或等于以该通道均值估计的误差。请保留对照，并指出该低阶模型在哪些时段失配。
+                    </SimNotice>
+                  ) : null}
                 <p className="text-xs text-platform-fg-secondary">北向位置 / m</p>
                 <ModelComparisonCurve studentModel={selected} comparison={{ ...comparison, actualHeadingDeg: undefined, predictedHeadingDeg: undefined }} />
                 <p className="text-xs text-platform-fg-secondary">东向位置 / m</p>

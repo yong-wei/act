@@ -566,6 +566,17 @@ describe('3. 第 19 步纯画布手绘识图与本人解析叠加隔离', () => 
 });
 
 describe('4. 三大核心船工业多目标权衡 HUD 与安全包络', () => {
+  it('邮轮：实际鳍角没有靠近行程限值时仍提示力矩已饱和', () => {
+    const metrics = computeCruiseMultiObjectiveMetrics({
+      comfort: null,
+      finAnglesDeg: [-13, 12],
+      rollAuthority: { requestedMomentNm: -159.1e6, availableMomentNm: 21.3e6 },
+    });
+    expect(metrics.finSaturated).toBe(true);
+    expect(metrics.stallOrFaultLabel).toContain('减摇力矩已饱和，请求为可用力矩的 7.5 倍');
+    expect(metrics.stallOrFaultLabel).not.toContain('行程限值');
+  });
+
   it('邮轮：正确计算 MSI、减摇鳍磨损积分与左鳍 t>=180s 卡阻指示', () => {
     const metrics = computeCruiseMultiObjectiveMetrics({
       comfort: {

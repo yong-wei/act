@@ -267,7 +267,7 @@ export function StepPredictionStage({
                   active ? 'border-platform-action-primary bg-platform-action-primary/15 text-platform-fg-primary'
                     : 'border-platform-fg-primary/15 bg-platform-canvas/40 text-platform-fg-secondary hover:border-platform-action-primary/45')}>
                 <span className="block font-medium text-platform-fg-primary">{opt.label}</span>
-                {opt.detail ? <span className="mt-0.5 block text-[11px] leading-4 text-platform-fg-secondary">{opt.detail}</span> : null}
+                {locked && active && opt.detail ? <span className="mt-0.5 block text-[11px] leading-4 text-platform-fg-secondary">{opt.detail}</span> : null}
               </button>
             );
           })}
@@ -339,13 +339,19 @@ export function StepPredictionStage({
           key={`pred-sketch-${stepSeq}-${spec.sketch.plotId}`} mode="prediction" defaultPlotId={spec.sketch.plotId}
           lockPlotId={spec.sketch.lockPlotId} label={spec.sketch.label} hint={spec.sketch.hint}
           coordinateOverride={spec.sketch.coordinateOverride}
+          reviewProfile={spec.sketch.reviewProfile}
           context={{
             mode: 'prediction', plotId: spec.sketch.plotId, stepSeq, stepTitle,
             vesselTitle, promptFocus: spec.sketch.promptFocus, originId,
           }}
           value={readings.sketchImage} studentModel={studentModel} disabled={locked} actualSeries={actualSeries}
-          onChange={(dataUrl) => updateField({ sketchImage: dataUrl })}
-          onRecognized={(verdict) => updateField({ sketchKind: verdict.sketchKind, sketchBlank: verdict.sketchBlank ? '1' : '0', sketchEvaluation: verdict.sketchEvaluation })}
+          onChange={(dataUrl) => updateField({ sketchImage: dataUrl, sketchKind: '', sketchBlank: '', sketchEvaluation: '', sketchReviewProfile: '' })}
+          onRecognized={(verdict) => updateField({
+            sketchKind: verdict.sketchKind,
+            sketchBlank: verdict.sketchBlank ? '1' : '0',
+            sketchEvaluation: verdict.sketchEvaluation,
+            sketchReviewProfile: spec.sketch?.reviewProfile ?? '',
+          })}
         />
       ) : null}
     </section>
@@ -506,7 +512,10 @@ export function StepObservationStage({
         const sortedRuns = [...stepRuns].sort((a, b) => a.createdAtMs - b.createdAtMs);
         const claimedConditions = new Set<string>();
         return (spec.slots ?? []).map((slot) => {
-          const eligible = slot.matcher ? sortedRuns.filter((run) => slot.matcher!(run, models)) : sortedRuns;
+          const eligible = slot.referenceMatcher
+            ? latestCompletedRun ? runs.filter((candidate) => slot.referenceMatcher!(candidate, latestCompletedRun))
+              .sort((a, b) => a.createdAtMs - b.createdAtMs) : []
+            : slot.matcher ? sortedRuns.filter((run) => slot.matcher!(run, models)) : sortedRuns;
           const completed = eligible.filter((run) => run.stoppedAtMs !== null);
           const group = slot.distinctBy;
           let matchedRun: VesselRunSummary | undefined;
@@ -516,10 +525,10 @@ export function StepObservationStage({
               claimedConditions.add(condition);
               matchedRun = completed.filter((run) => group(run) === condition).at(-1);
             }
-          } else if (slot.matcher) {
+          } else if (slot.matcher || slot.referenceMatcher) {
             matchedRun = completed.at(-1) ?? eligible.at(-1);
           }
-          const keyedSlot = Boolean(slot.matcher || group);
+          const keyedSlot = Boolean(slot.matcher || slot.referenceMatcher || group);
           const done = Boolean(matchedRun && matchedRun.stoppedAtMs !== null);
           const missedArrival = Boolean(done && matchedRun?.configuration.containerVoyage && matchedRun.stopReason !== 'arrival');
           const doneLabel = missedArrival ? '未到达' : matchedRun?.stopReason === 'arrival' ? '已到达' : '已采集';

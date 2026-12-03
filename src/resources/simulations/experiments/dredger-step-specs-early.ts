@@ -158,7 +158,18 @@ export const DREDGER_STEP_SPECS_EARLY: Record<number, DredgerStepWorkbenchSpec> 
       prompt: '完成 300 秒倒桩与台车步进运行后，从实时曲线读取钢桩反力峰值、末态稳态反力与过程横移峰值：',
       metrics: [
         dredgerMetric('spud_peak', '钢桩反力峰值', 'kN', 'spud', 'peak'),
-        dredgerMetric('spud_steady', '重落桩后稳态钢桩反力', 'kN', 'spud', 'steady'),
+        { key: 'spud_steady', label: '重落桩后末态钢桩反力', unit: 'kN', extractEvidence: (run) => {
+          if (run.stoppedAtMs === null || run.stopReason === 'failure' || run.lastTimeS < 300 - 1e-7) return null;
+          for (let index = run.trace.length - 1; index >= 0; index -= 1) {
+            const point = run.trace[index];
+            if (point.timeS < 140) break;
+            const reading = point.measurements.DredgerSpudForce;
+            if (reading?.quality === 'Good' && typeof reading.value === 'number' && Number.isFinite(reading.value)) {
+              return (reading.value / 1000).toFixed(2);
+            }
+          }
+          return null;
+        } },
         dredgerMetric('sway_peak', '过程横移速度峰值', 'm/s', 'sway', 'peak'),
         dredgerMetric('port_tension', '末态左缆张力量测', 'kN', 'portTension', 'steady'),
       ],

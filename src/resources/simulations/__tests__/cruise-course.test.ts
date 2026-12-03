@@ -7,8 +7,10 @@ import {
 } from '../experiments/cruise-course';
 import type { FrozenVesselStudentModel } from '../experiments/student-analysis';
 import { vesselCourseStepReviewLimits, vesselStepReviewLimits } from '@/features/ilab/course-report-review-contract';
-import { cruiseHeadingSettlingTime, validateCruiseCourseEvidence } from '../experiments/cruise-evidence';
+import { cruiseHeadingSettlingTime, readCruiseEvidenceMetric, validateCruiseCourseEvidence } from '../experiments/cruise-evidence';
+import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
 import { computeResidualDiagnostics } from '../experiments/mismatch-diagnostics';
+import { CRUISE_STEP_SPECS } from '../experiments/cruise-step-specs';
 import { defaultWindowForRun, getVesselWorkbenchPolicy } from '../experiments/vessel-workbench-policy';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { CruiseCourseSettings } from '../experiments/cruise-course';
@@ -40,7 +42,33 @@ describe('邮轮原页面课程合同', () => {
     expect(cruiseCourseConfiguration(5).cruise).toMatchObject({ statisticsStartS: 120, statisticsEndS: 600 });
     expect(cruiseCourseConfiguration(16).cruise).toMatchObject({ statisticsStartS: 0, statisticsEndS: 400 });
     expect(cruiseCourseConfiguration(19)).toMatchObject({ seed: 29, noiseLevel: 'N1',
-      cruise: { finFailureTimeS: 180, failedFinIndex: 0 } });
+      cruise: { finFailureTimeS: 180, failedFinIndex: 0, statisticsStartS: 180 } });
+  });
+
+  it('第 17 步提取完成运行的横摇统计，短跑没有结论', () => {
+    const run = {
+      stepSequence: 17, lastTimeS: 400, stoppedAtMs: 1, stopReason: 'duration',
+      cruiseComfort: { rollRmsDeg: 3.589, rollPeakDeg: 8.728, passengers: [] },
+    } as unknown as VesselRunEvidence;
+    const metrics = CRUISE_STEP_SPECS[17].observationSpec?.slots?.find((slot) => slot.id === 'roll')?.metrics;
+    expect(metrics?.map((metric) => metric.extractEvidence?.(run))).toEqual(['3.589', '8.728']);
+    expect(readCruiseEvidenceMetric({ ...run, lastTimeS: 200 }, 'rollPeakDeg', 3)).toBeNull();
+  });
+
+  it('故障读数按指定窗口提取，故障后单独统计右鳍力矩受限', () => {
+    const run = {
+      stepSequence: 19, lastTimeS: 600, stoppedAtMs: 1, stopReason: 'duration',
+      trace: [
+        { timeS: 139, truth: { rollDeg: -1, surfaceDeg: [0, 2] } },
+        { timeS: 169, truth: { rollDeg: 3, surfaceDeg: [0, 3] } },
+        { timeS: 181, truth: { rollDeg: 9, surfaceDeg: [25, 12] }, cruise: { requestedMomentNm: -159.1e6, availableMomentNm: 21.3e6 } },
+        { timeS: 550, truth: { rollDeg: 2, surfaceDeg: [25, 17] }, cruise: { requestedMomentNm: 10e6, availableMomentNm: 21.3e6 } },
+      ],
+    } as unknown as VesselRunEvidence;
+    expect(readCruiseEvidenceMetric(run, 'preFaultRollMean', 2)).toBe('1.00');
+    expect(readCruiseEvidenceMetric(run, 'lateFaultRollMean', 2)).toBe('2.00');
+    expect(readCruiseEvidenceMetric(run, 'rightFinPeakDeg', 2)).toBe('17.00');
+    expect(readCruiseEvidenceMetric(run, 'momentSaturationPercent', 1)).toBe('50.0');
   });
 
   it('教师量规采用邮轮与集装箱各自的设计步骤起点', () => {

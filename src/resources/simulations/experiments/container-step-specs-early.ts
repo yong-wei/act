@@ -1,4 +1,5 @@
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
 import type { StepObservationMetricDef, VesselSample, VesselStep } from '../simulations/vessel-experiment';
 import type { SketchActualCurveSeries } from './sketch-coordinate-templates';
 
@@ -45,6 +46,27 @@ const loopMetrics = (first: StepObservationMetricDef, peakKey = 'peak_speed', pe
   first,
   { key: peakKey, label: peakLabel, unit: peakUnit, seriesId: peakSeries, pickMode: 'max' },
   { key: 'steady_speed', label: '末态航速', unit: 'm/s', seriesId: 'speed', pickMode: 'steady' },
+];
+
+function readLoadComparisonSettlingTime(run: VesselRunEvidence) {
+  if (run.stoppedAtMs === null || run.stopReason === 'failure' || run.lastTimeS < 600 - 1e-7) return null;
+  const last = run.trace.at(-1);
+  const target = last?.container?.requestedReferenceMps;
+  if (!last || target === undefined || target <= 0) return null;
+  let entry = last.timeS;
+  for (let index = run.trace.length - 1; index >= 0; index -= 1) {
+    const sample = run.trace[index];
+    const reading = sample.measurements.SpeedLog;
+    if (sample.timeS < 30 || entry - sample.timeS > 0.11 || reading?.quality !== 'Good'
+      || typeof reading.value !== 'number' || !Number.isFinite(reading.value) || Math.abs(reading.value - target) > target * 0.01) break;
+    entry = sample.timeS;
+  }
+  return last.timeS - entry >= 10 - 1e-7 ? (entry - 30).toFixed(1) : '未达稳';
+}
+
+const loadStudyMetrics = (first: StepObservationMetricDef): StepObservationMetricDef[] => [
+  ...loopMetrics(first),
+  { key: 'settling', label: '进入目标 ±1% 并保持到结束的时间', unit: 's', allowNonNumeric: true, extractEvidence: readLoadComparisonSettlingTime },
 ];
 
 const SPEED_30S_MARKER = [{ value: 30, label: 't=30s 阶跃', color: '#0ea5e9' }];
@@ -330,8 +352,8 @@ export const CONTAINER_STEP_SPECS_EARLY: Record<number, ContainerStepWorkbenchSp
       '确认控制区已锁定沿用第 7 步固定增益与主模型，依次选择装载率 0.2 与 0.9 各完成 600 秒闭环阶跃。',
       '在下方两档装载槽中提取峰值航速与稳态航速，记录两端性能失配幅度。',
     ],
-    watch: '0.2 轻载因惯性骤减容易出现明显超调甚至轴速指令大幅波动；0.9 重载惯性骤增使航速上升拖尾、调节时间成倍拉长。',
-    conditionText: '平静无风浪流环境，沿用第 7 步固定 PI 增益与主工作点模型，分别在 20% 轻载与 90% 重载下执行 8→9 m/s 闭环阶跃（各 600 秒）。',
+    watch: '记录轻载和重载的峰值、末态和达稳时间，并检查是否受到了推进功率限制。',
+    conditionText: '静水环境，沿用第 7 步固定 PI。新实验在轻载和重载下使用 7→7.4 m/s 阶跃，各运行 600 秒。历史记录沿用各自冻结的参考航速。',
     suggestion: '本步禁止改动 Kp/Ti 与模型选择，仅切换装载率 0.2 与 0.9 完成两次固定控制对照。',
     predictionSpec: {
       kind: 'choice',
@@ -348,12 +370,12 @@ export const CONTAINER_STEP_SPECS_EARLY: Record<number, ContainerStepWorkbenchSp
       kind: 'multi_run_slots',
       prompt: '完成 0.2 与 0.9 两次固定控制器运行后，分别一键提取峰值对水航速与稳态航速：',
       slots: [
-        { id: 'fixed_02', label: '轻载 0.2 固定 PI', conditionHint: '装载率 0.20 · 关闭调度', matcher: (r) => isLoad(r, 0.2) && !r.initialInput.containerSpeed?.schedulingEnabled, metrics: loopMetrics({ key: 'loading', label: '装载率', extract: extractContainerLoadingRatio }) },
-        { id: 'fixed_09', label: '重载 0.9 固定 PI', conditionHint: '装载率 0.90 · 关闭调度', matcher: (r) => isLoad(r, 0.9) && !r.initialInput.containerSpeed?.schedulingEnabled, metrics: loopMetrics({ key: 'loading', label: '装载率', extract: extractContainerLoadingRatio }) },
+        { id: 'fixed_02', label: '轻载 0.2 固定 PI', conditionHint: '装载率 0.20 · 关闭调度', matcher: (r) => isLoad(r, 0.2) && !r.initialInput.containerSpeed?.schedulingEnabled, metrics: loadStudyMetrics({ key: 'loading', label: '装载率', extract: extractContainerLoadingRatio }) },
+        { id: 'fixed_09', label: '重载 0.9 固定 PI', conditionHint: '装载率 0.90 · 关闭调度', matcher: (r) => isLoad(r, 0.9) && !r.initialInput.containerSpeed?.schedulingEnabled, metrics: loadStudyMetrics({ key: 'loading', label: '装载率', extract: extractContainerLoadingRatio }) },
       ],
     },
     interpretationSpec: {
-      checklist: ['对比 0.2 与 0.9 的超调幅度与到达 9 m/s 稳态速度时间', '解释固定 PI 控制律在非设计工作点失配机理', '指明多工作点增益调度的工程必要性'],
+      checklist: ['对比 0.2 与 0.9 的峰值、末态与实际达稳时间', '解释固定 PI 控制律在非设计工作点的表现', '保留可用于比较调度效果的同工况基线'],
       placeholder: '结合两端实测峰值航速与收敛快慢差异，论证固定控制器的鲁棒性边界...',
     },
   },
@@ -364,14 +386,14 @@ export const CONTAINER_STEP_SPECS_EARLY: Record<number, ContainerStepWorkbenchSp
       '在控制区核对轻/中/重三点工作点模型，确保「三点线性增益调度」开关处于开启状态。',
       '依次选择装载率 0.2 与 0.9 运行 600 秒闭环阶跃，提取指标并与第 8 步固定 PI 对比。',
     ],
-    watch: '开启三点调度后，轻载与重载的航速超调量收敛至相近水平，重载爬升加快而轻载峰值受到有效压制，控制输出与当前装载相匹配。',
-    conditionText: '平静无风浪流环境，开启三点线性增益调度，分别在 20% 轻载与 90% 重载下执行 8→9 m/s 闭环阶跃（各 600 秒）。',
+    watch: '比较同装载、同参考航速下的峰值、末态和达稳时间，并根据实际结果判断调度收益。',
+    conditionText: '静水环境，开启三点线性增益调度。与第 8 步同装载、同参考航速。新实验采用 7→7.4 m/s 阶跃，各运行 600 秒。',
     suggestion: '务必保证三个工作点选取了互不相同的本人冻结模型，且全程保持三点线性增益调度开启。',
     predictionSpec: {
       kind: 'choice',
-      prompt: '相比第 8 步固定 PI，启用本人三点工作点线性增益调度后，0.2 与 0.9 工况的 8→9 m/s 响应将发生何种改善？',
+      prompt: '相比第 8 步固定 PI，开启本人三点调度后，轻载与重载的阶跃响应可能怎样变化？',
       options: [
-        choiceOpt('consistent_scheduled', '轻载超调显著减小、重载响应加快，两端闭环一致性明显优于第 8 步固定 PI', '控制器依当前装载与航速权重插值生成匹配本地工作点 K/T 的 PI 增益'),
+        choiceOpt('consistent_scheduled', '调度按装载匹配不同增益，轻载与重载的改变量可能不同，需要通过实测判断', '结合本人模型和实际推进约束解释达稳时间与末态差异'),
         choiceOpt('worse_than_fixed', '两端性能比固定 PI 更加发散且超调成倍增加', '基于真实辨识工作点的合法调度插值可改善而非破坏被控对象匹配度'),
         choiceOpt('no_effect', '与第 8 步固定 PI 曲线完全相同', '误认为调度开启后控制器参数仍固定在中载基准点'),
       ],
@@ -382,8 +404,8 @@ export const CONTAINER_STEP_SPECS_EARLY: Record<number, ContainerStepWorkbenchSp
       kind: 'multi_run_slots',
       prompt: '完成三点调度下 0.2 与 0.9 两次运行后，一键提取峰值与末态航速并对照第 8 步固定 PI 记录：',
       slots: [
-        { id: 'sched_02', label: '轻载 0.2 三点调度（对照第 8 步固定 PI）', conditionHint: '装载率 0.20 · 调度开启', matcher: (r) => isLoad(r, 0.2) && Boolean(r.initialInput.containerSpeed?.schedulingEnabled), metrics: loopMetrics({ key: 'mode', label: '控制模式', extract: (r) => (r.initialInput.containerSpeed?.schedulingEnabled ? '三点调度' : '固定 PI') }) },
-        { id: 'sched_09', label: '重载 0.9 三点调度（对照第 8 步固定 PI）', conditionHint: '装载率 0.90 · 调度开启', matcher: (r) => isLoad(r, 0.9) && Boolean(r.initialInput.containerSpeed?.schedulingEnabled), metrics: loopMetrics({ key: 'mode', label: '控制模式', extract: (r) => (r.initialInput.containerSpeed?.schedulingEnabled ? '三点调度' : '固定 PI') }) },
+        { id: 'sched_02', label: '轻载 0.2 三点调度（对照第 8 步固定 PI）', conditionHint: '装载率 0.20 · 调度开启', matcher: (r) => isLoad(r, 0.2) && Boolean(r.initialInput.containerSpeed?.schedulingEnabled), metrics: loadStudyMetrics({ key: 'mode', label: '控制模式', extract: (r) => (r.initialInput.containerSpeed?.schedulingEnabled ? '三点调度' : '固定 PI') }) },
+        { id: 'sched_09', label: '重载 0.9 三点调度（对照第 8 步固定 PI）', conditionHint: '装载率 0.90 · 调度开启', matcher: (r) => isLoad(r, 0.9) && Boolean(r.initialInput.containerSpeed?.schedulingEnabled), metrics: loadStudyMetrics({ key: 'mode', label: '控制模式', extract: (r) => (r.initialInput.containerSpeed?.schedulingEnabled ? '三点调度' : '固定 PI') }) },
       ],
     },
     interpretationSpec: {

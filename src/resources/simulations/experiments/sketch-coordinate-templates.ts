@@ -397,9 +397,11 @@ export function redrawSketchStrokes(
   canvas: HTMLCanvasElement,
   context: CanvasRenderingContext2D,
   strokes: SketchStroke[],
+  restoredImage?: HTMLImageElement | null,
 ): number {
   clearTransparentSketchCanvas(canvas, context);
-  let totalSegments = 0;
+  if (restoredImage) context.drawImage(restoredImage, 0, 0, canvas.width, canvas.height);
+  let drawnDistance = restoredImage ? 8 : 0;
   for (const stroke of strokes) {
     if (stroke.points.length < 2) continue;
     context.beginPath();
@@ -409,11 +411,11 @@ export function redrawSketchStrokes(
     context.moveTo(stroke.points[0].x, stroke.points[0].y);
     for (let i = 1; i < stroke.points.length; i += 1) {
       context.lineTo(stroke.points[i].x, stroke.points[i].y);
-      totalSegments += 1;
+      drawnDistance += Math.hypot(stroke.points[i].x - stroke.points[i - 1].x, stroke.points[i].y - stroke.points[i - 1].y);
     }
     context.stroke();
   }
-  return totalSegments;
+  return drawnDistance;
 }
 
 export function composeSketchVisionImage(

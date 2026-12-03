@@ -41,6 +41,7 @@ export interface SketchPadProps {
   mode?: 'analysis' | 'prediction';
   lockPlotId?: boolean;
   coordinateOverride?: Partial<SketchAxisBounds> & { title?: string; subtitle?: string };
+  reviewProfile?: 'cruise-fin-fault';
   actualSeries?: SketchActualCurveSeries[];
   context?: Omit<SketchRecognitionContext, 'mode' | 'plotId'> & { mode?: 'analysis' | 'prediction'; plotId?: SketchPlotId };
   disabled?: boolean;
@@ -148,12 +149,13 @@ function ReadOnlyOverlaySvg({
 export function SketchPad({
   label, hint, onChange, value, studentModel, defaultPlotId = 'bode', onRecognized,
   overlayEnabledByDefault = true, mode = 'analysis', lockPlotId = false,
-  coordinateOverride, actualSeries, context, disabled = false,
+  coordinateOverride, reviewProfile, actualSeries, context, disabled = false,
 }: SketchPadProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const moved = useRef(0);
   const published = useRef<string | undefined>(undefined);
   const strokesRef = useRef<SketchStroke[]>([]);
+  const restoredImageRef = useRef<HTMLImageElement | null>(null);
   const activeStrokeRef = useRef<SketchStroke | null>(null);
   const activePointerIdRef = useRef<number | null>(null);
   const hadActualRef = useRef(Boolean(actualSeries && actualSeries.length > 0));
@@ -179,10 +181,11 @@ export function SketchPad({
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx || (value && value === published.current)) return;
     clearTransparentSketchCanvas(canvas, ctx);
+    restoredImageRef.current = null;
+    strokesRef.current = [];
+    setStrokeCount(0);
     if (!value) {
       moved.current = 0;
-      strokesRef.current = [];
-      setStrokeCount(0);
       return;
     }
     let cancelled = false;
@@ -190,6 +193,7 @@ export function SketchPad({
     image.onload = () => {
       if (cancelled) return;
       if (typeof ctx.drawImage === 'function') ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      restoredImageRef.current = image;
       moved.current = 8;
       published.current = value;
     };
@@ -199,8 +203,7 @@ export function SketchPad({
 
   const template = useMemo(() => buildSketchCoordinateTemplate(selectedPlotId, coordinateOverride), [selectedPlotId, coordinateOverride]);
 
-  function point(event: PointerEvent<HTMLCanvasElement>) {
-    const canvas = event.currentTarget;
+  function point(canvas: HTMLCanvasElement, event: { clientX: number; clientY: number }) {
     const rect = canvas.getBoundingClientRect();
     return {
       x: ((event.clientX - rect.left) * canvas.width) / (rect.width || SKETCH_VIEW_W),
@@ -209,6 +212,8 @@ export function SketchPad({
   }
 
   function publish() {
+    setVerdict(null);
+    setRecognizeError(null);
     const canvas = canvasRef.current;
     if (!canvas || moved.current < 8) {
       published.current = '';
@@ -221,7 +226,7 @@ export function SketchPad({
   }
 
   function finishStroke() {
-    if (disabled || !activeStrokeRef.current) return;
+    if (!activeStrokeRef.current) return;
     if (activeStrokeRef.current.points.length > 1) {
       strokesRef.current = [...strokesRef.current, activeStrokeRef.current];
       setStrokeCount(strokesRef.current.length);
@@ -231,6 +236,30 @@ export function SketchPad({
     publish();
   }
 
+  function appendPointerSamples(event: PointerEvent<HTMLCanvasElement>) {
+    const canvas = event.currentTarget;
+    const active = activeStrokeRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!active || !ctx) return;
+    const native = event.nativeEvent;
+    const points = [...(native.getCoalescedEvents?.() ?? []), native];
+    for (const sample of points) {
+      const prev = active.points[active.points.length - 1];
+      const cursor = point(canvas, sample);
+      const distance = Math.hypot(cursor.x - prev.x, cursor.y - prev.y);
+      if (distance === 0) continue;
+      active.points.push(cursor);
+      ctx.beginPath();
+      ctx.strokeStyle = active.color;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.moveTo(prev.x, prev.y);
+      ctx.lineTo(cursor.x, cursor.y);
+      ctx.stroke();
+      moved.current += distance;
+    }
+  }
+
   function handleUndoStroke() {
     if (disabled) return;
     const canvas = canvasRef.current;
@@ -238,7 +267,8 @@ export function SketchPad({
     if (!canvas || !ctx || strokesRef.current.length === 0) return;
     strokesRef.current = strokesRef.current.slice(0, -1);
     setStrokeCount(strokesRef.current.length);
-    moved.current = redrawSketchStrokes(canvas, ctx, strokesRef.current);
+    const restoredImage = restoredImageRef.current;
+    moved.current = redrawSketchStrokes(canvas, ctx, strokesRef.current, restoredImage);
     publish();
   }
 
@@ -249,6 +279,7 @@ export function SketchPad({
     if (!canvas || !ctx) return;
     clearTransparentSketchCanvas(canvas, ctx);
     strokesRef.current = [];
+    restoredImageRef.current = null;
     activeStrokeRef.current = null;
     setStrokeCount(0);
     moved.current = 0;
@@ -269,8 +300,21 @@ export function SketchPad({
     }
     setRecognizing(true);
     setRecognizeError(null);
+    const reviewedImage = published.current;
     try {
-      const visionImage = composeSketchVisionImage(canvas, rawDataUrl, template);
+      let visionImage = rawDataUrl;
+      if (reviewProfile && canvas) {
+        const { left, top, right, bottom } = template.plotArea;
+        const ink = document.createElement('canvas');
+        ink.width = right - left;
+        ink.height = bottom - top;
+        const ctx = ink.getContext('2d');
+        if (!ctx) throw new Error('Canvas unavailable');
+        ctx.drawImage(canvas, left, top, ink.width, ink.height, 0, 0, ink.width, ink.height);
+        visionImage = ink.toDataURL('image/png');
+      } else {
+        visionImage = composeSketchVisionImage(canvas, rawDataUrl, template);
+      }
       const modelFocus = studentModel
         ? `当前引用模型：${studentModel.label}（speed=${studentModel.payload.operatingPoint.speedMps ?? '—'} m/s）`
         : '';
@@ -280,6 +324,7 @@ export function SketchPad({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           image: visionImage,
+          ...(reviewProfile ? { reviewProfile } : {}),
           context: { ...context, ...(mergedPromptFocus ? { promptFocus: mergedPromptFocus } : {}), mode, plotId: selectedPlotId },
         }),
       });
@@ -287,6 +332,7 @@ export function SketchPad({
         error?: string; sketchKind?: string; sketchBlank?: string; sketchEvaluation?: string;
         featureChecks?: unknown; sketchFeatureChecks?: string; socraticHint?: string; sketchSocraticHint?: string;
       };
+      if (published.current !== reviewedImage || activeStrokeRef.current) return;
       if (!response.ok || !body.sketchKind) {
         setRecognizeError(body.error || '图像识别暂时不可用，请稍后重试。');
         return;
@@ -363,11 +409,11 @@ export function SketchPad({
           aria-label={label}
           onDragStart={(event) => event.preventDefault()}
           onPointerDown={(event) => {
-            if (disabled) return;
+            if (disabled || activePointerIdRef.current !== null) return;
             if (event.pointerType === 'mouse' && event.button !== 0) return;
             event.preventDefault();
             const ctx = event.currentTarget.getContext('2d');
-            const cursor = point(event);
+            const cursor = point(event.currentTarget, event);
             activeStrokeRef.current = { color: penColor, points: [cursor] };
             activePointerIdRef.current = event.pointerId;
             ctx?.beginPath();
@@ -381,27 +427,16 @@ export function SketchPad({
           onPointerMove={(event) => {
             const active = activeStrokeRef.current;
             if (disabled || !active || activePointerIdRef.current !== event.pointerId) return;
-            if (event.pointerType === 'mouse' && event.buttons === 0) {
-              finishStroke();
-              return;
-            }
-            const ctx = event.currentTarget.getContext('2d');
-            if (!ctx) return;
-            const prev = active.points[active.points.length - 1] ?? point(event);
-            const cursor = point(event);
-            active.points.push(cursor);
-            ctx.beginPath();
-            ctx.moveTo(prev.x, prev.y);
-            ctx.strokeStyle = penColor;
-            ctx.lineWidth = 2;
-            ctx.lineCap = 'round';
-            ctx.lineTo(cursor.x, cursor.y);
-            ctx.stroke();
-            moved.current += Math.max(1, Math.hypot(cursor.x - prev.x, cursor.y - prev.y));
+            // Pointer capture owns the stroke until up/cancel/lost-capture. Some aggregated events report buttons=0.
+            appendPointerSamples(event);
           }}
-          onPointerUp={() => finishStroke()}
-          onPointerCancel={() => finishStroke()}
-          onLostPointerCapture={() => finishStroke()}
+          onPointerUp={(event) => {
+            if (activePointerIdRef.current !== event.pointerId) return;
+            if (!disabled) appendPointerSamples(event);
+            finishStroke();
+          }}
+          onPointerCancel={(event) => { if (activePointerIdRef.current === event.pointerId) finishStroke(); }}
+          onLostPointerCapture={(event) => { if (activePointerIdRef.current === event.pointerId) finishStroke(); }}
         />
         {mode === 'analysis' && overlaySpec?.supported && showOverlay ? (
           <ReadOnlyOverlaySvg viewBox={overlaySpec.viewBox} paths={overlaySpec.paths} markers={overlaySpec.markers} maxTextX={SKETCH_VIEW_W - 72} markerRadius={3.5} dataAttr="analytical" />

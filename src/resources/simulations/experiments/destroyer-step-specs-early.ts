@@ -336,9 +336,9 @@ export const DESTROYER_STEP_SPECS_EARLY: readonly DestroyerStepWorkbenchSpec[] =
       kind: 'ranking',
       prompt: '按单位舵角稳态舵效增益 K 由大到小（即响应时间常数 T 由短到长）排列三档航速工况：',
       rankItems: [
-        '12 m/s 高速航行（舵效增益 K 最大、响应最快，时间常数 T 最短）',
-        '8 m/s 巡航航速（舵效增益 K 与时间常数 T 居于中间）',
-        '4 m/s 低速航行（舵效增益 K 最小、响应最慢，时间常数 T 最长）',
+        '12 m/s 高速工况',
+        '8 m/s 巡航工况',
+        '4 m/s 低速工况',
       ],
       allowRationale: true,
       rationalePlaceholder: '结合舵升力随航速平方变化与水动力转动阻尼随航速线性变化推演 K 与 T 的标度规律...',

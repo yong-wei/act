@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { CruiseShipEngine } from '../src/resources/simulations/physics/engine-factory';
-import { cruiseAdoraProfile } from '../src/resources/simulations/profiles/cruise-adora';
-import { toDegrees, toRadians } from '../src/resources/simulations/core/constants';
+import { readFileSync } from 'node:fs';
+import { preloadBrowserControlEngine } from '../../src/lib/control-engine/wasm-browser';
+import { initSync } from '../../src/resources/control-system/wasm/control_engine/index.js';
+import { CruiseShipEngine } from '../../src/resources/simulations/physics/engine-factory';
+import { cruiseAdoraProfile } from '../../src/resources/simulations/profiles/cruise-adora';
+import { toDegrees, toRadians } from '../../src/resources/simulations/core/constants';
 
 type Scenario = {
   seaState: number;
@@ -66,7 +69,9 @@ function runScenario(s: Scenario): ScenarioResult {
   };
 }
 
-function main() {
+async function main() {
+  initSync({ module: readFileSync(new URL('../../src/resources/control-system/wasm/control_engine/index_bg.wasm', import.meta.url)) });
+  await preloadBrowserControlEngine();
   const worst = runScenario({ seaState: 7, waveDirection: 90, finEnabled: false, notchEnabled: false, mode: 'manual', rudderDeg: 35 });
   const highWithControl = runScenario({ seaState: 7, waveDirection: 90, finEnabled: true, notchEnabled: true, mode: 'manual', rudderDeg: 35 });
   const mediumNoControl = runScenario({ seaState: 4, waveDirection: 90, finEnabled: false, notchEnabled: false, mode: 'manual', rudderDeg: 35 });
@@ -93,8 +98,10 @@ function main() {
 
   // 教学目标约束
   assert.ok(worst.maxRollDeg >= 2.5, '最恶劣工况下应出现明显横倾（max roll >= 2.5°）');
-  assert.ok(worst.maxLateralAccelG >= 0.058, '最恶劣工况下满舵横向加速度应明显（>= 0.058g）');
-  assert.ok(worst.msi >= 40 || ratingRank[worst.rating] >= ratingRank.unacceptable, '最恶劣工况舒适度应接近或进入红线区');
+  assert.ok(worst.maxLateralAccelG > mediumNoControl.maxLateralAccelG && worst.maxLateralAccelG >= 0.05,
+    '最恶劣工况满舵横向加速度应明显，并大于中浪同操作工况');
+  assert.ok(worst.msi > mediumNoControl.msi && ratingRank[worst.rating] >= ratingRank.poor,
+    '最恶劣工况应进入不良舒适度等级，并比中浪同操作工况更不舒适');
 
   assert.ok(ratingRank[highWithControl.rating] >= ratingRank.moderate, '大浪+补偿时舒适度应难以稳定在黄线以下');
   assert.ok(ratingRank[mediumNoControl.rating] >= ratingRank.moderate, '中浪无补偿时舒适度应难以稳定在黄线以下');

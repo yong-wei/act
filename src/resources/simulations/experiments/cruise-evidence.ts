@@ -329,10 +329,14 @@ export function extractCruiseMetric(
 export function readCruiseEvidenceMetric(
   evidence: VesselRunEvidence,
   key: 'headingSettlingS' | 'rollPeakDeg' | 'rollRmsDeg' | 'finWorkMj' | 'propulsionWorkMj' | 'maxFinAbsDeg'
-    | 'finMomentPeakNm' | 'pax1AccelRms' | 'pax2AccelRms' | 'pax2AccelPeak',
+    | 'finMomentPeakNm' | 'pax1AccelRms' | 'pax1AccelPeak' | 'pax1JerkRms'
+    | 'pax2AccelRms' | 'pax2AccelPeak' | 'pax2JerkRms' | 'paxPeakDifference' | 'msiPercent'
+    | 'preFaultRollMean' | 'lateFaultRollMean' | 'momentSaturationPercent' | 'rightFinPeakDeg',
   digits: number,
 ): string | null {
-  if (evidence.stoppedAtMs === null) return null;
+  if (evidence.stoppedAtMs === null || evidence.stopReason === 'failure') return null;
+  if (evidence.stepSequence >= 16 && evidence.stepSequence <= 19
+    && evidence.lastTimeS + 1e-7 < (CRUISE_COURSE_STEPS[evidence.stepSequence - 1]?.runDurationS ?? Infinity)) return null;
   if (key === 'headingSettlingS') {
     const rampS = evidence.stepSequence === 11 ? 10 : evidence.courseSettings?.headingRampS;
     if (typeof rampS !== 'number') return null;
@@ -343,14 +347,41 @@ export function readCruiseEvidenceMetric(
     return elapsed === null ? '未达稳' : elapsed.toFixed(digits);
   }
   const comfort = evidence.cruiseComfort;
+  if (key === 'preFaultRollMean' || key === 'lateFaultRollMean') {
+    const start = key === 'preFaultRollMean' ? 120 : 540;
+    const values = evidence.trace.filter((point) => point.timeS >= start && point.timeS < start + 60
+      && Number.isFinite(point.truth.rollDeg)).map((point) => point.truth.rollDeg);
+    return values.length ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(digits) : null;
+  }
+  if (key === 'rightFinPeakDeg' || key === 'momentSaturationPercent') {
+    const start = evidence.stepSequence === 19 ? 180 : 120;
+    const points = evidence.trace.filter((point) => point.timeS >= start && point.cruise);
+    if (!points.length) return null;
+    if (key === 'rightFinPeakDeg') {
+      const angles = points.map((point) => Math.abs(point.truth.surfaceDeg[1])).filter(Number.isFinite);
+      return angles.length ? angles.reduce((peak, angle) => Math.max(peak, angle), 0).toFixed(digits) : null;
+    }
+    const saturated = points.filter((point) => Math.abs(point.cruise!.requestedMomentNm) > point.cruise!.availableMomentNm + 1e-6);
+    return (saturated.length / points.length * 100).toFixed(digits);
+  }
+  if (key === 'msiPercent') {
+    const value = cruiseMsiPercent(comfort);
+    return value === null ? null : value.toFixed(digits);
+  }
+  const firstPeak = comfort?.passengers[0]?.horizontalAccelerationPeakMps2;
+  const secondPeak = comfort?.passengers[1]?.horizontalAccelerationPeakMps2;
   const observed = {
     rollPeakDeg: comfort?.rollPeakDeg,
     rollRmsDeg: comfort?.rollRmsDeg,
     finWorkMj: comfort ? comfort.finServoElectricWorkJ / 1e6 : null,
     propulsionWorkMj: comfort ? comfort.positivePropulsionWorkJ / 1e6 : null,
     pax1AccelRms: comfort?.passengers[0]?.horizontalAccelerationRmsMps2,
+    pax1AccelPeak: comfort?.passengers[0]?.horizontalAccelerationPeakMps2,
+    pax1JerkRms: comfort?.passengers[0]?.jerkRmsMps3,
     pax2AccelRms: comfort?.passengers[1]?.horizontalAccelerationRmsMps2,
     pax2AccelPeak: comfort?.passengers[1]?.horizontalAccelerationPeakMps2,
+    pax2JerkRms: comfort?.passengers[1]?.jerkRmsMps3,
+    paxPeakDifference: firstPeak !== undefined && secondPeak !== undefined ? Math.abs(secondPeak - firstPeak) : null,
   };
   let value: number | null | undefined;
   if (key === 'maxFinAbsDeg') {
@@ -364,6 +395,14 @@ export function readCruiseEvidenceMetric(
     value = observed[key];
   }
   return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : null;
+}
+
+export function cruiseMsiPercent(comfort: VesselCruiseComfort | null | undefined): number | null {
+  const passengerRms = comfort?.passengers.map((point) => point.horizontalAccelerationRmsMps2)
+    .filter((value): value is number => value !== null && Number.isFinite(value)) ?? [];
+  const acceleration = passengerRms.length ? Math.max(...passengerRms) : (comfort?.rollRmsDeg ?? 0) * 0.035;
+  if (!passengerRms.length && comfort?.rollRmsDeg == null) return null;
+  return Math.min(100, Math.max(0, 100 * (1 - Math.exp(-Math.pow(acceleration / 0.55, 1.6)))));
 }
 
 export function cruiseHeadingSettlingTime(

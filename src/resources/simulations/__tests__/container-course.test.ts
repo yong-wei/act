@@ -46,6 +46,18 @@ describe('集装箱船原页面课程合同', () => {
     expect(validateContainerCourseSettings({...settings,segmentSpeedsMps:[8,8,13,8]})).toBeTruthy();
   });
 
+  it('固定与调度使用同一个可达航速阶跃，既有记录仍保留 8→9', () => {
+    for (const sequence of [8, 9]) {
+      const settings = { ...containerCourseDefaultSettings(sequence), modelIds: ['model-0', 'model-1', 'model-2'] as [string, string, string] };
+      expect(containerCourseConfiguration(sequence, settings).initialWaterSpeedMps).toBe(7);
+      expect(containerCourseInput(sequence, settings, input, frame(29), models).containerSpeed?.referenceMps).toBe(7);
+      expect(containerCourseInput(sequence, settings, input, frame(30), models).containerSpeed?.referenceMps).toBe(7.4);
+      const legacy = { ...settings, loadComparisonTargetMps: undefined };
+      expect(containerCourseConfiguration(sequence, legacy).initialWaterSpeedMps).toBe(8);
+      expect(containerCourseInput(sequence, legacy, input, frame(30), models).containerSpeed?.referenceMps).toBe(9);
+    }
+  });
+
   it('历史负增益不会再进入闭环，同方案正增益的两种装载可重新验收', () => {
     const settings = { ...containerCourseDefaultSettings(14), modelIds: ['model-0', 'model-1', 'model-2'] as [string, string, string] };
     const negative = models.map((model) => structuredClone(model));
