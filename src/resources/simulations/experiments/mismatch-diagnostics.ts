@@ -37,6 +37,7 @@ export interface ResidualDiagnosticsInput {
   outputChannel?: string | null;
   rmseThreshold?: number;
   pointThreshold?: number;
+  minimumFitPercent?: number;
 }
 
 /**
@@ -140,6 +141,7 @@ export function computeResidualDiagnostics({
   outputChannel,
   rmseThreshold,
   pointThreshold,
+  minimumFitPercent,
 }: ResidualDiagnosticsInput): MismatchDiagnostics {
   const length = Math.min(timeS.length, actual.length, predicted.length);
   const residuals: Array<number | null> = new Array(length).fill(null);
@@ -149,6 +151,8 @@ export function computeResidualDiagnostics({
   let validCount = 0;
   let sqSum = 0;
   let signedSum = 0;
+  let actualMean = 0;
+  let actualSquaredDeviation = 0;
   let peakResidual = 0;
   let peakTimeS: number | null = null;
   let minVal = Number.POSITIVE_INFINITY;
@@ -176,6 +180,9 @@ export function computeResidualDiagnostics({
     lowerBand[i] = Math.min(a, p);
 
     validCount += 1;
+    const deviation = a - actualMean;
+    actualMean += deviation / validCount;
+    actualSquaredDeviation += deviation * (a - actualMean);
     validIndices.push(i);
     sqSum += diff * diff;
     signedSum += diff;
@@ -189,9 +196,12 @@ export function computeResidualDiagnostics({
 
   const signalSpan = Number.isFinite(minVal) && Number.isFinite(maxVal) ? Math.max(0, maxVal - minVal) : undefined;
   const resolved = resolveMismatchThresholds(outputUnit, outputChannel, signalSpan);
+  const observedRms = validCount > 0 ? Math.sqrt(Math.max(0, actualSquaredDeviation) / validCount) : 0;
+  const fitThreshold = typeof minimumFitPercent === 'number' && observedRms > 1e-6
+    ? Math.min(resolved.rmseThreshold, observedRms * (1 - minimumFitPercent / 100)) : null;
   const thresholds: MismatchThresholds = {
-    rmseThreshold: rmseThreshold ?? resolved.rmseThreshold,
-    pointThreshold: pointThreshold ?? resolved.pointThreshold,
+    rmseThreshold: rmseThreshold ?? fitThreshold ?? resolved.rmseThreshold,
+    pointThreshold: pointThreshold ?? (fitThreshold === null ? resolved.pointThreshold : 2 * fitThreshold),
     unitLabel: resolved.unitLabel,
   };
 

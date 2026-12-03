@@ -182,7 +182,7 @@ export function CruiseComfortReadout({
         <SimReadout label="窗口横摇峰值" value={comfort?.rollPeakDeg.toFixed(3) ?? '—'} unit="°" />
         <SimReadout label="横摇角速度均方根" value={comfort?.rollRateRmsDegS?.toFixed(3) ?? '—'} unit="°/s" />
         <SimReadout
-          label="主推进正机械功"
+          label="主推进正机械能"
           value={comfort ? (comfort.positivePropulsionWorkJ / 1e6).toFixed(2) : '—'}
           unit="MJ"
         />

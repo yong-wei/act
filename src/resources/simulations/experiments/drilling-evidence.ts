@@ -8,7 +8,7 @@ function scheme(run: VesselRunSummary, ignored: string[] = []) {
   const settings = { ...run.courseSettings };
   delete settings.validationSeed;
   for (const key of ignored) delete settings[key];
-  return stableStringify([run.designStudentModelId ?? '', settings]);
+  return stableStringify([ignored.includes('decoupling') ? '' : run.designStudentModelId ?? '', settings]);
 }
 
 function condition(run: VesselRunSummary, ignored: string[] = []) {

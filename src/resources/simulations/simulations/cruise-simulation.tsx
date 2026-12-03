@@ -1235,7 +1235,7 @@ function CruiseCanvasContent({
         hullCollider={hullCollider}
         allowInterior={menuHullXRay}
         director={{
-          enabled: directorEnabled,
+          enabled: directorEnabled && (!isActivelyRunning || finFaultLocked),
           modelReady,
           isRunning: isActivelyRunning,
           script: directorScript,

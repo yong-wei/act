@@ -174,7 +174,8 @@ export function drillingCourseTraceSamples(trace: VesselTracePoint[]) {
       requestedYaw: (point.dp?.requestedBody[2] ?? NaN) / 1e6, actualYaw: (point.dynamics?.external_components?.tau_actuator?.[5] ?? NaN) / 1e6,
       roll: point.truth.rollDeg, pitch: point.truth.pitchDeg, heave: -(point.truth.positionNedM?.[2] ?? NaN),
       power: point.truth.motorPowerW.reduce((sum, value) => sum + Math.max(0, value), 0) / 1e6,
-      waterSpeed: point.truth.waterSpeedMps, groundSpeed: point.truth.groundBodySpeedMps } };
+      waterSpeed: point.truth.waterSpeedMps, groundSpeed: point.truth.groundBodySpeedMps,
+      lateralWaterSpeed: point.truth.waterLateralSpeedMps ?? NaN, lateralGroundSpeed: point.estimate.groundBodyLateralSpeedMps ?? NaN } };
   });
 }
 

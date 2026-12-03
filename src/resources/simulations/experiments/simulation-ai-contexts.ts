@@ -183,7 +183,7 @@ function buildDestroyerDescriptor(): SimulationCourseDescriptor {
     courseTitle: DESTROYER_EXPERIMENT_TITLE,
     courseDescription: '055型驱逐舰航向控制全流程虚拟仿真实验，贯穿执行器特性、局部辨识、独立验证、PID 闭环整定与环境扰动边界分析。',
     vesselId: 'destroyer-055',
-    prefixes: ['destroyer', 'destroyer-heading'],
+    prefixes: ['destroyer', 'destroyer-heading', 'destroyer-course'],
     stepsBySeq,
   };
 }

@@ -184,7 +184,7 @@ export const DRILLING_STEP_SPECS_EARLY: Record<number, DrillingStepSpec> = {
       prompt: '请在「评估」页签冻结本人三通道低频模型后，点击下方按钮一键绑定矩阵与训练残差摘要：',
     },
     interpretationSpec: {
-      placeholder: '写出已冻结 3×3 矩阵的主通道元素特征与显著交叉耦合项，说明教学降阶模型与真实六自由度物理对象的简化边界。',
+      placeholder: '列出已冻结 3×3 矩阵的主通道及可辨认的交叉项。若交叉项接近测量精度，说明本实验未能分辨耦合，并讨论模型的简化边界。',
       checklist: ['绑定已冻结 3×3 模型 A 与 B 矩阵摘要', '指出主通道与最显著交叉耦合通道', '界定低频降阶模型的适用假设与简化忽略项'],
     },
   },
@@ -197,14 +197,14 @@ export const DRILLING_STEP_SPECS_EARLY: Record<number, DrillingStepSpec> = {
     ],
     watch: '评估页签中北向、东向、航向三条独立对照曲线的均方根误差（RMSE）与拟合优度（FIT），以及画板预测偏差',
     conditionText: '平静海况、理想量测，第 30 秒给定 (2, −2) 米、0° 小位移目标阶跃，运行 300 秒（独立留出验证）',
-    suggestion: '切勿在独立验证阶段重新拟合覆盖模型；控制误差分析应聚焦执行器滞后与未建模高阶水动力耦合。',
+    suggestion: '固定第 4 步模型。位置和航向三状态近似省略了速度状态，一步残差小也可能在多步递推中放大。报告实际失配及出现的时段。',
     predictionSpec: {
       kind: 'choice',
       prompt: '使用第 4 步冻结的局部低频模型对第 5 步全新 (2, −2) 米小位移工况作开环对照预测，结果预期如何？',
       options: [
-        opt('close_with_residual', '低频主趋势与实船高度吻合，但在阶跃初期因执行器转向和轴速滞后存在局部残差'),
+        opt('close_with_residual', '一步拟合可以较好，递推仍可能积累偏差；需用独立运行判断预测有效时段'),
         opt('zero_error', '冻结模型与真实六自由度仿真完全等价，三通道预测误差处处为零'),
-        opt('divergent', '小位移阶跃即超出线性化范围，模型预测将在 60 秒内发散'),
+        opt('divergent', '只凭目标位移的大小就可以确定模型发散的时刻'),
       ],
       allowRationale: true, rationalePlaceholder: '预估北向/东向在阶跃瞬态与稳态段的吻合程度及误差来源...',
       sketch: {
@@ -329,10 +329,10 @@ export const DRILLING_STEP_SPECS_EARLY: Record<number, DrillingStepSpec> = {
       prompt: '对比无积分与开启积分抵流的两组 600 秒运行数据（注意区分对水与对地速度）：',
       slots: [
         slot('int_off', '关闭积分（纯比例微分）', '积分控制：关', (r) => r.courseSettings?.integralEnabled === false, [
-          met('east', '东向稳态偏移', 'm', 'east', 'steady'), met('waterSpeed', '稳态对水速度', 'm/s', 'waterSpeed', 'steady'), met('groundSpeed', '稳态对地速度', 'm/s', 'groundSpeed', 'steady'),
+          met('east', '东向稳态偏移', 'm', 'east', 'steady'), met('waterSpeed', '船体横向对水速度', 'm/s', 'lateralWaterSpeed', 'steady'), met('groundSpeed', '船体横向对地速度', 'm/s', 'lateralGroundSpeed', 'steady'),
         ]),
         slot('int_on', '开启积分与抗饱和', '积分控制：开', (r) => r.courseSettings?.integralEnabled === true, [
-          met('east', '东向稳态偏移', 'm', 'east', 'steady'), met('waterSpeed', '稳态对水速度', 'm/s', 'waterSpeed', 'steady'), met('groundSpeed', '稳态对地速度', 'm/s', 'groundSpeed', 'steady'),
+          met('east', '东向稳态偏移', 'm', 'east', 'steady'), met('waterSpeed', '船体横向对水速度', 'm/s', 'lateralWaterSpeed', 'steady'), met('groundSpeed', '船体横向对地速度', 'm/s', 'lateralGroundSpeed', 'steady'),
         ]),
       ],
     },

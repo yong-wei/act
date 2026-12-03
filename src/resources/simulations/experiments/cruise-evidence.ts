@@ -3,6 +3,7 @@ import type { VesselSample } from '../simulations/vessel-experiment';
 import type { VesselCourseEvidence } from './course-adapter';
 import { CRUISE_COURSE_STEPS, cruiseStudentRollModel, type CruiseCourseStep } from './cruise-course';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
 
 function condition(run: VesselRunSummary, variable?: 'speed') {
   const config = { ...run.configuration };
@@ -323,6 +324,73 @@ export function extractCruiseMetric(
 ): string | null {
   const val = getCruiseRunObservation(run.id)?.[key];
   return typeof val === 'number' && Number.isFinite(val) ? val.toFixed(digits) : null;
+}
+
+export function readCruiseEvidenceMetric(
+  evidence: VesselRunEvidence,
+  key: 'headingSettlingS' | 'rollPeakDeg' | 'rollRmsDeg' | 'finWorkMj' | 'propulsionWorkMj' | 'maxFinAbsDeg'
+    | 'finMomentPeakNm' | 'pax1AccelRms' | 'pax2AccelRms' | 'pax2AccelPeak',
+  digits: number,
+): string | null {
+  if (evidence.stoppedAtMs === null) return null;
+  if (key === 'headingSettlingS') {
+    const rampS = evidence.stepSequence === 11 ? 10 : evidence.courseSettings?.headingRampS;
+    if (typeof rampS !== 'number') return null;
+    const elapsed = cruiseHeadingSettlingTime(evidence.trace.map((point) => ({
+      time: point.timeS,
+      heading: point.truth.headingDeg,
+    })), rampS);
+    return elapsed === null ? '未达稳' : elapsed.toFixed(digits);
+  }
+  const comfort = evidence.cruiseComfort;
+  const observed = {
+    rollPeakDeg: comfort?.rollPeakDeg,
+    rollRmsDeg: comfort?.rollRmsDeg,
+    finWorkMj: comfort ? comfort.finServoElectricWorkJ / 1e6 : null,
+    propulsionWorkMj: comfort ? comfort.positivePropulsionWorkJ / 1e6 : null,
+    pax1AccelRms: comfort?.passengers[0]?.horizontalAccelerationRmsMps2,
+    pax2AccelRms: comfort?.passengers[1]?.horizontalAccelerationRmsMps2,
+    pax2AccelPeak: comfort?.passengers[1]?.horizontalAccelerationPeakMps2,
+  };
+  let value: number | null | undefined;
+  if (key === 'maxFinAbsDeg') {
+    value = evidence.trace.length ? evidence.trace.reduce(
+      (peak, point) => Math.max(peak, ...point.truth.surfaceDeg.map(Math.abs)), 0,
+    ) : null;
+  } else if (key === 'finMomentPeakNm') {
+    const moments = evidence.trace.flatMap((point) => point.cruise ? [point.cruise.allocatedMomentNm] : []);
+    value = moments.length ? moments.reduce((peak, moment) => Math.max(peak, Math.abs(moment)), 0) : null;
+  } else {
+    value = observed[key];
+  }
+  return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : null;
+}
+
+export function cruiseHeadingSettlingTime(
+  samples: ReadonlyArray<{time: number; heading: number}>,
+  rampS: number,
+): number | null {
+  const startS = 20;
+  const rampEndS = startS + rampS;
+  const last = samples.at(-1);
+  // Require at least ten seconds continuously within 20° ± 1° after the ramp.
+  if (!last || last.time < rampEndS + 10) return null;
+  let entryS: number | undefined;
+  let nextTime = last.time;
+  for (let index = samples.length - 1; index >= 0; index -= 1) {
+    const sample = samples[index];
+    if (sample.time < rampEndS || nextTime - sample.time > 0.1
+      || !Number.isFinite(sample.heading)
+      || Math.abs(((sample.heading - 20 + 540) % 360) - 180) > 1) break;
+    entryS = sample.time;
+    nextTime = sample.time;
+  }
+  return entryS !== undefined && last.time - entryS >= 10 - 1e-8 ? entryS - startS : null;
+}
+
+export function readCruiseActuatorMoment(evidence: VesselRunEvidence): string | null {
+  const value = evidence.trace.at(-1)?.dynamics?.external_components?.tau_actuator[3];
+  return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(0) : null;
 }
 
 export function buildCruiseRunObservation(input: {

@@ -30,6 +30,9 @@ describe('ai chat client context boundary', () => {
   });
 
   it('resolves the delivered vessel steps to their current teaching objectives', () => {
+    expect(resolveServerOwnedChatPageContext({
+      courseId: 'destroyer-heading-experiment', stepId: 'destroyer-course-step-6',
+    }).ok).toBe(true);
     for (const [courseId, stepId, topic, objective] of [
       ['cruise-comfort-experiment', 'cruise-comfort-step-2', '辨识横摇衰减', '二阶振荡与参数辨识'],
       ['drilling-dp-experiment', 'drilling-dp-step-3', '设计组合激励', '多变量耦合和控制分配'],

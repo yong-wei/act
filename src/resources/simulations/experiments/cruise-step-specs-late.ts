@@ -1,5 +1,5 @@
 import type { VesselSample } from '../simulations/vessel-experiment';
-import { extractCruiseMetric } from './cruise-evidence';
+import { extractCruiseMetric, readCruiseEvidenceMetric } from './cruise-evidence';
 import type { StepWorkbenchSpec } from './cruise-step-specs';
 import type { SketchActualCurveSeries } from './sketch-coordinate-templates';
 
@@ -23,28 +23,28 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
     actionSteps: [
       '运行前判断吊舱快速转向过程中横摇方向与两处乘客点加速度响应强弱。',
       '保持基线减摇参数不变，运行完整 400 s 转向过程。',
-      '记录航向稳定完成时间、最大横摇角及两乘客点水平加速度均方根。',
+      '记录航向达稳时间、最大横摇绝对值及两乘客点水平加速度均方根。',
     ],
-    watch: '20–30 s 吊舱快速偏转引起的横倾冲击、航向收敛过程及乘客点 1 与 2 的水平加速度差异。',
+    watch: '航向达稳从开始转向计时。斜坡结束后进入 20°±1° 并在运行结束前连续保持至少 10 秒，才算达稳。',
     conditionText: '平静水面、初速 8 m/s、20 s 起用 10 s 斜坡转向至 20°、无测量噪声，时长 400 s。',
     suggestion: '即使没有风浪，大舵角/吊舱快转向仍会产生显著离心与舵翼诱导横倾，不能仅靠独立横摇传递函数评估舒适性。',
     predictionSpec: {
       kind: 'choice',
       prompt: '运行前预估：在无风浪平静水面上执行 10 s 斜坡 20° 快速转向时，船体舒适性主要受什么主导？',
       options: [
-        { value: 'turn_roll_coupling', label: '吊舱偏转横向推力与离心力耦合诱发明显横倾，高甲板乘客点横向加速度更大' },
+        { value: 'turn_roll_coupling', label: '吊舱偏转的横向推力与转向耦合可能诱发横倾，同层不同纵向位置的加速度需实测比较' },
         { value: 'no_roll', label: '无波浪激励时横摇角与乘客点加速度必然全程保持为零' },
-        { value: 'identical_pax', label: '不同甲板高度的乘客点受到完全相同的加速度与加加速度' },
+        { value: 'identical_pax', label: '只要两点处在同一甲板高度，任意转向中两点的加速度都完全相同' },
       ],
     },
     observationSpec: {
       kind: 'structured_metrics',
       prompt: '运行结束后，填入转向机动过程与双乘客点实测关键指标：',
       metrics: [
-        { key: 'turnSettleS', label: '航向达稳完成时间', unit: 's', seriesId: 'heading', pickMode: 'steady', placeholder: '如 65' },
-        { key: 'maxRollDeg', label: '转向过程最大横摇角', unit: '°', seriesId: 'roll', pickMode: 'peak' },
-        { key: 'pax1Accel', label: '乘客点 1 水平加速度均方根', unit: 'm/s²', placeholder: '见状态/评估乘客点 1' },
-        { key: 'pax2Accel', label: '乘客点 2 水平加速度均方根', unit: 'm/s²', placeholder: '见状态/评估乘客点 2' },
+        { key: 'turnSettleS', label: '航向达稳时间', unit: 's', allowNonNumeric: true, placeholder: '未达到时填「未达稳」', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'headingSettlingS', 1) },
+        { key: 'maxRollDeg', label: '转向过程最大横摇绝对值', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rollPeakDeg', 3) },
+        { key: 'pax1Accel', label: '乘客点 1 水平加速度均方根', unit: 'm/s²', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'pax1AccelRms', 4) },
+        { key: 'pax2Accel', label: '乘客点 2 水平加速度均方根', unit: 'm/s²', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'pax2AccelRms', 4) },
       ],
     },
     interpretationSpec: {
@@ -60,14 +60,14 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
       '保持其余减摇参数固定，分别选择 40 s 与 80 s 斜坡各运行完整 400 s。',
       '在下方两组斜坡记录槽提取并比较最大横摇角、乘客点峰值加速度与航向达稳时间。',
     ],
-    watch: '航向曲线到达 20° 的时间差、转向期最大横摇峰值以及乘客点水平加速度峰值变化。',
+    watch: '从开始转向计时。斜坡结束后进入 20°±1° 并在运行结束前连续保持至少 10 秒，才算达稳。若未达稳，仍比较峰值并解释。',
     conditionText: '平静水面、初速 8 m/s、20 s 起转向至 20°，分别对比 40 s 与 80 s 转向斜坡，各 400 s。',
     suggestion: '放缓转向指令斜坡可直接削弱转弯初始横向冲击，但会拉长航向进入稳态的耗时。',
     predictionSpec: {
       kind: 'choice',
       prompt: '运行前预估：将转向斜坡由 40 s 延长至 80 s 时，航向与舒适性指标如何变化？',
       options: [
-        { value: 'slower_more_comfort', label: '航向达稳时间延长，但转向诱导的最大横摇与乘客点加速度峰值显著降低' },
+        { value: 'slower_more_comfort', label: '航向指令到位更晚，可能降低横摇与乘客点加速度峰值' },
         { value: 'faster_more_comfort', label: '80 s 斜坡既能更快完成转向又能进一步放大横摇峰值' },
         { value: 'no_difference', label: '转向斜坡长短只改变推进功率，不影响横摇与乘客加速度' },
       ],
@@ -81,9 +81,9 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
         conditionHint: '平静水面 20° 转向 · 400 s',
         matcher: (run) => run.courseSettings?.headingRampS === ramp,
         metrics: [
-          { key: 'rollPeak', label: '最大横摇角', unit: '°', seriesId: 'roll', pickMode: 'peak', extract: (r) => extractCruiseMetric(r, 'rollPeakDeg', 3) },
-          { key: 'paxPeak', label: '乘客点水平加速度峰值', unit: 'm/s²', extract: (r) => extractCruiseMetric(r, 'pax2AccelPeak', 4) ?? extractCruiseMetric(r, 'pax1AccelPeak', 4) },
-          { key: 'settleTime', label: '航向达稳时间', unit: 's', extract: (r) => extractCruiseMetric(r, 'headingSettlingS', 1) },
+          { key: 'rollPeak', label: '最大横摇绝对值', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rollPeakDeg', 3) },
+          { key: 'paxPeak', label: '乘客点水平加速度峰值', unit: 'm/s²', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'pax2AccelPeak', 4) },
+          { key: 'settleTime', label: '航向达稳时间', unit: 's', allowNonNumeric: true, placeholder: '未达到时填「未达稳」', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'headingSettlingS', 1) },
         ],
       })),
     },
@@ -98,7 +98,7 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
     actionSteps: [
       '运行前排序三档航速在当前波浪下的横摇表现（警惕「越慢必定越稳」的线性直觉陷阱）。',
       '固定其余控制与滤波参数，分别在 4、8、10 m/s 航速下各运行完整 600 s。',
-      '提取并比对三档航速的横摇均方根、可用力矩水平与主推进正机械功。',
+      '提取并比对三档航速的横摇均方根、分配力矩和主推进正机械能。',
     ],
     watch: '低速下可用鳍力矩按速度平方急剧衰减的告警提示、波浪遭遇节奏与推进功变化。',
     conditionText: '中高海况不规则横浪、减摇鳍开启，分别测试 4、8、10 m/s 三档初始航速，各 600 s。',
@@ -106,7 +106,7 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
     predictionSpec: {
       kind: 'ranking',
       prompt: '运行前按预期减摇效果由优到差（横摇均方根由小到大）排序三档航速，并简述理由：',
-      rankItems: ['8 m/s 巡航航速（鳍效与遭遇频率均衡）', '10 m/s 较高航速（鳍升力更强但功耗偏高）', '4 m/s 低速航行（鳍力矩衰减至巡航约 1/4）'],
+      rankItems: ['4 m/s', '8 m/s', '10 m/s'],
       allowRationale: true,
       rationalePlaceholder: '分析航速改变时鳍升力平方衰减与遭遇频谱移动的综合作用…',
     },
@@ -119,15 +119,15 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
         conditionHint: '中高海况 · 600 s',
         matcher: (run) => run.configuration.initialWaterSpeedMps === speed,
         metrics: [
-          { key: 'rollRms', label: '横摇均方根', unit: '°', extract: (r) => extractCruiseMetric(r, 'rollRmsDeg', 3) },
-          { key: 'finMoment', label: '峰值分配力矩', unit: 'N·m', seriesId: 'finMoment', pickMode: 'peak', extract: (r) => extractCruiseMetric(r, 'finMomentPeakNm', 0) },
-          { key: 'propWork', label: '主推进正机械功', unit: 'MJ', extract: (r) => extractCruiseMetric(r, 'propulsionWorkMj', 2) },
+          { key: 'rollRms', label: '横摇均方根', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rollRmsDeg', 3) },
+          { key: 'finMoment', label: '峰值分配力矩', unit: 'N·m', seriesId: 'finMoment', pickMode: 'peak', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'finMomentPeakNm', 0) },
+          { key: 'propWork', label: '主推进正机械能', unit: 'MJ', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'propulsionWorkMj', 2) },
         ],
       })),
     },
     interpretationSpec: {
       checklist: ['避免「越慢一定越舒适」的单一推论', '分析航速—遭遇频率—鳍力—推进功耗四维耦合'],
-      placeholder: '结合 4 m/s 低速时横摇或饱和恶化现象与 10 m/s 功耗飙升，阐明航速选择的折中区间…',
+      placeholder: '比较三档横摇均方根和同窗口推进能耗，解释鳍效、遭遇频率和能耗如何影响取舍…',
     },
   },
   {
@@ -159,9 +159,9 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
         conditionHint: '至少完成两档对照 · 600 s',
         matcher: (run) => run.courseSettings?.lowPassCutoffHz === cutoff,
         metrics: [
-          { key: 'rollRms', label: '横摇均方根', unit: '°', extract: (r) => extractCruiseMetric(r, 'rollRmsDeg', 3) },
+          { key: 'rollRms', label: '横摇均方根', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rollRmsDeg', 3) },
           { key: 'wear', label: '鳍高频磨损积分', unit: '°', extract: (r) => extractCruiseMetric(r, 'wearIntegralDeg', 0) },
-          { key: 'finWork', label: '鳍伺服电能', unit: 'MJ', extract: (r) => extractCruiseMetric(r, 'finWorkMj', 3) },
+          { key: 'finWork', label: '鳍伺服电能', unit: 'MJ', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'finWorkMj', 3) },
         ],
       })),
     },
@@ -199,9 +199,9 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
         conditionHint: '中高海况加测量噪声 · 600 s',
         matcher: (run) => Boolean(run.courseSettings?.notchEnabled) === enabled,
         metrics: [
-          { key: 'rollRms', label: '横摇均方根', unit: '°', extract: (r) => extractCruiseMetric(r, 'rollRmsDeg', 3) },
+          { key: 'rollRms', label: '横摇均方根', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rollRmsDeg', 3) },
           { key: 'wear', label: '鳍高频磨损积分', unit: '°', extract: (r) => extractCruiseMetric(r, 'wearIntegralDeg', 0) },
-          { key: 'finWork', label: '鳍伺服电能', unit: 'MJ', extract: (r) => extractCruiseMetric(r, 'finWorkMj', 3) },
+          { key: 'finWork', label: '鳍伺服电能', unit: 'MJ', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'finWorkMj', 3) },
         ],
       })),
     },

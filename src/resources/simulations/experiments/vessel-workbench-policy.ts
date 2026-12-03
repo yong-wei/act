@@ -81,6 +81,12 @@ export function defaultWindowForRun(run: VesselRunSummary): { startS: number; en
   if (run.configuration.vessel === 'cruise-adora' && run.stepSequence === 2) {
     return { startS: 0, endS: Math.min(150, run.lastTimeS) };
   }
+  if (run.configuration.vessel === 'cruise-adora' && [5, 15].includes(run.stepSequence) && run.lastTimeS > 120) {
+    return { startS: 120, endS: run.lastTimeS };
+  }
+  if (run.configuration.vessel === 'container-msc' && run.stepSequence === 7) {
+    return { startS: 0, endS: run.lastTimeS };
+  }
   return { startS: Math.min(10, run.lastTimeS / 4), endS: run.lastTimeS };
 }
 
@@ -102,6 +108,13 @@ export function validateIdentifiedModelForCourse(
       return {
         tone: 'danger',
         message: '辨识得到的减摇鳍控制效能 G ≤ 0，请核对第 3 步差动鳍脉冲窗口与第 2 步自由衰减记录，重新辨识并冻结完整横摇模型。',
+      };
+    }
+    const fit = model.payload.identification.settings.trainingFitPercent;
+    if (stepSequence === 2 && typeof fit === 'number' && Number.isFinite(fit) && fit < 70) {
+      return {
+        tone: 'warning',
+        message: `训练 FIT 为 ${fit.toFixed(1)}%，低于本步 70% 的教学参考线。请检查自由衰减主振荡段，调整窗口后比较拟合质量。`,
       };
     }
   }

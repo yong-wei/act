@@ -168,8 +168,12 @@ function ScalarVesselModelWorkbench({
   const lastRunStepRef = useRef<number | null>(initialSnap ? policy.stepSequence : null);
   const lastModeStepRef = useRef<number | null>(initialSnap ? policy.stepSequence : null);
 
-  const eligibleRuns = useMemo(() => runs.filter((r) => r.scopeKey === scopeKey && r.sampleCount >= 20), [runs, scopeKey]);
-  const step2FreeDecayRuns = useMemo(() => eligibleRuns.filter((r) => r.stepSequence === 2), [eligibleRuns]);
+  const scopedRuns = useMemo(() => runs.filter((r) => r.scopeKey === scopeKey && r.sampleCount >= 20), [runs, scopeKey]);
+  const restrictCruiseRuns = resolvedCourseKey === 'cruise' && [2, 3, 4, 5, 15].includes(policy.stepSequence);
+  const eligibleRuns = useMemo(() => restrictCruiseRuns
+    ? scopedRuns.filter((run) => run.stepSequence === policy.stepSequence) : scopedRuns,
+  [scopedRuns, restrictCruiseRuns, policy.stepSequence]);
+  const step2FreeDecayRuns = useMemo(() => scopedRuns.filter((r) => r.stepSequence === 2), [scopedRuns]);
   const visibleRun = previewRun?.id === runId && previewRun.scopeKey === scopeKey ? previewRun : null;
   const selectedRun = eligibleRuns.find((r) => r.id === runId);
 
@@ -270,7 +274,10 @@ function ScalarVesselModelWorkbench({
     );
     if (!stepChanged && !shouldAutoSwitchToPreferred && runId && (eligibleRuns.length === 0 || currentRun)) return;
     lastRunStepRef.current = policy.stepSequence;
-    const chosen = preferredRuns.at(-1) ?? localRuns.at(-1) ?? eligibleRuns[0];
+    const preferred = resolvedCourseKey === 'cruise' && policy.stepSequence === 15
+      ? preferredRuns.filter((run) => run.stoppedAtMs !== null && run.courseSettings?.notchEnabled === false).at(-1)
+      : undefined;
+    const chosen = preferred ?? preferredRuns.at(-1) ?? localRuns.at(-1) ?? eligibleRuns[0];
     const nextRunId = chosen?.id ?? '';
     const win = chosen ? defaultWindowForRun(chosen) : null;
     setSnap((p) => (p.runId === nextRunId && (!win || (p.startS === win.startS && p.endS === win.endS)) ? p : { ...p, runId: nextRunId, ...(win ?? {}) }));
@@ -278,10 +285,16 @@ function ScalarVesselModelWorkbench({
   useEffect(() => {
     if (!policy.showValidate || policy.showIdentify || effectiveModelId || !activeModels.length) return;
     const activeScoped = activeModels.filter((m) => m.channel !== 'dp-low-frequency' && allowedChannels.includes(m.channel));
-    const candidate = activeScoped.filter((m) => !m.channel.endsWith('-servo')
-      && (resolvedCourseKey !== 'cruise' || (m.payload.structure.kind === 'roll_oscillator' && m.payload.structure.control_gain > 0))).at(-1);
-    if (candidate) setSnap((p) => ({ ...p, modelId: candidate.id }));
-  }, [policy.showValidate, policy.showIdentify, effectiveModelId, activeModels, allowedChannels, resolvedCourseKey]);
+    const valid = activeScoped.filter((m) => !m.channel.endsWith('-servo')
+      && (resolvedCourseKey !== 'cruise' || (m.payload.structure.kind === 'roll_oscillator' && m.payload.structure.control_gain > 0)));
+    const bound = resolvedCourseKey === 'container' && policy.stepSequence === 7
+      ? selectableModels.find((model) => model.id === selectedRun?.designStudentModelId) : undefined;
+    const candidate = bound ?? valid.at(-1);
+    if (candidate && (resolvedCourseKey !== 'container' || policy.stepSequence !== 7 || selectedRun)) {
+      setSnap((p) => ({ ...p, modelId: candidate.id }));
+    }
+  }, [policy.showValidate, policy.showIdentify, policy.stepSequence, effectiveModelId, activeModels,
+    allowedChannels, resolvedCourseKey, selectedRun, selectableModels]);
   useEffect(() => {
     if (!policy.showIdentify || policy.showValidate || userModifiedCondition || effectiveModelId || !runId || !selectableModels.length) return;
     const found = findMatchingFrozenModelForRun(selectableModels, effectiveChannel, runId);
@@ -366,7 +379,7 @@ function ScalarVesselModelWorkbench({
         const modelWarning = validateIdentifiedModelForCourse(resolvedCourseKey, policy.stepSequence, model);
         if (modelWarning) {
           nextTone = modelWarning.tone;
-          nextMsg = `本次辨识模型已冻结，但参数不合要求：${modelWarning.message}`;
+          nextMsg = `本次辨识模型已冻结。${modelWarning.message}`;
           onNotify?.(modelWarning.message, modelWarning.tone);
         } else {
           nextMsg = '本次辨识模型已冻结。更换窗口或结构会保存为另一版本。';
@@ -460,7 +473,14 @@ function ScalarVesselModelWorkbench({
               ? <DestroyerRunEvaluation run={visibleRun} /> : null}
             {policy.showLiquidSpectrum && visibleRun?.courseKey === 'lng' ? <LngLiquidSpectrum run={visibleRun} startS={startS} endS={endS} /> : null}
             {policy.showComfortReadout && visibleRun?.courseKey === 'cruise' ? <CruiseComfortReadout comfort={visibleRun.cruiseComfort ?? null} /> : null}
-            {policy.showRollSpectrum && visibleRun?.courseKey === 'cruise' ? <CruiseRollSpectrum run={visibleRun} startS={startS} endS={endS} /> : null}
+            {policy.showRollSpectrum ? (
+              visibleRun?.courseKey === 'cruise' && visibleRun.trace.length > 0
+                ? <CruiseRollSpectrum run={visibleRun} startS={startS} endS={endS} />
+                : <p role="status" className="text-xs text-platform-fg-secondary">
+                    {selectedRun?.remoteOnly ? '请先恢复此运行的曲线，再计算横摇频谱。'
+                      : runId ? '正在读取所选运行的横摇曲线。' : '完成本步运行后，在此选择实测记录并计算横摇频谱。'}
+                  </p>
+            ) : null}
             {policy.showIceContact && visibleRun?.courseKey === 'icebreaker' && visibleRun.configuration.ice
               ? <IceContactEvidence run={visibleRun} startS={startS} endS={endS} onWindow={(s, e) => modifyCondition({ startS: s, endS: e })} /> : null}
             {policy.showVoyageTradeoff && visibleRun?.courseKey === 'container'

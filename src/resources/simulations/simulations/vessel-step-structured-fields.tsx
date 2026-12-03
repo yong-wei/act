@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, CheckCircle2, ClipboardCheck, Crosshair, Link2, Lock, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import { readRunEvidence, type VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import { cn } from '@/lib/utils';
 import { simulationUi } from '../components/simulation-ui';
 import type { FrozenVesselStudentModel, VesselModelComparison } from '../experiments/student-analysis';
@@ -95,6 +95,7 @@ export function buildArtifactPreview(
   plannedRunId?: string,
 ): string {
   const lines: string[] = [];
+  const stepRunIds = new Set(stepRuns.map((run) => run.id));
   if (kind === 'model' || kind === 'dual_model' || kind === 'dp_model') {
     const picked = kind === 'dp_model'
       ? models.filter((m) => m.channel === 'dp-low-frequency')
@@ -106,7 +107,6 @@ export function buildArtifactPreview(
       lines.push(`${model.label}（${modelKindLabel(model.payload.structure.kind)}）：${studentModelFormula(model.payload.structure, model.payload.ioContract)}，残差RMS=${rms != null ? rms.toPrecision(3) : '—'} ${model.payload.ioContract.outputUnit}`);
     }
   }
-  const stepRunIds = new Set(stepRuns.map((run) => run.id));
   const stepComparisons = comparisons.filter((c) => stepRunIds.has(c.runId));
   if (kind === 'comparison' || stepComparisons.length > 0) {
     const forecast = (plannedRunId ? comparisons.filter((item) => item.purpose === 'forecast' && item.runId === plannedRunId).at(-1) : undefined)
@@ -369,8 +369,16 @@ export function StepObservationStage({
   const readingsRef = useRef(readings);
   readingsRef.current = readings;
   const stepRuns = useMemo(() => runs.filter((run) => run.stepSequence === stepSeq), [runs, stepSeq]);
-  const artifactPreview = useMemo(() => buildArtifactPreview(spec.artifactKind, models, comparisons, stepRuns, referenceModel, plannedRunId),
-    [spec.artifactKind, models, comparisons, stepRuns, referenceModel, plannedRunId]);
+  const latestCompletedRun = stepRuns.filter((run) => run.stoppedAtMs !== null).sort((a, b) => a.createdAtMs - b.createdAtMs).at(-1);
+  const artifactPreview = useMemo(() => {
+    const requireCruiseModelFromThisStep = spec.artifactKind === 'model' && (stepSeq === 2 || stepSeq === 3)
+      && models.some((model) => model.channel === 'fin-to-roll');
+    const sourceModels = requireCruiseModelFromThisStep
+      ? models.filter((model) => stepRuns.some((run) => run.id === model.payload.trainingRuns[0]?.runRef))
+      : models;
+    return buildArtifactPreview(spec.artifactKind, sourceModels, comparisons, stepRuns,
+      requireCruiseModelFromThisStep ? null : referenceModel, plannedRunId);
+  }, [spec.artifactKind, models, comparisons, stepRuns, referenceModel, plannedRunId, stepSeq]);
   const commitBatch = (patch: Record<string, string>) => {
     const next: VesselReadings = { ...readingsRef.current, ...patch };
     readingsRef.current = next;
@@ -405,7 +413,7 @@ export function StepObservationStage({
       </div>
       {spec.kind === 'channel_match' ? (
         <p className="text-[11px] leading-4 text-emerald-700 dark:text-emerald-300">
-          仿真运行中及 60 秒结束后均可随时点击下方配对按钮完成或修改选择。
+          仿真运行中和结束后均可随时点击下方配对按钮完成或修改选择。
         </p>
       ) : null}
       <p className="text-platform-fg-secondary">{spec.prompt}</p>
@@ -440,14 +448,18 @@ export function StepObservationStage({
               <span className="font-medium text-platform-fg-primary">{metric.label}{metric.unit ? <span className="ml-1 font-mono text-[10px] text-platform-fg-muted">({metric.unit})</span> : null}</span>
               <div className="flex items-center gap-1">
                 {onChangeActivePickSlot && metric.seriesId ? <PickSlotButton active={activePickSlot === fieldKey} activeLabel="曲线拾取目标" idleLabel="设为拾取目标" onClick={() => onChangeActivePickSlot(fieldKey)} /> : null}
-                {metric.seriesId ? (
-                  <Button type="button" size="sm" variant="outline" disabled={!canReadCurve || extractingKey === fieldKey} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
+                {metric.extractEvidence || metric.extract || metric.seriesId ? (
+                  <Button type="button" size="sm" variant="outline" disabled={!(metric.extractEvidence || metric.extract ? latestCompletedRun : canReadCurve) || extractingKey === fieldKey} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
                     onClick={() => {
                       void (async () => {
                         setExtractingKey(fieldKey);
                         try {
-                          let val = extractMetricFromSamples(samples, metric.seriesId, metric.pickMode);
-                          if (val === null && resolveRunSamples && stepRuns.length > 0) {
+                          const evidence = metric.extractEvidence && latestCompletedRun ? await readRunEvidence(latestCompletedRun.id) : undefined;
+                          let val = metric.extractEvidence
+                            ? evidence ? metric.extractEvidence(evidence) : null
+                            : metric.extract && latestCompletedRun ? metric.extract(latestCompletedRun, models)
+                            : extractMetricFromSamples(samples, metric.seriesId, metric.pickMode);
+                          if (!metric.extractEvidence && !metric.extract && val === null && resolveRunSamples && stepRuns.length > 0) {
                             const targetRun = [...stepRuns].filter((r) => r.stoppedAtMs !== null).sort((a, b) => a.createdAtMs - b.createdAtMs).at(-1)
                               ?? [...stepRuns].sort((a, b) => a.createdAtMs - b.createdAtMs).at(-1);
                             if (targetRun) {
@@ -461,13 +473,15 @@ export function StepObservationStage({
                           } else {
                             setExtractHintByKey((prev) => ({ ...prev, [fieldKey]: '暂无可提取采样' }));
                           }
+                        } catch {
+                          setExtractHintByKey((prev) => ({ ...prev, [fieldKey]: '读取失败，请重试' }));
                         } finally {
                           setExtractingKey((curr) => (curr === fieldKey ? null : curr));
                         }
                       })();
                     }}>
                     <Crosshair className="mr-1 h-3 w-3" aria-hidden="true" />
-                    <span>{extractingKey === fieldKey ? '读取中…' : extractHintByKey[fieldKey] === '已读取' ? '已读取（可重读）' : '从当前曲线读取'}</span>
+                    <span>{extractingKey === fieldKey ? '读取中…' : extractHintByKey[fieldKey] === '已读取' ? '已读取（可重读）' : metric.extractEvidence || metric.extract ? '提取本步读数' : '从当前曲线读取'}</span>
                   </Button>
                 ) : null}
               </div>
@@ -510,7 +524,7 @@ export function StepObservationStage({
           const missedArrival = Boolean(done && matchedRun?.configuration.containerVoyage && matchedRun.stopReason !== 'arrival');
           const doneLabel = missedArrival ? '未到达' : matchedRun?.stopReason === 'arrival' ? '已到达' : '已采集';
           const canExtract = Boolean(
-            (matchedRun && (slot.metrics.some((m) => m.extract) || ((resolveRunSamples || samples.length) && slot.metrics.some((m) => m.seriesId))))
+            (matchedRun && (slot.metrics.some((m) => m.extract || m.extractEvidence) || ((resolveRunSamples || samples.length) && slot.metrics.some((m) => m.seriesId))))
             || (!keyedSlot && samples.length > 0 && slot.metrics.some((m) => m.seriesId)),
           );
           const badgeTone = missedArrival || (matchedRun && !done)
@@ -535,7 +549,7 @@ export function StepObservationStage({
                   const numeric = isNumericObservationMetric(metric);
                   return (
                     <div key={slotKey} className="flex items-center gap-1.5">
-                      <span className="w-24 shrink-0 truncate text-[11px] text-platform-fg-secondary" title={metric.label}>{metric.label}{metric.unit ? `(${metric.unit})` : ''}</span>
+                      <span className="w-24 shrink-0 text-[11px] text-platform-fg-secondary">{metric.label}{metric.unit ? <span className="ml-1 inline-block font-mono">({metric.unit})</span> : null}</span>
                       <input
                         type="text"
                         inputMode={numeric ? 'decimal' : undefined}
@@ -549,25 +563,32 @@ export function StepObservationStage({
                           commitBatch({ [slotKey]: val });
                         }}
                       />
-                      {onChangeActivePickSlot && metric.seriesId ? <PickSlotButton active={activePickSlot === slotKey} activeLabel="拾取中" idleLabel="曲线填入" onClick={() => onChangeActivePickSlot(slotKey)} /> : null}
+                      {onChangeActivePickSlot && metric.seriesId && (!matchedRun || matchedRun.id === plannedRunId) ? (
+                        <PickSlotButton active={activePickSlot === slotKey} activeLabel="在状态曲线上选点"
+                          idleLabel="曲线填入" onClick={() => onChangeActivePickSlot(slotKey)} />
+                      ) : null}
                     </div>
                   );
                 })}
               </div>
-              {slot.metrics.some((m) => m.extract || m.seriesId) ? (
+              {slot.metrics.some((m) => m.extract || m.extractEvidence || m.seriesId) ? (
                 <Button type="button" size="sm" variant="outline" disabled={!canExtract || extractingKey === slot.id} className={cn(simulationUi.buttonOutline, 'h-6 px-2 text-[11px]')}
                   onClick={() => {
                     void (async () => {
                       setExtractingKey(slot.id);
                       try {
+                        const evidence = done && matchedRun && slot.metrics.some((m) => m.extractEvidence)
+                          ? await readRunEvidence(matchedRun.id) : undefined;
                         let slotSamples = samples;
-                        if (matchedRun && resolveRunSamples && slot.metrics.some((m) => m.seriesId)) {
+                        if (matchedRun && resolveRunSamples && slot.metrics.some((m) => m.seriesId && !m.extractEvidence)) {
                           slotSamples = await resolveRunSamples(matchedRun.id);
                         }
                         const patch: Record<string, string> = {};
                         for (const m of slot.metrics) {
-                          const val = (matchedRun && m.extract ? m.extract(matchedRun, models) : null)
-                            ?? (m.seriesId ? extractMetricFromSamples(slotSamples, m.seriesId, m.pickMode) : null);
+                          const val = m.extractEvidence
+                            ? evidence ? m.extractEvidence(evidence) : null
+                            : (matchedRun && m.extract ? m.extract(matchedRun, models) : null)
+                              ?? (m.seriesId ? extractMetricFromSamples(slotSamples, m.seriesId, m.pickMode) : null);
                           if (val !== null) patch[`obs_slot_${slot.id}_${m.key}`] = val;
                         }
                         if (Object.keys(patch).length > 0) {

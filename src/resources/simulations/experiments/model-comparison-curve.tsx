@@ -91,6 +91,7 @@ export function ModelComparisonCurve({
         predicted: predictedSeries,
         outputUnit: activeUnit,
         outputChannel: heading ? 'heading' : distance ? 'clearance' : comparison.outputChannel,
+        minimumFitPercent: comparison.outputChannel === 'EstimatedRoll' ? 70 : undefined,
       }),
     [comparison.timeS, comparison.outputChannel, actualSeries, predictedSeries, activeUnit, heading, distance],
   );
@@ -258,7 +259,8 @@ export function ModelComparisonCurve({
           value={channel}
           onChange={(event) => setChannel(event.target.value as typeof channel)}
         >
-          <option value="output">{comparison.outputChannel === 'SpeedLog' ? '航速 / m/s' : '转艏速率 / °/s'}</option>
+          <option value="output">{activeChannelLabel === '航向' || activeChannelLabel === '船艏剩余距离'
+            ? `主对照量 / ${comparison.outputUnit ?? '—'}` : `${activeChannelLabel} / ${comparison.outputUnit ?? '—'}`}</option>
           {comparison.predictedHeadingDeg ? <option value="heading">航向 / °</option> : null}
           {comparison.predictedBowClearanceM ? <option value="distance">船艏剩余距离 / m</option> : null}
         </select>
@@ -269,7 +271,7 @@ export function ModelComparisonCurve({
       <p className="text-xs text-platform-fg-secondary">
         {comparison.purpose === 'forecast'
           ? '运行前预测已冻结，误差待独立验证后生成。'
-          : `${comparison.predictedHeadingDeg ? '转艏速率验证 ' : ''}RMSE ${metric('rmse', 4)} ${comparison.outputUnit ?? ''} · FIT ${metric('fit_percent', 1)}${comparison.metrics.fit_percent == null ? '' : '%'} · 峰值误差 ${metric('peak_error', 4)} ${comparison.outputUnit ?? ''}`}
+          : `${comparison.predictedHeadingDeg ? (comparison.outputChannel === 'DredgerSwaySpeed' ? '刀位横移速度验证 ' : '主通道验证 ') : ''}RMSE ${metric('rmse', 4)} ${comparison.outputUnit ?? ''} · FIT ${metric('fit_percent', 1)}${comparison.metrics.fit_percent == null ? '' : '%'} · 峰值误差 ${metric('peak_error', 4)} ${comparison.outputUnit ?? ''}`}
       </p>
       <p className="text-xs text-platform-fg-muted">
         窗口 {comparison.startS.toFixed(1)}–{comparison.endS.toFixed(1)} s · 量测与模型保持各自状态

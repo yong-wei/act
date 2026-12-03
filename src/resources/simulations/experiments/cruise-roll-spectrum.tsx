@@ -93,7 +93,7 @@ export function CruiseRollSpectrum({
           <option value="wave">实际波浪横摇力矩诊断</option>
         </select>
       </SimField>
-      <Button size="sm" className={simulationUi.buttonOutline} onClick={analyze}>
+      <Button type="button" size="sm" className={simulationUi.buttonOutline} onClick={analyze}>
         计算所选窗口横摇频谱
       </Button>
       {spectrum ? (

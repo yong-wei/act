@@ -850,7 +850,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     const observed = (key: string) => point?.measurements[key]?.quality === 'Good'
       ? point.measurements[key].value ?? undefined : undefined;
     updatePageContext({
-      courseId: experiment.courseId,
+      courseId: nativeCourse && courseAdapter.courseKey === 'destroyer' ? 'destroyer-heading-experiment' : experiment.courseId,
       courseTitle: experiment.title,
       pageType: 'practice',
       stepId: `${experiment.key}-step-${step.seq}`,
@@ -885,7 +885,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         question: `我在做${experiment.title}第 ${step.seq} 步「${step.title}」。请给出操作建议，不要替我填写读数，也不要打分。`,
       }],
     });
-  }, [experiment, hudBucket, step, updatePageContext, scopeKey, readyScope, originId, nativeCourse, tourActive]);
+  }, [experiment, hudBucket, step, updatePageContext, scopeKey, readyScope, originId, nativeCourse, tourActive, courseAdapter.courseKey]);
 
   const aiTurnSeq = ai?.aiTurnSeq ?? 0;
   useEffect(() => {

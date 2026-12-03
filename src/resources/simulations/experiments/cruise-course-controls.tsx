@@ -449,7 +449,13 @@ export function CruiseCourseControls({
                       id="cruise-notch"
                       checked={settings.notchEnabled}
                       disabled={paramLocked('notch')}
-                      onChange={() => update({ notchEnabled: !settings.notchEnabled })}
+                      onChange={() => {
+                        if (!settings.notchEnabled && settings.notchCenterHz < 0.02) {
+                          session.notifyFeedback?.('请先根据评估页的实测谱峰填写陷波中心频率。', 'warning');
+                          return;
+                        }
+                        update({ notchEnabled: !settings.notchEnabled });
+                      }}
                     />
                   }
                 />
@@ -460,21 +466,23 @@ export function CruiseCourseControls({
                     aria-label="陷波中心频率"
                     min={0.02}
                     max={2}
-                    step={0.01}
+                    step="any"
                     disabled={paramLocked('notch')}
-                    value={settings.notchCenterHz}
+                    placeholder="填写实测谱峰频率"
+                    value={settings.notchCenterHz || ''}
                     onChange={(event) => {
                       const val = Number(event.target.value);
                       if (Number.isFinite(val)) update({ notchCenterHz: val });
                     }}
                   />
                 </SimField>
+                {seq === 15 ? <p className="text-xs text-platform-fg-secondary">先测关闭组的横摇谱峰。带宽越大，受抑制的频段越宽，也越可能影响减摇反馈。建议从最窄档试起。</p> : null}
               </>
             ) : null}
 
             {singleFactor || seq === 11 ? <BaselineSummaryDetails settings={settings} unlockedFactor={singleFactor} /> : null}
 
-            {step.finControl ? (
+            {step.finControl && (seq !== 8 || session.readings?.sketchImage?.startsWith('data:image/')) ? (
               <CruiseRollDesign
                 model={selected}
                 settings={seq === 8 ? { ...settings, finsEnabled: true, stiffnessFraction: 0, dampingRatio: 0.5 } : settings}

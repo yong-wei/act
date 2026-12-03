@@ -1,5 +1,6 @@
 import type { SketchPlotId } from '@/features/ilab/sketch-plots';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
 import type { ControlMode } from '../core/types';
 import type { SketchActualCurveSeries, SketchAxisBounds } from '../experiments/sketch-coordinate-templates';
 import type { FrozenVesselStudentModel } from '../experiments/student-analysis';
@@ -45,6 +46,7 @@ export interface StepObservationMetricDef {
   placeholder?: string;
   allowNonNumeric?: boolean;
   extract?: (run: VesselRunSummary, models?: FrozenVesselStudentModel[]) => string | null;
+  extractEvidence?: (run: VesselRunEvidence) => string | null;
 }
 
 export interface StepObservationSlotDef {

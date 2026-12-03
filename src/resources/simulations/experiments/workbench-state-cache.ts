@@ -139,7 +139,7 @@ export function findMatchingFrozenModelForRun(
   runId: string,
 ): { model: FrozenVesselStudentModel; startS?: number; endS?: number } | null {
   const match = selectableModels
-    .filter((m) => m.channel === channel && m.payload.trainingRuns.some((w) => w.runRef === runId))
+    .filter((m) => m.channel === channel && m.payload.trainingRuns[0]?.runRef === runId)
     .at(-1);
   if (!match) return null;
   const win = match.payload.trainingRuns.find((w) => w.runRef === runId);

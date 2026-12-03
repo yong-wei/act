@@ -75,7 +75,7 @@ export const lngCourseAdapter: VesselCourseAdapter<LngCourseSettings> = {
   traceSamples: lngCourseTraceSamples,
   validateEvidence: (step, evidence) => validateLngCourseEvidence(LNG_COURSE_STEPS[step.sequence - 1], evidence),
   nativeSequence: (sequence) => sequence === 7 ? 8 : sequence,
-  previousPlanSequence: (sequence) => sequence === 8 ? 7 : undefined,
+  previousPlanSequence: (sequence) => sequence === 8 ? 7 : sequence === 9 ? 8 : undefined,
   forecastOnlySequence: 7, requiresForecast: (sequence) => sequence === 8,
   forecast: (scope, id, _sequence, configuration, duration, input, frame, model) =>
     forecastVesselSpeed(scope, id, configuration, duration, input, frame.parameters, model),

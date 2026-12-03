@@ -448,7 +448,10 @@ describe('vsim 全 7 船 × 20 步 = 140 步真实 WASM 与证据校验契约', 
             if (seq === 12) sAlt.headingRampS = [40, 80][k] ?? 40;
             if (seq === 13) sAlt.speedMps = [4, 8, 10][k] ?? 8;
             if (seq === 14) sAlt.lowPassCutoffHz = [0.15, 0.6][k] ?? 0.3;
-            if (seq === 15) sAlt.notchEnabled = k === 1;
+            if (seq === 15) {
+              sAlt.notchEnabled = k === 1;
+              if (sAlt.notchEnabled) sAlt.notchCenterHz = 0.125;
+            }
             if (seq === 17) Object.assign(sAlt, entry.defaultSettings(16), { dampingRatio: 0.7 });
             if (seq === 18) Object.assign(sAlt, entry.defaultSettings(16));
             if (seq === 19) Object.assign(sAlt, entry.defaultSettings(16), { faultStrategy: settings.faultStrategy });

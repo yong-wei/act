@@ -297,13 +297,16 @@ function retimeCourseUpload(input: {
     nowMs,
     minStartMs,
   });
-  const startTime = windows[0]!.startTime;
-  const endTime = windows.at(-1)!.endTime;
+  const firstStepStart = windows[0]!.startTime;
+  const lastStepEnd = windows.at(-1)!.endTime;
+  // Step intervals are whole seconds, but the gaps between them may include milliseconds.
+  const timeUsed = Math.ceil((lastStepEnd - firstStepStart) / 1000);
+  const startTime = Math.max(minStartMs, lastStepEnd - timeUsed * 1000);
   return {
     ...upload,
     startTime,
-    endTime,
-    timeUsed: (endTime - startTime) / 1000,
+    endTime: startTime + timeUsed * 1000,
+    timeUsed,
     steps: upload.steps.map((step, index) => ({ ...step, ...windows[index]! })),
   };
 }

@@ -7,7 +7,9 @@ import {
 } from '../experiments/cruise-course';
 import type { FrozenVesselStudentModel } from '../experiments/student-analysis';
 import { vesselCourseStepReviewLimits, vesselStepReviewLimits } from '@/features/ilab/course-report-review-contract';
-import { validateCruiseCourseEvidence } from '../experiments/cruise-evidence';
+import { cruiseHeadingSettlingTime, validateCruiseCourseEvidence } from '../experiments/cruise-evidence';
+import { computeResidualDiagnostics } from '../experiments/mismatch-diagnostics';
+import { defaultWindowForRun, getVesselWorkbenchPolicy } from '../experiments/vessel-workbench-policy';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { CruiseCourseSettings } from '../experiments/cruise-course';
 
@@ -89,6 +91,38 @@ describe('邮轮原页面课程合同', () => {
     expect(cruiseCourseInput(19, settings, initial, frame(179.95), model).actuators.shafts[0].speed_reference_rad_s).toBe(8);
     expect(cruiseCourseInput(19, settings, initial, frame(180), model).actuators.shafts[0].speed_reference_rad_s).toBe(4);
     expect(cruiseCourseInput(19, { ...settings, faultStrategy: 'long-turn' }, initial, frame(220), model).targetHeadingDeg).toBe(10);
+  });
+
+  it('转向达稳要求末段持续进入目标带，暂时越过目标不构成达稳', () => {
+    const samples = Array.from({ length: 3201 }, (_, i) => {
+      const time = 20 + i / 20;
+      return { time, heading: time >= 112 ? 20 : 17.3 };
+    });
+    expect(cruiseHeadingSettlingTime(samples, 80)).toBe(92);
+    const last = samples.at(-1)!;
+    last.heading = 17.3;
+    expect(cruiseHeadingSettlingTime(samples, 80)).toBeNull();
+    last.heading = 20;
+    samples.splice(-5, 4);
+    expect(cruiseHeadingSettlingTime(samples, 80)).toBeNull();
+  });
+
+  it('小幅验证按实测波动确定误差参考线，第15步使用实测窗口与空白中心频率', () => {
+    const actual = [-0.11, 0.11, -0.11, 0.11];
+    const diagnostics = computeResidualDiagnostics({
+      timeS: [0, 1, 2, 3], actual, predicted: actual.map((value) => value * 0.5),
+      outputUnit: '°', outputChannel: 'EstimatedRoll', minimumFitPercent: 70,
+    });
+    expect(diagnostics.rmse).toBeCloseTo(0.055);
+    expect(diagnostics.globalRmseExceeded).toBe(true);
+    expect(getVesselWorkbenchPolicy('cruise', 15).showRollSpectrum).toBe(true);
+    expect(defaultWindowForRun({
+      configuration: cruiseCourseConfiguration(15), stepSequence: 15, lastTimeS: 600,
+    } as VesselRunSummary)).toEqual({ startS: 120, endS: 600 });
+    const settings = cruiseCourseDefaultSettings(15);
+    expect(settings.notchCenterHz).toBe(0);
+    expect(() => cruiseCourseConfiguration(15, { ...settings, notchEnabled: true })).toThrow('陷波中心频率');
+    expect(() => cruiseCourseConfiguration(15, { ...settings, notchEnabled: true, notchCenterHz: 0.125 })).not.toThrow();
   });
 
   it('航速与共振三次对照固定其余方案和本人模型', () => {

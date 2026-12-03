@@ -1,6 +1,6 @@
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { VesselSample } from '../simulations/vessel-experiment';
-import { extractCruiseMetric, getCruiseRunObservation } from './cruise-evidence';
+import { readCruiseActuatorMoment, readCruiseEvidenceMetric, extractCruiseMetric, getCruiseRunObservation } from './cruise-evidence';
 import type { StepWorkbenchSpec } from './cruise-step-specs';
 import type { SketchActualCurveSeries } from './sketch-coordinate-templates';
 
@@ -179,9 +179,9 @@ export const CRUISE_STEP_SPECS_EARLY: readonly StepWorkbenchSpec[] = [
       kind: 'structured_metrics',
       prompt: '在「评估」页签计算 120–600 s 频谱后，填入关键频率读数及对比值：',
       metrics: [
-        { key: 'wavePeakHz', label: '波浪力矩主峰频率', unit: 'Hz', placeholder: '如 0.145' },
-        { key: 'rollPeakHz', label: '横摇响应主峰频率', unit: 'Hz', placeholder: '如 0.052' },
-        { key: 'freqRatio', label: '响应主频 / 第 2 步固有频率比值', unit: 'x', placeholder: '如 1.02' },
+        { key: 'wavePeakHz', label: '波浪力矩主峰频率', unit: 'Hz', placeholder: '填入波浪力矩谱峰' },
+        { key: 'rollPeakHz', label: '横摇响应主峰频率', unit: 'Hz', placeholder: '填入横摇响应谱峰' },
+        { key: 'freqRatio', label: '响应主频 / 第 2 步固有频率比值', unit: 'x', placeholder: '填入两频率的比值' },
       ],
     },
     interpretationSpec: { checklist: ['明确区分激励频率与固有频率', '阐明低阻尼振子在波谱下的选频放大效应'], placeholder: '结合双通道频谱峰频率差异，说明波浪力矩与横摇响应为何不在同一频率取最大…' },
@@ -224,8 +224,8 @@ export const CRUISE_STEP_SPECS_EARLY: readonly StepWorkbenchSpec[] = [
         id: `ratio_${String(ratio).replace('.', '')}`, label: `${ratio.toFixed(1)} 倍固有周期`, conditionHint: '波高 0.5 m 规则横浪 · 600 s',
         matcher: (run) => run.courseSettings?.resonanceRatio === ratio,
         metrics: [
-          { key: 'rollPeak', label: '稳态横摇峰值', unit: '°', seriesId: 'roll', pickMode: 'peak', extract: (r) => extractCruiseMetric(r, 'rollPeakDeg', 3) },
-          { key: 'rollRms', label: '窗口横摇均方根', unit: '°', extract: (r) => extractCruiseMetric(r, 'rollRmsDeg', 3) },
+          { key: 'rollPeak', label: '稳态横摇峰值', unit: '°', seriesId: 'roll', pickMode: 'peak', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rollPeakDeg', 3) },
+          { key: 'rollRms', label: '窗口横摇均方根', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rollRmsDeg', 3) },
         ],
       })),
     },
@@ -256,7 +256,7 @@ export const CRUISE_STEP_SPECS_EARLY: readonly StepWorkbenchSpec[] = [
         id: `speed_${speed}`, label: `航速 ${speed} m/s`, conditionHint: '静水 +5° 鳍阶跃 · 120 s',
         matcher: (run) => run.configuration.initialWaterSpeedMps === speed,
         metrics: [
-          { key: 'finMoment', label: '分配横摇力矩', unit: 'N·m', seriesId: 'finMoment', pickMode: 'steady', extract: (r) => extractCruiseMetric(r, 'finMomentSteadyNm', 0) },
+          { key: 'finMoment', label: '实际执行器横摇力矩', unit: 'N·m', seriesId: 'actuatorRollMoment', pickMode: 'steady', extractEvidence: readCruiseActuatorMoment },
           { key: 'rollAngle', label: '稳态横摇角', unit: '°', seriesId: 'roll', pickMode: 'steady', extract: (r) => extractCruiseMetric(r, 'rollSteadyDeg', 3) },
         ],
       })),
@@ -267,7 +267,7 @@ export const CRUISE_STEP_SPECS_EARLY: readonly StepWorkbenchSpec[] = [
     seq: 8,
     goal: '基于第 3 步冻结模型设计目标阻尼比 0.5 的横摇速率反馈，先绘伯德图再以 600 s 实船运行检验闭环差异。',
     actionSteps: [
-      '运行前预估开鳍后的横摇均方根降幅百分比，在下方伯德图手绘开/闭环幅频曲线并点击「识图核验」，开启参考叠加比对本人振子理论线。',
+      '运行前预估理论共振峰幅值的降幅百分比，在下方伯德图手绘开/闭环幅频曲线并点击「识图核验」，开启参考叠加比对本人振子理论线。',
       '确认选中第 3 步完整模型（本步已锁定鳍反馈开启、目标阻尼比 0.5、恢复刚度 0），运行完整 600 s。',
       '记录理想速率增益及实船 120–600 s 横摇均方根与不适度评价指数，分析理想与实际的偏差根源。',
     ],
@@ -276,8 +276,8 @@ export const CRUISE_STEP_SPECS_EARLY: readonly StepWorkbenchSpec[] = [
     suggestion: '理想设计曲线假设无限力矩且无量测滤波延迟；实船鳍角受 ±25° 与来流限制，需对比两者真实差距。',
     predictionSpec: {
       kind: 'numeric_target',
-      prompt: '运行前预估：采用目标阻尼比 0.5 速率反馈后，稳态横摇均方根相对无鳍自由横摇的下降幅度（%）。',
-      unit: '%', targetPlaceholder: '输入预估降幅百分比（如 45）',
+      prompt: '运行前预估：采用目标阻尼比 0.5 速率反馈后，理想横摇模型的共振峰相对无鳍时的下降幅度（%）。第 9 步另用同海况对照检验实际 RMS。',
+      unit: '%', targetPlaceholder: '输入预估降幅百分比',
       allowRationale: true, rationalePlaceholder: '结合第 3 步辨识阻尼比与目标阻尼比 0.5 的倍数关系估计共振峰衰减幅度…',
     },
     sketchSpec: {
@@ -312,7 +312,7 @@ export const CRUISE_STEP_SPECS_EARLY: readonly StepWorkbenchSpec[] = [
       kind: 'choice',
       prompt: '运行前预估：在相同海况与统计窗内开启减摇鳍反馈，哪种变化最符合能量与舒适性规律？',
       options: [
-        { value: 'roll_down_work_up', label: '窗口横摇均方根与峰值明显降低，同时付出非零的鳍伺服电能与磨损代价' },
+        { value: 'roll_down_work_up', label: '鳍伺服需要耗能，横摇改善幅度取决于海况能量在有效减摇频段内的占比' },
         { value: 'both_zero_cost', label: '横摇降为零且减摇鳍伺服电能几乎不增加' },
         { value: 'roll_up', label: '开启速率阻尼反馈必然放大所有频段横摇角' },
       ],
@@ -325,9 +325,9 @@ export const CRUISE_STEP_SPECS_EARLY: readonly StepWorkbenchSpec[] = [
         conditionHint: enabled ? '120–600 s 速率反馈闭环' : '120–600 s 自由横摇基线',
         matcher: (run) => run.courseSettings?.finsEnabled === enabled,
         metrics: [
-          { key: 'rollRms', label: '横摇均方根', unit: '°', extract: (r) => extractCruiseMetric(r, 'rollRmsDeg', 3) },
-          { key: 'rollPeak', label: '横摇峰值', unit: '°', seriesId: 'roll', pickMode: 'peak', extract: (r) => extractCruiseMetric(r, 'rollPeakDeg', 3) },
-          { key: 'finWork', label: '鳍伺服电能', unit: 'MJ', extract: (r) => extractCruiseMetric(r, 'finWorkMj', 3) },
+          { key: 'rollRms', label: '横摇均方根', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rollRmsDeg', 3) },
+          { key: 'rollPeak', label: '横摇峰值', unit: '°', seriesId: 'roll', pickMode: 'peak', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rollPeakDeg', 3) },
+          { key: 'finWork', label: '鳍伺服电能', unit: 'MJ', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'finWorkMj', 3) },
         ],
       })),
     },
@@ -335,7 +335,7 @@ export const CRUISE_STEP_SPECS_EARLY: readonly StepWorkbenchSpec[] = [
   },
   {
     seq: 10,
-    goal: '在较高海况下对比目标阻尼比 0.3 与 0.7 的性能与饱和代价，揭示有限执行器能力下的高增益收益边界。',
+    goal: '对比目标阻尼比 0.3 与 0.7 的横摇、鳍角和伺服能耗，并用实测鳍角判断是否接近约束。',
     actionSteps: [
       '运行前预估将目标阻尼比从 0.3 提升至 0.7 对减摇收益与鳍角饱和的影响。',
       '保持基线参数一致，依次以目标阻尼比 0.3 与 0.7 运行完整 600 s。',
@@ -348,7 +348,7 @@ export const CRUISE_STEP_SPECS_EARLY: readonly StepWorkbenchSpec[] = [
       kind: 'choice',
       prompt: '运行前预估：在较高海况下把目标阻尼比从 0.3 提高到 0.7，可能发生哪种现象？',
       options: [
-        { value: 'diminishing_saturation', label: '请求力矩大幅攀升并频繁触发鳍角/速率限幅，舒适性改善有限而伺服功耗激增' },
+        { value: 'diminishing_saturation', label: '请求力矩和伺服能耗可能增加，舒适性未必成比例改善，是否限幅需看实测' },
         { value: 'linear_halving', label: '横摇幅值严格按比例等幅减半且永不饱和' },
         { value: 'zero_fin_motion', label: '高阻尼比会使减摇鳍动作幅度和伺服能耗反而降低' },
       ],
@@ -360,12 +360,12 @@ export const CRUISE_STEP_SPECS_EARLY: readonly StepWorkbenchSpec[] = [
         id: `damping_${String(ratio).replace('.', '')}`, label: `目标阻尼比 ${ratio}`, conditionHint: '中高海况 · 600 s',
         matcher: (run) => run.initialInput.cruiseFins?.dampingRatio === ratio,
         metrics: [
-          { key: 'rollRms', label: '横摇均方根', unit: '°', extract: (r) => extractCruiseMetric(r, 'rollRmsDeg', 3) },
-          { key: 'maxFin', label: '最大鳍角', unit: '°', seriesId: 'portFin', pickMode: 'peak', extract: (r) => extractCruiseMetric(r, 'maxFinAbsDeg', 1) },
-          { key: 'finWork', label: '鳍伺服电能', unit: 'MJ', extract: (r) => extractCruiseMetric(r, 'finWorkMj', 3) },
+          { key: 'rollRms', label: '横摇均方根', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rollRmsDeg', 3) },
+          { key: 'maxFin', label: '最大鳍角', unit: '°', seriesId: 'portFin', pickMode: 'peak', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'maxFinAbsDeg', 1) },
+          { key: 'finWork', label: '鳍伺服电能', unit: 'MJ', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'finWorkMj', 3) },
         ],
       })),
     },
-    interpretationSpec: { checklist: ['记录请求力矩与可用力矩差额', '阐明有限控制能力导致高增益边际递减'], placeholder: '结合饱和告警、磨损积分和横摇均方根降幅，解释为什么工程调参不能只靠盲目调大阻尼增益…' },
+    interpretationSpec: { checklist: ['记录请求力矩与可用力矩差额', '阐明有限控制能力导致高增益边际递减'], placeholder: '结合鳍角距限幅的余量、磨损积分和横摇均方根降幅，解释为什么工程调参不能只靠盲目调大阻尼增益…' },
   },
 ];

@@ -42,8 +42,8 @@ export function cruiseCourseDefaultSettings(sequence: number): CruiseCourseSetti
     stiffnessFraction: 0,
     lowPassCutoffHz: 0.3,
     notchEnabled: false,
-    notchCenterHz: 1 / 7,
-    notchBandwidthHz: 0.06,
+    notchCenterHz: sequence === 15 ? 0 : 1 / 7,
+    notchBandwidthHz: sequence === 15 ? 0.03 : 0.06,
     headingRampS: sequence === 12 ? 40 : 10,
     identifiedPeriodS: 20,
     resonanceRatio: 0.7,
@@ -58,7 +58,8 @@ export function validateCruiseCourseSettings(settings: CruiseCourseSettings): st
   if (!Number.isFinite(settings.identifiedPeriodS) || settings.identifiedPeriodS < 3.72 || settings.identifiedPeriodS > 23) {
     return '本人横摇固有周期 T 超出允许范围（3.72–23.0 s），请返回第 2 步「评估」页签选择主振荡段（建议 0–150 s）重新辨识并冻结模型。';
   }
-  if (!Number.isFinite(settings.notchCenterHz) || settings.notchCenterHz < 0.02 || settings.notchCenterHz > 2) {
+  const center = settings.notchCenterHz;
+  if ((!Number.isFinite(center) || center < 0.02 || center > 2) && (settings.notchEnabled || center !== 0)) {
     return '陷波中心频率需在 0.02–2.00 Hz 范围内，请结合本人横摇频谱主峰重新填写。';
   }
   if (
@@ -312,6 +313,7 @@ export function cruiseCourseTraceSamples(trace: VesselTracePoint[]) {
           starboardPod: measured('AzimuthEncoder1'),
           speed: measured('SpeedLog'),
           finMoment: point.cruise?.allocatedMomentNm ?? NaN,
+          actuatorRollMoment: point.dynamics?.external_components?.tau_actuator[3] ?? NaN,
           actualRoll: point.truth.rollDeg,
         },
       };

@@ -624,6 +624,7 @@ export const VesselCurve = memo(function VesselCurve({
   predictionTargetUnit,
   predictionTargetChartable = true,
   comparison = null,
+  requestedPickSeriesId,
   onPickSample,
   onResetVisible,
 }: {
@@ -637,6 +638,7 @@ export const VesselCurve = memo(function VesselCurve({
   predictionTargetUnit?: string | null;
   predictionTargetChartable?: boolean;
   comparison?: VesselModelComparison | null;
+  requestedPickSeriesId?: string;
   onPickSample?: (
     snippet: string,
     detail?: { seriesId: string; timeS: number; value: number; formattedValue: string },
@@ -667,6 +669,7 @@ export const VesselCurve = memo(function VesselCurve({
     [unitGroups, visible],
   );
   const primarySeries =
+    visibleSeries.find((item) => item.id === requestedPickSeriesId) ??
     visibleSeries.find((item) => item.id === focusedSeriesId) ??
     visibleSeries[0] ??
     experiment.series[0];
@@ -1130,7 +1133,7 @@ export function VesselStepForm({
         if (step.seq !== 20 && field.key === 'observation' && step.observationSpec) {
           return (
             <StepObservationStage
-              key={field.key}
+              key={`${step.seq}-${field.key}`}
               spec={step.observationSpec}
               readings={readings}
               samples={samples ?? []}
@@ -1194,6 +1197,7 @@ export function VesselStepForm({
       })}
       {step.seq !== 20 && step.observationSpec && !hasObservationField ? (
         <StepObservationStage
+          key={step.seq}
           spec={step.observationSpec}
           readings={readings}
           samples={samples ?? []}
@@ -1411,6 +1415,11 @@ export function VesselExperimentDocks<Settings extends object>({
 }) {
   const [telemetryOpen, setTelemetryOpen] = useState(false);
   const [activePickSlot, setActivePickSlot] = useState<string | null>(null);
+  const observation = session.step.observationSpec;
+  const pickSeriesId = observation?.metrics?.find((metric) => `obs_metric_${metric.key}` === activePickSlot)?.seriesId
+    ?? observation?.slots?.flatMap((slot) => slot.metrics.map((metric) => ({
+      key: `obs_slot_${slot.id}_${metric.key}`, seriesId: metric.seriesId,
+    }))).find((target) => target.key === activePickSlot)?.seriesId;
   const [localOnboardingOpen, setLocalOnboardingOpen] = useState(false);
   const annotations = useOptionalTeachingAnnotations();
   const prevReplaySignalRef = useRef(annotations?.replayOnboardingSignal ?? 0);
@@ -1461,14 +1470,12 @@ export function VesselExperimentDocks<Settings extends object>({
 
   const last = session.shownSamples[session.shownSamples.length - 1];
   const tourActive = Boolean(session.tour?.active);
-  const effectiveModels: FrozenVesselStudentModel[] =
-    tourActive && session.tour?.node
-      ? session.tour.node.models
-      : (session.course?.models ?? []);
-  const effectiveComparisons: VesselModelComparison[] =
-    tourActive && session.tour?.node
-      ? session.tour.node.comparisons
-      : (session.course?.comparisons ?? []);
+  const effectiveModels = useMemo(() =>
+    tourActive && session.tour?.node ? session.tour.node.models : (session.course?.models ?? []),
+  [tourActive, session.tour?.node, session.course?.models]);
+  const effectiveComparisons = useMemo(() =>
+    tourActive && session.tour?.node ? session.tour.node.comparisons : (session.course?.comparisons ?? []),
+  [tourActive, session.tour?.node, session.course?.comparisons]);
   const effectiveCourseRuns: VesselRunSummary[] = useMemo(
     () =>
       tourActive && session.tour?.node
@@ -1505,6 +1512,7 @@ export function VesselExperimentDocks<Settings extends object>({
       timeS: latestComparison.timeS,
       outputChannel: latestComparison.outputChannel,
       outputUnit: latestComparison.outputUnit,
+      minimumFitPercent: latestComparison.outputChannel === 'EstimatedRoll' ? 70 : undefined,
     });
   }, [latestComparison]);
 
@@ -1542,6 +1550,7 @@ export function VesselExperimentDocks<Settings extends object>({
       );
       if (targetKey) {
         const nextVal = detail ? detail.formattedValue : snippet;
+        setActivePickSlot(null);
         const nextReadings: VesselReadings = { ...readings, [targetKey]: nextVal };
         setReading(targetKey, nextVal);
         setReading('observation', synthesizeObservationSummary(obsSpec, nextReadings));
@@ -1724,6 +1733,7 @@ export function VesselExperimentDocks<Settings extends object>({
                 </div>
                 <VesselCurve
                   experiment={experiment}
+                  requestedPickSeriesId={pickSeriesId}
                   samples={session.shownSamples}
                   visible={session.seriesVisible}
                   onToggle={session.toggleSeries}

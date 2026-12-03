@@ -156,6 +156,9 @@ export const destroyerCourseAdapter: VesselCourseAdapter<DestroyerCourseSettings
         return '请先在下方选择本人冻结的 8 m/s 一阶船体模型，生成控制设计建议与可调范围。';
       }
       const design = designStudentHeadingController(model);
+      if (sequence === 9 && ![0.5, 1, 2].some((ratio) => Math.abs(settings.pid.kp / design.kp - ratio) < 1e-6)) {
+        return '请先在比例增益对比中选择建议值的 0.5、1 或 2 倍，再开始本组运行。';
+      }
       if (
         settings.pid.kp < design.kpMinimum ||
         settings.pid.kp > design.kpMaximum ||

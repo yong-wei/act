@@ -12,6 +12,7 @@ const bindings = vi.hoisted(() => ({
 vi.mock('../control-engine/wasm-browser', () => ({
   ensureBrowserControlEngine: bindings.ensure,
   createBrowserVesselSessionBinding: bindings.create,
+  loadVesselWaveAssets: vi.fn().mockResolvedValue(undefined),
 }));
 
 import { createVesselSimulationSessionBrowser } from '../control-engine/vessel-session';

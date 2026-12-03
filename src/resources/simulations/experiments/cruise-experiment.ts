@@ -55,6 +55,7 @@ export const cruiseCourseExperiment: VesselExperiment = {
     { id: 'starboardFin', label: '右鳍角量测 °' },
     { id: 'speed', label: '对水航速量测 m/s', digits: 2 },
     { id: 'finMoment', label: '分配横摇力矩 N·m' },
+    { id: 'actuatorRollMoment', label: '实际执行器横摇力矩 N·m' },
     { id: 'actualRoll', label: '横摇真值 °', digits: 3 },
   ],
 };
