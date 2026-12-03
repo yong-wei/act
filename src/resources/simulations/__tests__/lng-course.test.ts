@@ -41,4 +41,16 @@ describe('LNG专项课程命令合同',()=>{
     expect(()=>lngCourseInput(LNG_COURSE_STEPS[7],settings,initial,{timeS:0,parameters})).toThrow('本人冻结');
     expect(validateLngCourseSettings({...settings,speedNodes:[{distanceM:30,speedMps:1},{distanceM:600,speedMps:2}]})).toContain('递减');
   });
+
+  it('第 10 步对照采用已验证的较大减速阶跃并保留旧记录的参考航速', () => {
+    const settings = lngCourseDefaultSettings(10);
+    const model = { structure: { kind: 'fopdt' as const, k: .0807, t_s: 208.6, delay_s: 2.4 }, speedMps: 4, shaftReferenceRpm: 52.17 };
+    expect(lngCourseInput(LNG_COURSE_STEPS[9], settings, initial, { timeS: 19.9, parameters }, model).longitudinal?.referenceMps).toBe(4);
+    expect(lngCourseInput(LNG_COURSE_STEPS[9], settings, initial, { timeS: 20, parameters }, model).longitudinal).toMatchObject({
+      referenceMps: 2, kpMultiplier: 3, antiWindup: true,
+    });
+    const legacy = { ...settings, antiWindupStudyTargetMps: undefined, kpMultiplier: 1 };
+    expect(lngCourseInput(LNG_COURSE_STEPS[9], legacy, initial, { timeS: 20, parameters }, model).longitudinal?.referenceMps).toBe(3);
+    expect(lngCourseInput(LNG_COURSE_STEPS[10], lngCourseDefaultSettings(11), initial, { timeS: 20, parameters }, model).longitudinal?.referenceMps).toBe(3);
+  });
 });

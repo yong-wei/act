@@ -1,4 +1,5 @@
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
 import type {
   StepObservationMetricDef,
   StepObservationSlotDef,
@@ -45,6 +46,20 @@ export const dredgerMetric = (
   pickMode?: StepObservationMetricDef['pickMode'],
   placeholder?: string,
 ): StepObservationMetricDef => ({ key, label, unit, seriesId, pickMode, placeholder });
+
+function readDredgerEndSway(run: VesselRunEvidence, channel: 'reference' | 'measured') {
+  if (run.stoppedAtMs === null || run.stopReason === 'failure' || run.lastTimeS < 600 - 1e-7) return null;
+  for (let index = run.trace.length - 1; index >= 0; index -= 1) {
+    const point = run.trace[index];
+    const speed = point.measurements.DredgerSwaySpeed;
+    const reference = point.dredger?.referenceMps;
+    if (speed?.quality === 'Good' && typeof speed.value === 'number' && Number.isFinite(speed.value)
+      && typeof reference === 'number' && Number.isFinite(reference)) {
+      return (channel === 'reference' ? reference : speed.value).toFixed(3);
+    }
+  }
+  return null;
+}
 
 export const dredgerSlot = (
   id: string,
@@ -394,16 +409,17 @@ export const DREDGER_STEP_SPECS_EARLY: Record<number, DredgerStepWorkbenchSpec> 
     predictionSpec: {
       kind: 'numeric_target',
       unit: 'm/s',
-      targetPlaceholder: '如 0.080',
-      prompt: '选中本人联合模型、设定横移参考 0.08 m/s 与目标深度 20.3 m 启动砂层切削后，稳态横移速度量测约为多少 m/s？请同时预测切削功率与缆力变化。',
+      targetPlaceholder: '填写预估横移速度幅值',
+      prompt: '设定横移速度幅值 0.08 m/s、目标深度 20.3 m 后，预计稳定切削段的实测速度幅值约为多少？同时预测切削功率与缆力变化。',
       allowRationale: true,
       rationalePlaceholder: '结合 PI 速度闭环跟踪目标与砂层切厚 0.3 m 产生的横向切削阻力说明平衡状态...',
     },
     observationSpec: {
       kind: 'structured_metrics',
-      prompt: '完成 600 秒砂层切削运行后，从曲线读取横移速度、刀位深度、切削功率、实际产量与锚缆/钢桩峰值负载：',
+      prompt: '自动横移在两端换向。完成后在同一时刻读取带符号的横移参考和实测速度，并记录深度、功率、产量及负载。',
       metrics: [
-        dredgerMetric('sway_steady', '横移速度量测稳态', 'm/s', 'sway', 'steady'),
+        { key: 'sway_reference_end', label: '末态控制器有符号横移参考', unit: 'm/s', extractEvidence: (run) => readDredgerEndSway(run, 'reference') },
+        { key: 'sway_steady', label: '末态实测有符号横移速度', unit: 'm/s', extractEvidence: (run) => readDredgerEndSway(run, 'measured') },
         dredgerMetric('depth_steady', '刀位深度量测稳态', 'm', 'depth', 'steady'),
         dredgerMetric('cut_power_max', '实际切削功率峰值', 'kW', 'cutPower', 'max'),
         dredgerMetric('production_max', '累计实际移除体积', 'm³', 'production', 'max'),

@@ -14,6 +14,7 @@ export interface LngCourseSettings {
   kpMultiplier: number;
   tiMultiplier: number;
   antiWindup: boolean;
+  antiWindupStudyTargetMps?: 2;
   smithEnabled: boolean;
   additionalCommandDelayS: 0 | 5;
   filterTauS: .2 | 1 | 3;
@@ -50,6 +51,10 @@ const minimumRuns = new Map([[6, 2], [9, 2], [10, 2], [11, 4], [12, 3],
 
 export function lngCourseDefaultSettings(sequence: number): LngCourseSettings {
   const settings: LngCourseSettings = { ...structuredClone(DEFAULT_LNG_COURSE_SETTINGS) };
+  if (sequence === 10) {
+    settings.kpMultiplier = 3;
+    settings.antiWindupStudyTargetMps = 2;
+  }
   if ([12, 14].includes(sequence)) settings.loadingRatio = .30;
   if ([13, 15, 19].includes(sequence)) settings.loadingRatio = .70;
   return settings;
@@ -63,7 +68,8 @@ export function validateLngCourseSettings(settings: LngCourseSettings): string |
     || !Number.isFinite(settings.kpMultiplier) || settings.kpMultiplier < .2 || settings.kpMultiplier > 3
     || !Number.isFinite(settings.tiMultiplier) || settings.tiMultiplier < .3 || settings.tiMultiplier > 3
     || ![.2, 1, 3].includes(settings.filterTauS) || ![0, 5].includes(settings.additionalCommandDelayS)
-    || ![17, 29].includes(settings.validationSeed)) return '请选择本步允许的激励、装载或控制参数。';
+    || ![17, 29].includes(settings.validationSeed)
+    || (settings.antiWindupStudyTargetMps !== undefined && settings.antiWindupStudyTargetMps !== 2)) return '请选择本步允许的激励、装载或控制参数。';
   if (!Number.isFinite(settings.brakingDistanceM) || settings.brakingDistanceM < 300 || settings.brakingDistanceM > 1500
     || settings.speedNodes.length < 1 || settings.speedNodes.length > 4
     || settings.speedNodes.some((node, index) => !node || !Number.isFinite(node.distanceM) || !Number.isFinite(node.speedMps)
@@ -208,7 +214,8 @@ export function lngCourseInput(step: LngCourseStep, settings: LngCourseSettings,
   delete input.berthPlan;
   if (step.speedControl) {
     if (!speedModel) throw new Error('请先选择本人冻结的轴速参考—航速模型。');
-    input.longitudinal = { localModel: structuredClone(speedModel), referenceMps: [10, 11].includes(sequence) && time >= 20 ? 3 : 4,
+    const reducedReference = sequence === 10 ? settings.antiWindupStudyTargetMps ?? 3 : 3;
+    input.longitudinal = { localModel: structuredClone(speedModel), referenceMps: [10, 11].includes(sequence) && time >= 20 ? reducedReference : 4,
       kpMultiplier: settings.kpMultiplier, tiMultiplier: settings.tiMultiplier, antiWindup: settings.antiWindup,
       smithEnabled: sequence === 11 && settings.smithEnabled, filterTauS: settings.filterTauS,
       additionalCommandDelayS: sequence === 11 ? settings.additionalCommandDelayS : 0 };

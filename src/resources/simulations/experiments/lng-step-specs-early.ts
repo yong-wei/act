@@ -69,6 +69,12 @@ const reverseMetrics = (): StepObservationMetricDef[] => [
 
 const antiWindupMetrics = (): StepObservationMetricDef[] => [
   { key: 'aw', label: '抗饱和状态', extract: (r) => (r.initialInput.longitudinal?.antiWindup ? '开启' : '关闭') },
+  { key: 'rpm_limit_gap', label: '最大轴速命令限幅差', unit: 'r/min', extractEvidence: (run) => {
+    if (run.stoppedAtMs === null || run.stopReason === 'failure' || run.lastTimeS < 600 - 1e-7) return null;
+    const gaps = run.trace.flatMap((point) => point.timeS >= 20 && point.longitudinal
+      ? [Math.abs(point.longitudinal.unsaturatedRpm - point.longitudinal.requestedRpm)] : []).filter(Number.isFinite);
+    return gaps.length > 0 ? gaps.reduce((peak, gap) => Math.max(peak, gap), 0).toFixed(2) : null;
+  } },
   { key: 'min_speed', label: '航速下冲谷值', unit: 'm/s', seriesId: 'speed', pickMode: 'min' },
   { key: 'peak_force', label: '纵向推力极值', unit: 'kN', seriesId: 'actuatorForce', pickMode: 'peak' },
   { key: 'steady_speed', label: '末态对水航速', unit: 'm/s', seriesId: 'speed', pickMode: 'steady' },
@@ -390,18 +396,18 @@ export const LNG_STEP_SPECS_EARLY: Record<number, LngStepWorkbenchSpec> = {
     },
   },
   10: {
-    goal: '在 4→3 m/s 航速参考阶跃下对比关闭与开启积分抗饱和回算，揭示执行器饱和引起的积分积累与超调抑制机理。',
+    goal: '在减速阶段对比关闭与开启积分抗饱和回算，观察轴速请求受限时的积分积累和恢复过程。',
     actionSteps: [
       '运行前判断开启「积分抗饱和回算」对限幅恢复期航速下冲、峰值推力及末段误差的作用。',
       '保持本人模型与 Kp/Ti 倍率完全一致，先关闭「积分抗饱和回算」跑完第 1 次 600 秒运行。',
       '点击「重置」，仅开启「积分抗饱和回算」跑完第 2 次 600 秒运行，并在下方两槽提取对比指标。',
     ],
-    watch: 't=20 s 航速参考从 4 跳至 3 m/s 后轴速限幅阶段的积分器累积差异、执行器纵向推力极值 (kN)、航速下冲幅度与 600 s 末段跟踪误差。',
-    conditionText: '平静无风浪流环境与无噪基准，85% 装载率，t=20 s 航速参考由 4.0 阶跃至 3.0 m/s，固定 Kp/Ti 对比抗饱和关闭与开启（各 600 秒）。',
-    suggestion: '两次运行仅允许拨动「积分抗饱和回算」开关；比较性能时必须同时核对真实对水航速状态与推力峰值代价。',
+    watch: '先看未限幅命令与实际给定的差，再比较纵向推力、航速下冲和运行末态。',
+    conditionText: '静水、85% 装载。新实验在第 20 秒将参考航速从 4 降至 2 m/s，比例倍率默认为 3，两组各运行 600 秒。历史记录沿用原 4→3 m/s 指令。',
+    suggestion: '两次运行仅切换抗饱和开关。若最大限幅差为零，记录该组没有触发命令限幅，结合实测解释抗饱和作用。',
     predictionSpec: {
       kind: 'choice',
-      prompt: '当 4→3 m/s 减速阶跃迫使推进轴速指令触及限幅时，开启「积分抗饱和回算」相比关闭原始 PI 会产生何种差异？',
+      prompt: '当减速阶跃触发推进轴速命令限幅时，开启「积分抗饱和回算」可能怎样改变积分和航速下冲？',
       options: [
         choiceOpt('less_overshoot_faster_recovery', '有效抑制饱和期间积分误差过度累积，明显减小航速下冲超调并加快退饱和回到 3.0 m/s 的收敛过程', '回算追踪实际执行器输出与未限幅指令之差，防止积分器深度饱和'),
         choiceOpt('more_oscillation', '进一步放大积分积累并引起持续大幅发散振荡', '把抗饱和回算的限幅抑制效应与无抗饱和积分饱和现象颠倒'),
@@ -411,14 +417,14 @@ export const LNG_STEP_SPECS_EARLY: Record<number, LngStepWorkbenchSpec> = {
     },
     observationSpec: {
       kind: 'multi_run_slots',
-      prompt: '完成抗饱和关闭与开启两次 600 秒运行后，在下方提取下冲谷值、推力极值与末态航速进行对照：',
+      prompt: '完成两次 600 秒运行后，提取轴速命令限幅差、航速下冲、推力极值及末态航速：',
       slots: [
         { id: 'aw_off', label: '原始 PI（抗饱和关闭）', conditionHint: '抗饱和关闭 · 600 s', matcher: (r) => r.initialInput.longitudinal?.antiWindup === false, metrics: antiWindupMetrics() },
         { id: 'aw_on', label: '改进 PI（抗饱和开启）', conditionHint: '抗饱和开启 · 600 s', matcher: (r) => r.initialInput.longitudinal?.antiWindup === true, metrics: antiWindupMetrics() },
       ],
     },
     interpretationSpec: {
-      checklist: ['对比关闭与开启抗饱和下的下冲超调与推力峰值', '解释饱和积分积聚成因与回算消除机理', '核验末段稳态航速真实无静差'],
+      checklist: ['根据轴速限幅差判断本次是否触发饱和', '比较两组下冲与推力并解释回算机制', '报告实测末态相对参考的残余偏差'],
       placeholder: '结合两次 600 秒实测下冲谷值、推力峰值和末态速度数据，阐述抗饱和回算在工程限幅回路中的作用...',
     },
   },
