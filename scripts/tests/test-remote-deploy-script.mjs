@@ -259,7 +259,7 @@ function main() {
   const buildScript = read('scripts/build.sh');
   const serviceScript = read('deploy/podman/configure-service.sh');
   const serviceStart = serviceScript.indexOf('systemctl daemon-reload');
-  const serviceEnd = serviceScript.indexOf('\nif ! podman ps', serviceStart);
+  const serviceEnd = serviceScript.indexOf('\nis_container_running()', serviceStart);
   assert.ok(serviceStart >= 0 && serviceEnd > serviceStart);
   for (const configureOnly of ['1', '0']) {
     const result = spawnSync('bash', ['-c', `
