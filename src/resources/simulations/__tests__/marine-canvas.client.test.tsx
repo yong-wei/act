@@ -74,4 +74,17 @@ describe('画布实际就绪状态', () => {
     });
     expect(wrapper.getAttribute('data-marine-frameloop')).toBe('demand');
   });
+
+  it('降帧状态回到前台会立即请求新画面', async () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      await act(async () => { root.render(<MarineCanvas idle />); });
+      expect(mocks.invalidate).not.toHaveBeenCalled();
+      visibility.mockReturnValue('visible');
+      window.document.dispatchEvent(new Event('visibilitychange'));
+      expect(mocks.invalidate).toHaveBeenCalledOnce();
+    } finally {
+      visibility.mockRestore();
+    }
+  });
 });

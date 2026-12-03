@@ -39,6 +39,7 @@ async function exchangeGrantAndProvisionUser(ticket: string): Promise<{
   const { user } = await ensureIlabPlatformUser({
     appId: effectiveAppId,
     token,
+    fromTicket: true,
   });
   return {
     user,
@@ -48,7 +49,7 @@ async function exchangeGrantAndProvisionUser(ticket: string): Promise<{
       username: token.username,
       displayName: user.name || token.displayName,
       accessToken: token.accessToken,
-      issuedAtMs: Date.now(),
+      issuedAtMs: token.createdAtMs ?? Date.now(),
       expiresAtMs: token.expiresAtMs,
       bypass: token.bypass,
       userId: user.id,

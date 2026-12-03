@@ -917,6 +917,11 @@ function HUD({
               : `第 ${activeSeq} 步舒适性与共振对照期：减摇鳍当前关闭，可重点观察稳态横摇峰值与均方根。`}
         </SimNotice>
       ) : null}
+      {activeSeq >= 16 && activeSeq <= 19 && (state.comfort?.rollPeakDeg ?? 0) > 6 ? (
+        <SimNotice tone="danger" data-cruise-roll-envelope>
+          实测横摇峰值 {state.comfort!.rollPeakDeg.toFixed(2)}°，已超过 6° 警戒线。请保留这次运行，说明方案的适用边界。
+        </SimNotice>
+      ) : null}
       <CruiseComfortReadout comfort={state.comfort}
         finAnglesDeg={[state.portFinAngle, state.starboardFinAngle]}
         timeS={state.time}
@@ -1339,6 +1344,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     new SimulationClock({ dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS }),
   );
   const batchCarryRef = useRef(0);
+  const speedWindowRef = useRef<{ timestamp: number; simTime: number; slowWindows: number } | null>(null);
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const speedScaleRef = useRef(8);
   const bindingRef = useRef<BindingTelemetrySource>({
@@ -1371,6 +1377,10 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
   const [finWearIntegralDeg, setFinWearIntegralDeg] = useState(0);
   const finWearRef = useRef({ lastPort: 0, lastStbd: 0, total: 0 });
   const [speedScale, setSpeedScale] = useState(8);
+  const [actualSpeedScale, setActualSpeedScale] = useState<number | null>(null);
+  const [autoLightScene, setAutoLightScene] = useState(false);
+  const [lightSceneOverride, setLightSceneOverride] = useState<boolean | null>(null);
+  const lightScene = lightSceneOverride ?? autoLightScene;
   const [resetCount, setResetCount] = useState(0);
   const [viewResetCount, setViewResetCount] = useState(0);
   const [trajectory, setTrajectory] = useState<Vector2[]>([]);
@@ -1531,6 +1541,20 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
       }
     }
     if (frame) {
+      if (document.visibilityState === 'visible') {
+        const speedWindow = speedWindowRef.current;
+        if (!speedWindow) {
+          speedWindowRef.current = { timestamp, simTime: frame.timeS, slowWindows: 0 };
+        } else if (timestamp - speedWindow.timestamp >= 1000) {
+          const actual = 1000 * Math.max(0, frame.timeS - speedWindow.simTime) / (timestamp - speedWindow.timestamp);
+          const slowWindows = actual < Math.min(1, speedScaleRef.current / 4) ? speedWindow.slowWindows + 1 : 0;
+          speedWindowRef.current = { timestamp, simTime: frame.timeS, slowWindows };
+          setActualSpeedScale(actual);
+          if (slowWindows === 3) setAutoLightScene(true);
+        }
+      } else {
+        speedWindowRef.current = null;
+      }
       const portDeg = ((frame.truth.actuator_states.control_surface_angles_rad[0] ?? 0) * 180) / Math.PI;
       const stbdDeg = ((frame.truth.actuator_states.control_surface_angles_rad[1] ?? 0) * 180) / Math.PI;
       bindingRef.current = resolveStepVisualLinkage('cruise', current.activeSeq, {
@@ -1593,6 +1617,9 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     speedScaleRef.current = speedScale;
   }, [speedScale]);
   useEffect(() => {
+    speedWindowRef.current = null;
+    setActualSpeedScale(null);
+    setAutoLightScene(false);
     if (session.course?.running) {
       setState((previous) =>
         previous.isRunning && !previous.isPaused ? previous : { ...previous, isRunning: true, isPaused: false },
@@ -1755,7 +1782,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
             <SceneShell>
               <SceneQualityAttributes />
               <VisualizationLayer
-                idle={!Boolean(session.course?.running)}
+                idle={!Boolean(session.course?.running) || lightScene}
                 state={state}
                 livePoseRef={livePoseRef}
                 liveActuatorRef={liveActuatorRef}
@@ -1784,10 +1811,18 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
                 gridEnabled={showGrid}
                 onToggleGrid={() => setShowGrid((value) => !value)}
                 speedScale={speedScale}
+                actualSpeedScale={actualSpeedScale}
+                fastComputeMode={lightScene}
+                onToggleFastCompute={() => setLightSceneOverride(!lightScene)}
                 onSpeedChange={setSpeedScale}
                 maxSpeedScale={8}
                 className={simulationUi.cameraSwitcherPosition}
               />
+              {lightScene && session.course?.running ? (
+                <div role="status" className="pointer-events-none absolute inset-x-0 bottom-14 z-10 mx-auto w-fit rounded border border-platform-fg-primary/15 bg-platform-canvas/80 px-2 py-1 text-xs text-platform-fg-secondary">
+                  画面降低刷新频率，仿真时间和读数仍实时更新。
+                </div>
+              ) : null}
               <VesselExperimentDocks
                 experiment={cruiseExperiment}
                 session={session}

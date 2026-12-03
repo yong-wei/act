@@ -117,11 +117,13 @@ function MarineIdleFrameDriver({
       }
     };
     window.addEventListener('resize', handleResize);
+    document.addEventListener('visibilitychange', handleResize);
     triggerFrameAndScheduleNext();
 
     return () => {
       cancelled = true;
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleResize);
       if (timerId !== null) window.clearTimeout(timerId);
       if (rafId) window.cancelAnimationFrame(rafId);
     };

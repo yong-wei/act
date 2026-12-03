@@ -51,7 +51,7 @@ function BaselineSummaryDetails({ settings, unlockedFactor }: { settings: Cruise
     unlockedFactor !== 'dampingRatio' ? `目标阻尼比 ${settings.dampingRatio}` : '',
     `恢复刚度比 ${settings.stiffnessFraction}`,
     unlockedFactor !== 'lowPassCutoffHz' ? `量测低通截止 ${settings.lowPassCutoffHz} Hz` : '',
-    unlockedFactor !== 'notch' ? `陷波滤波：${settings.notchEnabled ? `开启 (${settings.notchCenterHz.toFixed(2)} Hz / 带宽 ${settings.notchBandwidthHz} Hz)` : '关闭'}` : '',
+  unlockedFactor !== 'notch' ? `陷波滤波：${settings.notchEnabled ? `开启 (${settings.notchCenterHz.toFixed(4)} Hz / 带宽 ${settings.notchBandwidthHz} Hz)` : '关闭'}` : '',
     unlockedFactor !== 'headingRampS' ? `转向斜坡 ${settings.headingRampS} s` : '',
   ].filter(Boolean);
 
@@ -476,7 +476,11 @@ export function CruiseCourseControls({
                     }}
                   />
                 </SimField>
-                {seq === 15 ? <p className="text-xs text-platform-fg-secondary">先测关闭组的横摇谱峰。带宽越大，受抑制的频段越宽，也越可能影响减摇反馈。建议从最窄档试起。</p> : null}
+                {seq === 15 ? (
+                  <p className="text-xs text-platform-fg-secondary">本步波浪谱峰周期 8 s，对应 0.125 Hz。先测关闭组的横摇谱峰，再用其频率定中心。带宽建议从最窄档试起。</p>
+                ) : seq === 16 ? (
+                  <p className="text-xs text-platform-fg-secondary">本步波浪谱峰周期 7 s。预填频率是波浪谱峰参考，可根据实测横摇谱峰修订；关闭陷波时该参数不生效。</p>
+                ) : null}
               </>
             ) : null}
 

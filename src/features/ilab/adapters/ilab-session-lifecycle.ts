@@ -169,6 +169,7 @@ export async function resolveUnifiedSessionActor(input: {
       ? await ensureIlabPlatformUser({
           appId: auth.grant.appId,
           token: auth.token,
+          fromTicket: true,
         })
       : await ensureIlabUserFromGrant(auth.grant);
 
@@ -227,12 +228,13 @@ export function resolveIlabTokenFloorMs(input: {
   let tokenCreateTimeMs: number | null = null;
 
   const grantExpires = input.grant?.expiresAtMs;
-  if (typeof grantExpires === 'number' && Number.isFinite(grantExpires) && grantExpires > 0) {
+  const grantIssued = input.grant?.issuedAtMs;
+  if (typeof grantIssued === 'number' && Number.isFinite(grantIssued) && grantIssued > 0) {
+    tokenCreateTimeMs = Math.floor(grantIssued);
+  } else if (typeof grantExpires === 'number' && Number.isFinite(grantExpires) && grantExpires > 0) {
     tokenCreateTimeMs = Math.floor(grantExpires) - ILAB_TOKEN_TTL_MS;
   } else if (input.tokenExpiresAt instanceof Date && Number.isFinite(input.tokenExpiresAt.getTime())) {
     tokenCreateTimeMs = Math.floor(input.tokenExpiresAt.getTime()) - ILAB_TOKEN_TTL_MS;
-  } else if (typeof input.grant?.issuedAtMs === 'number' && Number.isFinite(input.grant.issuedAtMs) && input.grant.issuedAtMs > 0) {
-    tokenCreateTimeMs = Math.floor(input.grant.issuedAtMs);
   } else {
     const savedIssued = parseStepDrafts(input.stepDrafts).courseState?.tokenIssuedAtMs;
     if (typeof savedIssued === 'number' && Number.isFinite(savedIssued) && savedIssued > 0) {
@@ -294,6 +296,12 @@ export async function findRecoverableIlabRun(input: {
   if (input.actor.kind === 'ilab') {
     const grant = input.actor.grantToSet;
     const tokenExpiresAt = grant.expiresAtMs ? new Date(grant.expiresAtMs) : null;
+    if (existing.userId === input.actor.userId
+      && existing.accessToken !== grant.accessToken
+      && existing.tokenExpiresAt && existing.tokenExpiresAt.getTime() > Date.now()
+      && existing.tokenExpiresAt.getTime() > (grant.expiresAtMs ?? 0)) {
+      return existing;
+    }
     const tokenFloorMs = resolveIlabTokenFloorMs({
       tokenExpiresAt,
       grant,

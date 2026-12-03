@@ -631,7 +631,7 @@ export async function uploadCourseReportToIlab(input: {
       historicalStartMs: trueOriginStartMs,
       attemptsBySeq,
       tokenExpiresAt,
-      grant: refreshedGrant ?? (tokenExpiresAt ? null : input.grant),
+      grant: refreshedGrant ?? (input.grant?.accessToken === run.accessToken ? input.grant : null),
       stepDrafts,
     }),
     run,
@@ -654,7 +654,7 @@ export async function uploadCourseReportToIlab(input: {
       timeUsedSeconds: upload.timeUsed,
       uploadedStepCount: 20,
       message: `实验记录与报告已保存到本平台（客观初评 ${upload.score} 分），但实验空间回传暂未成功（${uploadOutcome.errorMessage}），请点击“重新回传实验空间”重试。`,
-      refreshedGrant: null,
+      refreshedGrant: uploadOutcome.refreshedGrant,
     };
   }
 
@@ -905,7 +905,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
       historicalStartMs: trueOriginStartMs,
       attemptsBySeq,
       tokenExpiresAt,
-      grant: refreshedGrant ?? (tokenExpiresAt ? null : input.grant),
+      grant: refreshedGrant ?? (input.grant?.accessToken === run.accessToken ? input.grant : null),
       stepDrafts,
     }),
     run,
@@ -929,7 +929,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
       uploadedStepCount: storedSteps.length,
       isPartial: true,
       message: `当前实验数据已保留在本平台，但实验空间阶段回传暂未成功（${uploadOutcome.errorMessage}），可稍后重试。`,
-      refreshedGrant: null,
+      refreshedGrant: uploadOutcome.refreshedGrant,
     };
   }
 

@@ -987,6 +987,62 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
     expect(dataUploadCallsAfterSecond).toHaveLength(1);
   });
 
+  it('renews with the original ticket token on an explicit expiry error and retries the same round', async () => {
+    const now = Date.now();
+    const appId = 'app-test-1';
+    const username = 'qa-refresh';
+    const original = { accessToken: 'original-ticket-token', username, displayName: '续期测试',
+      expiresAtMs: now - 120_000, bypass: false };
+    const { user } = await ensureIlabPlatformUser({ appId, token: original, fromTicket: true });
+    await ensureIlabPlatformUser({ appId, token: { ...original, accessToken: 'previous-renewal',
+      expiresAtMs: now + 120_000 } });
+    const run = {
+      id: 'run-renewal',
+      originId: 'same_round',
+      userId: user.id,
+      appId,
+      ilabUsername: username,
+      displayName: original.displayName,
+      accessToken: 'previous-renewal',
+      tokenExpiresAt: new Date(now + 120_000),
+      uploadStatus: 'pending',
+      vesselId: 'fleet-cruise-adora',
+      status: 2,
+      startTimeMs: BigInt(now - 90_000),
+      createdAt: new Date(now - 90_000),
+    };
+    state.ilabRuns.set(run.id, run);
+    const upload = buildIlabUploadBody({ username, appId, originId: run.originId, childProjectTitle: '邮轮',
+      status: 2, steps: [], ledger: emptyAiLedger(), runStartTimeMs: now - 90_000 });
+    const scoreFetcher = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => Response.json({ code: 1, msg: '参数错误：access_token超时' }))
+      .mockImplementationOnce(async () => Response.json({ code: 0 }));
+    const reportFetcher = vi.fn<typeof fetch>(async () => Response.json({ code: 0 }));
+    const refreshFetcher = vi.fn<typeof fetch>(async () => Response.json({
+      code: 0, access_token: 'next-renewal', create_time: now, expires_time: now + 2 * 3600_000,
+    }));
+    const outcome = await uploadWithAutoRefresh({
+      run, config: ilabConfig(), upload, reportFilename: 'course.html', reportTitle: '邮轮',
+      reportHtml: '<p>对照</p>', targetUploadStatus: 'partial-uploaded', scoreFetcher, reportFetcher, refreshFetcher,
+    });
+    const requestToken = (url: RequestInfo | URL) => new URL(String(url)).searchParams.get('access_token');
+    expect(refreshFetcher).toHaveBeenCalledTimes(1);
+    expect(requestToken(refreshFetcher.mock.calls[0]![0])).toBe(original.accessToken);
+    expect(scoreFetcher.mock.calls.map(([url]) => requestToken(url))).toEqual(['previous-renewal', 'next-renewal']);
+    expect(scoreFetcher.mock.calls.map(([, options]) => JSON.parse(String(options?.body)).originId))
+      .toEqual([run.originId, run.originId]);
+    expect(requestToken(reportFetcher.mock.calls[0]![0])).toBe('next-renewal');
+    expect(outcome.refreshedGrant).toMatchObject({ issuedAtMs: now, username, expiresAtMs: now + 2 * 3600_000 });
+    const recovered = await findRecoverableIlabRun({
+      vesselId: run.vesselId,
+      actor: { kind: 'ilab', userId: user.id, displayName: original.displayName, user,
+        grantToSet: { v: 1, appId, username, displayName: original.displayName,
+          accessToken: 'previous-renewal', issuedAtMs: now - 1000,
+          expiresAtMs: now + 120_000, bypass: false, userId: user.id } },
+    });
+    expect(recovered).toMatchObject({ originId: run.originId, accessToken: 'next-renewal' });
+  });
+
   it('adopts a newer valid DB token for the same user and retries code=18 on uploadWithAutoRefresh', async () => {
     const now = Date.now();
     const olderExp = new Date(now + 12 * 3600_000);

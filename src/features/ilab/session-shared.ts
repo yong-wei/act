@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
 
+import { buildIlabProviderAccountId, ILAB_ACCOUNT_PROVIDER } from './adapters/ilab-account-service';
 import type { IlabGrantPayload } from './grant-cookie';
 import {
   exchangeIlabTicket,
@@ -119,6 +120,22 @@ export interface UploadRunTarget {
   userId?: string | null;
 }
 
+// Different upload endpoints use different numeric codes for the same credential error.
+function canRenewIlabUpload(result: IlabRemoteResult, attachment = false): boolean {
+  return result.code === 2 || result.code === 18 || (attachment && result.code === 3)
+    || (result.code !== 0 && /access[_ ]token[^，。;]*?(超时|过期|expired)/i.test(result.message));
+}
+
+const ILAB_REOPEN_MESSAGE = '实验空间授权已失效。实验记录已保留，请从原项目的「我要做实验」重新进入同一船型，再重试回传。';
+
+const renewingIlabTokens = new Map<string, Promise<IlabTokenResult>>();
+
+class IlabUploadRejected extends IlabServiceError {
+  constructor(message: string, readonly refreshedGrant: IlabGrantPayload | null) {
+    super(message, 502);
+  }
+}
+
 export async function uploadWithAutoRefresh<TRun>(input: {
   run: UploadRunTarget;
   config: ReturnType<typeof ilabConfig>;
@@ -139,6 +156,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   let currentAccessToken = run.accessToken;
   let currentExpiresAt = run.tokenExpiresAt;
   let refreshedGrant: IlabGrantPayload | null = null;
+  const failedRenewals = new Set<string>();
 
   const adoptNewerDbToken = async (): Promise<boolean> => {
     if (typeof prisma.ilabExperimentRun.findFirst !== 'function') return false;
@@ -148,7 +166,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
           appId: run.appId,
           ilabUsername: run.ilabUsername,
           accessToken: { not: '' },
-          ...(currentExpiresAt ? { tokenExpiresAt: { gt: currentExpiresAt } } : {}),
+          tokenExpiresAt: { gt: new Date(Math.max(Date.now(), currentExpiresAt?.getTime() ?? 0)) },
         },
         orderBy: [{ tokenExpiresAt: 'desc' }, { updatedAt: 'desc' }],
         select: { accessToken: true, tokenExpiresAt: true },
@@ -179,32 +197,64 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   };
 
   const tryRefresh = async (): Promise<boolean> => {
+    if (await adoptNewerDbToken()) return true;
     try {
-      const refreshed = await refreshIlabAccessToken({
-        accessToken: currentAccessToken,
-        appId: run.appId === 'dev' ? config.appId : run.appId,
-        secret: config.secret,
-        baseUrl: config.baseUrl,
-        devBypass: config.devBypass || currentAccessToken === 'dev-bypass-token',
-        fetcher: input.refreshFetcher,
+      // The refresh endpoint accepts the original token exchanged from a ticket,
+      // rather than the short-lived result of an earlier refresh.
+      const account = run.userId && run.appId !== 'dev' && typeof prisma.account?.findUnique === 'function'
+        ? await prisma.account.findUnique({
+            where: { provider_providerAccountId: {
+              provider: ILAB_ACCOUNT_PROVIDER,
+              providerAccountId: buildIlabProviderAccountId(run.appId, run.ilabUsername),
+            } },
+            select: { userId: true, access_token: true },
+          })
+        : null;
+      const originalToken = account?.userId === run.userId ? account?.access_token : null;
+      const refreshToken = originalToken || currentAccessToken;
+      if (failedRenewals.has(refreshToken)) return false;
+      const previousAccessToken = currentAccessToken;
+      const key = `${run.appId}:${run.ilabUsername}:${refreshToken}`;
+      let renewal = renewingIlabTokens.get(key);
+      if (!renewal) {
+        renewal = refreshIlabAccessToken({
+          accessToken: refreshToken,
+          appId: run.appId === 'dev' ? config.appId : run.appId,
+          secret: config.secret,
+          baseUrl: config.baseUrl,
+          devBypass: config.devBypass || refreshToken === 'dev-bypass-token',
+          fetcher: input.refreshFetcher,
+        }).finally(() => renewingIlabTokens.delete(key));
+        renewingIlabTokens.set(key, renewal);
+      }
+      const refreshed = await renewal.catch(() => {
+        failedRenewals.add(refreshToken);
+        return null;
       });
-      currentAccessToken = refreshed.accessToken;
-      currentExpiresAt = refreshed.expiresAtMs ? new Date(refreshed.expiresAtMs) : null;
+      if (!refreshed || (refreshed.username && refreshed.username !== run.ilabUsername)
+        || (!refreshed.bypass && (!refreshed.expiresAtMs || refreshed.expiresAtMs <= Date.now()))) {
+        failedRenewals.add(refreshToken);
+        return adoptNewerDbToken();
+      }
+      const expiresAt = refreshed.expiresAtMs ? new Date(refreshed.expiresAtMs) : null;
       await prisma.ilabExperimentRun.updateMany({
         where: {
           appId: run.appId,
           ilabUsername: run.ilabUsername,
+          accessToken: previousAccessToken,
           uploadStatus: { not: 'uploaded' },
         },
         data: {
-          accessToken: currentAccessToken,
-          tokenExpiresAt: currentExpiresAt,
+          accessToken: refreshed.accessToken,
+          tokenExpiresAt: expiresAt,
         },
       });
+      currentAccessToken = refreshed.accessToken;
+      currentExpiresAt = expiresAt;
       refreshedGrant = {
         v: 1,
         appId: run.appId,
-        username: refreshed.username || run.ilabUsername,
+        username: run.ilabUsername,
         displayName: refreshed.displayName || run.displayName,
         accessToken: currentAccessToken,
         issuedAtMs: deriveIssuedAtMs(refreshed),
@@ -233,7 +283,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
       payload: upload,
       fetcher: input.scoreFetcher,
     });
-    if ((scoreResult.code === 2 || scoreResult.code === 18) && await tryRefresh()) {
+    if (canRenewIlabUpload(scoreResult) && await tryRefresh()) {
       upload = input.prepareScoreUpload?.(currentExpiresAt, refreshedGrant) ?? upload;
       scoreResult = await uploadIlabScore({
         baseUrl: config.baseUrl,
@@ -247,7 +297,8 @@ export async function uploadWithAutoRefresh<TRun>(input: {
         where: { originId: run.originId, uploadStatus: { notIn: ['score-uploaded', 'uploaded'] } },
         data: { reportHtml, uploadStatus: 'failed', uploadResult: scoreResult.body as Prisma.InputJsonValue },
       });
-      throw new IlabServiceError(scoreResult.message || `成绩回传失败（code ${scoreResult.code}）。`, 502);
+      throw new IlabUploadRejected(canRenewIlabUpload(scoreResult)
+        ? ILAB_REOPEN_MESSAGE : scoreResult.message || `成绩回传失败（code ${scoreResult.code}）。`, refreshedGrant);
     }
     scoreCode = scoreResult.code;
     await prisma.ilabExperimentRun.updateMany({
@@ -277,7 +328,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
     html: reportHtml,
     fetcher: input.reportFetcher,
   });
-  if ((reportResult.code === 2 || reportResult.code === 3 || reportResult.code === 18) && await tryRefresh()) {
+  if (canRenewIlabUpload(reportResult, true) && await tryRefresh()) {
     reportResult = await uploadIlabReport({
       baseUrl: config.baseUrl,
       accessToken: currentAccessToken,
@@ -298,7 +349,9 @@ export async function uploadWithAutoRefresh<TRun>(input: {
         attachmentResult: reportResult.body as Prisma.InputJsonValue,
       },
     });
-    throw new IlabServiceError(reportResult.message || `实验报告回传失败（code ${reportResult.code}）。成绩已回传，可再次提交以重试报告。`, 502);
+    throw new IlabUploadRejected(canRenewIlabUpload(reportResult, true)
+      ? `成绩已回传，附件尚未回传。${ILAB_REOPEN_MESSAGE}`
+      : reportResult.message || `实验报告回传失败（code ${reportResult.code}）。成绩已回传，可再次提交以重试报告。`, refreshedGrant);
   }
   const saved = await prisma.ilabExperimentRun.update({
     where: { originId: run.originId },
@@ -344,7 +397,7 @@ export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: str
   refreshFetcher?: typeof fetch;
 }): Promise<
   | { ok: true; saved: TRun; refreshedGrant: IlabGrantPayload | null }
-  | { ok: false; saved: TRun; refreshedGrant: null; errorMessage: string }
+  | { ok: false; saved: TRun; refreshedGrant: IlabGrantPayload | null; errorMessage: string }
 > {
   try {
     const result = await uploadWithAutoRefresh<TRun>(input);
@@ -376,7 +429,7 @@ export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: str
     return {
       ok: false,
       saved: saved as unknown as TRun,
-      refreshedGrant: null,
+      refreshedGrant: error instanceof IlabUploadRejected ? error.refreshedGrant : null,
       errorMessage: message,
     };
   }

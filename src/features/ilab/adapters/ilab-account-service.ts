@@ -31,7 +31,7 @@ export interface EnsureIlabUserResult {
   created: boolean;
 }
 
-function buildIlabProviderAccountId(appId: string, username: string): string {
+export function buildIlabProviderAccountId(appId: string, username: string): string {
   return `${appId.trim() || 'default'}:${username.trim()}`;
 }
 
@@ -86,6 +86,7 @@ async function resolveAvailableStudentNumber(
 export async function ensureIlabPlatformUser(input: {
   appId: string;
   token: IlabTokenResult;
+  fromTicket?: boolean;
 }): Promise<EnsureIlabUserResult> {
   const appId = input.appId.trim() || (input.token.bypass ? 'dev' : 'default');
   const username = input.token.username.trim();
@@ -108,6 +109,7 @@ export async function ensureIlabPlatformUser(input: {
   );
   const providerAccountId = buildIlabProviderAccountId(appId, username);
   const expiresAtSeconds = input.token.expiresAtMs ? Math.floor(input.token.expiresAtMs / 1000) : null;
+  const ticketAccessToken = input.fromTicket && !input.token.bypass ? input.token.accessToken : null;
   const sessionState = buildSessionStateMetadata(username, resolvedName, claims);
 
   const upsertOnce = () => prisma.$transaction(async (tx) => {
@@ -198,7 +200,9 @@ export async function ensureIlabPlatformUser(input: {
       await tx.account.update({
         where: { id: existingAccount.id },
         data: {
-          expires_at: expiresAtSeconds,
+          ...(!existingAccount.access_token || (ticketAccessToken && (existingAccount.expires_at ?? 0) <= (expiresAtSeconds ?? 0))
+            ? { expires_at: expiresAtSeconds, ...(ticketAccessToken ? { access_token: ticketAccessToken } : {}) }
+            : {}),
           session_state: sessionState,
         },
       });
@@ -238,6 +242,7 @@ export async function ensureIlabPlatformUser(input: {
             provider: ILAB_ACCOUNT_PROVIDER,
             providerAccountId,
             expires_at: expiresAtSeconds,
+            ...(ticketAccessToken ? { access_token: ticketAccessToken } : {}),
             session_state: sessionState,
           },
         },

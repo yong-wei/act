@@ -212,7 +212,7 @@ export function CameraViewSwitcher({
               title="当前浏览器三维渲染或后台标签限频导致实际推进速度低于目标倍速，可开启「极速计算」释放主线程算力"
               className="border-amber-500/45 bg-amber-500/12 px-1.5 py-0.5 font-mono text-[10px] text-amber-800 dark:text-amber-200"
             >
-              实测 {actualSpeedScale!.toFixed(1)}x
+              实测 {actualSpeedScale!.toFixed(actualSpeedScale! < 0.1 ? 2 : 1)}x
             </Badge>
           ) : null}
         </div>
