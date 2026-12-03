@@ -388,10 +388,11 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
     },
     observationSpec: {
       kind: 'structured_metrics',
-      prompt: '完成 600 s 后对比平均横倾，记录右鳍余量。新版不适度统计窗为 180–600 s，旧记录的统计窗以报告记录为准。',
+      prompt: '完成 600 s 后，比较故障前平均横倾与故障后末段偏置。把故障后横摇峰值和 6° 警戒线对照，分别记录右鳍角度与力矩饱和占比。新版不适度统计窗为 180–600 s，旧记录按报告所载窗口。',
       metrics: [
         { key: 'preFaultHeel', label: '故障前 120–180 s 平均横倾', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'preFaultRollMean', 3) },
-        { key: 'postFaultHeel', label: '故障后 540–600 s 平均横倾', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'lateFaultRollMean', 3) },
+        { key: 'postFaultHeel', label: '故障后末段偏置横倾（540–600 s 平均值）', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'lateFaultRollMean', 3) },
+        { key: 'postFaultRollPeak', label: '故障后 180–600 s 横摇绝对峰值（警戒线 6°）', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'postFaultRollPeakDeg', 3) },
         { key: 'postFaultMsi', label: '教学不适度指数（记录统计窗）', unit: '%', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'msiPercent', 1) },
         { key: 'starboardFinPeak', label: '故障后右鳍最大绝对角度', unit: '°', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'rightFinPeakDeg', 2) },
         { key: 'starboardFinSat', label: '故障后右鳍力矩饱和采样占比', unit: '%', extractEvidence: (r) => readCruiseEvidenceMetric(r, 'momentSaturationPercent', 1) },
@@ -406,7 +407,7 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
     seq: 20,
     goal: '整合模型辨识、共振饱和限制、多目标舒适性控制与单鳍失效边界，完成六部分实证工程实验报告。',
     actionSteps: [
-      '在左侧「控制」勾选至少 5 次本人完整运行（需含横摇辨识、独立验证、双乘客点舒适性及故障处置记录）。',
+      '在「控制」勾选至少 5 次本人完整运行，包含第 3 步横摇辨识、第 4 步同一模型独立验证，以及双乘客点舒适性和故障处置记录。',
       '利用上方「步 1–19 实测证据胶囊」将真实模型公式、RMSE/FIT 及时间窗口指标插入对应报告章节，检查四维量规预检全达标。',
       '逐章填写六部分结论，并在「问题与限制」「工程结论与边界」明确指出教学不适度评价指数仅作课堂物理代理，不等同于医学晕船诊断。',
     ],

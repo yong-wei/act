@@ -1295,7 +1295,7 @@ export function VesselStepForm({
                   <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                   <span>正在提交核验…</span>
                 </>
-              ) : '提交本步'}
+              ) : step.seq === 20 ? (step20ServerFeedback ? '保存本次尝试' : '提交实验报告') : '提交本步'}
             </Button>
           );
           if (submitDisabled && blockedReason && onBlockedSubmit) {

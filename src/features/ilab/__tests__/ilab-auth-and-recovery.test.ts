@@ -776,10 +776,10 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
     expect(recovered?.originId).toBe('dds_main_round_1');
   });
 
-  it('clamps stale resumed run startTimeMs to current token floor, updates run via findRecoverableIlabRun, and preserves upstream error code', async () => {
+  it('uses the matching upstream issuance and preserves the original round and rejection after reauthorization', async () => {
     const yesterdayStartMs = Date.now() - 12 * 60 * 60 * 1000;
     const tokenIssuedMs = Date.now() - 60 * 60 * 1000;
-    const tokenExpiresMs = tokenIssuedMs + 24 * 60 * 60 * 1000;
+    const tokenExpiresMs = tokenIssuedMs + 2 * 60 * 60 * 1000;
 
     state.ilabRuns.set('run-cross-day', {
       id: 'run-cross-day',
@@ -797,7 +797,8 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
       status: 2,
       score: 0,
       uploadStatus: 'pending',
-      stepDrafts: { activeSeq: 2, bySeq: {}, courseState: { reportClientRef: 'ref-cross-day' } },
+      stepDrafts: { activeSeq: 2, bySeq: {}, courseState: { reportClientRef: 'ref-cross-day',
+        tokenIssuedAtMs: tokenIssuedMs, tokenTimingExpiresAtMs: tokenExpiresMs } },
       aiLedger: emptyAiLedger(),
       reportHtml: null,
       updatedAt: new Date(),
@@ -849,7 +850,7 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
       error: '数据错误：非法实验开始时间',
     });
 
-    // findRecoverableIlabRun 在新 ticket 刷新时也应推进陈旧的 startTimeMs 并记录 tokenIssuedAtMs
+    // 新授权保留原实验开始时间，并单独记录外部凭据的时段。
     const recovered = await findRecoverableIlabRun({
       vesselId: 'destroyer-055',
       experimentVersion: 'seven-vessel-2026.11.14',
@@ -864,14 +865,15 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
           username: 'mj_8063928',
           displayName: '张敏',
           accessToken: 'newer-token',
-          issuedAtMs: tokenIssuedMs,
+          issuedAtMs: Date.now(),
+          upstreamCreatedAtMs: tokenIssuedMs,
           expiresAtMs: tokenExpiresMs,
           bypass: false,
           userId: 'user-1',
         },
       },
     });
-    expect(Number(recovered?.startTimeMs)).toBeGreaterThanOrEqual(tokenIssuedMs + 1000);
+    expect(Number(recovered?.startTimeMs)).toBe(yesterdayStartMs);
     expect((recovered?.stepDrafts as { courseState?: { tokenIssuedAtMs?: number } })?.courseState?.tokenIssuedAtMs).toBe(tokenIssuedMs);
   });
 
@@ -1032,7 +1034,7 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
     expect(scoreFetcher.mock.calls.map(([, options]) => JSON.parse(String(options?.body)).originId))
       .toEqual([run.originId, run.originId]);
     expect(requestToken(reportFetcher.mock.calls[0]![0])).toBe('next-renewal');
-    expect(outcome.refreshedGrant).toMatchObject({ issuedAtMs: now, username, expiresAtMs: now + 2 * 3600_000 });
+    expect(outcome.refreshedGrant).toMatchObject({ upstreamCreatedAtMs: now, username, expiresAtMs: now + 2 * 3600_000 });
     const recovered = await findRecoverableIlabRun({
       vesselId: run.vesselId,
       actor: { kind: 'ilab', userId: user.id, displayName: original.displayName, user,

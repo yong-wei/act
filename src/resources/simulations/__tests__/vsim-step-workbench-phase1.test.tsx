@@ -673,6 +673,9 @@ describe('3. 核心三船 60 步教学规约与结构化三段论', () => {
 
     expect(normalizeNumericDraft('0.00030.0003', '0.0003')).toBe('0.0003');
     expect(normalizeNumericDraft('0.00031', '0.0003')).toBe('0.00031');
+    expect(normalizeNumericDraft('16.22565 峰值 25°', '16.22565')).toBe('16.22565');
+    expect(normalizeNumericDraft('峰值 25.0° / 饱和约 35%')).toBe('');
+    expect(normalizeNumericDraft('-2.639')).toBe('-2.639');
 
     const step2Spec = DESTROYER_STEP_SPECS_EARLY.find((s) => s.seq === 2)!;
     const rudderMetric = step2Spec.observationSpec!.metrics!.find((m) => m.key === 'steadyRudderDeg');

@@ -24,7 +24,10 @@ async function uploadObject(object: PreparedVesselOssSave['objects'][number], au
   const reason = code === 'SignatureDoesNotMatch' || code === 'InvalidAccessKeyId' || code === 'SecurityTokenExpired'
     ? '上传授权校验失败'
     : code === 'AccessDenied' ? '对象存储拒绝上传' : '实验记录直传暂未完成';
-  throw Object.assign(new Error(`${reason}，本机记录已保留，请重试。`), { status: response.status });
+  const requestId = response.headers.get('x-oss-request-id') ?? /<RequestId>([A-Za-z0-9_-]{8,64})<\/RequestId>/.exec(body)?.[1];
+  const validId = requestId && /^[A-Za-z0-9_-]{8,64}$/.test(requestId) ? requestId : null;
+  const details = [String(response.status), code, validId].filter(Boolean).join(' / ');
+  throw Object.assign(new Error(`${reason}（OSS ${details}）。本机记录已保留，请重试。`), { status: response.status });
 }
 
 export async function uploadDirectVesselRunEvidence(reportClientRef: string,

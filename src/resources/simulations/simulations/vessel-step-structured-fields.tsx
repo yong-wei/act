@@ -35,19 +35,8 @@ function modelKindLabel(kind: FrozenVesselStudentModel['payload']['structure']['
 export function normalizeNumericDraft(nextValue: string, prevValue = ''): string {
   const trimmed = nextValue.trim();
   if (!trimmed) return '';
-  const dotCount = (trimmed.match(/\./g) ?? []).length;
-  if (dotCount > 1 && prevValue && trimmed.startsWith(prevValue) && trimmed.length > prevValue.length) {
-    const suffix = trimmed.slice(prevValue.length);
-    if (/^-?\d*\.?\d*$/.test(suffix) && suffix.length > 0) {
-      return suffix;
-    }
-  }
-  const cleaned = trimmed.replace(/[^0-9.-]/g, '');
-  const sign = cleaned.startsWith('-') ? '-' : '';
-  const unsigned = cleaned.replace(/-/g, '');
-  const firstDot = unsigned.indexOf('.');
-  if (firstDot === -1) return `${sign}${unsigned}`;
-  return `${sign}${unsigned.slice(0, firstDot + 1)}${unsigned.slice(firstDot + 1).replace(/\./g, '')}`;
+  if (/^-?\d*\.?\d*$/.test(trimmed)) return trimmed;
+  return prevValue;
 }
 
 function isNumericObservationMetric(metric: StepObservationMetricDef): boolean {
@@ -372,6 +361,7 @@ export function StepObservationStage({
 }) {
   const [extractingKey, setExtractingKey] = useState<string | null>(null);
   const [extractHintByKey, setExtractHintByKey] = useState<Record<string, string>>({});
+  const [invalidNumberKey, setInvalidNumberKey] = useState<string | null>(null);
   const readingsRef = useRef(readings);
   readingsRef.current = readings;
   const stepRuns = useMemo(() => runs.filter((run) => run.stepSequence === stepSeq), [runs, stepSeq]);
@@ -386,6 +376,7 @@ export function StepObservationStage({
       requireCruiseModelFromThisStep ? null : referenceModel, plannedRunId);
   }, [spec.artifactKind, models, comparisons, stepRuns, referenceModel, plannedRunId, stepSeq]);
   const commitBatch = (patch: Record<string, string>) => {
+    if (invalidNumberKey && Object.hasOwn(patch, invalidNumberKey)) setInvalidNumberKey(null);
     const next: VesselReadings = { ...readingsRef.current, ...patch };
     readingsRef.current = next;
     const summary = synthesizeObservationSummary(spec, next);
@@ -395,6 +386,15 @@ export function StepObservationStage({
     }
     for (const [k, v] of Object.entries(patch)) onChange(k, v);
     onChange('observation', summary);
+  };
+  const changeReadout = (key: string, raw: string, numeric: boolean) => {
+    const value = numeric ? normalizeNumericDraft(raw, readingsRef.current[key]) : raw;
+    if (numeric && value !== raw.trim() && value === (readingsRef.current[key] ?? '')) {
+      setInvalidNumberKey(key);
+      return;
+    }
+    setInvalidNumberKey(null);
+    commitBatch({ [key]: value });
   };
   if (spec.kind === 'text') {
     return (
@@ -423,6 +423,9 @@ export function StepObservationStage({
         </p>
       ) : null}
       <p className="text-platform-fg-secondary">{spec.prompt}</p>
+      {invalidNumberKey ? <p role="status" className="text-amber-700 dark:text-amber-300">
+        每个读数框只填一个数值。请把角度、比例等读数分别填写。
+      </p> : null}
       {spec.kind === 'channel_match' ? pairs.map((pair) => {
         const val = readings[`obs_match_${pair.id}`] ?? '';
         return (
@@ -499,11 +502,8 @@ export function StepObservationStage({
               aria-label={metric.label}
               placeholder={metric.placeholder ?? '输入或从曲线读取'}
               value={readings[fieldKey] ?? ''}
-              onChange={(event) => {
-                const raw = event.target.value;
-                const val = numeric ? normalizeNumericDraft(raw, readings[fieldKey] ?? '') : raw;
-                commitBatch({ [fieldKey]: val });
-              }}
+              aria-invalid={invalidNumberKey === fieldKey || undefined}
+              onChange={(event) => changeReadout(fieldKey, event.target.value, numeric)}
             />
           </div>
         );
@@ -566,11 +566,8 @@ export function StepObservationStage({
                         aria-label={`${slot.label} ${metric.label}`}
                         placeholder={metric.placeholder ?? '填读数'}
                         value={readings[slotKey] ?? ''}
-                        onChange={(event) => {
-                          const raw = event.target.value;
-                          const val = numeric ? normalizeNumericDraft(raw, readings[slotKey] ?? '') : raw;
-                          commitBatch({ [slotKey]: val });
-                        }}
+                        aria-invalid={invalidNumberKey === slotKey || undefined}
+                        onChange={(event) => changeReadout(slotKey, event.target.value, numeric)}
                       />
                       {onChangeActivePickSlot && metric.seriesId && (!matchedRun || matchedRun.id === plannedRunId) ? (
                         <PickSlotButton active={activePickSlot === slotKey} activeLabel="在状态曲线上选点"

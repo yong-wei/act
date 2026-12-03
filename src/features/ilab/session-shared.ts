@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
 import { buildIlabProviderAccountId, ILAB_ACCOUNT_PROVIDER } from './adapters/ilab-account-service';
-import type { IlabGrantPayload } from './grant-cookie';
+import { readStoredIlabIssuance, type IlabGrantPayload } from './grant-cookie';
 import {
   exchangeIlabTicket,
   refreshIlabAccessToken,
@@ -22,18 +22,6 @@ export function ilabConfig() {
     baseUrl: process.env.ILAB_BASE_URL?.trim() || 'https://www.ilab-x.com',
     devBypass: process.env.ILAB_DEV_BYPASS === '1',
   };
-}
-
-const ILAB_GRANT_DERIVED_TTL_MS = 24 * 60 * 60 * 1000;
-
-function deriveIssuedAtMs(token: { createdAtMs?: number | null; expiresAtMs: number | null }): number {
-  if (typeof token.createdAtMs === 'number' && Number.isFinite(token.createdAtMs) && token.createdAtMs > 0) {
-    return Math.floor(token.createdAtMs);
-  }
-  if (typeof token.expiresAtMs === 'number' && Number.isFinite(token.expiresAtMs) && token.expiresAtMs > 0) {
-    return Math.floor(token.expiresAtMs) - ILAB_GRANT_DERIVED_TTL_MS;
-  }
-  return Date.now();
 }
 
 export async function resolveSessionAuth(
@@ -59,7 +47,8 @@ export async function resolveSessionAuth(
         username: token.username,
         displayName: token.displayName,
         accessToken: token.accessToken,
-        issuedAtMs: deriveIssuedAtMs(token),
+        issuedAtMs: Date.now(),
+        upstreamCreatedAtMs: token.createdAtMs ?? null,
         expiresAtMs: token.expiresAtMs,
         bypass: token.bypass,
       },
@@ -169,7 +158,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
           tokenExpiresAt: { gt: new Date(Math.max(Date.now(), currentExpiresAt?.getTime() ?? 0)) },
         },
         orderBy: [{ tokenExpiresAt: 'desc' }, { updatedAt: 'desc' }],
-        select: { accessToken: true, tokenExpiresAt: true },
+        select: { accessToken: true, tokenExpiresAt: true, stepDrafts: true },
       });
       if (!candidate?.accessToken || candidate.accessToken === currentAccessToken) return false;
       if (currentExpiresAt && (!candidate.tokenExpiresAt || candidate.tokenExpiresAt.getTime() <= currentExpiresAt.getTime())) {
@@ -184,7 +173,8 @@ export async function uploadWithAutoRefresh<TRun>(input: {
           username: run.ilabUsername,
           displayName: run.displayName,
           accessToken: currentAccessToken,
-          issuedAtMs: Math.max(0, candidate.tokenExpiresAt.getTime() - 24 * 60 * 60 * 1000),
+          issuedAtMs: Date.now(),
+          upstreamCreatedAtMs: readStoredIlabIssuance(candidate.stepDrafts, candidate.tokenExpiresAt),
           expiresAtMs: candidate.tokenExpiresAt.getTime(),
           bypass: config.devBypass || currentAccessToken === 'dev-bypass-token',
           ...(run.userId ? { userId: run.userId } : {}),
@@ -257,7 +247,8 @@ export async function uploadWithAutoRefresh<TRun>(input: {
         username: run.ilabUsername,
         displayName: refreshed.displayName || run.displayName,
         accessToken: currentAccessToken,
-        issuedAtMs: deriveIssuedAtMs(refreshed),
+        issuedAtMs: Date.now(),
+        upstreamCreatedAtMs: refreshed.createdAtMs ?? null,
         expiresAtMs: refreshed.expiresAtMs,
         bypass: refreshed.bypass,
         ...(run.userId ? { userId: run.userId } : {}),

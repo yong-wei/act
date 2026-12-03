@@ -964,9 +964,10 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         || !readings.sketchImage?.startsWith('data:image/') || readings.sketchBlank !== '0')) {
         throw new Error('请先完成故障前后的横摇草图并通过识图核验，再开始仿真。');
       }
-      if (JSON.stringify(current.plan.courseSettings) !== JSON.stringify(settings)) {
+      const startSettings = current.run() ? settings : courseAdapter.settingsForNewRun?.(activeSeq, settings) ?? settings;
+      if (JSON.stringify(current.plan.courseSettings) !== JSON.stringify(startSettings)) {
         if (current.read().timeS > 0) throw new Error('控制方案已随本次运行冻结，请先点击「重置」，再应用修订参数。');
-        await activateCourseStep(activeSeq, scopeKey, false, settings);
+        await activateCourseStep(activeSeq, scopeKey, false, startSettings);
         current = workspace.current!;
       }
       const input = current.run() ? courseInput(current) : current.previewInput(courseInput(current));
@@ -974,7 +975,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       const startGuardError = courseAdapter.validateBeforeStart?.(
         scopeKey,
         activeSeq,
-        settings,
+        startSettings,
         courseLive.current.models,
         designModelId,
         courseLive.current.runs,
@@ -1016,7 +1017,8 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       if (workspace.current?.running || workspace.current?.run()?.stoppedAtMs === null) {
         await workspace.current.pause('student');
       }
-      await activateCourseStep(activeSeq, scopeKey, false, settings);
+      const nextSettings = courseAdapter.settingsForNewRun?.(activeSeq, settings) ?? settings;
+      await activateCourseStep(activeSeq, scopeKey, false, nextSettings);
       await saveCourseDraft();
       notifyFeedback('仿真初态已重置，现可切换工况参数并开始新一轮运行。', 'success');
     } catch (error) { courseFailure(error); }
@@ -1319,7 +1321,11 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             step20SyncOutcome = await syncNativeCourseReport(report.id);
             setReportRevision((value) => value + 1);
           }
-          if (problem || uploadFailure) { notifyFeedback(`这次尝试已保留。${uploadFailure ?? problem}`, 'danger'); return; }
+          if (problem || uploadFailure) {
+            const prefix = activeSeq === 20 ? '本次尝试已保存，报告尚未提交。' : '这次尝试已保留。';
+            notifyFeedback(`${prefix}${uploadFailure ?? problem}`, 'danger');
+            return;
+          }
           if (typeof window !== 'undefined') {
             window.dispatchEvent(new CustomEvent('act:learning-path-v2:refresh', {
               detail: { source: 'simulation-step-submit', courseKey: courseAdapter.courseKey, stepSequence: activeSeq },

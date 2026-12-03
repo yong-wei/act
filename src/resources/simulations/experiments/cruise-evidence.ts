@@ -237,8 +237,18 @@ export function validateCruiseCourseEvidence(
   if (step.sequence === 20) {
     if (new Set(runs.filter(complete).map((run) => run.id)).size < 5)
       return '报告需要引用至少五次本人完整运行及两个客点的实际指标。';
-    if (!rollModels.length || !comparisons.some((comparison) => comparison.actualSampleCount > 0))
-      return '报告需要本人横摇模型和独立验证。';
+    const selected = new Map(runs.filter(complete).map((run) => [run.id, run]));
+    const hasSelectedValidation = comparisons.some((comparison) => {
+      const validation = selected.get(comparison.runId);
+      if (validation?.stepSequence !== 4 || comparison.mode !== 'hull_model'
+        || comparison.purpose === 'forecast' || comparison.actualSampleCount <= 0) return false;
+      return rollModels.some((model) => model.id === comparison.modelId
+        && model.createdAtMs <= validation.createdAtMs
+        && !model.payload.trainingRuns.some((window) => window.runRef === validation.id)
+        && model.payload.trainingRuns.some((window) => selected.get(window.runRef)?.stepSequence === 3));
+    });
+    if (!hasSelectedValidation)
+      return '请勾选第 3 步横摇辨识运行，以及使用该模型的第 4 步独立验证运行。';
     if (
       ['problem', 'identification', 'validation', 'comparison', 'revision', 'conclusion'].some(
         (key) => !answers[key]?.trim(),
@@ -331,7 +341,7 @@ export function readCruiseEvidenceMetric(
   key: 'headingSettlingS' | 'rollPeakDeg' | 'rollRmsDeg' | 'finWorkMj' | 'propulsionWorkMj' | 'maxFinAbsDeg'
     | 'finMomentPeakNm' | 'pax1AccelRms' | 'pax1AccelPeak' | 'pax1JerkRms'
     | 'pax2AccelRms' | 'pax2AccelPeak' | 'pax2JerkRms' | 'paxPeakDifference' | 'msiPercent'
-    | 'preFaultRollMean' | 'lateFaultRollMean' | 'momentSaturationPercent' | 'rightFinPeakDeg',
+    | 'preFaultRollMean' | 'lateFaultRollMean' | 'postFaultRollPeakDeg' | 'momentSaturationPercent' | 'rightFinPeakDeg',
   digits: number,
 ): string | null {
   if (evidence.stoppedAtMs === null || evidence.stopReason === 'failure') return null;
@@ -352,6 +362,11 @@ export function readCruiseEvidenceMetric(
     const values = evidence.trace.filter((point) => point.timeS >= start && point.timeS < start + 60
       && Number.isFinite(point.truth.rollDeg)).map((point) => point.truth.rollDeg);
     return values.length ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(digits) : null;
+  }
+  if (key === 'postFaultRollPeakDeg') {
+    const angles = evidence.trace.filter((point) => point.timeS >= 180 && point.timeS <= 600)
+      .map((point) => Math.abs(point.truth.rollDeg)).filter(Number.isFinite);
+    return angles.length ? angles.reduce((peak, angle) => Math.max(peak, angle), 0).toFixed(digits) : null;
   }
   if (key === 'rightFinPeakDeg' || key === 'momentSaturationPercent') {
     const start = evidence.stepSequence === 19 ? 180 : 120;

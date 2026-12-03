@@ -67,8 +67,29 @@ describe('邮轮原页面课程合同', () => {
     } as unknown as VesselRunEvidence;
     expect(readCruiseEvidenceMetric(run, 'preFaultRollMean', 2)).toBe('1.00');
     expect(readCruiseEvidenceMetric(run, 'lateFaultRollMean', 2)).toBe('2.00');
+    expect(readCruiseEvidenceMetric(run, 'postFaultRollPeakDeg', 3)).toBe('9.000');
     expect(readCruiseEvidenceMetric(run, 'rightFinPeakDeg', 2)).toBe('17.00');
     expect(readCruiseEvidenceMetric(run, 'momentSaturationPercent', 1)).toBe('50.0');
+  });
+
+  it('第20步只接受所选第3步辨识与同模型的第4步独立验证', () => {
+    const makeRun = (stepSequence: number) => ({ id: `step-${stepSequence}`, stepSequence,
+      lastTimeS: CRUISE_COURSE_STEPS[stepSequence - 1]!.runDurationS ?? 600,
+      stoppedAtMs: 20, createdAtMs: 10, stopReason: 'duration' }) as VesselRunSummary;
+    const runs = [3, 4, 11, 17, 19].map(makeRun);
+    const rollModel = { ...model, createdAtMs: 1, payload: { ...model.payload,
+      trainingRuns: [{ runRef: 'step-3', startS: 10, endS: 200 }] } };
+    const comparison = { id: 'validation', modelId: model.id, actuatorModelId: null,
+      runId: 'step-4', mode: 'hull_model' as const, createdAtMs: 22, actualSampleCount: 300 };
+    const answers = Object.fromEntries(['problem', 'identification', 'validation', 'comparison', 'revision', 'conclusion']
+      .map((key) => [key, '根据本人证据完成分析']));
+    const step = CRUISE_COURSE_STEPS[19]!;
+    const evidence = { runs, models: [rollModel], comparisons: [comparison], answers };
+    expect(validateCruiseCourseEvidence(step, evidence)).toBeNull();
+    expect(validateCruiseCourseEvidence(step, { ...evidence, runs: [makeRun(2), ...runs.slice(1)] })).toContain('第 3 步');
+    expect(validateCruiseCourseEvidence(step, { ...evidence, runs: [...runs.filter((run) => run.stepSequence !== 4), makeRun(18)] })).toContain('第 4 步');
+    expect(validateCruiseCourseEvidence(step, { ...evidence,
+      comparisons: [{ ...comparison, purpose: 'forecast' }] })).toContain('独立验证');
   });
 
   it('教师量规采用邮轮与集装箱各自的设计步骤起点', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { VesselSessionFrame, VesselSessionInput } from '@/lib/control-engine/vessel-session';
+import { lngCourseAdapter } from '../experiments/course-adapter';
 import { validateExperiment } from '../contracts/experiment-step';
 import { LNG_COURSE_STEPS, lngCourseConfiguration, lngCourseDefaultSettings, lngCourseInput,
   lngCourseInputSchedule, validateLngCourseSettings } from '../experiments/lng-course';
@@ -51,6 +52,11 @@ describe('LNG专项课程命令合同',()=>{
     });
     const legacy = { ...settings, antiWindupStudyTargetMps: undefined, kpMultiplier: 1 };
     expect(lngCourseInput(LNG_COURSE_STEPS[9], legacy, initial, { timeS: 20, parameters }, model).longitudinal?.referenceMps).toBe(3);
+    expect(lngCourseAdapter.restoreSettings(legacy, 10)).toEqual(legacy);
+    const restarted = lngCourseAdapter.settingsForNewRun!(10, legacy);
+    expect(restarted).toMatchObject({ antiWindupStudyTargetMps: 2, kpMultiplier: 3 });
+    expect(lngCourseAdapter.settingsForNewRun!(10, { ...restarted, kpMultiplier: 2, antiWindup: false }))
+      .toMatchObject({ antiWindupStudyTargetMps: 2, kpMultiplier: 2, antiWindup: false });
     expect(lngCourseInput(LNG_COURSE_STEPS[10], lngCourseDefaultSettings(11), initial, { timeS: 20, parameters }, model).longitudinal?.referenceMps).toBe(3);
   });
 });

@@ -6,7 +6,7 @@ import { getServerAuthSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
 import { emptyAiLedger } from '../ai-data';
-import type { IlabGrantPayload } from '../grant-cookie';
+import { readStoredIlabIssuance, type IlabGrantPayload } from '../grant-cookie';
 import { IlabServiceError, withIlabRunLock } from '../run-lock';
 import { resolveSessionAuth } from '../session-shared';
 import {
@@ -212,12 +212,7 @@ export async function resolveUnifiedSessionActor(input: {
   return null;
 }
 
-const ILAB_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
-
-/**
- * 依据当前有效授权推导实验空间令牌的签发下界毫秒时间戳（含 +1000ms 余量），
- * 优先按 `expiresAt - 24h` 对齐实验空间服务端时钟；若已临近当前时刻则收敛为 `nowMs - 1000`。
- */
+/** 使用上游确认的签发时刻作为请求下界。历史凭据缺少签发时刻时原样提交。 */
 export function resolveIlabTokenFloorMs(input: {
   tokenExpiresAt?: Date | null;
   grant?: IlabGrantPayload | null;
@@ -225,22 +220,8 @@ export function resolveIlabTokenFloorMs(input: {
   nowMs?: number;
 }): number | null {
   const nowMs = Math.floor(input.nowMs ?? Date.now());
-  let tokenCreateTimeMs: number | null = null;
-
-  const grantExpires = input.grant?.expiresAtMs;
-  const grantIssued = input.grant?.issuedAtMs;
-  if (typeof grantIssued === 'number' && Number.isFinite(grantIssued) && grantIssued > 0) {
-    tokenCreateTimeMs = Math.floor(grantIssued);
-  } else if (typeof grantExpires === 'number' && Number.isFinite(grantExpires) && grantExpires > 0) {
-    tokenCreateTimeMs = Math.floor(grantExpires) - ILAB_TOKEN_TTL_MS;
-  } else if (input.tokenExpiresAt instanceof Date && Number.isFinite(input.tokenExpiresAt.getTime())) {
-    tokenCreateTimeMs = Math.floor(input.tokenExpiresAt.getTime()) - ILAB_TOKEN_TTL_MS;
-  } else {
-    const savedIssued = parseStepDrafts(input.stepDrafts).courseState?.tokenIssuedAtMs;
-    if (typeof savedIssued === 'number' && Number.isFinite(savedIssued) && savedIssued > 0) {
-      tokenCreateTimeMs = Math.floor(savedIssued);
-    }
-  }
+  const savedIssuance = readStoredIlabIssuance(input.stepDrafts, input.tokenExpiresAt);
+  const tokenCreateTimeMs = input.grant?.upstreamCreatedAtMs === undefined ? savedIssuance : input.grant.upstreamCreatedAtMs;
 
   if (tokenCreateTimeMs === null || !Number.isFinite(tokenCreateTimeMs) || tokenCreateTimeMs <= 0) {
     return null;
@@ -307,13 +288,17 @@ export async function findRecoverableIlabRun(input: {
       grant,
       stepDrafts: existing.stepDrafts,
     });
-    const nextStartTimeMs = existing.uploadStatus !== 'uploaded'
+    const nextStartTimeMs = existing.experimentVersion === 'legacy-v1' && existing.uploadStatus !== 'uploaded'
       && tokenFloorMs !== null
       && Number(existing.startTimeMs) < tokenFloorMs
       ? BigInt(tokenFloorMs)
       : existing.startTimeMs;
     const nextDrafts = mergeStepDrafts(existing.stepDrafts, {
-      courseState: { tokenIssuedAtMs: grant.issuedAtMs },
+      courseState: {
+        tokenIssuedAtMs: grant.upstreamCreatedAtMs ?? (existing.accessToken === grant.accessToken
+          ? readStoredIlabIssuance(existing.stepDrafts, existing.tokenExpiresAt) : null),
+        tokenTimingExpiresAtMs: grant.expiresAtMs,
+      },
     });
 
     return db.ilabExperimentRun.update({
@@ -358,7 +343,8 @@ export async function openIlabRun(input: {
     if (recoverable) return { run: recoverable, resumed: true };
 
     const { actor } = input;
-    const startTimeMs = actor.kind === 'ilab' ? Math.max(Date.now(), actor.grantToSet.issuedAtMs) : Date.now();
+    const grant = actor.kind === 'ilab' ? actor.grantToSet : null;
+    const startTimeMs = Math.max(Date.now(), grant?.upstreamCreatedAtMs ?? 0);
     const run = await tx.ilabExperimentRun.create({ data: {
       originId: `${input.originPrefix}${Date.now().toString(36)}_${randomBytes(4).toString('hex')}`,
       userId: actor.userId,
@@ -374,7 +360,10 @@ export async function openIlabRun(input: {
       uploadStatus: actor.kind === 'ilab' ? 'pending' : 'local-only',
       steps: [],
       ...(input.experimentVersion !== 'legacy-v1' ? { stepDrafts: {
-        activeSeq: 1, bySeq: {}, courseState: { reportClientRef: randomUUID() },
+        activeSeq: 1, bySeq: {}, courseState: {
+          reportClientRef: randomUUID(),
+          ...(grant ? { tokenIssuedAtMs: grant.upstreamCreatedAtMs ?? null, tokenTimingExpiresAtMs: grant.expiresAtMs } : {}),
+        },
       } } : {}),
       aiLedger: emptyAiLedger() as unknown as Prisma.InputJsonValue,
     } });

@@ -32,6 +32,7 @@ export interface VesselCourseAdapter<Settings extends object> {
   steps: readonly VesselCourseStep[];
   defaultSettings(sequence: number): Settings;
   restoreSettings(value: unknown, sequence: number): Settings;
+  settingsForNewRun?(sequence: number, settings: Settings): Settings;
   configuration(sequence: number, settings: Settings): VesselSessionConfiguration;
   inputSchedule?(sequence: number, settings: Settings): SimulationInputSchedule;
   input(sequence: number, settings: Settings, initial: VesselSessionInput, frame: VesselSessionFrame,
@@ -64,6 +65,10 @@ export const lngCourseAdapter: VesselCourseAdapter<LngCourseSettings> = {
     const error = validateLngCourseSettings(settings);
     if (error) throw new Error(error);
     return settings;
+  },
+  settingsForNewRun(sequence, settings) {
+    if (sequence !== 10 || settings.antiWindupStudyTargetMps === 2) return settings;
+    return { ...settings, antiWindupStudyTargetMps: 2, kpMultiplier: 3 };
   },
   configuration: lngCourseConfiguration,
   inputSchedule: lngCourseInputSchedule,

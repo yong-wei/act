@@ -22,6 +22,14 @@ function condition(run: VesselRunSummary, variable?: 'loading' | 'environment') 
       overrides?.currentSpeedMps, overrides?.currentToDeg, overrides?.windSpeedMps]]);
 }
 
+export function sameLngAntiWindupStudy(first: VesselRunSummary, second: VesselRunSummary): boolean {
+  const target = (run: VesselRunSummary) => run.finalInput?.longitudinal?.referenceMps
+    ?? (run.courseSettings?.antiWindupStudyTargetMps === 2 ? 2 : 3);
+  return first.stepSequence === 10 && second.stepSequence === 10
+    && condition(first) === condition(second) && speedScheme(first, 'tracking') === speedScheme(second, 'tracking')
+    && target(first) === target(second);
+}
+
 export function validateLngCourseEvidence(step: LngCourseStep, evidence: {
   runs: VesselRunSummary[]; models: DestroyerModelEvidence[]; comparisons: DestroyerComparisonEvidence[];
   answers: Record<string, string>;
@@ -79,10 +87,10 @@ export function validateLngCourseEvidence(step: LngCourseStep, evidence: {
   }
   if ([10, 17].includes(step.sequence)) {
     const variable = step.sequence === 10 ? 'tracking' : 'filter';
-    if (!own.some((first, index) => own.slice(index + 1).some((second) => condition(first) === condition(second)
-      && speedScheme(first, variable) === speedScheme(second, variable)
-      && (variable === 'tracking' ? first.initialInput.longitudinal?.antiWindup !== second.initialInput.longitudinal?.antiWindup
-        : first.initialInput.longitudinal?.filterTauS !== second.initialInput.longitudinal?.filterTauS)))) {
+    if (!own.some((first, index) => own.slice(index + 1).some((second) => variable === 'tracking'
+      ? sameLngAntiWindupStudy(first, second) && first.initialInput.longitudinal?.antiWindup !== second.initialInput.longitudinal?.antiWindup
+      : condition(first) === condition(second) && speedScheme(first, variable) === speedScheme(second, variable)
+        && first.initialInput.longitudinal?.filterTauS !== second.initialInput.longitudinal?.filterTauS))) {
       return step.sequence === 10 ? '请保留同条件抗饱和关闭与开启的两次完整运行。' : '请固定其余方案，保留至少两档滤波的同条件完整运行。';
     }
   }

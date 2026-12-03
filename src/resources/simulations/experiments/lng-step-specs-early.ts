@@ -1,3 +1,4 @@
+import { sameLngAntiWindupStudy } from './lng-evidence';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { StepObservationMetricDef, VesselSample, VesselStep } from '../simulations/vessel-experiment';
 import type { SketchActualCurveSeries } from './sketch-coordinate-templates';
@@ -68,6 +69,8 @@ const reverseMetrics = (): StepObservationMetricDef[] => [
 ];
 
 const antiWindupMetrics = (): StepObservationMetricDef[] => [
+  { key: 'target', label: '实测减速参考航速', unit: 'm/s', extract: (r) => r.finalInput?.longitudinal?.referenceMps?.toFixed(2)
+    ?? (r.courseSettings?.antiWindupStudyTargetMps === 2 ? '2.00' : '3.00') },
   { key: 'aw', label: '抗饱和状态', extract: (r) => (r.initialInput.longitudinal?.antiWindup ? '开启' : '关闭') },
   { key: 'rpm_limit_gap', label: '最大轴速命令限幅差', unit: 'r/min', extractEvidence: (run) => {
     if (run.stoppedAtMs === null || run.stopReason === 'failure' || run.lastTimeS < 600 - 1e-7) return null;
@@ -403,15 +406,15 @@ export const LNG_STEP_SPECS_EARLY: Record<number, LngStepWorkbenchSpec> = {
       '点击「重置」，仅开启「积分抗饱和回算」跑完第 2 次 600 秒运行，并在下方两槽提取对比指标。',
     ],
     watch: '先看未限幅命令与实际给定的差，再比较纵向推力、航速下冲和运行末态。',
-    conditionText: '静水、85% 装载。新实验在第 20 秒将参考航速从 4 降至 2 m/s，比例倍率默认为 3，两组各运行 600 秒。历史记录沿用原 4→3 m/s 指令。',
+    conditionText: '静水、85% 装载。新实验在第 20 秒将参考航速从 4 降至 2 m/s，比例倍率默认为 3，两组各运行 600 秒。继续未结束的历史运行时沿用原 4→3 m/s 指令。点「重置」再开跑使用 4→2 m/s。',
     suggestion: '两次运行仅切换抗饱和开关。若最大限幅差为零，记录该组没有触发命令限幅，结合实测解释抗饱和作用。',
     predictionSpec: {
       kind: 'choice',
       prompt: '当减速阶跃触发推进轴速命令限幅时，开启「积分抗饱和回算」可能怎样改变积分和航速下冲？',
       options: [
-        choiceOpt('less_overshoot_faster_recovery', '有效抑制饱和期间积分误差过度累积，明显减小航速下冲超调并加快退饱和回到 3.0 m/s 的收敛过程', '回算追踪实际执行器输出与未限幅指令之差，防止积分器深度饱和'),
+        choiceOpt('less_overshoot_faster_recovery', '有望减少饱和期间的积分积累和航速下冲，退饱和后向本次给定航速收敛', '回算追踪实际执行器输出与未限幅指令之差，防止积分器深度饱和'),
         choiceOpt('more_oscillation', '进一步放大积分积累并引起持续大幅发散振荡', '把抗饱和回算的限幅抑制效应与无抗饱和积分饱和现象颠倒'),
-        choiceOpt('alter_steady_target', '使最终稳态航速永久偏移 3.0 m/s 产生静差', '执行器退出限幅回归线性区后积分作用仍可消除稳态静差'),
+        choiceOpt('alter_steady_target', '使最终稳态航速永久偏离本次给定航速', '执行器退出限幅回归线性区后积分作用仍可消除稳态静差'),
       ],
       allowRationale: true, rationalePlaceholder: '结合执行器输出限幅下比例项与积分项的退饱和同步过程说明机理...',
     },
@@ -419,8 +422,10 @@ export const LNG_STEP_SPECS_EARLY: Record<number, LngStepWorkbenchSpec> = {
       kind: 'multi_run_slots',
       prompt: '完成两次 600 秒运行后，提取轴速命令限幅差、航速下冲、推力极值及末态航速：',
       slots: [
-        { id: 'aw_off', label: '原始 PI（抗饱和关闭）', conditionHint: '抗饱和关闭 · 600 s', matcher: (r) => r.initialInput.longitudinal?.antiWindup === false, metrics: antiWindupMetrics() },
-        { id: 'aw_on', label: '改进 PI（抗饱和开启）', conditionHint: '抗饱和开启 · 600 s', matcher: (r) => r.initialInput.longitudinal?.antiWindup === true, metrics: antiWindupMetrics() },
+        { id: 'aw_off', label: '原始 PI（抗饱和关闭）', conditionHint: '抗饱和关闭 · 600 s', referenceMatcher: (r, latest) => r.lastTimeS >= 600 - 1e-7 && r.stopReason !== 'failure'
+          && r.initialInput.longitudinal?.antiWindup === false && sameLngAntiWindupStudy(r, latest), metrics: antiWindupMetrics() },
+        { id: 'aw_on', label: '改进 PI（抗饱和开启）', conditionHint: '抗饱和开启 · 600 s', referenceMatcher: (r, latest) => r.lastTimeS >= 600 - 1e-7 && r.stopReason !== 'failure'
+          && r.initialInput.longitudinal?.antiWindup === true && sameLngAntiWindupStudy(r, latest), metrics: antiWindupMetrics() },
       ],
     },
     interpretationSpec: {

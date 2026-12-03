@@ -71,4 +71,16 @@ describe('直传保存重试', () => {
       expect(await options.body.get('file').text()).toBe('compressed-test');
     }
   });
+
+  it('重试仍被 OSS 拒绝时保留错误码与请求编号，不泄露授权内容', async () => {
+    vi.mocked(prepareVesselSaveInWorker).mockResolvedValue({ objects: [{ body: new Blob(['gzip']),
+      descriptor: { reference } as never }], close: {} as never, checkpointReference: reference });
+    const request = vi.fn().mockResolvedValue({ objects: [{ reference, confirmed: false,
+      url: 'https://private.example', fields: { policy: 'private-signed-policy' } }] });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(
+      '<Error><Code>AccessDenied</Code><RequestId>test-request-123</RequestId></Error>', { status: 403 })));
+    await expect(uploadDirectVesselRunEvidence('report-ref', run, progress, request as never)).rejects
+      .toThrow('对象存储拒绝上传（OSS 403 / AccessDenied / test-request-123）。本机记录已保留，请重试。');
+    expect(request).toHaveBeenCalledTimes(2);
+  });
 });

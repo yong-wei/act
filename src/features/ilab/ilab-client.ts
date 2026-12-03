@@ -27,8 +27,6 @@ export interface IlabTokenResult {
   profileClaims?: IlabUserProfileClaims;
 }
 
-const ILAB_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
-
 export function parseIlabTimestampMs(value: unknown): number | null {
   const numeric = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
   if (!Number.isFinite(numeric) || numeric <= 0) return null;
@@ -42,9 +40,8 @@ function resolveTokenTimestamps(body: { create_time?: unknown; expires_time?: un
   expiresAtMs: number | null;
 } {
   const expiresAtMs = parseIlabTimestampMs(body.expires_time);
-  const explicitCreatedAtMs = parseIlabTimestampMs(body.create_time);
-  const createdAtMs = explicitCreatedAtMs ?? (expiresAtMs !== null ? expiresAtMs - ILAB_TOKEN_TTL_MS : null);
-  return { createdAtMs, expiresAtMs };
+  const createdAtMs = parseIlabTimestampMs(body.create_time);
+  return { createdAtMs: expiresAtMs !== null && createdAtMs !== null && createdAtMs >= expiresAtMs ? null : createdAtMs, expiresAtMs };
 }
 
 export interface IlabRemoteResult {

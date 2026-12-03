@@ -261,6 +261,11 @@ export function LngCourseControls({
       {definition.speedControl ? (
         <SimPanelSection title="本人航速控制方案" icon={SlidersHorizontal}>
           <div className="space-y-3">
+            {seq === 10 ? <p className="text-xs text-platform-fg-secondary">
+              {settings.antiWindupStudyTargetMps === 2 || !locked
+                ? '新运行在 20 s 将参考航速从 4 降至 2 m/s。'
+                : '这次历史运行在 20 s 将参考航速从 4 降至 3 m/s。重置后可运行新版工况。'}
+            </p> : null}
             {speedModels.length === 0 ? (
               <SimNotice tone="warning" title="尚未冻结航速模型">
                 请先在第 2 步完成轴速小信号阶跃，再前往第 3 步评估页签辨识并冻结航速模型。

@@ -45,6 +45,22 @@ describe('LNG专项证据验收', () => {
     expect(validate(6, [first, second])).toBeNull();
   });
 
+  it('第10步不把新版和旧版减速目标混成一对', () => {
+    const first = run(10, 'off');
+    const second = run(10, 'on');
+    first.initialInput.longitudinal!.antiWindup = false;
+    first.finalInput = structuredClone(first.initialInput);
+    second.finalInput = structuredClone(second.initialInput);
+    first.finalInput.longitudinal!.referenceMps = 3;
+    second.finalInput.longitudinal!.referenceMps = 2;
+    expect(validate(10, [first, second])).toContain('同条件');
+    const slots = LNG_STEP_SPECS[10].observationSpec?.slots ?? [];
+    expect(slots[0]?.referenceMatcher?.(first, second)).toBe(false);
+    first.finalInput.longitudinal!.referenceMps = 2;
+    expect(slots[0]?.referenceMatcher?.(first, second)).toBe(true);
+    expect(validate(10, [first, second])).toBeNull();
+  });
+
   it('四次重复不能替代0/5秒时延与Smith开关的四种同条件组合', () => {
     const runs = [0, 1, 2, 3].map((index) => run(11, String(index)));
     expect(validate(11, runs)).toContain('四种完整运行');

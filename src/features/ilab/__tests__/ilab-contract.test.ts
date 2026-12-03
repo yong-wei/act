@@ -234,7 +234,7 @@ describe('ilab experiment contract', () => {
       accessToken: 'new_token',
       username: 'stu01',
       displayName: '张三',
-      createdAtMs: 1_900_000_000_000 - 24 * 60 * 60 * 1000,
+      createdAtMs: null,
       expiresAtMs: 1_900_000_000_000,
       bypass: false,
     });
@@ -750,9 +750,11 @@ describe('ilab experiment contract', () => {
         endTime: completedAt, timeUsed: 3600, earnedPoints: 2, maxPoints: 3,
         repeatCount: 1, evaluation: '已完成', remarks: '' }],
     });
-    const tokenExpiresAt = new Date(nowMs - 10_000 + 86_400_000);
+    const tokenIssuedAtMs = nowMs - 10_000;
+    const tokenExpiresAt = new Date(tokenIssuedAtMs + 7200_000);
     expect(retimeCourseUpload({ upload, historicalStartMs, attemptsBySeq, tokenExpiresAt,
-      nowMs, stepDrafts: {} })).toEqual(upload);
+      nowMs, stepDrafts: { courseState: { tokenIssuedAtMs, tokenTimingExpiresAtMs: tokenExpiresAt.getTime() } } })).toEqual(upload);
+    expect(resolveSafeIlabRunStartMs({ runStartMs: historicalStartMs, nowMs, tokenExpiresAt })).toBe(historicalStartMs);
   });
 
   it('uses createdAtMs / historicalStartMs to recover step 1-5 active durations when stored run.startTimeMs was previously overwritten past them', () => {

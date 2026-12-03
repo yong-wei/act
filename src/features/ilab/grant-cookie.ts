@@ -12,9 +12,19 @@ export interface IlabGrantPayload {
   displayName: string;
   accessToken: string;
   issuedAtMs: number;
+  upstreamCreatedAtMs?: number | null;
   expiresAtMs: number | null;
   bypass: boolean;
   userId?: string;
+}
+
+export function readStoredIlabIssuance(stepDrafts: unknown, expiresAt: Date | null | undefined): number | null {
+  const expiry = expiresAt?.getTime();
+  const state = (stepDrafts as { courseState?: { tokenIssuedAtMs?: unknown; tokenTimingExpiresAtMs?: unknown } } | null)?.courseState;
+  const issuedAt = state?.tokenIssuedAtMs;
+  if (expiry === undefined || state?.tokenTimingExpiresAtMs !== expiry || typeof issuedAt !== 'number'
+    || !Number.isFinite(issuedAt) || issuedAt <= 0 || issuedAt >= expiry) return null;
+  return issuedAt;
 }
 
 export interface IlabGrantPublicView {
@@ -56,6 +66,8 @@ function isValidPayload(value: unknown): value is IlabGrantPayload {
     && typeof candidate.displayName === 'string'
     && typeof candidate.accessToken === 'string' && candidate.accessToken.length > 0
     && typeof candidate.issuedAtMs === 'number' && Number.isFinite(candidate.issuedAtMs)
+    && (candidate.upstreamCreatedAtMs == null || (typeof candidate.upstreamCreatedAtMs === 'number'
+      && Number.isFinite(candidate.upstreamCreatedAtMs) && candidate.upstreamCreatedAtMs > 0))
     && (candidate.expiresAtMs === null || (typeof candidate.expiresAtMs === 'number' && Number.isFinite(candidate.expiresAtMs)))
     && typeof candidate.bypass === 'boolean'
     && (candidate.userId === undefined || (typeof candidate.userId === 'string' && candidate.userId.length > 0));
