@@ -117,18 +117,60 @@ export function resolveSafeIlabRunStartMs(input: {
   return tokenFloorMs !== null ? Math.max(baseStart, tokenFloorMs) : baseStart;
 }
 
-class CourseUploadTimingPending extends Error {
+export class CourseUploadTimingPending extends Error {
+  readonly retryAtMs: number;
+
   constructor(retryAtMs: number) {
     const retryAt = new Date(retryAtMs).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false });
-    super(`本轮记录已保留。本次授权后的时间窗口尚不足以容纳历史步骤，请于北京时间 ${retryAt} 后重试回传。`);
+    super(`本轮记录已保留。本次实验空间授权刚刚生效，请勿离开本页，于北京时间 ${retryAt} 后点击“重新回传实验空间”即可完成同步。`);
+    this.retryAtMs = retryAtMs;
   }
 }
 
+export function scaleDurationsToAvailableSeconds(durations: readonly number[], availableSeconds: number): number[] {
+  const count = durations.length;
+  if (count === 0) return [];
+  const target = Math.floor(availableSeconds);
+  const extra = target - count;
+  if (extra <= 0) return durations.map(() => 1);
+  const weights = durations.map((value) => Math.max(0, Math.floor(value) - 1));
+  const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+  if (totalWeight <= 0) {
+    const base = Math.floor(extra / count);
+    const rem = extra - base * count;
+    return durations.map((_, index) => 1 + base + (index < rem ? 1 : 0));
+  }
+  const scaled = weights.map((weight, index) => {
+    const numerator = extra * weight;
+    const base = Math.floor(numerator / totalWeight);
+    const remainder = numerator % totalWeight;
+    return { index, value: 1 + base, remainder, original: durations[index]! };
+  });
+  let left = extra - scaled.reduce((sum, item) => sum + (item.value - 1), 0);
+  const order = [...scaled].sort((a, b) => (
+    b.remainder - a.remainder
+    || b.original - a.original
+    || a.index - b.index
+  ));
+  for (let i = 0; i < left && i < order.length; i += 1) {
+    order[i]!.value += 1;
+  }
+  return scaled.map((item) => item.value);
+}
+
 function compactCourseWindows(durations: readonly number[], floorMs: number, lastAttemptMs: number, ceilingMs: number) {
+  if (durations.length === 0) return [];
+  const availableSeconds = Math.floor((ceilingMs - floorMs) / 1000);
+  if (availableSeconds < durations.length) {
+    throw new CourseUploadTimingPending(floorMs + durations.length * 1000 + 2000);
+  }
   const durationMs = durations.reduce((total, seconds) => total + seconds * 1000, 0);
-  if (floorMs + durationMs > ceilingMs) throw new CourseUploadTimingPending(floorMs + durationMs + 2000);
-  let cursor = Math.max(floorMs + durationMs, Math.min(lastAttemptMs, ceilingMs)) - durationMs;
-  return durations.map((timeUsed) => {
+  const effectiveDurations = floorMs + durationMs > ceilingMs
+    ? scaleDurationsToAvailableSeconds(durations, availableSeconds)
+    : durations;
+  const effectiveDurationMs = effectiveDurations.reduce((total, seconds) => total + seconds * 1000, 0);
+  let cursor = Math.max(floorMs + effectiveDurationMs, Math.min(lastAttemptMs, ceilingMs)) - effectiveDurationMs;
+  return effectiveDurations.map((timeUsed) => {
     const startTime = cursor;
     cursor += timeUsed * 1000;
     return { startTime, endTime: cursor, timeUsed };
@@ -290,23 +332,14 @@ export function retimeCourseUpload(input: {
     if (timeUsed < 1) throw new CourseUploadTimingPending(minStartMs + 3000);
     return { ...upload, startTime: endTime - timeUsed * 1000, endTime, timeUsed };
   }
-  let windows: ComputedStepWindow[];
-  try {
-    windows = buildCourseStepWindows({
-      runStartMs: historicalStartMs,
-      historicalStartMs,
-      attemptsBySeq,
-      seqs: upload.steps.map((step) => step.seq),
-      nowMs,
-      minStartMs,
-    });
-  } catch (error) {
-    if (!(error instanceof CourseUploadTimingPending)) throw error;
-    // A renewed token authenticates submission of the same exercise. Preserve
-    // the original verified timeline when it cannot fit after reauthorization.
-    // The upstream service still decides whether the submission is accepted.
-    return upload;
-  }
+  const windows = buildCourseStepWindows({
+    runStartMs: historicalStartMs,
+    historicalStartMs,
+    attemptsBySeq,
+    seqs: upload.steps.map((step) => step.seq),
+    nowMs,
+    minStartMs,
+  });
   const firstStepStart = windows[0]!.startTime;
   const lastStepEnd = windows.at(-1)!.endTime;
   // Step intervals are whole seconds, but the gaps between them may include milliseconds.
@@ -338,6 +371,7 @@ export interface CourseIlabUploadOutcome {
   timeUsedSeconds?: number | null;
   uploadedStepCount?: number;
   isPartial?: boolean;
+  retryAfterMs?: number | null;
   message: string;
   refreshedGrant: IlabGrantPayload | null;
 }
@@ -651,8 +685,9 @@ export async function uploadCourseReportToIlab(input: {
       uploadMode: 'ilab-remote',
       originId: run.originId,
       score: upload.score,
-      timeUsedSeconds: upload.timeUsed,
+      timeUsedSeconds: uploadOutcome.saved.timeUsedSeconds ?? upload.timeUsed,
       uploadedStepCount: 20,
+      retryAfterMs: uploadOutcome.retryAfterMs ?? null,
       message: `实验记录与报告已保存到本平台（客观初评 ${upload.score} 分），但实验空间回传暂未成功（${uploadOutcome.errorMessage}），请点击“重新回传实验空间”重试。`,
       refreshedGrant: uploadOutcome.refreshedGrant,
     };
@@ -915,6 +950,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
     reportTitle: `${courseTitle}阶段进度报告`,
     reportHtml: partialHtml,
     forceReupload: true,
+    skipReportAttachment: true,
     targetUploadStatus: 'partial-uploaded',
   });
 
@@ -928,6 +964,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
       timeUsedSeconds: uploadOutcome.saved.timeUsedSeconds ?? upload.timeUsed,
       uploadedStepCount: storedSteps.length,
       isPartial: true,
+      retryAfterMs: uploadOutcome.retryAfterMs ?? null,
       message: `当前实验数据已保留在本平台，但实验空间阶段回传暂未成功（${uploadOutcome.errorMessage}），可稍后重试。`,
       refreshedGrant: uploadOutcome.refreshedGrant,
     };
@@ -963,5 +1000,219 @@ export async function uploadPartialCourseProgressToIlab(input: {
     isPartial: true,
     message: `已将当前进度回传至实验空间（已完成 ${storedSteps.length}/20 步，累计用时 ${uploadOutcome.saved.timeUsedSeconds ?? upload.timeUsed} 秒，阶段初评 ${upload.score} 分），不影响继续完成剩余步骤。`,
     refreshedGrant: uploadOutcome.refreshedGrant,
+  };
+}
+
+export interface RescueCourseIlabUploadItem {
+  reportId: string;
+  originId: string;
+  ilabUsername: string;
+  vesselId: string;
+  currentIlabStatus: number;
+  currentUploadStatus: string;
+  reportScore: number;
+  hadPartialUpload: boolean;
+  supersededByUploadedRun: boolean;
+  action: 'would-rescue' | 'rescued' | 'skipped-superseded' | 'requires-student-reopen';
+  message: string;
+}
+
+export interface RescueCourseIlabUploadsSummary {
+  dryRun: boolean;
+  totalScanned: number;
+  rescued: number;
+  skippedSuperseded: number;
+  requiresStudentReopen: number;
+  resetDraftFailedRuns: number;
+  items: RescueCourseIlabUploadItem[];
+}
+
+/**
+ * 扫描并受控抢救本平台已正式提交（submitted/finalized）但未成功回传实验空间（status=1, uploaded）的课程报告；
+ * 同时把早期因中途回传失败残留 uploadStatus='failed' 且无阶段回传的草稿会话复位为 pending。
+ */
+export async function rescueFailedCourseIlabUploads(options?: {
+  dryRun?: boolean;
+  includeSuperseded?: boolean;
+  waitOnTimingPending?: boolean;
+}): Promise<RescueCourseIlabUploadsSummary> {
+  const dryRun = options?.dryRun ?? true;
+  const includeSuperseded = options?.includeSuperseded ?? false;
+  const waitOnTimingPending = options?.waitOnTimingPending ?? true;
+
+  const reports = await prisma.virtualSimulationReport.findMany({
+    where: {
+      status: { in: ['submitted', 'finalized'] },
+      reportHtml: { not: '' },
+    },
+    orderBy: { updatedAt: 'desc' },
+  });
+
+  const allCompletedRuns = await prisma.ilabExperimentRun.findMany({
+    where: {
+      status: 1,
+      uploadStatus: 'uploaded',
+      appId: { not: 'platform' },
+    },
+    select: { appId: true, ilabUsername: true, vesselId: true, originId: true },
+  });
+  const completedKeys = new Set(
+    allCompletedRuns.map((row) => `${row.appId}:${row.ilabUsername}:${row.vesselId}`),
+  );
+
+  const items: RescueCourseIlabUploadItem[] = [];
+  let rescued = 0;
+  let skippedSuperseded = 0;
+  let requiresStudentReopen = 0;
+
+  for (const report of reports) {
+    let run = await prisma.ilabExperimentRun.findFirst({
+      where: { reportId: report.id },
+      orderBy: { updatedAt: 'desc' },
+    });
+    if (!run && report.clientRef) {
+      run = await prisma.ilabExperimentRun.findFirst({
+        where: {
+          userId: report.userId,
+          reportId: null,
+          stepDrafts: { path: ['courseState', 'reportClientRef'], equals: report.clientRef },
+        },
+        orderBy: { updatedAt: 'desc' },
+      });
+    }
+    if (!run) continue;
+    if (resolveIlabUploadMode(run) !== 'ilab-remote') continue;
+    if (run.status === 1 && run.uploadStatus === 'uploaded') continue;
+
+    const hadPartialUpload = Boolean(parseStepDrafts(run.stepDrafts).courseState?.lastPartialUpload);
+    const supersededByUploadedRun = completedKeys.has(`${run.appId}:${run.ilabUsername}:${run.vesselId}`);
+
+    if (supersededByUploadedRun && !hadPartialUpload && !includeSuperseded) {
+      skippedSuperseded += 1;
+      items.push({
+        reportId: report.id,
+        originId: run.originId,
+        ilabUsername: run.ilabUsername,
+        vesselId: run.vesselId,
+        currentIlabStatus: run.status,
+        currentUploadStatus: run.uploadStatus,
+        reportScore: report.score,
+        hadPartialUpload,
+        supersededByUploadedRun,
+        action: 'skipped-superseded',
+        message: '同一学生同船型已存在其他已完成回传记录，且本轮未写入阶段进度，已跳过避免重复成绩。',
+      });
+      continue;
+    }
+
+    if (dryRun) {
+      items.push({
+        reportId: report.id,
+        originId: run.originId,
+        ilabUsername: run.ilabUsername,
+        vesselId: run.vesselId,
+        currentIlabStatus: run.status,
+        currentUploadStatus: run.uploadStatus,
+        reportScore: report.score,
+        hadPartialUpload,
+        supersededByUploadedRun,
+        action: 'would-rescue',
+        message: `待重传（当前 status=${run.status}, uploadStatus=${run.uploadStatus}, 平台报告 ${report.score} 分）。`,
+      });
+      continue;
+    }
+
+    let outcome = await uploadCourseReportToIlab({
+      reportId: report.id,
+      actorUserId: report.userId,
+      originId: run.originId,
+    });
+    if (!outcome.uploaded && outcome.retryAfterMs && outcome.retryAfterMs <= 35_000 && waitOnTimingPending) {
+      await new Promise((resolve) => setTimeout(resolve, outcome.retryAfterMs! + 500));
+      outcome = await uploadCourseReportToIlab({
+        reportId: report.id,
+        actorUserId: report.userId,
+        originId: run.originId,
+      });
+    }
+
+    if (outcome.uploaded) {
+      rescued += 1;
+      completedKeys.add(`${run.appId}:${run.ilabUsername}:${run.vesselId}`);
+      items.push({
+        reportId: report.id,
+        originId: run.originId,
+        ilabUsername: run.ilabUsername,
+        vesselId: run.vesselId,
+        currentIlabStatus: run.status,
+        currentUploadStatus: run.uploadStatus,
+        reportScore: report.score,
+        hadPartialUpload,
+        supersededByUploadedRun,
+        action: 'rescued',
+        message: outcome.message,
+      });
+    } else {
+      requiresStudentReopen += 1;
+      items.push({
+        reportId: report.id,
+        originId: run.originId,
+        ilabUsername: run.ilabUsername,
+        vesselId: run.vesselId,
+        currentIlabStatus: run.status,
+        currentUploadStatus: run.uploadStatus,
+        reportScore: report.score,
+        hadPartialUpload,
+        supersededByUploadedRun,
+        action: 'requires-student-reopen',
+        message: outcome.message,
+      });
+    }
+  }
+
+  // 复位早期因中途回传失败残留 uploadStatus='failed' 且无阶段回传的草稿会话，避免再次进入误弹回传失败横幅。
+  const failedDraftCandidates = await prisma.ilabExperimentRun.findMany({
+    where: {
+      appId: { not: 'platform' },
+      status: 2,
+      uploadStatus: 'failed',
+      OR: [
+        { reportId: null },
+        { report: { status: 'draft' } },
+      ],
+    },
+    select: { id: true, stepDrafts: true, reportId: true },
+  });
+  const resetIds: string[] = [];
+  for (const candidate of failedDraftCandidates) {
+    const courseState = parseStepDrafts(candidate.stepDrafts).courseState;
+    if (courseState?.lastPartialUpload) continue;
+    const draftClientRef = typeof courseState?.reportClientRef === 'string' ? courseState.reportClientRef : null;
+    if (!candidate.reportId && draftClientRef) {
+      const matchedNonDraft = await prisma.virtualSimulationReport.findFirst({
+        where: { clientRef: draftClientRef, status: { not: 'draft' } },
+        select: { id: true },
+      });
+      if (matchedNonDraft) continue;
+    }
+    resetIds.push(candidate.id);
+  }
+  let resetDraftFailedRuns = resetIds.length;
+  if (!dryRun && resetIds.length > 0) {
+    const updated = await prisma.ilabExperimentRun.updateMany({
+      where: { id: { in: resetIds }, status: 2, uploadStatus: 'failed' },
+      data: { uploadStatus: 'pending' },
+    });
+    resetDraftFailedRuns = updated.count;
+  }
+
+  return {
+    dryRun,
+    totalScanned: items.length,
+    rescued,
+    skippedSuperseded,
+    requiresStudentReopen,
+    resetDraftFailedRuns,
+    items,
   };
 }

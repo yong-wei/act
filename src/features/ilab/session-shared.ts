@@ -106,7 +106,20 @@ export interface UploadRunTarget {
   accessToken: string;
   tokenExpiresAt: Date | null;
   uploadStatus: string;
+  status?: number;
+  attachmentResult?: unknown;
   userId?: string | null;
+}
+
+function isIlabReportCapReached(body: unknown): boolean {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return false;
+  const record = body as Record<string, unknown>;
+  if (record.capReached === true) return true;
+  if (record.code === 6) {
+    const text = String(record.msg ?? record.message ?? record.error ?? '');
+    return /实验报告数量已达上限/.test(text);
+  }
+  return false;
 }
 
 // Different upload endpoints use different numeric codes for the same credential error.
@@ -134,6 +147,7 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   reportHtml: string;
   prepareScoreUpload?: (tokenExpiresAt: Date | null, refreshedGrant: IlabGrantPayload | null) => IlabUploadBody;
   forceReupload?: boolean;
+  skipReportAttachment?: boolean;
   targetUploadStatus?: 'uploaded' | 'partial-uploaded';
   scoreFetcher?: typeof fetch;
   reportFetcher?: typeof fetch;
@@ -147,23 +161,44 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   let refreshedGrant: IlabGrantPayload | null = null;
   const failedRenewals = new Set<string>();
 
-  const adoptNewerDbToken = async (): Promise<boolean> => {
-    if (typeof prisma.ilabExperimentRun.findFirst !== 'function') return false;
+  const adoptNewerDbToken = async (options?: { requireCoversStartMs?: number }): Promise<boolean> => {
+    const where = {
+      appId: run.appId,
+      ilabUsername: run.ilabUsername,
+      accessToken: { not: '' },
+      tokenExpiresAt: { gt: new Date(Math.max(Date.now(), currentExpiresAt?.getTime() ?? 0)) },
+    };
     try {
-      const candidate = await prisma.ilabExperimentRun.findFirst({
-        where: {
-          appId: run.appId,
-          ilabUsername: run.ilabUsername,
-          accessToken: { not: '' },
-          tokenExpiresAt: { gt: new Date(Math.max(Date.now(), currentExpiresAt?.getTime() ?? 0)) },
-        },
-        orderBy: [{ tokenExpiresAt: 'desc' }, { updatedAt: 'desc' }],
-        select: { accessToken: true, tokenExpiresAt: true, stepDrafts: true },
-      });
-      if (!candidate?.accessToken || candidate.accessToken === currentAccessToken) return false;
-      if (currentExpiresAt && (!candidate.tokenExpiresAt || candidate.tokenExpiresAt.getTime() <= currentExpiresAt.getTime())) {
-        return false;
+      let candidates: Array<{ accessToken: string; tokenExpiresAt: Date | null; stepDrafts: Prisma.JsonValue }> = [];
+      if (typeof prisma.ilabExperimentRun.findMany === 'function') {
+        candidates = await prisma.ilabExperimentRun.findMany({
+          where,
+          orderBy: [{ tokenExpiresAt: 'desc' }, { updatedAt: 'desc' }],
+          take: 10,
+          select: { accessToken: true, tokenExpiresAt: true, stepDrafts: true },
+        });
+      } else if (typeof prisma.ilabExperimentRun.findFirst === 'function') {
+        const single = await prisma.ilabExperimentRun.findFirst({
+          where,
+          orderBy: [{ tokenExpiresAt: 'desc' }, { updatedAt: 'desc' }],
+          select: { accessToken: true, tokenExpiresAt: true, stepDrafts: true },
+        });
+        if (single) candidates = [single];
       }
+      const candidate = candidates.find((item) => {
+        if (!item?.accessToken || item.accessToken === currentAccessToken) return false;
+        if (currentExpiresAt && (!item.tokenExpiresAt || item.tokenExpiresAt.getTime() <= currentExpiresAt.getTime())) {
+          return false;
+        }
+        if (options?.requireCoversStartMs !== undefined) {
+          const issuedAt = readStoredIlabIssuance(item.stepDrafts, item.tokenExpiresAt);
+          if (issuedAt !== null && issuedAt + 1000 > options.requireCoversStartMs) {
+            return false;
+          }
+        }
+        return true;
+      });
+      if (!candidate?.accessToken) return false;
       currentAccessToken = candidate.accessToken;
       currentExpiresAt = candidate.tokenExpiresAt;
       if (candidate.tokenExpiresAt) {
@@ -186,8 +221,8 @@ export async function uploadWithAutoRefresh<TRun>(input: {
     }
   };
 
-  const tryRefresh = async (): Promise<boolean> => {
-    if (await adoptNewerDbToken()) return true;
+  const tryRefresh = async (options?: { skipDbAdopt?: boolean }): Promise<boolean> => {
+    if (!options?.skipDbAdopt && await adoptNewerDbToken()) return true;
     try {
       // The refresh endpoint accepts the original token exchanged from a ticket,
       // rather than the short-lived result of an earlier refresh.
@@ -201,67 +236,132 @@ export async function uploadWithAutoRefresh<TRun>(input: {
           })
         : null;
       const originalToken = account?.userId === run.userId ? account?.access_token : null;
-      const refreshToken = originalToken || currentAccessToken;
-      if (failedRenewals.has(refreshToken)) return false;
+      let latestDbRunToken: string | null = null;
+      if (typeof prisma.ilabExperimentRun.findFirst === 'function') {
+        const latestRow = await prisma.ilabExperimentRun.findFirst({
+          where: {
+            appId: run.appId,
+            ilabUsername: run.ilabUsername,
+            accessToken: { not: '' },
+          },
+          orderBy: [{ tokenExpiresAt: 'desc' }, { updatedAt: 'desc' }],
+          select: { accessToken: true },
+        }).catch(() => null);
+        latestDbRunToken = latestRow?.accessToken ?? null;
+      }
+      const candidateTokens = [...new Set([originalToken, currentAccessToken, latestDbRunToken]
+        .filter((token): token is string => Boolean(token && token.trim())))];
       const previousAccessToken = currentAccessToken;
-      const key = `${run.appId}:${run.ilabUsername}:${refreshToken}`;
-      let renewal = renewingIlabTokens.get(key);
-      if (!renewal) {
-        renewal = refreshIlabAccessToken({
-          accessToken: refreshToken,
-          appId: run.appId === 'dev' ? config.appId : run.appId,
-          secret: config.secret,
-          baseUrl: config.baseUrl,
-          devBypass: config.devBypass || refreshToken === 'dev-bypass-token',
-          fetcher: input.refreshFetcher,
-        }).finally(() => renewingIlabTokens.delete(key));
-        renewingIlabTokens.set(key, renewal);
-      }
-      const refreshed = await renewal.catch(() => {
-        failedRenewals.add(refreshToken);
-        return null;
-      });
-      if (!refreshed || (refreshed.username && refreshed.username !== run.ilabUsername)
-        || (!refreshed.bypass && (!refreshed.expiresAtMs || refreshed.expiresAtMs <= Date.now()))) {
-        failedRenewals.add(refreshToken);
-        return adoptNewerDbToken();
-      }
-      const expiresAt = refreshed.expiresAtMs ? new Date(refreshed.expiresAtMs) : null;
-      await prisma.ilabExperimentRun.updateMany({
-        where: {
+
+      for (const refreshToken of candidateTokens) {
+        if (failedRenewals.has(refreshToken)) continue;
+        const refreshStartedAtMs = Date.now();
+        const key = `${run.appId}:${run.ilabUsername}:${refreshToken}`;
+        let renewal = renewingIlabTokens.get(key);
+        if (!renewal) {
+          renewal = refreshIlabAccessToken({
+            accessToken: refreshToken,
+            appId: run.appId === 'dev' ? config.appId : run.appId,
+            secret: config.secret,
+            baseUrl: config.baseUrl,
+            devBypass: config.devBypass || refreshToken === 'dev-bypass-token',
+            fetcher: input.refreshFetcher,
+          }).finally(() => renewingIlabTokens.delete(key));
+          renewingIlabTokens.set(key, renewal);
+        }
+        const refreshed = await renewal.catch(() => {
+          failedRenewals.add(refreshToken);
+          return null;
+        });
+        if (!refreshed || (refreshed.username && refreshed.username !== run.ilabUsername)
+          || (!refreshed.bypass && (!refreshed.expiresAtMs || refreshed.expiresAtMs <= Date.now()))) {
+          failedRenewals.add(refreshToken);
+          continue;
+        }
+        const expiresAt = refreshed.expiresAtMs ? new Date(refreshed.expiresAtMs) : null;
+        const effectiveIssuedAtMs = refreshed.createdAtMs ?? refreshStartedAtMs;
+        const tokenTimingExpiresAtMs = expiresAt ? expiresAt.getTime() : null;
+        const matchWhere = {
           appId: run.appId,
           ilabUsername: run.ilabUsername,
-          accessToken: previousAccessToken,
           uploadStatus: { not: 'uploaded' },
-        },
-        data: {
-          accessToken: refreshed.accessToken,
-          tokenExpiresAt: expiresAt,
-        },
-      });
-      currentAccessToken = refreshed.accessToken;
-      currentExpiresAt = expiresAt;
-      refreshedGrant = {
-        v: 1,
-        appId: run.appId,
-        username: run.ilabUsername,
-        displayName: refreshed.displayName || run.displayName,
-        accessToken: currentAccessToken,
-        issuedAtMs: Date.now(),
-        upstreamCreatedAtMs: refreshed.createdAtMs ?? null,
-        expiresAtMs: refreshed.expiresAtMs,
-        bypass: refreshed.bypass,
-        ...(run.userId ? { userId: run.userId } : {}),
-      };
-      return true;
+          OR: [{ originId: run.originId }, { accessToken: previousAccessToken }],
+        };
+        if (typeof prisma.ilabExperimentRun.findMany === 'function') {
+          const rows = await prisma.ilabExperimentRun.findMany({
+            where: matchWhere,
+            select: { id: true, stepDrafts: true },
+          });
+          for (const row of rows) {
+            const draftObj = row.stepDrafts && typeof row.stepDrafts === 'object' && !Array.isArray(row.stepDrafts)
+              ? row.stepDrafts as Record<string, unknown>
+              : null;
+            const existingCourseState = draftObj?.courseState && typeof draftObj.courseState === 'object' && !Array.isArray(draftObj.courseState)
+              ? draftObj.courseState as Record<string, unknown>
+              : {};
+            const nextDrafts = draftObj
+              ? {
+                  ...draftObj,
+                  courseState: {
+                    ...existingCourseState,
+                    tokenIssuedAtMs: effectiveIssuedAtMs,
+                    tokenTimingExpiresAtMs,
+                  },
+                }
+              : undefined;
+            await prisma.ilabExperimentRun.update({
+              where: { id: row.id },
+              data: {
+                accessToken: refreshed.accessToken,
+                tokenExpiresAt: expiresAt,
+                ...(nextDrafts ? { stepDrafts: nextDrafts as Prisma.InputJsonValue } : {}),
+              },
+            });
+          }
+        } else {
+          await prisma.ilabExperimentRun.updateMany({
+            where: {
+              appId: run.appId,
+              ilabUsername: run.ilabUsername,
+              accessToken: previousAccessToken,
+              uploadStatus: { not: 'uploaded' },
+            },
+            data: {
+              accessToken: refreshed.accessToken,
+              tokenExpiresAt: expiresAt,
+            },
+          });
+        }
+        currentAccessToken = refreshed.accessToken;
+        currentExpiresAt = expiresAt;
+        refreshedGrant = {
+          v: 1,
+          appId: run.appId,
+          username: run.ilabUsername,
+          displayName: refreshed.displayName || run.displayName,
+          accessToken: currentAccessToken,
+          issuedAtMs: Date.now(),
+          upstreamCreatedAtMs: effectiveIssuedAtMs,
+          expiresAtMs: refreshed.expiresAtMs,
+          bypass: refreshed.bypass,
+          ...(run.userId ? { userId: run.userId } : {}),
+        };
+        return true;
+      }
+      return options?.skipDbAdopt ? false : adoptNewerDbToken();
     } catch {
-      return adoptNewerDbToken();
+      return options?.skipDbAdopt ? false : adoptNewerDbToken();
     }
   };
 
-  await adoptNewerDbToken();
-  if (currentExpiresAt && currentExpiresAt.getTime() <= Date.now() + 60_000) {
-    await tryRefresh();
+  const currentExpiringSoon = Boolean(currentExpiresAt && currentExpiresAt.getTime() <= Date.now() + 60_000);
+  if (!currentAccessToken.trim() || currentExpiringSoon) {
+    await adoptNewerDbToken();
+    if (!currentAccessToken.trim() || (currentExpiresAt && currentExpiresAt.getTime() <= Date.now() + 60_000)) {
+      await tryRefresh();
+    }
+  } else {
+    await adoptNewerDbToken({ requireCoversStartMs: upload.startTime });
   }
 
   const scoreAlreadySent = !input.forceReupload && (run.uploadStatus === 'score-uploaded' || run.uploadStatus === 'uploaded');
@@ -276,6 +376,20 @@ export async function uploadWithAutoRefresh<TRun>(input: {
     });
     if (canRenewIlabUpload(scoreResult) && await tryRefresh()) {
       upload = input.prepareScoreUpload?.(currentExpiresAt, refreshedGrant) ?? upload;
+      scoreResult = await uploadIlabScore({
+        baseUrl: config.baseUrl,
+        accessToken: currentAccessToken,
+        payload: upload,
+        fetcher: input.scoreFetcher,
+      });
+    } else if (
+      scoreResult.code === 8
+      && /非法实验开始时间/.test(scoreResult.message)
+      && (refreshedGrant as IlabGrantPayload | null)?.upstreamCreatedAtMs == null
+      && Boolean(input.prepareScoreUpload)
+      && await tryRefresh({ skipDbAdopt: true })
+    ) {
+      upload = input.prepareScoreUpload!(currentExpiresAt, refreshedGrant);
       scoreResult = await uploadIlabScore({
         baseUrl: config.baseUrl,
         accessToken: currentAccessToken,
@@ -309,6 +423,24 @@ export async function uploadWithAutoRefresh<TRun>(input: {
     });
   }
 
+  if (input.skipReportAttachment) {
+    const saved = await prisma.ilabExperimentRun.update({
+      where: { originId: run.originId },
+      data: {
+        status: upload.status,
+        ...(!scoreAlreadySent ? {
+          score: upload.score,
+          endTimeMs: BigInt(upload.endTime),
+          timeUsedSeconds: upload.timeUsed,
+        } : {}),
+        reportHtml,
+        uploadStatus: targetUploadStatus,
+        uploadResult: { code: scoreCode },
+      },
+    });
+    return { saved: saved as unknown as TRun, refreshedGrant };
+  }
+
   let reportResult: IlabRemoteResult = await uploadIlabReport({
     baseUrl: config.baseUrl,
     accessToken: currentAccessToken,
@@ -332,6 +464,36 @@ export async function uploadWithAutoRefresh<TRun>(input: {
     });
   }
   if (reportResult.code !== 0) {
+    const liveCapReached = upload.status === 1
+      && reportResult.code === 6
+      && /实验报告数量已达上限/.test(reportResult.message);
+    const priorCapReached = scoreAlreadySent
+      && upload.status === 1
+      && (run.status === undefined || run.status === 1)
+      && canRenewIlabUpload(reportResult, true)
+      && isIlabReportCapReached(run.attachmentResult);
+    if (liveCapReached || priorCapReached) {
+      const baseBody = priorCapReached ? run.attachmentResult : reportResult.body;
+      const capBody = baseBody && typeof baseBody === 'object' && !Array.isArray(baseBody)
+        ? { ...(baseBody as Record<string, unknown>), capReached: true }
+        : { code: reportResult.code, msg: reportResult.message, capReached: true };
+      const saved = await prisma.ilabExperimentRun.update({
+        where: { originId: run.originId },
+        data: {
+          status: upload.status,
+          ...(!scoreAlreadySent ? {
+            score: upload.score,
+            endTimeMs: BigInt(upload.endTime),
+            timeUsedSeconds: upload.timeUsed,
+          } : {}),
+          reportHtml,
+          uploadStatus: targetUploadStatus,
+          uploadResult: { code: scoreCode },
+          attachmentResult: capBody as Prisma.InputJsonValue,
+        },
+      });
+      return { saved: saved as unknown as TRun, refreshedGrant };
+    }
     await prisma.ilabExperimentRun.updateMany({
       where: { originId: run.originId, uploadStatus: { not: 'uploaded' } },
       data: {
@@ -382,22 +544,31 @@ export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: str
   reportHtml: string;
   prepareScoreUpload?: (tokenExpiresAt: Date | null, refreshedGrant: IlabGrantPayload | null) => IlabUploadBody;
   forceReupload?: boolean;
+  skipReportAttachment?: boolean;
   targetUploadStatus?: 'uploaded' | 'partial-uploaded';
   scoreFetcher?: typeof fetch;
   reportFetcher?: typeof fetch;
   refreshFetcher?: typeof fetch;
 }): Promise<
   | { ok: true; saved: TRun; refreshedGrant: IlabGrantPayload | null }
-  | { ok: false; saved: TRun; refreshedGrant: IlabGrantPayload | null; errorMessage: string }
+  | { ok: false; saved: TRun; refreshedGrant: IlabGrantPayload | null; errorMessage: string; retryAfterMs?: number }
 > {
   try {
     const result = await uploadWithAutoRefresh<TRun>(input);
     return { ok: true, ...result };
   } catch (error) {
     const message = error instanceof Error ? error.message : '实验空间网络回传失败。';
+    const retryAtMs = error && typeof error === 'object' && 'retryAtMs' in error
+      && typeof (error as { retryAtMs?: unknown }).retryAtMs === 'number'
+      && Number.isFinite((error as { retryAtMs: number }).retryAtMs)
+      ? (error as { retryAtMs: number }).retryAtMs
+      : undefined;
+    const retryAfterMs = retryAtMs !== undefined ? Math.max(1000, Math.ceil(retryAtMs - Date.now())) : undefined;
     const saved = await withIlabRunLock(input.run.originId, async (latest, tx) => {
       if (latest.uploadStatus === 'uploaded') return latest;
-      const nextUploadStatus = latest.uploadStatus === 'score-uploaded' ? 'score-uploaded' : 'failed';
+      const keepScoreUploaded = latest.uploadStatus === 'score-uploaded'
+        && (!input.forceReupload || latest.status === input.upload.status);
+      const nextUploadStatus = keepScoreUploaded ? 'score-uploaded' : 'failed';
       return tx.ilabExperimentRun.update({
         where: { id: latest.id },
         data: {
@@ -422,6 +593,7 @@ export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: str
       saved: saved as unknown as TRun,
       refreshedGrant: error instanceof IlabUploadRejected ? error.refreshedGrant : null,
       errorMessage: message,
+      ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
     };
   }
 }

@@ -327,6 +327,7 @@ export async function triggerCourseReportIlabUpload(
   originId: string | null;
   score: number | null;
   timeUsedSeconds: number | null;
+  retryAfterMs: number | null;
   message: string;
 }> {
   const response = await fetch(`/api/ilab/experiment-reports/${encodeURIComponent(reportId)}/ilab-upload`, {
@@ -341,6 +342,7 @@ export async function triggerCourseReportIlabUpload(
     originId?: string | null;
     score?: number | null;
     timeUsedSeconds?: number | null;
+    retryAfterMs?: number | null;
     message?: string;
     error?: string;
   };
@@ -354,6 +356,7 @@ export async function triggerCourseReportIlabUpload(
     originId: payload.originId ?? null,
     score: typeof payload.score === 'number' ? payload.score : null,
     timeUsedSeconds: typeof payload.timeUsedSeconds === 'number' ? payload.timeUsedSeconds : null,
+    retryAfterMs: typeof payload.retryAfterMs === 'number' ? payload.retryAfterMs : null,
     message: payload.message ?? '实验报告已保存。',
   };
 }

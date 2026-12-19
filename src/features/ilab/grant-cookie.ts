@@ -22,8 +22,12 @@ export function readStoredIlabIssuance(stepDrafts: unknown, expiresAt: Date | nu
   const expiry = expiresAt?.getTime();
   const state = (stepDrafts as { courseState?: { tokenIssuedAtMs?: unknown; tokenTimingExpiresAtMs?: unknown } } | null)?.courseState;
   const issuedAt = state?.tokenIssuedAtMs;
-  if (expiry === undefined || state?.tokenTimingExpiresAtMs !== expiry || typeof issuedAt !== 'number'
-    || !Number.isFinite(issuedAt) || issuedAt <= 0 || issuedAt >= expiry) return null;
+  if (typeof issuedAt !== 'number' || !Number.isFinite(issuedAt) || issuedAt <= 0) return null;
+  if (state?.tokenTimingExpiresAtMs != null) {
+    if (expiry === undefined || state.tokenTimingExpiresAtMs !== expiry || issuedAt >= expiry) return null;
+    return issuedAt;
+  }
+  if (expiry !== undefined && (issuedAt >= expiry || expiry - issuedAt > ILAB_GRANT_HARD_TTL_MS)) return null;
   return issuedAt;
 }
 

@@ -7,6 +7,7 @@ import { buildAiData, emptyAiLedger, recordAiCall } from '@/features/ilab/ai-dat
 import { describeIlabConnection, stripIlabUrlParams } from '@/features/ilab/client-grant';
 import {
   readIlabGrantFromRequest,
+  readStoredIlabIssuance,
   sealIlabGrant,
   toPublicGrantView,
   unsealIlabGrant,
@@ -22,9 +23,11 @@ import {
   refreshIlabAccessToken,
 } from '@/features/ilab/ilab-client';
 import {
+  CourseUploadTimingPending,
   buildCourseStepWindows,
   resolveSafeIlabRunStartMs,
   retimeCourseUpload,
+  scaleDurationsToAvailableSeconds,
   stepMetaForCourse,
 } from '@/features/ilab/adapters/ilab-course-upload';
 import {
@@ -714,7 +717,11 @@ describe('ilab experiment contract', () => {
       [4, [{ createdAt: new Date(s4) }]],
     ]);
     const input = { runStartMs, attemptsBySeq, seqs: [1, 2, 3, 4], minStartMs: refreshedFloorMs };
-    expect(() => buildCourseStepWindows({ ...input, nowMs: s4 + 5_000 })).toThrow('时间窗口尚不足');
+    const tightWindows = buildCourseStepWindows({ ...input, nowMs: s4 + 5_000 });
+    expect(tightWindows).toHaveLength(4);
+    expect(tightWindows[0]!.startTime).toBeGreaterThanOrEqual(refreshedFloorMs);
+    expect(tightWindows.at(-1)!.endTime).toBeLessThanOrEqual(s4 + 5_000 - 2000);
+    expect(tightWindows.reduce((sum, w) => sum + w.timeUsed, 0)).toBe(Math.floor((s4 + 3_000 - refreshedFloorMs) / 1000));
     const windows = buildCourseStepWindows({ ...input, nowMs: s4 + 30 * 60_000 });
     expect(windows[0]!.timeUsed).toBe(33);
     expect(windows[1]!.timeUsed).toBe(1800);
@@ -722,14 +729,19 @@ describe('ilab experiment contract', () => {
     expect(windows[0]!.startTime).toBeGreaterThanOrEqual(refreshedFloorMs);
   });
 
-  it('续票六秒内不把二十步一小时的记录回传为一秒，窗口充足后保留全部用时', () => {
+  it('续票六秒内暂停发送而不退回旧开始时间，窗口充足后保留全部用时，且保序保和缩放', () => {
     const nowMs = Date.UTC(2026, 11, 2, 12);
     const historicalStartMs = nowMs - 2 * 3600_000;
     const minStartMs = nowMs - 6000;
     const attemptsBySeq = new Map(Array.from({ length: 20 }, (_, index) =>
       [index + 1, [{ createdAt: new Date(historicalStartMs + (index + 1) * 180_000) }]]));
     const input = { runStartMs: historicalStartMs, minStartMs, attemptsBySeq };
-    expect(() => buildCourseStepWindows({ ...input, nowMs })).toThrow('时间窗口尚不足');
+    expect(() => buildCourseStepWindows({ ...input, nowMs })).toThrow(CourseUploadTimingPending);
+    const scaled = scaleDurationsToAvailableSeconds([10, 20, 30, 1], 25);
+    expect(scaled.every((v) => Number.isInteger(v) && v >= 1)).toBe(true);
+    expect(scaled.reduce((a, b) => a + b, 0)).toBe(25);
+    expect(scaled[2]!).toBeGreaterThan(scaled[1]!);
+    expect(scaled[1]!).toBeGreaterThan(scaled[0]!);
     const windows = buildCourseStepWindows({ ...input, nowMs: nowMs + 3600_000 });
     expect(windows.map((window) => window.timeUsed)).toEqual(Array(20).fill(180));
     expect(windows[0]?.startTime).toBeGreaterThanOrEqual(minStartMs);
@@ -737,24 +749,63 @@ describe('ilab experiment contract', () => {
     expect(windows.slice(1).every((window, index) => window.startTime >= windows[index]!.endTime)).toBe(true);
   });
 
-  it('submits the verified history immediately when a renewed authorization cannot fit the finished steps', () => {
+  it('compresses steps into [minStartMs, nowMs-2000] when reauthorized window >= step count and throws when too short', () => {
     const historicalStartMs = Date.UTC(2026, 11, 2, 10);
     const completedAt = historicalStartMs + 3600_000;
     const nowMs = completedAt + 86_400_000;
-    const attemptsBySeq = new Map([[1, [{ createdAt: new Date(completedAt) }]]]);
+    const attemptsBySeq = new Map(Array.from({ length: 20 }, (_, idx) => [
+      idx + 1, [{ createdAt: new Date(historicalStartMs + (idx + 1) * 180_000) }],
+    ]));
     const upload = buildIlabUploadBody({
       username: 'fixture', appId: '10000', originId: 'renewed_round',
-      title: '仿真实验', childProjectTitle: '邮轮', status: 2, nowMs,
+      title: '仿真实验', childProjectTitle: '邮轮', status: 1, nowMs,
       runStartTimeMs: historicalStartMs, ledger: emptyAiLedger(), pointTotal: 100,
-      steps: [{ ...stepMetaForCourse('cruise', 1), seq: 1, startTime: historicalStartMs,
-        endTime: completedAt, timeUsed: 3600, earnedPoints: 2, maxPoints: 3,
-        repeatCount: 1, evaluation: '已完成', remarks: '' }],
+      steps: Array.from({ length: 20 }, (_, idx) => ({
+        ...stepMetaForCourse('cruise', idx + 1),
+        seq: idx + 1,
+        startTime: historicalStartMs + idx * 180_000,
+        endTime: historicalStartMs + (idx + 1) * 180_000,
+        timeUsed: 180,
+        earnedPoints: 5,
+        maxPoints: 5,
+        repeatCount: 1,
+        evaluation: '已完成',
+        remarks: '',
+      })),
     });
-    const tokenIssuedAtMs = nowMs - 10_000;
-    const tokenExpiresAt = new Date(tokenIssuedAtMs + 7200_000);
-    expect(retimeCourseUpload({ upload, historicalStartMs, attemptsBySeq, tokenExpiresAt,
-      nowMs, stepDrafts: { courseState: { tokenIssuedAtMs, tokenTimingExpiresAtMs: tokenExpiresAt.getTime() } } })).toEqual(upload);
-    expect(resolveSafeIlabRunStartMs({ runStartMs: historicalStartMs, nowMs, tokenExpiresAt })).toBe(historicalStartMs);
+
+    // 换票仅 10 秒，不足以容纳 20 步（每步至少 1 秒）：必须抛 CourseUploadTimingPending 而不退回旧 startTime。
+    const shortIssuedAtMs = nowMs - 10_000;
+    const shortExpiresAt = new Date(shortIssuedAtMs + 7200_000);
+    expect(() => retimeCourseUpload({
+      upload, historicalStartMs, attemptsBySeq, tokenExpiresAt: shortExpiresAt, nowMs,
+      stepDrafts: { courseState: { tokenIssuedAtMs: shortIssuedAtMs, tokenTimingExpiresAtMs: shortExpiresAt.getTime() } },
+    })).toThrow(CourseUploadTimingPending);
+
+    // 换票 35 秒（>= 22 秒）：保序保和压缩至 [minStartMs, nowMs-2000]，绝不退回旧 startTime。
+    const validIssuedAtMs = nowMs - 35_000;
+    const validExpiresAt = new Date(validIssuedAtMs + 7200_000);
+    const retimed = retimeCourseUpload({
+      upload, historicalStartMs, attemptsBySeq, tokenExpiresAt: validExpiresAt, nowMs,
+      stepDrafts: { courseState: { tokenIssuedAtMs: validIssuedAtMs, tokenTimingExpiresAtMs: validExpiresAt.getTime() } },
+    });
+    expect(retimed.startTime).toBeGreaterThanOrEqual(validIssuedAtMs + 1000);
+    expect(retimed.endTime).toBeLessThanOrEqual(nowMs - 2000);
+    for (const s of retimed.steps) {
+      expect(s.startTime).toBeGreaterThanOrEqual(retimed.startTime);
+      expect(s.endTime).toBeLessThanOrEqual(retimed.endTime);
+      expect(s.endTime - s.startTime).toBe(s.timeUsed * 1000);
+    }
+    expect(resolveSafeIlabRunStartMs({ runStartMs: historicalStartMs, nowMs, tokenExpiresAt: validExpiresAt })).toBe(historicalStartMs);
+  });
+
+  it('readStoredIlabIssuance recovers legacy tokenIssuedAtMs when tokenTimingExpiresAtMs is missing', () => {
+    const issued = Date.UTC(2026, 11, 2, 1, 0, 0);
+    const exp = new Date(issued + 24 * 3600_000);
+    expect(readStoredIlabIssuance({ courseState: { tokenIssuedAtMs: issued } }, exp)).toBe(issued);
+    expect(readStoredIlabIssuance({ courseState: { tokenIssuedAtMs: issued } }, new Date(issued + 80 * 3600_000))).toBeNull();
+    expect(readStoredIlabIssuance({ courseState: { tokenIssuedAtMs: issued, tokenTimingExpiresAtMs: exp.getTime() + 1000 } }, exp)).toBeNull();
+    expect(readStoredIlabIssuance({ courseState: { tokenIssuedAtMs: issued, tokenTimingExpiresAtMs: exp.getTime() } }, exp)).toBe(issued);
   });
 
   it('uses createdAtMs / historicalStartMs to recover step 1-5 active durations when stored run.startTimeMs was previously overwritten past them', () => {

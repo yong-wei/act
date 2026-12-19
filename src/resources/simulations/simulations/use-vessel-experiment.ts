@@ -252,6 +252,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const roundOriginRef = useRef<{ scope: string; originId?: string }>({ scope: '' });
   const roundWaveProfile = useRef({ scope: '', legacy: false });
   const savedCourseReportId = useRef('');
+  const savedCourseReportStatus = useRef('');
   const plannedRunRef = useRef('');
   const courseUploads = useRef<Promise<unknown>>(Promise.resolve());
   const [courseRunning, setCourseRunning] = useState(false);
@@ -424,7 +425,10 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         if (draft.designStudentModelId) setDesignModelId(draft.designStudentModelId);
         await reloadCourseEvidence(scope);
       }
-      if (initial) savedCourseReportId.current = '';
+      if (initial) {
+        savedCourseReportId.current = '';
+        savedCourseReportStatus.current = '';
+      }
       if (initial && canUseCloudEvidence) {
         const restored = await fetchCourseSessionRecovery(courseAdapter.courseKey, VESSEL_COURSE_VERSION,
           draft ? { originId: draft.originId, reportClientRef: draft.reportClientRef, localScope: localReady ? scope : undefined }
@@ -448,6 +452,15 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             setUploadFailed(recovery.ilabRun.retryableUpload);
           }
           savedCourseReportId.current = recovery.report?.id ?? '';
+          savedCourseReportStatus.current = recovery.report?.status ?? '';
+          if (
+            recovery.report
+            && ['submitted', 'pending-review', 'reviewed', 'finalized'].includes(recovery.report.status)
+            && recovery.ilabRun?.status === 1
+            && recovery.ilabRun.uploadStatus === 'uploaded'
+          ) {
+            setSessionCompleted(true);
+          }
           if (recovery.reportClientRef || recovery.ilabRun) {
             await hydrateRecoveredCourseSession(scope, recovery, courseAdapter.courseKey);
             draft = await readExperimentDraft(scope);
@@ -1199,39 +1212,9 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       }, scopeKey, signal);
       if (!saved || scopeRef.current !== scopeKey) return;
 
-      const canAutoSyncIlab = Boolean(
-        nativeCourse && !sessionCompleted && originId && (uploadMode === 'ilab-remote' || uploadMode === 'dev-bypass'),
-      );
-      if (canAutoSyncIlab) {
-        try {
-          const partial = await triggerPartialCourseIlabUpload({
-            courseKey: courseAdapter.courseKey,
-            originId,
-            reportClientRef,
-          });
-          setUploadMode(partial.uploadMode);
-          if (partial.uploaded) {
-            notifyFeedback(`已保存到平台。${partial.message}`, 'success');
-          } else if (partial.uploadMode === 'dev-bypass') {
-            notifyFeedback(`已保存到平台。${partial.message}`, 'info');
-          } else {
-            notifyFeedback(
-              `进度已保存到平台（可换设备继续），但实验空间阶段同步暂未成功：${partial.message}。可点击“提前回传当前进度”重试。`,
-              'warning',
-            );
-          }
-        } catch (syncError) {
-          const detail = syncError instanceof Error ? syncError.message : '实验空间网络通信异常';
-          notifyFeedback(
-            `进度已保存到平台（可换设备继续），但实验空间阶段同步暂未成功：${detail}。可点击“提前回传当前进度”重试。`,
-            'warning',
-          );
-        }
-      } else {
-        setMessage(saved.pendingCount
-          ? '进度已保存到平台。尚未关联运行的预测仍保存在本机。'
-          : '已保存到平台，可在其他设备继续本次实验。');
-      }
+      setMessage(saved.pendingCount
+        ? '进度已保存到平台。尚未关联运行的预测仍保存在本机。'
+        : '已保存到平台，可在其他设备继续本次实验。');
       void refreshAuditTelemetry();
     } catch (error) { if (!signal?.aborted) courseFailure(error); }
     finally { setBusy(false); }
@@ -1255,6 +1238,26 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
     setBusy(true);
     try {
       await workspace.current?.pause(); setCourseRunning(false); flushPendingSamples();
+      if (activeSeq === 20 && canUseCloudEvidence) {
+        const submittedStatuses = ['submitted', 'pending-review', 'reviewed', 'finalized'];
+        const matchingPastReport = reportRef.current
+          ? pastReports?.find((item) => item.clientRef === reportRef.current && item.status && submittedStatuses.includes(item.status))
+          : undefined;
+        const existingSubmittedReportId = (savedCourseReportId.current && submittedStatuses.includes(savedCourseReportStatus.current))
+          ? savedCourseReportId.current
+          : matchingPastReport?.id ?? '';
+        if (existingSubmittedReportId) {
+          savedCourseReportId.current = existingSubmittedReportId;
+          savedCourseReportStatus.current = matchingPastReport?.status || savedCourseReportStatus.current || 'submitted';
+          const syncOutcome = await syncNativeCourseReport(existingSubmittedReportId);
+          setReportRevision((value) => value + 1);
+          notifyFeedback(
+            syncOutcome.message,
+            syncOutcome.retryableUpload ? 'warning' : syncOutcome.uploaded ? 'success' : 'info',
+          );
+          return;
+        }
+      }
       await saveCourseDraft();
       const [allRuns, allModels, allComparisons] = await Promise.all([
         listRunEvidence(scopeKey), listFrozenStudentModels(scopeKey), listModelComparisons(scopeKey)]);
@@ -1318,12 +1321,33 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
           if (activeSeq === 20 && !problem) {
             const report = await saveVesselCourseReport(reportRef.current, courseAdapter.courseKey, readings as unknown as VesselReportSections, reportRunIds, 'submit');
             savedCourseReportId.current = report.id;
+            savedCourseReportStatus.current = report.status;
             step20SyncOutcome = await syncNativeCourseReport(report.id);
             setReportRevision((value) => value + 1);
           }
           if (problem || uploadFailure) {
+            const detail = uploadFailure ?? problem ?? '';
+            if (activeSeq === 20 && detail.includes('报告已提交')) {
+              const lookup = await fetch(`/api/ilab/experiment-reports?clientRef=${encodeURIComponent(reportRef.current)}`, { cache: 'no-store' })
+                .then(async (response) => response.ok ? await response.json() as { reports?: Array<{ id: string; status?: string }> } : null)
+                .catch(() => null);
+              const existing = lookup?.reports?.find((item) => item.status && ['submitted', 'pending-review', 'reviewed', 'finalized'].includes(item.status));
+              if (existing) {
+                savedCourseReportId.current = existing.id;
+                savedCourseReportStatus.current = existing.status ?? 'submitted';
+                const syncOutcome = await syncNativeCourseReport(existing.id);
+                setReportRevision((value) => value + 1);
+                notifyFeedback(
+                  syncOutcome.message,
+                  syncOutcome.retryableUpload ? 'warning' : syncOutcome.uploaded ? 'success' : 'info',
+                );
+                return;
+              }
+              notifyFeedback(detail, 'warning');
+              return;
+            }
             const prefix = activeSeq === 20 ? '本次尝试已保存，报告尚未提交。' : '这次尝试已保留。';
-            notifyFeedback(`${prefix}${uploadFailure ?? problem}`, 'danger');
+            notifyFeedback(`${prefix}${detail}`, 'danger');
             return;
           }
           if (typeof window !== 'undefined') {
@@ -1347,7 +1371,30 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
           return;
         } catch (error) { uploadFailure = error instanceof Error ? error.message : '上传失败，本机证据已保留。'; }
       }
-      if (problem || uploadFailure) { notifyFeedback(`这次尝试已保留。${uploadFailure ?? problem}`, 'danger'); return; }
+      if (problem || uploadFailure) {
+        const detail = uploadFailure ?? problem ?? '';
+        if (activeSeq === 20 && detail.includes('报告已提交')) {
+          const lookup = await fetch(`/api/ilab/experiment-reports?clientRef=${encodeURIComponent(reportRef.current)}`, { cache: 'no-store' })
+            .then(async (response) => response.ok ? await response.json() as { reports?: Array<{ id: string; status?: string }> } : null)
+            .catch(() => null);
+          const existing = lookup?.reports?.find((item) => item.status && ['submitted', 'pending-review', 'reviewed', 'finalized'].includes(item.status));
+          if (existing) {
+            savedCourseReportId.current = existing.id;
+            savedCourseReportStatus.current = existing.status ?? 'submitted';
+            const syncOutcome = await syncNativeCourseReport(existing.id);
+            setReportRevision((value) => value + 1);
+            notifyFeedback(
+              syncOutcome.message,
+              syncOutcome.retryableUpload ? 'warning' : syncOutcome.uploaded ? 'success' : 'info',
+            );
+            return;
+          }
+          notifyFeedback(detail, 'warning');
+          return;
+        }
+        notifyFeedback(`这次尝试已保留。${detail}`, 'danger');
+        return;
+      }
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('act:learning-path-v2:refresh', {
           detail: { source: 'simulation-step-submit', courseKey: courseAdapter.courseKey, stepSequence: activeSeq },
@@ -1725,8 +1772,13 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   }
 
   async function syncNativeCourseReport(reportId: string) {
-    const result = await triggerCourseReportIlabUpload(reportId,
-      roundOriginRef.current.scope === scopeKey ? roundOriginRef.current.originId : null);
+    const activeOrigin = roundOriginRef.current.scope === scopeKey ? roundOriginRef.current.originId : null;
+    let result = await triggerCourseReportIlabUpload(reportId, activeOrigin);
+    if (!result.uploaded && result.retryableUpload && result.retryAfterMs && result.retryAfterMs <= 30_000) {
+      setMessage('实验空间授权已自动续期，正在同步完整成绩与实验报告…');
+      await new Promise((resolve) => window.setTimeout(resolve, result.retryAfterMs! + 300));
+      result = await triggerCourseReportIlabUpload(reportId, activeOrigin);
+    }
     savedCourseReportId.current = reportId;
     setUploadFailed(result.retryableUpload);
     setUploadMode(result.uploadMode);
@@ -1816,6 +1868,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         }
         setAuditTelemetry(body.auditTelemetry ?? null);
         savedCourseReportId.current = '';
+        savedCourseReportStatus.current = '';
         stepDraftsRef.current = {};
         setSessionCompleted(false);setUploadFailed(false);setRecords([]);setReportHtml('');
         window.localStorage.setItem(`act-vessel-course-round:${baseScope}`, nextScope);
