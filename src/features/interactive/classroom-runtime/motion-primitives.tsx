@@ -196,18 +196,18 @@ function FormulaTokenChip({
       layoutId={`formula-token-${token.id}`}
       data-formula-token={token.id}
       data-role={role}
-      initial={{ opacity: 0, y: 12, scale: 0.9 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{
         opacity: isMuted ? 0.42 : 1,
         y: 0,
-        scale: isFocus ? 1.06 : 1,
       }}
-      exit={{ opacity: 0, scale: 0.82 }}
+      exit={{ opacity: 0 }}
       transition={STAGE_SPRING}
-      className="classroom-stage-formula-token relative inline-flex items-center rounded-lg px-2.5 py-1 text-[2.1rem] leading-none font-medium"
+      className="classroom-stage-formula-token relative box-border inline-flex max-w-full shrink-0 items-center rounded-lg px-3 py-1.5 text-[1.85rem] leading-tight font-medium"
       style={{
         backgroundColor: role && isFocus ? ROLE_BG[role] : 'transparent',
-        border: role && isFocus ? `1px solid ${ROLE_BORDER[role]}` : '1px solid transparent',
+        border: role && isFocus ? `1.5px solid ${ROLE_BORDER[role]}` : '1.5px solid transparent',
+        boxShadow: role && isFocus ? '0 2px 10px -2px rgba(15, 23, 42, 0.14)' : 'none',
       }}
     >
       <RenderKatexToken latex={token.latex} />
@@ -245,9 +245,11 @@ export function FormulaAssemblyStage({
   activeLineId,
   className = '',
 }: FormulaAssemblyStageProps) {
-  const visibleLines = visibleLineIds
-    ? lines.filter((line) => visibleLineIds.has(line.id))
-    : lines;
+  const listedIds = visibleLineIds && visibleLineIds.size > 0
+    ? Array.from(visibleLineIds)
+    : [];
+  const lastListedId = listedIds.length > 0 ? listedIds[listedIds.length - 1] : undefined;
+  const resolvedActiveLineId = activeLineId ?? lastListedId ?? lines[lines.length - 1]?.id ?? null;
 
   return (
     <div
@@ -264,10 +266,8 @@ export function FormulaAssemblyStage({
       )}
       <div className="flex flex-col gap-3.5">
         <AnimatePresence mode="popLayout">
-          {visibleLines.map((line, index) => {
-            const isActive = activeLineId
-              ? line.id === activeLineId
-              : index === visibleLines.length - 1;
+          {lines.map((line) => {
+            const isActive = line.id === resolvedActiveLineId;
 
             return (
               <m.div
@@ -275,13 +275,13 @@ export function FormulaAssemblyStage({
                 layout
                 data-formula-line={line.id}
                 data-formula-active={isActive ? 'true' : 'false'}
-                initial={{ opacity: 0, y: 22, scale: 0.96 }}
+                initial={{ opacity: 0, y: 14, scale: 0.985 }}
                 animate={{
-                  opacity: isActive ? 1 : 0.32,
+                  opacity: isActive ? 1 : 0.34,
                   y: 0,
-                  scale: isActive ? 1 : 0.96,
+                  scale: isActive ? 1 : 0.985,
                 }}
-                exit={{ opacity: 0, y: -16, scale: 0.94 }}
+                exit={{ opacity: 0, y: -12, scale: 0.96 }}
                 transition={STAGE_SPRING}
                 className="flex flex-col gap-2 rounded-2xl px-6 py-3.5"
                 style={{
@@ -316,7 +316,7 @@ export function FormulaAssemblyStage({
                     </span>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 py-1">
+                <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 py-1">
                   {line.tokens.map((token) => (
                     <FormulaTokenChip key={token.id} token={token} lineActive={isActive} />
                   ))}
@@ -353,11 +353,12 @@ export function CodeWalkthroughStage({
 }: CodeWalkthroughStageProps) {
   const lines = source.replace(/\r\n/g, '\n').split('\n');
   const hasHighlight = Boolean(highlightLines && highlightLines.size > 0);
+  const dense = lines.length >= 10;
 
   return (
     <div
       data-testid="code-walkthrough-stage"
-      className={`flex h-full flex-col overflow-hidden rounded-2xl border ${className}`}
+      className={`flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border ${className}`}
       style={{
         backgroundColor: 'var(--stage-code-bg)',
         borderColor: 'var(--stage-border-strong)',
@@ -365,23 +366,27 @@ export function CodeWalkthroughStage({
       }}
     >
       <div
-        className="flex items-center justify-between border-b px-5 py-3"
+        className="flex shrink-0 items-center justify-between border-b px-5 py-2.5"
         style={{ borderColor: 'rgba(148, 163, 184, 0.2)' }}
       >
         <div className="flex items-center gap-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
           <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-          <span className="ml-2 text-[20px] font-bold tracking-wide text-slate-200">
+          <span className="ml-2 text-[19px] font-bold tracking-wide text-slate-200">
             {title ?? '代码演进'}
           </span>
         </div>
-        <span className="rounded-md bg-sky-500/20 px-3 py-1 font-mono text-[19px] font-bold text-sky-300">
+        <span className="rounded-md bg-sky-500/20 px-3 py-1 font-mono text-[18px] font-bold text-sky-300">
           {language}
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col justify-center gap-1.5 px-3 py-4 font-mono text-[21px] leading-10">
+      <div
+        className={`flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-3 font-mono ${
+          dense ? 'gap-0.5 py-2 text-[15.5px] leading-6' : 'gap-1.5 py-4 text-[21px] leading-10'
+        }`}
+      >
         {lines.map((lineText, idx) => {
           const lineNumber = idx + 1;
           const isHighlighted = !hasHighlight || highlightLines!.has(lineNumber);
@@ -393,10 +398,10 @@ export function CodeWalkthroughStage({
               data-code-highlighted={isHighlighted ? 'true' : 'false'}
               animate={{
                 opacity: isHighlighted ? 1 : 0.28,
-                x: hasHighlight && isHighlighted ? 6 : 0,
+                x: hasHighlight && isHighlighted ? 4 : 0,
               }}
               transition={{ duration: 0.28, ease: STAGE_EASE_OUT }}
-              className="flex items-baseline rounded-lg px-3 py-0.5"
+              className="flex min-w-0 items-baseline rounded-lg px-2.5 py-0.5"
               style={{
                 backgroundColor:
                   hasHighlight && isHighlighted
@@ -408,10 +413,10 @@ export function CodeWalkthroughStage({
                     : '4px solid transparent',
               }}
             >
-              <span className="mr-4 w-7 shrink-0 select-none text-right text-[19px] text-slate-400">
+              <span className={`mr-3 w-6 shrink-0 select-none text-right text-slate-400 ${dense ? 'text-[14px]' : 'text-[19px]'}`}>
                 {lineNumber}
               </span>
-              <span className="whitespace-pre">{lineText || ' '}</span>
+              <span className="min-w-0 whitespace-pre-wrap break-all">{lineText || ' '}</span>
             </m.div>
           );
         })}
@@ -419,7 +424,7 @@ export function CodeWalkthroughStage({
 
       {caption && (
         <div
-          className="border-t px-5 py-3.5 text-[20px] font-medium text-sky-200"
+          className="shrink-0 border-t px-5 py-2.5 text-[18px] leading-snug font-medium text-sky-200"
           style={{ borderColor: 'rgba(148, 163, 184, 0.2)' }}
         >
           {caption}

@@ -2,30 +2,40 @@
   "acceptance_version": 1,
   "lesson_id": "5-1",
   "status": "accepted",
-  "accepted_at": "2026-04-30T09:29:59+08:00",
+  "accepted_at": "2026-12-19T17:04:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/5-1/design/5-1-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/5-1/design/5-1-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/5-1/design/5-1-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/5-1/design/5-1-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/5-1/sequence.json"
   },
   "checks": {
     "evidence_complete": "pass",
     "contract_alignment": "pass",
     "student_self_contained": "pass",
     "no_prose_pollution": "pass",
-    "sequence_finalized": "pass"
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
-  "sequence_source": "interactive_design_finalized",
-  "subagent_review": {
-    "review_mode": "page_level_and_whole_lesson",
-    "final_reviewer_agent_id": "019ddbf9-8864-73a1-b924-5592c9ac103f",
-    "final_result": "pass",
-    "review_focus": [
-      "page_self_contained",
-      "handout_coverage",
-      "contract_runtime_consumability",
-      "sequence_alignment"
-    ]
-  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28d7c-59d1-7682-9b86-7fef3a0e4909",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R1 (0/3/5) -> R2 PASS_WITH_NOTES (0/0/0 new). All 5-1 content/math/handout/10-line Octave/initialParams.T=2/KG items closed. Two shared classroom-runtime platform items recorded as DEFER (cross-step revisit handout lock student-stage.tsx:491-492; mobile parameter.set panel student-stage.tsx:1852-1865)."
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_690c04c9-f51e-4e84-8d5b-6609705b3555",
+      "rounds": 2,
+      "verdict": "PASS",
+      "summary": "R1 (0/2/5) -> R2 PASS (0/0/0). All 7 findings closed across authoring, runtime, kg-v2026.json, cards, and tests."
+    }
+  ],
   "issues": []
 }

@@ -1,25 +1,24 @@
 {
   "contract_version": 2,
   "lesson_id": "3-5",
-  "course_title": "3-5：零点引入与动态改善——为什么改变结构后，轨迹和响应会一起变",
+  "course_title": "3-5：灵敏度函数 S/T 约束、系统型别与稳态精度综合分析",
   "course_route_segment": "unit-3-5-zero-dynamic-improvement",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/3-5/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,59 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "回到地图：从沿轨迹读图转向结构改变",
-      "boppps_stage": "B",
+      "title": "场景导入：为什么不能把前向增益拧到无穷大",
+      "subtitle": "承接 3-4 稳态跟踪偏差改善思路，切入参数摄动、负载扰动与测量噪声三重内在约束",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 300,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：灵敏度约束与抗扰抑噪冲突",
+          "cue": "聚焦第 1–2 行：为何提高增益能压低对象漂移与负载影响，却会直面噪声放大与高频激励执行器",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：稳态误差、积分位置与串级破局",
+          "cue": "聚焦第 3 行及三大追问：型别与两步判稳、扰动积分位置效应、快速副环抗扰与稳准折中",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "从 3-4 稳态跟踪改善迈向 3-5 多约束稳态精度分析",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "工程系统面对的三重现实挑战",
+            "body": "3-4 讨论了通过补偿环节改善阶跃跟踪稳态偏差的思路。但在现实中，对象参数随温漂老化偏离名义值，外部负载力矩随时突变，反馈传感器还会混入高频噪声。究竟存在怎样的代数恒等式制约着抗扰、抑噪与精度？带着这些问题完成基线热身再展开本讲拆解。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "衔接 3-4：今天回答“为什么一味拧大前向增益无法一劳永逸，而必须学会分频段妥协、积分放对位置与串级抗扰”。"
+        ],
+        "board_cues": [
+          "S/T 灵敏度冲突 → 型别与误差系数 → 扰动积分位置 → 串级副环与稳准折中"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "以为增大增益既能压住外扰也能压住传感器测量噪声，或以为闭环稳定即可直接套用静态误差表。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,1493 +94,1864 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "s01-hero",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "同源四版本结构演化总览：从纯极点基准迈向零点重塑",
           "payload": {
-            "diagramRef": "3-5-four-versions-flow"
-          }
-        },
-        {
-          "id": "step-01-hook",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "核心追问",
-          "payload": {
-            "headline": "本课从“沿既有轨迹拧增益”升级到“改变开环零点结构”，暂不提前展开第四卷整定工程套路。",
-            "subtext": "按 3-4 → 3-5 → 3-6 递进：本讲先摸清左/右半零点、PD/测速反馈与一级超前校正的物理机理与频域指纹。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "为什么加零点不是变相调大 K",
-                "text": "纯调增益只能在旧曲线上滑动；零点改写相角平衡与渐近线，直接重画闭环极点可达边界。"
-              },
-              {
-                "id": "pt-2",
-                "title": "相同阻尼背后的闭环分子差异",
-                "text": "前向 PD 对误差微分留下闭环零点，测速反馈仅搬移等效极点，因此前冲与超调截然不同。"
-              },
-              {
-                "id": "pt-3",
-                "title": "右半平面零点的逆响应红线",
-                "text": "右半零点幅频不变却反扣相位并触发初始反向偏移，强冲带宽会导致快速失稳。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "标定本讲定位",
-          "cue": "明确 3-5 专攻零点结构改变带来的轨迹、时域与频域机制差异。"
-        },
-        {
-          "id": "b2",
-          "label": "建立四版本总览",
-          "cue": "对照纯极点基准、左半零点、PD/测速反馈与右半零点四条对照主线。"
-        },
-        {
-          "id": "b3",
-          "label": "可选导入短片",
-          "cue": "点击工具栏“导入视频”可按需播放 3 分钟情景短片。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 回到地图：从沿轨迹读图转向结构改变 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击工具栏“导入视频”播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "衔接 3-4 调参极限，建立零点结构改善的四版本同源分析框架。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-sec",
-            "title": "回到地图：从沿轨迹读图转向结构改变",
-            "body": "衔接 3-4 调参极限，建立零点结构改善的四版本同源分析框架。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "衔接 3-4 调参极限，建立零点结构改善的四版本同源分析框架。",
-        "allowed_scope": [
-          "课程路径",
-          "3-4/3-5/3-6 衔接"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-01"
-      },
-      "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "3-5-intro-video.mp4",
-        "caption": "揭示引入左半平面零点如何向左弯曲根轨迹、提供相角超前并显著改善系统动态响应，同…"
-      }
-    },
-    "step-02": {
-      "id": "step-02",
-      "title": "统一观察框架：四版本与四观察量",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "统一对比架构：四版本、三类抓手与四维观察指标",
-          "payload": {
-            "diagramRef": "3-5-four-versions-flow"
-          }
-        },
-        {
-          "id": "step-02-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "后续所有结构优劣均在同一基准通道 4/[s(s+0.8)] 与对称镜像模型上严格对比，杜绝更换对象偷换结论。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "基准与左半零点轨道",
-                "text": "先用 1/[s(s+1)] 与 1/[s(s+1)(s+4)] 看清左零点如何消除固定实部锁、改写 ±90° 渐近线。"
-              },
-              {
-                "id": "pt-2",
-                "title": "微分抓手的物理来源分化",
-                "text": "再以 4/[s(s+0.8)] 固定目标阻尼 ζ=0.5，横评前向 PD、局部测速反馈与一级超前校正。"
-              },
-              {
-                "id": "pt-3",
-                "title": "右半零点安全边界",
-                "text": "最后用镜像对称对 Lmp vs Lnmp 验证逆响应深度与相角塌缩，定出保守带宽底线。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "点击对比场景",
-          "cue": "在结构流图中切换左零点益处与右零点陷阱，看清三条对照线索。"
-        },
-        {
-          "id": "b2",
-          "label": "绑定四维观察量",
-          "cue": "同步关注根轨迹分支、闭环超调 Mp、交叉频率 ωc 与高频增益封顶。"
-        },
-        {
-          "id": "b3",
-          "label": "立住同对象原则",
-          "cue": "所有设计变量只变校正器结构，不借改动对象分母制造假优势。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《统一对象与观察框架：四个版本、三项产出、四个观察量》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "后续比较优先在同一对象上进行，不靠更换对象偷换结论。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-object",
-            "title": "统一对象约束",
-            "body": "后续比较优先在同一对象上进行，不靠更换对象偷换结论。"
-          },
-          {
-            "id": "h-versions",
-            "title": "四个版本",
-            "bullets": [
-              "纯极点基准",
-              "左半平面零点",
-              "PD/测速反馈",
-              "右半平面零点边界"
-            ]
-          },
-          {
-            "id": "h-deliverables",
-            "title": "三项固定产出",
-            "bullets": [
-              "零点作用判断表",
-              "结构对比解释",
-              "风险边界卡"
-            ]
-          },
-          {
-            "id": "h-observations",
-            "title": "四个观察量",
-            "bullets": [
-              "根轨迹",
-              "时域",
-              "频域",
-              "结构判断"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "压实比较框架。",
-        "allowed_scope": [
-          "对象",
-          "版本",
-          "产出",
-          "观察量"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-svg",
-        "step-02-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "锚定统一被控对象，明确四个结构版本与核心对照指标"
-    },
-    "step-03": {
-      "id": "step-03",
-      "title": "前测：三类起点误判先落地",
-      "boppps_stage": "P1",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-03-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "三大起点误判排查：先把零点物理脾气分清",
-          "payload": {
-            "diagramRef": "3-5-four-versions-flow"
-          }
-        },
-        {
-          "id": "step-03-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "动手引入零点前先破除“零点等同增益”、“零点必稳必快”与“无视右半零点滞后”三类惯性误区。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "误区 1：零点只是附加增益",
-                "text": "零点在相角条件贡献正相位 +(s+z)，能直接把根轨迹拉回左半稳定腹地。"
-              },
-              {
-                "id": "pt-2",
-                "title": "误区 2：闭环快必无副作用",
-                "text": "闭环分子零点会放大上升前段并额外推高超调；若零点过近虚轴还会形成慢衰实模态。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "识别三大误区",
-          "cue": "先暴露“零点=调增益”“越近越好”“忽略右零点”三种典型误判。"
-        },
-        {
-          "id": "b2",
-          "label": "对接实证实验",
-          "cue": "带着猜想进入二阶/三阶左零点重塑对比图逐项核验。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《前测：三类起点误判先落地》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先提交自己的判断，再允许通过控灵助手中的快捷提问做 AI 对照；AI 只用于误判对照，不代答。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-ai-gate-note",
-            "title": "AI 顺序约束",
-            "body": "先提交自己的判断，再允许通过控灵助手中的快捷提问做 AI 对照；AI 只用于误判对照，不代答。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "暴露起点误区并保住先独立判断的顺序。",
-        "allowed_scope": [
-          "错因归类",
-          "术语纠偏",
-          "误判对照"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-03"
-      },
-      "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-03-svg",
-        "step-03-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-04": {
-      "id": "step-04",
-      "title": "二阶对象接入零点：先看哪条分支被拉走",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-04-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "二阶纯极点接入不同位置左零点后的根轨迹重排",
-          "payload": {
-            "diagramRef": "3-5-low-order-zero-compare"
-          }
-        },
-        {
-          "id": "step-04-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "通过实测根轨迹图直接观察：零点不仅吸弯分支，不同位置 z 还会彻底重写实轴可行段。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "L0 基准被锁实部",
-                "text": "无零点 K/[s(s+1)] 在 K>1/4 后共轭分支竖直上行，实部恒卡在 -0.5 动弹不得。"
-              },
-              {
-                "id": "pt-2",
-                "title": "L1 (z=2) 走圆弧归实轴",
-                "text": "零点 s=-2 在实轴(-1,0)以圆弧兜回复分支，形成圆心 (-2,0)、半径 √2 的圆轨迹。"
-              },
-              {
-                "id": "pt-3",
-                "title": "L2 (z=0.5) 纯实轴分配",
-                "text": "零点插入两极点之间后，全增益下两分支始终沿着负实轴行走，不再发生共轭振荡。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "看 L0 竖直约束",
-          "cue": "确认无零点二阶通道的实部天花板位于 -0.5。"
-        },
-        {
-          "id": "b2",
-          "label": "切换 L1 圆轨迹",
-          "cue": "点亮 s=-2 对原根轨迹的环形回拉作用，突破实部锁定。"
-        },
-        {
-          "id": "b3",
-          "label": "对照 L2 实轴型",
-          "cue": "说明把零点放到两极点中间会消除全部复数振荡模态。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《二阶对象接入零点：先看哪条分支被拉走》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "对照 L0、L1(z=2) 与 L2(z=0.5)，看清左零点如何突破纯极点系统的实部限制。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-sec",
-            "title": "二阶对象接入零点：先看哪条分支被拉走",
-            "body": "对照 L0、L1(z=2) 与 L2(z=0.5)，看清左零点如何突破纯极点系统的实部限制。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "对照 L0、L1(z=2) 与 L2(z=0.5)，看清左零点如何突破纯极点系统的实部限制。",
-        "allowed_scope": [
-          "分支终点",
-          "实轴区段",
-          "轨迹重排"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-svg",
-        "step-04-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-05": {
-      "id": "step-05",
-      "title": "三阶对象加零点：改写主导分支",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "三阶对象接入不同左半零点后的根轨迹重塑",
-          "payload": {
-            "diagramRef": "3-5-high-order-zero-compare"
-          }
-        },
-        {
-          "id": "step-05-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "原本在 K=20 失稳的三阶对象，加入一颗左半零点后渐近线从 3 条减为 2 条（±90°），共轭分支重回左半安全区。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "n-m 减一带来角度重算",
-                "text": "L3 在 K=20 穿越 ±j2；接入零点后渐近倾角瞬间转为 ±90°，消除了右穿倾向。"
-              },
-              {
-                "id": "pt-2",
-                "title": "L3a (z=0.4) 强左移代价",
-                "text": "重心 σa=-2.3 把共轭分支大幅推左，但有一支实极点留在 (-0.4,0) 造成拖尾慢收敛。"
-              },
-              {
-                "id": "pt-3",
-                "title": "L3b (z=2.5) 平衡迁徙",
-                "text": "零点置于 -2.5 时渐近重心为 -1.25，兼顾左半稳态裕量与全模态收敛速率。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "对比 L3 临界边界",
-          "cue": "看清纯三极点通道如何以 60° 渐近线冲过虚轴。"
-        },
-        {
-          "id": "b2",
-          "label": "分析渐近重心左移",
-          "cue": "比较 z=0.4 (σa=-2.3) 与 z=2.5 (σa=-1.25) 两条稳定重塑轨迹。"
-        },
-        {
-          "id": "b3",
-          "label": "警惕慢极点拖尾",
-          "cue": "点破“稳定变好了不代表所有极点都变快”，近原点零点会绊住一支实根。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《三阶对象接入零点：零点位置怎样改写主导分支》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "根轨迹区继续沿用统一仿真引擎，只保留一个根轨迹面板。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-figure-ref",
-            "title": "图示",
-            "body": "根轨迹区继续沿用统一仿真引擎，只保留一个根轨迹面板。"
-          },
-          {
-            "id": "h-formulas",
-            "title": "对象式",
-            "bullets": [
-              "L_3(s)=K/[s(s+1)(s+4)]",
-              "L_{3a}(s)=K(s+0.4)/[s(s+1)(s+4)]",
-              "L_{3b}(s)=K(s+2.5)/[s(s+1)(s+4)]"
-            ]
-          },
-          {
-            "id": "h-sentence-frame",
-            "title": "句式",
-            "body": "我认为 ________ 被重排得更明显，因为 ________。"
-          },
-          {
-            "id": "h-workspace-rules",
-            "title": "工作区要求",
-            "bullets": [
-              "单根轨迹工作区",
-              "左侧根轨迹面板",
-              "右侧模式控件区",
-              "基线/添加零点",
-              "零点标注可拖动，基线极点固定"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把零点位置差异压成可回查的主导分支判断。",
-        "allowed_scope": [
-          "零点位置",
-          "主导分支",
-          "重排位置"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-svg",
-        "step-05-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "观察零点位置如何把向右弯曲的根轨迹分支重新拉回左半面"
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "第一收束：左右半平面零点的分界",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "增加开环零点把根轨迹拉回左半腹地实验",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "root_locus_lab",
-            "title": "增加开环零点把根轨迹拉回左半腹地实验",
-            "initialParams": {
-              "gain": 4.0,
-              "zeroLoc": 1.5
-            },
-            "plantDenominator": [
-              1,
-              3,
-              2,
-              0
-            ],
-            "gainRange": [
-              0.4,
-              12.0,
-              0.2
-            ],
-            "timeHorizonSec": 20
-          }
-        },
-        {
-          "id": "step-06-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "当前仿真台加载三阶基准 1/[s(s+1)(s+2)]（不加零点时在 K=6.0 即穿虚轴失稳），并串联可调左零点 (s/z+1)。锁定 K=4.0，依次将 z 从 5.0 拖至 3.0 与 1.5，对比主导极点左移与超调降幅。",
-            "items": [
-              {
-                "id": "g1",
-                "title": "适度左移 (K=4.0, z=1.5)",
-                "text": "闭环主导极点推至 -0.679±j1.405，超调降至 23.9%，20s 仿真窗内调节时间仅约 5.35s。"
-              },
-              {
-                "id": "g2",
-                "title": "远零点对照组 (z=5.0)",
-                "text": "零点远离主导区域后吸引力显著减弱，相角裕度退回 23.7°，超调升回 49.5%。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plotState": {
-            "gain": 4.0,
-            "zeroLoc": 1.5
-          },
-          "cue": "滑动开环零点位置 $z$ 与增益 $K$，亲眼看橙色 ○ 零点如何把原本穿虚轴的根轨迹吸回左半稳定区！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《增加开环零点把根轨迹拉回左半腹地实验》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "第一收束：左半平面零点常改善动态，右半平面零点需另看边界",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-table-fields",
-            "title": "对照字段",
-            "bullets": [
-              "开环结构",
-              "轨迹骨架",
-              "主导极点可达区域",
-              "时域与频域后果"
-            ]
-          },
-          {
-            "id": "h-risk-questions",
-            "title": "右半平面零点三问",
-            "bullets": [
-              "轨迹还会不会继续朝有利区域重排？",
-              "输出会不会仍然沿目标方向起步？",
-              "相位会不会继续像左半平面零点那样给帮助？"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "滑动开环零点位置 $z$ 与增益 $K$，亲眼看橙色 ○ 零点如何把原本穿虚轴的根轨迹吸回左半稳定区！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把改善趋势和待检验边界并置。",
-        "allowed_scope": [
-          "改善趋势",
-          "待检验边界",
-          "风险提问"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-lab",
-        "step-06-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "左半平面零点常改善动态阻尼，右半平面零点需警惕边界"
-    },
-    "step-07": {
-      "id": "step-07",
-      "title": "结构辨认：PD 与测速反馈不靠名字判断",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "结构辨认：前向 PD 与内环测速反馈的通道定位对照",
-          "payload": {
-            "diagramRef": "3-5-pd-rate-structure"
-          }
-        },
-        {
-          "id": "step-07-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "判断是前向 PD 还是测速反馈，不能看公式都写了 Kd·s / Kt·s 就混为一谈，必须追问信号取自误差 e 还是输出 y。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "PD 作用于前向误差通道",
-                "text": "把 (1+Kds) 放在误差支路，参考输入必须先穿过这个微分零点，闭环分子随之出现 s=-1/Kd。"
-              },
-              {
-                "id": "pt-2",
-                "title": "测速只折算输出斜率",
-                "text": "Kt·s 仅从输出端引出反馈至对象输入端，折叠内环后等于左移原极点 -0.8，分子保持纯净常数 4。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "追踪信号源头",
-          "cue": "对照方块图中误差前馈 (e) 与输出内环 (y 点导数) 两条不同回路。"
-        },
-        {
-          "id": "b2",
-          "label": "点击折叠内环",
-          "cue": "演示测速反馈内环如何等价变换为不含分子零点的外环等效对象。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：不能因为都能增大阻尼就把两者混同。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《结构辨认：PD 与测速反馈不靠名字判断》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先辨别微分信号接在前向误差通道还是输出内环，再判断是否会留下闭环零点。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-sec",
-            "title": "结构辨认：PD 与测速反馈不靠名字判断",
-            "body": "先辨别微分信号接在前向误差通道还是输出内环，再判断是否会留下闭环零点。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先辨别微分信号接在前向误差通道还是输出内环，再判断是否会留下闭环零点。",
-        "allowed_scope": [
-          "前向零点",
-          "局部速度反馈",
-          "双层结构"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-08": {
-      "id": "step-08",
-      "title": "阻尼工作区：由目标阻尼反求 $K_d$ 与 $K_t$",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "阻尼工作区推导：相同 ζ* 反算同等 Kd=Kt=0.3s 却留下不同分子",
-          "payload": {
-            "diagramRef": "3-5-pd-rate-structure"
-          }
-        },
-        {
-          "id": "step-08-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "固定 4/[s(s+0.8)]（ωn=2, ζ=0.2）并将目标阻尼提升至 ζ*=0.5，两条路径算得完全一样的微分系数 0.3s，却写出了两张闭环传递函数。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "极点分母同解",
-                "text": "2ζ*ωn = 0.8 + 4Kd = 0.8 + 4Kt = 2.0，因此 Kd = Kt = 0.3s，极点同落 -1.0 ± j1.732。"
-              },
-              {
-                "id": "pt-2",
-                "title": "传递函数分道扬镳",
-                "text": "T_PD(s) 分子多出 (1+0.3s) 造成阶跃正斜率叠加，T_v(s) 分子纯净故严格服从标准二阶超调公式。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "对齐分母阻尼配比",
-          "cue": "写出 s²+(0.8+4Kd)s+4=0 与 s²+(0.8+4Kt)s+4=0 的同解推导。"
-        },
-        {
-          "id": "b2",
-          "label": "揭开分子差异",
-          "cue": "切换折叠视角确认“同极点不等于同响应”的结构根源就在闭环分子零点。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：K_d=K_t=2(\\zeta^\\star-\\zeta)/\\omega_n"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《阻尼工作区：由目标阻尼反求 $K_d$ 与 $K_t$》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "取 \\omega_n=2、\\zeta=0.2、\\zeta^\\star=0.5。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-formulas",
-            "title": "阻尼公式",
-            "bullets": [
-              "\\zeta_{PD}=\\zeta+\\frac{1}{2}K_d\\omega_n",
-              "\\zeta_v=\\zeta+\\frac{1}{2}K_t\\omega_n",
-              "K_d=K_t=2(\\zeta^\\star-\\zeta)/\\omega_n"
-            ]
-          },
-          {
-            "id": "h-example",
-            "title": "固定例题",
-            "body": "取 \\omega_n=2、\\zeta=0.2、\\zeta^\\star=0.5。"
-          },
-          {
-            "id": "h-derivation-chain",
-            "title": "等效阻尼推导链",
-            "body": "必须把特征方程改写成标准二阶形式，再推出 \\zeta_{PD}、\\zeta_v 与 K_d=K_t=0.3。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把公式工作链和结构辨认绑在一起。",
-        "allowed_scope": [
-          "阻尼比",
-          "目标阻尼",
-          "参数反求"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-svg",
-        "step-08-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "PD 与测速反馈：同提阻尼不同结构",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "同阻尼三域实测对照：PD 前冲高超调 vs 测速平稳收敛",
-          "payload": {
-            "diagramRef": "3-5-pd-rate-compare"
-          }
-        },
-        {
-          "id": "step-09-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "实测波形直观证实：极点位置完全相同，闭环零点 -3.33 仍把 PD 超调垫高到 20.55%、带宽拓至 2.95 rad/s。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "时域前段分化",
-                "text": "PD 凭借附加导数项提前于 1.45s 达峰（Mp=20.55%），测速峰值延后至 1.81s 但稳守标准二阶 16.3%。"
-              },
-              {
-                "id": "pt-2",
-                "title": "闭环幅频共振",
-                "text": "两方案均把原始 8.14 dB 高谐振尖峰大幅压平，其中测速反馈在幅频更克制（Mr=1.25 dB vs 2.04 dB）。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "对照阶跃峰谷",
-          "cue": "比较前向 PD 更早起跳却超调偏高的导数前馈效应。"
-        },
-        {
-          "id": "b2",
-          "label": "互证闭环幅频",
-          "cue": "结合右图闭合带宽与谐振峰 Mr 验证时域快慢和带宽的对应关系。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：频域与时域差异要读回结构来源。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《PD 与测速反馈的三域对照：同样提阻尼，不等于结构相同》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "实测对照 PD 与测速反馈的阶跃与闭环幅频特性：相同极点不等于相同响应。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-sec",
-            "title": "PD 与测速反馈：同提阻尼不同结构",
-            "body": "实测对照 PD 与测速反馈的阶跃与闭环幅频特性：相同极点不等于相同响应。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "实测对照 PD 与测速反馈的阶跃与闭环幅频特性：相同极点不等于相同响应。",
-        "allowed_scope": [
-          "根轨迹",
-          "时域",
-          "频域",
-          "结构"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-svg",
-        "step-09-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "通过三域对照区分前向串联 PD 与内环测速反馈的差异"
-    },
-    "step-10": {
-      "id": "step-10",
-      "title": "闭环分子零点双面效应：固定极点拖近 z",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "附加闭环零点对阶跃响应上升与超调的双面影响",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "pole_zero_explorer",
-            "title": "附加闭环零点对阶跃响应上升与超调的双面影响",
-            "initialParams": {
-              "zeroLoc": 2.0,
-              "zeta": 0.6
+            "caption": "3-5 核心知识图谱：从 S/T 复恒等式冲突到系统型别、扰动积分位置与串级抗扰",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-st",
+                  "header": "灵敏度与冲突",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "对数灵敏度",
+                      "sub": "S_G^F=S, S_H^F=-T"
+                    },
+                    {
+                      "label": "复数恒等式",
+                      "sub": "S(jω)+T(jω)≡1"
+                    },
+                    {
+                      "label": "分频段妥协",
+                      "sub": "低频抗扰 高频抑噪"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-err",
+                  "header": "型别与误差计算",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "误差与型别",
+                      "sub": "E=HE' · 原点 s^ν"
+                    },
+                    {
+                      "label": "两步判稳法则",
+                      "sub": "先劳斯 再验终值"
+                    },
+                    {
+                      "label": "动态误差级数",
+                      "sub": "收敛域内泰勒展开"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-casc",
+                  "header": "抗扰与稳准权衡",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "积分位置铁律",
+                      "sub": "上游消零 下游留差"
+                    },
+                    {
+                      "label": "串级快速副环",
+                      "sub": "先行吸收二次扰动"
+                    },
+                    {
+                      "label": "稳准工具箱",
+                      "sub": "PI 提型 vs 滞后保型"
+                    }
+                  ]
+                }
+              ]
             }
           }
         },
         {
-          "id": "step-10-guide",
+          "id": "s01-bridge",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "实验观察任务",
           "payload": {
-            "mission": "闭环零极点实验台固定 ζ=0.6、ωn=2.2 的一对闭环极点不变，仅拖动分子左零点 -z（从 z=8.0 向 z=1.0 逼近虚轴），观察脉冲状导数推力怎样在缩短上升时间的同时推高超调至 63%。",
+            "summary": "围绕多约束稳态精度设计展开本讲三大核心追问：",
             "items": [
               {
-                "id": "g1",
-                "title": "远零点基准 (z=8.0)",
-                "text": "零点远大于极点实部，附加微分几乎消失，阶跃保持标准二阶约 9.9% 低超调。"
+                "id": "q1",
+                "tag": "抗扰抑噪",
+                "title": "1. 为何压低扰动与抑制测量噪声不能在同一频段兼得？",
+                "text": "高环路增益同时影响灵敏度与补灵敏度，还需关注传感器漂移与高频执行器噪声激励。"
               },
               {
-                "id": "g2",
-                "title": "紧邻主导极点 (z=1.0)",
-                "text": "零点贴近虚轴后峰值时间缩至 0.79s，但附加超调骤增到约 63%，直接印证“快而冲”的双面性。"
+                "id": "q2",
+                "tag": "积分位置",
+                "title": "2. 同为 I 型且闭环极点相同，为何扰动稳态误差截然不同？",
+                "text": "外部扰动所见的前向通道划分决定了稳态残差能否归零。"
+              },
+              {
+                "id": "q3",
+                "tag": "工程破局",
+                "title": "3. 面对二次扰动与稳准矛盾，如何利用结构手段协同化解？",
+                "text": "对比 PI 提型、滞后保型、前馈—反馈协同以及快速串级副环的工程边界。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "设定中距基线 z=2.0",
-          "plotState": {
-            "zeroLoc": 2.0,
-            "zeta": 0.6
-          },
-          "cue": "锁定极点 ζ=0.6 不变，观察 z=2.0 时 tp=1.10s、Mp=22.0% 的附加零点抬升。"
-        },
-        {
-          "id": "b2",
-          "label": "拉近至 z=1.0 极限",
-          "cue": "把零点靠向原点对比峰值骤冲效应，从机制上理解前向零点的工程禁忌。",
-          "plot_state": {
-            "zeroLoc": 1.0,
-            "zeta": 0.6
-          }
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《附加闭环零点对阶跃响应上升与超调的双面影响》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "保持闭环极点不变，观察分子零点 z 拖近原点对上升速度与超调量的双面效应。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-sec",
-            "title": "闭环分子零点双面效应：固定极点拖近 z",
-            "body": "保持闭环极点不变，观察分子零点 z 拖近原点对上升速度与超调量的双面效应。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "拖动零点位置 $z$（从 8 向 1.0 靠近原点），亲眼目睹“上升变快、但超调显著抬高”的双面效应！",
+        "interaction_kind": "none",
+        "student_task": "建立“S/T 冲突—型别与误差—积分位置与串级—稳准折中”的整体脉络。",
         "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-01",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "pipeline 三行两拍高亮准确，无后修越界术语"
+      ]
+    },
+    "step-02": {
+      "title": "课程目标与 3-5 / 3-6 / 3-10 衔接边界",
+      "subtitle": "立定 S/T 冲突分析、两步误差计算、积分位置与串级抗扰、稳准工具箱四项核心能力",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：灵敏度恒等式与稳态误差两步法",
+          "cue": "聚焦阶段 1–2：解析 S/T 与有限摄动区分，掌握型别划分、静态与动态误差系数",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-roadmap",
+            "g1",
+            "g2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：扰动积分位置、串级与单元分工",
+          "cue": "聚焦阶段 3–4：辨明上游/下游积分效应与串级快速副环作用，划清与 3-6 和 3-10 的衔接",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-roadmap",
+            "g3",
+            "g4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "3-5 与 3-6 / 3-10 课程模块衔接",
+        "sections": [
+          {
+            "id": "s02-bound",
+            "title": "理论建模与后续频域判稳/一体化实验分工",
+            "body": "3-5 专注 S/T 复恒等式、系统型别与误差计算、扰动积分位置及串级抗扰原理；基于开环频率响应的复平面稳定判据留在 3-6，全频段 S/T 读图与高阶串级交互核验将在 3-10 一体化课堂展开。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调概念守正：本讲严守 S/T 代数恒等式与稳态误差边界，不提前引入 3-6 频域稳定判据。"
+        ],
+        "board_cues": [
+          "3-5：S/T + 型别误差 + 积分位置/串级 + 稳准折中 ｜ 3-6：开环频响判稳 ｜ 3-10：读图实验"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "把复恒等式 S+T=1 误记为幅值相加，或忽略有限大摄动与微分灵敏度的差异。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s02-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "3-5 四阶学习路线图（S/T 冲突 → 型别与误差 → 积分位置与串级 → 稳准折中）",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. S/T 约束",
+                  "name": "摄动与噪扰冲突",
+                  "sub": "S+T≡1 · |CS|",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "2. 型别误差",
+                  "name": "静态与动态系数",
+                  "sub": "两步判稳 · Kp/v/a",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "3. 抗扰结构",
+                  "name": "积分位置与串级",
+                  "sub": "上游消零 · 副环",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 稳准折中",
+                  "name": "提型与保型工具",
+                  "sub": "PI/滞后 · 重验",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "分析前提纪律",
+                  "desc": "先判稳 · 验解析与口径",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "结构折中纪律",
+                  "desc": "分频妥协 · 重校稳定性",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "精度优化对比：盲目拧大增益 vs 分频段+结构协同",
+              "beforeLabel": "死调单个增益 K",
+              "afterLabel": "前馈/串级+重验稳"
+            }
+          }
+        },
+        {
+          "id": "s02-goals",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "学完本讲后应达成的四项核心工程分析能力：",
+            "items": [
+              {
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "辨析 S/T 对数灵敏度、复恒等式与有限摄动",
+                "text": "推导 S_G^F 与 S_H^F，解释分频段抗扰抑噪妥协及高频 |CS| 执行器噪声激励。"
+              },
+              {
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "执行两步法计算稳态误差与动态误差级数",
+                "text": "先由劳斯判据判稳再验终值存在性，掌握型别划分、Kp/Kv/Ka 与收敛半径约束。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "剖析扰动点积分位置与串级快速副环机理",
+                "text": "区分上游/下游积分稳态残差，量化快速副环吸收二次扰动及拓宽外环稳定窗口效果。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "综合运用五大稳准工具并重校闭环稳定性",
+                "text": "对比 PI 提型消差、滞后保型增增益与前馈—反馈协同的适用条件与工程代价。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "明确本讲四项核心目标与 3-6 / 3-10 衔接边界。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-02",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "roadmap 文本零溢出碰撞，pillars<=12 汉字"
+      ]
+    },
+    "step-03": {
+      "title": "先修基线唤醒（P1 前测）",
+      "subtitle": "两道匿名单选唤醒 3-1 劳斯判稳条件与 3-4 近原点偶极子基础性质",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜三阶闭环特征方程劳斯稳定判定",
+          "cue": "第 1 题：独立列写劳斯表并判定给定三阶多项式的参数范围后提交",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜近原点开环偶极子对型别与直流终值影响",
+          "cue": "第 2 题：结合 3-4 偶极子定义独立判断型别变化与直流增益结果后提交",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "前测作答须知（不含新课结论）",
+        "sections": [
+          {
+            "id": "s03-tip",
+            "title": "先修基线作答说明",
+            "body": "本环节只检测 3-1 劳斯稳定判据与 3-4 近原点偶极子基础概念。提交并待教师揭晓前讲义保持锁定，请独立演算作答。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "确认学生能熟练用劳斯判据验稳，并记住 p_c>0 的近原点偶极子不增加原点积分极点个数。"
+        ],
+        "board_cues": [
+          "s^3+2s^2+3s+K=0 ⇒ 0<K<6 ｜ (s+0.1)/(s+0.01) 不升型别、直流×10"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "漏掉劳斯表常数项 >0 下界，或把近原点非零极点误认作增加型别。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s03-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请独立完成两道 3-1 与 3-4 先修热身题并提交（教师揭晓后讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "前测 1｜三阶劳斯稳定范围",
+                "text": "匿名作答第 1 题：独立列出劳斯表并判断参数稳定范围。"
+              },
+              {
+                "id": "q2",
+                "label": "前测 2｜近原点偶极子性质",
+                "text": "匿名作答第 2 题：独立判断近原点偶极子对系统型别与直流终值的作用。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s03-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名作答两道先修热身题，激活劳斯判稳与近原点偶极子认知。",
+        "activity_cards": [
+          {
+            "id": "card-pre-3-5-1",
+            "title": "前测 1｜三阶闭环劳斯渐近稳定范围",
+            "prompt": "某单位负反馈系统闭环特征方程为 s³ + 2s² + 3s + K = 0，则使闭环渐近稳定的参数 K 充要范围是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "劳斯表第一列为 [1, 2, (6-K)/2, K]，全正充要条件为 0 < K < 6。",
+            "options": [
+              {
+                "value": "A",
+                "label": "当 K > 0 时三阶特征根即进入左半平面",
+                "misconception_tag": "ignored_routh_s1_upper_bound"
+              },
+              {
+                "value": "B",
+                "label": "K > 6 时首列同号稳定",
+                "misconception_tag": "inverted_routh_inequality"
+              },
+              {
+                "value": "C",
+                "label": "0 < K < 6，首列各项同为正值",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "闭区间 K ∈ [0, 6] 含端点时系统仍保持渐近稳定",
+                "misconception_tag": "treated_marginal_endpoints_as_asymptotically_stable"
+              }
+            ]
+          },
+          {
+            "id": "card-pre-3-5-2",
+            "title": "前测 2｜近原点开环偶极子对直流终值与型别的影响",
+            "prompt": "在稳定一阶对象 P(s)=1/(s+1)（单位负反馈）前串联近原点偶极子 C(s)=(s+0.1)/(s+0.01)，其对开环型别与直流增益的影响是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "极点位于 s=-0.01 而非原点 s=0，故系统仍为 0 型；但直流放大倍数 C(0)=0.1/0.01=10，开环直流增益放大 10 倍。",
+            "options": [
+              {
+                "value": "A",
+                "label": "开环升为 I 型且稳态偏差归零",
+                "misconception_tag": "confused_near_origin_pole_with_integrator"
+              },
+              {
+                "value": "B",
+                "label": "维持 0 型不变，但开环直流增益精准放大 10 倍",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "由于极点与零点紧邻原点且相互抵消，对直流增益和长期阶跃终值难以带来改变",
+                "misconception_tag": "cancelled_dipole_at_dc"
+              },
+              {
+                "value": "D",
+                "label": "开环直流增益会被压缩为原来的 1/10，同时使系统由 0 型退化为不稳定通道",
+                "misconception_tag": "inverted_dipole_ratio_zc_pc"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
           "timeOnStep"
         ],
         "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "question_distribution"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "保持闭环极点不变，观察分子零点 z 拖近原点对上升速度与超调量的双面效应。",
-        "allowed_scope": [
-          "中高频抬升",
-          "交叉频率",
-          "噪声放大"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-10"
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-03",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "防剧透锁定与中性节拍，选项去偏通过"
+      ]
+    },
+    "step-04": {
+      "title": "Bode 灵敏度函数、复恒等式、有限摄动与型别划分",
+      "subtitle": "三行公式剧场推导 S_G^F/S_H^F、S+T≡1 与有限摄动式，并明晰 E/E' 误差定义与系统型别 ν",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：前向与反馈通道对数灵敏度及误差定义",
+          "cue": "聚焦第 1 式与要点 1：S_G^F=S(s), S_H^F=-T(s)；同时区分输入端偏差 E=R-HY 与输出端误差 E'=R/H-Y",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "m1"
+          ],
+          "formula_active_line_id": "eq-1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：复数恒等式 S+T≡1 与尾一标准型型别 ν",
+          "cue": "聚焦第 2 式与要点 2：复矢量相加恒等于 1（|S|+|T|≢1）；开环尾一标准型原点 s^ν 重数决定系统型别",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "m2"
+          ],
+          "formula_active_line_id": "eq-2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：微元微分灵敏度与有限大摄动精确式",
+          "cue": "聚焦第 3 式与要点 3：本标杆 -20% 有限漂移下精确相对变化为 -1/41≈-2.439%，有别于小摄动线性估计 -2.00%",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "m3"
+          ],
+          "formula_active_line_id": "eq-3"
+        }
       ],
-      "evidence_sequence": [
-        "step-10-lab",
-        "step-10-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
+      "handout_drawer": {
+        "title": "为什么分析传感器漂移、误差坐标与大摄动必须格外谨慎？",
+        "sections": [
+          {
+            "id": "s04-proof",
+            "title": "保留独立 H(s)、E=HE' 坐标与系统型别 ν",
+            "body": "对闭环 F=G/(1+GH) 求偏导得 S_G^F=S、S_H^F=-T（对 T 求导才得 S_G^T=S_H^T=S）。输入端偏差 E=R-HY 与物理输出端误差 E'=R/H-Y 满足 E=HE'，仅单位反馈 H=1 时合一；开环尾一标准型 GH=K∏(τ_i s+1)/[s^ν∏(T_j s+1)] 中原点极点重数 ν 定义系统型别（与总阶次无关）。遇到如 δ=-20% 等有限大摄动时，必须套用 (ΔF/F0)/δ=1/(1+L0(1+δ)) 精确计算。"
+          }
+        ]
       },
-      "subtitle": "保持闭环极点 ζ=0.6、ωn=2.2 纹丝不动，亲测零点逼近原点如何加速起跳却剧增超调"
+      "speaker_notes": {
+        "talking_points": [
+          "板书强调两处易错点：S_H^F=-T 而非 S；|S|+|T| 可大于 1；有限 -20% 摄动精确变 -2.439% 而非 -2.00%。"
+        ],
+        "board_cues": [
+          "S_G^F=1/(1+L), S_H^F=-L/(1+L) ｜ S+T≡1 (|S|+|T|≢1) ｜ δ=-20% ⇒ -1/41≈-2.439% ｜ E=HE', ν"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误把 S+T≡1 当成幅值相加，或误用小摄动 S(0) 直接计算 -20% 有限漂移。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "Bode 灵敏度函数、复数恒等式与有限摄动精确关系",
+            "formula": "$$S(s)=\\frac{1}{1+L(s)},\\quad T(s)=\\frac{L(s)}{1+L(s)},\\quad S(j\\omega)+T(j\\omega)\\equiv 1$$",
+            "formulaLines": [
+              {
+                "id": "eq-1",
+                "label": "① 通道对数灵敏度",
+                "note": "通带高 |L| 压缩前向对象摄动，但反馈通道 H 漂移按 -1 倍直传输出",
+                "tokens": [
+                  {
+                    "id": "eq1-a",
+                    "latex": "F=\\frac{G}{1+GH}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq1-op",
+                    "latex": "\\Rightarrow",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq1-res",
+                    "latex": "S_G^F=S(s),\\;S_H^F=-T(s)",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-2",
+                "label": "② 复数域恒等式",
+                "note": "复矢量相加恒等于 1，幅值之和 |S|+|T| 并不恒等于 1（过渡带可双超 1）",
+                "tokens": [
+                  {
+                    "id": "eq2-a",
+                    "latex": "\\frac{1}{1+L(j\\omega)}+\\frac{L(j\\omega)}{1+L(j\\omega)}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq2-op",
+                    "latex": "\\equiv",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq2-res",
+                    "latex": "S(j\\omega)+T(j\\omega)=1",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-3",
+                "label": "③ 有限大摄动重算",
+                "note": "标杆 C=9, P=g/(s+1) 遭遇 δ=-20% 时，输出 0.900→0.87805 (-2.439%)",
+                "tokens": [
+                  {
+                    "id": "eq3-a",
+                    "latex": "\\frac{\\Delta F/F_0}{\\delta}=\\frac{1}{1+L_0(1+\\delta)}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq3-op",
+                    "latex": "\\Rightarrow",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq3-res",
+                    "latex": "\\frac{\\Delta F}{F_0}=-\\frac{1}{41}\\approx -2.439\\%",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "高增益降低对前向对象漂移的敏感度，却无法弥补反馈传感通道自身偏差，也不应混淆微分灵敏度与有限大摄动。"
+          }
+        },
+        {
+          "id": "s04-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "items": [
+              {
+                "id": "m1",
+                "tag": "传感与坐标",
+                "title": "1. 反馈漂移难自愈与 E=HE' 误差坐标",
+                "text": "S_H^F=-T≈-1 暴露传感器精度瓶颈；E=R-HY、E'=R/H-Y 满足 E=HE'（单位反馈 H=1 时合一）。"
+              },
+              {
+                "id": "m2",
+                "tag": "恒等与型别",
+                "title": "2. |S|+|T|≢1 与尾一标准型系统型别 ν",
+                "text": "过渡带模值之和可超 1；GH=K∏(τs+1)/[s^ν∏(Ts+1)] 中原点极点重数 ν 决定型别（与总阶次无关）。"
+              },
+              {
+                "id": "m3",
+                "tag": "摄动口径",
+                "title": "3. 大幅度参数漂移须用精确代数式",
+                "text": "对象增益降 20% 时精确输出相对降 -2.439%，与微元线性近似 -2.00% 有显著区别。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "掌握对数灵敏度区分、复恒等式边界、有限摄动重算公式以及 E=HE' 误差坐标与系统型别 ν。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "3 条 formulaLines 三拍高亮准确，KaTeX 渲染无误"
+      ]
+    },
+    "step-05": {
+      "title": "抗扰—抑噪根本冲突与巡航/调速开闭环对比",
+      "subtitle": "依托图 3-5-1 解析低频高增益抗扰、高频滚降抑噪、|CS|→9 激励执行器与负载跌落 10 倍压缩",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：低频抗扰与高频抑噪的分频段妥协",
+          "cue": "聚焦图 3-5-1(a)：低频 |S|=0.1 十倍抑扰，高频 |T| 按 -20 dB/dec 滚降保护输出不被噪声淹没",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：高频 S≈1 时 |CS|→9 激励执行器",
+          "cue": "聚焦图 3-5-1(a) 橙点划线：即使 |T|→0，控制器噪声传函 U_n=-CSn≈-Cn 仍会磨损执行机构",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：巡航/调速负载跌落压缩与 -20% 摄动",
+          "cue": "聚焦图 3-5-1(b)：d_i=-0.2 开环跌 -0.200、闭环压至 -0.020；对象降 20% 闭环稳态 0.900→0.87805",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "对象自身含积分时的输入端扰动提醒",
+        "sections": [
+          {
+            "id": "s05-tip",
+            "title": "S(0)=0 不保证 P(0)S(0)=0",
+            "body": "若取 P(s)=1/s、C(s)=1，虽有 S(0)=0 压住输出端常值扰动，但对象输入端扰动传函 lim_{s→0}|P(s)S(s)|=1 仍留存残差。真正决定常值负载能否归零的关键在于积分环节相对于扰动点的上下游位置。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "结合图 3-5-1 左右两图讲清频域分频段妥协（|S|、|T|、|CS|）与时域负载跌落 1/(1+K) 压缩。"
+        ],
+        "board_cues": [
+          "Y=TR+PSd_i+Sd_o-Tn ｜ U=CS(R-n-d_o)-Td_i ｜ d_i=-0.2: -0.200→-0.020"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为高频 |T|≪1 就高枕无忧（忽略 U_n=-CSn 磨损执行器）。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-5-fig-01-sensitivity-noise-cruise.webp",
+            "badge": "S/T 与巡航标杆总图",
+            "caption": "图 3-5-1 (a) P=1/(s+1), C=9 的 |S|, |T|, |CS| 频域对照；(b) 负载 -0.2 与 -20% 摄动开闭环响应"
+          }
+        },
+        {
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "掌握扰动—噪声冲突的三条核心物理规律：",
+            "items": [
+              {
+                "id": "p1",
+                "tag": "分频妥协",
+                "title": "1. 低频高增益抗扰，高频滚降抑噪",
+                "text": "同一频率下 |S| 小则 |T| 近 1，无法同时抑扰和隔噪；须在低中频抬高 |L|、高频快速衰减 |L|。"
+              },
+              {
+                "id": "p2",
+                "tag": "执行代价",
+                "title": "2. 高频 |CS| 过大仍剧烈激励执行器",
+                "text": "标杆高频 |T| 滚降保护输出，但 S≈1 令控制量噪声通道 |CS|→9，放大传感噪声磨损执行机构。"
+              },
+              {
+                "id": "p3",
+                "tag": "巡航标杆",
+                "title": "3. 比例增益 K=9 十倍压低负载跌落",
+                "text": "阶跃负载 d_i=-0.2 开环跌 -0.200、闭环仅跌 -0.020；有限摄动 -20% 则精确变化 -2.439%。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 3-5-1 理解频段妥协、执行器高频激励与巡航负载压缩。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "3-5-fig-01 清晰加载，数值对齐 Octave"
+      ]
+    },
+    "step-06": {
+      "title": "随堂快检 1：系统型别与静态误差系数辨析",
+      "subtitle": "检验开环尾一标准型型别判定与静态误差系数计算",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "快检 1｜型别划分与静态误差系数辨析",
+          "cue": "独立识别开环传函原点极点重数与给定输入下的有限误差系数后提交选项",
+          "visible_module_ids": [
+            "s06-prompt",
+            "s06-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "随堂快检作答须知（不含题解提示）",
+        "sections": [
+          {
+            "id": "s06-check",
+            "title": "作答流程提示",
+            "body": "本环节开展匿名随堂快检，提交并待教师揭晓前讲义保持锁定；请独立检查系统稳定性、原点极点重数与对应系数后提交选择。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "采用 G(s)H(s)=10/[s(0.25s+1)(s+2)]（闭环极点 -5.8083、-0.0958±j2.6225，稳定）检验学生是否误把总阶次 3 当型别，以及是否准确算出 Kv=5。"
+        ],
+        "board_cues": [
+          "G(s)H(s)=10/[s(0.25s+1)(s+2)]=5/[s(0.25s+1)(0.5s+1)] ⇒ I 型, Kv=5"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "把分母常数项 2 漏除而错算 Kv=10，或误把分母阶数 3 当成型别 III 型。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请独立完成开环型别与静态误差系数辨析快检并提交（教师揭晓后讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "快检 1｜型别与误差系数",
+                "text": "匿名完成四选一计算并提交，等待教师揭晓核对。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s06-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "single_choice"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "独立判定开环系统型别并计算相应静态误差系数后提交。",
+        "activity_cards": [
+          {
+            "id": "card-qk1-3-5-1",
+            "title": "随堂快检｜开环尾一标准型与静态误差系数计算",
+            "prompt": "已知某闭环渐近稳定的单位反馈系统开环传函为 G(s)=10/[s(0.25s+1)(s+2)]。关于其系统型别与静态误差系数，准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "闭环极点为 -5.8083、-0.0958±j2.6225（稳定）。化尾一标准型为 G(s)=5/[s(0.25s+1)(0.5s+1)]，原点积分重数 ν=1 为 I 型系统（与总阶次 3 无关），故 Kp=∞、Kv=lim sG(s)=10/2=5、Ka=0。",
+            "options": [
+              {
+                "value": "A",
+                "label": "分母总阶次为 3 故属 III 型系统，静态速度误差系数为 Kv = 10",
+                "misconception_tag": "confused_order_with_system_type"
+              },
+              {
+                "value": "B",
+                "label": "化标准型后直流增益仍保留 10，属 II 型系统且加速度系数 Ka = 5",
+                "misconception_tag": "forgot_tail_one_normalization"
+              },
+              {
+                "value": "C",
+                "label": "原点积分重数为 1 属 I 型系统，Kp = ∞ 且 Kv = 5、Ka = 0",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "由于存在两个非零惯性极点，系统退化为 0 型并使单位阶跃跟踪稳态误差等于 1/6 处",
+                "misconception_tag": "ignored_origin_integrator_pole"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透锁定生效，正确项中档非最长且无绝对词"
+      ]
+    },
+    "step-07": {
+      "title": "两步误差计算法、动态级数与 PI / 滞后补偿对照",
+      "subtitle": "打通劳斯先决判稳 + 终值存在性验证、泰勒收敛域动态级数与提型/保型两类低频补偿",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "左栏：两步判稳与动态误差系数收敛域",
+          "cue": "聚焦左卡：先劳斯判稳再验 sE(s) 解析；动态级数在 |s|<10 内对 sin t（精确幅值 0.14072）二阶截断逼近偏差仅 8.96×10^-4",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "compare-left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "右栏：PI 提型消差 vs 滞后保型增增益",
+          "cue": "聚焦右卡：PI=9(s+1)/s 升 I 型清零阶跃误差；滞后=9(s+1)/(s+0.1) 保 0 型将 Kp 提至 90（误差 1/91）",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "compare-right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "双栏贯通：任何补偿后均须重验闭环稳定性",
+          "cue": "对照标杆 II 型 C2=(3s+2)/s² 劳斯表 [1,1,1,2] 全正判稳例证，收束“提精度先保稳”铁律",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "静态表与动态误差级数各自适用边界",
+        "sections": [
+          {
+            "id": "s07-series",
+            "title": "收敛半径 |s|<10 与 II 型劳斯先决校验",
+            "body": "标杆 Φ_e(s)=(s+1)/(s+10) 展开得 c0=0.1, c1=0.09, c2=-0.018，对 sin t (ω=1<10，精确稳态误差幅值约 0.14072) 二阶截断逼近偏差约 8.96×10^-4；若改为 sin 12t 则发散失效。II 型 C2=(3s+2)/s² 须先过劳斯 [1,1,1,2] 全正验证，方得单位加速度误差 0.5。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对比 0 型 Kp=9 (误差 1/10)、滞后保 0 型 Kp=90 (误差 1/91) 与 PI 升 I 型 (阶跃 0, 斜坡 1/9)。"
+        ],
+        "board_cues": [
+          "第一步劳斯 → 第二步 sE(s) 解析 ｜ PI 提型 vs 滞后保型 (均重验稳)"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "把滞后补偿当成升型别，或跳过闭环稳定性验证直接套误差表。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-compare",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "对照稳态误差严密计算两步法（静态/动态）与标杆 P=1/(s+1) 的两类低频补偿方案：",
+            "left": {
+              "id": "compare-left",
+              "title": "计算法则｜两步判稳与动态误差级数",
+              "badge": "先稳定 后解析 再查表",
+              "points": [
+                "第一步：劳斯判据确认全部闭环根在左半平面（如 II 型 C2=(3s+2)/s² 首列 [1,1,1,2] 全正）",
+                "第二步：检查 sE(s) 在右半平面与虚轴解析性；非单位反馈宜直接对输出端 sE'(s) 求极限",
+                "动态级数：|s|<10 内 sin t 精确误差幅值 0.14072，二阶截断逼近偏差约 8.96×10^-4"
+              ]
+            },
+            "right": {
+              "id": "compare-right",
+              "title": "补偿对照｜标杆 P=1/(s+1) 低频增精",
+              "badge": "提型消差 vs 保型增增益",
+              "points": [
+                "纯比例 C=9：0 型系统，Kp=9，单位阶跃跟踪稳态误差为 1/10 = 0.1",
+                "滞后 C_lag=9(s+1)/(s+0.1)：维持 0 型不变，但 Kp 放大至 90（阶跃误差 1/91，须核慢模态）",
+                "PI C_PI=9(s+1)/s：注入原点积分升至 I 型（Kv=9），阶跃误差归零、斜坡误差降至 1/9"
+              ]
+            },
+            "verdict": "静态系数与动态级数都有严格的稳定与解析前提；无论是增大增益、滞后补偿还是串联 PI，实施后都必须重校闭环稳定性。"
+          }
+        },
+        {
+          "id": "s07-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-5-fig-01-sensitivity-noise-cruise.webp",
+            "badge": "标杆频域与时域对照",
+            "caption": "图 3-5-1 (a) |S|, |T|, |CS| 频域对照；(b) 同工作点负载与摄动开闭环稳态响应"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对比两步稳态误差法则与 PI/滞后补偿差异。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "双栏数据与 Octave 复算完全一致"
+      ]
+    },
+    "step-08": {
+      "title": "远洋船舶定速巡航工程权衡实验台（4 拍实测）",
+      "subtitle": "独立船舶教学模型（目标 10 节、a=2.0、逆风 d=-1.0、噪声 dn=0.2），直观体验单增益 K 冲突与前馈破局",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：固定开环受逆风掉速 2.0 节",
+          "cue": "open_loop_fixed：稳态航速由 10 节骤降至 8.0 节（抗风未达标 ≤0.1），无传感噪声传给执行器",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "shipMode": "open_loop_fixed",
+            "K": 0.0
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：纯比例反馈 K=4.5（限噪达标但抗风不足）",
+          "cue": "prop_negative (K=4.5)：逆风额外掉速缩至 0.20 节（仍超 0.1 限值），噪声指令突变 |Δu|=0.90 达标",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "shipMode": "prop_negative",
+            "K": 4.5
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：纯比例拉高至 K=10（抗风达标但噪声超限）",
+          "cue": "prop_negative (K=10.0)：逆风额外掉速压至 0.095 节达标，但噪声指令突变 |Δu|=2.0 超过 1.2 上限",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "shipMode": "prop_negative",
+            "K": 10.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：可测扰动前馈 + 温和反馈 K=4.5 双达标",
+          "cue": "dist_ff_plus_fb (K=4.5)：前馈先抵消逆风使掉速归零，温和反馈把 |Δu| 压在 0.90，两项约束同时达标",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "shipMode": "dist_ff_plus_fb",
+            "K": 4.5
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何单靠纯比例增益 K 无法同时满足抗风与限噪？",
+        "sections": [
+          {
+            "id": "s08-tip",
+            "title": "船舶实验台互斥窗口 K≥9.5 与 K≤6.0",
+            "body": "本实验台为独立远洋船舶巡航教学模型（有别于讲义归一化 1/(s+1) 标杆）：要求逆风掉速 ≤0.1 节需 K≥9.5，而要求噪声突变 |Δu|≤1.2 需 K≤6.0，纯比例单增益不存在交集；引入可测风速扰动前馈搭配温和负反馈 K=4.5 可同时达成两项指标。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "带学生实测四拍并指出：纯比例下 K≥9.5 与 K≤6.0 互不相容，前馈—反馈协同是典型结构破局手段。"
+        ],
+        "board_cues": [
+          "open_loop: 掉2.0 ｜ K=4.5: 掉0.20, Δu=0.9 ｜ K=10: 掉0.095, Δu=2.0 ｜ 前馈+K=4.5: 掉0, Δu=0.9"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "混淆本独立船舶静态权衡模型与讲义归一化一阶标杆 P=1/(s+1)。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "远洋船舶定速巡航 · 抗风与噪声权衡实验台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "ship_cruise_static_lab",
+            "initialShipMode": "prop_negative",
+            "initialParams": {
+              "K": 4.5
+            },
+            "showControls": true,
+            "submitLabel": "提交本组工程改进结论"
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "依次切换四种控制模式或拖动增益 K 滑块，对比逆风额外掉速（≤0.1 节）与噪声突变（≤1.2）双约束：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. 固定开环 (K=0)",
+                "text": "逆风稳态 8.0 节（掉 2.0 节，未达标），|Δu|=0。"
+              },
+              {
+                "id": "g2",
+                "title": "2. 纯比例负反馈 (K=4.5)",
+                "text": "逆风掉速 0.20 节（未达标），噪声 |Δu|=0.90（达标）。"
+              },
+              {
+                "id": "g3",
+                "title": "3. 纯比例负反馈 (K=10.0)",
+                "text": "逆风掉速 0.095 节（达标），噪声 |Δu|=2.0（超限）。"
+              },
+              {
+                "id": "g4",
+                "title": "4. 扰动前馈 + 温和反馈 (K=4.5)",
+                "text": "逆风掉速 0.0 节，噪声 |Δu|=0.90，双约束同时达标。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "切换四种模式与增益 K，实测单增益冲突并提交工程改进方案。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "controlMode",
+          "K",
+          "windDisturbanceD",
+          "noiseStepDn",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "workspace",
+        "tools": [
+          "analyze_step_response",
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "ship_cruise_static_lab 四拍指标与 WASM 实算完全一致"
+      ]
+    },
+    "step-09": {
+      "title": "扰动稳态误差与积分环节位置效应",
+      "subtitle": "依托图 3-5-2(a) 对比同极点 s²+s+9=0 下积分置于扰动点上游 G1 与下游 G2 的稳态残差分化",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：积分置于扰动点上游 G1=9/s",
+          "cue": "聚焦图 3-5-2(a) 绿实线：Φ_ed=-s/(s²+s+9) 分子含原点零点，常值扰动稳态误差归零",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "d1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：积分仅置于下游 G2=1/[s(s+1)]",
+          "cue": "聚焦图 3-5-2(a) 红虚线：Φ_ed=-1/(s²+s+9) 终值留存残差 -1/G1(0)=-1/9，提高增益仅能压缩不能归零",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "d2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：反馈通道 H(s) 串积分的跟踪畸变风险",
+          "cue": "警惕：在 H(s) 中加积分虽压制扰动输出，却使参考跟踪目标 R/H 退化畸变，不等同前向控制器积分",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "d3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何参考通道与扰动通道对“型别”的感受不同？",
+        "sections": [
+          {
+            "id": "s09-int",
+            "title": "积分必须挡在扰动作用点上游 G1(s)",
+            "body": "参考输入经过整条前向通路 G1G2，故两系统同为 I 型且特征多项式相同；但注入于 G1 与 G2 之间的扰动只看到 Φ_ed=-G2/(1+G1G2)。唯有积分位于 G1(s)（且 G2(0) 有限）才能提供 s=0 零点消除常值扰动稳态残差。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "结合图 3-5-2(a) 讲透：同极点、同参考 I 型，但上游积分误差归零、下游积分残差 -1/9。"
+        ],
+        "board_cues": [
+          "Φ_ed=-G2/(1+G1G2) ｜ 上游 9/s ⇒ 0 ｜ 下游 1/[s(s+1)] ⇒ -1/9"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "以为只要开环是 I 型就能对任意位置的常值扰动实现零稳态误差。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-5-fig-02-disturbance-integrator-cascade.webp",
+            "badge": "积分位置与串级总图",
+            "caption": "图 3-5-2 (a) 同极点 s²+s+9=0 上游 vs 下游积分扰动误差；(b) 串级快速副环抑制二次扰动"
+          }
+        },
+        {
+          "id": "s09-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "把握扰动点积分位置效应的三条关键判据：",
+            "items": [
+              {
+                "id": "d1",
+                "tag": "上游积分",
+                "title": "1. 积分置扰动上游 G1 可消除常值残差",
+                "text": "G1=9/s, G2=1/(s+1) 使 Φ_ed=-s/(s²+s+9) 含原点零点，常值扰动误差归零。"
+              },
+              {
+                "id": "d2",
+                "tag": "下游积分",
+                "title": "2. 积分仅置下游 G2 留存残差 -D0/G1(0)",
+                "text": "G1=9, G2=1/[s(s+1)] 下残差为 -1/9，提高比例系数 9 仅按比例减小而不能清零。"
+              },
+              {
+                "id": "d3",
+                "tag": "反馈警示",
+                "title": "3. 反馈通道 H 串积分畸变参考跟踪坐标",
+                "text": "虽可消去扰动输出，但有效给定变为 R/H（阶跃退化为冲激），不等同前向控制器积分。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "依托图 3-5-2(a) 掌握扰动点积分位置铁律与反馈串积分风险。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "图 3-5-2(a) 与 -1/9 数值一致"
+      ]
+    },
+    "step-10": {
+      "title": "主副回路串级抗扰与稳准折中工程权衡",
+      "subtitle": "依托图 3-5-2(b) 解剖快速比例副环压低二次扰动逾 10 倍及五大稳准折中工具箱",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：串级副环就地压缩二次扰动 0.361→0.033",
+          "cue": "聚焦图 3-5-2(b)：Ki=9 配预标定 10/9 得等效内环 1/(0.01s+1)，时间常数缩 10 倍、扰动峰值骤降逾 10 倍",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：外环稳定增益窗口拓宽 0<k<11 → 0<k<101",
+          "cue": "k=12 时单回路劳斯 s¹ 项变号为 -1/11 失稳，而串级仍保持 +89/101 稳健运行",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：五大稳准折中工具与稳定性重校铁律",
+          "cue": "归纳增增益、PI 提型、滞后保型、串级副环与超前/前馈五件套，每项实施后须重验闭环稳定",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "串级控制的工程适用前提",
+        "sections": [
+          {
+            "id": "s10-casc",
+            "title": "先决三条件：副环稳、副环快、扰动在内环",
+            "body": "串级抗扰并非万能：须满足副环自身渐近稳定、副环动态显著快于主环（如时间常数压缩 10 倍），且二次扰动落在副环前向通道抑制范围内，方可先包住扰动源再开展外环整定。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调图 3-5-2(b) 含预标定系数 10/9（故 Ti=1/(0.01s+1)），峰值实测 0.361→0.033，外环窗口拓宽至 0<k<101。"
+        ],
+        "board_cues": [
+          "Ti=1/(0.01s+1) ｜ 峰值 0.361→0.033 ｜ 外环窗口 0<k<11 → 0<k<101"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "遗漏串级快速副环三大先决前提，或误把外环稳定窗口拓宽称作后续频域裕度概念。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-5-fig-02-disturbance-integrator-cascade.webp",
+            "badge": "串级抗扰实图",
+            "caption": "图 3-5-2 (b) 串级快速比例副环（Ki=9, 预标定 10/9）抑制二次扰动效应"
+          }
+        },
+        {
+          "id": "s10-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "掌握串级抗扰与稳准折中的工程准则：",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "内环抗扰",
+                "title": "1. 快速副环先行消化二次扰动",
+                "text": "副环 Ki=9（预标定 10/9）令内环时间常数 0.1s→0.01s，扰动峰值由 0.361 降至 0.033。"
+              },
+              {
+                "id": "c2",
+                "tag": "窗口拓宽",
+                "title": "2. 外环稳定增益窗口拓宽逾 9 倍",
+                "text": "外环积分 Co=k/s 的稳定范围由 0<k<11 拓宽至 0<k<101（k=12 时单回路失稳而串级仍稳）。"
+              },
+              {
+                "id": "c3",
+                "tag": "五类工具",
+                "title": "3. 提精度须配合重验闭环稳定性",
+                "text": "增增益、PI 提型、滞后保型、串级副环与超前/前馈五项措施实施后均须重做稳定性校核。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "掌握串级快速副环三大前提与五大稳准工具箱。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "峰值 0.361→0.033 与窗口 0<k<101 无禁词"
+      ]
     },
     "step-11": {
-      "id": "step-11",
-      "title": "超前装置指纹：相位峰与作用频带",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
+      "title": "软件实操预览：MATLAB 与 GNU Octave 双兼容校核脚本",
+      "subtitle": "10 行双兼容脚本同步复现有限摄动 -2.439%、上下游扰动误差、串级峰值 0.361/0.033 与 II 型极点",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：双兼容加载与 -20% 有限摄动验证",
+          "cue": "聚焦第 1–2 行：OCTAVE_VERSION 条件加载 control 包并输出 -2.4390%",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：同极点上下游积分扰动末值验证",
+          "cue": "聚焦第 3–5 行：先赋变量 eu/ed 再取末值（双平台兼容写法），对照 15s 有限仿真末值 -0.0001（理论终值 0）vs -0.1111",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n2"
+          ],
+          "code_highlight_lines": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：串级二次扰动峰值与 II 型极点校验",
+          "cue": "聚焦第 6–10 行：输出单回路 0.361 vs 串级 0.033，以及 II 型最大实部 -0.1424 < 0",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n3"
+          ],
+          "code_highlight_lines": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "双兼容写法与 3-10 实操衔接说明",
+        "sections": [
+          {
+            "id": "s11-doc",
+            "title": "为何避免直接对 step(...) 返回值做下标索引？",
+            "body": "MATLAB 不支持 step(...)(end) 链式下标写法；先赋给变量 eu、ed 再取末值，并搭配 if exist('OCTAVE_VERSION','builtin') 与 fprintf，可保证脚本在两大平台零改动运行。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "10 行源码已在 GNU Octave 实跑 exit=0，直接打出四类核心结论供学生课后复现验证。"
+        ],
+        "board_cues": [
+          "-2.4390% ｜ 15s末值 -0.0001(理论0) vs -0.1111 ｜ 0.361 vs 0.033 ｜ II型最大实部=-0.1424"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "混用 Octave 专属链式下标导致 MATLAB 报错。"
+        ]
+      },
       "layout": {
-        "template": "split-visual-explain",
+        "template": "code-walkthrough-stage",
         "regions": [
           {
             "id": "stage",
@@ -1543,92 +1962,47 @@
       },
       "modules": [
         {
-          "id": "step-11-svg",
+          "id": "s11-code",
           "region": "stage",
-          "kind": "content.figure",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "控制器频域指纹：理想 PD (+20 dB/dec) vs 一级超前 (局部相位峰 + 高频封顶)",
+          "title": "有限摄动、扰动积分位置、串级峰值与 II 型判稳脚本（MATLAB / Octave 双兼容）",
           "payload": {
-            "diagramRef": "3-5-lead-freq-fingerprint"
-          }
-        },
-        {
-          "id": "step-11-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "一级超前网络用远端极点 -1/(αT) 封住了理想微分无限攀升的高频幅值，并精准在几何中心 ωm 抬出一座对称相位峰。",
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'), pkg load control; end\nfprintf('有限摄动相对变化=%.4f%%\\n', ((9*0.8/(1+9*0.8))/(9/10) - 1)*100);\nt = linspace(0, 15, 3001)';\neu = step(tf([-1,0],[1,1,9]), t); ed = step(tf(-1,[1,1,9]), t);\nfprintf('扰动末值: 上游=%.4f, 下游=%.4f\\n', eu(end), ed(end));\ns = tf('s'); Pi = 1/(0.1*s+1); Po = 1/(s+1); Co = 5/s;\ny1 = step(minreal((Pi*Po)/(1+Co*Pi*Po)), linspace(0,8,2001)');\ny2 = step(minreal((1/(0.1*s+10)*Po)/(1+Co/(0.01*s+1)*Po)), linspace(0,8,2001)');\nfprintf('二次扰动峰值: 单回路=%.3f, 串级=%.3f\\n', max(abs(y1)), max(abs(y2)));\nfprintf('II型闭环最大实部=%.4f\\n', max(real(roots([1, 1, 3, 2]))));",
             "items": [
               {
-                "id": "pt-1",
-                "title": "关键频带精准补角",
-                "text": "α=0.2, T=0.3s 时中心频率 ωm=7.45 rad/s 抬出 φm=41.81° 最大相角超前。"
+                "id": "n1",
+                "tag": "摄动实测",
+                "title": "1. 有限摄动精确值 -2.4390%",
+                "text": "对照微分小摄动线性估计 -2.00%，印证大幅度参数漂移须用精确代数式重算。"
               },
               {
-                "id": "pt-2",
-                "title": "高频增益 14 dB 封顶",
-                "text": "超过极点频率 ωp=16.67 rad/s 后幅频走平于 1/α=5（+14 dB），彻底阻断高频噪声无限放大。"
+                "id": "n2",
+                "tag": "积分位置",
+                "title": "2. 上游 15s 末值 -0.0001（理论 0）vs 下游 -0.1111",
+                "text": "证明同极点同型别下扰动稳态误差取决于积分环节相对扰动点的上下游位置。"
+              },
+              {
+                "id": "n3",
+                "tag": "串级与判稳",
+                "title": "3. 串级 0.361→0.033 与 II 型全左半根",
+                "text": "定量核验快速副环抑扰效益及应用稳态误差表前的先决闭环稳定条件。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "对比幅频斜率分叉",
-          "cue": "左图看清 PD 一路 +20 dB/dec 上蹿，而超前网络在 ωp 处稳妥封顶。"
-        },
-        {
-          "id": "b2",
-          "label": "读取对称相位峰",
-          "cue": "右图定位几何中点 ωm=1/(T√α) 处的最大补角 φm=41.81°。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：\\phi_{lead}(\\omega)=\\arctan(\\omega T)-\\arctan(\\alpha \\omega…"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《超前单独装置的频域指纹：相位峰、补角与作用频带》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "超前不是持续抬整个中高频，而是在关键频带制造相位峰。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-formulas",
-            "title": "超前标准式",
-            "bullets": [
-              "G_{lead}(s)=(Ts+1)/(\\alpha Ts+1),\\ 0<\\alpha<1",
-              "|G_{lead}(j\\omega)|=\\sqrt{(1+(\\omega T)^2)/(1+(\\alpha \\omega T)^2)}",
-              "\\phi_{lead}(\\omega)=\\arctan(\\omega T)-\\arctan(\\alpha \\omega T)",
-              "\\omega_m=1/(T\\sqrt{\\alpha})",
-              "\\phi_m=\\sin^{-1}((1-\\alpha)/(1+\\alpha))"
-            ]
-          },
-          {
-            "id": "h-interpretation",
-            "title": "核心解释",
-            "body": "超前不是持续抬整个中高频，而是在关键频带制造相位峰。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "逐拍理解 10 行双兼容脚本逻辑并在本地复现四类核心核验。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -1636,194 +2010,99 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把超前的相位峰与 PD 的持续抬升区分开。",
-        "allowed_scope": [
-          "相位峰",
-          "补相角",
-          "关键频带"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "practice",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-11"
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-11",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-svg",
-        "step-11-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "刻画超前校正的最大相位补角、中心频率与高频封顶特性"
+        "10 行源码与 3-5-handout.md 逐字一致，Octave 实跑 exit 0"
+      ]
     },
     "step-12": {
-      "id": "step-12",
-      "title": "频域对照：何时选 PD、何时选超前",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-12-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "同零点工程选型：何时选 PD 提响应 vs 何时选超前保裕度降噪",
-          "payload": {
-            "diagramRef": "3-5-pd-lead-compare"
-          }
-        },
-        {
-          "id": "step-12-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "串联到对象 4/[s(s+0.8)] 后，理想 PD 使高频退化为 -20 dB/dec；一级超前既守住 45.9° 相角裕度又恢复 -40 dB/dec 高频衰减。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "传感器干净选 PD",
-                "text": "若主要瓶颈在起跳偏慢且测量噪声很小，前向 PD 结构最简单，相角裕度可达 53.1°。"
-              },
-              {
-                "id": "pt-2",
-                "title": "重裕度防噪选超前",
-                "text": "面对传感器高频噪声或寄生柔性模态时，超前网络的极点滚降能有效扼住高频增益。"
-              },
-              {
-                "id": "pt-3",
-                "title": "带通带之外不盲补",
-                "text": "超前补角集中在一小段目标交叉频带（本例 ωc=2.09 rad/s），选型必须让 ωm 贴近交叉区。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
+      "title": "后测综合验收：有限摄动、扰动积分位置与低频补偿",
+      "subtitle": "三道全新算例后测分别检验负载跌落与有限摄动重算、扰动残差计算及两类低频补偿辨析",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 660,
+      "stage_layout": "live-poll-arena",
       "beats": [
         {
           "id": "b1",
-          "label": "对照阶跃收益",
-          "cue": "确认超前与 PD 在 2% 调节时间上几乎并驾齐驱（3.83s vs 3.82s）。"
+          "label": "题 1｜负载跌落压缩与大幅度有限摄动计算",
+          "cue": "第 1 题：分别独立算出新对象的闭环负载跌落及 -25% 有限摄动精确相对变化后提交",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
         },
         {
           "id": "b2",
-          "label": "核查高频开环衰减",
-          "cue": "指出超前在 ω>ωp 后恢复 -40 dB/dec 滚降才是其核心工程护城河。"
+          "label": "题 2｜同特征方程下扰动点积分位置稳态残差",
+          "cue": "第 2 题：独立判定甲乙两系统在阶跃扰动下的稳态误差结果后提交",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
         },
         {
           "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：二者都不直接等于完整整定答案。"
+          "label": "题 3｜两类低频补偿方案对比诊断",
+          "cue": "第 3 题：独立核查两类补偿后的系统型别、稳态误差与必要验证步骤后提交",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q3"
+          ]
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《频域对照：什么时候优先想 PD，什么时候优先想超前》的核心逻辑。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "对比理想 PD 与一级超前接入同一二阶对象后的时频特征与选型边界。",
-        "estimated_minutes": 5,
+        "title": "后测作答纪律提示（不含题解提示）",
         "sections": [
           {
-            "id": "h-sec",
-            "title": "频域对照：何时选 PD、何时选超前",
-            "body": "对比理想 PD 与一级超前接入同一二阶对象后的时频特征与选型边界。"
+            "id": "s12-guide",
+            "title": "后测独立作答说明",
+            "body": "本环节依次检验有限摄动重算、扰动点上下游积分残差计算与两类低频补偿辨析。提交全部三题并等待教师统一揭晓前讲义保持锁定，请独立演算提交。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
+      "speaker_notes": {
+        "talking_points": [
+          "三题均采用全新算例：P=g/(s+2), C=8 (d_i=-0.4 与 g→0.75 分开考核；若同时施加跌落为 -0.0375)；G1=4/s vs G2=1/[s(s+3)] (d=2)；C_lag=8(s+2)/(s+0.2) vs C_PI=8(s+2)/s。"
         ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
+        "board_cues": [
+          "题1: 分开测试→跌落-0.04, 相对变-6.25%（若同时施加则为-0.0375） ｜ 题2: 甲0 vs 乙-0.5 ｜ 题3: 滞后0型Kp=40(1/41), PI I型Kv=8"
         ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "对比理想 PD 与一级超前接入同一二阶对象后的时频特征与选型边界。",
-        "allowed_scope": [
-          "速度",
-          "裕度",
-          "高频代价",
-          "模型不确定性"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "用小摄动 -5% 冒充有限 -25% 的精确 -6.25%，混淆分开与同时施加扰动/摄动，忽略扰动幅值 2 错算 -0.25，或混淆滞后保型与 PI 提型。"
         ]
       },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-12-svg",
-        "step-12-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "根据高频噪声敏感度与硬件实现边界决定校正结构"
-    },
-    "step-13": {
-      "id": "step-13",
-      "title": "非最小相入口：镜像零点与逆响应",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "split-visual-explain",
+        "template": "live-poll-arena",
         "regions": [
           {
             "id": "stage",
@@ -1834,276 +2113,230 @@
       },
       "modules": [
         {
-          "id": "step-13-svg",
+          "id": "s12-prompt",
           "region": "stage",
-          "kind": "content.figure",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "非最小相位镜像对照：右半平面零点触发逆响应与相位塌缩",
           "payload": {
-            "diagramRef": "3-5-nmp-compare"
+            "text": "请依次独立完成三道后测综合检验题并提交（教师揭晓后统一讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "题 1｜负载与有限摄动",
+                "text": "匿名作答第 1 题：计算新标杆在负载阶跃与大幅度增益漂移下的精确结果。"
+              },
+              {
+                "id": "q2",
+                "label": "题 2｜扰动积分位置",
+                "text": "匿名作答第 2 题：求解同极点两系统面对幅值 2 阶跃扰动的稳态输出误差。"
+              },
+              {
+                "id": "q3",
+                "label": "题 3｜低频补偿辨析",
+                "text": "匿名作答第 3 题：辨析两类低频补偿的型别归属、跟踪误差与核查要点。"
+              }
+            ]
           }
         },
         {
-          "id": "step-13-cards",
+          "id": "s12-quiz",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "核心结论卡片",
           "payload": {
-            "summary": "保持极点与直流增益完全相等，只把零点从 -1 翻转到 +1，系统立刻出现“先向反方向倒退再正攀”的逆响应信号。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "幅频全等却丢掉最小相角",
-                "text": "因 (1-jω)/(1+jω) 模恒为 1，两系统开环幅频重叠且同在 ωc=0.424 rad/s 交零，但右零点额外失去 45.9° 相角。"
-              },
-              {
-                "id": "pt-2",
-                "title": "K=1.0 逆冲 -0.186",
-                "text": "阶跃起跳瞬间初始斜率向负侧跌至 ymin=-0.186，随后才掉头爬向稳态值并伴随 15.8% 超调。"
-              }
-            ]
+            "interaction_kind": "quiz_group"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观测逆响应凹陷",
-          "cue": "对比 K=1.0 下最小相位平顺单调与镜像非最小相位的负向首冲。"
-        },
-        {
-          "id": "b2",
-          "label": "对齐同频相位差",
-          "cue": "在右图找出 ωc=0.424 处 96.2° 与 50.3° 之间恰好 2arctan(ω) 的相角缺口。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《非最小相入口：镜像零点、逆响应与“先反向动”》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "对照零点关于虚轴对称的 Lmp 与 Lnmp，理解右半零点产生逆响应与额外相位滞后的物理机理。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-sec",
-            "title": "非最小相入口：镜像零点与逆响应",
-            "body": "对照零点关于虚轴对称的 Lmp 与 Lnmp，理解右半零点产生逆响应与额外相位滞后的物理机理。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "对照零点关于虚轴对称的 Lmp 与 Lnmp，理解右半零点产生逆响应与额外相位滞后的物理机理。",
-        "allowed_scope": [
-          "镜像对象",
-          "逆响应",
-          "名称来源"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-svg",
-        "step-13-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "剖析右半平面零点引发初始“先反向动”的物理机理"
-    },
-    "step-14": {
-      "id": "step-14",
-      "title": "频域边界：右半平面零点为何限制带宽",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
+        "interaction_kind": "quiz_group",
+        "student_task": "依次独立完成 3 道后测验收题并等待教师揭晓讲评。",
+        "activity_cards": [
           {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "右半平面零点的带宽天花板：为什么不能靠加大 K 硬冲",
-          "payload": {
-            "diagramRef": "3-5-nmp-compare"
-          }
-        },
-        {
-          "id": "step-14-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "非最小相位最忌讳“嫌慢就加增益”：把 K 从 0.6 推至 2.0（ωc 逼近零点 1.0 rad/s），相角裕度塌到 7.78°，逆响应暴跌至 -0.428。",
-            "items": [
+            "id": "card-post-3-5-1",
+            "title": "题 1｜闭环负载跌落压缩与 -25% 有限摄动精确重算",
+            "prompt": "单位负反馈对象 P(s)=g/(s+2)（名义 g0=1），配比例控制器 C(s)=8（开环直流 Kp=4）。分别独立进行两项测试：①名义 g0=1 时施加阶跃输入端负载 d_i=-0.4；②无扰动时对象增益漂移至 g=0.75（δ=-25%）。准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "D",
+            "explanation": "两项测试分开施加：名义下 P(0)=1/2、L0=4，开环输入端负载跌落为 -0.4×0.5=-0.20，闭环压缩 1/(1+4) 倍得 -0.04；无扰动下对象降至 g=0.75（δ=-25%）时 F0=4/5=0.80，F1=3/4=0.75，相对变化 (0.75-0.80)/0.80=-6.25%（小摄动近似为 S(0)δ=-5%）。若两项同时施加，则摄动后负载跌落为 -0.0375。",
+            "options": [
               {
-                "id": "pt-1",
-                "title": "越催速度越反向猛栽",
-                "text": "K=2.0 时正超调飙到 119.5% 且负坑扩深到 -0.428，相当于先剧烈反打舵半截再过猛冲过头。"
+                "value": "A",
+                "label": "负载稳态跌落为 -0.20，有限摄动后闭环输出相对变化为 -5.00%",
+                "misconception_tag": "used_open_loop_drop_and_small_pert_approx"
               },
               {
-                "id": "pt-2",
-                "title": "保守设定带宽上限",
-                "text": "必须将目标交叉频率压在右半零点位置 z 以下的安全范围（常保守控在 z/3 左右），优先保裕度与抑反冲。"
+                "value": "B",
+                "label": "按开环直流折算负载跌落为 -0.40，高比例反馈令输出面对参数漂移接近零变化",
+                "misconception_tag": "ignored_feedback_compression_and_assumed_zero_sensitivity"
+              },
+              {
+                "value": "C",
+                "label": "闭环负载跌落按 -0.4/(1+8) 得 -0.044，对象降 25% 时闭环输出同比例降 25%",
+                "misconception_tag": "used_C_instead_of_Kp_and_open_loop_pert"
+              },
+              {
+                "value": "D",
+                "label": "闭环负载跌落为 -0.04，对象 -25% 摄动下输出相对变化为 -6.25%",
+                "misconception_tag": null
               }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "扫描 K=0.6/1.0/2.0",
-          "cue": "对照三条阶跃曲线，看清每增一倍增益对逆响应与正超调的双重惩罚。"
-        },
-        {
-          "id": "b2",
-          "label": "定出工程设计红线",
-          "cue": "收束非最小相位设计底线：降带宽保相位，绝不强行加快或试图用右极点对消。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：常见误判"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《频域边界：右半平面零点为何限制带宽》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "频域边界：右半平面零点为何限制带宽",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-risk-columns",
-            "title": "风险表字段",
-            "bullets": [
-              "时域现象",
-              "频域后果",
-              "常见误判",
-              "保守动作"
             ]
           },
           {
-            "id": "h-boundary-note",
-            "title": "频域后果卡",
-            "bullets": [
-              "右半平面零点带来额外相位滞后。",
-              "过度提高带宽会更早逼近稳定边界。",
-              "保守动作是先守交叉频率与相角裕度。"
+            "id": "card-post-3-5-2",
+            "title": "题 2｜同特征方程下扰动点上游 vs 下游积分残差",
+            "prompt": "单位负反馈两系统闭环极点相同（特征式同为 s²+3s+4=0，渐近稳定）：甲取 G1=4/s, G2=1/(s+3)；乙取 G1=4, G2=1/[s(s+3)]。令 R=0 并在 G1 与 G2 间注入 d(t)=2·1(t)，稳态输出误差 e'_ss 为？",
+            "response_kind": "choice.single",
+            "reference_answer": "A",
+            "explanation": "甲中积分在扰动上游 G1，Φ_ed=-s/(s²+3s+4) 使稳态误差归零；乙中积分仅在下游 G2，Φ_ed=-1/(s²+3s+4)，D0=2 对应残差 -D0/G1(0)=-2/4=-0.5。",
+            "options": [
+              {
+                "value": "A",
+                "label": "甲系统扰动稳态误差归零，乙系统留存残差 -0.5",
+                "misconception_tag": null
+              },
+              {
+                "value": "B",
+                "label": "两者极点相同故扰动误差归零",
+                "misconception_tag": "thought_type_I_rejects_all_disturbances"
+              },
+              {
+                "value": "C",
+                "label": "甲系统因为积分远离输出端而留存残差 -0.5，乙系统由于积分紧靠输出端反而将扰动稳态误差清零",
+                "misconception_tag": "inverted_upstream_downstream_integrator_rule"
+              },
+              {
+                "value": "D",
+                "label": "甲乙两系统各留存 -2/3 常值偏差，加大前向增益 4 可借极点左移把残差压至零",
+                "misconception_tag": "thought_higher_gain_zeros_downstream_disturbance"
+              }
+            ]
+          },
+          {
+            "id": "card-post-3-5-3",
+            "title": "题 3｜滞后低频补偿 vs PI 控制的型别与稳态误差",
+            "prompt": "针对稳定一阶对象 P(s)=1/(s+2)（单位负反馈），分别串联滞后补偿 C_lag=8(s+2)/(s+0.2) 与 PI 补偿 C_PI=8(s+2)/s。两方案的型别、跟踪误差与工程要求是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "滞后 L_lag=8/(s+0.2) 维持 0 型（Kp=40，阶跃误差 1/41≈0.02439，须查慢模态）；PI 的 L_PI=8/s 升为 I 型（Kv=8，阶跃误差 0、斜坡误差 1/8=0.125）；两者实施后均须重验闭环稳定性。",
+            "options": [
+              {
+                "value": "A",
+                "label": "两者同升为 I 型，仅按静态系数即可判断跟踪误差",
+                "misconception_tag": "treated_lag_as_type_upgrade_and_skipped_stability"
+              },
+              {
+                "value": "B",
+                "label": "滞后保 0 型（Kp=40，误差 1/41）；PI 升 I 型（斜坡 1/8）；皆须重验稳定",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "滞后补偿将开环直流误差系数抬升为无穷大令阶跃误差归零，而 PI 因保留零点反而把系统压成 0 型",
+                "misconception_tag": "swapped_lag_and_pi_steady_state_behavior"
+              },
+              {
+                "value": "D",
+                "label": "串联滞后与 PI 后系统总阶次未变，高频传感器噪声激励与闭环动态变化微弱",
+                "misconception_tag": "ignored_high_freq_noise_and_dynamics_impact"
+              }
             ]
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
       "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
+          "selectedOption",
+          "resultState",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "question_distribution",
+          "top_error_question"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把非最小相边界从现象收束到控制动作。",
-        "allowed_scope": [
-          "额外相位滞后",
-          "带宽上限",
-          "保守交叉频率"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-14"
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-12",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-14-svg",
-        "step-14-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "三道全新题面与板书精确对齐，选项去偏零剧透"
+      ]
     },
-    "step-15": {
-      "id": "step-15",
-      "title": "后测与收束：风险边界与 3-6 入口",
-      "boppps_stage": "S",
+    "step-13": {
+      "title": "本讲总结与 3-6 频域判稳 / 3-10 读图实验衔接预告",
+      "subtitle": "四象限收束 S/T 复恒等式、型别与两步误差、积分位置与串级抗扰、稳准折中五大工具箱",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四象限全景知识收束",
+          "cue": "聚焦左图：统览 S/T 约束与有限摄动、两步误差与动态级数、积分位置与串级、五大稳准工具",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-fig"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "带走清单与 3-6 / 3-10 衔接",
+          "cue": "聚焦右卡预告：3-6 开启开环频响稳定判据，3-10 落地全频段 S/T 读图与高阶串级交互实验",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-summary"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "3-5 收束与 3-6 / 3-10 知识跃迁",
+        "sections": [
+          {
+            "id": "s13-bridge",
+            "title": "低频要高、高频要低，那中频交越区如何一眼判稳？",
+            "body": "3-5 立住了低中频抗扰与高频抑噪的分频段妥协原则、稳态误差两步法及串级抗扰结构；下一讲 3-6 将直接利用开环频率响应曲线开展复平面稳定性判据与定量稳定储备分析，3-10 将开展全频段 S/T 读图与串级交互实验收官。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "总结四条工程铁律：S+T 复恒等非幅值、先判稳再查误差、积分挡扰动上游、任何补偿重验稳。"
+        ],
+        "board_cues": [
+          "S+T≡1 ｜ 先劳斯后终值 ｜ 上游消零 ｜ 串级+PI/滞后重验稳 ⇒ 3-6 / 3-10"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "遗忘 |S|+|T|≢1（仅直流等特殊点等于 1）或遗漏任何稳态精度强化后的稳定性重校。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2116,91 +2349,91 @@
       },
       "modules": [
         {
-          "id": "step-15-infograph",
+          "id": "s13-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "单元 3-5 知识收束与通往 3-6 综合设计的桥梁",
           "payload": {
-            "diagramRef": "3-5-interactive-overview"
+            "caption": "3-5 灵敏度函数 S/T 约束、系统型别与稳态精度综合分析全景总结",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "3-5",
+              "hubBottom": "稳态精度",
+              "quadrants": [
+                {
+                  "title": "1. S/T 复恒等式",
+                  "formula": "S(jω)+T(jω)≡1",
+                  "desc": "分频抗扰抑噪 · 控 |CS|",
+                  "tone": "amber"
+                },
+                {
+                  "title": "2. 型别与两步法",
+                  "formula": "Kp · Kv · Ka",
+                  "desc": "先劳斯判稳 · 动态级数",
+                  "tone": "accent"
+                },
+                {
+                  "title": "3. 积分位置与串级",
+                  "formula": "E'/D=-G2/(1+L)",
+                  "desc": "上游消零 · 副环压扰动",
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 稳准折中工具",
+                  "formula": "PI · 滞后 · 前馈",
+                  "desc": "提型或保型 · 重验稳定",
+                  "tone": "stable"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-15-takeaways",
+          "id": "s13-summary",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 3-6《零点作用与动态改善实验》：从已知时域与频域指标出发，动手反算 PD、测速反馈与超前校正参数，并守住右半零点安全边界！",
+            "nextLessonHint": "下一讲 3-6：利用开环频率响应曲线开展复平面稳定判据与定量稳定储备分析（S/T 读图实验见 3-10）。",
             "items": [
               {
-                "id": "pt-1",
-                "title": "左半零点重塑轨迹",
-                "text": "根轨迹视角看 n-m 减一、渐近线与分离点重写；但需警惕靠近原点的极点拖尾效应。"
+                "id": "c1",
+                "tag": "S/T 约束",
+                "title": "1. 低频高增益抗扰、高频滚降抑噪并防 |CS|",
+                "text": "S_G^F=S、S_H^F=-T；大幅度参数摄动用精确式重算，不能套微元近似。"
               },
               {
-                "id": "pt-2",
-                "title": "分子无零点之选",
-                "text": "同样搬移闭环阻尼，前向 PD 快而冲，局部测速反馈净分子无附加超调，各擅胜场。"
+                "id": "c2",
+                "tag": "误差两步法",
+                "title": "2. 先劳斯判稳、再核验 sE(s) 解析与型别",
+                "text": "动态误差系数级数须在收敛半径内使用；非单位反馈盯紧物理输出端 E'(s)。"
               },
               {
-                "id": "pt-3",
-                "title": "高频增益之界",
-                "text": "一级超前在交叉带补角且于高频封顶 1/α，工程上比理想微分更抗传感器高频噪声。"
+                "id": "c3",
+                "tag": "抗扰结构",
+                "title": "3. 积分挡扰动上游、快速副环包二次扰动",
+                "text": "上游 G1 积分消零常值残差；串级副环满足稳且快前提可拓宽外环稳定窗口。"
               },
               {
-                "id": "pt-4",
-                "title": "右半零点之戒",
-                "text": "镜像右半零点幅值相等却白扣 2arctan(ω/z) 相位并生逆响应，唯有压低目标带宽方能妥善驾驭。"
+                "id": "c4",
+                "tag": "稳准铁律",
+                "title": "4. PI 提型与滞后保型实施后均须重验稳",
+                "text": "综合增增益、低频补偿、串级与前馈—反馈协同化解稳态精度与稳定性矛盾。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "收束四维机制",
-          "cue": "按左半零点、PD vs 测速、超前指纹、NMP 红线串联全课核心结论。"
-        },
-        {
-          "id": "b2",
-          "label": "点亮 3-6 设计入口",
-          "cue": "引出下一讲实战命题：拿到具体 Mp/ts 与 γ/ωc 指标时如何反推参数与择优结构。"
-        },
-        {
-          "id": "b3",
-          "label": "联动随堂自测",
-          "cue": "结合讲义两道自测题检查对闭环零点与非最小相位滞后的理解。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "全面收束 3-5 零点结构机理并搭建通往 3-6 五任务综合实验的入口。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-sec",
-            "title": "后测与收束：风险边界与 3-6 入口",
-            "body": "全面收束 3-5 零点结构机理并搭建通往 3-6 五任务综合实验的入口。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "整合掌握 S/T 约束、型别与两步误差、积分位置串级与稳准工具箱。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -2208,43 +2441,29 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "session_finalize_ready"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "全面收束 3-5 零点结构机理并搭建通往 3-6 五任务综合实验的入口。",
-        "allowed_scope": [
-          "四个观察量",
-          "风险边界",
-          "后续实验入口"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-5-zero-dynamic-improvement-v1",
+        "page_type": "summary",
+        "tools": [
+          "summarize_takeaways",
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-15"
+        "demo_path": "/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-15-infograph",
-        "step-15-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "检验四个观察量与零极点风险边界，衔接 3-6 实战设计"
+        "4 象限完整渲染不截断，带走清单无后修越界词"
+      ]
     }
   }
 }

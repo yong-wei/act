@@ -1,0 +1,84 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-9",
+  "route_segment": "unit-3-9-cross-domain-mapping-lab",
+  "preset_key": "unit-3-9-cross-domain-mapping-lab-v1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T11:10:00+08:00",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/3-9/interactive-manifest.json",
+    "course-content/runtime/lessons/3-9/interactive-handout.json",
+    "course-content/runtime/lessons/3-9/review/review-report.md",
+    "course-content/runtime/lessons/3-9/review/interactive-page-check.json"
+  ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/3-9/design/3-9-interactive-contract.yaml",
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "全 13 幕接入 Classroom 2.0 统一 AI 上下文（unit-3-9-ai-contexts.ts + course-ai-contexts.ts），deliveryMode 全部对齐 hidden_page_context，per-step tools 与契约同步，step-03/06/12 开启 anti_spoiler 防剧透与讲义锁定。",
+        "step-05 切换无答案观察版 3-9-fig-01-four-version-blind.webp 防 step-06/07 剧透；step-12 三道后测题均为全新显式参数化模型且明确区分单位阶跃与平滑给定工况。"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-13"
+      ],
+      "evidence": [
+        "step-08 挂载 bode_nyquist_lab（L(s)=k(2s+3)/(s²-1)，三元组 gainRange: [0.2, 2.5, 0.05]，5 拍 k=0.30/0.50/1.00/1.50/2.00），明确说明 T_lab(s) 单位反馈等效回路（k=1 超调 9.75%）与实际测速参考通道（4.32%）及扰动恢复 θ(t) 的区别，通过真实 buildControlStageLabRequest() 验证。",
+        "step-01/02/13 使用原生矢量 diagram（step-02 三视口 0/0/0），step-04 三行精简公式剧场（0 报错/0 裁切/0 重叠），step-11 使用 MATLAB/Octave 双兼容 10 行脚本（EXIT 0，覆盖 PD/Tach/Lead 三增强版本、RHP 与 Car Lab）；原 4 份已批准成品图 SHA-256 保持不变并隔离 8 张旧 PNG 与 4 项旧音视频。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "3-9-handout.md（13 个 <!-- step-sync: step-XX --> 精确映射、qc-3-9-four-version-and-car 绑定 step-13）、3-9-boppps.md、3-9-interactive-page.md、3-9-interactive-contract.yaml、manifest.json、sequence.json（含 groups 逐幕关联）、12 张 KP 卡片双态来源（KP-051/073/074/075/115/076/133/085/137/138/141/143）、unit-3-9-course.ts（保留 40 个遗留导出）与 unit-3-9-ai-contexts.ts（保留 6 个遗留导出）跨层一致。",
+        "Astra R2 PASS_WITH_NOTES（0 P0 / 0 P1 / 3 P2 已闭环）与 Kimi R3 PASS（0 P0 / 0 P1 / 0 P2）；浏览器全 13 幕 E2E 及 R2 局部复检 PASS（final_step_41.png、final_step_69.png 核验通过）。"
+      ]
+    }
+  },
+  "notes": [
+    "2026 版 13 幕一体化实验课《3-9 实验：零点改善、局部负反馈与 Car Lab 平衡内环挑战》已完成实施、双模型三轮收敛审校、浏览器实机验收与 Stage F 归档。"
+  ]
+}

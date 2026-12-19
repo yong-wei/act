@@ -10,16 +10,23 @@ export type UNIT_3_1PageType =
   | 'summary'
   | 'binary_choice'
   | 'quiz_group'
+  | 'short_response'
+  | 'parameter_slider'
   | 'reason_check'
+  | 'tab_switch'
   | 'triple_match'
+  | 'single_choice'
+  | 'highlight_toggle'
+  | 'card_sort'
   | 'activity_cards'
+  | 'workspace_builder'
   | 'worked_example_workspace'
   | 'curve_compare_panel'
   | 'ai_compare_workspace';
 
 export interface UNIT_3_1PageRegionContract {
   id: string;
-  width: 'full' | 'half';
+  width: 'full' | 'half' | '1/2';
   order: number;
 }
 
@@ -35,7 +42,12 @@ export interface UNIT_3_1PageContract {
   previewDemoPath: string;
 }
 
-export type Unit31WorkspaceKind = 'pole-family' | 'worked-example-reveal' | 'curve-compare' | 'none';
+export type Unit31WorkspaceKind =
+  | 'pole-family'
+  | 'worked-example-reveal'
+  | 'curve-compare'
+  | 'routh-param-t-lead'
+  | 'none';
 
 export interface UNIT_3_1StepDefinition {
   id: string;
@@ -97,18 +109,18 @@ export const UNIT_3_1_STUDENT_ITEM_ID = 'student:unit31:state';
 export const UNIT_3_1_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_3_1_STUDENT_STATE_KEY = 'course';
 export const UNIT_3_1_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_3_1_COURSE_TITLE = '3-1：纯极点视角下的稳定、模态与双域近似——为什么高阶系统仍能用低阶模型理解';
-export const UNIT_3_1_COURSE_SUBTITLE = 'Pure Poles, Modes & Approximation';
+export const UNIT_3_1_COURSE_TITLE = '3-1：有限阶劳斯—赫尔维茨稳定判据与参数稳定域';
+export const UNIT_3_1_COURSE_SUBTITLE = 'Routh-Hurwitz & Stability Domain';
 export const UNIT_3_1_COURSE_DESCRIPTION =
-  '围绕稳定底线、极点到模态、主导极点近似、Bode 证据与卷积收束，建立模块 3 的第一堂结构机理精品互动课。';
+  '围绕 LTI 稳定充要条件与系数同号筛查、有限阶劳斯表正数约简与两类特殊行（首列独零 ε→0⁺ 与全零行辅助方程 A(s)=0）、双参数 (K, T) 分段稳定域及虚轴左移 s=z-σ 相对稳定储备开展教学，并明确含纯延迟环节的有限阶边界。';
 
 export const UNIT_3_1_STAGE_LABEL: Record<UNIT_3_1StageCode, string> = {
-  B: 'B · 导入',
-  O: 'O · 目标',
-  P1: 'P1 · 前测',
-  P2: 'P2 · 参与式学习',
-  P3: 'P3 · 后测',
-  S: 'S · 总结',
+  B: 'B 导入',
+  O: 'O 目标',
+  P1: 'P1 前测',
+  P2: 'P2 参与式学习',
+  P3: 'P3 后测',
+  S: 'S 总结',
 };
 
 export const UNIT_3_1_STAGE_MAP: Record<UNIT_3_1StageCode, BopppsStage> = {
@@ -120,372 +132,198 @@ export const UNIT_3_1_STAGE_MAP: Record<UNIT_3_1StageCode, BopppsStage> = {
   S: 'SUMMARY',
 };
 
-export const UNIT_3_1_PAGE_CONTRACTS: Record<string, UNIT_3_1PageContract> = {
-  'step-01': {
-    layout: {
-      template: 'map_hero_slide',
-      regions: [
-        { id: 'header', width: 'full', order: 1 },
-        { id: 'lead', width: 'full', order: 2 },
-        { id: 'summary', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count', 'sync_status'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep', 'teacherFollowSync'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-01',
+interface StepSourceRow {
+  id: string;
+  stage: UNIT_3_1StageCode;
+  title: string;
+  hint: string;
+  duration: string;
+  pageType: UNIT_3_1PageType;
+  stageLayout: string;
+  widgets: string[];
+}
+
+const STEP_SOURCE: StepSourceRow[] = [
+  {
+    id: 'step-01',
+    stage: 'B',
+    title: '场景导入：高阶方程求根困局与有限阶代数判稳',
+    hint: '把握有限阶劳斯判稳解决高阶含参系统稳定性与可行域划定的工程动机。',
+    duration: '5 分钟',
+    pageType: 'display',
+    stageLayout: 'hero-media-bridge',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-02': {
-    layout: {
-      template: 'triple_model_conflict',
-      regions: [
-        { id: 'formula-strip', width: 'full', order: 1 },
-        { id: 'root-locus', width: 'half', order: 2 },
-        { id: 'response', width: 'half', order: 3 },
-        { id: 'metrics', width: 'full', order: 4 },
-        { id: 'interaction', width: 'full', order: 5 },
-      ],
-    },
-    interactionKind: 'binary_choice',
-    teacherInsightWidgets: ['option_distribution', 'misconception_rate'],
-    telemetrySummaryFields: ['selectedOption', 'resultState', 'teacherRevealSeen'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-02',
+  {
+    id: 'step-02',
+    stage: 'O',
+    title: '课程目标与 3-1 / 3-6 / 3-7 衔接边界',
+    hint: '明确有限阶劳斯判稳学习阶梯及与 3-6 / 3-7 的分工。',
+    duration: '4 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-03': {
-    layout: {
-      template: 'goal_boundary_slide',
-      regions: [
-        { id: 'goals', width: 'half', order: 1 },
-        { id: 'chain', width: 'half', order: 2 },
-        { id: 'boundary', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-03',
+  {
+    id: 'step-03',
+    stage: 'P1',
+    title: '先修基线唤醒（P1 前测）',
+    hint: '匿名作答两道先修热身题，唤醒部分分式模态与多项式系数概念。',
+    duration: '5 分钟',
+    pageType: 'quiz_group',
+    stageLayout: 'live-poll-arena',
+    widgets: ['question_distribution'],
   },
-  'step-04': {
-    layout: {
-      template: 'question_stack',
-      regions: [
-        { id: 'prompt', width: 'full', order: 1 },
-        { id: 'questions', width: 'full', order: 2 },
-        { id: 'notes', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket'],
-    misconceptionTags: ['stable_not_equal_good', 'same_dominant_not_same_response', 'left_more_not_absolute'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-04',
+  {
+    id: 'step-04',
+    stage: 'P2',
+    title: 'LTI 稳定充要条件、三阶口诀与劳斯递推式',
+    hint: '跟随三拍推演建立充要条件、系数同号与劳斯递推同构关系。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'formula-assembly-theater',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-05': {
-    layout: {
-      template: 'formula_plane_reason',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'media', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'reason_check',
-    teacherInsightWidgets: ['prediction_distribution', 'reason_tag_cloud'],
-    telemetrySummaryFields: ['predictionSubmitted', 'reasonLength', 'teacherRevealSeen'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-05',
+  {
+    id: 'step-05',
+    stage: 'P2',
+    title: '劳斯表建表法则、正数约简与纯延迟有限阶禁区',
+    hint: '结合图 3-1-1(b) 掌握劳斯建表规则并立牢有限阶与纯延迟合法性分界。',
+    duration: '9 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-06': {
-    layout: {
-      template: 'formula_story_board',
-      regions: [
-        { id: 'decomposition', width: 'full', order: 1 },
-        { id: 'response', width: 'full', order: 2 },
-        { id: 'meaning', width: 'full', order: 3 },
-        { id: 'interaction', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'triple_match',
-    teacherInsightWidgets: ['common_mismatch_pairs', 'completion_rate'],
-    telemetrySummaryFields: ['matchAttempted', 'matchCorrected', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-06',
+  {
+    id: 'step-06',
+    stage: 'P2',
+    title: '随堂快检 1：识别有限阶前提与系数必要条件',
+    hint: '独立判断后提交选项，等待教师揭晓讲评。',
+    duration: '5 分钟',
+    pageType: 'single_choice',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
-  'step-07': {
-    layout: {
-      template: 'classification_board',
-      regions: [
-        { id: 'figure', width: 'full', order: 1 },
-        { id: 'compare', width: 'full', order: 2 },
-        { id: 'activity', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'activity_cards',
-    teacherInsightWidgets: ['option_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket'],
-    misconceptionTags: ['complex_pair_means_two_outputs', 'repeated_root_can_be_ignored'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-07',
+  {
+    id: 'step-07',
+    stage: 'P2',
+    title: '深度对比：首列独零 (ε→0⁺) 与全零行辅助方程 A(s)=0',
+    hint: '清晰分辨 ε→0⁺ 代换与偶次辅助方程 A(s)=0 的适用场景及对称实根陷阱。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'dual-compare-stage',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-08': {
-    layout: {
-      template: 'worked_example_reveal_lab',
-      regions: [
-        { id: 'problem', width: 'full', order: 1 },
-        { id: 'formulas', width: 'full', order: 2 },
-        { id: 'reveal', width: 'full', order: 3 },
-        { id: 'activity', width: 'full', order: 4 },
-        { id: 'exploration', width: 'full', order: 5 },
-      ],
-    },
-    interactionKind: 'worked_example_workspace',
-    teacherInsightWidgets: ['reveal_completion_rate', 'answer_quality_tags'],
-    telemetrySummaryFields: ['revealProgress', 'attemptCount', 'resultState'],
-    misconceptionTags: ['fast_mode_effect_ignored', 'same_dominant_equals_same_response'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-08',
+  {
+    id: 'step-08',
+    stage: 'P2',
+    title: '劳斯参数交互实验台：双参数 (K, T) 相变实证',
+    hint: '调节 K 与 T 验证 T≤2 与 T>2 两区间下极点穿越虚轴及临界等幅振荡规律。',
+    duration: '8 分钟',
+    pageType: 'parameter_slider',
+    stageLayout: 'compute-lab-stage',
+    widgets: ['param_heatmap', 'sync_status'],
   },
-  'step-09': {
-    layout: {
-      template: 'evidence_table_plus_cards',
-      regions: [
-        { id: 'rules', width: 'full', order: 1 },
-        { id: 'risks', width: 'full', order: 2 },
-        { id: 'activity', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'activity_cards',
-    teacherInsightWidgets: ['reason_tag_cloud', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState'],
-    misconceptionTags: ['rule_as_theorem', 'skip_visual_evidence'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-09',
+  {
+    id: 'step-09',
+    stage: 'P2',
+    title: '双参数 (K, T) 分段稳定域推导与临界边界剖析',
+    hint: '掌握按参数乘子正负分类求解多参数稳定域的方法并能写出临界辅助方程。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-10': {
-    layout: {
-      template: 'transition_question_board',
-      regions: [
-        { id: 'question', width: 'full', order: 1 },
-        { id: 'task', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'binary_choice',
-    teacherInsightWidgets: ['option_distribution'],
-    telemetrySummaryFields: ['selectedOption', 'resultState'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-10',
+  {
+    id: 'step-10',
+    stage: 'P2',
+    title: '虚轴左移变换 s=z-σ 检验相对稳定度储备',
+    hint: '结合图 3-1-2 辨清移轴检验物理实质及严式边界条件。',
+    duration: '6 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-11': {
-    layout: {
-      template: 'curve_compare_lab',
-      regions: [
-        { id: 'formulas', width: 'full', order: 1 },
-        { id: 'root-locus', width: 'half', order: 2 },
-        { id: 'bode', width: 'half', order: 3 },
-        { id: 'metrics', width: 'full', order: 4 },
-        { id: 'activity', width: 'full', order: 5 },
-      ],
-    },
-    interactionKind: 'curve_compare_panel',
-    teacherInsightWidgets: ['panel_usage_heatmap', 'top_misconceptions'],
-    telemetrySummaryFields: ['panelExplored', 'markerToggled', 'resultState'],
-    misconceptionTags: ['break_frequency_outside_bandwidth_ignored', 'frequency_check_skipped'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-11',
+  {
+    id: 'step-11',
+    stage: 'P2',
+    title: '工具箱互验：临界根、移轴实部与 Padé 陷阱验证',
+    hint: '逐拍运行并读懂 11 行无工具箱依赖的数值互校脚本。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'code-walkthrough-stage',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-12': {
-    layout: {
-      template: 'double_domain_judgment_board',
-      regions: [
-        { id: 'table', width: 'full', order: 1 },
-        { id: 'activity', width: 'full', order: 2 },
-        { id: 'ai', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'ai_compare_workspace',
-    teacherInsightWidgets: ['ai_compare_usage', 'reason_tag_cloud'],
-    telemetrySummaryFields: ['attemptCount', 'aiCompareOpened', 'resultState'],
-    misconceptionTags: ['ai_before_self_judgment', 'single_domain_reasoning'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-12',
+  {
+    id: 'step-12',
+    stage: 'P3',
+    title: '后测综合验收：特殊行、参数边界与虚轴左移',
+    hint: '依次完成 3 题后测并等待教师揭晓讲评。',
+    duration: '11 分钟',
+    pageType: 'quiz_group',
+    stageLayout: 'live-poll-arena',
+    widgets: ['question_distribution', 'top_error_question'],
   },
-  'step-13': {
-    layout: {
-      template: 'convolution_modal_board',
-      regions: [
-        { id: 'convolution', width: 'full', order: 1 },
-        { id: 'figure-06', width: 'full', order: 2 },
-        { id: 'example', width: 'full', order: 3 },
-        { id: 'figure-07', width: 'full', order: 4 },
-        { id: 'activity', width: 'full', order: 5 },
-      ],
-    },
-    interactionKind: 'activity_cards',
-    teacherInsightWidgets: ['option_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState'],
-    misconceptionTags: ['negative_residue_means_unstable', 'input_changes_poles'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-13',
+  {
+    id: 'step-13',
+    stage: 'S',
+    title: '本讲总结与 3-2 极点轨迹 / 3-7 实操预告',
+    hint: '整合有限阶代数判稳全部工具，预习下一讲闭环极点迁移轨迹。',
+    duration: '5 分钟',
+    pageType: 'summary',
+    stageLayout: 'summary-infograph-hub',
+    widgets: ['session_finalize_ready'],
   },
-  'step-14': {
-    layout: {
-      template: 'posttest_board',
-      regions: [
-        { id: 'header', width: 'full', order: 1 },
-        { id: 'questions', width: 'full', order: 2 },
-        { id: 'notes', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'reason_tag_cloud'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket'],
-    misconceptionTags: ['rhp_can_still_approximate', 'bandwidth_intrusion_ignored', 'step_from_nothing'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-14',
-  },
-  'step-15': {
-    layout: {
-      template: 'summary_exit_board',
-      regions: [
-        { id: 'summary', width: 'full', order: 1 },
-        { id: 'infographic', width: 'full', order: 2 },
-        { id: 'next', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-15',
-  },
-};
+];
+
+export const UNIT_3_1_LESSON_STEPS: UNIT_3_1StepDefinition[] = STEP_SOURCE.map((item) => ({
+  id: item.id,
+  stage: item.stage,
+  title: item.title,
+  hint: item.hint,
+  duration: item.duration,
+  pageType: item.pageType,
+  workspaceKind: item.pageType === 'parameter_slider' ? 'routh-param-t-lead' : 'none',
+}));
 
 export const UNIT_3_1_INTERACTIVE_PAGE_TYPES = new Set<UNIT_3_1PageType>([
   'binary_choice',
   'quiz_group',
+  'short_response',
+  'parameter_slider',
   'reason_check',
+  'tab_switch',
   'triple_match',
+  'single_choice',
+  'highlight_toggle',
+  'card_sort',
   'activity_cards',
+  'workspace_builder',
   'worked_example_workspace',
   'curve_compare_panel',
   'ai_compare_workspace',
 ]);
 
-export const UNIT_3_1_LESSON_STEPS: UNIT_3_1StepDefinition[] = [
-  {
-    id: 'step-01',
-    stage: 'B',
-    title: '回到路径：从模块 2 的低阶直觉走向模块 3 的极点语言',
-    hint: '先标定 3-1 在模块 3 中的位置，明确本课是从低阶直觉走向极点语言的入口。',
-    duration: '4 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-02',
-    stage: 'B',
-    title: '情境引入：同主导极点，为什么响应仍会分家',
-    hint: '先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。',
-    duration: '5 min',
-    pageType: 'binary_choice',
-  },
-  {
-    id: 'step-03',
-    stage: 'O',
-    title: '学习目标与课堂边界：本课负责什么，不负责什么',
-    hint: '把稳定底线、模态语言、时域筛选和频域复核串成一条本课主线。',
-    duration: '3 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-04',
-    stage: 'P1',
-    title: '前测：稳定、主导极点与“可忽略”直觉判断',
-    hint: '用三道前测题先暴露起点误解，建立后续纠偏需要。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-05',
-    stage: 'P2',
-    title: '稳定底线：先回答“能不能谈近似”',
-    hint: '先判断系统能否收敛，后面的近似和证据链才有前提。',
-    duration: '6 min',
-    pageType: 'reason_check',
-  },
-  {
-    id: 'step-06',
-    stage: 'P2',
-    title: '从极点到模态：极点为什么会直接写进响应',
-    hint: '把部分分式、脉冲响应和模态含义连成一条可解释的因果链。',
-    duration: '7 min',
-    pageType: 'triple_match',
-  },
-  {
-    id: 'step-07',
-    stage: 'P2',
-    title: '三类极点与重根：响应形态为什么不止一种',
-    hint: '区分极点类型与重根效应，避免把不同形态混成一句经验话。',
-    duration: '6 min',
-    pageType: 'activity_cards',
-    workspaceKind: 'pole-family',
-  },
-  {
-    id: 'step-08',
-    stage: 'P2',
-    title: '最小例题：三模型时域对照与主导模态近似',
-    hint: '完整比较三模型的时域证据，并用逐步显影讲清主导模态近似为何有时可靠。',
-    duration: '9 min',
-    pageType: 'worked_example_workspace',
-    workspaceKind: 'worked-example-reveal',
-  },
-  {
-    id: 'step-09',
-    stage: 'P2',
-    title: '时域筛选：更靠左为什么只是第一轮判断',
-    hint: '把经验句退回到筛选层，补上权重、重根与可视证据。',
-    duration: '5 min',
-    pageType: 'activity_cards',
-  },
-  {
-    id: 'step-10',
-    stage: 'P2',
-    title: '转向频域：时域相近为什么还不够',
-    hint: '从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。',
-    duration: '4 min',
-    pageType: 'binary_choice',
-  },
-  {
-    id: 'step-11',
-    stage: 'P2',
-    title: 'Bode 对照：附加极点何时侵入主要带宽',
-    hint: '区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。',
-    duration: '8 min',
-    pageType: 'curve_compare_panel',
-    workspaceKind: 'curve-compare',
-  },
-  {
-    id: 'step-12',
-    stage: 'P2',
-    title: '双域判断表：先自判，再问 AI，再回到图上核验',
-    hint: '坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。',
-    duration: '7 min',
-    pageType: 'ai_compare_workspace',
-  },
-  {
-    id: 'step-13',
-    stage: 'P2',
-    title: '卷积与模态叠加：输入激发模态，但不改写极点结构',
-    hint: '把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。',
-    duration: '6 min',
-    pageType: 'activity_cards',
-  },
-  {
-    id: 'step-14',
-    stage: 'P3',
-    title: '后测：会不会发散、能不能近似、为什么能解释',
-    hint: '综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-15',
-    stage: 'S',
-    title: '总结与去向：先守底线，再谈模态，再谈后续方法',
-    hint: '把 3-1 的判断链收束为出口句，并把视角推进到 3-2 的稳定边界可视化。',
-    duration: '4 min',
-    pageType: 'summary',
-  },
-] as const;
+export const UNIT_3_1_PAGE_CONTRACTS: Record<string, UNIT_3_1PageContract> = Object.fromEntries(
+  STEP_SOURCE.map((step) => [
+    step.id,
+    {
+      layout: {
+        template: step.stageLayout,
+        regions: [{ id: 'stage', width: 'full' as const, order: 1 }],
+      },
+      interactionKind: step.pageType === 'display' || step.pageType === 'summary' ? 'none' : step.pageType,
+      teacherInsightWidgets: [...step.widgets],
+      telemetrySummaryFields:
+        step.pageType === 'quiz_group' || step.pageType === 'single_choice'
+          ? ['selectedOption', 'resultState', 'timeOnStep']
+          : step.id === 'step-08'
+            ? ['gain', 'T', 'timeOnStep']
+            : ['viewed', 'timeOnStep'],
+      previewDemoPath: `/interactive-learning/courses/${UNIT_3_1_ROUTE_SEGMENT}/student/demo?step=${step.id}`,
+    },
+  ]),
+);
 
 export function getUNIT_3_1Step(stepId: string) {
   return UNIT_3_1_LESSON_STEPS.find((step) => step.id === stepId) ?? UNIT_3_1_LESSON_STEPS[0];
@@ -514,18 +352,19 @@ export function createEmptyUNIT_3_1StudentState(studentName: string): UNIT_3_1St
 }
 
 export const UNIT_3_1_PREMIUM_LESSON_CARD = {
-  id: 'unit-3-1-pure-pole-stability-and-dynamics',
+  id: UNIT_3_1_ROUTE_SEGMENT,
   title: UNIT_3_1_COURSE_TITLE,
-  description: '精品互动课：从稳定底线、模态与双域证据建立高阶系统低阶近似的第一轮机理语言。',
+  description: UNIT_3_1_COURSE_DESCRIPTION,
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_3_1_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_3_1_MEDIA_BY_STEP_ID: Record<string, string> = {
-  'step-05': '/course-runtime/lessons/3-1/media/3-1-pp-01-stability-half-plane.svg',
-  'step-07': '/course-runtime/lessons/3-1/media/3-1-pp-02-poles-and-modes.svg',
-  'step-15': '/course-runtime/lessons/3-1/media/3-1-info.png',
+  'step-05': '/course-runtime/lessons/3-1/media/3-1-fig-01-routh-region-and-boundary.webp',
+  'step-07': '/course-runtime/lessons/3-1/media/3-1-fig-01-routh-region-and-boundary.webp',
+  'step-09': '/course-runtime/lessons/3-1/media/3-1-fig-01-routh-region-and-boundary.webp',
+  'step-10': '/course-runtime/lessons/3-1/media/3-1-fig-02-shifted-axis-relative-stability.webp',
 };
 
 export function getUNIT_3_1MediaSrc(stepId: string) {

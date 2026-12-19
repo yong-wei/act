@@ -25,7 +25,7 @@ export function UNIT_1_2CourseEntryPage({
         description: UNIT_1_2_COURSE_DESCRIPTION,
         presetKey: UNIT_1_2_PRESET_KEY,
         routeSegment: UNIT_1_2_ROUTE_SEGMENT,
-        overviewKicker: `${lessonRuntime.lesson.lesson_id} · 建模主线课程`,
+        overviewKicker: `${lessonRuntime.lesson.lesson_id} · 三域联动直觉课`,
         mediaCourseLabel: `${lessonRuntime.lesson.lesson_id} · 课前材料`,
         estimatedDuration: '90 分钟',
       }}

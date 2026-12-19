@@ -9,7 +9,10 @@ import {
   authorizeClassroomSessionAccess,
   isClassroomTeacherOrAdmin,
 } from '@/features/classroom/session/access-policy';
-import { buildTeacherTelemetrySnapshot } from '@/features/classroom/session/adapters/teacher-telemetry';
+import {
+  buildProjectionTelemetrySnapshot,
+  buildTeacherTelemetrySnapshot,
+} from '@/features/classroom/session/adapters/teacher-telemetry';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,7 +53,10 @@ export async function GET(
 
     const { searchParams } = new URL(request.url);
     const stepId = searchParams.get('stepId');
-    const snapshot = await buildTeacherTelemetrySnapshot(sessionId, stepId);
+    const scope = searchParams.get('scope');
+    const snapshot = scope === 'projection'
+      ? await buildProjectionTelemetrySnapshot(sessionId, stepId)
+      : await buildTeacherTelemetrySnapshot(sessionId, stepId);
     if (!snapshot) {
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
     }

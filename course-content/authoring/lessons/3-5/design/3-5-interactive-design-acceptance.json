@@ -1,0 +1,41 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-5",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T09:05:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/3-5/design/3-5-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/3-5/design/3-5-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/3-5/design/3-5-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/3-5/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28bb8-1df1-7572-8db8-1404ade3a79d",
+      "rounds": 2,
+      "verdict": "PASS",
+      "summary": "R2 增量复审 0 P0 / 0 实质 P1；4 项非阻塞 P2 已全部随 R2->R3 收尾闭环。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_01b7b107-84f9-47db-837a-cfc9f2db050a",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R3 最小增量复审 0 P0 / 0 实质 P1；P1-1 跨层标题同步、P1-2 同义绝对词清理、parser.ts 负号顺序与教师备注均已 RESOLVED。"
+    }
+  ],
+  "issues": []
+}

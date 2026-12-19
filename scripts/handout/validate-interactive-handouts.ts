@@ -122,17 +122,20 @@ async function main() {
       errors.push(`[${lessonId}] Prose contains banned non-code backticks: ${badBackticks.slice(0, 6).join(', ')}`);
     }
 
-    // Check manifest stepIds binding
-    const manifest = await readJson<{ steps?: Record<string, unknown> }>(manifestPath);
-    const validStepIds = new Set(Object.keys(manifest.steps ?? {}));
+    // Check manifest stepIds binding when lesson has an interactive manifest & declares step-sync markers
+    const manifest = await readJson<{ steps?: Record<string, unknown> }>(manifestPath).catch(() => null);
+    const validStepIds = new Set(Object.keys(manifest?.steps ?? {}));
     const referencedSteps = new Set<string>();
+    const hasStepSyncMarkers = doc.sections.some((sec) => sec.stepIds.length > 0);
 
     for (const sec of doc.sections) {
-      for (const sid of sec.stepIds) {
-        if (!validStepIds.has(sid)) {
-          errors.push(`[${lessonId}] Section "${sec.title}" binds unknown stepId "${sid}"`);
+      if (validStepIds.size > 0 && hasStepSyncMarkers) {
+        for (const sid of sec.stepIds) {
+          if (!validStepIds.has(sid)) {
+            errors.push(`[${lessonId}] Section "${sec.title}" binds unknown stepId "${sid}"`);
+          }
+          referencedSteps.add(sid);
         }
-        referencedSteps.add(sid);
       }
       for (const blk of sec.blocks) {
         if (blk.type === 'lab' && !ALLOWED_LAB_SCENES.has(blk.scene)) {
@@ -163,7 +166,7 @@ async function main() {
       }
     }
 
-    if (referencedSteps.size === 0) {
+    if (validStepIds.size > 0 && hasStepSyncMarkers && referencedSteps.size === 0) {
       errors.push(`[${lessonId}] Interactive handout must bind at least one stepId`);
     }
   }

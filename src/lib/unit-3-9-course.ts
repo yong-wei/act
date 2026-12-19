@@ -10,8 +10,29 @@ import {
   type InteractiveRuntimeStepManifest,
 } from '@/lib/interactive-lesson-manifest';
 
-export type UNIT_3_9StageCode = 'B' | 'P1' | 'P2' | 'P3' | 'S';
+export type UNIT_3_9StageCode = 'B' | 'O' | 'P1' | 'P2' | 'P3' | 'S';
 export type UNIT_3_9PageType = InteractiveInteractionKind;
+export type UNIT_3_9TeacherControlMode = string;
+
+export interface UNIT_3_9PageContract {
+  layout: {
+    template: string;
+    regions: Array<{ id: string; width: string; order: number }>;
+  };
+  interactionKind: UNIT_3_9PageType;
+  teacherInsightWidgets: string[];
+  telemetrySummaryFields: string[];
+  misconceptionTags: string[];
+  aiDeliveryMode: 'hidden_page_context';
+  teacherControls: {
+    releaseActivity: UNIT_3_9TeacherControlMode;
+    openBrowse: UNIT_3_9TeacherControlMode;
+    teacherStepReveal: UNIT_3_9TeacherControlMode;
+    revealReferenceAnswer: UNIT_3_9TeacherControlMode;
+    instructorDemoTools: string[];
+  };
+  previewDemoPath: string;
+}
 
 export interface UNIT_3_9StepDefinition {
   id: string;
@@ -90,13 +111,14 @@ export const UNIT_3_9_STUDENT_ITEM_ID = 'student:unit39:state';
 export const UNIT_3_9_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_3_9_STUDENT_STATE_KEY = 'course';
 export const UNIT_3_9_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_3_9_COURSE_TITLE = '3-9：稳定—动态—稳态综合映射实验';
-export const UNIT_3_9_COURSE_SUBTITLE = 'Cross-Domain Mapping Lab';
+export const UNIT_3_9_COURSE_TITLE = '3-9 实验：零点改善、局部负反馈与 Car Lab 平衡内环挑战';
+export const UNIT_3_9_COURSE_SUBTITLE = 'Zero Improvement, Tach Feedback & Car Lab Stabilization';
 export const UNIT_3_9_COURSE_DESCRIPTION =
-  '围绕同一航向控制对象，把基准、超前、积分与滞后校正放进同一套四联图与综合映射表，形成进入后续设计的任务表达。';
+  '围绕四版本分离工况对照、RHP 非最小相位零点双向分析与归一化 Car Lab 平衡内环镇定挑战（P=1, R_CCW=1, γ>30°），打通零极点结构、控制代价与频域包围判稳。';
 
 export const UNIT_3_9_STAGE_LABEL: Record<UNIT_3_9StageCode, string> = {
   B: 'B · 导入',
+  O: 'O · 目标',
   P1: 'P1 · 前测',
   P2: 'P2 · 参与式学习',
   P3: 'P3 · 后测',
@@ -105,6 +127,7 @@ export const UNIT_3_9_STAGE_LABEL: Record<UNIT_3_9StageCode, string> = {
 
 export const UNIT_3_9_STAGE_MAP: Record<UNIT_3_9StageCode, BopppsStage> = {
   B: 'BRIDGE_IN',
+  O: 'OBJECTIVE',
   P1: 'PRE_ASSESSMENT',
   P2: 'PARTICIPATORY',
   P3: 'POST_ASSESSMENT',
@@ -112,109 +135,89 @@ export const UNIT_3_9_STAGE_MAP: Record<UNIT_3_9StageCode, BopppsStage> = {
 };
 
 export const UNIT_3_9_STEP_RUNTIME_META: Record<string, UNIT_3_9StepRuntimeMeta> = {
-  'step-01': { stage: 'B', duration: '5 min' },
-  'step-02': { stage: 'B', duration: '4 min' },
-  'step-03': { stage: 'P1', duration: '8 min' },
-  'step-04': { stage: 'P2', duration: '7 min' },
-  'step-05': { stage: 'P2', duration: '12 min' },
-  'step-06': { stage: 'P2', duration: '12 min' },
-  'step-07': { stage: 'P2', duration: '12 min' },
-  'step-08': { stage: 'P2', duration: '10 min' },
-  'step-09': { stage: 'P2', duration: '10 min' },
-  'step-10': { stage: 'P3', duration: '10 min' },
-  'step-11': { stage: 'S', duration: '4 min' },
+  'step-01': { stage: 'B', duration: '3 min' },
+  'step-02': { stage: 'O', duration: '3 min' },
+  'step-03': { stage: 'P1', duration: '6 min' },
+  'step-04': { stage: 'P2', duration: '6 min' },
+  'step-05': { stage: 'P2', duration: '7 min' },
+  'step-06': { stage: 'P2', duration: '6 min' },
+  'step-07': { stage: 'P2', duration: '8 min' },
+  'step-08': { stage: 'P2', duration: '12 min' },
+  'step-09': { stage: 'P2', duration: '9 min' },
+  'step-10': { stage: 'P2', duration: '10 min' },
+  'step-11': { stage: 'P2', duration: '6 min' },
+  'step-12': { stage: 'P3', duration: '9 min' },
+  'step-13': { stage: 'S', duration: '5 min' },
 };
 
-export const UNIT_3_9_LESSON_STEPS: UNIT_3_9StepDefinition[] = [
-  {
-    id: 'step-01',
-    stage: 'B',
-    title: '导入：同一艘船的三种改进诉求',
-    hint: '用场景问题导入同一对象下的跨域比较。',
-    duration: '5 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-02',
-    stage: 'B',
-    title: '课程目标：跨域证据与任务标签',
-    hint: '阅读本单元课程目标。',
-    duration: '4 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-03',
-    stage: 'P1',
-    title: '前测：任务标签与机制线判断',
-    hint: '先选出任务标签，再判断可能的机制线。',
-    duration: '8 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-04',
-    stage: 'P2',
-    title: '控制对象：本次课比较的同一艘船',
-    hint: '明确本次课的控制对象和主要任务。',
-    duration: '7 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-05',
-    stage: 'P2',
-    title: '基准版本：从四联图读出性能指标',
-    hint: '从四联图读出基准版本指标。',
-    duration: '12 min',
-    pageType: 'structured_compare',
-  },
-  {
-    id: 'step-06',
-    stage: 'P2',
-    title: '超前校正的动态改善调节',
-    hint: '调节超前校正参数，观察动态改善与相位裕度变化。',
-    duration: '12 min',
-    pageType: 'parameter_slider',
-  },
-  {
-    id: 'step-07',
-    stage: 'P2',
-    title: '积分校正的稳态误差调节',
-    hint: '调节增益和积分零点，观察误差下降与相角代价。',
-    duration: '12 min',
-    pageType: 'parameter_slider',
-  },
-  {
-    id: 'step-08',
-    stage: 'P2',
-    title: '积分补偿后的中频相位整理',
-    hint: '调节中频校正零点和极点，回收相位裕度和动态品质。',
-    duration: '10 min',
-    pageType: 'parameter_slider',
-  },
-  {
-    id: 'step-09',
-    stage: 'P2',
-    title: '滞后校正的低频收益调节',
-    hint: '提高低频增益，观察稳态误差、响应速度和相角余量。',
-    duration: '10 min',
-    pageType: 'parameter_slider',
-  },
-  {
-    id: 'step-10',
-    stage: 'P3',
-    title: '后测：填写四个版本的综合映射表',
-    hint: '用表格填空完成综合映射。',
-    duration: '10 min',
-    pageType: 'table_builder',
-  },
-  {
-    id: 'step-11',
-    stage: 'S',
-    title: '总结：从读图比较走向设计任务表达',
-    hint: '总结跨域比较语言。',
-    duration: '4 min',
-    pageType: 'summary',
-  },
+const UNIT_3_9_INTERNAL_STEPS: Array<{
+  id: string;
+  stage: UNIT_3_9StageCode;
+  title: string;
+  hint: string;
+  duration: string;
+  pageType: UNIT_3_9PageType;
+  stageLayout: string;
+  widgets: string[];
+}> = [
+  { id: 'step-01', stage: 'B', title: '场景导入：同一对象下的速度、代价与开环失稳', hint: '明确本实验三项递进任务及分离工况设计动机。', duration: '3 min', pageType: 'display', stageLayout: 'hero-media-bridge', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-02', stage: 'O', title: '实验目标、路线图与教学模型边界', hint: '通读实验四阶段目标与归一化模型边界说明。', duration: '3 min', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-03', stage: 'P1', title: '先修前测：极点实部与开环极点诊断', hint: '独立完成 2 道先修诊断题并提交。', duration: '6 min', pageType: 'quiz_group', stageLayout: 'live-poll-arena', widgets: ['option_histogram', 'correct_rate', 'sync_status'] },
+  { id: 'step-04', stage: 'P2', title: '核心公式推导：四版本传函与一般镇定边界', hint: '跟随三拍高亮确认四版本闭环传函与不稳定二阶对象镇定边界。', duration: '6 min', pageType: 'display', stageLayout: 'formula-assembly-theater', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-05', stage: 'P2', title: '图 3-9-1 精读：四版本同场阶跃与平滑给定控制量', hint: '结合图 3-9-1 观察三幅子图的分离工况对比特征。', duration: '7 min', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-06', stage: 'P2', title: '随堂预测：同极点结构下的误差带收稳顺序', hint: '预测误差 PD 与测速局部反馈在 ±5% 误差带下的调节时间关系。', duration: '6 min', pageType: 'single_choice', stageLayout: 'live-poll-arena', widgets: ['option_histogram', 'correct_rate', 'sync_status'] },
+  { id: 'step-07', stage: 'P2', title: '数据揭晓：表 3-9-1 四版本全指标与峰值降幅', hint: '核对表 3-9-1 全指标并总结零点对动态与控制量代价的双重作用。', duration: '8 min', pageType: 'display', stageLayout: 'dual-compare-stage', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-08', stage: 'P2', title: 'Car Lab 实时频域实验台：包围数跳变与裕度边界', hint: '拖动 k 观察 Nyquist 逆时针包围 (-1,j0) 圈数跳变与 γ=30° 边界。', duration: '12 min', pageType: 'parameter_slider', stageLayout: 'compute-lab-stage', widgets: ['param_heatmap', 'sync_status'] },
+  { id: 'step-09', stage: 'P2', title: '实验二：RHP 非最小相位零点双向对照', hint: '结合图 3-9-2(c) 核对逆响应最小值与开环截止频率上限。', duration: '9 min', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-10', stage: 'P2', title: 'Car Lab 三步可核验提交工作流', hint: '按三步清单逐项完成并提交本人 Car Lab 记录。', duration: '10 min', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-11', stage: 'P2', title: '软件实操预览：MATLAB / Octave 双兼容 10 行核心脚本', hint: '逐段阅读双兼容 10 行核心脚本并核对终端输出。', duration: '6 min', pageType: 'display', stageLayout: 'code-walkthrough-stage', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：全新参数独立迁移验收', hint: '独立完成 3 道全新参数工况验收题。', duration: '9 min', pageType: 'quiz_group', stageLayout: 'live-poll-arena', widgets: ['option_histogram', 'correct_rate', 'sync_status'] },
+  { id: 'step-13', stage: 'S', title: '总结回顾：四象限全景图与 3-10 衔接', hint: '复核四象限总结图与验收清单，准备衔接 3-10。', duration: '5 min', pageType: 'summary', stageLayout: 'summary-infograph-hub', widgets: ['view_count', 'sync_status'] },
 ];
+
+export const UNIT_3_9_LESSON_STEPS: UNIT_3_9StepDefinition[] = UNIT_3_9_INTERNAL_STEPS.map(
+  ({ id, stage, title, hint, duration, pageType }) => ({
+    id,
+    stage,
+    title,
+    hint,
+    duration,
+    pageType,
+  }),
+);
+
+function fallbackPageContract(stepId: string): UNIT_3_9PageContract {
+  const step =
+    UNIT_3_9_INTERNAL_STEPS.find((s) => s.id === stepId) ?? UNIT_3_9_INTERNAL_STEPS[0];
+  const isQuiz = step.pageType === 'quiz_group' || step.pageType === 'single_choice';
+  return {
+    layout: {
+      template: step.stageLayout,
+      regions: [{ id: 'stage', width: 'full', order: 1 }],
+    },
+    interactionKind: step.pageType === 'display' ? 'none' : step.pageType,
+    teacherInsightWidgets: [...step.widgets],
+    telemetrySummaryFields: isQuiz
+      ? ['answers', 'correctCount', 'timeOnStep']
+      : step.id === 'step-08'
+        ? ['gain', 'timeOnStep']
+        : ['viewed', 'timeOnStep'],
+    misconceptionTags: [],
+    aiDeliveryMode: 'hidden_page_context',
+    teacherControls: {
+      releaseActivity: isQuiz ? 'manual_release' : 'not_applicable',
+      openBrowse: isQuiz ? 'locked_until_release' : 'page_load_open',
+      teacherStepReveal: 'teacher_only',
+      revealReferenceAnswer: isQuiz ? 'after_poll_close' : 'not_applicable',
+      instructorDemoTools: [],
+    },
+    previewDemoPath: `/interactive-learning/courses/${UNIT_3_9_ROUTE_SEGMENT}/student/demo?step=${step.id}`,
+  };
+}
+
+export const UNIT_3_9_PAGE_CONTRACTS: Record<string, UNIT_3_9PageContract> = Object.fromEntries(
+  UNIT_3_9_LESSON_STEPS.map((step) => [step.id, fallbackPageContract(step.id)]),
+);
 
 export function buildUNIT_3_9RuntimeSteps(
   manifest: InteractiveRuntimeManifest | null,
@@ -272,7 +275,7 @@ export function createEmptyUNIT_3_9StudentState(studentName: string): UNIT_3_9St
 
 function getUNIT_3_9AssessmentKind(stepId: string): UNIT_3_9SubmissionTelemetry['assessmentKind'] {
   if (stepId === 'step-03') return 'pretest';
-  if (stepId === 'step-10') return 'posttest';
+  if (stepId === 'step-12') return 'posttest';
   return 'activity';
 }
 
@@ -302,7 +305,7 @@ export function buildUNIT_3_9SubmissionTelemetry(
 export const UNIT_3_9_PREMIUM_LESSON_CARD = {
   id: 'unit-3-9-cross-domain-mapping-lab',
   title: UNIT_3_9_COURSE_TITLE,
-  description: '精品互动课：用 Rust/WASM 四联图和综合映射表完成稳定、动态与稳态的跨域比较。',
+  description: '精品互动课：四版本分离工况对比、RHP 零点双向对照与归一化 Car Lab 平衡内环挑战。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_3_9_ROUTE_SEGMENT}`,
   badge: '精品课程',

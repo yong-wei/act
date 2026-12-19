@@ -1,25 +1,24 @@
 {
   "contract_version": 2,
   "lesson_id": "2-4",
-  "course_title": "2-4：Nyquist 图与频域指标入口——把 Bode 图收束为轨迹、裕度与反向识别",
+  "course_title": "2-4：频率特性时频因果、渐近稳定前提与 1/(jω) 辨析",
   "course_route_segment": "unit-2-4-nyquist-margin-entry",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/2-4/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,60 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "回到地图：从 Bode 走向图形对象",
-      "boppps_stage": "B",
+      "title": "架起时频因果桥：从阶跃方波走进正弦频率特性",
+      "subtitle": "借由“阶跃之差→脉冲→方波→正弦分量”将线性叠加思想推向频域稳态视角",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 300,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：时频因果演化路径",
+          "cue": "聚焦左图：看清阶跃作差生成脉冲与方波、借叠加原理拆解单频正弦稳态，再推进渐近稳定前提与极坐标轨迹",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
+          ],
+          "focus_module_ids": [
+            "hero-diagram"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：本讲三大工程物理追问",
+          "cue": "聚焦右卡：抛开纯算术代换误区，追问正弦稳态前提、积分器直流偏置及极坐标几何对称律",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
+          ],
+          "focus_module_ids": [
+            "hero-narrative"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "导引：为什么单频正弦激励能当透视系统的频率透镜？",
+        "sections": [
+          {
+            "id": "s01-bridge",
+            "title": "从“阶跃—脉冲—方波—谐波”打通时域与频域",
+            "body": "单位阶跃与延迟阶跃作差切出有限宽矩形脉冲，周期排列构成方波；对称方波可展开为基波与奇次正弦谐波叠加，单极性方波另含直流分量，而单个单位阶跃则含从零到无穷的连续频谱成分。基于线性叠加，把握单频正弦稳态响应即把握了一切典型信号的频率响应规则。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "以海浪周期拍打船体横摇和传感高频噪声切入，说明工程外作用常常持续周期波动而非单一阶跃跳变。",
+          "用“阶跃作差得矩形脉冲→周期重复得方波→正弦分解”搭出时频物理桥，点明为什么必须先看清稳定前提才能谈 G(jω)。"
+        ],
+        "board_cues": [
+          "阶跃差 → 矩形脉冲 → 周期方波 → 谐波正弦 ｜ G(s) → G(jω) 稳态前提与极坐标"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误把频率特性仅看作随手把 s 换成 jω 的机械代数游戏，忽视内部渐近稳定前提。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,106 +95,91 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "hero-diagram",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
           "payload": {
+            "caption": "2-4 推进主线：时频物理因果桥 → 渐近稳定与 1/(jω) 辨析 → 幅相极坐标几何",
             "diagramSpec": {
-              "kind": "splane-map",
-              "title": "Nyquist 复平面轨迹与 (-1, j0) 危险红心",
-              "subtitle": "频率 ω 从 0⁺ → +∞ 演进，轨迹离 (-1, j0) 越远，系统越安全",
-              "mode": "nyquist",
-              "markers": [
+              "kind": "pipeline",
+              "rows": [
                 {
-                  "kind": "point",
-                  "re": -1,
-                  "im": 0,
-                  "label": "临界点 (-1, j0)",
-                  "tone": "unstable"
+                  "id": "r1",
+                  "header": "时频物理桥与稳态导出",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "阶跃作差与方波",
+                      "sub": "离散/连续频谱"
+                    },
+                    {
+                      "label": "渐近稳定与重极点",
+                      "sub": "Re(p)<0 模态归零"
+                    },
+                    {
+                      "label": "正弦稳态 G(jω)",
+                      "sub": "幅频 A(ω) 相频 φ(ω)"
+                    }
+                  ]
                 },
                 {
-                  "kind": "point",
-                  "re": -0.45,
-                  "im": 0,
-                  "label": "实轴穿越 -1/Kg",
-                  "tone": "amber"
-                },
-                {
-                  "kind": "point",
-                  "re": -0.6,
-                  "im": -0.8,
-                  "label": "单位圆穿越 ωc (γ)",
-                  "tone": "stable"
+                  "id": "r2",
+                  "header": "边界辨析与极坐标几何",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "不稳定无物理稳态",
+                      "sub": "指数模态掩盖正弦"
+                    },
+                    {
+                      "label": "积分器 1/(jω) 边界",
+                      "sub": "交流项 vs 偏置 +1/ω"
+                    },
+                    {
+                      "label": "极坐标对称与轨迹",
+                      "sub": "U偶V奇 · U=-KT 渐近"
+                    }
+                  ]
                 }
-              ],
-              "footerNote": "四步读法：起点 (ω→0⁺) · 终点 (ω→∞) · 走向 · 总转角 (−90°×(n−m))"
+              ]
             }
           }
         },
         {
-          "id": "step-01-hook",
+          "id": "hero-narrative",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心追问",
           "payload": {
-            "headline": "把 2-3 的 Bode 折线收束成复平面 Nyquist 轨迹，首次量化距离 (-1, j0) 还有多远。",
-            "subtext": "沿着角频率 ω 从 0⁺ 到 +∞ 追踪模长与相角变化，建立四步读图法、五大频域指标与基础反向识别入口。",
+            "text": "跨越时频桥梁并守住物理严谨性，本讲聚焦解决三个核心问题：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "双图同源视角",
-                "text": "Bode 将 |G(jω)| 与 ∠G(jω) 上下分开画，Nyquist 将二者合成复平面坐标轨迹；两者描述同一频率特性。"
+                "id": "q1",
+                "tag": "物理因果",
+                "title": "1. 为何单频正弦能成为透视复杂波形的透镜？",
+                "text": "阶跃差生脉冲、周期排列成方波，线性系统对多频正弦叠加严格适用叠加原理。"
               },
               {
-                "id": "pt-2",
-                "title": "安全距离直观读",
-                "text": "单位圆对应 0 dB、负实轴对应 -180°，轨迹离危险临界点 (-1, j0) 越远，相角裕度 γ 与增益裕度 Kg 越充裕。"
+                "id": "q2",
+                "tag": "核心辨析",
+                "title": "2. 算出 G(jω) 复数就一定存在物理正弦稳态吗？",
+                "text": "严查左半平面渐近稳定前提，厘清积分器 1/(jω) 交流成分与不衰减直流偏置 +1/ω 的区别。"
+              },
+              {
+                "id": "q3",
+                "tag": "复平面图",
+                "title": "3. 如何把频率响应在复平面画成结构化轨迹？",
+                "text": "证明实频偶、虚频奇镜面对称律，掌握典型环节极坐标绘法与渐近线、纯延迟例外。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《2-4：Nyquist 图与频域指标入口——把…》的直观物理印象。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：把 2-3 的 Bode 图骨架推进到 2-4 的 Nyquist、裕度与反向识别。"
-        },
-        {
-          "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 回到地图——从 Bode 骨架走向图形对象 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击“导入视频”按钮播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把 2-3 的 Bode 图骨架推进到 2-4 的 Nyquist、裕度与反向识别。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "回到地图——从 Bode 骨架走向图形对象",
-            "body": "把 2-3 的 Bode 图骨架推进到 2-4 的 Nyquist、裕度与反向识别。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "建立从阶跃方波到正弦稳态及极坐标频率特性的全局思路。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -159,195 +193,87 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把 2-3 的 Bode 图骨架推进到 2-4 的 Nyquist、裕度与反向识别。",
-        "allowed_scope": [
-          "回到地图——从 Bode 骨架走向图形对象"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-01"
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-01",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "2-4-intro-video.mp4",
-        "caption": "将 Bode 曲线收束为复平面 Nyquist 轨迹，掌握四步读图法、五大频域…"
-      },
-      "subtitle": "衔接上一讲对数频率特性，建立极坐标图与频域指标视角"
+        "pipeline 双行矢量正常渲染，无旧媒体和超纲词汇"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "情境引入：为何再画一张极坐标图",
-      "boppps_stage": "B",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "思考双图各自最擅长的读数任务，完成本课情境热身判断。"
-          }
-        },
-        {
-          "id": "step-02-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "情境引入——为什么同一条频率特性还要换一张图",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
+      "title": "本讲学习目标：稳态前提、1/(jω) 边界与极坐标轨迹",
+      "subtitle": "明确四大能力目标与本讲不越界至对数坐标/裕度判稳的分工",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
+      "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+          "label": "阶段目标一｜因果桥与稳态导出",
+          "cue": "聚焦前两阶段与支柱 1：把握时频物理联系、渐近稳定前提下正弦稳态公式及幅相定义",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-objectives"
+          ],
+          "focus_module_ids": [
+            "o1",
+            "o2"
+          ]
         },
         {
           "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+          "label": "阶段目标二｜1/(jω) 辨析与极坐标图",
+          "cue": "聚焦后两阶段与支柱 2–3：透彻分辨积分器偏置、不稳定发散，以及 U 偶 V 奇对称与极坐标典型轨迹",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-objectives"
+          ],
+          "focus_module_ids": [
+            "o3",
+            "o4"
+          ]
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《情境引入——为什么同一条频率特性还要换一张图》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "先立住 Nyquist 不是新对象，而是同一频率特性的另一种图形语言。",
-        "estimated_minutes": 5,
+        "title": "2-4 能力目标与后续单元知识边界",
         "sections": [
           {
-            "id": "h-summary",
-            "title": "情境引入——为什么同一条频率特性还要换一张图",
-            "body": "先立住 Nyquist 不是新对象，而是同一频率特性的另一种图形语言。"
+            "id": "s02-boundary",
+            "title": "严守 2-4 理论桩定位，将对数绘制与频域判稳留给后续讲次",
+            "body": "本讲集中攻克正弦稳态物理根基、重极点归零证明、积分器 1/(jω) 与直流偏置的本质区别，以及幅相极坐标图几何与典型轨迹；对数幅频/相频渐近绘制及反向辨识在 2-5 展开，频域稳定裕度与判据在第三单元系统建立。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成情境引入判断，区分 Bode 串级叠加优势与 Nyquist 距 (-1, j0) 的直观安全度量。",
-        "activity_cards": [
-          {
-            "id": "step-02:response",
-            "prompt": "同一个传递函数 G(jω) 已经能画在 Bode 双图上，为什么闭环分析时工程师还常再画一张 Nyquist 极坐标轨迹？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "Bode 与 Nyquist 描述同一个 G(jω)，Nyquist 将幅值与相角合为一图，能一眼看清轨迹离 (-1, j0) 的几何安全距离"
-              },
-              {
-                "value": "B",
-                "label": "Nyquist 图来自另一套独立微分方程，与 Bode 图的模值和相角没有对应关系"
-              },
-              {
-                "value": "C",
-                "label": "Bode 图只能分析一阶系统，高阶系统只能改用 Nyquist 图计算"
-              },
-              {
-                "value": "D",
-                "label": "Nyquist 图直接画闭环传递函数 Φ(s) 的全部时间响应曲线"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
+      "speaker_notes": {
+        "talking_points": [
+          "点明 2-4 是第二单元最重物理严谨性的一讲，特别要盯紧积分环节直流偏置和纯延迟绕圈两大高错点。"
+        ],
+        "board_cues": [
+          "因果桥 ｜ 正弦稳态与 Re(p)<0 ｜ 1/(jω) 偏置边界 ｜ U 偶 V 奇与极坐标轨迹"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "误在 2-4 提前引入对数分贝画法或频域判稳计数规则，混淆教学主线。"
         ]
       },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先立住 Nyquist 不是新对象，而是同一频率特性的另一种图形语言。",
-        "allowed_scope": [
-          "情境引入——为什么同一条频率特性还要换一张图"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-scenario",
-        "step-02-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "同一条频率特性，换到复平面上能看到哪些新信息？"
-    },
-    "step-03": {
-      "id": "step-03",
-      "title": "学习目标与边界：本课核心分工",
-      "boppps_stage": "O",
-      "stage_layout": "split-visual-explain",
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -360,132 +286,109 @@
       },
       "modules": [
         {
-          "id": "step-03-roadmap",
+          "id": "s02-roadmap",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
           "payload": {
+            "caption": "2-4 理论推进路线图（两拍分组高亮）",
             "diagramSpec": {
               "kind": "roadmap",
               "stages": [
                 {
-                  "title": "第 1 步",
-                  "name": "双图合一",
-                  "sub": "Bode → Nyquist",
+                  "title": "因果物理桥",
+                  "name": "阶跃脉冲方波",
+                  "sub": "离散与连续谱",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "title": "第 2 步",
-                  "name": "四步读法",
-                  "sub": "起终方向转角",
+                  "title": "稳态导出",
+                  "name": "左半极点前提",
+                  "sub": "A|G(jω)|sin(ωt+φ)",
                   "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "第 3 步",
-                  "name": "极点越深",
-                  "sub": "一/二/三阶轨迹",
-                  "group": 1,
                   "tone": "amber"
                 },
                 {
-                  "title": "第 4 步",
-                  "name": "五大指标",
-                  "sub": "ωc/ωg/γ/Kg/ωb",
+                  "title": "核心辨析",
+                  "name": "不稳定与 1/(jω)",
+                  "sub": "交流项 vs 偏置",
                   "group": 1,
                   "tone": "violet"
                 },
                 {
-                  "title": "第 5 步",
-                  "name": "反向识别",
-                  "sub": "由图估对象轮廓",
-                  "group": 2,
+                  "title": "极坐标图",
+                  "name": "U偶V奇与轨迹",
+                  "sub": "U=-KT · 单位圆",
+                  "group": 1,
                   "tone": "stable"
                 }
               ],
               "pillars": [
                 {
-                  "label": "读懂轨迹几何",
-                  "desc": "起终象限与渐近转角",
+                  "label": "时频桥与稳态",
+                  "desc": "重极点归零 · G(jω)",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "label": "精准找裕度",
-                  "desc": "单位圆读 γ · 负实轴读 Kg",
+                  "label": "1/(jω) 边界澄清",
+                  "desc": "每周期回零 · 均值+1/ω",
                   "group": 1,
-                  "tone": "amber"
+                  "tone": "violet"
                 },
                 {
-                  "label": "守好判定边界",
-                  "desc": "本讲读指标 · 第三卷判稳",
-                  "group": 2,
+                  "label": "极坐标三步法",
+                  "desc": "起终点交点 · 对称律",
+                  "group": 1,
                   "tone": "stable"
                 }
               ],
-              "bottomTitle": "频域双图贯通：在 Bode 读频率斜率、在 Nyquist 一眼看见离 (-1, j0) 的几何安全距离",
-              "beforeLabel": "死背裕度公式",
-              "afterLabel": "双图几何一眼读穿"
+              "bottomTitle": "确立严密频域物理基础，平稳衔接 2-5 对数坐标与 ext-2-4 微课",
+              "beforeLabel": "盲目代 s=jω",
+              "afterLabel": "物理边界严密"
             }
           }
         },
         {
-          "id": "step-03-goals",
+          "id": "s02-objectives",
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "核心学习目标",
           "payload": {
-            "summary": "聚焦图形对象化读法与指标获取，严守不提前剧透包围数判稳与频域校正设计的课堂边界。",
             "items": [
               {
-                "id": "pt-1",
-                "title": "四步读图与纯极点旋转",
-                "text": "用「起点 → 终点 → 走向 → 总转角」快速读出轨迹轮廓，掌握无零点纯极点每多一极点多转 90°（一象限）的规律。"
+                "id": "o1",
+                "tag": "目标 1",
+                "title": "打通阶跃—脉冲—方波因果链",
+                "text": "理解矩形脉冲与周期方波的正弦谐波构成，认清线性叠加使正弦稳态成为核心探针。"
               },
               {
-                "id": "pt-2",
-                "title": "五大指标与守好边界",
-                "text": "打通 ωc/γ（0 dB ↔ 单位圆）、ωg/Kg（-180° ↔ 负实轴）与闭环 ωb，仅作指标读取与轮廓估参，不提前讲判据证明。"
+                "id": "o2",
+                "tag": "目标 2",
+                "title": "严密推导正弦稳态响应公式",
+                "text": "在 Re(p_i)<0 前提下用部分分式导出 A|G(jω)|sin(ωt+∠G(jω)) 并检验重极点收敛性。"
+              },
+              {
+                "id": "o3",
+                "tag": "目标 3",
+                "title": "透彻辨析不稳定与积分器边界",
+                "text": "认清右半平面极点无物理稳态；分辨积分器 1/(jω) 交流成分与不衰减偏置 +1/ω。"
+              },
+              {
+                "id": "o4",
+                "tag": "目标 4",
+                "title": "掌握极坐标对称律与典型轨迹",
+                "text": "用实频偶、虚频奇三步绘法刻画一阶半圆、二阶、K/[s(Ts+1)] 渐近线与纯延迟圆周。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "明确学习主线",
-          "cue": "把握「双图合一 → 四步读图 → 五大指标 → 基础反识」四段课堂主线。"
-        },
-        {
-          "id": "b2",
-          "label": "守好知识边界",
-          "cue": "本课止步于读懂轨迹与读出裕度指标，包围数判稳与校正综合留待第三卷起展开。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "明确本课只到 Nyquist 入口、指标读取、绘图入口与最小反向识别。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "学习目标与边界——本课负责什么、不负责什么",
-            "body": "明确本课只到 Nyquist 入口、指标读取、绘图入口与最小反向识别。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "明确本讲四项目标与知识边界分工。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -499,733 +402,316 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "明确本课只到 Nyquist 入口、指标读取、绘图入口与最小反向识别。",
-        "allowed_scope": [
-          "学习目标与边界——本课负责什么、不负责什么"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-03"
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-02",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "roadmap 左右无裁切且两拍全组可达"
+      ]
+    },
+    "step-03": {
+      "title": "前测直觉诊断：先修极点模态与典型环节回顾",
+      "subtitle": "依托 2-1 至 2-3 已学知识独立排查先修基础（不含本讲新结论）",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "先修题 1｜极点与瞬态归零",
+          "cue": "第 1 题回顾 2-1/2-3 中特征根实部符号与瞬态模态长期演化关系",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "先修题 2｜积分与复数基本运算",
+          "cue": "第 2 题回顾 2-1/2-2 基本时域积分规则与复数极坐标表示基础",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        }
       ],
-      "evidence_sequence": [
-        "step-03-roadmap",
-        "step-03-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
+      "handout_drawer": {
+        "title": "先修回忆路径（不含题目答案提示）",
+        "sections": [
+          {
+            "id": "s03-hints",
+            "title": "回顾 2-1 与 2-3 核心前置概念",
+            "body": "请回顾 2-1 微分定理、特征根在左/右半 s 平面对应的指数项形式，以及 2-3 对动态过程 c_ts(t) 与稳态过程 c_ss(t) 的定义边界。"
+          }
+        ]
       },
-      "subtitle": "明确本课聚焦图形读法与开环指标，暂不替代闭环校正"
+      "speaker_notes": {
+        "talking_points": [
+          "前测仅排查左半平面模态收敛与复数模/辐角基础，严禁剧透 1/(jω) 或极坐标对称规律。"
+        ],
+        "board_cues": [
+          "先修基线：极点实部决定模态趋零与否 · 复数极坐标模角互化"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "混淆虚轴极点与左半平面开区间极点的衰减性质。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s03-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请依次完成两道先修自诊断题目（揭晓后统一核对解析）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "题 1｜极点实部",
+                "text": "对照 2-3 响应分解概念，判断何种极点配置可保证固有模态长期趋零。"
+              },
+              {
+                "id": "q2",
+                "label": "题 2｜复数与积分",
+                "text": "回顾复变形式 w=1/(a+jb) 的模角关系与典型正弦时间定积分运算法则。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s03-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成 2 道先修客观单选题并提交。",
+        "activity_cards": [
+          {
+            "id": "card-pre-2-4-1",
+            "title": "前测题 1｜极点分布与固有瞬态模态演化",
+            "prompt": "根据 2-3 对动态过程 c_ts(t) 的讨论，要保证零输入固有响应在时间充分增大后从任意初始状态出发均趋于零，闭环极点应满足？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "固有模态呈 t^k e^{pt} 形式，仅当所有特征根实部严格小于零（位于左半开 s 平面）时，一切自由模态才会随时间指数衰减归零。",
+            "options": [
+              {
+                "value": "A",
+                "label": "只要闭环传递函数分子分母最高次幂相等且高频增益系数大于零即可实现",
+                "misconception_tag": "confused_proper_rational"
+              },
+              {
+                "value": "B",
+                "label": "只要传递函数含有原点积分极点 s=0 就能借累积作用自动消去瞬态衰减分量",
+                "misconception_tag": "pole_at_origin_decays"
+              },
+              {
+                "value": "C",
+                "label": "所有特征根均位于复平面左半开平面（即实部均严格小于零）",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "至少存在一对共轭虚轴极点以维持周期能量交换并逐步阻尼平稳下来",
+                "misconception_tag": "imag_pole_decays"
+              }
+            ]
+          },
+          {
+            "id": "card-pre-2-4-2",
+            "title": "前测题 2｜复分式幅角与反相转换运算",
+            "prompt": "在复数代数基础中，令复数 z = 1 / (1 + j√3)，则其模长 |z| 与辐角（相角）分别为？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "分母 1+j√3 的模长为 √(1+3)=2、辐角为 +60°，取倒数后模长取倒数为 0.5、辐角取反为 -60°。",
+            "options": [
+              {
+                "value": "A",
+                "label": "|z| = 2.0 且主辐角为 +60°（位于第一象限）",
+                "misconception_tag": "forgot_reciprocal"
+              },
+              {
+                "value": "B",
+                "label": "|z| = 0.5 且相角为 -60°（位于第四象限）",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "|z| = 0.5 且相角为 +120°（位于第二象限）",
+                "misconception_tag": "wrong_quadrant_angle"
+              },
+              {
+                "value": "D",
+                "label": "|z| = 1/√3 且相角恰好沿负实轴为 -180°",
+                "misconception_tag": "wrong_mag_angle"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透生效，选项长度均衡"
+      ]
     },
     "step-04": {
-      "id": "step-04",
-      "title": "前测——辨析起点、对象与指标误区",
-      "boppps_stage": "P1",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-04-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "作答前测判断：排查「混淆开环/闭环指标」与「错把增益裕度当百分比余量」的典型误区。"
-          }
-        },
-        {
-          "id": "step-04-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "前测——辨析起点、对象与指标误区",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《前测——起点、对象与指标三类误区》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "用关键诊断题提前排查「把 ωb 混作开环指标」与「错认 I 型起点」两类高频误区。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "前测——辨析起点、对象与指标误区",
-            "body": "用关键诊断题提前排查「把 ωb 混作开环指标」与「错认 I 型起点」两类高频误区。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成前测单选诊断，核对五大频域指标的所属对象与定义。",
-        "activity_cards": [
-          {
-            "id": "step-04:response",
-            "prompt": "关于频域五大指标（ωc, ωg, γ, Kg, ωb）的归属与含义，以下哪项说法完全正确？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "ωc、γ、ωg、Kg 都由开环 G(jω) 直接读出；只有闭环带宽 ωb 属于闭环幅频 |Φ(jω)| 降至 -3.01 dB 处的指标"
-              },
-              {
-                "value": "B",
-                "label": "相位裕度 γ 与增益裕度 Kg 都是直接对闭环传递函数 Φ(jω) 求取的时域指标"
-              },
-              {
-                "value": "C",
-                "label": "只要含积分环节 1/s，所有系统 ω→0⁺ 时的 Nyquist 起点都一定落在正实轴 (1, 0)"
-              },
-              {
-                "value": "D",
-                "label": "当 Nyquist 轨迹正频率段穿过 (-2, 0) 时，增益裕度 Kg = 2.0 且尚有放大空间"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用三题暴露“Nyquist 是新对象”“裕度直接给闭环结论”等误区。",
-        "allowed_scope": [
-          "前测——起点、对象与指标三类误区"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-scenario",
-        "step-04-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-05": {
-      "id": "step-05",
-      "title": "同一 $G(j\\omega)$：Bode 与 Nyquist",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "对照复数表达式 G(jω) = |G(jω)|e^{jφ(ω)}，找出 Bode 水平线与 Nyquist 复平面基准几何的精确映射。"
-          }
-        },
-        {
-          "id": "step-05-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "同一个 G(jω)：Bode 拆开看，Nyquist 合起来看",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《同一个 G(jω)：Bode 拆开看，Nyquist 合起来看》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把双图职责、复数表达与观察问题一一配对。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "同一个 G(jω)：Bode 拆开看，Nyquist 合起来看",
-            "body": "把双图职责、复数表达与观察问题一一配对。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成双图同源几何映射判断：把 Bode 0 dB 与 -180° 对应到复平面参考线。",
-        "activity_cards": [
-          {
-            "id": "step-05:response",
-            "prompt": "在同一开环频率特性 G(jω) 的对照中，Bode 图上的 L(ω) = 0 dB 与 φ(ω) = -180° 在 Nyquist 复平面上分别对应哪两条几何基准？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "L(ω)=0 dB 对应以原点为圆心的单位圆 |G|=1；φ(ω)=-180° 对应负实轴（-∞, 0）"
-              },
-              {
-                "value": "B",
-                "label": "L(ω)=0 dB 对应虚轴 Re=0；φ(ω)=-180° 对应正实轴 (0, +∞)"
-              },
-              {
-                "value": "C",
-                "label": "L(ω)=0 dB 对应原点 (0, 0)；φ(ω)=-180° 对应单位圆"
-              },
-              {
-                "value": "D",
-                "label": "两者没有一一对应关系，因为对数横轴和极坐标使用不同物理单位"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把双图职责、复数表达与观察问题一一配对。",
-        "allowed_scope": [
-          "同一个 G(jω)：Bode 拆开看，Nyquist 合起来看"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-scenario",
-        "step-05-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "拆开看对数幅相曲线，合起来看复平面极坐标轨迹"
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "Nyquist 四步读法：起终方向转角",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "Bode 双图、Nyquist 轨迹与闭环阶跃四联同源对照",
-          "payload": {
-            "diagramRef": "2-4-bode-nyquist-consistency"
-          }
-        },
-        {
-          "id": "step-06-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "Nyquist 四步读法——起点、终点、方向、总转角",
-          "payload": {
-            "summary": "用「看起点 → 看终点 → 看走向 → 看总转角」四步序框住任意陌生 Nyquist 曲线，并与 Bode 交叉验算。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "① 起点与终点定骨架",
-                "text": "ω→0⁺ 看型别与直流增益（0 型落 (K,0)，I 型沿 -90° 无穷远上行）；ω→+∞ 看相对阶，严格真分式终归原点 (0,0)。"
-              },
-              {
-                "id": "pt-2",
-                "title": "② 走向与总转角互校",
-                "text": "LHP 实极点越多，相角滞后累积越深，曲线按顺时针越深跨过象限；任意频率的模和角必须与 Bode 双图严丝合缝。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "固化四步顺序",
-          "cue": "读任意 Nyquist 曲线严格按「起点 (ω→0⁺) → 终点 (ω→∞) → 走向 → 总转角」执行，不跳步。"
-        },
-        {
-          "id": "b2",
-          "label": "四联图谱互验",
-          "cue": "点击图例聚焦不同频率点，验证 Bode 幅相曲线与复平面轨迹时刻对应同一 G(jω)。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《Nyquist 四步读法——起点、终点、方向、总转角》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "固定“四步读法”的观察顺序，不跳步。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "Nyquist 四步读法——起点、终点、方向、总转角",
-            "body": "固定“四步读法”的观察顺序，不跳步。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "固定“四步读法”的观察顺序，不跳步。",
-        "allowed_scope": [
-          "Nyquist 四步读法——起点、终点、方向、总转角"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-svg",
-        "step-06-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "按起点、终点、频率方向与总转角四步快速读懂曲线"
-    },
-    "step-07": {
-      "id": "step-07",
-      "title": "一阶惯性轨迹：正实轴收敛原点",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "一阶惯性 G(s)=1/(Ts+1) 下半圆与相频平移规律",
-          "payload": {
-            "diagramRef": "2-4-first-order-nyquist"
-          }
-        },
-        {
-          "id": "step-07-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "一阶惯性轨迹——从正实轴出发，向下收敛至原点",
-          "payload": {
-            "summary": "一阶惯性环节在复平面绘出精确下半圆，改变时间常数 T 只重排弧上频率刻度，不改变圆的几何形状。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "几何严格为下半圆",
-                "text": "圆心在 (1/2, 0)、半径 1/2：ω=0⁺ 在正实轴 (1,0)，ω=1/T 经过半圆最低点 (0.5,-0.5)（相角 -45°），ω→∞ 沿负虚轴切入原点。"
-              },
-              {
-                "id": "pt-2",
-                "title": "T 不改圆只改刻度",
-                "text": "把 T 从 0.5 s 调到 2.0 s 时，三条 Nyquist 曲线完全重合，只是相频曲线上的 -45° 转折角频率从 2 rad/s 左移到 0.5 rad/s。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "锁定下半圆几何",
-          "cue": "对照左侧一阶惯性曲线，确认 1/(Ts+1) 严格构成以 (0.5, 0) 为圆心、半径 0.5 的下半圆。"
-        },
-        {
-          "id": "b2",
-          "label": "对比 T 刻度平移",
-          "cue": "对照 T=0.5 / 1.0 / 2.0 三条曲线，确认改变 T 不改半圆轮廓，只将底点 (0.5,-0.5) 对应频率 ω=1/T 平移。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《一阶惯性轨迹——从正实轴出发，向下收敛至原点》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "一阶惯性环节在复平面绘出精确下半圆，改变时间常数 T 只重排弧上 ω=1/T 的频率刻度而不改半圆几何。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "一阶惯性轨迹——从正实轴出发，向下收敛至原点",
-            "body": "对比 T=0.5、1.0、2.0 三组参数：复平面轨迹重合在同一条圆心 (0.5, 0)、半径 0.5 的下半圆上，相频曲线上的 -45° 转折角频率则从 2 rad/s 依次左移至 0.5 rad/s。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "掌握一阶惯性 Nyquist 下半圆几何不变性与 T 对频率刻度的平移效应。",
-        "allowed_scope": [
-          "一阶惯性轨迹——从正实轴出发，向下收敛至原点"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "剖析一阶惯性环节在复平面上的半圆轨迹与相位滞后"
-    },
-    "step-08": {
-      "id": "step-08",
-      "title": "纯极点与含积分对象：极点越多转角越深",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "含积分三阶系统 G(s)=K/[s(Ts+1)(0.25s+1)] 实时观测台",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "bode_nyquist_lab",
-            "title": "含积分三阶系统 G(s)=K/[s(Ts+1)(0.25s+1)] 实时观测台",
-            "initialParams": {
-              "gain": 1.5,
-              "T": 1.0
-            },
-            "showNyquist": true
-          }
-        },
-        {
-          "id": "step-08-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "调节实验台开环增益 K 与惯性时间常数 T，观察 G(s)=K/[s(Ts+1)(0.25s+1)] 如何随相对阶次切入第三、二象限并按比例逼近 (-1, j0)！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "极点越深转角越大",
-                "text": "不含零点的三阶对象总相角可滞后至 -270°，含积分后低频从 -90° 竖直渐近线出发，高频切正虚轴归零。"
-              },
-              {
-                "id": "g2",
-                "title": "增益 K 等比缩放轨迹",
-                "text": "保持 T 不变调大 K，曲线形状不变而径向等比放大，穿过负实轴交点逐步左移逼近 (-1, j0)。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察左半平面走向",
-          "cue": "先在 Nyquist 面板看 I 型三阶对象从第三象限沿渐近线 Re=-K(T+0.25) 上行，穿过负实轴转入第二象限并切入原点。"
-        },
-        {
-          "id": "b2",
-          "label": "联动 K/T 参数趋势",
-          "cue": "拖动 K 与 T 滑块，验证增益只径向缩放整条轨迹、而增大惯性 T 会令轨迹更快贴近 (-1, j0)。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《含积分三阶系统 Nyquist 轨迹实时观测台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "在实算仿真台上亲手调节 G(s)=K/[s(Ts+1)(0.25s+1)] 的增益 K 与惯性常数 T，体会极点滞后叠加与比例缩放规律。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "纯极点与含积分对象：极点越多转角越深",
-            "body": "在实算仿真台上亲手调节 G(s)=K/[s(Ts+1)(0.25s+1)] 的增益 K 与惯性常数 T，体会极点滞后叠加与比例缩放规律。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "拖动开环增益 K 与惯性常数 T 滑块，记录轨迹穿过负实轴交点及 γ、Kg(dB) 的变化趋势。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "paramSnapshots"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "通过 K 与 T 双滑块实验，掌握含积分三阶对象轨迹转角加深与按 K 径向缩放的规律。",
-        "allowed_scope": [
-          "纯极点与含积分对象：极点越多转角越深"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-lab",
-        "step-08-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "调节三阶含积分对象 G(s)=K/[s(Ts+1)(0.25s+1)] 的增益 K 与时间常数 T"
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "频域指标入口——ωc、ωg、γ、Kg、ωb",
-      "boppps_stage": "P2",
+      "title": "正弦稳态响应严格推导与频率特性物理定义",
+      "subtitle": "依托最小实现内部渐近稳定前提（含重极点检验），由留数合成同频稳态波",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
       "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：部分分式展开与重极点归零",
+          "cue": "聚焦第 1 式：Re(p_i)<0 下无论单根或 r_i 重根，t^k e^{p_i t} 均按洛必达法则指数归零",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ],
+          "formula_line_ids": [
+            "f1"
+          ],
+          "formula_active_line_id": "f1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：虚轴共轭极点留数合成稳态正弦",
+          "cue": "聚焦第 2 式：计算 s=±jω 处共轭留数 B、D，欧拉合成严格同频放大与相移的正弦稳态表达式",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：G(jω) 定义与傅里叶核收敛衔接",
+          "cue": "聚焦第 3 式：确立幅频 A(ω) 与相频 φ(ω)（透射零点无相角定义），衔接脉冲响应傅里叶积分",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §1.1–1.2 推导细节与重极点收敛性深潜",
+        "sections": [
+          {
+            "id": "s04-mult",
+            "title": "重极点 t^k e^(-αt) 为何同样不破坏稳态？",
+            "body": "设渐近稳定系统存在 r 重极点 p_i=-α+jβ（α>0），对应瞬态展开出现时间多项式因子 t^k e^(-αt)（0≤k≤r-1）。由洛必达法则连续求导得 lim_{t→∞} t^k / e^{αt} = k!/α^k · lim e^{-αt} = 0，指数衰减绝对压倒有限次幂增长。"
+          },
+          {
+            "id": "s04-fourier",
+            "title": "物理定义与脉冲响应核的傅里叶联系",
+            "body": "当最小实现系统所有极点位于左半开平面时，拉氏积分收敛域包含整条虚轴 s=jω，此时 G(jω)=∫_{0-}^∞ g(t)e^{-jωt}dt 物理上给出同频输出放大比 A(ω)=|G(jω)| 与相位差 φ(ω)=∠G(jω)；若 G(jω)=0（透射零点），稳态输出为零，对应相角无物理定义。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调内部渐近稳定前提（最小实现无隐藏模态、全部特征根 Re(p_i)<0）是整个频率特性物理解释的地基。",
+          "点出留数合成公式中非零初始状态仅改变瞬态项系数，不会进入最终稳态分式。"
+        ],
+        "board_cues": [
+          "Re(p_i)<0 → y_ts(t)→0 ｜ D=A/(2j)G(jω) ｜ y_ss=A|G(jω)|sin(ωt+∠G(jω))"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "以为正弦稳态输出频率会改变，或误以为重极点含 t 因子会导致瞬态发散。"
+        ]
+      },
       "layout": {
         "template": "formula-assembly-theater",
         "regions": [
@@ -1238,48 +724,64 @@
       },
       "modules": [
         {
-          "id": "step-09-formula",
+          "id": "s04-formula",
           "region": "stage",
           "kind": "content.formula",
           "must_be_visible": true,
-          "title": "五大频域核心指标定义（ωc, ωg, γ, Kg, ωb）",
+          "title": "渐近稳定 LTI 系统正弦稳态响应三步推导链",
           "payload": {
-            "insight": "所有稳定裕度都在度量同一个核心事实：开环轨迹 G(jω) 距离危险临界点 (-1, j0) 还有多大相位与幅值缓冲；同时区分闭环带宽 ωb 的对象归属。",
+            "insight": "只要最小实现极点严格左移（Re(p_i)<0），无论单根重根、初态非零否，稳态输出均收敛为严格同频正弦波。",
+            "formula": "y_{\\mathrm{ss}}(t)=A|G(j\\omega)|\\sin\\bigl(\\omega t+\\angle G(j\\omega)\\bigr),\\qquad G(j\\omega)=\\left.G(s)\\right|_{s=j\\omega}",
             "formulaLines": [
               {
-                "id": "n1",
-                "label": "① 增益截止频率 ωc 与相角裕度 γ（看单位圆 / 0 dB）",
-                "note": "在幅值等于 1 (0 dB) 处，看连续相角离 -180° 还余多少缓冲角度",
+                "id": "f1",
+                "label": "① 因果正弦输入部分分式与瞬态衰减前提（全部极点 Re(p_i)<0）",
+                "note": "含 r_i 重极点时幂项 t^k e^{-αt}（α>0）依洛必达法则必趋于 0，非零初态亦仅影响瞬态",
                 "tokens": [
                   {
                     "id": "t1",
-                    "latex": "|G(j\\omega_c)| = 1,\\quad \\gamma = 180^\\circ + \\angle G(j\\omega_c)",
-                    "colorRole": "target",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "n2",
-                "label": "② 相位穿越频率 ωg 与增益裕度 Kg（看负实轴 / -180°）",
-                "note": "在相角到达 -180° 处，看开环幅值还能整体放大多少倍才撞上 (-1, j0)",
-                "tokens": [
+                    "latex": "Y(s)=G(s)\\frac{A\\omega}{s^2+\\omega^2}=Y_{\\mathrm{ts}}(s)+",
+                    "colorRole": "known"
+                  },
                   {
                     "id": "t2",
-                    "latex": "\\angle G(j\\omega_g) = -180^\\circ,\\quad K_g = \\frac{1}{|G(j\\omega_g)|},\\quad K_g(\\text{dB}) = -20\\lg|G(j\\omega_g)|",
+                    "latex": "\\frac{B}{s+j\\omega}+\\frac{D}{s-j\\omega}",
                     "colorRole": "transform",
                     "emphasis": "highlight"
                   }
                 ]
               },
               {
-                "id": "n3",
-                "label": "③ 闭环带宽频率 ωb（切记属闭环传递函数 Φ！）",
-                "note": "闭环幅频跌至低频基准 1/√2 倍 (-3.01 dB) 处的频率，刻画闭环允许跟踪节奏上限",
+                "id": "f2",
+                "label": "② s=±jω 共轭留数求值与欧拉三角合成",
+                "note": "代入 D=(A/2j)G(jω) 与 B=D̄ 消去虚部，输出频率与输入 ω 严格相等且与初值无关",
                 "tokens": [
                   {
                     "id": "t3",
-                    "latex": "|\\Phi(j\\omega_b)| = \\frac{1}{\\sqrt{2}}|\\Phi(j0)|\\quad(\\text{闭环指标})",
+                    "latex": "y_{\\mathrm{ss}}(t)=Be^{-j\\omega t}+De^{j\\omega t}=",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "A|G(j\\omega)|\\sin(\\omega t+\\varphi(\\omega))",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 频率特性、幅频/相频定义与脉冲核傅里叶连接",
+                "note": "若 G(jω)=0（透射零点）则该频稳态为零、相角无定义；虚轴属收敛域故等于脉冲响应傅里叶变换",
+                "tokens": [
+                  {
+                    "id": "t5",
+                    "latex": "A(\\omega)=|G(j\\omega)|,\\;\\varphi(\\omega)=\\angle G(j\\omega),",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "t6",
+                    "latex": "\\;G(j\\omega)=\\int_{0^-}^{\\infty}g(t)e^{-j\\omega t}\\mathrm{d}t",
                     "colorRole": "result",
                     "emphasis": "highlight"
                   }
@@ -1290,247 +792,114 @@
         }
       ],
       "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐拍理解正弦稳态部分分式合成与渐近稳定充要依赖。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三拍 formula_active_line_id f1->f2->f3 逐行清晰高亮"
+      ]
+    },
+    "step-05": {
+      "title": "理论桩深潜：渐近稳定前提与三类典型极点对比",
+      "subtitle": "对照图 2-4-1 看穿不稳定对象“假正弦”陷阱与积分器 1/(jω) 周期偏置真相",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "锚定双裕度公式",
-          "cue": "区分 γ 在单位圆 (ωc) 读、Kg 在负实轴 (ωg) 读的成对几何含义。"
+          "label": "第 1 拍：渐近稳定完美汇入稳态",
+          "cue": "聚焦图 2-4-1(a) 与卡 1：1/(0.5s+1) 仅 2 秒瞬态消散后严密贴合 0.707sin(2t-45°)",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-points"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
         },
         {
           "id": "b2",
-          "label": "厘清开环与闭环归属",
-          "cue": "明确 ωc, ωg, γ, Kg 为开环 G(jω) 指标，唯独 ωb 定义在闭环 Φ(jω) 上。"
+          "label": "第 2 拍：零初态积分器偏置 +1/ω",
+          "cue": "聚焦图 2-4-1(b) 与卡 2：1/s 实测 y_2=(1-cos2t)/2 每整周期回零，但周期平均值恒为 +0.5",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-points"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
         },
         {
           "id": "b3",
-          "label": "建立代数直觉",
-          "cue": "对照负实轴交点 (-1/Kg, 0)：若交于 (-0.40, 0)，立即心算 Kg = 2.50 (7.96 dB)。"
+          "label": "第 3 拍：不稳定对象指数发散警戒",
+          "cue": "聚焦图 2-4-1(c) 与卡 3：1/(s-0.5) 虽可代出 G_3(j2)，但 e^{0.5t} 模态彻底淹没稳态正弦",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-points"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "分拍展示《五大频域核心指标定义（ωc, ωg, γ, Kg, ωb）》核心推导，强调每一项符号的物理意义。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "把五个指标的定义、图上锚点和回答的问题对应起来。",
-        "estimated_minutes": 5,
+        "title": "讲义 §2.1–2.2 三系统实测与公式对比剖析",
         "sections": [
           {
-            "id": "h-summary",
-            "title": "频域指标入口——ωc、ωg、γ、Kg、ωb",
-            "body": "把五个指标的定义、图上锚点和回答的问题对应起来。"
+            "id": "s05-integrator",
+            "title": "为什么零初态积分器输出 (1-cos ωt)/ω 既回零又不衰减？",
+            "body": "积分极点 s=0 位于虚轴边界而非左半开平面：对 sin(ωt)/1 并查部分分式，多出的阶跃项 (1/ω)/s 在时域产生恒定常值偏置 +1/ω。它恰好抵消了起始 t=0 处 sin(0-90°)/ω=-1/ω 的初负值，从而使 y_2(t) 在 [0, 2/ω] 振荡：每周期末回到 0，但平均值永为 +1/ω。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把五个指标的定义、图上锚点和回答的问题对应起来。",
-        "allowed_scope": [
-          "频域指标入口——ωc、ωg、γ、Kg、ωb"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-formula"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-10": {
-      "id": "step-10",
-      "title": "双图对照：同一指标两图互找",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "例题二联动台：G(s)=K/[s(0.5s+1)(0.2s+1)] 双图与闭环阶跃",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "bode_nyquist_lab",
-            "title": "例题二联动台：G(s)=K/[s(0.5s+1)(0.2s+1)] 双图与闭环阶跃",
-            "initialParams": {
-              "gain": 4.0
-            },
-            "gainRange": [
-              0.5,
-              7.0,
-              0.5
-            ],
-            "plantNumerator": [
-              1
-            ],
-            "plantDenominator": [
-              0.1,
-              0.7,
-              1,
-              0
-            ],
-            "settlingBandRatio": 0.05,
-            "timeHorizonSec": 14,
-            "showNyquist": true
-          }
-        },
-        {
-          "id": "step-10-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "切换左侧频域面板右上角的 **Bode / Nyquist**，在默认 K=4.0 下对照单位圆/0 dB 与负实轴/-180° 的同一组 γ≈15.3° 与 Kg=4.86 dB，再把 K 拉到 7.0 观察临界撞点！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "K=4.0 双图互读 γ 与 Kg",
-                "text": "顶部指标读得 γ≈15.3°、Kg≈4.86 dB (1.75 倍)；切到 Bode 看 0 dB 处 ωc≈2.35、-180° 处 ωg≈3.16，与 Nyquist 单位圆和 (-0.571, 0) 完全一致。"
-              },
-              {
-                "id": "g2",
-                "title": "K=7.0 临界压线 (-1, j0)",
-                "text": "拖高增益至 K=7.0，Nyquist 曲线恰压上 (-1, j0)，顶部 γ=0.0°、Kg=0.0 dB，右侧闭环阶跃呈现持续等幅振荡。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "默认 K=4.0 双图互找",
-          "cue": "保持默认 K=4.0，切换左侧频域面板右上角 Bode / Nyquist，核对 0 dB / 单位圆 (γ≈15.3°) 与 -180° / 负实轴 (Kg=4.86 dB)。"
-        },
-        {
-          "id": "b2",
-          "label": "调至 K=7.0 临界压线",
-          "cue": "将增益 K 滑至 7.0，确认负实轴穿越点恰好压上 (-1, j0)，顶部 γ 与 Kg 归零、阶跃进入等幅振荡。"
-        }
-      ],
       "speaker_notes": {
-        "duration_sec": 240,
         "talking_points": [
-          "现场拖动《Bode ↔ Nyquist 双图同步读裕度实验》滑块演示实时响应变化，引导学生总结定量规律。"
+          "图 2-4-1 三联对比是本讲灵魂：必须带学生逐个对照蓝色实线（真实物理输出）与虚线（G(j2) 所算正弦分式）。",
+          "强调图 (b) 的物理细节：曲线既不是‘单调发散到无穷’，也不是纯对称正负摆动，而是抬高 +0.5 后在 [0, 1] 间往复回零。"
+        ],
+        "board_cues": [
+          "1/(0.5s+1) 归稳态 ｜ 1/s 均值+1/ω 且每周期回零 ｜ 1/(s-0.5) 指数爆炸无稳态"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误认零初态积分器对 sinωt 输出纯 -cos(ωt)/ω 或误以为其输出发散到无穷大。"
         ]
       },
-      "handout_drawer": {
-        "summary": "围绕讲义例题二对象 G(s)=K/[s(0.5s+1)(0.2s+1)]，切换频域面板右上角 Bode/Nyquist 读出 γ 与 Kg，验证 K=7.0 压线 (-1, j0)。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "双图对照：同一指标两图互找",
-            "body": "围绕讲义例题二对象 G(s)=K/[s(0.5s+1)(0.2s+1)]，切换频域面板右上角 Bode/Nyquist 读出 γ 与 Kg，验证 K=7.0 压线 (-1, j0)。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "切换左侧频域面板右上角的 Bode / Nyquist 视图，拖动增益 K 从 2.0 经默认 4.0 增至 7.0，核对 γ 与 Kg 同步归零的临界状态。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "在例题二默认 K=4.0 工况下实现 Bode 与 Nyquist 双图互读 γ 与 Kg，并观测 K 增至 7.0 的临界撞点。",
-        "allowed_scope": [
-          "双图对照——同一指标在 Bode 和 Nyquist 上怎样找"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-lab",
-        "step-10-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "在 Bode 图与 Nyquist 图上同步定位关键频率与稳定裕度"
-    },
-    "step-11": {
-      "id": "step-11",
-      "title": "手工绘图（一）：Bode 基线与折点",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -1543,70 +912,49 @@
       },
       "modules": [
         {
-          "id": "step-11-svg",
+          "id": "s05-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "Bode 折线与 Nyquist 轨迹手绘双检查单",
           "payload": {
-            "diagramRef": "2-4-dual-sketch-checklist"
+            "imageSrc": "2-4-fig-01-sinusoidal-stability-premise.webp",
+            "caption": "图 2-4-1 输入 u(t)=sin(2t) 下渐近稳定、积分器与不稳定对象实测对比"
           }
         },
         {
-          "id": "step-11-cards",
+          "id": "s05-points",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "手工绘图入口一——Bode 基线、折点与斜率",
           "payload": {
-            "summary": "先把传递函数化为尾 1 标准型并锁住型别 ν 与开环增益 K，再分别展开 Bode 折线与 Nyquist 渐近特征。",
+            "summary": "直视 G(j2) 代数复数与真实时间输出之间的三条分水岭：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "Bode 基线看 K/s^ν",
-                "text": "在 ω=1 锚定 L0(1)=20lg K，按斜率 -20ν dB/dec 画最低频段，再沿从小到大排列的转折频率逐段叠加 ±20 dB/dec。"
+                "id": "p1",
+                "tag": "渐近稳定",
+                "title": "1. G₁(s)=1/(0.5s+1)：真稳态存在",
+                "text": "极点 s=-2<0 使瞬态迅速归零，实际响应完美汇入 0.707sin(2t-45°)。"
               },
               {
-                "id": "pt-2",
-                "title": "手工精度够用即止",
-                "text": "首轮草图以斜率折点骨架和大致相移区间为主，待确定 ωc、ωg 邻域后，再用单频复数代入补充细点。"
+                "id": "p2",
+                "tag": "虚轴积分",
+                "title": "2. G₂(s)=1/s：交流分量 vs 直流偏置",
+                "text": "G₂(j2)=0.5∠-90° 只刻画交流摆动；零初态实测 (1-cos2t)/2 每周期回零且均值 +0.5。"
+              },
+              {
+                "id": "p3",
+                "tag": "右半极点",
+                "title": "3. G₃(s)=1/(s-0.5)：算数可求但无稳态",
+                "text": "虽可代入算得 G₃(j2)≈0.485∠-104°，但 e^{0.5t} 爆炸模态使稳态毫无物理意义。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "抽出 K 与积分阶次 ν",
-          "cue": "先把传递函数化为尾 1 标准型，在 ω=1 锚定 20lg K 并画好 -20ν dB/dec 的最低频基线。"
-        },
-        {
-          "id": "b2",
-          "label": "分段折转并适度细算",
-          "cue": "沿从小到大排列的转折频率顺次改斜率，只对 ωc、ωg 邻域补充单频精算点，点击检查单切换工况核对。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《手工绘图入口一——Bode 基线、折点与斜率》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "只做基线、折点与斜率的第一轮骨架工作区。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "手工绘图入口一——Bode 基线、折点与斜率",
-            "body": "只做基线、折点与斜率的第一轮骨架工作区。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "结合图 2-4-1 分辨三类极点下正弦响应的真实物理形态。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -1620,567 +968,73 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "只做基线、折点与斜率的第一轮骨架工作区。",
-        "allowed_scope": [
-          "手工绘图入口一——Bode 基线、折点与斜率"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-11"
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-05",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-svg",
-        "step-11-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "掌握低频基线、转折频率与渐近线斜率的手工绘制入口"
+        "2-4-fig-01 清晰展示，三拍聚焦自然"
+      ]
     },
-    "step-12": {
-      "id": "step-12",
-      "title": "手工绘图（二）：Nyquist 关键特征",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-12-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "无零点纯极点旋转深度与关键特征锚定",
-          "payload": {
-            "diagramRef": "2-4-pure-pole-nyquist"
-          }
-        },
-        {
-          "id": "step-12-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "手工绘图入口二——Nyquist 端点、过轴点与渐近线",
-          "payload": {
-            "summary": "手工描绘 Nyquist 骨架不靠逐点硬算，只需锁定「低频起点/渐近线、负实轴穿越、相对阶高频切入角」三个支点。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "低频渐变看型别",
-                "text": "无积分 (ν=0) 起于实轴 (K, 0)；I 型含单积分 (ν=1) 需用洛朗展开求出竖直渐近线 Re = -K∑Tj，切忌误画在虚轴上！"
-              },
-              {
-                "id": "pt-2",
-                "title": "穿越与终点两头夹",
-                "text": "令 Im{G(jω)}=0 锁定 ωg 与 -1/Kg 截距，再按相对阶 n-m 确定从 -90°(n-m) 方向切入原点，整条轨迹走向立现。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "锁低频起点与渐近线",
-          "cue": "无积分起于实轴 (K, 0)；I 型含单积分须先算竖直渐近线 Re=-K∑Tj，对照纯极点旋转图确认各阶象限轨迹。"
-        },
-        {
-          "id": "b2",
-          "label": "定实轴穿越与终点角",
-          "cue": "令 Im{G(jωg)}=0 求负实轴交点 -1/Kg，再依相对阶 n-m 确定沿 -90°(n-m) 切向回归原点。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《手工绘图入口二——Nyquist 端点、过轴点与渐近线》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "用关键点规则卡把 Nyquist 手工绘图入口固定下来。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "手工绘图入口二——Nyquist 端点、过轴点与渐近线",
-            "body": "用关键点规则卡把 Nyquist 手工绘图入口固定下来。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用关键点规则卡把 Nyquist 手工绘图入口固定下来。",
-        "allowed_scope": [
-          "手工绘图入口二——Nyquist 端点、过轴点与渐近线"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-12-svg",
-        "step-12-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "定位端点、实虚轴交点与渐近线，徒手勾勒轨迹轮廓"
-    },
-    "step-13": {
-      "id": "step-13",
-      "title": "例题一：含积分对象的双图联动",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "I 型三阶对象随增益 K 径向缩放与 (-1, j0) 距离演进",
-          "payload": {
-            "diagramRef": "2-4-nyquist-gain-scaling"
-          }
-        },
-        {
-          "id": "step-13-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "例题一——含积分环节对象从 Bode 基线到 Nyquist 轨迹",
-          "payload": {
-            "summary": "对照例题 2-4-1 对象 G1(s)=1/[s(s+1)²] 与一般公式，将低频渐近线、负实轴穿越与增益缩放规则串联起来。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "I 型三阶三步解析公式",
-                "text": "渐近线 Re = -K(T1+T2)，穿越频率 ωg = 1/√(T1 T2)，实轴交点 -K T1 T2/(T1+T2)；代入 G1 得 Re=-2、ωg=1、交点 (-0.5, 0)。"
-              },
-              {
-                "id": "pt-2",
-                "title": "增益倍增与危险点逼近",
-                "text": "如左图所示，固定 T1=0.5, T2=0.2 后令 K 从 2 增至 7，所有轨迹同形向外放大、闭环阶跃从收稳演变为持续振荡。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "算例题一关键特征点",
-          "cue": "对 G1(s)=1/[s(s+1)²] 代入公式得 Re=-2、ωg=1 rad/s 与负实轴交点 (-0.5, 0)，轨迹全程留在左半平面。"
-        },
-        {
-          "id": "b2",
-          "label": "对照 K=2,4,6,7 缩放图",
-          "cue": "观察左侧多增益对比图：增大 K 使整条轨迹向外等比扩张，闭环阶跃从平稳收敛一步步恶化为等幅自激。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《例题一——含积分环节对象从 Bode 基线到 Nyquist 轨迹》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "按三步链完成含积分环节对象的 Bode 到 Nyquist 转换。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "例题一——含积分环节对象从 Bode 基线到 Nyquist 轨迹",
-            "body": "按三步链完成含积分环节对象的 Bode 到 Nyquist 转换。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "按三步链完成含积分环节对象的 Bode 到 Nyquist 转换。",
-        "allowed_scope": [
-          "例题一——含积分环节对象从 Bode 基线到 Nyquist 轨迹"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-svg",
-        "step-13-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "从 Bode 基线出发，推导并验证含积分环节的 Nyquist 轨迹"
-    },
-    "step-14": {
-      "id": "step-14",
-      "title": "例题二：读取频域指标与边界",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "例题二 G2(s)=4/[s(0.5s+1)(0.2s+1)] 五大指标读数汇总",
-          "payload": {
-            "diagramRef": "2-4-bode-nyquist-consistency"
-          }
-        },
-        {
-          "id": "step-14-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "例题二——读取频域指标，暂不作闭环结论",
-          "payload": {
-            "summary": "完整读出 K=4 工况下的五个频域数字，同时牢记本课只作指标读取与窄裕度预警，不越界展开稳定性定理证明或校正综合。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "五大指标精确读数",
-                "text": "ωc≈2.35 rad/s、γ≈15.27°；ωg=√10≈3.162 rad/s、Kg=1.75 (4.86 dB)；闭环 -3.01 dB 带宽 ωb≈3.684 rad/s。"
-              },
-              {
-                "id": "pt-2",
-                "title": "守好读图 vs 判稳边界",
-                "text": "γ≈15.3° 与 Kg=1.75 表明距离 (-1, j0) 裕量偏窄、阶跃振荡较大；而一般右半平面极点下的闭环判稳留待第三卷专门攻克。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "精读例题二五个指标",
-          "cue": "对照四联图读出 G2(K=4) 的 ωc≈2.35 (γ≈15.27°)、ωg≈3.162 (Kg=1.75 / 4.86 dB) 与闭环带宽 ωb≈3.684 rad/s。"
-        },
-        {
-          "id": "b2",
-          "label": "厘清读图与判稳边界",
-          "cue": "明确窄裕度 (15.3°, 1.75 倍) 只提示振荡风险；面对开环不稳定极点时的严谨判稳交由第三卷证明。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《例题二——读取频域指标，暂不作闭环结论》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "只读取指标并解释来源，不把本课偷渡成闭环判稳课。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "例题二——读取频域指标，暂不作闭环结论",
-            "body": "只读取指标并解释来源，不把本课偷渡成闭环判稳课。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "只读取指标并解释来源，不把本课偷渡成闭环判稳课。",
-        "allowed_scope": [
-          "例题二——读取频域指标，暂不作闭环结论"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-14"
-      },
-      "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-14-svg",
-        "step-14-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "定量读出开环频域指标，明确其与闭环性能的边界"
-    },
-    "step-15": {
-      "id": "step-15",
-      "title": "反向识别：认轮廓与估参数量级",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-15-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "例题三基础反向识别：一阶惯性轮廓与参数估算基准",
-          "payload": {
-            "diagramRef": "2-4-first-order-nyquist"
-          }
-        },
-        {
-          "id": "step-15-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "基础反向识别——先认对象轮廓，再估参数量级",
-          "payload": {
-            "summary": "面对实测 Bode 或 Nyquist 图，先抓型别与极点个数的结构轮廓，再按低频增益与转折频率估算 K 和 T 的量级。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "两步快速定结构与参数",
-                "text": "低频平直 +6 dB、相角 0°→-90° 且无谐振峰 ⇒ 判为一阶惯性；由 20lg K≈6 dB 得 K≈2，由转折点 ω=2 rad/s 得 T≈1/2=0.5 s。"
-              },
-              {
-                "id": "pt-2",
-                "title": "拒绝盲目高阶拟合",
-                "text": "初步建模先得到 G(s)≈2/(0.5s+1) 量级即可；若半圆被拉入第三象限（角超 -90°），再按转角深度追补二阶或高阶环节。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "先看轮廓定对象类型",
-          "cue": "低频平直 +6 dB、相角 0°→-90° 且无谐振峰，对照左图确认属一阶惯性环节骨架。"
-        },
-        {
-          "id": "b2",
-          "label": "再估静态增益与时间常数",
-          "cue": "由 20lg K≈6 dB 估 K≈2、由转折点 ω≈2 rad/s 估 T≈0.5 s，得 G(s)≈2/(0.5s+1)，无需过度高阶拟合。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《基础反向识别——先认对象轮廓，再估参数量级》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先独立判断对象与参数量级，再用页内 AI 核对线索链。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "基础反向识别——先认对象轮廓，再估参数量级",
-            "body": "先独立判断对象与参数量级，再用页内 AI 核对线索链。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先独立判断对象与参数量级，再用页内 AI 核对线索链。",
-        "allowed_scope": [
-          "基础反向识别——先认对象轮廓，再估参数量级"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-15"
-      },
-      "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-15-svg",
-        "step-15-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "根据频域曲线特征反推对象结构轮廓与时间常数量级"
-    },
-    "step-16": {
-      "id": "step-16",
-      "title": "后测——图会看，更要会守边界",
-      "boppps_stage": "P3",
+    "step-06": {
+      "title": "随堂快检 1：正弦激励响应性质与三类系统对比",
+      "subtitle": "围绕 u(t)=2sin(2t) 独立检验稳态存在性、周期平均值与发散机理",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "随堂快检 1｜三系统正弦响应辨析",
+          "cue": "分别检查三系统在因果正弦激励下瞬态是否收敛、直流偏置何来以及复数值物理意义",
+          "visible_module_ids": [
+            "s06-prompt",
+            "s06-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "三类系统检验思路框架（不含判断结论）",
+        "sections": [
+          {
+            "id": "s06-framework",
+            "title": "检查物理稳态的三步核对清单",
+            "body": "第一步逐一读出分母极点在复平面的位置；第二步对可进入稳态的对象再代入 s=jω 算出幅频与相频；第三步对含虚轴极点对象通过直接积分或部分分式检查是否存在不衰减常数项。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "快检专门排查两大顽固误区：认为能算 G_3(j2) 就有正弦稳态，以及误认为积分器对 sin(2t) 单调发散或零偏置。"
+        ],
+        "board_cues": [
+          "甲 G1(j2)=1/(1+j) ｜ 乙 ∫2sin2t dt = 1-cos2t ｜ 丙 s=+0.5 发散"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "选 A 混淆算术定义域与物理稳态成立条件；选 D 忽略虚轴极点打破偏置归零规律。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -2193,139 +1047,180 @@
       },
       "modules": [
         {
-          "id": "step-16-scenario",
+          "id": "s06-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "完成课后达标检验：同时考查从负实轴截距计算增益裕度 Kg，以及对本课知识边界的准确把握。"
+            "text": "对三个零初态线性系统同时施加激励 u(t) = 2sin(2t)·1(t)：甲 1/(0.5s+1)、乙 1/s、丙 1/(s-0.5)：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "快检 1｜响应特性对比",
+                "text": "分别判断稳态输出形态、积分输出波形特征及右半极点系统物理实质。"
+              }
+            ]
           }
         },
         {
-          "id": "step-16-poll",
+          "id": "s06-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "后测——图会看，更要会守边界",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "single_choice"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测——图会看，更要会守边界》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "检验会不会读图、会不会算指标，也检验会不会守住本课边界。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "后测——图会看，更要会守边界",
-            "body": "检验会不会读图、会不会算指标，也检验会不会守住本课边界。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "single_choice",
-        "student_task": "完成课后测验：计算负实轴交点 (-0.40, 0) 对应的增益裕度 Kg，并确认双裕度定义。",
+        "student_task": "独立分析后选出对甲乙丙三系统响应判断完全准确的一项。",
         "activity_cards": [
           {
-            "id": "step-16:response",
-            "prompt": "对于典型三阶 I 型开环系统 G(s)=K/[s(0.5s+1)(0.2s+1)]，若正频率 Nyquist 轨迹与负实轴交于 (-0.40, 0)，则增益裕度 Kg（倍数与 dB）为多少？",
+            "id": "card-qk1-2-4-1",
+            "title": "快检 1｜u(t)=2sin(2t) 下三系统物理行为诊断",
+            "prompt": "零初态下同时向甲 1/(0.5s+1)、乙 1/s、丙 1/(s-0.5) 输入 u(t)=2sin(2t)·1(t)，关于真实输出与 G(j2) 说法正确的是？",
             "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "甲渐近稳定，G₁(j2)=(1/√2)∠-45°，故稳态 √2sin(2t-45°)；乙定积分 1-cos(2t) 在 [0,2] 周期振荡、每周期回零且均值为 +1；丙含正极点 +0.5 指数发散无物理稳态。",
             "options": [
               {
                 "value": "A",
-                "label": "Kg = 2.50（约 +7.96 dB），说明开环增益还可以再放大 2.50 倍才触及 (-1, j0)"
+                "label": "只要复算式求出 G₃(j2) 数值，系统丙经过足够时间就会稳定于 2|G₃(j2)| 幅值正弦波",
+                "misconception_tag": "unstable_has_steady"
               },
               {
                 "value": "B",
-                "label": "Kg = 0.40（约 -7.96 dB），说明增益已经超出临界允许值"
+                "label": "积分器乙输出为 1-cos(2t)，曲线随时间单调发散到正无穷且无法再次返回零点",
+                "misconception_tag": "integrator_sine_diverges"
               },
               {
                 "value": "C",
-                "label": "相位裕度 γ 必定小于 0°，闭环已经发散"
+                "label": "甲稳态 √2sin(2t-45°)；乙每周期回零且均值 +1；丙发散无稳态",
+                "misconception_tag": null
               },
               {
                 "value": "D",
-                "label": "闭环带宽 ωb 一定精确等于 2.50 rad/s"
+                "label": "积分器乙因满足线性叠加原理，在零初态正弦激励下完整响应中不含任何偏置项",
+                "misconception_tag": "integrator_no_bias"
               }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            ]
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
+        "open_browse": "teacher_only",
         "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
         ],
         "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "检验会不会读图、会不会算指标，也检验会不会守住本课边界。",
-        "allowed_scope": [
-          "后测——图会看，更要会守边界"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-16"
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-06",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-16 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-16-scenario",
-        "step-16-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "防剧透生效，正确项严格非最长且无绝对词"
+      ]
     },
-    "step-17": {
-      "id": "step-17",
-      "title": "总结与预告：从图形走向结构机理",
-      "boppps_stage": "S",
-      "stage_layout": "summary-infograph-hub",
+    "step-07": {
+      "title": "1/(jω) 边界深潜与幅相极坐标偶奇对称律",
+      "subtitle": "厘清积分器适用条件与直流工作点；确立实频偶、虚频奇实轴镜面对称几何",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "左栏：积分器 1/(jω) 与直流偏置边界",
+          "cue": "聚焦左卡：明确 1/(jω) 仅精确给出交流幅相；总偏置取决于初态 y(0⁻) 或输入相位（如 cosωt），闭环中由反馈锁稳",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "compare-left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "右栏：实系数偶奇对称与 ext-2-4 衔接",
+          "cue": "聚焦右卡：证明 G(-jω)=Ḡ(jω) 导出 U 偶 V 奇；ω<0 与 ω>0 实轴镜像；全频实频反演与离散拟合留待 ext-2-4",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "compare-right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "底图：图 2-4-2(a) 实轴镜像几何对照",
+          "cue": "聚焦底图左侧 2-4-2(a)：负频分支虚线沿实轴 U 精确翻折对称，正负角频率共轭点成对映出",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "s07-fig"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §2.2 与 §3.1 完整界定及高阶微课 ext-2-4 指引",
+        "sections": [
+          {
+            "id": "s07-bias-cond",
+            "title": "积分器正弦响应什么时候没有常值直流偏置？",
+            "body": "因积分极点自由项不衰减，总响应直流偏置直接取决于输入初相与初值 y₂(0⁻)：例如在零初态下改输入余弦 cos(ωt)（∫cos ωτ dτ = sin(ωt)/ω），或将积分器初态预置为 y₂(0⁻)=-1/ω 抵消 +1/ω，方无直流偏置。当积分器处于渐近稳定大闭环内部时，闭环直流工作点由反馈整体锁定，1/(jω) 精准描绘其交流动态贡献。"
+          },
+          {
+            "id": "s07-sym-ext",
+            "title": "共轭对称律与高阶拓展微课 ext-2-4 边界",
+            "body": "对实系数传函 G(-jω)=Ḡ(jω)，故实频 U(-ω)=U(ω) 为偶函数、虚频 V(-ω)=-V(ω) 为奇函数、模值 A(ω) 偶对称而连续展开相角模 2π 奇对称。在因果性与正则收敛前提下，全频实频 U(ω) 可反演时域阶跃响应，而有限离散扫频数据的参数/正则近似重建则在 ext-2-4 深入证明。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "左边澄清‘不是 1/(jω) 公式错了，而是它只说对了一半（交流分量），自由初值偏置不在虚轴分式里’。",
+          "右边借实系数多项式共轭穿行特性得出 U 偶 V 奇，解释为什么画 Nyquist 极坐标图只需详绘 ω≥0 一支即可。"
+        ],
+        "board_cues": [
+          "1/(jω): 准交流、偏置看 y(0⁻)/初相 ｜ G(-jω)=Ḡ(jω) ⇒ U 偶 V 奇，实轴镜像"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误认为任何输入、任何初态下积分器都会产生完全相同的 +1/ω 偏置，忽视初相 cos(ωt) 与 y(0⁻)=-1/ω 的抵消机制。"
+        ]
+      },
       "layout": {
-        "template": "summary-infograph-hub",
+        "template": "dual-compare-stage",
         "regions": [
           {
             "id": "stage",
@@ -2336,90 +1231,51 @@
       },
       "modules": [
         {
-          "id": "step-17-infograph",
+          "id": "s07-compare",
           "region": "stage",
-          "kind": "content.figure",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "单元 2-4 全景交互知识总览",
           "payload": {
-            "diagramRef": "2-4-interactive-overview"
+            "text": "左栏收清积分器虚轴取值的交流/偏置适用条件，右栏建立复平面极坐标的代数奇偶与几何镜像。",
+            "left": {
+              "id": "compare-left",
+              "title": "积分器 1/(jω) 交流描述与直流偏置边界",
+              "badge": "虚轴边界",
+              "points": [
+                "解析式 G₂(jω)=1/(jω)=∠-90°/ω 准确刻画同频交流幅值与滞后相移",
+                "零初态输入 sin(ωt) 实测带偏置 +1/ω；改输 cos(ωt) 或设 y₂(0⁻)=-1/ω 则偏置消去",
+                "在内部渐近稳定的闭环系统中，直流工作点由闭环反馈条件确定，1/(jω) 精确有效"
+              ]
+            },
+            "right": {
+              "id": "compare-right",
+              "title": "实系数传函共轭对称律与偶奇几何",
+              "badge": "镜面对称",
+              "points": [
+                "实系数微分方程导出共轭恒等式 G(-jω) = 复共轭 Ḡ(jω)（非虚轴极点处成立）",
+                "实频 U(ω) 偶对称（A 亦偶）、虚频 V(ω) 奇对称，连续展开相角模 2π 奇对称",
+                "ω<0 负频支与 ω>0 正频支关于实轴对称；实频反演与离散拟合留待 ext-2-4"
+              ]
+            },
+            "verdict": "虚轴代换须同时守住‘稳态交流与初态偏置区分’以及‘实频偶虚频奇’两重结构纪律。"
           }
         },
         {
-          "id": "step-17-takeaways",
+          "id": "s07-fig",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "第二卷圆满收官！下一讲迈入第三卷首课：3-1｜纯极点系统的稳定性与动态特性主导规律，从极点分布直击稳定与模态机理！",
-            "items": [
-              {
-                "id": "tk-1",
-                "title": "双图同源互译",
-                "text": "Bode 与 Nyquist 画的是同一个 G(jω)：0 dB ↔ 单位圆，-180° ↔ 负实轴。"
-              },
-              {
-                "id": "tk-2",
-                "title": "四步读图 + 旋转深度",
-                "text": "按「起→终→向→总转角」读图；无零点纯极点每增 1 极点高频多滞后 90°。"
-              },
-              {
-                "id": "tk-3",
-                "title": "五大指标各归其位",
-                "text": "ωc、γ、ωg、Kg 均属开环 G(jω) 度量距 (-1, j0) 距离；ωb 属闭环 Φ(jω)。"
-              },
-              {
-                "id": "tk-4",
-                "title": "I 型三阶手绘互校",
-                "text": "先求渐近线 Re=-K(T1+T2) 与交点 (-1/Kg, 0)，再配相对阶定高频切角。"
-              },
-              {
-                "id": "tk-5",
-                "title": "最小反向识别与边界",
-                "text": "先认型别与阶次轮廓、再估 K 与 T；判稳证明与校正设计留待第三、四卷展开。"
-              }
-            ]
+            "imageSrc": "2-4-fig-02-polar-symmetry-and-elements.webp",
+            "badge": "镜像对称与典型极坐标轨迹",
+            "caption": "图 2-4-2 (a) 正负频率实轴镜像对称；(b) 四类代表环节 ω>0 极坐标曲线"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧五条核心带走清单，完成第二卷频域图形基础的认知闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "第三卷衔接预告",
-          "cue": "第二卷圆满收官！下一讲迈入第三卷首课：3-1｜纯极点系统的稳定性与动态特性主导规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "用五条结论收束 2-4 与第二卷频域图谱，并把视角推进到第三卷的极零点结构机理。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "总结与后续预告——从图形对象走向结构机理",
-            "body": "用五条结论收束 2-4 与第二卷频域图谱，并把视角推进到第三卷的极零点结构机理。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "对比把握积分器 1/(jω) 适用边界与实系数极坐标实轴镜像对称律。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -2433,41 +1289,1151 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "用五条结论收束 2-4 与第二卷频域图谱，并把视角推进到第三卷的极零点结构机理。",
-        "allowed_scope": [
-          "总结与后续预告——从图形对象走向结构机理"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-17"
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-07",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-17 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-17 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "dual-compare-stage 左/右聚焦及自定义徽标正确显示"
+      ]
+    },
+    "step-08": {
+      "title": "极坐标图三步绘法与四类代表性环节轨迹",
+      "subtitle": "紧扣“起点—终点—轴交点”三锚点与纯延迟单位圆例外，攻克 K/[s(Ts+1)] 渐近线",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：三步绘法与纯延迟例外",
+          "cue": "聚焦卡 1：锚定 ω→0⁺ 起点、ω→+∞ 切入原点的角度 -(n-m)×90°（纯延迟恒单位圆绕圈例外）及轴交点",
+          "visible_module_ids": [
+            "s08-fig",
+            "s08-points"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：一阶半圆与二阶谐振穿越",
+          "cue": "聚焦图 2-4-2(b) 与卡 2：一阶 (U-K/2)²+V²=(K/2)² 画第四象限半圆；二阶在 ω=ω_n 穿过 (0,-1/(2ζ))",
+          "visible_module_ids": [
+            "s08-fig",
+            "s08-points"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：K/[s(Ts+1)] 垂直渐近线 U=-KT",
+          "cue": "聚焦图 2-4-2(b) 与卡 3：计算 lim_{ω→0+} U(ω)=-KT（有限非负无穷！），且 ω→∞ 沿 -180° 负实轴入原点",
+          "visible_module_ids": [
+            "s08-fig",
+            "s08-points"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
       ],
-      "evidence_sequence": [
-        "step-17-infograph",
-        "step-17-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
+      "handout_drawer": {
+        "title": "讲义 §3.2 极坐标分式分解与常见误区纠正",
+        "sections": [
+          {
+            "id": "s08-asymptote-proof",
+            "title": "为什么 K/[s(Ts+1)] 贴近垂直直线 U=-KT 而不是漂向 -∞？",
+            "body": "展开 G(jω)=K/[jω(1+jωT)] 得实部 U(ω)=-KT/(1+ω²T²)、虚部 V(ω)=-K/[ω(1+ω²T²)]。当 ω→0⁺ 时，V(ω) 趋于 -∞，而实部严格趋于有限负常数 -KT！故全程落在第三象限 (-KT, 0) 条带内，高频 n-m=2 沿 -180°（负实轴方向）收敛到原点。"
+          }
+        ]
       },
-      "subtitle": "收束频域双图对象化读法，预告第三卷稳定性与极零点机理分析"
+      "speaker_notes": {
+        "talking_points": [
+          "纯延迟 e^{-τs} 模长恒等于 1、相角 -ωτ 线性累加，因此高频没有唯一归零终点，而是沿着单位圆无限圈顺时针旋转。",
+          "K/[s(Ts+1)] 实部极限 U=-KT 是最常考也最易直觉出错的点，务必用 1/(1+ω²T²) 算一遍极限。"
+        ],
+        "board_cues": [
+          "起点(0⁺) · 终点-(n-m)90° · V=0/U=0交点 ｜ 一阶半圆 · K/[s(Ts+1)]→U=-KT,-180°入原点 · e^{-τs}单位圆"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误把 K/[s(Ts+1)] 的低频实部当成 -∞，或忽略纯延迟环节恒为单位圆而当作切入原点。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "2-4-fig-02-polar-symmetry-and-elements.webp",
+            "caption": "图 2-4-2 典型环节极坐标轨迹：一阶半圆、二阶振荡、积分串联惯性及纯延迟单位圆"
+          }
+        },
+        {
+          "id": "s08-points",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "用三步锚点法统领典型极坐标曲线核心几何规律：",
+            "items": [
+              {
+                "id": "p1",
+                "tag": "三步绘法",
+                "title": "1. 起点、终点角与实虚轴交点",
+                "text": "ν=0 从 (K,0) 启程，ν=1/2 自 -90°/-180° 无穷远来；n>m 沿 -(n-m)90° 入原点（e^{-τs} 恒单位圆无限绕圈例外）；令 V=0、U=0 解交点。"
+              },
+              {
+                "id": "p2",
+                "tag": "典型曲线",
+                "title": "2. 一阶半圆与二阶谐振穿越",
+                "text": "K/(Ts+1) 精准描出圆心 (K/2,0) 第四象限半圆；二阶在 ω=ω_n 穿过负虚轴 (0,-1/(2ζ)) 后沿 -180° 入原点。"
+              },
+              {
+                "id": "p3",
+                "tag": "低频渐近线",
+                "title": "3. K/[s(Ts+1)] 垂直渐近线 U=-KT",
+                "text": "实部 U=-KT/(1+ω²T²) 决定曲线被挡在第三象限直线 U=-KT 右侧，ω→+∞ 沿负实轴 -180° 切入原点。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 2-4-2(b) 掌握极坐标三步法、垂直渐近线与纯延迟例外。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "2-4-fig-02 加载清晰，三拍高亮完整"
+      ]
+    },
+    "step-09": {
+      "title": "积分加惯性极坐标与垂直渐近线实时交互实验台",
+      "subtitle": "动态调节 G(s)=K/[s(Ts+1)] 的参数 (K, T)，实证 U=-KT 垂直渐近线漂移与闭环响应变化",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：基准设定 K=1.0, T=0.5",
+          "cue": "观察第三象限曲线严格贴近绿色虚线 U=-KT=-0.50，高频沿负实轴 -180° 收敛进坐标原点",
+          "visible_module_ids": [
+            "s09-lab",
+            "s09-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 1.0,
+            "T": 0.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：增大增益 K=1.5, T=0.5",
+          "cue": "提高 K 至 1.5：渐近线同步左移至 U=-0.75，闭环响应超调轻微上升且过渡加速",
+          "visible_module_ids": [
+            "s09-lab",
+            "s09-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 1.5,
+            "T": 0.5
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：延长惯性 T=1.2, K=1.0",
+          "cue": "把时间常数 T 增至 1.2s：渐近线移至 U=-1.20，阻尼减弱导致右图振荡超调明显增大",
+          "visible_module_ids": [
+            "s09-lab",
+            "s09-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 1.0,
+            "T": 1.2
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：双参协同 K=2.0, T=0.8",
+          "cue": "验证乘积规则 U=-2.0×0.8=-1.60，并自由拖动 K 与 T 滑块体会极坐标形状与时域振荡的呼应",
+          "visible_module_ids": [
+            "s09-lab",
+            "s09-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 2.0,
+            "T": 0.8
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "积分加惯性极坐标实验观察指导",
+        "sections": [
+          {
+            "id": "s09-lab-tip",
+            "title": "极坐标第三象限轨迹与闭环阶跃动态直观联系",
+            "body": "固定 T 不变增大 K 会按比例向左侧整体扩张极坐标轨迹，同时加快闭环动态并增大超调；增大惯性 T 既让曲线实部渐近线 U=-KT 向左偏移，也反映在时域中相角滞后加剧、振荡变强。具体频率裕度定量指标将在 2-5 与后续判稳章节进一步展开。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "本实验台特意锁定极坐标视图并隐去尚未讲授的裕度指标，让学生把全部注意力集中在‘垂直渐近线 U=-KT 随 K、T 移动’以及‘不穿越负实轴却渐近线左移加深振荡’的物理直觉上。"
+        ],
+        "board_cues": [
+          "G(s)=K/[s(Ts+1)] → 第三象限贴近 U=-KT ｜ K 或 T 增大 → 渐近线左移、超调升高"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误以为只有含三个极点的系统增大 K 才会引起振荡加剧，忽略二阶典型积木在 K/[s(Ts+1)] 下也会因阻尼减小而超调攀升。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "积分串联惯性 G(s)=K/[s(Ts+1)] 极坐标渐近线实验台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "showNyquist": true,
+            "lockFreqView": "nyquist",
+            "hideMargins": true,
+            "plantTemplate": "integrator_first_order",
+            "title": "实测 G(s)=K/[s(Ts+1)] 第三象限极坐标轨迹（垂直渐近线 U=-KT）与闭环阶跃联动",
+            "initialParams": {
+              "gain": 1.0,
+              "T": 0.5
+            },
+            "gainRange": [
+              0.4,
+              2.5,
+              0.1
+            ],
+            "settlingBandRatio": 0.02,
+            "timeHorizonSec": 12
+          }
+        },
+        {
+          "id": "s09-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "切换四组 (K, T) 对照或拖动滑块，重点盯紧绿色垂直渐近线 U=-KT 与第三象限收敛角 -180°：",
+            "items": [
+              {
+                "id": "g1",
+                "tag": "对照 1",
+                "title": "基准组 (K=1.0, T=0.5)",
+                "text": "对应图 2-4-2(b) 蓝绿实线：紧贴 U=-0.50，从第三象限沿负实轴稳稳切回原点。"
+              },
+              {
+                "id": "g2",
+                "tag": "对照 2",
+                "title": "提高增益 (K=1.5, T=0.5)",
+                "text": "整条曲线按 1.5 倍径向放大至 U=-0.75，闭环响应变快同时超调略升。"
+              },
+              {
+                "id": "g3",
+                "tag": "对照 3",
+                "title": "加长惯性 (K=1.0, T=1.2)",
+                "text": "渐近线左扩到 U=-1.20，阻尼比降低使右图阶跃过冲明显加大。"
+              },
+              {
+                "id": "g4",
+                "tag": "对照 4",
+                "title": "乘积验证 (K=2.0, T=0.8)",
+                "text": "实部下界精准锁定在 U=-1.60，拖动滑块体会双参数协同对轨迹和响应的塑造。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "调节开环增益 K 与惯性时间常数 T，观测垂直渐近线 U=-KT 与闭环阶跃动态规律。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "gain",
+          "T",
+          "timeOnStep"
+        ],
+        "result_policy": "record_telemetry"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "workspace",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅显示 Nyquist 极坐标轨迹，无对数坐标或裕度数字泄露"
+      ]
+    },
+    "step-10": {
+      "title": "随堂快检 2：三阶有理系统的实虚频对称与极坐标轨迹",
+      "subtitle": "围绕 G(s)=8/(s+1)^3 独立推演实虚频分解与轨迹关键锚点",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "随堂快检 2｜三阶极坐标交点计算",
+          "cue": "分别展开实频 U(ω) 与虚频 V(ω)，令 ω>0 且 V(ω)=0 求解穿越频率与对应负实轴位置",
+          "visible_module_ids": [
+            "s10-prompt",
+            "s10-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "三阶有理传函实虚分解核查流程（不含数值结果）",
+        "sections": [
+          {
+            "id": "s10-flow",
+            "title": "求实虚轴交点的规范代数步骤",
+            "body": "将 s=jω 代入分母 (1+jω)^3 后上下同乘共轭因子 (1-jω)^3 使分母实数化；展开分子按实部和虚部分离出 U(ω) 与 V(ω)，先令 ω>0 检验 V(ω)=0 是否存在正实根以区分零频起点与正频率穿越点。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "提示学生千万注意题目限定 ω>0，避免把零频起点 (8,0) 与正频率穿负实轴点 (-1,j0) 混淆。"
+        ],
+        "board_cues": [
+          "G(0)=(8,0) ｜ (1-jω)³ 展开虚部 ω(ω²-3)=0 → ω=√3 ⇒ U=-1 ｜ n-m=3 → -270°"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "选 A 记反实偶虚奇规律；选 C 错误当成在 ω=1 处穿越或把 (8,0) 写反成 (0,8)；选 D 记错阶数差切入角。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "考察稳定三阶有理传递函数 G(s) = 8 / (s + 1)^3 沿正频率 ω > 0 的幅相轨迹：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "快检 2｜轨迹与交点",
+                "text": "独立校验奇偶对称性、零频起点、正频率穿负实轴坐标及 ω→+∞ 切入角。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s10-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "single_choice"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "手算分解实频/虚频分量后选出完全准确的一项。",
+        "activity_cards": [
+          {
+            "id": "card-qk2-2-4-1",
+            "title": "快检 2｜G(s)=8/(s+1)^3 极坐标核心几何定量核对",
+            "prompt": "沿 ω > 0 绘制 G(s)=8/(s+1)^3 的幅相曲线（区分零频起点与正频率实轴穿越点），关于其对称性与特征点准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "展开分子得 U(ω)=8(1-3ω²)/(1+ω²)³（偶）、V(ω)=8ω(ω²-3)/(1+ω²)³（奇）。ω→0⁺ 得起点 (8,0)；令 ω>0 且 V(ω)=0 解得 ω=√3，代回 U(√3)=8(1-9)/64=-1；由 n-m=3 知 ω→+∞ 沿 -270° 进入原点。",
+            "options": [
+              {
+                "value": "A",
+                "label": "实频特性 U(ω) 为奇函数、虚频特性 V(ω) 为偶函数，且正频率曲线在第二象限全程不与实轴相交",
+                "misconception_tag": "swapped_even_odd"
+              },
+              {
+                "value": "B",
+                "label": "起点 (8,0)，ω=√3 穿负实轴 (-1,j0)，高频沿 -270° 趋入原点",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "曲线从 (0,8) 出发并在正频率 ω=1 rad/s 处穿过负实轴交点 (-2,j0) 后进入第三象限",
+                "misconception_tag": "wrong_crossing_freq"
+              },
+              {
+                "value": "D",
+                "label": "当输入正弦角频率 ω 趋向 +∞ 时，该三阶轨迹的高频相角最终稳定停留在负实轴 -180° 处",
+                "misconception_tag": "wrong_highfreq_angle"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透生效，正确项严格非最长且无绝对词"
+      ]
+    },
+    "step-11": {
+      "title": "工具箱互验：正弦稳态前提、积分偏置与极坐标交点脚本",
+      "subtitle": "11 行通用脚本同时跑通时域三系统正弦定积分数值与三阶传函复频值复核",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：三系统建模与正弦激励生成",
+          "cue": "聚焦代码第 1–4 行：同步定义 1/(0.5s+1)、1/s 与 1/(s-0.5)，搭建 t∈[0,6π] 下 u=sin(2t) 激励",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：lsim 检验积分器均值 +0.5 与发散",
+          "cue": "聚焦代码第 5–7 行：用 lsim 算实测波形，核验稳定末峰≈0.707、积分末周期均值 +0.500、丙发散",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n2"
+          ],
+          "code_highlight_lines": [
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：freqresp 校验 8/(s+1)^3 负实轴穿越点",
+          "cue": "聚焦代码第 8–11 行：令 w=√3 并调用 squeeze(freqresp(G4, w))，精准打印 -1.000 + j0.000 验证手算",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n3"
+          ],
+          "code_highlight_lines": [
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "脚本逐行数值语义与工具函数对照",
+        "sections": [
+          {
+            "id": "s11-func",
+            "title": "lsim() 时域任意输入与 freqresp() 虚轴复值求取",
+            "body": "lsim(G, u, t) 在零初始状态下计算任意输入序列 u(t) 的连续系统时域响应，从而直接捕捉 1/s 的真实均值偏置与 1/(s-0.5) 的指数发散；squeeze(freqresp(G, w)) 直接计算实角频率 w 处的复频率特性（兼容 MATLAB 与 GNU Octave），并配合四舍五入格式化消除浮点微扰误差。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "本段 11 行脚本既在 GNU Octave 11.1 + control 包直接跑通，也可在 MATLAB 控制系统工具箱无障碍执行。",
+          "借 y2 末周期平均 mean(y2(end-319:end)) = 0.500 与 squeeze(freqresp(G4, sqrt(3))) = -1 + 0j 把整堂课的理论推演钉死在数值实证上。"
+        ],
+        "board_cues": [
+          "lsim(G2,sin(2t))→mean=+0.500 ｜ squeeze(freqresp(8/(s+1)^3, √3)) = -1.000+j0.000"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误用 step() 代替 lsim() 测试正弦激励，或在 Octave 中误用未实现的 evalfr() / 忽略 freqresp() 返回的三维单例维度。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "正弦稳态前提与极坐标交点验证脚本",
+          "payload": {
+            "language": "MATLAB",
+            "source": "t = linspace(0, 6*pi, 1921)'; u = sin(2*t);\nG1 = tf(1, [0.5, 1]); G2 = tf(1, [1, 0]);\nG3 = tf(1, [1, -0.5]);\ny1 = lsim(G1, u, t); y2 = lsim(G2, u, t); y3 = lsim(G3, u, t);\nfprintf('G1=%.3f, G2=%.3f\\n', max(y1(end-319:end)), mean(y2(end-319:end)));\nfprintf('G3=%.1f (diverged)\\n', y3(end));\n% 实算: G1=0.707, G2=0.500, G3 指数发散\nG4 = tf(8, [1, 3, 3, 1]); w = sqrt(3);\nz = round(squeeze(freqresp(G4, w)) * 1e6) / 1e6;\nfprintf('G4(jw) = %.3f + j%.3f\\n', real(z), imag(z));\n% 实算: -1.000 + j0.000 (负实轴精确穿越)",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "建模激励",
+                "title": "1. 同场建立稳定、积分与不稳定三对象",
+                "text": "分别构造 G₁=1/(0.5s+1)、G₂=1/s 与 G₃=1/(s-0.5)，并施加统一零初态正弦激励 sin(2t)。"
+              },
+              {
+                "id": "n2",
+                "tag": "时域实证",
+                "title": "2. lsim 核清 +0.5 偏置与不稳定发散",
+                "text": "末周期实测 G₁ 峰值 0.707，G₂ 平均值保持 +0.500 且周期回零，G₃ 终值飞速发散。"
+              },
+              {
+                "id": "n3",
+                "tag": "频域复值",
+                "title": "3. freqresp 校验三阶系统负实轴穿越点",
+                "text": "代入角频率 ω=√3 调用 squeeze(freqresp(G4, w)) 返回 -1.000+j0.000，数值闭合快检 2 手算。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐拍阅读 11 行工具箱互验代码并对照手算推导结论。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "practice",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "11 行代码行宽短且底部 cue 完整无裁切"
+      ]
+    },
+    "step-12": {
+      "title": "后测综合验收：稳态前提、积分偏置与极坐标几何",
+      "subtitle": "三道后测综合检验正弦稳态前提、积分器虚轴特性及典型极坐标特征",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 660,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜稳态前提与模态辨析",
+          "cue": "第 1 题：独立检查因果桥梁与正弦稳态收敛条件辨析",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜积分器边界辨析",
+          "cue": "第 2 题：独立区分积分器虚轴表达式、初态及内部渐近稳定闭环条件约束",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "题 3｜极坐标轨迹特征",
+          "cue": "第 3 题：独立检验极坐标对称规律、低频走势与高频特性辨析",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测综合自检提醒（不含答案细节）",
+        "sections": [
+          {
+            "id": "s12-guide",
+            "title": "答题前核对三大核心要点",
+            "body": "要点 1：检查 t^k e^{-αt} 与右半极点对稳态分量是否仍收敛或淹没；要点 2：核对积分器 1/s 输出偏移来源及何种初态或输入形式能使均值为零；要点 3：确认 K/[s(Ts+1)] 实部极限表达式及延迟因子模角随 ω 变化趋势。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "三道后测精准对标 KP-122 与 KP-123 的全部分支：重极点洛必达检验、积分器初值/初相边界、U=-KT 渐近线与纯延迟旋转。"
+        ],
+        "board_cues": [
+          "题1: Re(p)<0含重极点 ｜ 题2: 1/(jω) vs 初态偏置 ｜ 题3: U=-KT 与 e^{-τs}"
+        ],
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "混淆 t^k 因子会压倒 e^{-αt}；忘记 e^{-jωτ} 模恒等于 1 从而绕单位圆无限旋转。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请依次独立完成三道后测综合诊断题（教师揭晓后统一讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "题 1｜稳态与频域条件",
+                "text": "检验方波谐波、透射零点与左半平面极点下正弦稳态的数学依据。"
+              },
+              {
+                "id": "q2",
+                "label": "题 2｜积分器边界",
+                "text": "辨析积分环节虚轴表达式 1/(jω) 与实测输出直流偏置之间的物理约束。"
+              },
+              {
+                "id": "q3",
+                "label": "题 3｜极坐标特征",
+                "text": "检验极坐标对称律、典型低阶环节低频与高频极坐标轨迹特征。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成 3 题后测并等待教师揭晓讲评。",
+        "activity_cards": [
+          {
+            "id": "card-post-2-4-1",
+            "title": "题 1｜稳态前提与频域物理界定",
+            "prompt": "针对最小实现有限维 LTI 系统 G(s) 施加正弦输入 A sin(ωt)·1(t)，关于正弦稳态响应说法正确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "Re(p_i)<0 时重极点项 t^k e^{-αt} 按洛必达法则必趋于零，不影响稳态；G(jω)=0（透射零点）时稳态输出为零，对应相角无物理定义；对称方波仅含基波与奇次谐波。",
+            "options": [
+              {
+                "value": "A",
+                "label": "即使所有极点实部均严格为负，只要存在二重负实极点，t e^{-αt} 项也会让瞬态随着时间持续增大",
+                "misconception_tag": "mult_pole_diverges"
+              },
+              {
+                "value": "B",
+                "label": "当角频率处恰有传递函数零点使 G(jω)=0 时，稳态输出仍呈非零同频波且相角固定滞后 180°",
+                "misconception_tag": "zero_has_phase"
+              },
+              {
+                "value": "C",
+                "label": "极点皆严格左移时重极点模态亦归零，G(jω) 精确刻画同频稳态（透射零点无相角）",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "周期对称方波包含正偶次谐波与常值分量，但单位阶跃仅含单个基波角频率的离散线谱成分",
+                "misconception_tag": "wrong_spectrum_fact"
+              }
+            ]
+          },
+          {
+            "id": "card-post-2-4-2",
+            "title": "题 2｜积分器虚轴表达式与边界辨析",
+            "prompt": "关于纯积分环节 G₂(s)=1/s 的虚轴解析式 G₂(jω)=1/(jω) 与真实时域正弦激励输出的关系，判断准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "A",
+            "explanation": "1/(jω) 准确描述交流分量幅值 1/ω 与相移 -90°；由于积分极点 s=0 自由模态不衰减，总输出直流偏置取决于 y(0⁻) 与输入初相（如零初态输入 cosωt 或设 y(0⁻)=-1/ω 时无直流偏置），且内部渐近稳定闭环由反馈确定直流工作点。",
+            "options": [
+              {
+                "value": "A",
+                "label": "1/(jω) 仅管交流幅相；总偏置看 y(0⁻) 与初相，内部渐近稳定闭环定直流",
+                "misconception_tag": null
+              },
+              {
+                "value": "B",
+                "label": "无论向积分器输入 sin(ωt) 还是 cos(ωt) 且设置任何初态，零初态直流偏置均保持 +1/ω 不变",
+                "misconception_tag": "cosine_same_bias"
+              },
+              {
+                "value": "C",
+                "label": "因为 G₂(jω) 为纯虚数，零初态下对 sin(ωt) 积分得到的完整时域曲线必在 [-1/ω, +1/ω] 对称摆动",
+                "misconception_tag": "symmetric_around_zero"
+              },
+              {
+                "value": "D",
+                "label": "只要将积分器放进单位负反馈大闭环中，其开环解析表达式 1/(jω) 在任何频段都不再描述交流滞后",
+                "misconception_tag": "open_loop_formula_invalid"
+              }
+            ]
+          },
+          {
+            "id": "card-post-2-4-3",
+            "title": "题 3｜实系数极坐标对称性及典型环节轨迹辨析",
+            "prompt": "考察实系数有理传函及含纯延迟环节的幅相极坐标曲线（ω>0），下列几何与渐近规律判断正确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "D",
+            "explanation": "积分加惯性 K/[s(Ts+1)] 全程落在第三象限，实部 U=-KT/(1+ω²T²) 决定低频渐近于垂直直线 U=-KT，高频沿 -180° 切入原点；e^{-τs} 模恒等于 1 绕单位圆无限旋转。",
+            "options": [
+              {
+                "value": "A",
+                "label": "对于积分加惯性环节 G(s)=K/[s(Ts+1)]，当 ω→0⁺ 时实部 U(ω) 与虚部 V(ω) 一起向右下方发散至负无穷",
+                "misconception_tag": "real_part_diverges"
+              },
+              {
+                "value": "B",
+                "label": "纯延迟环节 e^{-τs} 随着角频率 ω→+∞ 幅值以指数衰减并沿着负虚轴切向收束于坐标原点 (0,j0)",
+                "misconception_tag": "delay_converges_origin"
+              },
+              {
+                "value": "C",
+                "label": "实系数传递函数在 ω<0 与 ω>0 两条极坐标分支关于虚轴 jV 对称，因为其实频 U(ω) 为奇函数",
+                "misconception_tag": "sym_about_imag_axis"
+              },
+              {
+                "value": "D",
+                "label": "K/[s(Ts+1)] 在第三象限贴近直线 U=-KT 且沿 -180° 入原点；e^{-τs} 绕单位圆旋转",
+                "misconception_tag": null
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "question_distribution",
+          "top_error_question"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透生效，3 节拍对应 3 题且零绝对词、正确项均非最长"
+      ]
+    },
+    "step-13": {
+      "title": "本讲总结与下一讲对数频率特性及 ext-2-4 预告",
+      "subtitle": "收敛时频物理前提与极坐标几何，带着实严纪律跨入 2-5 对数分贝坐标系",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
+      "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四象限全景知识收束",
+          "cue": "聚焦左图：回顾因果桥、渐近稳定前提与重极点、积分器 1/(jω) 边界及极坐标三步法与对称律",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-fig"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "带走清单与下一讲 2-5 预告",
+          "cue": "聚焦右卡与下讲预告：牢记 1/(jω) 与稳态底线；预告 2-5 借助对数坐标系化解串联相乘难题及 ext-2-4 互推证明",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-summary"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "2-4 核心收束速查与 ext-2-4 / 2-5 衔接提示",
+        "sections": [
+          {
+            "id": "s13-bridge",
+            "title": "高阶回流微课 ext-2-4 与下一讲 2-5 预览",
+            "body": "高阶微课 ext-2-4 将严格证明单凭全频实频特性 U(ω) 反演因果阶跃响应及其有限离散扫频重建边界；下一讲 2-5 将引入对数幅频（分贝）与对数频率轴，把多环节串联乘积拆解为折线直线加减，并推进典型环节画法与实测反推建模。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "带着‘极坐标连乘太难手算’的工程痛点自然抛锚 2-5 对数坐标与典型环节折线图，同时指明对实频—阶跃互推严格证明感兴趣者可修 ext-2-4。"
+        ],
+        "board_cues": [
+          "因果桥 + Re(p)<0 + 1/(jω)交流/偏置 + U偶V奇/U=-KT → 2-5 对数坐标系（& ext-2-4）"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "忽视复平面极坐标乘除折叠困难，不能衔接 2-5 引入分贝对数的工程动机。"
+        ]
+      },
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s13-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "2-4 频率特性物理基础与极坐标几何全景总结图",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "2-4",
+              "hubBottom": "频域基准",
+              "quadrants": [
+                {
+                  "title": "1. 时频因果与稳态",
+                  "formula": "A|G(jω)|sin(ωt+φ)",
+                  "desc": "阶跃方波谐波 · 重极点亦衰减",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 渐近稳定底线",
+                  "formula": "Re(pᵢ) < 0",
+                  "desc": "右半极点代 s=jω 无物理稳态",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 积分器 1/(jω)",
+                  "formula": "y=(1-cosωt)/ω",
+                  "desc": "准交流 · 均值+1/ω看初态初相",
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 极坐标对称与轨迹",
+                  "formula": "U偶V奇 · U=-KT",
+                  "desc": "三步绘法 · 纯延迟绕单位圆",
+                  "tone": "stable"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s13-summary",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "nextLessonHint": "下一讲 2-5《对数频率特性骨架、典型环节绘制与实测反推》（含考核 2）：将多环节串联乘积化为对数直线加减（对实频互推严格证明感兴趣者同步推荐进阶微课 ext-2-4）。",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "物理前提",
+                "title": "1. 渐近稳定是正弦稳态意义的铁律前提",
+                "text": "最小实现 Re(pᵢ)<0（含重极点）确保瞬态归零；不稳定对象指数模态必淹没假正弦。"
+              },
+              {
+                "id": "c2",
+                "tag": "积分澄清",
+                "title": "2. 分清积分器 1/(jω) 交流项与直流偏置",
+                "text": "零初态下 sin(ωt) 得 (1-cosωt)/ω 每周期回零且均值为 +1/ω；内部渐近稳定闭环内直流由反馈确定。"
+              },
+              {
+                "id": "c3",
+                "tag": "极坐标律",
+                "title": "3. 实频偶虚频奇与 U=-KT 垂直渐近线",
+                "text": "实系数系统两支关于实轴镜像；K/[s(Ts+1)] 贴紧 U=-KT 沿 -180° 收敛；纯延迟绕圆转。"
+              },
+              {
+                "id": "c4",
+                "tag": "工程痛点",
+                "title": "4. 多环节复乘复杂促使下讲转入对数坐标",
+                "text": "五六个典型环节串联时复平面相乘极难手算，促使 2-5 引入分贝对数坐标系分解叠加。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "收敛 2-4 四大物理与几何要点，预习 2-5 对数频率特性及可选 ext-2-4 微课。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "session_finalize_ready"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-4-nyquist-margin-entry-v1",
+        "page_type": "summary",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-13",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "infograph 矢量与第 2 拍下讲预告高亮清晰"
+      ]
     }
   }
 }

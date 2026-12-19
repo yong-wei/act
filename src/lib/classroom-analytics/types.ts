@@ -25,6 +25,7 @@ export interface ClassroomStateMutationInput {
   clientEventId?: string | null;
   sourceLogId?: string | null;
   dedupeIdentity?: string | null;
+  expectedUpdatedAt?: number | null;
   data: unknown;
 }
 

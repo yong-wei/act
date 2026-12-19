@@ -9,6 +9,7 @@ export type UNIT_3_6PageType =
   | 'display'
   | 'single_choice'
   | 'quiz_group'
+  | 'parameter_slider'
   | 'categorize_and_confirm'
   | 'workspace_builder'
   | 'parameter_workspace'
@@ -32,6 +33,14 @@ export interface UNIT_3_6PageContract {
   interactionKind: Exclude<UNIT_3_6PageType, 'display'> | 'none';
   teacherInsightWidgets: string[];
   telemetrySummaryFields: string[];
+  teacherControls?: {
+    releaseActivity: 'teacher_toggle' | 'not_applicable';
+    openBrowse: 'teacher_only' | 'page_load_open';
+    teacherStepReveal: 'teacher_only' | 'not_applicable';
+    revealReferenceAnswer: 'teacher_toggle' | 'not_applicable';
+    instructorDemoTools: string[];
+  };
+  aiDeliveryMode?: 'hidden_page_context';
   misconceptionTags?: string[];
   previewDemoPath: string;
 }
@@ -95,10 +104,10 @@ export const UNIT_3_6_STUDENT_ITEM_ID = 'student:unit36:state';
 export const UNIT_3_6_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_3_6_STUDENT_STATE_KEY = 'course';
 export const UNIT_3_6_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_3_6_COURSE_TITLE = '3-6：零点作用与动态改善实验——从性能目标到校正设计';
-export const UNIT_3_6_COURSE_SUBTITLE = 'Zero Design Workshop';
+export const UNIT_3_6_COURSE_TITLE = '3-6：奈奎斯特稳定判据、对数频率判据与稳定裕度';
+export const UNIT_3_6_COURSE_SUBTITLE = 'Nyquist & Bode Stability Criteria';
 export const UNIT_3_6_COURSE_DESCRIPTION =
-  '围绕“目标分类 -> 指标翻译 -> 时域 PD / 测速反馈设计 -> 频域超前 / PD 对照 -> 非最小相边界选择”这条链，把零点相关结构正式推进到目标驱动设计。';
+  '围绕概略奈氏曲线、辐角原理 R=P-Z、含虚轴极点补弧判据、对数频率判据与双稳定裕度联合规范，贯通三阶标杆求解与纯滞后允许上界分析。';
 
 export const UNIT_3_6_STAGE_LABEL: Record<UNIT_3_6StageCode, string> = {
   B: 'B · 导入',
@@ -118,237 +127,10 @@ export const UNIT_3_6_STAGE_MAP: Record<UNIT_3_6StageCode, BopppsStage> = {
   S: 'SUMMARY',
 };
 
-export const UNIT_3_6_PAGE_CONTRACTS: Record<string, UNIT_3_6PageContract> = {
-  'step-01': {
-    layout: {
-      template: 'binary_choice_illustration',
-      regions: [
-        { id: 'media', width: 'full', order: 1 },
-        { id: 'question', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'single_choice',
-    teacherInsightWidgets: ['option_distribution', 'goal_entry_confusion_rate'],
-    telemetrySummaryFields: ['selectedOption', 'resultState', 'teacherRevealSeen'],
-    misconceptionTags: ['tool_before_goal'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-01',
-  },
-  'step-02': {
-    layout: {
-      template: 'map_hero_slide',
-      regions: [
-        { id: 'header', width: 'full', order: 1 },
-        { id: 'lead', width: 'full', order: 2 },
-        { id: 'summary', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count', 'sync_status'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep', 'teacherFollowSync'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-02',
-  },
-  'step-03': {
-    layout: {
-      template: 'goal_chain_slide',
-      regions: [
-        { id: 'chain', width: 'half', order: 1 },
-        { id: 'outputs', width: 'half', order: 2 },
-        { id: 'rules', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-03',
-  },
-  'step-04': {
-    layout: {
-      template: 'question_stack',
-      regions: [
-        { id: 'question-stack', width: 'full', order: 1 },
-        { id: 'record', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket', 'reasonTextSubmitted'],
-    misconceptionTags: [
-      'time_domain_goal_entry_confusion',
-      'frequency_domain_goal_entry_confusion',
-      'nmp_boundary_confusion',
-    ],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-04',
-  },
-  'step-05': {
-    layout: {
-      template: 'evidence_board',
-      regions: [
-        { id: 'object', width: 'full', order: 1 },
-        { id: 'expressions', width: 'full', order: 2 },
-        { id: 'tasks', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'categorize_and_confirm',
-    teacherInsightWidgets: ['goal_bucket_distribution', 'misbucket_rate'],
-    telemetrySummaryFields: ['bucketAssignment', 'attemptCount', 'timeOnStep'],
-    misconceptionTags: ['misbucket_goal_entry'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-05',
-  },
-  'step-06': {
-    layout: {
-      template: 'derivation_reveal_board',
-      regions: [
-        { id: 'derivation', width: 'full', order: 1 },
-        { id: 'figure', width: 'half', order: 2 },
-        { id: 'record', width: 'half', order: 3 },
-      ],
-    },
-    interactionKind: 'workspace_builder',
-    teacherInsightWidgets: ['overlay_accuracy', 'pure_gain_failure_tags'],
-    telemetrySummaryFields: ['constraintOverlayState', 'recordSubmitted', 'attemptCount'],
-    misconceptionTags: ['pure_gain_failure_confusion'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-06',
-  },
-  'step-07': {
-    layout: {
-      template: 'parametric_sim_board',
-      regions: [
-        { id: 'evidence', width: 'full', order: 1 },
-        { id: 'derivation', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'parameter_workspace',
-    teacherInsightWidgets: ['final_parameter_distribution', 'validation_pass_rate'],
-    telemetrySummaryFields: ['parameterTrail', 'validationState', 'recordSubmitted'],
-    misconceptionTags: ['skip_design_point', 'pd_only_memorize_answer'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-07',
-  },
-  'step-08': {
-    layout: {
-      template: 'structure_evidence_board',
-      regions: [
-        { id: 'structure', width: 'full', order: 1 },
-        { id: 'derivation', width: 'full', order: 2 },
-        { id: 'compare', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-08',
-  },
-  'step-09': {
-    layout: {
-      template: 'parametric_sim_board',
-      regions: [
-        { id: 'evidence', width: 'full', order: 1 },
-        { id: 'derivation', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'parameter_workspace',
-    teacherInsightWidgets: ['adjustment_order_distribution', 'rate_validation_pass_rate'],
-    telemetrySummaryFields: ['parameterTrail', 'adjustmentOrder', 'recordSubmitted'],
-    misconceptionTags: ['guess_zero_first_in_rate_feedback'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-09',
-  },
-  'step-10': {
-    layout: {
-      template: 'derivation_reveal_board',
-      regions: [
-        { id: 'goal', width: 'full', order: 1 },
-        { id: 'evidence', width: 'full', order: 2 },
-        { id: 'derivation', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'structured_response',
-    teacherInsightWidgets: ['keyword_coverage_distribution'],
-    telemetrySummaryFields: ['responseSubmitted', 'keywordCoverage'],
-    misconceptionTags: ['skip_gain_only_check'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-10',
-  },
-  'step-11': {
-    layout: {
-      template: 'frequency_design_workspace',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'workspace', width: 'full', order: 2 },
-        { id: 'record', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'parameter_workspace',
-    teacherInsightWidgets: ['lead_parameter_distribution', 'margin_recovery_rate'],
-    telemetrySummaryFields: ['parameterTrail', 'marginState', 'recordSubmitted'],
-    misconceptionTags: ['stop_after_frequency_pass'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-11',
-  },
-  'step-12': {
-    layout: {
-      template: 'compare_reveal_board',
-      regions: [
-        { id: 'goal', width: 'full', order: 1 },
-        { id: 'derivation', width: 'full', order: 2 },
-        { id: 'compare', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'structured_response',
-    teacherInsightWidgets: ['reason_tag_distribution', 'empty_reason_rate'],
-    telemetrySummaryFields: ['reasonTags', 'completedState'],
-    misconceptionTags: ['no_same_goal_compare_intent'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-12',
-  },
-  'step-13': {
-    layout: {
-      template: 'comparison_lab_board',
-      regions: [
-        { id: 'workspace', width: 'full', order: 1 },
-        { id: 'compare', width: 'full', order: 2 },
-        { id: 'submit', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'structured_compare',
-    teacherInsightWidgets: ['difference_tag_distribution', 'empty_comparison_rate'],
-    telemetrySummaryFields: ['comparisonSubmitted', 'differenceTags', 'validationState'],
-    misconceptionTags: ['both_pass_then_stop'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-13',
-  },
-  'step-14': {
-    layout: {
-      template: 'boundary_decision_workspace',
-      regions: [
-        { id: 'boundary-object', width: 'full', order: 1 },
-        { id: 'risk', width: 'full', order: 2 },
-        { id: 'decision', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'decision_submit',
-    teacherInsightWidgets: ['structure_choice_distribution', 'boundary_skip_rate'],
-    telemetrySummaryFields: ['feasibilityChoice', 'structureChoice', 'reasonSubmitted'],
-    misconceptionTags: ['boundary_skip_then_choose_structure'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-14',
-  },
-  'step-15': {
-    layout: {
-      template: 'summary_assessment_board',
-      regions: [
-        { id: 'quiz', width: 'full', order: 1 },
-        { id: 'summary', width: 'full', order: 2 },
-        { id: 'close', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'quiz_group+exit_reflection',
-    teacherInsightWidgets: ['posttest_distribution', 'reflection_keyword_cloud'],
-    telemetrySummaryFields: ['posttestAccuracy', 'reflectionSubmitted'],
-    misconceptionTags: ['still_choose_tool_before_goal'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-15',
-  },
-};
-
 export const UNIT_3_6_INTERACTIVE_PAGE_TYPES = new Set<UNIT_3_6PageType>([
   'single_choice',
   'quiz_group',
+  'parameter_slider',
   'categorize_and_confirm',
   'workspace_builder',
   'parameter_workspace',
@@ -359,128 +141,61 @@ export const UNIT_3_6_INTERACTIVE_PAGE_TYPES = new Set<UNIT_3_6PageType>([
   'quiz_group+exit_reflection',
 ]);
 
-export const UNIT_3_6_LESSON_STEPS: UNIT_3_6StepDefinition[] = [
-  {
-    id: 'step-01',
-    stage: 'B',
-    title: '封面导入：目标必须先于工具',
-    hint: '先判断入口原则，再进入后续设计链。',
-    duration: '2 min',
-    pageType: 'single_choice',
-  },
-  {
-    id: 'step-02',
-    stage: 'O',
-    title: '回到地图：从 3-5 的机理走向 3-6 的设计',
-    hint: '只阅读，不提交。',
-    duration: '2 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-03',
-    stage: 'O',
-    title: '五任务设计链与提交物总览',
-    hint: '确认五任务、固定交付物与实践规则。',
-    duration: '2 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-04',
-    stage: 'P1',
-    title: '前测：三类目标分别从哪里进入',
-    hint: '先独立完成三题前测与一句理由，再进入错因对照。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-05',
-    stage: 'P2',
-    title: '任务书：统一对象、三类装置与五任务入口',
-    hint: '先读对象与三类装置，再完成入口分类。',
-    duration: '5 min',
-    pageType: 'categorize_and_confirm',
-  },
-  {
-    id: 'step-06',
-    stage: 'P2',
-    title: '时域指标如何变成设计可行域',
-    hint: '先点击显影翻译公式，再拖动增益观察纯增益失败原因。',
-    duration: '8 min',
-    pageType: 'workspace_builder',
-  },
-  {
-    id: 'step-07',
-    stage: 'P2',
-    title: '任务 A：PD 时域设计',
-    hint: '按设计点、相角条件、模值条件完成时域 PD 设计。',
-    duration: '12 min',
-    pageType: 'parameter_workspace',
-  },
-  {
-    id: 'step-08',
-    stage: 'P2',
-    title: '任务 B 的证据板：测速反馈为何不是“换位置的 PD”',
-    hint: '先读原生结构图、等效方程与对照表，再进入测速反馈设计。',
-    duration: '5 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-09',
-    stage: 'P2',
-    title: '任务 B：测速反馈时域设计',
-    hint: '先定等效极点，再调 Kt 与 K 并完成验收。',
-    duration: '10 min',
-    pageType: 'parameter_workspace',
-  },
-  {
-    id: 'step-10',
-    stage: 'P2',
-    title: '推导显影 B：频域目标如何进入超前设计',
-    hint: '先看只调增益为何失败，再写出超前四步链的理由。',
-    duration: '6 min',
-    pageType: 'structured_response',
-  },
-  {
-    id: 'step-11',
-    stage: 'P2',
-    title: '任务 C：超前频域设计',
-    hint: '完成超前设计，并记录为何频域通过后仍要回查时域。',
-    duration: '10 min',
-    pageType: 'parameter_workspace',
-  },
-  {
-    id: 'step-12',
-    stage: 'P2',
-    title: '推导显影 C：为何同一频域指标下还要再做一次 PD',
-    hint: '勾选同指标比较的理由标签，压实比较意图。',
-    duration: '5 min',
-    pageType: 'structured_response',
-  },
-  {
-    id: 'step-13',
-    stage: 'P2',
-    title: '任务 D：同指标下的 PD 频域设计与并排比较',
-    hint: '完成 PD 频域设计，并填写与超前方案的结构化比较表。',
-    duration: '8 min',
-    pageType: 'structured_compare',
-  },
-  {
-    id: 'step-14',
-    stage: 'P2',
-    title: '任务 E：右半平面零点下的边界与结构选择',
-    hint: '先判断原目标是否仍可行，再提交结构选择与理由。',
-    duration: '8 min',
-    pageType: 'decision_submit',
-  },
-  {
-    id: 'step-15',
-    stage: 'P3',
-    title: '后测与收束：从指标走到结构选择',
-    hint: '完成三题后测、三句结论阅读与一句反思。',
-    duration: '5 min',
-    pageType: 'quiz_group+exit_reflection',
-  },
-] as const;
+interface Unit36InternalStepConfig extends UNIT_3_6StepDefinition {
+  stageLayout: string;
+  widgets: string[];
+}
+
+const UNIT_3_6_INTERNAL_STEPS: readonly Unit36InternalStepConfig[] = [
+  { id: 'step-01', stage: 'B', title: '场景导入：不求闭环根，只看开环曲线如何一眼判稳', hint: '建立“曲线映射—补弧判稳—双裕度与纯滞后”的整体学习脉络。', duration: '5 分钟', pageType: 'display', stageLayout: 'hero-media-bridge', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-02', stage: 'O', title: '课程目标与 3-6 / 3-7 / 3-10 衔接边界', hint: '明确本讲四项核心目标与 3-7 / 3-10 衔接边界。', duration: '4 分钟', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-03', stage: 'P1', title: '先修基线唤醒（P1 前测）', hint: '匿名作答两道先修热身题，激活劳斯判稳与一阶频响认知。', duration: '5 分钟', pageType: 'quiz_group', stageLayout: 'live-poll-arena', widgets: ['question_distribution'] },
+  { id: 'step-04', stage: 'P2', title: '概略奈氏曲线、辐角原理与双稳定裕度定义', hint: '掌握概略奈氏曲线起止规则、R=P-Z 围线映射与 γ/h/Kg 双稳定裕度定义。', duration: '8 分钟', pageType: 'display', stageLayout: 'formula-assembly-theater', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-05', stage: 'P2', title: '常规奈氏判据、纯滞后临界时滞与虚轴极点补弧', hint: '结合图 3-6-1 理解常规判据、纯滞后半开区间与虚轴补弧正负穿越计数。', duration: '9 分钟', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-06', stage: 'P2', title: '随堂快检 1：含虚轴极点补弧穿越计数与双裕度前提辨析', hint: '独立判定 ν=3 补弧穿越计数与 P=2 双裕度适用前提后提交。', duration: '5 分钟', pageType: 'single_choice', stageLayout: 'live-poll-arena', widgets: ['option_distribution', 'reveal_correction_rate'] },
+  { id: 'step-07', stage: 'P2', title: '三阶标杆全链路求解 vs 劳斯与根轨迹同源验算', hint: '掌握三阶标杆从截距、临界增益到双裕度与临界纯滞后的完整求解链。', duration: '8 分钟', pageType: 'display', stageLayout: 'dual-compare-stage', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-08', stage: 'P2', title: '三阶标杆频域与时域三域实时实验台（4 拍实测）', hint: '切换 K=2/4/7/9 实测双裕度变化与三域联动，提交观察结论。', duration: '8 分钟', pageType: 'parameter_slider', stageLayout: 'compute-lab-stage', widgets: ['param_heatmap', 'sync_status'] },
+  { id: 'step-09', stage: 'P2', title: '对数频率稳定判据、补线分类与频域条件稳定', hint: '依托图 3-6-2 掌握 Bode 判据补线分类与频域条件稳定机制。', duration: '8 分钟', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-10', stage: 'P2', title: '相角与幅值双裕度联合判稳规范', hint: '掌握双裕度前置前提、联合判稳规范及推荐工程区间边界。', duration: '6 分钟', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-11', stage: 'P2', title: '软件实操预览：MATLAB 与 GNU Octave 双兼容校核脚本', hint: '逐拍理解双兼容脚本并在本地复现裕度、纯滞后与临界增益校验。', duration: '8 分钟', pageType: 'display', stageLayout: 'code-walkthrough-stage', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-12', stage: 'P3', title: '后测综合验收：裕度计算、补线计数与纯滞后上界', hint: '依次独立完成 3 道后测验收题并等待教师揭晓讲评。', duration: '11 分钟', pageType: 'quiz_group', stageLayout: 'live-poll-arena', widgets: ['question_distribution', 'top_error_question'] },
+  { id: 'step-13', stage: 'S', title: '本讲总结与 3-7 / 3-10 衔接预告', hint: '整合掌握奈氏/Bode 判据、双裕度联合规范与纯滞后临界上界。', duration: '5 分钟', pageType: 'display', stageLayout: 'summary-infograph-hub', widgets: ['session_finalize_ready'] },
+];
+
+export const UNIT_3_6_LESSON_STEPS: UNIT_3_6StepDefinition[] = UNIT_3_6_INTERNAL_STEPS.map(
+  ({ stageLayout: _stageLayout, widgets: _widgets, ...step }) => step,
+);
+
+export const UNIT_3_6_PAGE_CONTRACTS: Record<string, UNIT_3_6PageContract> = Object.fromEntries(
+  UNIT_3_6_INTERNAL_STEPS.map((step) => {
+    const isQuiz = step.pageType === 'quiz_group' || step.pageType === 'single_choice';
+    return [
+      step.id,
+      {
+        layout: {
+          template: step.stageLayout,
+          regions: [{ id: 'stage', width: 'full' as const, order: 1 }],
+        },
+        interactionKind: step.pageType === 'display' ? 'none' : step.pageType,
+        teacherInsightWidgets: [...step.widgets],
+        telemetrySummaryFields: isQuiz
+          ? ['selectedOption', 'resultState', 'timeOnStep']
+          : step.id === 'step-08'
+            ? ['gain', 'timeOnStep']
+            : ['viewed', 'timeOnStep'],
+        teacherControls: {
+          releaseActivity: isQuiz ? 'teacher_toggle' : 'not_applicable',
+          openBrowse: isQuiz ? 'teacher_only' : 'page_load_open',
+          teacherStepReveal: isQuiz ? 'not_applicable' : 'teacher_only',
+          revealReferenceAnswer: isQuiz ? 'teacher_toggle' : 'not_applicable',
+          instructorDemoTools: [],
+        },
+        aiDeliveryMode: 'hidden_page_context',
+        previewDemoPath: `/interactive-learning/courses/${UNIT_3_6_ROUTE_SEGMENT}/student/demo?step=${step.id}`,
+      },
+    ];
+  }),
+);
 
 export function getUNIT_3_6Step(stepId: string) {
   return UNIT_3_6_LESSON_STEPS.find((step) => step.id === stepId) ?? UNIT_3_6_LESSON_STEPS[0];
@@ -509,23 +224,19 @@ export function createEmptyUNIT_3_6StudentState(studentName: string): UNIT_3_6St
 }
 
 export const UNIT_3_6_PREMIUM_LESSON_CARD = {
-  id: 'unit-3-6-zero-design-workshop',
+  id: UNIT_3_6_ROUTE_SEGMENT,
   title: UNIT_3_6_COURSE_TITLE,
-  description: '精品互动课：目标分类、时域 / 频域校正设计与非最小相边界选择。',
+  description: UNIT_3_6_COURSE_DESCRIPTION,
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_3_6_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_3_6_MEDIA_BY_STEP_ID: Record<string, string> = {
-  'step-01': '/course-runtime/lessons/3-6/media/3-6-cover-comic.png',
-  'step-02': '/course-runtime/lessons/3-6/media/3-6-design-map.png',
-  'step-07': '/course-runtime/lessons/3-6/media/3-6-pd-design.png',
-  'step-09': '/course-runtime/lessons/3-6/media/3-6-rate-feedback-design.png',
-  'step-11': '/course-runtime/lessons/3-6/media/3-6-lead-design.png',
-  'step-13': '/course-runtime/lessons/3-6/media/3-6-pd-frequency-design.png',
-  'step-14': '/course-runtime/lessons/3-6/media/3-6-rhp-boundary.png',
-  'step-15': '/course-runtime/lessons/3-6/media/3-6-info.png',
+  'step-05': '/course-runtime/lessons/3-6/media/3-6-fig-01-nyquist-contour-and-margins.webp',
+  'step-07': '/course-runtime/lessons/3-6/media/3-6-fig-01-nyquist-contour-and-margins.webp',
+  'step-09': '/course-runtime/lessons/3-6/media/3-6-fig-02-bode-criterion-and-dual-margins.webp',
+  'step-10': '/course-runtime/lessons/3-6/media/3-6-fig-02-bode-criterion-and-dual-margins.webp',
 };
 
 export function getUNIT_3_6MediaSrc(stepId: string) {

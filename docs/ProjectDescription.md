@@ -438,3 +438,11 @@ rtk npm run runtime:activate -- --store-dir /home/projects/act/data/runtime/cas-
 - **控制工作台与控制奥德赛统一改版及云端持久化**：新增 `ControlWorkbenchState` 与 `ControlWorkbenchSnapshot` Prisma 模型、PostgreSQL 迁移及 `/api/control-workbench/**` 登录态 API；重构控制工作台三区工作室布局，统一共享实时曲线、滑块参数条、指标条与快照对比组件，并将 `/interactive-learning/control-odyssey` 接入统一 `AppShell` 与就地控灵助教。
 - **竞技场学生端与教师端界面重构**：精简大厅 Hero 并增加训练阶段/模型公开度快捷筛选及能力映射联动；挑战详情页集成不泄露隐藏参数的就地控灵助教与现行/历史榜单只读切换；教师配置页去除重复顶栏、划分为三段发布步骤，并用中文显示映射替换机读标识。
 - **长恒号 LNG 20 步仿真与实验空间稳定性修复**：打通第 1–7 步教学激励、选项与手绘/停船/`forecast` 预判提交流程，修复跨刷新阶段回传累计用时回退问题，补充离线 IndexedDB 预恢复提示条与 3D 极速计算降载模式。
+
+## 2026-12-19 2026 新大纲 38 讲互动讲义与 32 讲 Classroom 2.0 互动课重构
+
+本次里程碑完成《自动控制原理》2026 新版大纲对应的讲义、知识图谱与互动课堂全链路升级：
+
+- **6 单元 32 讲主线 + 6 篇高阶拓展（共 38 讲）讲义与图谱对齐**：全部 38 讲完成电子互动讲义编译（`handout:compile` 38/38）与 XeLaTeX 出版级 PDF 产出，对齐新版 289 项知识点、116 个分类、0 环拓扑知识图谱及五扇枢纽门体系；新增浏览器交付位图统一采用无损 WebP（保留矢量 PDF 与作者原件）。
+- **全 32 讲 Classroom 2.0 互动课重构（`1-1` 至 `6-1`）**：全部主线课程完成 Manifest v2（13 幕 `5400s`）契约与运行态对齐，新建 `module-6` 全局收束路由 `unit-6-1-course-kg-capstone-and-self-check` 并注册 `v2026` 身份兼容别名；逐课通过独立双审（≤3 轮、0 P0）与实机浏览器端到端验收。
+- **共享运行时防剧透与控制引擎补强**：`student-stage.tsx` 新增 `hasUnrevealedFutureQuizStep`，将当前幕题卡揭晓与后续未揭晓测验/投票幕的讲义章节解锁解耦，杜绝前测揭晓后讲义抽屉提前暴露后续答案；`rust/control-engine` 增补静态巡航分析模块以支撑新版互动实验与数值校核。

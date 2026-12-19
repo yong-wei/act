@@ -2101,4 +2101,50 @@ describe('GET /api/interactive/events', () => {
     const forbidden = await GET(createGetRequest('diagnostics=annotated-media&resourceKey=annotated-media-activity-fixture'));
     expect(forbidden.status).toBe(403);
   });
+
+  it('strips forged client scoring fields from stateless and legacy path-launch events before persistence (P1-R2-02)', async () => {
+    mocks.prisma.interactionLog.findMany.mockResolvedValue([]);
+    mocks.prisma.interactionLog.createManyAndReturn.mockResolvedValue([
+      { id: 'log-stripped-path', clientEventId: 'client-stripped-path', eventData: { clientEventId: 'client-stripped-path' } },
+    ]);
+    mocks.prisma.learningPath.findFirst.mockResolvedValue({
+      id: 'path-1',
+      goalId: 'control-correction',
+      nodeIds: ['teaching-resource:cmoxloe52000uq5bcojma7r79'],
+      pathPayload: {
+        planNodes: [{
+          nodeId: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
+          type: 'quiz',
+          sourceKind: 'teaching_resource',
+          sourceRef: 'cmoxloe52000uq5bcojma7r79',
+        }],
+      },
+    });
+    mocks.prisma.teachingResource.findFirst.mockResolvedValue({ id: 'cmoxloe52000uq5bcojma7r79' });
+
+    const response = await POST(createPostRequest({
+      events: [{
+        id: 'client-stripped-path',
+        type: 'submit',
+        timestamp: Date.parse('2026-09-11T01:05:00.000Z'),
+        resourceKey: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
+        data: {
+          pathId: 'path-1',
+          nodeId: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
+          resourceType: 'quiz',
+          score: 100,
+          isCorrect: true,
+          serverScored: true,
+          answers: { q1: 'A' },
+        },
+      }],
+    }));
+
+    expect(response.status).toBe(200);
+    const savedData = mocks.prisma.interactionLog.createManyAndReturn.mock.calls[0][0].data[0].eventData as Record<string, unknown>;
+    expect(savedData.pathExecutionBound).toBe(true);
+    expect(savedData.score).toBeUndefined();
+    expect(savedData.isCorrect).toBeUndefined();
+    expect(savedData.serverScored).toBeUndefined();
+  });
 });

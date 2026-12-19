@@ -205,4 +205,25 @@ describe('course-runtime asset route', () => {
     }
     expect(mockedReadFile).not.toHaveBeenCalled();
   });
+
+  it('blocks unauthenticated raw reads of lesson handouts, PDFs, manifests, and review artifacts while keeping lesson media open', async () => {
+    const blocked = await Promise.all([
+      requestRuntimeAsset(['lessons', '1-1', '1-1-handout.pdf']),
+      requestRuntimeAsset(['lessons', '1-1', '1-1-handout.md']),
+      requestRuntimeAsset(['lessons', '1-1', 'interactive-manifest.json']),
+      requestRuntimeAsset(['lessons', '1-1', 'interactive-handout.json']),
+      requestRuntimeAsset(['lessons', '1-1', 'review', 'review-report.md']),
+    ]);
+    for (const res of blocked) {
+      expect(res.status).toBe(404);
+    }
+    expect(mockedReadFile).not.toHaveBeenCalled();
+
+    mockedReadFile.mockResolvedValueOnce(
+      Buffer.from([0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50]),
+    );
+    const allowedMedia = await requestRuntimeAsset(['lessons', '1-1', 'media', 'processed', '1-1-ship-open-loop-2026.webp']);
+    expect(allowedMedia.status).toBe(200);
+    expect(allowedMedia.headers.get('Content-Type')).toBe('image/webp');
+  });
 });

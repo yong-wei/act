@@ -1,0 +1,64 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "5-3",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T17:32:00+08:00",
+  "review_mode": "subagent",
+  "implementation_contract_source": "course-content/runtime/lessons/5-3/interactive-manifest.json",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/5-3/interactive-manifest.json",
+    "course-content/runtime/lessons/5-3/review/review-report.md",
+    "course-content/runtime/lessons/5-3/review/interactive-page-check.json",
+    "course-content/runtime/lessons/5-3/interactive-handout.json"
+  ],
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [],
+      "evidence": [
+        "All 13 steps use ai_context_spec.delivery_mode = hidden_page_context",
+        "step-01..06 and step-12 all set anti_spoiler=true with neutral titles, subtitles, beats, modules[].payload, and handout sections",
+        "step-06 quick vote targets 2.1 ship dual-limit anti-windup before revealing 116.59%/29.08%"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": ["step-01", "step-02", "step-03", "step-04", "step-05", "step-06", "step-07", "step-08", "step-09", "step-10", "step-11", "step-12", "step-13"],
+      "evidence": [
+        "13 steps, 5400s, 20 modules, 7 quiz cards (bias=0/0 incl. EAW, abs_hits=[]), all open_browse=teacher_toggle",
+        "5 KG nodes KP-282, KP-286..289 (3 edges, entry_nodes=['KP-282','KP-287','KP-288']); KP-288 synced across authoring/runtime/kg-v2026.json",
+        "step-04 formulaLines[0].tokens renders full DP state equation (0.92, 0.94, 0.42, 0.38)",
+        "step-11 language=Octave, strictly 10 lines EXIT 0 matching Table 5-3-1 (wc=0.2582, PM=59.87°, NoAW 116.59%/71.10°, AW 29.08%/45.42°)",
+        "5-3-v2026 and unit-5-3-mass-migration-conditions-2026 aliases resolve cleanly to canonical 5-3",
+        "Browser E2E subagent e64d2aae-59c5-4b3b-b121-03431df2d400 passed all 13 steps (final_step_22.png) and R1 re-verify (final_step_38.png) with 0 console errors and 0 forbidden tokens"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [],
+      "evidence": [
+        "Approved 5-3-fig-01/02/03 PNG/PDFs untouched; authoring/processed == runtime/media 6/6 bit-for-bit",
+        "step-08 uses real bode_nyquist_lab 4-beat simulation on G_ship(s)=0.18k/[s(8s+1)] with initialParams.T=8.0, allowSubmit=true, sole parameter.set card lab-5-3-nomoto-margin"
+      ]
+    }
+  },
+  "independent_review_rounds": [
+    {
+      "round": 1,
+      "scope": "Astra R1+R2 (01a28d95-8e8a-71e3-bf1a-a836a4a161a5)",
+      "result": "PASS_WITH_NOTES",
+      "evidence": "R1 (0/2/5) -> R2 (0 P0, 1 parallel-sync P1 on KP-288.md + 3 P2). All 4 post-R2 items fixed and re-exported."
+    },
+    {
+      "round": 2,
+      "scope": "Kimi R1+R2 (session_ce68d6d0-d7ef-4f0a-8ca1-754450744cb8)",
+      "result": "PASS_WITH_NOTES",
+      "evidence": "R1 (0/3/3) -> R2 PASS_WITH_NOTES (0/0/2). Contract drawer wave wording fixed post-R2."
+    }
+  ],
+  "deferred_notes": [
+    "Conventional PDF handout order kept (section IV -> post-test -> appendix) while interactive stepMap binds step-11 to appendix and step-13 to section IV.",
+    "Platform follow-up (shared runtime): student-stage.tsx:491-492 cross-step revisit handout lock and student-stage.tsx:1852-1865 mobile portrait parameter.set panel."
+  ],
+  "issues": []
+}

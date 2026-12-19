@@ -2,7 +2,12 @@
 
 import { lazy, Suspense, type ReactNode } from 'react';
 
-import type { ControlStageLabConfig, ControlStageLabScene } from '@/features/interactive/classroom-runtime/control-stage-lab';
+import {
+  REGISTERED_CONTROL_STAGE_LAB_SCENES,
+  type ControlStageLabConfig,
+  type ControlStageLabScene,
+} from '@/features/interactive/classroom-runtime/control-stage-lab';
+import type { StaticShipCruiseMode } from '@/resources/control-system/analysis/types';
 import type {
   ManifestModulePlugin,
   ManifestModuleRendererInput,
@@ -16,18 +21,15 @@ const ControlStageLab = lazy(async () => {
 
 export const CONTROL_STAGE_LAB_PLUGIN_OWNER = 'manifest-runtime/control-stage-lab-module';
 
-const VALID_SCENES = new Set<ControlStageLabScene>([
-  'first_order_anchor',
-  'second_order_spectrum',
-  'feasible_region_challenge',
-  'three_domain_ship',
-  'curve_hotspot_quiz',
-]);
+const VALID_SCENES = new Set<string>(REGISTERED_CONTROL_STAGE_LAB_SCENES);
 
 function normalizeConfig(input: ManifestModuleRendererInput): ControlStageLabConfig {
   const payload = input.module.payload ?? {};
-  const rawScene = String(payload.scene ?? 'second_order_spectrum') as ControlStageLabScene;
-  const scene: ControlStageLabScene = VALID_SCENES.has(rawScene) ? rawScene : 'second_order_spectrum';
+  const rawScene =
+    typeof payload.scene === 'string' && payload.scene.trim().length > 0
+      ? payload.scene.trim()
+      : '';
+  const scene = rawScene as ControlStageLabScene;
   const initialParams =
     payload.initialParams && typeof payload.initialParams === 'object'
       ? (payload.initialParams as ControlStageLabConfig['initialParams'])
@@ -52,6 +54,11 @@ function normalizeConfig(input: ManifestModuleRendererInput): ControlStageLabCon
     allowSubmit: Boolean(payload.allowSubmit),
     submitLabel: typeof payload.submitLabel === 'string' ? payload.submitLabel : undefined,
     showBode: Boolean(payload.showBode),
+    initialShipMode:
+      typeof payload.initialShipMode === 'string'
+        ? (payload.initialShipMode as StaticShipCruiseMode)
+        : undefined,
+    compactMobile: Boolean(payload.compactMobile),
   };
 }
 
@@ -85,7 +92,7 @@ const controlStageLabPlugin: ManifestModulePlugin<ControlStageLabConfig> = {
       />
     </Suspense>
   ),
-  evidence: { classification: 'activity-response', responseKind: 'parameter.tune' },
+  evidence: { classification: 'activity-response', responseKind: 'parameter.set' },
   missingRenderer: {
     requirement: 'required',
     marker: 'manifest-plugin-missing:compute.panel:control-stage-lab',

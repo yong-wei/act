@@ -8,6 +8,7 @@ import { UNIT_2_1_COURSE_TITLE, UNIT_2_1_PRESET_KEY, UNIT_2_1_ROUTE_SEGMENT } fr
 import { UNIT_2_2_COURSE_TITLE, UNIT_2_2_PRESET_KEY, UNIT_2_2_ROUTE_SEGMENT } from '@/lib/unit-2-2-course';
 import { UNIT_2_3_COURSE_TITLE, UNIT_2_3_PRESET_KEY, UNIT_2_3_ROUTE_SEGMENT } from '@/lib/unit-2-3-course';
 import { UNIT_2_4_COURSE_TITLE, UNIT_2_4_PRESET_KEY, UNIT_2_4_ROUTE_SEGMENT } from '@/lib/unit-2-4-course';
+import { UNIT_2_5_COURSE_TITLE, UNIT_2_5_PRESET_KEY, UNIT_2_5_ROUTE_SEGMENT } from '@/lib/unit-2-5-course';
 import { UNIT_3_1_COURSE_TITLE, UNIT_3_1_PRESET_KEY, UNIT_3_1_ROUTE_SEGMENT } from '@/lib/unit-3-1-course';
 import { UNIT_3_2_COURSE_TITLE, UNIT_3_2_PRESET_KEY, UNIT_3_2_ROUTE_SEGMENT } from '@/lib/unit-3-2-course';
 import { UNIT_3_3_COURSE_TITLE, UNIT_3_3_PRESET_KEY, UNIT_3_3_ROUTE_SEGMENT } from '@/lib/unit-3-3-course';
@@ -17,6 +18,7 @@ import { UNIT_3_6_COURSE_TITLE, UNIT_3_6_PRESET_KEY, UNIT_3_6_ROUTE_SEGMENT } fr
 import { UNIT_3_7_COURSE_TITLE, UNIT_3_7_PRESET_KEY, UNIT_3_7_ROUTE_SEGMENT } from '@/lib/unit-3-7-course';
 import { UNIT_3_8_COURSE_TITLE, UNIT_3_8_PRESET_KEY, UNIT_3_8_ROUTE_SEGMENT } from '@/lib/unit-3-8-course';
 import { UNIT_3_9_COURSE_TITLE, UNIT_3_9_PRESET_KEY, UNIT_3_9_ROUTE_SEGMENT } from '@/lib/unit-3-9-course';
+import { UNIT_3_10_COURSE_TITLE, UNIT_3_10_PRESET_KEY, UNIT_3_10_ROUTE_SEGMENT } from '@/lib/unit-3-10-course';
 import { UNIT_4_1_COURSE_TITLE, UNIT_4_1_PRESET_KEY, UNIT_4_1_ROUTE_SEGMENT } from '@/lib/unit-4-1-course';
 import { UNIT_4_2_COURSE_TITLE, UNIT_4_2_PRESET_KEY, UNIT_4_2_ROUTE_SEGMENT } from '@/lib/unit-4-2-course';
 import { UNIT_4_3_COURSE_TITLE, UNIT_4_3_PRESET_KEY, UNIT_4_3_ROUTE_SEGMENT } from '@/lib/unit-4-3-course';
@@ -24,12 +26,15 @@ import { UNIT_4_4_COURSE_TITLE, UNIT_4_4_PRESET_KEY, UNIT_4_4_ROUTE_SEGMENT } fr
 import { UNIT_4_5_COURSE_TITLE, UNIT_4_5_PRESET_KEY, UNIT_4_5_ROUTE_SEGMENT } from '@/lib/unit-4-5-course';
 import { UNIT_4_6_COURSE_TITLE, UNIT_4_6_PRESET_KEY, UNIT_4_6_ROUTE_SEGMENT } from '@/lib/unit-4-6-course';
 import { UNIT_4_7_COURSE_TITLE, UNIT_4_7_PRESET_KEY, UNIT_4_7_ROUTE_SEGMENT } from '@/lib/unit-4-7-course';
+import { UNIT_4_8_COURSE_TITLE, UNIT_4_8_PRESET_KEY, UNIT_4_8_ROUTE_SEGMENT } from '@/lib/unit-4-8-course';
+import { UNIT_4_9_COURSE_TITLE, UNIT_4_9_PRESET_KEY, UNIT_4_9_ROUTE_SEGMENT } from '@/lib/unit-4-9-course';
 import { UNIT_5_1_COURSE_TITLE, UNIT_5_1_PRESET_KEY, UNIT_5_1_ROUTE_SEGMENT } from '@/lib/unit-5-1-course';
 import { UNIT_5_2_COURSE_TITLE, UNIT_5_2_PRESET_KEY, UNIT_5_2_ROUTE_SEGMENT } from '@/lib/unit-5-2-course';
 import { UNIT_5_3_COURSE_TITLE, UNIT_5_3_PRESET_KEY, UNIT_5_3_ROUTE_SEGMENT } from '@/lib/unit-5-3-course';
 import { UNIT_5_4_COURSE_TITLE, UNIT_5_4_PRESET_KEY, UNIT_5_4_ROUTE_SEGMENT } from '@/lib/unit-5-4-course';
 import { UNIT_5_5_COURSE_TITLE, UNIT_5_5_PRESET_KEY, UNIT_5_5_ROUTE_SEGMENT } from '@/lib/unit-5-5-course';
 import { UNIT_5_6_COURSE_TITLE, UNIT_5_6_PRESET_KEY, UNIT_5_6_ROUTE_SEGMENT } from '@/lib/unit-5-6-course';
+import { UNIT_6_1_COURSE_TITLE, UNIT_6_1_PRESET_KEY, UNIT_6_1_ROUTE_SEGMENT } from '@/lib/unit-6-1-course';
 
 export type InteractiveLessonIdentityAliasKind =
   | 'canonicalId'
@@ -92,15 +97,17 @@ function unitRecord(
   presetKey: string,
   courseTitle: string,
   extraPlanAliases: string[] = [],
+  extraRouteSegments: string[] = [],
+  extraEvidenceAliases: string[] = [],
 ): InteractiveLessonIdentityRecord {
   return {
     canonicalId,
-    routeSegments: [routeSegment],
+    routeSegments: unique([routeSegment, ...extraRouteSegments]),
     runtimeLessonDir: canonicalId,
     lessonKeys: [presetKey],
     presetKeys: [presetKey],
     planTitleAliases: unique([courseTitle, ...extraPlanAliases]),
-    evidenceAliases: unique([canonicalId, routeSegment, presetKey]),
+    evidenceAliases: unique([canonicalId, routeSegment, presetKey, ...extraEvidenceAliases]),
   };
 }
 
@@ -143,6 +150,7 @@ export const INTERACTIVE_LESSON_IDENTITY_REGISTRY: readonly InteractiveLessonIde
     evidenceAliases: unique(['1-1', UNIT_1_1_ROUTE_SEGMENT, UNIT_1_1_LESSON_KEY, UNIT_1_1_PRESET_KEY]),
   },
   unitRecord('1-2', UNIT_1_2_ROUTE_SEGMENT, UNIT_1_2_PRESET_KEY, UNIT_1_2_COURSE_TITLE, [
+    '1-2：建模——从真实对象到可分析的系统',
     '1-2：建模：从真实对象到可分析的系统',
     '建模：从真实对象到可分析的系统',
     '建模——从真实对象到可分析的系统',
@@ -178,6 +186,11 @@ export const INTERACTIVE_LESSON_IDENTITY_REGISTRY: readonly InteractiveLessonIde
     '2-4：Nyquist 图与频域指标入口——把 Bode 图收束为轨迹、裕度与反向识别',
     'Nyquist 图与频域指标入口——把 Bode 图收束为轨迹、裕度与反向识别',
     'Nyquist 图与频域指标入口',
+  ]),
+  unitRecord('2-5', UNIT_2_5_ROUTE_SEGMENT, UNIT_2_5_PRESET_KEY, UNIT_2_5_COURSE_TITLE, [
+    '2-5：典型环节 Bode 骨架、反识别与基础裕度（含考核 2）',
+    '典型环节 Bode 骨架、反识别与基础裕度识读',
+    '典型环节 Bode 骨架、反识别与基础裕度',
   ]),
   unitRecord('3-1', UNIT_3_1_ROUTE_SEGMENT, UNIT_3_1_PRESET_KEY, UNIT_3_1_COURSE_TITLE, [
     '3-1：纯极点视角下的稳定、模态与双域近似——为什么高阶系统仍能用低阶模型理解',
@@ -222,6 +235,9 @@ export const INTERACTIVE_LESSON_IDENTITY_REGISTRY: readonly InteractiveLessonIde
     '3-9：稳定—动态—稳态综合映射实验',
     '稳定—动态—稳态综合映射实验',
   ]),
+  unitRecord('3-10', UNIT_3_10_ROUTE_SEGMENT, UNIT_3_10_PRESET_KEY, UNIT_3_10_COURSE_TITLE, [
+    '3-10：综合实验——闭环频域指标、三频段塑造与三域映射收束',
+  ]),
   unitRecord('4-1', UNIT_4_1_ROUTE_SEGMENT, UNIT_4_1_PRESET_KEY, UNIT_4_1_COURSE_TITLE, [
     '4-1：设计起点：性能指标体系、工程约束与可行域表达',
     '设计起点：性能指标体系、工程约束与可行域表达',
@@ -249,15 +265,35 @@ export const INTERACTIVE_LESSON_IDENTITY_REGISTRY: readonly InteractiveLessonIde
     '约束下的优化设计实践',
   ]),
   unitRecord('4-6', UNIT_4_6_ROUTE_SEGMENT, UNIT_4_6_PRESET_KEY, UNIT_4_6_COURSE_TITLE, [
+    '4-6：约束多目标权衡',
     '4-6：场景迁移与方案比较',
     '固定结构优化边界与结构编码入口',
     '场景迁移与方案比较',
   ]),
   unitRecord('4-7', UNIT_4_7_ROUTE_SEGMENT, UNIT_4_7_PRESET_KEY, UNIT_4_7_COURSE_TITLE, [
+    '4-7：一体化实践',
     '4-7：高保真辨识、设计验证与扰动边界',
     '高保真辨识、设计验证与扰动边界',
     '完整工程设计闭环实践',
   ]),
+  unitRecord('4-8', UNIT_4_8_ROUTE_SEGMENT, UNIT_4_8_PRESET_KEY, UNIT_4_8_COURSE_TITLE, [
+    '4-8：Car Lab 虚实偏差归因',
+    'Car Lab 虚实偏差归因与 AI 协同诊断实战',
+    '虚实偏差归因与延时容限诊断',
+  ]),
+  unitRecord(
+    '4-9',
+    UNIT_4_9_ROUTE_SEGMENT,
+    UNIT_4_9_PRESET_KEY,
+    UNIT_4_9_COURSE_TITLE,
+    [
+      '4-9：约束多目标寻优与安全裁决',
+      '约束多目标寻优、AI 交叉验证与工程安全裁决',
+      '考核 6 安全裁决签署',
+    ],
+    ['unit-4-9-constrained-opt-safety-quiz6-2026'],
+    ['4-9-v2026', 'unit-4-9-constrained-opt-safety-quiz6-2026'],
+  ),
   unitRecord('5-1', UNIT_5_1_ROUTE_SEGMENT, UNIT_5_1_PRESET_KEY, UNIT_5_1_COURSE_TITLE, [
     '5-1：线性主干的边界',
     '线性主干的边界',
@@ -268,16 +304,34 @@ export const INTERACTIVE_LESSON_IDENTITY_REGISTRY: readonly InteractiveLessonIde
     '非线性系统的最小分析入口',
     '局部线性化、相平面与描述函数',
   ]),
-  unitRecord('5-3', UNIT_5_3_ROUTE_SEGMENT, UNIT_5_3_PRESET_KEY, UNIT_5_3_COURSE_TITLE, [
-    '5-3：从单回路控制到复杂自主系统链路',
-    '从单回路控制到复杂自主系统链路',
-    'MASS 感知、估计、规划、控制、执行与监督链路',
-  ]),
-  unitRecord('5-4', UNIT_5_4_ROUTE_SEGMENT, UNIT_5_4_PRESET_KEY, UNIT_5_4_COURSE_TITLE, [
-    '5-4：从模型驱动到数据驱动',
-    '从模型驱动到数据驱动',
-    '数据驱动 MPC 与模型责任分配',
-  ]),
+  unitRecord(
+    '5-3',
+    UNIT_5_3_ROUTE_SEGMENT,
+    UNIT_5_3_PRESET_KEY,
+    UNIT_5_3_COURSE_TITLE,
+    [
+      '5-3：从单回路控制到复杂自主系统链路',
+      '从单回路控制到复杂自主系统链路',
+      'MASS 感知、估计、规划、控制、执行与监督链路',
+      '深远海 MASS 与控制路线迁移条件',
+    ],
+    ['unit-5-3-mass-migration-conditions-2026'],
+    ['5-3-v2026', 'unit-5-3-mass-migration-conditions-2026'],
+  ),
+  unitRecord(
+    '5-4',
+    UNIT_5_4_ROUTE_SEGMENT,
+    UNIT_5_4_PRESET_KEY,
+    UNIT_5_4_COURSE_TITLE,
+    [
+      '5-4：从模型驱动到数据驱动',
+      '从模型驱动到数据驱动',
+      '数据驱动 MPC 与模型责任分配',
+      '约束冲突同题比较与安全决策（含考核 7）',
+    ],
+    ['unit-5-4-conflict-decision-quiz7-2026'],
+    ['5-4-v2026', 'unit-5-4-conflict-decision-quiz7-2026'],
+  ),
   unitRecord('5-5', UNIT_5_5_ROUTE_SEGMENT, UNIT_5_5_PRESET_KEY, UNIT_5_5_COURSE_TITLE, [
     '5-5：从显式控制器到策略学习',
     '从显式控制器到策略学习',
@@ -288,6 +342,19 @@ export const INTERACTIVE_LESSON_IDENTITY_REGISTRY: readonly InteractiveLessonIde
     '方法迁移与前沿比较',
     '冷链温控同题任务、预测补偿与策略监督层比较',
   ]),
+  unitRecord(
+    '6-1',
+    UNIT_6_1_ROUTE_SEGMENT,
+    UNIT_6_1_PRESET_KEY,
+    UNIT_6_1_COURSE_TITLE,
+    [
+      '6-1：课程知识图谱收束、综合自检与拓展导航',
+      '课程知识图谱收束、综合自检与拓展导航',
+      '全课知识图谱收束、闭卷自诊与拓展导航',
+    ],
+    ['unit-6-1-kg-closure-2026'],
+    ['6-1-v2026', 'unit-6-1-kg-closure-2026'],
+  ),
 ] as const;
 
 function aliasesForKind(

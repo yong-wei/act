@@ -2,12 +2,12 @@
   "acceptance_version": 1,
   "lesson_id": "5-3",
   "status": "accepted",
-  "accepted_at": "2026-05-02T20:59:36+08:00",
+  "accepted_at": "2026-12-19T17:32:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/5-3/design/5-3-interactive-page.md",
     "interactive_contract": "course-content/authoring/lessons/5-3/design/5-3-interactive-contract.yaml",
-    "boppps": "course-content/authoring/lessons/5-3/design/5-3-boppps.md",
+    "handout": "course-content/authoring/lessons/5-3/design/5-3-handout.md",
     "sequence": "course-content/authoring/knowledge/cards/lessons/5-3/sequence.json"
   },
   "checks": {
@@ -16,51 +16,26 @@
     "student_self_contained": "pass",
     "no_prose_pollution": "pass",
     "sequence_finalized": "pass",
-    "mandatory_rust_panel": "pass",
-    "structured_parameter_submission": "pass",
-    "normalized_manifest_consumability": "pass"
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
-  "sequence_source": "interactive_design_finalized",
-  "subagent_review": {
-    "review_mode": "page_design_and_contract_runtime_consumability",
-    "review_records": [
-      {
-        "reviewer_agent_id": "019de8b5-439a-7800-98fc-d2e7503b41da",
-        "scope": "step-01_to_step-15_student_self_contained_design_review",
-        "initial_result": "needs_revision",
-        "final_result": "pass_after_revision",
-        "resolved_findings": [
-          "step-06_feedback_formula_and_noise_delay_explanations_completed",
-          "step-08_actuator_limit_three_part_evidence_completed",
-          "step-11_four_step_diagnostic_reveal_completed",
-          "step-11_submission_fields_structured",
-          "sequence_step_10_and_step_15_card_ownership_aligned"
-        ]
-      },
-      {
-        "reviewer_agent_id": "019de8b5-8005-7190-b9b8-e7920f708f86",
-        "scope": "interactive_contract_manifest_consumability_review",
-        "initial_result": "needs_revision",
-        "final_result": "pass_after_revision",
-        "resolved_findings": [
-          "step-11_extended_rust_panel_spec_preserved_in_normalized_manifest",
-          "step-11_structured_fields_preserved_in_normalized_activity_card"
-        ]
-      },
-      {
-        "reviewer_agent_id": "019de8c1-74eb-75e2-8a19-b573908c4607",
-        "scope": "revised_step_06_08_11_and_sequence_review",
-        "initial_result": "pass",
-        "final_result": "pass"
-      },
-      {
-        "reviewer_agent_id": "019de8c1-ab8a-7f70-9643-81641bb1c803",
-        "scope": "revised_contract_runtime_consumability_review",
-        "initial_result": "pass",
-        "final_result": "pass"
-      }
-    ],
-    "final_result": "pass"
-  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28d95-8e8a-71e3-bf1a-a836a4a161a5",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R1 (0/2/5) -> R2 (0 P0, 1 race-sync P1 on KP-288.md + 3 P2). Post-R2 re-exported KP-288.md (authoring==runtime verified), fixed teacher note 14s end value, polished pre-1/post-1 distractors (no leading 仅/忽略/跳过, bias=0/0), and narrowed step-11 fallback drawer."
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_ce68d6d0-d7ef-4f0a-8ca1-754450744cb8",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R1 (0/3/3) -> R2 PASS_WITH_NOTES (0/0/2). Contract drawer wave claim fixed post-R2; handout PDF order kept conventional (section IV -> post-test -> appendix) while interactive stepMap binds step-11->appendix and step-13->section IV."
+    }
+  ],
   "issues": []
 }

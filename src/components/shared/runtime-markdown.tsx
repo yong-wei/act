@@ -27,13 +27,38 @@ const textbookCitationAnchorMarkerPattern = new RegExp(
   'g',
 );
 
+function renderInlineHtmlBreaksAndComments(text: string, keyPrefix: string): React.ReactNode[] {
+  const cleaned = text.replace(/<!--[\s\S]*?-->/gu, '');
+  if (!cleaned) return [];
+  const matches = Array.from(cleaned.matchAll(/<br\s*\/?>/giu));
+  if (matches.length === 0) {
+    return [cleaned];
+  }
+  const nodes: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let brCount = 0;
+  for (const match of matches) {
+    const idx = match.index ?? 0;
+    if (idx > lastIndex) {
+      nodes.push(cleaned.slice(lastIndex, idx));
+    }
+    brCount += 1;
+    nodes.push(<br key={`${keyPrefix}-br-${brCount}`} />);
+    lastIndex = idx + match[0].length;
+  }
+  if (lastIndex < cleaned.length) {
+    nodes.push(cleaned.slice(lastIndex));
+  }
+  return nodes;
+}
+
 function renderMarkdownTextWithCitationAnchors(text: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
   let lastIndex = 0;
   for (const match of text.matchAll(textbookCitationAnchorMarkerPattern)) {
     const markerIndex = match.index ?? 0;
     if (markerIndex > lastIndex) {
-      nodes.push(text.slice(lastIndex, markerIndex));
+      nodes.push(...renderInlineHtmlBreaksAndComments(text.slice(lastIndex, markerIndex), `seg-${markerIndex}`));
     }
     const anchorId = match[1];
     nodes.push(
@@ -48,7 +73,7 @@ function renderMarkdownTextWithCitationAnchors(text: string): React.ReactNode[] 
     lastIndex = markerIndex + match[0].length;
   }
   if (lastIndex < text.length) {
-    nodes.push(text.slice(lastIndex));
+    nodes.push(...renderInlineHtmlBreaksAndComments(text.slice(lastIndex), `tail-${lastIndex}`));
   }
   return nodes;
 }
@@ -152,19 +177,19 @@ function createRuntimeMarkdownComponents(
       </blockquote>
     ),
     table: ({ node, children, ...props }) => (
-      <div className={`my-4 overflow-hidden rounded-2xl border ${borderColor}`}>
+      <div className={`my-4 overflow-x-auto rounded-2xl border ${borderColor}`}>
         <table className={`w-full border-collapse text-[14px] ${bodyColor}`} {...props}>
           {children}
         </table>
       </div>
     ),
     th: ({ node, children, ...props }) => (
-      <th className={tableHeadClassName} {...props}>
+      <th className={`${tableHeadClassName} align-middle`} {...props}>
         {renderChildrenWithCitationAnchors(children)}
       </th>
     ),
     td: ({ node, children, ...props }) => (
-      <td className={`border ${borderColor} px-3 py-2 align-top`} {...props}>
+      <td className={`border ${borderColor} px-3 py-2 align-top leading-6`} {...props}>
         {renderChildrenWithCitationAnchors(children)}
       </td>
     ),

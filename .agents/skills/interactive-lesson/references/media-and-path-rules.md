@@ -15,9 +15,9 @@
 `public/course-media/<lesson>/`
 
 示例：
-- `public/course-media/L-2a/step-02-ship-turn.mp4`
-- `public/course-media/L-2a/step-02-ship-response.png`
-- `public/course-media/L-2a/step-07-four-families.png`
+- `public/course-media/<lesson>/step-02-intro.mp4`
+- `public/course-media/<lesson>/step-02-diagram.png`
+- `public/course-media/<lesson>/step-07-compare.png`
 
 ## 命名规则
 
@@ -26,11 +26,11 @@
 - 扩展名与真实资源类型匹配
 
 推荐模式：
-- 视频：`step-02-ship-turn.mp4`
-- 静态图：`step-02-ship-response.png`
-- 对比图：`step-07-four-families.png`
-- 参数曲线：`step-13-zeta-family.png`
-- 动画占位：`step-13-zeta-family.webm`
+- 视频：`step-02-intro.mp4`
+- 静态图：`step-02-diagram.png`
+- 对比图：`step-07-compare.png`
+- 参数曲线：`step-12-param-family.png`
+- 动画占位：`step-12-param-family.webm`
 
 ## 缺失媒体时必须输出的清单
 
@@ -46,10 +46,10 @@
 
 ```text
 步骤 02｜导入：情境展示
-- 用途：船舶转向引入视频
-- 建议文件：step-02-ship-turn.mp4
-- 存放路径：public/course-media/L-2a/step-02-ship-turn.mp4
-- 页面读取：/course-media/L-2a/step-02-ship-turn.mp4
+- 用途：工程情境引入视频
+- 建议文件：step-02-intro.mp4
+- 存放路径：public/course-media/<lesson>/step-02-intro.mp4
+- 页面读取：/course-media/<lesson>/step-02-intro.mp4
 ```
 
 ## 占位策略

@@ -1,25 +1,85 @@
 {
   "acceptance_version": 1,
   "lesson_id": "3-2",
+  "route_segment": "unit-3-2-routh-stability-boundary",
+  "preset_key": "unit-3-2-routh-stability-boundary-v1",
   "status": "accepted",
-  "accepted_at": "2026-04-19T22:56:25+08:00",
-  "review_mode": "main_agent_fallback",
-  "implementation_contract_source": "src/lib/unit-3-2-course.ts",
+  "accepted_at": "2026-12-19T06:36:00+08:00",
   "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/3-2/interactive-manifest.json",
+    "course-content/runtime/lessons/3-2/interactive-handout.json",
     "course-content/runtime/lessons/3-2/review/review-report.md",
     "course-content/runtime/lessons/3-2/review/interactive-page-check.json"
   ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/3-2/design/3-2-interactive-contract.yaml",
   "checks": {
     "inline_ai_visibility": {
       "status": "pass",
-      "step_ids": [],
-      "evidence": []
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "全 13 幕接入 Classroom 2.0 统一 AI 问答与上下文注入（unit-3-2-ai-contexts.ts + konling-context.ts），测验幕 step-03/06/12 开启 anti_spoiler 防剧透与讲义锁定。",
+        "step-08 挂载 root_locus_lab（hideMargins: true），Konling 上下文同步获取实时 K* 与闭环极点演化并屏蔽未学频域裕度指标。"
+      ]
     },
     "static_media_downgrade": {
       "status": "pass",
-      "step_ids": [],
-      "evidence": []
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-13"
+      ],
+      "evidence": [
+        "step-08 使用 Rust WASM/服务端同源计算引擎驱动的 root_locus_lab（[1,3]/[1,6,13,20,0]，gainRange:[0.5,18.0,0.1]），实时计算四阶标杆闭环极点迁徙、4 支轨迹与阶跃响应，无静态降级。",
+        "step-01/02/13 使用原生矢量 diagram，step-04 使用三拍公式剧场，step-11 使用 11 行 MATLAB/Octave 双兼容代码演练。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "3-2-handout.md 全 13 幕 step-sync 均指向非空章节，且 step-03/06/12 三个测验幕各自仅命中唯一中性安全章节，零答案泄露。"
+      ]
     }
   },
-  "issues": []
+  "notes": [
+    "3-2 保留 volumes.ts 既定 routeSegment unit-3-2-routh-stability-boundary 并在 Classroom 2.0 pilot-pages 运行 2026 版 13 幕根轨迹相角条件、八大绘制法则与广义拓展课程。",
+    "同步在 student-stage.tsx buildNonShipLabTelemetryPayload 为 root_locus_lab 补充 gain 遥测别名以对齐契约。",
+    "Astra R3 PASS（0 P0 / 0 P1），Kimi R2 PASS（0 P0 / 0 新 P1，残留 P2 措辞已在 R3 清除并复测），127.0.0.1:3001 浏览器 E2E 全 13 幕 PASS（0 errors）。"
+  ]
 }

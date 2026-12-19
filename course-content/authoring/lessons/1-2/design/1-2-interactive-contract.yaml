@@ -1,25 +1,25 @@
 {
   "contract_version": 2,
   "lesson_id": "1-2",
-  "course_title": "1-2：建模——从真实对象到可分析的系统",
+  "course_title": "1-2：稳快准要求、多域联动直觉与控制工程主线",
   "course_route_segment": "unit-1-2-modeling-from-object-to-system",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/1-2/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
+    "content_blocks",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +30,58 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "导入——不同对象的行为差异与共性",
-      "boppps_stage": "B",
+      "title": "货轮改向为何打舵越猛反而越摆",
+      "subtitle": "从静水定速转向考虑船体惯性与舵机滞后的动态调节过程",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 180,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "现场难题",
+          "cue": "观察货轮转向场景：船体大惯性与舵机动作滞后使航向不能瞬间跳到 30°",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "核心追问",
+          "cue": "聚焦核心疑问：为什么把打舵调得更猛，反而让航向冲过头甚至来回摆不停？",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "导语：从静态定速走向航向动态调节",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "货轮航向改向场景衔接",
+            "body": "1-1 关注定速巡航稳在多少节；本讲考察舵机与船体惯性共同参与的航向改向动态过程，不同物理对象的比例旋钮 K 数值与单位不可跨例混用。",
+            "bullets": [
+              "本讲不推导高阶代数模型，先建立稳快准尺子与三域联动直觉。",
+              "重点追问：调大比例增益为何既能加速起步，又最终触发来回振荡甚至发散？"
+            ]
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "从 1-1 航速收尾时的‘延迟诱发振荡’自然转入货轮转向动态情景图。",
+          "第 2 拍停在追问：打舵更猛为什么不是一直更快更稳，而是冲过头又摆个不停？"
+        ],
+        "board_cues": [
+          "1-1 静态掉速账本 → 1-2 航向动态过程：稳、快、准 + 三域联动"
+        ],
+        "timing_hint": "3 分钟",
+        "misconception_watch": [
+          "及时提醒学生勿把 1-1 静态航速中的 K=9.5 直接套用到本讲舵控系统中。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,147 +94,53 @@
       },
       "modules": [
         {
-          "id": "intro-diagram",
+          "id": "hero-diagram",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "四类对象响应形态共性图",
           "payload": {
-            "diagramSpec": {
-              "kind": "quad-waveforms",
-              "cards": [
-                {
-                  "id": "ship",
-                  "title": "船舶航向响应",
-                  "badge": "二阶欠阻尼",
-                  "tag": "先冲后稳",
-                  "tone": "accent",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 98 L 368 98",
-                  "respPath": "M 94 184 C 132 178, 168 78, 224 84 C 272 90, 308 104, 368 98"
-                },
-                {
-                  "id": "rc",
-                  "title": "RC 充电电路",
-                  "badge": "一阶惯性",
-                  "tag": "单调逼近",
-                  "tone": "stable",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 98 L 368 98",
-                  "respPath": "M 94 184 C 142 122, 212 102, 368 98"
-                },
-                {
-                  "id": "heater",
-                  "title": "工业热水箱温控",
-                  "badge": "一阶惯性",
-                  "tag": "机理异·形态同",
-                  "tone": "amber",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 98 L 368 98",
-                  "respPath": "M 94 184 C 158 134, 232 106, 368 99"
-                },
-                {
-                  "id": "motor",
-                  "title": "失稳振荡告警",
-                  "badge": "右半极点",
-                  "tag": "越调越偏",
-                  "tone": "unstable",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 132 L 368 132",
-                  "respPath": "M 94 184 C 132 110, 168 170, 210 92 C 254 188, 298 68, 362 192"
-                }
-              ]
-            }
+            "diagramId": "unit-1-2-ship-heading-hero-2026",
+            "caption": "货轮改向情景：柔和调舵平稳贴近 30°，猛打满舵却冲过头并往复摆动"
           }
         },
         {
-          "id": "intro-hook",
+          "id": "hero-narrative",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心追问",
           "payload": {
-            "headline": "物理机理截然不同的工程对象，为何会走出相似甚至相同的响应曲线？",
-            "subtext": "在表象差异之下，是否存在一套跨领域的统一描述语言？——答案就是**系统建模**。",
+            "headline": "为什么单纯把打舵纠偏旋钮拧得更猛，航向反而越调越摆？",
+            "subtext": "船体惯性与舵机滞后让转向需要经历一段过渡过程。",
             "items": [
               {
                 "id": "h1",
-                "title": "同象异态",
-                "text": "同一条船改变参数，可出现平稳靠近、先冲后摆或越调越偏。"
+                "title": "船体惯性不可忽略",
+                "text": "万吨货轮不能瞬间跳向 30°，改向总要经历有限的动态过渡。"
               },
               {
                 "id": "h2",
-                "title": "异象同型",
-                "text": "RC 电路与热水箱物理本质完全不同，却都服从一阶惯性规律。"
+                "title": "偏差归零仍继续冲",
+                "text": "船头刚对准目标时之前积攒的惯性还在，继续甩过头触发反向再纠偏。"
               },
               {
                 "id": "h3",
-                "title": "统一抓手",
-                "text": "把真实对象翻译为方程、传递函数与复平面极点，就能一图看穿脾气。"
+                "title": "本讲核心探索线索",
+                "text": "立稳快准标尺 → 学工程迭代闭环 → 用本课程三域联动窗口看透根源。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察四种响应",
-          "cue": "先看左侧四类工程对象：物理原理不同，响应家族却惊人一致。"
-        },
-        {
-          "id": "b2",
-          "label": "抛出建模追问",
-          "cue": "为什么电路与热水箱长出同一条曲线？这正是统一数学模型的威力。"
-        },
-        {
-          "id": "b3",
-          "label": "锁定本讲主线",
-          "cue": "今天我们打通“对象 → 微分方程 → 传递函数 → 结构图 → 复平面极点”完整链路。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "对比 RC 电路、热水箱、船舶航向三类物理完全不同的系统，指出一阶/二阶共性。",
-          "自然引出核心问题：如何剥离物理外壳，抽出可分析、可比较的数学模型。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "通过多领域对象行为共性引出建模的必要性，明确本课“对象→模型→极点→行为”主线。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "sec-1",
-            "title": "为什么控制系统必须先建模？",
-            "bullets": [
-              "船舶航向、电机调速、液位与温控在物理原理上各不相同，但动态曲线可分为单调收敛、衰减振荡与发散失稳几类家族。",
-              "RC 电路与热水箱均表现为一阶惯性环节，说明决定动态本质的是数学结构而非外壳材质。"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "display",
+        "student_task": "观察货轮转向两种打舵结果，思考怎样用统一标尺评判控制过程优劣。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -194,52 +148,118 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用多领域工程对象共性对比引出建模的必要性。",
-        "allowed_scope": [
-          "工程现象观察",
-          "建模的必要性",
-          "本课总体问题链"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "view_count",
+          "pace_marker"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "由货轮航向改向情景引出过渡过程、稳快准评价需求与参数过大触发振荡的疑问。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "intro-diagram",
-        "intro-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "1-2-intro-video.mp4",
-        "caption": "从不同物理对象提炼共同动态语言的入口"
-      }
+        "16:9 舞台零滚动溢出",
+        "无任何超前术语",
+        "首拍全列右侧要点"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "学习目标：打通建模五大地标",
-      "boppps_stage": "O",
+      "title": "本讲学习目标：三把尺子与三域联动",
+      "subtitle": "90 分钟确立性能评价标尺、工程迭代规范与全课学习主线",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 180,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "尺度与流程",
+          "cue": "明确前两条目标：能定量判读稳快准与过渡牵制，理解六步闭环迭代工程流程",
+          "visible_module_ids": [
+            "s02-diagram",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "g1",
+            "g2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "联动与主线",
+          "cue": "明确后两条目标：借助本课程三域联动窗口定位同源失稳边界，贯通全课主线",
+          "visible_module_ids": [
+            "s02-diagram",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "g3",
+            "g4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "本讲四条能力目标与知识图谱节点",
+        "sections": [
+          {
+            "id": "s02-kp",
+            "title": "对应课程知识图谱节点（KP-016 ~ KP-019）",
+            "body": "KP-016 过渡过程与稳快准；KP-017 控制工程迭代闭环；KP-018 本课程三域联动直觉；KP-019 建模—三域分析—综合全局主线。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "左图展示六步工程闭环主干，右侧四条能力目标首拍全列、两拍逐组聚焦。",
+          "告诉学生：本讲不要求手算高阶方程，关键是先建立工程尺子与多域同源直觉。"
+        ],
+        "board_cues": [
+          "四目标：定量稳快准 · 工程闭环迭代 · 三域联动体检 · 全课三步主线"
+        ],
+        "timing_hint": "3 分钟",
+        "misconception_watch": []
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -252,168 +272,61 @@
       },
       "modules": [
         {
-          "id": "obj-roadmap",
+          "id": "s02-diagram",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲五大地标路线图",
           "payload": {
-            "diagramSpec": {
-              "kind": "roadmap",
-              "stages": [
-                {
-                  "title": "地标 1",
-                  "name": "两条路径",
-                  "sub": "机理 vs 数据",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "地标 2",
-                  "name": "微分方程",
-                  "sub": "定律翻译",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "地标 3",
-                  "name": "传递函数",
-                  "sub": "拉氏代数化",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "title": "地标 4",
-                  "name": "图元结构",
-                  "sub": "方框与流图",
-                  "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "title": "地标 5",
-                  "name": "极点地图",
-                  "sub": "s 平面读行为",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "对象到方程",
-                  "desc": "写物理方程 · 看局限",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "label": "变换与结构",
-                  "desc": "算 G(s) · 认串并反馈",
-                  "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "label": "极点判行为",
-                  "desc": "看实部收放 · 看虚部摆动",
-                  "group": 2,
-                  "tone": "stable"
-                }
-              ],
-              "bottomTitle": "课末核心成果：给定传递函数，30 秒内通过极点分布预判系统响应家族",
-              "beforeLabel": "盲目解微分方程",
-              "afterLabel": "极点地图一眼读穿"
-            }
+            "diagramId": "unit-1-2-engineering-loop-2026",
+            "caption": "本讲目标依托的工程闭环逻辑"
           }
         },
         {
-          "id": "obj-points",
+          "id": "s02-goals",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "完成本课后你应能够",
           "payload": {
-            "summary": "建立从物理规律到复平面行为地图的完整判断链。",
+            "summary": "学完本讲后，你能做到以下四件事：",
             "items": [
               {
                 "id": "g1",
-                "title": "区分建模双路径",
-                "tag": "路径",
-                "text": "对比机理建模与数据驱动建模的优势与适用边界。"
+                "title": "1. 定量读出稳、快、准",
+                "tag": "标尺",
+                "text": "在阶跃曲线上准确辨认上升时间、冲过头幅度、±5%落稳时间与残余偏差。"
               },
               {
                 "id": "g2",
-                "title": "写出方程与传函",
-                "tag": "变换",
-                "text": "理解拉氏变换如何把微分运算转化为简洁的代数方程 $G(s)$。"
+                "title": "2. 复述工程闭环迭代流程",
+                "tag": "方法",
+                "text": "解释为何不能靠实船盲拧试错，而是先建模分析与数字仿真，不达标即回退调优。"
               },
               {
                 "id": "g3",
-                "title": "读懂系统结构图",
-                "tag": "拓扑",
-                "text": "在方框图和信号流图中识别串联、并联与负反馈回路。"
+                "title": "3. 交叉读懂三域联动边界",
+                "tag": "工具",
+                "text": "区分通用单视角工具与本课程三域联动窗口，定位极点越轴与扫频余量归零点。"
               },
               {
                 "id": "g4",
-                "title": "用极点预判行为",
-                "tag": "核心",
-                "text": "把**模型 → 极点 → 复平面 → 时域响应**连成直觉判断链。"
+                "title": "4. 串起全课学习三段主线",
+                "tag": "主线",
+                "text": "说明建模、三域互补分析与控制器综合各自在整门课程中解决什么问题。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "起点与方程",
-          "cue": "先搞清建模的两条路径，并写出船舶航向微分方程。"
-        },
-        {
-          "id": "b2",
-          "label": "代数化升级",
-          "cue": "用拉氏变换引入传递函数 $G(s)$，让动态分析摆脱繁琐微积分。"
-        },
-        {
-          "id": "b3",
-          "label": "读懂拓扑结构",
-          "cue": "看清方框图五要素与信号流图四概念如何表达系统内部连接。"
-        },
-        {
-          "id": "b4",
-          "label": "极点行为地图",
-          "cue": "最终把分母根画到 $s$ 平面上，凭位置一眼读出收敛快慢与振荡强弱。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "强调本课是整个模块 1 的“语言地基”，五大地标层层递进。",
-          "告诉学生本课先掌握粗粒度行为地图，精确超调与调节时间将在模块 2 展开。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "本课确立 4 项可检验学习目标：建模路径辨析、微分方程到传递函数变换、结构图读法及极点行为地图。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "sec-obj",
-            "title": "五大知识地标速览",
-            "bullets": [
-              "建模双路径：机理建模（可解释） vs 数据驱动建模（免机理、重数据覆盖）。",
-              "微分方程 → 传递函数：零初值下拉氏变换将求导转化为乘 $s$。",
-              "方框图与信号流图：刻画串联、并联与负反馈闭合结构。",
-              "复平面极点地图：实部 $\\sigma$ 定收放快慢，虚部 $\\omega$ 定振荡疏密。"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "display",
+        "student_task": "对照本讲四条能力目标，勾选自己最关心的直觉问题。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -421,48 +334,110 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "展示本课核心学习目标与五大地标演进路线。",
-        "allowed_scope": [
-          "学习目标陈述",
-          "本课五大地标关系"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "交代本讲四条可观察能力目标与知识节点分工，只引导不剧透数值答案。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "obj-roadmap",
-        "obj-points"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "构建“真实对象 → 数学模型 → 极点 → 行为地图”主线"
+        "4 条目标首拍全列、每拍高亮 2 条",
+        "零超前术语"
+      ]
     },
     "step-03": {
-      "id": "step-03",
-      "title": "前测——进入建模专题前的热身诊断",
-      "boppps_stage": "P1",
+      "title": "前测直觉诊断：起步越快就越好吗",
+      "subtitle": "先按日常直觉完成单选投票，带着真实前概念进入探究",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 240,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "独立作答",
+          "cue": "2m 手机独立提交判断，不讨论不翻讲义，真实暴露对“起步快慢与落稳快慢”的直觉",
+          "visible_module_ids": [
+            "s03-scenario",
+            "s03-quiz"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "悬念留存",
+          "cue": "展示全班选项分布，暂不一次性剧透全部计算数值，带着分歧进入后续实验检验",
+          "visible_module_ids": [
+            "s03-scenario",
+            "s03-quiz"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "前测说明：用课堂真实分歧引导本讲探究",
+        "sections": [
+          {
+            "id": "s03-note",
+            "title": "为什么先测直觉？",
+            "body": "许多初学者会把“船头刚起步冲得猛”直接等同于“航向更快稳住”。本讲第 9 幕将用三域联动实验台亲自核验这一直觉。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "教师发布单选前测题，收集全班在“起步快慢与真正稳定快慢”上的直觉分布。",
+          "若多数选 A 或 C，记下分歧比例但不急于剧透 K=36 的 52.44s 数据，留作第 9 幕反转证据。"
+        ],
+        "board_cues": [
+          "前测悬念：打舵猛、起步快 ⇒ 真的能更快落稳吗？"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "混淆“首次冲到目标附近的时间”与“晃动平息并保持在目标附近的时间”。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -475,187 +450,395 @@
       },
       "modules": [
         {
-          "id": "pre-scenario",
+          "id": "s03-scenario",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "诊断说明",
           "payload": {
-            "text": "快速核对上讲核心结论与数学准备：不考察新概念，只需凭直觉与已有知识在 60 秒内完成选择。"
+            "text": "驾驶台发出向右转舵 1° 指令：若工程师调大比例调节力度让船头起步瞬间明显加快，对“最终真正平息落稳”最可能发生什么情况？"
           }
         },
         {
-          "id": "pre-activity",
+          "id": "s03-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "课前热身测验",
           "payload": {
             "interaction_kind": "quiz_group"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "全班热身作答",
-          "cue": "先作答主屏第 1 题，并在右侧课堂互动栏完成全部 3 道诊断题。"
-        },
-        {
-          "id": "b2",
-          "label": "查看诊断分布",
-          "cue": "重点核对“输出反馈纠偏”与“变化率描述动态”两个基石概念。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题后给全班 45 秒完成三道热身题。",
-          "若第 1 题选 A 比例高，强调传感器只是手段，利用输出偏差持续纠偏才是闭环本质。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "三道前测诊断题检验反馈闭环概念、动态变化率直觉与二维坐标读数基础。",
-        "estimated_minutes": 5,
-        "sections": [
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "基于直觉判断调大比例旋钮后的过渡全过程结果并提交。",
+        "activity_cards": [
           {
-            "id": "sec-pre",
-            "title": "前置知识要点",
-            "bullets": [
-              "闭环核心：把实际输出反馈回来与期望比较形成误差，持续纠偏。",
-              "动态描述：不仅看当前值，还要看变化率（一阶/二阶导数）。"
+            "id": "card-pre-1-2",
+            "title": "前测直觉诊断：起步快 vs 落稳快",
+            "prompt": "在存在惯性与舵机滞后的船舶航向闭环中，若把比例调节旋钮不断拧大直到接近摆动边缘，下面哪种说法最符合实际规律？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "起步更猛会使船头因惯性冲过头，引发剧烈来回摆动，导致真正落稳进容许带反而更慢；调过头甚至越界发散。",
+            "options": [
+              {
+                "value": "A",
+                "label": "起步越快，一定更早完全平息落稳在目标航向",
+                "misconception_tag": "rise_equals_settling",
+                "misconception_label": "把起步冲到目标线误认为已经平息落稳",
+                "remediation_hint": "引导区分‘首次冲向目标的速度’和‘来回晃动平息停稳的总时长’。"
+              },
+              {
+                "value": "B",
+                "label": "起步虽变快，但容易大幅冲过头并久久来回摆动，使真正落稳反而更慢甚至失稳"
+              },
+              {
+                "value": "C",
+                "label": "只要是负反馈闭环，无论旋钮拧多大都绝对不会发散",
+                "misconception_tag": "neg_fb_always_stable",
+                "misconception_label": "误以为负反馈天然免疫失稳",
+                "remediation_hint": "回忆 1-1 混水阀延迟类比：存在滞后时过大纠偏力度会反向推波助澜。"
+              },
+              {
+                "value": "D",
+                "label": "拧大旋钮只会改变最终停在几度，完全不影响起步快慢与摆动",
+                "misconception_tag": "gain_static_only",
+                "misconception_label": "用纯静态比例直觉代替动态过程",
+                "remediation_hint": "提醒有船体惯性与舵机滞后时，纠偏力度直接改写过渡波形的快慢与波动。"
+              }
             ]
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成 3 道热身诊断题，检测闭环反馈、变化率与平面坐标前置基础。",
-        "activity_cards": [
+      "teacher_controls": {
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_button"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "submittedCount",
+          "optionDistribution",
+          "correctRate"
+        ],
+        "misconception_tags": [
+          "rise_equals_settling",
+          "neg_fb_always_stable",
+          "gain_static_only"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "response_progress",
+          "option_histogram",
+          "misconception_alert"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "收集学生对起步快慢与落稳快慢、负反馈稳定边界的前概念误区，禁止透题。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "anti_spoiler=true，学生端不提前显示答案",
+        "选项误区标签完整"
+      ]
+    },
+    "step-04": {
+      "title": "稳、快、准：衡量控制过程的三把尺子",
+      "subtitle": "过渡过程为什么不能瞬间完成？如何定量刻度“好不好用”？",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "惯性与过渡",
+          "cue": "理解过渡过程根源与第一把尺子——稳定性：偏离后能否收敛平息是先决前提",
+          "visible_module_ids": [
+            "s04-fig",
+            "s04-points"
+          ],
+          "focus_module_ids": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "快与三口径",
+          "cue": "锁定单位阶跃曲线下的三个读数：10%-90%上升时间、冲过头幅度、±5%落稳时间",
+          "visible_module_ids": [
+            "s04-fig",
+            "s04-points"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "稳态准确性",
+          "cue": "看清第三把尺子准确性：过渡结束后长期残余偏差够不够小",
+          "visible_module_ids": [
+            "s04-fig",
+            "s04-points"
+          ],
+          "focus_module_ids": [
+            "p4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §1.1–1.2 过渡过程与稳快准口径",
+        "sections": [
           {
-            "id": "pre-1",
-            "prompt": "闭环控制与开环控制的根本区别是什么？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "闭环控制使用更多传感器"
-              },
-              {
-                "value": "B",
-                "label": "闭环控制利用输出信息持续修正控制动作"
-              },
-              {
-                "value": "C",
-                "label": "闭环控制的控制器结构更复杂"
-              },
-              {
-                "value": "D",
-                "label": "闭环控制不需要执行器"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "pre-2",
-            "prompt": "若一个物理量随时间变化，通常需要同时说明变化率和当前数值，才能描述它的动态过程。",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "正确"
-              },
-              {
-                "value": "B",
-                "label": "错误"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "pre-3",
-            "prompt": "在平面直角坐标系中，点 $(-2, 3)$ 的横坐标是多少？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "$-2$"
-              },
-              {
-                "value": "B",
-                "label": "$3$"
-              },
-              {
-                "value": "C",
-                "label": "$2$"
-              },
-              {
-                "value": "D",
-                "label": "$-3$"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            "id": "s04-ruler",
+            "title": "统一采用单位阶跃转向基准读数",
+            "body": "本讲采用 +1° 单位阶跃基准（目标终值 1.00）对比曲线：上升看 10%→90% 用时；冲过头看峰值超出 1.00 的百分比；落稳看进入并保持在 ±5% 容许带总时间。"
           }
         ]
       },
+      "speaker_notes": {
+        "talking_points": [
+          "先从物理直觉解释‘为什么有过渡过程’：大惯性船体和有限驱动能量无法瞬间跳变。",
+          "第 2 拍借左图明确三个可读数量口径，尤其强调‘冲过头’和‘落稳(±5%)’的区别。"
+        ],
+        "board_cues": [
+          "稳：能否收稳（前提）｜快：上升 + 落稳(±5%)｜准：长期残余偏差"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "学生易将 10%-90% 上升时间当成整个系统的快速性全部衡量指标。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "1-2-tradeoff-step-2026.webp",
+            "caption": "单位阶跃航向响应上的上升、冲过头、±5%落稳带与边界发散对照"
+          }
+        },
+        {
+          "id": "s04-points",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "评价任何控制系统的动态与稳态行为，统一归结为“稳、快、准”三把尺子：",
+            "items": [
+              {
+                "id": "p1",
+                "title": "0. 过渡过程的由来",
+                "tag": "物理根源",
+                "text": "物理对象有惯性与能量上限，目标或风浪突变后必经有限时间的过渡阶段。"
+              },
+              {
+                "id": "p2",
+                "title": "1. 稳定性（“稳”）",
+                "tag": "先决前提",
+                "text": "受扰偏离后摆动能否越来越小并最终平息；一旦越界发散，一切快和准都无意义。"
+              },
+              {
+                "id": "p3",
+                "title": "2. 快速性（“快”）",
+                "tag": "过程指标",
+                "text": "含 10%→90% 起步上升时间、峰值冲过头幅度，以及进入并保持在 ±5% 带的落稳时间。"
+              },
+              {
+                "id": "p4",
+                "title": "3. 准确性（“准”）",
+                "tag": "终值指标",
+                "text": "过渡结束重新平稳后，实际输出与期望目标之间长期残留偏差足够小。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "display",
+        "student_task": "结合左图辨认上升时间、冲过头与 ±5% 落稳带三条参考刻度。",
+        "activity_cards": []
+      },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "检测学生进入建模专题前对反馈闭环与坐标读取的基础准备。",
-        "allowed_scope": [
-          "闭环与开环核心区别",
-          "动态变化率直觉",
-          "平面坐标读取"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "view_count"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "建立过渡过程概念与稳、快、准定量读数口径，不出现超前代数术语。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-03"
+        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "pre-scenario",
-        "pre-activity"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "4 点全部首拍可见、按拍高亮",
+        "不出现超前代数或后续章专有指标名词"
+      ]
     },
-    "step-04": {
-      "id": "step-04",
-      "title": "建模双路径：机理 vs 数据驱动",
-      "boppps_stage": "P2",
+    "step-05": {
+      "title": "试探信号与稳快准之间的内在牵制",
+      "subtitle": "为什么用阶跃和正弦两种输入试探系统？为何拧大旋钮彼此掣肘？",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
       "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "试探输入",
+          "cue": "明确阶跃信号（一次照出稳快准）与逐频正弦信号（摸清不同快慢节奏的跟随与滞后）的分工",
+          "visible_module_ids": [
+            "s05-compare",
+            "s05-fig"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "内在牵制",
+          "cue": "聚焦右卡：稳与快共用同一副船体舵机，调大 K 加快起步却拉高冲过头并拖慢落稳",
+          "visible_module_ids": [
+            "s05-compare",
+            "s05-fig"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "矛盾结论",
+          "cue": "收束本节核心结论：靠单个旋钮顾此失彼，需要工程流程与多域窗口来定位破局方向",
+          "visible_module_ids": [
+            "s05-compare",
+            "s05-fig"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §1.3–1.4 两类试探信号与稳快准牵制",
+        "sections": [
+          {
+            "id": "s05-inputs",
+            "title": "阶跃试探与逐频正弦试探",
+            "body": "阶跃输入在零时刻突变后保持不变，一次照出过渡全程；正弦输入每次取一个固定频率记录稳态周期跟随能力与滞后角度，再逐次改变快慢频率绘制扫频规律。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "左卡交代后面窗口 A 和窗口 C 分别对应哪种输入信号（阶跃 vs 逐频正弦）。",
+          "右卡破除‘只看起步上升时间’的误区：在四个稳定对照档里，K 越大起步越快，但落稳时间反而从 7.38s 一路拖到 52.44s。"
+        ],
+        "board_cues": [
+          "阶跃 → 一次看稳快准｜正弦逐频 → 摸清快慢跟随与滞后",
+          "矛盾：起步↑ 往往伴随 冲过头↑ 与 落稳时间↑"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "学生易以为正弦输入是把所有频率混在一起一次性加上去，需强调‘每次固定一个频率，再逐次改换频率’。"
+        ]
+      },
       "layout": {
         "template": "dual-compare-stage",
         "regions": [
@@ -668,330 +851,54 @@
       },
       "modules": [
         {
-          "id": "modeling-dual-compare",
+          "id": "s05-compare",
           "region": "stage",
-          "kind": "content.compare",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "两条建模路径核心对比",
           "payload": {
             "left": {
-              "title": "机理建模（白箱路径）",
-              "badge": "本课主线",
-              "summary": "从牛顿定律、基尔霍夫定律等物理规律出发推导系统方程。",
+              "title": "试探系统动态脾气的两把钥匙",
+              "badge": "阶跃 + 逐频正弦",
               "points": [
-                "流程：真实对象 → 物理定律 → 微分方程 → 传递函数",
-                "优势：物理含义透明、参数可解释、跨工况外推能力强",
-                "边界：依赖先验机理假设，高度复杂对象建模成本高"
-              ],
-              "metric": "核心产出：G(s) 与可解析极点"
+                "阶跃信号：突然给固定转角台阶，一次过渡同时照出稳、快、准表现",
+                "正弦信号：每次固定单一频率稳定记录放大与滞后，再逐频改换快慢重复试验",
+                "两种试探互补：阶跃看实际过渡全貌，逐频正弦揭示不同快慢下延迟累积规律"
+              ]
             },
             "right": {
-              "title": "数据驱动建模（黑箱/灰箱）",
-              "badge": "前沿拓展",
-              "summary": "直接采集输入输出实验数据，借助辨识与学习算法拟合模型。",
+              "title": "稳、快、准的内在牵制矛盾",
+              "badge": "共用同一船体舵机",
               "points": [
-                "流程：真实对象 → 输入输出数据 → 算法辨识 → 预测模型",
-                "优势：免去复杂物理推导，易于接入现代智能系统",
-                "边界：强依赖数据覆盖度，越出训练工况时外推风险大"
-              ],
-              "metric": "核心产出：辨识模型 / 神经网络代理"
+                "无持续外扰理想转向下稳态残差归零，核心冲突集中在“起步快”与“稳着停”",
+                "调大比例增益 K：10%→90% 上升由 2.83s 缩至 0.49s（起步急剧加速）",
+                "同步代价：冲过头从 7.05% 飙至 87.81%，±5% 落稳从 7.38s 反拖至 52.44s"
+              ]
             },
-            "verdict": "工程实践往往“机理定骨架、数据校参数”——本课先夯实机理建模主干，模块 5 衔接数据驱动与智能控制。"
+            "verdict": "单拧比例旋钮无法打破“起步快 ↔ 易冲过头甚至振荡”的牵制，工程师必须按规范工程流程开展多视角分析。",
+            "text": "左卡说明阶跃与逐频正弦两类试探输入各自揭示系统特性，右卡展示调大比例增益K引发起步加快但落稳反延长的矛盾。"
           }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "机理建模路径",
-          "cue": "左侧白箱路径：用物理定律把对象翻译成方程和传递函数，每项参数都有清晰物理意义。"
         },
         {
-          "id": "b2",
-          "label": "数据驱动路径",
-          "cue": "右侧数据路径：当物理机理太复杂时，从输入输出数据中学习动态规律。"
-        },
-        {
-          "id": "b3",
-          "label": "工程融合结论",
-          "cue": "两者并非对立：机理建模给安全边界与结构直觉，数据辨识补参数精度。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "强调两种路径的共同终点：都是把真实对象变成可以分析、比较和设计的模型。",
-          "提示学生：数据驱动一旦离开训练数据覆盖区（如极端海况），外推可能失效。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "系统对比机理建模与数据驱动建模的流程、优势及工程边界。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "sec-dual",
-            "title": "两条路径怎么选？",
-            "bullets": [
-              "机理清晰、安全关键（航空、船舶舵机）：优先机理建模，保证可解释与稳定边界可证。",
-              "强非线性多耦合、机理难写全：用系统辨识或灰箱融合建模。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "建立机理建模与数据驱动建模的清晰对比框架与适用边界。",
-        "allowed_scope": [
-          "机理建模流程与优缺点",
-          "数据驱动建模流程与数据覆盖边界"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 dual-compare-stage 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "modeling-dual-compare"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "白箱物理方程与黑箱辨识各自的适用边界与互补"
-    },
-    "step-05": {
-      "id": "step-05",
-      "title": "微分方程——物理对象的第一次数学翻译",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
-      "layout": {
-        "template": "formula-assembly-theater",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "ship-de-theater",
+          "id": "s05-fig",
           "region": "stage",
-          "kind": "content.formula",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "船舶航向动力学方程及其直接求解代价",
           "payload": {
-            "insight": "微分方程忠实记录了物理定律，但每次换输入或串联环节都要重解微积分，亟需更高效的代数语言！",
-            "formulaLines": [
-              {
-                "id": "de-1",
-                "label": "① 物理定律翻译（牛顿转动定律）",
-                "note": "J 为转动惯量，B 为水动力阻尼，K 为舵效增益",
-                "tokens": [
-                  {
-                    "id": "t1",
-                    "latex": "J\\ddot{\\theta}(t)",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "t2",
-                    "latex": "+",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "t3",
-                    "latex": "B\\dot{\\theta}(t)",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "t4",
-                    "latex": "=",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "t5",
-                    "latex": "K u(t)",
-                    "colorRole": "target",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "de-2",
-                "label": "② 齐次特征方程与特征根",
-                "note": "令输入 u(t)=0，先求出系统固有自由模态",
-                "tokens": [
-                  {
-                    "id": "t6",
-                    "latex": "J\\lambda^2 + B\\lambda = 0",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "t7",
-                    "latex": "\\Rightarrow",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "t8",
-                    "latex": "\\lambda_1 = 0,\\;\\lambda_2 = -\\frac{B}{J}",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "de-3",
-                "label": "③ 叠加通解与特解求时域响应",
-                "note": "由输入形式定特解，再靠初值定系数 C1、C2",
-                "tokens": [
-                  {
-                    "id": "t9",
-                    "latex": "\\theta(t) = \\theta_h(t) + \\theta_p(t)",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "t10",
-                    "latex": "= C_1 + C_2 e^{-\\frac{B}{J}t} + \\theta_p(t)",
-                    "colorRole": "known"
-                  }
-                ]
-              },
-              {
-                "id": "de-4",
-                "label": "④ 直接用微分方程的工程痛点",
-                "note": "换输入需重求特解 · 多环节串联联立极繁琐 · 难跨对象一眼认出共性",
-                "tokens": [
-                  {
-                    "id": "t11",
-                    "latex": "\\text{换 } u(t) \\text{ 重解微积分}",
-                    "colorRole": "cancel",
-                    "strikeThrough": true
-                  },
-                  {
-                    "id": "t12",
-                    "latex": "\\Rightarrow",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "t13",
-                    "latex": "\\text{呼唤代数化模型 } G(s)",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              }
-            ]
+            "imageSrc": "1-2-tradeoff-step-2026.webp",
+            "caption": "不同比例增益档位下的时域过渡冲突实证"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "列写航向方程",
-          "formulaLineIds": [
-            "de-1"
-          ],
-          "formulaActiveLineId": "de-1",
-          "cue": "舵角 u(t) 产生转向力矩，克服惯性项 Jθ̈ 与水阻力阻尼项 Bθ̇。"
-        },
-        {
-          "id": "b2",
-          "label": "求解特征根",
-          "formulaLineIds": [
-            "de-1",
-            "de-2"
-          ],
-          "formulaActiveLineId": "de-2",
-          "cue": "特征根 0 与 -B/J 已经悄悄埋下了系统未来极点的伏笔。"
-        },
-        {
-          "id": "b3",
-          "label": "通解加特解",
-          "formulaLineIds": [
-            "de-1",
-            "de-2",
-            "de-3"
-          ],
-          "formulaActiveLineId": "de-3",
-          "cue": "想得到一次具体航向曲线，必须为每个特定输入重求一次特解。"
-        },
-        {
-          "id": "b4",
-          "label": "暴露四大不便",
-          "formulaLineIds": [
-            "de-1",
-            "de-2",
-            "de-3",
-            "de-4"
-          ],
-          "formulaActiveLineId": "de-4",
-          "cue": "微分方程忠实但笨重：一旦串联舵机、控制器与传感器，联立求解迅速失控！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "逐行揭示船舶航向微分方程的每一项物理含义。",
-          "用“换输入重算特解”与“多环节串联联立困难”激发学生对拉氏变换的迫切需求。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "推导船舶航向二阶微分方程 Jθ̈+Bθ̇=Ku(t)，并总结时域直接求解的四大工程不便。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "sec-de",
-            "title": "微分方程的四个不便",
-            "bullets": [
-              "求解步骤与输入绑定——换阶跃为正弦就得重新解特解。",
-              "多环节串联时联立高阶微分方程极为繁琐。",
-              "不同物理对象即使动态相似，也很难从繁杂求解中直接认出共性。",
-              "天然停留在时间轴上，难以直接与频域分析接轨。"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "display",
+        "student_task": "对比两张卡片，记下阶跃与正弦试探各自测什么以及 K 调大的双面效果。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -999,49 +906,120 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "写出船舶航向微分方程并体会直接求解的局限性。",
-        "allowed_scope": [
-          "船舶航向动力学方程",
-          "通解与特解结构",
-          "微分方程分析局限"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "讲清阶跃与逐频正弦试探信号定位，并实证稳与快的内在牵制。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-05"
       },
       "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "ship-de-theater"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "左右两卡首拍全显示、三拍逐卡聚焦结论",
+        "底部配图不挤占卡片文本"
+      ]
     },
     "step-06": {
-      "id": "step-06",
-      "title": "传递函数：微分方程转代数运算",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
+      "title": "建模-分析-设计工程迭代闭环流程",
+      "subtitle": "告别“实船盲拧试错”：先数字推演验证，再逐级回退迭代落地",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "前半程分析",
+          "cue": "观察前 3 步：定性能指标 → 建简化模型 → 开展多视角性能分析",
+          "visible_module_ids": [
+            "s06-fig",
+            "s06-steps"
+          ],
+          "focus_module_ids": [
+            "st1",
+            "st2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "仿真与回退",
+          "cue": "理解后 3 步闭环：调控制器 → 数字仿真检验 → 实船微调，不达标即回退重构或改参",
+          "visible_module_ids": [
+            "s06-fig",
+            "s06-steps"
+          ],
+          "focus_module_ids": [
+            "st3",
+            "st4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §2 建模-分析-设计工程迭代流程",
+        "sections": [
+          {
+            "id": "s06-loop",
+            "title": "为什么控制工程必须“闭环迭代”？",
+            "body": "真实货轮和航天器试错成本极高。只有先在简化模型和数字仿真窗口里充分检验，发现隐患后按虚线回退改模型或改控制器，指标全过关才上实船微调。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用实船试航安全对比说明‘盲拧旋钮’为什么不可行。",
+          "重点强调底部‘不达标回退’回路：如果仅仅改参数永远过不了关，就要回溯审视控制器结构乃至模型。"
+        ],
+        "board_cues": [
+          "立标 → 建模 → 三域分析 → 调控制器 → 仿真与实装（不达标回退）"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "把工程流程当成一次性从头算到尾的线性清单，忽略失败回退机制。"
+        ]
+      },
       "layout": {
-        "template": "formula-assembly-theater",
+        "template": "split-visual-explain",
         "regions": [
           {
             "id": "stage",
@@ -1052,258 +1030,181 @@
       },
       "modules": [
         {
-          "id": "tf-theater",
+          "id": "s06-fig",
           "region": "stage",
-          "kind": "content.formula",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "零初值下拉氏变换导出船舶传递函数 G(s)",
           "payload": {
-            "insight": "G(s) 只取决于系统自身结构与参数，与输入无关；其分母多项式根正是决定系统行为的极点！",
-            "formulaLines": [
+            "diagramId": "unit-1-2-engineering-loop-2026",
+            "caption": "控制工程六步闭环迭代工作流（含回溯修正回路）"
+          }
+        },
+        {
+          "id": "s06-steps",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "现代控制工程依靠先数字后实船的闭环迭代规程稳健落地：",
+            "items": [
               {
-                "id": "tf-1",
-                "label": "① 零初值拉氏微分法则",
-                "note": "设 θ(0)=0, θ̇(0)=0：一阶导 → ×s，二阶导 → ×s²",
-                "tokens": [
-                  {
-                    "id": "f1",
-                    "latex": "\\mathcal{L}\\{\\dot{\\theta}(t)\\} = s\\Theta(s),",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "f2",
-                    "latex": "\\mathcal{L}\\{\\ddot{\\theta}(t)\\} = s^2\\Theta(s)",
-                    "colorRole": "transform",
-                    "emphasis": "highlight"
-                  }
-                ]
+                "id": "st1",
+                "title": "1–2. 定指标与建简模",
+                "tag": "起步底座",
+                "text": "先量化稳快准约束，再抓住惯性、阻尼和滞后主要规律省去次要细节建模。"
               },
               {
-                "id": "tf-2",
-                "label": "② 微分方程瞬间化为代数方程",
-                "note": "两边同时提取公因子 Θ(s)，导数符号彻底消失",
-                "tokens": [
-                  {
-                    "id": "f3",
-                    "latex": "(J s^2 + B s)",
-                    "colorRole": "transform",
-                    "emphasis": "highlight"
-                  },
-                  {
-                    "id": "f4",
-                    "latex": "\\Theta(s)",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "f5",
-                    "latex": "= K U(s)",
-                    "colorRole": "known"
-                  }
-                ]
+                "id": "st2",
+                "title": "3. 多视角性能分析",
+                "tag": "诊断现状",
+                "text": "评估收敛性、过渡快慢、残余偏差以及距离失稳边缘还剩多少余量。"
               },
               {
-                "id": "tf-3",
-                "label": "③ 写出输出与输入之比：传递函数",
-                "note": "把系统本身与外部输入彻底解耦",
-                "tokens": [
-                  {
-                    "id": "f6",
-                    "latex": "G(s) = \\frac{\\Theta(s)}{U(s)}",
-                    "colorRole": "target"
-                  },
-                  {
-                    "id": "f7",
-                    "latex": "= \\frac{K}{J s^2 + B s}",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "f8",
-                    "latex": "= \\frac{K / B}{s(T s + 1)},\\; T = \\frac{J}{B}",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
+                "id": "st3",
+                "title": "4–5. 调控制器与数字仿真",
+                "tag": "数字把关",
+                "text": "确定控制器方案与参数后，先在计算机上覆盖典型工况与现实约束做全面仿真检验。"
               },
               {
-                "id": "tf-4",
-                "label": "④ 暴露系统固有基因：分母根 = 极点",
-                "note": "令分母 s(Ts+1)=0，直接读出开环固有极点（常记作 s₁, s₂ 或 p₁, p₂）",
-                "tokens": [
-                  {
-                    "id": "f9",
-                    "latex": "s(T s + 1) = 0",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "f10",
-                    "latex": "\\Rightarrow",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "f11",
-                    "latex": "p_1 = 0,\\quad p_2 = -\\frac{1}{T} = -\\frac{B}{J}",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
+                "id": "st4",
+                "title": "6. 实船微调与不达标回退",
+                "tag": "闭环迭代",
+                "text": "仿真或实船试验一旦未达标，立即沿虚线回退重查模型或改写控制器结构再试。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "拉氏求导规则",
-          "formulaLineIds": [
-            "tf-1"
-          ],
-          "formulaActiveLineId": "tf-1",
-          "cue": "记住核心魔法：零初值下，对时间求一次导就乘一个 s，求两次导乘 s²。"
-        },
-        {
-          "id": "b2",
-          "label": "代数化提取",
-          "formulaLineIds": [
-            "tf-1",
-            "tf-2"
-          ],
-          "formulaActiveLineId": "tf-2",
-          "cue": "原本难啃的微分方程瞬间变成了中学生都会做的多项式乘法！"
-        },
-        {
-          "id": "b3",
-          "label": "定义传递函数",
-          "formulaLineIds": [
-            "tf-1",
-            "tf-2",
-            "tf-3"
-          ],
-          "formulaActiveLineId": "tf-3",
-          "cue": "输出除输入得到 G(s)：这是系统固有的“身份证”，换输入它本身不变。"
-        },
-        {
-          "id": "b4",
-          "label": "读出固有极点",
-          "formulaLineIds": [
-            "tf-1",
-            "tf-2",
-            "tf-3",
-            "tf-4"
-          ],
-          "formulaActiveLineId": "tf-4",
-          "cue": "令分母为零就抓住了系统的极点，与前面齐次特征根完全一致！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "强调“零初值”是传递函数定义的前提，非零初值响应会单独处理。",
-          "引导学生完成伴随栏随堂快检 tf-quiz-1。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "掌握零初值拉氏变换导出传递函数 G(s) 的三步法及其“固有属性 + 分母极点”双重含义。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "sec-tf",
-            "title": "传递函数的两个核心含义",
-            "bullets": [
-              "固有属性：G(s) 仅由对象参数决定；配阶跃得阶跃响应，配正弦得频率响应。",
-              "结构透明：分母多项式的根直接定义极点，是后续稳定性与动态分析的源头。"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "跟随公式组装理解拉氏变换如何导出 G(s)，并在伴随栏完成随堂快检。",
-        "activity_cards": [
-          {
-            "id": "tf-quiz-1",
-            "prompt": "拉氏变换在建立传递函数时的核心效果是什么？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "把代数运算变成更复杂的微分运算"
-              },
-              {
-                "value": "B",
-                "label": "在零初值下把对时间求导变为乘以 s，将微分方程化为代数方程"
-              },
-              {
-                "value": "C",
-                "label": "把复变量全部变成实数常量"
-              },
-              {
-                "value": "D",
-                "label": "把输入信号直接替换成输出信号"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
+        "interaction_kind": "display",
+        "student_task": "结合左图梳理工程闭环迭代回路，重点关注什么情况下必须回退到‘改结构’而非只改参数。",
+        "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "理解传递函数如何把微分方程化为代数比值并暴露极点。",
-        "allowed_scope": [
-          "拉氏变换微分性质",
-          "传递函数定义",
-          "零初值条件"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "view_count"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "建立工程六步迭代与不达标回退观念，引出‘分析环节需要多域工具’的需求。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-06"
       },
       "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "tf-theater"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "借助拉普拉斯变换将线性定常系统化为复频域代数比"
+        "SVG 闭环图框线包住文字、无溢出",
+        "强调数字验证与回退机制"
+      ]
     },
     "step-07": {
-      "id": "step-07",
-      "title": "方框图——把传递函数拼成完整控制系统",
-      "boppps_stage": "P2",
-      "stage_layout": "diagram-topology-stage",
+      "title": "通用单视角工具与本课程三域联动窗口",
+      "subtitle": "厘清行业常用工具标准视图与本课程专门教学平台的核心区别",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "单视角工具",
+          "cue": "明确行业/科研通用计算软件（MATLAB、Octave 等）标准命令通常按单一视角分图显示",
+          "visible_module_ids": [
+            "s07-compare"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "本课联动窗",
+          "cue": "阐明“三域联动”是本课程提出的教学概念，由本课程平台提供同屏同步刷新的教学窗口",
+          "visible_module_ids": [
+            "s07-compare"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "核心价值",
+          "cue": "收束对比：先借本课程三域联动窗口练出直觉，后续再熟练驾驭通用工程单视角命令",
+          "visible_module_ids": [
+            "s07-compare"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §3.1 通用单视角工具与本课程的三域联动窗口",
+        "sections": [
+          {
+            "id": "s07-tools",
+            "title": "教学原创概念与工具分工说明",
+            "body": "MATLAB、GNU Octave、Python 控制库等通用软件的标准视图通常单独显示某一张图，不便直接看见拨动一个参数如何牵动其余两域；“三域联动”是本课程专门提出的教学概念，配套教学平台专门提供三张联动观察窗口。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "明确边界：不要把‘三域联动视图’误当成全行业通用工具的标准默认菜单——一般通用软件的标准命令一次只看单张视角。",
+          "本课程为了帮初学者建立‘拨动同一旋钮、三域同源联动’的直觉，专门设计了平台自带的三域联动教学窗口（定制化工具不在本对比讨论内）。"
+        ],
+        "board_cues": [
+          "通用标准工具：分视角单独显示",
+          "本课程概念与平台：三域联动窗口同屏刷新"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "避免产生‘工业标准软件自带开箱即用的三域同步教学联动窗’的错误认知。"
+        ]
+      },
       "layout": {
-        "template": "diagram-topology-stage",
+        "template": "dual-compare-stage",
         "regions": [
           {
             "id": "stage",
@@ -1314,108 +1215,44 @@
       },
       "modules": [
         {
-          "id": "closed-loop-topology",
+          "id": "s07-compare",
           "region": "stage",
-          "kind": "visual.blockDiagram",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "典型负反馈闭环系统方框图",
           "payload": {
-            "diagramRef": "1-2-closed-loop-block",
-            "nodes": [
-              {
-                "id": "ref",
-                "label": "期望航向 R(s)",
-                "formula": "输入指令",
-                "role": "input"
-              },
-              {
-                "id": "ctrl",
-                "label": "控制器 Gc(s)",
-                "formula": "决策放大",
-                "role": "controller"
-              },
-              {
-                "id": "plant",
-                "label": "舵机与船舶 Gp(s)",
-                "formula": "K/[s(Ts+1)]",
-                "role": "plant"
-              },
-              {
-                "id": "out",
-                "label": "实际航向 Y(s)",
-                "formula": "系统输出",
-                "role": "output"
-              }
-            ],
-            "feedbackLabel": "罗经传感器 H(s)",
-            "takeaway": "三大基本连接：**串联相乘** $G_1 G_2$、**并联相加** $G_1+G_2$、**负反馈闭合** $\\Phi(s)=\\frac{G(s)}{1+G(s)H(s)}$；误差 $E(s)=R(s)-Y_m(s)$ 在比较点诞生。"
+            "left": {
+              "title": "通用控制计算软件的标准视图",
+              "badge": "单视角分别展示",
+              "points": [
+                "MATLAB、GNU Octave、Python 控制库等标准命令默认每次聚焦单张图",
+                "看时域曲线、看特征点分布、看扫频响应往往分开执行不同绘图指令",
+                "单图精准高效，但初学者难以一眼看出“拧一个旋钮如何牵动另两域”"
+              ]
+            },
+            "right": {
+              "title": "本课程提出的三域联动教学窗口",
+              "badge": "本课程平台专用教学设计",
+              "points": [
+                "“三域联动”是本课程专门提出的教学概念，专用于打通多视角直觉",
+                "在本课程教学平台拨动比例增益 K，时域、极点地图与扫频窗口同屏同步刷新",
+                "把数学方程背后看不见的同源因果直接译成“一动全动”的实时画面"
+              ]
+            },
+            "verdict": "先在本课程平台的三域联动窗口练出直觉，后续再结合通用专业工具精算与验证（二次开发定制界面另当别论）。",
+            "text": "左卡界定通用计算软件默认单视角绘图分工，右卡说明本课程专门提出三域联动概念并在教学平台提供同屏同步窗口。"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "前向主通道",
-          "highlightGraphIds": [
-            "ref",
-            "ctrl",
-            "plant",
-            "out"
-          ],
-          "cue": "上排前向通路串联控制器与船舶对象：串联直接做传递函数相乘！"
-        },
-        {
-          "id": "b2",
-          "label": "负反馈闭合",
-          "highlightGraphIds": [
-            "feedback"
-          ],
-          "cue": "下方传感器 H(s) 把实际输出引回比较点做减法，形成误差 E(s)=R(s)-Ym(s)。"
-        },
-        {
-          "id": "b3",
-          "label": "完整闭环系统",
-          "highlightGraphIds": [
-            "ref",
-            "ctrl",
-            "plant",
-            "out",
-            "feedback"
-          ],
-          "cue": "五个要素齐全即构成标准负反馈闭环，整体闭环传函分母变为 1+G(s)H(s)。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "逐一点出方框图五要素：比较点、控制器、执行器、被控对象、传感器。",
-          "强调代数化后串联变成简单乘法，彻底解决上一步微分方程联立的难题。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "掌握方框图五要素（比较点/控制器/执行器/对象/传感器）与串联、并联、负反馈三种基本连接。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "sec-block",
-            "title": "三种基本连接公式",
-            "bullets": [
-              "串联：$G_{\\text{eq}}(s) = G_1(s) G_2(s)$。",
-              "并联：$G_{\\text{eq}}(s) = G_1(s) \\pm G_2(s)$。",
-              "负反馈：$\\Phi(s) = \\frac{G(s)}{1 + G(s)H(s)}$。"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "display",
+        "student_task": "比较传统单视角工具与本课程三域联动窗口在教学与分析中的不同分工。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -1423,47 +1260,130 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "识别方框图五要素与串联、并联、负反馈三种连接结构。",
-        "allowed_scope": [
-          "方框图五要素",
-          "串联并联反馈公式",
-          "误差节点定义"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "准确界定通用软件单视角与本课程原创三域联动教学窗口的区别与定位。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-07"
       },
       "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 diagram-topology-stage 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "closed-loop-topology"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "不提及具体绘图命令名，严守前置术语边界",
+        "严谨呈现课程概念归属"
+      ]
     },
     "step-08": {
-      "id": "step-08",
-      "title": "信号流图：刻画变量因果网络",
-      "boppps_stage": "P2",
+      "title": "导读：三张联动窗口各自看什么",
+      "subtitle": "进实验台前先学读图口令，零先修看懂时间、极点与扫频三域信号",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "窗A 时间历程",
+          "cue": "看懂窗口 A：盯着上升快慢、冲过头幅度与 ±5% 落稳耗时",
+          "visible_module_ids": [
+            "s08-diagram",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "w1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "窗B 极点地图",
+          "cue": "看懂窗口 B：极点都在纵轴左半就收敛，越贴近红线越慢；穿过纵轴到右半立刻发散",
+          "visible_module_ids": [
+            "s08-diagram",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "w2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "窗C 回路扫频",
+          "cue": "看懂窗口 C：比较点减号占去 180°，通道滞后一旦凑够 180° 且倍数 ≥1 即自激；余量标出还差几度",
+          "visible_module_ids": [
+            "s08-diagram",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "w3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §3.2 窗口 A/B/C 读图法则与随堂自测",
+        "sections": [
+          {
+            "id": "s08-reading",
+            "title": "三窗同源核验物理机制",
+            "body": "比较点本身做一次减法反相（180° 倒转）；若信号经增益 K、舵机、船体与测量装置绕回路一圈恰好自身再滞后 180°，总转角变成同向助推。在放大倍数=1处测量距滞后180°红线还差多少度，即为滞后安全余量。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "三张窗口对应同一套带舵机滞后的船舶航向闭环，绝不是三件彼此无关的事。",
+          "用‘推秋千’直观讲清窗口 C 的‘滞后安全余量’：不靠提前丢出频域术语照样听懂物理本质！"
+        ],
+        "board_cues": [
+          "窗A 波形：上升 / 冲过头 / ±5% 落稳",
+          "窗B 极点：左半收 · 贴线慢 · 过线散",
+          "窗C 扫频：放大=1 时距 滞后180° 的安全余量"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "区分窗口 C 看的是“断开比较点绕回路一圈的逐频扫频信号”，不是闭环输出曲线。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -1476,410 +1396,55 @@
       },
       "modules": [
         {
-          "id": "sfg-pipeline-svg",
+          "id": "s08-diagram",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "方框图与信号流图等价转换图",
           "payload": {
-            "diagramRef": "1-2-block-to-sfg",
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-block",
-                  "header": "① 方框图视角：聚焦物理部件与环节模块",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "比较点 Σ",
-                      "sub": "R − Ym"
-                    },
-                    {
-                      "label": "控制器 Gc",
-                      "sub": "控制律"
-                    },
-                    {
-                      "label": "对象 Gp",
-                      "sub": "船舶本体"
-                    },
-                    {
-                      "label": "传感器 H",
-                      "sub": "反馈支路",
-                      "tone": "amber"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-sfg",
-                  "header": "② 信号流图视角：圆点即信号变量，箭线即传递增益",
-                  "tone": "violet",
-                  "nodes": [
-                    {
-                      "label": "节点 R(s)",
-                      "sub": "源节点",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "节点 E(s)",
-                      "sub": "混合节点",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "节点 U(s)",
-                      "sub": "支路 Gc",
-                      "tone": "violet"
-                    },
-                    {
-                      "label": "节点 Y(s)",
-                      "sub": "阱节点",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-loop",
-                  "header": "③ 复杂多回路化简：统一归结为前向通路与回路",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "P₁ = Gc·Gp ,   L₁ = −Gc·Gp·H",
-                  "badgeTitle": "闭环关系",
-                  "badgeValue": "Φ = P₁ / (1 − L₁)"
-                }
-              ]
-            }
+            "diagramId": "unit-1-2-loop-sweep-2026",
+            "caption": "本课程三域联动窗口读图三口令（窗口 A 时间历程 · 窗口 B 极点地图 · 窗口 C 回路扫频）"
           }
         },
         {
-          "id": "sfg-points",
+          "id": "s08-guide",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "信号流图四大核心概念",
           "payload": {
-            "summary": "同一个系统，两种等价图谱：多回路复杂互联时信号流图更清爽！",
+            "summary": "进实验台拨动旋钮之前，先记住三张联动窗口各自的读图口令：",
             "items": [
               {
-                "id": "s1",
-                "title": "节点 (Node)",
-                "tag": "变量",
-                "text": "用小圆点代表系统中的每一个信号变量，如 $R(s), E(s), Y(s)$。"
+                "id": "w1",
+                "title": "窗口 A · 时间历程",
+                "tag": "表现过不过关",
+                "text": "直接读起步上升时间、峰值冲过头百分比、是否落进并停在 ±5% 带。"
               },
               {
-                "id": "s2",
-                "title": "有向支路 (Branch)",
-                "tag": "增益",
-                "text": "带箭头的连线表示因果传递方向，线上直接标出传递函数增益。"
+                "id": "w2",
+                "title": "窗口 B · 极点地图",
+                "tag": "守没守住左半区",
+                "text": "极点实部看左右（左半收、右半散、越贴纵轴越慢），虚部看上下（越远摆越频）。"
               },
               {
-                "id": "s3",
-                "title": "前向通路与回路",
-                "tag": "拓扑",
-                "text": "从输入直达输出不重复经过节点称前向通路；起点等于终点构成反馈回路。"
+                "id": "w3",
+                "title": "窗口 C · 回路扫频",
+                "tag": "离红线差几度",
+                "text": "看回路在倍数=1处距离额外滞后180°红线还剩几度滞后安全余量；归零即临界自激。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "方框图模块观",
-          "cue": "先看第一行：方框图把每个物理部件画成盒子，适合看硬件组成。"
-        },
-        {
-          "id": "b2",
-          "label": "流图变量观",
-          "cue": "切到第二行：信号流图把圆点留给信号变量，把传递函数写到有向箭线上。"
-        },
-        {
-          "id": "b3",
-          "label": "通路与回路",
-          "cue": "第三行给出多回路分析的钥匙：认清前向通路 P₁ 与反馈回路 L₁。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "说明信号流图与方框图是同一数学模型的一体两面，本课先认清概念，梅森公式在 2-1 展开。",
-          "引导学生完成伴随栏随堂题 sfg-quiz-1。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "掌握信号流图的节点、支路、前向通路与回路四大概念及其与方框图的互补关系。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "sec-sfg",
-            "title": "方框图 vs 信号流图",
-            "bullets": [
-              "方框图：适合呈现物理部件与工程架构，直观易读。",
-              "信号流图：化繁为简，节点是信号、支路是增益，适合多回路系统直接求总传函。"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "对比方框图与信号流图表达视角，并完成伴随栏随堂判断。",
-        "activity_cards": [
-          {
-            "id": "sfg-quiz-1",
-            "prompt": "方框图与信号流图的核心表达差异是什么？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "信号流图只能用于开环系统，不能画反馈"
-              },
-              {
-                "value": "B",
-                "label": "方框图强调物理环节模块，信号流图以节点表示信号变量、以有向支路表示传递增益"
-              },
-              {
-                "value": "C",
-                "label": "信号流图不能表示线性传递函数"
-              },
-              {
-                "value": "D",
-                "label": "两者表达的是完全不同的物理系统"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "理解信号流图四概念及其与方框图之间的等价互补关系。",
-        "allowed_scope": [
-          "信号流图节点与支路",
-          "前向通路与回路定义",
-          "与方框图的区别"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "sfg-pipeline-svg",
-        "sfg-points"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "从方框结构图切换为节点与支路表示的变量决定关系"
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "复平面极点地图：收放与摆动",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "splane-five-zones-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "复平面 s 平面五区行为地图",
-          "payload": {
-            "diagramSpec": {
-              "kind": "splane-map",
-              "title": "复平面 s = σ + jω 行为地标地图",
-              "subtitle": "极点落在哪里，系统的响应形态就注定是什么家族",
-              "mode": "splane",
-              "regions": [
-                {
-                  "x": 60,
-                  "y": 92,
-                  "w": 520,
-                  "h": 350,
-                  "label": "左半稳定收敛区 (σ < 0)",
-                  "tone": "stable",
-                  "focusBeat": 0
-                },
-                {
-                  "x": 580,
-                  "y": 92,
-                  "w": 220,
-                  "h": 350,
-                  "label": "右半失稳发散区 (σ > 0)",
-                  "tone": "unstable",
-                  "focusBeat": 1
-                }
-              ],
-              "markers": [
-                {
-                  "kind": "pole",
-                  "re": -3.4,
-                  "im": 0,
-                  "label": "快速单调",
-                  "tone": "stable"
-                },
-                {
-                  "kind": "pole",
-                  "re": -1.5,
-                  "im": 2.3,
-                  "label": "衰减振荡",
-                  "tone": "accent"
-                },
-                {
-                  "kind": "pole",
-                  "re": -1.5,
-                  "im": -2.3,
-                  "tone": "accent"
-                },
-                {
-                  "kind": "pole",
-                  "re": 0,
-                  "im": 1.8,
-                  "label": "等幅振荡",
-                  "tone": "amber"
-                },
-                {
-                  "kind": "pole",
-                  "re": 0,
-                  "im": -1.8,
-                  "tone": "amber"
-                },
-                {
-                  "kind": "pole",
-                  "re": 0.9,
-                  "im": 1.6,
-                  "label": "振荡发散",
-                  "tone": "unstable"
-                },
-                {
-                  "kind": "pole",
-                  "re": 0.9,
-                  "im": -1.6,
-                  "tone": "unstable"
-                }
-              ],
-              "footerNote": "读图口诀：左收右发 · 离虚轴越远衰减越快 · 离实轴越远摆动越密"
-            }
-          }
-        },
-        {
-          "id": "splane-zones-bullets",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "复平面三大读图铁律",
-          "payload": {
-            "summary": "在最小实现、零初值且无零点标准结构下，共轭复极点 $s = \\sigma \\pm j\\omega$ 对应模态 $e^{\\sigma t}\\sin(\\omega t + \\varphi)$，实极点 ($\\omega=0$) 对应纯指数 $e^{\\sigma t}$！",
-            "items": [
-              {
-                "id": "z1",
-                "title": "实部 σ 管生死与快慢",
-                "tag": "横轴",
-                "text": "$\\sigma < 0$ 位于左半平面，指数包络 $e^{\\sigma t}$ 衰减收敛；$|\\sigma|$ 越大收得越快！"
-              },
-              {
-                "id": "z2",
-                "title": "越过虚轴即失稳",
-                "tag": "边界",
-                "text": "只要有任一极点进入右半平面 ($\\sigma > 0$)，偏差便指数级放大失控；虚轴 ($\\sigma=0$) 是临界边界。"
-              },
-              {
-                "id": "z3",
-                "title": "虚部 ω 管摆动频率",
-                "tag": "纵轴",
-                "text": "单模态中 $\\omega = 0$（实轴极点）单调无振荡，无零点标准二阶下亦无超调；$|\\omega|$ 越大，曲线来回摆动越密集。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "左半面收敛",
-          "cue": "先看绿色左半平面：所有极点实部 σ < 0，系统扰动后必能回到平衡。"
-        },
-        {
-          "id": "b2",
-          "label": "右半面失稳",
-          "cue": "一旦有极点跨过虚轴踏入红色右半区，就像雪球滚下山坡，越调越偏！"
-        },
-        {
-          "id": "b3",
-          "label": "虚部定振荡",
-          "cue": "记住纵轴高度 |ω|：贴在实轴上不摆动，离开实轴越远摆动越频繁。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "把复数极点 s = σ ± jω 与模态 e^(σt)·sin(ωt+φ) 直接挂钩（交代最小实现与无零点前提），让学生彻底记住“横收放、纵摆动”。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "掌握复平面 s=σ+jω 五区行为地图与“左收右发、远快近慢、实单虚振”读图口诀。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "sec-splane",
-            "title": "复平面五区地名对照",
-            "bullets": [
-              "左半平面 (σ<0)：稳定衰减区，离虚轴越远收敛越快。",
-              "右半平面 (σ>0)：不稳定发散区，任一极点落入即整体失稳。",
-              "虚轴 (σ=0)：临界稳定边界，纯虚共轭极点等幅振荡。",
-              "负实轴 (ω=0)：单调无振荡收敛走廊。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "display",
+        "student_task": "熟记三张窗口各自关注的特征线与安全边界，为下一幕实时实验做准备。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -1887,215 +1452,159 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ],
-        "aggregation": "step_level"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "建立 s 平面极点位置与时域响应形态之间的几何映射直觉。",
-        "allowed_scope": [
-          "s 平面五区划分",
-          "实部 σ 与虚部 ω 的物理含义"
-        ],
+        "page_goal": "建立三张联动窗口零超前术语读图规则，解释比较点减号与滞后180°同向助推机理。",
+        "delivery_mode": "classroom-stage-v2",
         "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": false
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-09"
+        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-08"
       },
       "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "splane-five-zones-svg",
-        "splane-zones-bullets"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "横轴实部决定收敛发散快慢，纵轴虚部决定振荡频率"
+        "SVG 三卡并排清晰、零标签溢出",
+        "全屏不出现后续章节才学的专有图谱词汇"
+      ]
     },
-    "step-10": {
-      "id": "step-10",
-      "title": "互动验证：拖极点实时看波形",
-      "boppps_stage": "P2",
+    "step-09": {
+      "title": "实验探究：同一旋钮下的三域同步联动",
+      "subtitle": "实时拨动船舶航向调节增益 K，亲眼见证三张窗口同屏同步变化",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 840,
       "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "drag-pole-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "s 平面极点 ↔ 时域阶跃实时联动实验",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "second_order_spectrum",
-            "title": "拖拽极点验证复平面行为地图",
-            "initialParams": {
-              "zeta": 0.35,
-              "wn": 2.5
-            },
-            "allowSubmit": true,
-            "submitLabel": "提交当前极点观察记录"
-          }
-        },
-        {
-          "id": "drag-pole-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "三步实验观察任务",
-          "payload": {
-            "mission": "亲手把极点拖到 3 个典型区域，验证复平面读图口诀！",
-            "items": [
-              {
-                "id": "p1",
-                "title": "① 向左拖远虚轴",
-                "text": "增大 $|\\sigma|$，观察黄色衰减包络线是否迅速收紧、$t_s$ 缩短。"
-              },
-              {
-                "id": "p2",
-                "title": "② 向上拖远实轴",
-                "text": "增大 $|\\omega_d|$，观察蓝色曲线振荡波峰是否变得更密集。"
-              },
-              {
-                "id": "p3",
-                "title": "③ 拖回负实轴 (ζ≥1)",
-                "text": "当虚部归零，振荡与超调 $M_p$ 彻底消失，变为单调逼近。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
       "beats": [
         {
           "id": "b1",
-          "label": "欠阻尼初态",
-          "plotState": {
-            "zeta": 0.35,
-            "wn": 2.5
-          },
-          "cue": "先看当前欠阻尼共轭极点：既有明显超调，又在衰减包络内逐渐收敛。"
+          "label": "K=3 基准",
+          "cue": "3m 安全基准 K=3：极点深处左半、余量 +61.3°、冲过头仅 7.1%，7.4s 稳进 ±5% 带",
+          "visible_module_ids": [
+            "s09-lab",
+            "s09-guide"
+          ],
+          "focus_module_ids": [
+            "l1"
+          ],
+          "plot_state": {
+            "gain": 3
+          }
         },
         {
           "id": "b2",
-          "label": "高频密振荡",
-          "plotState": {
-            "zeta": 0.22,
-            "wn": 4.2
-          },
-          "cue": "向上拖远实轴：虚部增大后，波形立刻剧烈高频摆动！"
+          "label": "K=36 陷阱",
+          "cue": "4m 体验反转：K=36 起步快到 0.49s，可极点紧贴纵轴(-0.056)、余量仅 +3.1°、落稳反拖到 52.4s！",
+          "visible_module_ids": [
+            "s09-lab",
+            "s09-guide"
+          ],
+          "focus_module_ids": [
+            "l2"
+          ],
+          "plot_state": {
+            "gain": 36
+          }
         },
         {
           "id": "b3",
-          "label": "贴实轴无超调",
-          "plotState": {
-            "zeta": 1.15,
-            "wn": 2.5
-          },
-          "cue": "拖回负实轴变为双实极点：超调立刻归零，曲线平稳单调逼近。"
+          "label": "K=42 临界",
+          "cue": "3m 定位临界线：K=42 时一对极点精准踩上纵轴(Re=0)，余量归 0.0°，时域转为等幅摆动！",
+          "visible_module_ids": [
+            "s09-lab",
+            "s09-guide"
+          ],
+          "focus_module_ids": [
+            "l3"
+          ],
+          "plot_state": {
+            "gain": 42
+          }
+        },
+        {
+          "id": "b4",
+          "label": "K=46 发散",
+          "cue": "4m 越界提交：K=46 极点跨进右半(+0.036)、余量变负(-1.8°)，输出发散；选定临界红线 K 并提交",
+          "visible_module_ids": [
+            "s09-lab",
+            "s09-guide"
+          ],
+          "focus_module_ids": [
+            "l4"
+          ],
+          "plot_state": {
+            "gain": 46
+          }
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "教师可直接在 16:9 主舞台用鼠标拖拽 × 极点现场演示，体验零延迟无闪烁波形形变。",
-          "提醒学生点击“提交当前极点观察记录”留下课堂实操证据。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "通过 s 平面直拖实验亲自验证实部 σ 控衰减速率、虚部 ω 控振荡密度的因果关系。",
-        "estimated_minutes": 5,
+        "title": "讲义 §3.2 三域联动实验台任务卡",
         "sections": [
           {
-            "id": "sec-lab10",
-            "title": "极点移动与指标联动规律",
+            "id": "s09-lab-guide",
+            "title": "带舵机滞后船舶航向实验参数核对",
+            "body": "本实验台底层采用真实船舶航向三阶动态模型数值实时计算。请依次拨动 K 至 3、12、24、36、42、46，对比顶部四个实时指标与左栏极点地图/回路扫频同步跃迁。",
             "bullets": [
-              "极点水平左移（|σ| 变大，σ 更负）：收敛加快，调节时间 ts 显著缩短。",
-              "极点垂直上移（ωd 变大）：振荡频率加快，峰值时间 tp 提前。",
-              "极点落到负实轴（ζ ≥ 1）：无超调，单调收敛。"
+              "重点校验 K=36（最快起步 vs 最长落稳）与 K=42（临界零余量）两个转折点。",
+              "思考：仅靠调节这一个 K，能否同时满足‘上升≤1s 且冲过头≤15%’？"
             ]
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "interactive_figure_submit",
-        "student_task": "在左侧 s 平面直接拖拽 × 极点或滑动阻尼比与自然频率，验证“横轴管快慢、纵轴管摆动”。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
+      "speaker_notes": {
+        "talking_points": [
+          "第 1 拍留在 K=3 建立安全基准手感，第 2 拍切到 K=36 直接回应第 3 幕前测悬念！",
+          "第 3 拍在 K=42 停顿：全班一起念出“极点实部归 0、滞后安全余量归 0°、时域等幅不衰减”三条同源证据。",
+          "教师放行活动后，学生探索 K=1~48 并提交参数记录与纯比例局限判断。"
         ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
+        "board_cues": [
+          "K=3: 冲过头 7.05% · 落稳 7.38s · 余量 +61.3°",
+          "K=36: 上升 0.49s · 冲过头 87.8% · 落稳 52.4s · 余量 +3.1°",
+          "K=42: 极点踩纵轴 · 余量 0° · 临界振荡 | K=46: 入右半 · 负余量 · 发散"
         ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "通过实时直拖极点实验验证复平面几何坐标与时域响应的对应关系。",
-        "allowed_scope": [
-          "极点位置与阶跃响应联动",
-          "欠阻尼与过阻尼切换现象"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "timing_hint": "14 分钟",
+        "misconception_watch": [
+          "若学生把 K=42 误看作‘永远不会发生发散的安全档’，提醒余量 0° 一旦船体惯性略增立即跨向 K=46。"
         ]
       },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "drag-pole-lab",
-        "drag-pole-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "亲手移动 s 平面极点位置，观察响应波形实时变形"
-    },
-    "step-11": {
-      "id": "step-11",
-      "title": "工程案例：三艘船，三种极点命运",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
       "layout": {
         "template": "compute-lab-stage",
         "regions": [
@@ -2108,202 +1617,249 @@
       },
       "modules": [
         {
-          "id": "three-ships-lab",
+          "id": "s09-lab",
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "三阶闭环增益扫掠与三态对比（开环 G₀(s)=1/[s(s+1)(s+2)]）",
           "payload": {
             "capabilityRef": "control-stage-lab",
-            "scene": "routh_stability_lab",
-            "title": "开环 G₀(s) = 1/[s(s+1)(s+2)] 单位负反馈扫掠：慢收 → 振荡 → 发散三态",
+            "scene": "three_domain_ship",
+            "title": "本课程三域联动实验台（船舶航向调节）",
             "plantNumerator": [
               1
             ],
             "plantDenominator": [
               1,
-              3,
-              2,
+              7,
+              6,
               0
             ],
             "gainRange": [
-              0.2,
-              8.0,
-              0.1
+              1,
+              48,
+              1
             ],
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 65,
+            "intuitiveLabels": true,
+            "outputLabel": "航向角输出",
+            "allowSubmit": true,
+            "submitLabel": "提交当前档位观察",
             "initialParams": {
-              "gain": 0.2,
-              "paramA": 2.0
+              "gain": 3
             }
           }
         },
         {
-          "id": "three-ships-guide",
+          "id": "s09-guide",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "三船状态对照判读要点",
           "payload": {
-            "mission": "依次切换增益 $K$（0.2 → 3.2 → 7.5），观察开环 $G_0(s)=\\frac{1}{s(s+1)(s+2)}$（$a=2,\\ K_{\\mathrm{cr}}=6$，闭环特征方程 $s(s+1)(s+2)+K=0$）如何展现单调慢收、左半共轭振荡与右半越界发散三类典型动态命运（对应讲义三艘试验船的状态分类）！",
+            "mission": "拖动比例增益 K，对比四组典型档位如何同步改写三张窗口与核心读数：",
             "items": [
               {
-                "id": "c1",
-                "title": "K=0.2｜单调慢收敛态（类比乙船分类）",
-                "text": "位于实轴分离点 $K\\approx 0.385$ 之下，三个闭环极点全为负实根（约 $-2.09, -0.79, -0.12$），无超调且由近虚轴极点 $-0.12$ 主导慢拖尾（同属讲义乙船的近虚轴实极点主导规律）。"
+                "id": "l1",
+                "title": "1. K=3 安全基准",
+                "text": "极点深居左半，余量充沛，7.4s 稳进 ±5% 带。"
               },
               {
-                "id": "c2",
-                "title": "K=3.2｜左半共轭振荡态（类比甲船分类）",
-                "text": "进入左半共轭主导区（约 $-2.70$ 与 $-0.15\\pm j1.08$），出现明显超调，随后边摆边稳（与讲义甲船 $-1.5\\pm j2.2$ 同属稳定衰减振荡类）。"
+                "id": "l2",
+                "title": "2. K=36 起步最快陷阱",
+                "text": "上升 0.49s 却过冲 88%，落稳反拖到 52.4s。"
               },
               {
-                "id": "c3",
-                "title": "K=7.5｜跨入右半失稳态（类比丙船分类）",
-                "text": "当 $K$ 突破劳斯临界值 $K_{\\mathrm{cr}}=(1+a)a=6$ 后，主导极点跨过虚轴进入右半平面（约 $+0.06\\pm j1.55$），航向振荡发散（与讲义丙船 $+0.3\\pm j1.4$ 同属失稳发散类）！"
+                "id": "l3",
+                "title": "3. K=42 临界红线",
+                "text": "极点踩纵轴且滞后余量 0°，转为等幅摆动。"
+              },
+              {
+                "id": "l4",
+                "title": "4. K=46 越界发散",
+                "text": "极点入右半、余量变负，输出逐波放大失控。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "三实极点慢收",
-          "plotState": {
-            "gain": 0.2,
-            "paramA": 2.0
-          },
-          "cue": "低增益工况（K=0.2 < 0.385）：三个闭环极点全落在负实轴上，无超调且近虚轴实极点主导慢拖尾。"
-        },
-        {
-          "id": "b2",
-          "label": "左半衰减振荡",
-          "plotState": {
-            "gain": 3.2,
-            "paramA": 2.0
-          },
-          "cue": "中等增益（K=3.2）：共轭极点抬升，出现明显超调与边摆边收。"
-        },
-        {
-          "id": "b3",
-          "label": "越界右半发散",
-          "plotState": {
-            "gain": 7.5,
-            "paramA": 2.0
-          },
-          "cue": "高增益越界（K=7.5 > Kcr=6）：极点冲入右半平面，右侧曲线立刻发散告警！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "重点剖析“主导极点直觉”：实部越靠近虚轴（|-0.8| < |-3.0|），衰减越慢，决定了系统什么时候真正稳住。",
-          "完成伴随栏 case-quiz-1 投票，巩固“近虚轴极点主导慢拖尾”。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "通过三艘船极点分布对照，建立“近虚轴主导慢衰减”与“右半平面失稳发散”的工程判断力。",
-        "estimated_minutes": 5,
-        "sections": [
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "依次验证 K=3、36、42、46 四档三域指标变化，提交观察记录确认单旋钮局限。",
+        "activity_cards": [
           {
-            "id": "sec-case",
-            "title": "三艘船极点速查表",
-            "bullets": [
-              "甲船 ($-1.5 \\pm 2.2j$)：左半平面+显著虚部 → 边摆边收。",
-              "乙船 ($-3.0, -0.8$)：左半双实极点 → 单调收敛，由 $-0.8$ 主导慢拖尾。",
-              "丙船 ($+0.3 \\pm 1.4j$)：右半平面共轭极点 → 摆动着发散失控。"
+            "id": "card-three-domain-lab",
+            "title": "三域联动关键档位实测提交",
+            "prompt": "通过三域联动实验台实测后，确认临界等幅振荡增益与纯比例旋钮是否能兼顾快与稳。",
+            "response_kind": "parameter.set",
+            "reference_answer": "gain=42 处临界(Re=0, 余量=0°)，单一比例旋钮无法同时满足低过冲与快速上升",
+            "explanation": "K 越大起步越快但近轴极点右移且滞后余量迅速枯竭，在 K=42 踩中临界红线、K=46 发散；仅调单 K 顾此失彼。",
+            "parameter_fields": [
+              {
+                "key": "gain",
+                "label": "当前校验增益 K"
+              },
+              {
+                "key": "criticalGainK",
+                "label": "临界边界增益 K"
+              },
+              {
+                "key": "phaseMarginDeg",
+                "label": "当前滞后余量 (°)"
+              },
+              {
+                "key": "settlingTimeSec",
+                "label": "当前落稳时间 (s)"
+              }
             ]
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "依次切换低/中/高三组航向增益，对比单调慢收、边摆边收与越界发散三类船舶命运，并回答主导极点问题。",
-        "activity_cards": [
-          {
-            "id": "case-quiz-1",
-            "prompt": "若乙船有两个实极点 $s_1 = -3.0$ 与 $s_2 = -0.8$，其整体收敛速度主要由哪个极点主导？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "$-3.0$，因为它离虚轴更远"
-              },
-              {
-                "value": "B",
-                "label": "$-0.8$，因为它离虚轴更近、衰减最慢，拖住了整体拖尾"
-              },
-              {
-                "value": "C",
-                "label": "两者的算术平均值 $-1.9$"
-              },
-              {
-                "value": "D",
-                "label": "两个极点影响完全相同，无法区分"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_button"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "submittedCount",
+          "meanGain",
+          "criticalBoundaryHits"
         ],
-        "result_policy": "record_submission"
+        "misconception_tags": [
+          "rise_equals_settling",
+          "ignores_phase_margin_collapse"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "通过三艘船极点与波形对比，掌握近虚轴主导极点与右半失稳判据。",
-        "allowed_scope": [
-          "三艘船极点对比",
-          "主导慢衰减极点概念",
-          "右半平面发散现象"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "live_parameter_histogram",
+          "submission_rate",
+          "boundary_alert"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "让学生亲自操纵 Rust/WASM 驱动的船舶航向三域联动实验台，实证 K=3/36/42/46 的同源规律。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-11"
+        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-09"
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "three-ships-lab",
-        "three-ships-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "intuitiveLabels=true 隐藏全部超前术语",
+        "K=42 实时显示临界等幅与 0.0° 余量",
+        "滑块与提交按钮无溢出"
+      ]
     },
-    "step-12": {
-      "id": "step-12",
-      "title": "例题精讲：四步定位极点行为",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
+    "step-10": {
+      "title": "六档定量对照与三套船舵同步体检",
+      "subtitle": "以实算图表梳理“三步读图体检序”，用数字夯实跨窗口交叉印证",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "六档反差",
+          "cue": "聚焦工程案例：从 K=3 到 K=36 起步缩至六分之一(0.49s)，落稳反增至七倍多(52.44s)",
+          "visible_module_ids": [
+            "s10-fig-linkage",
+            "s10-fig-ex2",
+            "s10-cases"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "先判生死",
+          "cue": "例题第一步：先查极点左右半区与滞后安全余量正负，直接淘汰丙方案(+0.036, -1.81°)",
+          "visible_module_ids": [
+            "s10-fig-linkage",
+            "s10-fig-ex2",
+            "s10-cases"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "再比余量",
+          "cue": "例题二三步：比较稳定方案极点离轴距与滞后余量，再结合时域选出兼顾稳健的方案甲",
+          "visible_module_ids": [
+            "s10-fig-linkage",
+            "s10-fig-ex2",
+            "s10-cases"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §3.3 六档对照表、案例与例题 1",
+        "sections": [
+          {
+            "id": "s10-table",
+            "title": "三套备选船舵参数诊断结论",
+            "body": "方案甲(K=3)：极点 -0.452±j0.537、余量 +61.26°、过冲 7.05%、落稳 7.38s，明显占优；方案乙(K=24)：虽上升 0.62s 但余量只剩 +11.64°、过冲 71.25%、落稳 15.47s；方案丙(K=46)：极点 +0.036±j2.550 入右半且余量 -1.81°，直接淘汰。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "左栏支持在‘六档三域同步图’与‘参数 I vs 参数 II 对比图’之间切换查看。",
+          "带领学生养成工程三步体检习惯：①先看极点左右与余量正负判生死；②再看离纵轴距离与余量宽裕度；③最后核实时域上升、过冲与落稳。"
+        ],
+        "board_cues": [
+          "三步读图序：①判稳(左半/余量>0) → ②比衰减与余量 → ③核实时域指标"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "例题中方案丙首次上升时间 0.43s 最短，易诱使粗心同学误选；强调不收敛系统该数字无效。"
+        ]
+      },
       "layout": {
-        "template": "formula-assembly-theater",
+        "template": "split-visual-explain",
         "regions": [
           {
             "id": "stage",
@@ -2314,245 +1870,178 @@
       },
       "modules": [
         {
-          "id": "worked-example-1-2",
+          "id": "s10-fig-linkage",
           "region": "stage",
-          "kind": "content.formula",
+          "kind": "content.figure",
+          "title": "三域联动对照图",
           "must_be_visible": true,
-          "title": "例题 1-2-1：已知 ÿ + 2ẏ + 5y = 5r，无需解方程直接判行为！",
           "payload": {
-            "insight": "整条链路仅需 4 行代数：写传函 → 列特征方程 → 求复数根 → 按 (σ, ω) 读图下结论！",
-            "formulaLines": [
+            "imageSrc": "1-2-three-domain-linkage-2026.webp",
+            "caption": "K=3 / 36 / 42 / 46 在极点地图、时间阶跃与回路扫频中的同步映射"
+          }
+        },
+        {
+          "id": "s10-fig-ex2",
+          "region": "stage",
+          "kind": "content.figure",
+          "title": "参数 I vs II 对比图",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "1-2-ex2-compare-2026.webp",
+            "caption": "进阶对比：参数 I（K=12, 余量+27.4°）与参数 II（K=36, 余量+3.1°）交叉印证"
+          }
+        },
+        {
+          "id": "s10-cases",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "用三步工程读图序完成案例对比与甲乙丙方案体检：",
+            "items": [
               {
-                "id": "ex-1",
-                "label": "① 零初值拉氏变换写出传递函数",
-                "note": "把二阶导变 s²，一阶导变 s，立刻得到分母多项式",
-                "tokens": [
-                  {
-                    "id": "e1",
-                    "latex": "\\ddot{y}+2\\dot{y}+5y=5r",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "e2",
-                    "latex": "\\xrightarrow{\\mathcal{L}}",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "e3",
-                    "latex": "G(s) = \\frac{Y(s)}{R(s)} = \\frac{5}{s^2 + 2s + 5}",
-                    "colorRole": "target",
-                    "emphasis": "highlight"
-                  }
-                ]
+                "id": "c1",
+                "title": "工程案例：起步缩至 1/6，落稳延至 7 倍",
+                "tag": "反直觉实证",
+                "text": "K=3→36 使上升缩至 1/6(0.49s)，却让冲过头飙至 87.8%、落稳延至 7.1 倍(52.44s)。"
               },
               {
-                "id": "ex-2",
-                "label": "② 令分母为零，写出特征方程",
-                "note": "系统的全部动态基因都锁定在这条二次方程里",
-                "tokens": [
-                  {
-                    "id": "e4",
-                    "latex": "D(s) = s^2 + 2s + 5 = 0",
-                    "colorRole": "transform",
-                    "emphasis": "highlight"
-                  }
-                ]
+                "id": "c2",
+                "title": "体检第①步：先判稳与越界",
+                "tag": "例题筛选",
+                "text": "方案丙极点进右半(+0.036)且余量 -1.81°，虽首次上升 0.43s，仍因发散直接淘汰。"
               },
               {
-                "id": "ex-3",
-                "label": "③ 配方 / 求根公式算出复平面极点",
-                "note": "判别式 Δ = 4 - 20 = -16 < 0，得到一对共轭复极点",
-                "tokens": [
-                  {
-                    "id": "e5",
-                    "latex": "s_{1,2} = \\frac{-2 \\pm \\sqrt{4 - 20}}{2}",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "e6",
-                    "latex": "= -1 \\pm 2j",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "ex-4",
-                "label": "④ 读坐标 (σ = −1, ω = ±2) 下行为结论",
-                "note": "对应 ωn = √5 ≈ 2.24 rad/s、ζ = 1/√5 ≈ 0.447；实部为负 ⇒ 稳定收敛，虚部非零 ⇒ 超调约 20.79% 后边摆边收",
-                "tokens": [
-                  {
-                    "id": "e7",
-                    "latex": "\\sigma = -1 < 0 \\;(\\text{收敛})",
-                    "colorRole": "result"
-                  },
-                  {
-                    "id": "e8",
-                    "latex": "\\;\\text{且}\\;",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "e9",
-                    "latex": "|\\omega| = 2 > 0 \\;(\\text{衰减振荡})",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
+                "id": "c3",
+                "title": "体检第②③步：比余量与落稳",
+                "tag": "优选方案甲",
+                "text": "方案甲(余量+61.26°, 落稳 7.38s)在安全宽裕度、低过冲与实际落稳上全面胜出方案乙。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "① 写传函",
-          "formulaLineIds": [
-            "ex-1"
-          ],
-          "formulaActiveLineId": "ex-1",
-          "cue": "拿到微分方程，第一步直接拉氏变换抽出 G(s) = 5/(s²+2s+5)。"
-        },
-        {
-          "id": "b2",
-          "label": "②列特征方程",
-          "formulaLineIds": [
-            "ex-1",
-            "ex-2"
-          ],
-          "formulaActiveLineId": "ex-2",
-          "cue": "看分母、令分母等于零：s² + 2s + 5 = 0。"
-        },
-        {
-          "id": "b3",
-          "label": "③求极点坐标",
-          "formulaLineIds": [
-            "ex-1",
-            "ex-2",
-            "ex-3"
-          ],
-          "formulaActiveLineId": "ex-3",
-          "cue": "算得共轭极点 s = -1 ± 2j，立刻把实部 -1 和虚部 2 标出来。"
-        },
-        {
-          "id": "b4",
-          "label": "④ 读图定性",
-          "formulaLineIds": [
-            "ex-1",
-            "ex-2",
-            "ex-3",
-            "ex-4"
-          ],
-          "formulaActiveLineId": "ex-4",
-          "cue": "不用解微分方程，10 秒断定：稳定收敛、先冲后摆的衰减振荡系统！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "强调“不求解析解、直接看极点断脾气”的高效工程思维。",
-          "完成伴随栏变式快检 example-quiz-1（单实极点 s=-3）。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "演练“微分方程 → 传递函数 → 特征方程 → 极点坐标 → 行为结论”标准四步例题。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "sec-ex12",
-            "title": "课后分层巩固提示",
-            "bullets": [
-              "正向读图：给定极点坐标，迅速描述收敛/发散与单调/振荡。",
-              "反向读图：给定“缓慢单调收敛”或“剧烈发散”波形，反推极点大致所在象限。"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "跟着四步例题推导完成模型→极点→行为闭环，并在伴随栏完成变式快检。",
-        "activity_cards": [
-          {
-            "id": "example-quiz-1",
-            "prompt": "若另一系统的唯一极点位于 $s = -3$（负实轴单实极点），其阶跃响应行为是？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "边摆边收，摆动非常密集"
-              },
-              {
-                "value": "B",
-                "label": "无振荡单调收敛，且衰减较快"
-              },
-              {
-                "value": "C",
-                "label": "等幅持续振荡"
-              },
-              {
-                "value": "D",
-                "label": "单调发散失稳"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
+        "interaction_kind": "display",
+        "student_task": "切换左图核对数据，并复述为什么不能单独拿‘上升时间 0.43s’去夸方案丙更快。",
+        "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "通过完整例题演练从特征方程求解极点并快速定性系统行为的四步法。",
-        "allowed_scope": [
-          "例题 1-2-1 四步求解",
-          "共轭极点与实极点行为判读"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "view_count"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "巩固‘六倍起步换七倍落稳’工程反直觉，确立三域同步体检标准流程。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-12"
+        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-10"
       },
       "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "worked-example-1-2"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "从微分方程出发，完成写传函、求极点到读图定性"
+        "左栏媒体 tab 切换正常、高清图清晰不裁切",
+        "数据与 Octave 实算完全吻合"
+      ]
     },
-    "step-13": {
-      "id": "step-13",
-      "title": "当堂后测：建模到行为达成检验",
-      "boppps_stage": "P3",
+    "step-11": {
+      "title": "后测：三域交叉诊断与旋钮局限检验",
+      "subtitle": "两道情景诊断题实时检验本讲学习目标达成情况",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 360,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "独立作答",
+          "cue": "3m 独立完成两题后测：结合实测读数判断边界危机并诊断单一比例旋钮为何无法兼顾",
+          "visible_module_ids": [
+            "s11-prompt",
+            "s11-quiz"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "讲评揭晓",
+          "cue": "3m 教师揭晓答案并与第 3 幕前测对比错因分布，指出‘改造控制器结构’的破局出路",
+          "visible_module_ids": [
+            "s11-prompt",
+            "s11-quiz"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §5 分层练习与 1-2-qc-1 核心核验",
+        "sections": [
+          {
+            "id": "s11-review",
+            "title": "后测对应知识点",
+            "body": "第 1 题对应 KP-018 三域交叉读图；第 2 题对应讲义挑战题（习题 3）中的单一比例增益局限与全课工程迭代改进方向。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "学生端在老师放行后作答；教师未点公布答案前严禁展示正确选项标识与解析。",
+          "结合第 2 题收尾：正因为单拧 K 顾此失彼，后续才需要模块 1 建准模型、模块 2–4 学深工具、模块 5 设计复合/校正控制器。"
+        ],
+        "board_cues": [
+          "后测 2 题：三域读图联动校验 + 纯比例旋钮工程困局破局方向"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "以为再把 K 细调到小数位（如 K=18.5）就能同时满足上升≤1s 且过冲≤15%。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -2565,160 +2054,235 @@
       },
       "modules": [
         {
-          "id": "post-scenario",
+          "id": "s11-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "当堂验收说明",
           "payload": {
-            "text": "围绕“建模双路径区别”与“近虚轴极点慢衰减规律”完成当堂自测，检验本课目标是否真正落地。"
+            "text": "请调用本讲实证过的三域对应规律与六档实测结果，依次作答以下两道课堂验收诊断题。"
           }
         },
         {
-          "id": "post-activity",
+          "id": "s11-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "当堂检测题组",
           "payload": {
             "interaction_kind": "quiz_group"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "当堂闭卷作答",
-          "cue": "请先独立判断机理建模与数据驱动建模的根本区别，并在右侧完成全部检测题。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "重点复核：机理重物理可解释，数据重样本覆盖；左半极点越靠虚轴收得越慢。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "对比前测与后测正确率，确认全班是否真正建立了极点读图直觉。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "通过当堂后测检验机理/数据双路径辨析与近虚轴极点衰减规律。",
-        "estimated_minutes": 5,
-        "sections": [
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成 2 道后测诊断单选并提交。",
+        "activity_cards": [
           {
-            "id": "sec-post",
-            "title": "一句话串联整条建模链",
-            "bullets": [
-              "物理定律 → 微分方程 → 拉氏变换得 G(s) → 分母为零求极点 (σ, jω) → 画到 s 平面读出收敛快慢与振荡强弱。"
+            "id": "card-post-1-2-1",
+            "title": "后测题 1｜三域交叉印证诊断",
+            "prompt": "在船舶航向调节实验中，某套参数测得：上升时间 0.49 s、冲过头 87.81%、±5% 落稳时间 52.44 s、近轴极点实部 -0.056、回路滞后安全余量 +3.12°。对其判断最准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "极点仍在左半平面(-0.056)且余量大于 0°(+3.12°)，仍能最终收敛；但紧贴临界红线导致剧烈摆动、落稳拖长到 52.44s，抗额外滞后空间极脆弱。",
+            "options": [
+              {
+                "value": "A",
+                "label": "上升只要 0.49 s 就够了，这是全表最快最稳健的优秀参数",
+                "misconception_tag": "rise_equals_settling",
+                "misconception_label": "只盯上升时间忽视巨大冲过头与漫长落稳",
+                "remediation_hint": "核对 87.81% 冲过头和 52.44 s 落稳数据，重温工程案例教训。"
+              },
+              {
+                "value": "B",
+                "label": "由于安全余量只剩 +3.12°，该参数此时已经发散并永远不会收敛",
+                "misconception_tag": "small_margin_means_unstable",
+                "misconception_label": "把‘接近临界但仍为正余量’误判为‘已失稳发散’",
+                "remediation_hint": "区分‘危险贴边(-0.056, +3.12°)’与‘过线发散(+0.036, -1.81°)’。"
+              },
+              {
+                "value": "C",
+                "label": "虽仍可收敛，但三张窗口一致预警已紧贴失稳边界，落稳极慢且稍有额外滞后即失稳"
+              },
+              {
+                "value": "D",
+                "label": "再把 K 继续调大一点到 45 左右，就能把落稳时间压回 5 s 以内",
+                "misconception_tag": "larger_gain_fixes_settling",
+                "misconception_label": "误以为越靠近并越过边界反而落稳越快",
+                "remediation_hint": "K=42 已在虚轴上等幅不收敛，K=45 会跨入右半平面彻底发散。"
+              }
+            ]
+          },
+          {
+            "id": "card-post-1-2-2",
+            "title": "后测题 2｜单一比例旋钮遇阻如何破局",
+            "prompt": "船东要求同时满足“上升 ≤1.0 s、冲过头 ≤15%、落稳 ≤6.0 s”。面对六档表内任何比例增益 K 都无法同时达标的困境，按工程迭代闭环下一步应如何改进？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "当单一比例参数已达能力上限，工程流程要求退回“控制器设计”环节，通过增加预判趋势或提前补偿滞后等新结构来重塑极点与安全余量。",
+            "options": [
+              {
+                "value": "A",
+                "label": "在 K=12 到 24 之间选一个中间值，因为三项指标都随 K 线性折中",
+                "misconception_tag": "assume_gain_can_meet_all",
+                "misconception_label": "误认为只靠连续微调比例系数可突破固有折中",
+                "remediation_hint": "在 K=12 时上升 0.94s 而过冲已 45.59%，无法靠微调比例达到 ≤15%。"
+              },
+              {
+                "value": "B",
+                "label": "按迭代回路退回控制器方案阶段，引入新的调节结构（如预判变化或提前补偿滞后）重塑三域特性"
+              },
+              {
+                "value": "C",
+                "label": "把 K 直接拧到 42 临界红线处，用最快的 0.45 s 上升时间应付验收",
+                "misconception_tag": "accept_marginal_oscillation",
+                "misconception_label": "忽略持续等幅振荡对船舵和稳定的破坏",
+                "remediation_hint": "K=42 无法落稳进 ±5% 容许带，不符合稳定前提。"
+              },
+              {
+                "value": "D",
+                "label": "改用静态定速巡航前馈公式直接算出油门就行，无需动态控制",
+                "misconception_tag": "static_equation_for_dynamic_plant",
+                "misconception_label": "企图用静态代数公式替代惯性动态调节",
+                "remediation_hint": "货轮改向包含船体惯性与舵机滞后，静态稳态算式无法压低动态过冲。"
+              }
             ]
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成 2 道核心达成度检测题，验证对双路径与主导极点规律的掌握。",
-        "activity_cards": [
-          {
-            "id": "post-1",
-            "prompt": "机理建模与数据驱动建模的主要区别是什么？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "机理建模总是计算更快，数据驱动建模总是更慢"
-              },
-              {
-                "value": "B",
-                "label": "机理建模从物理定律出发（可解释、易外推），数据驱动建模从输入输出数据出发（不依赖先验方程但依赖数据覆盖）"
-              },
-              {
-                "value": "C",
-                "label": "机理建模只适用于船舶，数据驱动建模只适用于电路"
-              },
-              {
-                "value": "D",
-                "label": "两者流程与适用边界完全没有本质区别"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "post-2",
-            "prompt": "稳定系统的极点在复平面上越靠近虚轴，系统衰减越慢、拖尾越长。",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "正确"
-              },
-              {
-                "value": "B",
-                "label": "错误"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_button"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "submittedCount",
+          "optionDistribution",
+          "correctRate"
         ],
-        "result_policy": "record_submission"
+        "misconception_tags": [
+          "rise_equals_settling",
+          "small_margin_means_unstable",
+          "larger_gain_fixes_settling",
+          "assume_gain_can_meet_all",
+          "accept_marginal_oscillation",
+          "static_equation_for_dynamic_plant"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "当堂检验学生对建模路径差异及复平面极点衰减规律的掌握程度。",
-        "allowed_scope": [
-          "机理与数据建模区别",
-          "近虚轴极点衰减规律"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "response_progress",
+          "option_histogram",
+          "misconception_alert"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "双题检验学生对三域交叉边界判读与单比例局限破局方向的掌握。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-13"
+        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-11"
       },
       "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "post-scenario",
-        "post-activity"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "检验“对象 → 模型 → 极点 → 行为”全链条掌握度"
+        "anti_spoiler=true 严防学生端提前露底",
+        "两题误区标签与解析无超前术语"
+      ]
     },
-    "step-14": {
-      "id": "step-14",
-      "title": "全课总结：建模专题总览与预告",
-      "boppps_stage": "S",
+    "step-12": {
+      "title": "全课主线地图与本讲核心速查",
+      "subtitle": "合拢“稳快准—工程流程—三域联动”，开启“建模—三域分析—综合”全课征程",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "全景图谱",
+          "cue": "对照左侧全景四格地图，串起稳快准标尺、工程流程、三域底线与全课学习主干",
+          "visible_module_ids": [
+            "s12-fig",
+            "s12-summary"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "带走清单",
+          "cue": "收束 4 条今日带走结论：先稳后快准、六步闭环迭代、三域同源互证、单K有界须综合",
+          "visible_module_ids": [
+            "s12-fig",
+            "s12-summary"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "下讲预告",
+          "cue": "预告《1-3 控制系统架构、分类与 AI 协同边界》：拆开控制系统的标准部件与智能工具安全规范",
+          "visible_module_ids": [
+            "s12-fig",
+            "s12-summary"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §4–5 全课主线与本讲概念速查（表 1-2-3）",
+        "sections": [
+          {
+            "id": "s12-recap",
+            "title": "本讲核心概念速查与分层习题提示",
+            "body": "全部六项核心概念（稳快准要求、工程迭代流程、单视角 vs 本课程三域联动、极点、滞后安全余量、全课主线）与三道分层练习参考解答见讲义第 4–5 节。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "清晰交代整门课三步主干：模块 1 学建模与结构表达 → 模块 2–4 精学时间/极点/扫频三域分析 → 模块 5 破除单比例局限、完成综合校正。",
+          "自然衔接到 1-3：先定好了尺子和全局主线，下一讲拆解控制系统的内部标准部件拼装、分类谱系与智能助手边界。"
+        ],
+        "board_cues": [
+          "全课三段主线：建模（模块1）→ 三域分析（模块2-4）→ 综合校正（模块5）"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "结课收束同样严守零超前术语红线，不提前预告后续章节具体数学定理。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2731,123 +2295,57 @@
       },
       "modules": [
         {
-          "id": "summary-info-svg",
+          "id": "s12-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "1-2 建模专题全课原生矢量信息图",
           "payload": {
-            "diagramRef": "1-2-interactive-overview",
-            "diagramSpec": {
-              "kind": "infograph",
-              "hubTop": "建模语言",
-              "hubBottom": "极点地图",
-              "quadrants": [
-                {
-                  "title": "① 建模双路径",
-                  "formula": "机理白箱 ↔ 数据灰/黑箱",
-                  "desc": "机理保可解释外推 · 数据补复杂耦合",
-                  "tone": "accent"
-                },
-                {
-                  "title": "② 方程到传递函数",
-                  "formula": "d/dt → s · G(s)=Y/U",
-                  "desc": "零初值拉氏变换实现系统固有代数化",
-                  "tone": "violet"
-                },
-                {
-                  "title": "③ 方框图与信号流图",
-                  "formula": "串联× · 并联+ · 反馈闭合",
-                  "desc": "五要素看部件 · 节点支路看变量关系",
-                  "tone": "amber"
-                },
-                {
-                  "title": "④ s 平面五区铁律",
-                  "formula": "σ 管收放 · ω 管摆动",
-                  "desc": "左收右发 · 远快近慢 · 实单虚振",
-                  "tone": "stable"
-                }
-              ]
-            }
+            "diagramId": "unit-1-2-summary-2026",
+            "caption": "1-2 核心概念与全课“建模—三域分析—综合”学习地图"
           }
         },
         {
-          "id": "summary-takeaways",
+          "id": "s12-summary",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 1-3《参数变化与极点迁移》：当你顺手拧大自动舵比例增益旋钮 K，闭环极点会在 s 平面上走出怎样的轨迹？",
+            "nextLessonHint": "下一讲《1-3：控制系统架构、分类与 AI 协同边界》：把黑箱系统打开，看清内部标准职能部件拼装、系统分类谱系与人机协同边界。",
             "items": [
               {
                 "id": "k1",
-                "title": "统一数学语言",
-                "text": "拉氏变换把微分方程化为 $G(s)$，让不同物理对象进入同一分析框架。"
+                "title": "1. 先稳后快再看准",
+                "text": "上升快不代表落稳快；稳定收敛永远是评判动态与稳态指标的先决前提。"
               },
               {
                 "id": "k2",
-                "title": "结构图等价互补",
-                "text": "方框图看物理连接，信号流图看变量因果，反馈闭合决定系统新特性。"
+                "title": "2. 工程必须闭环迭代",
+                "text": "依循“立标→建模→分析→设计→仿真与实调”，不达标即回退修正。"
               },
               {
                 "id": "k3",
-                "title": "极点即动态基因",
-                "text": "横轴实部 $\\sigma$ 管收放快慢，纵轴虚部 $\\omega$ 管摆动频率。"
+                "title": "3. 三域窗口同源互证",
+                "text": "通用工具单图专精，本课程三域联动窗口专教‘左半极点·正余量·收敛曲线’同源规律。"
               },
               {
                 "id": "k4",
-                "title": "守住本讲边界",
-                "text": "本讲建立定性行为地图；精确超调/调节时间指标与高阶零点将在后续专题展开。"
+                "title": "4. 单 K 有界引发全课主线",
+                "text": "比例旋钮越拧越靠边界终致顾此失彼，由此开启建模—三域分析—综合的全课征程。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "先看左侧四象限矢量信息图，把本课五大知识地标凝练为一张心智地图。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "右侧四条黄金法则，就是你读懂后续一切自动控制分析工具的通用钥匙。"
-        },
-        {
-          "id": "b3",
-          "label": "衔接下讲悬念",
-          "cue": "下讲 1-3 我们转动增益旋钮 K，亲眼追踪闭环极点如何在复平面上漂移！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用一分钟带领学生回顾四象限图谱，强调“先建对象模型，再读极点坐标”。",
-          "抛出下讲悬念：参数动起来，极点怎么跑？"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "收束 1-2 建模专题四象限知识总览与本讲能力边界，衔接 1-3 极点迁移专题。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "sec-sum",
-            "title": "拓展思考",
-            "body": "两个工程对象物理结构差别很大，但如果它们的传递函数极点分布高度相近，能否用同一套语言评价它们的动态品质？建模时哪些细节可以合理省略，哪些必须保留？"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "display",
+        "student_task": "对照总结图谱梳理本讲四大收获，并在课后结合讲义完成分层习题 1–3。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -2855,43 +2353,60 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "全景收束建模专题知识图谱并引出下讲极点迁移问题。",
-        "allowed_scope": [
-          "全课五大地标总结",
-          "本讲边界说明",
-          "下讲 1-3 衔接预告"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "收束 1-2 全课框架并衔接 1-3，保持零超前术语。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "伯德",
+          "Nyquist",
+          "奈奎斯特",
+          "相角裕度",
+          "相位裕度",
+          "微分方程",
+          "特征方程",
+          "超调量",
+          "阻尼比",
+          "时间常数",
+          "稳态误差",
+          "主导极点",
+          "劳斯",
+          "饱和",
+          "死区",
+          "极限环",
+          "执行器",
+          "执行机构",
+          "传感器",
+          "平衡点",
+          "小偏差",
+          "滞回",
+          "rlocus",
+          "bode",
+          "G(s)",
+          "H(s)"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-14"
+        "demo_path": "/interactive-learning/courses/unit-1-2-modeling-from-object-to-system/student/demo?step=step-12"
       },
       "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "summary-info-svg",
-        "summary-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "收束对象建模核心知识地图，预告下一讲极点迁移"
+        "SVG 四卡全列逐拍突出、框内文字无溢出",
+        "零超前术语收尾"
+      ]
     }
   }
 }

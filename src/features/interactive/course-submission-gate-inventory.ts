@@ -38,7 +38,7 @@ export const COURSE_RESPONSE_PRODUCING_LESSON_INVENTORY: readonly ManifestSubmis
     manifestPath: 'course-content/runtime/lessons/1-3/interactive-manifest.json',
     studentPagePath: 'src/features/interactive/classroom-runtime/student-stage.tsx',
     manifestGetterName: GENERIC_MANIFEST_STEP_HELPER,
-    minimumResponseSteps: 5,
+    minimumResponseSteps: 4,
   },
   {
     lessonId: '1-4',
@@ -62,7 +62,7 @@ export const COURSE_RESPONSE_PRODUCING_LESSON_INVENTORY: readonly ManifestSubmis
     manifestPath: 'course-content/runtime/lessons/2-1/interactive-manifest.json',
     studentPagePath: 'src/features/interactive/classroom-runtime/student-stage.tsx',
     manifestGetterName: GENERIC_MANIFEST_STEP_HELPER,
-    minimumResponseSteps: 2,
+    minimumResponseSteps: 4,
   },
   {
     lessonId: '2-2',
@@ -87,6 +87,14 @@ export const COURSE_RESPONSE_PRODUCING_LESSON_INVENTORY: readonly ManifestSubmis
     studentPagePath: 'src/features/interactive/classroom-runtime/student-stage.tsx',
     manifestGetterName: GENERIC_MANIFEST_STEP_HELPER,
     minimumResponseSteps: 4,
+  },
+  {
+    lessonId: '2-5',
+    routeSegment: 'unit-2-5-bode-identification-and-margin',
+    manifestPath: 'course-content/runtime/lessons/2-5/interactive-manifest.json',
+    studentPagePath: 'src/features/interactive/classroom-runtime/student-stage.tsx',
+    manifestGetterName: GENERIC_MANIFEST_STEP_HELPER,
+    minimumResponseSteps: 3,
   },
   {
     lessonId: '3-1',
@@ -161,6 +169,14 @@ export const COURSE_RESPONSE_PRODUCING_LESSON_INVENTORY: readonly ManifestSubmis
     minimumResponseSteps: 1,
   },
   {
+    lessonId: '3-10',
+    routeSegment: 'unit-3-10-three-domain-synthesis-and-co2',
+    manifestPath: 'course-content/runtime/lessons/3-10/interactive-manifest.json',
+    studentPagePath: 'src/features/interactive/classroom-runtime/student-stage.tsx',
+    manifestGetterName: GENERIC_MANIFEST_STEP_HELPER,
+    minimumResponseSteps: 4,
+  },
+  {
     lessonId: '4-1',
     routeSegment: 'unit-4-1-design-task-expression',
     manifestPath: 'course-content/runtime/lessons/4-1/interactive-manifest.json',
@@ -217,6 +233,22 @@ export const COURSE_RESPONSE_PRODUCING_LESSON_INVENTORY: readonly ManifestSubmis
     minimumResponseSteps: 4,
   },
   {
+    lessonId: '4-8',
+    routeSegment: 'unit-4-8-car-lab-residual-and-ai-diagnosis',
+    manifestPath: 'course-content/runtime/lessons/4-8/interactive-manifest.json',
+    studentPagePath: 'src/features/interactive/classroom-runtime/student-stage.tsx',
+    manifestGetterName: GENERIC_MANIFEST_STEP_HELPER,
+    minimumResponseSteps: 4,
+  },
+  {
+    lessonId: '4-9',
+    routeSegment: 'unit-4-9-multiobjective-optimization-and-safety',
+    manifestPath: 'course-content/runtime/lessons/4-9/interactive-manifest.json',
+    studentPagePath: 'src/features/interactive/classroom-runtime/student-stage.tsx',
+    manifestGetterName: GENERIC_MANIFEST_STEP_HELPER,
+    minimumResponseSteps: 4,
+  },
+  {
     lessonId: '5-1',
     routeSegment: 'unit-5-1-linear-backbone-boundaries',
     manifestPath: 'course-content/runtime/lessons/5-1/interactive-manifest.json',
@@ -263,6 +295,14 @@ export const COURSE_RESPONSE_PRODUCING_LESSON_INVENTORY: readonly ManifestSubmis
     studentPagePath: 'src/features/interactive/classroom-runtime/student-stage.tsx',
     manifestGetterName: GENERIC_MANIFEST_STEP_HELPER,
     minimumResponseSteps: 4,
+  },
+  {
+    lessonId: '6-1',
+    routeSegment: 'unit-6-1-course-kg-capstone-and-self-check',
+    manifestPath: 'course-content/runtime/lessons/6-1/interactive-manifest.json',
+    studentPagePath: 'src/features/interactive/classroom-runtime/student-stage.tsx',
+    manifestGetterName: GENERIC_MANIFEST_STEP_HELPER,
+    minimumResponseSteps: 2,
   },
 ] as const;
 

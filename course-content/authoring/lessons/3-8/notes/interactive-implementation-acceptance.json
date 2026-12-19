@@ -1,0 +1,84 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-8",
+  "route_segment": "unit-3-8-frequency-domain-translation-judgment",
+  "preset_key": "unit-3-8-frequency-domain-translation-judgment-v1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T10:36:00+08:00",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/3-8/interactive-manifest.json",
+    "course-content/runtime/lessons/3-8/interactive-handout.json",
+    "course-content/runtime/lessons/3-8/review/review-report.md",
+    "course-content/runtime/lessons/3-8/review/interactive-page-check.json"
+  ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/3-8/design/3-8-interactive-contract.yaml",
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "全 13 幕接入 Classroom 2.0 统一 AI 问答与上下文注入（unit-3-8-ai-contexts.ts + course-ai-contexts.ts），step-08/step-13 工具清单与契约同步，step-03/06/12 开启 anti_spoiler 防剧透与讲义锁定。",
+        "step-01/03 彻底清除前测剧透；qc-3-8-counterexamples 归位至 step-13 并完成去偏；step-12 三道后测题全部给出显式可实现传递函数并通过 Octave 核验。"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-13"
+      ],
+      "evidence": [
+        "step-08 挂载 root_locus_lab（[1]/[1,8,12,0]，三元组 gainRange: [2, 100, 0.5]，settlingBandRatio: 0.05，5 拍精确值 K*=5.049/8/11/14.625/96），通过真实 buildControlStageLabRequest() 与 Vitest 验证。",
+        "step-01/02/13 使用原生矢量 diagram（三视口 0/0/0 裁切重叠溢出），step-04 使用公式剧场（窄抽屉式号 (3-8-2) 无重叠），step-11 使用 10 行 MATLAB/Octave 双兼容脚本（EXIT 0）；16 张旧图隔离并如实登记 3 份媒体来源。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "3-8-handout.md、3-8-boppps.md、3-8-interactive-page.md、3-8-interactive-contract.yaml、manifest.json、sequence.json（含 groups 逐幕关联）、11 张 KP 卡片双态来源（KP-048/075..080/106/108/109/119）、unit-3-8-course.ts（保留 44 个遗留导出）与 unit-3-8-ai-contexts.ts（保留 6 个遗留导出）跨层一致。",
+        "Astra R3 PASS_WITH_NOTES（0 P0 / 0 P1 / 0 P2）与 Kimi R2 PASS_WITH_NOTES（0 P0 / 0 P1 / 1 P2 已闭环）；浏览器全 13 幕 E2E 及 R2/step-07 复检 PASS（final_step_54.png、final_step_72.png、final_step_78.png 核验通过）。"
+      ]
+    }
+  },
+  "notes": [
+    "2026 版 13 幕一体化实验课《3-8 实验：根轨迹读图验证与主导极点失效反例实验》已完成实施、双模型三轮收敛审校、浏览器实机验收与 Stage F 归档。"
+  ]
+}

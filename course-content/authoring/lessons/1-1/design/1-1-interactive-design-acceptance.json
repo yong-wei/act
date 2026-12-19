@@ -2,7 +2,7 @@
   "acceptance_version": 1,
   "lesson_id": "1-1",
   "status": "accepted",
-  "accepted_at": "2026-06-08T13:09:16+08:00",
+  "accepted_at": "2026-12-17T14:40:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/1-1/design/1-1-interactive-page.md",
@@ -22,28 +22,16 @@
   "sequence_source": "interactive_design_finalized",
   "subagent_reviews": [
     {
-      "agent_id": "019ea599-fa3c-7222-89a5-3b0b80dcb239",
-      "scope": "steps 01-05",
+      "agent_id": "01a2827e-6afc-7892-8e40-afe34a7dcd98",
+      "scope": "V3 design plan convergence (Astra 6.3 xhigh)",
       "status": "pass",
-      "note": "首三步、新标准新课边界、开环诊断路线、模型迁移与 sequence 卡片顺序通过。"
+      "note": "零先修红线、13 幕分镜、KP-001..KP-008 对齐、ship_cruise_static_lab 权威判分、逐卡授权与匿名投影安全设计收敛通过。"
     },
     {
-      "agent_id": "019ea59a-406b-7983-8a0e-0bd88193ecc6",
-      "scope": "steps 06-10 and control semantics",
+      "agent_id": "session_6c3f8b6e-c988-4c80-bb7e-59be4e195a43",
+      "scope": "V3 design plan convergence (Kimi 3.1 Pro high)",
       "status": "pass",
-      "note": "step 09 前无实质性反馈、闭环、误差提前引入；06-10 控制语义通过。"
-    },
-    {
-      "agent_id": "019ea59a-e864-77c3-857b-def6121319bb",
-      "scope": "steps 11-15",
-      "status": "pass",
-      "note": "脚本显影、后测解释、总结页信息图与学生/教师统计边界通过。"
-    },
-    {
-      "agent_id": "019ea59b-2db6-7213-876e-29305dfeb1a8",
-      "scope": "contract, audit, tests and gates",
-      "status": "pass",
-      "note": "新课标准模块门禁、layout/activity 审计、stageMap 渲染与测试覆盖通过。"
+      "note": "讲义 step-sync 重绑、教学序贯、POE 闭环、三类代价定性/定量区分及 13 幕双题后测设计收敛通过。"
     }
   ],
   "issues": []

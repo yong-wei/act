@@ -133,7 +133,7 @@ export const UNIT_5_3_STAGE_MAP: Record<UNIT_5_3StageCode, BopppsStage> = {
 };
 
 function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_5_3PageType {
-  if (interactionKind === 'none') return stepId === 'step-15' ? 'summary' : 'display';
+  if (interactionKind === 'none') return stepId === 'step-13' ? 'summary' : 'display';
   if (
     interactionKind === 'quiz_group' ||
     interactionKind === 'activity_card_set' ||
@@ -146,37 +146,24 @@ function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_
   return 'display';
 }
 
-const STEP_SOURCE = [
-  ['step-01', 'B', '复杂自主系统链路中的控制位置', '建立复杂自主系统中的控制位置与责任链问题。', 'none'],
-  ['step-02', 'O', '本次课程目标', '只呈现本次课程能力目标。', 'none'],
-  ['step-03', 'P1', '前置基础快测', '本页考察闭环误差、反馈质量和执行器限幅三类基础知识，只诊断闭环误差、反馈质量和执行约束基础。', 'quiz_group'],
-  ['step-04', 'P2', 'MASS 协同链路与责任流', '建立感知到监督的基本信息流。', 'none'],
-  ['step-05', 'P2', '单回路控制在自主系统链路中的位置', '固定控制层在自主系统链路中的输入、输出和责任边界。', 'quiz_group'],
-  ['step-06', 'P2', '上游信息质量与反馈可信度', '结合滤波幅相曲线与延迟传导图谱判断反馈状态是否可信。', 'quiz_group'],
-  ['step-07', 'P2', '规划参考可实现性', '规划层面对任务空间，控制层拿到的是参考航迹、航向或速度剖面；本页把几何路径、航向参考、控制输出和实际舵角连成证据链。', 'single_choice'],
-  ['step-08', 'P2', '执行约束与可实现反馈', '说明执行约束会改变真实运动并反馈给规划与控制。', 'quiz_group'],
-  ['step-09', 'P2', '链路责任诊断顺序', '建立从信息到监督的链路诊断顺序。', 'single_choice'],
-  ['step-10', 'P2', '自主避碰中的偏差传播场景', '一艘自主水面船在狭窄航道保持计划航线，并遇到横穿目标船，需要完成安全避让；本页把避碰偏差分解为信息、参考、控制和执行证据。', 'quiz_group'],
-  ['step-11', 'P2', '避碰转弯半径与舵角可行域分析', '通过二阶极点区域与阶跃响应边界验算台比较动态节拍，并区分线性极点筛选与避碰物理约束边界。', 'parameter_slider'],
-  ['step-12', 'P2', 'MASS 自动化等级与责任边界', '自动化等级描述运行形态和责任主体差异，但技术诊断仍需回到链路证据；本页区分自动化等级、责任主体和技术链路证据。', 'single_choice'],
-  ['step-13', 'P2', '链路阅读的最小方法', '用五问路径阅读新的复杂自主系统日志。', 'single_choice'],
-  ['step-14', 'P3', '后测：链路诊断与可行性判断', '检查链路诊断、可实现性判断和责任边界意识。', 'quiz_group'],
-  ['step-15', 'S', '总结：MASS 链路责任边界', '收束 MASS 链路责任边界，并展示个人与班级表现统计。', 'none'],
+export const UNIT_5_3_LESSON_STEPS: readonly UNIT_5_3StepDefinition[] = [
+  { id: 'step-01', stage: 'B', title: '深远海装备复合挑战与路线迁移导入', hint: '多变量强耦合、硬边界频繁激活与建模高昂并存时，如何理性选型控制路线？', duration: '6 min', pageType: 'display' },
+  { id: 'step-02', stage: 'O', title: '学习目标与四阶段课堂路线图', hint: '进入条件 → 船舶双限幅抗饱和 → MASS 分层链路 → 五维安全选型', duration: '4 min', pageType: 'display' },
+  { id: 'step-03', stage: 'P1', title: '随堂前测：控制路线迁移预备自检（3 题）', hint: '匿名作答，检验 MPC 适用前提、RL 误区与自主系统分层职责', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: '半潜 DP 平台耦合状态模型与硬走廊约束', hint: '比较独立双通道 PI 基线超限与多变量硬约束 MPC 滚动协调', duration: '7 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '图 5-3-1 精读：DP 避限对比与控制路线进入条件地图', hint: '划分经典鲁棒、硬约束 MPC 与弱模型数据驱动/RL 的合法分区', duration: '9 min', pageType: 'display' },
+  { id: 'step-06', stage: 'P2', title: '课堂快投：船舶大角转向双限幅后果预判', hint: '匿名预测 ±35° / ±5°/s 舵机双限幅下无抗饱和 PID 的响应特征', duration: '5 min', pageType: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: '图 5-3-2 揭晓：船舶自动舵双限幅抗饱和对照', hint: 'Nomoto 模型线性裕度核算（59.87°）与双限幅泄放（116.59% → 29.08%）', duration: '7 min', pageType: 'display' },
+  { id: 'step-08', stage: 'P2', title: '船舶 Nomoto 航向 G_ship(s)=0.18k/[s(8s+1)] 增益扫频', hint: '在引入双限幅之前，观察线性开环增益上升如何逐步压缩相角裕度', duration: '9 min', pageType: 'parameter_slider' },
+  { id: 'step-09', stage: 'P2', title: '图 5-3-3 精读：MASS 四层协同架构与安全兜底闸门', hint: '明确 USV/AUV 通用框架与 IMO 水面自主船舶（MASS）边界', duration: '9 min', pageType: 'display' },
+  { id: 'step-10', stage: 'P2', title: '表 5-3-2 双栏对账：经典鲁棒/MPC 与数据驱动/RL 五维选型', hint: '按进入条件、信息需求、算力确定性、验证代价与主要风险综合裁决', duration: '7 min', pageType: 'display' },
+  { id: 'step-11', stage: 'P2', title: 'GNU Octave 船舶双限幅抗饱和复算工作坊', hint: '实跑严格 10 行脚本复核线性 PID 裕度与 116.59% → 29.08% 量化对照', duration: '8 min', pageType: 'display' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：进入条件、双限幅与安全分层复盘（3 题）', hint: '匿名作答，独立检验 MPC 代价、回算抗饱和机理与 OOD 安全兜底', duration: '8 min', pageType: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '单元总结与 5-4 约束冲突同题竞技衔接', hint: '收束进入条件、双限幅抗饱和与 MASS 分层架构，迈向考核 7 实践', duration: '5 min', pageType: 'summary' },
 ] as const;
 
-export const UNIT_5_3_LESSON_STEPS: readonly UNIT_5_3StepDefinition[] = STEP_SOURCE.map(
-  ([id, stage, title, hint, interactionKind]) => ({
-    id,
-    stage,
-    title,
-    hint,
-    duration: '6 min',
-    pageType: pageTypeFromInteraction(id, interactionKind),
-  }),
-) as readonly UNIT_5_3StepDefinition[];
-
 export const UNIT_5_3_AI_PAGE_GOALS: Record<string, string> = Object.fromEntries(
-  STEP_SOURCE.map(([id, , , hint]) => [id, hint]),
+  UNIT_5_3_LESSON_STEPS.map((step) => [step.id, step.hint]),
 ) as Record<string, string>;
 
 function normalizeUNIT_5_3InteractionKind(kind: string): InteractiveInteractionKind {

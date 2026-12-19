@@ -39,11 +39,13 @@ export async function GET(request: NextRequest, props: { params: Promise<{ sessi
       sessionId: params.sessionId,
     });
     const scope = request.nextUrl.searchParams.get('scope');
-    if (scope === 'teacher') {
+    if (scope === 'teacher' || scope === 'projection') {
       if (!isClassroomTeacherOrAdmin(session.user.role)) {
         return new Response('Forbidden', { status: 403 });
       }
-      return openTeacherTelemetryStreamAdapter(request, classSession.id);
+      return openTeacherTelemetryStreamAdapter(request, classSession.id, {
+        projectionOnly: scope === 'projection',
+      });
     }
     return openClassroomSessionStreamAdapter(request, classSession.id);
   } catch (error) {

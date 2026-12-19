@@ -1,0 +1,58 @@
+{
+  "lesson_id": "4-8",
+  "graph_version": "2026",
+  "groups": [
+    {
+      "group_id": "telemetry-layers",
+      "title": "实测遥测与三层证据边界",
+      "step_ids": [
+        "step-05"
+      ],
+      "node_ids": [
+        "KP-141"
+      ]
+    },
+    {
+      "group_id": "delay-and-drift",
+      "title": "延时容限与参数漂移",
+      "step_ids": [
+        "step-07"
+      ],
+      "node_ids": [
+        "KP-144",
+        "KP-090"
+      ]
+    },
+    {
+      "group_id": "ai-counterexample",
+      "title": "AI 激进反例与三步铁律",
+      "step_ids": [
+        "step-09"
+      ],
+      "node_ids": [
+        "KP-272",
+        "KP-183"
+      ]
+    },
+    {
+      "group_id": "summary",
+      "title": "诊断收束与衔接 4-9",
+      "step_ids": [
+        "step-13"
+      ],
+      "node_ids": [
+        "KP-144",
+        "KP-090",
+        "KP-272",
+        "KP-183"
+      ]
+    }
+  ],
+  "card_order": [
+    "KP-141",
+    "KP-144",
+    "KP-090",
+    "KP-183",
+    "KP-272"
+  ]
+}

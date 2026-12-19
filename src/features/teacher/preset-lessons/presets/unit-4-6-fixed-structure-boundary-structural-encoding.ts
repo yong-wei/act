@@ -13,9 +13,9 @@ export const UNIT_4_6_FIXED_STRUCTURE_BOUNDARY_STRUCTURAL_ENCODING_PRESET: Prese
   key: UNIT_4_6_PRESET_KEY,
   title: UNIT_4_6_COURSE_TITLE,
   description:
-    '围绕驱逐舰任务迁移、固定结构失配、专用代价函数、统一结构编码与专项验证，把固定结构优化边界推进成结构编码入口。',
+    '掌握硬约束多目标 Pareto 前沿、典型 I/II 型期望特性综合、SLSQP 可行热启动与 AI 辅助设计四道工程合规复核闸门。',
   totalDuration: 90,
-  tags: ['精品课程', '模块4', '结构编码', '场景迁移', '方案比较'],
+  tags: ['精品课程', '模块4', 'Pareto前沿', '期望特性', '热启动', 'AI合规复核'],
   items: UNIT_4_6_LESSON_STEPS.map((step, index) => ({
     stage: UNIT_4_6_STAGE_MAP[step.stage],
     order: index + 1,

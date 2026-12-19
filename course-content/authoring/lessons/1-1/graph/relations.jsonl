@@ -1,16 +1,8 @@
-{"source": "反馈", "target": "闭环控制", "description": "反馈是闭环控制的核心机制", "source_id": "反馈_1_1", "target_id": "闭环控制_1_1", "relation_type": "enables"}
-{"source": "闭环控制", "target": "误差信号", "description": "闭环控制通过比较期望输出与测量输出形成误差信号，并据此驱动修正", "source_id": "闭环控制_1_1", "target_id": "误差_1_1", "relation_type": "uses"}
-{"source": "闭环控制", "target": "开环控制", "description": "闭环与开环的根本区别在于是否使用输出信息修正动作", "source_id": "闭环控制_1_1", "target_id": "开环控制_1_1", "relation_type": "contrasts_with"}
-{"source": "传递函数", "target": "极点", "description": "极点是传递函数分母的根", "source_id": "传递函数_1_1", "target_id": "极点_1_1", "relation_type": "derives"}
-{"source": "极点", "target": "时域响应", "description": "极点在复平面上的位置决定了时域响应的模态形态", "source_id": "极点_1_1", "target_id": "时域响应_1_1", "relation_type": "determines"}
-{"source": "极点", "target": "稳定性", "description": "极点全部在左半平面则系统稳定", "source_id": "极点_1_1", "target_id": "稳定性_1_1", "relation_type": "determines"}
-{"source": "时域响应", "target": "性能指标", "description": "时域响应的品质由性能指标量化", "source_id": "时域响应_1_1", "target_id": "性能指标_1_1", "relation_type": "quantified_by"}
-{"source": "根轨迹", "target": "极点", "description": "根轨迹描述参数变化时极点的迁移路径", "source_id": "根轨迹_1_1", "target_id": "极点_1_1", "relation_type": "describes_migration_of"}
-{"source": "传递函数", "target": "频域响应", "description": "以 jω 代入传递函数得到频率特性", "source_id": "传递函数_1_1", "target_id": "频域响应_1_1", "relation_type": "enables"}
-{"source": "频域响应", "target": "Bode图", "description": "Bode图是频域响应的图形表示", "source_id": "频域响应_1_1", "target_id": "Bode图_1_1", "relation_type": "visualized_by"}
-{"source": "比例控制", "target": "控制器", "description": "比例控制是最简单的控制器形式", "source_id": "比例控制_1_1", "target_id": "控制器_1_1", "relation_type": "instance_of"}
-{"source": "控制器", "target": "校正设计", "description": "控制器是执行校正设计的工具", "source_id": "控制器_1_1", "target_id": "校正_1_1", "relation_type": "enables"}
-{"source": "反馈", "target": "校正设计", "description": "反馈使得校正成为可能——通过修改回路改变系统行为", "source_id": "反馈_1_1", "target_id": "校正_1_1", "relation_type": "enables"}
-{"source": "课程总图", "target": "系统观念", "description": "课程总图是系统观念的课程化表达", "source_id": "课程总图_1_1", "target_id": "系统观念_1_1", "relation_type": "embodies"}
-{"source": "时域响应", "target": "频域响应", "description": "时域和频域是同一系统的两种互补表征", "source_id": "时域响应_1_1", "target_id": "频域响应_1_1", "relation_type": "complements"}
-{"source": "根轨迹", "target": "稳定性", "description": "根轨迹揭示参数变化时系统何时逼近稳定边界", "source_id": "根轨迹_1_1", "target_id": "稳定性_1_1", "relation_type": "informs"}
+{"source": "自动控制定义与核心特征", "target": "被控对象与回路标准信号术语", "description": "明确自动控制任务后，依次引入描述调节过程的七个基本物理量", "source_id": "KP-001", "target_id": "KP-002", "relation_type": "precedes"}
+{"source": "被控对象与回路标准信号术语", "target": "人工操作与自动闭环同构映射", "description": "基于回路信号建立船长感官动作与自动控制各部件的职能同构对应", "source_id": "KP-002", "target_id": "KP-003", "relation_type": "precedes"}
+{"source": "被控对象与回路标准信号术语", "target": "开环控制方式与扰动敏感性", "description": "利用静态输入输出关系定量剖析不回传测量值的开环控制局限", "source_id": "KP-002", "target_id": "KP-004", "relation_type": "precedes"}
+{"source": "人工操作与自动闭环同构映射", "target": "负反馈按偏差调节核心原理", "description": "将人工闭环盯表纠偏转化为机器按偏差调节的负反馈闭环机制", "source_id": "KP-003", "target_id": "KP-005", "relation_type": "enables"}
+{"source": "开环控制方式与扰动敏感性", "target": "负反馈按偏差调节核心原理", "description": "针对开环看不见后果的盲区引入测速回传构成负反馈闭环", "source_id": "KP-004", "target_id": "KP-005", "relation_type": "contrasts_with"}
+{"source": "负反馈按偏差调节核心原理", "target": "正反馈与负反馈极性效应对比", "description": "通过反接极性对偶推演澄清负反馈抵消偏离与正反馈助长偏离的区别", "source_id": "KP-005", "target_id": "KP-006", "relation_type": "contrasts_with"}
+{"source": "负反馈按偏差调节核心原理", "target": "前馈-反馈复合控制协同机理", "description": "保留负反馈兜底纠偏并叠加上游目标或可测扰动前馈补偿，克服后发缺点与静态残差", "source_id": "KP-005", "target_id": "KP-007", "relation_type": "enables"}
+{"source": "负反馈按偏差调节核心原理", "target": "反馈控制的增益损失与失稳代价", "description": "定量揭示增大比例反馈增益带来的残差、测速噪声放大及延迟振荡权衡制约", "source_id": "KP-005", "target_id": "KP-008", "relation_type": "informs"}

@@ -9,7 +9,8 @@ export type UNIT_1_1PageType =
   | 'display'
   | 'binary_choice'
   | 'quiz_group'
-  | 'matching_pairs';
+  | 'matching_pairs'
+  | 'parameter_slider';
 
 export interface UNIT_1_1PageRegionContract {
   id: string;
@@ -98,10 +99,10 @@ export const UNIT_1_1_STUDENT_ITEM_ID = 'student:unit11:state';
 export const UNIT_1_1_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_1_1_STUDENT_STATE_KEY = 'course';
 export const UNIT_1_1_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_1_1_COURSE_TITLE = '1-1：看见整门课——从反馈思想到控制全景';
-export const UNIT_1_1_COURSE_SUBTITLE = 'A Lightning Tour of Control';
+export const UNIT_1_1_COURSE_TITLE = '1-1：自动控制的基本概念与调节机制';
+export const UNIT_1_1_COURSE_SUBTITLE = 'Basic Concepts and Regulation Mechanisms of Automatic Control';
 export const UNIT_1_1_COURSE_DESCRIPTION =
-  '用一条船为贯穿对象，90分钟闪电遍历自动控制原理全部核心主题——从建模、时域响应、稳定性、根轨迹、频域分析到反馈与校正，走完诊断-校正-验证的完整闭环。';
+  '以远洋船舶定速巡航为主线，从开环固定指令、负反馈按偏差调节、正负反馈极性对比到前馈-反馈复合控制与三类工程代价，90 分钟零门槛建立自动控制的核心直觉与定量分析思路。';
 
 export const UNIT_1_1_STAGE_LABEL: Record<UNIT_1_1StageCode, string> = {
   B: 'B · 导入',
@@ -121,338 +122,198 @@ export const UNIT_1_1_STAGE_MAP: Record<UNIT_1_1StageCode, BopppsStage> = {
   S: 'SUMMARY',
 };
 
+function makeDisplayContract(
+  stepId: string,
+  template: string,
+  widgets: string[] = ['view_count'],
+  summaryFields: string[] = ['viewed', 'timeOnStep'],
+  misconceptionTags?: string[],
+): UNIT_1_1PageContract {
+  return {
+    layout: {
+      template,
+      regions: [{ id: 'stage', width: 'full', order: 1 }],
+    },
+    interactionKind: 'none',
+    teacherInsightWidgets: widgets,
+    telemetrySummaryFields: summaryFields,
+    ...(misconceptionTags ? { misconceptionTags } : {}),
+    previewDemoPath: `/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=${stepId}`,
+  };
+}
+
 export const UNIT_1_1_PAGE_CONTRACTS: Record<string, UNIT_1_1PageContract> = {
-  'step-01': {
-    layout: {
-      template: 'map_hero_slide',
-      regions: [
-        { id: 'cover', width: 'full', order: 1 },
-        { id: 'lead', width: 'full', order: 2 },
-        { id: 'stage-map', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count', 'sync_status'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep', 'teacherFollowSync'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-01',
-  },
-  'step-02': {
-    layout: {
-      template: 'goal_cards',
-      regions: [
-        { id: 'goals', width: 'full', order: 1 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-02',
-  },
+  'step-01': makeDisplayContract('step-01', 'hero-media-bridge', ['view_count', 'confusion_pulse']),
+  'step-02': makeDisplayContract('step-02', 'split-visual-explain'),
   'step-03': {
     layout: {
-      template: 'question_stack',
-      regions: [
-        { id: 'quiz-stack', width: 'full', order: 1 },
-        { id: 'submit-bar', width: 'full', order: 2 },
-      ],
+      template: 'live-poll-arena',
+      regions: [{ id: 'stage', width: 'full', order: 1 }],
     },
     interactionKind: 'quiz_group',
     teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket', 'teacherRevealSeen'],
-    misconceptionTags: ['open_loop_intuition_confusion', 'feedback_intuition_gap', 'derivative_concept_weakness'],
+    telemetrySummaryFields: ['submittedCount', 'optionBuckets', 'topMisconceptions'],
+    misconceptionTags: ['proportion_sign_reversal', 'missing_gain_multiplier', 'ignores_input_output_link'],
     previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-03',
   },
-  'step-04': {
-    layout: {
-      template: 'roadmap_with_cards',
-      regions: [
-        { id: 'roadmap', width: 'full', order: 1 },
-        { id: 'cards', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-04',
-  },
-  'step-05': {
-    layout: {
-      template: 'content_with_figure',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'figure', width: 'full', order: 2 },
-        { id: 'code', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-05',
-  },
-  'step-06': {
-    layout: {
-      template: 'evidence_with_cards',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'figure', width: 'full', order: 2 },
-        { id: 'cards', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-06',
-  },
-  'step-07': {
-    layout: {
-      template: 'content_with_figure',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'figure', width: 'full', order: 2 },
-        { id: 'code', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-07',
-  },
+  'step-04': makeDisplayContract('step-04', 'split-visual-explain', ['view_count', 'confusion_pulse']),
+  'step-05': makeDisplayContract('step-05', 'diagram-topology-stage'),
+  'step-06': makeDisplayContract('step-06', 'diagram-topology-stage', ['view_count', 'confusion_pulse']),
+  'step-07': makeDisplayContract('step-07', 'formula-assembly-theater', ['view_count', 'confusion_pulse'], ['viewed', 'timeOnStep'], ['static_drop_vs_total_error_confusion']),
   'step-08': {
     layout: {
-      template: 'evidence_with_cards',
-      regions: [
-        { id: 'figure', width: 'full', order: 1 },
-        { id: 'code', width: 'full', order: 2 },
-        { id: 'cards', width: 'full', order: 3 },
-      ],
+      template: 'live-poll-arena',
+      regions: [{ id: 'stage', width: 'full', order: 1 }],
     },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
+    interactionKind: 'quiz_group',
+    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
+    telemetrySummaryFields: ['submittedCount', 'optionBuckets', 'topMisconceptions'],
+    misconceptionTags: ['polarity_reversal_confusion', 'open_loop_as_feedback', 'polarity_equated_with_stability'],
     previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-08',
   },
-  'step-09': {
-    layout: {
-      template: 'guided_reveal_with_quiz',
-      regions: [
-        { id: 'content', width: 'full', order: 1 },
-        { id: 'reveal', width: 'full', order: 2 },
-        { id: 'quiz', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'binary_choice',
-    teacherInsightWidgets: ['option_distribution', 'reveal_correction_rate'],
-    telemetrySummaryFields: ['selectedOption', 'resultState', 'teacherRevealSeen', 'timeOnStep'],
-    misconceptionTags: ['feedback_misunderstood_as_faster', 'closed_loop_eliminates_all_disturbances'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-09',
-  },
+  'step-09': makeDisplayContract('step-09', 'dual-compare-stage', ['view_count', 'confusion_pulse'], ['viewed', 'timeOnStep'], ['feedforward_handles_model_change']),
   'step-10': {
     layout: {
-      template: 'figure_and_table',
-      regions: [
-        { id: 'figure', width: 'full', order: 1 },
-        { id: 'table', width: 'full', order: 2 },
-      ],
+      template: 'compute-lab-stage',
+      regions: [{ id: 'stage', width: 'full', order: 1 }],
     },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
+    interactionKind: 'parameter_slider',
+    teacherInsightWidgets: ['ship_cruise_summary', 'top_misconceptions'],
+    telemetrySummaryFields: ['submittedCount', 'shipCruiseSummary', 'explorationMilestones'],
+    misconceptionTags: ['infinite_gain_myth', 'target_ff_solves_noise_myth', 'missing_disturbance_ff_condition'],
     previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-10',
   },
-  'step-11': {
-    layout: {
-      template: 'table_with_cards',
-      regions: [
-        { id: 'table', width: 'full', order: 1 },
-        { id: 'cards', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-11',
-  },
+  'step-11': makeDisplayContract('step-11', 'split-visual-explain'),
   'step-12': {
     layout: {
-      template: 'code_walkthrough',
-      regions: [
-        { id: 'code', width: 'full', order: 1 },
-        { id: 'figures', width: 'full', order: 2 },
-        { id: 'captions', width: 'full', order: 3 },
-      ],
+      template: 'live-poll-arena',
+      regions: [{ id: 'stage', width: 'full', order: 1 }],
     },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
+    interactionKind: 'quiz_group',
+    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
+    telemetrySummaryFields: ['submittedCount', 'submittedCountByCard', 'optionBucketsByCard', 'topMisconceptions'],
+    misconceptionTags: [
+      'open_loop_as_feedback',
+      'infinite_gain_myth',
+      'feedforward_handles_model_change',
+      'target_ff_solves_noise_myth',
+      'static_drop_vs_total_error_confusion',
+      'missing_disturbance_ff_condition',
+    ],
     previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-12',
   },
-  'step-13': {
-    layout: {
-      template: 'guided_reveal',
-      regions: [
-        { id: 'figure', width: 'full', order: 1 },
-        { id: 'reveal', width: 'full', order: 2 },
-        { id: 'milestone', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['reveal_progress_rate'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep', 'teacherRevealAdvanced'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-13',
-  },
-  'step-14': {
-    layout: {
-      template: 'post_quiz_stack',
-      regions: [
-        { id: 'quiz-stack', width: 'full', order: 1 },
-        { id: 'submit-bar', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'matching_pairs',
-    teacherInsightWidgets: ['question_distribution', 'explanation_tag_summary'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'teacherRevealSeen'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-14',
-  },
-  'step-15': {
-    layout: {
-      template: 'summary_infographic',
-      regions: [
-        { id: 'takeaways', width: 'full', order: 1 },
-        { id: 'infographic', width: 'full', order: 2 },
-        { id: 'statistics', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['quick_reference_open_rate'],
-    telemetrySummaryFields: ['viewed', 'quickReferenceOpened'],
-    previewDemoPath: '/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-15',
-  },
+  'step-13': makeDisplayContract('step-13', 'summary-infograph-hub'),
 };
 
 export const UNIT_1_1_INTERACTIVE_PAGE_TYPES = new Set<UNIT_1_1PageType>([
   'binary_choice',
   'quiz_group',
   'matching_pairs',
+  'parameter_slider',
 ]);
 
 export const UNIT_1_1_LESSON_STEPS: UNIT_1_1StepDefinition[] = [
   {
     id: 'step-01',
     stage: 'B',
-    title: '看见整门课',
-    hint: '用一条船贯穿全部八个问题，90分钟把自动控制原理全部核心主题走一遍。',
-    duration: '5 min',
+    title: '远洋船舶定速巡航情景导入',
+    hint: '以远洋货轮 10 节稳速巡航面临逆风、满载与测速抖动三大考验引入核心问题。',
+    duration: '3 min',
     pageType: 'display',
   },
   {
     id: 'step-02',
     stage: 'O',
-    title: '本次课程目标',
-    hint: '五条布鲁姆能力目标：能用一条船说出全部核心主题，解释反馈是什么，说出六个核心函数名称和用途。',
-    duration: '3 min',
+    title: '本讲学习目标',
+    hint: '四条可观测中文能力目标：辨结构、算掉速、分复合职责、权衡工程代价。',
+    duration: '2 min',
     pageType: 'display',
   },
   {
     id: 'step-03',
     stage: 'P1',
-    title: '前测——基础概念与数学准备',
-    hint: '三道题目检查反馈直觉、开环局限和变化率概念，不涉及控制理论术语。',
-    duration: '5 min',
+    title: '课前基础能力前测',
+    hint: '单一零新知比例算术小题，诊断乘除与增减直觉，不与后测作增值对比。',
+    duration: '4 min',
     pageType: 'quiz_group',
   },
   {
     id: 'step-04',
     stage: 'P2',
-    title: '开环诊断的七个问题',
-    hint: '先看清对象，再讨论怎样干预它。模型、结构、时域、指标、稳定、根轨迹、频域构成一条诊断路线。',
-    duration: '5 min',
+    title: '控制系统核心过程量与基本组成',
+    hint: '分拍建立自动控制定义、七个基本物理量与船长感官动作同构映射。',
+    duration: '8 min',
     pageType: 'display',
   },
   {
     id: 'step-05',
     stage: 'P2',
-    title: '闪电速通——建模与结构表达',
-    hint: '从一阶电机最小模型进入传递函数，再迁移到船舶航向对象的结构表达。',
-    duration: '8 min',
+    title: '开环控制结构与固定指令稳速局限',
+    hint: '在静态模型 y=a(u+d) 下分析固定指令 u=5 面对逆风与满载掉速盲区。',
+    duration: '6 min',
     pageType: 'display',
   },
   {
     id: 'step-06',
     stage: 'P2',
-    title: '闪电速通——时域响应与性能指标',
-    hint: 'step(G)看响应，Mp/ts/tr给系统表现打分。',
+    title: '负反馈闭环结构与按偏差调节原理',
+    hint: '闭合测速回传回路并点亮减法比较点，演示偏差驱动的双向纠偏动作。',
     duration: '7 min',
     pageType: 'display',
   },
   {
     id: 'step-07',
     stage: 'P2',
-    title: '闪电速通——稳定性与根轨迹',
-    hint: '全部极点在左半平面→稳定；调大增益K，极点往哪跑？',
-    duration: '7 min',
+    title: '静态船舶比例负反馈的建模分析与校正',
+    hint: '在 yₘ=y 前提下联立计算 K=4.5 与 K=9.5，区分逆风额外掉速与总偏差。',
+    duration: '10 min',
     pageType: 'display',
   },
   {
     id: 'step-08',
     stage: 'P2',
-    title: '频域视角与诊断流程收束',
-    hint: '系统对不同频率的扰动态度不同——bode/margin给出另一种观察视角。',
-    duration: '7 min',
-    pageType: 'display',
+    title: '正反馈与负反馈极性辨析',
+    hint: '完整 POE 预测—推演—解释极性接反助长偏离效应，厘清极性与稳定性关系。',
+    duration: '5 min',
+    pageType: 'quiz_group',
   },
   {
     id: 'step-09',
     stage: 'P2',
-    title: '反馈与校正——从诊断到干预',
-    hint: '把输出信息送回比较端，再用控制器改写闭环行为。',
-    duration: '10 min',
-    pageType: 'binary_choice',
+    title: '前馈补偿与前馈反馈复合控制',
+    hint: '对比按可测扰动前馈、目标前馈加负反馈与完全复合控制的分工边界。',
+    duration: '8 min',
+    pageType: 'display',
   },
   {
     id: 'step-10',
     stage: 'P2',
-    title: '三域对比与诊断循环',
-    hint: '反馈到底改变了什么？同一组证据，三张图，一张对照表。',
-    duration: '6 min',
-    pageType: 'display',
+    title: '负反馈三类工程代价与增益权衡实验',
+    hint: '亲手调节模式与增益验证 K≥9.5 与 K≤6.0 冲突，并定性理解延迟诱发振荡。',
+    duration: '14 min',
+    pageType: 'parameter_slider',
   },
   {
     id: 'step-11',
     stage: 'P2',
-    title: '课程地图与学习习惯',
-    hint: '五个追问对应五个模块，以及四个让学习更有效率的习惯。',
-    duration: '4 min',
+    title: '同一任务下的四类控制策略定量对照',
+    hint: '借助两行三联图与策略要点横评开环、比例负反馈、扰动前馈与复合控制边界。',
+    duration: '5 min',
     pageType: 'display',
   },
   {
     id: 'step-12',
-    stage: 'P2',
-    title: '完整代码走通——开环诊断',
-    hint: '用一个真实二阶对象，把tf/step/rlocus/bode/margin全部跑一遍。',
+    stage: 'P3',
+    title: '单元目标达成当堂检测',
+    hint: '双题逐卡发放与揭晓：热水槽跨场景辨识与船舶定量权衡工程改进决策。',
     duration: '8 min',
-    pageType: 'display',
+    pageType: 'quiz_group',
   },
   {
     id: 'step-13',
-    stage: 'P2',
-    title: '闭环校正与里程碑',
-    hint: '加入比例反馈，见证诊断→校正→验证的完整闭环。',
-    duration: '8 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-14',
-    stage: 'P3',
-    title: '后测——核心概念检验',
-    hint: '检验反馈概念、函数功能和校正循环的掌握情况。',
-    duration: '6 min',
-    pageType: 'matching_pairs',
-  },
-  {
-    id: 'step-15',
     stage: 'S',
-    title: '总结——信息图与拓展思考',
-    hint: '信息图复习三条核心判断，带着拓展思考去下一站。',
+    title: '核心概念全景总结与课堂表现复盘',
+    hint: '无超前术语总结图、四条带走清单与下一讲《1-2：多域联动直觉与第 2 轮全景速通》预告。',
     duration: '5 min',
     pageType: 'display',
   },
@@ -487,88 +348,37 @@ export function createEmptyUNIT_1_1StudentState(studentName: string): UNIT_1_1St
 export const UNIT_1_1_PREMIUM_LESSON_CARD = {
   id: 'unit-1-1-see-the-full-picture',
   lessonId: '1-1',
-  title: '看见整门课：从反馈思想到控制全景',
-  description: '用一条船为贯穿对象，90分钟闪电遍历自动控制原理全部核心主题——从建模、时域、稳定性、根轨迹、频域到反馈与校正，走通诊断-校正-验证的完整闭环。',
+  title: '自动控制的基本概念与调节机制',
+  description:
+    '围绕远洋船舶定速巡航，90 分钟零门槛厘清开环控制、负反馈按偏差调节、正反馈反例、前馈-反馈复合与三类工程代价，掌握静水/逆风/噪声静态权衡判断。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_1_1_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_1_1_MEDIA_BY_STEP_ID: Record<string, UNIT_1_1MediaItem[]> = {
-  'step-01': [
-    {
-      src: '/course-runtime/lessons/1-1/media/1-1-cover-comic.png',
-      caption: '封面图提示本课主线：用一条船串联反馈、建模、诊断与校正。',
-    },
-  ],
   'step-05': [
     {
-      src: '/course-runtime/lessons/1-1/media/1-1-block-diagram-basic.png',
-      caption: '图示呈现控制系统的五个基本环节：比较、决策、执行、对象与测量。',
+      src: '/course-runtime/lessons/1-1/media/1-1-ship-open-loop-2026.webp',
+      caption: '开环控制方框图：推进指令单向作用于船体与推进装置，无测速输出回传。',
     },
   ],
   'step-06': [
     {
-      src: '/course-runtime/lessons/1-1/media/1-1-step-response-first-order.png',
-      caption: '阶跃响应曲线展示一阶对象从起步到稳态的完整动态过程。',
-    },
-  ],
-  'step-07': [
-    {
-      src: '/course-runtime/lessons/1-1/media/1-1-root-locus-example.png',
-      caption: '根轨迹图展示增益变化时极点沿实轴移动的方向。',
-    },
-  ],
-  'step-08': [
-    {
-      src: '/course-runtime/lessons/1-1/media/1-1-bode-example.png',
-      caption: 'Bode 图把同一对象对不同频率输入的幅值变化和相位滞后放在一起观察。',
+      src: '/course-runtime/lessons/1-1/media/1-1-ship-closed-loop-2026.webp',
+      caption: '负反馈闭环控制方框图：测速仪输出回传比较点形成偏差并驱动双向纠偏。',
     },
   ],
   'step-09': [
     {
-      src: '/course-runtime/lessons/1-1/media/1-1-open-loop-block.png',
-      caption: '开环结构中，输入指令直接作用于对象，输出信息不会回到比较端。',
-    },
-    {
-      src: '/course-runtime/lessons/1-1/media/1-1-feedback-loop-block.png',
-      caption: '反馈结构把输出测量送回比较端，使系统能够根据偏差修正动作。',
-    },
-    {
-      src: '/course-runtime/lessons/1-1/media/1-1-closed-loop-block.png',
-      caption: '单位负反馈结构展示控制器、对象与反馈通道如何构成闭环。',
+      src: '/course-runtime/lessons/1-1/media/1-1-ship-composite-2026.webp',
+      caption: '前馈-反馈复合控制方框图：目标与可测扰动前馈配合负反馈闭环兜底。',
     },
   ],
-  'step-10': [
+  'step-11': [
     {
-      src: '/course-runtime/lessons/1-1/media/1-1-gain-comparison.png',
-      caption: '三域对比展示比例反馈同时改变时域响应、极点位置与频域曲线。',
-    },
-  ],
-  'step-12': [
-    {
-      src: '/course-runtime/lessons/1-1/media/1-1-example-openloop-step.png',
-      caption: '开环阶跃响应显示示例对象不能收敛到有限稳态值。',
-    },
-    {
-      src: '/course-runtime/lessons/1-1/media/1-1-example-root-locus.png',
-      caption: '示例对象的根轨迹展示极点从 0 和 -2 出发，并在 -1 附近会合后离开实轴。',
-    },
-    {
-      src: '/course-runtime/lessons/1-1/media/1-1-example-bode.png',
-      caption: '开环 Bode 图展示积分环节与惯性环节共同形成的幅频衰减和相位滞后。',
-    },
-  ],
-  'step-13': [
-    {
-      src: '/course-runtime/lessons/1-1/media/1-1-example-correction-triptych.png',
-      caption: '校正前三域对比说明：加入反馈后，响应收敛、极点迁移，频域裕度随之变化。',
-    },
-  ],
-  'step-15': [
-    {
-      src: '/course-runtime/lessons/1-1/media/1-1-info.png',
-      caption: '信息图把本课的核心工具和后续学习路线收束为一张全景图。',
+      src: '/course-runtime/lessons/1-1/media/1-1-static-comparison-2026.webp',
+      caption: '四类控制方案在静水/逆风、满载系数变化与测速单步跳变下的定量对比三联图。',
     },
   ],
 };

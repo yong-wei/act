@@ -1,7 +1,7 @@
 {
   "contract_version": 2,
   "lesson_id": "1-1",
-  "course_title": "1-1：看见控制全貌——从反馈思想到控制全景",
+  "course_title": "1-1：自动控制的基本概念与调节机制",
   "course_route_segment": "unit-1-1-see-the-full-picture",
   "preview_mode": {
     "default_entry": "student_demo",
@@ -30,68 +30,56 @@
   ],
   "steps": {
     "step-01": {
-      "title": "情景导入：一艘船穿过控制全课",
+      "title": "远洋船舶定速巡航情景导入",
+      "subtitle": "没有持续人工操舵时，如何守住 10 节目标航速？",
       "boppps_stage": "Bridge-in",
-      "stage_duration_sec": 240,
+      "stage_duration_sec": 180,
       "stage_layout": "hero-media-bridge",
       "beats": [
         {
           "id": "b1",
-          "label": "情景视频导入",
-          "cue": "先看 3 分钟短片，感受侧风偏航带来的控制难题"
-        },
-        {
-          "id": "b2",
-          "label": "抛出核心问题",
-          "cue": "当外界扰动不断变化，如何让真实系统稳定跟踪期望目标？",
-          "text_reveal_ids": [
-            "g1",
-            "g2"
+          "label": "现场难题",
+          "cue": "观察货轮面对逆风 d=-1、满载 a=1.8 与测速抖动时的巡航约束",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
           ]
         },
         {
-          "id": "b3",
-          "label": "明确本讲目标",
-          "cue": "90 分钟俯瞰全课，先建地图再深入细节",
-          "text_reveal_ids": [
-            "g1",
-            "g2",
-            "g3"
+          "id": "b2",
+          "label": "核心追问",
+          "cue": "聚焦核心问题：机器怎样依据测速与风况自己稳住航速？",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
           ]
         }
       ],
       "handout_drawer": {
-        "title": "深读讲义：一条船，八个问题",
-        "summary": "节选自《1-1 看见整门课》完整导学讲义",
+        "title": "导语：风浪中的定速巡航难题",
         "sections": [
           {
-            "id": "h1",
-            "title": "为什么要先“看见整门课”？",
-            "body": "自动控制原理常被误认为是一堆零散的数学工具（拉氏变换、劳斯判据、根轨迹、奈奎斯特图）。事实上，它们全都在回答同一件事：如何描述对象、分析闭环稳定性与动态品质，并设计控制器去改造它。"
-          },
-          {
-            "id": "h2",
-            "title": "八个核心工程问题一览",
+            "id": "s01-intro",
+            "title": "主线船舶工况约定",
+            "body": "期望航速 r=10 节，静水推进系数 a=2 节/指令单位，满载时降为 a=1.8；逆风等效损失 d=-1 指令单位，海浪使测速仪出现 Δn=+0.2 节单步假跳变。",
             "bullets": [
-              "问题 1-2：对象怎么用微分方程和传递函数刻画？",
-              "问题 3：负反馈闭环如何改变系统结构与抗扰能力？",
-              "问题 4-5：增益调大时，极点、超调与相角裕度怎样联动？",
-              "问题 6-8：单靠比例不够时，如何通过校正装置实现快与稳的兼得？"
+              "本讲只用加减乘除与直观比例关系，无需任何预备高数或专业基础课。",
+              "围绕同一艘远洋船舶，逐步对照开环、负反馈、正反馈与前馈-反馈复合方案。"
             ]
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "开场直接播放 3 分钟导入短片，先让学生进入驾驶台遭遇侧风的真实场景。",
-          "按第二拍时把全班注意力收拢到右侧核心问题：没有测量反馈，再准的预设舵角也会被侧风吹偏。"
+          "开场直接展示远洋船舶驾驶台矢量情景图，不播放视频也不提前预告后续章节名词。",
+          "第 2 拍停留在核心追问：无人一直盯表推油门时，装置如何替人守住 10 节？"
         ],
         "board_cues": [
-          "板书中央画一条小船，标注“期望航向 r(t)”与“实际航向 y(t)”"
+          "板书主线数值：r=10 节，a=2（满载 1.8），逆风 d=-1，跳变 Δn=+0.2 节"
         ],
-        "timing_hint": "5 分钟",
+        "timing_hint": "3 分钟",
         "misconception_watch": [
-          "部分同学会把“自动控制”误解为写死定时脚本，需强调“感知偏差-纠偏”闭环。"
+          "部分学生易误以为自动控制只是设定时开关，引导留待第 5 幕对照验证。"
         ]
       },
       "layout": {
@@ -106,28 +94,38 @@
       },
       "modules": [
         {
+          "id": "hero-diagram",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "diagramId": "unit-1-1-cruise-hero-2026",
+            "caption": "远洋货轮定速巡航场景：逆风扰动、满载变化与测速抖动并存"
+          }
+        },
+        {
           "id": "hero-narrative",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "headline": "当风浪不断变化时，怎样让一条船持续对准目标航向？",
-            "subtext": "用同一条船走完「建模 → 时域 → 根轨迹 → 频域 → 校正」全流程，先看见整片森林，再精雕每一棵树。",
+            "headline": "没有船长时刻握着推进手柄，机器如何守住 10 节目标航速？",
+            "subtext": "只用加减乘除与比例直觉，沿同一艘货轮依次走通开环、负反馈、前馈与工程权衡。",
             "items": [
               {
-                "id": "g1",
-                "title": "看懂反馈本质",
-                "text": "说清开环与闭环的根本差异：为什么测量误差能对抗未知风浪？"
+                "id": "h1",
+                "title": "面对外部风浪",
+                "text": "持续逆风会让等效推力少 1 个指令单位（d = -1）。"
               },
               {
-                "id": "g2",
-                "title": "打通三域视角",
-                "text": "建立时域波形、s 平面极点与频域 Bode 图的三维等价直觉。"
+                "id": "h2",
+                "title": "面对自身满载",
+                "text": "吃水变深会使推进效率从 a = 2 降到 a = 1.8。"
               },
               {
-                "id": "g3",
-                "title": "学会工程工具链",
-                "text": "用极简 MATLAB 核心命令与实时仿真画布验证控制律效果。"
+                "id": "h3",
+                "title": "面对仪表抖动",
+                "text": "海浪会让测速表突然多报 0.2 节虚假读数。"
               }
             ]
           }
@@ -136,7 +134,7 @@
       "content_blocks": {},
       "interaction_spec": {
         "interaction_kind": "display",
-        "student_task": "观看情景短片并浏览本讲三个核心目标。",
+        "student_task": "观察巡航三大现实挑战，明确本讲要解决的核心工程问题。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -159,58 +157,292 @@
         ]
       },
       "ai_context_spec": {
-        "page_goal": "以船舶航向场景导入自动控制全局地图。",
-        "delivery_mode": "classroom-stage-v2"
+        "page_goal": "以远洋船舶定速巡航场景导入自动控制要解决的稳态保准与抗扰核心问题。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": false
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-01"
       },
       "acceptance_checks": [
         "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "media_bridge": {
-        "intro_video_filename": "1-1-intro-video.mp4",
-        "fallback_comic_src": "1-1-cover-comic.png",
-        "caption": "3 分钟情景短片：同一艘船贯穿自动控制八大核心问题",
-        "default_view": "video"
-      },
-      "subtitle": "从航向控制出发，鸟瞰自动控制原理整门课程"
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
     },
     "step-02": {
-      "title": "课前投票：哪种策略算闭环控制？",
-      "boppps_stage": "Pre-assessment",
-      "stage_duration_sec": 180,
-      "stage_layout": "live-poll-arena",
+      "title": "本讲学习目标",
+      "subtitle": "四条课后即可验证的实际工程判别与计算能力",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 120,
+      "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "读题预测",
-          "cue": "凭直觉选出最能抵抗未知侧风偏航的策略"
+          "label": "目标一",
+          "cue": "明确四大控制方式的结构识别门槛",
+          "visible_module_ids": [
+            "obj-card",
+            "obj-goals"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "text_reveal_ids": [
+            "g1"
+          ]
         },
         {
           "id": "b2",
-          "label": "揭晓讨论",
-          "cue": "对比全班选项分布，引出“误差驱动”核心概念"
+          "label": "目标二",
+          "cue": "明确静态航速与逆风额外掉速计算要求",
+          "visible_module_ids": [
+            "obj-card",
+            "obj-goals"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "text_reveal_ids": [
+            "g1",
+            "g2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "目标三",
+          "cue": "看清前馈与负反馈如何各司其职",
+          "visible_module_ids": [
+            "obj-card",
+            "obj-goals"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "text_reveal_ids": [
+            "g1",
+            "g2",
+            "g3"
+          ]
+        },
+        {
+          "id": "b4",
+          "label": "目标四",
+          "cue": "带着三类工程代价约束进实验验证",
+          "visible_module_ids": [
+            "obj-card",
+            "obj-goals"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "text_reveal_ids": [
+            "g1",
+            "g2",
+            "g3",
+            "g4"
+          ]
         }
       ],
       "handout_drawer": {
-        "title": "课前诊断解析：开环与闭环的试金石",
+        "title": "本讲能力目标（无讲义正文对应页，课堂导学新增）",
         "sections": [
           {
-            "id": "h1",
-            "title": "判断标准",
-            "body": "判断是否属于闭环反馈控制，唯一试金石是：控制动作是否依赖对实际输出的实时测量并与目标值比较。定时预设程序属于典型开环控制，面对未知扰动无能为力。"
+            "id": "s02-note",
+            "title": "能力目标总览",
+            "body": "本讲聚焦静态稳速计算与结构机理对比，四项目标均会在第 12 幕双题检测与课后分层练习 1–3 中逐一检验。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "按 R 键向全班发题，给 45 秒作答；按 P 键投屏匿名柱状图后再按 A 揭晓答案。"
+          "逐条宣读四条学生可直接自测的中文目标：辨结构、算掉速、分前馈-反馈职责、做代价权衡。",
+          "明确告知零门槛约定：今天全程用小学到高中的比例算术即可彻底听懂。"
         ],
-        "timing_hint": "3 分钟",
+        "board_cues": [
+          "板书关键词：认结构 · 算掉速 · 复合分工 · 代价权衡"
+        ],
+        "timing_hint": "2 分钟",
         "misconception_watch": [
-          "如果有学生选 A（提前编好固定舵角时间表），追问“如果风向突然反转怎么办？”"
+          "避免向学生提前抛出复杂数学框架名称以造成畏难心理。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "obj-card",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "diagramId": "unit-1-1-cruise-hero-2026",
+            "caption": "全课以远洋船舶 10 节稳速任务作为统一试金石"
+          }
+        },
+        {
+          "id": "obj-goals",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "学完本讲后，你能够独立完成以下四项真实控制工程判断：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. 辨别四种控制方式",
+                "text": "在具体回路中识别并区分开环控制、按扰动前馈、负反馈闭环与正反馈。"
+              },
+              {
+                "id": "g2",
+                "title": "2. 计算稳态航速与掉速",
+                "text": "依据静态比例关系算出不同增益下静水航速、逆风稳态航速与逆风额外掉速。"
+              },
+              {
+                "id": "g3",
+                "title": "3. 说清复合协同职责",
+                "text": "讲明目标/扰动前馈与负反馈各自承担的任务分工及其适用前提。"
+              },
+              {
+                "id": "g4",
+                "title": "4. 权衡代价与改方案",
+                "text": "在有限增益残差、测速噪声跳变与延迟振荡三类约束下选出可行改进策略。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "display",
+        "student_task": "通览四项学习目标，为接下来的前测与推演建立问题意识。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "明确 1-1 的四项可观测中文能力目标与零先修门槛。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": false
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-02"
+      },
+      "acceptance_checks": [
+        "16:9 舞台零内部滚动溢出",
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
+    },
+    "step-03": {
+      "title": "课前基础能力前测",
+      "subtitle": "仅检验先备比例算术直觉，不涉及任何新知术语",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 240,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "静态算术",
+          "cue": "发放单题投票：先心算 u 从 5 变 4 时 y 的方向与幅度",
+          "visible_module_ids": [
+            "pre-scenario",
+            "pre-activity"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "收答讲评",
+          "cue": "提交收答后揭晓并 20 秒确认方向与倍数关系",
+          "visible_module_ids": [
+            "pre-scenario",
+            "pre-activity"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "前测说明（零新知算术热身，无讲义正文对应页）",
+        "sections": [
+          {
+            "id": "s03-pre",
+            "title": "为何先测简单乘除比例",
+            "body": "本讲将用 y = a u（此处取 a = 2）描述船体稳态推力与航速关系。请先独立根据 y = 2u 判断输入变化带来的输出增减方向与幅度。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "放题后给学生 45 秒独立选择，强调只测比例算术基本功，不考察新课定义。",
+          "注意：前测得分仅用于诊断算术先备基础，决不与后测作差计算‘掌握度提升’。"
+        ],
+        "board_cues": [
+          "y = 2u，u 从 5 → 4 时，y 从 10 → 8（减少 2）"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "若部分学生选 B（减少 1），快速提示忽略了系数 2；若选 A（增加 2），提示方向判断。"
         ]
       },
       "layout": {
@@ -225,53 +457,61 @@
       },
       "modules": [
         {
-          "id": "pretest-scenario",
+          "id": "pre-scenario",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "text": "一艘无人船正沿正北 0° 航线航行，突发未知强侧风使船头持续向右偏转。以下哪种策略真正利用了自动控制的反馈思想？"
+            "text": "算术热身（无需控制知识）：假定某装置的稳态输出与输入满足线性比例关系 y = 2u。请快速口算输入改变后输出的变化。"
           }
         },
         {
-          "id": "pretest-card",
+          "id": "pre-activity",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
           "payload": {
-            "cardId": "q-pre-feedback"
+            "interaction_kind": "quiz_group"
           }
         }
       ],
       "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "选出最符合闭环反馈控制本质的策略并提交。",
+        "interaction_kind": "quiz_group",
+        "student_task": "根据 y = 2u 口算 u 从 5 改为 4 时 y 的变化，并在手机端提交。",
         "activity_cards": [
           {
-            "id": "q-pre-feedback",
-            "title": "反馈直觉判断",
-            "prompt": "面对突发未知侧风，哪种驾驶策略属于闭环反馈控制？",
+            "id": "card-pre-1",
+            "title": "比例直觉热身题",
+            "prompt": "已知稳定关系 y = 2u，当输入指令 u 从 5 变为 4 时，输出 y 如何变化？",
             "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "reference_answer": "B",
+            "reference_answer": "C",
+            "explanation": "输入由 5 降为 4 减少了 1，乘以系数 2 后，输出由 10 降为 8，即减少 2。",
             "options": [
               {
                 "value": "A",
-                "label": "出港前查天气预报，按固定时间表预先设定左打舵 5°"
+                "label": "增加 2",
+                "misconception_tag": "proportion_sign_reversal",
+                "misconception_label": "正比例变化方向判断反向",
+                "remediation_hint": "带入 u=5 得 y=10、u=4 得 y=8，比较 8 与 10 的增减方向。"
               },
               {
                 "value": "B",
-                "label": "罗经实时测出当前航向，按“目标减实际”的偏差持续修正舵角"
+                "label": "减少 1",
+                "misconception_tag": "missing_gain_multiplier",
+                "misconception_label": "把输入改变量直接当输出改变量（漏乘系数 2）",
+                "remediation_hint": "提醒 Δu = -1 还须乘以系数 2 才得到 Δy。"
               },
               {
                 "value": "C",
-                "label": "直接把主机油门推到最大，靠高航速冲过去"
+                "label": "减少 2"
               },
               {
                 "value": "D",
-                "label": "加装更重的压载水，增加船体转动惯量"
+                "label": "保持不变",
+                "misconception_tag": "ignores_input_output_link",
+                "misconception_label": "忽略输入与输出之间的直接因果联动",
+                "remediation_hint": "强调 u 是决定稳态输出 y 的直接输入量。"
               }
             ]
           }
@@ -285,92 +525,158 @@
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "submissionCount"
+          "submittedCount",
+          "optionBuckets",
+          "topMisconceptions"
         ],
-        "misconception_tags": []
+        "misconception_tags": [
+          "proportion_sign_reversal",
+          "missing_gain_multiplier",
+          "ignores_input_output_link"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution",
-          "confusion_pulse"
+          "question_distribution",
+          "top_misconceptions"
         ]
       },
       "ai_context_spec": {
-        "page_goal": "摸底学生对闭环反馈与开环预设的区分直觉。",
-        "delivery_mode": "classroom-stage-v2"
+        "page_goal": "通过单一比例算术前测摸底学生加减乘除与单调关系直觉。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": true
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-02"
+        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-03"
       },
       "acceptance_checks": [
         "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "subtitle": "遭遇未知侧风时，如何利用反馈完成自主纠偏？"
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
     },
-    "step-03": {
-      "title": "数学建模：Nomoto 航向传函",
+    "step-04": {
+      "title": "控制系统核心过程量与基本组成",
+      "subtitle": "沿信号流向建立七个基本物理量与人机职能一一对应",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 360,
+      "stage_duration_sec": 480,
       "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "物理因果链",
-          "cue": "舵角 δ → 偏航力矩 → 偏航角速度 r → 积分得到航向角 ψ"
+          "label": "信号引入",
+          "cue": "明确自动控制定义，依次认出 r(t)、y(t) 与 yₘ(t)",
+          "visible_module_ids": [
+            "s04-diagram",
+            "s04-points"
+          ]
         },
         {
           "id": "b2",
-          "label": "惯性加积分",
-          "cue": "惯性环节描述船体加速滞后，积分环节把角速度累加为角度"
+          "label": "偏差比较",
+          "cue": "写清 e(t)=r(t)-yₘ(t) 与操纵控制量 u(t)",
+          "visible_module_ids": [
+            "s04-diagram",
+            "s04-points"
+          ]
         },
         {
           "id": "b3",
-          "label": "对象传函定型",
-          "cue": "得到贯穿第一卷的船舶对象模型 G(s) = 1 / [s(s+2)] = 0.5 / [s(0.5s+1)]"
+          "label": "扰动噪声",
+          "cue": "区分推进侧扰动 d(t) 与测速噪声 n(t)，建立 yₘ=y+n",
+          "visible_module_ids": [
+            "s04-diagram",
+            "s04-points"
+          ]
+        },
+        {
+          "id": "b4",
+          "label": "人机同构",
+          "cue": "将船长的眼睛、大脑、双手连杆对应测量装置、控制器与推进调节机构",
+          "visible_module_ids": [
+            "s04-diagram",
+            "s04-points"
+          ]
         }
       ],
       "handout_drawer": {
-        "title": "深读讲义：船舶航向 Nomoto 一阶模型",
+        "title": "讲义一、二（§1.1–1.2 与 §2.1）",
         "sections": [
           {
-            "id": "h1",
-            "title": "微分方程与传递函数",
-            "body": "忽略横摇与纵荡耦合，船舶转艏运动满足一阶 Nomoto 微分方程：",
-            "formulas": [
-              "0.5\\ddot{\\psi}(t) + \\dot{\\psi}(t) = 0.5\\delta(t)",
-              "G(s) = \\frac{\\Psi(s)}{\\Delta(s)} = \\frac{1}{s(s+2)}"
-            ],
+            "id": "s04-def",
+            "title": "自动控制与七个基本物理量",
+            "body": "自动控制是在无人直接持续操纵下，由控制装置操纵被控对象使被控量按目标运行；五个工作信号为 r(t)、y(t)、yₘ(t)、e(t)=r(t)-yₘ(t)、u(t)，两类干扰为推进侧等效扰动 d(t) 与测量噪声 n(t)（yₘ=y+n）。",
             "symbols": [
               {
-                "symbol": "\\psi(t)",
-                "meaning": "船舶实际航向角",
-                "unit": "rad 或 °"
+                "symbol": "r(t)",
+                "meaning": "参考输入（目标航速，节）"
               },
               {
-                "symbol": "\\delta(t)",
-                "meaning": "舵叶偏转角",
-                "unit": "rad 或 °"
+                "symbol": "y(t)",
+                "meaning": "实际输出（真实航速，节）"
               },
               {
-                "symbol": "T",
-                "meaning": "等效追随性时间常数（s+2 对应 T = 0.5 s，静态比例因子 0.5）",
-                "unit": "s"
+                "symbol": "y_m(t)",
+                "meaning": "测量输出（测速表读数，节）"
+              },
+              {
+                "symbol": "e(t)",
+                "meaning": "偏差信号 r(t)-y_m(t)（节）"
+              },
+              {
+                "symbol": "u(t)",
+                "meaning": "控制量（推进指令，指令单位）"
+              },
+              {
+                "symbol": "d(t)",
+                "meaning": "推进侧等效扰动（指令单位）"
+              },
+              {
+                "symbol": "n(t)",
+                "meaning": "测量噪声（节）"
               }
             ]
+          },
+          {
+            "id": "s04-iso",
+            "title": "人工控制与自动控制装置职能对应",
+            "body": "船长的眼睛 ↔ 测量装置；船长的大脑 ↔ 控制器；船长的双手与机械连杆 ↔ 推进调节机构（驱动机构）；船体与推进装置 ↔ 被控对象。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "强调为什么分母一定有一个单独的 s：因为舵角决定“转弯快慢（角速度）”，而我们要控的是“朝向（角度）”，角度是角速度的积分。"
+          "严格沿单向信息流分四拍挂接：先讲清什么是自动控制，再引入 5 个工作信号与 2 个干扰量，避免一开场堆满七个符号。",
+          "第 3 拍重点停顿区分 r-y 与控制器真正看见的 e=r-yₘ（因为 yₘ=y+n）。",
+          "第 4 拍用“伸手拿书”与“船长盯表操舵”说明自动控制不是玄学，而是人工闭环的机器化。"
         ],
         "board_cues": [
-          "写出 1/[s(s+2)]，圈出 1/s 标“角度积分器”，圈出 1/(s+2) 标“惯性时间常数 0.5 s”"
+          "式 1-1-1: e(t) = r(t) - yₘ(t)｜式 1-1-2: yₘ(t) = y(t) + n(t)",
+          "眼睛↔测量装置｜大脑↔控制器｜双手连杆↔推进调节机构"
         ],
-        "timing_hint": "6 分钟"
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "学生容易把 y(t) 与 yₘ(t) 混为一谈，必须指出噪声 n(t) 只污染读数却决定控制器所见的偏差。"
+        ]
       },
       "layout": {
         "template": "split-visual-explain",
@@ -384,41 +690,42 @@
       },
       "modules": [
         {
-          "id": "ship-model-img",
+          "id": "s04-diagram",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
           "payload": {
-            "src": "1-1-open-loop-block.png",
-            "imageSrc": "1-1-open-loop-block.png",
-            "diagramRef": "1-1-ship-nomoto-block"
+            "diagramId": "unit-1-1-closed-loop-2026",
+            "caption": "顺着信息流辨认七个过程量与四大基本部件职责"
           }
         },
         {
-          "id": "ship-model-points",
+          "id": "s04-points",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "建模不是照抄全部水动力细节，而是抓住“惯性滞后 + 积分累加”这两个主导特征。",
+            "summary": "控制装置替人完成“看现状、算差值、调推进”；完整 2 列符号速查表见右侧深读讲义抽屉。",
             "items": [
               {
-                "id": "m1",
-                "title": "输入与输出定义",
-                "tag": "物理接口",
-                "text": "控制输入为舵角 $\\delta(t)$，被控输出为船艏航向角 $\\psi(t)$。"
+                "id": "p1",
+                "title": "1. 自动控制与前三个信号",
+                "text": "装置操纵被控对象稳住被控量；先认清目标 r(t)、真实航速 y(t) 与仪表读数 yₘ(t)。"
               },
               {
-                "id": "m2",
-                "title": "两步级联结构",
-                "tag": "核心机理",
-                "text": "舵角经时间常数 $T=0.5\\text{ s}$ 的惯性环节 $\\frac{1}{s+2}$ 产生转艏角速度，再经 $\\frac{1}{s}$ 积分得到航向角。"
+                "id": "p2",
+                "title": "2. 偏差信号与控制指令",
+                "text": "控制器只看得见偏差 e(t) = r(t) - yₘ(t)，并据此输出推进控制量 u(t)。"
               },
               {
-                "id": "m3",
-                "title": "标准对象传递函数",
-                "tag": "本课模型",
-                "text": "记作 $G(s)=\\frac{1}{s(s+2)}$，开环自带积分极点 $0$ 与惯性极点 $-2$。"
+                "id": "p3",
+                "title": "3. 两类干扰入口",
+                "text": "风浪等效扰动 d(t) 拉低有效推力；测速噪声 n(t) 使读数变成 yₘ(t) = y(t) + n(t)。"
+              },
+              {
+                "id": "p4",
+                "title": "4. 人机闭环职能映射",
+                "text": "眼睛↔测量装置、大脑↔控制器、双手连杆↔推进调节机构（驱动机构）、船体↔被控对象。"
               }
             ]
           }
@@ -427,7 +734,7 @@
       "content_blocks": {},
       "interaction_spec": {
         "interaction_kind": "display",
-        "student_task": "理解船舶航向传递函数各因子的物理含义。",
+        "student_task": "按拍辨认七个物理量记号，并口头完成船长感官动作与控制部件连线。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -450,77 +757,98 @@
         ]
       },
       "ai_context_spec": {
-        "page_goal": "建立真实物理对象到传递函数模型的映射。",
-        "delivery_mode": "classroom-stage-v2"
+        "page_goal": "引入自动控制定义、七个基本过程量及人工操作与自动装置的职能同构。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": false
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-03"
+        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-04"
       },
       "acceptance_checks": [
         "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "subtitle": "把真实船舶运动翻译成可分析的传递函数模型"
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
     },
-    "step-04": {
-      "title": "闭环拓扑：负反馈如何自动纠偏",
+    "step-05": {
+      "title": "开环控制结构与固定指令稳速局限",
+      "subtitle": "没有测量信息回传时，静态规律下外扰与满载为何必留偏差",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 300,
+      "stage_duration_sec": 360,
       "stage_layout": "diagram-topology-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "前向控制通道",
-          "cue": "控制器 C(s) 按增益放大偏差，推动船舶对象 G(s) 转向",
-          "highlight_graph_ids": [
-            "ref",
-            "ctrl",
-            "plant",
-            "out"
+          "label": "开环拓扑",
+          "cue": "蒙上眼睛断开测速回传：指令只单向流向船体",
+          "visible_module_ids": [
+            "s05-open-loop"
           ]
         },
         {
           "id": "b2",
-          "label": "罗经测量反馈",
-          "cue": "电罗经 H(s)=1 把实际航向 Y(s) 实时送回比较点相减",
-          "highlight_graph_ids": [
-            "out",
-            "feedback"
+          "label": "静态算式",
+          "cue": "暂略时间记号 (t)，代入静态模型 y=a(u+d) 与预设指令 u=5",
+          "visible_module_ids": [
+            "s05-open-loop"
           ]
         },
         {
           "id": "b3",
-          "label": "误差驱动闭环",
-          "cue": "只要偏差 e(t)=r(t)-y(t) 不为零，舵机就自动继续纠偏直至归零",
-          "highlight_graph_ids": [
-            "ref",
-            "ctrl",
-            "plant",
-            "out",
-            "feedback"
+          "label": "风载对照",
+          "cue": "逆风 d=-1 时跌至 8.0 节（掉 2.0 节）；满载 a=1.8 时跌至 9.0 节",
+          "visible_module_ids": [
+            "s05-open-loop"
           ]
         }
       ],
       "handout_drawer": {
-        "title": "深读讲义：闭环系统的五要素与负反馈边界",
+        "title": "讲义 §2.2 预设固定指令：开环控制及其局限 + 随堂自测 1",
         "sections": [
           {
-            "id": "h1",
-            "title": "闭环五要素与正/负反馈区别",
+            "id": "s05-math",
+            "title": "开环静水、逆风与满载数值对比",
+            "body": "在稳态模型 y = a(u + d) 下预设固定指令 u = 5：静水无风（a=2, d=0）时稳在 10.0 节；遇逆风（d=-1）时跌至 8.0 节（掉速 2.0 节）；满载（a=1.8, d=0）时跌至 9.0 节（掉速 1.0 节）。",
             "bullets": [
-              "给定输入 R(s)：驾驶员设定的期望航向。",
-              "比较环节 Σ：计算偏差 E(s) = R(s) - Y(s)。",
-              "控制器与执行器 C(s)：将偏差转为控制指令，驱动对象 G(s)=1/[s(s+2)]（本简化模型将舵机与船体合并记为 G(s)）。",
-              "传感器反馈 H(s)：电罗经采样 Y(s) 送回比较点；负反馈保证纠偏，误接正反馈则会越偏越猛。"
+              "开环优点：结构简单、成本低、无回传引起的往复波动风险。",
+              "随堂直觉思考：比较以上四种场景，思考哪个场景用到了输出反馈。"
             ]
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "指着屏幕流动的光脉冲：第一拍看前向通道，第二拍点亮下方黄色反馈回路，第三拍强调比较点上的“减号”是全课灵魂。"
+          "本幕特意使用不含回传支路与比较减号的开环方框图，让学生一眼看出‘信息单向流动’。",
+          "讲清为何暂略 (t)：只比调整结束后的最终稳态读数，变化快慢暂留后文，符合零微积分约定。",
+          "结合讲义随堂自测 1，用口头快问区分定时电烤箱、红绿灯与闭环定速。"
         ],
-        "timing_hint": "5 分钟"
+        "board_cues": [
+          "式 1-1-3: y = a(u + d)，取 u=5",
+          "无风 10.0 节 ｜ 逆风 8.0 节（掉 2.0） ｜ 满载 9.0 节（掉 1.0）"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "区分‘指令按目标提前设定好’依然属于开环，核心判据是有没有把测量输出送回比较修正。"
+        ]
       },
       "layout": {
         "template": "diagram-topology-stage",
@@ -534,43 +862,168 @@
       },
       "modules": [
         {
-          "id": "ship-topology",
+          "id": "s05-open-loop",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "diagramRef": "1-1-ship-closed-loop",
-            "feedbackLabel": "电罗经单位负反馈 H(s) = 1",
-            "takeaway": "负反馈把“开环盲走”改造成“边走边看、按偏差纠偏”的自稳定回路。",
-            "nodes": [
-              {
-                "id": "ref",
-                "label": "期望航向 R(s)",
-                "formula": "r(t)"
-              },
-              {
-                "id": "ctrl",
-                "label": "航向控制器 C(s)",
-                "formula": "K"
-              },
-              {
-                "id": "plant",
-                "label": "船舶对象 G(s)",
-                "formula": "1 / [s(s+2)]"
-              },
-              {
-                "id": "out",
-                "label": "实际航向 Y(s)",
-                "formula": "y(t)"
-              }
-            ]
+            "diagramId": "unit-1-1-open-loop-2026",
+            "hasFeedback": false,
+            "feedbackLabel": "无输出测量回传（开环）",
+            "text": "固定开环 u=5 静水精确在 10.0 节，但逆风 d=-1 掉至 8.0 节、满载 a=1.8 掉至 9.0 节：不看实际结果就无法自纠。",
+            "takeaway": "固定开环 u=5 静水精确在 10.0 节，但逆风 d=-1 掉至 8.0 节、满载 a=1.8 掉至 9.0 节：不看实际结果就无法自纠。"
           }
         }
       ],
       "content_blocks": {},
       "interaction_spec": {
         "interaction_kind": "display",
-        "student_task": "追踪闭环方块图中的前向与负反馈信号流向。",
+        "student_task": "确认开环拓扑为何没有减法比较点，并用心算核对 8.0 节与 9.0 节掉速原因。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "阐明开环控制定义、单向结构特点及对未知外部扰动与对象特性变化的敏感局限。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "16:9 舞台零内部滚动溢出",
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
+    },
+    "step-06": {
+      "title": "负反馈闭环结构与按偏差调节原理",
+      "subtitle": "闭合测速回传回路，依偏差采取抵消偏离的纠偏动作",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "diagram-topology-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "闭合回路",
+          "cue": "接通测速仪到比较点的回传支路，首尾相连成闭环",
+          "visible_module_ids": [
+            "s06-closed-loop"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "比较求差",
+          "cue": "点亮比较点 + / −，计算偏差 e(t) = r(t) − yₘ(t)",
+          "visible_module_ids": [
+            "s06-closed-loop"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "双向纠偏",
+          "cue": "船慢 (e>0) 自动增推、船快 (e<0) 主动收力，始终抵消偏离",
+          "visible_module_ids": [
+            "s06-closed-loop"
+          ]
+        },
+        {
+          "id": "b4",
+          "label": "干扰入口",
+          "cue": "标注前向通道扰动 d(t) 与回传支路噪声 n(t) 的不同入口",
+          "visible_module_ids": [
+            "s06-closed-loop"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §3.1 负反馈与闭环控制的核心原理",
+        "sections": [
+          {
+            "id": "s06-core",
+            "title": "反馈、闭环与负反馈三概念",
+            "body": "把被控对象的输出测量信号送回输入端与参考输入比较称为反馈；信号首尾相连成闭合回路称为闭环控制；控制器总是根据偏差采取抵消偏离方向的纠偏动作，称为负反馈。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对比上一幕开环图，强调‘加回一条测速回传线＋比较点减号’就彻底改变了信息走向。",
+          "用双向动作验证负反馈本质：不仅偏慢会加推力，偏快（例如顺风顺流超速）也会主动收小推力。"
+        ],
+        "board_cues": [
+          "闭环 = 闭合信息回路 ｜ 负反馈 = 按偏差抵消偏离方向"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "防止误把‘所有闭环’默认等同于负反馈，为第 8 幕正负反馈极性对比留出逻辑接口。"
+        ]
+      },
+      "layout": {
+        "template": "diagram-topology-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-closed-loop",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "diagramId": "unit-1-1-closed-loop-2026",
+            "hasFeedback": true,
+            "feedbackLabel": "测速仪回传 yₘ(t) 接入减法比较点",
+            "text": "负反馈把结果接回原因端：只要目标与测量之间存在偏差，控制器就会持续沿着抵消偏离的方向修推力。",
+            "takeaway": "负反馈把结果接回原因端：只要目标与测量之间存在偏差，控制器就会持续沿着抵消偏离的方向修推力。"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "display",
+        "student_task": "追踪光脉冲路径，识别比较点、前向通道、反馈通道及 d(t)/n(t) 各自注入位置。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -593,87 +1046,128 @@
         ]
       },
       "ai_context_spec": {
-        "page_goal": "建立闭环方块图信号流与负反馈纠偏的直观认知。",
-        "delivery_mode": "classroom-stage-v2"
+        "page_goal": "建立反馈、闭环与负反馈按偏差双向纠偏的结构直觉。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": false
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-04"
+        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-06"
       },
       "acceptance_checks": [
         "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "subtitle": "拆解比较器、控制器、对象与反馈通道的信号流"
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
     },
-    "step-05": {
-      "title": "公式推导：闭环传函与特征方程",
+    "step-07": {
+      "title": "静态船舶比例负反馈的建模分析与校正",
+      "subtitle": "前提 yₘ=y 下定量验算：逆风额外掉速由 2.0 节压至 0.1 节",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 360,
+      "stage_duration_sec": 600,
       "stage_layout": "formula-assembly-theater",
       "beats": [
         {
           "id": "b1",
-          "label": "列误差与前向",
-          "cue": "闭环只有两条出发式：E(s) = R(s) - Y(s) 与 Y(s) = C(s)G(s)E(s)",
-          "formula_line_ids": [
-            "fl-1"
+          "label": "比例控制",
+          "cue": "本幕暂设测速准确 yₘ=y，接入比例律 u = K(r − y)",
+          "visible_module_ids": [
+            "s07-formula"
           ],
-          "formula_active_line_id": "fl-1"
+          "formula_line_ids": [
+            "f1"
+          ],
+          "formula_active_line_id": "f1"
         },
         {
           "id": "b2",
-          "label": "消去误差项",
-          "cue": "将误差表达式代入输出方程并展开",
-          "formula_line_ids": [
-            "fl-1",
-            "fl-2"
+          "label": "联立整理",
+          "cue": "联立 y=2(u+d) 消去 u，得出 (1+2K)y = 2Kr + 2d",
+          "visible_module_ids": [
+            "s07-formula"
           ],
-          "formula_active_line_id": "fl-2"
+          "formula_line_ids": [
+            "f1",
+            "f2"
+          ],
+          "formula_active_line_id": "f2"
         },
         {
           "id": "b3",
-          "label": "移项合并项",
-          "cue": "把含 Y(s) 的项移到等号左侧提取公因式 (1 + C(s)G(s))",
-          "formula_line_ids": [
-            "fl-1",
-            "fl-2",
-            "fl-3"
+          "label": "增益试算",
+          "cue": "试设 K=4.5：静水 9.0 节、逆风 8.8 节，逆风额外掉速降至 0.2 节",
+          "visible_module_ids": [
+            "s07-formula"
           ],
-          "formula_active_line_id": "fl-3"
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
         },
         {
           "id": "b4",
-          "label": "锁定闭环传函",
-          "cue": "分母 1 + C(s)G(s) = 0 决定全系统生死（闭环特征方程）",
-          "formula_line_ids": [
-            "fl-1",
-            "fl-2",
-            "fl-3",
-            "fl-4"
+          "label": "校正对照",
+          "cue": "调至 K=9.5：静水 9.5 节、逆风 9.4 节，额外掉速仅 0.1 节（开环的 1/20）",
+          "visible_module_ids": [
+            "s07-formula"
           ],
-          "formula_active_line_id": "fl-4"
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3",
+            "f4"
+          ],
+          "formula_active_line_id": "f4"
         }
       ],
       "handout_drawer": {
-        "title": "深读讲义：闭环传递函数与船舶闭环特征方程",
+        "title": "讲义 §3.2 最小静态船舶示例 + 习题 2 深化练习入口",
         "sections": [
           {
-            "id": "h1",
-            "title": "代入控制器 C(s)=K 与船舶对象 G(s)=1/[s(s+2)]",
-            "formulas": [
-              "L(s) = C(s)G(s) = \\frac{K}{s(s+2)}",
-              "\\Phi(s) = \\frac{C(s)G(s)}{1 + C(s)G(s)} = \\frac{K}{s^2 + 2s + K}",
-              "s^2 + 2s + K = 0"
-            ],
-            "body": "由 C(s)=K 与 G(s)=1/[s(s+2)] 串联得到前向通道 L(s)=K/[s(s+2)]，闭合单位负反馈后增益 K 直接进入特征方程常数项，推动闭环极点在 s 平面上移动！"
+            "id": "s07-calc",
+            "title": "前提约定与两档增益定量验算",
+            "body": "本节暂设测速仪准确（yₘ = y）。K=4.5 时 10y = 90 + 2d，静水 9.0 节、逆风 8.8 节，逆风额外掉速 0.2 节；K=9.5 时 20y = 190 + 2d，静水 9.5 节、逆风 9.4 节，逆风额外掉速降至 0.1 节。",
+            "bullets": [
+              "务必区分“同方案逆风额外掉速（0.2 或 0.1 节）”与“距目标 10 节的总差值（1.2 或 0.6 节）”。",
+              "思考悬念：为何连风平浪静下纯比例也只跑到 9.5 节？"
+            ]
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "逐拍点击，重点停在第 4 拍的 1+C(s)G(s)=0：明确 C(s) 是控制器、G(s) 是对象、Y(s) 是输出，后面整门课的根轨迹、劳斯判据与频域裕度都围绕 1+C(s)G(s)=0 展开。"
+          "务必先声明前提：本幕暂且设测量无误差 yₘ=y，噪声影响留待第 10 幕专门算账。",
+          "逐拍走完“建模 → 分析 → 按目标校正验算”的最小闭环流程，用初中联立代数一次看懂 2K 的放大分担作用。",
+          "着重纠偏：8.8 节相对 9.0 节只因逆风额外掉了 0.2 节，不可与‘离 10 节还差 1.2 节’混淆。"
         ],
-        "timing_hint": "6 分钟"
+        "board_cues": [
+          "式 1-1-4: u = K(r - y) ⇒ (1+2K)y = 2Kr + 2d",
+          "K=4.5: 9.0→8.8（额外掉 0.2）｜ K=9.5: 9.5→9.4（额外掉 0.1）"
+        ],
+        "timing_hint": "10 分钟",
+        "misconception_watch": [
+          "学生常混淆‘逆风额外掉速’与‘距 10 节的总偏差’，第 4 拍需反复对比 9.5-9.4=0.1 与 10-9.4=0.6。"
+        ]
       },
       "layout": {
         "template": "formula-assembly-theater",
@@ -687,110 +1181,82 @@
       },
       "modules": [
         {
-          "id": "closed-loop-derivation",
+          "id": "s07-formula",
           "region": "stage",
           "kind": "content.formula",
           "must_be_visible": true,
           "payload": {
-            "formula": "\\Phi(s) = \\frac{C(s)G(s)}{1 + C(s)G(s)}",
-            "insight": "整门经典控制理论（时域、根轨迹、频域裕度）归根结底都在研究闭环特征方程 $1+C(s)G(s)=0$ 的根在哪里！",
+            "title": "前提假设：暂设测速准确 yₘ = y｜纯比例负反馈静水与逆风联立算式",
+            "formula": "(1 + 2K)y = 2Kr + 2d",
             "formulaLines": [
               {
-                "id": "fl-1",
-                "label": "① 回路基本关系",
-                "note": "单位负反馈 H(s)=1，输出为 Y(s)",
+                "id": "f1",
+                "label": "式 1-1-4 比例律",
                 "tokens": [
                   {
-                    "id": "t-e",
-                    "latex": "E(s) = R(s) - Y(s),",
-                    "colorRole": "known"
+                    "id": "t1",
+                    "latex": "u = K(r - y)",
+                    "colorRole": "controller"
                   },
                   {
-                    "id": "t-c",
-                    "latex": "Y(s) = C(s)G(s)E(s)",
+                    "id": "t2",
+                    "latex": "\\quad (\\text{设 } y_m = y,\\ r = 10)",
                     "colorRole": "known"
                   }
                 ]
               },
               {
-                "id": "fl-2",
-                "label": "② 代入消去误差",
-                "note": "展开右端前向信号",
+                "id": "f2",
+                "label": "联立静态关系",
                 "tokens": [
                   {
-                    "id": "t-c2",
-                    "latex": "Y(s)",
-                    "colorRole": "target"
-                  },
-                  {
-                    "id": "t-eq2",
-                    "latex": "="
-                  },
-                  {
-                    "id": "t-g",
-                    "latex": "C(s)G(s)",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "t-rc",
-                    "latex": "\\bigl(R(s) - Y(s)\\bigr)",
+                    "id": "t3",
+                    "latex": "y = 2(u + d) \\;\\Rightarrow\\; (1 + 2K)y = 2Kr + 2d",
                     "colorRole": "transform"
                   }
                 ]
               },
               {
-                "id": "fl-3",
-                "label": "③ 移项合并同类项",
-                "note": "提取公因式 1 + C(s)G(s)",
+                "id": "f3",
+                "label": "K = 4.5 试算",
                 "tokens": [
                   {
-                    "id": "t-1g",
-                    "latex": "\\bigl(1 + C(s)G(s)\\bigr)",
-                    "colorRole": "transform",
-                    "emphasis": "focus"
-                  },
-                  {
-                    "id": "t-c3",
-                    "latex": "Y(s)",
-                    "colorRole": "target"
-                  },
-                  {
-                    "id": "t-eq3",
-                    "latex": "="
-                  },
-                  {
-                    "id": "t-gr",
-                    "latex": "C(s)G(s)R(s)",
+                    "id": "t4",
+                    "latex": "10y = 90 + 2d",
                     "colorRole": "known"
-                  }
-                ]
-              },
-              {
-                "id": "fl-4",
-                "label": "④ 闭环传递函数",
-                "note": "特征方程 1+C(s)G(s)=0",
-                "tokens": [
-                  {
-                    "id": "t-phi",
-                    "latex": "\\Phi(s) = \\frac{Y(s)}{R(s)} =",
-                    "colorRole": "target"
                   },
                   {
-                    "id": "t-res",
-                    "latex": "\\frac{C(s)G(s)}{1 + C(s)G(s)}",
-                    "colorRole": "result",
-                    "emphasis": "focus"
+                    "id": "t5",
+                    "latex": "\\Rightarrow\\ d=0:\\ 9.0\\text{节},\\ d=-1:\\ 8.8\\text{节}\\ (\\text{额外掉 } 0.2)",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f4",
+                "label": "K = 9.5 校正",
+                "tokens": [
+                  {
+                    "id": "t6",
+                    "latex": "20y = 190 + 2d",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t7",
+                    "latex": "\\Rightarrow\\ d=0:\\ 9.5\\text{节},\\ d=-1:\\ 9.4\\text{节}\\ (\\text{额外掉 } 0.1)",
+                    "colorRole": "result"
                   }
                 ]
               }
-            ]
+            ],
+            "insight": "高比例增益把逆风额外掉速由 2.0 节压缩到 0.1 节（降至 1/20），但静水仍残留 0.5 节差值留待下一节破解。"
           }
         }
       ],
       "content_blocks": {},
       "interaction_spec": {
         "interaction_kind": "display",
-        "student_task": "跟随公式四拍组装过程，记住闭环特征方程 1+C(s)G(s)=0。",
+        "student_task": "跟着拍次核对代数代入过程，分辨‘逆风额外掉速’与‘距目标总差值’两个概念。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -804,7 +1270,9 @@
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "misconception_tags": [
+          "static_drop_vs_total_error_confusion"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
@@ -813,207 +1281,87 @@
         ]
       },
       "ai_context_spec": {
-        "page_goal": "动态推导闭环传递函数并锚定特征方程核心地位。",
-        "delivery_mode": "classroom-stage-v2"
+        "page_goal": "在 yₘ=y 前提下完成纯比例负反馈建模、联立分析及 K=4.5/9.5 定量校正对比。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": false
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-05"
+        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-07"
       },
       "acceptance_checks": [
         "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "subtitle": "一行代数推导出闭环传递函数与决定稳定性的特征根"
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
     },
-    "step-06": {
-      "title": "三域联动实操：增益 $K$ 的连锁效应",
+    "step-08": {
+      "title": "正反馈与负反馈极性辨析",
+      "subtitle": "POE 预测—推演—解释：接反极性为何把微小偏离越推越大",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 480,
-      "stage_layout": "compute-lab-stage",
-      "beats": [
-        {
-          "id": "b1",
-          "label": "低增益过阻尼",
-          "cue": "先看 K=0.5：两负实极点 -0.29 与 -1.71，无超调、5% 调节时间约 10.87 s",
-          "plot_state": {
-            "gain": 0.5
-          }
-        },
-        {
-          "id": "b2",
-          "label": "阻尼折中态",
-          "cue": "调到 K=2.0（ζ=0.707）：极点 -1±j1，超调 4.32%，5% 调节时间缩至约 2.07 s",
-          "plot_state": {
-            "gain": 2.0
-          }
-        },
-        {
-          "id": "b3",
-          "label": "高增益强振荡",
-          "cue": "继续拉到 K=5.0：实部仍锁在 -1、虚部拉高到 ±j2，超调跳至 20.79%、相角裕度降至 47.4°",
-          "plot_state": {
-            "gain": 5.0
-          }
-        }
-      ],
-      "handout_drawer": {
-        "title": "深读讲义：同一个系统的三种“体检报告”",
-        "sections": [
-          {
-            "id": "h1",
-            "title": "三域一致性结论",
-            "bullets": [
-              "时域响应：直接回答“快不快、冲不冲、稳不稳”。",
-              "s 平面根轨迹：揭示参数 K 变化时极点往哪儿跑。",
-              "频域 Bode 图：用相角裕度 γ 量化离失稳边界还有多远。"
-            ]
-          }
-        ]
-      },
-      "speaker_notes": {
-        "talking_points": [
-          "课堂上老师依次演示 K=0.5 → K=2.0 → K=5.0，让学生眼睛同时扫三块图；重点点明 K>=1 后实部永远停在 -1，继续加 K 只会升高超调，最后留 1 分钟给学生自己拖滑块验证。"
-        ],
-        "timing_hint": "8 分钟"
-      },
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "ship-three-domain-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "three_domain_ship",
-            "title": "船舶航向三域实时联动实验室 G(s)=1/[s(s+2)]",
-            "initialParams": {
-              "gain": 2.0
-            },
-            "showBode": true,
-            "plantNumerator": [
-              1
-            ],
-            "plantDenominator": [
-              1,
-              2,
-              0
-            ],
-            "gainRange": [
-              0.5,
-              8,
-              0.5
-            ],
-            "settlingBandRatio": 0.05,
-            "timeHorizonSec": 12
-          }
-        },
-        {
-          "id": "ship-lab-guide",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "mission": "拖动下方比例增益 $K$ 滑块（0.5 → 8.0），同时盯住 s 平面极点、Bode 相角裕度与航向阶跃曲线（$\\pm 5\\%$ 误差带）！",
-            "items": [
-              {
-                "id": "lg1",
-                "title": "看 s 平面",
-                "text": "增益增大后，两个实极点汇合分离成共轭复极点，向上下虚轴方向延伸。"
-              },
-              {
-                "id": "lg2",
-                "title": "看时域波形",
-                "text": "上升变快了，但船头冲过目标航向的幅度（超调 $M_p$）越来越大。"
-              },
-              {
-                "id": "lg3",
-                "title": "看频域 Bode",
-                "text": "穿越频率右移，相角裕度 $\\gamma$ 持续缩小，安全储备下降。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "interaction_spec": {
-        "interaction_kind": "display",
-        "student_task": "拖动比例增益 K，观察 s 平面、时域波形与 Bode 相角裕度的同步变化。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "confusion_pulse"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "通过实时三域联动建立控制分析全局统一直觉。",
-        "delivery_mode": "classroom-stage-v2"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "subtitle": "调大比例增益 $K$，极点、波形与 Bode 图如何同步变？"
-    },
-    "step-07": {
-      "title": "POE 预测：增益 $K$ 猛增五倍",
-      "boppps_stage": "Participatory",
-      "stage_duration_sec": 240,
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
       "beats": [
         {
           "id": "b1",
-          "label": "基于实验推理",
-          "cue": "回忆刚才三域联动画布的变化规律，选出唯一正确组合"
+          "label": "情景设问",
+          "cue": "读清前提：目标仍为 10 节，测速回传极性接反且航速略超至 10.2 节",
+          "visible_module_ids": [
+            "s08-scenario",
+            "s08-activity"
+          ]
         },
         {
           "id": "b2",
-          "label": "揭晓巩固",
-          "cue": "强化“超调增大 ↔ 阻尼变小 ↔ 相角裕度减小”铁三角"
+          "label": "极性预测",
+          "cue": "沿着‘偏差符号 -> 推力方向 -> 航速变化’两步自查后在右侧投票预测",
+          "visible_module_ids": [
+            "s08-scenario",
+            "s08-activity"
+          ]
         }
       ],
       "handout_drawer": {
-        "title": "三域联动铁三角解析",
+        "title": "讲义 §3.3 正反馈与负反馈极性对比",
         "sections": [
           {
-            "id": "h1",
-            "title": "因果链条",
-            "body": "对单位负反馈闭环 Φ(s)=K/(s²+2s+K)，自然频率 ωn=√K、阻尼比 ζ=1/√K。当 K 从 1（临界重极点 s=-1，零超调，γ=76.3°）增至 5（极点 -1±j2，ζ=0.447）时，上升加快但超调升至 20.79%、相角裕度跌至 47.4°。"
+            "id": "s08-polarity",
+            "title": "比较点极性推演提示",
+            "body": "请先对照第 6 幕“偏慢增推、偏快收力”的抵消原则，推演如果回传符号或调节方向接反后，控制器会如何动作、航速又会如何连锁演变；教师揭晓后再核对极性与稳定性的关系。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "本题检验学生是否真的看懂了上一幕的三域画布，而不是只顾着瞎拖滑块。"
+          "严格走 POE 三拍：第 1 拍发题预测不急于点评；第 2 拍口头/板书推演链条；第 3 拍先请 1–2 位学生解释因果，最后揭晓选项。",
+          "点明科学边界：稳速回路严禁接成正反馈，但并非所有正反馈都必然无限发散（极性本身不单独决定最终稳定性）。"
         ],
-        "timing_hint": "4 分钟"
+        "board_cues": [
+          "正反馈：助长偏离 ｜ 负反馈：抵消偏离",
+          "边界结论：极性本身不单独决定系统最终是否稳定"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "警惕‘正反馈就等于一定发散失稳’或‘只看回传线就当作负反馈’两种常见误区。"
+        ]
       },
       "layout": {
         "template": "live-poll-arena",
@@ -1027,53 +1375,73 @@
       },
       "modules": [
         {
-          "id": "poe-gain-context",
+          "id": "s08-scenario",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "text": "对船舶对象 $G(s)=\\frac{1}{s(s+2)}$ 接入比例控制器 $C(s)=K$ 构成单位负反馈闭环 $\\Phi(s)=\\frac{K}{s^2+2s+K}$，当增益 $K$ 从 1 增大到 5 时，以下哪一项完整正确地描述了三域同步变化？"
+            "text": "POE 情景：保持目标航速 10 节不变，若接线错误使测速回传极性接反（改为正反馈接法），当航速碰巧略快到 10.2 节时接下来会发生什么？",
+            "items": [
+              {
+                "id": "g1",
+                "title": "第 1 拍 · 对照正常负反馈前提",
+                "text": "回顾第 6 幕：正常负反馈下，航速略超至 10.2 节时，控制器会减小推进指令，把船拉回 10 节。"
+              },
+              {
+                "id": "g2",
+                "title": "第 2 拍 · 两步极性自查后投票",
+                "text": "① 极性接反后，‘快了 0.2 节’的回传符号会怎样翻转？② 推进指令 u 随后会抵消还是助长偏离？请完成右侧预测。"
+              }
+            ]
           }
         },
         {
-          "id": "poe-gain-card",
+          "id": "s08-activity",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
           "payload": {
-            "cardId": "q-three-domain-gain"
+            "interaction_kind": "quiz_group"
           }
         }
       ],
       "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "根据三域联动实验，选出正确的同步变化组合。",
+        "interaction_kind": "quiz_group",
+        "student_task": "先独立预测并提交单选，再在课堂上口头说明偏离放大的因果链条。",
         "activity_cards": [
           {
-            "id": "q-three-domain-gain",
-            "title": "三域增益影响预测",
-            "prompt": "当船舶航向比例增益 K 从 1 增大到 5 时，三域将同步发生什么变化？",
+            "id": "card-poe-polarity",
+            "title": "极性接反后果预测（POE）",
+            "prompt": "保持目标 10 节不变，把负反馈回传极性误接成正反馈后，若航速因微小阵风略超到 10.2 节，随后最可能发生什么？",
             "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "reference_answer": "C",
+            "reference_answer": "B",
+            "explanation": "正反馈助长已有偏离：偏快时控制器反而继续增大推进指令，使实际航速进一步加速远离 10 节，直到触及设备能力边界；不过极性本身并不单独决定所有系统最终是否稳定，常规稳速仍须严守负反馈极性。",
             "options": [
               {
                 "value": "A",
-                "label": "上升变慢、超调减小、相角裕度增大"
+                "label": "控制器减小推进指令，把航速拉回 10 节附近",
+                "misconception_tag": "polarity_reversal_confusion",
+                "misconception_label": "混淆正反馈与负反馈极性调节方向",
+                "remediation_hint": "核对调节方向：拉回目标的是负反馈抵消作用，而非正反馈。"
               },
               {
                 "value": "B",
-                "label": "上升变快、超调减小、相角裕度增大"
+                "label": "控制器反而增大推进指令，把航速越推越快直至触及设备上限"
               },
               {
                 "value": "C",
-                "label": "上升变快、超调增大、相角裕度减小"
+                "label": "控制器完全断开测量信号，航速立即变成固定开环不变",
+                "misconception_tag": "open_loop_as_feedback",
+                "misconception_label": "把极性接反误认为退化为开环控制",
+                "remediation_hint": "测速仍在回传并参与计算，只是把修正方向接反了。"
               },
               {
                 "value": "D",
-                "label": "上升变快、超调不变、极点保持在实轴上"
+                "label": "正反馈极性单独决定了系统必定以相同速度振荡并立即失稳",
+                "misconception_tag": "polarity_equated_with_stability",
+                "misconception_label": "误以为反馈极性本身可单独决定稳定性全貌",
+                "remediation_hint": "明确澄清：极性决定助长还是抵消趋势，但极性本身不单独决定最终稳定性。"
               }
             ]
           }
@@ -1082,73 +1450,118 @@
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "not_applicable",
+        "teacher_step_reveal": "teacher_step_reveal",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "submissionCount"
+          "submittedCount",
+          "optionBuckets",
+          "topMisconceptions"
         ],
-        "misconception_tags": []
+        "misconception_tags": [
+          "polarity_reversal_confusion",
+          "open_loop_as_feedback",
+          "polarity_equated_with_stability"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution",
-          "confusion_pulse"
+          "question_distribution",
+          "top_misconceptions"
         ]
       },
       "ai_context_spec": {
-        "page_goal": "巩固增益变化在时域、复频域与频域的同步因果。",
-        "delivery_mode": "classroom-stage-v2"
+        "page_goal": "通过 POE 链完成正反馈助长偏离与负反馈抵消偏离的极性辨析。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": true
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-07"
+        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-08"
       },
       "acceptance_checks": [
         "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "subtitle": "把比例增益 $K$ 从 1 增到 5，哪组现象会同时发生？"
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
     },
-    "step-08": {
-      "title": "工程权衡：纯比例 vs 超前校正",
+    "step-09": {
+      "title": "前馈补偿与前馈反馈复合控制",
+      "subtitle": "前馈解决静水残差与可测风浪，负反馈负责兜底未知变化",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 300,
+      "stage_duration_sec": 480,
       "stage_layout": "dual-compare-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "纯比例的局限",
-          "cue": "只调 K 像踩死油门不踩刹车，快了必冲"
+          "label": "扰动前馈",
+          "cue": "左卡：按可测扰动前馈 u=5−d̂（风测准时精确，误报或满载失效）",
+          "visible_module_ids": [
+            "s09-compare",
+            "s09-diagram"
+          ]
         },
         {
           "id": "b2",
-          "label": "引入超前校正",
-          "cue": "加入速度预判（微分/超前），提前收舵刹住超调"
+          "label": "目标复合",
+          "cue": "右卡：目标前馈＋负反馈 u=5+9.5e（标称静水零残差，满载仍挽回 94.5%）",
+          "visible_module_ids": [
+            "s09-compare",
+            "s09-diagram"
+          ]
         },
         {
           "id": "b3",
-          "label": "工程折中结论",
-          "cue": "控制设计的本质不是堆参数，而是用校正重塑极点与相位储备"
+          "label": "三分支图",
+          "cue": "底图全结构：目标前馈 + 可测扰动前馈 + 负反馈三者各司其职",
+          "visible_module_ids": [
+            "s09-compare",
+            "s09-diagram"
+          ]
         }
       ],
       "handout_drawer": {
-        "title": "深读讲义：为什么要学系统校正？",
+        "title": "讲义 §4.1 前馈与前馈-反馈复合控制 + 习题 2 复合对照",
         "sections": [
           {
-            "id": "h1",
-            "title": "从比例到超前校正的直觉",
-            "body": "老舵手在船头快对准目标航向、但仍在高速旋转时，会提前把舵回正甚至略微反打——这就是微分（超前）作用在物理世界中的化身。"
+            "id": "s09-comp",
+            "title": "三类前馈与复合结构精细区分",
+            "body": "1) 按可测扰动前馈 u = 5 - d̂：已知规律且测准 d̂=d 时稳在 10.0 节，但风停误报沿用 u=6 会冲至 12.0 节，满载 a=1.8 跌至 9.0 节；2) 目标前馈+负反馈 u = 5 + 9.5e：标称静水零残差 10.0 节，未知逆风守住 9.900 节、满载守住 9.945 节；3) 完全复合 u = 5 - d̂ + Ke：前馈提前顶住已知风浪，负反馈为未测暗流与系数变化兜底。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "用“老舵手提前回舵”打比方，学生一秒听懂为什么微分/超前校正能压住超调。"
+          "务必先肯定纯粹前馈的工程价值：对象规律清、干扰测得准时不必等结果掉速就能精确命中。",
+          "再强调右卡的精度口吻：是在‘标称静水条件 (a=2, d=0)’下零残差重回 10.0 节，面对未知逆风/满载保留微弱残差。",
+          "最后用底部完整三分支方框图收束：加了风速计之后，u = 5 − d̂ + Ke 兼得两家之长。"
         ],
-        "timing_hint": "5 分钟"
+        "board_cues": [
+          "u = 5 − d̂（可测前馈）｜ u = 5 + 9.5e（目标前馈+负反馈）｜ u = 5 − d̂ + Ke（完全复合）"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "学生容易误以为‘目标前馈+反馈’能自动应付风速表误报，或误以为前馈也能解决满载系数未知下降。"
+        ]
       },
       "layout": {
         "template": "dual-compare-stage",
@@ -1162,42 +1575,49 @@
       },
       "modules": [
         {
-          "id": "compare-p-vs-lead",
+          "id": "s09-compare",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
             "left": {
-              "title": "纯比例控制 $G_c(s) = K$",
-              "badge": "结构最简",
-              "summary": "只看当前航向偏差大小来打舵，无法预判船头转动惯性。",
+              "title": "按可测扰动前馈",
+              "badge": "u = 5 − d̂（无输出回传）",
               "points": [
-                "增益小：不超调但转向慢，抗侧风能力弱",
-                "增益大：转向快但大幅冲过目标，船体剧烈晃动",
-                "仅靠一个旋钮无法同时满足快与稳"
-              ],
-              "metric": "相角裕度随 K 增大单调萎缩"
+                "风测准 d̂=d=-1 且 a=2：静水与逆风均可保持精确 10.0 节",
+                "风停误沿用 u=6：静水反冲至 12.0 节（无回传自纠）",
+                "满载系数降至 a=1.8：缺乏闭环检查，静水跌至 9.0 节"
+              ]
             },
             "right": {
-              "title": "超前/PD 校正 $G_c(s) = K\\frac{\\tau s+1}{\\alpha\\tau s+1}$",
-              "badge": "工程优选",
-              "summary": "在误差变化率（转艏角速度）大时提前反打舵，相当于给系统注入人工阻尼。",
+              "title": "目标前馈＋负反馈",
+              "badge": "u = 5 + 9.5e（静水标称零残差）",
               "points": [
-                "在穿越频率附近额外提供正相角超前补偿",
-                "把根轨迹整体向左拉，显著缩短调节时间并压低超调",
-                "代价：高频增益抬升，需注意罗经测量噪声滤波"
-              ],
-              "metric": "兼顾快速响应与 ≥45° 相角裕度"
+                "标称静水（a=2, d=0）：基础指令 5 令航速稳在 10.0 节",
+                "未知逆风突袭（d=-1）：负反馈接管，稳态守在 9.900 节",
+                "满载特性变化（a=1.8）：稳在 9.945 节，挽回 94.5% 掉速"
+              ]
             },
-            "text": "结论：卷一二揭示动态规律并建立时频量尺，卷三四系统重塑极点骨架并完成硬约束校正设计。",
-            "verdict": "结论：卷一二揭示动态规律并建立时频量尺，卷三四系统重塑极点骨架并完成硬约束校正设计。"
+            "verdict": "完全复合（u = 5 − d̂ + Ke）：可测扰动由前馈提前抵消，未知变化与建模偏差由温和负反馈闭环兜底。",
+            "text": "左卡按可测扰动前馈解决已知风浪，右卡目标前馈加负反馈在标称静水实现零残差并兜底满载变化。"
+          }
+        },
+        {
+          "id": "s09-diagram",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "diagramId": "unit-1-1-composite-2026",
+            "imageSrc": "1-1-ship-composite-2026.webp",
+            "caption": "前馈-反馈复合控制结构（含目标/可测扰动前馈与负反馈支路）"
           }
         }
       ],
       "content_blocks": {},
       "interaction_spec": {
         "interaction_kind": "display",
-        "student_task": "对比纯比例控制与超前校正在快、稳与抗噪上的权衡。",
+        "student_task": "对比左右方案短板，并结合底部复合结构图理解三条支路的各自职责。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -1211,7 +1631,9 @@
           "viewed",
           "timeOnStep"
         ],
-        "misconception_tags": []
+        "misconception_tags": [
+          "feedforward_handles_model_change"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
@@ -1220,398 +1642,114 @@
         ]
       },
       "ai_context_spec": {
-        "page_goal": "预告控制器校正思想并建立工程权衡意识。",
-        "delivery_mode": "classroom-stage-v2"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "subtitle": "纯比例放大为何受限，加入微分/超前阻尼如何破局？"
-    },
-    "step-09": {
-      "title": "代码演进（一）：建模与阶跃仿真",
-      "boppps_stage": "Participatory",
-      "stage_duration_sec": 360,
-      "stage_layout": "code-walkthrough-stage",
-      "beats": [
-        {
-          "id": "b1",
-          "label": "定义船舶传函",
-          "cue": "用 tf() 一行写出对象模型 Gp(s)",
-          "code_highlight_lines": [
-            1,
-            2
-          ],
-          "plot_state": {
-            "gain": 0.5
-          }
-        },
-        {
-          "id": "b2",
-          "label": "构建负反馈",
-          "cue": "feedback(Kp2*Gp, 1) 自动完成 1+G(s) 闭环封装",
-          "code_highlight_lines": [
-            3,
-            4
-          ],
-          "plot_state": {
-            "gain": 2.0
-          }
-        },
-        {
-          "id": "b3",
-          "label": "绘制阶跃响应",
-          "cue": "step() 画出响应，stepinfo 默认 ±2%，设为 ±5% 后即可精确核对本课调节时间读数",
-          "code_highlight_lines": [
-            5,
-            6
-          ],
-          "plot_state": {
-            "gain": 2.0
-          }
-        }
-      ],
-      "handout_drawer": {
-        "title": "完整可运行 MATLAB 脚本（模块一）",
-        "sections": [
-          {
-            "id": "h1",
-            "title": "课后复现完整脚本",
-            "code": {
-              "language": "MATLAB",
-              "source": "clear; clc;\nGp = tf(1, [1 2 0]);\nKp1 = 0.5; Kp2 = 2.0; Kp3 = 5.0;\nfigure; hold on;\nstep(feedback(Kp1*Gp, 1), 12);\nstep(feedback(Kp2*Gp, 1), 12);\nstep(feedback(Kp3*Gp, 1), 12);\nlegend('K=0.5','K=2.0','K=5.0'); grid on;"
-            }
-          }
-        ]
-      },
-      "speaker_notes": {
-        "talking_points": [
-          "只讲 6 行最核心函数，告诉学生完整对比脚本已收在右上角“深读讲义”里，课后可直接复制运行。"
+        "page_goal": "区分可测扰动前馈、目标前馈加负反馈与完全复合控制的职责边界。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
         ],
-        "timing_hint": "6 分钟"
-      },
-      "layout": {
-        "template": "code-walkthrough-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "matlab-step-code",
-          "region": "stage",
-          "kind": "content.code",
-          "must_be_visible": true,
-          "title": "船舶建模与闭环阶跃（精简 6 行）",
-          "payload": {
-            "language": "MATLAB",
-            "code": "Gp = tf(1, [1 2 0]);        % 船舶航向传递函数\nKp2 = 2.0;                  % 选定比例增益\nT_cl = feedback(Kp2*Gp, 1); % 构建单位负反馈闭环\nisstable(T_cl)              % 校验闭环稳定性\nstep(T_cl, 12); grid on;    % 绘制 12 秒阶跃响应\nstepinfo(T_cl, 'SettlingTimeThreshold', 0.05) % 按 ±5% 读取指标",
-            "source": "Gp = tf(1, [1 2 0]);        % 船舶航向传递函数\nKp2 = 2.0;                  % 选定比例增益\nT_cl = feedback(Kp2*Gp, 1); % 构建单位负反馈闭环\nisstable(T_cl)              % 校验闭环稳定性\nstep(T_cl, 12); grid on;    % 绘制 12 秒阶跃响应\nstepinfo(T_cl, 'SettlingTimeThreshold', 0.05) % 按 ±5% 读取指标"
-          }
-        },
-        {
-          "id": "matlab-step-preview",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "three_domain_ship",
-            "title": "代码对应实时闭环仿真输出",
-            "initialParams": {
-              "gain": 2.0
-            },
-            "plantNumerator": [
-              1
-            ],
-            "plantDenominator": [
-              1,
-              2,
-              0
-            ],
-            "gainRange": [
-              0.5,
-              8,
-              0.5
-            ],
-            "settlingBandRatio": 0.05,
-            "timeHorizonSec": 12
-          }
-        }
-      ],
-      "content_blocks": {},
-      "interaction_spec": {
-        "interaction_kind": "display",
-        "student_task": "对照聚光灯高亮行理解 tf、feedback 与 step 的工程语义。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "confusion_pulse"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "用极简 MATLAB 代码建立“公式即程序”的工程直觉。",
-        "delivery_mode": "classroom-stage-v2"
+        "anti_spoiler": false
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-09"
       },
       "acceptance_checks": [
         "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "subtitle": "6 行 MATLAB 完成对象建模、单位负反馈与阶跃仿真"
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
     },
     "step-10": {
-      "title": "代码演进（二）：根轨迹与频域裕度",
+      "title": "负反馈三类工程代价与增益权衡实验",
+      "subtitle": "有限增益残差、测速噪声跳变与延迟振荡的真实约束",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 300,
-      "stage_layout": "code-walkthrough-stage",
+      "stage_duration_sec": 840,
+      "stage_layout": "compute-lab-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "绘制根轨迹",
-          "cue": "rlocus(Gp) 一键画出 K 从 0→∞ 的全部闭环极点轨迹",
-          "code_highlight_lines": [
-            1,
-            2
-          ],
-          "plot_state": {
-            "gain": 1.0
-          }
+          "label": "实验预测",
+          "cue": "2m 预测：先独立判断仅靠拧大单 K 能否同时守住两项指标",
+          "visible_module_ids": [
+            "s10-lab",
+            "s10-guide"
+          ]
         },
         {
           "id": "b2",
-          "label": "Bode 裕度",
-          "cue": "margin(Kp*Gp) 自动标出相角裕度 γ 与幅值裕度",
-          "code_highlight_lines": [
-            3,
-            4
-          ],
-          "plot_state": {
-            "gain": 3.5
-          }
+          "label": "探索对比",
+          "cue": "4m 操作实验台：切换模式、调整 K 与 Δn，观察稳态航速与瞬时推力变化",
+          "visible_module_ids": [
+            "s10-lab",
+            "s10-guide"
+          ]
         },
         {
           "id": "b3",
-          "label": "频域验证闭环",
-          "cue": "三行指令就能完成整套经典控制体检",
-          "code_highlight_lines": [
-            5,
-            6
-          ],
-          "plot_state": {
-            "gain": 3.5
-          }
+          "label": "冲突解释",
+          "cue": "4m 核算边界：分别算出抗逆风对 K 的下限与限噪声跳变对 K 的上限",
+          "visible_module_ids": [
+            "s10-lab",
+            "s10-guide"
+          ]
+        },
+        {
+          "id": "b4",
+          "label": "延迟图示",
+          "cue": "4m 定性图解：浴室混水阀冷热水延迟类比过度纠偏振荡，提交你的分析方案",
+          "visible_module_ids": [
+            "s10-lab",
+            "s10-guide"
+          ]
         }
       ],
       "handout_drawer": {
-        "title": "MATLAB 核心控制工具箱速查表",
+        "title": "讲义 §4.2 工程代价实验探究指引",
         "sections": [
           {
-            "id": "h1",
-            "title": "本学期最常用 6 个命令",
-            "table": {
-              "columns": [
-                "命令",
-                "作用",
-                "对应课程模块"
-              ],
-              "rows": [
-                [
-                  "tf(num, den)",
-                  "构建传递函数模型",
-                  "模块 2 建模"
-                ],
-                [
-                  "feedback(G, H)",
-                  "求闭环传递函数",
-                  "模块 1-2 反馈结构"
-                ],
-                [
-                  "step / stepinfo",
-                  "时域阶跃仿真与四大指标",
-                  "模块 2 时域分析"
-                ],
-                [
-                  "rlocus",
-                  "绘制闭环根轨迹",
-                  "模块 3 根轨迹"
-                ],
-                [
-                  "bode / margin",
-                  "绘制 Bode 图与稳定裕度",
-                  "模块 4 频域分析"
-                ]
-              ]
-            }
-          }
-        ]
-      },
-      "speaker_notes": {
-        "talking_points": [
-          "告诉学生这 6 个命令贯穿整个学期，不用死记语法，先建立每个命令对应哪张工程图景的直觉。"
-        ],
-        "timing_hint": "5 分钟"
-      },
-      "layout": {
-        "template": "code-walkthrough-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "matlab-freq-code",
-          "region": "stage",
-          "kind": "content.code",
-          "must_be_visible": true,
-          "title": "根轨迹与频域裕度诊断（精简 6 行）",
-          "payload": {
-            "language": "MATLAB",
-            "code": "Gp = tf(1, [1 2 0]);\nrlocus(Gp); grid on;        % 观察极点从 0,-2 在 -1 会合分岔\nKp = 3.5;\nmargin(Kp * Gp);            % 自动标注相角/幅值裕度\n[Gm, Pm] = margin(Kp * Gp); % K=3.5 时 Pm ≈ 54.5°\ndisp(['相角裕度(度): ', num2str(Pm)]);",
-            "source": "Gp = tf(1, [1 2 0]);\nrlocus(Gp); grid on;        % 观察极点从 0,-2 在 -1 会合分岔\nKp = 3.5;\nmargin(Kp * Gp);            % 自动标注相角/幅值裕度\n[Gm, Pm] = margin(Kp * Gp); % K=3.5 时 Pm ≈ 54.5°\ndisp(['相角裕度(度): ', num2str(Pm)]);"
-          }
-        },
-        {
-          "id": "matlab-freq-preview",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "three_domain_ship",
-            "title": "根轨迹 + Bode 相角裕度实时输出",
-            "initialParams": {
-              "gain": 3.5
-            },
-            "showBode": true,
-            "plantNumerator": [
-              1
-            ],
-            "plantDenominator": [
-              1,
-              2,
-              0
-            ],
-            "gainRange": [
-              0.5,
-              8,
-              0.5
-            ],
-            "settlingBandRatio": 0.05,
-            "timeHorizonSec": 12
-          }
-        }
-      ],
-      "content_blocks": {},
-      "interaction_spec": {
-        "interaction_kind": "display",
-        "student_task": "对照代码高亮与右侧实时图表理解 rlocus 与 margin。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "confusion_pulse"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "打通根轨迹与频域裕度分析的最小代码闭环。",
-        "delivery_mode": "classroom-stage-v2"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "subtitle": "6 行 MATLAB 打通根轨迹与 Bode 稳定裕度诊断"
-    },
-    "step-11": {
-      "title": "全书路线图：五卷体系层层递进",
-      "boppps_stage": "Participatory",
-      "stage_duration_sec": 240,
-      "stage_layout": "split-visual-explain",
-      "beats": [
-        {
-          "id": "b1",
-          "label": "卷一–二 · 看见与量测",
-          "cue": "先用真对象建立三域直觉，再系统掌握传函、时域指标、Bode 与 Nyquist 量具"
-        },
-        {
-          "id": "b2",
-          "label": "卷三–四 · 重塑与设计",
-          "cue": "掌握劳斯、根轨迹与 PID/超前滞后校正，并在饱和与噪声约束下完成总体权衡"
-        },
-        {
-          "id": "b3",
-          "label": "卷五 · 走出温室",
-          "cue": "突破线性边界，认识非线性极限环、MPC 与安全策略学习"
-        }
-      ],
-      "handout_drawer": {
-        "title": "全学期学习建议与实验安排",
-        "sections": [
-          {
-            "id": "h1",
-            "title": "如何高效学好自动控制原理",
+            "id": "s10-cost",
+            "title": "实验记录与边界验证提示",
+            "body": "请在左侧实验台依次测试固定开环、纯比例负反馈、扰动前馈与复合方案，分别记录：1) 逆风额外掉速随 K 的变化趋势；2) 测速单步假跳变 Δn=+0.2 时的瞬时 |Δu| 与长期偏置稳态值；3) 存在延迟时过高 K 的潜在风险。",
             "bullets": [
-              "先按“卷一–二：看见与量尺 → 卷三–四：重塑与约束设计 → 卷五：边界突破”的主线搭建全局地图。",
-              "每学一个数学工具，先问它解决“快、冲、稳、抗扰”中的哪一维问题，并用交互实验台亲手验证。"
+              "核对两条约束线：逆风额外掉速 ≤ 0.1 节，与测速单步跳变 |Δu| ≤ 1.2。",
+              "先在实验台亲手试出各自对应的 K 范围，再思考能否用一个可行结构突破困局。"
             ]
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "用 4 分钟帮学生建立全书五卷的知识坐标，说明卷二即开启拉氏与频域量具，卷三四做结构重塑与总师设计，卷五跨越线性温室。"
+          "严格把控 14 分钟节奏：2m 先预测 → 4m 放手试五种控制模式与滑动 K → 4m 收敛到 K≥9.5 与 K≤6.0 的定量矛盾 → 4m 讲清延迟振荡定性类比并收方案。",
+          "特别提醒学生不要把‘持续固定多读 0.2 节引起稳态降为 9.31 节’和‘单步虚假跳变引发瞬间动作冲击 |Δu|=0.2K’混成一件事。",
+          "明确告知第 4 拍只用定性阶段过程图讲解延迟诱发振荡机理，不提前引入复频域或高阶动态模型。"
         ],
-        "timing_hint": "4 分钟"
+        "board_cues": [
+          "抗逆风 ≤0.1 ⇒ K ≥ 9.5 ｜ 限噪声 |Δu| ≤ 1.2 ⇒ K ≤ 6.0",
+          "出路：① 可测扰动前馈 + K≤6 温和反馈 ② 测速平滑滤波"
+        ],
+        "timing_hint": "14 分钟",
+        "misconception_watch": [
+          "仅把方案切成目标前馈 u=5+Ke 仍改变不了 0.2K 的噪声跳变系数，无法解决冲突。",
+          "纯比例模式下 K=0 意味着关闭反馈 u=0（船速停在 0 或随 d 漂移），不同于固定开环 u=5。"
+        ]
       },
       "layout": {
-        "template": "split-visual-explain",
+        "template": "compute-lab-stage",
         "regions": [
           {
             "id": "stage",
@@ -1622,41 +1760,50 @@
       },
       "modules": [
         {
-          "id": "roadmap-fig",
+          "id": "s10-lab",
           "region": "stage",
-          "kind": "content.figure",
+          "kind": "compute.panel",
           "must_be_visible": true,
           "payload": {
-            "src": "1-1-example-correction-triptych.png",
-            "imageSrc": "1-1-example-correction-triptych.png",
-            "diagramRef": "1-1-course-roadmap"
+            "capabilityRef": "control-stage-lab",
+            "scene": "ship_cruise_static_lab",
+            "title": "远洋货轮定速巡航静态权衡实验台",
+            "initialParams": {
+              "mode": "prop_negative",
+              "k": 4.5,
+              "windD": -1.0,
+              "coeffA": 2.0,
+              "noiseStepDn": 0.2
+            }
           }
         },
         {
-          "id": "roadmap-points",
+          "id": "s10-guide",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "整门课围绕「真实对象 → 统一模型 → 多域表征 → 骨架重塑 → 约束设计 → 边界突破」递进为五卷体系：",
+            "mission": "探索五类策略与增益 K：找到抗逆风 (≤0.1 节) 与限噪声跳变 (|Δu|≤1.2) 的矛盾根源并提交可行工程改进。",
             "items": [
               {
-                "id": "rm1",
-                "title": "卷一–二：看见系统与定量标尺",
-                "tag": "直觉 + 量具",
-                "text": "用船舶对象打通三域直觉，系统掌握传函、方框图/梅森公式、$M_p/t_s$ 可行域与 Bode/Nyquist 量具。"
+                "id": "l1",
+                "title": "1. 代价一：有限增益残差",
+                "text": "纯比例 u=Ke 若无偏差则无推力，观察静水航速是否总留一段差值。"
               },
               {
-                "id": "rm2",
-                "title": "卷三–四：重塑骨架与总师设计",
-                "tag": "判据 + 综合",
-                "text": "用劳斯判据、根轨迹与 PID/超前滞后重塑极点，并在执行器饱和、噪声约束下做多目标总体权衡。"
+                "id": "l2",
+                "title": "2. 代价二：单步与偏置对比",
+                "text": "切换 Δn=+0.2 与恒定偏置，分别观察瞬时 |Δu| 与稳态降速的差异。"
               },
               {
-                "id": "rm3",
-                "title": "卷五：走出温室的非线性与前沿",
-                "tag": "跨出线性",
-                "text": "分析饱和/死区诱导的极限环振荡，并衔接模型预测控制（MPC）与安全策略学习。"
+                "id": "l3",
+                "title": "3. 探索两项约束边界",
+                "text": "拖动 K 验证满足逆风掉速 ≤0.1 与满足 |Δu|≤1.2 各自对应的增益区间。"
+              },
+              {
+                "id": "l4",
+                "title": "4. 代价三：延迟振荡类比",
+                "text": "像浴室混水阀水温滞后猛拧热水一样，信号延迟时过高 K 会导致纠偏过度、往复振荡甚至失稳。"
               }
             ]
           }
@@ -1664,134 +1811,32 @@
       ],
       "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "display",
-        "student_task": "建立全学期五大模块的知识演进地图。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "teacher_toggle",
-        "teacher_step_reveal": "not_applicable",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "misconception_tags": []
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count",
-          "confusion_pulse"
-        ]
-      },
-      "ai_context_spec": {
-        "page_goal": "建立整门自动控制原理的宏观课程架构。",
-        "delivery_mode": "classroom-stage-v2"
-      },
-      "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
-      ],
-      "subtitle": "从看见系统、定量标尺、重塑骨架，到总师设计与走出温室"
-    },
-    "step-12": {
-      "title": "当堂检测：闭环控制的核心法则",
-      "boppps_stage": "Post-assessment",
-      "stage_duration_sec": 240,
-      "stage_layout": "live-poll-arena",
-      "beats": [
-        {
-          "id": "b1",
-          "label": "独立作答",
-          "cue": "45 秒完成当堂检测，巩固本讲核心框架"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓反馈",
-          "cue": "对比全班达成率，点拨常见概念误区"
-        }
-      ],
-      "handout_drawer": {
-        "title": "当堂检测解析",
-        "sections": [
-          {
-            "id": "h1",
-            "title": "核心要点复盘",
-            "body": "负反馈通过测量误差自动抑制扰动，但控制器增益受稳定性与超调约束，必须结合时域、s 平面与频域裕度进行工程权衡与校正设计。"
-          }
-        ]
-      },
-      "speaker_notes": {
-        "talking_points": [
-          "按 R 键发题、T 键开 60 秒倒计时；收卷后按 P 看分布再按 A 揭晓。"
-        ],
-        "timing_hint": "4 分钟"
-      },
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "posttest-intro",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "payload": {
-            "text": "结合今天一条船贯穿整门课的推演与三域实验，选出对自动控制核心思想描述最准确的一项："
-          }
-        },
-        {
-          "id": "posttest-card",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "payload": {
-            "cardId": "q-post-core-principle"
-          }
-        }
-      ],
-      "content_blocks": {},
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成当堂核心概念检测并提交。",
+        "interaction_kind": "parameter_slider",
+        "student_task": "操作实验台核验 K=4.5 / 6.0 / 9.5 的约束状态，确认矛盾存在并提交改进方案。",
         "activity_cards": [
           {
-            "id": "q-post-core-principle",
-            "title": "当堂核心检测",
-            "prompt": "以下哪项最准确概括了经典反馈控制的核心思想与分析逻辑？",
-            "response_kind": "choice.single",
-            "submit_scope": "step",
-            "layout_span": "full",
-            "reference_answer": "A",
-            "options": [
+            "id": "card-ship-lab",
+            "title": "增益权衡矛盾验证与工程改进提交",
+            "prompt": "结合实验结果判断：只靠调一个固定常数 K 能否同时满足两项约束？若不能，请选定并提交你的工程改进方案。",
+            "response_kind": "parameter.set",
+            "reference_answer": "conflictIdentified=true & (dist_ff_plus_fb with K<=6 | sensor_smoothing with K>=9.5)",
+            "explanation": "因逆风约束需 K≥9.5 而机构限值要求 K≤6.0，单一常数 K 无法兼顾；可行方案是在能测风速时用可测扰动前馈配合 K≤6.0 温和负反馈，或在保持抗风增益 K≥9.5 的前提下对测速读数作平滑滤波削弱快抖动。",
+            "parameter_fields": [
               {
-                "value": "A",
-                "label": "以输出测量构成的负反馈消除偏差，并结合时域、极点与频域裕度权衡快与稳"
+                "key": "controlMode",
+                "label": "当前验证策略"
               },
               {
-                "value": "B",
-                "label": "只要把比例增益 K 调得足够大，任何系统的响应都能又快又完全不超调"
+                "key": "k",
+                "label": "反馈增益 K"
               },
               {
-                "value": "C",
-                "label": "时域、根轨迹和频域分别分析三种完全不同的物理系统，彼此没有联系"
+                "key": "conflictIdentified",
+                "label": "单一 K 是否矛盾"
               },
               {
-                "value": "D",
-                "label": "只要开环模型足够精确，就完全不需要传感器与负反馈回路"
+                "key": "engineeringFix",
+                "label": "工程改进方案"
               }
             ]
           }
@@ -1805,75 +1850,122 @@
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "submissionCount"
+          "submittedCount",
+          "shipCruiseSummary",
+          "explorationMilestones"
         ],
-        "misconception_tags": []
+        "misconception_tags": [
+          "infinite_gain_myth",
+          "target_ff_solves_noise_myth",
+          "missing_disturbance_ff_condition"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution",
-          "confusion_pulse"
+          "ship_cruise_summary",
+          "top_misconceptions"
         ]
       },
       "ai_context_spec": {
-        "page_goal": "检验学生对负反馈本质与三域统一思想的当堂掌握度。",
-        "delivery_mode": "classroom-stage-v2"
+        "page_goal": "通过静态巡航实验让学生亲手验证增益权衡矛盾，并定性理解信号延迟下的振荡失稳风险。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": true
       },
       "preview_contract": {
-        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-12"
+        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-10"
       },
       "acceptance_checks": [
         "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
+        "零先修红线核验：不提前出现复频域或后续章节术语"
       ],
-      "subtitle": "哪一句话最准确概括了负反馈闭环控制的本质？"
+      "interactive_figure_spec": {
+        "layout_mirror": "72/28",
+        "controls": {
+          "placement": "left_panel",
+          "collapsed_by_default": false
+        }
+      }
     },
-    "step-13": {
-      "title": "全课收束：一图带走控制全景与下讲预告",
-      "boppps_stage": "Summary",
-      "stage_duration_sec": 240,
-      "stage_layout": "summary-infograph-hub",
+    "step-11": {
+      "title": "同一任务下的四类控制策略定量对照",
+      "subtitle": "用四道考题横评五种结构的能力边界与适用条件",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "一图总览",
-          "cue": "用整课知识信息图串起今天全部概念"
+          "label": "四策图谱",
+          "cue": "观察三联图对比：固定开环、比例 4.5、比例 9.5、目标前馈＋负反馈",
+          "visible_module_ids": [
+            "s11-fig",
+            "s11-points"
+          ]
         },
         {
           "id": "b2",
-          "label": "核心带走清单",
-          "cue": "四句话记住自动控制原理的底层骨架"
+          "label": "前馈反例",
+          "cue": "补齐按扰动前馈误报风停 12.0 节、满载 9.0 节及正反馈极性反例边界",
+          "visible_module_ids": [
+            "s11-fig",
+            "s11-points"
+          ]
         },
         {
           "id": "b3",
-          "label": "下讲衔接",
-          "cue": "预告下一讲：从物理对象到数学模型"
+          "label": "选型边界",
+          "cue": "收束选型原则：无单一万能策略，按扰动是否可测、对象是否变动匹配结构",
+          "visible_module_ids": [
+            "s11-fig",
+            "s11-points"
+          ]
         }
       ],
       "handout_drawer": {
-        "title": "课后延展与复盘指引",
+        "title": "讲义 §5 表 1 远洋船舶定速巡航方案对照",
         "sections": [
           {
-            "id": "h1",
-            "title": "课后三件事",
-            "bullets": [
-              "结课后刷新本页面即自动进入课后只读复盘模式，可重看所有动画节拍与作答解析。",
-              "结合深读讲义里的 MATLAB 脚本，在本地尝试把增益改为 K=0.5 / 2.0 / 5.0 对比波形。",
-              "对任意一幕有疑问，可随时点击页面右下角的「控灵」AI 悬浮助手做一对一追问。"
-            ]
+            "id": "s11-table",
+            "title": "表 1 完整四策略定量表现与适用边界",
+            "body": "固定开环 u=5：[10.000 / 8.000 / 9.000 / |Δu|=0]；纯比例 u=9.5e：[9.500 / 9.400 / 9.448 / 1.9]；按扰动前馈 u=5-d：[10.000 / 10.000 / 9.000 / 0]；目标前馈＋负反馈 u=5+9.5e：[10.000 / 9.900 / 9.945 / 1.9]；反例正反馈严禁用于稳速。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "最后 3 分钟带着学生对着左侧信息图快速口头复盘四条带走清单，提醒学生结课后原链接即可随时复盘。"
+          "务必指明左图三联图比较的是固定开环、比例 4.5、比例 9.5 与目标前馈＋负反馈这四组；右侧补全表 1 中的按扰动前馈与正反馈反例。",
+          "完整 6 列数字表保留在讲义抽屉中供随时查表，不在投影幕面堆砌密密麻麻的表格。"
         ],
-        "timing_hint": "4 分钟"
+        "board_cues": [
+          "静水(a=2) · 逆风(d=-1) · 满载(a=1.8) · 单步噪声(|Δu|)"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "提醒按扰动前馈仅在扰动测准且系数 a 不变时精确，不能只背某几项数字忽略前提。"
+        ]
       },
       "layout": {
-        "template": "summary-infograph-hub",
+        "template": "split-visual-explain",
         "regions": [
           {
             "id": "stage",
@@ -1884,43 +1976,38 @@
       },
       "modules": [
         {
-          "id": "summary-info-img",
+          "id": "s11-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
           "payload": {
-            "src": "1-1-info.png",
-            "infographSrc": "1-1-info.png",
-            "diagramRef": "1-1-interactive-overview"
+            "src": "1-1-static-comparison-2026.webp",
+            "imageSrc": "1-1-static-comparison-2026.webp",
+            "caption": "四类调速方案在静水与逆风(a)、满载系数变化(b)、单步测速噪声跳变(c)下的定量对照"
           }
         },
         {
-          "id": "summary-takeaways",
+          "id": "s11-points",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "nextLessonHint": "下一讲《1-2 从物理对象到系统模型》：亲手把电路、机械与船舶动力学转化为传递函数与极点地图。",
+            "summary": "左侧三联图横评开环、比例 4.5/9.5 与目标前馈＋负反馈；下述 3 点补全全套结构边界（完整表 1 见抽屉）：",
             "items": [
               {
-                "id": "tk1",
-                "title": "一条主线",
-                "text": "负反馈利用“期望 − 实际”的偏差持续纠偏，使系统能对抗未知外界扰动。"
+                "id": "c1",
+                "title": "1. 开环与纯反馈短板互补",
+                "text": "固定开环零噪声响应但怕扰怕满载；纯比例负反馈抗扰抗载强却留残差并放大噪声。"
               },
               {
-                "id": "tk2",
-                "title": "一个核心方程",
-                "text": "闭环特征方程 $1+G(s)=0$ 决定了系统的稳定性与动态响应品质。"
+                "id": "c2",
+                "title": "2. 按扰动前馈与正反馈反例",
+                "text": "按扰动前馈风停误报会冲至 12.0 节且满载跌至 9.0 节；正反馈极性反接将助长偏离。"
               },
               {
-                "id": "tk3",
-                "title": "三种等价视角",
-                "text": "时域波形、s 平面极点与频域 Bode 图是从不同侧面观察同一系统。"
-              },
-              {
-                "id": "tk4",
-                "title": "一套工程权衡",
-                "text": "纯比例无法兼得快与稳，需要通过校正设计在速度、超调与抗噪间取得平衡。"
+                "id": "c3",
+                "title": "3. 工程选型核心口诀",
+                "text": "能测的已知风浪靠前馈提前抵消，未知变化靠温和负反馈兜底，高速噪声靠滤波隔离。"
               }
             ]
           }
@@ -1928,8 +2015,8 @@
       ],
       "content_blocks": {},
       "interaction_spec": {
-        "interaction_kind": "summary",
-        "student_task": "回顾全课知识信息图并完成课后复盘收藏。",
+        "interaction_kind": "display",
+        "student_task": "结合三联图柱状高度，说出各方案在四类考验中的明显短板。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -1947,20 +2034,454 @@
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count",
-          "confusion_pulse"
+          "view_count"
         ]
       },
       "ai_context_spec": {
-        "page_goal": "完成 1-1 全课结构化收束并衔接 1-2。",
-        "delivery_mode": "classroom-stage-v2"
+        "page_goal": "汇总并横向对比四类控制方案的定量收益、残差与工程适用前提。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": false
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-11"
+      },
+      "acceptance_checks": [
+        "16:9 舞台零内部滚动溢出",
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
+    },
+    "step-12": {
+      "title": "单元目标达成当堂检测",
+      "subtitle": "双题逐卡发放与授权揭晓：热水槽结构辨识 ＋ 定量权衡决策",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 480,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1 识别",
+          "cue": "切换至题 1：识别热水槽甲/乙/丙控制方式并判断加热管结垢影响",
+          "visible_module_ids": [
+            "s12-scenario",
+            "s12-activity"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2 权衡",
+          "cue": "切换至题 2：核算 K 下限与上限并选出可行工程改进策略",
+          "visible_module_ids": [
+            "s12-scenario",
+            "s12-activity"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "统计点评",
+          "cue": "两题逐卡授权揭晓并针对高频误区集中纠偏（N≥5 才投屏分布）",
+          "visible_module_ids": [
+            "s12-scenario",
+            "s12-activity"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §5 分层练习（习题 1–3）与课后核对入口",
+        "sections": [
+          {
+            "id": "s12-ex",
+            "title": "当堂检测与讲义分层练习分工",
+            "body": "本幕双题分别对应讲义习题 1（工业电热水槽）与习题 3（增益矛盾定量计算与改进）。待两张题卡全部揭晓或结课复盘态开启后，讲义中的全部习题参考解答块将自动解锁。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "使用主舞台上方‘题 1 / 题 2’标签逐卡发题与收答：题 1 建议 3.5 分钟、题 2 留足 4.5 分钟动笔算清区间。",
+          "揭晓答案前学生端严格屏蔽解析；全班结题或揭晓后，再按实际误区分布讲评，严禁把前测和后测做‘提升率’。"
+        ],
+        "board_cues": [
+          "题 1 考结构：固定开环 vs 按扰动前馈 vs 负反馈",
+          "题 2 考计算：K≥9.5 与 K≤6.0 冲突 ⇒ 复合前馈+温和反馈 / 滤波"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "题 1 容易把加装了进水流量计的乙同学误判为闭环负反馈。",
+          "题 2 容易漏掉‘可测扰动前馈需以风速计测量近似准确为前提’或误以为加目标前馈 u=5+Ke 就能减小噪声放大。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-scenario",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请依次完成上方‘题 1’（热水槽跨场景辨识）与‘题 2’（船舶约束定量算解与策略选型）两道单选检测；每题需单独确认提交。"
+          }
+        },
+        {
+          "id": "s12-activity",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "依次切页完成题 1 与题 2 两道检测题，待教师逐卡揭晓后核对思路。",
+        "activity_cards": [
+          {
+            "id": "card-post-1",
+            "title": "题 1：热水槽方案辨识与结垢适应性",
+            "prompt": "工业电热水槽调温：甲按对照表设固定功率；乙在入口装流量计提前按公式调功率；丙在出口测真实水温并按偏差反向调功率。若加热管结垢致发热效率下降 15%，以下哪项判断全部正确？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "甲是固定开环，乙仅测入口进水扰动而不测实际水温故属按扰动前馈（仍属开环范畴），两者遇到加热管结垢（对象特性变化）都无法自动补偿；唯有丙构成负反馈闭环，能发现水温偏低并加大功率减小部分温差。",
+            "options": [
+              {
+                "value": "A",
+                "label": "甲是开环，乙和丙都是负反馈闭环；仅甲受结垢影响",
+                "misconception_tag": "open_loop_as_feedback",
+                "misconception_label": "把装有扰动传感器的按扰动前馈误判为闭环反馈",
+                "remediation_hint": "追问乙有没有把被控量‘实际出水温度’送回比较点。"
+              },
+              {
+                "value": "B",
+                "label": "甲是开环，乙是按扰动前馈，丙是负反馈；丙可把温差消到零",
+                "misconception_tag": "infinite_gain_myth",
+                "misconception_label": "误以为有限增益纯比例负反馈能完全消除稳态残差",
+                "remediation_hint": "回顾纯比例需保留一小段偏差才能输出维持功率。"
+              },
+              {
+                "value": "C",
+                "label": "甲是开环，乙是按扰动前馈，丙是负反馈闭环；甲和乙均不能自纠结垢，唯有丙可发现并减小部分温差"
+              },
+              {
+                "value": "D",
+                "label": "三者之中唯有乙能在水垢刚产生时提前补偿效率下降",
+                "misconception_tag": "feedforward_handles_model_change",
+                "misconception_label": "误以为按入口流量前馈能抵抗对象自身发热效率变化",
+                "remediation_hint": "水垢属于对象特性变化（类似船舶满载 a 下降），入口流量计并不知道水垢。"
+              }
+            ]
+          },
+          {
+            "id": "card-post-2",
+            "title": "题 2：定量夹逼计算与工程改进策略",
+            "prompt": "货轮 a=2, r=10 节，要求逆风 d=-1 时额外掉速 ≤0.1 节，同时面对 |Δn|=0.2 节测速跳变时指令突变量 |Δu|≤1.2。下列计算门槛与可落地的工程改进方案完全正确的是：",
+            "response_kind": "choice.single",
+            "reference_answer": "D",
+            "explanation": "由 2/(1+2K)≤0.1 得 K≥9.5；由 0.2K≤1.2 得 K≤6.0，单一固定 K 不可兼得。若采用 u=5+Ke 仍留有相同的 0.2K 跳变；可行改进是若海风可由风速计近似测准，则用按可测扰动前馈抵消已知逆风＋K≤6.0 温和反馈兜底，或对测速读数做平滑滤波。",
+            "options": [
+              {
+                "value": "A",
+                "label": "需 K≥9.5 且 K≤6.0 冲突；只须改用目标前馈 u=5+9.5e 即可同时消去测速跳变",
+                "misconception_tag": "target_ff_solves_noise_myth",
+                "misconception_label": "误以为目标前馈能减小反馈支路的测速噪声瞬时放大",
+                "remediation_hint": "目标前馈只提供常数基准 5，测速变化引起的 Δu=-KΔn 依然等于 1.9。"
+              },
+              {
+                "value": "B",
+                "label": "抗逆风只需 K≥4.5（静水 9.0、逆风 8.8），与噪声上限 K≤6.0 不冲突",
+                "misconception_tag": "static_drop_vs_total_error_confusion",
+                "misconception_label": "把 K=4.5 下 0.2 节掉速误算作满足 ≤0.1 节要求",
+                "remediation_hint": "核对算式：K=4.5 时额外掉速是 0.2 节，超过 0.1 节红线。"
+              },
+              {
+                "value": "C",
+                "label": "无需测准风速，只要无条件使用按扰动前馈 u=5-d̂ 即可同时满足所有满载和静水工况",
+                "misconception_tag": "missing_disturbance_ff_condition",
+                "misconception_label": "忽略按扰动前馈对风速准确测量与对象不变的前提依赖",
+                "remediation_hint": "若风速误报或满载 a 变化，纯前馈会直接跑偏且无法自纠。"
+              },
+              {
+                "value": "D",
+                "label": "逆风需 K≥9.5 而限跳变需 K≤6.0 矛盾；可行方案是在风速可近似测准时用扰动前馈＋K≤6 温和负反馈，或对测速做平滑滤波"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "submittedCount",
+          "submittedCountByCard",
+          "optionBucketsByCard",
+          "topMisconceptions"
+        ],
+        "misconception_tags": [
+          "open_loop_as_feedback",
+          "infinite_gain_myth",
+          "feedforward_handles_model_change",
+          "target_ff_solves_noise_myth",
+          "static_drop_vs_total_error_confusion",
+          "missing_disturbance_ff_condition"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "question_distribution",
+          "top_misconceptions"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "通过双题当堂检测验收学生对控制结构辨识与静态约束定量权衡的达成度。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-12"
+      },
+      "acceptance_checks": [
+        "16:9 舞台零内部滚动溢出",
+        "零先修红线核验：不提前出现复频域或后续章节术语"
+      ]
+    },
+    "step-13": {
+      "title": "核心概念全景总结与课堂表现复盘",
+      "subtitle": "四条带走清单、个人复盘与下一讲衔接预告",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
+      "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "全景总图",
+          "cue": "对照 2026 版结构总图：开环—负反馈—正反馈—前馈复合一图打通",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "带走清单",
+          "cue": "收束 4 条核心工程结论（详细符号速查与个人复盘见侧栏）",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "下讲预告",
+          "cue": "统一预告下一讲《1-2：多域联动直觉与第 2 轮全景速通》",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §5 本讲速查与结语（:::symbols）",
+        "sections": [
+          {
+            "id": "s13-recap",
+            "title": "本讲速查与课后巩固",
+            "body": "本讲从远洋船舶定速巡航出发，依次打通开环固定指令、负反馈按偏差调节、正负反馈极性边界、前馈-反馈复合协同及三类常见工程代价；全部习题解答在后测揭晓或结课后开放自查。",
+            "symbols": [
+              {
+                "symbol": "r(t), y(t), y_m(t)",
+                "meaning": "参考输入、实际输出、测量输出（节）"
+              },
+              {
+                "symbol": "e(t), u(t)",
+                "meaning": "偏差信号 r-y_m（节）、控制量（指令单位）"
+              },
+              {
+                "symbol": "d(t), n(t)",
+                "meaning": "等效扰动（指令单位）、测量噪声（节）"
+              },
+              {
+                "symbol": "a, K",
+                "meaning": "推进效果系数（节/单位）、反馈增益（单位/节）"
+              }
+            ]
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "主舞台保留 3 拍清晰留白，不再把密密麻麻的表格硬塞回大屏；个人得分提示在学生私密侧栏查看。",
+          "用统一口径预告下一讲《1-2：多域联动直觉与第 2 轮全景速通》，引导从静态算术自然过渡到动态过程与多视图联动。"
+        ],
+        "board_cues": [
+          "下讲预告：《1-2：多域联动直觉与第 2 轮全景速通》"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "总结页不得出现复频域或后续章节专有名词，确保零先修红线收尾干净。"
+        ]
+      },
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s13-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "diagramId": "unit-1-1-summary-2026",
+            "caption": "单元 1-1 核心概念与控制策略全景收束图"
+          }
+        },
+        {
+          "id": "s13-summary",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "nextLessonHint": "下一讲《1-2：多域联动直觉与第 2 轮全景速通》：当船速随时间慢慢加速与滞后不能再略去，我们将同时打开多个联动观察窗口，直觉看清调节一个参数如何同时牵动整个系统的动态行为。",
+            "items": [
+              {
+                "id": "k1",
+                "title": "1. 闭环的本质是看结果改动作",
+                "text": "负反馈通过偏差 e = r − yₘ 采取抵消偏离的纠偏动作，可有力对抗未知外扰与满载变动。"
+              },
+              {
+                "id": "k2",
+                "title": "2. 必须守住负反馈极性",
+                "text": "正反馈把已有偏离越推越大，常规稳速、定温与保持航向任务必须严防极性接反。"
+              },
+              {
+                "id": "k3",
+                "title": "3. 前馈打主攻，反馈负责兜底",
+                "text": "可测扰动前馈能提前抵消已知风浪，结合温和负反馈可同时兼顾高精度与抗未测波动。"
+              },
+              {
+                "id": "k4",
+                "title": "4. 天下没有免费的午餐",
+                "text": "放大固定比例增益虽减小外扰残差，却必须面对测速噪声放大与延迟振荡这两类现实制约。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "display",
+        "student_task": "对照总结清单与个人复盘栏，梳理未掌握知识点并预告下一讲问题。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "无超前术语总结本讲四类控制策略与三类工程代价，并衔接 1-2。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "传递函数",
+          "拉氏变换",
+          "s 平面",
+          "s平面",
+          "复平面",
+          "极点",
+          "零点",
+          "根轨迹",
+          "频率响应",
+          "Bode",
+          "相角裕度",
+          "微分方程",
+          "超前校正",
+          "MATLAB",
+          "Nomoto",
+          "G(s)",
+          "H(s)",
+          "c(t)"
+        ],
+        "anti_spoiler": false
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-1-1-see-the-full-picture/student/demo?step=step-13"
       },
       "acceptance_checks": [
         "16:9 舞台零内部滚动溢出",
-        "浅色与深色模式对比度清晰可读"
+        "零先修红线核验：不提前出现复频域或后续章节术语"
       ]
     }
   }

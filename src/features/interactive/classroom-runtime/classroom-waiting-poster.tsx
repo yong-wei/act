@@ -12,6 +12,7 @@ import {
   Maximize2,
   Play,
   Users,
+  X,
 } from 'lucide-react';
 
 import { useGlobalAI } from '@/components/providers/global-ai-provider';
@@ -49,6 +50,7 @@ export function ClassroomWaitingPoster({
   const [copied, setCopied] = useState(false);
   const [starting, setStarting] = useState(false);
   const [showWarmupVideo, setShowWarmupVideo] = useState(false);
+  const [qrExpanded, setQrExpanded] = useState(false);
 
   const courseHref = `/interactive-learning/courses/${routeSegment}`;
   const stageHref = `${courseHref}/teacher/${sessionId}`;
@@ -95,7 +97,7 @@ export function ClassroomWaitingPoster({
     if (!joinUrl) return;
     let cancelled = false;
     void QRCode.toDataURL(joinUrl, {
-      width: 340,
+      width: 960,
       margin: 2,
       color: { dark: '#0f172a', light: '#ffffff' },
     }).then((url) => {
@@ -105,6 +107,15 @@ export function ClassroomWaitingPoster({
       cancelled = true;
     };
   }, [joinUrl]);
+
+  useEffect(() => {
+    if (!qrExpanded) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setQrExpanded(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [qrExpanded]);
 
   const handleStartClass = async () => {
     setStarting(true);
@@ -186,8 +197,8 @@ export function ClassroomWaitingPoster({
       </header>
 
       {/* Center hero poster */}
-      <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-12 items-center gap-10 py-6">
-        <div className="col-span-7 flex flex-col gap-6">
+      <main className="mx-auto grid w-full max-w-[1400px] flex-1 grid-cols-12 items-center gap-8 py-4">
+        <div className="col-span-6 flex flex-col gap-5">
           <span
             className="w-fit rounded-full px-4 py-1.5 text-xs font-bold tracking-widest uppercase"
             style={{
@@ -199,19 +210,19 @@ export function ClassroomWaitingPoster({
           </span>
 
           <h1
-            className="text-5xl leading-tight font-extrabold tracking-tight"
+            className="text-4xl leading-tight font-extrabold tracking-tight xl:text-5xl"
             style={{ color: 'var(--stage-ink-strong)' }}
           >
             {manifest.courseTitle}
           </h1>
 
-          <p className="max-w-xl text-xl leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
+          <p className="max-w-xl text-lg leading-relaxed xl:text-xl" style={{ color: 'var(--stage-ink-muted)' }}>
             请使用手机、平板或笔记本扫码加入本堂互动课，或在课程页输入下方 6 位课堂口令。
           </p>
 
-          {/* 72px high-contrast join code */}
+          {/* High-contrast join code */}
           <div
-            className="classroom-stage-surface flex items-center justify-between rounded-2xl px-7 py-5"
+            className="classroom-stage-surface flex items-center justify-between gap-4 rounded-2xl px-6 py-5"
           >
             <div>
               <div className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--stage-ink-subtle)' }}>
@@ -219,7 +230,7 @@ export function ClassroomWaitingPoster({
               </div>
               <div
                 data-testid="waiting-join-code"
-                className="mt-1 font-mono text-7xl font-black tracking-[0.22em]"
+                className="mt-1 font-mono text-6xl font-black tracking-[0.22em] whitespace-nowrap xl:text-7xl"
                 style={{ color: 'var(--stage-accent)' }}
               >
                 {joinCode || '------'}
@@ -228,7 +239,7 @@ export function ClassroomWaitingPoster({
             <button
               type="button"
               onClick={() => void handleCopyCode()}
-              className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold"
               style={{
                 backgroundColor: 'var(--stage-surface-elevated)',
                 borderColor: 'var(--stage-border)',
@@ -240,13 +251,13 @@ export function ClassroomWaitingPoster({
           </div>
 
           {/* Primary action row */}
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               type="button"
               disabled={starting}
               onClick={() => void handleStartClass()}
               data-testid="start-classroom-btn"
-              className="inline-flex items-center gap-2.5 rounded-2xl px-8 py-4 text-lg font-bold text-white shadow-lg transition-transform hover:scale-[1.01] disabled:opacity-60"
+              className="inline-flex items-center gap-2.5 rounded-2xl px-7 py-4 text-base font-bold text-white shadow-lg transition-transform hover:scale-[1.01] disabled:opacity-60 xl:text-lg"
               style={{ backgroundColor: 'var(--stage-accent)' }}
             >
               <Play className="h-5 w-5 fill-current" />
@@ -257,7 +268,7 @@ export function ClassroomWaitingPoster({
               type="button"
               onClick={handleOpenConsole}
               data-testid="open-presenter-console-btn"
-              className="inline-flex items-center gap-2 rounded-2xl border px-6 py-4 text-base font-bold"
+              className="inline-flex items-center gap-2 rounded-2xl border px-5 py-4 text-sm font-bold xl:text-base"
               style={{
                 backgroundColor: 'var(--stage-surface)',
                 borderColor: 'var(--stage-border-strong)',
@@ -272,7 +283,7 @@ export function ClassroomWaitingPoster({
               <button
                 type="button"
                 onClick={() => setShowWarmupVideo((v) => !v)}
-                className="inline-flex items-center gap-2 rounded-2xl border px-5 py-4 text-base font-semibold"
+                className="inline-flex items-center gap-2 rounded-2xl border px-5 py-4 text-sm font-semibold xl:text-base"
                 style={{
                   backgroundColor: 'var(--stage-surface-elevated)',
                   borderColor: 'var(--stage-border)',
@@ -287,7 +298,7 @@ export function ClassroomWaitingPoster({
         </div>
 
         {/* Right QR poster or warm-up video */}
-        <div className="col-span-5 flex items-center justify-center">
+        <div className="col-span-6 flex items-center justify-center">
           {showWarmupVideo && introVideoUrl ? (
             <div className="classroom-stage-surface w-full overflow-hidden rounded-3xl p-4">
               <video
@@ -299,23 +310,107 @@ export function ClassroomWaitingPoster({
               />
             </div>
           ) : (
-            <div className="classroom-stage-surface flex flex-col items-center gap-5 rounded-3xl p-8 text-center">
-              <div className="rounded-2xl bg-white p-4 shadow-md">
+            <div className="classroom-stage-surface flex flex-col items-center gap-4 rounded-3xl p-6 text-center shadow-xl sm:p-8">
+              <button
+                type="button"
+                onClick={() => setQrExpanded(true)}
+                aria-label="放大全屏扫码海报"
+                className="group rounded-3xl bg-white p-4 shadow-md transition-transform hover:scale-[1.01] sm:p-5"
+              >
                 {qrDataUrl ? (
-                  <img src={qrDataUrl} alt="扫码加入课堂" className="h-72 w-72" />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={qrDataUrl}
+                    alt="扫码加入课堂"
+                    className="h-[min(58vh,40vw,540px)] w-[min(58vh,40vw,540px)] object-contain"
+                  />
                 ) : (
-                  <div className="flex h-72 w-72 items-center justify-center text-sm text-slate-500">
+                  <div className="flex h-[min(58vh,40vw,540px)] w-[min(58vh,40vw,540px)] items-center justify-center text-sm text-slate-500">
                     正在生成课堂二维码…
                   </div>
                 )}
-              </div>
-              <div className="text-base font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
-                微信 / 浏览器扫一扫，立即同步进入课堂
+              </button>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <div className="text-base font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
+                  微信 / 浏览器扫一扫，立即同步进入课堂
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setQrExpanded(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold"
+                  style={{
+                    borderColor: 'var(--stage-accent-border)',
+                    backgroundColor: 'var(--stage-accent-soft)',
+                    color: 'var(--stage-accent)',
+                  }}
+                >
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  点击放大全屏扫码
+                </button>
               </div>
             </div>
           )}
         </div>
       </main>
+
+      {qrExpanded && (
+        <div
+          data-testid="waiting-qr-overlay"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+          style={{ backgroundColor: 'rgba(2, 6, 23, 0.86)', backdropFilter: 'blur(8px)' }}
+          onClick={() => setQrExpanded(false)}
+        >
+          <div
+            className="classroom-stage-surface flex max-h-[94vh] max-w-[94vw] flex-col items-center gap-6 rounded-3xl p-6 text-center shadow-2xl sm:p-8 lg:flex-row lg:gap-10 lg:text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {qrDataUrl && (
+              <div className="shrink-0 rounded-3xl bg-white p-4 shadow-xl sm:p-6">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={qrDataUrl}
+                  alt="课堂全屏二维码"
+                  className="h-[min(56vh,80vw)] w-[min(56vh,80vw)] object-contain lg:h-[min(72vh,56vw,720px)] lg:w-[min(72vh,56vw,720px)]"
+                />
+              </div>
+            )}
+            <div className="flex max-w-sm flex-col items-center gap-5 lg:items-start">
+              <div className="flex w-full items-center justify-between gap-4">
+                <span className="text-base font-bold tracking-widest uppercase sm:text-lg" style={{ color: 'var(--stage-accent)' }}>
+                  扫码或输入口令加入本堂课
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQrExpanded(false)}
+                  aria-label="关闭全屏二维码"
+                  className="rounded-lg p-1"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="space-y-2">
+                <div className="text-xs font-semibold tracking-wider uppercase" style={{ color: 'var(--stage-ink-muted)' }}>
+                  6 位课堂加入口令
+                </div>
+                <div
+                  className="font-mono text-6xl font-black tracking-[0.22em] whitespace-nowrap xl:text-7xl"
+                  style={{ color: 'var(--stage-accent)' }}
+                >
+                  {joinCode || '------'}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQrExpanded(false)}
+                className="rounded-xl border px-6 py-2.5 text-sm font-bold sm:text-base"
+                style={{ borderColor: 'var(--stage-border)' }}
+              >
+                关闭浮层 (Esc)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="flex items-center justify-between text-xs" style={{ color: 'var(--stage-ink-subtle)' }}>
         <span>支持翻页笔单键逐拍推进 · 双屏外接自动同步 · 深色/浅色自由切换</span>

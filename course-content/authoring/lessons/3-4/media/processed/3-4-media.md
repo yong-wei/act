@@ -1,30 +1,11 @@
-# 3-4-intro-video.mp4
+# 3-4 多媒体资产说明
 
-- 夜班控制室里，高架堆垛机准备上线试运行，主屏先给出根轨迹主图和候选窗口，再并列展示摆动过大或过慢的后果，说明稳定窗口里仍有性能代价。
-- 用导入情境引出“会读主图，才会读懂参数窗口与性能代价”这一主题。
+## 一、2026 版活跃运行资产
 
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=e0be2bc0fad2ef9992f7eb8aa7fa95b2&v=1775530904746&puid=26652392&enc=6a9b9465c1d20729b39c8f5fe942f991&wps=e7b2385e92a5d717ca181af1d1764766d70d687fb84ea7b5
+1. `3-4-fig-01-pd-tach-carl-sensitivity.webp`（及同源 `.pdf`）：既有活跃成图由 Matplotlib PDF backend 3.11.2 渲染输出（原成图脚本未归档）；完整数值复核与重建由 `media/raw/generate_2026_figures.m`（导出 `2026-step-compare.csv`、`2026-rlocus-branches.csv`）及 `media/raw/render_2026_figures.py` 承担。(a) 对比标杆 $1/[s(s+1)]$ 在误差 PD 与测速局部负反馈及三阶模型下的阶跃演化；(b) 三阶 $L_0=K/[s(s+3)(s+4)]$ 附加零点左拉与附加极点右推轨迹；(c) 归一化 Car Lab 平衡内环 $1/(s^2-1)$ 测速镇定轨迹。
+2. `3-4-fig-02-conditional-dipole-marine.webp`（及同源 `.pdf`）：既有活跃成图由 Matplotlib PDF backend 3.11.2 渲染输出（原成图脚本未归档）；完整数值复核与重建由 `media/raw/generate_2026_figures.m`（导出 `2026-rlocus-branches.csv`、`2026-dipole-short.csv`、`2026-dipole-long.csv`、`2026-step-compare.csv`）及 `media/raw/render_2026_figures.py` 承担。(a) 条件稳定窗口 $(1,3)$ 与两次穿越虚轴；(b) 近原点偶极子 $b=10$ 短时（$0\text{–}5\,\text{s}$）近似与长时（$0\text{–}400\,\text{s}$）新增慢极点 $-0.01105$ 长尾对照；(c) 船舶航向/稳定平台引入 $(1+s/14)$ 轨迹左移与 $\zeta=0.7071$ 工作点定参。
+3. 课堂实时实验：共享根轨迹零点整形实时实验台（`hideMargins: true`），基于平台内置数值内核固定基准分母 $s(s+3)(s+4)$ 实时调节开环零点 $z\in[0.5,6.0]$ 与增益 $K\in[2.0,80.0]$。
 
-本地成品已发布：`media/processed/3-4-intro-video.mp4`（闲聊自控 Remotion 导入片，2026-08-17）。
+## 二、历史归档资产隔离声明
 
-# 3-4-audio.m4a
-
-- 巨轮航向控制的根轨迹抉择
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=87e0d048c0c2a37097ed661ad8457f69&v=1775530921687&puid=26652392&enc=eaedcbf749fc97ab5bbe3156cdc44abe&wps=e7b2385e92a5d7176f3eeba06d78fa09d70d687fb84ea7b5
-
-# 3-4-slides.pdf
-
-- 控制理论大乱斗：K值争霸战
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=e48d423acabf2f5d864b6cb1877e5f25&v=1775530938435&puid=26652392&enc=18d36a928ec9ee9bc99f53aba8c08341&wps=e7b2385e92a5d71732ac8e2fc8ae9203d70d687fb84ea7b5
-
-# 3-4-course.mp4
-
-- 破解控制系统密码：一个根轨迹探案故事
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=0901910456ec4530f2976749ac4ea445&v=1775530974608&puid=26652392&enc=74c3ae3ffa2d32d67f2ac9ffb3ef7938&wps=e7b2385e92a5d7176cd3c4b7c519f051d70d687fb84ea7b5
-
-# 3-4-handout.md
-
-这份文档主要探讨了**船舶航向控制系统**的分析与仿真，核心围绕**根轨迹法**展开。通过对特定的**传递函数**进行数学推导，研究者计算出了系统的**分离点**、**稳定性极限**以及在虚轴上的交点。文中对比了三个不同**增益系数 K** 的场景，分析了系统在**时域**（如阶跃响应）和**频域**（如带宽与相位裕度）中的表现差异。作者指出，较低的增益虽安全但响应缓慢，而过高的增益则会导致**稳定性下降**。此外，文档还提供了配套的 **MATLAB/Octave 代码**，用于自动化计算波特图和系统极点。最终，通过**三域对照**的方法，完整地评估了自动化控制系统的动态性能。
+- 目录中既有旧“根轨迹读图与对象化验证”版留存图像、幻灯片、音视频文件以及早期 `media/raw/generate_figures.m` / `media/raw/render_figures.py` 等均属 2026 改版前历史档案留存；新版 2026 版 3-4 互动课程（全 13 幕）与讲义均不引用、不展示上述旧资产，总结幕使用原生矢量 SVG 信息图。

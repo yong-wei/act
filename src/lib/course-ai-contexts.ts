@@ -50,6 +50,10 @@ import {
   getUnit24StepQuickQuestions as getUnit24StepQuickQuestionsLocal,
 } from './unit-2-4-ai-contexts';
 import {
+  getUnit25StepAIContext as getUnit25StepAIContextLocal,
+  getUnit25StepQuickQuestions as getUnit25StepQuickQuestionsLocal,
+} from './unit-2-5-ai-contexts';
+import {
   getUnit31StepAIContext as getUnit31StepAIContextLocal,
   getUnit31StepQuickQuestions as getUnit31StepQuickQuestionsLocal,
 } from './unit-3-1-ai-contexts';
@@ -86,6 +90,10 @@ import {
   getUnit39StepQuickQuestions as getUnit39StepQuickQuestionsLocal,
 } from './unit-3-9-ai-contexts';
 import {
+  getUnit310StepAIContext as getUnit310StepAIContextLocal,
+  getUnit310StepQuickQuestions as getUnit310StepQuickQuestionsLocal,
+} from './unit-3-10-ai-contexts';
+import {
   getUnit41StepAIContext as getUnit41StepAIContextLocal,
   getUnit41StepQuickQuestions as getUnit41StepQuickQuestionsLocal,
 } from './unit-4-1-ai-contexts';
@@ -120,6 +128,16 @@ import {
   UNIT_4_7_COURSE_META,
 } from './unit-4-7-ai-contexts';
 import {
+  getUnit48StepAIContext,
+  getUnit48StepQuickQuestions,
+  UNIT_4_8_COURSE_META,
+} from './unit-4-8-ai-contexts';
+import {
+  getUnit49StepAIContext,
+  getUnit49StepQuickQuestions,
+  UNIT_4_9_COURSE_META,
+} from './unit-4-9-ai-contexts';
+import {
   getUnit51StepAIContextLocal,
   getUnit51StepQuickQuestionsLocal,
   UNIT_5_1_COURSE_META,
@@ -149,6 +167,11 @@ import {
   getUnit56StepQuickQuestionsLocal,
   UNIT_5_6_COURSE_META,
 } from './unit-5-6-ai-contexts';
+import {
+  getUnit61StepAIContextLocal,
+  getUnit61StepQuickQuestionsLocal,
+  UNIT_6_1_COURSE_META,
+} from './unit-6-1-ai-contexts';
 import {
   getUnit11StepAIContext as getUnit11StepAIContextLocal,
   getUnit11StepQuickQuestions as getUnit11StepQuickQuestionsLocal,
@@ -194,6 +217,16 @@ export {
   getUnit24StepAIContext,
   getUnit24StepQuickQuestions,
 } from './unit-2-4-ai-contexts';
+
+// 2-5 课程 AI 上下文
+export {
+  UNIT_2_5_COURSE_META,
+  UNIT_2_5_STEP_AI_CONTEXTS,
+  getUNIT_2_5StepAIContext,
+  getUNIT_2_5StepQuickQuestions,
+  getUnit25StepAIContext,
+  getUnit25StepQuickQuestions,
+} from './unit-2-5-ai-contexts';
 
 // 3-1 课程 AI 上下文
 export {
@@ -279,6 +312,15 @@ export {
 } from './unit-3-9-ai-contexts';
 
 export {
+  UNIT_3_10_COURSE_META,
+  UNIT_3_10_STEP_AI_CONTEXTS,
+  getUNIT_3_10StepAIContext,
+  getUNIT_3_10StepQuickQuestions,
+  getUnit310StepAIContext,
+  getUnit310StepQuickQuestions,
+} from './unit-3-10-ai-contexts';
+
+export {
   UNIT_4_1_COURSE_META,
   UNIT_4_1_STEP_AI_CONTEXTS,
   getUNIT_4_1StepAIContext,
@@ -336,6 +378,18 @@ export {
   getUnit47StepQuickQuestionsLocal,
 } from './unit-4-7-ai-contexts';
 export {
+  UNIT_4_8_COURSE_META,
+  UNIT_4_8_STEP_AI_CONTEXTS,
+  getUnit48StepAIContext,
+  getUnit48StepQuickQuestions,
+} from './unit-4-8-ai-contexts';
+export {
+  UNIT_4_9_COURSE_META,
+  UNIT_4_9_STEP_AI_CONTEXTS,
+  getUnit49StepAIContext,
+  getUnit49StepQuickQuestions,
+} from './unit-4-9-ai-contexts';
+export {
   UNIT_5_1_COURSE_META,
   UNIT_5_1_STEP_AI_CONTEXTS,
   getUnit51StepAIContext,
@@ -383,6 +437,14 @@ export {
   getUnit56StepAIContextLocal,
   getUnit56StepQuickQuestionsLocal,
 } from './unit-5-6-ai-contexts';
+export {
+  UNIT_6_1_COURSE_META,
+  UNIT_6_1_STEP_AI_CONTEXTS,
+  getUnit61StepAIContext,
+  getUnit61StepQuickQuestions,
+  getUnit61StepAIContextLocal,
+  getUnit61StepQuickQuestionsLocal,
+} from './unit-6-1-ai-contexts';
 
 // 1-1 课程 AI 上下文
 export {
@@ -461,9 +523,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit11StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-1-1',
-      courseTitle: '1-1：看见整门课——从反馈思想到控制全景',
+      courseTitle: '1-1：自动控制的基本概念与调节机制',
       courseDescription:
-        '用一条船为贯穿对象，90分钟闪电遍历自动控制原理全部核心主题——从建模、时域响应、稳定性、根轨迹、频域分析到反馈与校正，走完诊断-校正-验证的完整闭环。',
+        '以远洋船舶定速巡航为主线，从开环、负反馈、正反馈到前馈-反馈复合控制，90 分钟掌握自动控制基本概念与工程权衡。',
     },
   },
   'unit-1-1-see-the-full-picture-v1': {
@@ -471,9 +533,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit11StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-1-1-see-the-full-picture-v1',
-      courseTitle: '1-1：看见整门课——从反馈思想到控制全景',
+      courseTitle: '1-1：自动控制的基本概念与调节机制',
       courseDescription:
-        '用一条船为贯穿对象，90分钟闪电遍历自动控制原理全部核心主题——从建模、时域响应、稳定性、根轨迹、频域分析到反馈与校正，走完诊断-校正-验证的完整闭环。',
+        '以远洋船舶定速巡航为主线，从开环、负反馈、正反馈到前馈-反馈复合控制，90 分钟掌握自动控制基本概念与工程权衡。',
     },
   },
   'unit-1-2-modeling-from-object-to-system-v1': {
@@ -502,9 +564,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit21StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-2-1-modeling-language-v1',
-      courseTitle: '2-1：建模与变换语言——从真实对象到统一分析对象',
+      courseTitle: '2-1：LTI 模型等价基础、拉氏变换与传递函数',
       courseDescription:
-        '围绕拉氏变换工程动机、零初值传递函数、典型环节、结构图、信号流图与梅森公式，建立模块 2 的统一对象语言。',
+        '围绕 0⁻ 单边拉氏变换与终值条件、零初始条件 LTI 卷积积分等价、多物理域“力—电压”类比建模、不稳定零极点对消红线与 K/K* 零极点图开展教学。',
     },
   },
 
@@ -513,9 +575,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit22StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-2-2-time-domain-response-v1',
-      courseTitle: '2-2：时域响应基础——从响应曲线到动态性能指标',
+      courseTitle: '2-2：典型动态环节、方框图等效与信号流图补充',
       courseDescription:
-        '围绕单位阶跃响应、一阶与二阶系统标准型及四个关键时域指标，建立从响应曲线到动态品质判断的第一套语言。',
+        '围绕六类典型动态环节与 Padé 近似、结构图串并反馈及点搬移等效、给定/扰动四类传函共享特征式、梅森公式补充、海事机电多回路与控制工具箱 minreal 安全验证开展教学。',
     },
   },
 
@@ -524,9 +586,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit23StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-2-3-frequency-response-bode-intro-v1',
-      courseTitle: '2-3：频率响应基础与 Bode 图初步——从时域现象到频域图形入口',
+      courseTitle: '2-3：典型输入、一阶 3T 与二阶欠阻尼阶跃响应',
       courseDescription:
-        '围绕频率分量思想、正弦稳态响应、G(jω)、幅频/相频语言与 Bode 首轮骨架，完成从时域现象到频域图形对象的第一轮切换。',
+        '围绕四类典型测试输入与五大阶跃动态指标、一阶 3T/4T 及微积分同构律、二阶极点几何（cosβ=ζ）与欠阻尼定量计算、黑箱 FOPDT/二阶反推与 PD/测速负反馈结构对照开展教学。',
     },
   },
 
@@ -535,9 +597,20 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit24StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-2-4-nyquist-margin-entry-v1',
-      courseTitle: '2-4：Nyquist 图与频域指标入口——把 Bode 图收束为轨迹、裕度与反向识别',
+      courseTitle: '2-4：频率特性时频因果、渐近稳定前提与 1/(jω) 辨析',
       courseDescription:
-        '围绕同一个 G(jω) 的双图表达、纯极点系统 Nyquist 读图、频域指标入口、手工绘图入口与最小反向识别，完成模块 2 的图形对象收束。',
+        '围绕阶跃—脉冲—方波时频因果桥、渐近稳定前提（含重极点归零）下正弦稳态推导、积分器 1/(jω) 交流成分与直流偏置边界、实频偶虚频奇对称与极坐标典型轨迹开展教学。',
+    },
+  },
+
+  'unit-2-5-bode-identification-and-margin-v1': {
+    getStepContext: (stepId: string) => getUnit25StepAIContextLocal(stepId),
+    getQuickQuestions: (stepId: string) => getUnit25StepQuickQuestionsLocal(stepId),
+    courseMeta: {
+      courseId: 'unit-2-5-bode-identification-and-margin-v1',
+      courseTitle: '2-5：典型环节 Bode 骨架、反识别与基础裕度识读',
+      courseDescription:
+        '从极坐标跨数量级困境走向对数分贝坐标系：掌握六类典型环节骨架与 0dB/0° 镜像律、五步渐近线叠加、同幅频非最小相位辨析与四步实测反识别，严守考核 2 与课外 2h 实测边界。',
     },
   },
 
@@ -557,9 +630,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit32StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-3-2-routh-stability-boundary-v1',
-      courseTitle: '3-2：劳斯判据——从高阶系统稳定判定到参数可行域',
+      courseTitle: '3-2：根轨迹相角条件、八大绘制法则与广义拓展',
       courseDescription:
-        '围绕普通劳斯判稳、参数区间、两类特殊情况、三域翻译与变量平移，把高阶系统的稳定底线推进到参数可行域语言。',
+        '建立闭环零极点分工与 180° 相角/模值充要条件，贯通八大常规绘制法则、极点之和守恒与根模之积关系、四阶标杆实测及广义参数、0° 正反馈、纯滞后与双回路拓展边界。',
     },
   },
 
@@ -568,9 +641,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit33StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-3-3-root-locus-rules-v1',
-      courseTitle: '3-3：根轨迹机制与完整法则——为什么参数变化会推动闭环极点迁移',
+      courseTitle: '3-3：闭环零极点效应、主导极点近似与失效反例三步闭环',
       courseDescription:
-        '围绕 GH=-1、相角/幅值条件、完整法则、广义根轨迹与动态翻译，建立模块 3 的极点迁移机制主线。',
+        '解析附加实极点低通平滑、s 平面可行靶区映射、左右半闭环零点正反导数分解与偶极子红线，贯通尾一保静增益降阶三步闭环与三大失效反例。',
     },
   },
 
@@ -579,9 +652,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit34StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-3-4-root-locus-reading-validation-v1',
-      courseTitle: '3-4：根轨迹读图与对象化验证——把法则真正用到主图、参数窗口与工程后果上',
+      courseTitle: '3-4：附加零极点轨迹整形、等阻尼定参与条件稳定边界',
       courseDescription:
-        '围绕关键节点读图、参数窗口判断、根轨迹增益换算与对象化三域验证，把根轨迹法则压成可执行的工程判断动作。',
+        '围绕闭环根灵敏度与重根脆弱性、附加零极点拉推规律与物理边界、误差 PD vs 测速反馈与 Car Lab 镇定、等阻尼定参、条件稳定及近原点偶极子与船舶阻尼构建工程决策链。',
     },
   },
 
@@ -590,9 +663,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit35StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-3-5-zero-dynamic-improvement-v1',
-      courseTitle: '3-5：零点引入与动态改善——为什么改变结构后，轨迹和响应会一起变',
+      courseTitle: '3-5：灵敏度函数 S/T 约束、系统型别与稳态精度综合分析',
       courseDescription:
-        '围绕零点重排、PD/测速反馈、超前频域整形与非最小相边界，把“结构改变为什么会改写三域表现”讲成一条可执行判断链。',
+        '围绕 S/T 复恒等式、参数摄动与抗扰抑噪冲突、系统型别与两步误差计算、动态误差级数、扰动积分位置效应、串级快速副环及稳准折中工具箱构建工程分析链。',
     },
   },
 
@@ -601,9 +674,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit36StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-3-6-zero-design-workshop-v1',
-      courseTitle: '3-6：零点作用与动态改善实验——从性能目标到校正设计',
+      courseTitle: '3-6：奈奎斯特稳定判据、对数频率判据与稳定裕度',
       courseDescription:
-        '围绕目标分类、时域 / 频域指标翻译、PD / 测速反馈 / 超前设计与非最小相边界选择，把“会判断”推进到“会按目标进入设计链”。',
+        '围绕概略奈氏曲线、辐角原理 R=P-Z、含虚轴极点补弧判据、对数频率判据与双稳定裕度联合规范，贯通三阶标杆求解与纯滞后允许上界分析。',
     },
   },
 
@@ -612,9 +685,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit37StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-3-7-steady-error-low-frequency-compensation-v1',
-      courseTitle: '3-7：型别、积分环节与稳态改善——PI 与滞后校正的低频补偿机理',
+      courseTitle: '3-7 实验：高阶参数稳定域求解与纯时延稳定边界对比',
       courseDescription:
-        '围绕给定/扰动双通道、终值定理与型别快判、PI/滞后低频补偿比较，把“为什么更准”推进成可执行的误差分析与补偿路径。',
+        '围绕工具前置体检、四阶二维参数稳定域与 σ0=0.25 左移收缩域、纯滞后频域真界与一阶 Padé 劳斯误判反例，以及考核 3 限时手写留痕构建一体化判稳实验。',
     },
   },
 
@@ -623,9 +696,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit38StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-3-8-frequency-domain-translation-judgment-v1',
-      courseTitle: '3-8：频域判别与跨域综合语言',
+      courseTitle: '3-8 实验：根轨迹读图验证与主导极点失效反例实验',
       courseDescription:
-        '围绕结构变化的频域指纹、Nyquist/Bode 统一判稳链、三频段分工与工程案例读回，把模块 3 理论主线收束为一张频域判断地图。',
+        '围绕四字段独立判断证据锁定流程、三阶航向系统双段非连通合规窗口与三大失效反例开关（附加零点、偶极子残余、第三实极点渐变）构建一体化根轨迹校验实验。',
     },
   },
 
@@ -634,9 +707,20 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit39StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-3-9-cross-domain-mapping-lab-v1',
-      courseTitle: '3-9：稳定—动态—稳态综合映射实验',
+      courseTitle: '3-9 实验：零点改善、局部负反馈与 Car Lab 平衡内环挑战',
       courseDescription:
-        '围绕同一航向控制对象，把基准、零点线补强、积分家族与滞后对照收束为一张稳定—动态—稳态综合映射表，并把模块 3 的出口判断接到 4-1。',
+        '围绕四版本分离工况对照、RHP 非最小相位零点双向分析与归一化 Car Lab 平衡内环镇定挑战（P=1, R_CCW=1, γ>30°），打通零极点结构、控制代价与频域包围判稳。',
+    },
+  },
+
+  'unit-3-10-three-domain-synthesis-and-co2-v1': {
+    getStepContext: (stepId: string) => getUnit310StepAIContextLocal(stepId),
+    getQuickQuestions: (stepId: string) => getUnit310StepQuickQuestionsLocal(stepId),
+    courseMeta: {
+      courseId: 'unit-3-10-three-domain-synthesis-and-co2-v1',
+      courseTitle: '3-10 综合实验：闭环频域指标、三频段塑造与三域映射收束',
+      courseDescription:
+        '建立闭环谐振峰值与带宽指标、高阶经验换算桥梁、低中高三频段塑造与 S/T 水床约束，实测高频弹性模态失稳反例并完成考核 4 CO2 参数盒摄动轻量留痕。',
     },
   },
 
@@ -645,9 +729,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit41StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-4-1-design-task-expression-v1',
-      courseTitle: '4-1：设计起点：性能指标体系、工程约束与可行域表达',
+      courseTitle: '4-1 工程设计任务与约束表达：积分准则、物理限幅与二自由度架构',
       courseDescription:
-        '围绕指标角色重组、硬约束/软目标/观察指标分类、可行域分层和双案例联读，把已有分析证据收束成任务表达卡。',
+        '建立硬约束/软目标/观察指标契约，掌握 ISE/IAE/ITSE/ITAE 与阶跃/斜坡原型边界、双积分带宽平方封顶与二自由度前置预滤波/无差拍同口径裁决。',
     },
   },
 
@@ -656,9 +740,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit42StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-4-2-controller-selection-first-start-v1',
-      courseTitle: '4-2：控制器选型原理：不同控制结构为何适合不同任务',
+      courseTitle: '4-2：灵敏度守恒极限、水床效应与频域回路成形设计',
       courseDescription:
-        '围绕结构工具箱、三频段职责、双案例首轮起步与前馈补偿边界，把任务表达卡推进成单结构首轮起步卡。',
+        '围绕四灵敏度恒等分离、Bode 水床积分、RHP 零极点夹逼、Ms 圆盘禁区与 LQR/LQG 鲁棒边界，建立线性反馈频域设计极限与联合校核口径。',
     },
   },
 
@@ -667,9 +751,9 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
     getQuickQuestions: (stepId: string) => getUnit43StepQuickQuestionsLocal(stepId),
     courseMeta: {
       courseId: 'unit-4-3-initial-scheme-practice-first-validation-v1',
-      courseTitle: '4-3：经典复合控制的初始方案落地：从单结构候选到工程可运行方案',
+      courseTitle: '4-3：控制架构选型：前馈复合控制、模型失配边界与局部反馈去敏',
       courseDescription:
-        '围绕单结构候选缺口、经典复合控制边界、前馈与反馈分工、实现层保护和客船首轮记录，把已有反馈主结构推进为工程可运行的初始方案。',
+        '围绕按扰动/按输入前馈复合控制、模型失配过补偿边界、鲁棒负反馈兜底与局部硬软反馈去敏，建立三层控制架构选型口径。',
     },
   },
 
@@ -710,6 +794,24 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
       courseId: UNIT_4_7_COURSE_META.courseId,
       courseTitle: UNIT_4_7_COURSE_META.courseTitle,
       courseDescription: UNIT_4_7_COURSE_META.courseDescription,
+    },
+  },
+  'unit-4-8-car-lab-residual-and-ai-diagnosis-v1': {
+    getStepContext: (stepId: string) => getUnit48StepAIContext(stepId),
+    getQuickQuestions: (stepId: string) => getUnit48StepQuickQuestions(stepId),
+    courseMeta: {
+      courseId: UNIT_4_8_COURSE_META.courseId,
+      courseTitle: UNIT_4_8_COURSE_META.courseTitle,
+      courseDescription: UNIT_4_8_COURSE_META.courseDescription,
+    },
+  },
+  'unit-4-9-multiobjective-optimization-and-safety-v1': {
+    getStepContext: (stepId: string) => getUnit49StepAIContext(stepId),
+    getQuickQuestions: (stepId: string) => getUnit49StepQuickQuestions(stepId),
+    courseMeta: {
+      courseId: UNIT_4_9_COURSE_META.courseId,
+      courseTitle: UNIT_4_9_COURSE_META.courseTitle,
+      courseDescription: UNIT_4_9_COURSE_META.courseDescription,
     },
   },
 
@@ -770,6 +872,16 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
       courseId: UNIT_5_6_COURSE_META.courseId,
       courseTitle: UNIT_5_6_COURSE_META.courseTitle,
       courseDescription: UNIT_5_6_COURSE_META.courseDescription,
+    },
+  },
+
+  'unit-6-1-course-kg-capstone-and-self-check-v1': {
+    getStepContext: (stepId: string) => getUnit61StepAIContextLocal(stepId),
+    getQuickQuestions: (stepId: string) => getUnit61StepQuickQuestionsLocal(stepId),
+    courseMeta: {
+      courseId: UNIT_6_1_COURSE_META.courseId,
+      courseTitle: UNIT_6_1_COURSE_META.courseTitle,
+      courseDescription: UNIT_6_1_COURSE_META.courseDescription,
     },
   },
   ...SIMULATION_COURSE_AI_CONTEXTS,

@@ -12,19 +12,17 @@
 - 媒体缺失必须显式提醒，不能默认"以后再补"。
 - 设计稿里凡是可代码直出或可前端 SVG 绘制的图，优先在实现阶段直接落地，不留"后续补图"。
 - 可以提出更好的交互方案，但必须先向用户说明原因并纳入计划。
-- 实现完成后，必须回到设计文档做一次闭环核对，并更新本技能的课程笔记。
+- 实现完成后，必须回到设计文档做一次闭环核对，在真实浏览器中完成端到端实机验证（逐幕逐拍视觉布局、交互链路与零报错），再更新本技能的课程笔记并交付验收。
 
 ## Runtime First 约束
 
-当前默认基线不再是单一 `L-2c`，而是综合以下已落地课程能力：
-- `1-1`：理论型精品互动课的入口页、教师/学生双端、提交闭环、教师统计与答案揭示、统一事件链。
-- `1-2`：14 步 manifest-first 新主线课程、静态 3D 曲面、共享 `compute.panel`、runtime 首页与课堂双线协同。
-- `1-3`：增强型工作区、步骤级 AI 上下文、知识卡抽屉、浏览器验收、review/runtime 联动。
-- `2-1`：课前预习台统一入口模板、runtime 媒体文案装配、页内音视频容器、讲义在线阅读/下载，以及课堂外资源互动追踪链路。
-- `4-1`：统一 `useControlEngine -> control-analysis.worker.ts -> Rust/WASM compute_analysis -> ControlFigureWorkspace` 的曲线联动基线、固定面板组合、固定坐标范围、指标覆盖层与共享夹具回退。
+当前默认基线综合平台已沉淀的共享课程能力：
+- Classroom 2.0 演播主线：16:9 零内部滚动舞台、节拍递进演播、双层“深读讲义”抽屉、教师副屏演讲者控制台、候场大屏与超大二维码重连、显式结课/退课流程。
+- 统一课程入口与预习链路：`UnifiedCourseEntry`（覆盖教师绑定班级开课与管理员临时开课）、runtime 媒体索引装配、页内音视频容器、讲义在线阅读/导出 PDF，以及课堂外资源互动追踪链路。
+- Manifest-first 与共享控制仿真：统一 `useControlEngine -> control-analysis.worker.ts -> Rust/WASM compute_analysis -> ControlFigureWorkspace / control-stage-lab` 曲线联动基线、固定坐标范围、指标覆盖层、步骤级 AI 上下文、答案揭示与统一提交/数据治理链路。
 - 视觉组件系列：`visual.stage`、`visual.derivationStage`、`visual.blockDiagram`、`visual.signalFlowGraph`、`visual.annotatedMedia`、`visual.embedded-activity` 已进入共享 manifest runtime，用于二维舞台、非线性公式显影、结构图/信号流图、图上热点和嵌入活动。
 
-后续课程若涉及参数联动曲线，默认沿用 `4-1` 的 Rust/WASM 曲线联动基线；除非设计稿显式声明例外，不再回退到旧的单课内联图表实现。
+后续课程若涉及参数联动曲线，默认沿用共享 Rust/WASM 曲线联动基线；除非设计稿显式声明例外，不再回退到单课内联图表实现。
 
 所有运行时课程资源统一以 `course-content/runtime` 为唯一来源。页面、接口、知识图谱、讲义、知识卡片都应优先从 runtime 读取；`authoring` 只作为制作源，不直接作为运行时依赖。
 
@@ -177,10 +175,10 @@ npm run test:unit -- src/features/interactive/__tests__/interactive-module-taxon
 - 页面里对应读取的相对路径
 
 默认命名规则：
-- `public/course-media/<lesson>/step-02-ship-turn.mp4`
-- `public/course-media/<lesson>/step-02-ship-response.png`
-- `public/course-media/<lesson>/step-07-four-families.png`
-- `public/course-media/<lesson>/step-13-zeta-family.png`
+- `public/course-media/<lesson>/step-02-intro.mp4`
+- `public/course-media/<lesson>/step-02-diagram.png`
+- `public/course-media/<lesson>/step-07-compare.png`
+- `public/course-media/<lesson>/step-12-param-family.png`
 
 不要只写"后续补图"。必须给出准确路径与文件名，让用户放入资源后页面能直接读取。
 
@@ -259,7 +257,7 @@ npm run test:unit -- src/features/interactive/__tests__/interactive-module-taxon
 - Rust 驱动面板的标题必须使用与页面内容相关、含义明确的学科标题；不得使用“Rust 面板”“三标签面板”“对照面板”；面板标题之外不得追加与教学对象无关的工程实现说明
 - 动态图示不得降级为静态截图：控件直接驱动同页曲线或图示的原生重绘，关键教学对象应沉淀为任务表达卡模板，并用指标角色矩阵明确每个量在问题中的角色；完成态标记使用 `stable_equals_done` 等结构化判定，而不是只写说明文本
 - manifest 驱动的新课若存在 `activity_cards`、`parameter_slider`、`interactive_figure_submit`、训练面板或其他学生响应产物，学生页必须通过 `useManifestSubmissionController` / `submitManifestStepResponse` 进入共享 `manifest-submission-v2` 证据路径，并传入当前 step 的 manifest getter；不得在课程页直接发送 `COURSE_EVENT_TYPES.LESSON_SUBMIT` 或 `COURSE_EVENT_TYPES.LESSON_RESUBMIT`
-- 模块 5 从 `5-2` 起的 response-producing 页面已经纳入仓库级 gate。新增或迁移后必须运行 `npm run test:course-data-quality-gates`，该命令会枚举库存中的 response-producing steps，检查共享提交路径，并用失败 fixture 保证绕过共享提交会被拦截
+- 所有纳入库存覆盖范围的 response-producing 页面已接管仓库级 gate。新增或迁移后必须运行 `npm run test:course-data-quality-gates`，该命令会枚举库存中的 response-producing steps，检查共享提交路径，并用失败 fixture 保证绕过共享提交会被拦截
 - 课后数据可用性验收必须运行只读报告命令：`npm run db:session-data-quality -- --session-id=<class-session-id>`；报告必须能看到答案可用率、分数可用率、题目摘要可用率、`rich/partial/legacy/missing` 证据等级、报告新鲜度、快照新鲜度，以及 sync raw error、incident、dominant source / failure kind 和 severity
 
 如果课程首页存在导学页或入口页，首页必须补齐以下 runtime 模块：
@@ -304,7 +302,7 @@ npm run test:unit -- src/features/interactive/__tests__/interactive-module-taxon
 - 浏览器闭环验收、双子代理逐页流程、测试账号与详细覆盖项见 [references/closed-loop-browser-validation.md](closed-loop-browser-validation.md)
 - 入口页模式与 runtime 媒体索引契约见 [references/runtime-entry-page-pattern.md](runtime-entry-page-pattern.md) 与 [references/runtime-media-index-contract.md](runtime-media-index-contract.md)
 - 实现完成后必须通过该脚本测试：`python3 .agents/skills/interactive-lesson/scripts/check_contract_alignment.py`
-- 对 `1-2` 这类无本地 `UNIT_*_PAGE_CONTRACTS` 常量、完全由 `interactive-contract.yaml -> export_runtime.py -> interactive-manifest.json` 驱动的 manifest-first 课程，旧式 `check_contract_alignment.py` 可能没有课次预设，不能为了通过脚本伪造私有页面常量。此时以 `export_runtime.py <lesson>`、`audit_interactive_manifest.py --lesson <lesson>`、module taxonomy / registry gate、课次 manifest runtime 测试和 `review_lesson_content.py --strict-implementation-contract` 共同作为对齐闸门，并在课程笔记和验收合同中明确记录“不适用”的原因。
+- 对无本地 `UNIT_*_PAGE_CONTRACTS` 常量、完全由 `interactive-contract.yaml -> export_runtime.py -> interactive-manifest.json` 驱动的 manifest-first 课程，旧式 `check_contract_alignment.py` 可能没有课次预设，不能为了通过脚本伪造私有页面常量。此时以 `export_runtime.py <lesson>`、`audit_interactive_manifest.py --lesson <lesson>`、module taxonomy / registry gate、课次 manifest runtime 测试和 `review_lesson_content.py --strict-implementation-contract` 共同作为对齐闸门，并在课程笔记和验收合同中明确记录“不适用”的原因。
 - 内容导出和作者态契约审查必须运行 `review_lesson_content.py --strict-implementation-contract`，不能忽略作者态契约与本地实现漂移
 - 标准组件库存闸门必须运行 `npm run test:unit -- src/features/interactive/__tests__/interactive-module-taxonomy.test.ts src/features/interactive/__tests__/interactive-module-registry-gate.test.ts`，不能只跑浏览器验收
 - 完整课程验收须有真实教师/学生角色验证记录，再运行严格脚本。只有用户已授权且独立验证有收益时采用子代理；否则主线程使用隔离的浏览器身份执行。接受文件如实记录执行者、范围和证据，不伪造独立审核。局部修复复用仍有效的记录，更新受影响部分。
@@ -320,14 +318,14 @@ npm run test:unit -- src/features/interactive/__tests__/interactive-module-taxon
 
 规则：
 - 每门课一个文件：`notes/<lesson>.md`
-- 课次名优先直接使用外部目录名，例如 `notes/L-2a.md`
+- 课次名优先直接使用外部目录名，例如 `notes/<lesson>.md`
 - 优化现有课程前先读笔记
 - 完成实现或核对后必须更新笔记
 
 如果笔记不存在，使用：
 
 ```bash
-python3 .agents/skills/interactive-lesson/scripts/init_course_note.py --lesson L-2a --title "三张面孔，同一系统——时域直觉速通"
+python3 .agents/skills/interactive-lesson/scripts/init_course_note.py --lesson <lesson> --title "<课程标题>"
 ```
 
 ## 资源
@@ -355,12 +353,12 @@ python3 .agents/skills/interactive-lesson/scripts/init_course_note.py --lesson L
 
 ### notes/
 
-- `notes/L-2a.md`
-  - 当前已记录的 L-2a 实现情况与差异
+- `notes/<lesson>.md`
+  - 各已实现课次的实现情况、验收记录与差异笔记（与具体课次绑定，仅归档于 `notes/` 目录）
 
 ## AI助手上下文配置（强制设计原则）
 
-对于任何精品互动课程（如L2D、LSUM等），**必须**为每个步骤配置AI上下文，使AI助手能够在每个页面读取到页面的主要内容和主要教学目的。
+对于任何精品互动课程，**必须**为每个步骤配置AI上下文，使AI助手能够在每个页面读取到页面的主要内容和主要教学目的。
 
 ### 配置要求
 
@@ -391,13 +389,13 @@ interface AIContextConfig {
 ### 学生页面集成
 
 ```typescript
-// 在学生页面组件中
-const step = L2D_LESSON_STEPS[activeIndex];
+// 在学生页面组件中（以 manifest 步骤配置或通用步骤数组驱动）
+const step = COURSE_LESSON_STEPS[activeIndex];
 const { updatePageContext } = useGlobalAI();
 
 // 当步骤变化时，更新AI上下文
 useEffect(() => {
-  const stepContext = getL2DStepAIContext(step.id);
+  const stepContext = getStepAIContext(step.id);
   if (stepContext) {
     updatePageContext({
       courseId: stepContext.courseId,
@@ -417,10 +415,9 @@ useEffect(() => {
 
 ### 参考实现
 
-- L2D: `/src/lib/l2d-ai-contexts.ts` (14个步骤，完整覆盖三域联动探索)
-- LSUM: `/src/lib/lsum-ai-contexts.ts` (15个步骤，完整覆盖可行域设计)
 - 注册表: `/src/lib/course-ai-contexts.ts`
 - Hook: `/src/hooks/useCoursePageAIContext.ts`
+- Classroom 2.0 上下文装配: `src/features/interactive/classroom-runtime/konling-context.ts`
 
 ## 快速检查表
 
@@ -430,7 +427,7 @@ useEffect(() => {
 - [ ] 已检查媒体是否缺失
 - [ ] 已判断哪些资源应直接代码直出或 SVG 绘制
 - [ ] 已把 runtime 资源生成到正确目录并做页面验证
-- [ ] 已对照 `1-1`、`1-2`、`1-3`、`2-1`、`4-1` 当前基线选择合适实现参考，不再把 `L-2c` 当唯一结构基线
+- [ ] 已对照平台当前共享基线（Classroom 2.0 舞台 / 统一入口 / Manifest-first / Rust-WASM 联动）选择实现参考
 - [ ] 已确认 `course-content/runtime` 是当前页面与接口的唯一来源
 - [ ] 已优先通过 `course-content/scripts/export-runtime.sh` 完成可自动迁移内容
 - [ ] 已确认教师入口、自由浏览、学生入口位于课程首页最上方

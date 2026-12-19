@@ -394,27 +394,22 @@ describe('interactive runtime manifest', () => {
     expect(html).toContain('canonical capability surface fallback');
   });
 
-  it('routes Unit 1-2 pole magnitude surface to the static 3D compute capability with fallback media', async () => {
+  it('routes Unit 1-2 step-09 to the zero-jargon three_domain_ship control-stage-lab capability', async () => {
     const runtime = await loadLessonRuntimeEntry('1-2');
     const manifest = runtime.interactiveManifest!;
-    const surfaceModule = manifest.steps
+    const labModule = manifest.steps
       .flatMap((step) => step.modules)
-      .find((module) => module.id === 'magnitude-surface');
+      .find((module) => module.id === 's09-lab');
 
-    expect(surfaceModule).toBeDefined();
-    expect(surfaceModule).toMatchObject({
+    expect(labModule).toBeDefined();
+    expect(labModule).toMatchObject({
       kind: 'compute.panel',
       payload: expect.objectContaining({
-        capabilityRef: 'static-surface-3d',
-        spec_key: 'pole_magnitude_3d',
-        defaultCamera: expect.objectContaining({
-          position: expect.any(Array),
-          target: expect.any(Array),
-          zoom: expect.any(Number),
-        }),
-        fallback: expect.objectContaining({
-          image: expect.stringContaining('1-2-fig-08-magnitude-surface.png'),
-        }),
+        capabilityRef: 'control-stage-lab',
+        scene: 'three_domain_ship',
+        intuitiveLabels: true,
+        plantNumerator: [1],
+        plantDenominator: [1, 7, 6, 0],
       }),
     });
   });

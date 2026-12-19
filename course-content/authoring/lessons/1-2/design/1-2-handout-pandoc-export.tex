@@ -1,0 +1,945 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{xeCJK}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{ltcaption}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{indentfirst}
+\usepackage{fvextra}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+
+\geometry{a4paper, top=24mm, bottom=24mm, left=22mm, right=22mm, headsep=8mm, footskip=10mm}
+\raggedbottom
+
+\setmainfont{texgyretermes-regular.otf}[
+  BoldFont=texgyretermes-bold.otf,
+  ItalicFont=texgyretermes-italic.otf,
+  BoldItalicFont=texgyretermes-bolditalic.otf
+]
+\setsansfont{texgyreheros-regular.otf}[
+  BoldFont=texgyreheros-bold.otf,
+  ItalicFont=texgyreheros-italic.otf,
+  BoldItalicFont=texgyreheros-bolditalic.otf
+]
+\setmonofont{Menlo}[Scale=0.90]
+\setmathfont{texgyretermes-math.otf}
+\setCJKmainfont{Songti SC}[
+  BoldFont=Songti SC Bold,
+  ItalicFont=Kaiti SC
+]
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans CJK SC}[Scale=0.88]
+
+\setstretch{1.22}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.35em}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\setlength{\LTcapwidth}{\textwidth}
+\setlist[itemize]{itemsep=0.28em, topsep=0.35em, parsep=0pt, partopsep=0pt, leftmargin=2.4em}
+\setlist[enumerate]{itemsep=0.28em, topsep=0.35em, parsep=0pt, partopsep=0pt, leftmargin=2.4em}
+
+\definecolor{TitleBlue}{HTML}{123A63}
+\definecolor{RuleGray}{HTML}{B8C4D6}
+\definecolor{DarkSlateBlue}{HTML}{483D8B}
+\definecolor{MatlabKeyword}{RGB}{0,0,255}
+\definecolor{MatlabComment}{RGB}{34,139,34}
+\definecolor{MatlabString}{RGB}{160,32,240}
+\definecolor{MatlabNumber}{RGB}{128,0,128}
+\definecolor{MatlabCodeBg}{HTML}{F7FAFC}
+\definecolor{MatlabCodeFrame}{HTML}{C9D7E8}
+\definecolor{blockblue}{HTML}{4A90D9}
+\definecolor{sumgreen}{HTML}{5CB85C}
+\definecolor{taporange}{HTML}{F0AD4E}
+\definecolor{linegray}{HTML}{333333}
+\definecolor{sfgpurple}{HTML}{9B59B6}
+\definecolor{sfggreen}{HTML}{2ECC71}
+\definecolor{sfgred}{HTML}{E74C3C}
+\tikzset{
+  block/.style={rectangle, draw=blockblue, fill=none, line width=1.2pt, minimum height=0.75cm, minimum width=1.4cm, inner sep=2pt, font=\bfseries, align=center},
+  wideblock/.style={block, minimum width=2.4cm},
+  sum/.style={circle, draw=sumgreen, fill=none, line width=1.2pt, minimum size=0.34cm, inner sep=0pt, path picture={\draw[line width=0.8pt, linegray] (path picture bounding box.south west) -- (path picture bounding box.north east); \draw[line width=0.8pt, linegray] (path picture bounding box.north west) -- (path picture bounding box.south east);}},
+  tap/.style={circle, draw=taporange, fill=none, line width=1.2pt, minimum size=4pt, inner sep=0pt},
+  signal/.style={-{Latex[length=2.2mm]}, line width=1.2pt, draw=linegray},
+  plain/.style={line width=1.2pt, draw=linegray},
+  signal label above/.style={fill=none, above=4pt},
+  signal label below/.style={fill=none, below=4pt},
+  neg sign/.style={fill=none, very near end},
+  note/.style={align=center},
+  sfgsource/.style={circle, draw=sfggreen, fill=none, line width=1.2pt, minimum size=0.86cm, font=\bfseries},
+  sfgnode/.style={circle, draw=sfgpurple, fill=none, line width=1.2pt, minimum size=0.86cm, font=\bfseries},
+  sfgsink/.style={circle, draw=sfgred, fill=none, line width=1.2pt, minimum size=0.86cm, font=\bfseries},
+  sfgedge/.style={-{Latex[length=2.2mm]}, line width=1.2pt, draw={rgb,255:red,44;green,62;blue,80}},
+  gain label above/.style={fill=none, above=3pt, font=\itshape},
+  gain label below/.style={fill=none, below=3pt, font=\itshape}
+}
+
+\titleformat{\section}
+  {\fontsize{16pt}{20pt}\selectfont\sffamily\bfseries\color{TitleBlue}}
+  {\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\fontsize{14pt}{18pt}\selectfont\sffamily\bfseries\color{TitleBlue}}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\fontsize{12pt}{16pt}\selectfont\sffamily\bfseries\color{TitleBlue}}
+  {\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{1.2em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1em}{0.35em}
+\titlespacing*{\subsubsection}{0pt}{0.8em}{0.25em}
+
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  labelsep=period,
+  justification=centering
+}
+\renewcommand{\thefigure}{1-2-\arabic{figure}}
+\renewcommand{\thetable}{1-2-\arabic{table}}
+\renewcommand{\theequation}{1-2-\arabic{equation}}
+\DeclareCaptionLabelFormat{zhfigure}{图#2}
+\DeclareCaptionLabelFormat{zhtable}{表#2}
+\captionsetup[figure]{labelformat=zhfigure}
+\captionsetup[table]{labelformat=zhtable}
+\captionsetup[longtable]{labelformat=zhtable, justification=centering}
+
+\fvset{
+  breaklines=true,
+  breakanywhere=true,
+  fontsize=\normalsize,
+  baselinestretch=1.05,
+  frame=none,
+  commandchars=\\\{\}
+}
+
+\makeatletter
+\@ifundefined{Shaded}{\newenvironment{Shaded}{}{}}{}
+\makeatother
+\renewenvironment{Shaded}
+  {\begin{tcolorbox}[
+    enhanced,
+    breakable,
+    colback=MatlabCodeBg,
+    colframe=MatlabCodeFrame,
+    boxrule=0.35pt,
+    arc=0.8mm,
+    left=6pt,
+    right=6pt,
+    top=4pt,
+    bottom=4pt,
+    before skip=0.65em,
+    after skip=0.75em
+  ]}
+  {\end{tcolorbox}}
+\providecommand{\KeywordTok}[1]{#1}
+\providecommand{\ControlFlowTok}[1]{#1}
+\providecommand{\BuiltInTok}[1]{#1}
+\providecommand{\FunctionTok}[1]{#1}
+\providecommand{\CommentTok}[1]{#1}
+\providecommand{\CommentVarTok}[1]{#1}
+\providecommand{\StringTok}[1]{#1}
+\providecommand{\VerbatimStringTok}[1]{#1}
+\providecommand{\CharTok}[1]{#1}
+\providecommand{\DecValTok}[1]{#1}
+\providecommand{\FloatTok}[1]{#1}
+\renewcommand{\KeywordTok}[1]{\textcolor{MatlabKeyword}{\textbf{#1}}}
+\renewcommand{\ControlFlowTok}[1]{\textcolor{MatlabKeyword}{\textbf{#1}}}
+\renewcommand{\BuiltInTok}[1]{\textcolor{MatlabKeyword}{#1}}
+\renewcommand{\FunctionTok}[1]{\textcolor{MatlabKeyword}{#1}}
+\renewcommand{\CommentTok}[1]{\textcolor{MatlabComment}{#1}}
+\renewcommand{\CommentVarTok}[1]{\textcolor{MatlabComment}{#1}}
+\renewcommand{\StringTok}[1]{\textcolor{MatlabString}{#1}}
+\renewcommand{\VerbatimStringTok}[1]{\textcolor{MatlabString}{#1}}
+\renewcommand{\CharTok}[1]{\textcolor{MatlabString}{#1}}
+\renewcommand{\DecValTok}[1]{\textcolor{MatlabNumber}{#1}}
+\renewcommand{\FloatTok}[1]{\textcolor{MatlabNumber}{#1}}
+\makeatletter
+\let\@afterindentfalse\@afterindenttrue
+\@afterindenttrue
+\makeatother
+
+\newtcolorbox{HandoutQuoteBox}{
+  enhanced,
+  breakable,
+  colback=TitleBlue!6!white,
+  colframe=TitleBlue!18!white,
+  boxrule=0.4pt,
+  arc=1.2mm,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  borderline west={1.8pt}{0pt}{TitleBlue!55!black},
+  before skip=0.8em,
+  after skip=0.8em
+}
+\renewenvironment{quote}
+  {\begin{HandoutQuoteBox}\sffamily\bfseries\color{TitleBlue}\noindent\ignorespaces}
+  {\end{HandoutQuoteBox}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 自动控制原理}
+\fancyhead[C]{%
+  \raisebox{0pt}[0pt][0pt]{%
+    \includegraphics[height=8.5mm]{../../../../../public/images/extracted/校徽校名组合-横版-提取.pdf}%
+    \hspace{1.4pt}%
+    \includegraphics[height=7.65mm]{../../../../../public/images/CAlogo128.png}%
+  }%
+}
+\fancyhead[R]{\small 单元 1-2 讲义}
+\fancyfoot[C]{\small \thepage}
+\setlength{\headheight}{34pt}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=TitleBlue,
+  urlcolor=DarkSlateBlue,
+  citecolor=TitleBlue,
+  pdftitle={1-2 | 稳快准要求、多域联动直觉与控制工程主线}
+}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{1-2 \textbar{}
+稳快准要求、多域联动直觉与控制工程主线}\label{ux7a33ux5febux51c6ux8981ux6c42ux591aux57dfux8054ux52a8ux76f4ux89c9ux4e0eux63a7ux5236ux5de5ux7a0bux4e3bux7ebf}
+
+上一讲中，我们沿着同一艘远洋货轮的静态定速巡航账本，看清了开环、前馈、负反馈闭环与复合控制各自解决什么矛盾，也留意到一个关键制约：当测量或动作存在时间延迟且比例调节力度过大时，纠偏动作迟到而过度，就会把航速推向往复摆动甚至失稳。
+
+现在仍然登上这艘远洋货轮，把目光从``最终稳在多少节''转向``从偏离到追回的整段过程''，并考察船体转动惯量与舵机动作滞后共同参与的\textbf{船舶航向调节动态过程}。换了被控任务之后，物理对象本身和比例调节参数
+\(K\)
+的单位、数值均已不同，无法用上一讲的静态算式去代替动态分析；但在调节力度、响应快慢与平稳收敛之间的深层牵制一脉相承。面对一段真实的动态调节过程，我们该用哪几把尺子评判控制效果？又该如何同时打开几扇互补的观察窗口，辨明参数调大后从稳健收敛滑向发散失稳的共同轨迹？
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{一、稳、快、准：衡量控制过程的三把尺子}\label{ux4e00ux7a33ux5febux51c6ux8861ux91cfux63a7ux5236ux8fc7ux7a0bux7684ux4e09ux628aux5c3aux5b50}
+
+\subsubsection{1.1
+为什么调节不能瞬间完成：惯性与过渡过程}\label{ux4e3aux4ec0ux4e48ux8c03ux8282ux4e0dux80fdux77acux95f4ux5b8cux6210ux60efux6027ux4e0eux8fc7ux6e21ux8fc7ux7a0b}
+
+船长在驾驶台下达一个向左转舵的指令，万吨船体不会在瞬间跳到新航向。船体本身具有巨大的质量与转动惯量，舵机液压推动舵叶偏转也需要时间。对含有惯性或储能环节、且驱动能量和功率有限的物理系统，状态通常需要经历有限时间才能改变。
+
+当参考输入突然改变或外部风浪打偏船头时，系统从原来的平稳状态走向新稳定状态（或重新回到原稳定状态）所经历的这段随时间变化的过程，称为\textbf{过渡过程}。正因为舵机动作和船体惯性都存在滞后，在负反馈调节中经常出现一幕连锁反应：船头其实已经摆回目标航向、偏差刚归零，可之前发出的舵角与船体惯性仍带着船继续冲过头，于是反方向产生新的偏差，控制器只好再反向打舵纠偏。这种反复纠偏在输出曲线上表现为围绕目标的来回振荡。
+
+\subsubsection{1.2
+衡量动态与稳态行为的三大基本要求}\label{ux8861ux91cfux52a8ux6001ux4e0eux7a33ux6001ux884cux4e3aux7684ux4e09ux5927ux57faux672cux8981ux6c42}
+
+工程中控制系统千差万别，评价一段调节过程优劣的共同尺度却可以统一归结为三项基本要求------\textbf{稳定性}、\textbf{快速性}与\textbf{准确性}（常简称为``稳、快、准''）：
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{稳定性（``稳''，系统正常工作的先决前提）}：系统受到外部扰动或目标变动而偏离平稳状态后，随时间推移能否最终收敛、重新恢复稳定。若偏离或摆动随着时间越来越小直至平息，系统便是稳定的；反之，一旦摆幅越来越大或一去不回，系统便发生失稳，不仅无法完成任务，还可能损坏舵机与船体结构。
+\item
+  \textbf{快速性（``快''，过渡过程的时效表现）}：指系统在稳定的前提下，过渡过程顺利接近目标并最终进入、保持在允许误差范围内所需的时间足够短。需要格外留心的是，最初起步冲向目标很猛，并不代表真正稳定下来也快：若起步冲得过猛并反复大幅摆动，真正落稳在目标附近容许带内所需的时间反而会拖得很长。
+\item
+  \textbf{准确性（``准''，稳态精度表现）}：当过渡过程结束、系统重新稳定后，实际输出与期望目标之间长期残留的偏差足够小。
+\end{itemize}
+
+为了在同一把尺子上对比不同控制方案，本讲讨论航向调节曲线时，统一采用\textbf{单位阶跃转向指令}（例如指令目标航向角突然改变
+\(+1^\circ\)，对应目标终值 \(1.00\)，等价于将任意转角幅度按 \(100\%\)
+归一化基准观察），并锁定以下三项直接可读的量化口径：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{起步快慢}（上升时间）：航向响应首次从目标变化量的 \(10\%\)
+  爬升到 \(90\%\) 所用时间；
+\item
+  \textbf{冲过头幅度}：响应峰值超出目标终值 \(1.00\) 的最大百分比；
+\item
+  \textbf{落稳快慢}（落稳时间）：响应进入并此后一直保持在目标
+  \(\pm 5\%\) 容许带内所需的总时间。
+\end{enumerate}
+
+\subsubsection{1.3
+试探系统动态脾气的两类典型输入}\label{ux8bd5ux63a2ux7cfbux7edfux52a8ux6001ux813eux6c14ux7684ux4e24ux7c7bux5178ux578bux8f93ux5165}
+
+真实海面上的指令与风浪千变万化，工程上通常挑选两种最具代表性的试探信号来检验系统特性：
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{阶跃信号}：在零时刻突然施加一个保持不变的台阶式目标变化（如驾驶台突然发出固定转角指令）。它最适合在一次过渡中把稳、快、准三项表现同时照出来。
+\item
+  \textbf{正弦信号}：每次选取一个\textbf{固定频率（固定快慢节奏）}的周期波浪形输入，待系统响应进入稳定周期摆动后记录输出与输入的差异，再\textbf{逐次改换不同快慢的频率}重复试验。通过这一组由慢到快的逐频试探，就能摸清系统在面对慢变指令和快变摆动时各有多强的跟随能力与多少滞后。
+\end{itemize}
+
+\subsubsection{1.4
+稳、快、准之间的内在牵制}\label{ux7a33ux5febux51c6ux4e4bux95f4ux7684ux5185ux5728ux7275ux5236}
+
+在控制系统中，稳、快、准三项要求共用同一副船体与舵机，往往彼此牵制。在上一讲的船舶航速纯比例算式中，我们看到调大比例力度能压缩残余偏差，却同时增加了延迟诱发摆动的风险；而在本讲不计持续外扰的单位负反馈船舶航向理想模型中，只要响应最终收敛，阶跃转向指令作用下的长期残余偏差都会降为零，此时最突出的矛盾集中在\textbf{稳与快之间的互相牵制}：在本讲选取的四个代表稳定档位中，随着比例调节增益
+\(K\)
+增大，船头起步越来越快，冲过头幅度也越来越大，最终落稳时间反而逐渐延长，且系统一路逼近失稳边界。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{二、从盲拧试错到闭环规范：建模-分析-设计工程迭代流程}\label{ux4e8cux4eceux76f2ux62e7ux8bd5ux9519ux5230ux95edux73afux89c4ux8303ux5efaux6a21-ux5206ux6790-ux8bbeux8ba1ux5de5ux7a0bux8fedux4ee3ux6d41ux7a0b}
+
+面对真实远洋船舶或大型飞行器，工程师无法靠``在实船上盲拧增益旋钮、等船剧烈摇晃甚至失控再往回拧''来摸索参数。海上试航代价高昂、环境不可控，轻微失稳就可能酿成机械损伤或偏航事故。现代控制工程之所以能够稳健地把复杂装置送上大洋和太空，依赖的是一套先在数字世界充分推演、再分步验证落地的闭环研发规程------\textbf{建模-分析-设计工程迭代流程}。
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={图 1-2-1 工程项目迭代流程与全课知识主线双泳道导航图}]{../media/processed/1-2-engineering-loop-2026.png}}
+\caption{图 1-2-1 工程项目迭代流程与全课知识主线双泳道导航图}
+\end{figure}
+
+\emph{图 1-2-1 工程项目迭代流程与全课知识主线双泳道导航图}
+
+如图 1-2-1 上泳道所示，这套迭代流程依次展开为五个衔接环节：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{明确任务与性能指标}：先确定被控对象、控制目标以及对稳、快、准的具体约束；
+\item
+  \textbf{建立简化数学模型}：抓住惯性、阻尼和滞后等主要物理规律，省去次要细节，把物理对象写成可分析的数学描述；
+\item
+  \textbf{开展多视角性能分析}：利用简化模型全面评估系统在当前参数下的收敛性、过渡快慢、稳态偏差以及距离失稳边界还有多大余量；
+\item
+  \textbf{拟定或调整控制器方案}：确定控制器的结构形式并选定调节参数；
+\item
+  \textbf{数字仿真核验与实船试验微调}：在计算机上检验系统在各种典型工况与现实约束下的表现；只要任何一项稳、快、准要求未达标，便沿着虚线反馈环退回前序环节------重新审视简化模型是否遗漏关键动态，或者调整控制器结构与参数，直到全部指标过关再走向样机与实船微调。
+\end{enumerate}
+
+然而，步入第 3
+步``多视角分析''后，只盯着一条随时间起伏的航向曲线，工程师依然很容易陷入``只见树木不见森林''的困境：如果某个参数还差一点就会越界失稳，单看一条还能收敛的曲线，很难直接量出离悬崖究竟还有几步之遥。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{三、同一只增益旋钮，三张联动窗口：控制工程仿真与三域联动工具}\label{ux4e09ux540cux4e00ux53eaux589eux76caux65cbux94aeux4e09ux5f20ux8054ux52a8ux7a97ux53e3ux63a7ux5236ux5de5ux7a0bux4effux771fux4e0eux4e09ux57dfux8054ux52a8ux5de5ux5177}
+
+\subsubsection{3.1
+通用单视角工具与本课程的三域联动窗口}\label{ux901aux7528ux5355ux89c6ux89d2ux5de5ux5177ux4e0eux672cux8bfeux7a0bux7684ux4e09ux57dfux8054ux52a8ux7a97ux53e3}
+
+工程迭代进入分析与调参阶段后，工程师普遍使用计算机辅助的
+\textbf{控制工程仿真与三域联动工具}
+来替代繁琐手工重算。这里需要分清两类工具的分工：工业界与科研常用的通用计算软件（如
+MATLAB、GNU Octave、Python
+控制库等），其标准命令与标准视图通常是\textbf{按单一视角分开显示}的------执行一次绘图命令，只能单独查看时间曲线、复平面分布或正弦扫频曲线中的某一张图，难以在默认界面上同时看清``拧动一个参数如何牵动其余两域''（基于通用工具自行二次开发的定制界面不在此列）。
+
+为了帮助初学者建立三域贯通的工程直觉，``\textbf{三域联动}''是本课程专门提出的教学概念；本课程配套开发的教学仿真平台也为此设计了专门的\textbf{三域联动观察窗口}。当我们在本课程平台中建立好对象模型并拨动同一个控制器参数（例如比例增益
+\(K\)）时，\textbf{时域过渡曲线、复平面特征点分布与反馈回路正弦扫频曲线}就会在同一屏内同步联动刷新，帮助我们直接观察``一动全动''的因果关联。无论使用通用软件的分视角视图，还是使用本课程平台的三域联动窗口，工程师都需要读懂图像背后的物理规律，并用它来指导和核验每一步仿真结果。
+
+\subsubsection{3.2
+船舶航向三域联动现象实证：从安全收敛到越界失稳}\label{ux8239ux8236ux822aux5411ux4e09ux57dfux8054ux52a8ux73b0ux8c61ux5b9eux8bc1ux4eceux5b89ux5168ux6536ux655bux5230ux8d8aux754cux5931ux7a33}
+
+下面以一艘带有舵机动作滞后的船舶航向单位负反馈调节系统为例（其内部包含三阶动态关联，具体模型表达式与求解推导留待第二单元展开）。为了看清调节力度
+\(K\)
+从小到大改变时三张窗口如何同步响应，我们先重点对比四组最具代表性的档位：\textbf{\(K = 3\)（安全基准）}、\textbf{\(K = 36\)（所列稳定档位中起步最快但接近边界）}、\textbf{\(K = 42\)（临界等幅边界）}
+与
+\textbf{\(K = 46\)（越界发散失稳）}；同时在后续总表与仿真台中保留中间过渡档位
+\(K = 12\) 与 \(K = 24\) 供连续对照。
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={图 1-2-2 同一船舶航向闭环调节随比例增益增大在时域产生的起步与落稳冲突及越界发散}]{../media/processed/1-2-tradeoff-step-2026.png}}
+\caption{图 1-2-2
+同一船舶航向闭环调节随比例增益增大在时域产生的起步与落稳冲突及越界发散}
+\end{figure}
+
+\emph{图 1-2-2
+同一船舶航向闭环调节随比例增益增大在时域产生的起步与落稳冲突及越界发散}
+
+\paragraph{窗口
+A｜时域观察窗（闭环单位阶跃响应曲线）：为什么``起步更快''未必``落稳更快''？}\label{ux7a97ux53e3-aux65f6ux57dfux89c2ux5bdfux7a97ux95edux73afux5355ux4f4dux9636ux8dc3ux54cdux5e94ux66f2ux7ebfux4e3aux4ec0ux4e48ux8d77ux6b65ux66f4ux5febux672aux5fc5ux843dux7a33ux66f4ux5feb}
+
+对照图 1-2-2
+左主图的三条曲线与右附图的两条边界曲线，可以清晰破除初学时最常见的一个错觉：
+
+\begin{itemize}
+\tightlist
+\item
+  在 \textbf{\(K = 3\)}（左主图深青色实线）时，航向角花
+  \(2.83\,\text{s}\) 从 \(10\%\) 爬升到
+  \(90\%\)，起步显得比较从容；峰值仅冲过头 \(7.05\%\)，转眼在
+  \textbf{\(7.38\,\text{s}\)} 时便安稳落入并留在目标 \(\pm 5\%\)
+  容许带内。
+\item
+  把旋钮一路拧大到 \textbf{\(K = 36\)}（左主图宝蓝色实线），初始起转的
+  \(10\%\text{–}90\%\) 上升时间骤然缩短至
+  \textbf{\(0.49\,\text{s}\)}（精确约
+  \(0.492\,\text{s}\)，在所列四个稳定对比档位中起步最快）。可船头一旦起转过猛，转向惯性把它甩出高达
+  \textbf{\(87.81\%\)}
+  的冲过头幅度，随后航向围绕目标剧烈来回晃荡、振幅收缩得极慢，直到
+  \textbf{\(52.44\,\text{s}\)} 才真正落稳在 \(\pm 5\%\) 容许带内！
+\item
+  观察图 1-2-2
+  左主图中的琥珀色点划线（并在右附图中与发散情况并列对比）：拧到
+  \textbf{\(K = 42\)}
+  时，经过最初的短暂过渡，摆动振幅既不缩小也不扩大，在目标上下保持永不衰减的等幅来回晃动（无法落稳）；继续略微加大到
+  \textbf{\(K = 46\)}（右附图猩红色实线），每一轮回摆都比上一轮冲得更高，系统彻底发散失稳。
+\end{itemize}
+
+仅看时域曲线已经看清了现象，却仍留下两个追问：船头摆动快慢与衰减速度究竟被系统里的什么量支配？为什么不多不少刚好在
+\(K = 42\) 踩上永不平息的临界红线？
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={图 1-2-3 同一比例增益旋钮 K 下的复平面、时域阶跃与反馈回路扫频三域同步联动}]{../media/processed/1-2-three-domain-linkage-2026.png}}
+\caption{图 1-2-3 同一比例增益旋钮 K
+下的复平面、时域阶跃与反馈回路扫频三域同步联动}
+\end{figure}
+
+\emph{图 1-2-3 同一比例增益旋钮 K
+下的复平面、时域阶跃与反馈回路扫频三域同步联动}
+
+\paragraph{窗口
+B｜复平面观察窗：二维地图上的特征点如何迁移}\label{ux7a97ux53e3-bux590dux5e73ux9762ux89c2ux5bdfux7a97ux4e8cux7ef4ux5730ux56feux4e0aux7684ux7279ux5f81ux70b9ux5982ux4f55ux8fc1ux79fb}
+
+把视线移到图 1-2-3
+左栏的二维地图，答案立刻变得直观可见。由数学模型可以算出几个支配系统固有运动性格的坐标点------在本例的二维地图上，横向坐标表示``实部''，纵向坐标（用符号
+\(j\) 标记纵向分量）表示``虚部''。随着比例增益 \(K\)
+不断调大，图上两个\textbf{关于横轴上下对称}分布的关键特征点同步向右移动，\textbf{一个向上、一个向下对称分开}，一步步逼近中央垂直红线（纵轴）；与此同时，中栏时域曲线里的船头摆动变得越来越急、衰减越来越慢。工程上，把这类标在复平面上、用来刻画系统固有动态特点的特征点称为系统的\textbf{极点}（本讲先学会从图上读出本例趋势，极点的具体数学求法与一般判别法则留待单元
+2-3 与 3-1 正式展开）。
+
+在本例这套船舶航向闭环中（除左栏展示的这对核心极点外，另有第三个远侧实极点随
+\(K\) 变化位于约 \(-6.097\) 至 \(-7.071\)
+的左侧远端区域、衰减极快，长时动态主要由靠近纵轴的这一对极点决定），地图上的位置与中栏时域表现呈现出一一对应的几何秩序：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{横向位置（实部）对应收敛与发散}：只要全部极点都停在纵轴左侧（浅绿底的左半平面，即实部为负，如
+  \(K = 3\) 实部为 \(-0.452\)、\(K = 36\) 实部为
+  \(-0.056\)），船头摆动最终都会衰减收敛；随着极点向右逼近纵轴（\(-0.452 \to -0.056\)），实部绝对值缩成近八分之一，衰减也就变得漫长。当一对对称极点在
+  \textbf{\(K = 42\)} 恰好踩上纵轴红线（实部归零，位于
+  \(\pm j2.449\)），系统经短暂过渡后就停在等幅持续摆动；一旦在
+  \textbf{\(K = 46\)} 跨过红线落入右半平面（实部
+  \(+0.036 > 0\)），摆幅便随时间指数放大失稳。
+\item
+  \textbf{纵向距离（虚部大小）对应摆动频繁程度}：从 \(K = 3\) 的纵向坐标
+  \(\pm 0.537\) 向上下对称分开移动到 \(K = 36\) 的
+  \(\pm 2.286\)、\(K = 42\) 的
+  \(\pm 2.449\)，极点离横轴越远，船头来回摆动就越频繁。
+\end{enumerate}
+
+\paragraph{窗口
+C｜频域观察窗：反馈回路绕行一周的``滞后安全余量''}\label{ux7a97ux53e3-cux9891ux57dfux89c2ux5bdfux7a97ux53cdux9988ux56deux8defux7ed5ux884cux4e00ux5468ux7684ux6edeux540eux5b89ux5168ux4f59ux91cf}
+
+复平面已经标出了跨过纵轴的红线，那在物理上究竟为什么会``自己越摆越猛''？图
+1-2-3 右栏揭示了另一种完全无需解方程就能直接测量的视角。
+
+这里务必先分清观察对象：前两张窗口看的是\textbf{闭环系统整体}对转向指令的响应；而图
+1-2-3
+右栏观察的是\textbf{假设在固定参考指令下于偏差比较点之前断开，让固定频率的正弦信号从比较点之后出发，依次经过比例调节器
+\(K\)、舵机、船体和测量装置绕整个反馈回路运行一周后，比较返回信号与输入同频正弦摆动分量相比的变化}（简称\textbf{反馈回路正弦扫频}，每次保持固定频率待稳定后记录放大倍数与滞后角度，再逐次改变频率）。
+
+为什么绕回路一周的信号变化能决定稳定性？秘密在于比较点与通道滞后的叠加机制：
+
+\begin{itemize}
+\tightlist
+\item
+  负反馈的比较点本身单独负责执行一次\textbf{减法反相}（相当于天然对返回变化量作
+  \(180^\circ\) 的反向操作），这才使偏差能够朝着抵消偏离的方向纠偏。
+\item
+  当正弦信号经过\textbf{不含比较点减号}的前向及反馈通道（比例调节器
+  \(K\)、舵机、船体和测量装置）绕行一圈后，舵机与船体惯性不可避免地带来延迟。随着输入正弦频率升高，通道自带的滞后角度越积越大；如果恰好在某个频率下，通道绕行一圈自身又额外滞后了整整
+  \(180^\circ\)，再经过比较点自带的减法反相，两次 \(180^\circ\)
+  倒转相互抵消，原本用来纠偏的返回信号就彻底变成了\textbf{同向助推}（就像秋千每次向前经过最低点附近时，都沿运动方向再推一把）。
+\item
+  此时就要看这一节奏下信号的幅值放大倍数：随着增益 \(K\) 调大，图 1-2-3
+  右上图的整条幅值倍数曲线整体上移，使``幅值倍数恰好等于
+  \(1\)''的临界频率不断向右推移到更高、滞后更大的位置。我们在右下图读出``幅值倍数为
+  \(1\) 处距离额外滞后 \(180^\circ\)
+  还剩多少度''，这就是回路的\textbf{滞后安全余量}：
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \(K = 3\) 时余量高达
+    \textbf{\(61.26^\circ\)}，离同向助推红线十分遥远；
+  \item
+    \(K = 36\) 时余量被挤压到仅剩
+    \textbf{\(3.12^\circ\)}，稍有额外延迟就触碰边界；
+  \item
+    \textbf{\(K = 42\)} 时，幅值倍数 \(= 1\)
+    的角频率（\(2.449\,\text{rad/s}\)）正好撞上滞后 \(180^\circ\)
+    的水平红线，安全余量归
+    \textbf{\(0^\circ\)}------绕环一圈既不衰减也不放大，且方向正好同向叠加，在本例中经短暂初始过渡后保持周期约为
+    \(2.57\,\text{s}\) 的等幅持续振荡；
+  \item
+    \textbf{\(K = 46\)} 时安全余量跌破零线变为
+    \textbf{\(-1.81^\circ\)}（即达到 \(180^\circ\)
+    滞后时绕环幅值已经大于
+    \(1\)），返回信号每绕一圈就被放大一次，摆幅越推越大。
+  \end{itemize}
+\end{itemize}
+
+至此，三张窗口在 \(K = 42\)
+同一刻亮起红灯：\textbf{时域不再衰减、复平面极点踩上纵轴、回路扫频滞后安全余量归零}------三幅截然不同的图像，映照的是同一个物理系统的同一种命运。
+
+:::quickcheck\{id=``1-2-qc-1'' step=``step-07'' title=``三域直觉诊断 ·
+起步更快等于系统整体更快吗？''\} prompt:
+在本节船舶航向调节实验中，将比例增益从 K=3 调大到 K=36
+后，以下哪一项对三张联动窗口变化的描述完全符合实算事实？ option: A
+\textbar{} 起步上升时间缩到约 0.49
+s，极点远离纵轴向左移，系统整体更快落稳 option: B \textbar{}
+起步上升时间缩到约 0.49 s，但近轴极点向右贴近纵轴且回路滞后安全余量缩至
++3.12°，最终落稳反而拖长到 52.44 s option: C \textbar{}
+回路滞后安全余量缩到 +3.12°，意味着系统必然发散且永远无法落稳 option: D
+\textbar{}
+调大比例增益既能加快起步，又能同时降低冲过头并扩大滞后安全余量 answer: B
+explanation: 从 K=3 调到 K=36 时，10\%-90\% 上升时间确由 2.83 s 缩短至约
+0.49 s，但近轴极点实部从 -0.452 右移至 -0.056、回路滞后安全余量由
++61.26° 急缩至 +3.12°，导致冲过头飙升至 87.81\%、真正落稳进 ±5\%
+容许带的时间从 7.38 s 拉长到 52.44 s。 :::
+
+:::lab\{id=``1-2-three-domain-lab'' scene=``three\_domain\_ship''
+title=``本课程三域联动教学窗口：复平面极点 · 闭环阶跃 · 回路正弦扫频''
+caption=``拨动比例增益
+K（1～48），在本课程教学平台的三域联动窗口中同步观察闭环极点迁移、单位阶跃曲线（±5\%
+落稳带）与回路滞后安全余量变化'' plantNum=``1'' plantDen=``1,7,6,0''
+params=``K=3'' gainRange=``1,48,1'' settlingBand=``0.05''
+timeHorizon=``24''\} preset: 安全基准 (K=3) \textbar{} K=3 \textbar{}
+极点 -0.452±j0.537，上升 2.83 s，过冲 7.05\%，落稳 7.38 s，余量 +61.26°
+preset: 振荡抬头 (K=12) \textbar{} K=12 \textbar{} 极点
+-0.324±j1.336，上升 0.94 s，过冲 45.59\%，落稳 8.05 s，余量 +27.41°
+preset: 逼近边界 (K=24) \textbar{} K=24 \textbar{} 极点
+-0.180±j1.893，上升 0.62 s，过冲 71.25\%，落稳 15.47 s，余量 +11.64°
+preset: 起步最快但慢衰减 (K=36) \textbar{} K=36 \textbar{} 极点
+-0.056±j2.286，上升 0.49 s，过冲 87.81\%，落稳 52.44 s，余量 +3.12°
+preset: 临界红线 (K=42) \textbar{} K=42 \textbar{} 极点 ±j2.449
+踩上纵轴，等幅振荡，滞后余量 0° preset: 越界发散 (K=46) \textbar{} K=46
+\textbar{} 极点 +0.036±j2.550 越入右半平面，余量 -1.81°，输出发散 :::
+
+\subsubsection{3.3
+代表档位三域对照表、工程案例与三域同步体检例题}\label{ux4ee3ux8868ux6863ux4f4dux4e09ux57dfux5bf9ux7167ux8868ux5de5ux7a0bux6848ux4f8bux4e0eux4e09ux57dfux540cux6b65ux4f53ux68c0ux4f8bux9898}
+
+Table:
+汇总了六个代表性比例增益档位在三张联动窗口中的实算读数（各列已标明所属观察对象与窗口来源）。
+
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1613}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0968}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0968}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1613}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1613}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1613}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1613}}@{}}
+\caption{船舶航向调节系统六档增益的三域联动对照表}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+比例增益 \(K\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+状态区间
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+闭环极点分布 {[}窗口 B · 闭环{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\(10\%\text{–}90\%\) 上升时间 {[}窗口 A · 闭环{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+冲过头幅度 {[}窗口 A · 闭环{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\(\pm 5\%\) 落稳时间 {[}窗口 A · 闭环{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+幅值为 1 时滞后安全余量 {[}窗口 C · 回路{]}
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+比例增益 \(K\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+状态区间
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+闭环极点分布 {[}窗口 B · 闭环{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\(10\%\text{–}90\%\) 上升时间 {[}窗口 A · 闭环{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+冲过头幅度 {[}窗口 A · 闭环{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\(\pm 5\%\) 落稳时间 {[}窗口 A · 闭环{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+幅值为 1 时滞后安全余量 {[}窗口 C · 回路{]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{\(3\)} & \textbf{安全基准} & \(-0.452 \pm j0.537,\,-6.097\) &
+\(2.83\,\text{s}\) & \(7.05\%\) & \(7.38\,\text{s}\) &
+\(+61.26^\circ\) \\
+\(12\) & 振荡抬头 & \(-0.324 \pm j1.336,\,-6.353\) & \(0.94\,\text{s}\)
+& \(45.59\%\) & \(8.05\,\text{s}\) & \(+27.41^\circ\) \\
+\(24\) & 逼近边界 & \(-0.180 \pm j1.893,\,-6.641\) & \(0.62\,\text{s}\)
+& \(71.25\%\) & \(15.47\,\text{s}\) & \(+11.64^\circ\) \\
+\textbf{\(36\)} & \textbf{极近临界慢衰减} &
+\(-0.056 \pm j2.286,\,-6.888\) & \(0.49\,\text{s}\) & \(87.81\%\) &
+\(52.44\,\text{s}\) & \(+3.12^\circ\) \\
+\textbf{\(42\)} & \textbf{临界等幅红线} &
+\(\mathbf{0.000 \pm j2.449},\,-7.000\) & \(0.45\,\text{s}\) &
+持续等幅摆动 & 无法落稳 & \(\mathbf{0.00^\circ}\) \\
+\textbf{\(46\)} & \textbf{越界发散失稳} &
+\(\mathbf{+0.036 \pm j2.550},\,-7.071\) & \(0.43\,\text{s}\) &
+振幅持续放大 & 发散 & \(\mathbf{-1.81^\circ}\) \\
+\end{longtable}
+
+\textbf{工程案例｜起步用时缩至约六分之一，落稳耗时却增至七倍多}
+某次数字试航中，调试人员只盯住起步上升用时，发现把 \(K\) 从 \(3\) 调到
+\(36\) 后，\(10\%\text{–}90\%\) 上升时间从 \(2.83\,\text{s}\) 降到
+\(0.49\,\text{s}\)（在稳定对照档位中起步最快，缩短至原来的约六分之一），于是误以为船舵响应大大提速。可把时间窗拉长到整次靠泊对准过程，结果恰恰相反：船头先是甩出
+\(87.81\%\) 的大幅过冲，随后拖着余波晃足整整 \(52.44\,\text{s}\) 才稳进
+\(\pm 5\%\) 容许带，落稳耗时反而增至
+\(K=3\)（\(7.38\,\text{s}\)）的七倍多（\(7.10\)
+倍）！这个反直觉的案例提醒工程师：调参不能只看上升时间，必须把过渡全程、极点到纵轴的余量以及回路滞后安全余量放在一起看。
+
+\textbf{例题 1｜三套船舵参数的三域同步体检}
+假设船厂针对本节的航向调节任务提交了甲、乙、丙三套备选增益参数，经三域联动仿真测得如下完整数据：
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{方案甲}：闭环极点为 \(-0.452 \pm j0.537\) 与
+  \(-6.097\)；回路滞后安全余量为 \(+61.26^\circ\)；时域测得
+  \(10\%\text{–}90\%\) 上升时间 \(2.83\,\text{s}\)、冲过头
+  \(7.05\%\)、\(\pm 5\%\) 落稳时间 \(7.38\,\text{s}\)。
+\item
+  \textbf{方案乙}：闭环极点为 \(-0.180 \pm j1.893\) 与
+  \(-6.641\)；回路滞后安全余量为 \(+11.64^\circ\)；时域测得
+  \(10\%\text{–}90\%\) 上升时间 \(0.62\,\text{s}\)、冲过头
+  \(71.25\%\)、\(\pm 5\%\) 落稳时间 \(15.47\,\text{s}\)。
+\item
+  \textbf{方案丙}：闭环极点为 \(+0.036 \pm j2.550\) 与
+  \(-7.071\)；回路滞后安全余量为 \(-1.81^\circ\)；时域测得首次
+  \(10\%\text{–}90\%\) 上升时间 \(0.43\,\text{s}\)
+  后，输出振幅逐周期放大。
+\end{itemize}
+
+请按\textbf{三步读图顺序}分析三套方案的优劣与风险：①
+先看极点位置与回路安全余量判断是否越界；②
+再对比稳定方案极点离纵轴的距离与安全余量看衰减趋势；③
+最后结合时域指标核实快慢与平稳性。
+
+\textbf{分析与解答}：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{第一步｜判稳与越界筛选}：甲、乙两套方案的全部极点均在左半平面（实部为负）且回路滞后安全余量大于
+  \(0^\circ\)，因此都满足基本\textbf{稳定性}；方案丙有一对极点已越入右半平面（实部
+  \(+0.036 > 0\)），同时回路安全余量跌破零线（\(-1.81^\circ\)），两项窗口一致判为\textbf{失稳}，直接淘汰（虽然其首次
+  \(10\%\text{–}90\%\) 上升时间为
+  \(0.43\,\text{s}\)，但系统无法收敛，该指标不具备工程验收意义）。
+\item
+  \textbf{第二步｜看衰减快慢与抗滞后风险}：对比稳定方案甲与乙，甲的近轴极点实部
+  \(-0.452\) 离纵轴远得多，回路滞后安全余量高达
+  \(+61.26^\circ\)，对额外滞后留有充足的相对容忍空间；乙的近轴极点实部右移至
+  \(-0.180\)，对应衰减变慢，安全余量只剩
+  \(+11.64^\circ\)（一旦舵机出现一点额外滞后就更接近振荡危险区），且虚部绝对值由
+  \(0.537\) 增至 \(1.893\)，对应摆动更加频繁。
+\item
+  \textbf{第三步｜核实时域起步与落稳指标}：核对时域测量结果，乙虽然起步更快（\(0.62\,\text{s}\)），但冲过头高达
+  \(71.25\%\)、实际落稳耗时
+  \(15.47\,\text{s}\)；相比之下，甲（\(7.38\,\text{s}\) 落稳、仅
+  \(7.05\%\) 过冲）在稳定余量、低过冲与实际落稳速度上明显占优。
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{四、全课蓝图：建模-三域分析-综合全局主线}\label{ux56dbux5168ux8bfeux84ddux56feux5efaux6a21-ux4e09ux57dfux5206ux6790-ux7efcux5408ux5168ux5c40ux4e3bux7ebf}
+
+\subsubsection{4.1
+为什么看同一个系统需要三张互补的窗口？}\label{ux4e3aux4ec0ux4e48ux770bux540cux4e00ux4e2aux7cfbux7edfux9700ux8981ux4e09ux5f20ux4e92ux8865ux7684ux7a97ux53e3}
+
+读完船舶航向的联动实验，一个自然的问题是：既然时间曲线已经画出来了，为什么还要同时去看复平面和正弦扫频图？因为这三重视角分别回答不同的工程问题，彼此补充（表
+1-2-2）。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\caption{时域、复平面与频域三种观察视角的功能互补}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+观察视角
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+核心对象
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+最擅长的工程回答
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+在全局中的互补作用
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+观察视角
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+核心对象
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+最擅长的工程回答
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+在全局中的互补作用
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{时域曲线} & 闭环输出随时间 \(t\) 的历程 &
+直接读出起步上升时间、冲过头幅度、落稳时间与最终偏差 &
+最终验收单上的直观语言 \\
+\textbf{复平面极点图} & 闭环系统极点随参数移动的轨迹 &
+把全参数范围的稳定边界、衰减快慢与摆动趋势压在一张图上，锁定瓶颈极点 &
+预判``再调大参数何时越界''的全局地图 \\
+\textbf{回路正弦扫频} & 沿反馈回路绕一周的幅值比与滞后角 &
+无需拆解精密方程即可通过周期实验测图，并精准量出离失稳边界还剩多少度安全余量
+& 面向工程现场测量、裕度评估与抗干扰设计 \\
+\end{longtable}
+
+\subsubsection{4.2
+贯穿全书的学习主干}\label{ux8d2fux7a7fux5168ux4e66ux7684ux5b66ux4e60ux4e3bux5e72}
+
+回到图 1-2-1
+的下泳道，将前两节的工程方法论与三重视角合拢，便构成了整门课程的
+\textbf{建模-三域分析-综合全局主线}，整门课也正沿着其中的三大支柱渐次推进：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{第一支柱｜系统建模（第二单元展开）}：以物理与数学建模为共同底座，把真实设备写成可分析的关系式；
+\item
+  \textbf{第二支柱｜三域互补分析（第二、三单元展开）}：借助时域、复域、频域三域互补视角，深入诊断系统的``稳、快、准''性能与稳定安全余量；
+\item
+  \textbf{第三支柱｜控制器综合与校正（第四单元展开）}：当只拧单个比例调节旋钮在三域上同时遇到``调小太慢、调大又剧烈摆动甚至失稳''的局限时，通过增设或改造控制器结构来重塑系统动态，从而真正突破单一比例增益的制约。
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{五、分层思维训练与本讲速查}\label{ux4e94ux5206ux5c42ux601dux7ef4ux8badux7ec3ux4e0eux672cux8bb2ux901fux67e5}
+
+\subsubsection{分层练习}\label{ux5206ux5c42ux7ec3ux4e60}
+
+\textbf{习题 1（基础 · 工程任务中的稳快准侧重分析）}
+对比货轮面对的两种具体操纵需求：
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{任务 A（窄水道精准靠泊）}：要求转向冲过头严格小于
+  \(5\%\)，最终停在指定航向角附近且长期偏差极小，允许在 \(15\,\text{s}\)
+  内平缓转到位；
+\item
+  \textbf{任务 B（航道突发障碍应急避碰）}：要求在 \(2\,\text{s}\)
+  内迅速转过主要避碰角度，允许出现适量过冲，但必须在较短时间内稳定下来，绝不允许失控打转。
+\end{itemize}
+
+请说明任务 A 与任务 B 对``稳、快、准''的优先顺序差异，并结合表 1-2-1
+解释在两项任务中各自盲目把比例增益 \(K\) 拧得过大首先会破坏哪项需求。
+
+\textbf{习题 2（进阶 · 三域图谱交叉印证）} 图 1-2-4
+给出了某试验船舵在同一类带滞后闭环结构下，两套调试参数（参数 I 与参数
+II）的复平面极点分布、时域单位阶跃响应曲线与反馈回路正弦扫频对比，关键读数摘要如下：
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{参数 I}：近轴极点位于 \(-0.324 \pm j1.336\)；回路幅值为 \(1\)
+  时滞后安全余量为 \(+27.41^\circ\)；时域测得 \(10\%\text{–}90\%\)
+  上升时间为 \(0.94\,\text{s}\)，冲过头 \(45.59\%\)，在
+  \(8.05\,\text{s}\) 落稳进 \(\pm 5\%\) 带。
+\item
+  \textbf{参数 II}：近轴极点位于 \(-0.056 \pm j2.286\)；回路幅值为 \(1\)
+  时滞后安全余量为 \(+3.12^\circ\)；时域测得 \(10\%\text{–}90\%\)
+  上升时间为 \(0.49\,\text{s}\)，冲过头 \(87.81\%\)，直到
+  \(52.44\,\text{s}\) 才落稳进 \(\pm 5\%\) 带。
+\end{itemize}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={图 1-2-4 习题 2 参数 I 与参数 II 的三域联动对比}]{../media/processed/1-2-ex2-compare-2026.png}}
+\caption{图 1-2-4 习题 2 参数 I 与参数 II 的三域联动对比}
+\end{figure}
+
+\emph{图 1-2-4 习题 2 参数 I 与参数 II 的三域联动对比}
+
+请结合图 1-2-4
+的三幅子图，依次回答：（1）两套参数中哪一套更贴近失稳边缘？你在复平面图与回路扫频图中分别从哪项特征读出这一结论？（2）为什么参数
+II 的 \(10\%\text{–}90\%\) 上升时间只有
+\(0.49\,\text{s}\)，实际落稳时间却明显长于参数 I？
+
+\textbf{习题 3（挑战 · 表内六档增益下的比例旋钮局限）}
+船东对本讲那艘航向闭环船舶提出了如下动态验收指标：\textbf{\(10\%\text{–}90\%\)
+上升时间 \(\le 1.0\,\text{s}\)、冲过头幅度 \(\le 15\%\)、\(\pm 5\%\)
+落稳时间 \(\le 6.0\,\text{s}\)}。
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  请逐一核对表 1-2-1
+  所列的六个代表增益档位（\(K = 3, 12, 24, 36, 42, 46\)），其中是否存在哪怕一档能够同时满足上述三项指标？请指明每一档各自首先违背了哪几项要求。
+\item
+  结合第 1.4 节关于稳快准内在牵制的讨论，以及第 2 节的工程迭代流程与第
+  4.2
+  节的全局主线，如果必须达标，工程师在下一轮迭代中应当朝什么方向改进，以突破这个单一比例旋钮的制约？
+\end{enumerate}
+
+:::deepdive\{id=``dd-1-2-exercises''
+title=``查看全部习题参考解答与分析步骤'' summary=``习题 1--3
+的完整解答与三域印证分析''\}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{习题
+  1}：两项任务都必须以\textbf{稳定性}（最终能够收敛、不失控打转）为基本底线。在此之上：\textbf{任务
+  A（精准靠泊）}优先要求低过冲与\textbf{准确性}，对快速性要求相对宽松（\(15\,\text{s}\)
+  充裕）；若盲目调大 \(K\)，冲过头幅度会率先远远超出 \(<5\%\)
+  限制并拉长落稳时间，破坏平稳靠泊（对照表 1-2-1
+  可见，本船闭环即使在最低档 \(K=3\) 时过冲也已达
+  \(7.05\%\)，说明该纯比例基准尚无法满足任务 A
+  的过冲指标）。\textbf{任务
+  B（应急避碰）}优先要求\textbf{快速性}（迅速转舵并在较短时间内稳定下来），准确性与过冲幅度限制相对放宽；若过度调大
+  \(K\)，起初会先大幅恶化过冲和落稳时间，一旦越过边界便彻底破坏稳定性。
+\item
+  \textbf{习题 2}：（1）\textbf{参数 II} 更贴近失稳边缘。对照图 1-2-4：①
+  复平面极点图中，参数 II 的近轴极点实部 \(-0.056\) 已紧贴纵轴红线（参数
+  I 为 \(-0.324\)）；③ 回路扫频图中，参数 II 在幅值为 \(1\)
+  处距离额外滞后 \(180^\circ\) 的滞后安全余量仅剩 \(+3.12^\circ\)（参数
+  I 尚有 \(+27.41^\circ\)），两张图同时发出紧邻边界预警。（2）尽管参数
+  II 的 \(10\%\text{–}90\%\) 上升时间缩到
+  \(0.49\,\text{s}\)，但因近轴极点极近纵轴且虚部对称分开到
+  \(\pm 2.286\)、回路滞后安全余量已很小（仅 \(+3.12^\circ\)），对应图
+  1-2-4② 时域曲线猛烈甩过头 \(87.81\%\)
+  且每一波摆动振幅消退得极其缓慢，因此拖到 \(52.44\,\text{s}\) 才落进
+  \(\pm 5\%\) 容许带，落稳时间约为参数 I（\(8.05\,\text{s}\)）的
+  \(6.51\) 倍。
+\item
+  \textbf{习题 3}：（1）在表 1-2-1
+  所列的六个代表增益档位中，\textbf{没有任何一档能同时满足三项要求}：\(K=3\)
+  虽冲过头（\(7.05\%\)）达标，但上升时间
+  \(2.83\,\text{s} > 1.0\,\text{s}\)、落稳时间
+  \(7.38\,\text{s} > 6.0\,\text{s}\)；\(K=12, 24, 36\)
+  虽然把上升时间压进了 \(1.0\,\text{s}\) 以内（\(0.94\,\text{s}\) 到
+  \(0.49\,\text{s}\)），但冲过头升至 \(45.59\%\sim 87.81\%\)（远超
+  \(15\%\)），且落稳时间拉长到 \(8.05\sim 52.44\,\text{s}\)（全都超过
+  \(6.0\,\text{s}\)）；\(K=42, 46\) 虽首次上升时间
+  \(<1.0\,\text{s}\)，但过冲与落稳要求均不达标且已破坏稳定收敛前提。（2）表内六档对比已经表明，在该对象下仅靠这一个比例旋钮难以同时兼顾``低过冲
+  + 快上升 +
+  快落稳''。按工程迭代流程与全局主线，工程师需要在下一轮迭代中回到``控制器方案设计''环节，通过增加新的调节规律来改造控制器结构（例如引入能够预判变化趋势或提前补偿滞后的校正方式，具体方法留待后续单元展开），从而主动重塑系统极点分布与回路滞后安全余量。
+\end{enumerate}
+
+:::
+
+\subsubsection{本讲核心概念与读图速查}\label{ux672cux8bb2ux6838ux5fc3ux6982ux5ff5ux4e0eux8bfbux56feux901fux67e5}
+
+\textbf{稳、快、准要求} \textbar{}
+评价控制系统的三把基本尺子：\textbf{稳定性}（收敛前提）、\textbf{快速性}（接近与落稳用时）、\textbf{准确性}（长期残余偏差）
+\textbf{建模-分析-设计工程迭代流程} \textbar{} 明确目标 \(\to\) 简化建模
+\(\to\) 多视角分析 \(\to\) 调定控制器 \(\to\)
+仿真核验与实机微调的闭环研发规程 \textbf{控制工程仿真与三域联动工具}
+\textbar{}
+通用软件按标准命令分视角单独绘出时域、复平面或扫频图；本课程教学平台采用专门的三域联动窗口同步呈现参数变化对三域的联动影响
+\textbf{极点} \textbar{}
+标在复平面上的系统固有特征坐标点；本例中横向实部决定收敛/发散与衰减快慢，纵向虚部大小决定摆动频繁程度
+\textbf{滞后安全余量} \textbar{} 反馈回路绕行一周（含
+\(K\)、舵机、船体与测量，不含比较点减号）在幅值倍数为 1 时距额外滞后
+\(180^\circ\) 的余量 \textbf{建模-三域分析-综合全局主线} \textbar{}
+以动态建模为底座，经由时域、复域、频域互补诊断性能与安全余量，服务于控制器综合校正的全课骨架
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+至此，我们不仅确立了衡量控制好坏的稳、快、准标尺，还亲眼看到了拧动一个比例增益如何同时改写时域波形、复平面极点位置与反馈回路的滞后安全余量，看清了整门课``建模---三域分析---综合''的全局图景。可回到工程图纸本身：一套完整的自动控制系统内部究竟由哪些标准职能部件拼装而成？形形色色的控制系统又该如何分类归档？下一讲，我们将拆开控制系统的内部架构，梳理系统分类谱系与控制学科演进脉络，并确立与智能工具协作的工程安全准则。
+
+\end{document}

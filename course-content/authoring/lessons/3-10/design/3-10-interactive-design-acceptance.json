@@ -1,0 +1,41 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-10",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T11:42:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/3-10/design/3-10-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/3-10/design/3-10-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/3-10/design/3-10-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/3-10/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28c54-7d8d-7a60-9cff-5a074042e6d4",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R2 增量复审 0 P0 / 0 P1 / 0 阻断 P2，R1 六项发现全部关闭；唯一测试空白（9.06\\% 正则断言）已补强。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_e0adb367-a1ff-4103-a56d-89b370bc4aa8",
+      "rounds": 2,
+      "verdict": "PASS",
+      "summary": "R2 复审 0 P0 / 0 P1 / 0 P2，全部六项 R1 整改关闭，作者态与 runtime 逐字一致。"
+    }
+  ],
+  "issues": []
+}

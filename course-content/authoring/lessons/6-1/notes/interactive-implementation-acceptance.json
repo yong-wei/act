@@ -1,0 +1,60 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "6-1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T17:55:00+08:00",
+  "review_mode": "subagent",
+  "implementation_contract_source": "course-content/runtime/lessons/6-1/interactive-manifest.json",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/6-1/interactive-manifest.json",
+    "course-content/runtime/lessons/6-1/review/review-report.md",
+    "course-content/runtime/lessons/6-1/review/interactive-page-check.json",
+    "course-content/runtime/lessons/6-1/interactive-handout.json"
+  ],
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [],
+      "evidence": [
+        "All 13 steps use ai_context_spec.delivery_mode = hidden_page_context and matching TOOLS_BY_STEP (quiz steps expose only ['provide_guidance'])",
+        "step-01..06 and step-12 set anti_spoiler=true with neutral titles, subtitles, beats, modules[].payload, and handout sections",
+        "Shared runtime student-stage.tsx hasUnrevealedFutureQuizStep verified across 16 SSR reveal states"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": ["step-01", "step-02", "step-03", "step-04", "step-05", "step-06", "step-07", "step-08", "step-09", "step-10", "step-11", "step-12", "step-13"],
+      "evidence": [
+        "13 steps, 5400s, 20 modules, 7 quiz cards (bias=0/0 incl. EAW, abs_hits=[]), all open_browse=teacher_toggle",
+        "289 KG nodes (116 categories, 531 edges, 0 cycles, 223 mainline + 66 extension = 1+32+33), 5 gates, 35/35/30 matrix (12+27+21=60), 10 self-checks verified",
+        "step-11 language=Octave, strictly 10 lines EXIT 0 (Uncanceled roots: [-8 1], CL roots all LHP, Bode integral=6.28318536 vs 2*pi=6.28318531, diff=5.49e-08)",
+        "New route unit-6-1-course-kg-capstone-and-self-check registered in module-6, presets, catalog, identity registry (6-1-v2026 / unit-6-1-kg-closure-2026), lesson-id-map.json, and review_lesson_content.py",
+        "Browser E2E subagent 86d0d519-9f37-4457-a325-5bea2a9a051b passed all 13 steps (final_step_26.png) and R1 spot-check (final_step_47.png) with 0 console errors and 0 forbidden tokens"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [],
+      "evidence": [
+        "Approved 6-1-fig-01/02 PNG/PDFs untouched; authoring/processed == runtime/media 8/8 bit-for-bit",
+        "step-08 uses real bode_nyquist_lab 4-beat simulation on G_cap(s)=4k/[s(s+1)(s+4)] with initialParams.T=1.0, allowSubmit=true, sole parameter.set card lab-6-1-capstone-margin"
+      ]
+    }
+  },
+  "independent_review_rounds": [
+    {
+      "round": 1,
+      "scope": "Astra R1+R2 (01a28dab-a56f-7930-9f4e-83de8e252e70)",
+      "result": "PASS",
+      "evidence": "R1 (0/2/5) -> R2 PASS (0/0/0)."
+    },
+    {
+      "round": 2,
+      "scope": "Kimi R1+R2 (session_8caa52ab-2b8b-4bf4-b9e1-e5b05afef5d2)",
+      "result": "PASS",
+      "evidence": "R1 (0/2/2) -> R2 PASS (0/0/1, preRe regex updated post-R2)."
+    }
+  ],
+  "deferred_notes": [],
+  "issues": []
+}

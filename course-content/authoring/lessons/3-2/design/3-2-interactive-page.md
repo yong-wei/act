@@ -1,701 +1,121 @@
-# 互动页面设计 | 单元 3-2：劳斯判据——从高阶系统稳定判定到参数可行域
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+互动页面设计 | 单元 3-2：根轨迹相角条件、八大绘制法则与广义拓展
+Classroom 2.0（13 幕双屏互动课堂契约蓝图）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-## 全课总览
+## 文档职责
+- 本文件为 `3-2` 课次 Classroom 2.0 互动设计的 2026 版蓝图真源，与同目录 `3-2-interactive-contract.yaml`（`contract_version: 2`，13 幕 `5400s`）、`3-2-handout.md` 及 `kg-v2026`（`KP-100..KP-114`）严格对齐。
+- 本讲严格遵循先修序（仅用 `2-1/2-2/2-3/3-1` 概念），绝不越界偷渡后续课次未学概念（禁用 `主导极点`、`灵敏度函数`、`稳态误差`、`相位裕度`、`相角裕度`、`Nyquist`、`三频段`、`饱和`、`死区`、`极限环` 等后修术语）。
 
-| 步骤 | 标题 | 页面模板 | 主体布局 | 互动组件 | 学生实践分钟 | 学生页预览 |
-| --- | --- | --- | --- | --- | --- | --- |
-| step-01 | 回到地图——从纯极点语言走向稳定边界 | `map_hero_slide` | 路径图 + 任务卡 | `none` | 0 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-01` |
-| step-02 | 先看主对象——一般化特征方程为什么先于图像判断 | `figure_question_board` | 主对象卡 + 三问卡 + 二选一 | `binary_choice` | 4 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-02` |
-| step-03 | 前测——不求根判稳、特殊情况与区域收紧 | `question_stack` | 标题卡 + 三题卡组 | `quiz_group` | 6 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-03` |
-| step-04 | 普通劳斯表——固定 `k=4` 时怎样从第一列读出稳定性 | `worked_example_reveal` | 题面卡 + 显影链 + 双作答卡 | `activity_cards` | 8 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-04` |
-| step-05 | 带参数劳斯表——稳定区间怎样从第一列条件链中写出 | `worked_example_reveal` | 参数对象 + 不等式链 + 双作答卡 | `activity_cards` | 10 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-05` |
-| step-06 | 边界点回到复平面——`k=-2`、`18`、`22` 分别对应什么根结构 | `figure_mapping_workspace` | 参数表 + 复平面分析面板 + 双作答卡 | `activity_cards` | 7 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-06` |
-| step-07 | 首位为 0——`ε` 连续化为什么只服务于符号判断 | `worked_example_reveal` | 短例题面 + 显影链 + 双作答卡 | `activity_cards` | 8 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-07` |
-| step-08 | 全零行——辅助方程怎样把对称根结构重新写出来 | `worked_example_reveal` | 短例题面 + 规则卡 + 双作答卡 | `activity_cards` | 8 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-08` |
-| step-09 | 劳斯现象到时域——极点结构怎样改写响应形态 | `table_figure_workspace` | 对应表 + 时域响应分析面板 + 双作答卡 | `activity_cards` | 6 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-09` |
-| step-10 | 劳斯现象到频域——峰值抬高、理想共振与低频抬升如何区分 | `figure_table_workspace` | 公式卡 + 频域迹象分析面板 + 双作答卡 | `activity_cards` | 6 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-10` |
-| step-11 | 变量平移——把 `\operatorname{Re}(s)<-0.5` 转成普通劳斯判定 | `worked_example_reveal` | 约束卡 + 平移链 + 双作答卡 | `activity_cards` | 9 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-11` |
-| step-12 | 后测——判稳、特殊情况与区域约束能否连成一条链 | `post_quiz_stack` | 标题卡 + 三题卡组 | `quiz_group` | 6 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-12` |
-| step-13 | 收束——从稳定判定走向参数设计入口 | `summary_infographic` | 四列表 + 信息图 | `none` | 0 | `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-13` |
+## 通用阶段与时长编排
+| 幕次 | 阶段 | 对应讲义 | 舞台版式 (`stageLayout`) | 核心内容与互动升级 | 媒体/实验组件 |
+| --- | --- | --- | --- | --- | --- |
+| `step-01` | B 导入 | `## 导引：从代数判稳门禁到闭环极点迁移轨迹` | `hero-media-bridge` | 从 3-1 劳斯判稳升级至连续参数迁移轨迹，引出三大工程追问（2 拍高亮） | 原生 `pipeline` 矢量管线 |
+| `step-02` | O 目标 | `### 0.1` | `split-visual-explain` | 四项根轨迹核心能力目标及 `3-3`/`3-8` 衔接分工（2 拍分组聚焦） | 原生 `roadmap` 路线图 |
+| `step-03` | P1 前测 | `### 0.2` | `live-poll-arena` | 2 题单选先修热身：`K` 与 `K*` 换算及最小实现 LTI 极点稳态边界（防剧透锁定） | 2 题 `choice.single` |
+| `step-04` | P2 讲授 | `## 一` | `formula-assembly-theater` | 3 行核心条件动态推导：闭环零极点分工、$180^\circ$ 相角充要条件与模值条件 | 3 行 `formulaLines`（3 拍激活） |
+| `step-05` | P2 讲授 | `## 二 / ### 2.1` | `split-visual-explain` | 常规 $180^\circ$ 法则 1–5（起止对称、实轴奇偶、出入射角、渐近线）与 $135^\circ$ 示例 | `3-2-fig-01-angle-rules-benchmark.webp` |
+| `step-06` | P2 快检 | `### 随堂快检核查要点（不含题解数值）` | `live-poll-arena` | 1 题随堂快检：实轴奇偶区段与复极点出射角判断（抽屉防剧透锁定） | `card-qk1-3-2-1` (`single_choice`) |
+| `step-07` | P2 讲授 | `### 2.2` | `split-visual-explain` | 法则 6–8（虚轴穿越校验、极点之和守恒与根模之积关系、分离点及 $\pi/l$）与四阶标杆详解 | `3-2-fig-01-angle-rules-benchmark.webp` |
+| `step-08` | P2 实验 | `### 2.3` | `compute-lab-stage` | 四阶标杆 $G(s)H(s)=K^*(s+3)/[s(s+4)(s^2+2s+5)]$ 4 拍调参观察轨迹与阶跃演化 | `root_locus_lab` (`hideMargins: true`) |
+| `step-09` | P2 辨析 | `## 三 / ### 3.1–3.2` | `dual-compare-stage` | 双栏对照：广义参数等效开环（零点回读禁区）vs 零度 $0^\circ$ 法则对调与矢量角保留 | 双栏对比 + `3-2-fig-02-generalized-delay-multiloop.webp` |
+| `step-10` | P2 讲授 | `### 3.3` | `split-visual-explain` | 纯滞后 $e^{-\tau s}$ 无穷水平条带（间距 $\to 2\pi/\tau$）及双回路先内后外完整传递衔接 | `3-2-fig-02-generalized-delay-multiloop.webp` |
+| `step-11` | P2 演练 | `### 3.4` | `code-walkthrough-stage` | 11 行 MATLAB/Octave 双兼容脚本核验四阶根和/积及纯滞后前 3 条分支穿越点（3 拍高亮） | `content.rich`（11 行脚本 3 拍） |
+| `step-12` | P3 后测 | `### 3.5` | `live-poll-arena` | 3 题单选后测：相角校验与根守恒、广义/零度实轴判定、纯滞后条带与双回路接力（防剧透锁定） | 3 题 `choice.single` |
+| `step-13` | S 总结 | `## 本讲核心知识清单` | `summary-infograph-hub` | 四象限知识总览与带走清单，衔接 `3-3` 高阶等效降阶与 `3-8` 一体化实战（2 拍高亮） | 原生 4 象限 `infograph` 矢量图 |
 
-> 可追踪学生实践合计：`78` 分钟。
+## 讲义核心内容映射
 
-## 证据单元升级决策表
-
-| evidence_unit_id | handout_anchor | evidence_kind | target_steps | upgrade_mode | keep_elements | non_reducible | acceptance_checks |
+| handout_anchor | core_item_type | must_appear_content | target_step | page_mode | interaction_upgrade | media_or_table_ref | acceptance_note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `3-2-eu-01` | `## 一、引入：高阶系统稳定分析为什么需要劳斯判据` | 路径定位与主问题 | `step-01` `step-02` | 地图页 + 主对象三问页 | 路径图、一般化特征方程、主问题 | “先固定代数对象，再进入边界判断”的入口顺序 | 学生首屏就知道当前对象是高阶特征方程边界问题 |
-| `3-2-eu-02` | `### 2.1` `### 2.2` `### 2.3` `### 2.4` | 固定参数普通劳斯表 | `step-04` | 完整例题页 + 逐步显影 | `D(s)=s^4+5s^3+9s^2+11s+6`、完整劳斯表、第一列、数值求根结论 | 递推链与“第一列全正”结论 | 题面常显，显影只隐藏步骤，不隐藏对象和结论目标 |
-| `3-2-eu-03` | `### 3.1` `### 3.2` | 带参数劳斯表与稳定区间 | `step-05` | 完整例题页 + 双卡作答 | `D(s,k)`、参数劳斯表、不等式链、`-2<k<18` | `s^0` 行条件与区间合并过程 | 学生能在同页看到条件链、区间和作答卡的对应关系 |
-| `3-2-eu-04` | `### 3.3` `### 3.4` `### 3.5` | 边界点与复平面结构 | `step-06` | 参数点映射页 | `k=-2,18,22`、求根表、复平面分析面板 | 原点根与纯虚根的差异 | 学生能同时看到参数点、根结构与图上位置 |
-| `3-2-eu-05` | `### 4.1` | 首位为 0 短例 | `step-07` | 完整例题页 + 逐步显影 | `D_1(s)`、`ε` 替换、符号序列、求根结果 | `ε` 的角色与两次变号结论 | 不把 `ε` 写成真实参数，也不跳过符号判断 |
-| `3-2-eu-06` | `### 4.2` `### 4.3` | 全零行短例 | `step-08` | 完整例题页 + 规则卡 | `D_2(s)`、辅助方程一般式、`A(s)=s^2+1`、`A'(s)=2s` | “先构造辅助方程，再判根结构” | 学生能独立说出何时用辅助方程、何时不用 |
-| `3-2-eu-07` | `### 5.1` `### 5.2` | 劳斯到时域 | `step-09` | 对应表 + 时域响应分析页 | 表 3、时域响应分析面板 | 稳定、临界、失稳的时域差异 | 表和分析面板必须同页，且先有表后有图形证据 |
-| `3-2-eu-08` | `### 5.3` `### 5.4` | 劳斯到频域 | `step-10` | 公式卡 + 频域分析页 + 三域总表 | `\omega=1\,\text{rad/s}`、频域迹象分析面板、表 4 | 峰值抬高、理想共振、低频抬升的分辨 | 学生能从频域回译到极点结构 |
-| `3-2-eu-09` | `### 6.1` `### 6.2` `### 6.3` `### 6.4` | 变量平移与更强约束 | `step-11` | 完整例题页 + 逐步显影 | `s=z-\frac12`、平移后多项式、平移后劳斯表、`-\frac38<k<4` | 新旧区间对比与“无解约束”提示 | 同页必须出现旧区间、新区间和几何解释 |
-| `3-2-eu-10` | `## 七、自学核验建议` | 总结与核验 | `step-12` `step-13` | 后测页 + 收束页 | 四条核验主线、信息图 `3-2-info.png` | 判稳、特殊情况、区域约束三线合并 | 后测与收束明确分离，不混成同一页 |
+| `## 导引：从代数判稳门禁到闭环极点迁移轨迹` | 几何轨迹导引 | 由 3-1 静态边界跨越至极点随增益演化几何图景，引出三大主线追问 | `step-01` | `hero-media-bridge` | 原生 `pipeline` 矢量管线两拍高亮 | `pipeline` | 严密承接 3-1 |
+| `### 0.1 本讲学习目标与单元衔接边界` | 学习目标 | 四项核心根轨迹能力及与 `3-3`、`3-8`（实操考核 3）分工边界 | `step-02` | `split-visual-explain` | 原生 `roadmap` 路线图两拍分组聚焦 | `roadmap` | 清晰界定学时分工 |
+| `### 0.2 先修基线热身自查要点（不含新课结论）` | 先修前测 | $K$ 与 $K^*$ 换算、最小实现虚轴极点稳态行为（零结论泄露） | `step-03` | `live-poll-arena` | 双题匿名单选前测与即时分布收集 | `card-pre-3-2-1..2` | 仅映射中性导引，零剧透 |
+| `## 一、根轨迹概念、闭环零极点构成与核心条件 / ### 1.1 根轨迹概念与闭环零极点演化 / ### 1.2 180°根轨迹相角条件与模值条件` | 核心矢量条件与分工 | 闭环零点不变 vs 极点迁移、$180^\circ$ 相角充要条件与模值反算公式 | `step-04` | `formula-assembly-theater` | 3 行 Token 公式剧场三拍逐行激活 | `content.formula`（3 拍高亮） | 公式对齐 `KP-100..102` |
+| `## 二、常规 180° 根轨迹八大基本绘制法则与综合标杆 / ### 2.1 法则 1–5：起止对称、实轴奇偶、出入射角与渐近线` | 常规法则 1–5 | 起止连续对称、实轴右侧实零极点数为奇、复极点出射角 $135^\circ$ 实例、渐近线 $\sigma_a$ 与 $\varphi_a$ | `step-05` | `split-visual-explain` | 结合图 3-2-1(a) 三拍解析法则 1–5 | `3-2-fig-01-angle-rules-benchmark.webp` | 图文一一对应 |
+| `### 随堂快检核查要点（不含题解数值）` | 随堂快检 | 检验实轴奇偶区段判定与复极点起始出射角矢量算法 | `step-06` | `live-poll-arena` | 匿名四选一随堂快检与即时分布收集 | `card-qk1-3-2-1` | 抽屉锁定单一中性节，防剧透 |
+| `### 2.2 法则 6–8（虚轴穿越、守恒律与分离点）及四阶标杆算例` | 高阶法则与四阶标杆 | 虚轴候选校验、$n-m\ge 2$ 根和守恒与根积充分条件辨析、分离点 $\pi/l$ 进出律及四阶标杆 `KP-106..110` | `step-07` | `split-visual-explain` | 结合图 3-2-1(b) 三拍解析四阶标杆与 $\zeta=0.5$ 负增益反例 | `3-2-fig-01-angle-rules-benchmark.webp` | 精确对齐 `-15.26°`、`$K_c^*=13.84$` |
+| `### 2.3 四阶标杆交互实验追踪` | 根轨迹交互实验台 | 四阶标杆 $G(s)H(s)=K^*(s+3)/[s(s+4)(s^2+2s+5)]$ 调参 $K^*\in[0.5,18.0]$ 实历分支穿虚轴相变 | `step-08` | `compute-lab-stage` | 4 拍预设覆盖 `0.8`, `2.6`, `13.8`, `16.0` | `root_locus_lab` | `hideMargins: true`，Telemetry 上报 `gain` |
+| `## 三、广义参数、零度、纯滞后与双回路典型示范 / ### 3.1 等效开环构造与参数根轨迹绘制 / ### 3.2 零度根轨迹（正反馈与负首项）法则` | 广义参数与零度对比 | 参数等效 $1+\alpha N^*/D^*=0$ 回读原闭环零点警示；零度 $0^\circ$ 实轴偶段、渐近线 $2q\pi$ 与保留其余零极点角 | `step-09` | `dual-compare-stage` | 双栏对比卡片三拍对照图 3-2-2(a) | `3-2-fig-02-generalized-delay-multiloop.webp` | 严防误把零度出射角写为 `0°` |
+| `### 3.3 含纯滞后系统的超越根轨迹特征与双回路分步分析` | 纯滞后条带与双回路 | 超越方程无穷水平条带与 $\to 2\pi/\tau$ 间距（主支低增益失稳 $K_c=2.26$）；双回路先内后外接入完整 $\Phi_{\mathrm{in}}(s)$ | `step-10` | `split-visual-explain` | 结合图 3-2-2(b)(c) 三拍解剖超越条带与双回路接力 | `3-2-fig-02-generalized-delay-multiloop.webp` | 精准指出 Padé 仅能局部逼近主支 |
+| `### 3.4 软件实操预览（MATLAB 与 GNU Octave 双兼容互校）` | 双兼容脚本互验 | 11 行双兼容脚本验证工作点根和 `-6.000`/积 `7.800` 及纯滞后前 3 条分支精确穿越 | `step-11` | `code-walkthrough-stage` | 11 行代码三拍逐段高亮（条件加载→四阶验算→超越求解） | `content.rich`（3 拍高亮） | Octave 11.1.0 实跑 exit=0 |
+| `### 3.5 后测综合验收作答须知（不含题解提示）` | 后测综合验收 | 3 题综合验收相角优先级与守恒、广义零度法则、纯滞后与双回路理解 | `step-12` | `live-poll-arena` | 3 拍自动切题匿名单选后测，未揭晓全员零剧透 | `card-post-3-2-1..3` | 仅映射中性作答纪律 |
+| `## 本讲核心知识清单` | 单元总结与后续预告 | 矢量根基、八大法则、四阶标杆、广义边界四象限汇总，衔接 `3-3` 与 `3-8` | `step-13` | `summary-infograph-hub` | 原生 4 象限 `infograph` 矢量图与带走清单两拍收束 | `infograph` | 4 个象限标题清晰无截断 |
 
-## 混合证据顺序表
-
-| 步骤 | 先出现什么 | 再出现什么 | 最后出现什么 |
-| --- | --- | --- | --- |
-| `step-01` | 路径图与今日任务 | 本课主问题 | 无互动 |
-| `step-02` | 一般化特征方程与三问 | 为什么需要劳斯判据 | 二选一判断 |
-| `step-03` | 后测标题卡与三题题面 | 常见误区提示 | 提交与统计 |
-| `step-04` | 固定对象题面与前两行表格 | 普通劳斯表显影步骤与第一列结论 | 两张独立作答卡与参考答案 |
-| `step-05` | 带参数对象与完整劳斯表 | 第一列不等式链与稳定区间 | 区间卡和漏条件判断卡 |
-| `step-06` | 参数点求根表 | 复平面分析面板与边界说明 | 参数-根结构映射卡 |
-| `step-07` | `D_1(s)` 题面 | `b_1=0`、`ε` 替换、符号序列 | 右半平面根数判断卡 |
-| `step-08` | `D_2(s)` 题面与零行现象 | 辅助方程一般式、本例导数替换 | 辅助方程填写卡与根结构判断卡 |
-| `step-09` | 劳斯现象到极点结构表 | 时域响应分析面板与图后解释 | 现象-时域匹配卡 |
-| `step-10` | 频域线索公式卡 | 频域迹象分析面板与三域总表 | 频域现象辨识卡 |
-| `step-11` | 更强约束题面 | 变量平移链、平移后劳斯表、新旧区间对比 | 新区间填写卡与参数点判断卡 |
-| `step-12` | 后测标题卡 | 三题作答区 | 答案揭示与统计 |
-| `step-13` | 四列表总结 | 信息图与出口句 | 无互动 |
-
-## 步骤 01｜回到地图——从纯极点语言走向稳定边界
-
-### 页面骨架
-- 模板：`map_hero_slide`
-- 区域：`header` / `lead` / `summary`
-
-### 模块清单
-- `stage-map`：模块路径图
-- `today-task`：任务卡
-- `boundary-note`：边界提示卡
-
+## step-01｜场景导入：从静态门禁走向极点演化地图
 ### 静态承载内容
-- 固定高亮 `3-1 -> 3-2 -> 3-3 -> 4-1`
-- 任务卡写明：高阶系统不显式求根时，怎样判断稳定、识别边界并写出参数可行域
-- 边界提示卡写明：本课停留在劳斯判据、边界类型和区域约束，不进入根轨迹与整定
-
-### 混合证据顺序
-- 路径图
-- 今日任务
-- 边界提示
-
+承接 3-1 劳斯判稳静态门禁，提出工程调参中亟需看见全部闭环极点随参数迁移路径的需求，建立伊文思根轨迹全讲框架。
 ### 互动升级点
-- 组件类型：`none`
+原生 `pipeline` 矢量管线两拍高亮（静态底线困局→相角模值基石→八大法则与广义拓展）。
 
-### 教师控制
-- 仅保留页面推进与路径高亮
-
-### 学生默认状态
-- 无作答区
-- 页面打开即完整可读
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-01`
-
-### 脱离讲稿自包含检查
-- 学生离开讲稿后，仍能知道这一课研究的是“高阶特征方程的稳定边界”，而不是单纯求根练习
-
-## 步骤 02｜先看主对象——一般化特征方程为什么先于图像判断
-
-### 页面骨架
-- 模板：`figure_question_board`
-- 区域：`media` / `questions` / `interaction`
-
-### 模块清单
-- `characteristic-equation-card`：一般化特征方程对象卡
-- `three-questions`：三问卡
-- `binary-choice`：二选一判断区
-
+## step-02｜学习目标与能力边界
 ### 静态承载内容
-- 主对象卡固定写明
-  $$
-  D(s)=a_ns^n+a_{n-1}s^{n-1}+\cdots+a_1s+a_0=0
-  $$
-- 三问卡固定写明：
-  - 系统是否稳定，右半平面根有几个
-  - 参数推到哪里会碰到稳定边界
-  - 稳定边界究竟对应什么根结构
-- 结论桥接句写明：高阶系统往往先拿到特征方程系数，因此必须有一套不显式求根也能判稳的方法
-
-### 混合证据顺序
-- 一般化特征方程
-- 三问卡
-- 二选一判断
-
+明确四项核心根轨迹学习阶梯，厘清理论推导与后续 3-3（高阶降阶等价）及 3-8（综合读图实操与考核 3）的边界。
 ### 互动升级点
-- 组件类型：`binary_choice`
-- 题目：只给出高阶闭环特征方程系数时，是否还能继续沿用“先求全部根再判断”的入口
-- 选项：
-  - A：可以，先把根全部求出来再逐个判断即可
-  - B：不够，还需要一套由特征方程系数直接判稳的方法
-- 正确项：`B`
+原生 `roadmap` 分组路线图两拍分组高亮四项核心目标。
 
-### 教师控制
-- `发放作答` 与 `显示参考答案` 分离
-
-### 学生默认状态
-- 主对象卡与三问先完整可见
-- 判断区默认可见
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-02`
-
-### 脱离讲稿自包含检查
-- 学生只看这一页，也能明确“高阶系统先固定代数对象，再引出劳斯判据的必要性”
-
-## 步骤 03｜前测——不求根判稳、特殊情况与区域收紧
-
-### 页面骨架
-- 模板：`question_stack`
-- 区域：`title` / `question-stack` / `submit-bar`
-
-### 模块清单
-- `post-card`：本页任务卡
-- `pretest-q1`：不求根判稳判断题
-- `pretest-q2`：特殊情况辨识题
-- `pretest-q3`：区域收紧理解题
-
+## step-03｜先修基线唤醒（P1 前测）
 ### 静态承载内容
-- 标题卡写明：本页只检查判断链是否已经形成
-- 三道题题面全部明文呈现
-- 误区提示列出：
-  - 劳斯判据不是另一种求根法
-  - 首位为 0 不等于全零行
-  - 稳定区间不等于更强区域约束下的可行域
-
-### 混合证据顺序
-- 本页任务卡
-- 三题题面
-- 提交反馈区
-
+两道匿名单选前测热身，回顾第二单元 $K$ 与 $K^*$ 换算及 3-1 最小实现极点稳定性基础。
 ### 互动升级点
-- 组件类型：`quiz_group`
-- 三题独立作答，不合并成一题综合判断
+`live-poll-arena` 双拍自动切题匿名作答，讲义随栏与抽屉锁定至单一中性提示节（零剧透）。
 
-### 教师控制
-- 可单独发放前测
-- 可单独显示统计与答案
-
-### 学生默认状态
-- 三题默认可见
-- 作答区默认可用
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-03`
-
-### 脱离讲稿自包含检查
-- 学生能够从题面直接知道本课后续会处理普通判稳、特殊情况和区域约束三条线
-
-## 步骤 04｜普通劳斯表——固定 k=4 时怎样从第一列读出稳定性
-
-### 页面骨架
-- 模板：`worked_example_reveal`
-- 区域：`problem` / `derivation` / `activity` / `reference`
-
-### 模块清单
-- `problem-card`：完整题面卡
-- `formula-card`：固定对象公式
-- `reveal-steps`：普通劳斯表显影链
-- `activity-card-a`：右半平面根数判断卡
-- `activity-card-b`：方法意义解释卡
-- `reference-answer`：参考答案卡
-
+## step-04｜闭环零极点分工、180° 相角与模值条件
 ### 静态承载内容
-- 题面完整写明：取 `k=4`，对
-  $$
-  D(s,k)=s^4+5s^3+9s^2+(7+k)s+(2+k)
-  $$
-  列写普通劳斯表并判断稳定性
-- 公式卡必须落地
-  $$
-  D(s)=s^4+5s^3+9s^2+11s+6
-  $$
-- 显影链依次给出前两行、`b_1`、`b_2`、`c_1`、完整劳斯表、第一列
-  $$
-  1,\ 5,\ \frac{34}{5},\ \frac{112}{17},\ 6
-  $$
-- 数值求根结果作为最后的交叉验证，不提前抢到步骤前面
-
-### 混合证据顺序
-- 完整题面
-- 固定对象公式
-- 劳斯表显影步骤
-- 第一列结论
-- 两张作答卡
-- 参考答案
-
+三行动态推导展示参考闭环传函分子分母构成、相角充要条件与模值定参条件，明确相角检验不可省略。
 ### 互动升级点
-- 组件类型：`activity_cards`
-- 作答卡：
-  - `右半平面根数是多少`：`single_choice`
-  - `为什么这一步已经能判稳而不是在显式求根`：`fill_text`
-- 显影只控制递推步骤，不控制题面
+`formula-assembly-theater` 三拍逐行激活高亮各数学模块。
 
-### 教师控制
-- `发放作答`
-- `开放浏览`
-- `教师逐步显影`
-- `显示参考答案`
-
-### 学生默认状态
-- 题面与对象公式始终可见
-- 显影步骤默认收缩
-- 作答卡默认隐藏，教师发放后出现
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-04`
-
-### 脱离讲稿自包含检查
-- 学生只看这一页，也能完整知道对象、计算顺序、第一列的作用和最后的稳定结论
-
-## 步骤 05｜带参数劳斯表——稳定区间怎样从第一列条件链中写出
-
-### 页面骨架
-- 模板：`worked_example_reveal`
-- 区域：`problem` / `derivation` / `activity` / `reference`
-
-### 模块清单
-- `problem-card`：完整题面卡
-- `parametric-formula`：带参数对象公式卡
-- `reveal-steps`：带参数劳斯表显影链
-- `activity-card-a`：区间填写卡
-- `activity-card-b`：漏条件判断卡
-- `reference-answer`：参考答案卡
-
+## step-05｜常规 180° 基本法则 1–5 剖析
 ### 静态承载内容
-- 题面写明：保留参数 `k`，列写劳斯表并写出系统稳定区间
-- 必须完整出现
-  $$
-  D(s,k)=s^4+5s^3+9s^2+(7+k)s+(2+k)
-  $$
-  以及带参数劳斯表、第一列不等式链和结论
-  $$
-  -2<k<18
-  $$
-- 显影链要明确：
-  - `s^2` 行如何由前两行得到
-  - `s^1` 行分式如何因式分解
-  - 为什么 `s^0` 行不能遗漏
-
-### 混合证据顺序
-- 完整题面
-- 带参数对象
-- 参数劳斯表显影链
-- 第一列不等式链
-- 稳定区间
-- 两张作答卡
-
+系统拆解分支数起止、连续对称性、实轴右侧实零极点奇偶律、复极点出射角/入射角与渐近线公式，配合图 3-2-1(a) 实例验证。
 ### 互动升级点
-- 组件类型：`activity_cards`
-- 作答卡：
-  - `填写稳定区间`：`fill_text`
-  - `哪一个条件最容易漏掉`：`single_choice`
+结合 `3-2-fig-01-angle-rules-benchmark.webp` 三拍梳理矢量角度计算链。
 
-### 教师控制
-- `发放作答`
-- `开放浏览`
-- `教师逐步显影`
-- `显示参考答案`
-
-### 学生默认状态
-- 对象公式始终可见
-- 推导链默认收缩
-- 作答卡默认隐藏
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-05`
-
-### 脱离讲稿自包含检查
-- 学生能仅凭本页独立复现“第一列条件 -> 不等式链 -> 稳定区间”的顺序
-
-## 步骤 06｜边界点回到复平面——k=-2、18、22 分别对应什么根结构
-
-### 页面骨架
-- 模板：`figure_mapping_workspace`
-- 区域：`table` / `media` / `activity` / `reference`
-
-### 模块清单
-- `parameter-table`：参数点求根结果表
-- `dynamic-analysis-panel`：复平面分析面板
-- `activity-card-a`：参数与根结构匹配卡
-- `activity-card-b`：边界差异解释卡
-- `reference-answer`：参考答案卡
-
+## step-06｜随堂快检 1：实轴区段与复极点出射角判断
 ### 静态承载内容
-- 参数表至少列出 `k=12`、`k=18`、`k=22` 的求根结果与稳定性
-- 分析面板前说明写明：
-  - `k=-2` 对应原点根
-  - `k=18` 对应纯虚根
-  - `k=22` 已出现右半平面共轭根
-- 面板后的解释必须把“代数区间边界”与“极点穿越虚轴”联系起来
-
-### 混合证据顺序
-- 参数点求根表
-- 复平面分析面板
-- 边界解释卡
-- 两张作答卡
-
+通过全新传递函数检验常规 $180^\circ$ 实轴分段规则与复极点出射角计算准确性。
 ### 互动升级点
-- 组件类型：`activity_cards`
-- 作答卡：
-  - `把参数点与根结构做匹配`：`match`
-  - `为什么两个边界点都在边界上却不是同一种临界状态`：`fill_text`
+`live-poll-arena` 匿名四选一随堂快检，讲义锁定单一中性节并隐藏全屏入口。
 
-### 教师控制
-- `发放作答`
-- `开放浏览`
-- `显示参考答案`
-
-### 学生默认状态
-- 参数表与主图先出现
-- 作答卡默认隐藏
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-06`
-
-### 脱离讲稿自包含检查
-- 学生能清楚回答“区间边界点对应什么根结构”，而不是只记住区间端点数值
-
-## 步骤 07｜首位为 0——ε 连续化为什么只服务于符号判断
-
-### 页面骨架
-- 模板：`worked_example_reveal`
-- 区域：`problem` / `derivation` / `activity` / `reference`
-
-### 模块清单
-- `problem-card`：`D_1(s)` 题面卡
-- `reveal-steps`：首位为 0 的显影链
-- `activity-card-a`：右半平面根数判断卡
-- `activity-card-b`：`ε` 作用说明卡
-- `reference-answer`：参考答案卡
-
+## step-07｜法则 6–8（虚轴/守恒/分离点）与四阶综合标杆
 ### 静态承载内容
-- 题面完整写明：
-  $$
-  D_1(s)=s^4+2s^3+3s^2+6s+5
-  $$
-- 显影链依次出现：
-  - 前两行劳斯表
-  - `b_1=0`、`b_2=5`
-  - `s^2` 行首位为 0
-  - `\varepsilon` 替换
-  - `c_1=6-\frac{10}{\varepsilon}`
-  - 第一列两次变号
-  - 数值求根验证
-
-### 混合证据顺序
-- 完整题面
-- 首位为 0 的出现位置
-- `ε` 连续化
-- 变号结论
-- 两张作答卡
-
+深入解析虚轴候选校验（需兼核其余左半根）、$n-m\ge 2$ 极点之和与模之积通式/充分条件辨析、分离点及 $\pi/l$ 进出律，完整串联四阶标杆与 $\zeta=0.5$ 负增益警示。
 ### 互动升级点
-- 组件类型：`activity_cards`
-- 作答卡：
-  - `右半平面根数是多少`：`single_choice`
-  - `为什么 `\varepsilon` 不是系统真实参数`：`fill_text`
+结合 `3-2-fig-01-angle-rules-benchmark.webp` 三拍穿透四阶标杆关键节点。
 
-### 教师控制
-- `发放作答`
-- `开放浏览`
-- `逐行推进显影`
-- `显示参考答案`
-
-### 学生默认状态
-- 题面始终可见
-- 显影步骤默认收缩
-- 作答卡默认隐藏
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-07`
-
-### 脱离讲稿自包含检查
-- 学生能知道这类情况为何继续递推，以及判断目标始终是“第一列符号变化”
-
-## 步骤 08｜全零行——辅助方程怎样把对称根结构重新写出来
-
-### 页面骨架
-- 模板：`worked_example_reveal`
-- 区域：`problem` / `rule` / `derivation` / `activity` / `reference`
-
-### 模块清单
-- `problem-card`：`D_2(s)` 题面卡
-- `rule-card`：辅助方程一般规则卡
-- `reveal-steps`：全零行显影链
-- `activity-card-a`：辅助方程填写卡
-- `activity-card-b`：根结构判断卡
-- `reference-answer`：参考答案卡
-
+## step-08｜根轨迹交互实验台：四阶标杆动态迁移实证
 ### 静态承载内容
-- 题面完整写明：
-  $$
-  D_2(s)=s^4+2s^3+2s^2+2s+1
-  $$
-- 规则卡必须明确：
-  - 全零行出现在 `s^m` 行时，辅助方程由上一行系数构成
-  - 先写 `A(s)`，再写 `A'(s)`，再替换零行
-- 显影链依次给出零行、`A(s)=s^2+1`、`A'(s)=2s`、替换后劳斯表、纯虚根结论
-
-### 混合证据顺序
-- 完整题面
-- 辅助方程一般规则
-- 本例显影链
-- 两张作答卡
-- 参考答案
-
+在单位负反馈标杆回路 $G(s)H(s)=K^*(s+3)/[s(s+4)(s^2+2s+5)]$ 上连续扫动 $K^*\in[0.5,18.0]$，实证四支极点迁移与时域阶跃演化。
 ### 互动升级点
-- 组件类型：`activity_cards`
-- 作答卡：
-  - `写出本例辅助方程`：`fill_text`
-  - `本例对应哪一种根结构`：`single_choice`
+`root_locus_lab`（`hideMargins: true`）四拍预设切换，`gain` 遥测与控灵 AI 同步联动，屏蔽后续裕度文本。
 
-### 教师控制
-- `发放作答`
-- `开放浏览`
-- `逐行推进显影`
-- `显示参考答案`
-
-### 学生默认状态
-- 题面与规则卡始终可见
-- 步骤默认收缩
-- 作答卡默认隐藏
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-08`
-
-### 脱离讲稿自包含检查
-- 学生能分清“首位为 0”与“全零行”分别在何处触发、为何不能用同一算法处理
-
-## 步骤 09｜劳斯现象到时域——极点结构怎样改写响应形态
-
-### 页面骨架
-- 模板：`table_figure_workspace`
-- 区域：`table` / `media` / `activity` / `reference`
-
-### 模块清单
-- `structure-table`：劳斯结论到极点结构对应表
-- `dynamic-analysis-panel`：时域响应分析面板
-- `activity-card-a`：现象匹配卡
-- `activity-card-b`：边界区分卡
-- `reference-answer`：参考答案卡
-
+## step-09｜双栏辨析：广义参数轨迹 vs 零度（0°）轨迹法则
 ### 静态承载内容
-- 表格必须至少列出：
-  - 第一列全正 -> 全部极点在左半平面
-  - 第一列两次变号 -> 两个右半平面根
-  - 全零行 -> 关于原点对称的根结构
-  - 原点根 -> 保留不衰减模态
-- 面板后的解释要写明：极点越逼近虚轴，衰减越慢；进入右半平面后，振荡包络开始放大
-
-### 混合证据顺序
-- 对应表
-- 时域响应分析面板
-- 图后解释
-- 两张作答卡
-
+对照广义等效开环（注意回到原通道读闭环零点）与正反馈/负首项零度轨迹规则变化（实轴偶段、$2q\pi$ 渐近线与保留其余零极点夹角贡献）。
 ### 互动升级点
-- 组件类型：`activity_cards`
-- 作答卡：
-  - `把劳斯现象与时域曲线做匹配`：`match`
-  - `原点根与纯虚根在时域上最主要的差异是什么`：`fill_text`
+`dual-compare-stage` 双栏对比三拍联动 `3-2-fig-02(a)`。
 
-### 教师控制
-- `发放作答`
-- `开放浏览`
-- `显示参考答案`
-
-### 学生默认状态
-- 表格与分析面板先完整可见
-- 作答卡默认隐藏
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-09`
-
-### 脱离讲稿自包含检查
-- 学生能把“劳斯现象”翻译成“极点结构”和“时域表现”，而不是只背诵表格字面
-
-## 步骤 10｜劳斯现象到频域——峰值抬高、理想共振与低频抬升如何区分
-
-### 页面骨架
-- 模板：`figure_table_workspace`
-- 区域：`formula` / `media` / `table` / `activity` / `reference`
-
-### 模块清单
-- `formula-card`：频域线索公式卡
-- `dynamic-analysis-panel`：频域迹象分析面板
-- `three-domain-table`：三域总表
-- `activity-card-a`：频域现象辨识卡
-- `activity-card-b`：三域回译卡
-- `reference-answer`：参考答案卡
-
+## step-10｜纯滞后无穷水平条带与双回路先内后外接力
 ### 静态承载内容
-- 公式卡必须写明：
-  - 纯虚根对应频率点可能出现理想共振
-  - 原点根首先改写低频特性
-  - 接近边界时峰值抬高
-- 三域总表至少列出：劳斯现象、极点结构、时域表现、频域线索四列
-
-### 混合证据顺序
-- 频域线索公式卡
-- 频域迹象分析面板
-- 三域总表
-- 两张作答卡
-
+依据 $-\omega\tau$ 附加滞后解释无穷周期水平条带与 $\to 2\pi/\tau$ 间距（$K_c=2.26$ 早发散），以及双回路中完整内环闭环传函 $\Phi_{\mathrm{in}}(s)$ 接入外环流程。
 ### 互动升级点
-- 组件类型：`activity_cards`
-- 作答卡：
-  - `哪一种频域现象对应纯虚根`：`single_choice`
-  - `为什么靠近稳定边界时峰值会抬高`：`fill_text`
+结合 `3-2-fig-02-generalized-delay-multiloop.webp` 三拍剖析超越条带与双回路机制。
 
-### 教师控制
-- `发放作答`
-- `开放浏览`
-- `显示参考答案`
-
-### 学生默认状态
-- 公式卡、分析面板与总表先可见
-- 作答卡默认隐藏
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-10`
-
-### 脱离讲稿自包含检查
-- 学生能把频域异常直接回译到极点位置与稳定边界，而不是把图当成孤立现象
-
-## 步骤 11｜变量平移——把 Re(s)<-0.5 转成普通劳斯判定
-
-### 页面骨架
-- 模板：`worked_example_reveal`
-- 区域：`problem` / `derivation` / `activity` / `reference`
-
-### 模块清单
-- `problem-card`：更强约束题面卡
-- `shift-formula-card`：变量平移公式卡
-- `reveal-steps`：平移后显影链
-- `activity-card-a`：新区间填写卡
-- `activity-card-b`：参数点是否越界判断卡
-- `reference-answer`：参考答案卡
-
+## step-11｜软件实操预览：MATLAB / GNU Octave 双兼容互校
 ### 静态承载内容
-- 题面必须完整写明：要求全部极点满足
-  $$
-  \operatorname{Re}(s)<-0.5
-  $$
-- 公式卡必须完整出现
-  $$
-  s=z-\frac12,\qquad \tilde D(z,k)=D\left(z-\frac12,k\right)
-  $$
-- 显影链依次给出平移后多项式、平移后劳斯表、第一列条件、新旧区间对比
-  $$
-  -2<k<18 \quad \rightarrow \quad -\frac38<k<4
-  $$
-- 最后一段静态说明写明：若进一步要求 `\operatorname{Re}(s)<-1`，主对象因固定极点 `s=-1` 而无解
-
-### 混合证据顺序
-- 完整题面
-- 变量平移公式卡
-- 平移后劳斯表显影链
-- 新旧区间对比
-- 两张作答卡
-
+提供 11 行双兼容脚本（条件加载 `control` 包、四阶根和/积验算及纯滞后前 3 条分支 `fzero` 精确穿越求解）。
 ### 互动升级点
-- 组件类型：`activity_cards`
-- 作答卡：
-  - `填写更强约束下的可行域`：`fill_text`
-  - `判断 `k=4` 是否仍满足新约束并说明理由`：`single_choice`
+`code-walkthrough-stage` 三拍逐段高亮代码并联动右侧数值解读卡片。
 
-### 教师控制
-- `发放作答`
-- `开放浏览`
-- `逐行推进显影`
-- `显示参考答案`
-
-### 学生默认状态
-- 题面与平移公式始终可见
-- 推导步骤默认收缩
-- 作答卡默认隐藏
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-11`
-
-### 脱离讲稿自包含检查
-- 学生能明确“区域收紧不是另起一套方法，而是把目标区域平移回虚轴后继续用劳斯表”
-
-## 步骤 12｜后测——判稳、特殊情况与区域约束能否连成一条链
-
-### 页面骨架
-- 模板：`post_quiz_stack`
-- 区域：`title` / `question-stack` / `submit-bar`
-
-### 模块清单
-- `post-card`：后测任务卡
-- `post-q1`：右半平面根数题
-- `post-q2`：辅助方程题
-- `post-q3`：区域收紧题
-
+## step-12｜后测综合验收：相角与守恒、广义零度与超越双回路
 ### 静态承载内容
-- 标题卡写明：答案不仅看结果，也看关键词是否完整
-- 三道题分别对应：
-  - 第一列变号与右半平面根数
-  - 全零行为何先写辅助方程
-  - 更强约束为何使可行域缩小
-
-### 混合证据顺序
-- 本页任务卡
-- 三道题题面
-- 提交反馈与答案揭示
-
+三道随堂后测综合检验相角检验优先律与根守恒、广义等效与零度实轴/角法则、纯滞后条带与双回路接口逻辑。
 ### 互动升级点
-- 组件类型：`quiz_group`
-- 两道客观题 + 一道解释题
+`live-poll-arena` 三拍自动切题作答，未完成全部题卡或揭晓前严锁讲义防剧透。
 
-### 教师控制
-- `发放作答`
-- `显示统计`
-- `显示参考答案`
-
-### 学生默认状态
-- 三题默认可见
-- 作答区默认可用
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-12`
-
-### 脱离讲稿自包含检查
-- 学生能从题面直接回忆整条方法链，而不是只记住某一页局部计算
-
-## 步骤 13｜收束——从稳定判定走向参数设计入口
-
-### 页面骨架
-- 模板：`summary_infographic`
-- 区域：`summary-table` / `infographic` / `exit-note`
-
-### 模块清单
-- `four-column-summary`：四列表
-- `course-infographic`：`3-2-info.png`
-- `exit-note`：出口句卡
-
+## step-13｜本讲总结与 3-3 / 3-8 衔接预告
 ### 静态承载内容
-- 四列表固定写明：
-  - 普通劳斯表回答“是否稳定”
-  - 特殊情况回答“边界是什么根结构”
-  - 三域回译回答“边界在图上和响应里怎样出现”
-  - 变量平移回答“怎样把稳定推进成设计可行域”
-- 出口句写明：根轨迹与设计比较只能在劳斯判据先圈定的可行域内继续展开
-
-### 混合证据顺序
-- 四列表
-- 信息图
-- 出口句
-
+四象限汇总本讲知识结构，引出 3-3 高阶系统零极点等效降阶与反例检验，并预告 3-8 综合读图实操与考核 3。
 ### 互动升级点
-- 组件类型：`none`
-
-### 教师控制
-- 仅保留页面推进
-
-### 学生默认状态
-- 无作答区
-- 页面打开即完整可读
-
-### 学生页预览路径
-- `/interactive-learning/courses/unit-3-2-routh-stability-boundary/student/demo?step=step-13`
-
-### 脱离讲稿自包含检查
-- 学生在不回看讲义的情况下，也能说出本课为什么是“参数设计入口”而非只是一套判稳算式
+`summary-infograph-hub` 原生四象限矢量信息图与带走清单两拍高亮收束。

@@ -93,6 +93,23 @@
     },
     {
       "request_ids": [
+        "2-5"
+      ],
+      "canonical_id": "2-5",
+      "display_id": "2-5",
+      "status": "mainline",
+      "generation_allowed": true,
+      "mapped_target_id": "2-5",
+      "source_group": null,
+      "authoring_lesson_dir": "2-5",
+      "authoring_cards_dir": "2-5",
+      "authoring_overlays_dir": "2-5",
+      "runtime_lesson_dir": "2-5",
+      "legacy_source_ids": [],
+      "notes": "2-5 为模块2当前主线课次，对应典型环节 Bode 骨架、反识别与基础裕度识读（含考核 2）。"
+    },
+    {
+      "request_ids": [
         "3-1"
       ],
       "canonical_id": "3-1",
@@ -246,6 +263,23 @@
     },
     {
       "request_ids": [
+        "3-10"
+      ],
+      "canonical_id": "3-10",
+      "display_id": "3-10",
+      "status": "mainline",
+      "generation_allowed": true,
+      "mapped_target_id": "3-10",
+      "source_group": null,
+      "authoring_lesson_dir": "3-10",
+      "authoring_cards_dir": "3-10",
+      "authoring_overlays_dir": "3-10",
+      "runtime_lesson_dir": "3-10",
+      "legacy_source_ids": [],
+      "notes": "3-10 为模块3 2026 版收束综合实验课，对应闭环频域指标、三频段塑造、五阶弹性模态与 CO2 参数盒扰动。"
+    },
+    {
+      "request_ids": [
         "4-1"
       ],
       "canonical_id": "4-1",
@@ -367,6 +401,40 @@
     },
     {
       "request_ids": [
+        "4-8"
+      ],
+      "canonical_id": "4-8",
+      "display_id": "4-8",
+      "status": "mainline",
+      "generation_allowed": true,
+      "mapped_target_id": "4-8",
+      "source_group": null,
+      "authoring_lesson_dir": "4-8",
+      "authoring_cards_dir": "4-8",
+      "authoring_overlays_dir": "4-8",
+      "runtime_lesson_dir": "4-8",
+      "legacy_source_ids": [],
+      "notes": "4-8 为模块4 2026 新版一体化实践课次，对应 Car Lab 虚实偏差归因与 AI 协同诊断实战。"
+    },
+    {
+      "request_ids": [
+        "4-9"
+      ],
+      "canonical_id": "4-9",
+      "display_id": "4-9",
+      "status": "mainline",
+      "generation_allowed": true,
+      "mapped_target_id": "4-9",
+      "source_group": null,
+      "authoring_lesson_dir": "4-9",
+      "authoring_cards_dir": "4-9",
+      "authoring_overlays_dir": "4-9",
+      "runtime_lesson_dir": "4-9",
+      "legacy_source_ids": [],
+      "notes": "4-9 为模块4 2026 新版一体化实践课次（考核 6），对应约束多目标寻优、AI 交叉验证与工程安全裁决。"
+    },
+    {
+      "request_ids": [
         "5-1"
       ],
       "canonical_id": "5-1",
@@ -466,6 +534,23 @@
       "runtime_lesson_dir": "5-6",
       "legacy_source_ids": [],
       "notes": "5-6 为模块5当前主线实践课次，对应方法迁移与前沿比较：经典控制、数据驱动与策略学习的同题比较。"
+    },
+    {
+      "request_ids": [
+        "6-1"
+      ],
+      "canonical_id": "6-1",
+      "display_id": "6-1",
+      "status": "mainline",
+      "generation_allowed": true,
+      "mapped_target_id": "6-1",
+      "source_group": null,
+      "authoring_lesson_dir": "6-1",
+      "authoring_cards_dir": "6-1",
+      "authoring_overlays_dir": "6-1",
+      "runtime_lesson_dir": "6-1",
+      "legacy_source_ids": [],
+      "notes": "6-1 为模块6 2026 新版收官讲授课次，对应课程知识图谱全局收束与闭卷综合自诊。"
     },
     {
       "request_ids": [

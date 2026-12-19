@@ -1,0 +1,3 @@
+y_ol_dist(end)=0.7599, y_cl3_dist(end)=0.9375, y_cl9_dist(end)=0.9750
+y_ol_mis(end)=1.2469, y_cl3_mis(end)=1.0526, y_cl9_mis(end)=1.0204
+u_cl3_noise_pp=0.3012, u_cl9_noise_pp=0.8851

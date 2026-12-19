@@ -22,6 +22,7 @@ vi.mock('@/components/providers/global-ai-provider', () => ({
 vi.mock('@/features/teacher/teacher-classroom-launcher', () => ({
   useTeacherClassroomLauncher: () => ({
     launch: vi.fn(),
+    dialog: <div data-testid="teacher-launch-dialog-slot" />,
   }),
 }));
 
@@ -30,6 +31,7 @@ vi.mock('@/features/teacher/teacher-classroom-launcher', () => ({
 import type { InteractiveRuntimeManifest } from '@/lib/interactive-lesson-manifest';
 import type { RuntimeLessonEntryBundle } from '@/lib/course-bundle';
 import { ClassroomStudentStage } from '@/features/interactive/classroom-runtime/student-stage';
+import { ClassroomTeacherStage } from '@/features/interactive/classroom-runtime/teacher-stage';
 import { UnifiedCourseEntry } from '@/features/interactive/classroom-runtime/unified-course-entry';
 
 const sampleManifest: InteractiveRuntimeManifest = {
@@ -102,6 +104,10 @@ describe('Classroom 2.0 Student Adaptive Runtime, Replay Transition, and Unified
     );
 
     expect(html).toContain('classroom-student-stage');
+    expect(html).toContain('student-back-btn');
+    expect(html).toContain('student-qr-btn');
+    expect(html).toContain('student-end-course-btn');
+    expect(html).toContain('退出课堂');
     expect(html).toContain('mobile-student-focus-view');
     expect(html).toContain('anti-spoiler-banner');
     expect(html).not.toContain('sess-secret-999');
@@ -109,6 +115,37 @@ describe('Classroom 2.0 Student Adaptive Runtime, Replay Transition, and Unified
     expect(html).not.toContain('revealed-answer-banner');
     expect(html).not.toContain('参考答案已揭晓');
     expect(html).not.toContain('鲲灵');
+  });
+
+  it('renders demo finish-course CTA on student stage and topbar back/QR/end controls on teacher stage', () => {
+    const studentDemoHtml = renderToStaticMarkup(
+      <ClassroomStudentStage
+        sessionId="demo"
+        routeSegment="unit-2-2-time-domain-response"
+        manifest={sampleManifest}
+        mediaBaseUrl="/api/course-assets/lessons/2-2"
+      />,
+    );
+    expect(studentDemoHtml).toContain('student-back-btn');
+    expect(studentDemoHtml).toContain('student-qr-btn');
+    expect(studentDemoHtml).toContain('student-end-course-btn');
+    expect(studentDemoHtml).toContain('结束课程');
+    expect(studentDemoHtml).toContain('student-finish-bottom-btn');
+    expect(studentDemoHtml).toContain('完成并结束课程');
+
+    const teacherHtml = renderToStaticMarkup(
+      <ClassroomTeacherStage
+        sessionId="demo"
+        routeSegment="unit-2-2-time-domain-response"
+        manifest={sampleManifest}
+        mediaBaseUrl="/api/course-assets/lessons/2-2"
+      />,
+    );
+    expect(teacherHtml).toContain('classroom-teacher-stage');
+    expect(teacherHtml).toContain('teacher-back-btn');
+    expect(teacherHtml).toContain('teacher-top-qr-btn');
+    expect(teacherHtml).toContain('teacher-top-end-btn');
+    expect(teacherHtml).toContain('结束课程');
   });
 
   it('automatically transitions FINISHED sessions to read-only ClassroomStudentReplayView', () => {
@@ -124,6 +161,9 @@ describe('Classroom 2.0 Student Adaptive Runtime, Replay Transition, and Unified
     );
 
     expect(html).toContain('classroom-student-replay-view');
+    expect(html).toContain('replay-back-btn');
+    expect(html).toContain('replay-exit-btn');
+    expect(html).toContain('退出复盘');
     expect(html).toContain('课后只读复盘模式');
     expect(html).toContain('参考答案：B');
     expect(html).not.toContain('student-submit-btn');
@@ -145,8 +185,24 @@ describe('Classroom 2.0 Student Adaptive Runtime, Replay Transition, and Unified
       />,
     );
     expect(teacherHtml).toContain('entry-teacher-action');
+    expect(teacherHtml).toContain('教师视角');
     expect(teacherHtml).toContain('发起互动课堂');
+    expect(teacherHtml).toContain('teacher-launch-dialog-slot');
     expect(teacherHtml).not.toContain('entry-student-action');
+
+    const adminHtml = renderToStaticMarkup(
+      <UnifiedCourseEntry
+        initialRole="ADMIN"
+        routeSegment="unit-2-2-time-domain-response"
+        presetKey="unit-2-2"
+        lessonRuntime={dummyRuntime}
+        manifest={sampleManifest}
+      />,
+    );
+    expect(adminHtml).toContain('entry-teacher-action');
+    expect(adminHtml).toContain('管理员视角');
+    expect(adminHtml).toContain('发起临时互动课堂');
+    expect(adminHtml).not.toContain('entry-student-action');
 
     const studentHtml = renderToStaticMarkup(
       <UnifiedCourseEntry

@@ -205,10 +205,10 @@ def extract_expected_code_media(multimedia_path: Path) -> list[dict[str, str]]:
     expected_by_output: dict[str, dict[str, Any]] = {}
     text = multimedia_path.read_text(encoding='utf-8')
     script_pattern = re.compile(
-        r'`media/raw/(?P<script>[^`]+\.(?:py|m))`\s*->\s*`media/processed/(?P<output>[^`]+\.(?:svg|png|pdf|mp4|m4a))`'
+        r'`media/raw/(?P<script>[^`]+\.(?:py|m))`\s*->\s*`media/processed/(?P<output>[^`]+\.(?:svg|png|webp|pdf|mp4|m4a))`'
     )
     asset_pattern = re.compile(
-        r'(?<![A-Za-z0-9_./-])(?P<output>[A-Za-z0-9][A-Za-z0-9._-]+\.(?:svg|png|pdf|mp4|m4a))(?![A-Za-z0-9_./-])'
+        r'(?<![A-Za-z0-9_./-])(?P<output>[A-Za-z0-9][A-Za-z0-9._-]+\.(?:svg|png|webp|pdf|mp4|m4a))(?![A-Za-z0-9_./-])'
     )
     section_pattern = re.compile(r'^###\s+资源[^\n]*\n(?P<body>.*?)(?=^###\s+资源|\Z)', re.MULTILINE | re.DOTALL)
     formula_mode_pattern = re.compile(
@@ -430,6 +430,24 @@ INTERACTIVE_CONTRACT_REQUIRED_STEP_FIELDS = [
 ]
 
 IMPLEMENTATION_CONTRACT_REGISTRY: dict[str, dict[str, Any]] = {
+    '3-1': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-3-1-course.ts',
+        'interactive_contract_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '3-1' / 'design' / '3-1-interactive-contract.yaml',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '3-1' / 'interactive-manifest.json',
+        'implementation_acceptance_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '3-1' / 'notes' / 'interactive-implementation-acceptance.json',
+        'lesson_steps_from_runtime_manifest': True,
+        'lesson_steps_const': 'UNIT_3_1_LESSON_STEPS',
+        'source_path': 'course-content/authoring/lessons/3-1/design/3-1-interactive-contract.yaml',
+    },
+    '2-5': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-2-5-course.ts',
+        'interactive_contract_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '2-5' / 'design' / '2-5-interactive-contract.yaml',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '2-5' / 'interactive-manifest.json',
+        'implementation_acceptance_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '2-5' / 'notes' / 'interactive-implementation-acceptance.json',
+        'lesson_steps_from_runtime_manifest': True,
+        'lesson_steps_const': 'UNIT_2_5_LESSON_STEPS',
+        'source_path': 'course-content/authoring/lessons/2-5/design/2-5-interactive-contract.yaml',
+    },
     '1-5': {
         'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-1-5-course.ts',
         'interactive_contract_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '1-5' / 'design' / '1-5-interactive-contract.yaml',
@@ -455,9 +473,39 @@ IMPLEMENTATION_CONTRACT_REGISTRY: dict[str, dict[str, Any]] = {
     },
     '3-2': {
         'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-3-2-course.ts',
-        'page_contracts_const': 'UNIT_3_2_PAGE_CONTRACTS',
+        'interactive_contract_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '3-2' / 'design' / '3-2-interactive-contract.yaml',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '3-2' / 'interactive-manifest.json',
+        'implementation_acceptance_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '3-2' / 'notes' / 'interactive-implementation-acceptance.json',
+        'lesson_steps_from_runtime_manifest': True,
         'lesson_steps_const': 'UNIT_3_2_LESSON_STEPS',
-        'source_path': 'src/lib/unit-3-2-course.ts',
+        'source_path': 'course-content/authoring/lessons/3-2/design/3-2-interactive-contract.yaml',
+    },
+    '3-3': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-3-3-course.ts',
+        'interactive_contract_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '3-3' / 'design' / '3-3-interactive-contract.yaml',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '3-3' / 'interactive-manifest.json',
+        'implementation_acceptance_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '3-3' / 'notes' / 'interactive-implementation-acceptance.json',
+        'lesson_steps_from_runtime_manifest': True,
+        'lesson_steps_const': 'UNIT_3_3_LESSON_STEPS',
+        'source_path': 'course-content/authoring/lessons/3-3/design/3-3-interactive-contract.yaml',
+    },
+    '3-4': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-3-4-course.ts',
+        'interactive_contract_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '3-4' / 'design' / '3-4-interactive-contract.yaml',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '3-4' / 'interactive-manifest.json',
+        'implementation_acceptance_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '3-4' / 'notes' / 'interactive-implementation-acceptance.json',
+        'lesson_steps_from_runtime_manifest': True,
+        'lesson_steps_const': 'UNIT_3_4_LESSON_STEPS',
+        'source_path': 'course-content/authoring/lessons/3-4/design/3-4-interactive-contract.yaml',
+    },
+    '3-5': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-3-5-course.ts',
+        'interactive_contract_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '3-5' / 'design' / '3-5-interactive-contract.yaml',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '3-5' / 'interactive-manifest.json',
+        'implementation_acceptance_path': REPO_ROOT / 'course-content' / 'authoring' / 'lessons' / '3-5' / 'notes' / 'interactive-implementation-acceptance.json',
+        'lesson_steps_from_runtime_manifest': True,
+        'lesson_steps_const': 'UNIT_3_5_LESSON_STEPS',
+        'source_path': 'course-content/authoring/lessons/3-5/design/3-5-interactive-contract.yaml',
     },
     '2-1': {
         'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-2-1-course.ts',
@@ -508,6 +556,36 @@ IMPLEMENTATION_CONTRACT_REGISTRY: dict[str, dict[str, Any]] = {
         'lesson_steps_const': 'UNIT_4_7_LESSON_STEPS',
         'source_path': 'src/lib/unit-4-7-course.ts',
     },
+    '4-8': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-4-8-course.ts',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '4-8' / 'interactive-manifest.json',
+        'lesson_steps_const': 'UNIT_4_8_LESSON_STEPS',
+        'source_path': 'src/lib/unit-4-8-course.ts',
+    },
+    '4-9': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-4-9-course.ts',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '4-9' / 'interactive-manifest.json',
+        'lesson_steps_const': 'UNIT_4_9_LESSON_STEPS',
+        'source_path': 'src/lib/unit-4-9-course.ts',
+    },
+    '5-1': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-5-1-course.ts',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '5-1' / 'interactive-manifest.json',
+        'lesson_steps_const': 'UNIT_5_1_LESSON_STEPS',
+        'source_path': 'src/lib/unit-5-1-course.ts',
+    },
+    '5-2': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-5-2-course.ts',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '5-2' / 'interactive-manifest.json',
+        'lesson_steps_const': 'UNIT_5_2_LESSON_STEPS',
+        'source_path': 'src/lib/unit-5-2-course.ts',
+    },
+    '5-3': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-5-3-course.ts',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '5-3' / 'interactive-manifest.json',
+        'lesson_steps_const': 'UNIT_5_3_LESSON_STEPS',
+        'source_path': 'src/lib/unit-5-3-course.ts',
+    },
     '5-4': {
         'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-5-4-course.ts',
         'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '5-4' / 'interactive-manifest.json',
@@ -529,11 +607,52 @@ IMPLEMENTATION_CONTRACT_REGISTRY: dict[str, dict[str, Any]] = {
         'lesson_steps_const': 'UNIT_5_6_LESSON_STEPS',
         'source_path': 'src/lib/unit-5-6-course.ts',
     },
+    '6-1': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-6-1-course.ts',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '6-1' / 'interactive-manifest.json',
+        'lesson_steps_from_runtime_manifest': True,
+        'lesson_steps_const': 'UNIT_6_1_LESSON_STEPS',
+        'source_path': 'src/lib/unit-6-1-course.ts',
+    },
     '3-6': {
         'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-3-6-course.ts',
         'page_contracts_const': 'UNIT_3_6_PAGE_CONTRACTS',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '3-6' / 'interactive-manifest.json',
+        'lesson_steps_from_runtime_manifest': True,
         'lesson_steps_const': 'UNIT_3_6_LESSON_STEPS',
         'source_path': 'src/lib/unit-3-6-course.ts',
+    },
+    '3-7': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-3-7-course.ts',
+        'page_contracts_const': 'UNIT_3_7_PAGE_CONTRACTS',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '3-7' / 'interactive-manifest.json',
+        'lesson_steps_from_runtime_manifest': True,
+        'lesson_steps_const': 'UNIT_3_7_LESSON_STEPS',
+        'source_path': 'src/lib/unit-3-7-course.ts',
+    },
+    '3-8': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-3-8-course.ts',
+        'page_contracts_const': 'UNIT_3_8_PAGE_CONTRACTS',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '3-8' / 'interactive-manifest.json',
+        'lesson_steps_from_runtime_manifest': True,
+        'lesson_steps_const': 'UNIT_3_8_LESSON_STEPS',
+        'source_path': 'src/lib/unit-3-8-course.ts',
+    },
+    '3-9': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-3-9-course.ts',
+        'page_contracts_const': 'UNIT_3_9_PAGE_CONTRACTS',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '3-9' / 'interactive-manifest.json',
+        'lesson_steps_from_runtime_manifest': True,
+        'lesson_steps_const': 'UNIT_3_9_LESSON_STEPS',
+        'source_path': 'src/lib/unit-3-9-course.ts',
+    },
+    '3-10': {
+        'course_lib_path': REPO_ROOT / 'src' / 'lib' / 'unit-3-10-course.ts',
+        'page_contracts_const': 'UNIT_3_10_PAGE_CONTRACTS',
+        'runtime_manifest_path': REPO_ROOT / 'course-content' / 'runtime' / 'lessons' / '3-10' / 'interactive-manifest.json',
+        'lesson_steps_from_runtime_manifest': True,
+        'lesson_steps_const': 'UNIT_3_10_LESSON_STEPS',
+        'source_path': 'src/lib/unit-3-10-course.ts',
     },
 }
 
@@ -1806,7 +1925,7 @@ def build_interactive_page_check(lesson_id: str, primary_sources: list[Path]) ->
         if implementation_config and implementation_config.get('runtime_manifest_path')
         else (
             get_runtime_lesson_dir(lesson_id) / 'interactive-manifest.json'
-            if lesson_id in {'1-1', '4-2', '5-2'}
+            if lesson_id in {'1-1', '4-2', '5-2', '5-3', '5-4', '6-1'}
             else None
         )
     )
@@ -2093,8 +2212,11 @@ def build_runtime_asset_check(lesson_id: str, lesson_dir: Path) -> dict[str, Any
     missing_assets: list[str] = []
 
     for filename in critical_media:
+        webp_candidate = Path(filename).with_suffix('.webp').name if filename.endswith('.png') else None
         if (processed_dir / filename).exists():
             generated_assets.append(filename)
+        elif webp_candidate and (processed_dir / webp_candidate).exists():
+            generated_assets.append(webp_candidate)
         else:
             missing_assets.append(filename)
 

@@ -9,6 +9,7 @@ export const MANIFEST_COURSE_ROUTE_SEGMENTS = [
   'unit-2-2-time-domain-response',
   'unit-2-3-frequency-response-bode-intro',
   'unit-2-4-nyquist-margin-entry',
+  'unit-2-5-bode-identification-and-margin',
   'unit-3-1-pure-pole-stability-and-dynamics',
   'unit-3-2-routh-stability-boundary',
   'unit-3-3-root-locus-rules',
@@ -18,6 +19,7 @@ export const MANIFEST_COURSE_ROUTE_SEGMENTS = [
   'unit-3-7-steady-error-low-frequency-compensation',
   'unit-3-8-frequency-domain-translation-judgment',
   'unit-3-9-cross-domain-mapping-lab',
+  'unit-3-10-three-domain-synthesis-and-co2',
   'unit-4-1-design-task-expression',
   'unit-4-2-controller-selection-first-start',
   'unit-4-3-initial-scheme-practice-first-validation',
@@ -25,12 +27,15 @@ export const MANIFEST_COURSE_ROUTE_SEGMENTS = [
   'unit-4-5-constraint-aware-parameter-optimization',
   'unit-4-6-fixed-structure-boundary-structural-encoding',
   'unit-4-7-destroyer-hifi-design-closure',
+  'unit-4-8-car-lab-residual-and-ai-diagnosis',
+  'unit-4-9-multiobjective-optimization-and-safety',
   'unit-5-1-linear-backbone-boundaries',
   'unit-5-2-nonlinear-analysis-entry',
   'unit-5-3-mass-coordination-chain',
   'unit-5-4-data-driven-mpc-transition',
   'unit-5-5-policy-learning-entry-risk',
   'unit-5-6-method-comparison-cold-chain',
+  'unit-6-1-course-kg-capstone-and-self-check',
 ] as const;
 
 export type ManifestCourseRouteSegment = (typeof MANIFEST_COURSE_ROUTE_SEGMENTS)[number];

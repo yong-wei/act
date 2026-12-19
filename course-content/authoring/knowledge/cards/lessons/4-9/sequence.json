@@ -1,0 +1,59 @@
+{
+  "lesson_id": "4-9",
+  "graph_version": "2026",
+  "groups": [
+    {
+      "group_id": "hard-constraints",
+      "title": "误差准则与五项硬约束",
+      "step_ids": [
+        "step-05"
+      ],
+      "node_ids": [
+        "KP-152",
+        "KP-157",
+        "KP-273"
+      ]
+    },
+    {
+      "group_id": "pareto-tradeoff",
+      "title": "Pareto 前沿与热启动寻优",
+      "step_ids": [
+        "step-07"
+      ],
+      "node_ids": [
+        "KP-180",
+        "KP-181"
+      ]
+    },
+    {
+      "group_id": "ai-crosscheck",
+      "title": "AI 三步排雷与安全裁决",
+      "step_ids": [
+        "step-09"
+      ],
+      "node_ids": [
+        "KP-183"
+      ]
+    },
+    {
+      "group_id": "summary",
+      "title": "第四单元收官与衔接 5-1",
+      "step_ids": [
+        "step-13"
+      ],
+      "node_ids": [
+        "KP-180",
+        "KP-181",
+        "KP-183"
+      ]
+    }
+  ],
+  "card_order": [
+    "KP-152",
+    "KP-157",
+    "KP-273",
+    "KP-180",
+    "KP-181",
+    "KP-183"
+  ]
+}

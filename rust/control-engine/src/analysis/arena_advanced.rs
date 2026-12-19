@@ -789,6 +789,7 @@ fn build_failed_mpc_result(
         teaching_annotations: None,
         control_signal: Some(Vec::new()),
         solved_controller_params: None,
+        static_ship_cruise: None,
     }
 }
 
@@ -875,6 +876,7 @@ pub(super) fn compute_advanced_analysis(
                 teaching_annotations: None,
                 control_signal: Some(control_signal),
                 solved_controller_params: None,
+                static_ship_cruise: None,
             }
         }
         AdvancedControllerSpec::OptimizedPid {
@@ -938,6 +940,7 @@ pub(super) fn compute_advanced_analysis(
                 advanced_controller: None,
                 perturbation_scenarios: request.perturbation_scenarios.clone(),
                 evaluate_arena_metrics: Some(true),
+                static_ship_cruise: None,
             };
             proxy_request.evaluate_arena_metrics = Some(true);
             let mut result = super::compute_analysis_inner(&proxy_request);
@@ -1059,6 +1062,7 @@ pub(super) fn compute_advanced_analysis(
                 teaching_annotations: None,
                 control_signal: Some(outcome.control_points),
                 solved_controller_params: None,
+                static_ship_cruise: None,
             }
         }
     }

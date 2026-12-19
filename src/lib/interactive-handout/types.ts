@@ -1,5 +1,7 @@
 export type InteractiveHandoutEdition = 'interactive' | 'compat';
 
+export type HandoutTableAlignment = 'left' | 'center' | 'right';
+
 export interface HandoutStepSyncRef {
   stepId: string;
   stepTitle?: string;
@@ -53,6 +55,8 @@ export type InteractiveHandoutBlock =
       type: 'table';
       headers: string[];
       rows: string[][];
+      alignments?: HandoutTableAlignment[];
+      colWidths?: number[];
       caption?: string;
       stepIds: string[];
     }

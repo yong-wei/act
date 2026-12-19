@@ -43,7 +43,7 @@ export function TeacherJoinQrDialog({
 
     void QRCode.toDataURL(joinUrl, {
       margin: 1,
-      width: 240,
+      width: 960,
       color: {
         dark: '#0f172a',
         light: '#ffffff',
@@ -82,23 +82,27 @@ export function TeacherJoinQrDialog({
       </Button>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-md border-border bg-background text-foreground">
+        <DialogContent className="max-w-3xl border-border bg-background text-foreground">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>学生扫码后进入加入课堂页，并通过课堂码校验加入。</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
-            <div className="rounded-xl border border-border bg-muted/30 p-4 text-center">
+            <div className="rounded-2xl border border-border bg-muted/30 p-6 text-center">
               {qrState.dataUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={qrState.dataUrl} alt="课堂加入二维码" className="mx-auto h-60 w-60 rounded-lg bg-background p-2" />
+                <img
+                  src={qrState.dataUrl}
+                  alt="课堂加入二维码"
+                  className="mx-auto h-[min(56vh,76vw,520px)] w-[min(56vh,76vw,520px)] rounded-2xl bg-background object-contain p-3"
+                />
               ) : (
-                <div className="mx-auto flex h-60 w-60 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
+                <div className="mx-auto flex h-[min(56vh,76vw,520px)] w-[min(56vh,76vw,520px)] items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground">
                   二维码生成中...
                 </div>
               )}
-              <div className="mt-3 font-mono text-2xl font-semibold tracking-[0.25em]">{joinCode ?? '------'}</div>
+              <div className="mt-4 font-mono text-4xl font-bold tracking-[0.25em]">{joinCode ?? '------'}</div>
             </div>
 
             <div className="grid gap-2 sm:grid-cols-2">

@@ -47,14 +47,14 @@ describe('unit 3-2 remediation guards', () => {
 
   it('makes quick questions explicit about the current formula object and task', () => {
     const introQuestions = getStepQuickQuestions('unit-3-2-routh-stability-boundary-v1', 'step-02');
-    const ordinaryRouthQuestions = getStepQuickQuestions('unit-3-2-routh-stability-boundary-v1', 'step-04');
-    const fullZeroRowQuestions = getStepQuickQuestions('unit-3-2-routh-stability-boundary-v1', 'step-08');
-    const shiftedConstraintQuestions = getStepQuickQuestions('unit-3-2-routh-stability-boundary-v1', 'step-11');
+    const phaseConditionQuestions = getStepQuickQuestions('unit-3-2-routh-stability-boundary-v1', 'step-04');
+    const rootLocusLabQuestions = getStepQuickQuestions('unit-3-2-routh-stability-boundary-v1', 'step-08');
+    const octaveWalkthroughQuestions = getStepQuickQuestions('unit-3-2-routh-stability-boundary-v1', 'step-11');
 
-    expect(introQuestions[0]?.question).toContain('闭环特征方程');
-    expect(ordinaryRouthQuestions[0]?.question).toContain('k=4');
-    expect(fullZeroRowQuestions[0]?.question).toContain('全零行');
-    expect(shiftedConstraintQuestions[0]?.question).toContain('Re(s)<-0.5');
+    expect(introQuestions[0]?.question).toContain('3-2');
+    expect(phaseConditionQuestions[0]?.question).toContain('D_H(s)');
+    expect(rootLocusLabQuestions[0]?.question).toContain('共轭复极点');
+    expect(octaveWalkthroughQuestions[0]?.question).toContain('rlocfind');
   });
 
   it('mounts a dedicated 3-2 analysis workspace for root-locus, time-domain and bode remediation steps', () => {

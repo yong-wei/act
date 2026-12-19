@@ -1,0 +1,77 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "2-4",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T03:18:00+08:00",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/2-4/review/review-report.md",
+    "course-content/runtime/lessons/2-4/review/interactive-page-check.json"
+  ],
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "全 13 幕均接入 Classroom 2.0 统一问答与 AI 上下文注入（unit-2-4-ai-contexts.ts + konling-context.ts）。",
+        "step-09 开启 hideMargins: true 且 ControlStageLab 实况汇总显式置空 phaseMarginDeg/gainMarginDb，防止 AI 泄露尚未讲授的裕度指标。"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-11",
+        "step-13"
+      ],
+      "evidence": [
+        "step-09 使用 Rust WASM/服务端同源计算引擎驱动的 bode_nyquist_lab（integrator_first_order，lockFreqView='nyquist'，全量程极坐标与垂直渐近线 U=-KT 实时渲染，零静态降级）。",
+        "step-01/02/13 使用原生矢量 diagram，step-04 使用三拍公式剧场，step-11 使用三拍交互代码演练。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "2-4-handout.md 全 13 幕 step-sync 均指向非空章节，且 step-03/06/10/12 测验幕仅绑定中性导语或复盘方法，无答案剧透。"
+      ]
+    }
+  },
+  "notes": [
+    "对应 2026 版 Classroom 2.0 13 幕契约（unit-2-4-nyquist-margin-entry），替代旧版 17 步旧框。",
+    "R1 评审修复已落实至讲义、YAML 契约、交互实验台与单测。"
+  ]
+}

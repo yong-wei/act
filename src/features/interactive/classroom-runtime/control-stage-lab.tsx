@@ -7,10 +7,16 @@ import type {
   ComplexPoint,
   ControlAnalysisRequest,
   ControlAnalysisResult,
+  StaticShipCruiseMode,
   StructureSpec,
 } from '@/resources/control-system/analysis/types';
 import { useControlEngine } from '@/resources/control-system/analysis/use-control-engine';
 
+import {
+  INITIAL_SHIP_CRUISE_STATE,
+  ShipCruiseStaticLabPanel,
+  type ShipCruiseControlState,
+} from './ship-cruise-static-lab';
 import type {
   ClassroomHotspotBucket,
   ClassroomParamScatterPoint,
@@ -26,7 +32,24 @@ export type ControlStageLabScene =
   | 'bode_nyquist_lab'
   | 'routh_stability_lab'
   | 'root_locus_lab'
-  | 'compensator_design_lab';
+  | 'compensator_design_lab'
+  | 'ship_cruise_static_lab';
+
+export const REGISTERED_CONTROL_STAGE_LAB_SCENES: readonly ControlStageLabScene[] = [
+  'first_order_anchor',
+  'second_order_spectrum',
+  'feasible_region_challenge',
+  'three_domain_ship',
+  'curve_hotspot_quiz',
+  'pole_zero_explorer',
+  'bode_nyquist_lab',
+  'routh_stability_lab',
+  'root_locus_lab',
+  'compensator_design_lab',
+  'ship_cruise_static_lab',
+];
+
+const REGISTERED_SCENE_SET = new Set<string>(REGISTERED_CONTROL_STAGE_LAB_SCENES);
 
 export interface FeasibleRegionSpec {
   maxOvershootPercent: number;
@@ -60,6 +83,9 @@ export interface ControlStageLabConfig {
   submitLabel?: string;
   showBode?: boolean;
   showNyquist?: boolean;
+  lockFreqView?: 'bode' | 'nyquist';
+  hideMargins?: boolean;
+  plantTemplate?: 'integrator_first_order' | 'routh_param_t_lead';
   plantNumerator?: number[];
   plantDenominator?: number[];
   controllerKind?: 'pid' | 'lead' | 'lag';
@@ -68,11 +94,26 @@ export interface ControlStageLabConfig {
   settlingBandRatio?: number;
   timeHorizonSec?: number;
   outputLabel?: string;
+  initialShipMode?: StaticShipCruiseMode;
+  compactMobile?: boolean;
+  intuitiveLabels?: boolean;
 }
 
 export interface ControlStageLabLiveSummary {
   scene: ControlStageLabScene;
   params: Record<string, number>;
+  staticShipCruise?: {
+    mode: StaticShipCruiseMode;
+    K: number;
+    windDisturbanceD: number;
+    coeffA: number;
+    noiseStepDn: number;
+    actualSteadySpeed: number;
+    windExtraDrop: number;
+    noiseAbsDeltaU: number;
+    windConstraintMet: boolean;
+    noiseConstraintMet: boolean;
+  };
   metrics: {
     riseTimeSec: number | null;
     peakTimeSec: number | null;
@@ -128,6 +169,7 @@ export interface ControlStageLabParams {
   tau?: number;
   alpha?: number;
   beta?: number;
+  shipCruise?: Partial<ShipCruiseControlState>;
 }
 
 /**
@@ -141,9 +183,45 @@ export function buildControlStageLabRequest(
   feasible?: FeasibleRegionSpec,
   config?: Pick<
     ControlStageLabConfig,
-    'plantNumerator' | 'plantDenominator' | 'controllerKind' | 'gainRange' | 'settlingBandRatio' | 'timeHorizonSec'
+    'plantNumerator' | 'plantDenominator' | 'plantTemplate' | 'controllerKind' | 'gainRange' | 'settlingBandRatio' | 'timeHorizonSec' | 'initialShipMode'
   >,
 ): ControlAnalysisRequest {
+  if (scene === 'ship_cruise_static_lab') {
+    const mode = params.shipCruise?.mode ?? config?.initialShipMode ?? 'prop_negative';
+    const k = clamp(params.shipCruise?.feedbackGainK ?? params.K ?? 4.5, 0, 20);
+    const windD = params.shipCruise?.windDisturbanceD ?? -1.0;
+    const actualA = params.shipCruise?.actualCoeffA ?? 2.0;
+    const dn = params.shipCruise?.noiseStepDn ?? 0.2;
+    const biasN = params.shipCruise?.constantBiasN ?? 0.0;
+    return {
+      runtimeMode: 'analysis',
+      caseId: 'classroom-ship-cruise-static-lab',
+      plant: {
+        numerator: [1],
+        denominator: [1, 1],
+        coefficientOrder: 'descending',
+      },
+      structures: [{ kind: 'gain', enabled: true, params: { k: 1 }, label: 'K' }],
+      outputs: ['static_ship_cruise'],
+      feedbackMode: 'open_loop',
+      timeRange: { start: 0, end: 1, samples: 8 },
+      frequencyRange: { min: 0.1, max: 1, samples: 8 },
+      rootLocus: { minGain: 0, maxGain: 1, samples: 2, currentGain: 1 },
+      staticShipCruise: {
+        mode,
+        targetSpeedKnots: 10.0,
+        nominalCoeffA: 2.0,
+        actualCoeffA: actualA,
+        windDisturbanceD: windD,
+        measuredDisturbanceDHat: windD,
+        feedbackGainK: k,
+        noiseStepDn: dn,
+        constantBiasN: biasN,
+        windDropLimit: 0.1,
+        noiseDuLimit: 1.2,
+      },
+    };
+  }
   if (scene === 'first_order_anchor') {
     const K = clamp(params.K, 0.2, 5.0);
     const T = clamp(params.T, 0.2, 6.0);
@@ -221,8 +299,11 @@ export function buildControlStageLabRequest(
     const k = Number(clamp(params.gain, minG, Math.max(12.0, maxG)).toFixed(3));
     const horizon = config?.timeHorizonSec ?? 14;
     const T = Number(clamp(params.T, 0.2, 3.0).toFixed(3));
-    // Default 3rd-order plant G(s) = 1 / [s(Ts+1)(0.25s+1)] = 1 / [0.25T s^3 + (T + 0.25) s^2 + s]
-    const defaultDen = [Number((0.25 * T).toFixed(5)), Number((T + 0.25).toFixed(5)), 1, 0];
+    // Default 3rd-order plant G(s) = 1 / [s(Ts+1)(0.25s+1)], or 2nd-order integrator+lag G(s) = K / [s(Ts+1)]
+    const defaultDen =
+      config?.plantTemplate === 'integrator_first_order'
+        ? [Number(T.toFixed(5)), 1, 0]
+        : [Number((0.25 * T).toFixed(5)), Number((T + 0.25).toFixed(5)), 1, 0];
     return {
       runtimeMode: 'analysis',
       caseId: 'classroom-bode-nyquist-lab',
@@ -237,15 +318,46 @@ export function buildControlStageLabRequest(
       includeTeachingAnnotations: true,
       settlingBandRatio: config?.settlingBandRatio ?? 0.02,
       timeRange: { start: 0, end: horizon, samples: Math.max(220, Math.round(horizon * 25) + 1) },
-      frequencyRange: { min: 0.05, max: 50, samples: 160 },
-      nyquist: { mode: 'full', samplingMode: 'adaptive' },
+      frequencyRange:
+        config?.plantTemplate === 'integrator_first_order'
+          ? { min: 0.04, max: 50, samples: 160 }
+          : { min: 0.05, max: 50, samples: 160 },
+      nyquist:
+        config?.plantTemplate === 'integrator_first_order'
+          ? { mode: 'half', samplingMode: 'adaptive' }
+          : { mode: 'full', samplingMode: 'adaptive' },
       rootLocus: { minGain: 0.05, maxGain: Math.max(14, maxG * 1.15), samples: 80, currentGain: k },
     };
   }
 
   if (scene === 'routh_stability_lab') {
     const maxG = config?.gainRange?.[1] ?? 14.0;
-    const k = Number(clamp(params.gain, 0.1, Math.max(14.0, maxG)).toFixed(3));
+    const k = Number(clamp(params.gain, 0.1, Math.max(14.0, maxG)).toFixed(6));
+    if (config?.plantTemplate === 'routh_param_t_lead') {
+      const tConst = Number(clamp(params.T ?? 1.5, 0.8, 5.0).toFixed(3));
+      return {
+        runtimeMode: 'analysis',
+        caseId: 'classroom-routh-param-t-lead-lab',
+        plant: {
+          numerator: config?.plantNumerator ?? [1, 1],
+          denominator:
+            config?.plantDenominator ?? [Number((2 * tConst).toFixed(4)), Number((tConst + 2).toFixed(4)), 1, 0],
+          coefficientOrder: 'descending',
+        },
+        structures: [{ kind: 'gain', enabled: true, params: { k }, label: 'K' }],
+        outputs: ['step_response'],
+        feedbackMode: 'unity_feedback',
+        includeTeachingAnnotations: true,
+        settlingBandRatio: config?.settlingBandRatio ?? 0.02,
+        timeRange: {
+          start: 0,
+          end: config?.timeHorizonSec ?? 20,
+          samples: Math.max(240, Math.round((config?.timeHorizonSec ?? 20) * 20) + 1),
+        },
+        frequencyRange: { min: 0.05, max: 30, samples: 16 },
+        rootLocus: { minGain: 0.05, maxGain: Math.max(12, maxG * 1.15), samples: 8, currentGain: k },
+      };
+    }
     const a = Number(clamp(params.paramA ?? 2.0, 0.5, 6.0).toFixed(3));
     return {
       runtimeMode: 'analysis',
@@ -272,7 +384,7 @@ export function buildControlStageLabRequest(
 
   if (scene === 'root_locus_lab') {
     const maxG = config?.gainRange?.[1] ?? 14.0;
-    const k = Number(clamp(params.gain, 0.1, Math.max(14.0, maxG)).toFixed(3));
+    const k = Number(clamp(params.gain, 0.1, Math.max(14.0, maxG)).toFixed(6));
     const z = params.zeroLoc;
     // If zeroLoc is explicitly configured, add open-loop zero (s + z)/z so DC gain stays consistent
     const baseNum = config?.plantNumerator ?? (typeof z === 'number' ? [Number((1 / z).toFixed(5)), 1] : [1]);
@@ -389,10 +501,10 @@ export function buildControlStageLabRequest(
   };
 }
 
-function dampingRegimeLabel(zeta: number): { label: string; tone: 'unstable' | 'accent' | 'stable' | 'amber' } {
-  if (zeta <= 0.02) return { label: '无阻尼持续振荡 (ζ = 0)', tone: 'unstable' };
-  if (zeta < 0.98) return { label: '欠阻尼衰减振荡 (0 < ζ < 1)', tone: 'accent' };
-  if (zeta <= 1.04) return { label: '临界阻尼最快无超调 (ζ = 1)', tone: 'stable' };
+export function dampingRegimeLabel(zeta: number): { label: string; tone: 'unstable' | 'accent' | 'stable' | 'amber' } {
+  if (zeta < 0.005) return { label: '无阻尼持续振荡 (ζ = 0)', tone: 'unstable' };
+  if (zeta < 0.995) return { label: '欠阻尼衰减振荡 (0 < ζ < 1)', tone: 'accent' };
+  if (zeta <= 1.005) return { label: '临界阻尼最快无超调 (ζ = 1)', tone: 'stable' };
   return { label: '过阻尼单调缓慢 (ζ > 1)', tone: 'amber' };
 }
 
@@ -430,21 +542,21 @@ function clientToSvgCoords(
 
 type StabilityStatus = 'stable' | 'marginal' | 'unstable';
 
-function classifyStabilityStatus(result: ControlAnalysisResult | null): StabilityStatus {
+export function classifyStabilityStatus(result: ControlAnalysisResult | null): StabilityStatus {
   const poles = result?.teachingAnnotations?.closedLoopPoles ?? result?.rootLocus?.currentPoles ?? [];
-  if (poles.length > 0) {
-    const finiteRe = poles.map((p) => p.re).filter((v) => Number.isFinite(v));
-    if (finiteRe.length > 0) {
-      const maxRe = Math.max(...finiteRe);
-      if (maxRe > 1e-3) return 'unstable';
-      if (maxRe >= -1e-3) return 'marginal';
-      return 'stable';
-    }
+  const finiteRe = poles.map((p) => p.re).filter((v) => Number.isFinite(v));
+  const maxRe = finiteRe.length > 0 ? Math.max(...finiteRe) : null;
+  if (result?.teachingAnnotations?.asymptoticallyStable === true && (maxRe == null || maxRe < 0)) {
+    return 'stable';
+  }
+  if (maxRe != null) {
+    if (Math.abs(maxRe) <= 1e-6) return 'marginal';
+    return maxRe > 0 ? 'unstable' : 'stable';
   }
   return result?.teachingAnnotations?.asymptoticallyStable === false ? 'unstable' : 'stable';
 }
 
-function StepResponseSvg({
+export function StepResponseSvg({
   result,
   scene,
   K,
@@ -456,6 +568,7 @@ function StepResponseSvg({
   targetHotspotId,
   outputLabel,
   settlingBandPct = 2,
+  intuitiveLabels = false,
 }: {
   result: ControlAnalysisResult | null;
   scene: ControlStageLabScene;
@@ -468,6 +581,7 @@ function StepResponseSvg({
   targetHotspotId?: 'tr' | 'tp' | 'mp' | 'ts';
   outputLabel?: string;
   settlingBandPct?: number;
+  intuitiveLabels?: boolean;
 }) {
   const W = 620;
   const H = 360;
@@ -556,7 +670,9 @@ function StepResponseSvg({
     onSelectHotspot({ x: Number(clickedT.toFixed(2)), y: Number(clickedY.toFixed(2)), regionId: bestId });
   };
 
-  const tr = ann?.firstCrossingRiseTimeSec ?? result?.metrics.riseTimeSec ?? null;
+  const tr = intuitiveLabels
+    ? (result?.metrics.riseTimeSec ?? ann?.firstCrossingRiseTimeSec ?? null)
+    : (ann?.firstCrossingRiseTimeSec ?? result?.metrics.riseTimeSec ?? null);
   const tp = result?.metrics.peakTimeSec ?? null;
   const ts = result?.metrics.settlingTimeSec ?? null;
 
@@ -605,27 +721,6 @@ function StepResponseSvg({
       <text x={padL + 8} y={padT - 8} fontSize="17" fontWeight="700" fill="var(--stage-ink)">
         {outputLabel ?? '输出 c(t)'}
       </text>
-      {isUnstable && (
-        <g>
-          <rect x={W - padR - 196} y={padT + 4} width="190" height={isClipped ? '50' : '32'} rx="8" fill="var(--stage-unstable-soft)" stroke="var(--stage-unstable)" strokeWidth="1.8" />
-          <text x={W - padR - 101} y={padT + 25} textAnchor="middle" fontSize="16" fontWeight="800" fill="var(--stage-unstable)">
-            系统发散失稳
-          </text>
-          {isClipped && (
-            <text x={W - padR - 101} y={padT + 44} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--stage-unstable)">
-              幅值已超出纵轴显示范围
-            </text>
-          )}
-        </g>
-      )}
-      {isMarginal && (
-        <g>
-          <rect x={W - padR - 208} y={padT + 4} width="202" height="32" rx="8" fill="var(--stage-amber-soft, rgba(217,119,6,0.14))" stroke="var(--stage-amber, #d97706)" strokeWidth="1.8" />
-          <text x={W - padR - 107} y={padT + 25} textAnchor="middle" fontSize="15.5" fontWeight="800" fill="var(--stage-amber, #d97706)">
-            临界等幅振荡 (Re=0)
-          </text>
-        </g>
-      )}
 
       {/* ±2% tolerance band */}
       {ann && (
@@ -682,6 +777,30 @@ function StepResponseSvg({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+      )}
+
+      {isUnstable && (
+        <g>
+          <rect x={W - padR - 196} y={padT + 4} width="190" height={isClipped ? '50' : '32'} rx="8" fill="var(--stage-surface)" stroke="var(--stage-unstable)" strokeWidth="2" />
+          <rect x={W - padR - 196} y={padT + 4} width="190" height={isClipped ? '50' : '32'} rx="8" fill="var(--stage-unstable-soft)" />
+          <text x={W - padR - 101} y={padT + 25} textAnchor="middle" fontSize="16" fontWeight="800" fill="var(--stage-unstable)">
+            系统发散失稳
+          </text>
+          {isClipped && (
+            <text x={W - padR - 101} y={padT + 44} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--stage-unstable)">
+              幅值已超出纵轴显示范围
+            </text>
+          )}
+        </g>
+      )}
+      {isMarginal && (
+        <g>
+          <rect x={W - padR - 208} y={padT + 4} width="202" height="32" rx="8" fill="var(--stage-surface)" stroke="var(--stage-amber, #d97706)" strokeWidth="2" />
+          <rect x={W - padR - 208} y={padT + 4} width="202" height="32" rx="8" fill="var(--stage-amber-soft, rgba(217,119,6,0.14))" />
+          <text x={W - padR - 107} y={padT + 25} textAnchor="middle" fontSize="15.5" fontWeight="800" fill="var(--stage-amber, #d97706)">
+            临界等幅振荡 (Re=0)
+          </text>
+        </g>
       )}
 
       {/* First-order 63.2% anchor + 4T markers */}
@@ -758,7 +877,7 @@ function StepResponseSvg({
               <line x1={mapX(tr)} y1={mapY(steadyRef)} x2={mapX(tr)} y2={H - padB} stroke="var(--stage-violet)" strokeDasharray="3 3" strokeWidth="1.8" />
               <circle cx={mapX(tr)} cy={mapY(steadyRef)} r="5" fill="var(--stage-violet)" />
               <text x={Math.max(padL + 6, mapX(tr) - 6)} y={H - padB - 8} textAnchor={mapX(tr) > padL + 85 ? 'end' : 'start'} fontSize="14" fontWeight="700" fill="var(--stage-violet)">
-                tr={tr.toFixed(2)}s
+                {intuitiveLabels ? `上升=${tr.toFixed(2)}s` : `tr=${tr.toFixed(2)}s`}
               </text>
             </g>
           )}
@@ -766,8 +885,10 @@ function StepResponseSvg({
             <g>
               <line x1={mapX(tp)} y1={mapY(peakValue)} x2={mapX(tp)} y2={mapY(steadyRef)} stroke="var(--stage-unstable)" strokeWidth="2.5" />
               <circle cx={mapX(tp)} cy={mapY(peakValue)} r="6" fill="var(--stage-unstable)" stroke="var(--stage-surface)" strokeWidth="2" />
-              <text x={Math.min(W - padR - 175, mapX(tp) + 10)} y={Math.max(padT + 18, mapY(peakValue) + 5)} fontSize="14" fontWeight="700" fill="var(--stage-unstable)">
-                tp={tp.toFixed(2)}s · Mp={fmt(result?.metrics.overshootPct, 1, '%')}
+              <text x={Math.min(W - padR - (intuitiveLabels ? 205 : 175), mapX(tp) + 10)} y={Math.max(padT + 18, mapY(peakValue) + 5)} fontSize="14" fontWeight="700" fill="var(--stage-unstable)">
+                {intuitiveLabels
+                  ? `峰值=${tp.toFixed(2)}s · 冲过头=${fmt(result?.metrics.overshootPct, 1, '%')}`
+                  : `tp=${tp.toFixed(2)}s · Mp=${fmt(result?.metrics.overshootPct, 1, '%')}`}
               </text>
             </g>
           )}
@@ -775,8 +896,8 @@ function StepResponseSvg({
             <g>
               <line x1={mapX(ts)} y1={mapY(ann?.toleranceUpper ?? steadyRef)} x2={mapX(ts)} y2={H - padB} stroke="var(--stage-stable)" strokeDasharray="4 3" strokeWidth="2" />
               <circle cx={mapX(ts)} cy={mapY(steadyRef)} r="5" fill="var(--stage-stable)" />
-              <text x={Math.min(W - padR - 128, mapX(ts) + 8)} y={H - padB - 24} fontSize="14" fontWeight="700" fill="var(--stage-stable)">
-                ts(±{settlingBandPct}%)={ts.toFixed(2)}s
+              <text x={Math.min(W - padR - (intuitiveLabels ? 150 : 128), mapX(ts) + 8)} y={H - padB - 24} fontSize="14" fontWeight="700" fill="var(--stage-stable)">
+                {intuitiveLabels ? `落稳(±${settlingBandPct}%)=${ts.toFixed(2)}s` : `ts(±${settlingBandPct}%)` + `=${ts.toFixed(2)}s`}
               </text>
             </g>
           )}
@@ -872,11 +993,12 @@ function StepResponseSvg({
  * Interactive s-plane canvas with directly draggable conjugate pole handles,
  * optional shaded feasible region wedge, and live class scatter overlay.
  */
-function SPlaneInteractiveSvg({
+export function SPlaneInteractiveSvg({
   result,
   zeta,
   wn,
   draggable,
+  intuitiveLabels = false,
   feasible,
   scatterPoints,
   onDragPole,
@@ -885,6 +1007,7 @@ function SPlaneInteractiveSvg({
   zeta: number;
   wn: number;
   draggable: boolean;
+  intuitiveLabels?: boolean;
   feasible?: FeasibleRegionSpec;
   scatterPoints?: ClassroomParamScatterPoint[];
   onDragPole?: (nextZeta: number, nextWn: number) => void;
@@ -982,7 +1105,7 @@ function SPlaneInteractiveSvg({
       onPointerUp={() => setDragging(false)}
       onPointerCancel={() => setDragging(false)}
       role="img"
-      aria-label="s 平面闭环极点分布"
+      aria-label={intuitiveLabels ? '极点地图（左半收敛 / 右半发散）' : 's 平面闭环极点分布'}
     >
       {/* Unstable right half plane tint */}
       <rect
@@ -1047,10 +1170,10 @@ function SPlaneInteractiveSvg({
           );
         })}
       <text x={W - 22} y={originY - 9} textAnchor="end" fontSize="14" fontWeight="700" fill="var(--stage-ink)">
-        Re(s)
+        {intuitiveLabels ? '实部' : 'Re(s)'}
       </text>
       <text x={originX - 8} y={34} textAnchor="end" fontSize="14" fontWeight="700" fill="var(--stage-ink)">
-        jω
+        {intuitiveLabels ? '虚部' : 'jω'}
       </text>
 
       {/* Class scatter points */}
@@ -1143,7 +1266,17 @@ function SPlaneInteractiveSvg({
   );
 }
 
-function BodeMiniSvg({ result, showPhase = false }: { result: ControlAnalysisResult | null; showPhase?: boolean }) {
+export function BodeMiniSvg({
+  result,
+  showPhase = false,
+  intuitiveLabels = false,
+  hideMargins = false,
+}: {
+  result: ControlAnalysisResult | null;
+  showPhase?: boolean;
+  intuitiveLabels?: boolean;
+  hideMargins?: boolean;
+}) {
   const W = 360;
   const H = showPhase ? 260 : 148;
   const bode = result?.magnitude?.points ?? [];
@@ -1151,13 +1284,14 @@ function BodeMiniSvg({ result, showPhase = false }: { result: ControlAnalysisRes
   if (bode.length < 2) {
     return (
       <div className="flex h-full items-center justify-center text-[19px] font-medium" style={{ color: 'var(--stage-ink-muted)' }}>
-        正在计算频域特性…
+        {intuitiveLabels ? '正在计算回路扫频曲线…' : '正在计算频域特性…'}
       </div>
     );
   }
+  const leftPad = intuitiveLabels ? 74 : 56;
   const logMin = Math.log10(Math.max(0.01, bode[0]!.x));
   const logMax = Math.log10(Math.max(0.1, bode[bode.length - 1]!.x));
-  const mapX = (w: number) => 56 + ((Math.log10(Math.max(0.01, w)) - logMin) / Math.max(0.1, logMax - logMin)) * (W - 68);
+  const mapX = (w: number) => leftPad + ((Math.log10(Math.max(0.01, w)) - logMin) / Math.max(0.1, logMax - logMin)) * (W - leftPad - 12);
   const magTop = 28;
   const magH = showPhase ? 96 : H - 42;
   const mapDb = (db: number) => magTop + (1 - (clamp(db, -40, 40) + 40) / 80) * magH;
@@ -1173,51 +1307,129 @@ function BodeMiniSvg({ result, showPhase = false }: { result: ControlAnalysisRes
   const line180Y = mapDeg(-180);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="img" aria-label="频域 Bode 幅频与相频特性">
-      <line x1={56} y1={zeroY} x2={W - 12} y2={zeroY} stroke="var(--stage-amber)" strokeDasharray="4 4" strokeWidth="1.6" />
-      <text x={50} y={zeroY + 5} textAnchor="end" fontSize="15" fontWeight="700" fill="var(--stage-amber)">0dB</text>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className="h-full w-full"
+      role="img"
+      aria-label={intuitiveLabels ? '反馈回路正弦扫频幅值与滞后角' : '频域 Bode 幅频与相频特性'}
+    >
+      <line x1={leftPad} y1={zeroY} x2={W - 12} y2={zeroY} stroke="var(--stage-amber)" strokeDasharray="4 4" strokeWidth="1.6" />
+      <text x={leftPad - 6} y={zeroY + 5} textAnchor="end" fontSize="13.5" fontWeight="700" fill="var(--stage-amber)">
+        {intuitiveLabels ? '倍数=1' : '0dB'}
+      </text>
       <path data-testid="bode-mag-path" d={magPath} fill="none" stroke="var(--stage-violet)" strokeWidth="3" />
       <text x={14} y={20} fontSize="15.5" fontWeight="700" fill="var(--stage-ink)">
-        L(ω) · γ={fmt(result?.metrics.phaseMarginDeg, 1, '°')} · Kg={fmt(result?.metrics.gainMarginDb, 2, ' dB')}
+        {hideMargins
+          ? intuitiveLabels
+            ? '回路对数幅频响应'
+            : '开环对数幅频 |L(jω)|'
+          : intuitiveLabels
+            ? `回路扫频 · 滞后安全余量 ${fmt(result?.metrics.phaseMarginDeg, 1, '°')}`
+            : `L(ω) · γ=${fmt(result?.metrics.phaseMarginDeg, 1, '°')} · Kg=${fmt(result?.metrics.gainMarginDb, 2, ' dB')}`}
       </text>
       {showPhase && phasePath && (
         <g>
-          <line x1={56} y1={line180Y} x2={W - 12} y2={line180Y} stroke="var(--stage-unstable)" strokeDasharray="4 4" strokeWidth="1.6" />
-          <text x={50} y={line180Y + 5} textAnchor="end" fontSize="14.5" fontWeight="700" fill="var(--stage-unstable)">-180°</text>
+          <line x1={leftPad} y1={line180Y} x2={W - 12} y2={line180Y} stroke="var(--stage-unstable)" strokeDasharray="4 4" strokeWidth="1.6" />
+          <text x={leftPad - 6} y={line180Y + 5} textAnchor="end" fontSize="13.5" fontWeight="700" fill="var(--stage-unstable)">
+            {intuitiveLabels ? '滞后180°' : '-180°'}
+          </text>
           <path data-testid="bode-phase-path" d={phasePath} fill="none" stroke="var(--stage-accent)" strokeWidth="2.8" />
-          <text x={14} y={142} fontSize="15" fontWeight="700" fill="var(--stage-ink-muted)">相频 φ(ω)</text>
+          <text x={14} y={142} fontSize="15" fontWeight="700" fill="var(--stage-ink-muted)">
+            {intuitiveLabels ? '回路滞后角（与输入反相红线）' : '相频 φ(ω)'}
+          </text>
         </g>
       )}
     </svg>
   );
 }
 
-function NyquistMiniSvg({ result }: { result: ControlAnalysisResult | null }) {
+export function NyquistMiniSvg({
+  result,
+  hideMargins = false,
+  asymptoteU = null,
+  plantTemplate,
+}: {
+  result: ControlAnalysisResult | null;
+  hideMargins?: boolean;
+  asymptoteU?: number | null;
+  plantTemplate?: ControlStageLabConfig['plantTemplate'];
+}) {
   const W = 360;
   const H = 260;
-  const pts = result?.nyquist?.positivePoints ?? result?.nyquist?.points ?? [];
-  const cx = W * 0.62;
-  const cy = H * 0.48;
-  const scale = 72;
-  const mapRe = (re: number) => cx + clamp(re, -2.6, 1.8) * scale;
-  const mapIm = (im: number) => cy - clamp(im, -1.6, 1.6) * scale;
+  const isIntegratorView = plantTemplate === 'integrator_first_order';
+  const magPts = result?.magnitude?.points ?? [];
+  const phasePts = result?.phase?.points ?? [];
+  const pts =
+    isIntegratorView && magPts.length >= 2 && magPts.length === phasePts.length
+      ? magPts.map((m, idx) => {
+          const r = Math.pow(10, m.y / 20);
+          const rad = (phasePts[idx]!.y * Math.PI) / 180;
+          return { re: r * Math.cos(rad), im: r * Math.sin(rad) };
+        })
+      : (result?.nyquist?.positivePoints ?? result?.nyquist?.points ?? []);
+  const cx = isIntegratorView ? W * 0.84 : W * 0.62;
+  const cy = isIntegratorView ? H * 0.24 : H * 0.48;
+  const scale = isIntegratorView ? 38 : 72;
+  const mapRe = (re: number) =>
+    cx + (isIntegratorView ? clamp(re, -7.2, 1.4) : clamp(re, -2.6, 1.8)) * scale;
+  const mapIm = (im: number) =>
+    cy - (isIntegratorView ? clamp(im, -5.2, 1.3) : clamp(im, -1.6, 1.6)) * scale;
   const path = pts.length >= 2
     ? pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${mapRe(p.re).toFixed(1)},${mapIm(p.im).toFixed(1)}`).join(' ')
     : '';
   const critX = mapRe(-1);
   const critY = mapIm(0);
+  const asymX = asymptoteU != null && Number.isFinite(asymptoteU) ? mapRe(asymptoteU) : null;
+  const placeAsymLabelRight = asymX != null && asymX < 120;
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="img" aria-label="频域 Nyquist 极坐标轨迹">
+      <defs>
+        <clipPath id="nyquist-mini-clip">
+          <rect x="16" y="24" width={W - 32} height={H - 40} rx="4" />
+        </clipPath>
+      </defs>
       <line x1={18} y1={cy} x2={W - 18} y2={cy} stroke="var(--stage-border-strong)" strokeWidth="1.6" />
-      <line x1={cx} y1={22} x2={cx} y2={H - 18} stroke="var(--stage-border-strong)" strokeWidth="1.6" />
+      <line x1={cx} y1={24} x2={cx} y2={H - 16} stroke="var(--stage-border-strong)" strokeWidth="1.6" />
       <circle cx={cx} cy={cy} r={scale} fill="none" stroke="var(--stage-grid-major)" strokeDasharray="4 4" strokeWidth="1.4" />
-      {path && <path data-testid="nyquist-curve-path" d={path} fill="none" stroke="var(--stage-accent)" strokeWidth="3" />}
-      {/* Critical point (-1, j0) */}
-      <circle cx={critX} cy={critY} r="7" fill="var(--stage-unstable-soft)" stroke="var(--stage-unstable)" strokeWidth="2.5" />
-      <text x={critX - 10} y={critY - 12} textAnchor="end" fontSize="15" fontWeight="800" fill="var(--stage-unstable)">(-1, j0)</text>
+      <g clipPath="url(#nyquist-mini-clip)">
+        {asymX != null && asymptoteU != null && (
+          <g>
+            <line
+              data-testid="nyquist-asymptote-line"
+              data-asymptote-x={asymX.toFixed(1)}
+              x1={asymX}
+              y1={24}
+              x2={asymX}
+              y2={H - 16}
+              stroke="var(--stage-stable)"
+              strokeDasharray="5 4"
+              strokeWidth="1.8"
+            />
+            <text
+              x={placeAsymLabelRight ? asymX + 6 : asymX - 6}
+              y={H - 24}
+              textAnchor={placeAsymLabelRight ? 'start' : 'end'}
+              fontSize="13.5"
+              fontWeight="700"
+              fill="var(--stage-stable)"
+            >
+              U = -{Math.abs(asymptoteU).toFixed(2)}
+            </text>
+          </g>
+        )}
+        {path && <path data-testid="nyquist-curve-path" d={path} fill="none" stroke="var(--stage-accent)" strokeWidth="3" />}
+      </g>
+      {!hideMargins && (
+        <>
+          <circle cx={critX} cy={critY} r="7" fill="var(--stage-unstable-soft)" stroke="var(--stage-unstable)" strokeWidth="2.5" />
+          <text x={critX - 10} y={critY - 12} textAnchor="end" fontSize="15" fontWeight="800" fill="var(--stage-unstable)">(-1, j0)</text>
+        </>
+      )}
       <text x={14} y={20} fontSize="15.5" fontWeight="700" fill="var(--stage-ink)">
-        Nyquist 轨迹 · γ={fmt(result?.metrics.phaseMarginDeg, 1, '°')} · Kg={fmt(result?.metrics.gainMarginDb, 2, ' dB')}
+        {hideMargins
+          ? 'Nyquist 极坐标轨迹 (ω > 0)'
+          : `Nyquist 轨迹 · γ=${fmt(result?.metrics.phaseMarginDeg, 1, '°')} · Kg=${fmt(result?.metrics.gainMarginDb, 2, ' dB')}`}
       </text>
     </svg>
   );
@@ -1227,6 +1439,25 @@ function NyquistMiniSvg({ result }: { result: ControlAnalysisResult | null }) {
  * Commercial-grade direct-manipulation control canvas backed 100% by Rust/WASM (`useControlEngine`).
  * Implements stale-while-revalidate caching so slider drags & pole dragging update at 60fps with ZERO flicker.
  */
+export function buildControlStageLabMetrics(
+  result: ControlAnalysisResult,
+  config: Pick<ControlStageLabConfig, 'hideMargins' | 'intuitiveLabels'>,
+): ControlStageLabLiveSummary['metrics'] {
+  const ann = result.teachingAnnotations;
+  return {
+    riseTimeSec: config.intuitiveLabels
+      ? (result.metrics.riseTimeSec ?? ann?.firstCrossingRiseTimeSec ?? null)
+      : (ann?.firstCrossingRiseTimeSec ?? result.metrics.riseTimeSec ?? null),
+    peakTimeSec: result.metrics.peakTimeSec ?? null,
+    overshootPct: result.metrics.overshootPct ?? null,
+    settlingTimeSec: result.metrics.settlingTimeSec ?? null,
+    phaseMarginDeg: config.hideMargins ? null : (result.metrics.phaseMarginDeg ?? null),
+    gainMarginDb: config.hideMargins ? null : (result.metrics.gainMarginDb ?? null),
+    asymptoticallyStable: ann?.asymptoticallyStable,
+    feasibleSatisfied: ann?.feasibleRegionSatisfied,
+  };
+}
+
 export function ControlStageLab({
   config,
   beatPlotState,
@@ -1266,9 +1497,25 @@ export function ControlStageLab({
   const [tau, setTau] = useState(initTau);
   const [alpha, setAlpha] = useState(initAlpha);
   const [beta, setBeta] = useState(initBeta);
-  const [freqView, setFreqView] = useState<'bode' | 'nyquist'>(config.showNyquist ? 'nyquist' : 'bode');
+  const [freqView, setFreqView] = useState<'bode' | 'nyquist'>(
+    config.lockFreqView ?? (config.showNyquist ? 'nyquist' : 'bode'),
+  );
+  const activeFreqView = config.lockFreqView ?? freqView;
   const [selectedHotspot, setSelectedHotspot] = useState<{ x: number; y: number; regionId: string } | null>(null);
+  const [criticalGainChoice, setCriticalGainChoice] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
+  const [shipCruiseState, setShipCruiseState] = useState<ShipCruiseControlState>(() => {
+    const mode = (beatPlotState?.shipMode as StaticShipCruiseMode | undefined) ?? config.initialShipMode ?? INITIAL_SHIP_CRUISE_STATE.mode;
+    const gainK = typeof beatPlotState?.K === 'number' ? beatPlotState.K : (config.initialParams?.K ?? INITIAL_SHIP_CRUISE_STATE.feedbackGainK);
+    return {
+      ...INITIAL_SHIP_CRUISE_STATE,
+      mode,
+      feedbackGainK: gainK,
+      exploredModes: [mode],
+      minK: gainK,
+      maxK: gainK,
+    };
+  });
 
   // Sync parameters when the teacher/student advances to a new beat with explicit plotState presets
   const beatStateSignature = useMemo(() => JSON.stringify(beatPlotState ?? null), [beatPlotState]);
@@ -1277,7 +1524,26 @@ export function ControlStageLab({
     if (prevBeatSignatureRef.current === beatStateSignature) return;
     prevBeatSignatureRef.current = beatStateSignature;
     if (!beatPlotState) return;
-    if (typeof beatPlotState.K === 'number') setK(beatPlotState.K);
+    if (typeof beatPlotState.K === 'number') {
+      const kVal = beatPlotState.K;
+      setK(kVal);
+      setShipCruiseState((prev) => ({
+        ...prev,
+        feedbackGainK: kVal,
+        minK: Math.min(prev.minK, kVal),
+        maxK: Math.max(prev.maxK, kVal),
+      }));
+    }
+    if (typeof beatPlotState.shipMode === 'string') {
+      const nextMode = beatPlotState.shipMode as StaticShipCruiseMode;
+      setShipCruiseState((prev) => ({
+        ...prev,
+        mode: nextMode,
+        exploredModes: prev.exploredModes.includes(nextMode)
+          ? prev.exploredModes
+          : [...prev.exploredModes, nextMode],
+      }));
+    }
     if (typeof beatPlotState.T === 'number') setT(beatPlotState.T);
     if (typeof beatPlotState.zeta === 'number') setZeta(beatPlotState.zeta);
     if (typeof beatPlotState.wn === 'number') setWn(beatPlotState.wn);
@@ -1302,10 +1568,11 @@ export function ControlStageLab({
 
   const feasible = config.feasibleRegion ?? DEFAULT_FEASIBLE;
   const controllerMode = config.controllerKind ?? 'lead';
+  const isValidScene = REGISTERED_SCENE_SET.has(config.scene);
   const request = useMemo(
     () =>
       buildControlStageLabRequest(
-        config.scene,
+        isValidScene ? config.scene : 'second_order_spectrum',
         {
           K: effectiveK,
           T: effectiveT,
@@ -1320,26 +1587,32 @@ export function ControlStageLab({
           tau,
           alpha,
           beta,
+          shipCruise: shipCruiseState,
         },
         feasible,
         {
           plantNumerator: config.plantNumerator,
           plantDenominator: config.plantDenominator,
+          plantTemplate: config.plantTemplate,
           controllerKind: config.controllerKind,
           gainRange: config.gainRange,
           settlingBandRatio: config.settlingBandRatio,
           timeHorizonSec: config.timeHorizonSec,
+          initialShipMode: config.initialShipMode,
         },
       ),
     [
+      isValidScene,
       config.scene,
       config.plantNumerator,
       config.plantDenominator,
+      config.plantTemplate,
       config.controllerKind,
       config.gainRange,
       config.settlingBandRatio,
       config.timeHorizonSec,
       config.initialParams?.zeroLoc,
+      config.initialShipMode,
       effectiveK,
       effectiveT,
       effectiveZeta,
@@ -1354,10 +1627,14 @@ export function ControlStageLab({
       alpha,
       beta,
       feasible,
+      shipCruiseState,
     ],
   );
 
-  const engine = useControlEngine(request, undefined, true);
+  const engine = useControlEngine(request, undefined, isValidScene);
+  const isResultSynced = Boolean(
+    engine.result && !engine.isLoading && !engine.error && engine.isAuthoritative,
+  );
 
   // Stale-while-revalidate: retain last authoritative WASM result while next request computes so SVG NEVER flickers!
   const lastResultRef = useRef<ControlAnalysisResult | null>(null);
@@ -1366,7 +1643,10 @@ export function ControlStageLab({
     lastSceneRef.current = config.scene;
     lastResultRef.current = null;
   }
-  if (engine.result && engine.result.stepResponse?.points?.length > 1) {
+  if (
+    engine.result &&
+    (engine.result.stepResponse?.points?.length > 1 || Boolean(engine.result.staticShipCruise))
+  ) {
     lastResultRef.current = engine.result;
   }
   const result = engine.result ?? lastResultRef.current;
@@ -1384,15 +1664,28 @@ export function ControlStageLab({
     const activeParams: Record<string, number> =
       config.scene === 'first_order_anchor'
         ? { K: effectiveK, T: effectiveT }
-        : config.scene === 'three_domain_ship' || config.scene === 'root_locus_lab'
+        : config.scene === 'three_domain_ship'
           ? { K: effectiveGain }
+          : config.scene === 'root_locus_lab'
+            ? config.initialParams?.zeroLoc !== undefined
+              ? { K: effectiveGain, z: effectiveZeroLoc }
+              : { K: effectiveGain }
           : config.scene === 'pole_zero_explorer'
             ? { z: effectiveZeroLoc, zeta: effectiveZeta }
             : config.scene === 'bode_nyquist_lab'
               ? { K: effectiveGain, T: effectiveT }
               : config.scene === 'routh_stability_lab'
-                ? { K: effectiveGain, a: effectiveParamA }
-                : config.scene === 'compensator_design_lab'
+                ? config.plantTemplate === 'routh_param_t_lead'
+                  ? { K: effectiveGain, T: effectiveT }
+                  : { K: effectiveGain, a: effectiveParamA }
+                : config.scene === 'ship_cruise_static_lab'
+                  ? {
+                      K: shipCruiseState.feedbackGainK,
+                      windDisturbanceD: shipCruiseState.windDisturbanceD,
+                      coeffA: shipCruiseState.actualCoeffA,
+                      noiseStepDn: shipCruiseState.noiseStepDn,
+                    }
+                  : config.scene === 'compensator_design_lab'
                   ? controllerMode === 'pid'
                     ? { Kp: kp, Ki: ki, Kd: kd }
                     : controllerMode === 'lag'
@@ -1402,16 +1695,23 @@ export function ControlStageLab({
     const summary: ControlStageLabLiveSummary = {
       scene: config.scene,
       params: activeParams,
-      metrics: {
-        riseTimeSec: ann?.firstCrossingRiseTimeSec ?? result.metrics.riseTimeSec ?? null,
-        peakTimeSec: result.metrics.peakTimeSec ?? null,
-        overshootPct: result.metrics.overshootPct ?? null,
-        settlingTimeSec: result.metrics.settlingTimeSec ?? null,
-        phaseMarginDeg: result.metrics.phaseMarginDeg ?? null,
-        gainMarginDb: result.metrics.gainMarginDb ?? null,
-        asymptoticallyStable: ann?.asymptoticallyStable,
-        feasibleSatisfied: ann?.feasibleRegionSatisfied,
-      },
+      ...(config.scene === 'ship_cruise_static_lab' && result.staticShipCruise
+        ? {
+            staticShipCruise: {
+              mode: shipCruiseState.mode,
+              K: shipCruiseState.feedbackGainK,
+              windDisturbanceD: shipCruiseState.windDisturbanceD,
+              coeffA: shipCruiseState.actualCoeffA,
+              noiseStepDn: shipCruiseState.noiseStepDn,
+              actualSteadySpeed: result.staticShipCruise.actualSteadySpeed,
+              windExtraDrop: result.staticShipCruise.windExtraDrop,
+              noiseAbsDeltaU: result.staticShipCruise.noiseAbsDeltaU,
+              windConstraintMet: result.staticShipCruise.windConstraintMet,
+              noiseConstraintMet: result.staticShipCruise.noiseConstraintMet,
+            },
+          }
+        : {}),
+      metrics: buildControlStageLabMetrics(result, config),
     };
     const sig = JSON.stringify(summary);
     if (sig === lastLiveSigRef.current) return;
@@ -1423,7 +1723,7 @@ export function ControlStageLab({
     ann?.firstCrossingRiseTimeSec,
     alpha,
     beta,
-    config.scene,
+    config,
     controllerMode,
     effectiveGain,
     effectiveK,
@@ -1437,6 +1737,7 @@ export function ControlStageLab({
     kp,
     onLiveStateChange,
     result,
+    shipCruiseState,
     tau,
   ]);
 
@@ -1459,6 +1760,8 @@ export function ControlStageLab({
 
   const handleSubmit = async () => {
     if (!onSubmitPayload || submitting) return;
+    if (config.scene !== 'curve_hotspot_quiz' && !isResultSynced) return;
+    if (config.scene === 'three_domain_ship' && !criticalGainChoice) return;
     setSubmitting(true);
     try {
       if (config.scene === 'curve_hotspot_quiz' && selectedHotspot) {
@@ -1474,13 +1777,59 @@ export function ControlStageLab({
           K: effectiveK.toFixed(2),
           T: effectiveT.toFixed(2),
           gain: effectiveGain.toFixed(2),
+          phaseMarginDeg: result?.metrics.phaseMarginDeg != null ? result.metrics.phaseMarginDeg.toFixed(1) : '',
+          settlingTimeSec: stabilityStatus === 'stable' && result?.metrics.settlingTimeSec != null ? result.metrics.settlingTimeSec.toFixed(2) : '',
           feasible_satisfied: String(Boolean(ann?.feasibleRegionSatisfied)),
+          ...(config.scene === 'three_domain_ship' ? { criticalGainK: criticalGainChoice } : {}),
         });
       }
     } finally {
       setSubmitting(false);
     }
   };
+
+  if (!isValidScene) {
+    return (
+      <div
+        data-testid="control-stage-lab-invalid-scene"
+        className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl border p-6 text-center"
+        style={{ borderColor: 'var(--stage-unstable)', backgroundColor: 'var(--stage-unstable-soft)', color: 'var(--stage-unstable)' }}
+      >
+        <p className="text-[20px] font-bold">当前实验面板声明了未注册的场景标识，已停止渲染。</p>
+        <p className="text-[19px]">请检查课程清单中的实验场景配置，禁止隐式回退到其他系统模型。</p>
+      </div>
+    );
+  }
+
+  if (config.scene === 'ship_cruise_static_lab') {
+    const resetMode = (beatPlotState?.shipMode as StaticShipCruiseMode | undefined) ?? config.initialShipMode ?? INITIAL_SHIP_CRUISE_STATE.mode;
+    const resetK = typeof beatPlotState?.K === 'number' ? beatPlotState.K : (config.initialParams?.K ?? INITIAL_SHIP_CRUISE_STATE.feedbackGainK);
+    return (
+      <ShipCruiseStaticLabPanel
+        title={config.title}
+        state={shipCruiseState}
+        result={result?.staticShipCruise}
+        isLoading={engine.isLoading}
+        error={engine.error}
+        canSubmit={canSubmit}
+        submitted={submitted}
+        submitLabel={config.submitLabel}
+        compactMobile={config.compactMobile}
+        onChangeState={setShipCruiseState}
+        onReset={() =>
+          setShipCruiseState({
+            ...INITIAL_SHIP_CRUISE_STATE,
+            mode: resetMode,
+            feedbackGainK: resetK,
+            exploredModes: [resetMode],
+            minK: resetK,
+            maxK: resetK,
+          })
+        }
+        onSubmitPayload={onSubmitPayload}
+      />
+    );
+  }
 
   return (
     <div
@@ -1553,20 +1902,32 @@ export function ControlStageLab({
 
         <div className="flex flex-wrap items-center gap-2 text-[19px] font-semibold">
           <span data-testid="lab-metric-tr" className="rounded-lg px-2.5 py-0.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
-            t<sub>r</sub>: <strong>{fmt(ann?.firstCrossingRiseTimeSec ?? result?.metrics.riseTimeSec, 2, 's')}</strong>
+            {config.intuitiveLabels ? '上升: ' : <>t<sub>r</sub>: </>}
+            <strong>
+              {fmt(
+                config.intuitiveLabels
+                  ? (result?.metrics.riseTimeSec ?? ann?.firstCrossingRiseTimeSec)
+                  : (ann?.firstCrossingRiseTimeSec ?? result?.metrics.riseTimeSec),
+                2,
+                's',
+              )}
+            </strong>
           </span>
           <span data-testid="lab-metric-mp" className="rounded-lg px-2.5 py-0.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
-            M<sub>p</sub>: <strong>{stabilityStatus === 'stable' ? fmt(result?.metrics.overshootPct, 1, '%') : '—'}</strong>
+            {config.intuitiveLabels ? '冲过头: ' : <>M<sub>p</sub>: </>}
+            <strong>{stabilityStatus === 'stable' ? fmt(result?.metrics.overshootPct, 1, '%') : '—'}</strong>
           </span>
           <span data-testid="lab-metric-ts" className="rounded-lg px-2.5 py-0.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
-            t<sub>s</sub>(±{bandPct}%): <strong>{stabilityStatus === 'stable' ? fmt(result?.metrics.settlingTimeSec, 2, 's') : '—'}</strong>
+            {config.intuitiveLabels ? `落稳(±${bandPct}%): ` : <>t<sub>s</sub>(±{bandPct}%): </>}
+            <strong>{stabilityStatus === 'stable' ? fmt(result?.metrics.settlingTimeSec, 2, 's') : '—'}</strong>
           </span>
-          {(config.scene === 'bode_nyquist_lab' || config.scene === 'compensator_design_lab' || config.scene === 'three_domain_ship' || config.scene === 'routh_stability_lab') && (
+          {!config.hideMargins && (config.scene === 'bode_nyquist_lab' || config.scene === 'compensator_design_lab' || config.scene === 'three_domain_ship' || config.scene === 'routh_stability_lab') && (
             <span data-testid="lab-metric-pm" className="rounded-lg px-2.5 py-0.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
-              γ: <strong>{fmt(result?.metrics.phaseMarginDeg, 1, '°')}</strong>
+              {config.intuitiveLabels ? '滞后余量: ' : 'γ: '}
+              <strong>{fmt(result?.metrics.phaseMarginDeg, 1, '°')}</strong>
             </span>
           )}
-          {config.scene === 'bode_nyquist_lab' && (
+          {!config.hideMargins && config.scene === 'bode_nyquist_lab' && (
             <span data-testid="lab-metric-gm" className="rounded-lg px-2.5 py-0.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
               K<sub>g</sub>: <strong>{typeof result?.metrics.gainMarginDb === 'number' && Number.isFinite(result.metrics.gainMarginDb) ? fmt(result.metrics.gainMarginDb, 2, ' dB') : '∞'}</strong>
             </span>
@@ -1597,53 +1958,61 @@ export function ControlStageLab({
               <>
                 <div className="flex items-center justify-between gap-2 px-1">
                   <span className="text-[19px] font-bold" style={{ color: 'var(--stage-accent)' }}>
-                    {freqView === 'nyquist' ? 'Nyquist 复平面轨迹' : 'Bode 伯德图'}
+                    {activeFreqView === 'nyquist' ? 'Nyquist 复平面轨迹' : 'Bode 伯德图'}
                   </span>
-                  <div className="flex rounded-lg border p-0.5 text-[19px]" style={{ borderColor: 'var(--stage-border)' }}>
-                    <button
-                      type="button"
-                      onClick={() => setFreqView('bode')}
-                      className="rounded-md px-2.5 py-0.5 font-bold"
-                      style={{
-                        backgroundColor: freqView === 'bode' ? 'var(--stage-accent)' : 'transparent',
-                        color: freqView === 'bode' ? '#fff' : 'var(--stage-ink-muted)',
-                      }}
-                    >
-                      Bode
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFreqView('nyquist')}
-                      className="rounded-md px-2.5 py-0.5 font-bold"
-                      style={{
-                        backgroundColor: freqView === 'nyquist' ? 'var(--stage-accent)' : 'transparent',
-                        color: freqView === 'nyquist' ? '#fff' : 'var(--stage-ink-muted)',
-                      }}
-                    >
-                      Nyquist
-                    </button>
-                  </div>
+                  {!config.lockFreqView && (
+                    <div className="flex rounded-lg border p-0.5 text-[19px]" style={{ borderColor: 'var(--stage-border)' }}>
+                      <button
+                        type="button"
+                        onClick={() => setFreqView('bode')}
+                        className="rounded-md px-2.5 py-0.5 font-bold"
+                        style={{
+                          backgroundColor: activeFreqView === 'bode' ? 'var(--stage-accent)' : 'transparent',
+                          color: activeFreqView === 'bode' ? '#fff' : 'var(--stage-ink-muted)',
+                        }}
+                      >
+                        Bode
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFreqView('nyquist')}
+                        className="rounded-md px-2.5 py-0.5 font-bold"
+                        style={{
+                          backgroundColor: activeFreqView === 'nyquist' ? 'var(--stage-accent)' : 'transparent',
+                          color: activeFreqView === 'nyquist' ? '#fff' : 'var(--stage-ink-muted)',
+                        }}
+                      >
+                        Nyquist
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <div className="min-h-0 flex-1">
-                  {freqView === 'nyquist' ? (
-                    <NyquistMiniSvg result={result} />
+                  {activeFreqView === 'nyquist' ? (
+                    <NyquistMiniSvg
+                      result={result}
+                      hideMargins={Boolean(config.hideMargins)}
+                      plantTemplate={config.plantTemplate}
+                      asymptoteU={config.plantTemplate === 'integrator_first_order' ? -effectiveGain * effectiveT : null}
+                    />
                   ) : (
-                    <BodeMiniSvg result={result} showPhase />
+                    <BodeMiniSvg result={result} showPhase hideMargins={Boolean(config.hideMargins)} />
                   )}
                 </div>
               </>
             ) : config.scene === 'compensator_design_lab' ? (
               <div className="min-h-0 flex-1">
-                <BodeMiniSvg result={result} showPhase />
+                <BodeMiniSvg result={result} showPhase hideMargins={Boolean(config.hideMargins)} />
               </div>
             ) : (
               <>
-                <div className={config.scene === 'three_domain_ship' || config.scene === 'routh_stability_lab' ? 'min-h-0 flex-[1.2]' : 'min-h-0 flex-1'}>
+                <div className={config.scene === 'three_domain_ship' || (config.scene === 'routh_stability_lab' && !config.hideMargins) ? 'min-h-0 flex-[1.2]' : 'min-h-0 flex-1'}>
                   <SPlaneInteractiveSvg
                     result={result}
                     zeta={effectiveZeta}
                     wn={effectiveWn}
                     draggable={config.scene === 'second_order_spectrum' || config.scene === 'feasible_region_challenge'}
+                    intuitiveLabels={Boolean(config.intuitiveLabels)}
                     feasible={config.scene === 'feasible_region_challenge' ? feasible : undefined}
                     scatterPoints={config.scene === 'feasible_region_challenge' ? scatterPoints : undefined}
                     onDragPole={(nz, nw) => {
@@ -1652,12 +2021,17 @@ export function ControlStageLab({
                     }}
                   />
                 </div>
-                {(config.scene === 'three_domain_ship' || config.scene === 'routh_stability_lab') && (
+                {(config.scene === 'three_domain_ship' || (config.scene === 'routh_stability_lab' && !config.hideMargins)) && (
                   <div
-                    className="h-[144px] shrink-0 rounded-lg border p-1"
+                    className={`${config.intuitiveLabels ? 'h-[168px]' : 'h-[144px]'} shrink-0 rounded-lg border p-1`}
                     style={{ borderColor: 'var(--stage-border)', backgroundColor: 'var(--stage-surface)' }}
                   >
-                    <BodeMiniSvg result={result} />
+                    <BodeMiniSvg
+                      result={result}
+                      showPhase={Boolean(config.intuitiveLabels)}
+                      intuitiveLabels={Boolean(config.intuitiveLabels)}
+                      hideMargins={Boolean(config.hideMargins)}
+                    />
                   </div>
                 )}
               </>
@@ -1684,6 +2058,7 @@ export function ControlStageLab({
             targetHotspotId={config.targetHotspotId}
             outputLabel={config.outputLabel}
             settlingBandPct={bandPct}
+            intuitiveLabels={Boolean(config.intuitiveLabels)}
           />
         </div>
       </div>
@@ -1760,19 +2135,38 @@ export function ControlStageLab({
           )}
 
           {config.scene === 'three_domain_ship' && (
-            <label className="flex min-w-[260px] flex-1 items-center gap-3 text-[19px] font-bold">
-              <span className="shrink-0">比例增益 K = {effectiveGain.toFixed(config.gainRange?.[2] && config.gainRange[2] >= 1 ? 0 : 2)}</span>
-              <input
-                type="range"
-                data-testid="slider-gain"
-                min={config.gainRange?.[0] ?? 0.2}
-                max={config.gainRange?.[1] ?? 6.0}
-                step={config.gainRange?.[2] ?? 0.1}
-                value={effectiveGain}
-                onChange={(e) => setGain(Number(e.target.value))}
-                className="flex-1 accent-sky-600"
-              />
-            </label>
+            <div className="flex flex-1 flex-wrap items-center gap-4">
+              <label className="flex min-w-[240px] flex-1 items-center gap-3 text-[19px] font-bold">
+                <span className="shrink-0">比例增益 K = {effectiveGain.toFixed(config.gainRange?.[2] && config.gainRange[2] >= 1 ? 0 : 2)}</span>
+                <input
+                  type="range"
+                  data-testid="slider-gain"
+                  min={config.gainRange?.[0] ?? 0.2}
+                  max={config.gainRange?.[1] ?? 6.0}
+                  step={config.gainRange?.[2] ?? 0.1}
+                  value={effectiveGain}
+                  onChange={(e) => setGain(Number(e.target.value))}
+                  className="flex-1 accent-sky-600"
+                />
+              </label>
+              {config.allowSubmit && canSubmit && (
+                <label className="flex shrink-0 items-center gap-2 text-[18px] font-bold">
+                  <span>临界红线 K：</span>
+                  <select
+                    data-testid="three-domain-critical-select"
+                    value={criticalGainChoice}
+                    onChange={(e) => setCriticalGainChoice(e.target.value)}
+                    className="rounded-lg border px-2.5 py-1 text-[18px] font-bold"
+                    style={{ borderColor: 'var(--stage-border)', backgroundColor: 'var(--stage-surface)' }}
+                  >
+                    <option value="">请选择临界 K…</option>
+                    <option value="36">36</option>
+                    <option value="42">42</option>
+                    <option value="46">46</option>
+                  </select>
+                </label>
+              )}
+            </div>
           )}
 
           {config.scene === 'pole_zero_explorer' && (
@@ -1844,7 +2238,7 @@ export function ControlStageLab({
           {config.scene === 'routh_stability_lab' && (
             <>
               <label className="flex min-w-[220px] flex-1 items-center gap-3 text-[19px] font-bold">
-                <span className="shrink-0">增益 K = {effectiveGain.toFixed(config.gainRange?.[2] && config.gainRange[2] >= 1 ? 0 : 1)}</span>
+                <span className="shrink-0">增益 K = {config.gainRange?.[2] && config.gainRange[2] >= 1 ? effectiveGain.toFixed(0) : Math.abs(effectiveGain - Number(effectiveGain.toFixed(1))) < 1e-6 ? effectiveGain.toFixed(1) : Number(effectiveGain.toFixed(6)).toString()}</span>
                 <input
                   type="range"
                   data-testid="slider-gain"
@@ -1856,7 +2250,21 @@ export function ControlStageLab({
                   className="flex-1 accent-sky-600"
                 />
               </label>
-              {!config.plantDenominator && (
+              {config.plantTemplate === 'routh_param_t_lead' ? (
+                <label className="flex min-w-[220px] flex-1 items-center gap-3 text-[19px] font-bold">
+                  <span className="shrink-0">惯性常数 T = {effectiveT.toFixed(1)}</span>
+                  <input
+                    type="range"
+                    data-testid="slider-T"
+                    min={0.8}
+                    max={5.0}
+                    step={0.1}
+                    value={effectiveT}
+                    onChange={(e) => setT(Number(e.target.value))}
+                    className="flex-1 accent-amber-600"
+                  />
+                </label>
+              ) : !config.plantDenominator ? (
                 <label className="flex min-w-[220px] flex-1 items-center gap-3 text-[19px] font-bold">
                   <span className="shrink-0">极点参数 a = {effectiveParamA.toFixed(1)}</span>
                   <input
@@ -1870,7 +2278,7 @@ export function ControlStageLab({
                     className="flex-1 accent-amber-600"
                   />
                 </label>
-              )}
+              ) : null}
             </>
           )}
 
@@ -1970,7 +2378,11 @@ export function ControlStageLab({
         {config.allowSubmit && canSubmit && onSubmitPayload && (
           <button
             type="button"
-            disabled={submitting || (config.scene === 'curve_hotspot_quiz' && !selectedHotspot)}
+            disabled={
+              submitting
+              || (config.scene === 'curve_hotspot_quiz' ? !selectedHotspot : !isResultSynced)
+              || (config.scene === 'three_domain_ship' && !criticalGainChoice)
+            }
             onClick={() => void handleSubmit()}
             className="inline-flex items-center gap-1.5 rounded-xl px-5 py-2 text-[19px] font-bold text-white transition-opacity disabled:opacity-45"
             style={{ backgroundColor: submitted ? 'var(--stage-stable)' : 'var(--stage-accent)' }}

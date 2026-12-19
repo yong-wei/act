@@ -1,0 +1,6 @@
+case,omega_rad_s,Ms_max,K_worst,T_worst,ft_min,ft_max
+CA_discrete,0.5,0.780869,1.000,1.500,NaN,NaN
+CA_discrete,2.0,2.000000,3.000,1.000,NaN,NaN
+CA_discrete,5.0,1.254061,3.000,0.500,NaN,NaN
+CA_global,1.483863,2.390852,3.000,1.500,NaN,NaN
+CB_global,1.089580,1.855414,3.000,1.500,0.776114,1.212678

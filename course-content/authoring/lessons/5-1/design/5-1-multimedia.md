@@ -1,62 +1,18 @@
-# 单元 5-1 多模态资源设计与采用清单
+# 5-1 多媒体与插图清单（2026 版）
 
-> **当前阶段目标**：围绕“线性主干边界识别”组织正式媒体，优先支撑边界现象观察、典型非线性环节对照、局部线性化判断和线性预测失真对比。
-> **命名前缀**：全部统一使用 `5-1-...`
+## 1. 2026 版正式挂载图像（SHA-256 64 位自动核验）
 
-## 1. 资源融入评审单
+| 文件名 | SHA-256 | 挂载幕次 | 溯源说明 |
+| --- | --- | --- | --- |
+| `5-1-fig-01-nonlinear-taxonomy.webp` | `2bfafcdc0e115f4f0cfd165bdfe6f1d11776734c7a441230287a882c9c362065` | `step-05` | 四类硬非线性静态与动态特征全景图（饱和、死区、齿隙、继电开关） |
+| `5-1-fig-02-saturation-conditional-loss.webp` | `9e8c4b764287664a529e9709b8e4a9cb3660545f2faa93837655f3f9f3da6225` | `step-07` | 条件稳定大信号饱和失稳（−55.37）与 Car Lab 低速爬行仿真 |
+| `5-1-fig-03-windup-vs-antiwindup.webp` | `525dda667b1032f693c3b8f9e52aa7c1b9f709dce8fa0d39771411634ffac1af` | `step-09` | 积分饱和（85.29%）vs Clamping（22.02%）与 Back-calculation（0.2/0.6/2.0 Ti） |
 
-| 候选资源路径 | 资源类型 | 计划落点 | 采用方式 | 采用级别 | 边界说明 |
-| --- | --- | --- | --- | --- | --- |
-| `course-content/resource-library/ship-control-cases/sections/7.1-船舶航向控制系统非线性分析.md` | `ship-case` | 饱和、死区和船舶航向控制边界例子 | 改写吸收 | 必融入 | 只吸收“船舶航向控制中执行器非线性会破坏线性预测”的证据，不展开完整描述函数推导 |
-| `course-content/resource-library/ship-control-cases/sections/7.2-船舶摇减摇鳍控制系统非线性分析.md` | `ship-case` | 速率限制、执行器边界和工程类比 | 仅作灵感 | 可选融入 | 不把本课改写成减摇鳍专题 |
-| `course-content/resource-library/ship-control-cases/sections/7.3-船载稳定平台控制系统非线性分析.md` | `ship-case` | 模型失配与多对象边界提醒 | 仅作灵感 | 可选融入 | 只保留“对象条件变化会改变模型有效性”的启发 |
-| `course-content/resource-library/civics-cases/cases/08-非线性辩证场.md` | `civics` | 总结与边界意识收束 | 改写吸收 | 可选融入 | 只服务“局部有效、全局未必有效”的系统思维，不脱离专业对象空讲哲学 |
+配套印刷矢量 PDF（保留原件未覆写）：
+- `5-1-fig-01-nonlinear-taxonomy.pdf`：`280031e7bc0b3356e9cec4d3b8fca028112b8365701452a7c1e1895a16e23078`
+- `5-1-fig-02-saturation-conditional-loss.pdf`：`e3464ef237f0e1098ffb9cf5e601c5cea6d2369ac131e963dbe50540a1131ca9`
+- `5-1-fig-03-windup-vs-antiwindup.pdf`：`126b1f6dd3e831d8b63da952cb378c1eab2dc4a8981b5571a6ada97e59962755`
 
-## 2. 本课正式媒体总表
+## 2. 绘图脚本
 
-| 编号 | 文件名 | 类型 | 状态 | 用途 |
-| :---: | --- | --- | --- | --- |
-| 1 | `5-1-cover-comic.png` | AI 位图 | 已就位 | 学生讲义封面漫画 |
-| 2 | `5-1-info.png` | AI 信息图 | 已就位 | 学生讲义封底信息图 |
-| 3 | `5-1非线性边界总览插图.png` | AI 位图 | 已就位 | 第一章导入，展示多类边界现象 |
-| 4 | `5-1-boundary-static-characteristics.png` | 代码直出图 | 已生成 | 典型非线性环节两行对照 |
-| 5 | `5-1-local-linearization-smooth-compare.png` | 代码直出图 | 已生成 | 合理局部线性化时域/频域对比 |
-| 6 | `5-1-local-linearization-relay-bad-compare.png` | 代码直出图 | 已生成 | 不合理继电器线性化时域/频域对比 |
-| 7 | `5-1-saturation-response-compare.png` | 代码直出图 | 已生成 | 饱和执行器小/大信号响应对比 |
-| 8 | `5-1-deadzone-feedback-compare.png` | 代码直出图 | 已生成 | 死区执行机构忽略预测与实际响应对比 |
-| 9 | `5-1-relay-hysteresis-feedback-compare.png` | 代码直出图 | 已生成 | 滞环继电器忽略预测与实际响应对比 |
-| 10 | `5-1-rate-limit-feedback-compare.png` | 代码直出图 | 已生成 | 速率限制舵机忽略预测与实际响应对比 |
-| 11 | `5-1-intro-video.mp4` | 导入视频 | 已完成 | 闲聊自控 Remotion 导入片 |
-| 12 | `5-1-media.md` | 媒体链接文档 | 待登记 | 课程级媒体登记入口 |
-
-## 3. 原始脚本与生成入口
-
-### 3.1 边界数据生成
-
-- **Octave 脚本**：`media/raw/generate_5_1_boundary_data.m`
-- **输出数据目录**：`media/processed/5-1-boundary-data/`
-- **用途**：
-  - 生成典型非线性静态特性数据；
-  - 生成局部线性化、饱和、死区、滞环继电器和速率限制的响应对比数据。
-
-### 3.2 最终排版出图
-
-- **Python 脚本**：`media/raw/render_5_1_boundary_figures.py`
-- **用途**：
-  - 将 Octave 导出的数据排版为讲义图；
-  - 统一中文标题、坐标轴、图例和多子图布局；
-  - 生成 `media/processed/5-1-boundary-static-characteristics.png`、`media/processed/5-1-local-linearization-smooth-compare.png`、`media/processed/5-1-local-linearization-relay-bad-compare.png`、`media/processed/5-1-saturation-response-compare.png`、`media/processed/5-1-deadzone-feedback-compare.png`、`media/processed/5-1-relay-hysteresis-feedback-compare.png`、`media/processed/5-1-rate-limit-feedback-compare.png`。
-
-## 4. 媒体设计约束
-
-1. 所有响应图必须同时展示输出和控制量，避免只看最终输出值。
-2. 局部线性化图必须采用“左侧时域对比、右侧频域 Bode 对比”的二连图结构。
-3. 典型非线性静态图必须保持 2 行布局，覆盖饱和、死区、继电器、滞回、间隙、摩擦、速率限制、量化、平滑非线性和分段增益。
-4. `5-1-cover-comic.png` 与 `5-1-info.png` 属于保留资产，不由代码直出脚本覆盖。
-5. 课程级 `slides.pdf`、`course.mp4`、`audio.m4a` 只在媒体链接文档登记，后续由人工或外部制作流程回写。
-
-## 5. 后续外部制作说明
-
-- `5-1-intro-video.mp4` 已发布到 `media/processed/`。原提示词仍保留为原料。
-- `5-1-slides.pdf` 建议按学生讲义顺序组织：边界现象、默认条件、典型非线性、局部线性化、预测失真、五步判断。
-- `5-1-course.mp4` 建议突出“先识别边界，再谈方法迁移”的判断链，不把非线性包装成算法名词展示。
+- `raw/generate_5_1_figures.py`（未覆写已批准原件）

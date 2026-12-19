@@ -2,7 +2,7 @@
   "acceptance_version": 1,
   "lesson_id": "1-2",
   "status": "accepted",
-  "accepted_at": "2026-06-16T12:06:37+08:00",
+  "accepted_at": "2026-12-17T23:50:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/1-2/design/1-2-interactive-page.md",
@@ -18,33 +18,33 @@
     "sequence_finalized": "pass",
     "standard_module_contract": "pass",
     "runtime_audit": "pass",
-    "knowledge_graph": "pass"
+    "browser_e2e": "pass"
   },
-  "sequence_source": "interactive_design_finalized",
+  "sequence_source": "interactive_design_2026",
   "subagent_reviews": [
     {
-      "agent_id": "019ece8e-2fa0-7c40-b77d-aeeb6acafc7f",
-      "scope": "pedagogy, BOPPPS, page mapping, student-facing sequence",
-      "status": "block_then_fixed",
-      "note": "指出 BOPPPS 前测提前考传递函数、互动页缺少脚本认可的映射结构；已修复。"
+      "agent_id": "01a28496-c5de-7390-936f-4d28b3810a33",
+      "scope": "Round 1 full read-only review (Astra 6.3 xhigh)",
+      "status": "pass",
+      "note": "0 P0; Octave 11.1.0 独立复核 6 档全吻合; 指出的 5 P1 / 4 P2 均已在后续轮次闭合。"
     },
     {
-      "agent_id": "019ece8e-70cb-72a3-afaf-dab0e66c47c9",
-      "scope": "machine-readable contract, runtime manifest, registry gate",
+      "agent_id": "kimi-3.1-pro",
+      "scope": "Round 1 full read-only review (Kimi 3.1 Pro high)",
       "status": "pass",
-      "note": "机读契约、runtime manifest 与标准模块 gate 通过。"
+      "note": "0 P0; 三域联动概念归属、step-sync 与 SVG 无溢出核验通过; 所提 5 P1 / 2 P2 已全部整改。"
     },
     {
-      "agent_id": "019ece96-e406-7592-ae30-eff164492024",
-      "scope": "second-pass pedagogy and page acceptance",
+      "agent_id": "01a28496-c5de-7390-936f-4d28b3810a33",
+      "scope": "Round 2–3 incremental convergence (Astra 6.3 xhigh)",
       "status": "pass",
-      "note": "BOPPPS 前测边界、互动页映射与课堂活动一致性通过。"
+      "note": "第 3 轮终审 PASS (0 P0, 0 P1): 防跨档混交提交 32 组合模拟全过、10%-90% 上升时间口径对齐、临界 K 主动选择与完整 AI 禁词护栏闭合。"
     },
     {
-      "agent_id": "019ece97-0fff-7d01-b7c2-52f4bff6be46",
-      "scope": "second-pass contract, knowledge graph and runtime gates",
+      "agent_id": "8885c9eb-7410-4839-8e4c-3eff0c334d9a",
+      "scope": "Real Chromium E2E verification (Unit 1-2 E2E Verifier)",
       "status": "pass",
-      "note": "知识图谱关系、运行态导出和机读契约复审通过。"
+      "note": "1440x900 全链路覆盖在线讲义、PDF、入口页、student/demo 12 幕各拍与 teacher/demo，0 console/page/network errors，SVG 包容与防剧透全部通过。"
     }
   ],
   "issues": []

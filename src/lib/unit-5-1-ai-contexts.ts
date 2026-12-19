@@ -16,9 +16,8 @@ export const UNIT_5_1_COURSE_META = {
 
 function pageTypeFor(stepId: string) {
   const pageType = UNIT_5_1_LESSON_STEPS.find((step) => step.id === stepId)?.pageType ?? 'display';
-  if (pageType === 'quiz_group') return 'quiz';
-  if (pageType === 'summary') return 'summary';
-  if (pageType === 'activity_card_set' || pageType === 'curve_compare_panel') return 'practice';
+  if (pageType === 'quiz_group' || pageType === 'single_choice') return 'quiz';
+  if (pageType === 'activity_card_set' || pageType === 'curve_compare_panel' || pageType === 'parameter_slider' || stepId === 'step-11') return 'practice';
   return 'theory';
 }
 

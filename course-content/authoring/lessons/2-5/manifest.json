@@ -1,0 +1,65 @@
+{
+  "lesson_id": "2-5",
+  "title": "典型环节 Bode 骨架、反识别与基础裕度识读",
+  "unit_type": "理论",
+  "hours": 2,
+  "knowledge_type": "C",
+  "graph_version": "2026",
+  "focus_node_ids": [
+    "KP-124",
+    "KP-125",
+    "KP-126",
+    "KP-127",
+    "KP-128",
+    "KP-129",
+    "KP-135",
+    "KP-131",
+    "KP-132",
+    "KP-133",
+    "KP-134",
+    "KP-136"
+  ],
+  "reuse_node_ids": [
+    "KP-049",
+    "KP-050",
+    "KP-051",
+    "KP-052",
+    "KP-053",
+    "KP-054",
+    "KP-062",
+    "KP-063",
+    "KP-122",
+    "KP-123"
+  ],
+  "entry_nodes": [
+    "KP-124"
+  ],
+  "summary_nodes": [
+    "KP-127",
+    "KP-129",
+    "KP-131",
+    "KP-133",
+    "KP-136"
+  ],
+  "card_order": [
+    "KP-124",
+    "KP-125",
+    "KP-126",
+    "KP-127",
+    "KP-128",
+    "KP-129",
+    "KP-135",
+    "KP-131",
+    "KP-132",
+    "KP-133",
+    "KP-134",
+    "KP-136"
+  ],
+  "preceding_lesson": "2-4",
+  "following_lesson": "3-1",
+  "refinement_units": [
+    "3-6",
+    "3-8",
+    "3-10"
+  ]
+}

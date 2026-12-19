@@ -5,15 +5,14 @@ import { describe, expect, it } from 'vitest';
 
 import { FEATURED_LESSONS, INTERACTIVE_COURSE_MODULES } from '@/features/interactive/learning-catalog';
 import { ALL_PRESETS } from '@/features/teacher/preset-lessons/presets';
-import { COURSE_AI_CONTEXT_REGISTRY, getStepQuickQuestions } from '@/lib/course-ai-contexts';
 import { resolveSessionRouteFromPlanTitle } from '@/lib/classroom-session-route';
+import { COURSE_AI_CONTEXT_REGISTRY, getStepQuickQuestions } from '@/lib/course-ai-contexts';
 import { normalizeInteractiveRuntimeManifest } from '@/lib/interactive-lesson-manifest';
 
 const repoRoot = process.cwd();
 const manifest = normalizeInteractiveRuntimeManifest(
   JSON.parse(readFileSync(join(repoRoot, 'course-content/runtime/lessons/5-2/interactive-manifest.json'), 'utf8')),
 );
-
 if (!manifest) throw new Error('5-2 interactive manifest is invalid');
 
 const UNIT_5_2_ROUTE_SEGMENT = 'unit-5-2-nonlinear-analysis-entry';
@@ -22,29 +21,23 @@ const UNIT_5_2_COURSE_ID = 'unit-5-2-nonlinear-analysis-entry';
 const UNIT_5_2_COURSE_TITLE = manifest.courseTitle;
 
 describe('unit 5-2 platform wiring', () => {
-  it('registers the 5-2 AI context registry entry and quick questions from manifest page goals', () => {
+  it('registers the 5-2 AI context registry entry and quick questions', () => {
     const registry = COURSE_AI_CONTEXT_REGISTRY[UNIT_5_2_PRESET_KEY];
-
     expect(registry).toBeDefined();
     expect(registry?.courseMeta.courseTitle).toBe(UNIT_5_2_COURSE_TITLE);
-
-    const quickQuestions = getStepQuickQuestions(UNIT_5_2_PRESET_KEY, 'step-12');
-
-    expect(quickQuestions).toHaveLength(2);
-    expect(quickQuestions[0]?.question).toBe(manifest.steps[11]?.aiContextSpec.pageGoal);
+    const qs = getStepQuickQuestions(UNIT_5_2_PRESET_KEY, 'step-08');
+    expect(qs).toHaveLength(2);
+    expect(qs[0]?.question).toContain('Hurwitz');
   });
 
-  it('registers the course in the featured catalog, module 5, and classroom route resolver', () => {
-    const lesson = FEATURED_LESSONS.find((item) => item.id === UNIT_5_2_COURSE_ID);
-    const module5 = INTERACTIVE_COURSE_MODULES.find((module) => module.id === 'module-5');
-
-    expect(lesson).toMatchObject({
+  it('registers the course in featured catalog, module 5, and classroom route resolver', () => {
+    expect(FEATURED_LESSONS.find((i) => i.id === UNIT_5_2_COURSE_ID)).toMatchObject({
       id: UNIT_5_2_COURSE_ID,
       title: UNIT_5_2_COURSE_TITLE,
       href: `/interactive-learning/courses/${UNIT_5_2_ROUTE_SEGMENT}`,
       badge: '精品课程',
     });
-    expect(module5?.lessons.map((item) => ({ id: item.id, unitLabel: item.unitLabel }))).toContainEqual({
+    expect(INTERACTIVE_COURSE_MODULES.find((m) => m.id === 'module-5')?.lessons.map((i) => ({ id: i.id, unitLabel: i.unitLabel }))).toContainEqual({
       id: UNIT_5_2_COURSE_ID,
       unitLabel: '5-2',
     });
@@ -52,32 +45,16 @@ describe('unit 5-2 platform wiring', () => {
       routeSegment: UNIT_5_2_ROUTE_SEGMENT,
       isPremiumCourse: true,
     });
-    expect(resolveSessionRouteFromPlanTitle('5-2：非线性系统的最小分析入口')).toEqual({
-      routeSegment: UNIT_5_2_ROUTE_SEGMENT,
-      isPremiumCourse: true,
-    });
   });
 
-  it('exposes a dedicated preset generated from the 18-step runtime manifest flow', async () => {
-    const presetsModule = await import('@/features/teacher/preset-lessons/presets');
-    const preset = presetsModule.UNIT_5_2_NONLINEAR_ANALYSIS_ENTRY_PRESET;
-
-    expect(preset).toBeDefined();
+  it('exposes a dedicated preset generated from the 13-step runtime manifest flow', async () => {
+    const mod = await import('@/features/teacher/preset-lessons/presets');
+    const preset = mod.UNIT_5_2_NONLINEAR_ANALYSIS_ENTRY_PRESET;
     expect(preset?.key).toBe(UNIT_5_2_PRESET_KEY);
     expect(preset?.totalDuration).toBe(90);
-    expect(preset?.items).toHaveLength(manifest.steps.length);
-    expect(preset?.items.map((item: { title: string }) => item.title)).toEqual(
-      manifest.steps.map((step) => step.title),
-    );
-    expect(preset?.items[16]).toMatchObject({
-      title: manifest.steps[16]?.title,
-      stage: 'POST_ASSESSMENT',
-    });
-    expect(preset?.items[17]).toMatchObject({
-      title: manifest.steps[17]?.title,
-      stage: 'SUMMARY',
-    });
-    expect(ALL_PRESETS.some((item) => item.key === UNIT_5_2_PRESET_KEY)).toBe(true);
+    expect(preset?.items).toHaveLength(13);
+    expect(preset?.items[11]).toMatchObject({ title: manifest.steps[11]?.title, stage: 'POST_ASSESSMENT' });
+    expect(preset?.items[12]).toMatchObject({ title: manifest.steps[12]?.title, stage: 'SUMMARY' });
+    expect(ALL_PRESETS.some((i) => i.key === UNIT_5_2_PRESET_KEY)).toBe(true);
   });
 });
-

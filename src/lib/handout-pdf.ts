@@ -4,22 +4,38 @@ function trimTrailingSlash(value: string | undefined) {
   return (value ?? '').replace(/\/+$/, '');
 }
 
-export function buildLessonHandoutPrintPath(lessonId: string) {
-  return `/interactive-learning/lessons/${lessonId}/handout-print`;
+export function buildLessonHandoutPrintPath(
+  lessonId: string,
+  options?: { sessionId?: string; internalExportToken?: string },
+) {
+  const params = new URLSearchParams();
+  if (options?.sessionId && options.sessionId !== 'demo') {
+    params.set('sessionId', options.sessionId);
+  }
+  if (options?.internalExportToken) {
+    params.set('internalExportToken', options.internalExportToken);
+  }
+  const qs = params.toString();
+  return `/interactive-learning/lessons/${lessonId}/handout-print${qs ? `?${qs}` : ''}`;
 }
 
 export function buildLessonHandoutPrintUrl({
   origin,
   lessonId,
+  sessionId,
+  internalExportToken,
 }: {
   origin?: string;
   lessonId: string;
+  sessionId?: string;
+  internalExportToken?: string;
 }) {
-  return `${trimTrailingSlash(origin)}${buildLessonHandoutPrintPath(lessonId)}`;
+  return `${trimTrailingSlash(origin)}${buildLessonHandoutPrintPath(lessonId, { sessionId, internalExportToken })}`;
 }
 
-export function buildLessonHandoutPdfApiPath(lessonId: string) {
-  return `/api/course-runtime/lessons/${lessonId}/handout-pdf`;
+export function buildLessonHandoutPdfApiPath(lessonId: string, sessionId?: string) {
+  const qs = sessionId && sessionId !== 'demo' ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
+  return `/api/course-runtime/lessons/${lessonId}/handout-pdf${qs}`;
 }
 
 export function buildLessonHandoutPdfAssetPath(lessonId: string) {

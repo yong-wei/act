@@ -1,0 +1,41 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "6-1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T17:55:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/6-1/design/6-1-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/6-1/design/6-1-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/6-1/design/6-1-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/6-1/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28dab-a56f-7930-9f4e-83de8e252e70",
+      "rounds": 2,
+      "verdict": "PASS",
+      "summary": "R1 (0/2/5) -> R2 PASS (0/0/0). All 7 items closed cleanly including 16-state SSR cross-step lock verification via hasUnrevealedFutureQuizStep, neutral quiz cues, generalized Bode integral formula, sY(s)/K* precision, distractor polish, TOOLS_BY_STEP parity, and gate-1 Nyquist detour wording. Pre-1 regex in unit-6-1-course.test.ts updated post-R2."
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_8caa52ab-2b8b-4bf4-b9e1-e5b05afef5d2",
+      "rounds": 2,
+      "verdict": "PASS",
+      "summary": "R1 (0/2/2) -> R2 PASS (0/0/1). All 4 findings closed; post-R2 updated preRe regex in unit-6-1-course.test.ts to match sY(s)."
+    }
+  ],
+  "issues": []
+}

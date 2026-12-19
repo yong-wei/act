@@ -35,6 +35,7 @@ const EMBEDDED_RESOURCE_LESSON_PREFIXES: Record<string, string> = {
   unit22: 'unit-2-2-time-domain-response-v1',
   unit23: 'unit-2-3-frequency-response-bode-intro-v1',
   unit24: 'unit-2-4-nyquist-margin-entry-v1',
+  unit25: 'unit-2-5-bode-identification-and-margin-v1',
   unit41: 'unit-4-1-design-task-expression-v1',
 };
 

@@ -11,7 +11,7 @@ import { resolveSessionRouteFromPlanTitle } from '@/lib/classroom-session-route'
 const UNIT_4_5_ROUTE_SEGMENT = 'unit-4-5-constraint-aware-parameter-optimization';
 const UNIT_4_5_PRESET_KEY = 'unit-4-5-constraint-aware-parameter-optimization-v1';
 const UNIT_4_5_COURSE_ID = 'unit-4-5-constraint-aware-parameter-optimization';
-const UNIT_4_5_COURSE_TITLE = '4-5：约束下的优化设计实践：参数约束翻译与带约束参数优化';
+const UNIT_4_5_COURSE_TITLE = '4-5：鲁棒控制基石与工程虚实校核：不确定性建模、卡里托诺夫定理、内模整定与 QFT 模板';
 
 describe('unit 4-5 platform wiring', () => {
   it('registers the 4-5 AI context registry entry and quick questions', () => {
@@ -23,7 +23,7 @@ describe('unit 4-5 platform wiring', () => {
     const quickQuestions = getStepQuickQuestions(UNIT_4_5_PRESET_KEY, 'step-11');
 
     expect(quickQuestions).toHaveLength(2);
-    expect(quickQuestions[0]?.question).toContain('可接受');
+    expect(quickQuestions[0]?.question).toContain('核心判据');
   });
 
   it('registers the course in the learning catalog and classroom route resolver', () => {
@@ -56,19 +56,19 @@ describe('unit 4-5 platform wiring', () => {
     expect(preset?.totalDuration).toBe(90);
     expect(preset?.items).toHaveLength(13);
     expect(preset?.items[0]).toMatchObject({
-      title: '无约束候选越界：时间指标更好，为什么仍不可交付',
+      title: '名义模型失灵：为什么桌面满分却上船/上车振荡？',
       stage: 'BRIDGE_IN',
     });
     expect(preset?.items[1]).toMatchObject({
-      title: '本次课程目标：完成这轮实践后应能做到什么',
+      title: '学习目标与课堂路线图',
       stage: 'OBJECTIVE',
     });
     expect(preset?.items[11]).toMatchObject({
-      title: '后测：边界、求解与解释是否已经成链',
+      title: '随堂后测：新工况独立迁移验收（3 题）',
       stage: 'POST_ASSESSMENT',
     });
     expect(preset?.items[12]).toMatchObject({
-      title: '总结：把越界证据、约束翻译与结构边界连成一条链',
+      title: '单元总结与 4-6 结构编码衔接',
       stage: 'SUMMARY',
     });
     expect(ALL_PRESETS.some((item) => item.key === UNIT_4_5_PRESET_KEY)).toBe(true);

@@ -1,33 +1,40 @@
 {
-  "acceptance_version": "1.0",
+  "acceptance_version": 1,
   "lesson_id": "4-6",
   "status": "accepted",
-  "accepted_at": "2026-04-24T15:36:37+0800",
-  "review_mode": "main_agent_revision",
+  "accepted_at": "2026-12-19T15:03:00+08:00",
+  "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/4-6/design/4-6-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/4-6/design/4-6-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/4-6/design/4-6-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/4-6/design/4-6-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/4-6/sequence.json"
   },
   "checks": {
-    "evidence_complete": true,
-    "contract_alignment": true,
-    "student_self_contained": true,
-    "no_prose_pollution": true,
-    "step_01_table_1_entry": true,
-    "step_04_05_symbol_tables": true,
-    "step_06_structure_codebook_preview": true,
-    "step_11_runtime_info_graph": true
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
-  "review_records": [
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
     {
-      "reviewer_agent": "019dba11-a931-7bc3-b817-b34566a92edd",
-      "scope": "页面序列与教学职责",
-      "final_result": "pass_with_integration"
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28d01-048b-72e3-9c2d-e40d16460f0d",
+      "rounds": 3,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R1 CHANGES_REQUESTED (0/4/7) → R2 CHANGES_REQUESTED (0/1/4) → R3 PASS_WITH_NOTES (0/0/0)；2 处非阻断文字备注（“表格前”与“完整附录脚本”）已于签收前修复。"
     },
     {
-      "reviewer_agent": "019dba11-a9fe-7871-8f38-c2453b605989",
-      "scope": "机读契约骨架与控制语义",
-      "final_result": "pass_with_integration"
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_82d02c7c-8329-4819-a7f9-161279a5ad80",
+      "rounds": 3,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R1 CHANGES_REQUESTED (0/1/0) → R2 PASS_WITH_NOTES (0/0/1) → R3 PASS_WITH_NOTES (0/0/2)；签收前已补齐“表格前”修正与 BadSeed 三点邻域 Ki=0.7999/0.8000/0.8001 复算循环。"
     }
   ],
   "issues": []

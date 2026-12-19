@@ -400,19 +400,20 @@ function RoadmapDiagram({ spec, beatIndex }: { spec: RoadmapDiagramSpec; beatInd
   const count = Math.max(1, spec.stages.length);
   const maxGroup = Math.max(...spec.stages.map((s) => s.group), 0);
   const activeGroup = Math.min(beatIndex, maxGroup);
-  const span = 700;
-  const startX = 80;
+  const w = Math.min(184, 760 / count - 12);
+  const marginX = count === 1 ? 430 : Math.max(80, 24 + w / 2);
+  const startX = marginX;
+  const span = 860 - 2 * marginX;
 
   return (
     <svg viewBox="0 0 860 560" className="h-full w-full" role="img" aria-label="知识演进与工程方案对比图">
       <rect x="0" y="0" width="860" height="560" rx="18" fill="var(--stage-bg)" />
 
-      <line x1="80" y1="168" x2="780" y2="168" stroke="var(--stage-border-strong)" strokeWidth="5" strokeLinecap="round" />
-      <line x1="80" y1="168" x2="780" y2="168" stroke="var(--stage-accent)" strokeWidth="4" className="classroom-signal-flow-line" />
+      <line x1={startX} y1="168" x2={860 - startX} y2="168" stroke="var(--stage-border-strong)" strokeWidth="5" strokeLinecap="round" />
+      <line x1={startX} y1="168" x2={860 - startX} y2="168" stroke="var(--stage-accent)" strokeWidth="4" className="classroom-signal-flow-line" />
 
       {spec.stages.map((st, idx) => {
         const cx = count === 1 ? 430 : startX + (idx / (count - 1)) * span;
-        const w = Math.min(184, 760 / count - 12);
         const active = st.group === activeGroup;
         const c = toneVars(st.tone);
         return (

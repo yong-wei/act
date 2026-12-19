@@ -1,0 +1,84 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-7",
+  "route_segment": "unit-3-7-steady-error-low-frequency-compensation",
+  "preset_key": "unit-3-7-steady-error-low-frequency-compensation-v1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T10:06:00+08:00",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/3-7/interactive-manifest.json",
+    "course-content/runtime/lessons/3-7/interactive-handout.json",
+    "course-content/runtime/lessons/3-7/review/review-report.md",
+    "course-content/runtime/lessons/3-7/review/interactive-page-check.json"
+  ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/3-7/design/3-7-interactive-contract.yaml",
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "全 13 幕接入 Classroom 2.0 统一 AI 问答与上下文注入（unit-3-7-ai-contexts.ts + course-ai-contexts.ts），step-03/06/12 开启 anti_spoiler 防剧透与讲义锁定，step-01/02 正文与抽屉彻底清除频域与 s=z-0.25 前测泄露。",
+        "qc-3-7-delay-misjudgment 归位至 step-13，step-12 后测全部 3 题为全新独立工况（含 a=0, K=6.0 与纯区间去偏选项）。"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-13"
+      ],
+      "evidence": [
+        "step-08 挂载 routh_stability_lab（[1]/[1,6,11,6,0]，三元组 gainRange: [0.5, 13.0, 0.05]，5 拍精确值 K=2/2.953125/4/10/12），共享 control-stage-lab.tsx 修复增益请求与滑块标签六位小数精度，通过真实 buildControlStageLabRequest() 与 5/5 Vitest 回归验证。",
+        "step-01/02/13 使用原生矢量 diagram（三视口 0/0/0 裁切重叠溢出），step-04 使用 3 行公式剧场，step-11 使用 10 行 MATLAB/Octave 双兼容脚本（EXIT 0）；图 3-7-1/3-7-2 如实登记管线覆盖范围并保留已批准成品哈希。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "3-7-handout.md、3-7-boppps.md（step-10 明确 2+6+2=10 分钟含考核 3 闭卷窗口）、3-7-interactive-page.md、3-7-interactive-contract.yaml、sequence.json（含 groups 逐幕关联）、7 张 KP 卡片双态来源（KP-054/085/088/089/135/139/144）、unit-3-7-course.ts（保留 41 个遗留导出）与 unit-3-7-ai-contexts.ts（保留 6 个遗留导出）跨层一致。",
+        "Astra R3 PASS_WITH_NOTES（0 P0 / 0 P1 / 1 P2 已收尾）与 Kimi R2 PASS_WITH_NOTES（0 P0 / 0 P1 / 1 P2 已闭环）；浏览器全 13 幕 E2E 及 R2/R3 复检 PASS（final_step_56.png、final_step_72.png、final_step_80.png 核验通过）。"
+      ]
+    }
+  },
+  "notes": [
+    "2026 版 13 幕一体化实验课《3-7 实验：高阶参数稳定域求解与纯时延稳定边界对比》已完成实施、双模型三轮收敛审校、共享实验台精度修复、浏览器实机验收与 Stage F 归档。"
+  ]
+}

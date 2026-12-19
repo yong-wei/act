@@ -1,25 +1,24 @@
 {
   "contract_version": 2,
   "lesson_id": "3-3",
-  "course_title": "3-3：根轨迹机制与完整法则——为什么参数变化会推动闭环极点迁移",
+  "course_title": "3-3：闭环零极点效应、主导极点近似与失效反例三步闭环",
   "course_route_segment": "unit-3-3-root-locus-rules",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/3-3/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,59 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "回到地图：稳定边界到迁移机制",
-      "boppps_stage": "B",
+      "title": "场景导入：高阶闭合零极点共存下二阶降阶何时可行与何时失效",
+      "subtitle": "承接 3-2 得到的全部闭环极点与固定零点，建立“近似预测 → 完整校核 → 反例警觉”工程判断闭环",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 300,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：3-2 全极点视图遇上高阶降阶难题",
+          "cue": "聚焦第 1 行：拿到四阶、五阶闭环零极点后，直接套用 2-3 二阶公式究竟准不准？",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：零极点重塑机理与三步闭环总纲",
+          "cue": "聚焦第 2–3 行及右卡三大追问：附加实极点/左右零点/偶极子如何作用？何时简化算错？",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "从 3-2 根轨迹全谱走向 3-3 安全降阶桥梁",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "为何高阶闭环系统不可盲套二阶公式？",
+            "body": "2-3 标准二阶指标公式假设系统无有限零点且仅含一对共轭极点；而 3-2 所得高阶闭环系统常伴随额外负实极点、左半或右半闭环零点。若忽视导数前冲、非最小相位逆响应与大留数模态，单靠最近极点估算会将超调与方向全部判反。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "衔接 3-2：上周已会在 s 平面追踪全部闭环极点与不动零点；今天回答“拿这堆零极点估算动态时，二阶近似的红线究竟在哪”。"
+        ],
+        "board_cues": [
+          "3-2 全闭环零极点 → 3-3 效应机制 + 可行靶区 + 三步闭环 & 三反例"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "以为只要找最靠虚轴的一对极点或套 5 倍距离比，就无需关注闭环零点与额外模态留数。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,77 +94,110 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "s01-hero",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "G(s)H(s) = −1 拆出的相角定路径与幅值定 K* 机制",
           "payload": {
-            "diagramRef": "3-3-angle-mag-geometry"
+            "caption": "3-3 核心结构图谱：从附加零极点效应到高阶安全降阶三步闭环",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-origin",
+                  "header": "工程衔接难题",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "3-2 全闭环零极点",
+                      "sub": "多极点 + 固定零点"
+                    },
+                    {
+                      "label": "套用 2-3 二阶式",
+                      "sub": "估算 σ% / tp / ts"
+                    },
+                    {
+                      "label": "方向可能算反",
+                      "sub": "缺零点与留数边界"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-mech",
+                  "header": "效应与靶区映射",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "附加实极点 -p",
+                      "sub": "低通平滑与迟滞"
+                    },
+                    {
+                      "label": "左/右半闭环零点",
+                      "sub": "导数前冲 vs 逆响应"
+                    },
+                    {
+                      "label": "s 平面可行靶区",
+                      "sub": "锥角 · 垂线 · 水平带"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-closure",
+                  "header": "三步闭环与反例",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "尾一保静增益预测",
+                      "sub": "偶极子留数先行核验"
+                    },
+                    {
+                      "label": "完整模型仿真校核",
+                      "sub": "与真实响应对齐误差"
+                    },
+                    {
+                      "label": "三大失效反例警示",
+                      "sub": "近零/高振留数/未分离"
+                    }
+                  ]
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-01-hook",
+          "id": "s01-bridge",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心追问",
           "payload": {
-            "headline": "劳斯表只给出了不越界的参数区间；根轨迹进一步画出增益 K 连续增大时全部闭环极点在 s 平面迁徙的完整高速路网。",
-            "subtext": "围绕相角条件 ∠GH = ±(2k+1)π 与幅值条件 K*=∏|s-pi|/∏|s-zj| 贯通九大绘制法则、三道标准例题与七步读图顺序。",
+            "summary": "围绕安全降阶桥梁展开本讲三大核心追问：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "一条方程管全局",
-                "text": "所有分支、实轴奇偶、渐近线、分离点与出射角全是从相角条件推导出的几何规则；幅值条件负责给路上每点标出 K*。"
+                "id": "q1",
+                "tag": "机理分解",
+                "title": "1. 附加极点、左半零点、右半零点如何改写阶跃？",
+                "text": "负实极点低通平滑；左半零点叠加 +c0'(t)/z 放大超调；右半零点反号引发初期逆响应下冲。"
               },
               {
-                "id": "pt-2",
-                "title": "骨架优先于精算",
-                "text": "遵循「先搭全局骨架 → 再定分离与虚轴节点 → 有复根补出/入射角 → 用根之和校核」四层结构，30 秒内掌握系统走向。"
+                "id": "q2",
+                "tag": "靶区标尺",
+                "title": "2. 时域指标要求怎样画成 s 平面极点可行靶区？",
+                "text": "分别由超调、调节时间与峰值时间约束交集出阻尼锥角、垂直边界线与水平双带楔形区域。"
+              },
+              {
+                "id": "q3",
+                "tag": "三步校核",
+                "title": "3. 为什么满足 5 倍实部比和 <0.1 间距仍可能失真？",
+                "text": "紧贴主极点的零点会抵消留数、高虚部极点引发滤子大衰减大留数，须尾一保增益并做完整校核。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察双条件机理图",
-          "cue": "切换左侧「在轨迹上 s0」与「非轨迹点 s1」场景，看相角条件如何率先筛掉不在路上的点。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦本讲核心追问",
-          "cue": "明确 3-3 承接 3-2 劳斯边界：不再只问「哪段参数不发散」，而是追踪极点往哪儿跑、何处分叉、哪里阻尼合适。"
-        },
-        {
-          "id": "b3",
-          "label": "总览全课探究路线",
-          "cue": "沿「双条件 → 九大法则与 Ex1/Ex2 → 复极点出射 Ex3 → 七步读图」打通常规 180° 根轨迹。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 回到地图：为什么稳定边界还不等于迁移机制 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上或右上角“导入视频”播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把 3-3 放回 3-2 与 3-4 之间，说明为什么边界判断还不够。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "回到地图：为什么稳定边界还不等于迁移机制",
-            "body": "把 3-3 放回 3-2 与 3-4 之间，说明为什么边界判断还不够。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "明确高阶系统二阶等效近似必须同时审视零点、偶极子留数与模态衰减。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -130,194 +211,89 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把 3-3 放回 3-2 与 3-4 之间，说明为什么边界判断还不够。",
-        "allowed_scope": [
-          "回到地图：为什么稳定边界还不等于迁移机制"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-01"
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-01",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "3-3-intro-video.mp4",
-        "caption": "从相角条件与幅值条件出发，完整推演九项根轨迹绘制法则（骨架、分离点、虚轴交点…"
-      },
-      "subtitle": "知道稳定区间后，进一步追问极点沿什么几何轨迹移动"
+        "pipeline 3 行两拍重点突出，无后修越界术语"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "问题引入：知道稳定区间为什么仍然不够",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "用主图和四问暴露“只知道边界点就够了”的误判。"
-          }
-        },
-        {
-          "id": "step-02-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "问题引入：知道稳定区间为什么仍然不够",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
+      "title": "课程目标与 3-3 / 3-4 / 3-8 衔接边界",
+      "subtitle": "四阶目标立定闭环零极点分析、靶区映射与降阶边界，开环校正调轨留待 3-4",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
+      "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+          "label": "第 1 拍：可行靶区与零极点效应原理",
+          "cue": "聚焦阶段 1–2：掌握时域约束向 s 平面楔形映射及附加实极点、左右零点与偶极子留数机制",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-roadmap",
+            "g1",
+            "g2"
+          ]
         },
         {
           "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+          "label": "第 2 拍：三步闭环、反例警觉与 3-4/3-8 边界",
+          "cue": "聚焦阶段 3–4：精讲四阶标杆尾一保静增益与三大失效反例；开环添加零极点重塑留待 3-4",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-roadmap",
+            "g3",
+            "g4"
+          ]
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《问题引入：知道稳定区间为什么仍然不够》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "用主图和四问暴露“只知道边界点就够了”的误判。",
-        "estimated_minutes": 5,
+        "title": "3-3 与 3-4 / 3-8 单元衔接分工",
         "sections": [
           {
-            "id": "h-summary",
-            "title": "问题引入：知道稳定区间为什么仍然不够",
-            "body": "用主图和四问暴露“只知道边界点就够了”的误判。"
+            "id": "s02-bound",
+            "title": "本讲、开环校正机理与综合读图如何衔接？",
+            "body": "3-3 专注已给定闭环极点与零点后的动态重塑规律、s 平面靶区绘制及高阶二阶等效降阶三步闭环；控制器前向或反馈附加开环零极点如何左拉右推根轨迹在 3-4 剖析，多反例交互对比与读图演练将在 3-8 一体化课堂完成。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成问题引入单选：澄清知道劳斯稳定区间后为什么仍需根轨迹。",
-        "activity_cards": [
-          {
-            "id": "step-02:response",
-            "prompt": "既然 3-2 劳斯判据已经能精准算出闭环稳定的增益范围（如 0 < K < 6），工程师为什么还要费力画整张根轨迹图？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "劳斯表只知稳与不稳；根轨迹揭示全参数范围下极点的实部、阻尼比与自然频率演化轨迹，进而挑出兼顾稳态与动态的好工作点"
-              },
-              {
-                "value": "B",
-                "label": "因为劳斯判据完全不能处理三阶及以上高阶系统，必须用根轨迹替代"
-              },
-              {
-                "value": "C",
-                "label": "根轨迹能改变开环传递函数分子分母的多项式系数使其自行变稳定"
-              },
-              {
-                "value": "D",
-                "label": "因为根轨迹只依赖开环增益 K，不需知道开环零极点位置"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
+      "speaker_notes": {
+        "talking_points": [
+          "划清边界：本讲研究的是“闭环传递函数零极点既定时”对时域响应的影响与简化条件；不在本讲展开开环附加零极点弯曲轨迹法。"
+        ],
+        "board_cues": [
+          "3-3：零极点效应 + 靶区 + 三步闭环 & 3 反例 ｜ 3-4：开环增 zero/pole 调轨 ｜ 3-8：对比实战"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "把偶极子相对间距 < 0.1 或实部距离 >= 5 倍直接当成充要条件，漏查 Φ0(-p_d) 与直流静态增益。"
         ]
       },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用主图和四问暴露“只知道边界点就够了”的误判。",
-        "allowed_scope": [
-          "问题引入：知道稳定区间为什么仍然不够"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-scenario",
-        "step-02-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-03": {
-      "id": "step-03",
-      "title": "本课目标：掌握根轨迹绘制法则",
-      "boppps_stage": "O",
-      "stage_layout": "split-visual-explain",
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -330,132 +306,104 @@
       },
       "modules": [
         {
-          "id": "step-03-roadmap",
+          "id": "s02-roadmap",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
           "payload": {
+            "caption": "3-3 四阶学习路线图（先修序：效应分解 → 靶区映射 → 保增益降阶 → 反例边界）",
             "diagramSpec": {
               "kind": "roadmap",
               "stages": [
                 {
-                  "title": "根本",
-                  "name": "两大条件",
-                  "sub": "相角与幅值",
+                  "title": "1. 效应与靶区",
+                  "name": "极点迟滞与楔形区",
+                  "sub": "低通滤波 · 三线交集",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "title": "骨架",
-                  "name": "实轴与渐近线",
-                  "sub": "起点终点走向",
+                  "title": "2. 零点与偶极子",
+                  "name": "左右零点与留数红线",
+                  "sub": "前冲 vs 逆响应",
                   "group": 0,
-                  "tone": "accent"
+                  "tone": "violet"
                 },
                 {
-                  "title": "节点",
-                  "name": "分离与虚轴",
-                  "sub": "dK/ds 与劳斯",
+                  "title": "3. 三步降阶",
+                  "name": "尾一保增益与校核",
+                  "sub": "20.79% vs 20.54%",
                   "group": 1,
                   "tone": "amber"
                 },
                 {
-                  "title": "方向",
-                  "name": "出射入射角",
-                  "sub": "复极点切线",
+                  "title": "4. 失效边界",
+                  "name": "三大反例深度警示",
+                  "sub": "近零/高振留数/未分离",
                   "group": 1,
-                  "tone": "violet"
-                },
-                {
-                  "title": "验证",
-                  "name": "根之和自洽",
-                  "sub": "三类极点全览",
-                  "group": 2,
                   "tone": "stable"
                 }
               ],
               "pillars": [
                 {
-                  "label": "先定路径资格",
-                  "desc": "相角条件 = 奇倍 180°",
+                  "label": "留数校核原则",
+                  "desc": "5×/0.1 仅作初筛 · 必验留数",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "label": "画出整图骨架",
-                  "desc": "实轴奇偶 · 渐近线交角",
+                  "label": "静增益守恒线",
+                  "desc": "尾一化令 s/p→0 · 保 Φr(0)=Φ(0)",
                   "group": 1,
-                  "tone": "amber"
-                },
-                {
-                  "label": "锁定关键节点",
-                  "desc": "分离点 · 临界虚轴交点",
-                  "group": 2,
                   "tone": "stable"
                 }
               ],
-              "bottomTitle": "九项法则不是零散口诀，全部都是“相角条件 = ±180°”在复平面上的几何推论",
-              "beforeLabel": "死记硬背 9 条规则",
-              "afterLabel": "相角条件一以贯之"
+              "bottomTitle": "高阶估算核心范式：死记公式 vs 三步闭环",
+              "beforeLabel": "首一直接硬删因子",
+              "afterLabel": "尾一保增益 + 仿真验证"
             }
           }
         },
         {
-          "id": "step-03-goals",
+          "id": "s02-goals",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心学习目标",
           "payload": {
-            "summary": "聚焦常规 180° 根轨迹（K*>0）的双条件推导、九大法则与七步标准作图，工程增益换算与广义参数留待 3-4。",
+            "summary": "学完本讲后应达成的四项高阶闭环分析核心能力：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "掌握九大绘制法则与算例",
-                "text": "能零计算划出实轴段与渐近线，能联立 dK*/ds=0 与劳斯全零行算出分离点及虚轴穿越点，并手算复极点出射角与根之和校核。"
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "附加极点迟滞与 s 平面可行域映射",
+                "text": "理解 -p 低通迟滞，能按超调、5% 调节与峰值时间画出锥角/垂线/水平带靶区。"
               },
               {
-                "id": "pt-2",
-                "title": "守好 3-3 vs 3-4 分工边界",
-                "text": "本课专门建立 K*>0 下的常规根轨迹画法与七步读图顺序；将 K* 换算工程增益、挑工作点做三域检验及广义参数轨迹在 3-4 深入。"
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "左右半零点分解与偶极子两条硬红线",
+                "text": "导出 c0 ± c0'/z，严禁右半对消与忽略极近原点偶极子，会计算模态留数。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "高阶主导极点判据与尾一保静增益降阶",
+                "text": "完整走通四阶标杆先尾一保直流增益 1.000 再降阶预测并仿真校核闭环。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "精准甄别三大失效反例与脚本互校",
+                "text": "识破近主导零点、5 倍实部高振大留数及时间尺度未分离三大近似陷阱。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "明确能力成长主线",
-          "cue": "聚焦「双条件推九大法则 → 例题定位节点 → 七步标准化读画」，暂不跨进广义参数轨迹。"
-        },
-        {
-          "id": "b2",
-          "label": "明确与 3-4 的衔接",
-          "cue": "学好本课完整作图与读法骨架，下一讲 3-4 立刻过渡到工程增益换算与三域性能选点。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "只呈现本课的能力目标与主线链，不再展示边界表。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "本课目标：完成本次课程后你应能做到什么",
-            "body": "只呈现本课的能力目标与主线链，不再展示边界表。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "明确本讲四项能力目标及与 3-4 / 3-8 单元边界。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -469,47 +417,303 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "只呈现本课的能力目标与主线链，不再展示边界表。",
-        "allowed_scope": [
-          "本课目标：完成本次课程后你应能做到什么"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-03"
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-02",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "roadmap 与 4 目标清晰无越界术语"
+      ]
+    },
+    "step-03": {
+      "title": "先修基线唤醒（P1 前测）",
+      "subtitle": "双题匿名单选唤醒 2-3 标准二阶时域指标反推及 3-2 闭环零点不变性基础",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜由给定标准二阶复极点估算峰值与 5% 调节时间",
+          "cue": "第 1 题：由给定标准二阶复极点估算峰值时间与 5% 调节时间后提交选项",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜3-2 闭环传递函数零点来源回溯",
+          "cue": "第 2 题：独立判断参考通道闭环零点究竟源自前向/反馈通路哪几部分",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        }
       ],
-      "evidence_sequence": [
-        "step-03-roadmap",
-        "step-03-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
+      "handout_drawer": {
+        "title": "前测作答须知（不含新课结论）",
+        "sections": [
+          {
+            "id": "s03-tip",
+            "title": "先修基线作答说明",
+            "body": "本环节只检测 2-3 二阶欠阻尼动态表达式与 3-2 闭环传函零极点构成基础。提交并待教师揭晓前讲义保持锁定，请独立演算作答。"
+          }
+        ]
       },
-      "subtitle": "明确完成本课后应具备的法则推导、作图与自洽校验能力"
+      "speaker_notes": {
+        "talking_points": [
+          "快速唤醒学生对 ζ=0.5 对应 16.30% 超调、ωd=Im(s) 决定 tp=π/ωd 的记忆，同时巩固 3-2 反馈极点 D_H 也会变闭环零点的结论。"
+        ],
+        "board_cues": [
+          "先修基线：ωd=|Im(s)|, tp=π/ωd, σ%=exp(-πζ/sqrt(1-ζ²)) ｜ 闭环零点=roots(N_G D_H)"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "混淆 ωn 与 ωd 计算峰值时间，或漏记反馈通路极点 D_H 会进入参考输入闭环零点。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s03-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请独立完成两道 2-3 与 3-2 先修热身题并提交（教师揭晓后讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "前测 1｜二阶复极点动态指标估算",
+                "text": "匿名作答第 1 题：由给定标准二阶复极点估算峰值时间与 5% 调节时间。"
+              },
+              {
+                "id": "q2",
+                "label": "前测 2｜闭环零点来源",
+                "text": "匿名作答第 2 题：辨清负反馈结构中参考输入通道的闭环零点构成。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s03-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名作答两道先修热身题，激活二阶时域公式与闭环零点结构。",
+        "activity_cards": [
+          {
+            "id": "card-pre-3-3-1",
+            "title": "前测 1｜标准二阶系统共轭极点与峰值时间关系",
+            "prompt": "已知无零点标准欠阻尼二阶系统 Φ₀(s)=4/(s²+2s+4) 的一对共轭闭环极点为 s=-1±j√3，则其单位阶跃响应的峰值时间 tp 与 5% 调节时间 ts5 工程估算分别约为？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "虚部 ωd=√3 rad/s，故 tp=π/ωd=π/√3≈1.814 s；实部衰减常数 σ=ζωn=1，5% 误差带近似公式 ts5≈3.5/(ζωn)=3.5 s（精准阶跃实测受相位余弦影响为 2.644 s，此处考察工程估算式系数）。",
+            "options": [
+              {
+                "value": "A",
+                "label": "tp = π/2 ≈ 1.571 s，工程估算 ts5 ≈ 3.5 s",
+                "misconception_tag": "used_wn_instead_of_wd"
+              },
+              {
+                "value": "B",
+                "label": "由于复极点实部为 -1 且虚部为 √3，代入标准式算得峰值时间为 √3/π ≈ 0.551 s，而调节时间估算为 1.75 s",
+                "misconception_tag": "inverted_tp_formula_and_sigma"
+              },
+              {
+                "value": "C",
+                "label": "tp = π/√3 ≈ 1.814 s，5% 工程估算 ts5 ≈ 3.5 s",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "只有把无阻尼自然频率 ωn=2 平方后再除以阻尼角余弦值，才能得出准确的阶跃初次达峰时刻与 5% 带收敛时间",
+                "misconception_tag": "confused_tp_formula_with_wn_sq"
+              }
+            ]
+          },
+          {
+            "id": "card-pre-3-3-2",
+            "title": "前测 2｜非单位负反馈参考通道闭环零点构成",
+            "prompt": "在无零极点对消的典型单回路负反馈系统中，已知前向传函 G(s)=N_G(s)/D_G(s)、反馈传函 H(s)=N_H(s)/D_H(s)，参考输入闭环传递函数 Φ(s)=C(s)/R(s) 的闭环零点由何构成？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "通分得 Φ(s) = G/(1+GH) = (N_G D_H)/(D_G D_H + N_G N_H)，故在无公因子对消下闭环零点等于前向零点 roots(N_G) 与反馈极点 roots(D_H) 之并集。",
+            "options": [
+              {
+                "value": "A",
+                "label": "前向零点 N_G 与反馈零点 N_H 共同组成",
+                "misconception_tag": "confused_dh_with_nh_in_numerator"
+              },
+              {
+                "value": "B",
+                "label": "由前向通路零点 N_G 与反馈通路极点 D_H 共同构成",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "无论反馈环节 H(s) 分母是否存在有限极点，参考输入通道的闭环零点仅仅继承自前向通路分子 N_G(s) 的根",
+                "misconception_tag": "dropped_dh_closed_loop_zeros"
+              },
+              {
+                "value": "D",
+                "label": "闭环传递函数零点由开环特征多项式加 1 后得到的新分子分解给出，因而会伴随前向比例增益 K* 在平面内移动",
+                "misconception_tag": "confused_cl_zeros_with_cl_poles"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "question_distribution"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透生效，选项梯度满足非最长且无绝对词"
+      ]
     },
     "step-04": {
-      "id": "step-04",
-      "title": "根轨迹定义：相角与幅值两大条件",
-      "boppps_stage": "P2",
+      "title": "时域指标约束向复 s 平面极点可行靶区几何映射",
+      "subtitle": "三行公式剧场将超调上限、调节时间与峰值时间翻译为锥角扇区、垂线边界与水平双带",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
       "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：超调上限 → 阻尼角半锥扇区",
+          "cue": "聚焦第 1 式：σ%≤σ_max 定下最小阻尼比 ζ_min，极点须落入 β≤arccos(ζ_min) 扇区内",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "m1"
+          ],
+          "formula_active_line_id": "eq-1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：调节时间上限 → 实部垂直左半线",
+          "cue": "聚焦第 2 式：5% 误差带取 ts≤3.5/(ζωn)，极点须落在 Re(s)≤-3.5/t_max 左侧（2% 带取 -4/t_max）",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "m2"
+          ],
+          "formula_active_line_id": "eq-2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：峰值时间上限 → 虚部外侧双水平区",
+          "cue": "聚焦第 3 式：tp=π/|Im(s)|≤t_pmax，等价要求 |Im(s)|≥π/t_pmax（越远实轴振荡越早达峰）",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "m3"
+          ],
+          "formula_active_line_id": "eq-3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "s 平面靶区几何交集物理边界",
+        "sections": [
+          {
+            "id": "s04-math",
+            "title": "这三条边界只是二阶等价近似标尺",
+            "body": "上述阻尼锥角、实部垂线与双水平带严格依托无零点标准二阶系统导出；当系统存在贴近主极点的闭环零点或弱衰减实极点时，靶区只作为初选候选参考，后续仍须经过完整模型仿真校核。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "顺着学生最容易搞反的第三条点透：peak time tp 要求“小”，在分母是 ωd=|Im(s)|，因此对应的是“绝对值大于等于”外侧双区，千万别画成内侧夹带！"
+        ],
+        "board_cues": [
+          "σ%→β≤arccos(ζ_min) ｜ ts5→Re(s)≤-3.5/t_max ｜ tp→|Im(s)|≥π/t_pmax"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "将峰值时间上界 |Im(s)| >= π/tp_max 误画成 |Im(s)| <= π/tp_max。"
+        ]
+      },
       "layout": {
         "template": "formula-assembly-theater",
         "regions": [
@@ -522,109 +726,1113 @@
       },
       "modules": [
         {
-          "id": "step-04-formula",
+          "id": "s04-formula",
           "region": "stage",
           "kind": "content.formula",
           "must_be_visible": true,
-          "title": "根轨迹的唯一数学源头：相角条件与幅值条件",
           "payload": {
-            "insight": "闭环特征方程 1 + K*G₀(s) = 0 写成 K*G₀(s) = −1，一个复数等式立即生出相角与幅值两大黄金条件！",
+            "title": "二阶近似动态指标向复 s 平面极点可行靶区映射三式",
+            "formula": "$$\\beta \\le \\arccos\\zeta_{\\min},\\quad \\mathrm{Re}(s) \\le -\\frac{3.5}{t_{\\max}},\\quad |\\mathrm{Im}(s)| \\ge \\frac{\\pi}{t_{p,\\max}}$$",
             "formulaLines": [
               {
-                "id": "c1",
-                "label": "① 闭环特征方程移项",
-                "note": "右侧为负实数 −1（模长为 1，相角为 ±180° 的奇数倍）",
+                "id": "eq-1",
+                "label": "① 超调上限 → 锥角扇区",
+                "note": "cosβ = ζ ≥ ζ_min ⇒ 越靠负实轴，阻尼比越大、超调越小",
                 "tokens": [
                   {
-                    "id": "t1",
-                    "latex": "1 + K^* \\frac{\\prod(s-z_j)}{\\prod(s-p_i)} = 0 \\;\\Longleftrightarrow\\; K^* G_0(s) = -1",
+                    "id": "eq1-s",
+                    "latex": "\\sigma\\%\\le\\sigma_{\\max}\\;\\Rightarrow\\;\\zeta\\ge\\zeta_{\\min},",
                     "colorRole": "known"
+                  },
+                  {
+                    "id": "eq1-op",
+                    "latex": "\\beta=\\arccos\\zeta",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq1-res",
+                    "latex": "\\le\\arccos\\zeta_{\\min}",
+                    "colorRole": "result"
                   }
                 ]
+              },
+              {
+                "id": "eq-2",
+                "label": "② 调节时间 → 垂线左界",
+                "note": "5% 误差带采用 3.5/(ζωn)；若为 2% 带改取 -4/t_max",
+                "tokens": [
+                  {
+                    "id": "eq2-t",
+                    "latex": "t_{s5}\\approx\\frac{3.5}{\\zeta\\omega_n}\\le t_{\\max}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq2-op",
+                    "latex": "\\Rightarrow",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq2-res",
+                    "latex": "\\mathrm{Re}(s)\\le -\\frac{3.5}{t_{\\max}}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-3",
+                "label": "③ 峰值时间 → 双水平带",
+                "note": "ωd = |Im(s)| 在分母：要求 tp 小，必须虚部离开实轴够远",
+                "tokens": [
+                  {
+                    "id": "eq3-tp",
+                    "latex": "t_p=\\frac{\\pi}{|\\mathrm{Im}(s)|}\\le t_{p,\\max}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq3-op",
+                    "latex": "\\Rightarrow",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq3-res",
+                    "latex": "|\\mathrm{Im}(s)|\\ge\\frac{\\pi}{t_{p,\\max}}",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "三条约束交集围出开放半楔形绿色靶区（图 3-3-1(b) 示例：β≤60°、Re≤-1.4、|Im|≥2.62），为后续按指标挑点立下几何标尺。"
+          }
+        },
+        {
+          "id": "s04-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "items": [
+              {
+                "id": "m1",
+                "tag": "超调边界",
+                "title": "1. 阻尼比下限锁定左右夹角射线",
+                "text": "例如 ζ_min=0.5 对应阻尼角 β≤60°，极点须落入 180°±60° 左半开角区域。"
+              },
+              {
+                "id": "m2",
+                "tag": "快慢边界",
+                "title": "2. 调节时间要求决定实部左移门槛",
+                "text": "5% 带 ts≤2.5 s 即要求极点实部全部位于 Re(s)=-1.4 垂线以左。"
+              },
+              {
+                "id": "m3",
+                "tag": "响应达峰",
+                "title": "3. 峰值时间不等号方向不可弄反",
+                "text": "tp≤1.2 s 等价于 |Im(s)|≥π/1.2≈2.62，对应实轴上下两条平行水平线外侧。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "掌握三项二阶近似时域指标向 s 平面可行域的几何不等式翻译。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "3 条 formulaLines 三拍高亮准确，KaTeX 渲染无误"
+      ]
+    },
+    "step-05": {
+      "title": "附加闭环负实极点低通迟滞与 s 平面可行靶区实图",
+      "subtitle": "对照图 3-3-1(a)(b) 解析实极点 -p 低通平滑滤波效应，严格区分快衰减与小留数",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：卷积低通核削平陡峭前沿",
+          "cue": "聚焦图 (a)：在基准二阶后串 p/(s+p) 相当于用指数核 pe^(-pt) 低通滤波，使超调大幅下降、峰值延后",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：对比 p=2 与 p=5 到基准的定量演化",
+          "cue": "实测 p=2 时 σ% 从 16.30% 腰斩至 8.15%、tp 从 1.814 延至 2.462 s；p=5 时回升至 14.77%",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：快衰减（e^-pt）不等价于小留数",
+          "cue": "强调关键警觉：p>=5ζωn 仅保证自身指数衰减快；真实拉偏幅度还取决于部分分式模态留数与高频滤波衰减",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何 p=5ζωn 有时仍不能忽略？",
+        "sections": [
+          {
+            "id": "s05-tip",
+            "title": "包络衰减快与模态权重小不是一回事",
+            "body": "时间常数 1/p 决定指数函数 exp(-pt) 落到零的速度，但它在阶跃表达式里前面的振幅系数（留数 R_{-p}）以及在主振荡频率处造成的幅相衰减取决于它与其他极点的全平面相对距离。若候选主极点虚部极高（如反例 2 的 ωd=10），仅按实部 5 倍筛查仍会严重高估超调。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对照图 3-3-1(a) 讲清直觉：负实极点就是给系统挂了个一阶低通“阻尼器”，所以超调减、变慢；同时为反例 2 埋下“实部 5 倍不等于留数可忽略”的伏笔。"
+        ],
+        "board_cues": [
+          "Φp(s)=[p/(s+p)]Φ0(s) ｜ p=2: σ% 16.30→8.15%, tp 1.814→2.462s ｜ p=5: 14.77% ｜ 衰减快≠留数小"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误把实极点当作加速极点，或把 5 倍实部距离视为绝对可略充要条件。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-3-fig-01-zero-pole-effects-and-region.webp",
+            "badge": "实极点迟滞与可行靶区",
+            "caption": "图 3-3-1 (a) 基准二阶受附加负实极点 (-2,-5) 与闭环零点作用阶跃响应；(b) s 平面可行域楔形靶区"
+          }
+        },
+        {
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "把握附加闭环负实极点的三大核心机理及定量对照：",
+            "items": [
+              {
+                "id": "p1",
+                "tag": "低通滤波",
+                "title": "1. 等效指数脉冲核削弱上升冲量",
+                "text": "在保持直流增益 1 下串联 1/(1+s/p)，产生低通平滑作用使最大超调减小；在保留有限振荡超调峰值的范围内，上升与峰值时间通常延后（极慢实极点则转为单调上升）。"
+              },
+              {
+                "id": "p2",
+                "tag": "定量实证",
+                "title": "2. 图 3-3-1(a) 实测 p=2 与 p=5 演化",
+                "text": "基准 16.30%/1.814 s → p=2 降至 8.15%/延至 2.462 s，p=5 回升 14.77%/2.050 s。"
+              },
+              {
+                "id": "p3",
+                "tag": "关键警觉",
+                "title": "3. 严格区分“衰减快”与“留数小”",
+                "text": "p≥5ζωn 仅保证自身指数包络快衰减；实际误差仍需同时检验模态留数与高频处滤波衰减。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 3-3-1 掌握附加实极点低通平滑机理并识别 5 倍距离边界。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "3-3-fig-01 清晰加载，三拍数值对齐 Octave"
+      ]
+    },
+    "step-06": {
+      "title": "随堂快检 1：s 平面极点可行靶区与附加实极点效应判定",
+      "subtitle": "独立计算给定动态指标对应靶区不等式并判断附加左半实极点作用方向",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "快检 1｜靶区三不等式与实极点作用方向",
+          "cue": "独立由指标计算阻尼角、实部边界及虚部区间并结合实极点机理提交选项",
+          "visible_module_ids": [
+            "s06-prompt",
+            "s06-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "随堂快检作答须知（不含题解提示）",
+        "sections": [
+          {
+            "id": "s06-check",
+            "title": "作答流程提示",
+            "body": "本环节开展匿名随堂快检，提交并待教师揭晓前讲义保持锁定；请独立演算二阶映射三边界后提交选择。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "采用与课后自测不同的具体数值（ts5<=2.0 s, tp<=pi/3 s, zeta>=0.707）专门检验虚部不等号方向与实极点是否会加速降超调。"
+        ],
+        "board_cues": [
+          "检验算例：5% ts<=2.0s, tp<=pi/3 s, zeta>=0.707 + 附加负实极点作用方向"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "把 |Im(s)|>=3 方向弄反，或误以为附加负实极点会让上升更快且超调变大。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请独立计算可行靶区不等式并完成随堂快检提交（教师揭晓后讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "快检 1｜靶区与实极点",
+                "text": "匿名完成四选一计算并提交，等待教师揭晓核对。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s06-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "single_choice"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "独立推算可行靶区三边界及附加负实极点影响方向后提交。",
+        "activity_cards": [
+          {
+            "id": "card-qk1-3-3-1",
+            "title": "随堂快检｜可行域几何边界计算与附加实极点作用",
+            "prompt": "按二阶近似，要求系统 ζ≥0.707（对应 β≤45°）、5% ts≤2.0 s 且 tp≤π/3 s；若再附加一左半实极点 p/(s+p)（p>0），下列判断准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "Re(s)≤-3.5/2.0=-1.75、|Im(s)|≥π/(π/3)=3、β≤45°；对标准欠阻尼二阶基准串联负实极点 p/(s+p) 相当于低通脉冲核平滑，会减小超调并使上升响应变慢（仍保留超调峰值时峰值时间亦延后）。",
+            "options": [
+              {
+                "value": "A",
+                "label": "允许 Re(s)≤-1.75、|Im(s)|≤3；附加实极点会明显加快响应并推高超调",
+                "misconception_tag": "flipped_im_and_pole_lag"
+              },
+              {
+                "value": "B",
+                "label": "允许极点位于 Re(s)≥-1.75 的左半右侧区域与 |Im(s)|≥3 外侧水平区；附加负实极点将主要提升系统超调冲击",
+                "misconception_tag": "flipped_re_bound_and_lag"
+              },
+              {
+                "value": "C",
+                "label": "要求 Re(s)≤-1.75、|Im(s)|≥3 且 β≤45°；附加负实极点降低超调但使反应变慢",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "只要控制阻尼角满足 β≤45° 且虚部落在 [-3, +3] 狭窄夹带，再叠加靠近虚轴的左半负实极点就会使峰值时间更早到来",
+                "misconception_tag": "confused_horizontal_band_and_delay"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透锁定生效，正确项中档非最长且无绝对词"
+      ]
+    },
+    "step-07": {
+      "title": "左右半闭环零点机理与偶极子留数相消红线",
+      "subtitle": "依托 c0 ± (1/z)c0' 导数分解与留数式 R_{-pd}=-(δ/zd)Φ0(-pd)，辨明两类工程硬红线",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：左半闭环零点 c0 + (1/z)c0' 超调放大",
+          "cue": "聚焦左半零点：叠加正导数前冲使响应急攀，图 3-3-1(a) 示出 z=1.5 跃升至 41.26%（解析及下幕实验台核对 z=3 为 21.71%）",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "z1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：右半闭环零点 c0 - (1/z)c0' 非最小相位逆响应",
+          "cue": "聚焦右半零点：t→0+ 时 c0~O(t²) 被一次导数 -c0'(t)/z 压倒，z=+1.5 先跌至 -0.429 再反扑 +23.30%",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "z2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：偶极子留数相消筛选与两条工程硬红线",
+          "cue": "间距比 < 0.1 仅作必要初筛！严禁对消右半不稳定极/零点，亦禁盲删极近原点缓慢衰减偶极子",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "z3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "偶极子为什么不能只看相对间距 < 0.1 就乱删？",
+        "sections": [
+          {
+            "id": "s07-tip",
+            "title": "留数表达式 R_{-pd} = -(δ/z_d)Φ0(-p_d) 的双因子结构与近主导零点机理",
+            "body": "对于实偶极子，实极点 -p_d 留数既正比于 δ/z_d，也正比于 Φ0(-p_d)；而若共轭零极对紧贴主导振荡极点（如反例 1 中 -1.15±j1.85 靠近 -1±j2），剩余传函 12/(s+12) 在 -1+j2 处幅值仅约 1.073（并不共振放大），真正将超调压低至 10.99% 的原因是近邻零点使分子在主极点附近取值极小，将振荡模态留数从 0.5590 压缩至 0.1034。因此必须校验留数与完整误差并严守直流增益不变。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用汽包锅炉“虚假水位”和飞机拉升“尾翼下沉”讲透右半零点逆响应；用两根硬红线锁死偶极子对消边界。"
+        ],
+        "board_cues": [
+          "LHP零: c0+c0'/z (z=1.5⇒41.26%) ｜ RHP零: c0-c0'/z (z=+1.5⇒-0.429) ｜ 偶极子禁右半 & 禁极近原点"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误把闭环零点间距比 <0.1 当成无需看位置就能成对删去的充分条件，或试图对右半极零点搞偶极子对消。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-3-fig-01-zero-pole-effects-and-region.webp",
+            "badge": "左/右零点与偶极子",
+            "caption": "图 3-3-1 (a) 基准 Φ0、附加极点 p=2/5 与左半 s_z=-1.5 (41.26%)、右半 s_z=+1.5 (-0.429 逆响应) 阶跃对照"
+          }
+        },
+        {
+          "id": "s07-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "把握闭环零点正反导数分解与偶极子忽略的严格门槛：",
+            "items": [
+              {
+                "id": "z1",
+                "tag": "左半零点",
+                "title": "1. +c0'(t)/z 托举前冲放大超调",
+                "text": "z 越小系数 1/z 越大：s_z=-3 升至 21.71%/1.402 s，移近到 -1.5 骤增至 41.26%/1.069 s。"
+              },
+              {
+                "id": "z2",
+                "tag": "右半零点",
+                "title": "2. -c0'(t)/z 引发非最小相位逆响应",
+                "text": "启动瞬时一次导数领先 O(t²) 导致先反向跌至 -0.429，虚假水位与舵面下沉封死盲目提速上限。"
+              },
+              {
+                "id": "z3",
+                "tag": "偶极红线",
+                "title": "3. 间距 <0.1 仅作初筛 + 两条硬红线",
+                "text": "须验 R_{-pd}=-(δ/z_d)Φ0(-p_d) 且保持静增益；禁右半极零点对消、禁删极近原点 (pd≪1) 偶极子。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "掌握左右半闭环零点微分分解式及偶极子可略校验红线。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "图 3-3-1(a) 与三项结论及硬红线一致"
+      ]
+    },
+    "step-08": {
+      "title": "闭环零点与阻尼实时实验台：前冲放大与阻尼抑振实测",
+      "subtitle": "在闭环零极点实时实验台联动调节左半零点 z∈[0.6, 10.0] 与阻尼比 ζ∈[0.15, 1.40]，实测阶跃动态权衡",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：远端零点 (z=10.0, ζ=0.50, Mp≈16.67%)",
+          "cue": "z=10 位于实部 10 倍远处，单位阶跃 Mp≈16.67%、tp≈1.69s、tr≈1.10s，极其贴近标准无零点二阶基准",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "zeroLoc": 10.0,
+            "zeta": 0.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：中距零点 (z=3.0, ζ=0.50, Mp≈21.70%)",
+          "cue": "从 -10 向右（靠近虚轴）移至 -3.0（即 z=3.0）：叠加正导数前冲使上升缩短至 0.80s、峰值提前至 1.42s，超调升至 21.70%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "zeroLoc": 3.0,
+            "zeta": 0.5
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：近零点冲击 (z=1.4, ζ=0.50, Mp≈44.96%)",
+          "cue": "继续压近至 z=1.4：强导数前冲项令 tr 骤减为 0.43s、峰值提前至 1.05s，超调飙升到 44.96%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "zeroLoc": 1.4,
+            "zeta": 0.5
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：增阻尼抑振 (z=1.4, ζ=0.85, Mp≈9.71%)",
+          "cue": "保留近零点 z=1.4 同时调大阻尼比至 ζ=0.85（极点移至 -1.7±j1.05），超调压回 9.71% 且 2% ts 缩为 2.51s",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "zeroLoc": 1.4,
+            "zeta": 0.85
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "实验台观察切入点：看零点前冲与极点阻尼如何互相抵消或配合",
+        "sections": [
+          {
+            "id": "s08-tip",
+            "title": "为何保留近零点 z=1.4 后，只需把 ζ 提到 0.85 就能把超调拉回 10% 以内？",
+            "body": "左半零点越大越远（如 z=10.0）则 1/z 微弱、基本服从纯二阶极点公式；靠近虚轴到 z=1.4 后产生巨大 +c0'(t)/1.4 前冲冲击。此时调大极点阻尼比 ζ 至 0.85 降低极点自身振荡速度与幅度，既保留了零点带来的快速起跳，又将总超调从 44.96% 稳稳压回 9.71%。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "四拍演示直观揭示两条规律：1）仅靠最慢复极点不顾 z=1.4 闭环零点会少算近 28 个百分点超调；2）工程上常用高阻尼极点配合近零点实现既快又稳。"
+        ],
+        "board_cues": [
+          "ωn=2.0 | (10,0.50):16.67% → (3,0.50):21.70% → (1.4,0.50):44.96% → (1.4,0.85):9.71%, ts2=2.51s"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "以为只要复极点始终满足 ζ=0.50，系统超调就永远固定在 16.30%，忽视左半闭环零点移动的巨大加成。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "左半闭环零点 z 与极点阻尼比 ζ 联动阶跃重塑实验台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "pole_zero_explorer",
+            "hideMargins": true,
+            "initialParams": {
+              "zeroLoc": 3.0,
+              "zeta": 0.5,
+              "wn": 2.0
+            },
+            "intuitiveLabels": false,
+            "showControls": true
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "依次切换四组 (z, ζ) 预设或连续拖动零点与阻尼滑块（固定 ωn=2.0 rad/s），对比实时指标：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. (z=10.0, ζ=0.50)：近似纯二阶参照",
+                "text": "闭环极点 -1±j1.73，实测 Mp=16.67%, tp=1.69s, tr=1.10s，远端零点影响微弱。"
+              },
+              {
+                "id": "g2",
+                "title": "2. (z=3.0, ζ=0.50)：中距零点明显提速",
+                "text": "极点仍在 -1±j1.73，因正导数项加入，Mp 升至 21.70%、tr 缩至 0.80s。"
+              },
+              {
+                "id": "g3",
+                "title": "3. (z=1.4, ζ=0.50)：近零点引发强前冲",
+                "text": "极端贴近主极点区域令 Mp 骤升至 44.96%、tp=1.05s，单看极点将严重低估超调。"
+              },
+              {
+                "id": "g4",
+                "title": "4. (z=1.4, ζ=0.85)：大阻尼极点压制超调",
+                "text": "极点调为 -1.7±j1.05，协同将 Mp 抑制回 9.71% 且 2% 调节时间缩为 2.51s。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动左半零点 z 与阻尼比 ζ，定量验证闭环零点前冲及大阻尼极点协同效果。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "z",
+          "zeta",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "workspace",
+        "tools": [
+          "analyze_step_response",
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "实时实验台 4 组预设刻度精确对齐，界面不显示频域裕度"
+      ]
+    },
+    "step-09": {
+      "title": "深度对比：高阶尾一保静增益降阶闭环 vs 首一直接硬删陷阱",
+      "subtitle": "依托四阶标杆 Φ_bm(s) 立清先化尾一型保持 Φr(0)=Φ(0)=1.000 的操作铁律与三步校核对比",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "左栏：尾一保静增益标准降阶操作",
+          "cue": "聚焦左卡：略去 (-9,-9.6) 偶极子与快项 -16/-30 前先化尾一型 p(1+s/p)，严格守住 Φr(0)=1.000",
+          "visible_module_ids": [
+            "s09-compare",
+            "s09-fig"
+          ],
+          "focus_module_ids": [
+            "compare-left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "右栏：首一硬删 50% 失真 vs 三步精准校核",
+          "cue": "聚焦右卡：错留系数 2.5 使终值跌到 0.500；标准降阶 5/(s²+2s+5) 预测 20.79% 与真实 20.54% 误差仅 0.25 个百分点",
+          "visible_module_ids": [
+            "s09-compare",
+            "s09-fig"
+          ],
+          "focus_module_ids": [
+            "compare-right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "双栏贯通：对照图 3-3-2(a) 验证响应重合度",
+          "cue": "对照底部图 3-3-2(a)：蓝实线完整四阶与绿虚线降阶几乎贴合，灰线则直接腰斩停在 0.500",
+          "visible_module_ids": [
+            "s09-compare",
+            "s09-fig"
+          ],
+          "focus_module_ids": [
+            "s09-compare",
+            "s09-fig"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为什么尾一化能自动保住静态放大倍数？",
+        "sections": [
+          {
+            "id": "s09-err",
+            "title": "删快极点补乘 1/p、删快零点补乘 z 的代数本质",
+            "body": "在首一零极点型中把 (s+p) 改写成 p(1+s/p)，再令高速比 s/p→0 等价于把因子整体用 p 替换；同理 (s+z) 用 z 替换。于是只有先化成尾一型并把常数全并入总增益，省略 (1+s/p)≈1 与 (1+s/z)≈1 才绝对不会丢掉 Φ(0)。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "标杆四阶 Φ_bm(s) 第一步先算直流增益 2.5*9.6*30/(5*9*16)=1.000 作基准防错尺；最后核对降阶模型直流增益仍必须等于 1.000。"
+        ],
+        "board_cues": [
+          "(s+p)=p(1+s/p) ⇒ 略去乘 1/p；(s+z) 乘 z ｜ Φ_bm: 1.000 (对) vs 0.500 (错) ｜ 20.79% vs 20.54%"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "在首一零极点表达式直接划去 (s+9.6)(s+30) 与 (s+9)(s+16) 而照抄前向系数 2.5，造成 50% 稳态跌落。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-compare",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "对照正确尾一保静增益三步降阶与常见首一直接删项失真错误：",
+            "left": {
+              "id": "compare-left",
+              "title": "规范路线｜尾一保静增益降阶闭环",
+              "badge": "直流终值严守 1.000",
+              "points": [
+                "第一步检偶极子：-9 与 -9.6 间距 0.067<0.1 且远离原点与主极点 -1±j2，略去保留 9.6/9",
+                "第二步检尺度比：快极点 -16 与快零点 -30 为实部 -1 的 16× 与 30×，且主极点无邻近零点",
+                "第三步尾一化令 s/p,s/z→0：得 Φr(s)=5/(s²+2s+5)，直流增益精确保持 Φr(0)=1.000"
+              ]
+            },
+            "right": {
+              "id": "compare-right",
+              "title": "校核对比｜真实响应 vs 首一错删失真",
+              "badge": "0.25 百分点精度 vs 50% 失真",
+              "points": [
+                "二阶预测指标（ωn=√5, ζ=1/√5）：σ%≈20.79%、tp≈1.571 s、5% ts≈2.345 s",
+                "完整四阶仿真校核：σ%=20.54%、tp=1.611 s、5% ts=2.383 s，误差极微",
+                "首一直接硬删陷阱：照抄系数 2.5 得 2.5/(s²+2s+5)，稳态输出暴跌至 0.500 失效"
+              ]
+            },
+            "verdict": "降阶前后务必先算 Φ(0) 再核对 Φr(0)，确认稳态终值无损后再进入动态指标比对。"
+          }
+        },
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-3-fig-02-dominant-three-step-counterexamples.webp",
+            "badge": "四阶标杆与三反例图",
+            "caption": "图 3-3-2 (a) 标杆 Φ_bm 尾一降阶与完整四阶贴合对比及 0.500 稳态失真；(b)–(d) 三反例概览"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对比掌握尾一保静增益降阶法并识别首一误删 50% 稳态谬误。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "dual-compare-stage 左右卡数值严格一致，图 3-3-2 正常渲染"
+      ]
+    },
+    "step-10": {
+      "title": "三大典型失效反例边界剖析（近主导零点、5×强留数、弱分离）",
+      "subtitle": "对照图 3-3-2(b)–(d) 逐一击破“只看极点与 5×/0.1 阈值就盲简化”的三大高危误区",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "反例 1：共轭闭环零点逼近主导极点（10.99%）",
+          "cue": "聚焦图 (b)：-1.15±j1.85 虽与 -1±j2 相对间距仅 0.097<0.1，却大幅抵消主振荡留数致真实超调 10.99%、tp 缩至 0.538s",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "反例 2：5× 实部比下高振荡强衰减大留数（73.04% → 20.50%）",
+          "cue": "聚焦图 (c)：p=5 虽达实部 5 倍，但 ωd=10 致附加低通在复极点 s=-1+j10 处模值为 5/√116≈0.4642 且实极点 -5 阶跃留数为 -101/116≈-0.8707，超调降 52.54 个百分点",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "反例 3：1.8× 时间尺度未分离强迟滞（12.31% → 5.67%）",
+          "cue": "聚焦图 (d)：实极点 -1.8 距 -1±j1.5 实部仅 1.8 倍，低通平滑拖慢峰值至 2.874s、超调减半到 5.67%",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何 5× 实部距离在反例 2 彻底失灵？",
+        "sections": [
+          {
+            "id": "s10-c2",
+            "title": "复平面距离乘积 |-5-(-1+j10)|² = 116 才是留数真分母",
+            "body": "极点 -5 看似位于实部 -1 五倍远处，但复极点 -1±j10 虚部高达 10：实极点 -5 到单复极点 -1+j10 的欧氏距离为 √116 ≈ 10.770，而到一对共轭复极点 -1±j10 的距离乘积（平方距离）为 |-5-(-1+j10)|² = 116。这导致 Φ0(-5)=101/116≈0.8707、实极点留数 R_{-5}=-101/116≈-0.8707，同时实极点低通环节在复极点 s=-1+j10 处的传函幅值衰减为 |5/(-1+j10+5)|=5/√116≈0.4642（在虚轴主频 j10 处为 5/√125≈0.4472）。故高振荡频率系统务必按复平面全距离校验留数。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "三大反例分别警醒三条错觉：反例 1 打破“<0.1 必是无害偶极子”；反例 2 打破“p>=5ζωn 必可略”；反例 3 示明“近端实极点不可硬删”。"
+        ],
+        "board_cues": [
+          "反例1: δ/|p|=0.097<0.1 却 10.99%/0.538s ｜ 反例2: p=5(5×) 因 ωn²=101⇒R_{-5}=-0.871, 73.04→20.50% ｜ 反例3: 1.8×⇒5.67%"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误把 <0.1 间距和 >=5x 实部比当成免检通行证，忽略紧邻主导复极点处由分子零点因子导致的振荡留数压缩，或高虚部下的实模态大留数与衰减。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-3-fig-02-dominant-three-step-counterexamples.webp",
+            "badge": "三大失效反例实测",
+            "caption": "图 3-3-2 (b) 近主导零点 10.99%；(c) 5× 实部比下大留数 20.50%；(d) 1.8× 时间未分离 5.67%"
+          }
+        },
+        {
+          "id": "s10-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "穿透高阶降阶在何处失去精度，立牢完整仿真校核底线：",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "反例 1｜近主零",
+                "title": "1. 共轭零点 -1.15±j1.85 逼近 -1±j2",
+                "text": "相对距仅 0.097<0.1，既不可删为 0% 一阶也非 20.79% 二阶；实测 10.99%、tp=0.538s。"
               },
               {
                 "id": "c2",
-                "label": "② 相角条件（充要条件：决定轨迹形状！）",
-                "note": "零点向量相角和减去极点向量相角和必为 ±180° 奇数倍",
-                "tokens": [
-                  {
-                    "id": "t2",
-                    "latex": "\\sum \\angle(s - z_j) - \\sum \\angle(s - p_i) = (2k+1)\\pi",
-                    "colorRole": "target",
-                    "emphasis": "highlight"
-                  }
-                ]
+                "tag": "反例 2｜5× 大留数",
+                "title": "2. p=5 满足 5× 实部但 ωd=10 极高",
+                "text": "附加低通环节在复极点 s=-1+j10 处的模值为 5/√116≈0.4642，实极点 -5 处的阶跃留数为 -101/116≈-0.8707，超调由 73.04% 降至 20.50%。"
               },
               {
                 "id": "c3",
-                "label": "③ 幅值条件（标定路径上每一点的增益 K*）",
-                "note": "确定点 s₀ 在轨迹上后，直接算出对应的唯一 K* 值",
-                "tokens": [
-                  {
-                    "id": "t3",
-                    "latex": "K^* = \\frac{\\prod |s_0 - p_i|}{\\prod |s_0 - z_j|}",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
+                "tag": "反例 3｜弱分离",
+                "title": "3. 非主导极点 -1.8 实部比仅 1.8 < 5",
+                "text": "时间尺度混叠引发明显迟滞，真实超调跌为 5.67%（预测 12.31%）、tp 延至 2.874s。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "①特征式移项",
-          "formulaLineIds": [
-            "c1"
-          ],
-          "formulaActiveLineId": "c1",
-          "cue": "右侧为负实数 −1（模长为 1，相角为 ±180° 的奇数倍）"
-        },
-        {
-          "id": "b2",
-          "label": "相角充要条件",
-          "formulaLineIds": [
-            "c1",
-            "c2"
-          ],
-          "formulaActiveLineId": "c2",
-          "cue": "零点向量相角和减去极点向量相角和必为 ±180° 奇数倍"
-        },
-        {
-          "id": "b3",
-          "label": "幅值标定条件",
-          "formulaLineIds": [
-            "c1",
-            "c2",
-            "c3"
-          ],
-          "formulaActiveLineId": "c3",
-          "cue": "确定点 s₀ 在轨迹上后，直接算出对应的唯一 K* 值"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "分拍展示《根轨迹的唯一数学源头：相角条件与幅值条件》核心推导，强调每一项符号的物理意义。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把定义、L(s)=-1、相角条件和幅值条件放回同一页。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "根轨迹定义与两大条件：从闭环方程到资格与参数",
-            "body": "把定义、L(s)=-1、相角条件和幅值条件放回同一页。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "跟随分步公式动态组装理解核心数学机理。",
+        "student_task": "辨识三大失效反例的结构成因与数值特征。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -638,912 +1846,113 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把定义、L(s)=-1、相角条件和幅值条件放回同一页。",
-        "allowed_scope": [
-          "根轨迹定义与两大条件：从闭环方程到资格与参数"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-04"
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-10",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-formula"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "从闭环特征方程推导出决定轨迹资格与增益标定的条件"
-    },
-    "step-05": {
-      "id": "step-05",
-      "title": "根轨迹增益滑行：实轴分离与虚轴节点实测",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "三阶根轨迹 1/[s(s+1)(s+2)] 实时滑行与节点验证",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "root_locus_lab",
-            "title": "三阶根轨迹 1/[s(s+1)(s+2)] 实时滑行与节点验证",
-            "initialParams": {
-              "gain": 1.0
-            },
-            "plantNumerator": [
-              1
-            ],
-            "plantDenominator": [
-              1,
-              3,
-              2,
-              0
-            ],
-            "gainRange": [
-              0.2,
-              8.0,
-              0.2
-            ],
-            "timeHorizonSec": 24
-          }
-        },
-        {
-          "id": "step-05-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "拖动增益 K（0.2 → 0.4 跨过分离点 Kd≈0.385 → 6.0），对照验证 s≈-0.423 分手、虚轴交点 ±j√2（K=6.0）与根之和守恒 ∑si = -3！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "分离点前后 (K=0.2 → 0.4)",
-                "text": "K=0.2 时两支仍在实轴 (-1,0) 相向移动；拖到 K=0.4 刚跨过解析分离点 Kd≈0.385 (d≈-0.423) 进入复平面！"
-              },
-              {
-                "id": "g2",
-                "title": "虚轴交点 (K=6.0)",
-                "text": "在 K=6.0 处精准穿过虚轴 ±j√2，此时实极点已左移到 -3.0（三根之和始终保持 -3）！"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察初始工作点 (K=1.0)",
-          "plotState": {
-            "gain": 1.0
-          },
-          "cue": "从默认 K=1.0 起步，确认闭环已越过分离点并停在 -0.338±j0.562 适中阻尼段。"
-        },
-        {
-          "id": "b2",
-          "label": "滑过分离与临界边界",
-          "cue": "先向左滑对比 K=0.2 与 K=0.4（跨越 Kd≈0.385），再向右推至 K=6.0 验证 ±j√2 与三根之和 -3！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《三阶根轨迹 1/[s(s+1)(s+2)] 实时滑行与节点验证》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "在三阶原型 1/[s(s+1)(s+2)] 实时实验台拖动增益 K（步进 0.2），对比分离前后 K=0.2/0.4（跨越 Kd≈0.385）、K=1.0 与临界点 K=6.0 (±j√2)。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "根轨迹增益滑行：实轴分离与虚轴节点实测",
-            "body": "拖动增益 K（0.2 → 0.4 跨过分离点 Kd≈0.385 → 6.0），对照验证 s≈-0.423 分手、虚轴交点 ±j√2（K=6.0）与根之和守恒 ∑si = -3！"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "拖动增益 K（0.2 → 0.4 跨过分离点 Kd≈0.385 → 6.0），对照验证 s≈-0.423 分手、虚轴交点 ±j√2（K=6.0）与根之和守恒 ∑si = -3！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "通过拖动 K∈[0.2, 8.0] 实测 1/[s(s+1)(s+2)] 从实轴相向 (K=0.2) 跨过分离点 (K=0.4) 到虚轴临界 (K=6.0) 的分支移动规律。",
-        "allowed_scope": [
-          "根轨迹增益滑行：实轴分离与虚轴节点实测"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-lab",
-        "step-05-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "拖动增益 K∈[0.2, 8.0]，实时验证分离前 (K=0.2)、跨过分离点 (K=0.4) 与临界虚轴 (K=6.0)"
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "骨架法则：起点终点、实轴区段与渐近线",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
-      "layout": {
-        "template": "formula-assembly-theater",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06-formula",
-          "region": "stage",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "title": "骨架三法则：起终、实轴段与渐近线公式",
-          "payload": {
-            "insight": "n 条分支从开环极点出发，m 条奔向有限零点，其余 n−m 条沿对称渐近线奔向无穷远！",
-            "formulaLines": [
-              {
-                "id": "s1",
-                "label": "① 实轴根轨迹判据",
-                "note": "某段实轴右侧的开环零极点总数为奇数 ⇔ 该段必为根轨迹",
-                "tokens": [
-                  {
-                    "id": "t1",
-                    "latex": "N_{\\text{右侧零极点}} = 2k+1 \\;(\\text{奇数})",
-                    "colorRole": "known"
-                  }
-                ]
-              },
-              {
-                "id": "s2",
-                "label": "② 渐近线交点 σ_a（质心公式）",
-                "note": "全部实轴渐近线交于实轴同一点",
-                "tokens": [
-                  {
-                    "id": "t2",
-                    "latex": "\\sigma_a = \\frac{\\sum p_i - \\sum z_j}{n - m}",
-                    "colorRole": "transform",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "s3",
-                "label": "③ 渐近线倾角 φ_a",
-                "note": "n−m = 3 时倾角为 ±60°, 180° —— 右倾 60° 注定穿虚轴失稳！",
-                "tokens": [
-                  {
-                    "id": "t3",
-                    "latex": "\\varphi_a = \\frac{(2k+1)\\pi}{n - m},\\quad k = 0,1,\\dots,n-m-1",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "①实轴段判据",
-          "formulaLineIds": [
-            "s1"
-          ],
-          "formulaActiveLineId": "s1",
-          "cue": "某段实轴右侧的开环零极点总数为奇数 ⇔ 该段必为根轨迹"
-        },
-        {
-          "id": "b2",
-          "label": "渐近线交点",
-          "formulaLineIds": [
-            "s1",
-            "s2"
-          ],
-          "formulaActiveLineId": "s2",
-          "cue": "全部实轴渐近线交于实轴同一点"
-        },
-        {
-          "id": "b3",
-          "label": "③渐近线倾角",
-          "formulaLineIds": [
-            "s1",
-            "s2",
-            "s3"
-          ],
-          "formulaActiveLineId": "s3",
-          "cue": "n−m = 3 时倾角为 ±60°, 180° —— 右倾 60° 注定穿虚轴失稳！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "分拍展示《骨架三法则：起终、实轴段与渐近线公式》核心推导，强调每一项符号的物理意义。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "用原生 SVG 按固定顺序显影骨架法则，不提前跳进关键节点。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "骨架法则：起点终点、实轴区段与渐近线",
-            "body": "用原生 SVG 按固定顺序显影骨架法则，不提前跳进关键节点。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "跟随分步公式动态组装理解核心数学机理。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用原生 SVG 按固定顺序显影骨架法则，不提前跳进关键节点。",
-        "allowed_scope": [
-          "骨架法则：起点终点、实轴区段与渐近线"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-formula"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-07": {
-      "id": "step-07",
-      "title": "例题 1：先用骨架法则判断整体走向",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "例题 3-3-1：K/[s(s+2)(s+4)] 骨架轨迹与闭环阶跃联动",
-          "payload": {
-            "diagramRef": "3-3-example-01-skeleton"
-          }
-        },
-        {
-          "id": "step-07-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "例题 1：先用骨架法则判断整体走向",
-          "payload": {
-            "summary": "不求分离点导数即可凭起点 (0, -2, -4)、实轴奇偶 (-∞,-4) ∪ (-2,0) 与渐近线 (σa=-2, ±60°/180°) 锁定整图轮廓！",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "骨架三步瞬时定廓",
-                "text": "n=3, m=0 ⇒ 三条分支起于 0, -2, -4；实轴段在 (-∞,-4) 与 (-2,0)（二者并集）；渐近线重心 σa=(0-2-4)/3=-2，倾角 60°, 180°, 300°。"
-              },
-              {
-                "id": "pt-2",
-                "title": "劳斯卡死虚轴临界点",
-                "text": "(-2,0) 内两支先以 ±90° 垂离实轴，再渐近弯向 ±60° 渐近线；注意虚轴穿越 ωg=√8≈2.828 (Kcr=48) 来自劳斯表精确求解，不同于渐近线与虚轴交点 2√3！"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实轴奇偶与渐近线骨架",
-          "cue": "对照左图开环极点 0, -2, -4：先画实轴奇偶通行段，再从 σa=-2 射出 ±60°, 180° 渐近线。"
-        },
-        {
-          "id": "b2",
-          "label": "对照虚轴穿越与阶跃",
-          "cue": "右侧曲线对比 K=8、24 与临界 K=48：K=48 时闭环恰压在 ±j√8 上呈现持续等幅振荡。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《例题 1：先用骨架法则判断整体走向》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先把骨架法则压到完整题面里，再做双栏作答。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "例题 1：先用骨架法则判断整体走向",
-            "body": "先把骨架法则压到完整题面里，再做双栏作答。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先把骨架法则压到完整题面里，再做双栏作答。",
-        "allowed_scope": [
-          "例题 1：先用骨架法则判断整体走向"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-08": {
-      "id": "step-08",
-      "title": "分离点与虚轴交点：关键节点求解",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "例题 3-3-2：K/[s(s+1)(s+2)] 分离点与虚轴穿越联立求解",
-          "payload": {
-            "diagramRef": "3-3-example-02-breakaway"
-          }
-        },
-        {
-          "id": "step-08-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "分离点与虚轴交点：关键节点怎样进入主图",
-          "payload": {
-            "summary": "用 dK/ds=0 解出真正落在实轴轨迹上的分离点 d≈-0.4226 (Kd≈0.3849)，再用劳斯表卡死临界 Kcr=6 (±j√2)。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "分离点舍伪留真原则",
-                "text": "令 d/ds[-s(s+1)(s+2)]=-(3s²+6s+2)=0 得两根 -1±√3/3：仅 d≈-0.4226 落入 (-1,0) 轨迹段有效（另一根 -1.577 不在轨迹上舍去）。"
-              },
-              {
-                "id": "pt-2",
-                "title": "临界虚轴与阶跃互印",
-                "text": "由 s³+3s²+2s+K=0 劳斯第一列 (6-K)/3=0 得 K_cr=6，3s²+6=0 解得 ±j√2 (1.414 rad/s)，右侧给出 K=1.0, 2.5, 6.0 阶跃对照。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "求导并验证在轨分段",
-          "cue": "求解 dK/ds=0 后务必核对实根是否落在实轴轨迹段 (-1,0) 内：-0.4226 成立（Kd=0.3849），-1.577 舍去。"
-        },
-        {
-          "id": "b2",
-          "label": "联立劳斯锁定 ±j√2",
-          "cue": "把 K_cr=6 代回辅助方程 3s²+6=0 得到 ±j√2，再从右侧波形核对 K=1.0→2.5→6.0 振荡演进。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《分离点与虚轴交点：关键节点怎样进入主图》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "完整写出 dK/ds 与劳斯判据的职责，不再用配对题替代。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "分离点与虚轴交点：关键节点怎样进入主图",
-            "body": "完整写出 dK/ds 与劳斯判据的职责，不再用配对题替代。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "完整写出 dK/ds 与劳斯判据的职责，不再用配对题替代。",
-        "allowed_scope": [
-          "分离点与虚轴交点：关键节点怎样进入主图"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-svg",
-        "step-08-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "把实轴分离点与临界虚轴交点精确定位到根轨迹主图"
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "例题 2：$dK/ds$ 与劳斯找关键点",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "关键节点验证台：分离点与临界交点实测",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "root_locus_lab",
-            "title": "关键节点验证台：分离点与临界交点实测",
-            "initialParams": {
-              "gain": 6.0
-            },
-            "plantNumerator": [
-              1
-            ],
-            "plantDenominator": [
-              1,
-              3,
-              2,
-              0
-            ],
-            "gainRange": [
-              0.2,
-              8.0,
-              0.2
-            ],
-            "timeHorizonSec": 24
-          }
-        },
-        {
-          "id": "step-09-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "对照解析节点与滑块步进 (0.2)：先滑至 K=0.4 核对刚跨越分离点 Kd≈0.385，再对比亚临界 K=2.4、临界 K=6.0 (劳斯 ±j√2) 与越界发散采样 K=7.2！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "K=0.4 过分离点 · K=6.0 临界点",
-                "text": "dK/ds=0 的在轨分离点在 d≈-0.423 (Kd≈0.385，左近格点 K=0.4)；劳斯临界点恰在 K=6.0 (±j√2 等幅振荡)。"
-              },
-              {
-                "id": "g2",
-                "title": "K=2.4 vs K=7.2 失稳越界",
-                "text": "K=2.4 仍收敛但超调偏高；超过 6.0 拉到 K=7.2 后，共轭双支落入右半平面呈现指数发散。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察 K=6.0 临界穿越",
-          "plotState": {
-            "gain": 6.0
-          },
-          "cue": "从默认临界值 K=6.0 起步，确认两支刚好压在 ±j√2 上维持持续等幅振荡。"
-        },
-        {
-          "id": "b2",
-          "label": "对准分离与越界采样",
-          "cue": "依次滑到 K=0.4（跨越 d≈-0.423 分离）、K=2.4（强振荡收敛）与 K=7.2（右半平面发散采样）完成实验印证。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《关键节点验证台：分离点与临界交点实测》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "在 0.2 步进滑块上依次验证 K=0.4（跨越解析分离点 Kd≈0.385）、K=2.4、临界点 K=6.0（±j√2）与临界后失稳采样 K=7.2。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "例题 2：$dK/ds$ 与劳斯找关键点",
-            "body": "对照解析节点与滑块步进 (0.2)：先滑至 K=0.4 核对刚跨越分离点 Kd≈0.385，再对比亚临界 K=2.4、临界 K=6.0 (劳斯 ±j√2) 与越界发散采样 K=7.2！"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "对照解析节点与滑块步进 (0.2)：先滑至 K=0.4 核对刚跨越分离点 Kd≈0.385，再对比亚临界 K=2.4、临界 K=6.0 (劳斯 ±j√2) 与越界发散采样 K=7.2！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "在同一道题里区分实轴关键点与稳定边界。",
-        "allowed_scope": [
-          "例题 2：用 dK/ds 与劳斯判据找关键节点"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-lab",
-        "step-09-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "联用求导法与劳斯表算出分离点坐标与临界振荡频率"
-    },
-    "step-10": {
-      "id": "step-10",
-      "title": "出射角、入射角与根之和自洽",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "复极点出射角 φd 与复零点入射角 ψa 矢量角平衡计算流",
-          "payload": {
-            "diagramRef": "3-3-departure-arrival-flow"
-          }
-        },
-        {
-          "id": "step-10-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "出射角、入射角与根之和：局部方向怎样与整图自洽",
-          "payload": {
-            "summary": "开环自带共轭复极点或复零点时，利用邻域相角条件直接求得离/进港切向角，并结合 n-m≥2 根之和守恒校核全局趋势。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "出射角与入射角对偶公式",
-                "text": "复极点出射 φd = 180° − ∑∠(pk−pi) + ∑∠(pk−zj)；复零点入射 ψa = 180° + ∑∠(zk−pi) − ∑∠(zk−zj)，下支与上支严格负号对称。"
-              },
-              {
-                "id": "pt-2",
-                "title": "根之和守恒仅在 n−m ≥ 2 成立",
-                "text": "特征多项式展开中 K* 不进入 s^{n-1} 项才保持 ∑si(K*)=∑pi 不变；若 n−m=1（如二次加一零点）则极点之和会随增益显著左移！"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "矢量平衡求解切线角",
-          "cue": "点击图上案例对照角度加减符号：极点矢量角减、零点矢量角加，凑出 ±180° 立即算出 φd。"
-        },
-        {
-          "id": "b2",
-          "label": "确认根之和适用条件",
-          "cue": "仅当有限极零点差 n−m ≥ 2 时闭环根之和恒等于 ∑pi；借此交叉验算分支向左补偿速度。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《出射角、入射角与根之和：局部方向怎样与整图自洽》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先讲法则页，再进例题 3。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "出射角、入射角与根之和：局部方向怎样与整图自洽",
-            "body": "先讲法则页，再进例题 3。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先讲法则页，再进例题 3。",
-        "allowed_scope": [
-          "出射角、入射角与根之和：局部方向怎样与整图自洽"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-svg",
-        "step-10-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "用局部出发方向与根之和守恒检验整张根轨迹草图"
+        "3 个反例数值均与 Octave 实算严格对齐"
+      ]
     },
     "step-11": {
-      "id": "step-11",
-      "title": "例题 3：复极点出射与整图自洽",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
+      "title": "软件实操预览：MATLAB 与 GNU Octave 双兼容三步校核脚本",
+      "subtitle": "11 行兼容脚本同步验证四阶标杆直流增益 1.00/峰值对比与反例 2 实模态超调暴跌（对接 3-8）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：环境兼容加载与时基定义",
+          "cue": "聚焦第 1–2 行：OCTAVE_VERSION 条件加载 control 包并生成 0~5.5 s 均匀采样时间序列",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：四阶标杆与降阶模型 step 校核",
+          "cue": "聚焦第 3–7 行：建立 G_bm 与 G_red，实算峰值 1.2054 vs 1.2079 且 dcgain=1.00 严格守恒",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n2"
+          ],
+          "code_highlight_lines": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：反例 2（5× 实部但大留数）超调暴跌复现",
+          "cue": "聚焦第 8–11 行：直接运行得出 Pred=73.04%, Full=20.50%，其余反例与对比将在 3-8 展开",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n3"
+          ],
+          "code_highlight_lines": [
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "脚本双兼容写法与 3-8 一体化课堂衔接说明",
+        "sections": [
+          {
+            "id": "s11-doc",
+            "title": "为何改用 fprintf 与条件 pkg load control？",
+            "body": "GNU Octave 原生支持 printf 但 MATLAB 仅支持 fprintf；统一采用 if exist('OCTAVE_VERSION', 'builtin') 条件加载 control 包与 fprintf 格式化输出，可使脚本在 MATLAB 与 Octave 下零修改直接复现相同对比数据（完整对比演练见 3-8）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "11 行代码已在 GNU Octave 11.1.0 实跑 exit=0，直接打出标杆峰值 1.2054 vs 1.2079 及反例 2 超调 73.04% vs 20.50%。"
+        ],
+        "board_cues": [
+          "if exist('OCTAVE_VERSION') ｜ G_bm vs G_red ⇒ 1.2054 vs 1.2079 ｜ 反例2 ⇒ 73.04% vs 20.50%"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "在 MATLAB 直接运行裸 pkg load control 或 Octave 专属 printf 导致脚本兼容失败。"
+        ]
+      },
       "layout": {
-        "template": "split-visual-explain",
+        "template": "code-walkthrough-stage",
         "regions": [
           {
             "id": "stage",
@@ -1554,70 +1963,41 @@
       },
       "modules": [
         {
-          "id": "step-11-svg",
+          "id": "s11-code",
           "region": "stage",
-          "kind": "content.figure",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "例题 3-3-3：K/[(s+2)(s²+2s+5)] 复极点出射与根之和自洽",
+          "title": "四阶标杆三步降阶校核与反例 2 验证脚本（MATLAB / GNU Octave 双兼容）",
           "payload": {
-            "diagramRef": "3-3-example-03-departure-sum"
-          }
-        },
-        {
-          "id": "step-11-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "例题 3：复极点附近怎样离开，整张图怎样自洽",
-          "payload": {
-            "summary": "以 -1±j2 算出出射角 ±26.565°，并与固定根之和 -4、实轴左逃分支及临界点 Kcr=26 (±j3) 连成完整自洽链。",
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'), pkg load control; end\nt = linspace(0, 5.5, 1101)';\nG_bm = tf(2.5 * conv([1, 9.6], [1, 30]), conv([1, 2, 5], conv([1, 9], [1, 16])));\nG_red = tf(5, [1, 2, 5]);\n[y_bm, ~] = step(G_bm, t);\n[y_red, ~] = step(G_red, t);\nfprintf('标杆峰值: Full=%.4f, Pred=%.4f (静增益 Full=%.2f, Pred=%.2f)\\n', max(y_bm), max(y_red), dcgain(G_bm), dcgain(G_red));\nG_c2_pred = tf(101, [1, 2, 101]);\nG_c2_full = tf(101 * 5, conv([1, 2, 101], [1, 5]));\nfprintf('反例 2 超调: Pred=%.2f%%, Full=%.2f%%\\n', ...\n        (max(step(G_c2_pred, t)) - 1)*100, (max(step(G_c2_full, t)) - 1)*100);",
             "items": [
               {
-                "id": "pt-1",
-                "title": "手算 +26.565° 与临界点 K=26",
-                "text": "p1=-1+j2 受 -2 射角 63.435° 与 -1-j2 射角 90° 夹逼，φd = 180°-63.435°-90° = +26.565°；特征式 s³+4s²+9s+(10+K)=0 给出 K_cr=26 (wg=3)。"
+                "id": "n1",
+                "tag": "双兼容加载",
+                "title": "1. OCTAVE_VERSION 条件加载与 5 ms 采样",
+                "text": "自动适配 Octave control 包并设定 5.5 秒 1101 点时基覆盖两类系统动态整定全过程。"
               },
               {
-                "id": "pt-2",
-                "title": "根之和 -4 的物理画面",
-                "text": "K 增大时共轭双支以 +26.57° 偏向右半平面，为守住三根和恒为 -4，位于 -2 的第三支必然以两倍速率沿负实轴 (-∞,-2) 向左加速！"
+                "id": "n2",
+                "tag": "标杆实测",
+                "title": "2. 四阶标杆 Full=1.2054 vs Pred=1.2079",
+                "text": "证明尾一保静增益降阶稳态均守在 1.00，最大峰值高度几乎一致。"
+              },
+              {
+                "id": "n3",
+                "tag": "反例警示",
+                "title": "3. 反例 2 超调由 73.04% 暴跌至 20.50%",
+                "text": "验证 5 倍实部比并不保准：实极点 -5 留数与主频衰减大幅抹平二阶尖峰。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "验算例题三复极点出射角",
-          "cue": "从 -2 与 -1-j2 引矢量至 -1+j2，验证 φd=+26.565° 并对照左图上支右倾离港切线。"
-        },
-        {
-          "id": "b2",
-          "label": "串联根和守恒与临界步态",
-          "cue": "随着共轭对逼近 ±j3 (Kcr=26)，核对实轴支必须向左补偿移动以维持 ∑si=-4。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《例题 3：复极点附近怎样离开，整张图怎样自洽》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把出射角链和根之和复核链都做成逐步显影，并保留双栏作答。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "例题 3：复极点附近怎样离开，整张图怎样自洽",
-            "body": "把出射角链和根之和复核链都做成逐步显影，并保留双栏作答。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "逐拍理解 11 行 MATLAB/Octave 校核脚本结构，确认近似预测需经完整校核。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -1631,47 +2011,97 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把出射角链和根之和复核链都做成逐步显影，并保留双栏作答。",
-        "allowed_scope": [
-          "例题 3：复极点附近怎样离开，整张图怎样自洽"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "practice",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-11"
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-11",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-svg",
-        "step-11-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "完整演算含共轭复极点对象的出射角计算与全图校验"
+        "11 行代码与 3-3-handout.md 逐字一致，Octave 实跑 exit 0"
+      ]
     },
     "step-12": {
-      "id": "step-12",
-      "title": "读图顺序：骨架、关键点、方向",
-      "boppps_stage": "P2",
+      "title": "后测综合验收：零点红线、保增益降阶与失效反例识别",
+      "subtitle": "三道随堂后测依次验收左右零点及偶极子工程红线、尾一降阶保持静增益及三大反例边界",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 660,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜左右半闭环零点与偶极子红线",
+          "cue": "第 1 题：独立辨析左、右半闭环零点对阶跃波形的作用方向及偶极子对消红线后提交",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜尾一保静增益降阶法计算校验",
+          "cue": "第 2 题：对全新高阶闭环传递函数独立执行偶极子与快极点尾一化保静增益降阶",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "题 3｜三大失效反例结构成因辨析",
+          "cue": "第 3 题：独立分析给定两组高阶简化失效现象的物理成因后提交",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答纪律提示（不含题解提示）",
+        "sections": [
+          {
+            "id": "s12-guide",
+            "title": "后测独立作答说明",
+            "body": "本环节依次验收闭环零极点作用、尾一保静增益化简与三大反例边界判断。提交全部三题并等待教师统一揭晓前讲义保持锁定，请独立推演提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "三题紧扣核心工程误区（特别是首一忘补偿系数与右半零点偶极子陷阱），与讲义内的 qc 题目算例完全不同。"
+        ],
+        "board_cues": [
+          "题1: 零点正反导数+偶极子两条红线 ｜ 题2: Φ(s)=2(s+10.5)(s+20)/[(s²+2s+4)(s+10)(s+16)] ⇒ Φr(s)=2.625/(s²+2s+4), Φr(0)=0.65625 ｜ 题3: 近主导零点(c1)与5×大留数高振衰减(c2)"
+        ],
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "遗漏首一转尾一的常数系数比 (10.5/10)×(20/16)=1.3125（错写 Φr(s)=2/(s²+2s+4)），或混淆反例 1 与反例 2 的成因。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -1684,426 +2114,230 @@
       },
       "modules": [
         {
-          "id": "step-12-scenario",
+          "id": "s12-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "检验你对「七步标准读图顺序」中先定骨架再找节点、最后补局部方向与全局校核的逻辑排序。"
+            "text": "请依次独立完成三道后测综合检验题并提交（教师揭晓后统一讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "题 1｜零点效应与偶极子",
+                "text": "匿名作答第 1 题：辨析左右零点阶跃特征与偶极子对消两条硬红线。"
+              },
+              {
+                "id": "q2",
+                "label": "题 2｜尾一保增益降阶",
+                "text": "匿名作答第 2 题：独立算出保持直流增益不变的高阶降阶传递函数。"
+              },
+              {
+                "id": "q3",
+                "label": "题 3｜失效反例边界",
+                "text": "匿名作答第 3 题：独立分析给定两组高阶简化失效现象的物理成因。"
+              }
+            ]
           }
         },
         {
-          "id": "step-12-poll",
+          "id": "s12-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "读图顺序：先骨架，再关键点，最后补局部方向",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《读图顺序：先骨架，再关键点，最后补局部方向》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把法则清单重组为七步读图法。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "读图顺序：先骨架，再关键点，最后补局部方向",
-            "body": "把法则清单重组为七步读图法。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成七步读图顺序单选判断：区分“全局骨架”与“局部切角/节点细化”的先后逻辑。",
+        "interaction_kind": "quiz_group",
+        "student_task": "依次独立完成 3 道后测验收题并等待教师揭晓讲评。",
         "activity_cards": [
           {
-            "id": "step-12:response",
-            "prompt": "面对一个陌生高阶开环传递函数 G(s)H(s)，以下哪条手绘与读图顺序最科学、最不易遗漏重要特征？",
+            "id": "card-post-3-3-1",
+            "title": "题 1｜左右半闭环零点动态重塑与偶极子红线判定",
+            "prompt": "对比基准欠阻尼二阶闭环叠加左半零点、右半零点及左半偶极子时的工程特性，下列说法准确的是？",
             "response_kind": "choice.single",
+            "reference_answer": "D",
+            "explanation": "左半零点叠加 +c0'(t)/z 加快上升并放大超调；右半零点叠加 -c0'(t)/z 引起初期逆响应下冲；偶极子略去严禁波及右半不稳定极零点或极近原点缓慢模态。",
             "options": [
               {
                 "value": "A",
-                "label": "先标零极点、实轴奇偶段与渐近线（全局骨架）→ 再求 dK/ds=0 与虚轴交点 → 有复零极点补出/入射角 → 用根之和校核"
+                "label": "右半零点虽导致初期下冲，但只要与左半极点距离小于 0.1 即可对消略去",
+                "misconception_tag": "cancelled_rhp_zero_as_dipole"
               },
               {
                 "value": "B",
-                "label": "先用试凑法带入十组复数点算 K* 值，完全不画实轴区段和渐近线"
+                "label": "在基准欠阻尼二阶系统上叠加左半闭环零点之后，主要作用是通过低通滤波削弱高频冲击从而同时大幅压低超调与延长调节时间",
+                "misconception_tag": "confused_lhp_zero_with_real_pole"
               },
               {
                 "value": "C",
-                "label": "无论阶次多高都只求分离点导数，从不校核渐近线倾角和虚轴稳定性交点"
+                "label": "凡是绝对值距离极度靠近坐标原点的左半偶极子，只要分子分母相对间距比小于 0.1 就可在降阶时不经留数校验直接成对删除",
+                "misconception_tag": "deleted_origin_dipole_without_check"
               },
               {
                 "value": "D",
-                "label": "先套用二阶标准超调公式读出所有支路参数，最后再检查开环极点有几个"
+                "label": "左半零点借正导数项提速并放大超调；右半零点致初期逆响应且不可做偶极子对消",
+                "misconception_tag": null
               }
-            ],
+            ]
+          },
+          {
+            "id": "card-post-3-3-2",
+            "title": "题 2｜高阶闭环系统尾一保静增益等效降阶计算",
+            "prompt": "已知稳定高阶闭环传递函数 Φ(s) = 2(s+10.5)(s+20)/[(s²+2s+4)(s+10)(s+16)]，其中偶极子 (-10,-10.5) 相对间距仅 0.05（绝对间距 0.5）且快项远大于主极点实部 1。保直流增益的二阶降阶模型为？",
+            "response_kind": "choice.single",
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "explanation": "原系统直流静态增益 Φ(0) = 2×10.5×20/(4×10×16) = 420/640 = 0.65625；化尾一型令快项 s/p→0 得 Φr(s) = [2×(10.5/10)×(20/16)]/(s²+2s+4) = 2.625/(s²+2s+4)，此时 Φr(0)=2.625/4=0.65625。",
+            "options": [
+              {
+                "value": "A",
+                "label": "化尾一保静态增益算得 Φr(s) = 2.625/(s²+2s+4)，保持 Φr(0)=0.65625",
+                "misconception_tag": null
+              },
+              {
+                "value": "B",
+                "label": "在首一零极点表达式直接划去 (s+10.5)(s+20) 与 (s+10)(s+16)，得 Φr(s) = 2/(s²+2s+4)",
+                "misconception_tag": "dropped_monic_factors_without_dc_fix"
+              },
+              {
+                "value": "C",
+                "label": "略去偶极子后只需将首一零点常数 20 乘到前向系数上而无须管快极点除数，从而算出等价降阶模型 Φr(s) = 40/(s²+2s+4)",
+                "misconception_tag": "forgot_pole_division_in_reduction"
+              },
+              {
+                "value": "D",
+                "label": "因分子零点 -10.5 略大于分母 -10 而快零点 -20 远于 -16，按正反比例折算后须在分母额外保留常数 1.6 得到稳态终值 1.000",
+                "misconception_tag": "forced_unity_dc_gain_error"
+              }
+            ]
+          },
+          {
+            "id": "card-post-3-3-3",
+            "title": "题 3｜三大主导极点降阶失效反例机理辨析",
+            "prompt": "面对“共轭零点仅以 0.097 相对距离逼近 -1±j2”与“三阶极点 -5 达 -1±j10 实部 5 倍却令超调从 73.04% 暴跌为 20.50%”两类现象，归因准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "前者剥离零极对后剩余环节 12/(s+12) 在主极点 -1+j2 处幅值仅约 1.073（并不共振放大），真正压低超调的是近邻零点 -1.15±j1.85 使分子在 s=-1+j2 附近取值极小，将振荡模态留数从 0.5590 压缩至 0.1034；后者虽实部达 5 倍，但高虚部 10 使附加低通环节在复极点 s=-1+j10 处的模值约为 5/√116≈0.4642，且实极点 -5 处的阶跃留数约为 -101/116≈-0.8707。",
+            "options": [
+              {
+                "value": "A",
+                "label": "两类系统都在右半平面生成了隐藏不稳定极点，使二阶公式失去适用条件",
+                "misconception_tag": "attributed_failure_to_rhp_poles"
+              },
+              {
+                "value": "B",
+                "label": "前者紧邻主极点大幅改变主模态留数；后者高虚部引发实极点强滤波与 -0.871 大留数",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "前者之所以预测偏差，仅仅因为复平面零点之间的连线斜率与阻尼角余弦不等；而后者则是因为 MATLAB 采样时间步长设置得过大造成峰谷漏检",
+                "misconception_tag": "blamed_sampling_and_slope"
+              },
+              {
+                "value": "D",
+                "label": "共轭零极点间距既然小于 0.1 就按偶极子规则精确抹去振荡分量变成纯一阶惯性，而后者的超调降低主要是高阶零点正导数项强力抑振造成的",
+                "misconception_tag": "confused_c1_as_first_order_and_c2_as_zero"
+              }
+            ]
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
+        "open_browse": "teacher_only",
         "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
         ],
         "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "question_distribution",
+          "top_error_question"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把法则清单重组为七步读图法。",
-        "allowed_scope": [
-          "读图顺序：先骨架，再关键点，最后补局部方向"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-12"
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-12",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-12-scenario",
-        "step-12-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "固化“先骨架、再关键节点、最后补局部方向”的标准顺序"
+        "防剧透锁定，选项梯度去偏且无绝对词"
+      ]
     },
     "step-13": {
-      "id": "step-13",
-      "title": "三类开环极点：原点、实轴与复根",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "对比三类常见开环结构变更对分支数、渐近角与稳定临界增益的深远影响。"
-          }
-        },
-        {
-          "id": "step-13-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "三类开环极点：原点极点、实轴极点、共轭复极点",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《三类开环极点：原点极点、实轴极点、共轭复极点》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把对象类型与轨迹趋势线索直接对应起来。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "三类开环极点：原点极点、实轴极点、共轭复极点",
-            "body": "把对象类型与轨迹趋势线索直接对应起来。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成开环极点影响单选判断：把握串入新极点后为何须全局重算。",
-        "activity_cards": [
-          {
-            "id": "step-13:response",
-            "prompt": "原本仅含两极点的系统 K/[s(s+1)] 在 K>0 下始终渐近稳定；若在通道中额外串联进第三个极点 (s+2) 变为 K/[s(s+1)(s+2)]，下列判断正确的是？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "分支增至 3 条、渐近线从 ±90° 变为向左右弯折的 ±60° 与 180°，系统在 Kcr=6 穿过虚轴 ±j√2 步入失稳，须全部重算"
-              },
-              {
-                "value": "B",
-                "label": "只要多串一个左半平面极点 -2，由于渐近线平均值变负，闭环就比原先更加稳定且永不发散"
-              },
-              {
-                "value": "C",
-                "label": "新增极点只会平移实轴分离点，原两极点系统的无穷远渐近线角度 ±90° 保持完全不变"
-              },
-              {
-                "value": "D",
-                "label": "串入远左极点后，原本的虚轴极点与根之和定理完全不能使用"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把对象类型与轨迹趋势线索直接对应起来。",
-        "allowed_scope": [
-          "三类开环极点：原点极点、实轴极点、共轭复极点"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-scenario",
-        "step-13-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "对比三类典型开环极点分布对根轨迹分支形态的影响"
-    },
-    "step-14": {
-      "id": "step-14",
-      "title": "当堂后测：条件、法则与读图成链",
-      "boppps_stage": "P3",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "综合后测：检验九大法则核心公式与「根之和守恒」的适用边界。"
-          }
-        },
-        {
-          "id": "step-14-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "后测：条件、法则、例题与读图顺序是否已经成链",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测：条件、法则、例题与读图顺序是否已经成链》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "用题组后测检查条件顺序、法则职责与读图顺序。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "后测：条件、法则、例题与读图顺序是否已经成链",
-            "body": "用题组后测检查条件顺序、法则职责与读图顺序。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成当堂后测单选：检验 n−m 条件与含零点圆弧轨迹特征。",
-        "activity_cards": [
-          {
-            "id": "step-14:response",
-            "prompt": "结合九大法则与边界条件，下面哪一项结论在所有算例与习题中都严格成立？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "实轴轨迹看右侧实零极点总数奇偶；当 n−m ≥ 2 时闭环根之和与 K* 无关；若 n−m=1（如二阶加一零点）则极点之和随 K* 变化"
-              },
-              {
-                "value": "B",
-                "label": "无论系统有多少有限零点，只要 K*>0，闭环极点总和永远精确等于开环极点之和"
-              },
-              {
-                "value": "C",
-                "label": "dK*/ds=0 解出的任意实数根无论是否在实轴轨迹区段内，都一定是分支分离点"
-              },
-              {
-                "value": "D",
-                "label": "幅值条件用来决定哪些复数点有资格落在根轨迹上，而相角条件只负责反算增益值"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用题组后测检查条件顺序、法则职责与读图顺序。",
-        "allowed_scope": [
-          "后测：条件、法则、例题与读图顺序是否已经成链"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-14"
-      },
-      "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-14-scenario",
-        "step-14-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "检验两大条件、九项法则、算例与读图顺序的综合应用"
-    },
-    "step-15": {
-      "id": "step-15",
-      "title": "全课总结：九项法则与 3-4 衔接",
-      "boppps_stage": "S",
+      "title": "本讲总结与 3-4 开环零极点重构 / 3-8 实战衔接预告",
+      "subtitle": "四象限收束零极点重塑机理、靶区映射、尾一降阶与三大反例，迈向控制器重塑根轨迹规律",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四象限全景知识收束",
+          "cue": "聚焦左图：统览实极点迟滞/靶区、左右半零点与偶极子红线、尾一保静增益及三大反例与 Octave 互校",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-fig"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "带走清单与 3-4 / 3-8 后续衔接",
+          "cue": "聚焦右卡预告：3-4 将揭示附加开环零极点如何左拉/右推根轨迹、结构接法差异与条件稳定边界",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-summary"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "3-3 收束与 3-4 / 3-8 逻辑跃迁",
+        "sections": [
+          {
+            "id": "s13-bridge",
+            "title": "已知闭环零极点效应之后，下一讲如何主动“造出”好零极点分布？",
+            "body": "3-3 教会我们审视给定闭环极点与零点的降阶与估算边界；下一讲 3-4 将站在校正器设计前端，比较误差通道 PD 与输出端局部测速反馈在闭环零点与轨迹形状上的分歧，并剖析附加开环零极点左拉/右推轨迹与 Car Lab 镇定路线（综合对比实战将于 3-8 展开）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "带着“如何用误差 PD、测速局部反馈与原点偶极子主动重塑轨迹，避开右半零点和多穿虚轴条件稳定风险”进入 3-4。"
+        ],
+        "board_cues": [
+          "极点平滑 + 靶区 ｜ 零点±导数 + 偶极红线 ｜ 尾一保增益 + 三反例 → 3-4 附加零极点调轨 & Car Lab 镇定"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "将本讲高阶近似口诀当成脱离完整模型的绝对替代，或遗漏首一转尾一的静态系数比。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2116,90 +2350,85 @@
       },
       "modules": [
         {
-          "id": "step-15-infograph",
+          "id": "s13-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "单元 3-3 全景交互知识总览",
           "payload": {
-            "diagramRef": "3-3-interactive-overview"
+            "caption": "3-3 闭环零极点效应、主导极点近似与失效反例三步闭环全景总结",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "3-3",
+              "hubBottom": "三步闭环",
+              "quadrants": [
+                {
+                  "title": "1. 实极点与靶区",
+                  "formula": "β, Re≤-3.5/ts, |Im|≥π/tp",
+                  "desc": "-p 低通减超调延慢 · 楔形边界",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 零点与偶极子",
+                  "formula": "c0 ± (1/z)c0'",
+                  "desc": "左半放大 vs 右半逆响应 · 两条红线",
+                  "tone": "violet"
+                },
+                {
+                  "title": "3. 尾一保静增益",
+                  "formula": "Φr(0)=Φ(0)=1.00",
+                  "desc": "(s+p)=p(1+s/p) · 5× 初筛+仿真",
+                  "tone": "amber"
+                },
+                {
+                  "title": "4. 三大失效反例",
+                  "formula": "10.99% | 20.5% | 5.67%",
+                  "desc": "近主零/高振强留数/1.8× 混叠",
+                  "tone": "stable"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-15-takeaways",
+          "id": "s13-summary",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 3-4｜根轨迹读图、广义参数与对象化验证：把 K* 换算工程增益、挑出工作点做三域验算，并掌握广义参数根轨迹！",
+            "nextLessonHint": "下一讲 3-4：对比误差 PD 与测速局部反馈，解析附加开环零极点左拉/右推根轨迹及条件稳定边界（综合对比在 3-8）。",
             "items": [
               {
-                "id": "tk-1",
-                "title": "G(s)H(s)=−1 双核心",
-                "text": "相角条件 (2k+1)π 决定几何轨迹形状；幅值条件 ∏|s-pi|/∏|s-zj| 标定任意轨迹点对应的 K*。"
+                "id": "c1",
+                "tag": "极点与靶区",
+                "title": "1. 负实极点低通平滑与 s 平面靶区三式",
+                "text": "负实极点减小超调、拖慢上升；锥角 β、垂线 Re≤-3.5/ts 与水平区 |Im|≥π/tp 交集标定靶区。"
               },
               {
-                "id": "tk-2",
-                "title": "三大骨架法则速成",
-                "text": "起于极点止于零点/无穷远；实轴看右侧实零极点总数奇偶；n>m 时渐近线由 σa=(∑p-∑z)/(n-m) 与 φq=(2q+1)π/(n-m) 给出。"
+                "id": "c2",
+                "tag": "零点与红线",
+                "title": "2. 左右零点导数分解与偶极子硬红线",
+                "text": "左半 +c0'/z 猛增超调、右半 -c0'/z 致逆响应；严禁对消右半极零点与盲删近原点偶极子。"
               },
               {
-                "id": "tk-3",
-                "title": "两处节点精确锁位",
-                "text": "实轴分手/汇合解 dK*/ds=0 并验实轴在轨；虚轴穿越用劳斯表或 s=jω 精确解 Kcr 与 ±jωg。"
+                "id": "c3",
+                "tag": "三步闭环",
+                "title": "3. 尾一保静增益降阶与完整仿真校核",
+                "text": "先化尾一型令 s/p,s/z→0 保 Φr(0)=Φ(0) 无损，四阶标杆实测验证误差仅 0.25 百分点。"
               },
               {
-                "id": "tk-4",
-                "title": "出入射与根和校核",
-                "text": "复极点算 φd、复零点算 ψa；n−m≥2 时由 ∑si=∑pi 验证对称与左右补偿速度，拓扑加点必须全局重算。"
-              },
-              {
-                "id": "tk-5",
-                "title": "七步读图承上启下",
-                "text": "先画骨架、再找节点、后补方向与校核；下一讲 3-4 把曲线转化为工程参数窗口与广义参数分析。"
+                "id": "c4",
+                "tag": "反例警觉",
+                "title": "4. 识破 <0.1 与 5× 失效的三大边界反例",
+                "text": "时刻排查紧靠主极点零点、高振荡 ωd 下实极点强衰减大留数及时间尺度未分离混叠陷阱。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 3-4｜根轨迹读图、广义参数与对象化验证：把 K* 换算工程增益、挑出工作点做三域验算，并掌握广义参数根轨迹！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "用五条结论收束常规根轨迹机制与九大完整法则，并衔接 3-4 的读图选点与广义根轨迹。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "总结：九项法则带走什么，3-4 从哪里接走",
-            "body": "用五条结论收束常规根轨迹机制与九大完整法则，并衔接 3-4 的读图选点与广义根轨迹。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "汇总闭环零极点作用、s 平面靶区及三步降阶闭环核心知识，衔接 3-4 与 3-8。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -2213,41 +2442,29 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "session_finalize_ready"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "用五条结论和下一课去向卡收束本课。",
-        "allowed_scope": [
-          "总结：九项法则带走什么，3-4 从哪里接走"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-3-root-locus-rules-v1",
+        "page_type": "summary",
+        "tools": [
+          "summarize_takeaways",
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-15"
+        "demo_path": "/interactive-learning/courses/unit-3-3-root-locus-rules/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-15-infograph",
-        "step-15-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "提炼九项法则核心带走清单，预告 3-4 对象化读图验证"
+        "4 象限完整渲染不截断，带走清单无后修越界词"
+      ]
     }
   }
 }

@@ -42,6 +42,7 @@ import {
   isNativeDiagramSpec,
   NativeStageDiagram,
   resolveNativeDiagramId,
+  type NativeStageDiagramId,
 } from './native-stage-diagrams';
 import type {
   ClassroomOptionBucket,
@@ -52,8 +53,15 @@ import type {
 export interface ClassroomStageActivityState {
   selectedValues: Record<string, string>;
   submitted: boolean;
+  releasedCardIds?: string[];
+  revealedCardIds?: string[];
+  revealedAnswersByCard?: Record<string, { referenceAnswer?: string; explanation?: string }>;
+  submittedCardIds?: string[];
+  submitting?: boolean;
+  submitError?: string | null;
   onSelectOption?: (cardId: string, value: string) => void;
   onSubmitActivity?: (answers?: Record<string, string>) => void | Promise<void>;
+  onSubmitCard?: (cardId: string, overrideValue?: string) => void | Promise<void>;
 }
 
 export interface ClassroomStageRendererProps {
@@ -68,6 +76,8 @@ export interface ClassroomStageRendererProps {
   isAnswerRevealed: boolean;
   telemetry?: ClassroomTelemetrySnapshot | null;
   activityState?: ClassroomStageActivityState;
+  activeCardId?: string;
+  onActiveCardChange?: (cardId: string) => void;
   onOpenHandout?: () => void;
   /** Emits live simulation parameters & metrics so Konling AI stays step- and slider-aware */
   onLiveLabStateChange?: (summary: ControlStageLabLiveSummary | null) => void;
@@ -92,7 +102,7 @@ function resolveAssetUrl(mediaBaseUrl: string, filename?: string): string | null
   return `${base}/${filename}`;
 }
 
-function extractLabConfig(module: InteractiveRuntimeModuleManifest): ControlStageLabConfig {
+export function extractLabConfig(module: InteractiveRuntimeModuleManifest): ControlStageLabConfig {
   const p = module.payload ?? {};
   const plantNum = Array.isArray(p.plantNumerator)
     ? p.plantNumerator.map(Number).filter(Number.isFinite)
@@ -105,8 +115,9 @@ function extractLabConfig(module: InteractiveRuntimeModuleManifest): ControlStag
       ? p.plant_denominator.map(Number).filter(Number.isFinite)
       : undefined;
   const rawGainRange = p.gainRange ?? p.gain_range;
+  const rawScene = asString(p.scene).trim();
   return {
-    scene: (asString(p.scene, 'second_order_spectrum') as ControlStageLabScene),
+    scene: rawScene as ControlStageLabScene,
     title: asString(p.title, module.title ?? ''),
     subtitle: asString(p.subtitle),
     initialParams: (p.initialParams ?? p.initial_params) as ControlStageLabConfig['initialParams'],
@@ -116,6 +127,9 @@ function extractLabConfig(module: InteractiveRuntimeModuleManifest): ControlStag
     submitLabel: asString(p.submitLabel ?? p.submit_label) || undefined,
     showBode: Boolean(p.showBode ?? p.show_bode),
     showNyquist: Boolean(p.showNyquist ?? p.show_nyquist),
+    lockFreqView: (asString(p.lockFreqView ?? p.lock_freq_view) || undefined) as ControlStageLabConfig['lockFreqView'],
+    hideMargins: Boolean(p.hideMargins ?? p.hide_margins),
+    plantTemplate: (asString(p.plantTemplate ?? p.plant_template) || undefined) as ControlStageLabConfig['plantTemplate'],
     plantNumerator: plantNum && plantNum.length > 0 ? plantNum : undefined,
     plantDenominator: plantDen && plantDen.length > 0 ? plantDen : undefined,
     controllerKind: (asString(p.controllerKind ?? p.controller_kind) || undefined) as ControlStageLabConfig['controllerKind'],
@@ -131,6 +145,10 @@ function extractLabConfig(module: InteractiveRuntimeModuleManifest): ControlStag
     timeHorizonSec: typeof (p.timeHorizonSec ?? p.time_horizon_sec) === 'number'
       ? Number(p.timeHorizonSec ?? p.time_horizon_sec)
       : undefined,
+    initialShipMode: (asString(p.initialShipMode ?? p.initial_ship_mode) || undefined) as ControlStageLabConfig['initialShipMode'],
+    compactMobile: Boolean(p.compactMobile ?? p.compact_mobile),
+    intuitiveLabels: Boolean(p.intuitiveLabels ?? p.intuitive_labels),
+    outputLabel: asString(p.outputLabel ?? p.output_label) || undefined,
   };
 }
 
@@ -321,14 +339,20 @@ function HeroMediaBridgeLayout({
 }) {
   const bridge = step.mediaBridge;
   const videoUrl = resolveAssetUrl(mediaBaseUrl, bridge?.introVideoFilename);
-  const diagramMod = step.modules.find((mod) => Boolean(mod.payload?.diagramRef || isNativeDiagramSpec(mod.payload?.diagramSpec)));
+  const diagramMod = step.modules.find((mod) =>
+    Boolean(mod.payload?.diagramId || mod.payload?.diagramRef || isNativeDiagramSpec(mod.payload?.diagramSpec)),
+  );
   const diagramRef = diagramMod && typeof diagramMod.payload?.diagramRef === 'string'
     ? diagramMod.payload.diagramRef
     : null;
   const diagramSpec = diagramMod && isNativeDiagramSpec(diagramMod.payload.diagramSpec)
     ? diagramMod.payload.diagramSpec
     : null;
-  const nativeDiagramId = resolveNativeDiagramId(bridge?.fallbackComicSrc, lessonId, step.id);
+  const explicitDiagramId =
+    diagramMod && typeof diagramMod.payload?.diagramId === 'string'
+      ? resolveNativeDiagramId(diagramMod.payload.diagramId, lessonId, step.id)
+      : null;
+  const nativeDiagramId = explicitDiagramId ?? resolveNativeDiagramId(bridge?.fallbackComicSrc, lessonId, step.id);
   const hasNativeDiagram = Boolean(diagramRef || diagramSpec || nativeDiagramId);
   const [viewMode, setViewMode] = useState<'video' | 'diagram'>(
     hasNativeDiagram ? 'diagram' : videoUrl ? 'video' : 'diagram',
@@ -344,11 +368,11 @@ function HeroMediaBridgeLayout({
   const goals = extractBullets(goalsMod ?? narrativeMod);
 
   const isMultiBeat = beatState.totalBeats > 1;
-  // Beat 0: Spotlight media/diagram; Beat 1: Spotlight core hook question; Beat 2+: Spotlight goals
+  // Always list all right-hand items upfront from Beat 0; spotlight left media on Beat 0,
+  // then clarify the core hook and all remaining items cleanly by Beat 1+
   const focusMedia = !isMultiBeat || beatState.beatIndex === 0;
-  const focusHook = isMultiBeat && beatState.beatIndex === 1;
-  const focusGoals = !isMultiBeat || beatState.beatIndex >= 2;
-  const showGoals = !isMultiBeat || beatState.beatIndex >= 1;
+  const focusHook = isMultiBeat && (beatState.totalBeats <= 2 ? beatState.beatIndex >= 1 : beatState.beatIndex === 1);
+  const focusGoals = !isMultiBeat || (beatState.totalBeats <= 2 ? beatState.beatIndex >= 1 : beatState.beatIndex >= 2);
 
   return (
     <div className="grid h-full grid-cols-12 gap-6 p-7">
@@ -438,18 +462,16 @@ function HeroMediaBridgeLayout({
         </MagicMoveRegion>
 
         <div className="flex flex-1 flex-col justify-center gap-3">
-          {goals.slice(0, 4).map((goal, idx) => {
-            const visible = showGoals && (!beatState.textRevealIds || beatState.textRevealIds.has(goal.id));
-            return (
-              <BeatTextReveal
-                key={goal.id}
-                id={goal.id}
-                visible={visible}
-                active={focusGoals}
-                dimmed={isMultiBeat && !focusGoals}
-                delay={idx * 0.08}
-                className="flex items-start gap-3.5 rounded-xl px-5 py-3"
-              >
+          {goals.slice(0, 4).map((goal, idx) => (
+            <BeatTextReveal
+              key={goal.id}
+              id={goal.id}
+              visible
+              active={focusGoals}
+              dimmed={isMultiBeat && !focusGoals}
+              delay={idx * 0.05}
+              className="flex items-start gap-3.5 rounded-xl px-5 py-3"
+            >
                 <span
                   className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-[19px] font-bold"
                   style={{
@@ -470,8 +492,7 @@ function HeroMediaBridgeLayout({
                   </div>
                 </div>
               </BeatTextReveal>
-            );
-          })}
+          ))}
         </div>
       </div>
     </div>
@@ -507,7 +528,13 @@ function SplitVisualExplainLayout({
   const labMod = step.modules.find((mod) => mod.kind === 'compute.panel');
   const formulaData = extractFormulaLines(step);
   const mediaMods = step.modules.filter((mod) =>
-    Boolean(mod.payload?.diagramRef || mod.payload?.diagramSpec || mod.payload?.imageSrc || mod.payload?.src),
+    Boolean(
+      mod.payload?.diagramId
+      || mod.payload?.diagramRef
+      || mod.payload?.diagramSpec
+      || mod.payload?.imageSrc
+      || mod.payload?.src,
+    ),
   );
   const explainMod = step.modules.find((mod) => mod !== labMod && !mediaMods.includes(mod)) ?? step.modules[0];
   const [activeMediaIdx, setActiveMediaIdx] = useState(0);
@@ -526,7 +553,11 @@ function SplitVisualExplainLayout({
     ? mediaMod.payload.diagramSpec
     : null;
   const mediaAsset = mediaMod ? asString(mediaMod.payload.imageSrc ?? mediaMod.payload.src) : '';
-  const nativeDiagramId = mediaMod ? resolveNativeDiagramId(mediaAsset, lessonId, step.id) : null;
+  const nativeDiagramId =
+    (mediaMod && typeof mediaMod.payload?.diagramId === 'string'
+      ? resolveNativeDiagramId(mediaMod.payload.diagramId, lessonId, step.id)
+      : null)
+    ?? (mediaMod ? resolveNativeDiagramId(mediaAsset, lessonId, step.id) : null);
 
   const isMultiBeat = beatState.totalBeats > 1;
   const activePointIdx = points.length > 0 ? Math.min(beatState.beatIndex, points.length - 1) : -1;
@@ -616,15 +647,21 @@ function SplitVisualExplainLayout({
             </div>
           </div>
         ) : mediaMod ? (
-          <div className="flex h-full w-full flex-col p-3">
+          <div className="flex h-full w-full flex-col p-4">
             {renderMediaTabBar()}
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-2">
+            <div className="flex min-h-0 flex-1 w-full flex-col items-center justify-center gap-2 overflow-hidden p-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 key={mediaMod.id}
                 src={resolveAssetUrl(mediaBaseUrl, mediaAsset) ?? ''}
                 alt={mediaMod.title ?? step.title}
-                className="max-h-full max-w-full rounded-xl object-contain"
+                className="h-full min-h-0 w-full rounded-xl object-contain"
               />
+              {asString(mediaMod.payload?.caption) && (
+                <p className="shrink-0 text-center text-[16px] font-medium leading-snug" style={{ color: 'var(--stage-ink-muted)' }}>
+                  {asString(mediaMod.payload?.caption)}
+                </p>
+              )}
             </div>
           </div>
         ) : (
@@ -639,69 +676,95 @@ function SplitVisualExplainLayout({
         )}
       </MagicMoveRegion>
 
-      <div className="col-span-5 flex min-h-0 min-w-0 flex-col justify-center gap-3.5">
-        {summaryText && (labMod || formulaData.lines.length > 0 || mediaMod) && (
-          <m.div
-            animate={{ opacity: isMultiBeat && beatState.beatIndex > 0 ? 0.36 : 1 }}
-            transition={{ duration: 0.32 }}
-            className="rounded-2xl border px-5 py-3.5 text-[21px] leading-snug font-semibold"
-            style={{
-              backgroundColor: 'var(--stage-accent-soft)',
-              borderColor: 'var(--stage-accent-border)',
-              color: 'var(--stage-ink-strong)',
-            }}
-          >
-            <StageRichText text={summaryText} />
-          </m.div>
-        )}
+      {(() => {
+        const displayedPoints = points.slice(0, 5);
+        const isDenseList = displayedPoints.length >= 4;
+        const hasExplicitPointFocus = displayedPoints.some((pt) => beatState.focusModuleIds.has(pt.id));
+        const revealedIndices = displayedPoints
+          .map((pt, idx) => (beatState.textRevealIds?.has(pt.id) ? idx : -1))
+          .filter((idx) => idx >= 0);
+        const lastRevealedIdx = revealedIndices.length > 0
+          ? revealedIndices[revealedIndices.length - 1]!
+          : activePointIdx;
 
-        <div className="flex flex-col gap-3">
-          {points.slice(0, 5).map((pt, idx) => {
-            const visible = !isMultiBeat
-              || (beatState.textRevealIds ? beatState.textRevealIds.has(pt.id) : idx <= activePointIdx);
-            const active = !focusVisualDirectly
-              && (beatState.focusModuleIds.has(pt.id) || (isMultiBeat ? idx === activePointIdx : true));
-            const dimmed = isMultiBeat && !active;
-            return (
-              <BeatTextReveal
-                key={pt.id}
-                id={pt.id}
-                visible={visible}
-                active={active}
-                dimmed={dimmed}
-                className="rounded-2xl px-5 py-3.5"
+        return (
+          <div className={`col-span-5 flex min-h-0 min-w-0 flex-col justify-center ${isDenseList ? 'gap-2.5' : 'gap-3.5'}`}>
+            {summaryText && (labMod || formulaData.lines.length > 0 || mediaMod) && (
+              <m.div
+                animate={{ opacity: isMultiBeat && beatState.beatIndex > 0 ? 0.36 : 1 }}
+                transition={{ duration: 0.32 }}
+                className={`rounded-2xl border font-semibold leading-snug ${
+                  isDenseList ? 'px-4 py-2.5 text-[18px]' : 'px-5 py-3.5 text-[21px]'
+                }`}
+                style={{
+                  backgroundColor: 'var(--stage-accent-soft)',
+                  borderColor: 'var(--stage-accent-border)',
+                  color: 'var(--stage-ink-strong)',
+                }}
               >
-                <div
-                  className="flex flex-col gap-1.5"
-                  style={{
-                    color: active ? 'var(--stage-ink-strong)' : 'var(--stage-ink)',
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[22px] font-bold">
-                      <StageRichText text={pt.title ?? `要点 ${idx + 1}`} />
-                    </span>
-                    {pt.tag && (
-                      <span
-                        className="shrink-0 rounded-full px-3 py-0.5 text-[19px] font-bold"
-                        style={{
-                          backgroundColor: 'var(--stage-amber-soft)',
-                          color: 'var(--stage-amber)',
-                        }}
+                <StageRichText text={summaryText} />
+              </m.div>
+            )}
+
+            <div className={`flex flex-col ${isDenseList ? 'gap-2' : 'gap-3'}`}>
+              {displayedPoints.map((pt, idx) => {
+                const active = !focusVisualDirectly && (
+                  hasExplicitPointFocus
+                    ? beatState.focusModuleIds.has(pt.id)
+                    : beatState.focusModuleIds.size > 0
+                      ? false
+                      : isMultiBeat && beatState.textRevealIds
+                        ? idx === lastRevealedIdx
+                        : isMultiBeat
+                          ? idx === activePointIdx
+                          : true
+                );
+                const dimmed = isMultiBeat && !active;
+                return (
+                  <BeatTextReveal
+                    key={pt.id}
+                    id={pt.id}
+                    visible
+                    active={active}
+                    dimmed={dimmed}
+                    className={`rounded-2xl ${isDenseList ? 'px-4 py-2.5' : 'px-5 py-3.5'}`}
+                  >
+                    <div
+                      className={`flex flex-col ${isDenseList ? 'gap-1' : 'gap-1.5'}`}
+                      style={{
+                        color: active ? 'var(--stage-ink-strong)' : 'var(--stage-ink)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`${isDenseList ? 'text-[19px]' : 'text-[22px]'} font-bold`}>
+                          <StageRichText text={pt.title ?? `要点 ${idx + 1}`} />
+                        </span>
+                        {pt.tag && (
+                          <span
+                            className="shrink-0 rounded-full px-3 py-0.5 text-[17px] font-bold"
+                            style={{
+                              backgroundColor: 'var(--stage-amber-soft)',
+                              color: 'var(--stage-amber)',
+                            }}
+                          >
+                            {pt.tag}
+                          </span>
+                        )}
+                      </div>
+                      <p
+                        className={`${isDenseList ? 'text-[17px]' : 'text-[20px]'} leading-snug`}
+                        style={{ color: 'var(--stage-ink-muted)' }}
                       >
-                        {pt.tag}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[20px] leading-snug" style={{ color: 'var(--stage-ink-muted)' }}>
-                    <StageRichText text={pt.text} />
-                  </p>
-                </div>
-              </BeatTextReveal>
-            );
-          })}
-        </div>
-      </div>
+                        <StageRichText text={pt.text} />
+                      </p>
+                    </div>
+                  </BeatTextReveal>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
@@ -833,7 +896,6 @@ function ComputeLabStageLayout({
 
         <div className="flex min-h-0 flex-1 flex-col gap-2.5 px-1 py-0.5">
           {prompts.map((item, idx) => {
-            const visible = !isMultiBeat || idx <= beatState.beatIndex || isFinalBeat;
             const active = isMultiBeat
               ? isFinalBeat && prompts.length > beatState.totalBeats
                 ? idx >= beatState.beatIndex
@@ -844,7 +906,7 @@ function ComputeLabStageLayout({
               <BeatTextReveal
                 key={item.id}
                 id={item.id}
-                visible={visible}
+                visible
                 active={active}
                 dimmed={dimmed}
                 className="rounded-xl px-4 py-3"
@@ -915,13 +977,12 @@ function CodeWalkthroughStageLayout({
         ) : (
           <div className="classroom-stage-surface flex flex-1 flex-col justify-center gap-3.5 rounded-2xl p-6">
             {lineNotes.map((note, idx) => {
-              const visible = !isMultiBeat || idx <= activeNoteIdx;
               const active = !isMultiBeat || idx === activeNoteIdx;
               return (
                 <BeatTextReveal
                   key={note.id}
                   id={note.id}
-                  visible={visible}
+                  visible
                   active={active}
                   dimmed={isMultiBeat && !active}
                   className="rounded-xl px-4 py-3.5"
@@ -944,29 +1005,44 @@ function CodeWalkthroughStageLayout({
  * 6. diagram-topology-stage: Animated closed-loop block diagram with signal flow pulse.
  */
 function DiagramTopologyStageLayout({
+  lessonId,
   step,
   beatState,
 }: {
+  lessonId: string;
   step: InteractiveRuntimeStepManifest;
   beatState: ResolvedBeatVisualState;
 }) {
-  const specMod = step.modules.find((mod) => Boolean(mod.payload?.diagramRef || isNativeDiagramSpec(mod.payload?.diagramSpec)));
+  const specMod = step.modules.find((mod) =>
+    Boolean(mod.payload?.diagramId || mod.payload?.diagramRef || isNativeDiagramSpec(mod.payload?.diagramSpec)),
+  );
   const diagramRef = specMod && typeof specMod.payload?.diagramRef === 'string'
     ? specMod.payload.diagramRef
     : null;
   const diagramSpec = specMod && isNativeDiagramSpec(specMod.payload.diagramSpec)
     ? specMod.payload.diagramSpec
     : null;
+  const explicitDiagramId: NativeStageDiagramId | null =
+    specMod && typeof specMod.payload?.diagramId === 'string'
+      ? resolveNativeDiagramId(specMod.payload.diagramId, lessonId, step.id)
+      : null;
   const diagMod = step.modules.find((mod) => Array.isArray(mod.payload?.nodes)) ?? specMod ?? step.modules[0];
   const nodes = asArray<Record<string, unknown>>(diagMod?.payload?.nodes);
   const takeaway = asString(diagMod?.payload?.takeaway ?? diagMod?.payload?.summary, beatState.beat?.cue ?? '');
-  const feedbackLabel = asString(diagMod?.payload?.feedbackLabel ?? diagMod?.payload?.feedback_label, 'H(s) 传感器负反馈');
+  const hasFeedback =
+    diagMod?.payload?.hasFeedback === false || diagMod?.payload?.has_feedback === false
+      ? false
+      : true;
+  const feedbackLabel = asString(
+    diagMod?.payload?.feedbackLabel ?? diagMod?.payload?.feedback_label,
+    lessonId === '1-1' ? '测速传感器回传 yₘ(t)' : 'H(s) 传感器负反馈',
+  );
 
-  if (diagramRef || diagramSpec) {
+  if (diagramRef || diagramSpec || explicitDiagramId) {
     return (
       <div className="flex h-full flex-col justify-between gap-5 p-8">
         <div className="classroom-stage-surface flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl p-4">
-          <NativeStageDiagram diagramRef={diagramRef} spec={diagramSpec} beatIndex={beatState.beatIndex} />
+          <NativeStageDiagram diagramId={explicitDiagramId} diagramRef={diagramRef} spec={diagramSpec} beatIndex={beatState.beatIndex} />
         </div>
         {takeaway && (
           <div
@@ -992,54 +1068,71 @@ function DiagramTopologyStageLayout({
         formula: asString(n.formula),
         role: asString(n.role, 'forward'),
       }))
-    : [
-        { id: 'ref', label: '期望航向 R(s)', formula: 'r(t)', role: 'input' },
-        { id: 'ctrl', label: '控制器 Gc(s)', formula: 'K', role: 'controller' },
-        { id: 'plant', label: '被控对象 Gp(s)', formula: '1/(s(Ts+1))', role: 'plant' },
-        { id: 'out', label: '实际输出 C(s)', formula: 'c(t)', role: 'output' },
-      ];
+    : lessonId === '1-1' || !hasFeedback
+      ? [
+          { id: 'ref', label: '输入指令', formula: 'r(t)', role: 'input' },
+          { id: 'ctrl', label: '调节装置', formula: 'u(t)', role: 'controller' },
+          { id: 'plant', label: '被控对象', formula: 'y = a(u+d)', role: 'plant' },
+          { id: 'out', label: '实际输出', formula: 'y(t)', role: 'output' },
+        ]
+      : [
+          { id: 'ref', label: '期望航向 R(s)', formula: 'r(t)', role: 'input' },
+          { id: 'ctrl', label: '控制器 Gc(s)', formula: 'K', role: 'controller' },
+          { id: 'plant', label: '被控对象 Gp(s)', formula: '1/(s(Ts+1))', role: 'plant' },
+          { id: 'out', label: '实际输出 C(s)', formula: 'c(t)', role: 'output' },
+        ];
 
   const hasHighlight = beatState.highlightGraphIds.size > 0;
 
   return (
     <div className="flex h-full flex-col justify-between gap-5 p-8">
       <div className="classroom-stage-surface flex min-h-0 flex-1 items-center justify-center rounded-2xl p-5">
-        <svg viewBox="0 0 1320 420" className="h-full w-full" role="img" aria-label="控制系统动态信号流拓扑图">
+        <svg viewBox="0 0 1320 420" className="h-full w-full" role="img" aria-label={hasFeedback ? '控制系统闭环信号流拓扑图' : '开环单向控制拓扑图'}>
           <defs>
             <marker id="stage-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--stage-accent)" />
             </marker>
           </defs>
 
-          {/* Forward signal path */}
-          <line x1="215" y1="150" x2="315" y2="150" stroke="var(--stage-accent)" strokeWidth="4" markerEnd="url(#stage-arrow)" className="classroom-signal-flow-line" />
-          {/* Summing junction */}
-          <circle cx="345" cy="150" r="28" fill="var(--stage-surface)" stroke="var(--stage-accent)" strokeWidth="3.5" />
-          <text x="345" y="158" textAnchor="middle" fontSize="24" fontWeight="700" fill="var(--stage-ink-strong)">Σ</text>
-          <text x="310" y="132" fontSize="20" fontWeight="700" fill="var(--stage-stable)">+</text>
-          <text x="320" y="200" fontSize="24" fontWeight="700" fill="var(--stage-unstable)">−</text>
+          {hasFeedback ? (
+            <>
+              {/* Forward signal path with comparison junction */}
+              <line x1="215" y1="150" x2="315" y2="150" stroke="var(--stage-accent)" strokeWidth="4" markerEnd="url(#stage-arrow)" className="classroom-signal-flow-line" />
+              <circle cx="345" cy="150" r="28" fill="var(--stage-surface)" stroke="var(--stage-accent)" strokeWidth="3.5" />
+              <text x="345" y="158" textAnchor="middle" fontSize="24" fontWeight="700" fill="var(--stage-ink-strong)">Σ</text>
+              <text x="310" y="132" fontSize="20" fontWeight="700" fill="var(--stage-stable)">+</text>
+              <text x="320" y="200" fontSize="24" fontWeight="700" fill="var(--stage-unstable)">−</text>
+              <line x1="373" y1="150" x2="480" y2="150" stroke="var(--stage-accent)" strokeWidth="4" markerEnd="url(#stage-arrow)" className="classroom-signal-flow-line" />
+            </>
+          ) : (
+            /* Pure unidirectional open-loop forward path without summing minus */
+            <line x1="215" y1="150" x2="480" y2="150" stroke="var(--stage-accent)" strokeWidth="4" markerEnd="url(#stage-arrow)" className="classroom-signal-flow-line" />
+          )}
 
-          <line x1="373" y1="150" x2="480" y2="150" stroke="var(--stage-accent)" strokeWidth="4" markerEnd="url(#stage-arrow)" className="classroom-signal-flow-line" />
           <line x1="730" y1="150" x2="825" y2="150" stroke="var(--stage-accent)" strokeWidth="4" markerEnd="url(#stage-arrow)" className="classroom-signal-flow-line" />
           <line x1="1075" y1="150" x2="1145" y2="150" stroke="var(--stage-accent)" strokeWidth="4" markerEnd="url(#stage-arrow)" className="classroom-signal-flow-line" />
 
-          {/* Feedback loop */}
-          <path
-            d="M 1110 150 L 1110 330 L 830 330"
-            fill="none"
-            stroke="var(--stage-amber)"
-            strokeWidth="3.5"
-            markerEnd="url(#stage-arrow)"
-            className="classroom-signal-flow-line"
-          />
-          <path
-            d="M 540 330 L 345 330 L 345 182"
-            fill="none"
-            stroke="var(--stage-amber)"
-            strokeWidth="3.5"
-            markerEnd="url(#stage-arrow)"
-            className="classroom-signal-flow-line"
-          />
+          {hasFeedback && (
+            <>
+              {/* Feedback loop */}
+              <path
+                d="M 1110 150 L 1110 330 L 830 330"
+                fill="none"
+                stroke="var(--stage-amber)"
+                strokeWidth="3.5"
+                markerEnd="url(#stage-arrow)"
+                className="classroom-signal-flow-line"
+              />
+              <path
+                d="M 540 330 L 345 330 L 345 182"
+                fill="none"
+                stroke="var(--stage-amber)"
+                strokeWidth="3.5"
+                markerEnd="url(#stage-arrow)"
+                className="classroom-signal-flow-line"
+              />
+            </>
+          )}
 
           {/* Nodes */}
           {[
@@ -1074,12 +1167,14 @@ function DiagramTopologyStageLayout({
           })}
 
           {/* Feedback sensor block */}
-          <g opacity={!hasHighlight || beatState.highlightGraphIds.has('feedback') ? 1 : 0.24}>
-            <rect x="550" y="282" width="270" height="94" rx="16" fill="var(--stage-amber-soft)" stroke="var(--stage-amber)" strokeWidth="3" />
-            <text x="685" y="338" textAnchor="middle" fontSize="21" fontWeight="700" fill="var(--stage-ink-strong)">
-              {feedbackLabel}
-            </text>
-          </g>
+          {hasFeedback && (
+            <g opacity={!hasHighlight || beatState.highlightGraphIds.has('feedback') ? 1 : 0.24}>
+              <rect x="550" y="282" width="270" height="94" rx="16" fill="var(--stage-amber-soft)" stroke="var(--stage-amber)" strokeWidth="3" />
+              <text x="685" y="338" textAnchor="middle" fontSize="21" fontWeight="700" fill="var(--stage-ink-strong)">
+                {feedbackLabel}
+              </text>
+            </g>
+          )}
         </svg>
       </div>
 
@@ -1105,23 +1200,56 @@ function DiagramTopologyStageLayout({
  * with strict beat spotlighting (Beat 0 Left -> Beat 1 Right dims Left -> Beat 2 Verdict dims both).
  */
 function DualCompareStageLayout({
+  lessonId,
   step,
   beatState,
+  mediaBaseUrl,
 }: {
+  lessonId: string;
   step: InteractiveRuntimeStepManifest;
   beatState: ResolvedBeatVisualState;
+  mediaBaseUrl: string;
 }) {
-  const compareMod = step.modules.find((mod) => mod.payload?.left && mod.payload?.right) ?? step.modules[0];
-  const left = (compareMod?.payload?.left ?? {}) as Record<string, unknown>;
-  const right = (compareMod?.payload?.right ?? {}) as Record<string, unknown>;
+  const compareMod =
+    step.modules.find((mod) => mod.payload?.left && mod.payload?.right)
+    ?? step.modules.find((mod) => Array.isArray(mod.payload?.columns) && mod.payload.columns.length >= 2)
+    ?? step.modules[0];
+  const diagramMod =
+    step.modules.find((mod) =>
+      mod !== compareMod
+      && Boolean(mod.payload?.diagramId || mod.payload?.diagramRef || mod.payload?.diagramSpec || mod.payload?.imageSrc),
+    )
+    ?? (Boolean(compareMod?.payload?.diagramId || compareMod?.payload?.diagramRef || compareMod?.payload?.diagramSpec || compareMod?.payload?.imageSrc)
+      ? compareMod
+      : undefined);
+
+  const columnsArr = Array.isArray(compareMod?.payload?.columns)
+    ? (compareMod.payload.columns as Record<string, unknown>[])
+    : [];
+  const left = (compareMod?.payload?.left ?? columnsArr[0] ?? {}) as Record<string, unknown>;
+  const right = (compareMod?.payload?.right ?? columnsArr[1] ?? {}) as Record<string, unknown>;
   const verdict = asString(compareMod?.payload?.verdict ?? beatState.beat?.cue);
+
+  const compDiagramRef = diagramMod && typeof diagramMod.payload?.diagramRef === 'string'
+    ? diagramMod.payload.diagramRef
+    : null;
+  const compDiagramSpec = diagramMod && isNativeDiagramSpec(diagramMod.payload?.diagramSpec)
+    ? diagramMod.payload.diagramSpec
+    : null;
+  const compAsset = diagramMod ? asString(diagramMod.payload?.imageSrc ?? diagramMod.payload?.src) : '';
+  const compDiagramId =
+    (diagramMod && typeof diagramMod.payload?.diagramId === 'string'
+      ? resolveNativeDiagramId(diagramMod.payload.diagramId, lessonId, step.id)
+      : null)
+    ?? (diagramMod ? resolveNativeDiagramId(compAsset, lessonId, step.id) : null);
+  const compImageUrl = resolveAssetUrl(mediaBaseUrl, compAsset);
+  const hasBottomDiagram = Boolean(compDiagramRef || compDiagramSpec || compDiagramId || compImageUrl);
 
   const isMultiBeat = beatState.totalBeats > 1;
   const focusLeft = !isMultiBeat || beatState.beatIndex === 0;
   const focusRight = isMultiBeat && beatState.beatIndex === 1;
-  const showRight = !isMultiBeat || beatState.beatIndex >= 1;
-  const showVerdict = Boolean(verdict) && (!isMultiBeat || beatState.beatIndex >= 2 || beatState.totalBeats <= 2);
-  const focusVerdict = isMultiBeat && beatState.beatIndex >= 2;
+  const hasVerdict = Boolean(verdict);
+  const focusVerdict = !isMultiBeat || beatState.beatIndex >= 2;
 
   const renderCard = (
     side: Record<string, unknown>,
@@ -1137,16 +1265,20 @@ function DualCompareStageLayout({
       highlighted={highlighted}
       dimmed={dimmed}
       scaleRole={highlighted ? 'focus' : 'normal'}
-      className="flex flex-col justify-between gap-3.5 p-7"
+      className={`flex min-h-0 flex-col justify-between ${
+        hasBottomDiagram ? 'flex-1 gap-2 overflow-hidden p-4' : 'gap-3.5 p-7'
+      }`}
     >
-      <div className="space-y-3.5">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[28px] font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
+      <div className={hasBottomDiagram ? 'space-y-1.5' : 'space-y-3.5'}>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className={`${hasBottomDiagram ? 'text-[21px]' : 'text-[28px]'} font-bold leading-tight`} style={{ color: 'var(--stage-ink-strong)' }}>
             <StageRichText text={asString(side.title, id === 'compare-left' ? '方案 A' : '方案 B')} />
           </h2>
           {asString(side.badge) && (
             <span
-              className="shrink-0 rounded-full px-4 py-1 text-[19px] font-bold"
+              className={`shrink-0 rounded-full font-bold ${
+                hasBottomDiagram ? 'px-3 py-0.5 text-[15px]' : 'px-4 py-1 text-[18px]'
+              }`}
               style={{
                 backgroundColor: `var(--stage-${accentVar}-soft)`,
                 color: `var(--stage-${accentVar})`,
@@ -1157,18 +1289,20 @@ function DualCompareStageLayout({
           )}
         </div>
         {asString(side.summary) && (
-          <p className="text-[21px] leading-snug" style={{ color: 'var(--stage-ink-muted)' }}>
+          <p className={`${hasBottomDiagram ? 'text-[17px]' : 'text-[21px]'} leading-snug`} style={{ color: 'var(--stage-ink-muted)' }}>
             <StageRichText text={asString(side.summary)} />
           </p>
         )}
-        <ul className="space-y-2.5 pt-1">
+        <ul className={hasBottomDiagram ? 'space-y-1.5 pt-0.5' : 'space-y-2.5 pt-1'}>
           {asArray<string>(side.points).map((pt, idx) => (
             <li
               key={idx}
-              className="flex items-start gap-3 rounded-xl px-4 py-3 text-[20px] leading-snug"
+              className={`flex items-start gap-2 rounded-xl px-3.5 ${
+                hasBottomDiagram ? 'py-1.5 text-[16.5px]' : 'py-3 text-[20px]'
+              } leading-snug`}
               style={{ backgroundColor: 'var(--stage-surface-elevated)' }}
             >
-              <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: `var(--stage-${accentVar})` }} />
+              <span className="mt-2 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: `var(--stage-${accentVar})` }} />
               <span><StageRichText text={pt} /></span>
             </li>
           ))}
@@ -1176,7 +1310,7 @@ function DualCompareStageLayout({
       </div>
       {asString(side.metric) && (
         <div
-          className="rounded-xl px-4 py-3 font-mono text-[20px] font-bold"
+          className={`rounded-xl px-4 ${hasBottomDiagram ? 'py-1.5 text-[16px]' : 'py-3 text-[20px]'} font-mono font-bold`}
           style={{
             backgroundColor: `var(--stage-${accentVar}-soft)`,
             color: `var(--stage-${accentVar})`,
@@ -1188,23 +1322,101 @@ function DualCompareStageLayout({
     </MagicMoveRegion>
   );
 
-  return (
-    <div className="flex h-full flex-col gap-5 p-7">
-      <div className="grid min-h-0 flex-1 grid-cols-2 gap-6">
-        {renderCard(left, 'compare-left', 'accent', true, focusLeft, isMultiBeat && !focusLeft)}
-        {renderCard(right, 'compare-right', 'amber', showRight, focusRight, isMultiBeat && !focusRight)}
+  if (hasBottomDiagram) {
+    return (
+      <div className="grid h-full grid-cols-12 gap-5 p-6">
+        <div className="col-span-5 flex min-h-0 flex-col gap-3.5">
+          {renderCard(left, 'compare-left', 'accent', true, focusLeft, isMultiBeat && !focusLeft)}
+          {renderCard(right, 'compare-right', 'amber', true, focusRight, isMultiBeat && !focusRight)}
+        </div>
+
+        <div className="col-span-7 flex min-h-0 flex-col gap-3.5">
+          <MagicMoveRegion
+            regionId="dual-compare-diagram"
+            highlighted={focusVerdict}
+            dimmed={isMultiBeat && !focusVerdict}
+            scaleRole={focusVerdict ? 'focus' : 'normal'}
+            className="flex min-h-0 flex-1 flex-col overflow-hidden p-4"
+          >
+            <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
+              <span className="text-[18px] font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
+                {asString(diagramMod?.payload?.caption, '复合控制结构全景图')}
+              </span>
+              <span
+                className="rounded-full px-3 py-0.5 text-[15px] font-bold"
+                style={{
+                  backgroundColor: focusVerdict ? 'var(--stage-accent-soft)' : 'var(--stage-surface-elevated)',
+                  color: focusVerdict ? 'var(--stage-accent)' : 'var(--stage-ink-muted)',
+                }}
+              >
+                {asString(diagramMod?.payload?.badge, '结构对比图解')}
+              </span>
+            </div>
+            <div
+              data-testid="dual-compare-composite-diagram"
+              className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl"
+              style={{ backgroundColor: 'var(--stage-bg)' }}
+            >
+              {(compDiagramRef || compDiagramSpec || compDiagramId) ? (
+                <NativeStageDiagram
+                  diagramId={compDiagramId}
+                  diagramRef={compDiagramRef}
+                  spec={compDiagramSpec}
+                  beatIndex={beatState.beatIndex}
+                />
+              ) : compImageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={compImageUrl} alt={step.title} className="h-full w-full object-contain" />
+              ) : null}
+            </div>
+          </MagicMoveRegion>
+
+          {hasVerdict && (
+            <m.div
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              animate={{
+                opacity: !isMultiBeat || focusVerdict ? 1 : 0.36,
+                y: 0,
+                scale: 1,
+              }}
+              transition={STAGE_SPRING}
+              className="shrink-0 rounded-2xl border-2 px-5 py-3 text-[18px] leading-snug font-bold"
+              style={{
+                backgroundColor: 'var(--stage-stable-soft)',
+                borderColor: 'var(--stage-stable)',
+                color: 'var(--stage-stable)',
+                boxShadow: focusVerdict && isMultiBeat ? 'var(--stage-shadow-focus)' : 'none',
+              }}
+            >
+              <StageRichText text={verdict} />
+            </m.div>
+          )}
+        </div>
       </div>
-      {showVerdict && (
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col gap-4 p-6">
+      <div className="grid min-h-0 flex-1 grid-cols-2 gap-5">
+        {renderCard(left, 'compare-left', 'accent', true, focusLeft, isMultiBeat && !focusLeft)}
+        {renderCard(right, 'compare-right', 'amber', true, focusRight, isMultiBeat && !focusRight)}
+      </div>
+      {hasVerdict && (
         <m.div
           initial={{ opacity: 0, y: 12, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          animate={{
+            opacity: !isMultiBeat || focusVerdict ? 1 : 0.36,
+            y: 0,
+            scale: 1,
+          }}
           transition={STAGE_SPRING}
-          className="rounded-2xl border-2 px-7 py-3.5 text-center text-[23px] font-bold"
+          className="rounded-2xl border-2 px-7 py-3 text-center text-[21px] font-bold"
           style={{
             backgroundColor: 'var(--stage-stable-soft)',
             borderColor: 'var(--stage-stable)',
             color: 'var(--stage-stable)',
-            boxShadow: focusVerdict ? 'var(--stage-shadow-focus)' : 'none',
+            boxShadow: focusVerdict && isMultiBeat ? 'var(--stage-shadow-focus)' : 'none',
           }}
         >
           <StageRichText text={verdict} />
@@ -1215,176 +1427,383 @@ function DualCompareStageLayout({
 }
 
 /**
- * 8. live-poll-arena: Large-screen POE prediction / pre-test / post-test arena with live option bars.
+ * 8. live-poll-arena: Large-screen POE prediction / pre-test / post-test arena with live option bars
+ * and multi-card tab switching (`题 1 / 题 2`) with isolated card-level release, reveal, and small-sample safety.
  */
 function LivePollArenaLayout({
   step,
+  beatState,
   role,
   isActivityReleased,
   isAnswerRevealed,
   telemetry,
   activityState,
+  activeCardId,
+  onActiveCardChange,
 }: {
   step: InteractiveRuntimeStepManifest;
+  beatState?: ResolvedBeatVisualState;
   role: ClassroomViewerRole;
   isActivityReleased: boolean;
   isAnswerRevealed: boolean;
   telemetry?: ClassroomTelemetrySnapshot | null;
   activityState?: ClassroomStageActivityState;
+  activeCardId?: string;
+  onActiveCardChange?: (cardId: string) => void;
 }) {
   const cards: InteractiveRuntimeActivityCardManifest[] = step.interactionSpec.activityCards ?? [];
-  const primaryCard = cards[0];
+  const [internalCardIndex, setInternalCardIndex] = useState(0);
+  useEffect(() => {
+    setInternalCardIndex(0);
+  }, [step.id]);
+  useEffect(() => {
+    if (cards.length > 1 && !activeCardId && beatState) {
+      setInternalCardIndex(Math.min(beatState.beatIndex, cards.length - 1));
+    }
+  }, [activeCardId, beatState, cards.length]);
+
+  const controlledIdx = activeCardId
+    ? cards.findIndex((c) => c.id === activeCardId)
+    : -1;
+  const activeCardIndex = controlledIdx >= 0
+    ? controlledIdx
+    : Math.min(internalCardIndex, Math.max(0, cards.length - 1));
+  const activeCard = cards[activeCardIndex];
   const scenarioMod = step.modules.find((mod) => mod.kind !== 'activity.panel');
   const scenarioText = asString(scenarioMod?.payload?.text ?? scenarioMod?.payload?.summary);
+  const beatGuides = extractBullets(scenarioMod);
+  const isMultiBeat = Boolean(beatState && beatState.totalBeats > 1);
+  const activeBeatIndex = beatState?.beatIndex ?? 0;
+  const currentBeatGuide = beatGuides.length > 0
+    ? beatGuides[Math.min(activeBeatIndex, beatGuides.length - 1)]
+    : undefined;
+  const singleCardBeatSpotlightLeft = isMultiBeat && cards.length <= 1 && activeBeatIndex === 0;
+  const singleCardBeatSpotlightRight = !isMultiBeat || cards.length > 1 || activeBeatIndex >= 1;
+
+  const cardSummary = activeCard ? telemetry?.optionBucketsByCard?.[activeCard.id] : undefined;
+  const activeSuppressed = Boolean(
+    cardSummary?.suppressed ?? (cards.length <= 1 ? telemetry?.optionBucketsSuppressed : false),
+  );
+  const resolvedBuckets = cardSummary
+    ? cardSummary.buckets
+    : cards.length <= 1
+      ? telemetry?.optionBuckets ?? []
+      : [];
 
   const bucketsByValue = new Map<string, ClassroomOptionBucket>();
-  for (const b of telemetry?.optionBuckets ?? []) {
+  for (const b of resolvedBuckets) {
     bucketsByValue.set(b.value, b);
   }
 
-  const selectedValue = primaryCard ? activityState?.selectedValues?.[primaryCard.id] ?? '' : '';
-  const canInteractiveClick = (role === 'student' || role === 'guest') && isActivityReleased;
-  const showReference = isAnswerRevealed || role === 'replay';
+  const isMultiCard = cards.length > 1;
+  const cardReleased = Boolean(
+    activeCard && activityState?.releasedCardIds !== undefined
+      ? activityState.releasedCardIds.includes(activeCard.id)
+      : !isMultiCard && isActivityReleased,
+  );
+  const cardRevealed = Boolean(
+    role === 'replay'
+    || (activeCard && activityState?.revealedCardIds !== undefined
+      ? activityState.revealedCardIds.includes(activeCard.id)
+      : !isMultiCard && isAnswerRevealed),
+  );
+  const selectedValue = activeCard ? activityState?.selectedValues?.[activeCard.id] ?? '' : '';
+  const canInteractiveClick = (role === 'student' || role === 'guest') && cardReleased;
+  const showReference = cardRevealed || role === 'replay';
+  const authorizedReveal = activeCard ? activityState?.revealedAnswersByCard?.[activeCard.id] : undefined;
+  const resolvedReferenceAnswer = showReference
+    ? authorizedReveal?.referenceAnswer ?? activeCard?.referenceAnswer
+    : undefined;
+  const resolvedExplanation = showReference
+    ? authorizedReveal?.explanation ?? activeCard?.explanation
+    : undefined;
+  const cardSubmitted = Boolean(
+    activeCard && activityState?.submittedCardIds !== undefined
+      ? activityState.submittedCardIds.includes(activeCard.id)
+      : !isMultiCard && activityState?.submitted,
+  );
+  const cardSubmittedCount = activeCard && telemetry?.submittedCountByCard?.[activeCard.id] !== undefined
+    ? telemetry.submittedCountByCard[activeCard.id]!
+    : telemetry?.submittedCountForStep ?? 0;
 
   return (
-    <div className="grid h-full grid-cols-12 gap-7 p-7">
-      <div className="classroom-stage-surface col-span-5 flex flex-col justify-between rounded-2xl p-6">
-        <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1 text-[19px] font-bold" style={{ backgroundColor: 'var(--stage-amber-soft)', color: 'var(--stage-amber)' }}>
-            {role === 'teacher'
-              ? isActivityReleased
-                ? `实时作答进行中 · 已交 ${telemetry?.submittedCountForStep ?? 0} 人`
-                : '按 R 键向全班发题'
-              : isActivityReleased
-                ? '课堂实时互动'
-                : '等待教师发布作答'}
+    <div className="flex h-full flex-col gap-4 p-7">
+      {cards.length > 1 && (
+        <div
+          role="tablist"
+          aria-label="切换本幕题目"
+          data-testid="live-poll-card-tabs"
+          className="flex shrink-0 flex-wrap items-center gap-2.5"
+        >
+          {cards.map((card, idx) => {
+            const isActive = idx === activeCardIndex;
+            const cReleased = activityState?.releasedCardIds !== undefined
+              ? activityState.releasedCardIds.includes(card.id)
+              : !isMultiCard && isActivityReleased;
+            const cRevealed = role === 'replay'
+              || (activityState?.revealedCardIds !== undefined
+                ? activityState.revealedCardIds.includes(card.id)
+                : !isMultiCard && isAnswerRevealed);
+            const cDone = Boolean(activityState?.submittedCardIds?.includes(card.id));
+            return (
+              <button
+                key={card.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                data-testid={`live-poll-tab-${idx + 1}`}
+                onClick={() => {
+                  setInternalCardIndex(idx);
+                  onActiveCardChange?.(card.id);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-[19px] font-bold transition-colors"
+                style={{
+                  backgroundColor: isActive ? 'var(--stage-accent)' : 'var(--stage-surface)',
+                  borderColor: isActive ? 'var(--stage-accent)' : 'var(--stage-border)',
+                  color: isActive ? '#fff' : 'var(--stage-ink-strong)',
+                }}
+              >
+                <span>题 {idx + 1}</span>
+                {cRevealed ? (
+                  <span className="rounded-md bg-white/20 px-2 py-0.5 text-[14px]">已揭晓</span>
+                ) : cDone ? (
+                  <span className="rounded-md bg-white/20 px-2 py-0.5 text-[14px]">已提交</span>
+                ) : cReleased ? (
+                  <span className="rounded-md bg-white/20 px-2 py-0.5 text-[14px]">作答中</span>
+                ) : (
+                  <span className="rounded-md bg-black/10 px-2 py-0.5 text-[14px]">未发题</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="grid min-h-0 flex-1 grid-cols-12 gap-7">
+        <MagicMoveRegion
+          regionId="poll-scenario"
+          highlighted={singleCardBeatSpotlightLeft}
+          dimmed={false}
+          scaleRole={singleCardBeatSpotlightLeft ? 'focus' : 'normal'}
+          className="col-span-5 flex min-h-0 flex-col justify-between overflow-y-auto p-6"
+        >
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full px-4 py-1 text-[19px] font-bold" style={{ backgroundColor: 'var(--stage-amber-soft)', color: 'var(--stage-amber)' }}>
+              {role === 'teacher'
+                ? cardReleased
+                  ? `实时作答进行中 · 本题已交 ${cardSubmittedCount} 人`
+                  : '按 R 键向全班发题'
+                : cardReleased
+                  ? '课堂实时互动'
+                  : '等待教师发布作答'}
+            </div>
+
+            <h2 className="text-[25px] leading-snug font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
+              <StageRichText text={activeCard?.prompt ?? step.interactionSpec.studentTask ?? step.title} />
+            </h2>
+
+            {scenarioText && (
+              <p className="text-[19px] leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
+                <StageRichText text={scenarioText} />
+              </p>
+            )}
+
+            {beatGuides.length > 0 ? (
+              <div className="flex flex-col gap-2.5">
+                {beatGuides.map((guide, idx) => {
+                  const active = !isMultiBeat || idx === Math.min(activeBeatIndex, beatGuides.length - 1);
+                  return (
+                    <BeatTextReveal
+                      key={guide.id}
+                      id={guide.id}
+                      visible
+                      active={active}
+                      dimmed={isMultiBeat && !active}
+                      className="rounded-xl px-4 py-2.5"
+                    >
+                      <div className="text-[16px] font-bold" style={{ color: active ? 'var(--stage-accent)' : 'var(--stage-ink-strong)' }}>
+                        {guide.title ?? `第 ${idx + 1} 拍引导`}
+                      </div>
+                      <div className="mt-0.5 text-[17.5px] leading-snug font-medium" style={{ color: 'var(--stage-ink-muted)' }}>
+                        <StageRichText text={guide.text} />
+                      </div>
+                    </BeatTextReveal>
+                  );
+                })}
+              </div>
+            ) : (
+              isMultiBeat && cards.length <= 1 && beatState?.beat?.cue && (
+                <m.div
+                  key={beatState.beat.id ?? `beat-${activeBeatIndex}`}
+                  data-testid="live-poll-beat-guide"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, ease: STAGE_EASE_OUT }}
+                  className="rounded-xl border px-4 py-3"
+                  style={{
+                    backgroundColor: 'var(--stage-accent-soft)',
+                    borderColor: 'var(--stage-accent-border)',
+                  }}
+                >
+                  <div className="text-[16px] font-bold" style={{ color: 'var(--stage-accent)' }}>
+                    {beatState.beat.label ?? '本拍思路提示'}
+                  </div>
+                  <div className="mt-1 text-[18px] leading-snug font-medium" style={{ color: 'var(--stage-ink-strong)' }}>
+                    <StageRichText text={beatState.beat.cue} />
+                  </div>
+                </m.div>
+              )
+            )}
           </div>
 
-          <h2 className="text-[28px] leading-snug font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
-            <StageRichText text={primaryCard?.prompt ?? step.interactionSpec.studentTask ?? step.title} />
-          </h2>
-
-          {scenarioText && (
-            <p className="text-[21px] leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
-              <StageRichText text={scenarioText} />
-            </p>
-          )}
-        </div>
-
-        {showReference && primaryCard?.referenceAnswer && (
-          <m.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-xl border px-5 py-4"
-            style={{
-              backgroundColor: 'var(--stage-stable-soft)',
-              borderColor: 'var(--stage-stable-border)',
-            }}
-          >
-            <div className="text-[19px] font-bold uppercase" style={{ color: 'var(--stage-stable)' }}>
-              参考答案已揭晓
-            </div>
-            <div className="mt-1 text-[22px] font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
-              选项 {primaryCard.referenceAnswer}
-            </div>
-          </m.div>
-        )}
-      </div>
-
-      <div className="col-span-7 flex flex-col justify-center gap-3.5">
-        {(primaryCard?.options ?? []).map((opt, idx) => {
-          const isSelected = selectedValue === opt.value;
-          const isRef = showReference && primaryCard?.referenceAnswer === opt.value;
-          const isDimmedDistractor = showReference && Boolean(primaryCard?.referenceAnswer) && !isRef;
-          const bucket = bucketsByValue.get(opt.value);
-          const pct = bucket?.percentage ?? 0;
-
-          return (
-            <m.button
-              key={opt.value}
-              type="button"
-              disabled={!canInteractiveClick}
-              onClick={() => primaryCard && activityState?.onSelectOption?.(primaryCard.id, opt.value)}
-              animate={{ opacity: isDimmedDistractor ? 0.42 : 1, scale: 1 }}
-              transition={STAGE_SPRING}
-              whileTap={canInteractiveClick ? { scale: 0.99 } : undefined}
-              className="relative overflow-hidden rounded-2xl border px-6 py-4 text-left transition-all disabled:cursor-default"
+          {showReference && resolvedReferenceAnswer && (
+            <m.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-4 rounded-xl border px-5 py-4"
               style={{
-                backgroundColor: isRef
-                  ? 'var(--stage-stable-soft)'
-                  : isSelected
-                    ? 'var(--stage-accent-soft)'
-                    : 'var(--stage-surface)',
-                borderColor: isRef
-                  ? 'var(--stage-stable)'
-                  : isSelected
-                    ? 'var(--stage-accent)'
-                    : 'var(--stage-border)',
-                borderWidth: isSelected || isRef ? '2.5px' : '1px',
+                backgroundColor: 'var(--stage-stable-soft)',
+                borderColor: 'var(--stage-stable-border)',
               }}
             >
-              {/* Teacher or revealed class percentage animated bar */}
-              {(role === 'teacher' || showReference) && bucket && (
-                <m.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(100, pct)}%` }}
-                  transition={STAGE_SPRING}
-                  className="pointer-events-none absolute inset-y-0 left-0 opacity-20"
-                  style={{ backgroundColor: isRef ? 'var(--stage-stable)' : 'var(--stage-accent)' }}
-                />
-              )}
-
-              <div className="relative flex items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <span
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-mono text-[21px] font-bold"
-                    style={{
-                      backgroundColor: isRef
-                        ? 'var(--stage-stable)'
-                        : isSelected
-                          ? 'var(--stage-accent)'
-                          : 'var(--stage-surface-elevated)',
-                      color: isRef || isSelected ? '#fff' : 'var(--stage-ink-strong)',
-                    }}
-                  >
-                    {String.fromCharCode(65 + idx)}
-                  </span>
-                  <span className="text-[22px] leading-snug font-semibold" style={{ color: 'var(--stage-ink-strong)' }}>
-                    <StageRichText text={opt.label} />
-                  </span>
-                </div>
-
-                {(role === 'teacher' || showReference) && bucket && (
-                  <span className="shrink-0 font-mono text-[20px] font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
-                    {bucket.count} 人 ({pct}%)
-                  </span>
-                )}
+              <div className="text-[18px] font-bold uppercase" style={{ color: 'var(--stage-stable)' }}>
+                参考答案已揭晓
               </div>
-            </m.button>
-          );
-        })}
+              <div className="mt-1 text-[21px] font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
+                选项 {resolvedReferenceAnswer}
+              </div>
+              {resolvedExplanation && (
+                <div className="mt-1.5 text-[17px] leading-snug" style={{ color: 'var(--stage-ink-muted)' }}>
+                  <StageRichText text={resolvedExplanation} />
+                </div>
+              )}
+            </m.div>
+          )}
+        </MagicMoveRegion>
 
-        {canInteractiveClick && primaryCard && activityState?.onSubmitActivity && (
-          <div className="mt-1 flex items-center justify-between">
-            <span className="text-[19px] font-medium" style={{ color: 'var(--stage-ink-muted)' }}>
-              {activityState.submitted
-                ? role === 'guest'
-                  ? '已记录演示作答'
-                  : '已收到你的提交 · 等待教师统一揭晓解析'
-                : '选择上方选项后点击提交'}
-            </span>
-            <button
-              type="button"
-              disabled={!selectedValue}
-              onClick={() => void activityState.onSubmitActivity?.()}
-              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-[20px] font-bold text-white transition-opacity disabled:opacity-40"
-              style={{ backgroundColor: activityState.submitted ? 'var(--stage-stable)' : 'var(--stage-accent)' }}
+        <div
+          className={`col-span-7 flex flex-col justify-center gap-3 transition-opacity duration-300 ${
+            !singleCardBeatSpotlightRight && !cardReleased && !cardRevealed && !selectedValue
+              ? 'opacity-80'
+              : 'opacity-100'
+          }`}
+        >
+          {(role === 'teacher' || showReference) && activeSuppressed && (
+            <div
+              data-testid="live-poll-small-sample-notice"
+              className="rounded-xl border border-dashed px-4 py-2 text-[17px] font-semibold"
+              style={{ borderColor: 'var(--stage-amber-border)', color: 'var(--stage-amber)', backgroundColor: 'var(--stage-amber-soft)' }}
             >
-              <CheckCircle2 className="h-5 w-5" />
-              {activityState.submitted ? '更新提交' : '提交答案'}
-            </button>
-          </div>
-        )}
+              本题样本不足 5 人，暂不展示班级选项分布
+            </div>
+          )}
+
+          {(activeCard?.options ?? []).map((opt, idx) => {
+            const isSelected = selectedValue === opt.value;
+            const isRef = showReference && resolvedReferenceAnswer === opt.value;
+            const isDimmedDistractor = showReference && Boolean(resolvedReferenceAnswer) && !isRef;
+            const bucket = activeSuppressed ? undefined : bucketsByValue.get(opt.value);
+            const pct = bucket?.percentage ?? 0;
+
+            return (
+              <m.button
+                key={opt.value}
+                type="button"
+                disabled={!canInteractiveClick}
+                onClick={() => activeCard && activityState?.onSelectOption?.(activeCard.id, opt.value)}
+                animate={{ opacity: isDimmedDistractor ? 0.42 : 1, scale: 1 }}
+                transition={STAGE_SPRING}
+                whileTap={canInteractiveClick ? { scale: 0.99 } : undefined}
+                className="relative overflow-hidden rounded-2xl border px-6 py-3.5 text-left transition-all disabled:cursor-default"
+                style={{
+                  backgroundColor: isRef
+                    ? 'var(--stage-stable-soft)'
+                    : isSelected
+                      ? 'var(--stage-accent-soft)'
+                      : 'var(--stage-surface)',
+                  borderColor: isRef
+                    ? 'var(--stage-stable)'
+                    : isSelected
+                      ? 'var(--stage-accent)'
+                      : 'var(--stage-border)',
+                  borderWidth: isSelected || isRef ? '2.5px' : '1px',
+                }}
+              >
+                {(role === 'teacher' || showReference) && !activeSuppressed && bucket && (
+                  <m.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${Math.min(100, pct)}%` }}
+                    transition={STAGE_SPRING}
+                    className="pointer-events-none absolute inset-y-0 left-0 opacity-20"
+                    style={{ backgroundColor: isRef ? 'var(--stage-stable)' : 'var(--stage-accent)' }}
+                  />
+                )}
+
+                <div className="relative flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-[20px] font-bold"
+                      style={{
+                        backgroundColor: isRef
+                          ? 'var(--stage-stable)'
+                          : isSelected
+                            ? 'var(--stage-accent)'
+                            : 'var(--stage-surface-elevated)',
+                        color: isRef || isSelected ? '#fff' : 'var(--stage-ink-strong)',
+                      }}
+                    >
+                      {String.fromCharCode(65 + idx)}
+                    </span>
+                    <span className="text-[21px] leading-snug font-semibold" style={{ color: 'var(--stage-ink-strong)' }}>
+                      <StageRichText text={opt.label} />
+                    </span>
+                  </div>
+
+                  {(role === 'teacher' || showReference) && !activeSuppressed && bucket && (
+                    <span className="shrink-0 font-mono text-[19px] font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
+                      {bucket.count} 人 ({pct}%)
+                    </span>
+                  )}
+                </div>
+              </m.button>
+            );
+          })}
+
+          {canInteractiveClick && activeCard && (activityState?.onSubmitCard || activityState?.onSubmitActivity) && (
+            <div className="mt-1 flex flex-col gap-2">
+              {activityState?.submitError && (
+                <div className="rounded-xl px-4 py-2 text-[17px] font-semibold" style={{ backgroundColor: 'var(--stage-unstable-soft)', color: 'var(--stage-unstable)' }}>
+                  {activityState.submitError}
+                </div>
+              )}
+              <div className="flex items-center justify-between">
+                <span className="text-[18px] font-medium" style={{ color: 'var(--stage-ink-muted)' }}>
+                  {cardSubmitted
+                    ? role === 'guest'
+                      ? '已记录演示作答'
+                      : '已保存你的提交 · 等待教师揭晓参考解析'
+                    : '选择上方选项后点击提交'}
+                </span>
+                <button
+                  type="button"
+                  disabled={!selectedValue || Boolean(activityState?.submitting)}
+                  onClick={() => {
+                    if (activityState?.onSubmitCard) {
+                      void activityState.onSubmitCard(activeCard.id, selectedValue);
+                    } else {
+                      void activityState?.onSubmitActivity?.();
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-[19px] font-bold text-white transition-opacity disabled:opacity-40"
+                  style={{ backgroundColor: cardSubmitted ? 'var(--stage-stable)' : 'var(--stage-accent)' }}
+                >
+                  <CheckCircle2 className="h-5 w-5" />
+                  {activityState?.submitting ? '保存中…' : cardSubmitted ? '更新提交' : '提交本题'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -1405,7 +1824,15 @@ function SummaryInfographHubLayout({
   beatState: ResolvedBeatVisualState;
   mediaBaseUrl: string;
 }) {
-  const infoMod = step.modules.find((mod) => Boolean(mod.payload?.diagramRef || mod.payload?.diagramSpec || mod.payload?.infographSrc || mod.payload?.imageSrc));
+  const infoMod = step.modules.find((mod) =>
+    Boolean(
+      mod.payload?.diagramId
+      || mod.payload?.diagramRef
+      || mod.payload?.diagramSpec
+      || mod.payload?.infographSrc
+      || mod.payload?.imageSrc,
+    ),
+  );
   const summaryMod = step.modules.find((mod) => mod !== infoMod) ?? step.modules[0];
   const diagramRef = infoMod && typeof infoMod.payload?.diagramRef === 'string'
     ? infoMod.payload.diagramRef
@@ -1414,17 +1841,20 @@ function SummaryInfographHubLayout({
     ? infoMod.payload.diagramSpec
     : null;
   const rawAsset = asString(infoMod?.payload?.infographSrc ?? infoMod?.payload?.imageSrc ?? step.mediaBridge?.fallbackComicSrc);
-  const nativeDiagramId = resolveNativeDiagramId(rawAsset, lessonId, step.id);
+  const nativeDiagramId =
+    (infoMod && typeof infoMod.payload?.diagramId === 'string'
+      ? resolveNativeDiagramId(infoMod.payload.diagramId, lessonId, step.id)
+      : null)
+    ?? resolveNativeDiagramId(rawAsset, lessonId, step.id);
   const infoUrl = resolveAssetUrl(mediaBaseUrl, rawAsset);
   const takeaways = extractBullets(summaryMod);
   const nextLessonHint = asString(summaryMod?.payload?.nextLessonHint ?? summaryMod?.payload?.next_lesson_hint);
 
   const isMultiBeat = beatState.totalBeats > 1;
   const focusInfograph = !isMultiBeat || beatState.beatIndex === 0;
-  const showTakeaways = !isMultiBeat || beatState.beatIndex >= 1;
   const focusTakeaways = !isMultiBeat || beatState.beatIndex === 1;
-  const showNextBanner = Boolean(nextLessonHint) && (!isMultiBeat || beatState.beatIndex >= 2);
-  const focusNextBanner = isMultiBeat && beatState.beatIndex >= 2;
+  const hasNextBanner = Boolean(nextLessonHint);
+  const focusNextBanner = !isMultiBeat || beatState.beatIndex >= Math.min(2, Math.max(0, beatState.totalBeats - 1));
 
   return (
     <div className="grid h-full grid-cols-12 gap-6 p-7">
@@ -1444,6 +1874,7 @@ function SummaryInfographHubLayout({
           {diagramRef || diagramSpec || nativeDiagramId ? (
             <NativeStageDiagram diagramId={nativeDiagramId} diagramRef={diagramRef} spec={diagramSpec} beatIndex={beatState.beatIndex} />
           ) : infoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={infoUrl} alt={step.title} className="max-h-full max-w-full object-contain" />
           ) : (
             <div className="text-[21px]" style={{ color: 'var(--stage-ink-muted)' }}>本课知识图谱与总结卡片</div>
@@ -1451,33 +1882,25 @@ function SummaryInfographHubLayout({
         </div>
       </MagicMoveRegion>
 
-      <div className="col-span-5 flex min-h-0 min-w-0 flex-col justify-between gap-3">
-        <div className="flex min-h-0 flex-1 flex-col gap-2.5 px-1 py-0.5">
-          <div className="text-[19px] font-bold tracking-wider uppercase" style={{ color: 'var(--stage-stable)' }}>
+      <div className="col-span-5 flex min-h-0 min-w-0 flex-col justify-between gap-2.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-2 px-1 py-0.5">
+          <div className="text-[18px] font-bold tracking-wider uppercase" style={{ color: 'var(--stage-stable)' }}>
             本讲核心带走清单
           </div>
-          {!showTakeaways && (
-            <div
-              className="rounded-2xl border border-dashed px-5 py-7 text-center text-[20px] font-semibold"
-              style={{ borderColor: 'var(--stage-border-strong)', color: 'var(--stage-ink-muted)' }}
-            >
-              先浏览左侧全课知识总览图，点击「下一拍」逐条展开核心带走清单
-            </div>
-          )}
           {takeaways.slice(0, 4).map((item, idx) => (
             <BeatTextReveal
               key={item.id}
               id={item.id}
-              visible={showTakeaways}
+              visible
               active={focusTakeaways}
               dimmed={isMultiBeat && !focusTakeaways}
-              delay={idx * 0.07}
-              className="flex items-start gap-3 rounded-xl px-4 py-2.5"
+              delay={idx * 0.05}
+              className="flex items-start gap-2.5 rounded-xl px-3.5 py-2"
             >
-              <CheckCircle2 className="mt-1 h-5 w-5 shrink-0" style={{ color: 'var(--stage-stable)' }} />
+              <CheckCircle2 className="mt-1 h-4 w-4 shrink-0" style={{ color: 'var(--stage-stable)' }} />
               <div className="min-w-0">
-                {item.title && <div className="text-[21px] font-bold leading-snug" style={{ color: 'var(--stage-ink-strong)' }}>{item.title}</div>}
-                <div className="mt-0.5 text-[19px] leading-snug" style={{ color: 'var(--stage-ink-muted)' }}>
+                {item.title && <div className="text-[18px] font-bold leading-snug" style={{ color: 'var(--stage-ink-strong)' }}>{item.title}</div>}
+                <div className="mt-0.5 text-[16px] leading-snug" style={{ color: 'var(--stage-ink-muted)' }}>
                   <StageRichText text={item.text} />
                 </div>
               </div>
@@ -1485,22 +1908,26 @@ function SummaryInfographHubLayout({
           ))}
         </div>
 
-        {showNextBanner && (
+        {hasNextBanner && (
           <m.div
-            initial={{ opacity: 0, y: 12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            animate={{
+              opacity: !isMultiBeat || focusNextBanner ? 1 : 0.36,
+              y: 0,
+              scale: 1,
+            }}
             transition={STAGE_SPRING}
-            className="mx-1 shrink-0 rounded-2xl border-2 px-5 py-3"
+            className="mx-1 shrink-0 rounded-2xl border-2 px-4 py-2.5"
             style={{
               backgroundColor: 'var(--stage-accent-soft)',
               borderColor: 'var(--stage-accent)',
-              boxShadow: focusNextBanner ? 'var(--stage-shadow-focus)' : 'none',
+              boxShadow: focusNextBanner && isMultiBeat ? 'var(--stage-shadow-focus)' : 'none',
             }}
           >
-            <div className="text-[19px] font-bold uppercase" style={{ color: 'var(--stage-accent)' }}>
+            <div className="text-[16px] font-bold uppercase" style={{ color: 'var(--stage-accent)' }}>
               下讲预告
             </div>
-            <div className="mt-0.5 text-[20px] leading-snug font-semibold" style={{ color: 'var(--stage-ink-strong)' }}>
+            <div className="mt-0.5 text-[16.5px] leading-snug font-semibold" style={{ color: 'var(--stage-ink-strong)' }}>
               {nextLessonHint}
             </div>
           </m.div>
@@ -1526,6 +1953,8 @@ export function ClassroomStageRenderer({
   isAnswerRevealed,
   telemetry,
   activityState,
+  activeCardId,
+  onActiveCardChange,
   onOpenHandout,
   onLiveLabStateChange,
   thumbnail = false,
@@ -1612,20 +2041,23 @@ export function ClassroomStageRenderer({
         );
         break;
       case 'diagram-topology-stage':
-        body = <DiagramTopologyStageLayout step={step} beatState={beatState} />;
+        body = <DiagramTopologyStageLayout lessonId={manifest.lessonId} step={step} beatState={beatState} />;
         break;
       case 'dual-compare-stage':
-        body = <DualCompareStageLayout step={step} beatState={beatState} />;
+        body = <DualCompareStageLayout lessonId={manifest.lessonId} step={step} beatState={beatState} mediaBaseUrl={mediaBaseUrl} />;
         break;
       case 'live-poll-arena':
         body = (
           <LivePollArenaLayout
             step={step}
+            beatState={beatState}
             role={role}
             isActivityReleased={isActivityReleased}
             isAnswerRevealed={isAnswerRevealed}
             telemetry={telemetry}
             activityState={activityState}
+            activeCardId={activeCardId}
+            onActiveCardChange={onActiveCardChange}
           />
         );
         break;

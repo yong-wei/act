@@ -1,0 +1,69 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "2-4",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T03:50:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/2-4/design/2-4-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/2-4/design/2-4-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/2-4/design/2-4-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/2-4/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "round": 1,
+      "reviewer": "Astra 6.3 xhigh",
+      "session_id": "01a28a81-2570-78b3-8185-083d45139581",
+      "status": "needs_revision",
+      "note": "0 P0 / 3 P1 / 4 P2（P1: 防剧透、Nyquist 全量程、Octave 兼容；P2: AI 裕度屏蔽、讲义 step-sync、KP-122、step-09 埋点）"
+    },
+    {
+      "round": 1,
+      "reviewer": "Kimi 3.1 Pro high",
+      "session_id": "session_9fd0eb64-eb0e-49c9-a43c-94111d4b",
+      "status": "needs_revision",
+      "note": "0 P0 / 3 P1 / 3 P2（step-11 Octave 兼容、hideMargins AI 屏蔽、映射表与 acceptance JSON、step-09 埋点、Nyquist 视窗、KP-122）"
+    },
+    {
+      "round": 2,
+      "reviewer": "Astra 6.3 xhigh",
+      "session_id": "01a28a81-2570-78b3-8185-083d45139581",
+      "status": "needs_revision",
+      "note": "0 P0 / 0 P1 / 2 P2（5 项通过；待修 P2-5 step-04 空 H2 与真实 anchorId 测试、P2-7 bode_nyquist_lab K→gain 遥测映射）"
+    },
+    {
+      "round": 2,
+      "reviewer": "Kimi 3.1 Pro high",
+      "session_id": "session_fc17ed40-aa7c-4ed2-83c3-a3a15c6bdabe",
+      "status": "needs_revision",
+      "note": "0 P0 / 1 P1 / 2 P2（step-04 空映射、step-07 多节跟随、anchorId 测试假阳性、K→gain 遥测与 4 拍预设对齐）"
+    },
+    {
+      "round": 3,
+      "reviewer": "Kimi 3.1 Pro high",
+      "session_id": "session_fc17ed40-aa7c-4ed2-83c3-a3a15c6bdabe",
+      "status": "accepted",
+      "note": "PASS (0 P0 / 0 P1 / 0 P2)：讲义多节跟随、anchorId 校验、gain 遥测与 AI 裕度屏蔽生产链、四拍预设全部验证通过。"
+    },
+    {
+      "round": 3,
+      "reviewer": "Astra 6.3 xhigh",
+      "session_id": "01a28a81-2570-78b3-8185-083d45139581",
+      "status": "accepted",
+      "note": "0 P0 / 1 P1 / 0 P2（无 P0 按≤3轮规则收敛通过；且已立即落地 P1-1 在 ## 一 前加 step-sync: step-02 彻底隔离 step-03，并经 Vitest 5/5 与浏览器 E2E 复验通过）"
+    }
+  ],
+  "issues": []
+}

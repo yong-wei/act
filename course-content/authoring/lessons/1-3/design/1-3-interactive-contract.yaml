@@ -1,25 +1,25 @@
 {
   "contract_version": 2,
   "lesson_id": "1-3",
-  "course_title": "1-3：参数变化与极点迁移",
+  "course_title": "1-3：系统的典型组成、多维分类、学科演进与工程伦理",
   "course_route_segment": "unit-1-3-parameter-pole-migration",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/1-3/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
+    "content_blocks",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +30,68 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "导入——自动舵增益旋钮与极点迁移现象",
-      "boppps_stage": "B",
+      "title": "从黑箱走向内部：工程装置的信号结构与安全底线",
+      "subtitle": "把电机、传感器、阀门与控制器代码统一为可分析的工程语言",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 300,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "实体到因果",
+          "cue": "观察左侧演进脉络：各种物理零件如何剥离外壳细节，归并进统一的反馈因果骨架",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
+          ],
+          "focus_module_ids": [
+            "hero-diagram"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "四大主线问题",
+          "cue": "聚焦右侧四大核心问题：组成抽图、传感制约、多维分类与安全伦理红线",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
+          ],
+          "focus_module_ids": [
+            "q1",
+            "q2",
+            "q3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "导言：走进真实工程控制装置",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "本讲集中回答的四个关键问题",
+            "body": "前两讲从抗扰直觉与三域联动视角建立了控制思想；本讲聚焦工业电炉、船用舵机与智能小车等真实装备，解决硬件组件如何统一抽象、系统如何定型以及安全边界如何兜底。",
+            "bullets": [
+              "第一，任何闭环控制系统内部包含哪几类标准职能单元，怎样抽象功能方框图？",
+              "第二，传感器安装位置与测量精度怎样给闭环性能划下硬上限？",
+              "第三，如何用一组清晰的多维坐标为千差万别的控制系统定型？",
+              "第四，从古代自动装置到现代工程控制论，工程师须守住怎样的安全与伦理底线？"
+            ]
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "承接 1-1 与 1-2：前面看懂了闭环能抗扰和三域同源联动，今天打开黑箱看真实硬件如何映射成信号方框。",
+          "预告本讲末尾随堂验收对接考核 1（占平时 10%），全课收束后还将开启课外 2 学时双平台接入与思维阶梯 AI 实践 1。"
+        ],
+        "board_cues": [
+          "1-3 四问题：职能方框图 · 传感制约 · 多维分类 · 演进与安全红线"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "提醒学生勿把“五大职能单元”机械等同于五个独立外壳盒。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,144 +104,96 @@
       },
       "modules": [
         {
-          "id": "intro-diagram",
+          "id": "hero-diagram",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "增益旋钮推动系统响应连续演变图",
           "payload": {
+            "caption": "物理装置到标准信号职能、分类坐标与安全伦理的统一抽象",
             "diagramSpec": {
-              "kind": "quad-waveforms",
-              "cards": [
+              "kind": "pipeline",
+              "rows": [
                 {
-                  "id": "k1",
-                  "title": "低增益 K = 1",
-                  "badge": "双负实极点",
-                  "tag": "缓慢单调",
-                  "tone": "stable",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 98 L 368 98",
-                  "respPath": "M 94 184 C 168 148, 256 112, 368 100"
-                },
-                {
-                  "id": "k4",
-                  "title": "临界增益 K = 4",
-                  "badge": "重实极点 −2",
-                  "tag": "最快无超调",
+                  "id": "row-arch",
+                  "header": "1. 从真实硬件到信号闭环骨架",
                   "tone": "accent",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 98 L 368 98",
-                  "respPath": "M 94 184 C 136 122, 188 100, 368 98"
+                  "nodes": [
+                    {
+                      "label": "实物零件清单",
+                      "sub": "电机/阀门/芯片"
+                    },
+                    {
+                      "label": "五大职能元件",
+                      "sub": "信号因果分工"
+                    },
+                    {
+                      "label": "规范方框图",
+                      "sub": "单向因果流"
+                    }
+                  ]
                 },
                 {
-                  "id": "k8",
-                  "title": "高增益 K = 8",
-                  "badge": "共轭复极点",
-                  "tag": "超调振荡",
-                  "tone": "amber",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "inputPath": "M 46 184 L 94 184 L 94 98 L 368 98",
-                  "respPath": "M 94 184 C 128 176, 162 72, 214 82 C 266 92, 306 105, 368 98"
-                },
-                {
-                  "id": "rl",
-                  "title": "幕后推手：根轨迹",
-                  "badge": "极点连续迁移",
-                  "tag": "因果本质",
-                  "tone": "violet",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "0, -4 → 会合 -2 → -2 ± jω",
-                  "caption": "K 通过推动闭环极点迁移改变波形"
+                  "id": "row-gov",
+                  "header": "2. 从系统定型到安全优先底线",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "传感精度上限",
+                      "sub": "共位与非共位"
+                    },
+                    {
+                      "label": "多维分类坐标",
+                      "sub": "输入/线性/时变"
+                    },
+                    {
+                      "label": "故障安全伦理",
+                      "sub": "纵深防御红线",
+                      "tone": "amber"
+                    }
+                  ]
                 }
               ]
             }
           }
         },
         {
-          "id": "intro-hook",
+          "id": "hero-narrative",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心追问",
           "payload": {
-            "headline": "船体与反馈结构都没换，只拧大增益 $K$，为什么航向会从缓慢单调变成超调摆动？",
-            "subtext": "参数并不是直接去“揉捏”波形，而是通过改变**闭环极点位置**间接改写系统命运。",
+            "headline": "把电炉、舵机与微机代码纳入统一的工程语言",
+            "subtext": "走出抽象黑箱，建立结构抽象、系统分类与工程安全底线。",
             "items": [
               {
-                "id": "h1",
-                "title": "同一套硬件",
-                "text": "自动舵、电机调速和温控箱只调比例增益，都会出现完全相似的演变规律。"
+                "id": "q1",
+                "title": "职能分解与抽图法则",
+                "text": "拆解五大职能元件分工，按单向信号因果从装配图抽画方框图。"
               },
               {
-                "id": "h2",
-                "title": "隐藏机制",
-                "text": "增益 $K$ 进入了闭环特征方程，推动闭环极点在复平面上连续迁移。"
+                "id": "q2",
+                "title": "传感精度与安装制约",
+                "text": "认清反馈偏差封顶效应，区分共位与非共位安装引发的物理限制。"
               },
               {
-                "id": "h3",
-                "title": "根轨迹雏形",
-                "text": "把所有 $K$ 值对应的极点连成轨迹，就得到控制领域最经典的导航图——根轨迹。"
+                "id": "q3",
+                "title": "分类坐标、演进与伦理",
+                "text": "运用多维坐标定型系统，明确双碳节能、故障安全及考核 1 零 AI 红线。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察旋钮现象",
-          "cue": "看左图：K 从 1 拧到 4 再拧到 8，同一条船的航向曲线发生了质变。"
-        },
-        {
-          "id": "b2",
-          "label": "揭示极点推手",
-          "cue": "真正的变化发生在复平面：参数变化推动闭环极点一路迁移！"
-        },
-        {
-          "id": "b3",
-          "label": "引出根轨迹",
-          "cue": "今天我们全程追踪这条极点迁移路径，看见根轨迹的诞生。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "从熟悉的船舶自动舵比例增益旋钮切入，指出“只改一个数，波形从慢收变快再变震荡”。",
-          "抛出核心因果链：参数 K → 闭环特征方程 → 闭环极点位置 → 时域响应曲线。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "通过自动舵调大比例增益 K 引起响应形态质变的现象，引出参数推动闭环极点迁移的核心主线。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "s1",
-            "title": "为什么只改一个增益 K 就能改变响应脾气？",
-            "body": "在闭环反馈系统中，比例增益 K 出现在闭环传递函数的分母（特征方程）中，从而连续改变闭环极点的实部与虚部。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "display",
+        "student_task": "结合生活与工程设备经验，梳理本讲即将解决的四大结构与规范问题。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -191,51 +201,91 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "以自动舵增益调节现象引出参数驱动闭环极点迁移的问题。",
-        "allowed_scope": [
-          "增益调节现象",
-          "参数与闭环极点关系引出"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "view_count",
+          "pace_marker"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "引出控制系统内部职能抽象、传感制约、多维分类与工程伦理四大核心问题。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "拉氏变换",
+          "传递函数代数化简",
+          "劳斯判据",
+          "根轨迹法则",
+          "Nyquist",
+          "PID整定公式"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-01"
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "intro-diagram",
-        "intro-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "1-3-intro-video.mp4",
-        "caption": "只拧大一个增益旋钮 K，为什么航向响应会连续变脸？"
-      }
+        "16:9 舞台零滚动溢出",
+        "矢量图盒内文字完整无裁剪",
+        "无任何超前单元推导公式"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "学习目标：增益与极点迁移全貌",
-      "boppps_stage": "O",
+      "title": "本讲学习目标：结构抽象、系统分类与安全伦理",
+      "subtitle": "建立反馈组成、抽图法则、多维分类与故障安全工程准则",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "结构与传感",
+          "cue": "聚焦前两项能力目标：划分五大职能按四步法画方框图，识别传感器精度与非共位制约",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "g1",
+            "g2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "分类与伦理",
+          "cue": "聚焦后两项能力目标：用多维坐标定型系统，严格落实故障安全选型与考核 1 规范",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "g3",
+            "g4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "本讲能力目标与知识体系对应",
+        "sections": [
+          {
+            "id": "s02-overview",
+            "title": "第一单元收官能力目标",
+            "body": "学完本讲后应能独立完成从具体机电/过程装置到规范方框图的抽象、多维分类坐标判定，并在工程实例中做出故障安全选型与规范人机协作判断。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "左侧路线图首拍完整展示四阶段递进路径，右侧四条布鲁姆能力目标同步列出并按两拍聚焦。",
+          "强调目标 4 对应的随堂考核 1 及课外双平台接入义务。"
+        ],
+        "board_cues": [
+          "四目标：五大职能抽图 · 传感安装制约 · 多维分类定型 · 演进与安全底线"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": []
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -248,165 +298,116 @@
       },
       "modules": [
         {
-          "id": "obj-roadmap",
+          "id": "s02-roadmap",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "1-3 课程演进路线",
           "payload": {
+            "caption": "1-3 能力递进路线图",
             "diagramSpec": {
               "kind": "roadmap",
               "stages": [
                 {
-                  "title": "第 1 步",
-                  "name": "开环 vs 闭环",
-                  "sub": "增益两种命运",
+                  "title": "阶段一",
+                  "name": "职能与方框图",
+                  "sub": "信号因果抽象",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "title": "第 2 步",
-                  "name": "特征根公式",
-                  "sub": "s(K) 解析式",
+                  "title": "阶段二",
+                  "name": "传感与机电",
+                  "sub": "精度与非共位",
                   "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "第 3 步",
-                  "name": "三段演变",
-                  "sub": "K<4 / =4 / >4",
-                  "group": 1,
                   "tone": "amber"
                 },
                 {
-                  "title": "第 4 步",
-                  "name": "根轨迹雏形",
-                  "sub": "整条极点路径",
+                  "title": "阶段三",
+                  "name": "多维分类",
+                  "sub": "六组坐标定型",
                   "group": 1,
                   "tone": "violet"
                 },
                 {
-                  "title": "第 5 步",
-                  "name": "自动舵权衡",
-                  "sub": "工程调参决策",
-                  "group": 2,
+                  "title": "阶段四",
+                  "name": "演进与伦理",
+                  "sub": "故障安全红线",
+                  "group": 1,
                   "tone": "stable"
                 }
               ],
               "pillars": [
                 {
-                  "label": "区分开闭环",
-                  "desc": "开环缩放 · 闭环移极点",
+                  "label": "信号分工非壳体",
+                  "desc": "按因果画方框图",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "label": "追踪迁移链",
-                  "desc": "相向 → 会合 → 垂直分离",
+                  "label": "广义叠加三条件",
+                  "desc": "严密定型系统属性",
                   "group": 1,
-                  "tone": "amber"
+                  "tone": "violet"
                 },
                 {
-                  "label": "工程会取舍",
-                  "desc": "不是 K 越大越快越好",
-                  "group": 2,
+                  "label": "安全冗余高于一切",
+                  "desc": "纵深防御守底线",
+                  "group": 1,
                   "tone": "stable"
                 }
               ],
-              "bottomTitle": "掌握根轨迹直觉：一张复平面图预见所有增益 K 下的动态走势",
-              "beforeLabel": "盲目试凑 K 值",
-              "afterLabel": "沿根轨迹精准调参"
+              "bottomTitle": "从机械装配草图升级到规范控制工程视角",
+              "beforeLabel": "零散零件混画",
+              "afterLabel": "规范因果＋安全闭环"
             }
           }
         },
         {
-          "id": "obj-cards",
+          "id": "s02-goals",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "四项核心能力目标",
           "payload": {
-            "summary": "打通从单个极点读图（1-2）到参数连续迁移（根轨迹雏形）的跃迁。",
+            "summary": "完成本讲后，学习者能够：",
             "items": [
               {
-                "id": "o1",
-                "title": "辨析开环与闭环增益",
-                "tag": "辨析",
-                "text": "说清为何开环调 $K$ 极点不动，而闭环调 $K$ 会改写极点。"
+                "id": "g1",
+                "title": "1. 分解职能与抽画方框图",
+                "tag": "抽象",
+                "text": "辨识给定、比较、校正、执行、测量五大职能，按四步法画出闭环功能方框图。"
               },
               {
-                "id": "o2",
-                "title": "推导极点关于 K 的表达式",
-                "tag": "解析",
-                "text": "从 $s^2+4s+K=0$ 清晰划分 $0<K<4$、$K=4$ 与 $K>4$ 三段区间。"
+                "id": "g2",
+                "title": "2. 诊断传感精度与非共位",
+                "tag": "边界",
+                "text": "解释传感器偏差为何封顶稳态精度，区分共位安装与非共位三类物理制约。"
               },
               {
-                "id": "o3",
-                "title": "联读极点迁移与阶跃曲线",
-                "tag": "实验",
-                "text": "亲手拖动增益观察实极点相向会合、垂直分离与波形超调同步演化。"
+                "id": "g3",
+                "title": "3. 运用多维坐标系统定型",
+                "tag": "分类",
+                "text": "结合恒值/随动/程序、广义叠加线性与定常/时变、离散/MIMO 判别系统属性。"
               },
               {
-                "id": "o4",
-                "title": "建立根轨迹几何雏形",
-                "tag": "升维",
-                "text": "把所有可能增益下的闭环极点连成完整路径，指导自动舵调参权衡。"
+                "id": "g4",
+                "title": "4. 落实演进认知与安全伦理",
+                "tag": "规范",
+                "text": "梳理学科发展脉络，并在工业阀门选型与考核实践中贯彻安全优先与 AI 红线。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "分辨两种增益",
-          "cue": "首先对比开环与闭环中增益 K 的截然不同命运。"
-        },
-        {
-          "id": "b2",
-          "label": "解析三段迁移",
-          "cue": "推导出极点随 K 的连续函数，抓住 K=4 会合转折点。"
-        },
-        {
-          "id": "b3",
-          "label": "实操联动验证",
-          "cue": "用交互式根轨迹与阶跃联动实验，亲眼见证极点滑行。"
-        },
-        {
-          "id": "b4",
-          "label": "根轨迹调参",
-          "cue": "最终建立根轨迹概念，避免“K 越大越好”的工程误区。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "明确本课连接 1-2 的静态极点地图与卷三的系统根轨迹理论。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "本课建立开闭环增益区别、三区间极点迁移解析、实时仿真验证与根轨迹雏形四项能力。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "s2",
-            "title": "学习检查清单",
-            "bullets": [
-              "能准确说出为何只有闭环增益能推动系统极点。",
-              "能口算 $s^2 + 2as + K = 0$ 的会合点 $s=-a$ 与临界增益 $K=a^2$。"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "display",
+        "student_task": "确认四项目标并在脑中标记最需要重点澄清的一项。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -414,48 +415,88 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "阐明本课关于参数变化与极点迁移的五步逻辑与能力目标。",
-        "allowed_scope": [
-          "课程目标",
-          "前后课程衔接"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "展示本讲四项布鲁姆动词能力目标，不引入超前数学推导。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "拉氏变换",
+          "传递函数代数化简",
+          "劳斯判据",
+          "根轨迹法则",
+          "Nyquist"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
         "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-02"
       },
       "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "obj-roadmap",
-        "obj-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "看清“参数 $K$ → 极点路径 → 时域响应”的因果链"
+        "右侧 4 条目标首拍全列，两拍精准聚焦",
+        "仅列能力目标，无单元编排说明"
+      ]
     },
     "step-03": {
-      "id": "step-03",
-      "title": "前测——进入极点迁移前的三项基础核对",
-      "boppps_stage": "P1",
+      "title": "前测直觉诊断：反馈回路与先修基础检验",
+      "subtitle": "依托 1-1 与 1-2 先修直觉独立作答，不考察本讲新名词",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "前测题 1",
+          "cue": "检查 1-1 核心先修：闭环与开环面对未知扰动时的本质差异",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "前测题 2",
+          "cue": "检查 1-2 核心先修：稳快准三把尺子与大增益触发摆动时的底线判断",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre2"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "前测先修基础定位（1-1 & 1-2）",
+        "sections": [
+          {
+            "id": "s03-pre",
+            "title": "前测覆盖的先修直觉范围",
+            "body": "本环节仅回顾 1-1 的负反馈闭环抗未知扰动机理与 1-2 的“先稳后快再看准”评价准则，不引入本讲任何新概念或专业术语。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "两题严格仅考察 1-1 与 1-2 已学内容，不得提前剧透本讲术语。",
+          "若题 1 出错率高，简要提示“先看是否有实际输出测量回传并与目标比较”。"
+        ],
+        "board_cues": [
+          "前测双题：闭环抗扰本质（1-1）· 先稳后快底线（1-2）"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误把开环直接加大指令当作负反馈抗扰；或认为起步越快就等于系统表现越好。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -468,180 +509,1410 @@
       },
       "modules": [
         {
-          "id": "pre-desc",
+          "id": "s03-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "热身核对",
           "payload": {
-            "text": "快速核对复平面区域、二次方程重根条件及单位负反馈特征方程来源。"
+            "text": "请调取前两讲学过的反馈概念与稳快准直觉，依次完成两道先修自测题：",
+            "items": [
+              {
+                "id": "pre1",
+                "title": "题 1｜1-1 回顾",
+                "text": "当突发未知逆风扰动压低货轮航速时，哪种控制机制能自动加大推力把航速拉回目标附近？"
+              },
+              {
+                "id": "pre2",
+                "title": "题 2｜1-2 回顾",
+                "text": "只靠调大比例调节系数让起步时间大幅缩短，却伴随剧烈冲过头与反复摆动，此时应以哪项为最高准则？"
+              }
+            ]
           }
         },
         {
-          "id": "pre-panel",
+          "id": "s03-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "前测题组",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "快速提交热身",
-          "cue": "核对复平面区域、判别式与闭环特征方程，30 秒内完成提交。"
-        },
-        {
-          "id": "b2",
-          "label": "复核关键前置",
-          "cue": "核心结论：判别式由正变零再变负，正是极点从双实根汇合分离成共轭复根的数学引擎！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用判别式 Δ=0 的重根概念为后续“会合点”铺垫。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "核对左半平面稳定性、判别式 Δ=0 重根条件与单位负反馈特征方程 1+G(s)=0。",
-        "estimated_minutes": 5,
-        "sections": [
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成两道先修诊断单选题并提交。",
+        "activity_cards": [
           {
-            "id": "s3",
-            "title": "数学准备",
-            "bullets": [
-              "特征方程 $1+G(s)=0$ 的根即闭环极点。",
-              "$\\Delta>0$ 双不等实根；$\\Delta=0$ 重实根；$\\Delta<0$ 共轭复根。"
+            "id": "card-pre-1-3-1",
+            "title": "前测题 1｜抗未知扰动机制辨析",
+            "prompt": "货轮定速巡航途中遭遇未预知的突加逆风，若事先无法精确测出风力大小，哪种机制仍能检测航速下降并自动修正偏差？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "负反馈闭环通过检测实际航速与目标航速的偏差来调整推进指令，无需事先测出未知风力即可按偏差持续纠偏。",
+            "options": [
+              {
+                "value": "A",
+                "label": "固定指令开环控制：按静水预设档位保持指令不动",
+                "misconception_tag": "open_loop_handles_unknown",
+                "misconception_label": "误以为固定指令可抵抗未知扰动",
+                "remediation_hint": "开环没有回传对比，遇到逆风后输出会直接掉速。"
+              },
+              {
+                "value": "B",
+                "label": "负反馈闭环控制：比对实际输出与期望目标的偏差并反向纠偏"
+              },
+              {
+                "value": "C",
+                "label": "正反馈控制：把偏低的测量信号与目标相加后进一步降低指令",
+                "misconception_tag": "positive_feedback_confuse",
+                "misconception_label": "混淆正反馈与负反馈纠偏极性",
+                "remediation_hint": "正反馈会助长偏离，航速越掉越慢。"
+              },
+              {
+                "value": "D",
+                "label": "只靠人工把期望目标从 10 节改成 15 节，再也不观察输出",
+                "misconception_tag": "blind_setpoint_boost",
+                "misconception_label": "以为盲目抬高给定就能自动对抗随机风浪",
+                "remediation_hint": "环境扰动会随时间变化，没有反馈监视仍会随风漂移。"
+              }
+            ]
+          },
+          {
+            "id": "card-pre-1-3-2",
+            "title": "前测题 2｜稳快准评价优先级判断",
+            "prompt": "在 1-2 航向调节对比中，某参数虽然让起步上升时间缩得很短，却导致航向往复剧烈摇摆甚至逼近发散边界。工程师评价该方案时首要守住的前提是？",
+            "response_kind": "choice.single",
+            "reference_answer": "A",
+            "explanation": "“先稳后快再看准”——只有闭环能够稳定收敛且留有充分安全余量，后续的快速性与准确性才有工程意义。",
+            "options": [
+              {
+                "value": "A",
+                "label": "系统稳定性与收敛安全前提：必须先保证最终收敛且留有足够稳定余量"
+              },
+              {
+                "value": "B",
+                "label": "只要起步前 0.5 秒冲得够快，后续来回摇摆几十秒也值得采用",
+                "misconception_tag": "rise_time_only",
+                "misconception_label": "只看起步上升时间忽视收敛与摇摆",
+                "remediation_hint": "1-2 六档实测显示 K=36 起步仅 0.49 s 但落稳长达 52.44 s。"
+              },
+              {
+                "value": "C",
+                "label": "无论什么设备，越大胆地调高比例旋钮就越接近理想最优",
+                "misconception_tag": "higher_gain_always_better",
+                "misconception_label": "迷信高增益无限有益",
+                "remediation_hint": "越过临界 K=42 后系统会发散失稳。"
+              },
+              {
+                "value": "D",
+                "label": "只要外观尺寸和图纸画得整齐，动态曲线如何摇摆无关紧要",
+                "misconception_tag": "ignore_dynamic_behavior",
+                "misconception_label": "忽视物理动态过程约束",
+                "remediation_hint": "真实舵机和船体带有惯性与滞后，必须检验动态过程。"
+              }
             ]
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成 3 道热身选择题，确认复平面象限、二次方程判别式与闭环特征方程基础。",
-        "activity_cards": [
+      "teacher_controls": {
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_button"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "submittedCount",
+          "optionDistribution"
+        ],
+        "misconception_tags": [
+          "open_loop_handles_unknown",
+          "positive_feedback_confuse",
+          "blind_setpoint_boost",
+          "rise_time_only",
+          "higher_gain_always_better",
+          "ignore_dynamic_behavior"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "response_progress",
+          "option_histogram",
+          "misconception_alert"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "前测诊断 1-1 与 1-2 先修概念，禁止提前剧透本讲新名词和答案。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "五大职能元件",
+          "非共位",
+          "广义叠加原理",
+          "气关阀",
+          "气开阀",
+          "拉氏变换"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-03"
+      },
+      "acceptance_checks": [
+        "仅考察 1-1/1-2 先修基础，严禁出现 1-3 新概念",
+        "step-03 幕级开启 anti_spoiler=true，两张题卡未提前暴露答案"
+      ]
+    },
+    "step-04": {
+      "title": "反馈控制系统五大职能元件与机电信号通路",
+      "subtitle": "按信号因果职能分解系统，厘清前向通路与主反馈通路",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "前向输入与校正",
+          "cue": "聚焦给定元件 r(t)、比较元件 e(t)=r(t)-ym(t) 与放大运算校正元件 u(t)",
+          "visible_module_ids": [
+            "s04-fig",
+            "s04-points"
+          ],
+          "focus_module_ids": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "执行与测量反馈",
+          "cue": "聚焦执行机构推动被控对象输出 y(t)，以及测量变送元件构成主反馈通路",
+          "visible_module_ids": [
+            "s04-fig",
+            "s04-points"
+          ],
+          "focus_module_ids": [
+            "p3",
+            "p4"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "职能而非壳体",
+          "cue": "确立核心法则：五大元件按信号因果划分，不必与物理外壳一一对应，电源/气源单列",
+          "visible_module_ids": [
+            "s04-fig",
+            "s04-points"
+          ],
+          "focus_module_ids": [
+            "p5"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "表 1-3-1 五大职能元件与被控对象分工对照",
+        "sections": [
           {
-            "id": "pre-pole",
-            "prompt": "极点 $s = -1 \\pm 2j$ 位于复平面的哪个区域？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "左半平面（稳定收敛区）"
-              },
-              {
-                "value": "B",
-                "label": "右半平面（失稳发散区）"
-              },
-              {
-                "value": "C",
-                "label": "虚轴上（临界稳定边界）"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "pre-roots",
-            "prompt": "一元二次方程的判别式 $\\Delta = 0$ 时，两个根是什么关系？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "两个不等实根"
-              },
-              {
-                "value": "B",
-                "label": "一对共轭复根"
-              },
-              {
-                "value": "C",
-                "label": "两个相等实根（重实根）"
-              }
-            ],
-            "reference_answer": "C",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "pre-feedback",
-            "prompt": "单位负反馈闭环系统的特征方程来自哪一项？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "$1 + G(s) = 0$"
-              },
-              {
-                "value": "B",
-                "label": "$G(s) = 0$"
-              },
-              {
-                "value": "C",
-                "label": "$R(s) = 0$"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            "id": "s04-table",
+            "title": "传统工程示例与现代数字控制形态对照",
+            "body": "给定元件给出参考信号 r(t)（电位器/上位机航线）；测量变送元件检测 y(t) 转为反馈信号 ym(t)（测速机/陀螺仪+A/D）；比较元件计算偏差 e(t)=r(t)-ym(t)（差分电路/软件减法）；放大运算校正元件生成控制指令 u(t)（运放网络/嵌入式微控制器）；执行机构消耗辅助能源驱动被控对象（舵机电机/功率驱动与伺服阀）。",
+            "bullets": [
+              "工程判断铁律：家用恒温器把给定、测量与比较集成在同一个塑料盒里；微机系统则把给定、比较与校正全部写入软件算法。",
+              "电源、液压油源与压缩气源属于能源支撑，绘制信号流图时单独标出，不混入前向或主反馈信号通路。"
+            ]
           }
         ]
       },
+      "speaker_notes": {
+        "talking_points": [
+          "对照图 1-3-1 左半控制侧（软件/比较/校正）与右半物理过程侧（能源+执行机构+对象）划分边界。",
+          "强调“信号职能 vs 物理壳体”的区别：很多初学者看到单片机就找不到比较器和给定器在哪，其实它们在代码里。"
+        ],
+        "board_cues": [
+          "前向通路：给定 → 比较 → 校正 → 执行 → 对象",
+          "主反馈通路：被控量 → 测量变送 → 比较(-)"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "把供电电源箭线当成反馈控制信号画入主闭环。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "1-3-fig-01-components-arch.webp",
+            "caption": "图 1-3-1 反馈控制系统五大职能元件与现代机电闭环对照"
+          }
+        },
+        {
+          "id": "s04-points",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "典型反馈控制系统按信号因果分为五大职能单元与两条主通路（完整对照表见右上角讲义抽屉）：",
+            "items": [
+              {
+                "id": "p1",
+                "title": "1. 给定与比较元件",
+                "tag": "入口偏差",
+                "text": "给定给出期望参考信号 $r(t)$，比较元件求取偏差 $e(t)=r(t)-y_m(t)$。"
+              },
+              {
+                "id": "p2",
+                "title": "2. 放大运算校正元件",
+                "tag": "控制大脑",
+                "text": "对偏差放大、运算与动态整形，生成控制指令 $u(t)$（含嵌入式算法与 D/A）。"
+              },
+              {
+                "id": "p3",
+                "title": "3. 执行机构与被控对象",
+                "tag": "能量驱动",
+                "text": "执行机构消耗辅助能源输出推力/流量驱动对象，外部扰动 $d(t)$ 直接影响被控量 $y(t)$。"
+              },
+              {
+                "id": "p4",
+                "title": "4. 测量变送元件",
+                "tag": "主反馈路",
+                "text": "传感器加 A/D 采集输出并转为可用反馈信号 $y_m(t)$，回传至比较环节。"
+              },
+              {
+                "id": "p5",
+                "title": "5. 信号因果铁律",
+                "tag": "核心分辨",
+                "text": "按信号因果职能划分而不必对应硬件壳体（如恒温器多合一）；辅助能源支路单列不混入主回路。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "display",
+        "student_task": "结合左图辨认前向通路与主反馈通路各自经过哪些职能元件。",
+        "activity_cards": []
+      },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "检测学生复平面判读、二次判别式与闭环特征方程基础。",
-        "allowed_scope": [
-          "1-2 复平面回顾",
-          "二次方程判别式",
-          "单位负反馈特征方程"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "view_count"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "讲清反馈控制系统五大职能元件分工、前向/主反馈通路划分及与硬件壳体的对应边界。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "拉氏变换",
+          "传递函数代数化简",
+          "梅森公式"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-03"
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-04"
       },
       "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "pre-desc",
-        "pre-panel"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "右栏 5 条首拍全列、三拍逐组聚焦无裁切",
+        "左图高分辨率清晰可见"
+      ]
     },
-    "step-04": {
-      "id": "step-04",
-      "title": "开环 vs 闭环：增益 $K$ 的两种命运",
-      "boppps_stage": "P2",
+    "step-05": {
+      "title": "物理系统功能方框图四步抽图法与多对象同构",
+      "subtitle": "剥离机械安装与能源细节，提炼单向信号因果方框图",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "前两步：对象与扰动",
+          "cue": "第 1–2 步：锁定被控对象与输出 ψ(t)，找准外部扰动 d(t) 与执行驱动部件",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-points"
+          ],
+          "focus_module_ids": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "后两步：反馈与极性",
+          "cue": "第 3–4 步：连接测量反馈至负端，填上控制器并沿环路推演一遍纠偏极性（含锅炉气关阀实例）",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-points"
+          ],
+          "focus_module_ids": [
+            "p3",
+            "p4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §1.2 四步抽图法与四类系统极性核查",
+        "sections": [
+          {
+            "id": "s05-polarity",
+            "title": "锅炉汽包给水“反作用控制器 + 气关阀”极性配对",
+            "body": "在图 1-3-2(c) 中，气关阀特性是“控制气压越高、阀门开得越小”。为了保证当水位偏低（正偏差 e>0）时实际能够开大给水阀补水，控制器必须配置为反作用（正偏差时减小输出气压信号），从而使整个环路保持负反馈极性。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "图 1-3-2 对比了无人船、电阻炉、锅炉汽包与直流电机四类物理系统：流体、热工、液位、电磁截然不同，抽图后骨架完全同构。",
+          "重点提醒第 4 步“验证极性”：千万不能机械背成“比较器标上减号就是负反馈”，执行器或对象若自带负号会逆转极性。"
+        ],
+        "board_cues": [
+          "四步抽图法：定对象找输出 → 寻扰动找执行 → 溯测量画反馈 → 填决策验极性"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "只看装配零件空间相邻顺序画图，或忽略气关阀/反作用控制器的负负得正配合。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "1-3-fig-02-physical-to-block.webp",
+            "caption": "图 1-3-2 典型物理系统向规范功能方框图的信号因果抽象"
+          }
+        },
+        {
+          "id": "s05-points",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "以无人船自动驾驶仪为主例，用“四步抽图法”统一不同领域的物理系统：",
+            "items": [
+              {
+                "id": "p1",
+                "title": "第 1 步｜定对象、找输出",
+                "tag": "确定目标",
+                "text": "明确被控对象是谁、输出量是什么（如无人船的实际航向角 $\\psi(t)$、电炉温度 $T(t)$）。"
+              },
+              {
+                "id": "p2",
+                "title": "第 2 步｜寻扰动、找执行",
+                "tag": "输入驱动",
+                "text": "标出扰动注入点 $d(t)$（风浪侧推/散热/负荷突变）与施力执行部件（舵机/晶闸管/调节阀）。"
+              },
+              {
+                "id": "p3",
+                "title": "第 3 步｜溯测量、画反馈",
+                "tag": "闭环回传",
+                "text": "找到传感器（陀螺仪/热电偶/差压变送器），把测量信号连回比较点完成闭环。"
+              },
+              {
+                "id": "p4",
+                "title": "第 4 步｜填决策、验极性",
+                "tag": "纠偏闭环",
+                "text": "沿箭头推演纠偏方向：船右偏则打左舵；锅炉气关阀配反作用控制器方保负反馈。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "display",
+        "student_task": "任选左图一个对照例，默念四步抽图法并验证纠偏极性。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "掌握从物理装配图按单向信号因果抽象功能方框图的四步抽图法及极性验证。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "拉氏变换",
+          "传递函数方框图化简",
+          "梅森公式"
+        ],
+        "anti_spoiler": false
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-05"
+      },
+      "acceptance_checks": [
+        "4 个子图清晰可读",
+        "四步抽图法首拍全列、两拍高亮聚焦"
+      ]
+    },
+    "step-06": {
+      "title": "传感器精度封顶效应、非共位制约与机电协同",
+      "subtitle": "认清主反馈通路精度瓶颈、非共位安装三类机理与机电四元集成",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "精度上限与共位",
+          "cue": "前向高增益压不住主反馈传感器固定偏差（实际 98°C 却报 100°C）；比较同轴共位测量优势与局限",
+          "visible_module_ids": [
+            "s06-fig",
+            "s06-points"
+          ],
+          "focus_module_ids": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "非共位与机电协同",
+          "cue": "严密区分非共位安装三类现象（纯延迟、弹性振荡、特定结构反向初动），建立机电四元紧耦合认知",
+          "visible_module_ids": [
+            "s06-fig",
+            "s06-points"
+          ],
+          "focus_module_ids": [
+            "p3",
+            "p4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §1.3 选读深潜：非共位安装与反向初动物理直觉",
+        "sections": [
+          {
+            "id": "s06-deepdive",
+            "title": "特定弹性长臂非共位安装中的反向初动物理直觉",
+            "body": "用细长弹性直尺直觉理解：在特定弹性支承下猛推直尺底端向右，因尺身中上部惯性与弯曲变形，顶端在极短初瞬可能先朝左微摆（反向初动），随后才被弹性恢复力拉向右追赶。并非所有非共位系统都会反向初动（纯传输延迟只表现慢半拍且同向），但一旦存在该现象且传感器只装末端，盲目猛增前向增益极易引发剧烈振荡。"
+          },
+          {
+            "id": "s06-noise",
+            "title": "三类传感器误差的工程应对",
+            "body": "1. 固定偏差（靠出厂标定与零点补偿消除）；2. 随机测量噪声（高频噪声受不同环节放大差异需滤波隔离）；3. 时变漂移（器件老化/温漂，须定期重新标定）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "先抛出问题：为什么工业上精密传感器有时比大功率执行电机还要贵？用“98°C 实际炉温汇报成 100°C”点透主反馈通道位于前向增益作用范围之外。",
+          "务必强调“反向初动仅见于特定弹性结构与测控配置”，不可把所有非共位都混为一谈。"
+        ],
+        "board_cues": [
+          "传感精度直接封顶稳态误差下限",
+          "非共位三区分：纯传输延迟 / 弹性模态振荡 / 特定反向初动"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "以为所有非共位延迟都会出现反向初动，或混淆“纯传输延迟”与“高阶弹性振动”。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "1-3-fig-02b-noncollocated.webp",
+            "caption": "图 1-3-3 共位与非共位传感器布置对比"
+          }
+        },
+        {
+          "id": "s06-points",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "传感器的“准不准”与“装在哪”共同给闭环控制能力划定物理上限：",
+            "items": [
+              {
+                "id": "p1",
+                "title": "1. 测量误差直接封顶绝对精度",
+                "tag": "精度上限",
+                "text": "热电偶多报 $2^\\circ\\mathrm{C}$ 时，$y_m$ 稳在 $100^\\circ\\mathrm{C}$ 实温却错停 $98^\\circ\\mathrm{C}$；固定偏差、噪声与温漂不可靠前向增益消除。"
+              },
+              {
+                "id": "p2",
+                "title": "2. 共位安装：同轴即时同向",
+                "tag": "共位布局",
+                "text": "电机与编码器同处刚性根部，反馈及时可靠，但无法直接测得长臂末端真实弹性变形。"
+              },
+              {
+                "id": "p3",
+                "title": "3. 非共位安装三类物理现象",
+                "tag": "非共位",
+                "text": "须严密区分①纯传输时间延迟；②弹性模态耦合振荡；③特定弹性结构中的反向初动约束。"
+              },
+              {
+                "id": "p4",
+                "title": "4. 机电一体化四元协同架构",
+                "tag": "现代集成",
+                "text": "机械本体＋精密传感＋功率电子驱动＋嵌入式实时算法 via 实时时钟与 A/D、D/A 紧耦合协同。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "display",
+        "student_task": "对照左右两框思考：若柔性机械臂传感器装在末端，猛增大增益为何容易振荡？",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "阐明传感器偏差封顶效应、非共位安装三类物理机制及机电一体化协同架构。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "右半平面零点推导",
+          "非最小相位传递函数公式",
+          "频域相角滞后计算"
+        ],
+        "anti_spoiler": false
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-06"
+      },
+      "acceptance_checks": [
+        "非共位三类机理清晰区分且严密准确",
+        "首拍全列四点并分两拍聚焦"
+      ]
+    },
+    "step-07": {
+      "title": "随堂快检：传感器偏差与前向增益边界",
+      "subtitle": "检验主反馈支路测量偏差能否通过增大前向放大倍数消除",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "独立审题投票",
+          "cue": "阅读 120°C 恒温电阻炉传感器少报 3°C 情景，独立完成选项提交",
+          "visible_module_ids": [
+            "s07-prompt",
+            "s07-quiz"
+          ],
+          "focus_module_ids": [
+            "q1ctx",
+            "q1err"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "揭晓点评",
+          "cue": "对照全班选项分布，点击揭晓揭示主反馈误差不可靠前向增益消除的因果根源",
+          "visible_module_ids": [
+            "s07-prompt",
+            "s07-quiz"
+          ],
+          "focus_module_ids": [
+            "s07-quiz"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §1.3 随堂快检 1 审题线索",
+        "sections": [
+          {
+            "id": "s07-note",
+            "title": "恒温电炉功率维持与反馈信号读数提示",
+            "body": "存在持续散热的电阻炉即使稳态温度恒定，仍需保持一定加热功率以平衡散热损失。审题时请分辨：控制器比较环节实际读到的是真实炉温，还是测量变送元件发回的反馈读数，以及前向放大倍数所在的位置。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对应讲义随堂快检 1（qc-1-3-sensor-bias）：不少学生受 1-1“提高增益能减小误差”印象影响而误选 B。",
+          "点拨核心区别：1-1 提高增益压缩的是前向通路内的模型误差和外扰；而传感器偏差在主反馈支路上，控制器分不清真伪温度。"
+        ],
+        "board_cues": [
+          "前向放大压不住反馈测偏：ym(t)=120°C ⇐ 实际 123°C！"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误选 B（认为加大增益总能压缩一切稳态误差）或误选 D（更换大功率炉丝）。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请结合刚才建立的主反馈通路定位，判断该电炉温控问题：",
+            "items": [
+              {
+                "id": "q1ctx",
+                "title": "工况条件",
+                "text": "闭环稳定，设定值为 120°C，执行器出力充足且无其他外扰。"
+              },
+              {
+                "id": "q1err",
+                "title": "测量故障",
+                "text": "热电偶积垢导致汇报值始终比真实炉温少报 3°C（真实 123°C 才报 120°C）。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s07-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立研判并提交随堂快检 1 单选题。",
+        "activity_cards": [
+          {
+            "id": "card-1-3-sensor-bias",
+            "title": "随堂快检 1｜传感器偏差与前向增益",
+            "prompt": "在闭环运行稳定、控制器能够使测量值精确跟踪设定值的恒温电阻炉中，目标设定值为 120°C。若传感器因积垢始终比真实炉温少报 3°C（即真实为 123°C 时读出 120°C），在执行器出力充足且无其他扰动下，仅靠不断调大前向放大倍数能否消除这 3°C 真实温差？",
+            "response_kind": "choice.single",
+            "reference_answer": "A",
+            "explanation": "传感器位于主反馈支路，控制器只能把传感器汇报值 ym(t) 稳定在 120°C，此时真实炉温约为 123°C（持续加热功率用于平衡散热）。提高前向增益无法分辨真伪温度，必须靠标定或更换传感器解决。",
+            "options": [
+              {
+                "value": "A",
+                "label": "不能；控制器只能依据反馈读数消除表面偏差，测量值稳在 120°C 时真实炉温约为 123°C"
+              },
+              {
+                "value": "B",
+                "label": "可以；增大前向增益总能把真实输出和设定值之间的所有偏差压缩到零",
+                "misconception_tag": "gain_fixes_sensor_bias",
+                "misconception_label": "误以为提高前向增益能消除主反馈测量偏差",
+                "remediation_hint": "控制器只看得见反馈值 ym(t)，当 ym=120°C 时它已认为偏差为零并维持当前功率。"
+              },
+              {
+                "value": "C",
+                "label": "无法判断；传感器精度与稳态真实输出毫无关系",
+                "misconception_tag": "sensor_unrelated_accuracy",
+                "misconception_label": "割裂传感器精度与系统稳态精度关系",
+                "remediation_hint": "主反馈传感器偏差几乎等比例复刻到真实稳态输出上。"
+              },
+              {
+                "value": "D",
+                "label": "只要改换更大功率的电阻丝和晶闸管就能消除这个读数误差",
+                "misconception_tag": "bigger_actuator_fixes_sensor",
+                "misconception_label": "企图用更大执行器掩盖传感器读偏",
+                "remediation_hint": "执行器本来就出力充足，病根在传感器汇报失真。"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_button"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "submittedCount",
+          "optionDistribution"
+        ],
+        "misconception_tags": [
+          "gain_fixes_sensor_bias",
+          "sensor_unrelated_accuracy",
+          "bigger_actuator_fixes_sensor"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "response_progress",
+          "option_histogram",
+          "misconception_alert"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "巩固“传感器位于主反馈支路、前向高增益无法消除其偏差”这一核心约束。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "闭环灵敏度T(s)",
+          "拉氏变换传递函数"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-07"
+      },
+      "acceptance_checks": [
+        "防剧透 anti_spoiler=true 生效",
+        "题面与讲义随堂快检 1 严格一致"
+      ]
+    },
+    "step-08": {
+      "title": "控制系统多维分类坐标体系",
+      "subtitle": "从参考输入规律、广义叠加线性、时变、采样、维数与空间分布定型系统",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "输入与线性判别",
+          "cue": "明确恒值调节/随动(伺服)/程序三类输入规律，以及广义叠加原理三项充要判据",
+          "visible_module_ids": [
+            "s08-fig",
+            "s08-points"
+          ],
+          "focus_module_ids": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "时变与时间/空间属性",
+          "cue": "辨析定常 vs 时变、连续 vs 离散采样、SISO vs MIMO 及集中 vs 分布参数多维联合定型",
+          "visible_module_ids": [
+            "s08-fig",
+            "s08-points"
+          ],
+          "focus_module_ids": [
+            "p3",
+            "p4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §2.1–2.3 多维分类完整判据与弹簧振子例证",
+        "sections": [
+          {
+            "id": "s08-superposition",
+            "title": "广义叠加原理的三项同时检验条件",
+            "body": "完整判别线性系统须同时验证：(1) 零输入响应对初始状态满足齐次性与可叠加性；(2) 零状态响应对外部输入满足齐次性与可叠加性；(3) 初始状态与外加输入同存时，总响应等于零输入响应与零状态响应之和。弹簧振子（弹性限度内且忽略非线性摩擦）完整满足三条件；继电开关、传动间隙与幅值限幅均属非线性。"
+          },
+          {
+            "id": "s08-combo",
+            "title": "工程联合定型示例",
+            "body": "匀速平直航行工况附近研究的无人船航向自动驾驶仪常在设计初期抽象为：单变量（SISO）、线性、定常、恒值连续（或计算机采样离散）控制系统。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "图 1-3-4 上排对比恒值（抗 3.5s 突发扰动）、随动/伺服（跟随未知变化目标）与程序控制（复现已知工艺时间曲线）。",
+          "下排着重澄清：线性必须检验零输入＋零状态＋总响应分解三条件；时变看“今天与明天自身参数是否一样”（火箭耗燃料、船装卸排水量变化）。"
+        ],
+        "board_cues": [
+          "输入：恒值 / 随动(伺服) / 程序",
+          "属性：线性(三条件) · 定常/时变 · 离散 · MIMO · 分布"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "把“已知时间表的程序控制”误当成“未知轨迹的随动控制”，或忽视零输入线性条件。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "1-3-fig-03-classification-matrix.webp",
+            "caption": "图 1-3-4 控制系统多维分类坐标"
+          }
+        },
+        {
+          "id": "s08-points",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "工程系统定型需像经纬度与海拔一样组合多维坐标：",
+            "items": [
+              {
+                "id": "p1",
+                "title": "1. 按参考输入变化规律",
+                "tag": "恒值/随动/程序",
+                "text": "恒值调节器重在抗扰；随动（机械位置称伺服）跟踪未知时变目标；程序按已知时序复现。"
+              },
+              {
+                "id": "p2",
+                "title": "2. 线性 vs 非线性（三条件）",
+                "tag": "广义叠加",
+                "text": "须同时满足零输入线性、零状态线性与总响应可分解；含开关、空程或限幅即非线性。"
+              },
+              {
+                "id": "p3",
+                "title": "3. 定常 vs 时变系统",
+                "tag": "参数随时间",
+                "text": "参数不随时间变化为定常；火箭耗尽燃料或船舶装卸明显改变排水量则属时变。"
+              },
+              {
+                "id": "p4",
+                "title": "4. 时间、维数与空间属性",
+                "tag": "多维合标",
+                "text": "区分连续与微机采样离散、单路 SISO 与耦合 MIMO，以及集中参数与空间连续分布参数。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "display",
+        "student_task": "结合左图波形对照三类参考输入，并在心中套用后两类属性坐标。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "讲清恒值/随动/程序分类、广义叠加三条件及定常/时变、连续/离散、SISO/MIMO 与分布参数坐标。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "差分方程z变换",
+          "采样定理频谱推导",
+          "描述函数法"
+        ],
+        "anti_spoiler": false
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-08"
+      },
+      "acceptance_checks": [
+        "右栏 4 类坐标首拍全列两拍突出",
+        "线性三条件完整表达无简写错漏"
+      ]
+    },
+    "step-09": {
+      "title": "随堂快检：大型液货无人船多维分类判别",
+      "subtitle": "将四组分类坐标联合应用到真实海洋工程巡航任务",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "拆解工况线索",
+          "cue": "逐条提取任务书中的时间表给定、50 ms 采样、双推进器耦合与燃油消耗改变排水量四条特征",
+          "visible_module_ids": [
+            "s09-prompt",
+            "s09-quiz"
+          ],
+          "focus_module_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "提交与讲评",
+          "cue": "全班投票后揭晓标准多维组合判定",
+          "visible_module_ids": [
+            "s09-prompt",
+            "s09-quiz"
+          ],
+          "focus_module_ids": [
+            "s09-quiz"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §2.3 随堂快检 2 工况拆解方法",
+        "sections": [
+          {
+            "id": "s09-hint",
+            "title": "四组分类维度逐项核对清单",
+            "body": "研判时可依次自检四个独立维度：(1) 参考输入属于常值、未知变化轨迹还是预先编好的时间表；(2) 计算机采样信号与全连续信号如何区分；(3) 执行器与受控输出是否为多通道耦合；(4) 船体自身质量/排水量是否随时间推移变化。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对应讲义随堂快检 2（qc-1-3-classification），锻炼学生把文字工况精准翻译为标准控制分类标签。",
+          "留意辨析 A/B 中的混淆项：预先编制好时间表不是“随动”，而是“程序控制”。"
+        ],
+        "board_cues": [
+          "时间表(程序) · 50ms(离散) · 双推进器(MIMO) · 耗油减重(时变)"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "看到航向/航速变化就误判为“随动系统”，忽略“各时刻目标均已预先编好”前提。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请从下方四条真实航行工况逐一识别对应分类标签：",
+            "items": [
+              {
+                "id": "c1",
+                "title": "任务指令",
+                "text": "严格按预先编制的各时刻航向与航速时间表巡航。"
+              },
+              {
+                "id": "c2",
+                "title": "实现与参数",
+                "text": "计算机每 50 ms 采样一次、联调双全回转推进器控制航向与航速，且沿途大量耗油使排水量缓慢减轻。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s09-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "选出该无人船系统最准确的多维属性组合并提交。",
+        "activity_cards": [
+          {
+            "id": "card-1-3-classification",
+            "title": "随堂快检 2｜系统多维分类辨析",
+            "prompt": "某大型液货无人船严格按预先编制的航向与航速时间表巡航；船载计算机每 50 ms 采样传感器并同时联调左/右双全回转推进器控制首向与航速；沿途大量消耗燃油使排水量缓慢减轻。最准确的属性组合是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "按预先编制时间表给出目标属于程序控制；每 50 ms 采样属于离散采样；双推进器同时调控两输出属于多变量 MIMO；燃油大量消耗改变排水量参数属于时变特性。",
+            "options": [
+              {
+                "value": "A",
+                "label": "程序控制、连续、单变量（SISO）、定常系统",
+                "misconception_tag": "miss_discrete_mimo_tv",
+                "misconception_label": "漏判采样离散、多输入输出与时变属性",
+                "remediation_hint": "逐条核对：50ms 采样=离散，双推航向航速=MIMO，耗油减重=时变。"
+              },
+              {
+                "value": "B",
+                "label": "随动控制、离散、单变量（SISO）、时变系统",
+                "misconception_tag": "program_vs_servo",
+                "misconception_label": "混淆预先编程轨迹与未知随动目标，漏判 MIMO",
+                "remediation_hint": "预先已知各时刻确定目标轨迹属于程序控制而非未知随动。"
+              },
+              {
+                "value": "C",
+                "label": "程序控制、离散采样、多变量（MIMO）、时变系统"
+              },
+              {
+                "value": "D",
+                "label": "恒值调节、连续、多变量（MIMO）、集中参数定常系统",
+                "misconception_tag": "program_vs_regulator",
+                "misconception_label": "把时序变目标误作恒值定常系统",
+                "remediation_hint": "航向与航速按预定时间表变化，且耗油改变质量参数。"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_button"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "submittedCount",
+          "optionDistribution"
+        ],
+        "misconception_tags": [
+          "miss_discrete_mimo_tv",
+          "program_vs_servo",
+          "program_vs_regulator"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "response_progress",
+          "option_histogram",
+          "misconception_alert"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "训练学生结合多维坐标对复杂真实系统联合定型。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "状态空间矩阵",
+          "能控能观判据"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-09"
+      },
+      "acceptance_checks": [
+        "防剧透 anti_spoiler=true 生效",
+        "题面选项与讲义随堂快检 2 一致"
+      ]
+    },
+    "step-10": {
+      "title": "从古代机械智慧到《工程控制论》的演进脉络",
+      "subtitle": "理解控制理论为何由工程痛点催生，感悟华夏自控启明星精神",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "古代先声到数学奠基",
+          "cue": "严密辨析指南车（差动机械补偿）与浮子/铜壶滴漏（液位负反馈），再看瓦特调速器痛点催生麦克斯韦 1868 稳定性理论",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-points"
+          ],
+          "focus_module_ids": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "经典定型与工程控制论",
+          "cue": "聚焦 1930s–50s 经典体系形成，及 1954 年钱学森《工程控制论》奠基我国航天自控事业与现代智能演进",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-points"
+          ],
+          "focus_module_ids": [
+            "p3",
+            "p4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §3.1–3.2 学科演进史实精要",
+        "sections": [
+          {
+            "id": "s10-history",
+            "title": "指南车差动机械定向补偿与液位负反馈的机理区分",
+            "body": "三国马钧所制指南车在常见差动齿轮复原方案中，利用车轮转角运动学差动联动反向转回木人指向，本身缺少检测当前绝对朝向偏差的传感闭环，属于“古代机械自动定向补偿装置”；真正最早体现液位负反馈闭环思想的是古希腊水钟浮子调节器，以及中国古代依靠溢流稳压自平衡水位的多级铜壶滴漏。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "讲透史实严谨性：肯定指南车机械智慧的同时，科学区分开“运动学补偿”与“测量反馈闭环”。",
+          "升华《工程控制论》与大国重器担当：从两弹一星、载人航天厘米级自主交会对接到奋斗者号深潜器与绿色智能船舶。"
+        ],
+        "board_cues": [
+          "古代补偿/浮子滴漏 → 瓦特(1788) → 麦克斯韦(1868) → 经典体系 → 钱学森《工程控制论》(1954)"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "将指南车误称为现代意义的检测误差闭环反馈。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "1-3-fig-04-history-timeline.webp",
+            "caption": "图 1-3-5 从古代机械装置到《工程控制论》与现代智能控制的学科演进"
+          }
+        },
+        {
+          "id": "s10-points",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "每一个控制数学工具的诞生，都直指当时工匠试错无法解决的失稳难题：",
+            "items": [
+              {
+                "id": "p1",
+                "title": "1. 古代智慧：机械补偿与液位反馈",
+                "tag": "早期先声",
+                "text": "指南车靠差动轮系机械定向补偿；古希腊水钟浮子与铜壶滴漏溢流体现最早液位负反馈自稳思想。"
+              },
+              {
+                "id": "p2",
+                "title": "2. 1788–1868：飞球振荡催生理论",
+                "tag": "数学开端",
+                "text": "瓦特离心飞球调速器灵敏度过高触发自激飞车，促使麦克斯韦发表《论调节器》开启稳定性分析。"
+              },
+              {
+                "id": "p3",
+                "title": "3. 1930s–50s：经典控制理论定型",
+                "tag": "外部视角",
+                "text": "借远程放大器防啸叫与高炮随动需求，奈奎斯特、伯德与伊万斯奠定经典输入-输出分析体系。"
+              },
+              {
+                "id": "p4",
+                "title": "4. 1954 工程控制论与大国重器",
+                "tag": "现代演进",
+                "text": "钱学森《工程控制论》统一学科方法论并奠基我国航天控制，延续至现代、鲁棒、自适应与智能控制。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "display",
+        "student_task": "沿左图时间轴理清从物理痛点到理论跨越的三次关键转折。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "misconception_tags": []
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count"
+        ]
+      },
+      "ai_context_spec": {
+        "page_goal": "呈现自动控制从古代装置到钱学森《工程控制论》及现代/智能控制的严谨演进脉络。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "状态空间矩阵具体计算",
+          "LQR/Riccati推导"
+        ],
+        "anti_spoiler": false
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-10"
+      },
+      "acceptance_checks": [
+        "指南车机械定向补偿与液位反馈表述严谨准确",
+        "四段主线首拍全列两拍聚焦"
+      ]
+    },
+    "step-11": {
+      "title": "绿色可持续控制、故障安全伦理与考核规范",
+      "subtitle": "把安全余量与硬件红线放在最高优先级，严守考核 1 与 AI 协同边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
       "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "绿色与故障安全选型",
+          "cue": "聚焦左卡：双碳节能使命及单作用气动阀失气选型（锅炉给水选气关防干烧，燃气选气开防爆燃＋硬联锁）",
+          "visible_module_ids": [
+            "s11-compare",
+            "s11-fig"
+          ],
+          "focus_module_ids": [
+            "compare-left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "考核 1 与双平台红线",
+          "cue": "聚焦右卡：考核 1（占平时 10% / 总评 2.50，零 AI）及课外 2h 双平台接入与思维阶梯 AI 实践 1 规范",
+          "visible_module_ids": [
+            "s11-compare",
+            "s11-fig"
+          ],
+          "focus_module_ids": [
+            "compare-right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "纵深防御铁律收束",
+          "cue": "收束底线：单只阀门只是纵深防御一环，须叠硬线联锁、机械限位且严禁把安全全押在代码或 AI 代写上",
+          "visible_module_ids": [
+            "s11-compare",
+            "s11-fig"
+          ],
+          "focus_module_ids": [
+            "s11-fig"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §4.1–4.2 故障安全全细节与表 1-3-2 考核规范",
+        "sections": [
+          {
+            "id": "s11-failsafe",
+            "title": "气开/气关选型之外的失电链路与独立硬线联锁配合",
+            "body": "气开或气关形式决定的是带弹簧复位单作用气动执行器“失去仪表压缩空气且正常泄压时”的机械复位位置（无弹簧双作用机构无法仅凭气开/气关保证）。若是供电中断或控制器死机，能否安全复位还取决于电磁先导阀、电气转换器以及独立硬件报警联锁、机械安全泄放阀等纵深防御设计。"
+          },
+          {
+            "id": "s11-table",
+            "title": "表 1-3-2 第一单元考核 1 与课外 2 学时共同必修任务",
+            "body": "考核 1（随堂限时测验）：考察正负反馈极性、五大职能与方框图识读、多维分类、演进与故障安全伦理，占平时成绩 10%（总评 2.50 分），支撑 CO1，严禁任何 AI 协助。课外 2h 任务：超星与 ACT 双平台账号接入＋未来学习中心先修初诊＋思维阶梯 AI 实践 1（可辅助比对思路，禁止直接代写提交）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对比两种化工锅炉管路，切忌让学生死背“一律气开”或“一律气关”，必须按“断气后最致命工艺灾害”独立研判。",
+          "明确传达课程契约：考核 1 零 AI，课外 AI 实践 1 需独立核验物理因果。"
+        ],
+        "board_cues": [
+          "给水防干烧 → 气关(失气全开)｜燃气防爆燃 → 气开(失气全关)",
+          "考核1 占平时10% 严禁AI｜课外2h 双平台＋AI实践1 禁代写"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "以为单靠一只气关阀就足以防护全部失电/超压风险而无需独立硬线联锁。"
+        ]
+      },
       "layout": {
         "template": "dual-compare-stage",
         "regions": [
@@ -654,708 +1925,101 @@
       },
       "modules": [
         {
-          "id": "open-vs-closed-gain",
+          "id": "s11-compare",
           "region": "stage",
-          "kind": "content.compare",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "开环放大 vs 闭环迁移",
           "payload": {
             "left": {
-              "title": "开环调增益：$G(s) = \\frac{K}{s(s+4)}$",
-              "badge": "极点原地不动",
-              "summary": "增益 $K$ 只待在分子上，分母 $s(s+4)$ 纹丝不动！",
+              "id": "compare-left",
+              "title": "绿色控制与故障安全纵深防御",
+              "badge": "工程安全第一",
               "points": [
-                "特征多项式仍是 $s(s+4)=0$，极点永远钉死在 $0$ 与 $-4$",
-                "调大 $K$ 只能把输出曲线沿纵轴同比拉伸，无法改变固有阻尼与收敛快慢",
-                "像放大镜：只改大小，不改脾气"
-              ],
-              "metric": "开环极点：p₁ = 0, p₂ = −4（与 K 无关）"
+                "服务双碳目标：风电变桨、微电网平滑与无人船降耗均须以安全裕度为前提",
+                "单作用弹簧气动阀按最重灾害选型：给水选气关防干烧，燃气选气开防爆燃",
+                "单阀仅为一环：须协调电磁阀失电路径＋独立硬线联锁与机械限位/安全泄放"
+              ]
             },
             "right": {
-              "title": "闭环调增益：$\\Phi(s) = \\frac{K}{s^2 + 4s + K}$",
-              "badge": "极点连续迁移",
-              "summary": "负反馈把分子里的 $K$ 拉进了分母，改写了特征方程！",
+              "id": "compare-right",
+              "title": "考核 1 与课外双平台 AI 红线",
+              "badge": "诚信与独立核验",
               "points": [
-                "闭环特征方程变为 $s^2 + 4s + K = 0$，常数项直接受 $K$ 操控",
-                "只要拧动 $K$，特征根（闭环极点）就会在 $s$ 平面上连续游走",
-                "像方向盘：既改速度，又改阻尼与稳定余量"
-              ],
-              "metric": "闭环极点：s₁,₂ = −2 ± √(4 − K)（随 K 移动）"
+                "考核 1（随堂限时，占平时 10%/总评 2.50，支撑 CO1）：严禁任何 AI 作答协助",
+                "课外 2 学时共同必修：完成超星+ACT 双平台接入与未来学习中心先修基线初诊",
+                "思维阶梯 AI 实践 1：可用 AI 梳理三域概念迁移思路，须独立核验因果、禁代写交卷"
+              ]
             },
-            "verdict": "核心分水岭：**负反馈让 $K$ 钻进了特征方程分母**，从此调参数就是搬动闭环极点！"
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "开环只做拉伸",
-          "cue": "看左侧开环系统：K 留在分子里，分母极点 0 和 -4 纹丝不动。"
-        },
-        {
-          "id": "b2",
-          "label": "闭环改写分母",
-          "cue": "看右侧闭环系统：负反馈一合上，K 立刻钻进分母变成 s² + 4s + K = 0！"
-        },
-        {
-          "id": "b3",
-          "label": "本质分水岭",
-          "cue": "这就是为什么闭环调参既神奇又危险——你每拧一下 K，都在直接搬动极点。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "强调“K 进分母”是整门控制课最核心的机制转折点。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "剖析开环增益（仅缩放幅值、极点不变）与闭环增益（进入特征方程、推动极点迁移）的根本差别。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "s4",
-            "title": "为什么闭环分母会出现 K？",
-            "body": "单位负反馈闭环传函 $\\Phi(s)=\\frac{KG_0(s)}{1+KG_0(s)}$，把分子 $K$ 引入分母 $D_0(s)+KN_0(s)=0$。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "对比开环增益与闭环增益对特征方程的影响，并完成伴随栏随堂快检。",
-        "activity_cards": [
-          {
-            "id": "gain-role",
-            "prompt": "为什么在闭环系统中调节比例增益 $K$ 会改变系统动态响应形态（甚至从单调变成振荡）？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "因为 $K$ 进入了闭环特征方程 $1+KG_0(s)=0$，直接推动闭环极点移动"
-              },
-              {
-                "value": "B",
-                "label": "因为 $K$ 仅仅把输出曲线沿纵轴等比例放大"
-              },
-              {
-                "value": "C",
-                "label": "因为 $K$ 改变了时间单位的刻度"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "对比开环与闭环中比例增益 K 对极点位置的不同作用。",
-        "allowed_scope": [
-          "开环增益缩放作用",
-          "闭环特征方程含 K 的机理"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 dual-compare-stage 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "open-vs-closed-gain"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "同一比例增益在开环与闭环中为何引发截然不同的后果？"
-    },
-    "step-05": {
-      "id": "step-05",
-      "title": "连续演变引擎：三段 $K$ 区间极点",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
-      "layout": {
-        "template": "formula-assembly-theater",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "three-regimes-theater",
-          "region": "stage",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "title": "解析追踪闭环极点 $s_{1,2}(K)$ 的连续迁移三阶段",
-          "payload": {
-            "insight": "随着 K 从 0 连续增大，极点绝不是瞬间跳变，而是沿实轴相向 → 在 s=−2 会合 → 垂直上下分离！",
-            "formulaLines": [
-              {
-                "id": "r1",
-                "label": "① 闭环特征方程与求根通式",
-                "note": "对象 G₀(s) = 1/[s(s+4)] 接入单位负反馈，求根判别式 Δ = 16 − 4K",
-                "tokens": [
-                  {
-                    "id": "m1",
-                    "latex": "s^2 + 4s + K = 0",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "m2",
-                    "latex": "\\Rightarrow",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "m3",
-                    "latex": "s_{1,2}(K) = -2 \\pm \\sqrt{4 - K}",
-                    "colorRole": "target",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "r2",
-                "label": "② 第一阶段 (0 < K < 4)：双负实极点沿实轴相向而行",
-                "note": "4 − K > 0，两实极点从 0 与 −4 出发向中点 −2 靠拢 ⇒ 过阻尼单调收敛",
-                "tokens": [
-                  {
-                    "id": "m4",
-                    "latex": "0 < K < 4 :",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "m5",
-                    "latex": "s_1, s_2 \\in (-4, 0),\\quad \\text{实轴相向}",
-                    "colorRole": "transform"
-                  }
-                ]
-              },
-              {
-                "id": "r3",
-                "label": "③ 转折临界 (K = 4)：重实极点在 s = −2 会合",
-                "note": "4 − K = 0，两极点相遇重合 ⇒ 临界阻尼，最快无超调基准！",
-                "tokens": [
-                  {
-                    "id": "m6",
-                    "latex": "K = 4 :",
-                    "colorRole": "target"
-                  },
-                  {
-                    "id": "m7",
-                    "latex": "s_1 = s_2 = -2\\quad (\\text{会合点 · 临界阻尼})",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "r4",
-                "label": "④ 第三阶段 (K > 4)：沿垂直线 Re(s) = −2 上下分离",
-                "note": "实部恒定 −2，虚部 ±√(K−4) 持续增大 ⇒ 欠阻尼衰减振荡且超调越来越大",
-                "tokens": [
-                  {
-                    "id": "m8",
-                    "latex": "K > 4 :",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "m9",
-                    "latex": "s_{1,2} = -2 \\pm j\\sqrt{K - 4}\\quad (\\text{衰减振荡})",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "写出求根通式",
-          "formulaLineIds": [
-            "r1"
-          ],
-          "formulaActiveLineId": "r1",
-          "cue": "核心钥匙就在根号里面：√(4 − K) 的正负号决定了极点的全部命运！"
-        },
-        {
-          "id": "b2",
-          "label": "相向单调段",
-          "formulaLineIds": [
-            "r1",
-            "r2"
-          ],
-          "formulaActiveLineId": "r2",
-          "cue": "0 < K < 4 时根号内为正：两个负实极点一个从 0 往左走，一个从 -4 往右走。"
-        },
-        {
-          "id": "b3",
-          "label": "临界会合点",
-          "formulaLineIds": [
-            "r1",
-            "r2",
-            "r3"
-          ],
-          "formulaActiveLineId": "r3",
-          "cue": "K = 4 恰好在 s = -2 会师：既没有超调，又比任何低增益都快！"
-        },
-        {
-          "id": "b4",
-          "label": "垂直振荡段",
-          "formulaLineIds": [
-            "r1",
-            "r2",
-            "r3",
-            "r4"
-          ],
-          "formulaActiveLineId": "r4",
-          "cue": "K > 4 后根号变虚数：极点沿 Re(s) = -2 垂直向上下飞去，振荡与超调同步涌现。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "特别指出：K>4 时极点沿 Re(s)=-2 上下移动，远离虚轴 Re(s)=0，因此这个二阶理想模型不会越过虚轴失稳。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "推导 s²+4s+K=0 在 0<K<4、K=4 与 K>4 三个区间的极点连续迁移轨迹。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "s5",
-            "title": "三区间速查表",
-            "bullets": [
-              "0<K<4：双不等负实根，过阻尼单调收敛。",
-              "K=4：重实根 s=-2，临界阻尼最快无超调。",
-              "K>4：共轭复根 -2±j√(K-4)，欠阻尼衰减振荡。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "从解析公式掌握二阶闭环系统极点随 K 变化的三段连续演变。",
-        "allowed_scope": [
-          "s²+4s+K=0 求根",
-          "三段区间极点形态与响应对应"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "three-regimes-theater"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "剖析低、中、高三段增益区间内闭环特征根的形态演化"
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "实时联动实验：滑 $K$ 看三组工况",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "rl-1-3-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "G₀(s) = 1/[s(s+4)] 极点迁移 ↔ 阶跃响应同步实验室",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "root_locus_lab",
-            "title": "闭环极点沿根轨迹实时滑行",
-            "plantNumerator": [
-              1
-            ],
-            "plantDenominator": [
-              1,
-              4,
-              0
-            ],
-            "gainRange": [
-              0.5,
-              25,
-              0.5
-            ],
-            "settlingBandRatio": 0.05,
-            "timeHorizonSec": 12,
-            "initialParams": {
-              "gain": 1.0
-            },
-            "allowSubmit": true,
-            "submitLabel": "提交当前 K 值观察记录"
+            "verdict": "安全底线铁律：快与省不可凌驾于纵深硬件安全之上；人机协同亦不能替代工程师本人的独立核验与伦理担当。",
+            "text": "左栏阐明双碳绿色控制与气开/气关故障安全纵深防御原则，右栏明确考核1零AI红线及课外2学时双平台必修要求。"
           }
         },
         {
-          "id": "rl-1-3-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "三组典型 K 值观测点",
-          "payload": {
-            "mission": "依次把滑块拉到 $K=1, 4, 8$（并可试探 $K=25$），核对极点位置、$M_p$ 与 $\\pm 5\\%$ 调节时间 $t_s$！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "K = 1（慢速单调）",
-                "text": "极点 $-0.27, -3.73$；$-0.27$ 紧贴虚轴，±5% 调节时间约 $11.46\\,\\text{s}$。"
-              },
-              {
-                "id": "g2",
-                "title": "K = 4（临界基准）",
-                "text": "两极点恰好在 $s=-2$ 重合，无超调且 ±5% 调节时间约 $2.37\\,\\text{s}$！"
-              },
-              {
-                "id": "g3",
-                "title": "K = 8（微超调振荡）",
-                "text": "极点分离为 $-2\\pm 2j$，超调 $M_p\\approx 4.32\\%$（恰落进 $\\pm 5\\%$ 带内，$t_s(5\\%)\\approx 1.04\\,\\text{s}$）。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "K=1 缓单调",
-          "plotState": {
-            "gain": 1.0
-          },
-          "cue": "K = 1：看左侧蓝色 ×，一个极点非常靠近原点，把右侧曲线拖到约 11.46 s 才落稳。"
-        },
-        {
-          "id": "b2",
-          "label": "K=4 临界合",
-          "plotState": {
-            "gain": 4.0
-          },
-          "cue": "K = 4：两极点正好在 s = -2 汇合！看右侧曲线：既快（ts≈2.37 s）又零超调。"
-        },
-        {
-          "id": "b3",
-          "label": "K=8 分离振",
-          "plotState": {
-            "gain": 8.0
-          },
-          "cue": "K = 8：极点上下分离为 -2±2j，出现 4.32% 微超调；因为没有穿出 ±5% 带外，ts(5%) 反而缩至约 1.04 s！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "提醒学生注意：虽然 K>4 时实部恒为 -2，但不同超调幅度进出 ±5% 与 ±2% 误差带的实际调节时间 ts 仍会有明显差异（K=8 时 5% 带内 1.04 s，2% 带内则需 2.11 s）。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "通过 1/[s(s+4)] 实时仿真实验验证 K=1、4、8 三组代表工况的极点位置与 ±5% 时域指标联动。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "s6",
-            "title": "三组增益核心数据（±5% 误差带口径）",
-            "bullets": [
-              "K=1：极点 -2±√3（约 -0.27, -3.73），无超调，ts(5%) ≈ 11.46 s。",
-              "K=4：重极点 -2，临界无超调，ts(5%) ≈ 2.37 s。",
-              "K=8：极点 -2±2j，阻尼比 ζ≈0.707，超调约 4.32%，ts(5%) ≈ 1.04 s（若改按 ±2% 则约 2.11 s）。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "interactive_figure_submit",
-        "student_task": "拖动下方根轨迹增益 K（1 → 4 → 8），观察 s 平面极点沿实轴相向、会合与垂直分离，并与右侧时域阶跃波形同步对照。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "在实时仿真中验证 K=1, 4, 8 的极点迁移与阶跃曲线联动规律。",
-        "allowed_scope": [
-          "K=1/4/8 工况对照",
-          "极点迁移与阶跃指标联动"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "rl-1-3-lab",
-        "rl-1-3-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "滑动比例增益 $K$，同步对比极点位置与阶跃波形"
-    },
-    "step-07": {
-      "id": "step-07",
-      "title": "根轨迹雏形：增益极点路径图",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "rl-sketch-svg",
+          "id": "s11-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "G₀(s) = 1/[s(s+4)] 根轨迹雏形结构图",
           "payload": {
-            "diagramRef": "1-3-root-locus-anatomy",
+            "caption": "故障安全纵深防御链路与人机协同教学契约",
             "diagramSpec": {
-              "kind": "splane-map",
-              "title": "根轨迹：闭环极点随 K 从 0 → ∞ 的完整行进路线",
-              "subtitle": "起点在开环极点，沿实轴相向会合，再垂直上下延伸",
-              "mode": "splane",
-              "regions": [
+              "kind": "pipeline",
+              "rows": [
                 {
-                  "x": 60,
-                  "y": 92,
-                  "w": 520,
-                  "h": 350,
-                  "label": "全程留守左半稳定区",
-                  "tone": "stable",
-                  "focusBeat": 0
+                  "id": "row-safety",
+                  "header": "安全纵深防御：失气机械复位 ＋ 电控联锁 ＋ 物理限位",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "工艺灾害研判",
+                      "sub": "防干烧 / 防爆燃"
+                    },
+                    {
+                      "label": "气关 / 气开选型",
+                      "sub": "弹簧失气安全位"
+                    },
+                    {
+                      "label": "硬线联锁兜底",
+                      "sub": "独立停机与限位",
+                      "tone": "stable"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-exam",
+                  "header": "评价与人机分工：随堂独立测评 ＋ 课外双平台实证",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "考核 1 随堂测",
+                      "sub": "10% · 严禁 AI",
+                      "tone": "unstable"
+                    },
+                    {
+                      "label": "双平台基线接入",
+                      "sub": "超星＋ACT 初诊"
+                    },
+                    {
+                      "label": "AI 实践 1",
+                      "sub": "独立核验禁代写",
+                      "tone": "stable"
+                    }
+                  ]
                 }
-              ],
-              "markers": [
-                {
-                  "kind": "pole",
-                  "re": 0,
-                  "im": 0,
-                  "label": "起点 p₁=0",
-                  "tone": "amber"
-                },
-                {
-                  "kind": "pole",
-                  "re": -4,
-                  "im": 0,
-                  "label": "起点 p₂=−4",
-                  "tone": "amber"
-                },
-                {
-                  "kind": "point",
-                  "re": -2,
-                  "im": 0,
-                  "label": "会合点 s=−2 (K=4)",
-                  "tone": "stable"
-                },
-                {
-                  "kind": "pole",
-                  "re": -2,
-                  "im": 2.4,
-                  "label": "K>4 上支",
-                  "tone": "accent"
-                },
-                {
-                  "kind": "pole",
-                  "re": -2,
-                  "im": -2.4,
-                  "label": "K>4 下支",
-                  "tone": "accent"
-                }
-              ],
-              "footerNote": "注意区分：垂直分支位于 Re(s) = −2，绝不是虚轴 Re(s) = 0！"
+              ]
             }
-          }
-        },
-        {
-          "id": "rl-anatomy",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "读懂根轨迹雏形的四个关键地标",
-          "payload": {
-            "summary": "根轨迹不是一堆散点，而是参数驱动闭环极点走出的连续“铁路网”！",
-            "items": [
-              {
-                "id": "l1",
-                "title": "起点（K → 0）",
-                "tag": "开环极点",
-                "text": "所有分支都从开环极点（$p_1=0, p_2=-4$）出发。"
-              },
-              {
-                "id": "l2",
-                "title": "相向会合点（K = 4）",
-                "tag": "分离点",
-                "text": "两支实轴轨迹在中点 $s=-2$ 相撞会合，随后 $90^\\circ$ 分离进入复平面。"
-              },
-              {
-                "id": "l3",
-                "title": "与虚轴严格区分",
-                "tag": "易错点",
-                "text": "本例垂直分离线在 $\\text{Re}(s)=-2$，始终远离虚轴 $\\text{Re}(s)=0$，故二阶系统恒稳定。"
-              },
-              {
-                "id": "l4",
-                "title": "三阶舵机滞后警示（Kcr=36）",
-                "tag": "边界延拓",
-                "text": "若真实舵机引入 $\\tau=0.2\\,\\text{s}$ 极点 $-5$，分支会向右弯并在 $K_{\\mathrm{cr}}=36$ 穿越虚轴（详见讲义第五节拓展实验）。"
-              }
-            ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "认清出发起点",
-          "cue": "K 趋近于 0 时，闭环极点就停在开环极点 0 和 -4 上。"
-        },
-        {
-          "id": "b2",
-          "label": "盯紧会合分离",
-          "cue": "随着 K 增大，两支沿实轴相向冲刺，在 s = -2 撞击后上下垂直分离。"
-        },
-        {
-          "id": "b3",
-          "label": "避开虚轴误区",
-          "cue": "千万别把 Re(s)=-2 的垂直根轨迹错看成虚轴——它离失稳边界还有 2 个单位的安全距离！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "为卷三的系统根轨迹绘制理论提前埋下最直观的几何种子。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "提炼根轨迹的起点、相向段、会合分离点与虚轴安全距离四大几何地标。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "s7",
-            "title": "一句话定义根轨迹",
-            "body": "根轨迹是当某个系统参数（通常是开环增益 K）从 0 连续变化到 +∞ 时，闭环系统所有极点在复平面上描绘出的连续路径。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "display",
+        "student_task": "对照双栏规则，牢记气开/气关判定方法及考核 1 零 AI 底线。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -1363,461 +2027,94 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ],
-        "aggregation": "step_level"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "将前面追踪的极点位置凝聚为根轨迹几何路径概念。",
-        "allowed_scope": [
-          "根轨迹定义",
-          "起点/会合点/垂直分支辨析"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
+        "page_goal": "讲清故障安全阀门选型纵深防御逻辑以及考核 1、课外双平台接入与 AI 使用红线。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [],
+        "anti_spoiler": false
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-07"
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-11"
       },
       "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "rl-sketch-svg",
-        "rl-anatomy"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "把所有可能增益对应的闭环极点连成一张动态路径图"
+        "双栏要点与下方双行矢量图在 16:9 舞台内完整显示无滚动/截断",
+        "气关气开前提（单作用弹簧复位）表述严谨"
+      ]
     },
-    "step-08": {
-      "id": "step-08",
-      "title": "例题精讲：追踪极点迁移与会合",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
-      "layout": {
-        "template": "formula-assembly-theater",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "example-1-3-theater",
-          "region": "stage",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "title": "例题 1-3-1：换一个对象 $G_p(s)=\\frac{1}{s(s+6)}$，快速预判三段行为！",
-          "payload": {
-            "insight": "规律完全可迁移：中点即会合点 $s = -a/2$，临界增益 $K_{\\text{cr}} = (a/2)^2$！",
-            "formulaLines": [
-              {
-                "id": "e1",
-                "label": "① 写出闭环特征方程与求根式",
-                "note": "开环极点为 0 与 −6，中点天然在 −3",
-                "tokens": [
-                  {
-                    "id": "k1",
-                    "latex": "s^2 + 6s + K = 0",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "k2",
-                    "latex": "\\Rightarrow",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "k3",
-                    "latex": "s_{1,2} = -3 \\pm \\sqrt{9 - K}",
-                    "colorRole": "target",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "e2",
-                "label": "② 判别式归零求会合点与临界增益",
-                "note": "令 9 − K = 0 瞬间算出临界点",
-                "tokens": [
-                  {
-                    "id": "k4",
-                    "latex": "9 - K = 0 \\;\\Rightarrow\\; K_{\\text{临界}} = 9,",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "k5",
-                    "latex": "s_{\\text{会合}} = -3",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "e3",
-                "label": "③ 快速预判 K = 3 / 9 / 13 三点行为",
-                "note": "K=3 过阻尼单调（-0.55, -5.45）· K=9 最快无超调 · K=13 共轭极点 -3±2j 衰减振荡（超调约 0.90%）",
-                "tokens": [
-                  {
-                    "id": "k6",
-                    "latex": "K=3: -0.55,-5.45",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "k7",
-                    "latex": "\\;\\to\\; K=9: -3,-3",
-                    "colorRole": "target"
-                  },
-                  {
-                    "id": "k8",
-                    "latex": "\\;\\to\\; K=13: -3 \\pm 2j",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "列特征根通式",
-          "formulaLineIds": [
-            "e1"
-          ],
-          "formulaActiveLineId": "e1",
-          "cue": "同样的方法迁移到 s² + 6s + K = 0：立刻写出 -3 ± √(9 - K)。"
-        },
-        {
-          "id": "b2",
-          "label": "秒算会合点",
-          "formulaLineIds": [
-            "e1",
-            "e2"
-          ],
-          "formulaActiveLineId": "e2",
-          "cue": "令根号内归零：K = 9 时在 s = -3 会合！"
-        },
-        {
-          "id": "b3",
-          "label": "预判三组行为",
-          "formulaLineIds": [
-            "e1",
-            "e2",
-            "e3"
-          ],
-          "formulaActiveLineId": "e3",
-          "cue": "不用画曲线也能提前预判：K=3 单调拖尾、K=9 临界会合、K=13 衰减振荡。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "邀请学生在伴随栏提交 meeting-point 快检题。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "迁移极点迁移分析法求解 s²+6s+K=0 的会合点 s=-3 与临界增益 K=9。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "s8",
-            "title": "速算规律",
-            "body": "对 $s^2+as+K=0$，两支实轴轨迹总在开环极点 $0$ 与 $-a$ 的中点 $s=-a/2$ 会合，对应临界增益 $K=a^2/4$。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成新对象 $s^2+6s+K=0$ 的极点迁移推导，并在伴随栏作答会合点位置。",
-        "activity_cards": [
-          {
-            "id": "meeting-point",
-            "prompt": "对于闭环特征方程 $s^2 + 6s + K = 0$，两支实轴根轨迹会在复平面哪一点会合？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "$s = -6$"
-              },
-              {
-                "value": "B",
-                "label": "$s = -3$"
-              },
-              {
-                "value": "C",
-                "label": "$s = 0$"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "运用极点迁移通式独立求出新对象的会合点并预判行为区间。",
-        "allowed_scope": [
-          "s²+6s+K=0 推导",
-          "临界增益与会合点计算"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "example-1-3-theater"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "解析求解 $s^2 + 6s + K = 0$ 的特征根与实轴会合点"
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "MATLAB 脚本：自动舵根轨迹验证",
-      "boppps_stage": "P2",
-      "stage_layout": "code-walkthrough-stage",
-      "layout": {
-        "template": "code-walkthrough-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "matlab-1-3-code",
-          "region": "stage",
-          "kind": "code.example",
-          "must_be_visible": true,
-          "title": "MATLAB 自动舵增益扫描与根轨迹验证",
-          "payload": {
-            "language": "MATLAB",
-            "source": "% 自动舵标准对象 G0(s) = 1 / [s(s + 4)]\nG0 = tf(1, [1 4 0]);\nfigure(1); rlocus(G0); grid on;\n% 对比三组海试增益记录: K = 1, 4, 8（15 s 视窗覆盖 K=1 收敛）\nfigure(2); hold on; grid on;\nfor K = [1, 4, 8]\n    T_cl = feedback(K * G0, 1);\n    disp(pole(T_cl).' );\n    step(T_cl, 15);\nend\nlegend(\"K=1 慢收\", \"K=4 临界\", \"K=8 微超调\");"
-          }
-        },
-        {
-          "id": "matlab-1-3-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "脚本对应的实时闭环响应",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "root_locus_lab",
-            "title": "自动舵 K = 1 / 4 / 8 同步复现（±5% 误差带）",
-            "plantNumerator": [
-              1
-            ],
-            "plantDenominator": [
-              1,
-              4,
-              0
-            ],
-            "gainRange": [
-              0.5,
-              25,
-              0.5
-            ],
-            "settlingBandRatio": 0.05,
-            "timeHorizonSec": 15,
-            "initialParams": {
-              "gain": 4.0
-            }
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "建模型绘轨迹",
-          "codeHighlightLines": [
-            1,
-            2,
-            3
-          ],
-          "plotState": {
-            "gain": 1.0
-          },
-          "cue": "第 2-3 行仅用两句 tf 与 rlocus，就绘出了全部 K 值下的极点路径！"
-        },
-        {
-          "id": "b2",
-          "label": "三组海试对比",
-          "codeHighlightLines": [
-            5,
-            6,
-            7,
-            8,
-            9
-          ],
-          "plotState": {
-            "gain": 4.0
-          },
-          "cue": "第 5-9 行把 K=1、4、8 依次接入单位负反馈，打印闭环极点并叠加阶跃曲线。"
-        },
-        {
-          "id": "b3",
-          "label": "工程调参权衡",
-          "codeHighlightLines": [
-            9,
-            10,
-            11
-          ],
-          "plotState": {
-            "gain": 8.0
-          },
-          "cue": "对比 K=4 与 K=8：工程调参从来不是盲目调大增益，而是寻找满足约束的黄金平衡点！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "让学生结合代码与右侧实时滑块完成伴随栏 rudder-choice 判断。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "使用 MATLAB 的 rlocus/feedback/step 复现自动舵三组增益海试，明确工程调参需在速度与超调间权衡。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "s9",
-            "title": "自动舵三次海试记录",
-            "bullets": [
-              "A (K=1)：缓慢无超调。",
-              "B (K=4)：快速且无超调。",
-              "C (K=8)：开始出现超调与摆动，窄水道航行存在风险。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "对照 MATLAB 根轨迹验证脚本与右侧实时响应，判断自动舵增益是否“越大越好”。",
-        "activity_cards": [
-          {
-            "id": "rudder-choice",
-            "prompt": "若船舶航向控制不允许出现明显超调，在达到 $K=4$（临界阻尼）后继续大幅增大 $K$ 是否合理？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "合理，增益 K 越大响应一定越快且越平稳"
-              },
-              {
-                "value": "B",
-                "label": "不合理，继续增大 K 会引发超调摆动与舵机负荷上升，必须综合权衡性能约束"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "通过 MATLAB 根轨迹脚本与自动舵案例建立工程参数权衡观。",
-        "allowed_scope": [
-          "rlocus 与 feedback 脚本",
-          "自动舵增益权衡"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 code-walkthrough-stage 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "matlab-1-3-code",
-        "matlab-1-3-lab"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "用简洁脚本复现自动舵调参案例并验证三组海试工况"
-    },
-    "step-10": {
-      "id": "step-10",
-      "title": "后测——检验参数迁移与根轨迹核心理解",
-      "boppps_stage": "P3",
+    "step-12": {
+      "title": "后测与考核 1 样题演练：故障安全、伦理与方框图综合检验",
+      "subtitle": "三道客观选择题精准验收本讲学习目标与安全伦理底线",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 660,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜故障安全选型",
+          "cue": "完成讲义随堂快检 3：反应釜冷却水阀与燃料气阀失气安全选型",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "pt1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜安全伦理与规范",
+          "cue": "完成讲义随堂快检 4：安全红线与考核 1 / AI 实践 1 规范辨析",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "pt2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "题 3｜方框图极性匹配",
+          "cue": "综合检验五大职能因果划分及气关阀/反作用控制器负反馈极性配合",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "pt3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测三题对应讲义章节与目标映射",
+        "sections": [
+          {
+            "id": "s12-map",
+            "title": "三题精准呼应本讲目标 1 与目标 4",
+            "body": "题 1 对应讲义 §4.1 随堂快检 3（反应釜故障安全阀门选型）；题 2 对应 §4.2 随堂快检 4（工程伦理与双平台人机准则）；题 3 对应 §1.1–1.2 五大职能与方框图极性验证。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "正式《考核 1》在超星按 10 分钟独立闭卷限时发布；此处 3 题用于在课堂收束前即时诊断目标达成并做最后安全纠偏。",
+          "学生端未获教师逐卡揭晓前严禁显示参考答案与解析。"
+        ],
+        "board_cues": [
+          "三题验收：反应釜防超温选阀 · 纵深安全与零 AI 红线 · 方框图因果与极性匹配"
+        ],
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "混淆“气开”与“气关”动作语义（气关=有气关/失气全开；气开=有气开/失气全关）。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -1830,157 +2127,270 @@
       },
       "modules": [
         {
-          "id": "post-desc",
+          "id": "s12-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "当堂检测",
           "payload": {
-            "text": "检验你是否真正抓住“K 进闭环特征方程”与“Re(s)=-2 共轭复极点”两大核心结论。"
+            "text": "请依次完成以下三道课堂收束检验题（教师揭晓后核对错因解析）：",
+            "items": [
+              {
+                "id": "pt1",
+                "title": "题 1｜故障安全",
+                "text": "化工厂反应釜冷却水阀与燃料气阀在突发断气（失气）时的安全选型。"
+              },
+              {
+                "id": "pt2",
+                "title": "题 2｜伦理规范",
+                "text": "安全余量优先级、独立联锁以及考核 1 与 AI 实践 1 的协同边界。"
+              },
+              {
+                "id": "pt3",
+                "title": "题 3｜组成极性",
+                "text": "物理方框图抽图与气关阀回路控制器正/反作用极性验证。"
+              }
+            ]
           }
         },
         {
-          "id": "post-panel",
+          "id": "s12-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "后测题组",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "当堂作答检验",
-          "cue": "先作答主屏题并完成右侧全部检测题，核对自己的理解是否过关。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓复盘",
-          "cue": "重点强调：K>4 时极点在 Re(s)=-2 而非虚轴，系统仍保持衰减稳定！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "核对全班正确率，重点排查把垂直分支误认为虚轴的选项 C 误区。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "当堂检测闭环增益进入特征方程机理与 K>4 极点分布位置。",
-        "estimated_minutes": 5,
-        "sections": [
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "逐卡独立作答并提交 3 道后测单选题。",
+        "activity_cards": [
           {
-            "id": "s10",
-            "title": "核心复盘",
-            "bullets": [
-              "根轨迹 = 闭环极点随参数连续变化在复平面留下的路径。"
+            "id": "card-post-1-3-failsafe",
+            "title": "后测题 1｜故障安全阀门选型",
+            "prompt": "某化工厂反应釜既有一路用于紧急降温的冷却水进水调节阀，又有一路向釜内持续供热的燃料气进气调节阀。假设两台阀门均采用单作用气动薄膜执行机构，仅从仪表压缩空气突然断气（失气）这一工况下优先遏制反应失控过热爆炸的风险出发，这两路阀门的失气故障安全选型应当是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "故障安全选型必须逐路分析最严重的工艺危害：为了防止反应釜断气后超温飞温，冷却水管路需要“失气全开（气关阀）”保证散热，燃料管路需要“失气全关（气开阀）”立即切断热量输入；工程实际中还须配设独立超温硬线联锁。",
+            "options": [
+              {
+                "value": "A",
+                "label": "冷却水阀与燃料气阀都选用气开阀（失气均全关）",
+                "misconception_tag": "all_air_to_open",
+                "misconception_label": "误把所有管路失气一概全关当安全",
+                "remediation_hint": "断水会让正在放热的反应釜失去散热来源导致过热飞温。"
+              },
+              {
+                "value": "B",
+                "label": "冷却水阀与燃料气阀都选用气关阀（失气均全开）",
+                "misconception_tag": "all_air_to_close",
+                "misconception_label": "误让燃料阀在失气时全开加剧爆炸风险",
+                "remediation_hint": "燃料气断气若全开会瞬间涌入大量可燃气助燃过热。"
+              },
+              {
+                "value": "C",
+                "label": "冷却水阀选用气关阀（失气全开持续降温），燃料气阀选用气开阀（失气全关切断热源）"
+              },
+              {
+                "value": "D",
+                "label": "冷却水阀选用气开阀，燃料气阀选用气关阀",
+                "misconception_tag": "inverted_valve_safety",
+                "misconception_label": "完全颠倒冷却与供热管路的失气动作方向",
+                "remediation_hint": "断气后既切断冷却又猛开燃气是最危险的错误组合。"
+              }
+            ]
+          },
+          {
+            "id": "card-post-1-3-ethics",
+            "title": "后测题 2｜安全伦理与考核规范",
+            "prompt": "关于本课程第一单元末考核 1 及日常学习中的人机协同准则，下列说法符合工程伦理与课程规范的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "考核 1 严禁 AI 提供任何作答协助；气关阀仅负责特定管路的失气位置，不能替代独立联锁与硬件兜底；日常使用 AI 辅助学习必须自己核验因果与物理意义，禁止直接代写交卷。",
+            "options": [
+              {
+                "value": "A",
+                "label": "考核 1 为随堂限时测验，可以暗中用大模型帮忙判别方框图极性和分类选项以拿高分",
+                "misconception_tag": "use_ai_in_quiz1",
+                "misconception_label": "违背考核 1 严禁使用 AI 的考纪规范",
+                "remediation_hint": "考核 1 须独立完成现场作答，严禁借助任何 AI 工具。"
+              },
+              {
+                "value": "B",
+                "label": "在工程仿真与控制算法学习中，安全余量储备与硬件物理红线兜底优先级高于追求极致敏捷跟踪"
+              },
+              {
+                "value": "C",
+                "label": "只要主回路里装了一个气关阀，就不再需要独立的硬件保护联锁与超限报警",
+                "misconception_tag": "single_valve_no_interlock",
+                "misconception_label": "忽视纵深防御与独立硬线联锁要求",
+                "remediation_hint": "气关阀无法替代失电保护、控制死机防护与机械泄放联锁。"
+              },
+              {
+                "value": "D",
+                "label": "“思维阶梯 AI 实践 1”允许直接复制 AI 生成的一整段分析结论交卷，无需核验物理意义",
+                "misconception_tag": "blind_copy_ai",
+                "misconception_label": "把 AI 当作代写工具而放弃物理因果核验",
+                "remediation_hint": "课外 AI 实践允许辅助比对梳理，但禁止直接代写提交。"
+              }
+            ]
+          },
+          {
+            "id": "card-post-1-3-structure",
+            "title": "后测题 3｜五大职能与方框图极性匹配",
+            "prompt": "按物理系统功能方框图抽象规则，在锅炉汽包给水控制中若执行器选用“控制气压增大反而关小阀门”的气关式调节阀，且差压液位变送器随液位升高输出增大，为维持整体负反馈纠偏，控制器应如何配置？",
+            "response_kind": "choice.single",
+            "reference_answer": "A",
+            "explanation": "液位偏高时变送器输出增大，若保持比较端为 r-ym，则偏差减小或为负；为了关小给水阀（气关阀需要增大气压信号来关小），控制器必须采用反作用（输入偏差降低时输出气压增大），使整条环路保持“高液位→关小水阀”的负反馈极性。",
+            "options": [
+              {
+                "value": "A",
+                "label": "配置为反作用控制器：偏差为正（液位偏低）时减小输出气压以开大给水阀"
+              },
+              {
+                "value": "B",
+                "label": "必须固定为正作用控制器，否则比较器减号就会消失",
+                "misconception_tag": "rigid_direct_acting",
+                "misconception_label": "忽略执行器自身方向对环路总极性的影响",
+                "remediation_hint": "总极性由比较点与各串联环节方向乘积共同决定。"
+              },
+              {
+                "value": "C",
+                "label": "把供电电源线并入比较器减号端直接冲抵传感器信号",
+                "misconception_tag": "power_mixed_in_signal",
+                "misconception_label": "把能源支撑误混入控制信号因果通路",
+                "remediation_hint": "电源/气源属能源支撑，不混入主反馈比较信号流。"
+              },
+              {
+                "value": "D",
+                "label": "抽画功能方框图时只要把所有阀门按厂房车间空间位置画直连即可，不必验证极性",
+                "misconception_tag": "layout_over_causality",
+                "misconception_label": "用物理装配空间顺序替代单向信号因果验证",
+                "remediation_hint": "四步抽图法明确要求第 4 步必须沿箭头推演纠偏极性。"
+              }
             ]
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成 2 道当堂检测题，核对闭环增益机理与 K>4 极点形态判断。",
-        "activity_cards": [
-          {
-            "id": "post-gain",
-            "prompt": "闭环增益 $K$ 能够改变系统极点的直接数学原因是什么？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "$K$ 进入了闭环特征方程分母 $1+KG_0(s)=0$"
-              },
-              {
-                "value": "B",
-                "label": "$K$ 改变了时间单位"
-              },
-              {
-                "value": "C",
-                "label": "$K$ 只把输入幅值等比例放大"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "post-stage",
-            "prompt": "对于 $s^2 + 4s + K = 0$，当 $K > 4$ 时两个闭环极点是什么形态？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "两个不等负实极点"
-              },
-              {
-                "value": "B",
-                "label": "位于直线 $\\text{Re}(s)=-2$ 上的一对共轭复极点"
-              },
-              {
-                "value": "C",
-                "label": "位于虚轴 $\\text{Re}(s)=0$ 上的共轭纯虚极点"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_button"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "submittedCount",
+          "optionDistribution",
+          "correctRate"
         ],
-        "result_policy": "record_submission"
+        "misconception_tags": [
+          "all_air_to_open",
+          "all_air_to_close",
+          "inverted_valve_safety",
+          "use_ai_in_quiz1",
+          "single_valve_no_interlock",
+          "blind_copy_ai",
+          "rigid_direct_acting",
+          "power_mixed_in_signal",
+          "layout_over_causality"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "检验本课核心概念与易错点掌握情况。",
-        "allowed_scope": [
-          "闭环增益机理",
-          "K>4 极点位置辨析"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "response_progress",
+          "option_histogram",
+          "misconception_alert"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "通过三道客观单选题验收故障安全选型、安全与 AI 伦理红线以及方框图极性匹配。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "拉氏变换",
+          "传递函数",
+          "劳斯判据"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-10"
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-12"
       },
       "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "post-desc",
-        "post-panel"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "3 题全部符合 <=3 题后测原则",
+        "严密设置 anti_spoiler=true"
+      ]
     },
-    "step-11": {
-      "id": "step-11",
-      "title": "总结——三个可带走的判断与下讲预告",
-      "boppps_stage": "S",
+    "step-13": {
+      "title": "本讲知识总结、考核提醒与第二单元预告",
+      "subtitle": "收束第一单元导论全景，开启第二单元系统动力学建模",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四象限全景图",
+          "cue": "对照左侧四象限矢量信息图，串联组成抽图、传感制约、多维分类与安全伦理",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-fig"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "核心带走清单",
+          "cue": "重温四条工程铁律并明确随堂考核 1 回顾及课外 2 学时双平台必修安排",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "k1",
+            "k2",
+            "k3",
+            "k4"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "下一单元预告",
+          "cue": "预告第二单元 2-1：当不仅用箭头讲因果，怎样写动力学微分方程并用拉氏变换转为代数传递函数",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-summary"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义核心知识清单与下单元衔接",
+        "sections": [
+          {
+            "id": "s13-checklist",
+            "title": "1-3 五大核心知识点速查",
+            "body": "1. 五大职能元件按信号因果分工，组成前向通路与主反馈通路；2. 四步抽图法与环路极性推演；3. 主反馈传感精度封顶及非共位三类机理；4. 恒值/随动/程序、线性三条件/非线性、定常/时变、连续/离散、SISO/MIMO、集中/分布参数坐标；5. 古代至工程控制论脉络及绿色故障安全、零 AI 考核红线。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "至此第一单元（1-1、1-2、1-3）导论全景全部收官：已打通“负反馈思想 → 稳快准与三域联动 → 组成分类与工程伦理”。",
+          "督促学生回顾随堂限时《考核 1》要点，并按表在课外完成 2 学时双平台接入、先修基线初诊及独立核验的思维阶梯 AI 实践 1，下节课进入 2-1 建模与变换语言。"
+        ],
+        "board_cues": [
+          "第一单元收官：负反馈 → 三域直觉 → 组成/分类/伦理｜下讲 2-1：微分方程与拉氏变换"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": []
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -1993,40 +2403,39 @@
       },
       "modules": [
         {
-          "id": "sum-1-3-svg",
+          "id": "s13-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "1-3 参数变化与极点迁移知识总览",
           "payload": {
-            "diagramRef": "1-3-interactive-overview",
+            "caption": "1-3 核心知识四象限信息图",
             "diagramSpec": {
               "kind": "infograph",
-              "hubTop": "参数变化",
-              "hubBottom": "极点迁移",
+              "hubTop": "1-3",
+              "hubBottom": "组成与规范",
               "quadrants": [
                 {
-                  "title": "① 开环 vs 闭环",
-                  "formula": "开环拉伸 ↔ 闭环移根",
-                  "desc": "负反馈让 K 进入分母改写特征根",
+                  "title": "1. 五大职能与抽图",
+                  "formula": "给定·比较·校正·执行·测量",
+                  "desc": "四步单向因果抽图与极性检验",
                   "tone": "accent"
                 },
                 {
-                  "title": "② 连续三段演变",
-                  "formula": "相向 → 会合 → 垂直分离",
-                  "desc": "s₁,₂ = −2 ± √(4−K) 决定三类阻尼态",
-                  "tone": "violet"
-                },
-                {
-                  "title": "③ 根轨迹雏形",
-                  "formula": "起点开环极点 → 路径全貌",
-                  "desc": "一张复平面图看遍全部增益走势",
+                  "title": "2. 传感精度与非共位",
+                  "formula": "反馈偏差封顶精度上限",
+                  "desc": "区分纯延迟·振荡·特定反向初动",
                   "tone": "amber"
                 },
                 {
-                  "title": "④ 工程调参铁律",
-                  "formula": "速度 ↑ 往往伴随超调 ↑",
-                  "desc": "不是 K 越大越好，必须兼顾约束",
+                  "title": "3. 多维分类坐标",
+                  "formula": "恒值/随动/程序·广义叠加",
+                  "desc": "定常时变·采样·MIMO·分布参数",
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 演进与安全红线",
+                  "formula": "古代先声 → 工程控制论",
+                  "desc": "气关气开防御与考核1零AI红线",
                   "tone": "stable"
                 }
               ]
@@ -2034,76 +2443,47 @@
           }
         },
         {
-          "id": "sum-1-3-takeaways",
+          "id": "s13-summary",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "带走的三个黄金判断",
           "payload": {
-            "nextLessonHint": "下一讲 1-4《时域与频域——同一个系统的两种观察视角》：面对持续海浪节律，为什么还要引入 Bode 图和 Nyquist 图？",
+            "nextLessonHint": "下一单元《2-1 LTI 模型等价基础、拉氏变换与传递函数》：写动力学微分方程，把微积分运算化为复域直观代数关系。",
             "items": [
               {
-                "id": "t1",
-                "title": "闭环增益搬极点",
-                "text": "开环增益只缩放输出，闭环增益进入特征方程直接推动极点。"
+                "id": "k1",
+                "title": "1. 职能按因果、抽图验极性",
+                "text": "五大职能与硬件外壳非一一对应；四步抽图并沿箭头验证负反馈纠偏极性。"
               },
               {
-                "id": "t2",
-                "title": "迁移连续、变脸连续",
-                "text": "随着 $K$ 变化，极点沿路径平滑滑行，曲线从慢收自然过渡到超调振荡。"
+                "id": "k2",
+                "title": "2. 传感精度定上限、非共位辨三类",
+                "text": "前向增益压不住主反馈测偏；非共位区分纯延迟、弹性振动与特定反向初动。"
               },
               {
-                "id": "t3",
-                "title": "根轨迹即调参地图",
-                "text": "把所有可能增益对应的极点连成轨迹，让你调参前就能预判后果。"
+                "id": "k3",
+                "title": "3. 多维坐标联标定型",
+                "text": "参考输入（恒值/随动/程序）、广义叠加三条件及定常/离散/MIMO/分布联用。"
+              },
+              {
+                "id": "k4",
+                "title": "4. 守牢安全红线与课外双平台任务",
+                "text": "考核 1 严禁 AI；课外 2h 接入双平台并完成先修初诊与独立核验的 AI 实践 1。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限总览，牢记参数驱动极点迁移的完整因果链。"
-        },
-        {
-          "id": "b2",
-          "label": "收束三大判断",
-          "cue": "带走右侧三个判断：以后看到调增益，脑海里立刻浮现极点在复平面上跑动！"
-        },
-        {
-          "id": "b3",
-          "label": "衔接下讲频域",
-          "cue": "下讲 1-4 我们打开第二只眼睛——从时间过程跨入频率节律视角！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟串联 1-2 静态极点 → 1-3 动态迁移 → 1-4 时域/频域双视角。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "总结开闭环增益区别、三段连续迁移规律与根轨迹调参观，预告 1-4 时域与频域双视角。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "s11",
-            "title": "课后延伸",
-            "body": "复盘：若加入 τ=0.2s 舵机滞后（三阶模型），分支将向右弯曲并在 Kcr=36 穿越虚轴（讲义第五节已可实时验证）；第 1-5 讲我们将把这类三阶闭环推上「复平面 · 时域 · 频域」三域联动的全面体检！"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "display",
+        "student_task": "结合四象限信息图复盘本讲要点，确认考核 1 与课外 2h 任务安排。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -2111,41 +2491,30 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "misconception_tags": []
       },
       "teacher_insight_spec": {
         "widgets": [
           "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "总结极点迁移与根轨迹核心认识并衔接 1-4。",
-        "allowed_scope": [
-          "全课三大判断",
-          "下讲 1-4 衔接"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
         ]
       },
+      "ai_context_spec": {
+        "page_goal": "收束 1-3 知识结构并预告 2-1 LTI 模型与拉氏变换入口。",
+        "delivery_mode": "classroom-stage-v2",
+        "forbidden_scope": [
+          "拉氏变换具体推导公式",
+          "劳斯判据",
+          "根轨迹法则"
+        ],
+        "anti_spoiler": false
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-11"
+        "demo_path": "/interactive-learning/courses/unit-1-3-parameter-pole-migration/student/demo?step=step-13"
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "sum-1-3-svg",
-        "sum-1-3-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "四象限信息图与右侧 4 条清单无框外溢出",
+        "下讲预告衔接 2-1 2026 新大纲"
+      ]
     }
   }
 }

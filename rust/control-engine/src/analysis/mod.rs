@@ -15,6 +15,7 @@ mod time;
 mod frequency;
 mod root_locus;
 mod nonlinear;
+mod static_ship_cruise;
 
 use arena_advanced::{
     AdvancedControllerSpec, PerturbationScenarioSpec, compute_advanced_analysis,
@@ -149,6 +150,8 @@ pub(crate) struct ControlAnalysisRequest {
     perturbation_scenarios: Option<Vec<PerturbationScenarioSpec>>,
     #[serde(default)]
     evaluate_arena_metrics: Option<bool>,
+    #[serde(default)]
+    static_ship_cruise: Option<static_ship_cruise::StaticShipCruiseRequest>,
 }
 
 #[derive(Debug, Serialize)]
@@ -574,6 +577,8 @@ pub(crate) struct ControlAnalysisResult {
     control_signal: Option<Vec<CurvePoint>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     solved_controller_params: Option<HashMap<String, f64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    static_ship_cruise: Option<static_ship_cruise::StaticShipCruiseResult>,
 }
 
 #[derive(Debug, Serialize)]
@@ -734,6 +739,99 @@ pub(crate) struct TransferFunction {
 pub(crate) fn compute_analysis_inner(request: &ControlAnalysisRequest) -> ControlAnalysisResult {
     if let Some(advanced) = &request.advanced_controller {
         return compute_advanced_analysis(request, advanced);
+    }
+
+    let static_ship_cruise_out = if output_requested(request, &["static_ship_cruise"]) {
+        request
+            .static_ship_cruise
+            .as_ref()
+            .map(static_ship_cruise::evaluate_static_ship_cruise)
+    } else {
+        None
+    };
+
+    if static_ship_cruise_out.is_some()
+        && request.outputs.len() == 1
+        && request.outputs[0] == "static_ship_cruise"
+    {
+        return ControlAnalysisResult {
+            metrics: default_control_metrics(),
+            step_response: StepResponseData { points: Vec::new() },
+            magnitude: BodeAxisData { points: Vec::new() },
+            phase: BodeAxisData { points: Vec::new() },
+            frequency_readings: Vec::new(),
+            nyquist: NyquistData {
+                mode: NyquistPlotMode::Full,
+                points: Vec::new(),
+                positive_points: Vec::new(),
+                negative_points: Vec::new(),
+                positive_samples: Vec::new(),
+                negative_samples: Vec::new(),
+                segments: Vec::new(),
+                infinity_closure: NyquistClosureSegment {
+                    points: Vec::new(),
+                    segments: Vec::new(),
+                    line_style: "dashed".to_string(),
+                },
+                key_points: Vec::new(),
+                asymptotes: Vec::new(),
+                encirclements: 0.0,
+                criterion: NyquistCriterion {
+                    n: 0,
+                    p: 0,
+                    z: 0,
+                    relation: "Z = P + N".to_string(),
+                    is_consistent: true,
+                },
+            },
+            root_locus: RootLocusData {
+                branches: Vec::new(),
+                segments: Vec::new(),
+                events: Vec::new(),
+                branch_structure: RootLocusBranchStructure {
+                    branches: Vec::new(),
+                    segments: Vec::new(),
+                },
+                views: RootLocusViews {
+                    feature: view_from_points(
+                        std::iter::empty::<ComplexPoint>(),
+                        Vec::new(),
+                        Vec::new(),
+                    ),
+                    full: view_from_points(
+                        std::iter::empty::<ComplexPoint>(),
+                        Vec::new(),
+                        Vec::new(),
+                    ),
+                },
+                diagnostics: RootLocusDiagnostics {
+                    finite_zero_coverage: RootLocusFiniteZeroCoverage {
+                        matched_count: 0,
+                        total_count: 0,
+                        max_terminal_distance: 0.0,
+                        all_matched_within_tolerance: true,
+                    },
+                    assignment_warnings: Vec::new(),
+                },
+                suggested_insets: Vec::new(),
+                gains: Vec::new(),
+                real_axis_segments: Vec::new(),
+                stationary_points: Vec::new(),
+                asymptotes: Vec::new(),
+                imaginary_axis_crossings: Vec::new(),
+                departure_angles: Vec::new(),
+                arrival_angles: Vec::new(),
+                current_gain: request.root_locus.current_gain,
+                current_poles: Vec::new(),
+                open_loop_poles: Vec::new(),
+                open_loop_zeros: Vec::new(),
+                feasible_region: request.feasible_region.clone(),
+            },
+            teaching_annotations: None,
+            control_signal: None,
+            solved_controller_params: None,
+            static_ship_cruise: static_ship_cruise_out,
+        };
     }
 
     let loop_tf = build_plant_tf(request, true);
@@ -899,6 +997,7 @@ pub(crate) fn compute_analysis_inner(request: &ControlAnalysisRequest) -> Contro
         teaching_annotations,
         control_signal: control_signal_out,
         solved_controller_params: None,
+        static_ship_cruise: static_ship_cruise_out,
     }
 }
 
@@ -962,6 +1061,7 @@ mod tests {
             advanced_controller: None,
             perturbation_scenarios: None,
             evaluate_arena_metrics: None,
+            static_ship_cruise: None,
         };
 
         let result = compute_analysis_inner(&request);
@@ -1311,6 +1411,7 @@ mod tests {
             advanced_controller: None,
             perturbation_scenarios: None,
             evaluate_arena_metrics: None,
+            static_ship_cruise: None,
         }
     }
 
@@ -1375,6 +1476,7 @@ mod tests {
             advanced_controller: None,
             perturbation_scenarios: None,
             evaluate_arena_metrics: None,
+            static_ship_cruise: None,
         }
     }
 
@@ -1420,6 +1522,7 @@ mod tests {
             advanced_controller: None,
             perturbation_scenarios: None,
             evaluate_arena_metrics: None,
+            static_ship_cruise: None,
         }
     }
 

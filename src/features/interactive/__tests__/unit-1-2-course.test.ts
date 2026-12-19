@@ -21,19 +21,18 @@ vi.mock('server-only', () => ({}));
 const repoRoot = process.cwd();
 const manifestPath = join(repoRoot, 'course-content/runtime/lessons/1-2/interactive-manifest.json');
 
-describe('unit 1-2 modeling from object to system course (Classroom 2.0)', () => {
-  it('migrates 1-2 to Classroom 2.0 Manifest v2 with 14 steps, native SVG diagrams, Rust/WASM labs, and anti-spoiler projection', () => {
+describe('unit 1-2 three-domain intuition course (Classroom 2.0)', () => {
+  it('migrates 1-2 to Classroom 2.0 Manifest v2 with 12 steps, native SVG diagrams, zero-jargon three_domain_ship lab, and anti-spoiler projection', () => {
     expect(isClassroom2MigratedRoute(UNIT_1_2_ROUTE_SEGMENT)).toBe(true);
     expect(COURSE_AI_CONTEXT_REGISTRY[UNIT_1_2_PRESET_KEY]).toBeDefined();
-    expect(getStepQuickQuestions(UNIT_1_2_PRESET_KEY, 'step-10').length).toBeGreaterThan(0);
+    expect(getStepQuickQuestions(UNIT_1_2_PRESET_KEY, 'step-09').length).toBeGreaterThan(0);
 
     const manifest = normalizeInteractiveRuntimeManifest(JSON.parse(readFileSync(manifestPath, 'utf8')));
     expect(manifest).not.toBeNull();
     expect(manifest!.contractVersion).toBe(2);
     expect(manifest!.courseTitle).toBe(UNIT_1_2_COURSE_TITLE);
-    expect(manifest!.steps).toHaveLength(14);
+    expect(manifest!.steps).toHaveLength(12);
     expect(manifest!.steps[0]?.stageLayout).toBe('hero-media-bridge');
-    expect(manifest!.steps[0]?.mediaBridge?.introVideoFilename).toBe('1-2-intro-video.mp4');
 
     for (const step of manifest!.steps) {
       expect(isRegisteredClassroomStageLayout(step.stageLayout), step.id).toBe(true);
@@ -45,9 +44,9 @@ describe('unit 1-2 modeling from object to system course (Classroom 2.0)', () =>
       .flatMap((s) => s.modules)
       .filter((m) => m.kind === 'compute.panel' && m.payload.capabilityRef === 'control-stage-lab')
       .map((m) => m.payload.scene);
-    expect(labScenes).toEqual(expect.arrayContaining(['second_order_spectrum', 'routh_stability_lab']));
+    expect(labScenes).toEqual(['three_domain_ship']);
 
-    const summaryStep = manifest!.steps[13]!;
+    const summaryStep = manifest!.steps[11]!;
     const html = renderToStaticMarkup(
       createElement(
         ClassroomMotionRoot,
@@ -55,8 +54,8 @@ describe('unit 1-2 modeling from object to system course (Classroom 2.0)', () =>
         createElement(ClassroomStageRenderer, {
           manifest: manifest!,
           step: summaryStep,
-          stepIndex: 13,
-          totalSteps: 14,
+          stepIndex: 11,
+          totalSteps: 12,
           beatIndex: 0,
           role: 'student',
           mediaBaseUrl: '/course-runtime/lessons/1-2/media',
@@ -65,13 +64,14 @@ describe('unit 1-2 modeling from object to system course (Classroom 2.0)', () =>
         }),
       ),
     );
-    expect(html).toContain('data-live-diagram-ref="1-2-interactive-overview"');
+    expect(html).toContain('data-native-diagram="unit-1-2-summary-2026"');
     expect(html).not.toContain('<img');
 
-    const step11 = manifest!.steps.find((s) => s.id === 'step-11');
-    const step11Lab = step11?.modules.find((m) => m.id === 'three-ships-lab');
-    expect(step11Lab?.payload.plantDenominator).toEqual([1, 3, 2, 0]);
-    expect(step11?.beats?.map((b) => b.plotState?.gain)).toEqual([0.2, 3.2, 7.5]);
+    const step09 = manifest!.steps.find((s) => s.id === 'step-09');
+    const step09Lab = step09?.modules.find((m) => m.id === 's09-lab');
+    expect(step09Lab?.payload.plantDenominator).toEqual([1, 7, 6, 0]);
+    expect(step09Lab?.payload.intuitiveLabels).toBe(true);
+    expect(step09?.beats?.map((b) => b.plotState?.gain)).toEqual([3, 36, 42, 46]);
 
     const contractRaw = readFileSync(
       join(repoRoot, 'course-content/authoring/lessons/1-2/design/1-2-interactive-contract.yaml'),

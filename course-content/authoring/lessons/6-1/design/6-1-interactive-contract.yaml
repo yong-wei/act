@@ -1,0 +1,2419 @@
+{
+  "contract_version": 2,
+  "lesson_id": "6-1",
+  "course_title": "6-1：课程知识图谱全局收束与闭卷综合自诊",
+  "course_route_segment": "unit-6-1-course-kg-capstone-and-self-check",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo"
+  },
+  "media_policy": {
+    "runtime_media_base": "/course-runtime/lessons/6-1/media"
+  },
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
+  "required_step_fields": [
+    "stage_layout",
+    "beats",
+    "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "title": "无工具独立场景的高频陷阱与收官导入",
+      "subtitle": "离开仿真工具与辅助提示后，如何把零散知识点收束为可提取的能力网络？",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 360,
+      "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：无工具场景的三类高频失误",
+          "cue": "增益口径混淆 ｜ 公式前提遗漏 ｜ 内部模态盲区",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：收官课的能力网络定位",
+          "cue": "五扇枢纽门 ｜ 闭卷 35/35/30 分工 ｜ 十大止损自检",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "6-1 导入背景",
+        "sections": [
+          {
+            "id": "s01-bg",
+            "title": "收官单元定位",
+            "body": "把前五单元从直观反馈到安全裁决的方法收束为相互咬合的能力网络，完成独立闭卷综合自诊。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "点出无工具综合考核的关键不在死背结论，而在先查前提、口径与边界。"
+        ],
+        "board_cues": [
+          "先判稳 ｜ 核口径 ｜ 查水床 ｜ 验边界"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误以为把传函乘积化简后再看极点就足够安全。"
+        ]
+      },
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s01-hero",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "经典控制收官收束框架",
+          "payload": {
+            "caption": "从零散记忆走向结构化“五扇枢纽门”与独立自诊",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r1",
+                  "header": "理论主干",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "建模等价",
+                      "sub": "门一基石"
+                    },
+                    {
+                      "label": "极零整形",
+                      "sub": "门二底线"
+                    },
+                    {
+                      "label": "频域守恒",
+                      "sub": "门三权衡"
+                    }
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "header": "工程综合",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "控制架构",
+                      "sub": "门四约束"
+                    },
+                    {
+                      "label": "非线性边界",
+                      "sub": "门五兜底"
+                    },
+                    {
+                      "label": "十大自检",
+                      "sub": "止损铁律"
+                    }
+                  ]
+                },
+                {
+                  "id": "r3",
+                  "header": "拓展衔接",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "数字控制",
+                      "sub": "离散实现"
+                    },
+                    {
+                      "label": "状态空间",
+                      "sub": "多变量设计"
+                    },
+                    {
+                      "label": "自主综合",
+                      "sub": "独立检验"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s01-bridge",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "进入全局收束前先自问两个问题：",
+            "items": [
+              {
+                "id": "q1",
+                "tag": "问题 1",
+                "title": "每个公式的启用前提是什么？",
+                "text": "手算极限、近似与判据前，应该先核查哪些前置条件？"
+              },
+              {
+                "id": "q2",
+                "tag": "问题 2",
+                "title": "经典连续域的边界在哪里？",
+                "text": "哪些工程问题需要转向数字离散控制或现代状态空间？"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "建立全局收束意识，梳理高频前提核查习惯。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-01",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "中性无剧透导入"
+      ]
+    },
+    "step-02": {
+      "title": "收官路线图与学习目标",
+      "subtitle": "五扇枢纽门 → 闭卷 35/35/30 矩阵 → 十大止损自检 → 高阶导航",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四阶段收束路线",
+          "cue": "知识图谱总览 → 闭卷权重分工 → 十大自检清单 → 拓展边界",
+          "visible_module_ids": [
+            "s02-road",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-road"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：四项收官目标",
+          "cue": "贯通五门、辨识陷阱、复算核心验证并定位拓展路径",
+          "visible_module_ids": [
+            "s02-road",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-goals"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "路线图说明",
+        "sections": [
+          {
+            "id": "s02-l",
+            "title": "严守经典连续边界",
+            "body": "本课完成 289 项知识点的全局收束，对数字离散与状态空间仅给出导航卡片，不超纲展开推导。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "清晰说明闭卷占总评 60% 及三大能力模块的交叉支撑关系。"
+        ],
+        "board_cues": [
+          "289 知识点 ｜ 35/35/30 ｜ 十大自检 ｜ 边界导航"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "误以为高阶拓展专题也纳入本课闭卷推导范围。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s02-road",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "6-1 全局收束四阶段路线",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 五扇枢纽门",
+                  "name": "理论贯通",
+                  "sub": "主线 223 + 拓展 66",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 权重矩阵",
+                  "name": "能力分工",
+                  "sub": "35% + 35% + 30%",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 止损自检",
+                  "name": "十大铁律",
+                  "sub": "四步排查动作树",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 拓展导航",
+                  "name": "边界声明",
+                  "sub": "数字与状态空间",
+                  "group": 1,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "独立提取",
+                  "desc": "不依赖外部提示",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "严守前提",
+                  "desc": "先判稳再谈指标",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "能力目标：形成“理论贯通—前提核查—边界止损—进阶导航”闭环",
+              "beforeLabel": "零散公式记忆",
+              "afterLabel": "结构化工程自诊"
+            }
+          }
+        },
+        {
+          "id": "s02-goals",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "学完本课，你应能够：",
+            "items": [
+              {
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "串联五扇枢纽门",
+                "text": "把建模、极零分布、频域守恒、架构与非线性边界连成整体。"
+              },
+              {
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "核查闭卷能力分工",
+                "text": "对照 35%/35%/30% 权重与目标一/二/三分解制定复习重点。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "执行十大止损自检",
+                "text": "按四步排查树独立核查口径、前提、水床与执行边界。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "识别进阶拓展接口",
+                "text": "清楚区分经典连续域边界与数字控制、状态空间拓展方向。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "明确收官路线图与四项综合自诊目标。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-02",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "declarative roadmap 四阶段图，零剧透"
+      ]
+    },
+    "step-03": {
+      "title": "随堂前测：经典控制前提与口径自检（3 题）",
+      "subtitle": "匿名作答，检验终值定理条件、增益口径与非单位反馈误差计算",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 360,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：前测 1——终值定理使用条件",
+          "cue": "独立核查题设前提后作出选择",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：前测 2——根轨迹增益口径",
+          "cue": "回想根轨迹模值条件对传递函数形式与增益口径的要求",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：前测 3——非单位反馈误差",
+          "cue": "区分不同信号定义下的稳态误差计算口径",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "前测作答提示",
+        "sections": [
+          {
+            "id": "s03-t",
+            "title": "中性说明",
+            "body": "闭票前不揭示参考答案与十大止损自检铁律原文。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "摸底三个最容易在闭卷基础计算中丢分的前提与口径问题。"
+        ],
+        "board_cues": [
+          "匿名自检 ｜ 闭票前不泄题"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误把特征多项式系数全正当作终值定理的充分前提。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s03-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前提与口径基础自检（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名完成三道课前自检题。",
+        "activity_cards": [
+          {
+            "id": "pre-1",
+            "prompt": "在无辅助工具手算时，对高阶输出函数 Y(s) 应用终值定理之前应当优先完成哪项检查？",
+            "options": [
+              {
+                "value": "A",
+                "label": "确认 Y(s) 分母最高次项系数为正一"
+              },
+              {
+                "value": "B",
+                "label": "确认 Y(s) 特征方程各阶系数同号"
+              },
+              {
+                "value": "C",
+                "label": "确认 sY(s) 极点位于左半复平面"
+              },
+              {
+                "value": "D",
+                "label": "确认 Y(s) 分子阶次不低于分母"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "系数全正只是低阶或高阶稳定的必要条件；必须先排劳斯表确认 sY(s) 无右半平面及虚轴极点（允许原点单极点消去后），才能合法取 s→0 极限。",
+            "misconception_tag": "fvt_missing_stability",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-2",
+            "prompt": "直接按零极点距离乘积计算首一型根轨迹增益 K* 时，应当先把开环传函整理成哪种形式？",
+            "options": [
+              {
+                "value": "A",
+                "label": "分子与分母多项式各自首一化的零极点型"
+              },
+              {
+                "value": "B",
+                "label": "按低频常数项归一化后的时间常数标准型"
+              },
+              {
+                "value": "C",
+                "label": "保留原分数系数并省略公共常数的简化型"
+              },
+              {
+                "value": "D",
+                "label": "直接对分子分母作部分分式展开后的和式"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "根轨迹模值条件对应首一化零极点型 1 + K*·∏(s-z_i)/∏(s-p_j) = 0；把时间常数型的 K 与首一型 K* 混用会相差常数倍。",
+            "misconception_tag": "k_vs_kstar_confusion",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-3",
+            "prompt": "面对反馈通道传函 H(s) 不等于一的非单位反馈系统，计算真实输出稳态误差应采取何法？",
+            "options": [
+              {
+                "value": "A",
+                "label": "直接查前向通道 G(s) 的型别代经典公式"
+              },
+              {
+                "value": "B",
+                "label": "直接令 H(s) 等于零再计算开环阶跃终值"
+              },
+              {
+                "value": "C",
+                "label": "改按比较点反馈误差近似替代真实输出差"
+              },
+              {
+                "value": "D",
+                "label": "先构造真实误差传函或等值单位反馈结构"
+              }
+            ],
+            "reference_answer": "D",
+            "explanation": "真实输出偏差是 r-y 而非 r-Hy；非单位反馈系统不能直接套用 G(s) 的型别公式，应构造 Φ_e(s)=E(s)/R(s) 或等值单位反馈后再算。",
+            "misconception_tag": "nonunity_feedback_error",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answerDistribution",
+          "accuracy",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "fvt_missing_stability",
+          "k_vs_kstar_confusion",
+          "nonunity_feedback_error"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "accuracy_bar",
+          "option_distribution",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三题中性防剧透、宽度零偏置"
+      ]
+    },
+    "step-04": {
+      "title": "门三核心：同频互补恒等与 Bode 水床守恒装配",
+      "subtitle": "严格区分同频代数约束 S(jω)+T(jω)=1 与跨频段对数积分守恒",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：同频点互补恒等式",
+          "cue": "同一频率下 |S| 与 |T| 无法同时趋零，须分频段错开",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：Bode 灵敏度积分水床限制",
+          "cue": "闭环内部稳定且相对阶 ≥2 时，线性 ω 轴积分由开环 RHP 极点垫高",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：开环 RHP 极零点的双面代价",
+          "cue": "RHP 极点按重数垫高积分面积；RHP 零点严酷压缩可用带宽上限",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "积分前提核查",
+        "sections": [
+          {
+            "id": "s04-c",
+            "title": "线性 ω 轴与自然对数",
+            "body": "Bode 水床公式在线性角频率轴对 ln|S(jω)| 积分，前提是闭环内部稳定且开环相对阶不低于 2。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调压低低频灵敏度须在其他频段形成补偿抬升，画三频段图必查灵敏度峰值 Ms。"
+        ],
+        "board_cues": [
+          "同频: S+T=1 ｜ 跨频: ∫ln|S|dω=πΣp_i"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "误在对数频率轴 lg(ω) 上套用线性 ω 轴积分公式。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "门三核心恒等式与 Bode 灵敏度积分水床守恒",
+            "formula": "$$S(j\\omega)+T(j\\omega)=1,\\qquad \\int_0^\\infty \\ln|S(j\\omega)|\\,\\mathrm{d}\\omega=\\pi\\sum_{\\mathrm{Re}(p_i)>0}p_i\\ge 0$$",
+            "formulaLines": [
+              {
+                "id": "f1",
+                "label": "① 同频互补",
+                "note": "低频抑扰压 |S| 与高频抑噪压 |T| 须按频段错开布置",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "S(j\\omega)+T(j\\omega)=1",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "label": "② 水床积分",
+                "note": "闭环内部稳定且相对阶 ≥2，线性角频率轴取自然对数",
+                "tokens": [
+                  {
+                    "id": "t2",
+                    "latex": "\\int_0^\\infty \\ln|S(j\\omega)|\\,\\mathrm{d}\\omega",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t3",
+                    "latex": "=\\pi\\sum_{\\mathrm{Re}(p_i)>0}p_i\\ge 0",
+                    "colorRole": "transform"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 工程判据",
+                "note": "压低低频 |S| 须在其他频段补偿抬升，须同步核查灵敏度峰值 Ms",
+                "tokens": [
+                  {
+                    "id": "t4",
+                    "latex": "M_s=\\max_\\omega|S(j\\omega)|",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "区分同频点代数约束与跨频段积分守恒，是三频段回路整形与稳定裕度权衡的理论脊梁。"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟推同频互补恒等式与 Bode 水床积分公式及适用前提。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "完整公式 token，零剧透快投"
+      ]
+    },
+    "step-05": {
+      "title": "图 6-1-1 精读：289 知识点图谱与五扇枢纽门",
+      "subtitle": "总览“主线 223 + 拓展 66”拓扑分布与五门逐层锁定关系",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 289 知识点分布",
+          "cue": "116 分类、289 知识点、0 环拓扑；主线 223 + 拓展 66",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：门一至门三（分析基石）",
+          "cue": "LTI 等价 → 特征根与零点整形 → 同频互补与水床守恒",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：门四至门五（综合与边界）",
+          "cue": "三层工程架构与硬约束 → 非线性失灵边界与安全兜底",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "拓展计数口径",
+        "sections": [
+          {
+            "id": "s05-l",
+            "title": "66 项拓展构成",
+            "body": "含结构边界与寻优拓展 1 项、数字离散控制拓展 32 项、现代状态空间拓展 33 项；数学证明专题作为基石不单列计数。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用五扇门串联全学期知识图谱，帮助学生在考前从“点”织成“网”。"
+        ],
+        "board_cues": [
+          "289 = 223 主线 + 66 拓展 ｜ 0 环拓扑"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为 66 项高阶拓展均属于经典连续闭卷必考。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "6-1-fig-01-course-kg-architecture.webp",
+            "badge": "图 6-1-1 精读",
+            "caption": "图 6-1-1：（a）289 知识点“主线 223 + 拓展 66”结构；（b）五扇枢纽门逐层贯通逻辑"
+          }
+        },
+        {
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "五扇枢纽门逐层锁定：",
+            "items": [
+              {
+                "id": "e1",
+                "tag": "图谱规模",
+                "title": "116 分类 · 289 节点 · 0 环",
+                "text": "课堂主线 223 项 + 拓展 66 项（1+32+33），拓扑无环可溯源。"
+              },
+              {
+                "id": "e2",
+                "tag": "门一~三",
+                "title": "模型、极零与频域守恒",
+                "text": "卷积/s=jω 等价、左右半平面极点、S+T=1 与 Bode 水床积分。"
+              },
+              {
+                "id": "e3",
+                "tag": "门四~五",
+                "title": "架构硬约束与安全兜底",
+                "text": "前馈/二自由度/串级择优、五约束权衡与非线性安全裁决。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "精读图 6-1-1 串联全课 289 知识点与五扇枢纽门。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅挂载 6-1-fig-01，零剧透快投"
+      ]
+    },
+    "step-06": {
+      "title": "课堂快投：右半平面零极点对消稳定性裁决",
+      "subtitle": "匿名判断化简后的参考→输出闭环传函稳定时，系统内部是否稳定",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：呈现约简示例",
+          "cue": "观察 P(s)=1/(s−1) 与 C(s)=5(s−1)/(s+3) 相乘约简后的表现",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-6-1-rhp"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：闭票后核验",
+          "cue": "闭票后再展开全特征多项式验证与止损自检铁律",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-6-1-rhp"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "快投提示",
+        "sections": [
+          {
+            "id": "s06-v",
+            "title": "中性说明",
+            "body": "在未展开全特征多项式之前，独立判断该约简闭环系统的内部稳定性。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用最经典的 1/(s-1) 与 5(s-1)/(s+3) 约简陷阱唤起学生对内部稳定性的警觉。"
+        ],
+        "board_cues": [
+          "约简 T(s) 看似稳 ｜ 查未约简 DpDc+NpNc"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "只检查 R→Y 闭环传递函数而不检查全特征多项式。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-vote",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "不稳定零极点对消快投",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "匿名判断右半平面零极点对消后闭环系统是否内部稳定。",
+        "activity_cards": [
+          {
+            "id": "vote-6-1-rhp",
+            "prompt": "设 P(s)=1/(s−1)、C(s)=5(s−1)/(s+3)，化简得参考→输出传函 T(s)=5/(s+8)，该闭环系统实际稳定性如何？",
+            "options": [
+              {
+                "value": "A",
+                "label": "内部稳定，因参考→输出极点位于左半平面"
+              },
+              {
+                "value": "B",
+                "label": "内部稳定，因零极点相约已移除了发散模态"
+              },
+              {
+                "value": "C",
+                "label": "内部失稳，扰动通道仍隐藏正一发散特征根"
+              },
+              {
+                "value": "D",
+                "label": "内部失稳，因控制器极点负三移至右半平面"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "未约简全特征多项式为 Dp·Dc + Np·Nc = (s−1)(s+3) + 5(s−1) = (s−1)(s+8)，仍含 s=+1 不稳定根，扰动通道与观测路径将按 e^t 发散。",
+            "misconception_tag": "rhp_cancellation_blindspot",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "optionDistribution",
+          "accuracy",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "rhp_cancellation_blindspot"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "2 稳定 / 2 失稳，零剧透，宽度零偏置"
+      ]
+    },
+    "step-07": {
+      "title": "图 6-1-2 揭晓：闭卷 35/35/30 矩阵与四步止损动作树",
+      "subtitle": "先判稳 → 核口径 → 查水床近似 → 验执行边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 35/35/30 能力占比",
+          "cue": "基础计算 35% ｜ 跨域机理与失效 35% ｜ 约束校正与安全裁决 30%",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 前两步——判稳与核口径",
+          "cue": "先排劳斯查未约简多项式，再核 K vs K* 与非单位反馈误差",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (b) 后两步——水床与边界",
+          "cue": "核对 Padé/主导极点近似、Bode 水床峰值 Ms 与抗饱和条件",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "总评折算提示",
+        "sections": [
+          {
+            "id": "s07-b",
+            "title": "闭卷占总评 60%",
+            "body": "目标一 20 分（折算 12.00 分）、目标二 45 分（折算 27.00 分）、目标三 35 分（折算 21.00 分）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "引导学生把四步排查动作树贴在复习提纲首页，做任何综合题都按此自检。"
+        ],
+        "board_cues": [
+          "先判稳 → 核口径 → 查水床近似 → 验执行边界"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "只顾算中间代数而跳过首步判稳与末步执行边界核查。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "6-1-fig-02-exam-35-35-30-matrix.webp",
+            "badge": "图 6-1-2 揭晓",
+            "caption": "图 6-1-2：（a）闭卷 35%/35%/30% 能力矩阵；（b）四步止损排查动作树"
+          }
+        },
+        {
+          "id": "s07-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "闭卷四步止损顺序：",
+            "items": [
+              {
+                "id": "f1",
+                "tag": "占比",
+                "title": "35% + 35% + 30%",
+                "text": "手算基础、跨域机理失效、约束校正安全裁决均衡考查。"
+              },
+              {
+                "id": "f2",
+                "tag": "第 1~2 步",
+                "title": "先判稳再核口径",
+                "text": "未约简多项式排劳斯、核 K vs K* 与真实输出误差通道。"
+              },
+              {
+                "id": "f3",
+                "tag": "第 3~4 步",
+                "title": "查水床近似验边界",
+                "text": "精确检验时滞相移、主导极点三步法、Ms 与正则/抗饱和。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "掌握闭卷 35/35/30 分工与四步止损动作树。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅挂载 6-1-fig-02"
+      ]
+    },
+    "step-08": {
+      "title": "综合对象 G_cap(s)=4k/[s(s+1)(s+4)] 增益与裕度扫频",
+      "subtitle": "串联 K vs K*=4k 口径与劳斯稳定上限 k_lim=5.0（K*=20）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：k=0.50（K*=2, 宽裕）",
+          "cue": "ωc=0.4526 rad/s，γ=59.19°，Kg=20.00 dB",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 0.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：k=1.00（K*=4, 基准）",
+          "cue": "ωc=0.7757 rad/s，γ=41.22°，Kg=13.98 dB",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 1.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：k=2.00（K*=8, 收窄）",
+          "cue": "ωc=1.2157 rad/s，γ=22.54°，Kg=7.96 dB",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 2.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：k=4.00（K*=16, 逼近极限）",
+          "cue": "ωc=1.7852 rad/s，γ=5.21°，Kg=1.94 dB（k_lim=5.0）",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 4.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "口径串联提醒",
+        "sections": [
+          {
+            "id": "s08-q",
+            "title": "K=k 与 K*=4k",
+            "body": "时间常数型为 k/[s(s+1)(0.25s+1)]，首一型为 4k/[s(s+1)(s+4)]；劳斯稳定上限 k_lim=5.0 对应 K*_lim=20.0（ωg=2.0 rad/s）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "现场演示 k=5.0 临界振荡，把劳斯判据、根轨迹增益口径与 Bode 裕度三线合一。"
+        ],
+        "board_cues": [
+          "K=k vs K*=4k ｜ 劳斯 k_lim=5.0 (ωg=2.0)"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "混淆 k=5.0 与首一型 K*=20.0 导致相差四倍。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "三阶综合对象 K/K* 与裕度验算台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "plantNumerator": [
+              4
+            ],
+            "plantDenominator": [
+              1,
+              5,
+              4,
+              0
+            ],
+            "gainRange": [
+              0.5,
+              5.0,
+              0.5
+            ],
+            "timeHorizonSec": 20,
+            "initialParams": {
+              "gain": 1.0,
+              "T": 1.0
+            },
+            "showControls": true,
+            "allowSubmit": true,
+            "submitLabel": "提交综合裕度自诊快照"
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "依次切换四档增益，核对相角与幅值裕度逼近 k_lim=5.0 并提交快照：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. k = 0.50 (K*=2)",
+                "text": "ωc=0.4526, γ=59.19°, Kg=20.00 dB。"
+              },
+              {
+                "id": "g2",
+                "title": "2. k = 1.00 (K*=4)",
+                "text": "ωc=0.7757, γ=41.22°, Kg=13.98 dB。"
+              },
+              {
+                "id": "g3",
+                "title": "3. k = 2.00 (K*=8)",
+                "text": "ωc=1.2157, γ=22.54°, Kg=7.96 dB。"
+              },
+              {
+                "id": "g4",
+                "title": "4. k = 4.00 (K*=16)",
+                "text": "ωc=1.7852, γ=5.21°, Kg=1.94 dB。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动增益滑块观察 G_cap(s)=4k/[s(s+1)(s+4)] 逼近劳斯界 k_lim=5.0 并提交快照。",
+        "activity_cards": [
+          {
+            "id": "lab-6-1-capstone-margin",
+            "response_kind": "parameter.set",
+            "prompt": "拖动增益滑块记录综合对象 G_cap(s)=4k/[s(s+1)(s+4)] 逼近劳斯稳定上限时的裕度快照。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "gain",
+          "phaseMarginDeg",
+          "overshootPct",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "allowSubmit+parameter.set完整，initialParams.T=1.0"
+      ]
+    },
+    "step-09": {
+      "title": "表 6-1-2 双栏对账：闭卷“十大止损自检”全清单",
+      "subtitle": "左栏前提与口径（#1–#5），右栏内部稳定、穿越与边界（#6–#10）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：左栏 #1–#5（前提、口径与近似）",
+          "cue": "终值定理判稳 ｜ K vs K* ｜ 非单位反馈 ｜ 精确时滞 ｜ 主导极点三步法",
+          "visible_module_ids": [
+            "s09-cmp"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：右栏 #6–#10（稳定、穿越与边界）",
+          "cue": "未约简多项式 ｜ 奈氏补弧穿越 ｜ 正则性 |CS| ｜ Bode 水床 Ms ｜ 抗饱和 Tt>0",
+          "visible_module_ids": [
+            "s09-cmp"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "纯 PI 追踪时间提醒",
+        "sections": [
+          {
+            "id": "s09-s",
+            "title": "自检 #10 防卡死",
+            "body": "纯 PI 无微分项时严禁套用 √(Ti·Td)=0，须保证 Tt>0（如取 (0.5~1.0)Ti）；条件停积须检查 e·u_sat>0 同号条件。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐条点出闭卷扣分重灾区，重点强调用 (-∞, -1) 负实轴区段统计奈氏正负穿越数。"
+        ],
+        "board_cues": [
+          "#1~#5 前提口径近似 ｜ #6~#10 稳定穿越边界"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "忘记在负实轴 (-∞,-1) 而非整个负实轴数穿越。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "双栏对照表 6-1-2：无工具闭卷手算“十大止损自检”铁律。",
+            "left": {
+              "title": "前提、口径与近似（#1–#5）",
+              "badge": "基础计算防错",
+              "summary": "消除最高频的代数前提与近似陷阱",
+              "points": [
+                "#1 终值定理：先劳斯判稳无 RHP/虚轴极点再取极限",
+                "#2 根轨迹增益：首一化核对 K 与 K* 常数倍差异",
+                "#3 非单位反馈：构造 Φe(s) 或等值单位反馈算静差",
+                "#4 大时滞：回到精确 −ωcτ 核验，忌信一阶 Padé",
+                "#5 主导极点：查零极距比、留数权重与稳态增益"
+              ],
+              "metric": "口诀：系数正 ≠ 稳定；Padé 近似 ≠ 精确相移"
+            },
+            "right": {
+              "title": "内部稳定、穿越与边界（#6–#10）",
+              "badge": "机理与工程防错",
+              "summary": "堵死隐藏模态、穿越符号与执行器饱和漏洞",
+              "points": [
+                "#6 禁约 RHP：手算未约简 Dp·Dc + Np·Nc 全部根",
+                "#7 奈氏补弧：小弧右绕顺时针大圆，仅数 (−∞,−1) 穿越",
+                "#8 正则性：deg Nc ≤ deg Dc，手算 |CS| 高频峰值",
+                "#9 水床守恒：内部稳定且相对阶 ≥2，查灵敏度 Ms",
+                "#10 抗饱和：核对 e·u_sat>0；纯 PI 追踪取 Tt>0"
+              ],
+              "metric": "口诀：约简稳 ≠ 内部稳；纯 PI 严禁令 Tt=0"
+            },
+            "verdict": "考前闭卷铁律：每道综合题按“#1–#5 核前提口径 → #6–#10 核稳定边界”过一遍止损。"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐条核对十大止损自检铁律。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "使用原生 left/right/verdict，完整覆盖十条"
+      ]
+    },
+    "step-10": {
+      "title": "表 6-1-1 闭卷权重矩阵与高阶拓展导航边界",
+      "subtitle": "明确 60% 闭卷总评分解及数字控制/现代状态空间拓展边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：表 6-1-1 三项目标总评折算",
+          "cue": "目标一 12.00 分 ｜ 目标二 27.00 分 ｜ 目标三 21.00 分（合计 60.00 分）",
+          "visible_module_ids": [
+            "s10-diag",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "k1",
+            "k2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：两条高阶拓展导航边界",
+          "cue": "严守经典连续域收束边界，仅指引数字控制与现代状态空间选修方向",
+          "visible_module_ids": [
+            "s10-diag",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "k3",
+            "k4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "拓展导航说明",
+        "sections": [
+          {
+            "id": "s10-n",
+            "title": "不超纲展开",
+            "body": "离散稳定性判据、最少拍、状态观测器与 LQR 综合均已单列为高阶拓展专题，本课仅作出口导航。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "帮学生按 12 / 27 / 21 的真实总评贡献合理分配考前复习时间。"
+        ],
+        "board_cues": [
+          "目标一 12 ｜ 目标二 27 ｜ 目标三 21 = 60 分"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "只刷基础计算而忽略占 27+21 分的机理辨识与约束裁决。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-diag",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "闭卷 60 分与拓展导航结构",
+          "payload": {
+            "caption": "表 6-1-1 目标分解及经典连续域出口导航",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "w1",
+                  "header": "基础计算",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "卷面 35%",
+                      "sub": "目标一 20 / 目标二 15"
+                    },
+                    {
+                      "label": "总评贡献",
+                      "sub": "12.00 + 9.00 分"
+                    }
+                  ]
+                },
+                {
+                  "id": "w2",
+                  "header": "机理边界",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "卷面 35%",
+                      "sub": "目标二 30 / 目标三 5"
+                    },
+                    {
+                      "label": "总评贡献",
+                      "sub": "18.00 + 3.00 分"
+                    }
+                  ]
+                },
+                {
+                  "id": "w3",
+                  "header": "校正裁决",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "卷面 30%",
+                      "sub": "目标三 30"
+                    },
+                    {
+                      "label": "总评贡献",
+                      "sub": "18.00 分"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s10-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "表 6-1-1 与高阶拓展出口：",
+            "items": [
+              {
+                "id": "k1",
+                "tag": "目标分布",
+                "title": "一 20 / 二 45 / 三 35",
+                "text": "折算 60% 闭卷总评为 12.00 + 27.00 + 21.00 = 60.00 分。"
+              },
+              {
+                "id": "k2",
+                "tag": "备考策略",
+                "title": "机理与裁决占核心权重",
+                "text": "切忌仅练传函化简，须同步演练对消、水床、正则与抗饱和驳回。"
+              },
+              {
+                "id": "k3",
+                "tag": "拓展一",
+                "title": "计算机数字控制全链路",
+                "text": "面向嵌入式定时采样实现，离散判稳与抗浪综合单列选修。"
+              },
+              {
+                "id": "k4",
+                "tag": "拓展二",
+                "title": "现代状态空间控制全谱",
+                "text": "面向多变量内部态重构、能控能观、观测分离与最优控制选修。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对照表 6-1-1 制定复习重点并了解两条拓展方向。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "含 60 分精确折算与拓展边界声明"
+      ]
+    },
+    "step-11": {
+      "title": "GNU Octave 隐极点与 Bode 水床积分复算",
+      "subtitle": "实跑严格 10 行脚本复核自检 #6（+1 隐极点）与 #9（2π 水床积分）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：未约简全特征多项式",
+          "cue": "第 1–3 行输出 Uncanceled roots: [-8 1]，直接揪出隐含 +1 根",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：校验内部稳定前提",
+          "cue": "第 4–5 行确认二重 RHP 极点例子的闭环三根全在左半平面",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ],
+          "code_highlight_lines": [
+            4,
+            5
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：精准核验 2π 水床积分",
+          "cue": "第 6–10 行实跑 6.28318536 vs 2π=6.28318531（diff=5.49e-08）",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ],
+          "code_highlight_lines": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "完整附录脚本",
+        "sections": [
+          {
+            "id": "s11-f",
+            "title": "lab_6_1_self_check.m",
+            "body": "讲义附录提供带闭环内部稳定断言的完整脚本，复现自检 #6 与 #9 两项高频陷阱。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用数值积分误差仅 5.49e-08 震撼学生：Bode 水床积分不是定性比喻，而是精确数学恒等。"
+        ],
+        "board_cues": [
+          "roots=[-8, 1] ｜ ∫ln|S|dω = 2π (diff=5.49e-08)"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "忘记在 tail 积分中使用 u=1/w 变量替换覆盖 [100, ∞)。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "language": "Octave",
+            "source": "Dp=[1,-1]; Np=1; Dc=[1,3]; Nc=[5,-5];\npd=conv(Dp,Dc); pn=[zeros(1,length(pd)-length(conv(Np,Nc))),conv(Np,Nc)];\nfprintf('Uncanceled roots: %s\\n', mat2str(roots(pd+pn).',5));\ncl=conv([1,-2,1],[1,5])+[0,0,50,5];\nfprintf('CL roots (all LHP): %s\\n', mat2str(roots(cl).',5));\nL=@(w) 50*(1i*w+0.1)./(((1i*w-1).^2).*(1i*w+5));\nlnS=@(w) log(abs(1./(1+L(w))));\nI1=quadgk(lnS,0,100); I2=quadgk(@(u) lnS(1./max(u,1e-12))./(max(u,1e-12).^2),0,0.01);\nIt=I1+I2;\nfprintf('Bode integral=%.8f vs 2*pi=%.8f (diff=%.2e)\\n',It,2*pi,abs(It-2*pi));",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "#6",
+                "title": "1. 第 1–3 行：暴露 +1 隐极点",
+                "text": "实跑输出 Uncanceled roots: [-8 1]。"
+              },
+              {
+                "id": "c2",
+                "tag": "前提",
+                "title": "2. 第 4–5 行：闭环全在 LHP",
+                "text": "二重 p=1 的 L(s) 闭环三根为 −1.376±6.199i、−0.248。"
+              },
+              {
+                "id": "c3",
+                "tag": "#9",
+                "title": "3. 第 6–10 行：积分等于 2π",
+                "text": "6.28318536 vs 6.28318531（diff=5.49e-08）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "运行 10 行 Octave 脚本复核隐极点与 Bode 水床积分（8 min）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "严格 10 行，language=Octave，EXIT 0"
+      ]
+    },
+    "step-12": {
+      "title": "随堂后测：十大止损自检综合复盘（3 题）",
+      "subtitle": "匿名作答，独立检验奈氏穿越区间、Bode 水床与纯 PI 抗饱和设置",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 480,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：后测 1——奈氏正负穿越区间",
+          "cue": "回想奈氏判据中正负穿越的定义与计数规则",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：后测 2——开环 RHP 极点对水床影响",
+          "cue": "核查水床积分适用前提后计算给定算例积分值",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：后测 3——纯 PI 追踪时间常数",
+          "cue": "结合无微分环节特征选择合理的抗饱和参数取值",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答提示",
+        "sections": [
+          {
+            "id": "s12-c",
+            "title": "中性说明",
+            "body": "独立完成三道单选题后再结合十大止损自检清单复盘。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后串讲：考场遇难题先过 #6、#7、#9、#10 四道硬关卡。"
+        ],
+        "board_cues": [
+          "(−∞,−1) ｜ πΣp_i ｜ 纯 PI 取 Tt>0"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "把纯 PI 抗饱和错误套用 √(Ti·Td)=0 导致除零或失控。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "随堂后测（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名完成三道复盘单选题。",
+        "activity_cards": [
+          {
+            "id": "post-1",
+            "prompt": "使用奈氏判据判定闭环稳定性时，统计正负穿越数 N 应当限定在复平面的哪一段区段？",
+            "options": [
+              {
+                "value": "A",
+                "label": "临界点左侧负实轴区段 (−∞,−1)"
+              },
+              {
+                "value": "B",
+                "label": "临界点右侧的负实轴区段 (−1, 0)"
+              },
+              {
+                "value": "C",
+                "label": "原点向右的正实轴区段 (0, +∞)"
+              },
+              {
+                "value": "D",
+                "label": "虚轴正半轴对应区段 (0, +j∞)"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "按奈氏稳定判据约定，补弧后统计绕 (−1, j0) 的净包围数时，仅在临界点左侧负实轴区段 (−∞, −1) 上统计正（上到下）负（下到上）穿越数。",
+            "misconception_tag": "nyquist_crossing_interval",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-2",
+            "prompt": "闭环内部稳定且相对阶不低于二时，开环仅含二重右半平面极点 p=+1（其余极点在左半平面）的 Bode 水床积分等于多少？",
+            "options": [
+              {
+                "value": "A",
+                "label": "等于零，因低频与高频灵敏度面积相互抵消"
+              },
+              {
+                "value": "B",
+                "label": "等于 π，因仅计入单个不同极点的实部数值"
+              },
+              {
+                "value": "C",
+                "label": "等于 2π，因右半平面极点按重数累加实部"
+              },
+              {
+                "value": "D",
+                "label": "等于 −2π，因不稳定极点降低总水床代价"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "积分公式为 π·∑Re(p_i) 且开环右半平面极点按重数累加；二重极点 p=+1 给出 π·(1+1)=2π，刚由 Octave 复核误差仅 5.49e-08。",
+            "misconception_tag": "bode_multiplicity_miss",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-3",
+            "prompt": "设计纯 PI 控制器的回算抗饱和结构时，追踪时间常数 Tt 的工程取值应遵循哪项原则？",
+            "options": [
+              {
+                "value": "A",
+                "label": "套用双时间常数公式令 Tt=√(Ti·Td) 取零值"
+              },
+              {
+                "value": "B",
+                "label": "保持 Tt 为正值并按积分时间常数比例选取"
+              },
+              {
+                "value": "C",
+                "label": "令 Tt 趋近无穷大以断开回算泄放支路"
+              },
+              {
+                "value": "D",
+                "label": "令 Tt 取负值以在饱和阶段反向放大积分项"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "纯 PI 没有微分环节（Td=0），严禁套用 √(Ti·Td)=0；须保证 Tt>0（如取 (0.5~1.0)Ti）以平滑泄放多余积分。",
+            "misconception_tag": "pi_tt_zero_trap",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answerDistribution",
+          "accuracy",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "nyquist_crossing_interval",
+          "bode_multiplicity_miss",
+          "pi_tt_zero_trap"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "accuracy_bar",
+          "option_distribution",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三题中性防剧透、宽度零偏置"
+      ]
+    },
+    "step-13": {
+      "title": "全课总收束与高阶拓展导航",
+      "subtitle": "带着五扇枢纽门与十大止损自检，迈向独立工程实践与进阶专题",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
+      "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：6-1 四象限总览",
+          "cue": "289 知识点图谱 · 五扇枢纽门 · 35/35/30 权重 · 十大止损自检",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-info"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：结课寄语与进阶出口",
+          "cue": "数字控制全链路与现代状态空间控制全谱，等待进一步探索",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-take"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "参考教材与拓展",
+        "sections": [
+          {
+            "id": "s13-n",
+            "title": "经典收官结语",
+            "body": "严守前提、口径与物理边界，独立完成验证后再做工程决策。拓展方向见《计算机数字控制全链路》与《现代状态空间控制全谱》。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "圆满完成 30 讲新版互动课全链路收束，祝愿学生在闭卷考核与真实工程中游刃有余。"
+        ],
+        "board_cues": [
+          "289 节点 · 五门 · 十大自检 · 数字与现代拓展"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "提醒考前对照附录脚本亲手复核一次 #6 与 #9。"
+        ]
+      },
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s13-info",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "6-1 四象限总览",
+          "payload": {
+            "caption": "6-1 课程知识图谱全局收束四象限",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "6-1",
+              "hubBottom": "全局收束",
+              "quadrants": [
+                {
+                  "title": "1. 图谱规模",
+                  "formula": "223 + 66 = 289",
+                  "desc": "116 分类 0 环拓扑",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 五扇枢纽门",
+                  "formula": "S+T=1 · ∫ln|S|=πΣRHP pᵢ",
+                  "desc": "理论到安全兜底",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 闭卷配比",
+                  "formula": "35 / 35 / 30",
+                  "desc": "总评 12+27+21=60",
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 十大自检",
+                  "formula": "先判稳再核口径",
+                  "desc": "衔接数字/状态空间",
+                  "tone": "violet"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s13-take",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "带着三条终身受益的控制工程习惯离场：",
+            "items": [
+              {
+                "id": "t1",
+                "tag": "习惯 1",
+                "title": "先查前提再用公式",
+                "text": "终值定理、近似法与积分公式离开适用前提就会得出假结果。"
+              },
+              {
+                "id": "t2",
+                "tag": "习惯 2",
+                "title": "先保稳定再谈指标",
+                "text": "未约简多项式与硬物理限幅始终是任何优化之前的安全底线。"
+              },
+              {
+                "id": "t3",
+                "tag": "习惯 3",
+                "title": "跨域互验守住边界",
+                "text": "用时域、根轨迹、频域相互校验，并清楚认识经典连续域边界。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "复盘四象限总览，完成全课收束与复习规划。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-6-1-course-kg-capstone-and-self-check-v1",
+        "page_type": "summary",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-6-1-course-kg-capstone-and-self-check/student/demo?step=step-13",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "hubBottom≤4汉字"
+      ]
+    }
+  }
+}

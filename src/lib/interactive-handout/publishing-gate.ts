@@ -25,6 +25,69 @@ const LATEX_COMMAND_LEAK_RE =
 const RAW_DIRECTIVE_RE =
   /(:::(?:lab|compare-loop|derivation|deepdive|quickcheck|callout|symbols|diagram)|\{\{(?:tip|param)\|)/u;
 
+const RAW_PIPE_TABLE_SEP_LINE_RE =
+  /(?:^|\n)\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*(?:\n|$)/u;
+
+const HTML_COMMENT_OR_PDF_COLS_RE =
+  /(?:<!--|-->|pdf-table-cols|pdf-exclude|pdf-replace|pdf-only)/iu;
+
+const FORBIDDEN_TEXTBOOK_COMPACT_PATTERNS: ReadonlyArray<{ label: string; re: RegExp }> = [
+  { label: '考核编号', re: /考核[1-7]/u },
+  { label: '考场', re: /考场/u },
+  { label: '闭卷', re: /闭卷/u },
+  { label: '卷面占比', re: /卷面占比/u },
+  { label: '平时成绩', re: /平时成绩/u },
+  { label: '总评', re: /总评/u },
+  { label: '满分分值', re: /满分\d/u },
+  { label: '处分标准', re: /处分标准/u },
+  { label: '超星', re: /超星/u },
+  { label: '学习通', re: /学习通/u },
+  { label: '双平台', re: /双平台/u },
+  { label: '未来学习中心', re: /未来学习中心/u },
+  { label: '思维阶梯', re: /思维阶梯/u },
+  { label: '元宇宙答辩', re: /元宇宙(?:总师)?答辩/u },
+  { label: '思辨擂台', re: /思辨擂台/u },
+  { label: '本课程平台宣传', re: /本课程配套开发|本课程平台|教学仿真平台|课程平台下发|平台后台|平台三大|平台作业区/u },
+  { label: '教务学时/选修', re: /共同必修|选修高阶|自动化专业可选用|不占课堂学时|2学时|2h实测/iu },
+  { label: '拍照/停笔/纸质核验', re: /拍照上传|拍照留痕|拍照锁定|到时停笔|统一停笔|纸质原卷|纸质核验/u },
+  { label: '课堂防剧透与教师节拍', re: /防剧透|教师统一揭晓|教师揭晓|等待教师|按教师节拍|按教师控节奏|服务端强|提交全部题卡|课堂投放/u },
+  { label: '空壳须知/核查要点', re: /先修基线测试|先修基线热身|随堂快检核查要点|后测综合验收作答须知|不含题解提示|不含题解数值/u },
+  { label: '当堂留痕与纪律', re: /当堂规范|当堂轻量留痕|当堂留痕|当堂签署|教师安全裁决|实验纪律|工作纪律/u },
+  { label: '教案/微课/统计残留', re: /289项核心知识点|图谱节点对齐|微课回流|微课检核|本微课|本讲(?!义)|下一讲|上一讲|随堂自测[：:]/u },
+  { label: 'PDF双投影指令泄漏', re: /pdf-(?:exclude|replace|only|table-cols)/iu },
+];
+
+const FORBIDDEN_TEXTBOOK_SPACED_PATTERNS: ReadonlyArray<{ label: string; re: RegExp }> = [
+  { label: '课程目标CO编号', re: /\bCO\s*[1-5]\b/u },
+  { label: 'ACT平台', re: /\bACT\b/u },
+];
+
+function validateTextbookPurity(
+  surface: string,
+  spacedText: string,
+  errors: string[],
+) {
+  const decoded = spacedText
+    .replace(/&nbsp;/gu, ' ')
+    .replace(/&amp;/gu, '&')
+    .replace(/&lt;/gu, '<')
+    .replace(/&gt;/gu, '>');
+  const compact = decoded.replace(/\s+/gu, '');
+
+  for (const { label, re } of FORBIDDEN_TEXTBOOK_COMPACT_PATTERNS) {
+    const m = re.exec(compact);
+    if (m) {
+      errors.push(`${surface}: textbook purity violation (${label}: "${m[0]}")`);
+    }
+  }
+  for (const { label, re } of FORBIDDEN_TEXTBOOK_SPACED_PATTERNS) {
+    const m = re.exec(decoded);
+    if (m) {
+      errors.push(`${surface}: textbook purity violation (${label}: "${m[0]}")`);
+    }
+  }
+}
+
 export interface PublishingGateOptions {
   rootDir?: string;
   checkPdf?: boolean;
@@ -223,6 +286,21 @@ function validateInlineMarkdownField(
   }
 }
 
+function validateNoLeakedTableSyntax(
+  rawText: string | undefined,
+  context: string,
+  errors: string[],
+) {
+  if (!rawText) return;
+  const withoutCode = rawText.replace(/```[\s\S]*?```/gu, '');
+  if (RAW_PIPE_TABLE_SEP_LINE_RE.test(withoutCode)) {
+    errors.push(`${context}: contains unparsed Markdown pipe table separator`);
+  }
+  if (HTML_COMMENT_OR_PDF_COLS_RE.test(withoutCode)) {
+    errors.push(`${context}: contains leaked HTML comment or pdf-table-cols directive`);
+  }
+}
+
 function validateCompiledJson(
   lessonId: string,
   doc: InteractiveHandoutDocument,
@@ -231,19 +309,42 @@ function validateCompiledJson(
   const foundTags: string[] = [];
 
   for (const sec of doc.sections) {
+    if (HTML_COMMENT_OR_PDF_COLS_RE.test(sec.plainText) || /<br\b/iu.test(sec.plainText)) {
+      errors.push(`[${lessonId}] JSON(${sec.anchorId}).plainText leaked HTML comment, pdf-table-cols, or <br>`);
+    }
     for (const blk of sec.blocks) {
       const ctx = `[${lessonId}] JSON(${blk.id}/${blk.type})`;
       if (blk.type === 'paragraph' || blk.type === 'blockquote') {
         validateInlineMarkdownField(blk.markdown, ctx, errors);
+        validateNoLeakedTableSyntax(blk.markdown, ctx, errors);
         foundTags.push(...collectDisplayTags(blk.markdown));
       } else if (blk.type === 'heading') {
         validateInlineMarkdownField(blk.title, ctx, errors);
       } else if (blk.type === 'list') {
         blk.items.forEach((item, idx) => {
           validateInlineMarkdownField(item, `${ctx}#${idx}`, errors);
+          validateNoLeakedTableSyntax(item, `${ctx}#${idx}`, errors);
           foundTags.push(...collectDisplayTags(item));
         });
       } else if (blk.type === 'table') {
+        if (blk.headers.length < 2) {
+          errors.push(`${ctx}: table must have at least 2 header columns (got ${blk.headers.length})`);
+        }
+        if (blk.rows.length < 1) {
+          errors.push(`${ctx}: table must have at least 1 body row`);
+        }
+        if (blk.colWidths && blk.colWidths.length !== blk.headers.length) {
+          errors.push(
+            `${ctx}: colWidths length (${blk.colWidths.length}) !== headers length (${blk.headers.length})`,
+          );
+        }
+        blk.rows.forEach((row, rIdx) => {
+          if (row.length !== blk.headers.length) {
+            errors.push(
+              `${ctx}: row #${rIdx} column count (${row.length}) !== headers length (${blk.headers.length})`,
+            );
+          }
+        });
         blk.headers.forEach((cell, idx) => validateInlineMarkdownField(cell, `${ctx}.th#${idx}`, errors));
         blk.rows.forEach((row, rIdx) => {
           row.forEach((cell, cIdx) => validateInlineMarkdownField(cell, `${ctx}.td#${rIdx}:${cIdx}`, errors));
@@ -261,6 +362,9 @@ function validateCompiledJson(
       } else if (blk.type === 'callout' || blk.type === 'deepdive') {
         validateInlineMarkdownField(blk.title, `${ctx}.title`, errors);
         validateInlineMarkdownField(blk.markdown, `${ctx}.markdown`, errors);
+        if (blk.type === 'callout') {
+          validateNoLeakedTableSyntax(blk.markdown, `${ctx}.markdown`, errors);
+        }
         foundTags.push(...collectDisplayTags(blk.markdown));
       } else if (blk.type === 'quickcheck') {
         validateInlineMarkdownField(blk.prompt, `${ctx}.prompt`, errors);
@@ -310,9 +414,6 @@ function validateCompiledJson(
       );
       break;
     }
-  }
-  if (lessonId === '1-3' && foundTags.length !== 16) {
-    errors.push(`[1-3] Expected 16 numbered display equations, found ${foundTags.length}`);
   }
 
   return foundTags.length;
@@ -377,6 +478,10 @@ function validateWebPrintHtml(
   if (/\$\$/u.test(spacedText)) {
     errors.push(`[${lessonId}] Web-print HTML leaked raw $$ markers`);
   }
+  if (/&lt;br\b|&lt;!--|pdf-table-cols|pdf-exclude|pdf-replace|pdf-only|\|\s*:?-{2,}:?\s*\|/iu.test(spacedText)) {
+    errors.push(`[${lessonId}] Web-print HTML leaked <br>, HTML comment, pdf-* directive, or table separator`);
+  }
+  validateTextbookPurity(`[${lessonId}] Web-print HTML`, spacedText, errors);
 
   const targetCount = edition === 'interactive' ? expectedEqCount : numberedCheck.equationCount;
   if (targetCount > 0) {
@@ -439,6 +544,7 @@ async function validatePublicationPdf(
   if (directiveLeakMatch) {
     errors.push(`[${lessonId}] Publication PDF leaked directive syntax: ${directiveLeakMatch[0]}`);
   }
+  validateTextbookPurity(`[${lessonId}] Publication PDF`, fullText, errors);
 
   if (expectedEqCount > 0) {
     const escaped = lessonId.replace(/\./g, '\\.');
@@ -505,7 +611,7 @@ export async function validateAllHandoutPublishingGates(
       continue;
     }
     const doc = JSON.parse(docRaw) as InteractiveHandoutDocument;
-    const expectedEqCount = validateCompiledJson(lessonId, doc, errors);
+    validateCompiledJson(lessonId, doc, errors);
 
     const authoringMd = await fs.readFile(authoringMdPath, 'utf8').catch(() => null);
     const runtimeMd = await fs.readFile(runtimeMdPath, 'utf8').catch(() => null);
@@ -513,11 +619,16 @@ export async function validateAllHandoutPublishingGates(
     if (!sourceMd) {
       errors.push(`[${lessonId}] Missing handout source markdown`);
     } else {
-      validateWebPrintHtml(lessonId, doc.edition, sourceMd, expectedEqCount, errors);
-    }
+      const printLatexMd = stripInteractiveDirectivesForPrint(sourceMd, {
+        lessonId,
+        forLatexPdf: true,
+      });
+      const printExpectedEqCount = numberDisplayEquationsInMarkdown(printLatexMd, lessonId).equationCount;
+      validateWebPrintHtml(lessonId, doc.edition, sourceMd, printExpectedEqCount, errors);
 
-    if (checkPdf) {
-      await validatePublicationPdf(lessonId, doc.edition, pdfPath, expectedEqCount, errors);
+      if (checkPdf) {
+        await validatePublicationPdf(lessonId, doc.edition, pdfPath, printExpectedEqCount, errors);
+      }
     }
   }
 

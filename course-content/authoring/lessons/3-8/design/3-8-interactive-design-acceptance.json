@@ -1,28 +1,41 @@
 {
-  "acceptance_version": "1.0",
+  "acceptance_version": 1,
   "lesson_id": "3-8",
   "status": "accepted",
-  "accepted_at": "2026-04-28T22:25:00+08:00",
-  "review_mode": "subagent_page_by_page_runtime_alignment",
+  "accepted_at": "2026-12-19T10:36:00+08:00",
+  "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/3-8/design/3-8-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/3-8/design/3-8-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/3-8/design/3-8-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/3-8/design/3-8-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/3-8/sequence.json"
   },
   "checks": {
     "evidence_complete": "pass",
     "contract_alignment": "pass",
     "student_self_contained": "pass",
-    "objective_activity_preferred": "pass",
     "no_prose_pollution": "pass",
-    "page_by_page_subagent_review": "pass",
-    "runtime_manifest_audit": "pass",
-    "visible_inline_ai_removed": "pass"
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
-  "subagent_review_summary": {
-    "step_01_to_05": "pass",
-    "step_06_to_10": "pass_after_step_09_contract_wording_repair",
-    "step_11_to_15": "pass_after_table_payload_repair",
-    "step_16_to_20": "pass_after_metrics_table_payload_repair"
-  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28c11-ff21-7c92-99c7-3ebceae74854",
+      "rounds": 3,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R3 终轮限域复审 0 P0 / 0 P1 / 0 P2，R2 残留三项（防剧透、窗口形成机理、干扰项去偏）及窄抽屉公式排版修复均已确认解决。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_4ea927d5-b3a0-4f7a-a2b8-90174a384c03",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R2 复审 0 P0 / 0 P1 / 1 P2（干扰项括注已在 R3 前修复并由 Astra R3 复核闭环）。"
+    }
+  ],
   "issues": []
 }

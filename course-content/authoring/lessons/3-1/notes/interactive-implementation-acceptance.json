@@ -1,0 +1,85 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-1",
+  "route_segment": "unit-3-1-pure-pole-stability-and-dynamics",
+  "preset_key": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T05:48:00+08:00",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/3-1/interactive-manifest.json",
+    "course-content/runtime/lessons/3-1/interactive-handout.json",
+    "course-content/runtime/lessons/3-1/review/review-report.md",
+    "course-content/runtime/lessons/3-1/review/interactive-page-check.json"
+  ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/3-1/design/3-1-interactive-contract.yaml",
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "全 13 幕接入 Classroom 2.0 统一 AI 问答与上下文注入（unit-3-1-ai-contexts.ts + konling-context.ts），测验幕 step-03/06/12 开启 anti_spoiler 防剧透与讲义锁定。",
+        "step-08 挂载 routh_stability_lab（plantTemplate: 'routh_param_t_lead'，hideMargins: true），Konling 上下文同步获取实时 (K, T) 与时域稳定指标并屏蔽后续裕度指标。"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-13"
+      ],
+      "evidence": [
+        "step-08 使用 Rust WASM/服务端同源计算引擎驱动的 routh_stability_lab（plantTemplate: 'routh_param_t_lead'，hideMargins: true，outputs: ['step_response']），实时计算闭环极点与时间响应相变并完全屏蔽 Bode 裕度与根轨迹扫参分支，无静态降级。",
+        "step-01/02/13 使用原生矢量 diagram，step-04 使用三拍公式剧场，step-11 使用 11 行 MATLAB/Octave 双兼容脚本演练。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "3-1-handout.md 全 13 幕 step-sync 均指向非空章节，且 step-03/06/12 三个测验幕各自仅命中唯一中性安全章节，零答案泄露。"
+      ]
+    }
+  },
+  "notes": [
+    "3-1 保留 volumes.ts 既定 routeSegment unit-3-1-pure-pole-stability-and-dynamics 并在 Classroom 2.0 pilot-pages 运行 2026 版 13 幕劳斯判据与参数稳定域课程。",
+    "step-11 11 行 MATLAB/Octave 兼容脚本采用 roots + polyval + conv + fzero + fprintf 并在本地 Octave 11.1.0 实跑通过（max|D|=2.7e-15，res=0.0e+00）。",
+    "实机浏览器 E2E（http://127.0.0.1:3001 Entry 与 student/demo 全 13 幕，53 步浏览交互）实测 0 console.error、0 >=400 网络错误，step-08 零 bode-mag-path 与零 <polyline> 分支，终幕 step-13 四象限渲染完整。"
+  ]
+}

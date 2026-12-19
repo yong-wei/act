@@ -1,0 +1,41 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "4-1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T12:20:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/4-1/design/4-1-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/4-1/design/4-1-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/4-1/design/4-1-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/4-1/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28c70-c126-7fc1-86f7-d98fb9bb69b6",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R2 增量复审 0 P0 / 0 P1；独立多项式除法证实 Kimi R1 P1-1 冲激结论成立予以 REJECT 关闭；3 项小 P2 已全部修复并由 Kimi R3 闭环。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_9dc91f25-023b-45a9-94d3-dedb45fea456",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R3 终轮限域复审 0 P0 / 0 P1 / 0 P2，R1 P1-1 已撤回关闭，step-04 三组核心公式导览、BOPPPS 7 项复用节点、暂态控制代价术语与 readingOrder 断言全部闭环。"
+    }
+  ],
+  "issues": []
+}

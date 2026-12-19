@@ -13,9 +13,9 @@ export const UNIT_4_7_DESTROYER_HIFI_DESIGN_CLOSURE_PRESET: PresetLessonConfig =
   key: UNIT_4_7_PRESET_KEY,
   title: UNIT_4_7_COURSE_TITLE,
   description:
-    '围绕高保真辨识、传统设计、优化解码、跨模型验证、扰动噪声边界与前沿方法入口，完成固定低阶结构的工程设计闭环。',
+    '考核 5 一体化实践：邮轮航向与 Car Lab 平衡内环无工具手写初设、超星提交锁定与教师步进放行及 CO3/CO4 双维度独立计分。',
   totalDuration: 90,
-  tags: ['精品课程', '模块4', '高保真辨识', '设计验证', '扰动边界'],
+  tags: ['精品课程', '模块4', '考核5', '一体化实践', '邮轮航向', 'Car Lab'],
   items: UNIT_4_7_LESSON_STEPS.map((step, index) => ({
     stage: UNIT_4_7_STAGE_MAP[step.stage],
     order: index + 1,

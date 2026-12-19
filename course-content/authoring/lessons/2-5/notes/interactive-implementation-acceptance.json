@@ -1,0 +1,78 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "2-5",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T04:10:00+08:00",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/2-5/review/review-report.md",
+    "course-content/runtime/lessons/2-5/review/interactive-page-check.json"
+  ],
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "全 13 幕接入 Classroom 2.0 统一 AI 问答与上下文注入（unit-2-5-ai-contexts.ts + konling-context.ts），测验幕 step-03/06/12 开启 anti_spoiler 防剧透。",
+        "step-08 开启 Bode 裕度识读（hideMargins: false），Konling 上下文同步获取实时 K/T 与 γ、Kg 数值协助学生读图分析。"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-13"
+      ],
+      "evidence": [
+        "step-08 使用 Rust WASM/服务端同源计算引擎驱动的 bode_nyquist_lab（lockFreqView: 'bode'，hideMargins: false），实时联动幅相 Bode 曲线、裕度指标与闭环阶跃响应，无静态降级。",
+        "step-01/02/13 使用原生矢量 diagram，step-04 使用三拍公式剧场，step-11 使用三拍交互代码演练。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "2-5-handout.md 全 13 幕 step-sync 均指向非空章节，且 step-03/06/12 三个测验幕各自仅命中唯一中性安全章节，零答案泄露。"
+      ]
+    }
+  },
+  "notes": [
+    "2-5 沿用 volumes.ts 既定 routeSegment unit-2-5-bode-identification-and-margin 并纯挂载 Classroom 2.0 舞台（无遗留 step-panels）。",
+    "step-11 11 行 MATLAB/Octave 兼容脚本采用 margin + bode + fprintf 并在本地 Octave 11.1.0 实跑通过。"
+  ]
+}

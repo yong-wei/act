@@ -1,29 +1,13 @@
-# 2-4-intro-video.mp4
+# 2-4-fig-01-sinusoidal-stability-premise.webp
 
-- 一辆旧自动叉车擦着仓库拐角前进，监控室先给出分散曲线与指针，再切到完整轨迹图，让人直观看到同一频率对象换一种图就更容易判断风险边界。
+- 单位正弦输入 $u(t)=\sin(2t)$ 下三类典型线性系统对比：(a) 渐近稳定一阶系统瞬态衰减归零后收敛到严格同频正弦稳态；(b) 零初态积分器 $1/s$ 真实输出 $(1-\cos 2t)/2$ 每周期末精确回零并保有不衰减周期平均值 $+1/\omega=+0.5$；(c) 含右半平面极点对象 $1/(s-0.5)$ 按 $e^{0.5t}$ 指数发散，证明代数代入 $G(j2)$ 无物理正弦稳态意义。
+- 本地 2026 真源配图：`media/processed/2-4-fig-01-sinusoidal-stability-premise.webp`
 
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=6f944597c1bc96903ae733fdba8be76c&v=1775441123459&puid=26652392&enc=93c945dddf969644aad33c03d7c1ef34&wps=c5d9d56b07c2b278fdf1054ddaf0a3bcd70d687fb84ea7b5
+# 2-4-fig-02-polar-symmetry-and-elements.webp
 
-本地成品已发布：`media/processed/2-4-intro-video.mp4`（闲聊自控 Remotion 导入片，2026-08-17）。
-
-# 2-4-audio.m4a
-
-- 伯德图与奈奎斯特图的物理直觉
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=e79ae1ee62f81b213a8fa0d291748503&v=1775441168379&puid=26652392&enc=b4b169b719e768ffc75eba66f266d50e&wps=c5d9d56b07c2b278227a6249c6130b34d70d687fb84ea7b5
-
-# 2-4-slides.pdf
-
-- 频域探险家指南：Bode图与Nyquist图通关秘籍
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=0fef0b322fe78cf530be0ea9a7a496d8&v=1775441204208&puid=26652392&enc=ff20a2e5be35ebb817219ec087c91d52&wps=e98232236eb9cb2b4d53fd12b7744f88d70d687fb84ea7b5
-
-# 2-4-course.mp4
-
-- 揭秘伯德图与奈奎斯特图：从点到图的蜕变
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=5310e82ed0b86b8e0976fb7cc5ed5d7b&v=1775440169141&puid=26652392&enc=4ad928d438facb5ecc0c095a00f48056&wps=9e74661270f150cae2a143f9d7093169d70d687fb84ea7b5
+- 幅相频率特性复平面极坐标图：(a) 实系数传函 $G(-j\omega)=\overline{G(j\omega)}$ 展示实频 $U(\omega)$ 偶函数、虚频 $V(\omega)$ 奇函数及 $\omega<0$ 负频率分支关于实轴镜像对称；(b) 四类代表性正频率轨迹对比——一阶惯性第四象限半圆、二阶振荡（$\zeta=0.35$）过负虚轴、积分串联惯性 $1/[s(0.5s+1)]$ 贴紧垂直渐近线 $U=-0.5$ 且高频沿 $-180^\circ$（负实轴方向）入原点、以及纯延迟 $e^{-j\omega\tau}$ 单位圆旋转。
+- 本地 2026 真源配图：`media/processed/2-4-fig-02-polar-symmetry-and-elements.webp`
 
 # 2-4-handout.md
 
-这份教学材料详细介绍了控制系统中**Bode图**与**Nyquist图**的基础理论与应用方法。作者首先对比了单一频率响应计算的局限性，进而阐述了如何利用这两种图形化工具从**宏观维度**掌握系统特性。**Bode图**通过对数幅频和相频曲线展示频率变化对系统的影响，而**Nyquist图**则在复平面上勾勒出完整的频率轨迹。文中深入剖析了比例、积分、微分以及一、二阶惯性环节等**标准对象**的图形特征，并提供了具体的**判读步骤**与手绘技巧。最后，材料通过**MATLAB代码**演示了如何自动化生成这些图表，旨在帮助学习者建立从数学模型到图形语言的直观联系。
+- 2026 版《2-4 频率特性时频因果、渐近稳定前提与 1/(jω) 辨析》正式讲义（含 `step-sync` 锚点与双栏去偏随堂快检），涵盖阶跃—脉冲—方波时频桥、渐近稳定与重极点留数推演、积分器 $1/(j\omega)$ 交流/偏置边界以及极坐标偶奇对称与典型轨迹绘法。

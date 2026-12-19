@@ -10,6 +10,7 @@ export type UNIT_2_4PageType =
   | 'summary'
   | 'binary_choice'
   | 'quiz_group'
+  | 'single_choice'
   | 'triple_match'
   | 'reason_check'
   | 'parameter_slider'
@@ -57,6 +58,8 @@ export interface UNIT_2_4StepDefinition {
   hint: string;
   duration: string;
   pageType: UNIT_2_4PageType;
+  stageLayout: string;
+  widgets: string[];
   workspaceKind?: Unit24WorkspaceKind;
   aiContext?: StepAIContext;
 }
@@ -110,10 +113,10 @@ export const UNIT_2_4_STUDENT_ITEM_ID = 'student:unit24:state';
 export const UNIT_2_4_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_2_4_STUDENT_STATE_KEY = 'course';
 export const UNIT_2_4_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_2_4_COURSE_TITLE = '2-4：Nyquist 图与频域指标入口——把 Bode 图收束为轨迹、裕度与反向识别';
-export const UNIT_2_4_COURSE_SUBTITLE = 'Nyquist, Margins & Reverse Reading';
+export const UNIT_2_4_COURSE_TITLE = '2-4：频率特性时频因果、渐近稳定前提与 1/(jω) 辨析';
+export const UNIT_2_4_COURSE_SUBTITLE = 'Sinusoidal Stability Premise & Polar Plots';
 export const UNIT_2_4_COURSE_DESCRIPTION =
-  '围绕同一个 G(jω) 的双图表达、纯极点系统 Nyquist 读图、频域指标入口、手工绘图入口与最小反向识别，完成模块 2 的图形对象收束。';
+  '围绕阶跃—脉冲—方波时频因果桥、渐近稳定前提（含重极点归零）下正弦稳态推导、积分器 1/(jω) 交流成分与直流偏置边界、实频偶虚频奇对称与极坐标典型轨迹开展教学。';
 
 export const UNIT_2_4_STAGE_LABEL: Record<UNIT_2_4StageCode, string> = {
   B: 'B · 导入',
@@ -133,265 +136,10 @@ export const UNIT_2_4_STAGE_MAP: Record<UNIT_2_4StageCode, BopppsStage> = {
   S: 'SUMMARY',
 };
 
-export const UNIT_2_4_PAGE_CONTRACTS: Record<string, UNIT_2_4PageContract> = {
-  'step-01': {
-    layout: {
-      template: 'map_hero_slide',
-      regions: [
-        { id: 'header', width: 'full', order: 1 },
-        { id: 'lead', width: 'full', order: 2 },
-        { id: 'summary', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count', 'sync_status'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep', 'teacherFollowSync'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-01',
-  },
-  'step-02': {
-    layout: {
-      template: 'dual_view_question_slide',
-      regions: [
-        { id: 'media', width: 'full', order: 1 },
-        { id: 'questions', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'binary_choice',
-    teacherInsightWidgets: ['option_distribution', 'misconception_rate'],
-    telemetrySummaryFields: ['selectedOption', 'resultState', 'teacherRevealSeen'],
-    misconceptionTags: ['nyquist_is_new_object'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-02',
-  },
-  'step-03': {
-    layout: {
-      template: 'goal_boundary_slide',
-      regions: [
-        { id: 'goals', width: 'full', order: 1 },
-        { id: 'boundary', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-03',
-  },
-  'step-04': {
-    layout: {
-      template: 'question_stack',
-      regions: [
-        { id: 'question-stack', width: 'full', order: 1 },
-        { id: 'submit-bar', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket'],
-    misconceptionTags: [
-      'nyquist_is_new_object',
-      'wrong_start_point_reasoning',
-      'margin_means_closed_loop_conclusion',
-    ],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-04',
-  },
-  'step-05': {
-    layout: {
-      template: 'formula_media_compare',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'media', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'triple_match',
-    teacherInsightWidgets: ['common_mismatch_pairs', 'completion_rate'],
-    telemetrySummaryFields: ['matchAttempted', 'matchCorrected', 'timeOnStep'],
-    misconceptionTags: ['dual_graph_role_confusion'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-05',
-  },
-  'step-06': {
-    layout: {
-      template: 'workflow_card_with_reason_check',
-      regions: [
-        { id: 'workflow', width: 'full', order: 1 },
-        { id: 'meaning', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'reason_check',
-    teacherInsightWidgets: ['confusion_matrix', 'correction_rate'],
-    telemetrySummaryFields: ['selectionState', 'resultState', 'teacherRevealSeen'],
-    misconceptionTags: ['skip_endpoint_before_direction'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-06',
-  },
-  'step-07': {
-    layout: {
-      template: 'courseware_top_slider_bottom',
-      regions: [
-        { id: 'formula-card', width: 'full', order: 1 },
-        { id: 'media', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'parameter_slider',
-    teacherInsightWidgets: ['parameter_distribution', 'final_shape_tags'],
-    telemetrySummaryFields: ['sliderChanged', 'stateSnapshot', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-07',
-  },
-  'step-08': {
-    layout: {
-      template: 'comparison_panel_with_sort',
-      regions: [
-        { id: 'media', width: 'full', order: 1 },
-        { id: 'table', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'card_sort',
-    teacherInsightWidgets: ['common_sort_errors', 'misconception_rate'],
-    telemetrySummaryFields: ['sortAttempted', 'sortCorrected', 'timeOnStep'],
-    misconceptionTags: ['pure_pole_track_confusion'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-08',
-  },
-  'step-09': {
-    layout: {
-      template: 'formula_table_match',
-      regions: [
-        { id: 'formula-strip', width: 'full', order: 1 },
-        { id: 'definition-matrix', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'triple_match',
-    teacherInsightWidgets: ['common_mismatch_pairs', 'completion_rate'],
-    telemetrySummaryFields: ['matchAttempted', 'matchCorrected', 'timeOnStep'],
-    misconceptionTags: ['indicator_definition_confusion'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-09',
-  },
-  'step-10': {
-    layout: {
-      template: 'dual_graph_indicator_locator',
-      regions: [
-        { id: 'table', width: 'full', order: 1 },
-        { id: 'media', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'hotspot_labeling',
-    teacherInsightWidgets: ['hotspot_error_heatmap', 'completion_rate'],
-    telemetrySummaryFields: ['hotspotPlaced', 'resultState', 'timeOnStep'],
-    misconceptionTags: ['indicator_anchor_confusion'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-10',
-  },
-  'step-11': {
-    layout: {
-      template: 'sketch_workflow_workspace',
-      regions: [
-        { id: 'workflow', width: 'full', order: 1 },
-        { id: 'media', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'workspace_builder',
-    teacherInsightWidgets: ['baseline_error_rate', 'missing_break_frequency_rate'],
-    telemetrySummaryFields: ['checkpointSaved', 'errorBucket', 'teacherRevealSeen'],
-    misconceptionTags: ['wrong_baseline_with_integrator', 'missing_break_frequency'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-11',
-  },
-  'step-12': {
-    layout: {
-      template: 'workflow_graph_workspace',
-      regions: [
-        { id: 'workflow', width: 'full', order: 1 },
-        { id: 'rules', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'path_highlight',
-    teacherInsightWidgets: ['rule_focus_heatmap', 'common_missed_anchor'],
-    telemetrySummaryFields: ['highlightVisited', 'resultState', 'timeOnStep'],
-    misconceptionTags: ['skip_asymptote_for_integrator'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-12',
-  },
-  'step-13': {
-    layout: {
-      template: 'worked_example_workspace',
-      regions: [
-        { id: 'problem', width: 'full', order: 1 },
-        { id: 'method', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-        { id: 'result', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'worked_example_workspace',
-    teacherInsightWidgets: ['stuck_step_distribution'],
-    telemetrySummaryFields: ['stepCompletion', 'errorBucket', 'timeOnStep'],
-    misconceptionTags: ['draw_horizontal_first', 'skip_nyquist_anchor'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-13',
-  },
-  'step-14': {
-    layout: {
-      template: 'worked_example_metric_panel',
-      regions: [
-        { id: 'problem', width: 'full', order: 1 },
-        { id: 'definition', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-        { id: 'result', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'metric_overlay',
-    teacherInsightWidgets: ['indicator_error_rate', 'completion_rate'],
-    telemetrySummaryFields: ['indicatorLocated', 'resultState', 'timeOnStep'],
-    misconceptionTags: ['jump_to_closed_loop_conclusion'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-14',
-  },
-  'step-15': {
-    layout: {
-      template: 'compare_then_ai',
-      regions: [
-        { id: 'media', width: 'full', order: 1 },
-        { id: 'logic', width: 'full', order: 2 },
-        { id: 'ai-panel', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'ai_compare_workspace',
-    teacherInsightWidgets: ['ai_usage_rate', 'common_reason_tags'],
-    telemetrySummaryFields: ['selfAnswerSubmitted', 'aiUsed', 'compareCompleted'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-15',
-  },
-  'step-16': {
-    layout: {
-      template: 'post_quiz_stack',
-      regions: [
-        { id: 'question-stack', width: 'full', order: 1 },
-        { id: 'submit-bar', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket'],
-    misconceptionTags: ['jump_to_closed_loop_conclusion', 'wrong_phase_margin_calc'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-16',
-  },
-  'step-17': {
-    layout: {
-      template: 'summary_infographic',
-      regions: [
-        { id: 'summary', width: 'full', order: 1 },
-        { id: 'bridge', width: 'full', order: 2 },
-        { id: 'resources', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-4-nyquist-margin-entry/student/demo?step=step-17',
-  },
-};
-
 export const UNIT_2_4_INTERACTIVE_PAGE_TYPES = new Set<UNIT_2_4PageType>([
   'binary_choice',
   'quiz_group',
+  'single_choice',
   'triple_match',
   'reason_check',
   'parameter_slider',
@@ -404,153 +152,176 @@ export const UNIT_2_4_INTERACTIVE_PAGE_TYPES = new Set<UNIT_2_4PageType>([
   'ai_compare_workspace',
 ]);
 
-export const UNIT_2_4_LESSON_STEPS: UNIT_2_4StepDefinition[] = [
+interface StepSeed {
+  id: string;
+  stage: UNIT_2_4StageCode;
+  title: string;
+  hint: string;
+  duration: string;
+  pageType: UNIT_2_4PageType;
+  stageLayout: string;
+  widgets: readonly string[];
+}
+
+const STEP_SOURCE: readonly StepSeed[] = [
   {
     id: 'step-01',
     stage: 'B',
-    title: '回到地图——从 Bode 骨架走向图形对象',
-    hint: '把 2-3 的 Bode 图骨架推进到 2-4 的 Nyquist、裕度与反向识别。',
-    duration: '3 min',
+    title: '架起时频因果桥：从阶跃方波走进正弦频率特性',
+    hint: '借由“阶跃之差→脉冲→方波→正弦分量”将线性叠加思想推向频域稳态视角。',
+    duration: '5 分钟',
     pageType: 'display',
+    stageLayout: 'hero-media-bridge',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-02',
-    stage: 'B',
-    title: '情境引入——为什么同一条频率特性还要换一张图',
-    hint: '先立住 Nyquist 不是新对象，而是同一频率特性的另一种图形语言。',
-    duration: '4 min',
-    pageType: 'binary_choice',
+    stage: 'O',
+    title: '本讲学习目标：稳态前提、1/(jω) 边界与极坐标轨迹',
+    hint: '明确四大能力目标与本讲不越界至对数坐标/裕度判稳的分工。',
+    duration: '4 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-03',
-    stage: 'O',
-    title: '学习目标与边界——本课负责什么、不负责什么',
-    hint: '明确本课只到 Nyquist 入口、指标读取、绘图入口与最小反向识别。',
-    duration: '3 min',
-    pageType: 'display',
+    stage: 'P1',
+    title: '前测直觉诊断：先修极点模态与典型环节回顾',
+    hint: '依托 2-1 至 2-3 已学知识独立排查先修基础（不含本讲新结论）。',
+    duration: '5 分钟',
+    pageType: 'quiz_group',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
   {
     id: 'step-04',
-    stage: 'P1',
-    title: '前测——起点、对象与指标三类误区',
-    hint: '用三题暴露“Nyquist 是新对象”“裕度直接给闭环结论”等误区。',
-    duration: '6 min',
-    pageType: 'quiz_group',
+    stage: 'P2',
+    title: '正弦稳态响应严格推导与频率特性物理定义',
+    hint: '依托最小实现内部渐近稳定前提（含重极点检验），由留数合成同频稳态波。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'formula-assembly-theater',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-05',
     stage: 'P2',
-    title: '同一个 G(jω)：Bode 拆开看，Nyquist 合起来看',
-    hint: '把双图职责、复数表达与观察问题一一配对。',
-    duration: '6 min',
-    pageType: 'triple_match',
-    workspaceKind: 'indicator-match',
+    title: '理论桩深潜：渐近稳定前提与三类典型极点对比',
+    hint: '对照图 2-4-1 看穿不稳定对象“假正弦”陷阱与积分器 1/(jω) 周期偏置真相。',
+    duration: '9 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-06',
     stage: 'P2',
-    title: 'Nyquist 四步读法——起点、终点、方向、总转角',
-    hint: '固定“四步读法”的观察顺序，不跳步。',
-    duration: '6 min',
-    pageType: 'reason_check',
+    title: '随堂快检 1：正弦激励响应性质与三类系统对比',
+    hint: '围绕 u(t)=2sin(2t) 独立检验稳态存在性、周期平均值与发散机理。',
+    duration: '5 分钟',
+    pageType: 'single_choice',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
   {
     id: 'step-07',
     stage: 'P2',
-    title: '一阶惯性轨迹——从正实轴出发，向下收敛至原点',
-    hint: '用参数滑块观察一阶惯性轨迹如何从正实轴向下弯向原点。',
-    duration: '6 min',
-    pageType: 'parameter_slider',
-    workspaceKind: 'nyquist-slider',
+    title: '1/(jω) 边界深潜与幅相极坐标偶奇对称律',
+    hint: '厘清积分器适用条件与直流工作点；确立实频偶、虚频奇实轴镜面对称几何。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'dual-compare-stage',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-08',
     stage: 'P2',
-    title: '纯极点系统比较——极点越多，轨迹通常转得更深',
-    hint: '按对象比较 Nyquist 轨迹转角深浅与拖后程度。',
-    duration: '6 min',
-    pageType: 'card_sort',
-    workspaceKind: 'pole-sort',
+    title: '极坐标图三步绘法与四类代表性环节轨迹',
+    hint: '紧扣“起点—终点—轴交点”三锚点与纯延迟单位圆例外，攻克 K/[s(Ts+1)] 渐近线。',
+    duration: '9 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-09',
     stage: 'P2',
-    title: '频域指标入口——ωc、ωg、γ、Kg、ωb',
-    hint: '把五个指标的定义、图上锚点和回答的问题对应起来。',
-    duration: '7 min',
-    pageType: 'triple_match',
-    workspaceKind: 'indicator-match',
+    title: '积分加惯性极坐标与垂直渐近线实时交互实验台',
+    hint: '动态调节 G(s)=K/[s(Ts+1)] 的参数 (K, T)，实证 U=-KT 垂直渐近线漂移与闭环响应用。',
+    duration: '8 分钟',
+    pageType: 'parameter_slider',
+    stageLayout: 'compute-lab-stage',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-10',
     stage: 'P2',
-    title: '双图对照——同一指标在 Bode 和 Nyquist 上怎样找',
-    hint: '把单位圆、负实轴和指标锚点连回双图对应关系。',
-    duration: '6 min',
-    pageType: 'hotspot_labeling',
+    title: '随堂快检 2：三阶有理系统的实虚频对称与极坐标轨迹',
+    hint: '围绕 G(s)=8/(s+1)^3 独立推演实虚频分解与轨迹关键锚点。',
+    duration: '5 分钟',
+    pageType: 'single_choice',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
   {
     id: 'step-11',
     stage: 'P2',
-    title: '手工绘图入口一——Bode 基线、折点与斜率',
-    hint: '只做基线、折点与斜率的第一轮骨架工作区。',
-    duration: '7 min',
-    pageType: 'workspace_builder',
-    workspaceKind: 'bode-sketch',
+    title: '工具箱互验：正弦稳态前提、积分偏置与极坐标交点脚本',
+    hint: '11 行通用脚本同时跑通时域三系统正弦定积分数值与三阶传函复频值复核。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'code-walkthrough-stage',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-12',
-    stage: 'P2',
-    title: '手工绘图入口二——Nyquist 端点、过轴点与渐近线',
-    hint: '用关键点规则卡把 Nyquist 手工绘图入口固定下来。',
-    duration: '7 min',
-    pageType: 'path_highlight',
-    workspaceKind: 'nyquist-sketch',
+    stage: 'P3',
+    title: '后测综合验收：稳态前提、积分偏置与极坐标几何',
+    hint: '三道后测综合检验正弦稳态前提、积分器虚轴特性及典型极坐标几何。',
+    duration: '11 分钟',
+    pageType: 'quiz_group',
+    stageLayout: 'live-poll-arena',
+    widgets: ['question_distribution', 'top_error_question'],
   },
   {
     id: 'step-13',
-    stage: 'P2',
-    title: '例题一——含积分环节对象从 Bode 基线到 Nyquist 轨迹',
-    hint: '按三步链完成含积分环节对象的 Bode 到 Nyquist 转换。',
-    duration: '8 min',
-    pageType: 'worked_example_workspace',
-    workspaceKind: 'worked-example',
-  },
-  {
-    id: 'step-14',
-    stage: 'P2',
-    title: '例题二——读取频域指标，暂不作闭环结论',
-    hint: '只读取指标并解释来源，不把本课偷渡成闭环判稳课。',
-    duration: '7 min',
-    pageType: 'metric_overlay',
-    workspaceKind: 'metric-overlay',
-  },
-  {
-    id: 'step-15',
-    stage: 'P2',
-    title: '基础反向识别——先认对象轮廓，再估参数量级',
-    hint: '先独立判断对象与参数量级，再用页内 AI 核对线索链。',
-    duration: '8 min',
-    pageType: 'ai_compare_workspace',
-    workspaceKind: 'ai-compare',
-  },
-  {
-    id: 'step-16',
-    stage: 'P3',
-    title: '后测——图会看，更要会守边界',
-    hint: '检验会不会读图、会不会算指标，也检验会不会守住本课边界。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-17',
     stage: 'S',
-    title: '总结与后续预告——从图形对象走向结构机理',
-    hint: '用五条结论收束 2-4，并把视角推进到模块 3 的结构机理。',
-    duration: '4 min',
+    title: '本讲总结与下一讲对数频率特性及 ext-2-4 预告',
+    hint: '收敛时频物理前提与极坐标几何，带着实严纪律跨入 2-5 对数分贝坐标系。',
+    duration: '5 分钟',
     pageType: 'summary',
+    stageLayout: 'summary-infograph-hub',
+    widgets: ['session_finalize_ready'],
   },
-] as const;
+];
+
+export const UNIT_2_4_LESSON_STEPS: UNIT_2_4StepDefinition[] = STEP_SOURCE.map((item) => ({
+  ...item,
+  widgets: [...item.widgets],
+  workspaceKind: item.pageType === 'parameter_slider' ? 'nyquist-slider' : 'none',
+}));
+
+export const UNIT_2_4_PAGE_CONTRACTS: Record<string, UNIT_2_4PageContract> = Object.fromEntries(
+  STEP_SOURCE.map((step) => [
+    step.id,
+    {
+      layout: {
+        template: step.stageLayout,
+        regions: [{ id: 'stage', width: 'full' as const, order: 1 }],
+      },
+      interactionKind: step.pageType === 'display' || step.pageType === 'summary' ? 'none' : step.pageType,
+      teacherInsightWidgets: [...step.widgets],
+      telemetrySummaryFields:
+        step.pageType === 'quiz_group' || step.pageType === 'single_choice'
+          ? ['selectedOption', 'resultState', 'timeOnStep']
+          : step.id === 'step-09'
+            ? ['gain', 'T', 'timeOnStep']
+            : ['viewed', 'timeOnStep'],
+      previewDemoPath: `/interactive-learning/courses/${UNIT_2_4_ROUTE_SEGMENT}/student/demo?step=${step.id}`,
+    },
+  ]),
+);
 
 export function getUNIT_2_4Step(stepId: string) {
   return UNIT_2_4_LESSON_STEPS.find((step) => step.id === stepId) ?? UNIT_2_4_LESSON_STEPS[0];
@@ -579,25 +350,18 @@ export function createEmptyUNIT_2_4StudentState(studentName: string): UNIT_2_4St
 }
 
 export const UNIT_2_4_PREMIUM_LESSON_CARD = {
-  id: 'unit-2-4-nyquist-margin-entry',
+  id: UNIT_2_4_ROUTE_SEGMENT,
   title: UNIT_2_4_COURSE_TITLE,
-  description: '精品互动课：把 Bode 图收束为 Nyquist 轨迹、频域指标入口与最小反向识别。',
+  description: UNIT_2_4_COURSE_DESCRIPTION,
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_2_4_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_2_4_MEDIA_BY_STEP_ID: Record<string, string> = {
-  'step-02': '/course-runtime/lessons/2-4/media/2-4-fd-08-bode-nyquist-consistency-panel.svg',
-  'step-05': '/course-runtime/lessons/2-4/media/2-4-fd-08-bode-nyquist-consistency-panel.svg',
-  'step-07': '/course-runtime/lessons/2-4/media/2-4-fd-05-first-order-nyquist-track.svg',
-  'step-08': '/course-runtime/lessons/2-4/media/2-4-fd-06-pure-pole-nyquist-comparison.svg',
-  'step-10': '/course-runtime/lessons/2-4/media/2-4-fd-08-bode-nyquist-consistency-panel.svg',
-  'step-11': '/course-runtime/lessons/2-4/media/2-4-fd-09-bode-sketch-checklist.png',
-  'step-12': '/course-runtime/lessons/2-4/media/2-4-fd-10-nyquist-sketch-checklist.png',
-  'step-14': '/course-runtime/lessons/2-4/media/2-4-fd-08-bode-nyquist-consistency-panel.svg',
-  'step-15': '/course-runtime/lessons/2-4/media/2-4-fd-07-second-order-damping-bode.svg',
-  'step-17': '/course-runtime/lessons/2-4/media/2-4-info.png',
+  'step-05': '/course-runtime/lessons/2-4/media/2-4-fig-01-sinusoidal-stability-premise.webp',
+  'step-07': '/course-runtime/lessons/2-4/media/2-4-fig-02-polar-symmetry-and-elements.webp',
+  'step-08': '/course-runtime/lessons/2-4/media/2-4-fig-02-polar-symmetry-and-elements.webp',
 };
 
 export function getUNIT_2_4MediaSrc(stepId: string) {

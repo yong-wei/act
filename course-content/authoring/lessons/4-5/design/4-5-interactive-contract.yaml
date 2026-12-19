@@ -1,25 +1,24 @@
 {
   "contract_version": 2,
   "lesson_id": "4-5",
-  "course_title": "4-5：约束下的优化设计实践：参数约束翻译与带约束参数优化",
+  "course_title": "4-5 鲁棒控制基石与工程虚实校核：不确定性建模、卡里托诺夫定理、内模整定与 QFT 模板",
   "course_route_segment": "unit-4-5-constraint-aware-parameter-optimization",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/4-5/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,59 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "无约束越界：时间好为何不可交付",
-      "boppps_stage": "B",
+      "title": "名义模型失灵：为什么桌面满分却上船/上车振荡？",
+      "subtitle": "从乘性不确定性、区间族稳定性检验、IMC 单参数整定到 QFT 模板与虚实残差归因",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 300,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：三段防线",
+          "cue": "不确定性刻画与区间判据 → IMC 整定与小增益/QFT → 虚实残差归因",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：核心追问",
+          "cue": "为什么名义模型上漂亮达标的方案，一换真实工况就可能失稳？",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "统一标杆对象与双实体校核范围",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "统一二阶摄动族",
+            "body": "名义 G0(s)=2/[(2s+1)(0.5s+1)]，乘性摄动 Gp=G0·k/(1+τs)，k∈[0.8,1.2]、τ∈[0,0.25s]；收束段纳入邮轮、驱逐舰与 Car Lab 实测残差对比。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "从桌面名义模型与真船真车残差的落差切入，明确本课建立不确定性下的鲁棒防线。"
+        ],
+        "board_cues": [
+          "乘性包络 Wm ｜ 区间族判稳 ｜ IMC λ PID ｜ 小增益/QFT"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误以为只要名义模型留一点阻尼裕度就能自动免疫所有未建模高频动态。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,1329 +94,111 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "s01-hero",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "鲁棒控制基石与工程虚实校核主线",
           "payload": {
-            "diagramRef": "4-5-constraint-roadmap"
-          }
-        },
-        {
-          "id": "step-01-hook",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "核心追问",
-          "payload": {
-            "headline": "自由目标把调节时间压得更短，却可能让瞬时控制峰值爆表到 25.00——工程底线必须直接写进优化问题！",
-            "subtext": "围绕“三条硬约束 + 二次外罚函数 + 独立不等式复核 + 同约束结构分化”，学会构建真正能放行的约束优化解。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "越界警报",
-                "text": "弱约束 Cu 虽令 ts 缩至 19.6 s，却因 |u|max=25.00>7.0 与 Mp=20.24%>20% 直接失约。"
-              },
-              {
-                "id": "pt-2",
-                "title": "底线裁决",
-                "text": "把三条硬约束写成外罚函数 P(θ)，同权重下将解稳稳拉回可行安全区 Bc（|u|=7.00, ts=15.4s）。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察情境图示",
-          "cue": "浏览左侧约束优化与结构边界路线，看清为何自由目标优不等于工程可用。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：无约束候选越界：时间指标更好，为什么仍不可交付"
-        },
-        {
-          "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 无约束候选越界：时间指标更好，为什么仍不可交付 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击起始视口“导入视频”播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "无约束候选越界：时间指标更好，为什么仍不可交付",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "无约束候选越界：时间指标更好，为什么仍不可交付"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "固定“更优不等于可交付”的入口。",
-        "allowed_scope": [
-          "无约束候选越界：时间指标更好，为什么仍不可交付"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-01"
-      },
-      "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "4-5-intro-video.mp4",
-        "caption": "将超调、控制峰值与相角裕度底线写成显式硬约束与二次外罚函数，从越界试探退回安全可行解。"
-      },
-      "subtitle": "揭示忽略执行器饱和与稳定裕度约束导致的不可交付风险"
-    },
-    "step-02": {
-      "id": "step-02",
-      "title": "本次课程目标：掌握约束优化复核",
-      "boppps_stage": "O",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02-roadmap",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "本讲演进路线图",
-          "payload": {
-            "diagramRef": "4-5-constraint-roadmap"
-          }
-        },
-        {
-          "id": "step-02-goals",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心学习目标",
-          "payload": {
-            "summary": "将硬约束显式引入参数优化：翻译稳定裕度、舵角饱和与速率边界为数学不等式，对比无约束假优解与可行优解。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "识别自由陷阱",
-                "text": "判别“自由目标更小但超越物理执行器上限”的伪优方案。"
-              },
-              {
-                "id": "pt-2",
-                "title": "严格职责分工",
-                "text": "分清参数取值盒（结构可解释性）与输出侧硬约束（安全合规）。"
-              },
-              {
-                "id": "pt-3",
-                "title": "应用二次外罚",
-                "text": "理解 P(θ) 零违约不扭曲域内偏好，并对最终解逐条复核 vi=0。"
-              },
-              {
-                "id": "pt-4",
-                "title": "检验结构匹配",
-                "text": "认识在自带 1/s 对象上更换 PID 与超前骨架带来的慢模态差异。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "目标 1",
-          "cue": "判别“自由目标更小但超越物理执行器上限”的伪优方案。"
-        },
-        {
-          "id": "b2",
-          "label": "目标 2",
-          "cue": "分清参数取值盒（结构可解释性）与输出侧硬约束（安全合规）。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "本次课程目标：完成这轮实践后应能做到什么",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "本次课程目标：完成这轮实践后应能做到什么"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "独立呈现本课布鲁姆能力目标。",
-        "allowed_scope": [
-          "本次课程目标：完成这轮实践后应能做到什么"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-roadmap",
-        "step-02-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "学会把工程红线写成硬约束并完成可行域下的工程复核"
-    },
-    "step-03": {
-      "id": "step-03",
-      "title": "自由收益与复核：更优不等于可用",
-      "boppps_stage": "O",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-03-roadmap",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "本讲演进路线图",
-          "payload": {
-            "diagramRef": "4-5-ship-heading-unconstrained-failure-compare"
-          }
-        },
-        {
-          "id": "step-03-goals",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心学习目标",
-          "payload": {
-            "summary": "以同一三阶客船对比 4-3 起点 C0 与弱约束候选 Cu=5(10s+1)/(2s+1)：表面全优却撞碎控制峰值硬约束。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "表观速度提升",
-                "text": "ts 从 36.0 s 降至 19.6 s，ITAE 与 ITSE 均下降约 68%，γ=47.83° 看似够用。"
-              },
-              {
-                "id": "pt-2",
-                "title": "物理上限穿孔",
-                "text": "归一化控制峰值从 6.887 飙到 25.00，严重突破 ±7.0 硬上限，无法直接上船运行。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "目标 1",
-          "cue": "核心机理：自由目标收益与工程复核：更优为什么还不等于可用"
-        },
-        {
-          "id": "b2",
-          "label": "目标 2",
-          "cue": "工程判据：把收益列与工程复核重新对齐到讲义第三章。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "自由目标收益与工程复核：更优为什么还不等于可用",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "自由目标收益与工程复核：更优为什么还不等于可用"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把收益列与工程复核重新对齐到讲义第三章。",
-        "allowed_scope": [
-          "自由目标收益与工程复核：更优为什么还不等于可用"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-03"
-      },
-      "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-03-roadmap",
-        "step-03-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "用越界证据区分数学代价更低与工程真实可交付"
-    },
-    "step-04": {
-      "id": "step-04",
-      "title": "三条硬约束第一次被显性提出",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-04-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "三条硬约束第一次被显性提出",
-          "payload": {
-            "diagramRef": "4-5-constraint-roadmap"
-          }
-        },
-        {
-          "id": "step-04-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "三条硬约束第一次被显性提出",
-          "payload": {
-            "summary": "将乘船舒适性、舵机物理限度与频域鲁棒储备凝练为三条可计算的输出硬不等式。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "超调舒适底线",
-                "text": "$M_p(\\theta)\\le 20\\%$（$v_1=\\max(0,M_p-20)$）。"
-              },
-              {
-                "id": "pt-2",
-                "title": "舵机动作极限",
-                "text": "$|u(\\theta)|_{\\max}\\le 7.0$（$v_2=\\max(0,|u|_{\\max}-7)$）。"
-              },
-              {
-                "id": "pt-3",
-                "title": "稳定储备底线",
-                "text": "$\\gamma(\\theta)\\ge 45^\\circ$（$v_3=\\max(0,45-\\gamma)$）。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：三条硬约束第一次被显性提出"
-        },
-        {
-          "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：把三条硬边界升格为交付裁决语言。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《三条硬约束第一次被显性提出》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "三条硬约束第一次被显性提出",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "三条硬约束第一次被显性提出"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把三条硬边界升格为交付裁决语言。",
-        "allowed_scope": [
-          "三条硬约束第一次被显性提出"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-svg",
-        "step-04-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-05": {
-      "id": "step-05",
-      "title": "参数范围与硬约束分别在回答什么",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "参数范围与硬约束分别在回答什么",
-          "payload": {
-            "diagramRef": "4-5-constraint-roadmap"
-          }
-        },
-        {
-          "id": "step-05-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "参数范围与硬约束分别在回答什么",
-          "payload": {
-            "summary": "参数范围盒子只负责把求解器留在结构可解释频带内，绝不替代输出侧硬不等式检验。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "参数取值盒",
-                "text": "$\\theta\\in[1,6]\\times[4,15]\\times[0.15,0.85]$ 只限制增益、零点与有效超前极零比。"
-              },
-              {
-                "id": "pt-2",
-                "title": "输出硬不等式",
-                "text": "$M_p,|u|_{\\max},\\gamma$ 来自完整闭环仿真与频率读数，只能由闭环复核裁决。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：参数范围与硬约束分别在回答什么"
-        },
-        {
-          "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：清楚区分结构可解释与结果可交付。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《参数范围与硬约束分别在回答什么》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "参数范围与硬约束分别在回答什么",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "参数范围与硬约束分别在回答什么"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "清楚区分结构可解释与结果可交付。",
-        "allowed_scope": [
-          "参数范围与硬约束分别在回答什么"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-svg",
-        "step-05-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "罚函数把边界写进模型",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "罚函数把边界写进模型",
-          "payload": {
-            "diagramRef": "4-5-ship-heading-constraint-closure-compare"
-          }
-        },
-        {
-          "id": "step-06-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "罚函数把边界写进模型",
-          "payload": {
-            "summary": "用带尺度折算的二次外罚函数 P(θ) 护航自由目标寻优，并在停机后逐条核验 v1=v2=v3=0。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "可行域零扭曲",
-                "text": "只要全部达标，P(θ) 严格等于 0，可行域内部完全还原原权重偏好排序。"
-              },
-              {
-                "id": "pt-2",
-                "title": "越线平方惩戒",
-                "text": "Cu 违约触发 P=50×0.241^2+20×18^2=6482.90，在候选中瞬间出局。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "可行域不扭曲",
-          "cue": "只要三条硬约束都未越界，P(θ)=0，搜索仍按原有偏好推进。"
-        },
-        {
-          "id": "b2",
-          "label": "越界平方放大",
-          "cue": "一旦某一项越界，二次外罚项按平方迅速增大，阻止越界解在排序中占优。"
-        },
-        {
-          "id": "b3",
-          "label": "独立不等式复核",
-          "cue": "有限罚系数退回可行域后，仍须逐条核验 v1=v2=v3=0 方可放行。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《罚函数把边界写进模型》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "罚函数把边界写进模型",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-explain_reveal",
-            "title": "核心要点",
-            "bullets": [
-              "只要三条硬约束都未越界，$P(\\theta)=0$，搜索仍按原有偏好推进。",
-              "一旦某一项越界，罚项开始增大，总代价不再只奖励更快或更省。",
-              "越界越严重，罚项增长越快，搜索会被推回可交付区域。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "固定三条公式与“偏好没变，规则变了”。",
-        "allowed_scope": [
-          "罚函数把边界写进模型"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-svg",
-        "step-06-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-07": {
-      "id": "step-07",
-      "title": "求解输入与六步链：求解器消费什么",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "带相角裕度与超调硬约束的 PID 参数寻优台",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "compensator_design_lab",
-            "title": "带相角裕度与超调硬约束的 PID 参数寻优台",
-            "initialParams": {
-              "kp": 2.5,
-              "ki": 0.25,
-              "kd": 0.85
-            },
-            "controllerKind": "pid"
-          }
-        },
-        {
-          "id": "step-07-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "在 1/[s(1.2s+1)] 上依次点击「无微分违约」「课堂默认起始点」与「保守达标组」，体会在保持 PM≥45° 的同时把超调压回 ≤15% 的代偿过程。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "无微分违约",
-                "text": "kd=0 时 PM 跌至 27.76°（<45°）且 Mp=48.05%，双双违约。"
-              },
-              {
-                "id": "pt-2",
-                "title": "默认超调擦线",
-                "text": "kp=2.5, kd=0.85 守住 PM=52.03°，但 Mp=21.98% 仍越过 15%/20% 上限。"
-              },
-              {
-                "id": "pt-3",
-                "title": "收紧进可行域",
-                "text": "降 kp 至 1.60 使 PM 升至 62.88° 且 Mp=14.36% 达标，换来 12 s 内尚未收口的速度让步。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plot_state": {
-            "kp": 2.5,
-            "ki": 0.25,
-            "kd": 0.85
-          },
-          "cue": "尝试在不违背相角裕度 $\\gamma \\ge 45^\\circ$、超调 $M_p \\le 15\\%$ 的双重硬约束下，把调节时间 $t_s$ 压到最短！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《带相角裕度与超调硬约束的 PID 参数寻优台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "求解输入与六步求解链：求解器究竟在消费什么",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-solver_chain",
-            "title": "核心要点",
-            "bullets": [
-              "先给出 $x_0/lb/ub$，让搜索知道从哪里出发、能走到哪里。",
-              "再写 $objective$，把上一课保留下来的偏好继续保留下来。",
-              "再写 $nonlcon$，把三条硬约束显式交给求解器。",
-              "随后调用 $fmincon$，让它在边界内重新搜索。",
-              "求解结果先回读成 $x_\\star$，不要直接跳到“优化成功”。",
-              "最后把 $x_\\star$ 翻译成 $C_\\star(s)$，再回到控制器结构解释结果。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "尝试在不违背相角裕度 $\\gamma \\ge 45^\\circ$、超调 $M_p \\le 15\\%$ 的双重硬约束下，把调节时间 $t_s$ 压到最短！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把表 5 和六步求解链补足到可独立理解。",
-        "allowed_scope": [
-          "求解输入与六步求解链：求解器究竟在消费什么"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-lab",
-        "step-07-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "梳理目标函数、硬约束、初值与求解器迭代的六步闭环"
-    },
-    "step-08": {
-      "id": "step-08",
-      "title": "同一权重下，为什么会分出两组最优",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "同一权重下，为什么会分出两组最优",
-          "payload": {
-            "diagramRef": "4-5-ship-heading-same-weight-constraint-compare"
-          }
-        },
-        {
-          "id": "step-08-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "同一权重下，为什么会分出两组最优",
-          "payload": {
-            "summary": "在同一组平衡权重 w^(B) 下对比加约束前后：约束解 Bc 不但守住 7.00 上限，还顺带将控制能量压低 35%。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "同权无约束出局",
-                "text": "C_{B,free} 把峰值顶上 9.90 触发 P=168.35 被否决。"
-              },
-              {
-                "id": "pt-2",
-                "title": "Bc 收敛兼省能",
-                "text": "ts=15.4 s（较起点快 57%）、Mp=1.82%、|u|=7.00、Eu 降至 79.77（-36.5%）。"
-              }
-            ]
-          }
-        },
-        {
-          "id": "step-08-sweep-ref",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": false,
-          "title": "可行域内三组代表性权重候选 Ac / Bc / Cc 对比",
-          "payload": {
-            "diagramRef": "4-5-weight-sweep-constrained-summary"
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "同一权重不变",
-          "cue": "保持平衡权重 w^(B)=[0.30,0.30,0.20,0.20] 完全一致。"
-        },
-        {
-          "id": "b2",
-          "label": "越界解出局",
-          "cue": "无约束候选因峰值 9.90 触发外罚 P=168.35 被排除在可行域外。"
-        },
-        {
-          "id": "b3",
-          "label": "可行最优点迁移",
-          "cue": "约束解 Bc 守住 7.00 墙内并将能耗降低 35%，体现约束下可行域内的权衡。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《同一权重下，为什么会分出两组最优》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "同一权重下，为什么会分出两组最优",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "同一权重下，为什么会分出两组最优"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "承载讲义6.3，解释可行域迁移。",
-        "allowed_scope": [
-          "同一权重下，为什么会分出两组最优"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-svg",
-        "step-08-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "权重影响：可行域内重新分配收益",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "紧约束边界体验：滑至可行域楔形顶点",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "feasible_region_challenge",
-            "title": "紧约束边界体验：滑至可行域楔形顶点",
-            "initialParams": {
-              "zeta": 0.52,
-              "wn": 3.9
+            "caption": "4-5 知识主线：不确定性建模与区间判稳 → IMC 单参数整定 → 小增益/QFT 与虚实残差归因",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r1",
+                  "header": "建模判稳",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "乘性包络",
+                      "sub": "低频漂移 + 高频动态"
+                    },
+                    {
+                      "label": "区间判稳",
+                      "sub": "极端参数组合检查"
+                    },
+                    {
+                      "label": "耦合边界",
+                      "sub": "非独立仅作充分判据"
+                    }
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "header": "内模整定",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "IMC 结构",
+                      "sub": "并联模型反馈残差"
+                    },
+                    {
+                      "label": "单参数 λ",
+                      "sub": "速度与鲁棒透明折中"
+                    },
+                    {
+                      "label": "慢极点提醒",
+                      "sub": "输入扰动留存 -0.5"
+                    }
+                  ]
+                },
+                {
+                  "id": "r3",
+                  "header": "频域校核",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "小增益判据",
+                      "sub": "圆盘避开临界点"
+                    },
+                    {
+                      "label": "QFT 模板",
+                      "sub": "加密扫频防漏判"
+                    },
+                    {
+                      "label": "虚实归因",
+                      "sub": "偏差 vs 实测残差"
+                    }
+                  ]
+                }
+              ]
             }
           }
         },
         {
-          "id": "step-09-guide",
+          "id": "s01-bridge",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "实验观察任务",
           "payload": {
-            "mission": "对比可行域楔形交界点（ζ=0.52, ωn=3.90）与内部点（ζ=0.56, ωn=4.00）：观察擦边 ts=2.01 s 与安全内点 ts=1.51 s，体会贴墙边界与裕量回退。",
+            "summary": "进入本课前先思考两个工程问题：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "Ac / Bc 贴墙追速",
-                "text": "在客船可行域内紧靠 |u|max≈7.0 换取 15 s 级收口速度。"
+                "id": "q1",
+                "tag": "问题 1",
+                "title": "参数漂移怎么量化？",
+                "text": "增益上下浮动与寄生惯性滞后能否放进同一个随频率变化的误差上界？"
               },
               {
-                "id": "pt-2",
-                "title": "Cc 退让省舵能",
-                "text": "偏向节能权重时，峰值主动退至 4.83 且能耗降至 51.1（-35.9%）。"
+                "id": "q2",
+                "tag": "问题 2",
+                "title": "模型偏差等于实测残差吗？",
+                "text": "高保真仿真的曲线差异和真实蓝牙遥测波动应该怎样分类归因？"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plot_state": {
-            "zeta": 0.52,
-            "wn": 3.9
-          },
-          "cue": "将极点准确推到绿色可行域最右/最上交角处，感受“两条约束同时激活”的边界最优态！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《紧约束边界体验：滑至可行域楔形顶点》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "权重影响：可行域不变时，收益会怎样被重新分配",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "权重影响：可行域不变时，收益会怎样被重新分配"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "将极点准确推到绿色可行域最右/最上交角处，感受“两条约束同时激活”的边界最优态！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "承载讲义6.4的权重重排证据。",
-        "allowed_scope": [
-          "权重影响：可行域不变时，收益会怎样被重新分配"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-lab",
-        "step-09-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "在可行域固定不变时，观察权重调整如何在红线内权衡"
-    },
-    "step-10": {
-      "id": "step-10",
-      "title": "同一主案例：PID 与超前结构分化",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "同一主案例下：优化 PID 和优化超前结构为什么会分化",
-          "payload": {
-            "diagramRef": "4-5-ship-heading-pid-vs-leadlag-compare"
-          }
-        },
-        {
-          "id": "step-10-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "同一主案例下：优化 PID 和优化超前结构为什么会分化",
-          "payload": {
-            "summary": "同权重与硬约束下对比优化超前 Bc 与该组代表 PID：虽然 PM=70.6°、|u|=6.73 全达标，但叠加大 Ti=137.3 s 后在 0~400 s 呈慢模态拖尾。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "双积分与大 Ti 耦合",
-                "text": "客船自身已含 1/s，该组代表 PID 参数叠加 Ti=137.3 s 后形成靠近虚轴的慢极点 -0.0036±j0.0063。"
-              },
-              {
-                "id": "pt-2",
-                "title": "长窗揭穿假象",
-                "text": "200 s 窗内 y=1.041 误以为平稳，延长至 400 s 发现 323 s 才到 1.084 峰值（ts≈573 s），提示须审视结构匹配。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察结构分化",
-          "cue": "同一主案例下对比超前 Bc 与代表 PID，看见双积分慢闭环模态。"
-        },
-        {
-          "id": "b2",
-          "label": "揭示结构边界",
-          "cue": "立足第四节结构匹配实验对比，为下一讲 4-6 变结构编码做铺垫。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《同一主案例下：优化 PID 和优化超前结构为什么会分化》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "同一主案例下：优化 PID 和优化超前结构为什么会分化",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "同一主案例下：优化 PID 和优化超前结构为什么会分化"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "浏览主线图并思考两个导入问题。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -1376,47 +206,85 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "承载讲义6.5的结构差异，不提前展开4-6。",
-        "allowed_scope": [
-          "同一主案例下：优化 PID 和优化超前结构为什么会分化"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-10"
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-01",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-svg",
-        "step-10-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "对比优化后的 PID 与优化超前结构为何收敛到不同上限"
+        "主线清晰且无剧透"
+      ]
     },
-    "step-11": {
-      "id": "step-11",
-      "title": "三方案闭环比较：可接受但非终局",
-      "boppps_stage": "P2",
+    "step-02": {
+      "title": "学习目标与课堂路线图",
+      "subtitle": "四阶段递进路径与两大科学纪律（严守定理前提、划清虚实证据边界）",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四阶段路径",
+          "cue": "建模判稳 → IMC 整定 → 小增益/QFT → 虚实残差归因",
+          "visible_module_ids": [
+            "s02-map",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-map"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：四项学习目标",
+          "cue": "重点分辨充要/充分前提及模型间偏差与虚实残差",
+          "visible_module_ids": [
+            "s02-map",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-goals"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "科学边界提示",
+        "sections": [
+          {
+            "id": "s02-b",
+            "title": "严禁拿教学曲线冒充实测",
+            "body": "本课右轴 Car Lab 数据取自真实蓝牙平衡遥测摘录（6.105 s / 30 帧），与左轴二阶教学验证偏差来源严格分开。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调本课每条鲁棒判据都带有严格的适用前提。"
+        ],
+        "board_cues": [
+          "查前提 · 扫全频 · 分虚实"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "忽视小增益与卡里托诺夫的充分/充要区别。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -1429,133 +297,206 @@
       },
       "modules": [
         {
-          "id": "step-11-svg",
+          "id": "s02-map",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "三方案闭环比较：当前结果为何可接受但不是终局",
+          "title": "4-5 四阶段路线图",
           "payload": {
-            "diagramRef": "4-5-ship-heading-constraint-closure-compare"
+            "caption": "鲁棒控制基石与工程虚实校核的四阶递进路线",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 建模与区间判稳",
+                  "name": "Wm 与边界检查",
+                  "sub": "全频包络与极端组合",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. IMC 整定",
+                  "name": "单参数 λ PID",
+                  "sub": "速度与鲁棒透明折中",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 小增益/QFT",
+                  "name": "圆盘与模板",
+                  "sub": "加密扫频防频间越界",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 虚实归因",
+                  "name": "邮轮/舰艇/Car Lab",
+                  "sub": "偏差与实测严格分开",
+                  "group": 1,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "判据严谨纪律",
+                  "desc": "查前提 · 扫连续频",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "虚实诚实纪律",
+                  "desc": "分来源 · 报 RMSE",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "视角升级：从名义桌面单点达标，走向全族鲁棒稳定与真实残差归因",
+              "beforeLabel": "名义单点设计",
+              "afterLabel": "全族鲁棒校核"
+            }
           }
         },
         {
-          "id": "step-11-cards",
+          "id": "s02-goals",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "三方案闭环比较：当前结果为何可接受但不是终局",
           "payload": {
-            "summary": "串联起点、越界对照与约束可用解三枚路标，确立“参数约束寻优 + 结构匹配核验”的完整闭环。",
+            "summary": "学完本课，你应能够：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "外罚有效守门",
-                "text": "把无约束飙高的峰值（Cu: P=6482.90, C_{B,free}: P=168.35）强力拦截在可行墙外，保住 15.4 s 的 Bc。"
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "建立乘性包络与区间检验",
+                "text": "求最坏相对误差与 Wm(s)，检验独立区间特征多项式族稳定性。"
               },
               {
-                "id": "pt-2",
-                "title": "审视结构匹配",
-                "text": "代表 PID 在客船出现慢模态表明不同结构与参数的适应度差异显著，下一讲进入 4-6 联合编码结构选型。"
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "完成 IMC 单参数 PID 解析",
+                "text": "推导等效滤波 PID 公式，说明输入扰动慢极点留存效应。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "判别小增益与 QFT 模板",
+                "text": "区分充要/充分边界，说明离散模板后为何仍需连续扫频。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "区分验证偏差与虚实残差",
+                "text": "用统一 RMSE 口径完成三类实体的物理归因与应对指引。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "明确四项学习目标后进入随堂前测。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-02",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "使用 roadmap 原生图，无剧透"
+      ]
+    },
+    "step-03": {
+      "title": "随堂前测：直觉基线诊断（3 题）",
+      "subtitle": "开放式摸底不确定性包络、区间多项式稳定与内模结构前置直觉",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 360,
+      "stage_layout": "live-poll-arena",
       "beats": [
         {
           "id": "b1",
-          "label": "无约束伪优警报",
-          "cue": "无约束加速候选将速度收益建立在控制峰值越界的不可行前提上。"
+          "label": "第 1 拍：前测 1——权函数频段形状",
+          "cue": "思考低频增益漂移与高频未建模动态对应的误差幅值特征",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-1"
+          ]
         },
         {
           "id": "b2",
-          "label": "约束拉回可用解",
-          "cue": "外罚约束将优选解拉回可行设计空间并实现净减耗。"
+          "label": "第 2 拍：前测 2——名义稳定与摄动族",
+          "cue": "思考参数范围中点满足条件对边界组合的蕴涵关系",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-2"
+          ]
         },
         {
           "id": "b3",
-          "label": "通往结构协同",
-          "cue": "该组代表 PID 在自带 1/s 客船上呈慢模态，提示从结构与参数协同视角迈向 4-6。"
+          "label": "第 3 拍：前测 3——内模名义无失配回路",
+          "cue": "观察并联模型输出与实际对象输出相减后的信号流",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-3"
+          ]
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《三方案闭环比较：当前结果为何可接受但不是终局》的核心逻辑。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "三方案闭环比较：当前结果为何可接受但不是终局",
-        "estimated_minutes": 5,
+        "title": "前测作答说明（中性提示）",
         "sections": [
           {
-            "id": "h-closure_summary",
-            "title": "核心要点",
-            "bullets": [
-              "无约束候选把收益建立在越界代价上。",
-              "带约束可用解把优化重新拉回可用设计空间。",
-              "当前结果可接受，但固定结构边界并未解决。"
-            ]
+            "id": "s03-tip",
+            "title": "凭已有概念独立判断",
+            "body": "本测验用于了解班级前置认知，不计入总评；请根据传递函数与反馈框图独立选择后再提交。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
+      "speaker_notes": {
+        "talking_points": [
+          "前测仅收集班级分布，闭票前不提前透露答案。"
         ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
+        "board_cues": [
+          "前测诊断 · 闭票前不揭示答案"
         ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "合并讲义6.6、6.7与第七章收束。",
-        "allowed_scope": [
-          "三方案闭环比较：当前结果为何可接受但不是终局"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误以为中心点劳斯裕度大就足够保证区间多项式全稳。"
         ]
       },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-svg",
-        "step-11-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "综合时频与舵机负荷评估三组方案，引出结构升级需求"
-    },
-    "step-12": {
-      "id": "step-12",
-      "title": "后测：边界、求解与解释是否已经成链",
-      "boppps_stage": "P3",
-      "stage_layout": "live-poll-arena",
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -1568,129 +509,1848 @@
       },
       "modules": [
         {
-          "id": "step-12-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "围绕《后测：边界、求解与解释是否已经成链》完成实时课堂判断并核对解析。"
-          }
-        },
-        {
-          "id": "step-12-poll",
+          "id": "s03-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "后测：边界、求解与解释是否已经成链",
-          "payload": {}
+          "title": "前置直觉诊断（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测：边界、求解与解释是否已经成链》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "后测：边界、求解与解释是否已经成链",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "后测：边界、求解与解释是否已经成链"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《后测：边界、求解与解释是否已经成链》课堂实时作答。",
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成 3 道前测单选题并提交。",
         "activity_cards": [
           {
-            "id": "post-4-5-q1",
-            "prompt": "当最优解 $\\theta^*$ 恰好贴在某一条不等式约束 $g_k(\\theta^*)=0$ 上（紧约束激活），说明什么工程信息？",
-            "response_kind": "choice.single",
+            "id": "pre-1",
+            "title": "前测 1：乘性不确定性权函数典型形状",
+            "prompt": "工程中用来包络低频参数漂移与高频未建模动态的乘性权函数 |Wm(jω)|，典型幅频趋势是？",
             "options": [
               {
                 "value": "A",
-                "label": "该约束正是限制当前结构性能进一步提升的核心瓶颈"
+                "label": "低频幅值较大且高频迅速衰减趋近零",
+                "misconception_tag": "wm_inverted_trend"
               },
               {
                 "value": "B",
-                "label": "该约束可以安全删除不影响结果"
+                "label": "低频幅值较小而高频上升并越过单位",
+                "misconception_tag": "none"
+              },
+              {
+                "value": "C",
+                "label": "全频段保持常值数值且与频率无关",
+                "misconception_tag": "constant_uncertainty_myth"
+              },
+              {
+                "value": "D",
+                "label": "仅在单一谐振点非零其余频段归零",
+                "misconception_tag": "narrowband_only_myth"
               }
             ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            "reference_answer": "B",
+            "explanation": "低频名义模型相对准确故 |Wm| 较小（如 0.22）；高频未建模动态使相对误差增大（本课有限频段内恒小于 1，如 ωx 处 Emax=0.4662），所选权函数幅值上升并越过 1。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-2",
+            "title": "前测 2：区间多项式中心点与全族稳定",
+            "prompt": "对于系数在独立闭区间内取值的三阶首一特征多项式族，若仅知中心点劳斯裕度大于零，可断定？",
+            "options": [
+              {
+                "value": "A",
+                "label": "全参数盒内各项组合自然渐近稳定",
+                "misconception_tag": "center_implies_box_myth"
+              },
+              {
+                "value": "B",
+                "label": "仅需再验全上界和全下界两个点",
+                "misconception_tag": "minmax_corners_myth"
+              },
+              {
+                "value": "C",
+                "label": "仍可能存在失稳顶点，须验四顶点",
+                "misconception_tag": "none"
+              },
+              {
+                "value": "D",
+                "label": "中心点劳斯裕度超过十就能免复核",
+                "misconception_tag": "large_margin_myth"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "中心点稳定并不蕴涵全盒稳定；需检验卡里托诺夫四个交替顶点多项式。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-3",
+            "title": "前测 3：开环稳定对象 IMC 无失配特征",
+            "prompt": "当被控对象开环稳定、名义模型精确且外扰为零时，标准并联 IMC 结构的反馈通道信号为？",
+            "options": [
+              {
+                "value": "A",
+                "label": "反馈通道就等于输入信号 r(t) 本身",
+                "misconception_tag": "confuse_imc_with_unity_fb"
+              },
+              {
+                "value": "B",
+                "label": "反馈通道等于零，回路退化为前向支路",
+                "misconception_tag": "none"
+              },
+              {
+                "value": "C",
+                "label": "反馈通道随时间发散引发内部振荡",
+                "misconception_tag": "imc_unstable_myth"
+              },
+              {
+                "value": "D",
+                "label": "反馈通道只保留高频噪声并滤除误差",
+                "misconception_tag": "imc_highpass_myth"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "Gp=G0 且 d=0 时失配残差 y−ŷ=(Gp−G0)u+d=0，闭环退化为 T=G0Q。",
+            "response_kind": "choice.single"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "optionDistribution",
+          "correctRate",
+          "misconceptionCounts"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "aggregate_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "poll_bar_chart",
+          "misconception_cluster",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "独立后测，不再混入总结。",
-        "allowed_scope": [
-          "后测：边界、求解与解释是否已经成链"
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "hint_only"
         ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "节拍与抽屉中立防剧透，选项无偏无绝对词"
+      ]
+    },
+    "step-04": {
+      "title": "三条鲁棒基石方程逐行装配",
+      "subtitle": "乘性权函数包络、卡里托诺夫四顶点与小增益鲁棒稳定判据",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：乘性摄动与权函数包络",
+          "cue": "Gp=G0(1+WmΔ)，||Δ||_∞≤1，低频小高频越过 1",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：卡里托诺夫四顶点",
+          "cue": "次数固定且系数独立变化时，仅需检验 K1..K4 四个极端多项式",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：小增益圆盘判据",
+          "cue": "不确定圆盘避开 (-1,j0) 等价于全频 |Wm(jω)T(jω)| < 1",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "充要与充分逻辑区分",
+        "sections": [
+          {
+            "id": "s04-l",
+            "title": "看清定理前提",
+            "body": "卡里托诺夫仅在系数独立且不降阶时充要；小增益 ||WmT||_∞<1 对完整非结构化复圆盘族充要，对低维实参数盒属保守充分判据。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐拍强调三条方程各自的适用边界，不剧透第 6 幕快投数值。"
+        ],
+        "board_cues": [
+          "|Em|≤|Wm| ｜ K1..K4 劳斯 ｜ ||WmT||_∞<1"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "混淆非结构化复圆盘充要性与有限实参数盒充分性。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "鲁棒稳定分析三条核心结构式",
+            "formula": "$$G_0(s)=\\frac{2}{(2s+1)(0.5s+1)}$$",
+            "formulaLines": [
+              {
+                "id": "f1",
+                "label": "① 乘性包络",
+                "note": "覆盖参数漂移与高频未建模动态，全频满足 |Em|≤|Wm|",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "G_p=G_0(1+W_m\\Delta)",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2",
+                    "latex": "\\|\\Delta\\|_\\infty\\le 1",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "label": "② 四顶点判据",
+                "note": "次数固定、系数独立区间；交替上下界组合 K1..K4",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "P(s)=\\sum a_i s^i",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "K_1,K_2,K_3,K_4\\;\\text{稳}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 小增益条件",
+                "note": "互联良定且 Δ 稳定正则；高频 |T| 须在 |Wm|>1 前滚降",
+                "tokens": [
+                  {
+                    "id": "t5",
+                    "latex": "\\|W_m(j\\omega)T(j\\omega)\\|_\\infty<1",
+                    "colorRole": "target"
+                  }
+                ]
+              }
+            ],
+            "insight": "鲁棒稳定就是让不确定集合始终远离临界失稳边界。"
+          }
+        },
+        {
+          "id": "s04-hint",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "两条必须核对的适用前提：",
+            "items": [
+              {
+                "id": "h1",
+                "tag": "独立性",
+                "title": "系数耦合时四顶点仅充分",
+                "text": "若多个系数受同一物理参数联动，四顶点通过往往偏保守。"
+              },
+              {
+                "id": "h2",
+                "tag": "不降阶",
+                "title": "区间内多项式次数须固定",
+                "text": "首项系数不可跨零，避免系统阶次发生退化或突变。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐拍对照三条方程与适用边界。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-12"
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-04",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "3 拍逐行高亮，不剧透第 6 幕具体数字"
+      ]
+    },
+    "step-05": {
+      "title": "图 4-5-1 揭晓：乘性包络与卡里托诺夫四顶点",
+      "subtitle": "核验 Wm(s) 全频包络上确界 0.9091 与 K3 右半平面极点 +0.0372±j2.0560",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) Wm 包络",
+          "cue": "ωx=1.9040 rad/s 穿 0 dB，全局上确界 0.20/0.22=0.9091 位于 ω=0",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 四顶点极点",
+          "cue": "中心(+12.5)与 K1/K2/K4 全稳，唯独 K3(3,4,13) 越界失稳",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) IMC 结构预览",
+          "cue": "并联名义模型反馈失配残差，下一节展开 λ 整定表",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
       ],
-      "evidence_sequence": [
-        "step-12-scenario",
-        "step-12-poll"
+      "handout_drawer": {
+        "title": "表 4-5-1 四顶点劳斯临界量速查",
+        "sections": [
+          {
+            "id": "s05-t",
+            "title": "a2·a1 − a0 对照",
+            "body": "中心(4,5.5,9.5): +12.5；K1(5,4,6): +14.0；K2(3,7,13): +8.0；K3(3,4,13): −1.0（极点 +0.0372±j2.0560 失稳）；K4(5,7,6): +29.0。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调全局最紧包络出现在直流 ω=0（0.20/0.22=0.9091）；K3 是唯一失稳顶点。"
+        ],
+        "board_cues": [
+          "sup|Em/Wm|=0.9091 ｜ ωx=1.9040 ｜ K3: +0.0372±j2.0560"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为只有全最小或全最大参数角点才是危险边界。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-5-fig-01-uncertainty-and-kharitonov.webp",
+            "badge": "图 4-5-1 揭晓",
+            "caption": "图 4-5-1：（a）乘性误差与 Wm 包络；（b）卡里托诺夫四顶点极点分布；（c）IMC 结构与 λ 阶跃折中"
+          }
+        },
+        {
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "三幅子图关键核验数据：",
+            "items": [
+              {
+                "id": "p1",
+                "tag": "子图 (a)",
+                "title": "权函数 Wm=(0.55s+0.22)/(0.2s+1)",
+                "text": "低频 0.22、高频渐近 2.75，0 dB 交越 1.9040 rad/s，sup=0.9091≤1。"
+              },
+              {
+                "id": "p2",
+                "tag": "子图 (b)",
+                "title": "三阶区间族唯一失稳顶点 K3",
+                "text": "K3=(3,4,13) 劳斯临界量 −1.0，右半平面极点 +0.0372±j2.0560。"
+              },
+              {
+                "id": "p3",
+                "tag": "子图 (c)",
+                "title": "IMC 并联失配残差",
+                "text": "仅反馈 (Gp−G0)u+d，下节定量展开单参数 λ PID。"
+              }
+            ]
+          }
+        }
       ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合三幅子图核验包络与顶点失稳结论。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅挂载 4-5-fig-01，与 verify_4_5_kharitonov.csv 一致"
+      ]
+    },
+    "step-06": {
+      "title": "课堂快投：为什么仅查中心点会漏判失稳？",
+      "subtitle": "在区间族 a2∈[3,5], a1∈[4,7], a0∈[6,13] 中识别 K3 失稳的代数机理",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：发起快投",
+          "cue": "检查劳斯临界量 a2·a1 − a0 的最坏取值组合",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-4-5-kharitonov"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：闭票讲评",
+          "cue": "对照 a2 取下界、a1 取下界、a0 取上界时的 −1.0",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-4-5-kharitonov"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "辨析提示（中性）",
+        "sections": [
+          {
+            "id": "s06-hint",
+            "title": "核对三阶劳斯判据",
+            "body": "写出首一三阶多项式 s³+a2s²+a1s+a0 的稳定条件，分析各系数同时朝哪一端偏移会使稳定裕度最小。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后展示 K3=(3,4,13) 令 a2a1−a0=12−13=−1<0，强化“极端交错组合”直觉。"
+        ],
+        "board_cues": [
+          "3×4−13=−1<0 ｜ 四顶点交替最坏组合"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误把所有系数同时取下界当成最危险角点。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-vote",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "课堂快投（1 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "选出最准确的失稳机理并提交。",
+        "activity_cards": [
+          {
+            "id": "vote-4-5-kharitonov",
+            "title": "课堂辨析：三阶区间多项式 K3 失稳原因",
+            "prompt": "标杆区间族中心点劳斯裕度达 +12.5 却仍失格，最核心的代数原因是哪一项？",
+            "options": [
+              {
+                "value": "A",
+                "label": "各项系数同时取下界令系统降阶从而失稳",
+                "misconception_tag": "all_min_myth"
+              },
+              {
+                "value": "B",
+                "label": "乘积取小而常数项取大使劳斯差值转负",
+                "misconception_tag": "none"
+              },
+              {
+                "value": "C",
+                "label": "各项系数同时取上界令特征根移向右半面",
+                "misconception_tag": "all_max_myth"
+              },
+              {
+                "value": "D",
+                "label": "中心点复根虚部过大触发高频采样混叠",
+                "misconception_tag": "aliasing_confusion"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "三阶首一劳斯条件为 a2a1−a0>0；K3=(3,4,13) 令 3×4−13=−1<0，出现右半平面极点 +0.0372±j2.0560。",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "optionDistribution",
+          "correctRate",
+          "misconceptionCounts"
+        ],
+        "result_policy": "aggregate_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "poll_bar_chart",
+          "misconception_cluster",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "hint_only"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透锁定，选项无偏无绝对词"
+      ]
+    },
+    "step-07": {
+      "title": "内模原理与单参数 λ 鲁棒 PID 整定",
+      "subtitle": "将参考性能与模型失配解耦，对照 λ=0.25/0.50/1.00 三组参数与小增益范数",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：IMC 等效公式与前提",
+          "cue": "Gc=Q/(1−QG0)；对象开环稳定且 Q 稳定正则时标称内稳成立",
+          "visible_module_ids": [
+            "s07-cmp",
+            "s07-note"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：三组 λ 权衡表（表 4-5-2）",
+          "cue": "λ 越大速度越慢，但 ||WmT||_∞ 从 0.9135 降至 0.2962",
+          "visible_module_ids": [
+            "s07-cmp",
+            "s07-note"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "输入负载扰动慢极点提醒",
+        "sections": [
+          {
+            "id": "s07-pole",
+            "title": "−0.5 极点并未真正消失",
+            "body": "名义参考通道 T(s)=1/(λs+1)² 对消了 −0.5 与 −2.0，但输入端负载扰动通道 Y/Du=G0(1−G0Q) 仍保留慢极点 −0.5，且未约简内部闭环特征多项式始终保留原对象两枚极点。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对照表 4-5-2 强调单参数 λ 的透明物理意义与分母因子 2 易漏陷阱。"
+        ],
+        "board_cues": [
+          "Kp=2.5/(4λ), Ki=Kd=1/(4λ), Tf=λ/2 ｜ ||WmT||: 0.914→0.296"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为减小 λ 可以同时加速响应并增强高频鲁棒性。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "columns": [
+              {
+                "id": "left",
+                "title": "IMC 架构与解析化简",
+                "badge": "概念解耦",
+                "tone": "accent",
+                "points": [
+                  "名义无失配：T=G0Q，Y/D=1−G0Q，Y/Du=G0(1−G0Q)",
+                  "二阶标杆 r=2：Q=(2s+1)(0.5s+1)/[2(λs+1)²]",
+                  "等效滤波 PID：Kp=2.5/(4λ)，Ki=Kd=1/(4λ)，Tf=λ/2",
+                  "前提：对象开环稳定（不稳定对象不可直接套开环化）"
+                ]
+              },
+              {
+                "id": "right",
+                "title": "表 4-5-2：单参数 λ 权衡",
+                "badge": "全族稳定",
+                "tone": "stable",
+                "points": [
+                  "λ=0.25 s：Kp=2.500，||WmT||_∞=0.9135，最坏实部 −1.2606",
+                  "λ=0.50 s：Kp=1.250，||WmT||_∞=0.5280，最坏实部 −1.0916",
+                  "λ=1.00 s：Kp=0.625，||WmT||_∞=0.2962，最坏实部 −0.5528",
+                  "未约简隐含极点均保留 (−0.5, −2.0)，确保内部稳定"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "s07-note",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "两条易错细节：",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "因子 2",
+                "title": "保留名义静态增益因子 2",
+                "text": "化简 Gc=Q/(1−QG0) 时切勿遗漏分母的静态增益 2。"
+              },
+              {
+                "id": "n2",
+                "tag": "扰动衰减",
+                "title": "输入负载扰动留存慢极点 −0.5",
+                "text": "参考跟踪无超调不代表输入端扰动衰减速度同样仅由 λ 决定。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对比三组 λ 的 PID 参数、范数与最坏四角点极点。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "与 verify_4_5_imc_sg.csv 逐项一致"
+      ]
+    },
+    "step-08": {
+      "title": "QFT 标称对象增益折衷实时探索（4 拍）",
+      "subtitle": "在 P0(s)=2/[s(s+1)] 上对比 CB=0.5 与 CA=1.0 及更高增益的裕度变化",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：k=0.50（稳健方案 CB）",
+          "cue": "ωc=0.786 rad/s，γ=51.83°，σ%=16.30%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 0.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：k=1.00（标称 CA）",
+          "cue": "ωc=1.250 rad/s，γ=38.67°，σ%=30.50%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 1.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：k=1.50（接近 K=3 最坏）",
+          "cue": "ωc=1.594 rad/s，γ=32.10°，σ%=38.78%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 1.5
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：k=2.00（激进增益）",
+          "cue": "ωc=1.879 rad/s，γ=28.02°，σ%=44.41%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 2.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "与第 9 幕 QFT 模板衔接",
+        "sections": [
+          {
+            "id": "s08-q",
+            "title": "为何 CB=0.5 能全族守住 Ms≤2？",
+            "body": "增益下调到 0.5 将整个参数盒模板移出 Nichols 禁区，再靠环外前置预滤波器 F(s)=1/(1+0.5s) 整定跟踪包络 [0.7761, 1.2127]。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "4 张指南卡恰好落入模板容量，k=0.50 直接对应下幕 QFT 达标方案 CB=0.5。"
+        ],
+        "board_cues": [
+          "k: 0.5→2.0 ｜ γ: 51.8°→28.0° ｜ σ%: 16.3%→44.4%"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为只在名义对象 k=1.0 下超调可接受就足以扛住 K=3 漂移。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "QFT 积分惯性标称对象 P0(s)=2k/[s(s+1)] 实时折衷台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "plantNumerator": [
+              2
+            ],
+            "plantDenominator": [
+              1,
+              1,
+              0
+            ],
+            "plantTemplate": "integrator_first_order",
+            "gainRange": [
+              0.25,
+              2.5,
+              0.05
+            ],
+            "timeHorizonSec": 8,
+            "initialParams": {
+              "gain": 0.5
+            },
+            "showControls": true,
+            "submitLabel": "提交 QFT 增益鲁棒折衷快照"
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "依次切换四个增益工况，观察裕度与超调代价：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. k = 0.50",
+                "text": "ωc=0.79 rad/s，γ=51.83°，σ%=16.30%。"
+              },
+              {
+                "id": "g2",
+                "title": "2. k = 1.00",
+                "text": "ωc=1.25 rad/s，γ=38.67°，σ%=30.50%。"
+              },
+              {
+                "id": "g3",
+                "title": "3. k = 1.50",
+                "text": "ωc=1.59 rad/s，γ=32.10°，σ%=38.78%。"
+              },
+              {
+                "id": "g4",
+                "title": "4. k = 2.00",
+                "text": "ωc=1.88 rad/s，γ=28.02°，σ%=44.41%。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动增益滑块对比四组工况的相角裕度与超调量。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "gain",
+          "phaseMarginDeg",
+          "overshootPct",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "四拍经真实内核验证无 NaN 且 4 卡全显"
+      ]
+    },
+    "step-09": {
+      "title": "图 4-5-2 揭晓：小增益圆盘与 QFT 模板",
+      "subtitle": "对照圆盘避开临界点、离散模板漏判 ω=1.4839 与两步解耦达标 CB+F",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 小增益圆盘",
+          "cue": "λ=0.25、ω=1 处圆心距临界点 2.1086 > 圆盘半径 1.1528",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 离散漏判与 CB+F",
+          "cue": "CA=1 频点间 ω=1.4839 越界 Ms=2.3909；CB=0.5 压至 1.8554≤2",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) 偏差与残差预览",
+          "cue": "左轴二阶教学偏差 RMSE=0.0631；右轴 Car Lab 实测残差 RMSE=1.9741°",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "离散采样与全局角点依据",
+        "sections": [
+          {
+            "id": "s09-edge",
+            "title": "为何本例全局峰值位于 K=3, T=1.5？",
+            "body": "令 g=CKT、x=(ωT)²，则 |S|²=x(x+1)/[(g−x)²+x]，极值点 x*=(g+√(g²+2g))/2>g，故全局峰值随 g 单调递增并在 K,T 上界处取得；但在固定频点（如 ω=2.0）下最坏点可落在参数盒内边 (K=3, T=1.0)。"
+          },
+          {
+            "id": "s09-cav",
+            "title": "子图 (c) 右轴标注口径说明",
+            "body": "图内「实测延时/启动阈值引起往复波动」仅示意候选物理因素（IMU 偏置噪声、PWM 启动阈值 3.18%、机械间隙延时与 2S 压降），具体分量贡献须在 4-8 全序列实验中剥离。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对比小增益充分判据与 QFT 两步分工（环路保鲁棒、预滤定跟踪）。"
+        ],
+        "board_cues": [
+          "d=2.109>r=1.153 ｜ CA: Ms=2.391 越界 ｜ CB+F: Ms=1.855, [0.776,1.213]"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为只检查 3 个离散频点与参数四角点就足够通过验收。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-5-fig-02-small-gain-and-qft-templates.webp",
+            "badge": "图 4-5-2 揭晓",
+            "caption": "图 4-5-2：（a）小增益与 Nyquist 不确定圆盘；（b）Nichols QFT 模板与频点间越界；（c）模型偏差与实测残差"
+          }
+        },
+        {
+          "id": "s09-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "三幅子图关键复核结果：",
+            "items": [
+              {
+                "id": "e1",
+                "tag": "子图 (a)",
+                "title": "小增益圆盘避开 (−1, j0)",
+                "text": "|T| 压于 1/|Wm| 下方；λ=0.25、ω=1 处距 2.1086 > 半径 1.1528。"
+              },
+              {
+                "id": "e2",
+                "tag": "子图 (b)",
+                "title": "QFT 加密扫频与两步解耦",
+                "text": "CA=1 在 ω=1.4839 越界 Ms=2.3909；CB=0.5+F 满足 Ms=1.8554 且跟踪 [0.7761,1.2127]。"
+              },
+              {
+                "id": "e3",
+                "tag": "子图 (c)",
+                "title": "严格区分左右双轴来源",
+                "text": "左轴教学参数偏差 RMSE=0.0631；右轴真实 Car Lab 遥测 RMSE=1.9741°。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐拍核验三幅子图中的圆盘、模板与双轴来源。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅挂载 4-5-fig-02，与 verify_4_5_qft.csv 一致"
+      ]
+    },
+    "step-10": {
+      "title": "双实体（船舶/Car Lab）虚实残差归因",
+      "subtitle": "对照表 4-5-3 严密区分“模型间验证偏差”与“仿真—实测虚实残差”",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：船舶模型间验证偏差",
+          "cue": "邮轮看低频载荷漂移；驱逐舰看高频未建模动态与舵率余量",
+          "visible_module_ids": [
+            "s10-cmp",
+            "s10-rule"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：Car Lab 仿真—实测虚实残差",
+          "cue": "偏置 −2.012°、PWM 阈值 3.18%、间隙延时与 2S 压降",
+          "visible_module_ids": [
+            "s10-cmp",
+            "s10-rule"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "统一残差与 RMSE 口径",
+        "sections": [
+          {
+            "id": "s10-r",
+            "title": "ry(t)=y_val(t)−y_nom(t)",
+            "body": "Car Lab 摘录自实测平衡段前 6.105 s 共 30 帧，倾角介于 −3.951°~+3.873°，相对直立偏置 −2.012° 的实测 RMSE=1.9741°。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "严禁拿理想教学曲线冒充实测数据；遇到延时与死区切忌猛拉 PID 比例增益掩盖。"
+        ],
+        "board_cues": [
+          "模型偏差→查 Wm/参数盒 ｜ 实测残差→查零偏/死区/延时/压降"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "误以为猛拉 PID 比例增益能消除传动间隙延时与 PWM 启动死区。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "columns": [
+              {
+                "id": "left",
+                "title": "模型间验证偏差（船舶场景）",
+                "badge": "仿真 vs 高保真",
+                "tone": "accent",
+                "points": [
+                  "邮轮航向（主场景）：平滑低频偏移，源于载荷吃水漂移",
+                  "应对：收紧 QFT 低频模板下界或适度放宽 IMC λ",
+                  "驱逐舰机动（迁移）：γ、Ms 与高频舵率峰值先恶化",
+                  "应对：复核高频未建模区 ||WmT||_∞<1 与舵率余量"
+                ]
+              },
+              {
+                "id": "right",
+                "title": "仿真—实测虚实残差（Car Lab）",
+                "badge": "真实蓝牙遥测",
+                "tone": "stable",
+                "points": [
+                  "摘录段 6.105 s（30 帧）：倾角 −3.951°~+3.873°",
+                  "相对直立偏置 −2.012°：实测 RMSE = 1.9741°",
+                  "候选归因：IMU 偏置噪声、PWM 启动阈值 3.18%",
+                  "另含机械传动间隙延时与 2S 电池压降"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "s10-rule",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "实机排障两条红线：",
+            "items": [
+              {
+                "id": "r1",
+                "tag": "红线 1",
+                "title": "不冒充实测数据",
+                "text": "教学二阶曲线与真实蓝牙遥测必须双轴分列、清晰标注来源。"
+              },
+              {
+                "id": "r2",
+                "tag": "红线 2",
+                "title": "不用猛拉比例掩盖延时",
+                "text": "优先校准零偏、前馈补偿启动死区，再逐项剥离采样延时与压降。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对比表 4-5-3 三类对象的残差来源与工程应对。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "完整覆盖表 4-5-3 且不混用数据来源"
+      ]
+    },
+    "step-11": {
+      "title": "GNU Octave 独立复算工作坊（10 行脚本）",
+      "subtitle": "一键复算 Wm 上确界、K3 失稳极点、λ=0.25 小增益范数与 QFT 全局 Ms",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：Wm 与 K3 极点（第 1–4 行）",
+          "cue": "复算 sup=0.9091 与 K3 右半平面实部 +0.0372",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：IMC 小增益范数（第 5–7 行）",
+          "cue": "核验 λ=0.25 时 ||WmT||_∞ = 0.9135 < 1",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ],
+          "code_highlight_lines": [
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：QFT 全局 Ms 与打印（第 8–10 行）",
+          "cue": "复算 CA=2.3909 越界与 CB=1.8554 达标",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ],
+          "code_highlight_lines": [
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "完整脚本见讲义附录",
+        "sections": [
+          {
+            "id": "s11-app",
+            "title": "lab4_5_robust_benchmark.m",
+            "body": "讲义附录另包含四角点极点扫描、三离散频点模板计算与前置滤波器 F(s) 包络校验。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "建议课后运行附录完整脚本核对每个鲁棒判据数值。"
+        ],
+        "board_cues": [
+          "sup=0.9091 ｜ rK3=+0.0372 ｜ wt25=0.9135 ｜ MsA=2.3909 / MsB=1.8554"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "忽视 fminbnd 连续扫频而只看离散网格点。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end; s = tf('s');\nWm = (0.55*s + 0.22)/(0.2*s + 1);\nsup_w0 = 0.20 / 0.22;\nrK3 = max(real(roots([1 3 4 13])));\nG0 = 2 / ((2*s + 1)*(0.5*s + 1)); w = logspace(-3, 3, 20001);\nGc25 = (s^2 + 2.5*s + 1)/(2*(0.25^2*s^2 + 0.5*s));\nwt25 = max(abs(squeeze(freqresp(minreal(Wm*feedback(Gc25*G0, 1), 1e-6), w))));\n[~, mCA] = fminbnd(@(ww) -abs(1/(1 + 3/(1i*ww*(1.5*1i*ww+1)))), 0.5, 3, optimset('TolX', 1e-12));\n[~, mCB] = fminbnd(@(ww) -abs(1/(1 + 0.5*3/(1i*ww*(1.5*1i*ww+1)))), 0.5, 3, optimset('TolX', 1e-12));\nprintf('sup=%.4f rK3=%+.4f wt25=%.4f MsA=%.4f MsB=%.4f\\n', sup_w0, rK3, wt25, -mCA, -mCB);",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "建模判稳",
+                "title": "1. 第 1–4 行：Wm 上确界与 K3 极点",
+                "text": "计算直流紧包络比值与卡里托诺夫失稳顶点实部。"
+              },
+              {
+                "id": "c2",
+                "tag": "小增益",
+                "title": "2. 第 5–7 行：IMC λ=0.25 范数",
+                "text": "频扫检验 ||WmT||_∞ 小于 1 鲁棒条件。"
+              },
+              {
+                "id": "c3",
+                "tag": "QFT",
+                "title": "3. 第 8–10 行：连续极值与统一打印",
+                "text": "用 fminbnd 精确捕获 CA 越界与 CB 达标峰值。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s11-out",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "GNU Octave 实测终端输出：",
+            "items": [
+              {
+                "id": "o1",
+                "tag": "输出",
+                "title": "sup=0.9091 rK3=+0.0372 wt25=0.9135 MsA=2.3909 MsB=1.8554",
+                "text": "与讲义表 4-5-1/4-5-2 及图 4-5-1/4-5-2 逐项一致。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "按三拍精读核心脚本并核对终端输出。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "10 行脚本实跑 EXIT 0 且高亮 1-4/5-7/8-10 行"
+      ]
+    },
+    "step-12": {
+      "title": "随堂后测：新工况独立迁移验收（3 题）",
+      "subtitle": "检验新区间多项式顶点判稳、IMC λ 参数计算与小增益/QFT 适用边界",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 480,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：后测 1——新区间族顶点劳斯",
+          "cue": "独立判断 a2∈[2,4], a1∈[3,5], a0∈[5,7] 的最坏顶点",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：后测 2——IMC λ 调参方向",
+          "cue": "计算 λ=0.80 s 时标杆二阶对象的等效滤波常数 Tf 与趋势",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：后测 3——小增益与 QFT 分工",
+          "cue": "区分前置预滤波器 F(s) 对闭环稳定裕度与跟踪包络的作用",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答须知（中性提示）",
+        "sections": [
+          {
+            "id": "s12-ref",
+            "title": "独立完成新工况计算",
+            "body": "请在草稿纸上列出劳斯条件、IMC 参数式及回路结构后再作答提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后重点讲解 2×3−7=−1 失稳、Tf=λ/2=0.40 与环外预滤不改变环路 Ms。"
+        ],
+        "board_cues": [
+          "2×3−7=−1<0 ｜ Tf=λ/2=0.40 ｜ F(s) 环外整形跟踪"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误以为环外前置预滤波器 F(s) 能改善闭环稳定裕度 Ms。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "独立迁移后测（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成 3 道新工况单选题并提交。",
+        "activity_cards": [
+          {
+            "id": "post-1",
+            "title": "后测 1：新三阶区间多项式稳定判别",
+            "prompt": "首一三阶区间多项式 s³+a2s²+a1s+a0 满足 a2∈[2,4], a1∈[3,5], a0∈[5,7]（系数独立），其稳定性结论是？",
+            "options": [
+              {
+                "value": "A",
+                "label": "中心点劳斯裕度为正，全参数族稳定",
+                "misconception_tag": "center_implies_box_myth"
+              },
+              {
+                "value": "B",
+                "label": "存在顶点劳斯临界量负一，全族失格",
+                "misconception_tag": "none"
+              },
+              {
+                "value": "C",
+                "label": "全上界劳斯裕度十三，故全参数稳定",
+                "misconception_tag": "all_max_myth"
+              },
+              {
+                "value": "D",
+                "label": "全下界劳斯裕度为正一，故全族稳定",
+                "misconception_tag": "all_min_myth"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "中心点 (3,4,6) 为 12−6=+6>0，但 K3=(2,3,7) 劳斯临界量 2×3−7=−1<0，存在右半平面极点，故全族失稳。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-2",
+            "title": "后测 2：IMC 单参数 λ=0.80 s 滤波常数与权衡",
+            "prompt": "对标杆二阶对象取 IMC 滤波时间常数 λ=0.80 s（对比 λ=0.50 s），等效 PID 的滤波常数 Tf 与鲁棒趋势为？",
+            "options": [
+              {
+                "value": "A",
+                "label": "Tf=0.40 s，响应变慢但高频鲁棒增强",
+                "misconception_tag": "none"
+              },
+              {
+                "value": "B",
+                "label": "Tf=0.40 s，响应加快且高频鲁棒减弱",
+                "misconception_tag": "lambda_direction_error"
+              },
+              {
+                "value": "C",
+                "label": "Tf=1.60 s，响应变慢且高频鲁棒减弱",
+                "misconception_tag": "wrong_tf_formula"
+              },
+              {
+                "value": "D",
+                "label": "Tf=0.80 s，响应加快且高频鲁棒增强",
+                "misconception_tag": "confuse_tf_with_lambda"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "Tf=λ/2=0.40 s；增大 λ 降低带宽，响应变慢，高频 ||WmT||_∞ 下降从而鲁棒稳定裕度增强。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-3",
+            "title": "后测 3：QFT 环外前置预滤波器职责",
+            "prompt": "在 QFT 两步设计中，将一阶前置预滤波器 F(s)=1/(1+0.5s) 串联在闭环参考输入外侧，它的主要作用是？",
+            "options": [
+              {
+                "value": "A",
+                "label": "改变闭环特征根，降低灵敏度峰值 Ms",
+                "misconception_tag": "prefilter_changes_poles"
+              },
+              {
+                "value": "B",
+                "label": "整定参考跟踪幅值包络，不改环路极点",
+                "misconception_tag": "none"
+              },
+              {
+                "value": "C",
+                "label": "消除对象右半平面零点，拓展鲁棒带宽",
+                "misconception_tag": "impossible_rhp_cancel"
+              },
+              {
+                "value": "D",
+                "label": "替代反馈控制器，单独实现扰动抑制",
+                "misconception_tag": "ff_replaces_fb_myth"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "前置预滤波器位于反馈环外，不改变闭环特征方程与 Ms，专门用于将参考跟踪包络收束至目标带内。",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "optionDistribution",
+          "correctRate",
+          "misconceptionCounts"
+        ],
+        "result_policy": "aggregate_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "poll_bar_chart",
+          "misconception_cluster",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "hint_only"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "3 题无偏无绝对词，参数可独立复算"
+      ]
     },
     "step-13": {
-      "id": "step-13",
-      "title": "总结：越界、约束与结构边界成链",
-      "boppps_stage": "S",
+      "title": "单元总结与 4-6 结构编码衔接",
+      "subtitle": "四大鲁棒支柱收束全课，严守虚实残差归因并衔接后续结构边界编码",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四大鲁棒支柱",
+          "cue": "乘性包络与四顶点 · IMC λ PID · 小增益与 QFT · 虚实残差归因",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-info"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：衔接后续课程",
+          "cue": "完成讲义文末自测，带着鲁棒边界意识进入固定结构边界编码",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-take"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "下节衔接说明",
+        "sections": [
+          {
+            "id": "s13-next",
+            "title": "走向结构边界与实机验证",
+            "body": "本课建立了不确定性边界、鲁棒稳定判据与虚实归因框架；后续课程将进一步展开结构边界编码与全序列虚实剥离实验。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "提醒学生完成讲义文末自测题，强化“坦诚面对不确定与残差”的工程纪律。"
+        ],
+        "board_cues": [
+          "Wm 包络 ｜ K1..K4 ｜ IMC λ ｜ 小增益/QFT ｜ 虚实归因"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "遗漏虚实残差中的零点偏置与死区归因。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -1703,91 +2363,86 @@
       },
       "modules": [
         {
-          "id": "step-13-infograph",
+          "id": "s13-info",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "4-5 四象限知识总览",
           "payload": {
-            "diagramRef": "4-5-interactive-overview"
+            "caption": "4-5 鲁棒控制基石与工程虚实校核四象限总览",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "4-5",
+              "hubBottom": "鲁棒基石",
+              "quadrants": [
+                {
+                  "title": "1. 建模/顶点",
+                  "formula": "Wm · K1..K4",
+                  "desc": "包络与极端检查",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. IMC 整定",
+                  "formula": "Gc=Q/(1-QG0)",
+                  "desc": "单参数 λ 折中",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 小增益/QFT",
+                  "formula": "||WmT||<1",
+                  "desc": "圆盘与模板扫频",
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 虚实归因",
+                  "formula": "RMSE 对照",
+                  "desc": "偏差与实测分开",
+                  "tone": "stable"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-13-takeaways",
+          "id": "s13-take",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 4-6《场景迁移与方案比较》：从客船切向高机动驱逐舰，把控制器结构选型与参数一起编进优化空间（GA/PSO）！",
+            "summary": "带走三条鲁棒工程准则：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "识别失约伪优",
-                "text": "自由指标占优不代表可上船，峰值 25.00 的 Cu 在硬约束复核前率先出局。"
+                "id": "t1",
+                "tag": "准则 1",
+                "title": "不迷信名义单点",
+                "text": "区间族需查卡里托诺夫四顶点，耦合或实参数盒分清充要与充分。"
               },
               {
-                "id": "pt-2",
-                "title": "明确两类边界",
-                "text": "参数盒约束管结构合理区间，输出不等式与二次外罚管工程物理底线。"
+                "id": "t2",
+                "tag": "准则 2",
+                "title": "离散快照须加密",
+                "text": "QFT 离散模板可能漏掉频点间或内边峰值，定稿前务必连续扫频。"
               },
               {
-                "id": "pt-3",
-                "title": "同权收敛净获益",
-                "text": "约束解 Bc 在守住 ±7.0 上限的同时提速 57% 并减耗 36.5%。"
-              },
-              {
-                "id": "pt-4",
-                "title": "检验结构匹配",
-                "text": "PID 与自带 1/s 客船冲突拖出 573 s 慢模态，开启 4-6 变结构编码之旅。"
+                "id": "t3",
+                "tag": "准则 3",
+                "title": "虚实残差严归因",
+                "text": "严禁拿教学曲线冒充实测；面对死区与延时勿盲拉比例增益。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 4-6《固定结构优化边界与结构编码入口》：当所有参数都调到极限仍越界时，如何识别结构天花板并切换结构？"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "总结：把越界证据、约束翻译与结构边界连成一条链",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "总结：把越界证据、约束翻译与结构边界连成一条链"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "回顾四象限知识总览并完成讲义文末自测题。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -1795,41 +2450,30 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "用总结页与信息图收束本课。",
-        "allowed_scope": [
-          "总结：把越界证据、约束翻译与结构边界连成一条链"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-5-constraint-aware-parameter-optimization-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-13"
+        "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-infograph",
-        "step-13-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "把越界诊断、约束翻译与结构上限连成完整工程判断链"
+        "s13-info infograph 中心圆「鲁棒基石」居中无溢出"
+      ]
     }
   }
 }

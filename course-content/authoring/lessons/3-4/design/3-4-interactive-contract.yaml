@@ -1,25 +1,24 @@
 {
   "contract_version": 2,
   "lesson_id": "3-4",
-  "course_title": "3-4：根轨迹读图与对象化验证——把法则真正用到主图、参数窗口与工程后果上",
+  "course_title": "3-4：附加零极点轨迹整形、等阻尼定参与条件稳定边界",
   "course_route_segment": "unit-3-4-root-locus-reading-validation",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/3-4/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,59 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "回到地图：从 3-3 法则到 3-4 判断",
-      "boppps_stage": "B",
+      "title": "场景导入：同极点为何分化出不同波形与右半极点镇定之问",
+      "subtitle": "承接 3-3 闭环零极点效应，从“误差 PD vs 测速局部反馈”与“不稳定对象负反馈镇定”切入轨迹整形",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 300,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：重根灵敏度与零极点轨迹整形",
+          "cue": "聚焦第 1–2 行：避开重根脆弱点，用附加零极点左拉/右推分支并看懂接法拓扑分歧",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：等阻尼定参、条件稳定与海洋应用",
+          "cue": "聚焦第 3 行及三大追问：等阻尼射线选点、条件稳定开区间、近原点偶极子与船舶阻尼",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "从 3-3 给定零极点分析迈向 3-4 主动轨迹整形与定参",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "为何相同闭环极点也能走出不同超调？",
+            "body": "3-3 揭示闭环零点落位会显著改写阶跃响应。工程中同在 1/[s(s+1)] 上实现 -1±j 极点，为何误差通道 PD 与输出端测速局部负反馈会走出不同超调与峰值时间？同时，怎样通过内环阻尼改造把带右半极点 +1 的自平衡车内环拽回左半稳定区？带着这些问题先完成基线热身再展开本讲拆解。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "衔接 3-3：今天回答“怎样用控制结构与附加零极点主动把根轨迹掰到好位置，又避开重根脆弱区与条件稳定限幅风险”。"
+        ],
+        "board_cues": [
+          "重根灵敏度 → 零极点整形/PD vs 测速 → 等阻尼定参/条件稳定/偶极子 → 船舶实战"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "以为只要把闭环极点定死在 -1±j，阶跃波形、敏感度与限幅风险就全都一劳永逸。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,1454 +94,322 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "s01-hero",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "航向控制根轨迹全局与 A/B/C 三版本分域图",
           "payload": {
-            "diagramRef": "3-4-root-locus-summary"
-          }
-        },
-        {
-          "id": "step-01-hook",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "核心追问",
-          "payload": {
-            "headline": "本讲衔接第三卷 3-3 的九大绘制法则，回答“画出根轨迹之后如何做工程读图与增益决策”。",
-            "subtext": "围绕航向控制对象，从只问稳定跨向“稳定窗口 vs 可接受性能窗口”的量化筛选与三域互证。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "为什么会画还不够",
-                "text": "稳定区间 (0, 28.05) 内部存在响应拖沓的 A(0.2) 与险近失稳的 C(20)，必须用阻尼角与调节时间切割子窗口。"
-              },
-              {
-                "id": "pt-2",
-                "title": "固定读图动作链",
-                "text": "先定骨架（起始点、渐近线、分离点与虚轴交点），再切出可用窗口并换算为工程增益，最后用时域/频域/航迹三域闭环互证。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先标定本课在第三卷中的工程读图定位：从会画曲线走向会挑参数、会算代价。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "对照主图识别过阻尼慢区、可用窗口与近虚轴高危区，建立“稳定不等于可用”的主轴。"
-        },
-        {
-          "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "可按需播放 3 分钟情景短片，切入本讲航向控制工程问题。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 回到地图：从 `3-3` 法则走向 `3-4` 判断 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击工具栏“导入视频”播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "衔接 3-3 根轨迹法则，以航向控制对象为主线建立“稳定窗口 ≠ 可用窗口”的四步读图流程。",
-        "estimated_minutes": 4,
-        "sections": [
-          {
-            "id": "h-b",
-            "title": "稳定不等于可用",
-            "body": "即使 K 位于稳定区间 (0, 28.05) 内，近虚轴高增益虽快却伴随剧烈振荡与极低相角裕度；唯有把极点锁入可接受性能区域才有工程意义。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "衔接第三卷 3-3 法则，把焦点从画曲线转向工程读图与可接受参数窗口筛选。",
-        "allowed_scope": [
-          "回到地图：从 `3-3` 法则走向 `3-4` 判断"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-01"
-      },
-      "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "3-4-intro-video.mp4",
-        "caption": "从画根轨迹升级到读根轨迹工程决策：区分“稳定窗口”与“可接受性能窗口”，量化分…"
-      },
-      "subtitle": "不重讲作图证明，聚焦按根轨迹主图做出工程决策"
-    },
-    "step-02": {
-      "id": "step-02",
-      "title": "问题提出：稳定之后还要答什么",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "A(0.2) / B(0.6064) / C(20) 三版本阶跃响应实时对比",
-          "payload": {
-            "diagramRef": "3-4-step-compare"
-          }
-        },
-        {
-          "id": "step-02-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "同一艘船在相同阶跃舵令下，A、B、C 均收敛却呈现三种截然不同的工程命运。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "稳定区间内的分化",
-                "text": "A 稳定但慢如蜗牛（ts≈153s）；C 上升极快却反复剧震、调节时间高达 268s 且裕度仅 4°。"
-              },
-              {
-                "id": "pt-2",
-                "title": "B 点的均衡基准",
-                "text": "工作点 B(K=0.6064) 在约 86.3s 内以 4.5% 极低超调稳妥收口，是兼顾敏捷与余量的参考工作点。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "对比波形分化",
-          "cue": "并排比较 A/B/C 三条稳定阶跃曲线的快慢与超调悬殊差异。"
-        },
-        {
-          "id": "b2",
-          "label": "立住决策靶标",
-          "cue": "明确本讲核心任务：用关键节点、可用窗口与三域记录表筛选真正可用的 B 点。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《问题提出与三张记录表：稳定之后还要回答什么》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把关键节点、参数窗口、三域验证与广义参数记录成完整判断链。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "问题提出与三张记录表：稳定之后还要回答什么",
-            "body": "把关键节点、参数窗口、三域验证与广义参数记录成完整判断链。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把关键节点、参数窗口、三域验证与广义参数记录成完整判断链。",
-        "allowed_scope": [
-          "问题提出与三张记录表：稳定之后还要回答什么"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-svg",
-        "step-02-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "引入三张证据记录表，从“是否稳定”推进到“是否可用”"
-    },
-    "step-03": {
-      "id": "step-03",
-      "title": "固定对象三版本：破除稳定即可用",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-03-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "对象、版本和误判要同页出现，不能先把证据链抽空。"
-          }
-        },
-        {
-          "id": "step-03-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "固定对象与三个版本：先暴露“稳定=可用”的第一误判",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《固定对象与三个版本：先暴露“稳定=可用”的第一误判》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "对象、版本和误判要同页出现，不能先把证据链抽空。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "固定对象与三个版本：先暴露“稳定=可用”的第一误判",
-            "body": "对象、版本和误判要同页出现，不能先把证据链抽空。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "判断“只要工作点落在左半平面闭环稳定区间内，就一定能直接投入实际工程控制”是否正确。",
-        "activity_cards": [
-          {
-            "id": "step-03:response",
-            "prompt": "航向控制对象在 0 < K < 28.05 时均闭环稳定，其中方案 C(K=20) 的特征值仍全在左半平面（-2.217, -0.0135±j0.3931）。关于方案 C，下列判断正确的是：",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "稳定但工程不可用：超调达 88.4%、相角裕度仅 4.04°，稳定裕度较小，遇模型摄动极易振荡甚至失稳"
-              },
-              {
-                "value": "B",
-                "label": "完全可用：只要实部为负且带宽越高，转向速度就越理想"
-              },
-              {
-                "value": "C",
-                "label": "已闭环发散：K=20 时共轭极点已进入右半平面"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "对象、版本和误判要同页出现，不能先把证据链抽空。",
-        "allowed_scope": [
-          "固定对象与三个版本：先暴露“稳定=可用”的第一误判"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-03"
-      },
-      "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-03-scenario",
-        "step-03-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "对比 A/B/C 三个工作点，暴露“稳定等于可用”的第一误判"
-    },
-    "step-04": {
-      "id": "step-04",
-      "title": "固定读图顺序：骨架到工程后果",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-04-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "先定住读图动作链，后续版本判断才不会串层。"
-          }
-        },
-        {
-          "id": "step-04-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "固定读图顺序：先骨架，再关键节点，再窗口，再后果",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《固定读图顺序：先骨架，再关键节点，再窗口，再后果》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先定住读图动作链，后续版本判断才不会串层。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "固定读图顺序：先骨架，再关键节点，再窗口，再后果",
-            "body": "先定住读图动作链，后续版本判断才不会串层。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "辨析根轨迹工程读图的规范四步顺序。",
-        "activity_cards": [
-          {
-            "id": "step-04:response",
-            "prompt": "面对一张给定对象的根轨迹主图，规范的工程读图与决策顺序应为：",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "先骨架定走向 → 再标分离点与虚轴边界 → 再切出可用增益窗 → 最后时频互证工程后果"
-              },
-              {
-                "value": "B",
-                "label": "直接把 K 调大到逼近虚轴临界增益 K_cr，再反推分离点坐标"
-              },
-              {
-                "value": "C",
-                "label": "只看开环静态放大倍数，无需核验主导极点阻尼角与高频裕度"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先定住读图动作链，后续版本判断才不会串层。",
-        "allowed_scope": [
-          "固定读图顺序：先骨架，再关键节点，再窗口，再后果"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-scenario",
-        "step-04-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "遵循“先骨架 → 关键节点 → 参数窗口 → 时域后果”四步"
-    },
-    "step-05": {
-      "id": "step-05",
-      "title": "关键节点证据板：分离点与工作点 B",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "关键节点与推荐工作点 B 实测验证台",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "root_locus_lab",
-            "title": "关键节点与推荐工作点 B 实测验证台",
-            "initialParams": {
-              "gain": 1.2
-            },
-            "plantNumerator": [
-              1
-            ],
-            "plantDenominator": [
-              1,
-              3,
-              2,
-              0
-            ],
-            "gainRange": [
-              0.2,
-              7.0,
-              0.2
-            ]
-          }
-        },
-        {
-          "id": "step-05-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "当前课堂实时仿真台使用教学三极点模型 K/[s(s+1)(s+2)]（12s 观察窗，K_cr=6.0；讲义航向船舶主线则以 0.01715K/[s(s+0.1)(s+2.14375)] 对应 K_cr=28.05，180s 窗）。依次把课堂增益 K 调至最接近分离点 0.385 的滑块栅格 0.4、参考点 1.2 与近虚轴 4.8，对照超调与振荡次数差异。",
-            "items": [
-              {
-                "id": "g1",
-                "title": "典型可用工作点 (K=1.2)",
-                "text": "课堂对象下 K=1.2 位于分离点 0.385 与临界 6.0 的早段，阻尼适中、超调可控且调节迅速。"
-              },
-              {
-                "id": "g2",
-                "title": "近虚轴高危区 (K=4.8)",
-                "text": "仍满足 K < K_cr=6.0 而保持理论稳定，但主导极点紧贴虚轴，持续多轮剧烈振荡。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plotState": {
-            "gain": 1.2
-          },
-          "cue": "设置课堂教学模型 K=1.2，观察共轭早段的适中阻尼与迅速收敛过程。"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "把增益推进至 K=4.8 靠近虚轴边界（< K_cr=6.0），直观验证“稳定不等于可用”。",
-          "plot_state": {
-            "gain": 4.8
-          }
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《关键节点与推荐工作点 B 实测验证台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "关键节点必须回到主图证据和工程问题，不只是会背名称。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "关键节点证据板：分离点、虚轴交点与参考工作点 `B`",
-            "body": "关键节点必须回到主图证据和工程问题，不只是会背名称。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "依次把 $K$ 调至分离点、工作点 $B$（$K\\approx 1.2$）与近虚轴高危区（$K\\approx 4.8$），对比波形差异！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "关键节点必须回到主图证据和工程问题，不只是会背名称。",
-        "allowed_scope": [
-          "关键节点证据板：分离点、虚轴交点与参考工作点 `B`"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-lab",
-        "step-05-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "汇集分离点、虚轴交点与参考工作点 B 的定量坐标证据"
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "关键节点记录：图证据转工程判断",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "关键节点放大图：分离点 sd、工作点 A/B 与近虚轴 C",
-          "payload": {
-            "diagramRef": "3-4-root-locus-keynodes"
-          }
-        },
-        {
-          "id": "step-06-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "主图局部放大后，分离点把“过阻尼慢收敛”与“适度欠阻尼共轭响应”清晰切开。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "分离点是分水岭",
-                "text": "实轴分离点 sd ≈ -0.0494（对应 K_d=0.3053）；此前如 A(K=0.2) 仅沿实轴缓爬，此后才进入共轭加速段。"
-              },
-              {
-                "id": "pt-2",
-                "title": "B 点的几何落位",
-                "text": "B(K=0.6064) 主导极点为 -0.0488 ± j0.0496，阻尼比约 0.701，正好落在 45° 等阻尼线附近兼顾平顺与速度。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "定位关键节点",
-          "cue": "在放大主图上读出分离点 sd=-0.0494 与工作点 A/B 的实部与虚部坐标。"
-        },
-        {
-          "id": "b2",
-          "label": "关联响应形态",
-          "cue": "说明实轴两极点对应慢爬过阻尼，分离后的共轭早段 B 兼具平滑与速度。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《关键节点读图记录：把主图证据写成一句工程判断》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "关键节点读图记录：把主图证据写成一句工程判断",
-            "body": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "关键节点、版本位置和工程后果要写成完整句，而不是碎片词。",
-        "allowed_scope": [
-          "关键节点读图记录：把主图证据写成一句工程判断"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-svg",
-        "step-06-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "训练把根轨迹主图坐标翻译成简洁准确的工程结论"
-    },
-    "step-07": {
-      "id": "step-07",
-      "title": "稳定窗口 vs 可接受窗口",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "双层窗口对照：理论稳定范围 (0, 28.05) vs 工程可用子窗",
-          "payload": {
-            "diagramRef": "3-4-reference-b-window"
-          }
-        },
-        {
-          "id": "step-07-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "虚轴交点 K_cr=28.05 只给出不发散的生死底线，双指标约束把可用范围缩窄到早段狭小区间。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "稳定边界只是底线",
-                "text": "在 (0, 28.05) 内所有根都留在左半平面，但这只保证 t→∞ 不发散，不约束超调、耗时或裕度。"
-              },
-              {
-                "id": "pt-2",
-                "title": "可接受窗口的留白",
-                "text": "推荐点 B(0.6064) 与其左邻域提供充足稳定裕度与低超调，并远离 K_d=0.3053 的慢响应侧及高 K 振荡区。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "区分双层窗口",
-          "cue": "把 (0, K_cr) 全稳定域和由 ζ_min、σ_min 切出的可接受子窗口明确分开。"
-        },
-        {
-          "id": "b2",
-          "label": "锚定工作点 B",
-          "cue": "确认 B(K=0.6064) 位于可用子窗中部且保留充足参数摄动缓冲。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "稳定窗口不等于可接受窗口，必须保留代价语言。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧",
-            "body": "稳定窗口不等于可接受窗口，必须保留代价语言。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "稳定窗口不等于可接受窗口，必须保留代价语言。",
-        "allowed_scope": [
-          "稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "定位 A/B/C 三点各自处在稳定边界与可行域的哪一侧"
-    },
-    "step-08": {
-      "id": "step-08",
-      "title": "增益换算链：根轨迹 $k$ 落回 $K$",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "根轨迹几何增益 k 与控制器工程增益 K 双向换算链",
-          "payload": {
-            "diagramRef": "3-4-gain-conversion-flow"
-          }
-        },
-        {
-          "id": "step-08-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "必须把首一传递函数标准型里的根轨迹增益 k，严格除以对象前向常系数 0.01715 得到控制器刻度 K。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "首一缩放系数从哪来",
-                "text": "对象 G_p(s) 与舵机串接后前向常系数为 0.005 × 3.43 = 0.01715，因此特征方程中的根轨迹增益 k = 0.01715 K。"
-              },
-              {
-                "id": "pt-2",
-                "title": "量级错位防踩坑",
-                "text": "图上读到 B 点几何增益 k=0.01040 时，换算得控制器增益 K=0.6064；若漏除 0.01715 会造成近 58 倍刻度偏差。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "提取首一系数",
-          "cue": "拆解 Gp(s)G1(s) 首一化过程中的常系数 0.005×3.43 = 0.01715。"
-        },
-        {
-          "id": "b2",
-          "label": "闭环双向换算",
-          "cue": "完成 k = 0.01040 ⇄ K = 0.6064 的严格往返核验，杜绝量级误设。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《增益换算链：从图上的 `k` 落回工程参数 `K`》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "增益换算链：从图上的 `k` 落回工程参数 `K`",
-            "body": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "题面常显、步骤显影，先完成 k 到 K 的完整换算链。",
-        "allowed_scope": [
-          "增益换算链：从图上的 `k` 落回工程参数 `K`"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-svg",
-        "step-08-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "打通图上根轨迹增益 $k$ 到实际工程控制器增益 $K$ 的换算"
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "三域互证：主图、时域与频域对齐",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "先认清三域各回答什么，再进入局部验证。"
-          }
-        },
-        {
-          "id": "step-09-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "为什么必须三域互证：主图、时域、频域先并排对齐",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《为什么必须三域互证：主图、时域、频域先并排对齐》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先认清三域各回答什么，再进入局部验证。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "为什么必须三域互证：主图、时域、频域先并排对齐",
-            "body": "先认清三域各回答什么，再进入局部验证。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "建立主图极点位置、时域阶跃波形与频域 Bode 裕度之间的三域对应关系。",
-        "activity_cards": [
-          {
-            "id": "step-09:response",
-            "prompt": "为什么不能单凭根轨迹带宽或阶跃上升时间拍板工作点，而必须做“根轨迹-时域-频域”三域互证？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "高增益版本虽能缩减上升时间与斜坡稳态误差，但在频域往往伴随着极低相角裕度与尖锐谐振峰"
-              },
-              {
-                "value": "B",
-                "label": "时域指标与频域裕度完全互相独立，根轨迹上看不出阻尼比大小"
-              },
-              {
-                "value": "C",
-                "label": "频域谐振峰 Mr 越高说明系统抑制高频扰动与测量噪声的能力越强"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先认清三域各回答什么，再进入局部验证。",
-        "allowed_scope": [
-          "为什么必须三域互证：主图、时域、频域先并排对齐"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-scenario",
-        "step-09-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "将根轨迹工作点与时域波形、频域裕度并排对齐核验"
-    },
-    "step-10": {
-      "id": "step-10",
-      "title": "时域验证：为何选 B 作参考工作点",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "用等阻尼线与等实部线锁定可用参数窗口",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "feasible_region_challenge",
-            "title": "用等阻尼线与等实部线锁定可用参数窗口",
-            "initialParams": {
-              "zeta": 0.55,
-              "wn": 3.2
+            "caption": "3-4 核心知识图谱：从根灵敏度预警到轨迹整形、等阻尼定参与工程边界",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-sens",
+                  "header": "敏感性预警",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "单重极点灵敏度",
+                      "sub": "-KN(si)/Fs(si,K)"
+                    },
+                    {
+                      "label": "重根分数幂分裂",
+                      "sub": "|Δs| ∝ |ΔK|^(1/l)"
+                    },
+                    {
+                      "label": "避开分离点工作",
+                      "sub": "防止微扰大幅漂移"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-shape",
+                  "header": "轨迹整形对照",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "左半零点左拉",
+                      "sub": "右推源于附加极点"
+                    },
+                    {
+                      "label": "PD vs 测速反馈",
+                      "sub": "同极点不同零点"
+                    },
+                    {
+                      "label": "不稳定内环镇定",
+                      "sub": "负反馈改特征方程"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-app",
+                  "header": "定参与工程边界",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "等阻尼射线交点",
+                      "sub": "模值求K与根之和"
+                    },
+                    {
+                      "label": "条件稳定窗口",
+                      "sub": "开区间防限幅失稳"
+                    },
+                    {
+                      "label": "偶极子与船舶阻尼",
+                      "sub": "直流放大与慢长尾"
+                    }
+                  ]
+                }
+              ]
             }
           }
         },
         {
-          "id": "step-10-guide",
+          "id": "s01-bridge",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "实验观察任务",
           "payload": {
-            "mission": "在可行域画布中调节 (ζ, ω_n) 验证双边界约束：以 Mp ≤ 16.3%（对应 ζ ≥ 0.50）与 ts(2%) ≈ 4/(ζω_n) ≤ 2s（对应 σ = ζω_n ≥ 2.0 s⁻¹）为界；当前初值 (0.55, 3.2) 给出 σ = 1.76，右移增大 ω_n 至 σ ≥ 2.0 即可跨入可行域。",
+            "summary": "围绕轨迹整形与边界判定展开本讲三大核心追问：",
+            "items": [
+              {
+                "id": "q1",
+                "tag": "拓扑分歧",
+                "title": "1. 误差 PD 与测速局部反馈同极点下为何波形分化？",
+                "text": "同样实现 -1±j 闭环极点，前向通道与局部反馈会在闭环传函分子上留下怎样的零点结构分歧？"
+              },
+              {
+                "id": "q2",
+                "tag": "镇定与脆弱",
+                "title": "2. 重根为何脆弱？不稳定对象怎样靠负反馈镇定？",
+                "text": "本例二重分离点承受 +1% 漂移引发 10% 根分裂；测速负反馈可为 1/(s²-1) 补充正阻尼。"
+              },
+              {
+                "id": "q3",
+                "tag": "双刃工程界",
+                "title": "3. 等阻尼选点后还要防备哪些窗口与慢模态陷阱？",
+                "text": "条件稳定仅在开区间有效、近原点偶极子常伴随慢极点长尾，且船舶超前仍须完整校核。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "建立“敏感度预警—轨迹整形—拓扑对照—边界定参”的整体思考脉络。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-01",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "pipeline 三行两拍高亮准确，无后修越界术语"
+      ]
+    },
+    "step-02": {
+      "title": "课程目标与 3-4 / 3-5 / 3-8–3-9 衔接边界",
+      "subtitle": "立定根灵敏度、轨迹整形、等阻尼定参与条件稳定四大核心能力，多参数与实车调参留待 3-8/3-9",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：灵敏度规律与零极点整形拓扑",
+          "cue": "聚焦阶段 1–2：解析重根分数幂分裂、附加零极点拉推方向及 PD 与测速拓扑差异",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-roadmap",
+            "g1",
+            "g2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：等阻尼定参、边界警觉与单元分工",
+          "cue": "聚焦阶段 3–4：掌握等阻尼定参、条件稳定与近原点偶极子边界及船舶阻尼实战",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-roadmap",
+            "g3",
+            "g4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "3-4 与 3-5 / 3-8 / 3-9 课程模块衔接",
+        "sections": [
+          {
+            "id": "s02-bound",
+            "title": "本讲、抗扰权衡与综合实验台的分工边界",
+            "body": "3-4 专注根轨迹整形机理、PD/测速对照、等阻尼定参及条件稳定与近原点偶极子边界；低频抗扰/抑制高频噪声的定量误差系数专题留在 3-5，多参数联动调参与实车平衡内环实操将在 3-8 与 3-9 展开。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调课程守正：本讲严守 s 域轨迹整形与时域指标校核，不提前引入频域裕度公式与误差系数推导。"
+        ],
+        "board_cues": [
+          "3-4：灵敏度 + 零极整形/拓扑 + 等阻尼/条件稳定/偶极子/船舶 ｜ 3-5：型别与抗扰 ｜ 3-8/3-9：综合实操"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "把近原点偶极子误当“提升系统型别且完全不改写瞬态”，或以为重心左移对任意远处零点都无条件成立。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s02-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "3-4 四阶学习路线图（灵敏度预警 → 轨迹整形 → 等阻尼与条件稳定 → 偶极子与海洋）",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 根灵敏度",
+                  "name": "单重与重根脆弱",
+                  "sub": "|Δs|∝|ΔK|^(1/l)",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "2. 零极点整形",
+                  "name": "拉推规律与PD/测速",
+                  "sub": "左拉右推 · Car Lab",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "3. 定参与窗口",
+                  "name": "等阻尼与条件稳定",
+                  "sub": "β=arccosζ · (1,3)",
+                  "group": 1,
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 偶极与海洋",
+                  "name": "直流放大与船舶",
+                  "sub": "慢尾 · (1+s/14)",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "拓扑结构纪律",
+                  "desc": "零点看参考通道 · 防反移",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "边界安全纪律",
+                  "desc": "防限幅跌破 · 必核慢尾",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "高阶整形判据对比：盲目调增益 vs 零极点+边界校核",
+              "beforeLabel": "死调增益或卡重根",
+              "afterLabel": "整形+等阻尼+校核"
+            }
+          }
+        },
+        {
+          "id": "s02-goals",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "学完本讲后应达成的四项核心工程分析能力：",
             "items": [
               {
                 "id": "g1",
-                "title": "等实部竖线管调节时间",
-                "text": "σ = ζω_n 越靠左（越大），调节时间越短；跨过 σ_min = 2.0 s⁻¹ 才满足快速收敛约束。"
+                "tag": "目标 1",
+                "title": "量化单重极点根灵敏度与重根分裂风险",
+                "text": "算得出 -KN/Fs，并解释本例二重分离点 +1% 微扰为何引起 10% 特征根裂变。"
               },
               {
                 "id": "g2",
-                "title": "射线扇角管超调量",
-                "text": "保持在 ζ ≥ 0.50 扇形内侧，才能把二阶主导模态的超调压在 16.3% 以内。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plotState": {
-            "zeta": 0.55,
-            "wn": 3.2
-          },
-          "cue": "在可行域画布中亲手拖动极点验证：只有同时满足 $M_p \\le 16.3\\%$ 与 $t_s \\le 2\\text{ s}$ 才算进入可用窗口！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《用等阻尼线与等实部线锁定可用参数窗口》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "图后继续读近似说明与局限，不把时域图当作单独结论。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "时域验证：版本 `B` 为什么能够作为参考工作点",
-            "body": "图后继续读近似说明与局限，不把时域图当作单独结论。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "在可行域画布中亲手拖动极点验证：只有同时满足 $M_p \\le 16.3\\%$ 与 $t_s \\le 2\\text{ s}$ 才算进入可用窗口！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "图后继续读近似说明与局限，不把时域图当作单独结论。",
-        "allowed_scope": [
-          "时域验证：版本 `B` 为什么能够作为参考工作点"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-lab",
-        "step-10-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "用超调量与调节时间证据说明工作点 B 的综合平衡优势"
-    },
-    "step-11": {
-      "id": "step-11",
-      "title": "频域代价：工作点 C 的隐藏风险",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-11-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "闭环 Bode 频率特性对比（配开环相角裕度对照）",
-          "payload": {
-            "diagramRef": "3-4-bode-compare"
-          }
-        },
-        {
-          "id": "step-11-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "方案 C 把截止频率推高到 0.391 rad/s，代价比优势更残酷：相角裕度跌至 4.04° 且闭环冒出 23.2 dB 尖峰。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "B 点的稳健频域轮廓",
-                "text": "B 的相角裕度高达 64.9°、闭环谐振峰 Mr = 0 dB，对船舶载荷与舵机延迟变化保留充裕防线。"
+                "tag": "目标 2",
+                "title": "掌握附加零极点拉推方向与拓扑分化",
+                "text": "说清误差 PD、测速反馈及 Car Lab 镇定差异，牢记 RHP 零点与纯滞后物理极限。"
               },
               {
-                "id": "pt-2",
-                "title": "高阶极点的隐蔽耗损",
-                "text": "仅用主导二阶极点估算会高估高频段相角；真实舵机极点 -2.14375 在高频段仍持续吃掉相角裕度。"
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "用等阻尼线交点选点并识破条件稳定界",
+                "text": "求取工作增益与其余极点做三步校核，警惕执行器限幅等效降增益跌出开区间。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "解析近原点偶极子与船舶平台增稳效果",
+                "text": "认清直流增益放大不升型别却伴随慢模态长尾，验证船舶超前倍增 Kc 的边界。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "读取频域对比",
-          "cue": "比较 A/B/C 的截止频率、相角裕度 γ 与闭环谐振峰值 Mr。"
-        },
-        {
-          "id": "b2",
-          "label": "揭示高阶损耗",
-          "cue": "指出方案 C 虽然带宽翻倍却丢失相角防御，且高频舵机极点不能忽视。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《频域代价：版本 `C` 为什么不能只看跟踪收益》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "频域代价：版本 `C` 为什么不能只看跟踪收益",
-            "body": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "明确本讲四项核心目标与 3-5 / 3-8 / 3-9 课程衔接边界。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -1501,437 +417,85 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。",
-        "allowed_scope": [
-          "频域代价：版本 `C` 为什么不能只看跟踪收益"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-11"
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-02",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-svg",
-        "step-11-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "解释为何工作点 C 不能只看跟踪收益而忽视裕度收缩"
+        "roadmap 文本零溢出碰撞，四目标无越界词"
+      ]
     },
-    "step-12": {
-      "id": "step-12",
-      "title": "斜坡响应与航迹：跟踪收益与代价",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-12-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "6°/s 等角速率斜坡转向航迹对照：B 稳健外扩 vs C 贴线险震",
-          "payload": {
-            "diagramRef": "3-4-turning-track-compare"
-          }
-        },
-        {
-          "id": "step-12-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "连续斜坡转向同时考验“稳态跟踪角差”与“舵机指令摆动余量”，必须把收益与风险并排对照。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "B 点的滞后代价",
-                "text": "因系统为 I 型且速度误差系数偏小（Kv=0.0485 s⁻¹），B 在 6°/s 斜坡下存在 123.7° 稳态滞后（60s 处达 130.2°），15 节平面回转轨迹明显外扩。"
-              },
-              {
-                "id": "pt-2",
-                "title": "C 点紧贴的假象",
-                "text": "C 把稳态滞后压低到 3.75° 并紧贴理想航线，但极低相角裕度使其在转向初段与海况干扰下持续高频振荡。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "对照斜坡航迹",
-          "cue": "观测 6°/s 连续转向指令下 B 的大滞后外扩与 C 的小滞后紧贴。"
-        },
-        {
-          "id": "b2",
-          "label": "对齐风险结论",
-          "cue": "把 B 的大稳态滞后作为结构缺陷，成为 3-5 引入零点重塑系统的直接动因。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《斜坡响应与航迹对照：连续跟踪中的收益与代价》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "斜坡响应与航迹对照：连续跟踪中的收益与代价",
-            "body": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。",
-        "allowed_scope": [
-          "斜坡响应与航迹对照：连续跟踪中的收益与代价"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-12-svg",
-        "step-12-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "对照连续斜坡跟踪误差与航迹摆动代价的工程取舍"
-    },
-    "step-13": {
-      "id": "step-13",
-      "title": "广义根轨迹：局部反馈系数 $a$",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "局部负反馈系数 a 的方框图等值折叠与广义方程分离",
-          "payload": {
-            "diagramRef": "3-4-local-feedback-block"
-          }
-        },
-        {
-          "id": "step-13-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "当变化参数不是前向总增益 K，而是舵机局部负反馈系数 a 时，先等价改写对象再按广义开环套用九大法则。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "等价内环折叠",
-                "text": "先将舵机支路折叠为 G1,eq(s) = 3.43/(s + 2.14375 + 3.43a)，看出 a 本质上在左移舵机极点。"
-              },
-              {
-                "id": "pt-2",
-                "title": "分离出 1+aGe(s)=0",
-                "text": "固定 K=0.6064 后，把含 a 项集中写为 1 + a · 3.43s(s+0.1)/B(s) = 0，便能直接对参数 a 绘制广义根轨迹。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "折叠局部内环",
-          "cue": "点击方框图折叠开关，观察局部反馈 a 如何改变等效舵机执行器极点。"
-        },
-        {
-          "id": "b2",
-          "label": "构造广义开环",
-          "cue": "在特征方程中把非增益参数 a 隔离为 1+aGe(s)=0，继承全部九大法则。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”",
-            "body": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。",
-        "allowed_scope": [
-          "广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-svg",
-        "step-13-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "等效改写特征方程，说明调局部系数 $a$ 不同于再调增益 $K$"
-    },
-    "step-14": {
-      "id": "step-14",
-      "title": "非增益窗口：$a$ 怎样改写主导极点",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "非增益参数 a 从 0 到 1.0 的广义根轨迹主导极点迁徙",
-          "payload": {
-            "diagramRef": "3-4-generalized-root-locus"
-          }
-        },
-        {
-          "id": "step-14-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心结论卡片",
-          "payload": {
-            "summary": "局部反馈 a=0.2 能把调节时间从 86.3s 缩至 64.2s，但过度增大至 a=1.0 反而拖慢回 173.0s！",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "a=0.2 改善阻尼与收敛",
-                "text": "在 a=0.2 处主导极点虚部由 0.0496 明显收敛至 0.0352（实部微调至 -0.0493），等效阻尼比提升使 ts 从 86.3s 缩至 64.2s（缩短约 25%）。"
-              },
-              {
-                "id": "pt-2",
-                "title": "过度反馈的反向惩罚",
-                "text": "当 a 增至 1.0，分支并回实轴并贴向原开环极点 0，产生慢衰实根 -0.0250，调节时间大幅恶化到 173s。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "追踪极点迁徙",
-          "cue": "读出广义轨迹随 a 由 0→0.2→1.0 时的共轭聚拢与再度并回实轴趋势。"
-        },
-        {
-          "id": "b2",
-          "label": "设定窗口边界",
-          "cue": "指出局部反馈存在最优中等窗，盲目加大只会迫使另一极点滑向原点。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "要同时写出比较基线、窗口建议与边界提醒。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点",
-            "body": "要同时写出比较基线、窗口建议与边界提醒。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "要同时写出比较基线、窗口建议与边界提醒。",
-        "allowed_scope": [
-          "非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-14"
-      },
-      "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-14-svg",
-        "step-14-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "记录参数 $a$ 从 0 变化到 1 时主导极点与阻尼比的移动"
-    },
-    "step-15": {
-      "id": "step-15",
-      "title": "当堂后测：读图、换算与三域成链",
-      "boppps_stage": "P3",
+    "step-03": {
+      "title": "先修基线唤醒（P1 前测）",
+      "subtitle": "两道匿名单选唤醒 3-2 根轨迹渐近线规则与 3-3 左右半闭环零点动态演化基础",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜180° 根轨迹渐近线参数计算",
+          "cue": "第 1 题：独立算出给定三阶全极点系统的渐近线重心与分支倾角后提交选项",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜左右半平面闭环零点阶跃影响辨析",
+          "cue": "第 2 题：结合 3-3 零点分解规律辨清两类闭环零点对应的阶跃特征后提交",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "前测作答须知（不含新课结论）",
+        "sections": [
+          {
+            "id": "s03-tip",
+            "title": "先修基线作答说明",
+            "body": "本环节只检测 3-2 根轨迹渐近线公式与 3-3 左右半闭环零点基本作用。提交并待教师揭晓前讲义保持锁定，请独立演算作答。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "确认学生牢固记住 σa=(Σpi-Σzj)/(n-m)、φa=(2k+1)180°/(n-m)，以及左半零点前冲、右半零点逆响应结论。"
+        ],
+        "board_cues": [
+          "先修基线：σa=-8/3, φa=±60°,180° ｜ LHP零放大前冲 vs RHP零逆响应"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "算错 n-m 渐近角（如把 0° 混入 180° 常规轨迹），或混淆左半零点与右半零点初期斜率符号。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -1944,134 +508,1847 @@
       },
       "modules": [
         {
-          "id": "step-15-scenario",
+          "id": "s03-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "后测只检查是否形成完整判断链，不混入新的设计任务。"
+            "text": "请独立完成两道 3-2 与 3-3 先修热身题并提交（教师揭晓后讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "前测 1｜渐近线重心与倾角",
+                "text": "匿名作答第 1 题：独立算出三阶开环通道对应的渐近线重心与渐近角。"
+              },
+              {
+                "id": "q2",
+                "label": "前测 2｜闭环零点作用基线",
+                "text": "匿名作答第 2 题：独立辨析不同位置闭环零点对单位阶跃波形的作用趋势。"
+              }
+            ]
           }
         },
         {
-          "id": "step-15-poll",
+          "id": "s03-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "后测：读图、换算、三域与广义参数是否已经成链",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测：读图、换算、三域与广义参数是否已经成链》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "后测只检查是否形成完整判断链，不混入新的设计任务。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "后测：读图、换算、三域与广义参数是否已经成链",
-            "body": "后测只检查是否形成完整判断链，不混入新的设计任务。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "综合检验增益换算、三域互斥指标与广义根轨迹调优边界。",
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名作答两道先修热身题，激活根轨迹渐近线计算与闭环零点特性认知。",
         "activity_cards": [
           {
-            "id": "step-15:response",
-            "prompt": "基于本讲航向控制系统的全部三域与广义参数证据，下列工程结论完全成立的是：",
+            "id": "card-pre-3-4-1",
+            "title": "前测 1｜三阶全极点 180° 根轨迹渐近线计算",
+            "prompt": "已知单位负反馈开环传函 G(s)=K/[s(s+2)(s+6)]（无有限开环零点），关于其 180° 根轨迹的渐近线重心 σa 与 3 条无穷远分支渐近角 φa，计算准确的是？",
             "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "开环极点为 0, -2, -6（n=3, m=0），渐近线重心 σa=(0-2-6)/3=-8/3≈-2.667；n-m=3 对应 180° 渐近角 (2k+1)×180°/3，分别为 +60°、-60° 与 180°。",
             "options": [
               {
                 "value": "A",
-                "label": "只靠单调调高前向增益 K 或局部反馈 a 仍无法同时根治斜坡滞后与振荡，需要引入零点重塑轨迹骨架"
+                "label": "σa = -4，三条分支渐近角分别为 ±90° 与 180°",
+                "misconception_tag": "divided_sum_by_two_instead_of_three"
               },
               {
                 "value": "B",
-                "label": "既然广义参数 a=0.2 能加速收敛，把局部反馈继续加到 a=5 一定能把 ts 压到 10 秒以内"
+                "label": "渐近线重心需先把极点乘积取立方根再取负号，算得倾角为 ±120° 与 0° 沿着正实轴向右半平面发散",
+                "misconception_tag": "used_zero_degree_angles_and_wrong_centroid"
               },
               {
                 "value": "C",
-                "label": "首一型特征方程读出的根轨迹增益 k 等于控制器刻度 K，不需要除以对象常系数 0.01715"
+                "label": "σa = -8/3 ≈ -2.667，三条渐近角为 ±60° 与 180°",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "由于存在积分环节 s=0，高增益分支将紧贴虚轴作水平平行延伸而无实轴交汇渐近中心",
+                "misconception_tag": "confused_integrator_with_horizontal_asymptotes"
               }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            ]
+          },
+          {
+            "id": "card-pre-3-4-2",
+            "title": "前测 2｜左右半闭环零点动态效应对照",
+            "prompt": "在渐近稳定、标准欠阻尼（0 < ζ < 1）且无有限零点的二阶基准极点固定不变的前提下，分别串联直流增益为 1 的左半零点 (1+s/z) 与右半零点 (1-s/z)（z>0），单位阶跃特征差异准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "对标准欠阻尼二阶基准，依托 c(t)=c0(t)±(1/z)c0'(t)：左半零点叠加正导数项缩短峰值并放大超调；右半零点因负导数项在启动瞬间压倒 O(t²)，产生反向先下冲的逆响应。",
+            "options": [
+              {
+                "value": "A",
+                "label": "左半零点通过低通平缓滤波降低超调并延长上升",
+                "misconception_tag": "confused_lhp_zero_with_real_pole"
+              },
+              {
+                "value": "B",
+                "label": "左半零点借正导数放大超调；右半零点引发初期逆响应下冲",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "对左半与右半闭环零点，当系数 z 相等时仍只改终值大小而不改动初始斜率方向与超调量",
+                "misconception_tag": "treated_zeros_as_dc_only"
+              },
+              {
+                "value": "D",
+                "label": "右半闭环零点可当作邻近左半极点的无害偶极子直接相消，并在启动时刻即加快正向跃升而消除反向跌落",
+                "misconception_tag": "cancelled_rhp_zero_as_benign"
+              }
+            ]
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "not_applicable",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
         ],
         "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "question_distribution"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "后测只检查是否形成完整判断链，不混入新的设计任务。",
-        "allowed_scope": [
-          "后测：读图、换算、三域与广义参数是否已经成链"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-15"
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-03",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-15-scenario",
-        "step-15-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "检验根轨迹读图、增益换算、三域验证与广义参数分析"
+        "防剧透锁定与中性节拍，选项去偏通过"
+      ]
     },
-    "step-16": {
-      "id": "step-16",
-      "title": "收束与去向：沿既有结构分析边界",
-      "boppps_stage": "S",
+    "step-04": {
+      "title": "闭环特征根灵敏度与重根分离点分数幂脆弱性",
+      "subtitle": "三行公式剧场推导隐函数灵敏度式与 l 重根点 |Δs| ∝ |ΔK|^(1/l) 剧烈裂变机制",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：单重极点隐函数求导得根灵敏度",
+          "cue": "聚焦第 1 式：对 D(s)+KN(s)=0 全微分得 ds_i/dlnK = -KN(s_i)/Fs(s_i,K)，在同等 |KN(s_i)| 归一化下 |Fs| 越大通常越钝感",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "m1"
+          ],
+          "formula_active_line_id": "eq-1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：l 重根处前 l-1 阶导为零引发分数幂裂变",
+          "cue": "聚焦第 2 式：重根分离点 Fs=0，须留 l 阶泰勒主部得出 |Δs| ∝ |ΔK|^(1/l) 非退化分裂法则",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "m2"
+          ],
+          "formula_active_line_id": "eq-2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：二重根 +1% 漂移引发 10% 根位移实算预警",
+          "cue": "聚焦第 3 式：s²+s+K=0 在 K=0.25 (s=-0.5) 承受 +1% 漂移 (ΔK=+0.0025)，立即分裂为 -0.5±j0.05",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "m3"
+          ],
+          "formula_active_line_id": "eq-3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何重根分离点不能作常规闭环工作点？",
+        "sections": [
+          {
+            "id": "s04-proof",
+            "title": "10^-2 量级参数微扰诱发 10^-1 量级极点位移",
+            "body": "在非退化 l 重根处（N(d)≠0 且 Fs^(l)(d,K)≠0），泰勒主阶平衡令 |Δs|∝|ΔK|^(1/l)（具体倍率同时取决于分子 N(d) 与 Fs^(l) 等展开系数）。在本算例 s²+s+K=0（l=2, K=0.25）中，仅 1% 的增益微扰（0.01 相对量）即引起 0.1（10% 相对位移），直接破坏期望动态。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "把 Fs(s_i,K) 与部分分式留数分母、以及重根 1/l 次方裂变两条物理直觉穿成一线。"
+        ],
+        "board_cues": [
+          "S_K=-KN/Fs ｜ l重根: |Δs|∝|ΔK|^(1/l) ｜ s²+s+K=0: K=0.25, ΔK=+1% ⇒ Δs=±j0.05 (10%位移)"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误以为重根分离点仅与轨迹作图有关，或以为 1% 参数漂移至多产生 1% 极点偏移。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "闭环特征根灵敏度解析式与重根分数幂分裂定律",
+            "formula": "$$S_K^{(s_i)} = -\\frac{K N(s_i)}{F_s(s_i,\\; K)}, \\qquad \\lvert\\Delta s\\rvert \\propto \\lvert\\Delta K\\rvert^{1/l}$$",
+            "formulaLines": [
+              {
+                "id": "eq-1",
+                "label": "① 单重极点根灵敏度",
+                "note": "对 F(s_i(K),K)=D(s_i)+KN(s_i)≡0 求导；同等 |KN(s_i)| 归一化条件下 |Fs| 越大通常越钝感",
+                "tokens": [
+                  {
+                    "id": "eq1-a",
+                    "latex": "F_s(s_i,K)\\frac{\\mathrm{d}s_i}{\\mathrm{d}K}+N(s_i)=0",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq1-op",
+                    "latex": "\\Rightarrow",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq1-res",
+                    "latex": "S_K^{(s_i)}=-\\frac{KN(s_i)}{F_s(s_i,K)}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-2",
+                "label": "② l 重根泰勒主阶平衡",
+                "note": "重根处 Fs=...=Fs^(l-1)=0；在 N(d)≠0 且 Fs^(l)≠0 非退化条件下按 1/l 次方裂变",
+                "tokens": [
+                  {
+                    "id": "eq2-a",
+                    "latex": "\\frac{1}{l!}F_s^{(l)}(\\Delta s)^l+N(d)\\Delta K\\approx 0",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq2-op",
+                    "latex": "\\Rightarrow",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq2-res",
+                    "latex": "\\lvert\\Delta s\\rvert\\propto\\lvert\\Delta K\\rvert^{1/l}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-3",
+                "label": "③ 二重根 +1% 漂移实算",
+                "note": "K=0.25 处二重实根 s=-0.5；本例增 ΔK=+0.0025 (+1%) 立刻裂成共轭位移 0.05（占实部 10%）",
+                "tokens": [
+                  {
+                    "id": "eq3-a",
+                    "latex": "s^2+s+(0.25+0.0025)=0",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq3-op",
+                    "latex": "\\Rightarrow",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq3-res",
+                    "latex": "s_{1,2}=-0.5\\pm j0.05",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "常规设计须远离 l 重根分离点挑工作点，保证单重极点分母 Fs 具备足够分离裕度。"
+          }
+        },
+        {
+          "id": "s04-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "items": [
+              {
+                "id": "m1",
+                "tag": "灵敏度内核",
+                "title": "1. 同等 |KN(si)| 归一化下 |Fs| 越大通常越钝感",
+                "text": "特征导数体现极点分离度（实际灵敏度同时取决于 |KN(si)| 与系数）；远离聚拢极点抗微扰更稳健。"
+              },
+              {
+                "id": "m2",
+                "tag": "分数幂脆弱",
+                "title": "2. 重根点呈 |ΔK|^(1/l) 放大分裂",
+                "text": "满足非退化摄动时，重数越高 1/l 次幂缩放越强，具体位移倍率同时取决于 N(d) 与 Fs^(l)。"
+              },
+              {
+                "id": "m3",
+                "tag": "工程红线",
+                "title": "3. 本例 +1% 漂移引发 10% 根偏移",
+                "text": "s²+s+K=0 在 K=0.25 处由 -0.5 瞬间裂成 -0.5±j0.05（负漂移 -1% 则分裂为实根 -0.45 与 -0.55）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "掌握单重根灵敏度定义、重根分数幂分裂定律及远离分离点选点原则。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "3 条 formulaLines 三拍高亮准确，KaTeX 渲染无误"
+      ]
+    },
+    "step-05": {
+      "title": "附加开环零点左拉与极点右推规律及物理极限",
+      "subtitle": "依托图 3-4-1(b) 三阶基准 L0 解析正相角左拉与负相角右推，厘清极远零点与非最小相位边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：适中左半开环零点左拉增稳",
+          "cue": "聚焦图 (b) 绿线：L0 增设 (s+1) 减阶差为 2、重心由 -2.33 左移至 -3，全 K>0 滞留左半",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：附加开环极点右推降稳",
+          "cue": "聚焦图 (b) 红点线：再串 1/(s+1) 使阶差升为 4、重心右移至 -2， Branches 提前穿虚轴",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：两项前提警示与物理天花板",
+          "cue": "强调极远零点（如 s=-100 使重心反右移至 +97）及右半零点逆响应/纯滞后硬极限不可逾越",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为什么重心左移不能当作无条件绝对定理？",
+        "sections": [
+          {
+            "id": "s05-tip",
+            "title": "极远零点反例与不可突破的两道物理极限",
+            "body": "对 1/[(s+1)(s+2)] 若强行在极远处放置零点 s=-100，重心反而跃至 (-3-(-100))/1=+97；且无论怎样添加左半开环零点，都无法消除被控对象原有右半闭环零点造成的启动逆响应，也不能抹除纯时延带来的连续相角滞后。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对照图 3-4-1(b) 灰虚线 (Kc=84)、绿实线 (全左半稳)、红点线 (右推) 讲透拉推直觉；同步点破两个前提反例防绝对化。"
+        ],
+        "board_cues": [
+          "L0=K/[s(s+3)(s+4)] (σa=-2.33, Kc=84) ｜ +零点(s+1)→σa=-3 全稳 ｜ +极点/(s+1)→σa=-2 早失稳"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "把“附加左半零点必使重心左移”或“增益足够大就能消除右半零点逆响应”当成普遍真理。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-4-fig-01-pd-tach-carl-sensitivity.webp",
+            "badge": "零极点轨迹整形总图",
+            "caption": "图 3-4-1 (a) PD vs 测速与三阶迁移；(b) L0 附加零点左拉与极点右推轨迹；(c) Car Lab 内环镇定"
+          }
+        },
+        {
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "掌握开环零极点整形的核心规律与两大物理约束边界：",
+            "items": [
+              {
+                "id": "p1",
+                "tag": "零点左拉",
+                "title": "1. 适中左半开环零点提供正相角补偿",
+                "text": "L0 加入 (s+1) 将阶差从 3 降至 2、重心由 -2.33 左移至 -3，全正增益保持渐近稳定。"
+              },
+              {
+                "id": "p2",
+                "tag": "极点右推",
+                "title": "2. 附加惯性/积分极点带来负相角滞后",
+                "text": "串入 1/(s+1) 使阶差增至 4、重心右移至 -2，分支偏向虚轴并缩小稳定增益上限。"
+              },
+              {
+                "id": "p3",
+                "tag": "边界极限",
+                "title": "3. 极远零点反例与 RHP 零点/时延硬上限",
+                "text": "若对 1/[(s+1)(s+2)] 加 z=-100 重心反跳 +97；且右半零点逆响应与纯时延不可凭高增益消除。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 3-4-1(b) 掌握附加零极点拉推规律与两项工程适用前提。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "3-4-fig-01 清晰加载，数值对齐 Octave"
+      ]
+    },
+    "step-06": {
+      "title": "随堂快检 1：特征根灵敏度与零极点整形边界",
+      "subtitle": "围绕新二阶特征式计算二重重根漂移幅度，并判断附加开环零点的方向边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "快检 1｜特征根微扰计算与零极点整形判断",
+          "cue": "独立由新特征方程计算微扰后闭环根并判断附加开环零极点作用前提后提交选项",
+          "visible_module_ids": [
+            "s06-prompt",
+            "s06-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "随堂快检作答须知（不含题解提示）",
+        "sections": [
+          {
+            "id": "s06-check",
+            "title": "作答流程提示",
+            "body": "本环节开展匿名随堂快检，提交并待教师揭晓前讲义保持锁定；请独立演算二重根分裂根值并思考轨迹整形前提后提交选择。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "采用 s²+4s+K=0 在 K=4 (s=-2) 承受 +1% 漂移 ΔK=+0.04 检验学生是否真正会算 ±j0.2（10% 原实部尺度）。"
+        ],
+        "board_cues": [
+          "检验算例：s²+4s+K=0, K=4 (s=-2), +1% 漂移 ΔK=+0.04 ⇒ s=-2±j0.2 (0.2/2=10%)"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误把 +1% 增益漂移当成只产生 1% 根位移，或把极远零点重心规律绝对化。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请独立演算重根分裂幅度并完成随堂快检提交（教师揭晓后讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "快检 1｜重根与整形判断",
+                "text": "匿名完成四选一计算并提交，等待教师揭晓核对。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s06-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "single_choice"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "独立求解二重分离点微扰位移并判断轨迹整形物理边界后提交。",
+        "activity_cards": [
+          {
+            "id": "card-qk1-3-4-1",
+            "title": "随堂快检｜特征根灵敏度与零极点整形界限",
+            "prompt": "特征方程 s²+4s+K=0 在 K=4 处存在二重分离实根 s=-2；并考察附加开环零点对三阶通道根轨迹的作用。下列说法准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "ΔK=+0.04 (+1%×4) 使 (s+2)²=-0.04 ⇒ s=-2±j0.2，位移模长 0.2 为原实部尺度 2 的 10%；适中增设左半开环零点可左拉分支增稳，但若放在极远左端或存在 RHP 零点极限时受制约。",
+            "options": [
+              {
+                "value": "A",
+                "label": "K 增大 1% 时特征根向虚轴外移动 1% 即 ±j0.02，且左半零点也会把渐近线重心推向左侧",
+                "misconception_tag": "assumed_linear_1pct_root_shift"
+              },
+              {
+                "value": "B",
+                "label": "在被控通道额外串入一阶惯性开环极点可增大正相角储备，并在保持阶差不变的前提下消除右半闭环零点逆响应",
+                "misconception_tag": "confused_added_pole_as_phase_lead"
+              },
+              {
+                "value": "C",
+                "label": "+1% 漂移引发 ±j0.2（原尺度 10%）裂变；适中左半开环零点常左拉增稳但受 RHP 零点极限约束",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "当工作点精准落在重根分离点时灵敏度分母 Fs 取到极大值从而最钝感，即使出现大信号纯滞后也能把轨迹强行拉进超稳定区域",
+                "misconception_tag": "inverted_fs_zero_at_breakaway"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透锁定生效，正确项中档非最长且无绝对词"
+      ]
+    },
+    "step-07": {
+      "title": "深度对照：误差 PD vs 测速局部负反馈 & Car Lab 内环镇定",
+      "subtitle": "依托 P=1/[s(s+1)] 与 Car Lab P_car=1/(s²-1)，揭示零点来源分化与负反馈重塑特征方程镇定机理",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "左栏：同在 -1±j 下误差 PD 与测速反馈分化",
+          "cue": "聚焦左卡及图 (a)：误差 PD 留有闭环零点 -2 致超调 6.70%、tp=2.356s；测速负反馈无零点仅 4.32%、tp=3.142s",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "compare-left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "右栏：Car Lab 不稳定开环内环如何被镇定",
+          "cue": "聚焦右卡及图 (c)：P_car=1/(s²-1) 纯比例缺一次阻尼项只沿轴打转；测速内环 u=Ke-2y' 令 K>1 进左半（K=3 达 -1±j）",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "compare-right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "双栏贯通：极点改造与零点迁移的本质分野",
+          "cue": "对照图 3-4-1(a)(c)：开环右半极点可通过负反馈改写 D(s)+KN(s)=0 拉稳，而右半闭环零点位置不动",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为什么“测速内环”能稳住 1/(s²-1) 而纯比例不能？",
+        "sections": [
+          {
+            "id": "s07-car",
+            "title": "先内后外双回路构建正一次阻尼项",
+            "body": "对归一化模型 P_car=1/(s²-1)，纯比例特征式 s²+(K-1)=0 缺一次 s 项，两极点之和恒为零无法全进左半平面；加入系数 2 的输出测速内环后特征式变为 s²+2s+(K-1)=0，等价起点变为 -1±√2，于 K=1 过原点、K>1 全进左半并在 K=3 落于 -1±j（实车多参数平衡将在 3-9 深入）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "讲透“误差 PD u=2e+e' vs 测速反馈 u=2e-y'”特征多项式全同却分子各异；同时立稳 Car Lab 镇定并非魔术而是负反馈补充一次阻尼。"
+        ],
+        "board_cues": [
+          "方案A (s+2)/(s²+2s+2): 6.70% ｜ 方案B 2/(s²+2s+2): 4.32% ｜ Car Lab: s²+2s+K-1=0 (K>1 稳, K=3 ⇒ -1±j)"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "以为开环出现右半极点便注定失稳，或混淆测速内环对参考零点的影响与 PD 对参考零点的影响。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-compare",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "对比同极点两种微分接法的阶跃响应分化及 Car Lab 不稳定内环负反馈镇定路线：",
+            "left": {
+              "id": "compare-left",
+              "title": "方案对照｜1/[s(s+1)] 同取极点 -1±j",
+              "badge": "闭环零点决定超调与速度差异",
+              "points": [
+                "误差通道 PD（u=2e+e', K=1）：Φ_PD=(s+2)/(s²+2s+2)，留左半零点 -2，实测 σ%=6.70%, tp=2.356 s, ts2=3.729 s",
+                "输出测速负反馈（Kt=1, K=2, u=2e-y'）：Φ_tach=2/(s²+2s+2)，无有限闭环零点，实测 σ%=4.32%, tp=3.142 s, ts2=4.216 s",
+                "两者闭环特征方程完全一致，差异根源于误差前向微分会在参考通道分子注入零点"
+              ]
+            },
+            "right": {
+              "id": "compare-right",
+              "title": "镇定对照｜Car Lab 归一化内环 1/(s²-1)",
+              "badge": "负反馈改写特征方程拽回左半",
+              "points": [
+                "纯比例反馈 u=Ke：特征式 s²+(K-1)=0 缺一次阻尼项，根只在实轴 [-1,1] 与虚轴打转无法渐近镇定",
+                "加测速内环 u=Ke-2y'：特征式化为 s²+2s+(K-1)=0（等效起点 -1±√2），K>1 起全部牵入左半平面",
+                "在 K=3（u=3e-2y'）时落于 -1±j（后续高阶实车调试见 3-9；开环 RHP 极点可拉稳，不同于 RHP 零点）"
+              ]
+            },
+            "verdict": "微分接在误差通道会带闭环零点提速并增超调；接在测速内环只重塑特征根，既可无零点抑超调也能镇定开环右半极点。"
+          }
+        },
+        {
+          "id": "s07-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-4-fig-01-pd-tach-carl-sensitivity.webp",
+            "badge": "PD/测速与 Car Lab 实图",
+            "caption": "图 3-4-1 (a) PD vs 测速与三阶迁移阶跃；(b) L0 零极点拉推；(c) Car Lab 内环纯比例 vs 测速镇定"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对比掌握 PD 与测速负反馈结构差异及负反馈镇定不稳定对象的物理实质。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "双栏数据对齐 Octave 复算与图 3-4-1(a)(c)"
+      ]
+    },
+    "step-08": {
+      "title": "开环零点与增益联动实时实验台：左拉轨迹与阶跃权衡",
+      "subtitle": "依托三阶典型基准分母 s(s+3)(s+4) 实时调控开环零点 z∈[0.5, 6.0] 与增益 K∈[2.0, 80.0]",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：偏远零点与高增益强振荡 (z=6.0, K=40)",
+          "cue": "z=6.0 偏远且作用较弱、K=40 令主极点逼近虚轴，实测 Mp=26.28%、tr=0.78s、ts2=3.70s",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "zeroLoc": 6.0,
+            "gain": 40.0
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：维持偏远零点下调增益降超调 (z=6.0, K=24)",
+          "cue": "将增益从 40 减为 24，超调压低到 14.38%，调节时间微缩至 3.50s，但首次达终值上升时间由 0.78s 拖慢至 1.15s",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "zeroLoc": 6.0,
+            "gain": 24.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：左半开环零点移至 s=-3 左拉分支 (z=3.0, K=24)",
+          "cue": "保持 K=24 不变，将开环零点移至 s=-3（z=3.0）显著左弯根轨迹：超调骤降至 4.32%、2% 调节时间锐减至 2.12s",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "zeroLoc": 3.0,
+            "gain": 24.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：强左拉零点消除超调但出现慢尾 (z=1.0, K=24)",
+          "cue": "零点移至 s=-1（z=1.0）：极点 -0.76903, -3.11549±j4.63702；0.7357s 峰 0.93429 后因共轭极点振荡回落至 1.2026s/0.88922（零超调但非单调），慢实极点 -0.76903 负责后续慢爬升拖长 ts2=3.38s（tr=0.48s 为 10%-90% 回退口径）",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "zeroLoc": 1.0,
+            "gain": 24.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "实验台观察切入点：单调增益 vs 添加开环零点及其零超调代价",
+        "sections": [
+          {
+            "id": "s08-tip",
+            "title": "对比四拍权衡与第 4 拍“共轭回落 + 慢实极点长尾”模态归因",
+            "body": "1→2 拍仅降增益将超调从 26.28% 减至 14.38%（ts2 微缩至 3.50s），却让首次达终值上升时间从 0.78s 延至 1.15s；第 3 拍移至 z=3.0 兼顾 4.32% 与 ts2=2.12s；第 4 拍取 z=1.0（极点 -0.76903, -3.11549±j4.63702）虽零超调，但 0.7357s/0.93429→1.2026s/0.88922 的回落来自共轭极点对衰减振荡（贡献 -0.09080），而单调递增的慢实极点 -0.76903（贡献 +0.04573）负责后续慢尾爬升并使 ts2 延至 3.38s（tr=0.48s 为 10%-90% 口径）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "带着学生对照固定 K=24 下 z=6→3→1 的极点演化：共轭复分支向左移动，但实极点因靠近零点 -1 反而右移至 -0.76903；并厘清 0.93429→0.88922 回落源于共轭极点振荡，慢实极点仅主导后续长尾爬升（ts2=3.38s）。"
+        ],
+        "board_cues": [
+          "(6,40):26.28%, ts2=3.70s → (6,24):14.38%, ts2=3.50s, tr=1.15s → (3,24):4.32%, ts2=2.12s → (1,24):0%, 共轭回落(0.93429→0.88922), 慢极点-0.76903长尾 ts2=3.38s"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误把第 4 拍 0% 超调当成单调响应，或误把共轭极点引发的短暂回落归因给慢实极点 -0.76903。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "三阶基准开环零点 z 与根轨迹增益 K 联动整形实验台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "root_locus_lab",
+            "plantDenominator": [
+              1,
+              7,
+              12,
+              0
+            ],
+            "gainRange": [
+              2.0,
+              80.0,
+              1.0
+            ],
+            "timeHorizonSec": 10,
+            "settlingBandRatio": 0.02,
+            "hideMargins": true,
+            "initialParams": {
+              "gain": 24.0,
+              "zeroLoc": 3.0
+            },
+            "intuitiveLabels": false,
+            "showControls": true
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "依次切换四组 (z, K) 预设或调节开环零点与增益滑块（分母 s(s+3)(s+4)），观察根轨迹弯折与阶跃响应：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. (z=6.0, K=40)：偏远零点配高增益高超调",
+                "text": "实测 Mp=26.28%, tp=1.22s, tr(首次达1)=0.78s, ts(±2%)=3.70s，分支高处逼近虚轴。"
+              },
+              {
+                "id": "g2",
+                "title": "2. (z=6.0, K=24)：仅降增益使首次上升变慢",
+                "text": "实测 Mp 降至 14.38%、ts2 微缩至 3.50s，但首次达终值上升时间 tr 拖慢为 1.15s。"
+              },
+              {
+                "id": "g3",
+                "title": "3. (z=3.0, K=24)：适中零点兼顾低超调与快整定",
+                "text": "实测 Mp 压至 4.32%, tr(首次达1)=1.18s, ts(±2%) 锐减至 2.12s，轨迹折中左移。"
+              },
+              {
+                "id": "g4",
+                "title": "4. (z=1.0, K=24)：零超调但非单调且拖长调节时间",
+                "text": "极点 -0.76903, -3.11549±j4.63702：0.7357s 峰 0.93429→1.2026s/0.88922 系共轭极点振荡所致；慢实极点主导长尾使 ts2=3.38s（tr=0.48s 为 10%-90% 口径）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "联动调节开环零点 z 与增益 K，观察轨迹左拉弯折与阶跃超调/整定时间权衡。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "gain",
+          "z",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "workspace",
+        "tools": [
+          "analyze_step_response",
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三阶基准实算 3 支根轨迹与 4 预设指标精确对齐，不显示频域裕度"
+      ]
+    },
+    "step-09": {
+      "title": "等阻尼射线定参与多次穿虚轴条件稳定风险",
+      "subtitle": "由 β=arccosζ 交点定参与三阶校验（4.10% vs 4.32%），透视开区间 K∈(1, 3) 限幅降增益失稳边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：等阻尼射线定参与第三极点校验",
+          "cue": "聚焦 L0 算例：ζ=0.7071 (45° 线) 交于 -1±j ⇒ K=10，根之和得 s3=-5（5× 距离，σ%=4.10% 贴近 4.32%）",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "d1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：条件稳定开区间 K∈(1, 3) 双侧虚轴穿越",
+          "cue": "聚焦图 3-4-2(a)：K=1 经 ±j1 进左半，K=3 经 ±j√2 返右半；稳定窗口仅为开区间 (1, 3)",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "d2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：执行器大指令限幅等效降增益失稳风险",
+          "cue": "警示工作在稳健中点 K=2（最大实部 -0.0256）：限幅等效跌至 K=0.8 时实部转正 +0.0080 失稳",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "d3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为什么条件稳定系统“调小增益未必更安全”？",
+        "sections": [
+          {
+            "id": "s09-cond",
+            "title": "双侧稳定界与大指令限幅风险剖析",
+            "body": "高阶分支若先从右半左穿进入左半（K_min=1），再在高增益穿出右半（K_max=3），那么在低于 K_min 的低增益段同样存在右半极点！工程正常整定在 K=2，一旦遇到大指令限幅使有效前向等效增益掉到 1 以下（如图中 K=0.8），极点立刻退回右半平面触发失稳。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "紧扣 3-3 三步闭环，把等阻尼选点后的模值、根之和、完整验证贯穿一遍；再用 K=0.8/2.0/3.5 三点实部符号钉死条件稳定逻辑。"
+        ],
+        "board_cues": [
+          "L0 ζ=0.7071 ⇒ sd=-1±j, K=10, s3=-5 (4.10%) ｜ 条件稳定 1<K<3: K=0.8(+0.0080), K=2(-0.0256), K=3.5(+0.0324)"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "把条件稳定写成闭区间 [1,3]，或以为降低增益永远朝更稳定方向变化。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-4-fig-02-conditional-dipole-marine.webp",
+            "badge": "条件稳定、偶极与船舶总图",
+            "caption": "图 3-4-2 (a) 条件稳定窗口 (1,3) 与两次穿虚轴；(b) 近原点偶极子双视野；(c) 船舶超前定参"
+          }
+        },
+        {
+          "id": "s09-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "掌握等阻尼定参闭环与条件稳定双侧边界防线：",
+            "items": [
+              {
+                "id": "d1",
+                "tag": "等阻尼定参",
+                "title": "1. β=arccosζ 交点定 K 后核查其余极点",
+                "text": "L0 取 45° 射线交 -1±j 得 K=10，根之和得 s3=-5；完整三阶实测 σ%=4.10% 高度吻合二阶 4.32%。"
+              },
+              {
+                "id": "d2",
+                "tag": "条件稳定界",
+                "title": "2. 根轨迹多次穿虚轴形成开区间 (1, 3)",
+                "text": "K=1 经 ±j1 进左半、K=3 经 ±j√2 返右半；闭环仅在开区间 (1, 3) 渐近稳定，端点属临界。"
+              },
+              {
+                "id": "d3",
+                "tag": "限幅风险",
+                "title": "3. 大指令限幅可能等效跌破下界失稳",
+                "text": "工作点 K=2（最大实部 -0.0256）若遇限幅跌落如 K=0.8，最大实部变 +0.0080 退回右半。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "掌握等阻尼线交点定参步骤，识别条件稳定开区间与限幅降增益失稳风险。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "等阻尼定参、条件稳定开区间及限幅数值全与 Octave 一致"
+      ]
+    },
+    "step-10": {
+      "title": "近原点偶极子慢尾机理与船舶/稳定平台阻尼实战",
+      "subtitle": "对照图 3-4-2(b)(c) 澄清“直流放大 10 倍不改型别却附带 -0.01105 慢尾”，与船舶超前倍增 Kc=168",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：近原点偶极子放大直流增益 10 倍不升型别",
+          "cue": "聚焦图 (b) 嵌套放大框：C_c=(s+0.02)/(s+0.002) (b=10) 不含原点积分极点，前 5s 几乎重合而终值升至 0.9091",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：警惕长时视野新增慢实极点 -0.01105 长尾",
+          "cue": "聚焦图 (b) 0–400s 长时视图：新增极点 -0.01105 制造漫长爬升长尾，切忌当“丝毫不改瞬态”",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：海洋船舶航向与稳定平台超前零点增稳实战",
+          "cue": "聚焦图 (c)：引入超前零点 (1+s/14) 使临界增益由 84 翻倍至 168，45° 射线定参 K≈11.33 (-1.082±j1.082)",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为什么不能误把近原点偶极子叫成“I型且完全不改瞬态”？",
+        "sections": [
+          {
+            "id": "s10-marine",
+            "title": "双视野揭穿慢模态与船舶 4.47× 第三极点校验",
+            "body": "近原点极点 p_c=0.002>0 仍在负实轴而非原点，因此不增加积分极点个数；它在放大直流增益 10 倍的同时必然产生一颗近原点慢闭环极点 (-0.01105)，需要数百秒级（约四百秒内完成主要爬升）长尾趋稳。海洋案例中 s_3=-4.8355 仅为 1.0822 的 4.47 倍（略低于 5×），故须完整模型验证（σ%=4.07%）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用图 3-4-2(b) 嵌套框对比长时框讲透“短时相似≠全过程无影响”；用船舶与平台案例说明为何纯一阶野本模型无正临界失稳增益而多级惯性三阶存在 Kc=84→168。"
+        ],
+        "board_cues": [
+          "偶极子 b=10: pc>0 不升型别, 终值 0.500→0.9091, 慢极点 -0.01105 ｜ 船舶(1+s/14): Kc 84→168, K≈11.33, s3=-4.8355 (4.47×) ⇒ 4.07%"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "把近原点偶极子当成“真的升了一型”或以为完全无慢尾；误以为纯一阶船舶野本模型也有有限失稳增益。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-4-fig-02-conditional-dipole-marine.webp",
+            "badge": "偶极子双视野与船舶实战",
+            "caption": "图 3-4-2 (b) 近原点偶极子 0–5s 短时近似与 0–400s 慢模态长尾；(c) 船舶/稳定平台超前定参"
+          }
+        },
+        {
+          "id": "s10-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "把握直流补偿慢模态实质与海洋工程多惯性通道增稳落地：",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "直流增益放大",
+                "title": "1. 近原点偶极子 b=10 不升型别",
+                "text": "C_c=(s+0.02)/(s+0.002) 零极比 b=10，开环直流增 10 倍使终值 0.500→0.9091，静态偏差降 5.5 倍。"
+              },
+              {
+                "id": "c2",
+                "tag": "慢模态长尾",
+                "title": "2. 短时近乎重合 ≠ 全程不改瞬态",
+                "text": "虽前 5 s 曲线重合，长时却生出慢闭环极点 -0.01105（快极点 -1.991），拖出漫长爬升长尾。"
+              },
+              {
+                "id": "c3",
+                "tag": "海洋实战",
+                "title": "3. 船舶/平台超前零点倍增临界增益",
+                "text": "纯一阶野本无正临界增益；计多级惯性加 (1+s/14) 将 Kc 由 84 升到 168，ζ=0.707 取 K=11.33 校核仅 4.07%。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "识别近原点偶极子慢尾特征，掌握船舶/平台加超前零点的定量增稳方法。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "双视野偶极子与船舶数值均与 Octave 一致"
+      ]
+    },
+    "step-11": {
+      "title": "软件实操预览：MATLAB 与 GNU Octave 双兼容校核脚本",
+      "subtitle": "10 行双兼容脚本同步输出 PD/测速超调、条件稳定极点实部变号与近原点偶极子慢极点/终值",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：双兼容加载与 PD/测速超调对比",
+          "cue": "聚焦第 1–4 行：OCTAVE_VERSION 条件加载 control 包并算出 PD 6.70% vs 测速 4.32%",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：条件稳定 K=0.8 / 2.0 / 3.5 最大实部符号检验",
+          "cue": "聚焦第 5–8 行：直接求根验证 K=0.8 (+0.0080)、K=2.0 (-0.0256)、K=3.5 (+0.0324)",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n2"
+          ],
+          "code_highlight_lines": [
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：近原点偶极子快慢双极点与直流终值验证",
+          "cue": "聚焦第 9–10 行：输出偶极子闭环双极点 [-1.99095, -0.01105] 与精确直流终值 0.9091",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n3"
+          ],
+          "code_highlight_lines": [
+            9,
+            10
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "双兼容写法与 3-8 / 3-9 实操衔接说明",
+        "sections": [
+          {
+            "id": "s11-doc",
+            "title": "为何改用 fprintf 与条件 pkg load control？",
+            "body": "MATLAB 仅支持 fprintf 而不支持裸 printf 且不识别 pkg load；统一使用 if exist('OCTAVE_VERSION','builtin') 与 fprintf，可使这 10 行脚本在两大平台零改动运行并核对关键极点与超调。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "10 行源码已在 GNU Octave 11.1.0 实跑 exit=0，直接打出三段核心结论供学生课后复现验证。"
+        ],
+        "board_cues": [
+          "PD=6.70%, Tach=4.32% ｜ K=0.8/2.0/3.5⇒+0.0080/-0.0256/+0.0324 ｜ 极点=[-1.99095,-0.01105], 终值=0.9091"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "混用 Octave 专属 printf 导致脚本在 MATLAB 报错。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "PD/测速对照、条件稳定边界与近原点偶极子校验脚本（MATLAB / Octave 双兼容）",
+          "payload": {
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'), pkg load control; end\nt = linspace(0, 8, 4001)';\nfprintf('PD 超调=%.2f%%, 测速超调=%.2f%%\\n', ...\n        (max(step(tf([1, 2], [1, 2, 2]), t)) - 1)*100, (max(step(tf(2, [1, 2, 2]), t)) - 1)*100);\nfor K = [0.8, 2.0, 3.5]\n  r = roots([1, 2, 5, 1 + K, 3 + K]);\n  fprintf('K=%.1f 最大实部=%+.4f\\n', K, max(real(r)));\nend\nG_dip = feedback(tf([1, 0.02], conv([1, 0.002], [1, 1])), 1);\nfprintf('偶极子极点=[%.5f, %.5f], 终值=%.4f\\n', min(real(pole(G_dip))), max(real(pole(G_dip))), dcgain(G_dip));",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "拓扑实测",
+                "title": "1. PD 超调 6.70% vs 测速超调 4.32%",
+                "text": "验证同取 -1±j 极点时误差通道零点 -2 造成的超调高出约 2.38 个百分点。"
+              },
+              {
+                "id": "n2",
+                "tag": "稳定窗口",
+                "title": "2. 验证 K∈(1, 3) 两侧均跨入右半平面",
+                "text": "K=0.8 最大实部 +0.0080，K=2.0 为 -0.0256，K=3.5 复正至 +0.0324。"
+              },
+              {
+                "id": "n3",
+                "tag": "慢尾揭示",
+                "title": "3. 偶极子生出 -0.01105 慢极点与 0.9091 终值",
+                "text": "定量印证高直流放大倍数伴随慢实极点长尾的双面工程特性。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐拍理解 10 行双兼容脚本逻辑并在本地复现三类核心核验。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "practice",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "10 行源码与 3-4-handout.md 逐字一致，Octave 实跑 exit 0"
+      ]
+    },
+    "step-12": {
+      "title": "后测综合验收：拓扑差异、等阻尼定参与双侧工程边界",
+      "subtitle": "三道随堂后测依次验收 PD vs 测速结构区分、45° 等阻尼交点计算及条件稳定/近原点偶极子判断",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 660,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜同闭环极点下两种微分接法性能对比",
+          "cue": "第 1 题：分析给定二阶通道中两类控制律的闭环分子结构与阶跃特性后提交选项",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜三阶通道等阻尼射线工作点定参计算",
+          "cue": "第 2 题：按模值条件与根之和独立算出所需开环增益与第三闭环实极点",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "题 3｜条件稳定工作区间与近原点直流补偿综合诊断",
+          "cue": "第 3 题：独立评估条件稳定区间与近原点零极点对系统的综合影响后提交",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答纪律提示（不含题解提示）",
+        "sections": [
+          {
+            "id": "s12-guide",
+            "title": "后测独立作答说明",
+            "body": "本环节依次检验两类微分反馈结构、等阻尼定参流程及条件稳定/近原点直流补偿边界。提交全部三题并等待教师统一揭晓前讲义保持锁定，请独立演算提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "三题均采用全新算例：P=2/[s(s+2)]（极点 -2±j2）、G=K/[s(s+5)(s+12)]（精确 K=104, s3=-13）与 K∈(2,6) + C_c=(s+0.05)/(s+0.005)。"
+        ],
+        "board_cues": [
+          "题1: 方案甲(2s+8)/(s²+4s+8) 零点-4 vs 方案乙8/(s²+4s+8) ｜ 题2: G=K/[s(s+5)(s+12)] 在 -2±j2 ⇒ K=104, s3=-13 ｜ 题3: K∈(2,6)防跌破2 + b=10不升型别且生慢尾"
+        ],
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "算错模值条件 |-2+j2||3+j2||10+j2|=104 或根之和 -17-(-4)=-13，以及误以为近原点偶极子能提升型别或无慢尾。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请依次独立完成三道后测综合检验题并提交（教师揭晓后统一讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "题 1｜两种微分控制律对比",
+                "text": "匿名作答第 1 题：对比同一闭环极点下两种微分接法的阶跃差异与原因。"
+              },
+              {
+                "id": "q2",
+                "label": "题 2｜等阻尼交点参数求解",
+                "text": "匿名作答第 2 题：独立算出三阶通道指定等阻尼交点对应的增益与第三极点。"
+              },
+              {
+                "id": "q3",
+                "label": "题 3｜稳定区间与直流补偿诊断",
+                "text": "匿名作答第 3 题：综合诊断条件稳定区间与近原点偶极子的工程行为。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "依次独立完成 3 道后测验收题并等待教师揭晓讲评。",
+        "activity_cards": [
+          {
+            "id": "card-post-3-4-1",
+            "title": "题 1｜同闭环极点下误差 PD 与测速局部反馈对比",
+            "prompt": "针对对象 P(s)=2/[s(s+2)] 同取闭环极点 -2±j2（ζ=0.7071）：方案甲采用误差通道 PD 控制 u=4e+e'，方案乙采用输出端测速局部负反馈 u=4e-y'。下列说法准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "D",
+            "explanation": "方案甲传函 Φ_甲(s)=(2s+8)/(s²+4s+8) 带左半闭环零点 s=-4（Φ_甲(0)=1），产生正导数前冲（σ%=6.70%）；方案乙 Φ_乙(s)=8/(s²+4s+8) 无有限闭环零点（σ%=4.32%）。",
+            "options": [
+              {
+                "value": "A",
+                "label": "方案乙把极点实部推向虚轴右侧导致超调远大于方案甲",
+                "misconception_tag": "thought_tach_destabilizes_margin"
+              },
+              {
+                "value": "B",
+                "label": "由于两者具有相同闭环极点且前向放大系数相等，它们在阶跃响应中展现出的最大超调量与峰值时间应当保持一致而无差异",
+                "misconception_tag": "ignored_closed_loop_zero_from_pd"
+              },
+              {
+                "value": "C",
+                "label": "方案甲的直流静态终值因串联微分零点变成了无穷大，而方案乙为了消去该零点把单位阶跃稳态终值大幅拉低到了 0.500",
+                "misconception_tag": "confused_pd_and_tach_dc_gain"
+              },
+              {
+                "value": "D",
+                "label": "两方案闭环极点与直流终值相等；甲因带闭环零点 -4 而超调更高、达峰更早",
+                "misconception_tag": null
+              }
+            ]
+          },
+          {
+            "id": "card-post-3-4-2",
+            "title": "题 2｜三阶开环通道等阻尼射线定参及第三极点求解",
+            "prompt": "单位负反馈开环通道 G(s)=K/[s(s+5)(s+12)] 与 ζ=0.7071（45° 等阻尼射线）精确交于主导候选点 s_d = -2 ± j2。所需开环增益 K 与第三实极点 s_3 为？",
+            "response_kind": "choice.single",
+            "reference_answer": "A",
+            "explanation": "由模值条件 K = |-2+j2|·|3+j2|·|10+j2| = √8·√13·√104 = √10816 = 104；由根之和 s_1+s_2+s_3 = 0-5-12 = -17，算得 s_3 = -17 - (-4) = -13（达主导实部 6.5 倍）。",
+            "options": [
+              {
+                "value": "A",
+                "label": "K = 104，由根之和求得第三闭环实极点 s3 = -13",
+                "misconception_tag": null
+              },
+              {
+                "value": "B",
+                "label": "K = 60，由开环极点与原点距离相加求得第三极点位于 s3 = -17 处",
+                "misconception_tag": "computed_k_as_pole_product_and_dropped_sd_sum"
+              },
+              {
+                "value": "C",
+                "label": "仅在负实轴计算 |-2|×|3|×|10|=60 即得开环增益，同时由于根之和除以极点个数为 -17/3，第三实极点便落在 -5.67 附近",
+                "misconception_tag": "dropped_imag_parts_in_magnitude_condition"
+              },
+              {
+                "value": "D",
+                "label": "按复数相加代入得到 K=√8+√13+√104≈16.63，并且第三极点需先经过反相抵消后落在与虚部对称的正实半轴 s3 = +13",
+                "misconception_tag": "added_vector_lengths_instead_of_multiplying"
+              }
+            ]
+          },
+          {
+            "id": "card-post-3-4-3",
+            "title": "题 3｜条件稳定区间边界与近原点偶极子物理诊断",
+            "prompt": "某条件稳定闭环仅在开区间 K∈(2, 6) 内渐近稳定（正常工作于 K=4）；另有稳定一阶对象 P(s)=1/(s+2) 前串近原点偶极子 C_c(s)=(s+0.05)/(s+0.005)。准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "K∈(2,6) 低于下界 2 会落回右半平面，执行器限幅降增益若跌破 2 将引发低增益失稳；C_c(s) 因极点 -0.005≠0 不升型别，而是按 b=0.05/0.005=10 放大直流增益至终值 5/6≈0.8333，并引入 -0.0201 慢极点长尾。",
+            "options": [
+              {
+                "value": "A",
+                "label": "调低增益安全；偶极子升为 I 型且无慢尾",
+                "misconception_tag": "assumed_lower_gain_always_safe_and_type_upgrade"
+              },
+              {
+                "value": "B",
+                "label": "限幅等效增益跌破下界 2 有失稳风险；偶极子不升型别但生慢极点长尾",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "既然工作在开区间中点 K=4，即使遭遇大信号输出限幅而令有效增益降至 1.2 也依然稳健，且近原点偶极子只在原点增设了一阶极点",
+                "misconception_tag": "ignored_actuator_limiting_drop_below_kmin"
+              },
+              {
+                "value": "D",
+                "label": "把近原点偶极子比例调成 b=0.05/0.005<1（即极点比零点更靠左）即能把闭环直流稳态终值由 0.333 放大至 0.833 并加速收敛",
+                "misconception_tag": "inverted_lag_dipole_zero_pole_order"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "not_applicable",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "question_distribution",
+          "top_error_question"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "教师板书与三道全新题面完全对齐，选项非最长且零剧透"
+      ]
+    },
+    "step-13": {
+      "title": "本讲总结与 3-5 抗扰权衡 / 3-8–3-9 实战衔接预告",
+      "subtitle": "四象限收束根灵敏度、轨迹整形与拓扑分化、等阻尼与条件稳定、近原点偶极子与海洋阻尼实战",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四象限全景知识收束",
+          "cue": "聚焦左图：统览灵敏度与分数幂、零极拉推/PD vs 测速/Car Lab、等阻尼与条件稳定、偶极子与船舶阻尼",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-fig"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "带走清单与 3-5 / 3-8–3-9 衔接",
+          "cue": "聚焦右卡预告：3-5 将揭示提高增益为何打不开抗扰抑噪与某处外扰死结，3-8/3-9 进入多参数与实车调参",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-summary"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "3-4 收束与 3-5 / 3-8–3-9 知识跃迁",
+        "sections": [
+          {
+            "id": "s13-bridge",
+            "title": "轨迹整形之后，为什么一味拧大增益仍压不住外扰与传感器噪声？",
+            "body": "3-4 打通了附加零极点轨迹整形与等阻尼选点、边界防险；下一讲 3-5 将站在系统型别与多频段误差跟踪角度，剖析闭环各通道面对参考跟踪、负载扰动与量测噪声时的内在结构制约（随后在 3-8 与 3-9 开展多参数及 Car Lab 实车平衡挑战）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "把“重根莫逗留、拓扑查零点、开区间防限幅、偶极看长尾”作为带走核心工程纪律，顺滑过渡到 3-5。"
+        ],
+        "board_cues": [
+          "根灵敏度 |ΔK|^(1/l) ｜ 零点左拉+PD/测速/Car Lab ｜ 等阻尼+条件稳定(Kmin,Kmax) ｜ 偶极慢尾+船舶 ⇒ 3-5"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "以为任意左半零点均无条件左移重心，或以为近原点偶极子没有慢模态长尾。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2084,81 +2361,91 @@
       },
       "modules": [
         {
-          "id": "step-16-infograph",
+          "id": "s13-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "单元 3-4 知识收束与通往 3-5 的结构设计入口",
           "payload": {
-            "diagramRef": "3-4-interactive-overview"
+            "caption": "3-4 附加零极点轨迹整形、等阻尼定参与条件稳定边界全景总结",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "3-4",
+              "hubBottom": "整形定参",
+              "quadrants": [
+                {
+                  "title": "1. 根灵敏度警告",
+                  "formula": "|Δs|∝|ΔK|^(1/l)",
+                  "desc": "避重根分离 · 本例 +1%→10%",
+                  "tone": "amber"
+                },
+                {
+                  "title": "2. 零极点与拓扑",
+                  "formula": "PD vs 测速 · Car",
+                  "desc": "左拉右推 · 负反馈稳右半极点",
+                  "tone": "accent"
+                },
+                {
+                  "title": "3. 等阻尼与条件界",
+                  "formula": "β=arccosζ · (1,3)",
+                  "desc": "根之和校核 · 防限幅跌破下界",
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 偶极子与海洋",
+                  "formula": "b=zc/pc · (1+s/14)",
+                  "desc": "增直流附慢尾 · 船舶 Kc 倍增",
+                  "tone": "stable"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-16-takeaways",
+          "id": "s13-summary",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 3-5《零点引入与动态改善》：当只调增益 K 与局部反馈 a 仍受限于原骨架时，如何借助引入左半平面零点重塑根轨迹、同时推高阻尼与带宽？",
+            "nextLessonHint": "下一讲 3-5：剖析闭环抗扰、抑噪与参数摄动之间的结构约束，打通系统型别与扰动积分位置铁律（实操见 3-8/3-9）。",
             "items": [
               {
-                "id": "pt-1",
-                "title": "参数调节的双重极限",
-                "text": "单改前向增益 K 只能在既定曲线上滑动（高速与低振荡互斥）；局部反馈 a 过大又会把主根逼回实轴原点附近。"
+                "id": "c1",
+                "tag": "灵敏度预警",
+                "title": "1. 单重极点看 Fs、重根必防分数幂裂变",
+                "text": "工作点须远离 l 重根分离点，防本例级 +1% 漂移诱发 10% 分数幂分裂退化（一般倍率取决于展开系数）。"
               },
               {
-                "id": "pt-2",
-                "title": "下一讲 3-5 的破局工具",
-                "text": "若要从根本上把根轨迹整体向左上方弯折，下一讲 3-5 将引入左半平面零点改善动态品质。"
+                "id": "c2",
+                "tag": "整形与拓扑",
+                "title": "2. 零点左拉极点右推、区分零点来源与镇定",
+                "text": "PD 加参考零点而测速内环不加零点；Car Lab 可由测速内环把 +1 拉回左半稳态。"
+              },
+              {
+                "id": "c3",
+                "tag": "定参与开区间",
+                "title": "3. 等阻尼选点校核与条件稳定下界防线",
+                "text": "依 β=arccosζ 定增益并用根之和/3-3 判据验证；开区间 (Kmin, Kmax) 严防限幅降增益失稳。"
+              },
+              {
+                "id": "c4",
+                "tag": "直流与海洋",
+                "title": "4. 偶极子不升型别生慢尾、船舶超前倍增稳定界",
+                "text": "b=zc/pc 放大直流须复核慢实极点长尾；航向/平台加 (1+s/14) 将 Kc 翻倍后依完整阶跃验收。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "收束四步判断链",
-          "cue": "串联“节点→双层窗→k↔K换算→三域互证→广义边界”五大工程要点。"
-        },
-        {
-          "id": "b2",
-          "label": "指明调参极限",
-          "cue": "强调仅调增益 K 或局部反馈 a 仍无法消除航迹滞后与裕度矛盾。"
-        },
-        {
-          "id": "b3",
-          "label": "过渡至 3-5 零点",
-          "cue": "点亮下一讲 3-5 入口：通过引入零点改写轨迹骨架与阻尼。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把本课能力边界收束到 3-5 的结构改变入口。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "收束与去向：沿既有结构分析的能力与边界",
-            "body": "把本课能力边界收束到 3-5 的结构改变入口。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "整合掌握灵敏度、零极点整形、等阻尼定参与双侧边界，衔接 3-5 与 3-8/3-9。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -2166,41 +2453,29 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "session_finalize_ready"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把本课能力边界收束到 3-5 的结构改变入口。",
-        "allowed_scope": [
-          "收束与去向：沿既有结构分析的能力与边界"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-4-root-locus-reading-validation-v1",
+        "page_type": "summary",
+        "tools": [
+          "summarize_takeaways",
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-16"
+        "demo_path": "/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-16 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-16-infograph",
-        "step-16-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "总结不改结构仅调参的能力上限，引出下一讲加零极点校正"
+        "4 象限完整渲染不截断，带走清单无后修越界词"
+      ]
     }
   }
 }

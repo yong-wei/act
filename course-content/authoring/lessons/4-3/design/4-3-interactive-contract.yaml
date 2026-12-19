@@ -1,25 +1,24 @@
 {
   "contract_version": 2,
   "lesson_id": "4-3",
-  "course_title": "4-3：经典复合控制的初始方案落地",
+  "course_title": "4-3 控制架构选型：前馈复合控制、模型失配边界与局部反馈去敏",
   "course_route_segment": "unit-4-3-initial-scheme-practice-first-validation",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/4-3/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,59 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "单结构候选走向工程复合方案",
-      "boppps_stage": "B",
+      "title": "架构破局入口：单回路天花板之后怎么办？",
+      "subtitle": "从扰动/输入前馈复合控制、模型失配阈值到局部负反馈去敏的架构选型主线",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 180,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：三段主线",
+          "cue": "聚焦三步管线：前馈复合补偿 → 失配边界兜底 → 局部反馈去敏",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：核心追问",
+          "cue": "思考为何单靠提高前向增益无法同时兼顾精度、裕度与去敏",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何 4-2 之后先讲架构选型？",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "先选结构再整定参数",
+            "body": "前两课揭示了单回路的限幅与水床上限；本课从控制拓扑入手，介绍前馈补偿与局部反馈怎样在不恶化主闭环极点的前提下破局。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "衔接 4-1/4-2 的物理与水床天花板，引出架构级选型主线。"
+        ],
+        "board_cues": [
+          "前馈提前抵消 ｜ 失配负反馈兜底 ｜ 局部去敏"
+        ],
+        "timing_hint": "3 分钟",
+        "misconception_watch": [
+          "误以为任意精度要求都能靠拉高单回路增益实现。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,82 +94,111 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "s01-hero",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "控制架构选型与复合控制主线",
           "payload": {
-            "diagramRef": "4-3-compound-roadmap"
+            "caption": "4-3 知识主线：前馈复合补偿 → 模型失配与闭环兜底 → 局部硬软反馈去敏",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r1",
+                  "header": "前馈复合",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "扰动前馈",
+                      "sub": "Gn = -1/G1 低通滚降"
+                    },
+                    {
+                      "label": "输入顺馈",
+                      "sub": "等效升型不改极点"
+                    },
+                    {
+                      "label": "可实现约束",
+                      "sub": "拒用高通与高阶微分"
+                    }
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "header": "失配兜底",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "增益失配",
+                      "sub": "g>2 反向放大误差"
+                    },
+                    {
+                      "label": "滞后失配",
+                      "sub": "60°<θ<300° 恶化"
+                    },
+                    {
+                      "label": "反馈底座",
+                      "sub": "S(jω) 低频衰减残差"
+                    }
+                  ]
+                },
+                {
+                  "id": "r3",
+                  "header": "局部去敏",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "硬比例反馈",
+                      "sub": "稳态强去敏降增益"
+                    },
+                    {
+                      "label": "软测速反馈",
+                      "sub": "提阻尼保直流增益"
+                    },
+                    {
+                      "label": "三层收束",
+                      "sub": "结构×形式×整定"
+                    }
+                  ]
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-01-hook",
+          "id": "s01-bridge",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心追问",
           "payload": {
-            "headline": "单结构候选已能压住一部分指标，但面对真实海流扰动、舵机限幅与斜率上限以及积分饱和，仍需搭建工程可行的经典复合控制架构。",
-            "subtext": "按信息来源分道治水：前馈提前对冲可测海浪与转向滞后，反馈主环兜底稳定裕度，实现层四道防线守住舵机安全边界。",
+            "summary": "带着两个工程追问进入本讲：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "核心瓶颈",
-                "text": "4-2 超前方案虽达标 Mp=4.77%, ts=40.34 s，却把舵角峰值推上 4.52，单自由度结构无法兼顾全部工程约束。"
+                "id": "q1",
+                "tag": "追问一",
+                "title": "不改闭环极点能否消静差",
+                "text": "可测扰动或已知参考指令，能否在不抬高主环增益下提前补偿？"
               },
               {
-                "id": "pt-2",
-                "title": "本讲主线",
-                "text": "建立“反馈主环 + 扰动/参考双前馈 + 实际微分/给定滤波/双限幅/反算抗饱和”客船初始复合方案。"
+                "id": "q2",
+                "tag": "追问二",
+                "title": "电机增益飘 ±40% 怎么办",
+                "text": "当内部执行环节增益大幅波动时，怎样从架构上减小外环性能的分散度？"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《4-3：经典复合控制的初始方案落地》的直观物理印象。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：从单结构候选出发，搭起扰动前馈、参考前馈与执行器四重保护的经典复合控制。"
-        },
-        {
-          "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "从 4-2 留下的舵机峰值 4.52 与持续海流静偏切入，说明为什么必须从单回路升级到复合架构。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "单结构候选已经能改善一部分指标，但执行器限制、可测扰动、参考突变和积分饱和会让方案仍然不能直接运行。本课把候选结构推进为可运行的经典复合控制初始方案。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-problem",
-            "title": "要点阐释",
-            "body": "单结构候选已经能改善一部分指标，但执行器限制、可测扰动、参考突变和积分饱和会让方案仍然不能直接运行。本课把候选结构推进为可运行的经典复合控制初始方案。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "浏览三段主线并思考两个核心追问。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -129,50 +206,86 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把 4-3 固定为从单结构候选进入工程复合方案。",
-        "allowed_scope": [
-          "单结构候选走向工程复合方案"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-01"
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-01",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "4-3-intro-video.mp4",
-        "caption": "将单回路初选方案升级为实船可运行的经典复合控制：前馈旁路与四重工程防线。"
-      }
+        "导入无后续预测答案泄露"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "本次课程目标",
-      "boppps_stage": "O",
+      "title": "学习目标与四阶段路线",
+      "subtitle": "明确扰动前馈、输入顺馈、失配边界与局部去敏四项核心能力产出",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 180,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四阶段学习路径",
+          "cue": "从前馈补偿出发，经失配阈值落脚局部去敏与三层收束",
+          "visible_module_ids": [
+            "s02-map",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-map"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：四项可验收目标",
+          "cue": "确认与 4-4 多目标权衡优化的接口边界",
+          "visible_module_ids": [
+            "s02-map",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-goals"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "本讲与前后课次的衔接",
+        "sections": [
+          {
+            "id": "s02-link",
+            "title": "衔接 4-4 多目标优化",
+            "body": "本课完成控制结构与补偿支路初选，后续 4-4 将在固定结构下展开参数化多目标权衡与优化设计。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "向学生强调 4-3 解决“选什么拓扑”，不提前展开多目标数值优化。"
+        ],
+        "board_cues": [
+          "扰动前馈 → 输入顺馈 → 失配边界 → 局部去敏"
+        ],
+        "timing_hint": "3 分钟",
+        "misconception_watch": [
+          "混淆架构选型与固定结构优化算法。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -185,146 +298,1143 @@
       },
       "modules": [
         {
-          "id": "step-02-roadmap",
+          "id": "s02-map",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
+          "title": "4-3 四阶段路线图",
           "payload": {
-            "diagramRef": "4-3-compound-roadmap"
+            "caption": "控制架构选型的四阶递进路线",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 扰动前馈",
+                  "name": "Gn = -1/G1",
+                  "sub": "低通滚降实现",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 输入顺馈",
+                  "name": "等效 II 型",
+                  "sub": "不改主极点消差",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 失配阈值",
+                  "name": "g>2/60°<θ<300°",
+                  "sub": "鲁棒负反馈兜底",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 局部去敏",
+                  "name": "硬/软反馈",
+                  "sub": "三层选型收束",
+                  "group": 1,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "前馈顺馈纪律",
+                  "desc": "保直流 · 限高频",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "去敏兜底纪律",
+                  "desc": "查位置 · 报代价",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "视角升级：从单回路极限辨析，走向多通道架构分工与失配安全兜底",
+              "beforeLabel": "单回路频域整形",
+              "afterLabel": "复合架构选型"
+            }
           }
         },
         {
-          "id": "step-02-goals",
+          "id": "s02-goals",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心学习目标",
           "payload": {
-            "summary": "将单回路初选方案升级为工程可落地的经典复合控制：扰动前馈、参考前馈、微分滤波、二自由度与抗积分饱和。",
+            "summary": "学完本讲应能独立做到：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "双自由度解耦",
-                "text": "区分狭义复合控制（Fd + Fr）与广义实现层四道保护，明确各自的传递函数分工。"
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "构造可实现前馈",
+                "text": "推导扰动不变性条件并用低通滚降实现。"
               },
               {
-                "id": "pt-2",
-                "title": "前馈与主环边界",
-                "text": "理解前馈与 Qf 不改变闭环特征方程 1+Cb·Gu=0，但物理限幅区会让线性裕度失效。"
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "实现等效升型",
+                "text": "用速度前馈消除斜坡静差且不改主极点。"
               },
               {
-                "id": "pt-3",
-                "title": "客船全栈实验",
-                "text": "在客船三阶限幅模型上依次实测扰动前馈、参考前馈、Qf 削峰与反算抗饱和。"
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "判别失配恶化界",
+                "text": "定量识别 g>2 与首周期 60°<θ<300° 的恶化风险。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "权衡局部去敏",
+                "text": "区分硬比例与软测速反馈并完成三层选型卡。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "确认四项学习目标与 4-4 衔接边界。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-02",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三视口零溢出零裁切零重叠"
+      ]
+    },
+    "step-03": {
+      "title": "先修基线测试（3 题）",
+      "subtitle": "复核前馈—反馈协同、积分环节位置效应与局部反馈概念",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
       "beats": [
         {
           "id": "b1",
-          "label": "目标 1",
-          "cue": "区分狭义复合控制与广义实现层复合的职责边界。"
+          "label": "第 1 拍：前测 1——前馈与反馈协同",
+          "cue": "检查 1-1 前馈补偿与负反馈的分工",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-1"
+          ]
         },
         {
           "id": "b2",
-          "label": "目标 2",
-          "cue": "写出扰动前馈与参考前馈的基本表达式及低通折扣格式。"
+          "label": "第 2 拍：前测 2——积分位置效应",
+          "cue": "检查 3-5 扰动注入点相对积分环节的位置",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-2"
+          ]
         },
         {
           "id": "b3",
-          "label": "目标 3",
-          "cue": "解释 Bode 主环路分析在限幅非线性面前的适用边界。"
+          "label": "第 3 拍：前测 3——局部反馈拓扑",
+          "cue": "检查 4-1 串联校正与局部副反馈的分工",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "先修诊断作答须知",
+        "sections": [
+          {
+            "id": "s03-tip",
+            "title": "独立完成诊断",
+            "body": "作答期间已锁定其余正文，请结合已学的前馈与负反馈信号流概念独立判断后再提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "教师放行前测，摸底学生对前馈不改特征方程与积分位置效应的理解。"
+        ],
+        "board_cues": [
+          "前馈分工 ｜ 积分位置 ｜ 副环去敏"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误把前馈当成可以替代负反馈闭环的独立方案。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s03-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "先修基线 3 题快测",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成 3 道先修单选题并提交。",
+        "activity_cards": [
+          {
+            "id": "pre-1",
+            "title": "前测 1：前馈与反馈协同分工",
+            "prompt": "在工程控制系统中将前馈补偿与负反馈并联使用时，关于两者职责准确的是？",
+            "options": [
+              {
+                "label": "前馈用于提前补偿可测扰动，反馈兜底稳定与残差",
+                "value": "A",
+                "misconception_tag": ""
+              },
+              {
+                "label": "前馈可直接替代负反馈闭环并保持稳定性不变",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "负反馈专门处理可测扰动，前馈用来抑制高频测量噪声",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "加入前馈支路会改变主反馈环特征根",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "前馈对可测扰动或已知指令先行补偿且不改变主闭环特征多项式；负反馈负责稳定镇定与抑制未知残差。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-2",
+            "title": "前测 2：积分环节相对扰动的位置效应",
+            "prompt": "单位负反馈系统闭环渐近稳定，若阶跃负载扰动注入积分环节上游，且扰动注入点之前没有积分环节，则无前馈时稳态输出偏差会？",
+            "options": [
+              {
+                "label": "按开环时间常数指数衰减并最终归零",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "保留非零常数偏差，大小取决于前段增益",
+                "value": "B",
+                "misconception_tag": ""
+              },
+              {
+                "label": "呈现等幅持续正弦振荡且幅值不受前段增益影响",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "随时间线性发散至无穷大",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "稳态扰动误差取决于扰动上游的积分增益；上游无积分时存在有限稳态常值偏差（如本讲标杆为 +0.25）。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-3",
+            "title": "前测 3：局部负反馈的主要适用场景",
+            "prompt": "当执行机构内部参数随温升与载荷发生大幅漂移时，最契合的架构级对策是？",
+            "options": [
+              {
+                "label": "仅在参考输入端串联一个固定低通滤波器",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "撤除反馈改为纯开环按名义增益查表驱动",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "在易变执行环节外围增设局部负反馈副回路",
+                "value": "C",
+                "misconception_tag": ""
+              },
+              {
+                "label": "将外环采样频率下调至低频段以掩盖器件参数漂移",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "在易变环节外围构成局部负反馈副环，可就地削弱参数漂移对外环性能的影响。",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "中性提示无泄题，选项双口径无偏置"
+      ]
+    },
+    "step-04": {
+      "title": "按扰动补偿与三条核心公式预览",
+      "subtitle": "建立扰动全补偿、输入顺馈误差式与局部反馈等效传函（不含第 6 幕投票答案）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：扰动不变性条件",
+          "cue": "令分子 1 + G1·Gn ≡ 0 得全补偿理想逆模型 Gn = −1/G1",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：输入顺馈与增益失配",
+          "cue": "不改分母极点抵消低次项；增益失配残差比为 1 − g",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：局部等效传函预览",
+          "cue": "仅列局部副环代数式，包围积分环节的后果留待随堂预测检验",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "表 4-3-1 四配置要点速查",
+        "sections": [
+          {
+            "id": "s04-t1",
+            "title": "低通滚降保住直流补偿",
+            "body": "无前馈稳态偏差 +0.25；静态近似 -0.25 峰值 0.1157；低通滚降 -(0.2s+1)/[4(0.02s+1)] 峰值压至 0.0189 且稳态归零。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调绝不可错用高通滤波近似理想逆模型，并保持对第 6 幕投票的悬念。"
+        ],
+        "board_cues": [
+          "Gn=-1/G1 ｜ E_ff/E_noff=1-g ｜ M=Gm/(1+GmH)"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "混淆低通滚降与高通滤波对直流补偿量的影响。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "复合控制与局部去敏三条核心结构式",
+            "formula": "$$G_1(s)=\\frac{4}{0.2s+1},\\quad G_2(s)=\\frac{1}{s}$$",
+            "formulaLines": [
+              {
+                "id": "f1",
+                "label": "① 扰动不变性",
+                "note": "不改变主特征多项式 1+G1G2，但 Gn 自身极点需稳定",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "\\frac{Y_N}{N}=\\frac{G_2(1+G_1G_n)}{1+G_1G_2}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2",
+                    "latex": "G_n=-\\frac{1}{G_1}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "label": "② 顺馈与失配",
+                "note": "参考端顺馈抵消低次项；增益失配相对误差比为 1−g",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "\\frac{E}{R}=\\frac{1-G_rG}{1+G}",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "\\frac{E_{\\mathrm{ff}}}{E_{\\mathrm{no\\,ff}}}=1-g",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 局部副环式",
+                "note": "包围积分环节的影响将在随堂预测中核验",
+                "tokens": [
+                  {
+                    "id": "t5",
+                    "latex": "M(s)=\\frac{G_m(s)}{1+G_m(s)H(s)}",
+                    "colorRole": "target"
+                  },
+                  {
+                    "id": "t6",
+                    "latex": "S_{K_m}^M=\\frac{1}{1+G_mH}",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "前馈须用低通滚降实现以保住直流补偿量；局部反馈的频段选择性将在后续揭晓。"
+          }
+        },
+        {
+          "id": "s04-hint",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "工程实现两条红线：",
+            "items": [
+              {
+                "id": "h1",
+                "tag": "前馈稳定性",
+                "title": "Gn 自身极点须在左半平面",
+                "text": "前馈虽不改主环分母，但自身不稳定会直接导致输出发散。"
+              },
+              {
+                "id": "h2",
+                "tag": "滤波方向",
+                "title": "严禁用高通替代低通滚降",
+                "text": "高通抹除直流项使稳态静差失效，须串接一阶低通极点。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "按拍理解三条结构公式及前馈滤波红线。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅结构预览且无第 6 幕剧透"
+      ]
+    },
+    "step-05": {
+      "title": "图 4-3-1 精读：前馈拓扑、斜坡消差与失配",
+      "subtitle": "对照三幅子图核验按扰动/按输入注入点、可实现速度前馈与过补偿阈值",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 600,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 双前馈拓扑",
+          "cue": "Gn 注入 G1 前、N 在 G1/G2 间；输入顺馈 U = E + Gr·R",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 斜坡误差清零",
+          "cue": "无前馈 ess=0.25；可实现滚降 0.25s/(0.02s+1) 保持主极点不变使 ess=0",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) 失配阈值",
+          "cue": "g=1.3 反向过补偿但误差仅 0.3；g>2 或首周期 60°<θ<300° 才恶化",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "可实现速度前馈为何仍能斜坡无差？",
+        "sections": [
+          {
+            "id": "s05-e",
+            "title": "分子仍含二重 s² 零点",
+            "body": "Gr,f=0.25s/(0.02s+1) 代入 (1-Gr,f·G)/(1+G) 得 s²(0.004s+0.22)/[(0.02s+1)D(s)]，故单位斜坡终值仍为零（暂态峰 0.1271）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调 g=1.3 虽反向过补偿但仍比无前馈优 70%，别把过补偿和恶化混为一谈。"
+        ],
+        "board_cues": [
+          "ess: 0.25→0 ｜ 峰值: 0.1157(理想)/0.1271(滚降) ｜ g>2 / 60°<θ<300°"
+        ],
+        "timing_hint": "10 分钟",
+        "misconception_watch": [
+          "误认为 g 略大于 1 就会让误差比无前馈更大。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-3-fig-01-feedforward-and-mismatch.webp",
+            "badge": "图 4-3-1 精读",
+            "caption": "图 4-3-1：（a）按扰动与按输入前馈拓扑；（b）斜坡跟踪误差清零；（c）增益与滞后失配阈值"
+          }
+        },
+        {
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "三幅子图关键实算证据：",
+            "items": [
+              {
+                "id": "p1",
+                "title": "(a) 双前馈注入点",
+                "text": "扰动前馈经 Gn 在 G1 前抵消 N；输入顺馈并联至参考输入端。"
+              },
+              {
+                "id": "p2",
+                "title": "(b) 等效 II 型消差",
+                "text": "可实现速度前馈保住 D(s) 极点，暂态峰 0.1271、稳态 ess=0。"
+              },
+              {
+                "id": "p3",
+                "title": "(c) 过补偿恶化界",
+                "text": "g=0.7→+0.3，g=1.3→−0.3，g=2.1→−1.1；θ=60° 触及 1.0。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "依次精读图 4-3-1 三幅子图并核对表 4-3-1。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅加载 4-3-fig-01，不泄露 4-3-fig-02"
+      ]
+    },
+    "step-06": {
+      "title": "随堂预测：硬反馈误包积分环节会怎样？",
+      "subtitle": "在揭晓图 4-3-2 前，独立预测比例局部负反馈直接包围积分电机的型别变化",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：提出预测场景",
+          "cue": "将 Gm=Km/[s(Tm·s+1)] 整个包入硬比例局部负反馈 H>0",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "pred-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：锁定并收集投票",
+          "cue": "停顿收集投票，第 9–10 幕揭晓积分外置拓扑与硬/软去敏结果",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "pred-1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "思考提示（不含答案）",
+        "sections": [
+          {
+            "id": "s06-tip",
+            "title": "写出分母多项式的常数项",
+            "body": "计算等效传函 M(s) = Gm / (1 + Gm·H) 后，请观察 s=0 处的分母取值是否仍然为零。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "引导学生化简分母 s(Tm·s+1) + Km·H，注意常数项变化。"
+        ],
+        "board_cues": [
+          "M(s) 分母还有纯 s 因子吗？"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误以为局部负反馈总能保持被包围环节的原点极点。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-vote",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "投票预测：硬比例反馈包围带积分电机",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "独立投票预测，第 9–10 幕结合图 4-3-2 揭晓答案。",
+        "activity_cards": [
+          {
+            "id": "pred-1",
+            "title": "随堂预测：硬比例反馈包围积分环节",
+            "prompt": "若将含原点积分极点的电机环节 Gm=Km/[s(Tm·s+1)] 直接包在硬比例局部负反馈 H>0 内，等效传函 M(s) 会发生？",
+            "options": [
+              {
+                "label": "原点积分极点保留不变，阶跃无静差特征不变",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "原点极点移入左半平面，从而令局部通道降型",
+                "value": "B",
+                "misconception_tag": ""
+              },
+              {
+                "label": "分母产生一对原点二重极点并令型别升至二型",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "直流增益提升至无穷大并放大低频参数漂移",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "M(s)=Km/[Tm·s²+s+Km·H] 的分母常数项 Km·H≠0，消灭了原点积分极点导致降型，因此须采用积分外置拓扑。",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透锁生效，选项无偏置"
+      ]
+    },
+    "step-07": {
+      "title": "双栏对比：增益失配 vs 寄生滞后失配边界",
+      "subtitle": "对照两类典型模型失配的恶化阈值，明晰鲁棒负反馈闭环的兜底边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：纯增益倍乘失配",
+          "cue": "误差比 1 − g：g=0.7 欠补偿，g=1.3 反向过补偿但仍缩 70%，g>2 才恶化",
+          "visible_module_ids": [
+            "s07-cmp"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：寄生纯滞后失配",
+          "cue": "幅值比 2|sin(θ/2)|：θ=60° 触及 1.0，首周期 60°<θ<300° 内恶化",
+          "visible_module_ids": [
+            "s07-cmp"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：负反馈兜底边界",
+          "cue": "一般正弦失配仅在 |S(jω)|<1 的低频段衰减，标杆 |S(j4)|=1.2558",
+          "visible_module_ids": [
+            "s07-cmp"
+          ],
+          "focus_module_ids": [
+            "verdict"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何工业现场不单独使用纯开环前馈？",
+        "sections": [
+          {
+            "id": "s07-b",
+            "title": "闭环兜底也有频段与型别边界",
+            "body": "残差能否稳态归零取决于闭环渐近稳定、系统型别与积分相对扰动的位置（如实际前段增益 1.3 倍且保持 Gn=−0.25 时，阶跃扰动稳态残差为 −0.0577）；一般正弦失配仅在 |S(jω)|<1 的低频段衰减。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调 g=1.3 与 g=2.1 的本质区别，以及正弦扰动 |S(j4)|=1.2558 的频段局限。"
+        ],
+        "board_cues": [
+          "g>2 恶化 ｜ 60°<θ<300° 恶化 ｜ |S(j4)|=1.2558"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误以为有负反馈闭环就能让任意频率失配残差都稳态归零。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "两类典型前馈模型失配的定量边界对照：",
+            "left": {
+              "id": "left",
+              "badge": "幅值漂移",
+              "title": "纯增益倍乘失配（1 − g）",
+              "points": [
+                "g = 0.7（跌 30%）：欠补偿 +0.3，仍缩小误差 70%",
+                "g = 1.3（升 30%）：反向过补偿 −0.3，幅值仍 0.3",
+                "g > 2（如 2.1→−1.1）：反向且误差大于无前馈"
+              ]
+            },
+            "right": {
+              "id": "right",
+              "badge": "相位延迟",
+              "title": "寄生纯滞后失配 2|sin(θ/2)|",
+              "points": [
+                "θ = 30°：相对误差幅值比 0.5176，仍有显著收益",
+                "θ = 60°：幅值比恰好达临界值 1.0000",
+                "首周期 60° < θ < 300°（如 90°→1.4142）：反增误差"
+              ]
+            },
+            "verdict": "前馈须由鲁棒负反馈兜底，但一般正弦失配仅在 |S(jω)| < 1 的低频段衰减（本标杆 ω=4 rad/s 处 |S|=1.2558）。"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对比两类失配恶化阈值并归纳闭环兜底频段。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "不含 4-3-fig-02 与局部反馈答案"
+      ]
+    },
+    "step-08": {
+      "title": "I 型单回路增益折衷实时探索（4 拍）",
+      "subtitle": "调节增益 k∈[0.25, 2.50]，亲历硬拉单回路增益压斜坡静差带来的裕度坍塌",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 660,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：k=0.50（高裕度大静差）",
+          "cue": "ωc=1.873 rad/s，γ=69.46°，σ%=1.73%，但斜坡静差高达 0.500",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 0.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：k=1.00（标称工况）",
+          "cue": "ωc=3.330 rad/s，γ=56.34°，σ%=12.03%，斜坡静差 0.250",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 1.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：k=1.50（裕度收紧）",
+          "cue": "ωc=4.473 rad/s，γ=48.19°，σ%=19.91%，斜坡静差 0.167",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 1.5
+          }
         },
         {
           "id": "b4",
-          "label": "目标 4",
-          "cue": "在客船模型上形成主反馈 + 双前馈 + 四重实现保护的初始方案。"
+          "label": "第 4 拍：k=2.25（超调陡升）",
+          "cue": "ωc=5.849 rad/s，γ=40.53°，σ%=28.23%，静差仍剩 0.111",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 2.25
+          }
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "本次课程目标",
-        "estimated_minutes": 5,
+        "title": "对比第 5 幕：速度前馈为何完胜硬拉增益？",
         "sections": [
           {
-            "id": "h-goals",
-            "title": "核心要点",
-            "bullets": [
-              "区分狭义复合控制与广义复合控制。",
-              "写出参考前馈和扰动前馈的基本表达。",
-              "解释 Bode 主环路分析在复合控制中的适用边界。",
-              "形成反馈主结构、前馈通道和实现保护组成的初始方案。",
-              "用首轮验证记录说明收益、代价和下一轮优先项。"
-            ]
+            "id": "s08-cmp",
+            "title": "不改极点即清零斜坡静差",
+            "body": "靠拉高单回路增益永远只能让 ess=1/(4k) 渐近变小却剧烈恶化超调；附加可实现速度前馈 Gr,f=0.25s/(0.02s+1) 可保持标称极点不变而使 ess=0。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
+      "speaker_notes": {
+        "talking_points": [
+          "4 个工况全部呈现在右侧导览卡（刚好匹配模板 4 卡容量），直观展示单回路增益折衷困境。"
         ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
+        "board_cues": [
+          "k: 0.5→2.25 ｜ γ: 69.5°→40.5° ｜ σ%: 1.7%→28.2% ｜ ess: 0.5→0.111"
         ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "目标只描述本次课程能力。",
-        "allowed_scope": [
-          "本次课程目标"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "误以为只要继续拉大增益就能既快又稳且无静差。"
         ]
       },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-roadmap",
-        "step-02-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-03": {
-      "id": "step-03",
-      "title": "前置基础读图与信号判断",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
       "layout": {
-        "template": "live-poll-arena",
+        "template": "compute-lab-stage",
         "regions": [
           {
             "id": "stage",
@@ -335,913 +1445,181 @@
       },
       "modules": [
         {
-          "id": "step-03-scenario",
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "标准 I 型单回路 L(s)=4k/[s(0.2s+1)] 实时折衷实验台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "plantNumerator": [
+              4
+            ],
+            "plantDenominator": [
+              0.2,
+              1,
+              0
+            ],
+            "plantTemplate": "integrator_first_order",
+            "gainRange": [
+              0.25,
+              2.5,
+              0.05
+            ],
+            "timeHorizonSec": 6,
+            "initialParams": {
+              "gain": 0.5
+            },
+            "showControls": true,
+            "submitLabel": "提交单回路增益折衷探索快照"
+          }
+        },
+        {
+          "id": "s08-guide",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "本页不考察本课新概念。"
-          }
-        },
-        {
-          "id": "step-03-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "前置基础读图与信号判断",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《前置基础读图与信号判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "本页不考察本课新概念。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-intro",
-            "title": "要点阐释",
-            "body": "本页不考察本课新概念。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成《前置基础读图与信号判断》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "q-loop",
-            "prompt": "$L(s)=C(s)G(s)$ 主要表示哪条分析主环路？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "反馈主环路"
-              },
-              {
-                "value": "B",
-                "label": "扰动前馈通道"
-              },
-              {
-                "value": "C",
-                "label": "执行器限幅环节"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "q-disturbance",
-            "prompt": "扰动加入点不同会改变扰动到输出通道。",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "正确"
-              },
-              {
-                "value": "B",
-                "label": "错误"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "q-time",
-            "prompt": "以下哪一项性能指标无法直接从闭环单位阶跃输出曲线 $y(t)$ 中读取？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "调节时间"
-              },
-              {
-                "value": "B",
-                "label": "超调量"
-              },
-              {
-                "value": "C",
-                "label": "上升时间"
-              },
-              {
-                "value": "D",
-                "label": "开环相角裕度"
-              }
-            ],
-            "reference_answer": "D",
-            "submit_scope": "per_step",
-            "explanation": "调节时间、超调量与上升时间均可直接从单位阶跃输出曲线 y(t) 读取；开环相角裕度 γ 必须通过开环频率响应或 Bode 判据获取。"
-          },
-          {
-            "id": "q-order",
-            "prompt": "读复合方案时的合理顺序是对象通道、控制律、验证指标。",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "正确"
-              },
-              {
-                "value": "B",
-                "label": "错误"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "检查前置读图能力。",
-        "allowed_scope": [
-          "前置基础读图与信号判断"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-03"
-      },
-      "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-03-scenario",
-        "step-03-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-04": {
-      "id": "step-04",
-      "title": "单结构候选留下的设计缺口",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-04-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "继续重复选结构没有足够增量。要处理参考规划、可测扰动、执行器限制、噪声和积分饱和。"
-          }
-        },
-        {
-          "id": "step-04-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "单结构候选留下的设计缺口",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《单结构候选留下的设计缺口》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "继续重复选结构没有足够增量。要处理参考规划、可测扰动、执行器限制、噪声和积分饱和。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-gap",
-            "title": "要点阐释",
-            "body": "继续重复选结构没有足够增量。要处理参考规划、可测扰动、执行器限制、噪声和积分饱和。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成《单结构候选留下的设计缺口》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "main-start",
-            "prompt": "哪类候选最适合作为本案例反馈主结构起点？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "滞后"
-              },
-              {
-                "value": "B",
-                "label": "超前或超前-滞后"
-              },
-              {
-                "value": "C",
-                "label": "单独前馈"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step",
-            "explanation": "客船中超前与超前-滞后分别给出 63.0° 与 60.8° 的高相角裕度，适合作为主反馈稳定核心。"
-          },
-          {
-            "id": "gap-select",
-            "prompt": "针对 4-2 客船单结构留下的主要工程短板，下列哪一项归纳**最完整准确**？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "需同时补充可测海浪补偿、指令突刺平顺、幅值/斜率限幅与反算抗饱和保护"
-              },
-              {
-                "value": "B",
-                "label": "只要无限制提高积分增益 Ki 就能一次解决所有延迟、舵角限幅与超调矛盾"
-              },
-              {
-                "value": "C",
-                "label": "只需删除反馈主回路、纯用开环前馈就能稳定应对模型误差与未测波浪"
-              },
-              {
-                "value": "D",
-                "label": "纯滞后方案已经把所有指标优化到最优，无需再做任何复合改进"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step",
-            "explanation": "单反馈同时存在响应滞后、舵角尖峰和限幅饱和爆冲，正需要前馈与四重工程防线协同补全。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "从单结构候选缺口进入复合控制。",
-        "allowed_scope": [
-          "单结构候选留下的设计缺口"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-scenario",
-        "step-04-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-05": {
-      "id": "step-05",
-      "title": "狭义复合控制与广义复合控制边界",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "串级控制、解耦控制、Smith 预估、扰动观测器和 MPC 不在本课展开。"
-          }
-        },
-        {
-          "id": "step-05-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "狭义复合控制与广义复合控制边界",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《狭义复合控制与广义复合控制边界》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "串级控制、解耦控制、Smith 预估、扰动观测器和 MPC 不在本课展开。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-scope",
-            "title": "要点阐释",
-            "body": "串级控制、解耦控制、Smith 预估、扰动观测器和 MPC 不在本课展开。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《狭义复合控制与广义复合控制边界》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "classify",
-            "prompt": "“不完全微分滤波、给定前置滤波 $Q_f(s)$ 与反算抗积分饱和”在经典复合控制中属于哪一层次？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "狭义复合控制（仅指线性双前馈公式相加）"
-              },
-              {
-                "value": "B",
-                "label": "广义实现层复合控制（保护传感器噪声与执行器限幅的工程防线）"
-              },
-              {
-                "value": "C",
-                "label": "开环纯延时模型参数辨识"
-              },
-              {
-                "value": "D",
-                "label": "替代所有反馈控制器的纯机械锁死机构"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step",
-            "explanation": "广义实现层复合在狭义“反馈+前馈”基础上补齐微分滤波、给定滤波、双限幅与抗饱和四重保护。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "固定本课复合控制范围。",
-        "allowed_scope": [
-          "狭义复合控制与广义复合控制边界"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-scenario",
-        "step-05-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "反馈主结构与复合控制总表达",
-      "boppps_stage": "P2",
-      "stage_layout": "diagram-topology-stage",
-      "layout": {
-        "template": "diagram-topology-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06-topo",
-          "region": "stage",
-          "kind": "visual.blockDiagram",
-          "must_be_visible": true,
-          "title": "经典复合控制总方框图",
-          "payload": {
-            "diagramRef": "4-3-classic-compound-structure",
-            "takeaway": "未饱和线性区中，主环特征方程 $1+C_b G_u=0$ 保持不变，前馈与 $Q_f$ 独立重塑输入分子通道。"
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "前向主通道",
-          "highlightGraphIds": [
-            "ref",
-            "ctrl",
-            "plant",
-            "out"
-          ],
-          "cue": "先沿着前向主通道观察信号如何依次通过控制器与被控对象。"
-        },
-        {
-          "id": "b2",
-          "label": "反馈闭合机制",
-          "highlightGraphIds": [
-            "feedback"
-          ],
-          "cue": "再看下方反馈通道如何采集输出并构成误差闭合。"
-        },
-        {
-          "id": "b3",
-          "label": "整环协同工作",
-          "highlightGraphIds": [
-            "ref",
-            "ctrl",
-            "plant",
-            "out",
-            "feedback"
-          ],
-          "cue": "复合控制铁律：**主反馈环管稳定与抗失配，前馈管抢先抵消，给定滤波与抗饱和保护实船执行器！**"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合动态信号流拓扑图讲解《反馈主结构与复合控制总表达》的闭环连接结构。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "基本串联结构先作为反馈主结构，前馈、滤波和限幅在此基础上加入。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-problem",
-            "title": "要点阐释",
-            "body": "基本串联结构先作为反馈主结构，前馈、滤波和限幅在此基础上加入。"
-          },
-          {
-            "id": "h-figure_reading",
-            "title": "要点阐释",
-            "body": "先看参考滤波与参考前馈，再看扰动前馈，最后看反馈主结构与执行器限幅。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "复合控制不是简单把 C(s) 写长。",
-        "allowed_scope": [
-          "反馈主结构与复合控制总表达"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 diagram-topology-stage 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-topo"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-07": {
-      "id": "step-07",
-      "title": "扰动前馈与反馈的分工关系",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "扰动前馈与反馈的分工关系",
-          "payload": {
-            "diagramRef": "4-3-disturbance-ff-structure"
-          }
-        },
-        {
-          "id": "step-07-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "扰动前馈与反馈的分工关系",
-          "payload": {
-            "summary": "利用 Fd*(s) = -Gd(s)/Gu(s) 直接在汇流点抵消已知风浪，再用折扣与低通防止噪声放大。",
+            "mission": "依次切换四个增益工况，观察裕度与超调代价：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "理想对消条件",
-                "text": "风浪直接作用于船体 $G_p$ 时，$F_d^*(s)=-1/G_a(s)$，分子干净消去 $G_p$。"
+                "id": "g1",
+                "title": "1. k = 0.50",
+                "text": "γ=69.46°，σ%=1.73%，ess=0.500。"
               },
               {
-                "id": "pt-2",
-                "title": "可实现与折扣",
-                "text": "加 $8\\,\\mathrm{s}$ 一阶低通保证物理可实现，并取 $\\lambda_d=0.75$ 保守抑制传感器噪点。"
+                "id": "g2",
+                "title": "2. k = 1.00",
+                "text": "γ=56.34°，σ%=12.03%，ess=0.250。"
               },
               {
-                "id": "pt-3",
-                "title": "主环兜底分工",
-                "text": "剩余 25% 直流残差与未测高频涌浪继续由主反馈 $C_b(s)$ 稳妥兜底。"
+                "id": "g3",
+                "title": "3. k = 1.50",
+                "text": "γ=48.19°，σ%=19.91%，ess=0.167。"
+              },
+              {
+                "id": "g4",
+                "title": "4. k = 2.25",
+                "text": "γ=40.53°，σ%=28.23%，ess=0.111。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "讲清扰动前馈与主反馈分工",
-          "cue": "围绕左侧图解讲清《扰动前馈与反馈的分工关系》的核心传输与通道分工。"
-        },
-        {
-          "id": "b2",
-          "label": "凝练工程判据",
-          "cue": "对照右侧摘要卡片逐条核对工程实现关键边界。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "对比理想全补偿与 75% 低通折扣对可测海流与模型误差的分担比例。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "输出由控制输入和可测扰动共同决定，前馈提前补偿扰动，反馈保留稳定和残余修正职责。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-problem",
-            "title": "要点阐释",
-            "body": "输出由控制输入和可测扰动共同决定，前馈提前补偿扰动，反馈保留稳定和残余修正职责。"
-          },
-          {
-            "id": "h-figure_reading",
-            "title": "要点阐释",
-            "body": "扰动前馈在误差出现前给出补偿；反馈仍处理模型误差和未测扰动。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "mode": "visual_explain",
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动增益滑块对比四个工况的相角裕度、超调与斜坡静差折衷。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "gain",
+          "phaseMarginDeg",
+          "overshootPct",
+          "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "param_heatmap",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "扰动前馈提前补偿但不替代反馈。",
-        "allowed_scope": [
-          "扰动前馈与反馈的分工关系"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-07"
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-08",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-08": {
-      "id": "step-08",
-      "title": "参考前馈与给定通道塑形",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "参考前馈与给定通道塑形",
-          "payload": {
-            "diagramRef": "4-3-reference-ff-structure"
-          }
-        },
-        {
-          "id": "step-08-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "参考前馈与给定通道塑形",
-          "payload": {
-            "summary": "在低频近似积分段 $G_u\\approx 0.08/s$ 上构造纯动态提前通道 $F_r(s)=9.375s/(8s+1)$。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "零直流偏移",
-                "text": "$F_r(0)=0$ 只在航向指令变化时提供提前转矩，绝不破坏平直定常航向。"
-              },
-              {
-                "id": "pt-2",
-                "title": "高频直通提示",
-                "text": "双正则传函高频增益为 $9.375/8=1.172$，遇到硬阶跃必须依靠给定滤波与轨线平顺。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "讲清参考前馈与直通特性",
-          "cue": "围绕左侧图解讲清《参考前馈与给定通道塑形》的核心传输与通道分工。"
-        },
-        {
-          "id": "b2",
-          "label": "凝练工程判据",
-          "cue": "对照右侧摘要卡片逐条核对工程实现关键边界。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "解析纯动态参考前馈 Fr(0)=0 如何在加速转向同时保留硬阶跃直通风险。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "参考轨迹已知时，参考前馈在反馈之外提前给出操纵趋势，但完美逆模型需要低通修正。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-problem",
-            "title": "要点阐释",
-            "body": "参考轨迹已知时，参考前馈在反馈之外提前给出操纵趋势，但完美逆模型需要低通修正。"
-          },
-          {
-            "id": "h-figure_reading",
-            "title": "要点阐释",
-            "body": "参考前馈处理参考变化阶段的滞后，不改变反馈主环路裕度。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "mode": "visual_explain",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "参考前馈提前处理参考变化，低通限制逆模型风险。",
-        "allowed_scope": [
-          "参考前馈与给定通道塑形"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-svg",
-        "step-08-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "四拍参数均经真实内核验证无 NaN 且 4 张卡全显"
+      ]
     },
     "step-09": {
-      "id": "step-09",
-      "title": "Bode 主环路分析的适用边界",
-      "boppps_stage": "P2",
+      "title": "图 4-3-2 揭晓：硬/软局部反馈去敏",
+      "subtitle": "对照积分外置拓扑与表 4-3-2，量化 Km±40% 漂移下硬比例与软测速的频段分工",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 积分外置拓扑",
+          "cue": "将 Go=1/(8s) 置于局部副环上游，避免硬比例反馈消灭原点积分极点",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) Km±40% 幅频簇",
+          "cue": "硬反馈 H=2 将直流收束至 0.4138~0.4590，但 ω=3 处放大至 2.8480",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) 外环斜坡误差",
+          "cue": "硬反馈 ess 从 2 恶化至 18；软测速 H=0.25s 保 ess=2 且阻尼升至 1.0",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "全部 9 组外闭环是否稳定？",
+        "sections": [
+          {
+            "id": "s09-stab",
+            "title": "经劳斯与 Octave 核验全稳",
+            "body": "H∈{0, 2, 0.25s} × Km∈{2.4, 4.0, 5.6} 全部 9 组外闭环最右极点实部均为负（最靠右为 −0.0522）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "结合表 4-3-2 突出硬反馈静态去敏代价（ess: 2→18）与谐振频段附近的灵敏度放大（ω=3 rad/s 采样值为 2.8480）。"
+        ],
+        "board_cues": [
+          "硬反馈: |S(0)|=0.111, ess=18 ｜ 软测速: ζ=1.0, |S(j1)|=0.50, ess=2"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为硬比例反馈在所有频率上都能压低参数灵敏度。"
+        ]
+      },
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
             "id": "stage",
@@ -1252,129 +1630,491 @@
       },
       "modules": [
         {
-          "id": "step-09-svg",
+          "id": "s09-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "Bode 主环路分析的适用边界",
           "payload": {
-            "diagramRef": "4-3-antiwindup-compare"
+            "imageSrc": "4-3-fig-02-local-feedback-desensitization.webp",
+            "badge": "图 4-3-2 揭晓",
+            "caption": "图 4-3-2：（a）积分外置局部拓扑；（b）Km±40% 漂移幅频簇；（c）硬/软局部反馈外环斜坡误差"
           }
         },
         {
-          "id": "step-09-cards",
+          "id": "s09-list",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "Bode 主环路分析的适用边界",
           "payload": {
-            "summary": "线形频域稳定裕度仅在未触发限幅区有效；一旦大指令顶死限幅，唯有非线性时域仿真实证能暴露真问题。",
+            "summary": "标称 Km=4 三结构对照（表 4-3-2）：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "主环判据边界一",
-                "text": "$F_d$、$F_r$、$Q_f$ 不改变 $1+C_b G_u=0$，但自身极点仍留在完整传函极点集内。"
+                "id": "e1",
+                "title": "积分外置原则",
+                "text": "Go=1/(8s) 置于上游，全部 9 组外闭环严格稳定。"
               },
               {
-                "id": "pt-2",
-                "title": "主环判据边界二",
-                "text": "外扰大、传感器噪高或指令跳变时，控制量幅值与变化率极易撞碎线性假设。"
+                "id": "e2",
+                "title": "硬比例 H=2",
+                "text": "|S(0)|=0.1111 强去敏，ess=18；ω=3 采样 |S(j3)|=2.8480。"
               },
               {
-                "id": "pt-3",
-                "title": "限幅失真风险",
-                "text": "图右对照显示：同一高裕度反馈，无抗饱和时积分暴涨至 194.51 触发 115% 超调。"
+                "id": "e3",
+                "title": "软测速 H=0.25s",
+                "text": "保留 M(0)=4 与 ess=2，ζ 升至 1.0，|S(j1)|=0.5000。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "看懂限幅区线性裕度失效",
-          "cue": "围绕左侧图解讲清《Bode 主环路分析的适用边界》的核心传输与通道分工。"
-        },
-        {
-          "id": "b2",
-          "label": "凝练工程判据",
-          "cue": "对照右侧摘要卡片逐条核对工程实现关键边界。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "对照无抗饱和爆冲与 Taw=1.8 反算泄压，确立全环时域验证必要性。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "$L(s)=C(s)G(s)$ 仍服务反馈主环路，但不能单独覆盖前馈抵消、限幅、斜率限制和积分饱和。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-intro",
-            "title": "要点阐释",
-            "body": "$L(s)=C(s)G(s)$ 仍服务反馈主环路，但不能单独覆盖前馈抵消、限幅、斜率限制和积分饱和。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "mode": "visual_explain",
+        "interaction_kind": "none",
+        "student_task": "结合图 4-3-2 核对表 4-3-2 全部性能与灵敏度。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "只看 Bode 主环路不足以验证复合控制方案。",
-        "allowed_scope": [
-          "Bode 主环路分析的适用边界"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-09"
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-09",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-svg",
-        "step-09-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "挂载 4-3-fig-02 成品 PNG"
+      ]
     },
     "step-10": {
-      "id": "step-10",
-      "title": "微分滤波与输出微分实现",
-      "boppps_stage": "P2",
+      "title": "三层选型收束卡与投票揭晓",
+      "subtitle": "揭晓第 6 幕积分降型投票，按“控制结构×控制器形式×整定方向”框定工程初案",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：揭晓第 6 幕投票",
+          "cue": "硬比例直接包积分环节会消灭原点极点降型，须采用积分外置",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "k1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：第一与第二层映射",
+          "cue": "按信号接入点选结构，按物理可实现选传递形态（拒用高通/高阶微分）",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "k2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：第三层代价声明",
+          "cue": "必声明失配过补偿界、硬反馈增益损耗与微分测速高频噪声敏感性",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "k3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "课堂辨析提示",
+        "sections": [
+          {
+            "id": "s10-d",
+            "title": "降型与模型失配双重检查",
+            "body": "硬反馈导致系统降型，原速度前馈与新的等效对象失配，无法继续消除斜坡静差（此处属于补偿不足而非过补偿）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对照表 4-3-3 带学生用三层决策链收束前馈、顺馈、局部反馈的适用条件。"
+        ],
+        "board_cues": [
+          "结构 → 形式 → 整定方向与代价声明"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "只写控制结构名称而漏写副作用代价声明。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-3-fig-02-local-feedback-desensitization.webp",
+            "badge": "表 4-3-3 收束",
+            "caption": "复用图 4-3-2 强调积分外置原则与局部反馈代价声明"
+          }
+        },
+        {
+          "id": "s10-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "三层控制选型交互收束要点：",
+            "items": [
+              {
+                "id": "k1",
+                "title": "投票揭晓：积分外置",
+                "text": "硬反馈误包积分电机消灭原点极点降型，须将积分置于副环上游。"
+              },
+              {
+                "id": "k2",
+                "title": "结构×形式映射",
+                "text": "强扰→扰动前馈；高型别→输入顺馈；漂移→局部反馈。"
+              },
+              {
+                "id": "k3",
+                "title": "必报副作用代价",
+                "text": "首周期 60°<θ<300° 滞后恶化、硬反馈降增益、测速抬高高频噪声。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "复核三层选型收束卡并完成副作用声明自检。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "完整揭晓第 6 幕投票并收束表 4-3-3"
+      ]
+    },
+    "step-11": {
+      "title": "软件实操预览：MATLAB/GNU Octave 双兼容 10 行核心脚本",
+      "subtitle": "复算扰动前馈残差、斜坡跟踪误差与硬/软局部反馈直流增益",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：第 1–4 行——扰动前馈建模",
+          "cue": "加载兼容包并对比无前馈与可实现低通滚降扰动响应",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：第 5–7 行——斜坡顺馈误差",
+          "cue": "用 lsim 同口径比对无前馈与速度前馈斜坡终值",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ],
+          "code_highlight_lines": [
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：第 8–10 行——局部去敏打印",
+          "cue": "对比硬比例 H=2 与软测速 H=0.25s 的直流增益 M(0)",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ],
+          "code_highlight_lines": [
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "本地如何一键复现？",
+        "sections": [
+          {
+            "id": "s11-run",
+            "title": "运行环境与导出文件",
+            "body": "运行 media/raw/generate_2026_figures.m 即可输出全量核验指标与 2 份 CSV 至 generated-data/。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐拍讲解 10 行核心脚本，鼓励课后修改 g、θ 与 H 参数体验失配阈值。"
+        ],
+        "board_cues": [
+          "1–4 行：扰动 ｜ 5–7 行：斜坡 ｜ 8–10 行：局部去敏"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "在 MATLAB 中误直接执行 pkg load control。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end\ns = tf('s');\nG1 = 4 / (0.2*s + 1); G2 = 1 / s; G = G1 * G2;\nYn_no = feedback(G2, G1);\nYn_dyn = minreal(G2 * (1 + G1 * (-(0.2*s+1)/(4*(0.02*s+1)))) / (1 + G));\nt = (0:0.002:4.0)'; Gr_f = 0.25*s / (0.02*s + 1);\ne_no = lsim(minreal(1/(1+G)), t, t); e_ff = lsim(minreal((1 - Gr_f*G)/(1+G)), t, t);\nGo = 1/(8*s); Gm = 4/(s^2+s+1);\nM_h = feedback(Gm, 2); M_s = feedback(Gm, 0.25*s);\nfprintf('Dist=%.4f/%.6f Ramp=%.4f/%.6f M0=%.4f/%.4f\\n', dcgain(Yn_no), dcgain(Yn_dyn), e_no(end), e_ff(end), dcgain(M_h), dcgain(M_s));",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "扰动建模",
+                "title": "1. 第 1–4 行：环境判断与扰动通道",
+                "text": "条件加载 control 包并建立无前馈扰动传函。"
+              },
+              {
+                "id": "c2",
+                "tag": "斜坡对比",
+                "title": "2. 第 5–7 行：滚降前馈与斜坡仿真",
+                "text": "构建低通滚降扰动与输入前馈并求解 t=4s 误差。"
+              },
+              {
+                "id": "c3",
+                "tag": "去敏打印",
+                "title": "3. 第 8–10 行：硬/软反馈直流增益",
+                "text": "同口径输出扰动、斜坡与局部反馈直流增益对照。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s11-out",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "GNU Octave 实测终端输出：",
+            "items": [
+              {
+                "id": "o1",
+                "tag": "输出",
+                "title": "Dist=0.2500/0.000000 Ramp=0.2500/0.000010 M0=0.4444/4.0000",
+                "text": "与讲义表 4-3-1、表 4-3-2 及图 4-3-1/4-3-2 逐项一致。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "按三拍精读核心脚本并核对实跑数值。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "10 行脚本经 Octave 实跑 EXIT 0 且高亮 1-4/5-7/8-10 行"
+      ]
+    },
+    "step-12": {
+      "title": "随堂后测：新工况独立迁移验收（3 题）",
+      "subtitle": "综合检验低通滚降 vs 高通误用、失配阈值计算与新对象硬/软局部反馈参数",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 480,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：后测 1——扰动前馈滤波方向",
+          "cue": "新对象 G1=5/(0.5s+1) 下区分低通滚降与高通误用",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：后测 2——增益与滞后失配",
+          "cue": "对比 g=1.5、g=2.2 与 θ=75° 相对无前馈误差比",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：后测 3——新局部反馈参数",
+          "cue": "计算 Gm=Km/(s²+2s+4) 在 Km=3 时硬/软去敏结果",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答须知（中性提示）",
+        "sections": [
+          {
+            "id": "s12-ref",
+            "title": "独立完成新工况计算",
+            "body": "本题组三道题采用新参数条件，请在草稿纸上列出传递函数与计算步骤后再提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后重点讲评高通抹除直流项、g=1.5 与 g=2.2 的区别及 ζ/M(0) 速算。"
+        ],
+        "board_cues": [
+          "G1(0)=5→Gn(0)=-0.2 ｜ |1-2.2|=1.2 ｜ hard M0=0.30, |S(0)|=0.40"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "后测第 2 题易误判 g=1.5 已恶化过无前馈基准。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -1387,1340 +2127,207 @@
       },
       "modules": [
         {
-          "id": "step-10-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "围绕《微分滤波与输出微分实现》完成实时课堂判断并核对解析。"
-          }
-        },
-        {
-          "id": "step-10-poll",
+          "id": "s12-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "微分滤波与输出微分实现",
-          "payload": {}
+          "title": "独立迁移后测（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《微分滤波与输出微分实现》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "微分滤波与输出微分实现",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-formulas",
-            "title": "核心要点",
-            "bullets": [
-              "$C_D(s)=K_pT_ds/(1+T_ds/N)$",
-              "$u_D=-K_pT_ds/(1+T_ds/N)y$"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《微分滤波与输出微分实现》课堂实时作答。",
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成 3 道新工况单选题并提交。",
         "activity_cards": [
           {
-            "id": "derivative-match-card",
-            "prompt": "为什么工程上在应对阶跃指令时常选用「输出微分 $-K_d\\dot y$」替代误差微分 $K_d\\dot e$？",
-            "response_kind": "choice.single",
+            "id": "post-1",
+            "title": "后测 1：新前段 G1=5/(0.5s+1) 扰动前馈实现",
+            "prompt": "对 G1=5/(0.5s+1)、G2=1/s 实施可测扰动补偿，下列前馈设计能使单位阶跃扰动稳态偏差归零且物理可实现的是？",
             "options": [
               {
+                "label": "取高通滤波 Gn=-0.2s/(0.05s+1) 滤除直流噪声",
                 "value": "A",
-                "label": "输出微分可以把反馈控制器的直流稳态增益提高十倍"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "取低通滚降 Gn=-(0.5s+1)/[5(0.05s+1)]",
                 "value": "B",
-                "label": "输出 $y$ 变化平滑而不会因设定值 $r$ 阶跃产生瞬时无穷大“微分冲击”"
+                "misconception_tag": ""
               },
               {
+                "label": "取非真逆模型 Gn=-(0.5s+1)/5 直接串联硬件回路实现",
                 "value": "C",
-                "label": "输出微分会彻底消除舵机物理幅值上限的约束"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "取静态正增益 Gn=+0.2 以增强同相前向驱动力",
                 "value": "D",
-                "label": "输出微分等效于把不完全微分滤波时间常数设为无穷大"
+                "misconception_tag": "concept_mismatch"
               }
             ],
             "reference_answer": "B",
-            "submit_scope": "per_step",
-            "explanation": "设定值突变时只对连续输出 $y$ 求导，避开对 $r$ 求导的冲击尖峰；再配合不完全微分进一步拦住测量噪点。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "微分项必须经过工程实现处理。",
-        "allowed_scope": [
-          "微分滤波与输出微分实现"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-scenario",
-        "step-10-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-11": {
-      "id": "step-11",
-      "title": "给定滤波与二自由度结构",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-11-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "给定滤波与二自由度结构",
-          "payload": {
-            "diagramRef": "4-3-setpoint-filter-structure"
-          }
-        },
-        {
-          "id": "step-11-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "给定滤波与二自由度结构",
-          "payload": {
-            "summary": "把 $Q_f(s)=1/(16s+1)$ 置于误差求和前端构成二自由度结构，在不碰反馈抗扰的同时柔化转向突刺。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "两套自由度分工",
-                "text": "内环 $C_b(s)$ 管稳定与抗扰，前置 $Q_f(s)$ 管跟踪平顺，彼此互不拆台。"
-              },
-              {
-                "id": "pt-2",
-                "title": "双正则残余直通",
-                "text": "$F_r(s)$ 若直接连在未滤波 $r$ 端仍有 $1.172$ 瞬时前馈跳变，但整体舵峰大幅降低。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "理解二自由度滤波解耦",
-          "cue": "围绕左侧图解讲清《给定滤波与二自由度结构》的核心传输与通道分工。"
-        },
-        {
-          "id": "b2",
-          "label": "凝练工程判据",
-          "cue": "对照右侧摘要卡片逐条核对工程实现关键边界。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "梳理 Qf(s) 前置滤波把转向平顺与反馈抗扰拆成两个独立调节自由度。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先看给定滤波进入反馈误差，再看参考前馈仍从原始给定进入控制输入。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-formula",
-            "title": "核心要点",
-            "bullets": [
-              "$r_f(s)=1/(T_fs+1)r(s)$",
-              "$u=C(s)(r_f-y)+F_r(s)r$"
-            ]
+            "explanation": "Gn(0)=-1/G1(0)=-0.2；高通滤波使 Gn(0)=0（稳态残差 0.2000），非真逆模型不可实现，低通滚降极点 -20 兼顾稳态归零与抑噪。",
+            "response_kind": "choice.single"
           },
           {
-            "id": "h-figure_reading",
-            "title": "要点阐释",
-            "body": "先看给定滤波进入反馈误差，再看参考前馈仍从原始给定进入控制输入。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "mode": "visual_explain",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "给定滤波体现二自由度信号分工。",
-        "allowed_scope": [
-          "给定滤波与二自由度结构"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-svg",
-        "step-11-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-12": {
-      "id": "step-12",
-      "title": "限幅斜率限制与抗积分饱和",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-12-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "限幅斜率限制与抗积分饱和",
-          "payload": {
-            "diagramRef": "4-3-antiwindup-structure"
-          }
-        },
-        {
-          "id": "step-12-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "限幅斜率限制与抗积分饱和",
-          "payload": {
-            "summary": "先施加幅值饱和与舵速限幅，再由真实差额 $u_{\\text{act}}-u_{\\text{raw}}$ 实时回算泄放多余积分。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "幅值边界裁剪",
-                "text": "$u_{\\text{sat}}=\\operatorname{sat}(u_{\\text{raw}},\\,-2.4,\\,2.4)$，守住物理最大舵角。"
-              },
-              {
-                "id": "pt-2",
-                "title": "舵速斜率保护",
-                "text": "$|\\dot u|\\le 0.045\\,\\mathrm{s}^{-1}$，防止液压操舵机构过快冲击受损。"
-              },
-              {
-                "id": "pt-3",
-                "title": "反算泄压闭环",
-                "text": "$\\dot x_i = e + (u_{\\text{act}}-u_{\\text{raw}})/T_{aw}$：平时归零、受限即时退仓。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：$u_{\\\\min}\\\\le u\\\\le u_{\\\\max}$"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：$|\\\\dot u|\\\\le \\\\dot u_{\\\\max}$"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：$u_{\\\\text{act}}=\\\\operatorname{sat}(u)$"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《限幅斜率限制与抗积分饱和》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先看限幅和斜率限制，再看实际控制量如何回算到积分状态。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-limits",
-            "title": "核心要点",
-            "bullets": [
-              "$u_{\\\\min}\\\\le u\\\\le u_{\\\\max}$",
-              "$|\\\\dot u|\\\\le \\\\dot u_{\\\\max}$",
-              "$u_{\\\\text{act}}=\\\\operatorname{sat}(u)$"
-            ]
-          },
-          {
-            "id": "h-figure_reading",
-            "title": "要点阐释",
-            "body": "先看限幅和斜率限制，再看实际控制量如何回算到积分状态。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "抗饱和处理的是饱和后的恢复问题。",
-        "allowed_scope": [
-          "限幅斜率限制与抗积分饱和"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-12-svg",
-        "step-12-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-13": {
-      "id": "step-13",
-      "title": "客船对象扰动加入点与反馈主结构",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "客船对象扰动加入点与反馈主结构",
-          "payload": {
-            "diagramRef": "4-3-disturbance-ff-compare"
-          }
-        },
-        {
-          "id": "step-13-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "客船对象扰动加入点与反馈主结构",
-          "payload": {
-            "summary": "在客船主反馈核心 $C_b(s)$ 上实测海流干扰通道差异与扰动前馈减幅收益。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "控制与扰动通道",
-                "text": "$G_u(s)=\\frac{0.01715}{s(s+0.1)(s+2.14375)}$，$G_d(s)=G_p(s)=\\frac{1}{s(s+0.1)}$。"
-              },
-              {
-                "id": "pt-2",
-                "title": "含 β 主反馈核心",
-                "text": "$C_b(s)=2.408\\frac{(13.91s+1)(109.05s+1)}{(5.94s+1)(196.29s+1)}$（含滞后系数 $\\beta=1.8$）。"
-              },
-              {
-                "id": "pt-3",
-                "title": "前馈实测收益",
-                "text": "$d_0=0.004$ 偏航峰由 $0.326$ 降至 $0.144$（含波浪合成为 $0.5339\\to 0.2347$）。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：$G_u(s)=0.01715/[s(s+0.1)(s+2.14375)]$"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：$C_b(s)=2.408(13.91s+1)(109.05s+1)/[(5.94s+1)(196.29s+1)]$"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：$d(t)=0.004+0.003\\\\sin(0.08t)$"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《客船对象扰动加入点与反馈主结构》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "客船对象扰动加入点与反馈主结构",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-problem",
-            "title": "核心要点",
-            "bullets": [
-              "$G_u(s)=0.01715/[s(s+0.1)(s+2.14375)]$",
-              "$C_b(s)=2.408(13.91s+1)(109.05s+1)/[(5.94s+1)(196.29s+1)]$",
-              "$d(t)=0.004+0.003\\\\sin(0.08t)$"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "固定客船控制输入通道和扰动通道的差异。",
-        "allowed_scope": [
-          "客船对象扰动加入点与反馈主结构"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-svg",
-        "step-13-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-14": {
-      "id": "step-14",
-      "title": "客船扰动前馈的参数补偿",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "客船复合控制主反馈环与微分滤波联调台",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "compensator_design_lab",
-            "title": "客船复合控制主反馈环与微分滤波联调台",
-            "initialParams": {
-              "kp": 2.6,
-              "ki": 0.35,
-              "kd": 1.1
-            },
-            "controllerKind": "pid"
-          }
-        },
-        {
-          "id": "step-14-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "在含滤波常数 $T_f=0.05$ 的实用 PID 上微调三参，验证反馈主环如何稳住相角裕度 $\\gamma \\ge 50^\\circ$！",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "理想对消比",
-                "text": "$F_d^*(s)=-(s+2.14375)/0.01715$，直流平衡比 $-125$。"
-              },
-              {
-                "id": "pt-2",
-                "title": "实用低通前馈",
-                "text": "$F_d(s)=-43.73(s+2.14375)/(8s+1)$，先扛 $75\\%$ 已知海流。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plot_state": {
-            "kp": 2.6,
-            "ki": 0.35,
-            "kd": 1.1
-          },
-          "cue": "在含滤波常数 $T_f=0.05$ 的实用 PID 上微调三参，验证反馈主环如何稳住相角裕度 $\\gamma \\ge 50^\\circ$！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《客船复合控制主反馈环与微分滤波联调台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "航向响应中扰动、给定和无扰动前馈基准常显；动态曲线显示当前扰动前馈补偿后的航向响应和舵角。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-formula",
-            "title": "核心要点",
-            "bullets": [
-              "$F_d^\\\\ast(s)=-(s+2.14375)/0.01715$",
-              "$F_d(s)=\\\\lambda_d\\\\,k_z(s+z_d)/(s+p_d)$"
-            ]
-          },
-          {
-            "id": "h-figure_reading",
-            "title": "要点阐释",
-            "body": "航向响应中扰动、给定和无扰动前馈基准常显；动态曲线显示当前扰动前馈补偿后的航向响应和舵角。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "在含滤波常数 $T_f=0.05$ 的实用 PID 上微调三参，验证反馈主环如何稳住相角裕度 $\\gamma \\ge 50^\\circ$！",
-        "activity_cards": [],
-        "expected_actions": [
-          "adjust_parameter",
-          "inspect_response",
-          "save_note"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "扰动前馈参数同时改变扰动偏移和舵角补偿。",
-        "allowed_scope": [
-          "客船扰动前馈的参数补偿"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-14"
-      },
-      "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-14-lab",
-        "step-14-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-15": {
-      "id": "step-15",
-      "title": "客船参考前馈的参数补偿",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-15-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "客船参考前馈的参数补偿",
-          "payload": {
-            "diagramRef": "4-3-reference-ff-compare"
-          }
-        },
-        {
-          "id": "step-15-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "客船参考前馈的参数补偿",
-          "payload": {
-            "summary": "叠加 $F_r(s)=9.375s/(8s+1)$ 后，持续斜坡 140 s 末点滞后立减 $78\\%$，硬阶跃过冲暴露出 $Q_f$ 的必要性。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "近似逆模型",
-                "text": "工作带 $G_u(s)\\approx 0.08/s$，取 $75\\%$ 折扣加 $8\\,\\mathrm{s}$ 低通。"
-              },
-              {
-                "id": "pt-2",
-                "title": "斜坡 vs 阶跃双面",
-                "text": "持续斜坡 140 s 末点滞后由 $0.081$ 缩至 $0.018$（稳态渐近 $0.065\\to 0.016$）；硬阶跃峰值升至 $1.295$，引出 $Q_f$。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：$G_u(s)\\\\approx0.08/s$"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：$F_r(s)=9.375s/(8s+1)$"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《客船参考前馈的参数补偿》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "扰动、给定和无参考前馈基准常显；动态曲线在 75% 扰动前馈基准上更新参考前馈效果。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-formula",
-            "title": "核心要点",
-            "bullets": [
-              "$G_u(s)\\\\approx0.08/s$",
-              "$F_r(s)=9.375s/(8s+1)$"
-            ]
-          },
-          {
-            "id": "h-figure_reading",
-            "title": "要点阐释",
-            "body": "扰动、给定和无参考前馈基准常显；动态曲线在 75% 扰动前馈基准上更新参考前馈效果。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "参考前馈单独减少变化给定阶段的跟随滞后。",
-        "allowed_scope": [
-          "客船参考前馈的参数补偿"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-15"
-      },
-      "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-15-svg",
-        "step-15-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-16": {
-      "id": "step-16",
-      "title": "客船给定滤波的平顺性权衡",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-16-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "客船给定滤波的平顺性权衡",
-          "payload": {
-            "diagramRef": "4-3-setpoint-filter-compare"
-          }
-        },
-        {
-          "id": "step-16-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "客船给定滤波的平顺性权衡",
-          "payload": {
-            "summary": "加入 $Q_f(s)=1/(16s+1)$ 后，纯单位阶跃舵角峰值由 $4.305$ 砍至 $1.216$（降幅逾 $71\\%$）。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "滤波误差通路",
-                "text": "$r_f(s)=Q_f(s)r(s)=\\frac{1}{16s+1}r(s)$，消除主反馈初拍尖峰。"
-              },
-              {
-                "id": "pt-2",
-                "title": "安全退回限幅内",
-                "text": "输出峰值从 $1.295$ 柔化为 $1.003$，总舵角落回 $\\pm 2.4$ 安全区。"
-              },
-              {
-                "id": "pt-3",
-                "title": "叠加总控制律",
-                "text": "$U=C_b(Q_f R-Y)+F_r R+F_d D$，$1+C_b G_u$ 主环稳定裕度零变化。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：$r_f=Q_f(s)r$"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：$Q_f(s)=1/(16s+1)$"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：$u=C_b(s)(r_f-y)+F_r(s)r+F_d(s)d$"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《客船给定滤波的平顺性权衡》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "无给定滤波曲线以 75% 参考前馈和 75% 扰动前馈为基准；面板动态改变有给定滤波的航向响应和舵角。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-formula",
-            "title": "核心要点",
-            "bullets": [
-              "$r_f=Q_f(s)r$",
-              "$Q_f(s)=1/(16s+1)$",
-              "$u=C_b(s)(r_f-y)+F_r(s)r+F_d(s)d$"
-            ]
-          },
-          {
-            "id": "h-figure_reading",
-            "title": "要点阐释",
-            "body": "无给定滤波曲线以 75% 参考前馈和 75% 扰动前馈为基准；面板动态改变有给定滤波的航向响应和舵角。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "给定滤波牺牲跟踪速度换取更平滑控制量。",
-        "allowed_scope": [
-          "客船给定滤波的平顺性权衡"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-16"
-      },
-      "acceptance_checks": [
-        "step-16 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-16-svg",
-        "step-16-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-17": {
-      "id": "step-17",
-      "title": "客船执行器保护与抗饱和验证",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-17-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "客船执行器平顺性与抗饱和参数保护台",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "compensator_design_lab",
-            "title": "客船执行器平顺性与抗饱和参数保护台",
-            "initialParams": {
-              "gain": 2.2,
-              "tau": 0.8,
-              "alpha": 0.3
-            },
-            "controllerKind": "lead"
-          }
-        },
-        {
-          "id": "step-17-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "适度调节超前极零比 $\\alpha$ 观察高频增益上限：对比线性理想增益与真实执行器限制边界！",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "限幅前指令",
-                "text": "$u_{\\text{raw}}=K_p e+K_i x_i-K_d\\dot y+F_r r+F_d d$。"
-              },
-              {
-                "id": "pt-2",
-                "title": "舵角与舵速约束",
-                "text": "$|u_{\\text{act}}|\\le 2.4$，$|\\dot u|\\le 0.045\\,\\mathrm{s}^{-1}$。"
-              },
-              {
-                "id": "pt-3",
-                "title": "反算收敛效果",
-                "text": "加入 $T_{aw}=1.8$ 后积分峰值由 $194.51$ 压至 $24.00$，过冲由 $6.47$ 降至 $3.35$。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plot_state": {
-            "gain": 2.2,
-            "tau": 0.8,
-            "alpha": 0.3
-          },
-          "cue": "适度放宽超前比 $\\alpha$（控制高频增益上限），避免舵机高频剧烈抽动与打满饱和！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《客船执行器平顺性与抗饱和参数保护台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "比较抗饱和与基准两种情况的航向响应和舵角变化，重点看恢复速度和舵角贴边时间。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-formula",
-            "title": "核心要点",
-            "bullets": [
-              "$u_{raw}=C_{PIDf}(r_f-y)+F_r r+F_d d$",
-              "$u_{act}=\\\\operatorname{rateLimit}(\\\\operatorname{sat}(u_{raw}))$",
-              "$-2.4\\\\le u_{act}\\\\le2.4$",
-              "$|\\\\dot u_{act}|\\\\le0.045$",
-              "$\\\\dot x_i=e+(u_{act}-u_{raw})/T_{aw}$"
-            ]
-          },
-          {
-            "id": "h-figure_reading",
-            "title": "要点阐释",
-            "body": "比较抗饱和与基准两种情况的航向响应和舵角变化，重点看恢复速度和舵角贴边时间。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "适度放宽超前比 $\\alpha$（控制高频增益上限），避免舵机高频剧烈抽动与打满饱和！",
-        "activity_cards": [],
-        "expected_actions": [
-          "adjust_parameter",
-          "inspect_response",
-          "save_note"
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "含全部复合装置的抗饱和验证形成下一轮优化入口。",
-        "allowed_scope": [
-          "客船执行器保护与抗饱和验证"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-17"
-      },
-      "acceptance_checks": [
-        "step-17 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-17 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-17-lab",
-        "step-17-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-18": {
-      "id": "step-18",
-      "title": "复合控制初始方案后测",
-      "boppps_stage": "P3",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-18-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "后测检查前馈、Bode 边界和问题清单表达，不做复杂综合推导。"
-          }
-        },
-        {
-          "id": "step-18-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "复合控制初始方案后测",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《复合控制初始方案后测》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "后测检查前馈、Bode 边界和问题清单表达，不做复杂综合推导。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-intro",
-            "title": "要点阐释",
-            "body": "后测检查前馈、Bode 边界和问题清单表达，不做复杂综合推导。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成《复合控制初始方案后测》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "post-q1",
-            "prompt": "扰动前馈的主要作用是什么？",
-            "response_kind": "choice.single",
+            "id": "post-2",
+            "title": "后测 2：增益与纯滞后模型失配判别",
+            "prompt": "某名义全补偿前馈遭遇模型失配，按幅值比公式 |1−g| 与 2|sin(θ/2)| 比较，下列说法准确的是？",
             "options": [
               {
+                "label": "g=1.5 时因反向过补偿导致误差大于无前馈",
                 "value": "A",
-                "label": "提前补偿可测扰动"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "θ=75° 时幅值比约 0.65，误差明显小于无前馈",
                 "value": "B",
-                "label": "替代反馈稳定闭环"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "g=2.2 时幅值比 1.20，前馈反而增大了误差",
                 "value": "C",
-                "label": "提高开环相角裕度"
+                "misconception_tag": ""
+              },
+              {
+                "label": "g=0.5 时属于反向过补偿且幅值超基准一倍",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "g=1.5→-0.5（仍降 50%）；θ=75°→2sin(37.5°)=1.2175>1；g=2.2→-1.2（恶化）；g=0.5→+0.5（欠补偿）。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-3",
+            "title": "后测 3：新局部环节硬/软反馈指标计算",
+            "prompt": "对 Gm=Km/(s²+2s+4)（标称 Km=3），分别施加硬比例 H=2 与软测速 H=0.5s，标称指标准确的是？",
+            "options": [
+              {
+                "label": "硬反馈 M(0)=0.30、|S(0)|=0.40；软测速保 0.75",
+                "value": "A",
+                "misconception_tag": ""
+              },
+              {
+                "label": "硬反馈 M(0)=0.75、|S(0)|=1.00；软测速直流降至 0.30",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "硬反馈阻尼升至 0.875，软测速阻尼降至 0.316",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "硬反馈与软测速的直流相对灵敏度同为零点四",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "post-q2",
-            "prompt": "若只盯着线性主反馈闭环的 Bode 裕度，会在工程实船验证中同时遗漏哪几类关键风险？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "只影响低频斜率精度，不会影响限幅与超调"
-              },
-              {
-                "value": "B",
-                "label": "唯一会遗漏的是稳态增益常数数值正负号"
-              },
-              {
-                "value": "C",
-                "label": "只要相角裕度超过 60°，执行器限幅和斜率限制都不会生效"
-              },
-              {
-                "value": "D",
-                "label": "会同时遗漏前馈实际抵消效果、舵角幅值/斜率双限幅以及退饱和积分爆冲"
-              }
-            ],
-            "reference_answer": "D",
-            "submit_scope": "per_step",
-            "explanation": "开环 Bode 只刻画反馈线性环；前馈传函匹配度、执行器限幅与反算抗饱和必须靠完整闭环时域轨迹实测。"
+            "explanation": "硬反馈 H=2：M(0)=3/(4+6)=0.30，|S(0)|=4/10=0.40，ζ=1/√10≈0.3162；软测速 H=0.5s：M(0)=0.75，|S(0)|=1.00，ζ=(2+1.5)/4=0.875。",
+            "response_kind": "choice.single"
           }
         ]
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "answers",
+          "correctCount",
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "后测检查本课目标达成。",
-        "allowed_scope": [
-          "复合控制初始方案后测"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
         ]
       },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-18"
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-12",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-18 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-18 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-18-scenario",
-        "step-18-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "三道新工况题无绝对词、无长度偏置、防剧透锁定"
+      ]
     },
-    "step-19": {
-      "id": "step-19",
-      "title": "经典复合控制方案总结",
-      "boppps_stage": "S",
+    "step-13": {
+      "title": "总结回顾：四象限全景图与 4-4 衔接",
+      "subtitle": "汇总复合控制与局部去敏四大规律，衔接 4-4 多目标权衡与优化设计",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 360,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四象限知识全景",
+          "cue": "串联扰动前馈、输入顺馈、失配边界与硬软局部去敏",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-info"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：验收清单与 4-4 预告",
+          "cue": "提示完成讲义末尾课后随堂核对题并预习 4-4 多目标权衡优化",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-take"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "课后核对与下讲衔接",
+        "sections": [
+          {
+            "id": "s13-n",
+            "title": "走向固定结构多目标优化",
+            "body": "完成本课架构选型收束后，下一讲 4-4 将在固定控制结构下开展参数化多目标权衡与优化设计。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "总结前馈提前协同与反馈守底线的分工纪律，提醒完成讲义末尾课后核对题。"
+        ],
+        "board_cues": [
+          "低通滚降 ｜ 等效升型 ｜ g>2/60°<θ<300° ｜ 积分外置"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "遗漏模型失配边界或副作用声明。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2733,103 +2340,88 @@
       },
       "modules": [
         {
-          "id": "step-19-infograph",
+          "id": "s13-info",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "4-3 四象限知识总览",
           "payload": {
-            "diagramRef": "4-3-interactive-overview"
+            "caption": "4-3 控制架构选型四象限速查",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "4-3",
+              "hubBottom": "架构选型",
+              "quadrants": [
+                {
+                  "title": "1. 扰动前馈",
+                  "formula": "Gn = -1/G1",
+                  "desc": "低通滚降保直流",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 输入顺馈",
+                  "formula": "等效 II 型",
+                  "desc": "不改极点消斜坡差",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 失配阈值",
+                  "formula": "g>2/60°<θ<300°",
+                  "desc": "鲁棒负反馈兜底",
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 局部去敏",
+                  "formula": "硬/软反馈",
+                  "desc": "积分外置防降型",
+                  "tone": "stable"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-19-takeaways",
+          "id": "s13-take",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 4-4《多目标权衡与控制器优化设计》：当手动调整前馈折扣、Tqf 与主环增益互相拉扯时，引入归一化多目标函数与 Pareto 前沿搜索！",
+            "nextLessonHint": "下一讲 4-4：固定结构参数化多目标权衡与优化设计。请先完成讲义末尾的课后随堂核对题。",
             "items": [
               {
-                "id": "pt-1",
-                "title": "前馈与主环边界",
-                "text": "扰动与参考前馈重塑分子特性并提前行动，主反馈 $C_b$ 守住稳定性与鲁棒兜底。"
+                "id": "t1",
+                "title": "低通滚降实现",
+                "text": "拒用高通近似逆模型，保住直流补偿并限制高频增益。"
               },
               {
-                "id": "pt-2",
-                "title": "二自由度解耦",
-                "text": "利用给定滤波 $Q_f(s)$ 把追踪平顺性从抗扰环路中独立出来，使舵峰由 $4.30$ 降至 $1.22$。"
+                "id": "t2",
+                "title": "不改极点升型",
+                "text": "参考速度顺馈兼顾阻尼与斜坡无静差跟踪。"
               },
               {
-                "id": "pt-3",
-                "title": "执行器四道防线",
-                "text": "实际微分、给定滤波、幅值/斜率限幅与反算抗饱和协同防住了强饱和二次大超调。"
+                "id": "t3",
+                "title": "守住失配边界",
+                "text": "g>2 与首周期 60°<θ<300° 滞后将反增误差，须闭环兜底。"
               },
               {
-                "id": "pt-4",
-                "title": "迈向定量权衡",
-                "text": "4-3 已建成能运行且稳健的经典复合初案，下一步进入 4-4 做定量目标权衡优化。"
+                "id": "t4",
+                "title": "积分外置去敏",
+                "text": "硬反馈降增益且谐振可放大，软测速提阻尼保直流。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 4-4《多目标权衡与控制器优化设计》：当手调多个目标互相拉扯时，引入代价函数与 Pareto 前沿搜索！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "学生页显示个人浏览、参数提交、后测和观察记录统计；教师页显示提交率、后测分布、常见误判和问题清单标签。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-takeaways",
-            "title": "核心要点",
-            "bullets": [
-              "狭义复合控制主要指前馈与反馈并用。",
-              "4-3 在单结构候选基础上处理更复杂的控制场景。",
-              "PID、超前和超前-滞后在这里作为反馈主结构。",
-              "前馈提前利用参考或可测扰动，反馈负责稳定和残余修正。",
-              "微分滤波、给定滤波、限幅、斜率限制和抗饱和决定方案能否落地。",
-              "Bode 分析不能单独覆盖前馈、限幅、斜率限制和积分饱和。"
-            ]
-          },
-          {
-            "id": "h-statistics",
-            "title": "要点阐释",
-            "body": "学生页显示个人浏览、参数提交、后测和观察记录统计；教师页显示提交率、后测分布、常见误判和问题清单标签。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "复盘四象限验收产出并完成讲义末尾课后随堂核对题。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -2837,40 +2429,31 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "总结经典复合控制初始方案并指向下一轮权衡优化。",
-        "allowed_scope": [
-          "经典复合控制方案总结"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-3-initial-scheme-practice-first-validation-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "summarize_takeaways",
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-19"
+        "demo_path": "/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-19 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-19 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-19-infograph",
-        "step-19-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "四象限总结图渲染洁净，无内部标识"
+      ]
     }
   }
 }

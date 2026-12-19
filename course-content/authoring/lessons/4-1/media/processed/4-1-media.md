@@ -1,30 +1,22 @@
-# 4-1-intro-video.mp4
+# 4-1 处理后媒体索引与溯源声明（2026 版）
 
-- 用导入情境聚焦“在同一间自动控制实验教室里，客船航向控制沙盘和船载稳定平台姿态演示架同时运行”。
-- 用导入情境引出“4-1 设计起点：性能指标体系、工程约束与可行域表达”这一主题。
+## 1. 2026 版正式挂载图像（SHA-256 已核验）
 
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=666a45a0389a8e6cf6b370b104d0e59a&v=1776040982464&puid=26652392&enc=c1b6799a834183df19f57f7336b56a43&wps=2608fa917452405667b9d4ff7489867fd70d687fb84ea7b5
+| 文件名 | SHA-256 | 挂载幕次 | 溯源说明 |
+| --- | --- | --- | --- |
+| `4-1-fig-01-integral-criteria-and-bandwidth-cap.webp` | `3aaffcc068215136b5dcb6ae43c98cf5c9db1470b942cf27fb33843ef913a29e` | `step-05` | 由 `raw/generate_4_1_figures.py` 生成；数值经 `raw/generate_2026_figures.m` 独立 Octave 复算校核 |
+| `4-1-fig-02-topology-and-deadbeat-comparison.webp` | `c288018e500b30b3d1230b7d1aa1a46ac6e8dfa05830c35b8362c64ec79fc357` | `step-09`、`step-10` | 由 `raw/generate_4_1_figures.py` 生成；数值经 `raw/generate_2026_figures.m` 独立 Octave 复算校核 |
 
-本地成品已发布：`media/processed/4-1-intro-video.mp4`（闲聊自控 Remotion 导入片，2026-08-17）。
+配套印刷矢量 PDF（位于 `../published/`）：
+- `4-1-fig-01-integral-criteria-and-bandwidth-cap.pdf`：`5c9f1c5040c25da23de8a7e9e3bd8791331a4a9ca819deb1c0cfc4bfe4757185`
+- `4-1-fig-02-topology-and-deadbeat-comparison.pdf`：`373e8c1d1cb1d52536e3ad4f6e43b094c28d85597709de166a800b946377eb0e`
 
-# 4-1-audio.m4a
+## 2. 独立核验 CSV（部分覆盖声明）
 
-- 别再盲目修改K值了
+- `raw/generated-data/verify_4_1_thermal.csv` 与 `raw/generated-data/verify_4_1_cap.csv` 由 `raw/generate_2026_figures.m` 在 GNU Octave 下生成，用于核验曲线关键指标，**未**重新覆写上述 4 份已批准成品图。
 
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=ab4d610405cc0fbc91289ec798f9d440&v=1776002525801&puid=26652392&enc=1b90de579a4fc3914e3604bc4c049551&wps=f9bf2b15230c0746c0f66d083ec06624d70d687fb84ea7b5
+## 3. 历史隔离资产（2026 版不再挂载）
 
-# 4-1-slides.pdf
-
-- 控制工程：从理论到通关的“任务表达”指南
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=7ebf71ccb36513fab8a7923add55dfa9&v=1776002474222&puid=26652392&enc=51730e089664ec4d6982a02625974813&wps=92c264c45607fd016714fcbf3bae1072d70d687fb84ea7b5
-
-# 4-1-course.mp4
-
-- 控制系统的“翻译”艺术
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=b5badb28bda2c08ddc2aaa6d91833b18&v=1776002491695&puid=26652392&enc=97b7295dbc092ff6a1b385f8ace05102&wps=92c264c45607fd010a8499906932e2d2d70d687fb84ea7b5
-
-# 4-1-handout.md
-
-这份讲义详细介绍了**自动化控制系统**的两个设计案例，重点通过**传递函数**和**性能指标**来分析系统的稳定性与响应速度。**案例A**侧重于**客船航向控制**，其设计优先考虑**舒适度与储备**，通过波特图和根轨迹图展示了如何满足超调量与调节时间的约束。**案例B**则聚焦于**船载稳定平台**，强调**速度与带宽优先**，并利用闭环时域响应和频域裕量来评估动态性能。文中还展示了复杂的**控制系统框图**，阐述了从定义任务、解析结构到实际结果验证的标准**设计流程**。这些素材共同构成了针对不同应用场景下**控制理论应用**的教学或工程技术概览。
+以下文件为早期双案例版本历史产物，保留以备追溯，2026 版互动课与讲义均不引用：
+- 11 张旧 PNG：`4-1-cover-comic.png`、`4-1-info.png`、`4-1-case-compare-summary.png`、`4-1-indicator-role-matrix.png`、`4-1-platform-pitch-block.png`、`4-1-platform-pitch-quad.png`、`4-1-platform-pitch-rlocus-octave.png`、`4-1-region-layering.png`、`4-1-ship-heading-block.png`、`4-1-ship-heading-quad.png`、`4-1-task-card-template.png`
+- 4 项旧音视频与课件：`4-1-intro-video.mp4`、`4-1-audio.m4a`、`4-1-course.mp4`、`4-1-slides.pdf`

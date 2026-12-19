@@ -1,0 +1,15 @@
+{"source_id": "KP-125", "source_name": "对数幅相图（Nichols图）与M、N圆", "target_id": "KP-145", "target_name": "闭环谐振峰值Mr、带宽ωb与信号频谱", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-070", "source_name": "欠阻尼二阶系统动态指标计算", "target_id": "KP-146", "target_name": "二阶系统闭环频域与时域指标精确关系", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-141", "source_name": "截止频率ωc与相角裕度γ计算", "target_id": "KP-146", "target_name": "二阶系统闭环频域与时域指标精确关系", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-145", "source_name": "闭环谐振峰值Mr、带宽ωb与信号频谱", "target_id": "KP-146", "target_name": "二阶系统闭环频域与时域指标精确关系", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-146", "source_name": "二阶系统闭环频域与时域指标精确关系", "target_id": "KP-147", "target_name": "高阶系统开闭环频域与时域经验换算", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-095", "source_name": "典型给定输入下的稳态误差计算", "target_id": "KP-148", "target_name": "开环Bode图低中高三频段塑造原理", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-134", "source_name": "Bode幅相积分定理与中频斜率约束", "target_id": "KP-148", "target_name": "开环Bode图低中高三频段塑造原理", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-147", "source_name": "高阶系统开闭环频域与时域经验换算", "target_id": "KP-148", "target_name": "开环Bode图低中高三频段塑造原理", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-091", "source_name": "负载扰动抑制与测量噪声传递冲突", "target_id": "KP-148", "target_name": "开环Bode图低中高三频段塑造原理", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-091", "source_name": "负载扰动抑制与测量噪声传递冲突", "target_id": "KP-149", "target_name": "带宽选取与高频结构弹性模态权衡", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-148", "source_name": "开环Bode图低中高三频段塑造原理", "target_id": "KP-149", "target_name": "带宽选取与高频结构弹性模态权衡", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-019", "source_name": "建模-三域分析-综合全局主线", "target_id": "KP-150", "target_name": "时域、复域与频域三类表征映射选型", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-119", "source_name": "等阻尼线交点标定主导极点与性能", "target_id": "KP-150", "target_name": "时域、复域与频域三类表征映射选型", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-136", "source_name": "实测Bode幅频渐近线辨识传递函数", "target_id": "KP-150", "target_name": "时域、复域与频域三类表征映射选型", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}
+{"source_id": "KP-148", "source_name": "开环Bode图低中高三频段塑造原理", "target_id": "KP-150", "target_name": "时域、复域与频域三类表征映射选型", "relation": "prerequisite", "strength": 0.9, "run_id": "3-10"}

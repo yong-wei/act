@@ -13,6 +13,7 @@ import {
   Minimize2,
   PanelRightClose,
   PanelRightOpen,
+  Power,
   Sparkles,
 } from 'lucide-react';
 
@@ -39,6 +40,7 @@ export interface ClassroomStudentReplayViewProps {
   mediaBaseUrl: string;
   submittedAnswers?: Record<string, Record<string, string>>;
   interactiveHandout?: InteractiveHandoutDocument | null;
+  unlockedDeepDives?: Record<string, string>;
 }
 
 /**
@@ -56,6 +58,7 @@ export function ClassroomStudentReplayView({
   mediaBaseUrl,
   submittedAnswers = {},
   interactiveHandout,
+  unlockedDeepDives,
 }: ClassroomStudentReplayViewProps) {
   const { updatePageContext, clearDynamicPageContext } = useGlobalAI();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -230,11 +233,12 @@ export function ClassroomStudentReplayView({
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href={`/interactive-learning/courses/${routeSegment}`}
+              data-testid="replay-back-btn"
               className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-sm font-semibold"
               style={{ borderColor: 'var(--stage-border)' }}
             >
               <ArrowLeft className="h-4 w-4" />
-              课程页
+              返回
             </Link>
             <span
               className="shrink-0 rounded-full px-3 py-0.5 text-sm font-bold"
@@ -279,6 +283,20 @@ export function ClassroomStudentReplayView({
             >
               {railOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
             </button>
+            <Link
+              href={`/interactive-learning/courses/${routeSegment}`}
+              data-testid="replay-exit-btn"
+              aria-label="退出复盘"
+              title="退出复盘并返回课程首页"
+              className="inline-flex shrink-0 items-center justify-center rounded-lg border p-1.5"
+              style={{
+                borderColor: 'var(--stage-unstable)',
+                backgroundColor: 'var(--stage-unstable-soft)',
+                color: 'var(--stage-unstable)',
+              }}
+            >
+              <Power className="h-4 w-4" />
+            </Link>
           </div>
         </header>
 
@@ -503,6 +521,8 @@ export function ClassroomStudentReplayView({
           currentStepId={currentStep.id}
           sessionId={sessionId}
           antiSpoiler={false}
+          deepDiveLocked={false}
+          unlockedDeepDives={unlockedDeepDives}
         />
       </div>
     </ClassroomMotionRoot>

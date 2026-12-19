@@ -12,9 +12,9 @@ import {
 export const UNIT_3_2_ROUTH_STABILITY_BOUNDARY_PRESET: PresetLessonConfig = {
   key: UNIT_3_2_PRESET_KEY,
   title: UNIT_3_2_COURSE_TITLE,
-  description: '围绕劳斯判稳、参数区间、两类特殊情况、三域翻译与变量平移的精品互动课堂。',
+  description: '围绕闭环零极点分工、180° 相角/模值条件、八大绘制法则、四阶标杆与广义/零度/滞后/双回路拓展的精品互动课堂。',
   totalDuration: 90,
-  tags: ['精品课程', '劳斯判据', '稳定可行域', '辅助方程', '变量平移'],
+  tags: ['精品课程', '根轨迹', '相角条件', '八大法则', '广义拓展'],
   items: UNIT_3_2_LESSON_STEPS.map((step, index) => ({
     stage: UNIT_3_2_STAGE_MAP[step.stage],
     order: index + 1,

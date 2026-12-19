@@ -1,320 +1,117 @@
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-互动页面设计 | 单元 3-9：稳定—动态—稳态综合映射实验
-技术栈：Next.js 14 + TypeScript + Tailwind CSS + shadcn/ui
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Classroom 2.0 互动页面设计蓝图 | 3-9 实验：零点改善、局部负反馈与 Car Lab 平衡内环挑战
 
-## 文档职责
-- 本文件是作者态人读蓝图，固定 3-9 互动课的页面顺序、静态证据、互动模块、教师控制与学生页预览口径。
-- 同目录 `interactive-contract.yaml` 是机读契约，运行态 `course-content/runtime/lessons/3-9/interactive-manifest.json` 是共享组件化渲染的页面编排真源；三者必须保持同名、同序、同语义。
-- 本轮实现采用 manifest-first 共享渲染：通用正文、题组、显影、表格和 Rust/WASM 控制分析面板优先走共享组件；课程目录只保留 3-9 专属参数面板和提交评价的窄适配。
-- 学生页面不出现页内 AI 助手，不为展示页渲染“无需提交”之类占位。
+## 一、全课 13 幕编排与契约映射总览
 
-## 全课总览
-| 步骤 | 标题 | 页面模板 | 主体模块 | 互动类型 | 学生页预览 |
+- 本文件为 `3-9` 一体化实验课 Classroom 2.0 互动设计的 2026 版蓝图真源，与 `3-9-interactive-contract.yaml`（`contract_version: 2`，13 幕 `5400s`）、`3-9-handout.md` 及 12 张复用知识卡（`KP-051, KP-073, KP-074, KP-075, KP-115, KP-076, KP-133, KP-085, KP-137, KP-138, KP-141, KP-143`）对齐。
+
+| 幕次 | BOPPPS | 讲义锚点 | 舞台模板 (`stage_layout`) | 教学核心与节拍设计 | 关键交互与媒体模块 |
 |---|---|---|---|---|---|
-| step-01 | 导入：同一艘船的三种改进诉求 | `intro_comic_scene` | 导入漫画 + 场景回顾 | `none` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-01` |
-| step-02 | 本次课程目标：用跨域证据表达设计任务 | `objective_slide` | 本次课程目标 | `none` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-02` |
-| step-03 | 前测：先贴任务标签，不先报控制器名称 | `question_stack` | 前测题组 | `quiz_group` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-03` |
-| step-04 | 控制对象：本次课比较的同一艘船 | `object_task_slide` | 控制对象 + 本次课主要任务 | `none` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-04` |
-| step-05 | 基准版本：从四联图读出性能指标 | `rust_metric_reading_board` | Rust 四联图 + 指标填空 + 教师显影结论 | `structured_compare` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-05` |
-| step-06 | 超前校正：调节增益、零点与极点 | `rust_tuning_workspace` | Rust 参数面板 + 设计提交评价 | `parameter_slider` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-06` |
-| step-07 | 积分校正：调节增益与积分零点 | `rust_tuning_workspace` | Rust 参数面板 + 设计提交评价 | `parameter_slider` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-07` |
-| step-08 | 积分校正例子：调节校正零点与极点 | `rust_tuning_workspace` | 设计任务 + 固定控制器公式 + Rust 参数面板 + 提交评价 | `parameter_slider` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-08` |
-| step-09 | 滞后对照：调节增益、零点与极点 | `rust_tuning_workspace` | Rust 参数面板 + 设计提交评价 | `parameter_slider` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-09` |
-| step-10 | 后测：填写四个版本的综合映射表 | `mapping_workspace` | 四版本映射填空表 + 暂存 + 提交 | `table_builder` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-10` |
-| step-11 | 总结：从读图比较走向设计任务表达 | `summary_only` | 总结卡 + 课程信息图 | `summary` | `/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab/student/demo?step=step-11` |
-
-## 共享组件化要求
-| 能力 | 运行态实现口径 | 验收点 |
-|---|---|---|
-| 页面编排 | `interactive-manifest.json` 驱动 `renderInteractiveManifestStep` | 学生端与教师端都通过 manifest 构造 11 步 |
-| 静态内容 | `createManifestContentModuleRegistry` 消费 `summary-card`、`formula-card`、`figure`、`step-reveal` | 通用内容模块不写 3-9 专属页面常量 |
-| 活动内容 | `createManifestStudentActivityRegistry` 与教师活动汇总消费题组、显影、表格提交 | 前测、指标填空、后测不进入正文重复渲染 |
-| Rust 四联图 | `useControlEngine` + `ControlFigureWorkspace` + `ControlChartPanel` + `RootLocusPanel` | 时域、根轨迹、幅频、相频同面板联动 |
-| 参数面板 | 3-9 专属窄适配只负责参数、公式显示、评价与提交 | 不恢复旧私有步骤常量或整页大 switch |
+| `step-01` | B 导入 | `### 0.1` | `hero-media-bridge` | 三项综合实验主线与核心追问引入（2 拍） | `content.figure`（`pipeline` 3 行） |
+| `step-02` | O 目标 | `### 0.2` | `split-visual-explain` | 四阶段路线图与归一化模型边界（2 拍） | `content.figure`（`roadmap`） |
+| `step-03` | P1 前测 | `### 0.3` | `live-poll-arena` | 极点实部与开环右半极点计数（2 拍 2 题） | `quiz_group`（`card-pre-3-9-1..2`） |
+| `step-04` | P2 推导 | `## 一` / `### 3.1` | `formula-assembly-theater` | 四版本闭环传函、分离工况与一般镇定条件（3 拍） | `content.formula`（`eq-1..3`） |
+| `step-05` | P2 讲授 | `### 1.2` | `split-visual-explain` | 图 3-9-1（观察版）精读：无答案标注防剧透（3 拍） | `3-9-fig-01-four-version-blind.webp` |
+| `step-06` | P2 快检 | `### 1.2b` | `live-poll-arena` | 随堂预测：同极点下误差带收稳顺序（2 拍 1 题） | `single_choice`（`card-qk1-3-9-1`） |
+| `step-07` | P2 对比 | `### 1.2c` | `dual-compare-stage` | 表 3-9-1 四版本全指标与 `35.5%` 峰值降幅（3 拍） | `content.rich`（双栏对比）+ 图 3-9-1 完整版 |
+| `step-08` | P2 实验 | `### 3.1` | `compute-lab-stage` | Car Lab 比例缩放回路 `bode_nyquist_lab`（5 拍） | `bode_nyquist_lab` |
+| `step-09` | P2 讲授 | `## 二` | `split-visual-explain` | RHP 非最小相位零点逆响应与带宽夹逼（3 拍） | `3-9-fig-02-car-lab-stabilization-challenge.webp` |
+| `step-10` | P2 规程 | `### 3.2` | `split-visual-explain` | Car Lab 三步同参提交工作流（教师控节奏，3 拍） | `3-9-fig-02-car-lab-stabilization-challenge.webp` |
+| `step-11` | P2 演练 | `## 附录` | `code-walkthrough-stage` | 10 行 MATLAB / GNU Octave 双兼容核心脚本（3 拍） | `content.rich`（10 行代码 3 拍） |
+| `step-12` | P3 后测 | `### 3.4` | `live-poll-arena` | 3 题全新显式参数化迁移验收（3 拍 3 题） | `quiz_group`（`card-post-3-9-1..3`） |
+| `step-13` | S 总结 | `## 本实验关键验收产出` | `summary-infograph-hub` | 四象限总结信息图、课后快测与 3-10 衔接（2 拍） | `content.figure`（`infograph` 4 象限） |
 
 ## 讲义核心内容映射
+
 | handout_anchor | core_item_type | must_appear_content | target_step | page_mode | interaction_upgrade | media_or_table_ref | acceptance_note |
 |---|---|---|---|---|---|---|---|
-| `## 一、为什么模块 3 结束前要整合三种语言` | scene | 同一航向控制对象的三类改进诉求 | step-01 | static | 导入漫画 + 场景问题 | `3-9-cover-comic.png` | 首屏不出现作答占位 |
-| `## 一、为什么模块 3 结束前要整合三种语言` | objectives | 布鲁姆动词驱动目标 | step-02 | static | 无 | 本次课程目标 | 单独成页 |
-| `## 一、为什么模块 3 结束前要整合三种语言` | quiz | 更快、更准、兼顾稳与快三类任务标签 | step-03 | quiz | 前测题组 | 前测题目 | 页面内无 AI 助手 |
-| `## 二、统一对象与统一读图口径` | formula | `P(s)`、`C_0(s)` 与本次课主要任务 | step-04 | static | 无 | 控制对象公式 | 不作答 |
-| `## 三、任务一：基准版本给出哪一类基线` | curve+metric | 基准四联图、性能指标、读图基本结论 | step-05 | rust+fill | Rust 四联图 + 指标填空 + 教师显影 | 基准指标表 | 教师释放答案后显示正确指标 |
-| `## 四、任务二：零点线补强如何优先改善动态` | parametric_panel | 超前增益、零点、极点对四域证据的影响 | step-06 | rust+submit | 参数调节与设计提交 | Rust 控制分析面板 | 校正前后与装置曲线同屏 |
-| `## 五、任务三：积分家族如何把低频收益和中频代价同时暴露出来` | parametric_panel | 增益与积分零点对稳态收益和中频代价的影响 | step-07 | rust+submit | 参数调节与设计提交 | Rust 控制分析面板 | 与超前页同交互逻辑 |
-| `### 5.4 积分校正：保留积分任务，同时把动态和裕度拉回可用区` | worked_example | 固定积分校正设计任务与零点、极点调节 | step-08 | rust+submit | 只调校正零点和极点 | Rust 控制分析面板 | 控制器公式单独渲染，时域读取单位斜坡误差 |
-| `### 5.5 滞后对照：稳态改善还有另一条路径` | parametric_panel | 不改变型别，把低频增益提高一倍 | step-09 | rust+submit | 参数调节与设计提交 | Rust 控制分析面板 | 时域读取单位斜坡误差，根轨迹采用校正后完整控制器 |
-| `## 六、综合映射：同一对象上的三条典型路线怎样分工` | table | 四个版本的收益、代价、观察域与任务标签 | step-10 | table | 表格填空、暂存、提交 | 综合映射表 | 允许空白提交 |
-| `## 本讲小结` | summary | 从读图比较走向设计任务表达 | step-11 | static | 无 | 总结卡与 `3-9-info.png` | 不设置后测 |
+| `### 0.1 实验导入与核心问题` | 场景问题链 | 四版本对比、右半零点与开环不稳定引入 | `step-01` | `hero-media-bridge` | 原生三行流程卡聚焦 | `pipeline` 原生图 | 无前测泄题 |
+| `### 0.2 实验目标与教学模型边界` | 目标与边界 | 四阶段路线与归一化线性模型边界声明 | `step-02` | `split-visual-explain` | 四柱路线图与目标列表 | `roadmap` 原生图 | 三视口零溢出 |
+| `### 0.3 先修基线测试作答须知` | 先修前测 | 二阶欠阻尼实部与右半极点计数 | `step-03` | `live-poll-arena` | 匿名双题防剧透锁定 | 无图纯题卡 | 选项去偏 |
+| `## 一、实验一：$P(s)=\frac{1}{s(s+1)}$ 四版本控制器同场对比` | 公式推导 | 两级对齐基准、四版本闭环传函（`bKp>a², bKd>0` 见 `### 3.1`） | `step-04` | `formula-assembly-theater` | 3 行 Token 公式剧场高亮 | `content.formula` | KaTeX 无重叠 |
+| `### 1.2 实验结果对照与结构机理解析` | 曲线精读 | 单位阶跃与平滑指数给定两套分离工况（无答案观察版） | `step-05` | `split-visual-explain` | 结合无答案观察版三拍引导 | `3-9-fig-01-four-version-blind.webp` | 零提前剧透 |
+| `### 1.2b 随堂预测：同极点误差带收稳顺序（不含题解提示）` | 随堂预测 | 误差 PD 与测速反馈在 `±5%` 误差带收稳快慢预测 | `step-06` | `live-poll-arena` | 匿名预测防剧透锁定 | 无图纯题卡 | 选项去偏 |
+| `### 1.2c 四版本全指标揭晓与峰值降幅核对` | 数据揭晓 | 表 3-9-1 全指标、`2.983 vs 2.072 s`、`35.5%` 降幅 | `step-07` | `dual-compare-stage` | 双栏结构对比 + 图 3-9-1 | `3-9-fig-01-four-version-comparison.webp` | 对齐 Octave |
+| `### 3.1 开环极点诊断、一般镇定公式与 Nyquist $R=P=1$ 验证` | 交互实验 | Car Lab 比例缩放 `bode_nyquist_lab` 五拍实测 | `step-08` | `compute-lab-stage` | 滑块扫 `k` 观包围数与裕度 | `bode_nyquist_lab` | 实测 WASM |
+| `## 二、实验二：RHP 非最小相位零点双向对照实验` | 机理对照 | 逆响应 `-0.0464→-0.4065`、`0<K<z`、`ωc,max` 收缩 | `step-09` | `split-visual-explain` | 结合图 3-9-2(c) 三拍剖析 | `3-9-fig-02-car-lab-stabilization-challenge.webp` | 对齐 Octave |
+| `### 3.2 三步可核验提交清单与验收标准` | 提交规程 | 教师控节奏三步同参记录与 `t_rec=2.4924 s` | `step-10` | `split-visual-explain` | 结合图 3-9-2(a)(b) 三拍 | `3-9-fig-02-car-lab-stabilization-challenge.webp` | 诚实工作流口径 |
+| `## 附录：Octave 实验基准与数值复现参考（`lab3_9_benchmark.m`）` | 双兼容脚本 | 10 行精简核心脚本（PD/Tach/Lead、RHP、Car Lab；完整附录含基准 P） | `step-11` | `code-walkthrough-stage` | 10 行代码三拍逐段高亮 | `content.rich`（3 拍高亮） | Octave exit=0 |
+| `### 3.4 后测综合验收作答须知（不含题解提示）` | 随堂后测 | 全新三题：`P=1/[s(s+2)]`、RHP `z=6/3/1.5`、`P=2/(s²-4)` | `step-12` | `live-poll-arena` | 3 节拍切题与防剧透锁定 | 无图纯题卡 | 选项去偏 |
+| `## 本实验关键验收产出` | 总结与自测 | 四象限总结信息图、课后快测与 3-10 衔接 | `step-13` | `summary-infograph-hub` | 四象限全景与 4 项清单 | `infograph` 原生图 | 术语洁净 |
 
-## 步骤 01｜导入：同一艘船的三种改进诉求
-
-### 页面骨架
-- 模板：`intro_comic_scene`
-- 区域：`comic` / `recall`
-- 模块：`figure:intro-comic`、`summary-card:recall-scene`
-
+## step-01｜场景导入：同一对象下的速度、代价与开环失稳
 ### 静态承载内容
-- 首屏给出导入漫画 `3-9-cover-comic.png`。
-- 漫画后给出简要场景回顾：同一套航向控制对象已经经历根轨迹、频域和稳态误差三条观察线；当需求说“更快”“更准”或“既快又稳”时，需要从图和指标中判断哪条机制线先承担任务。
-- 回顾以问题或工程场景嵌入，不写边界管理文案，不追加提交占位。
-
+从纯比例阻尼瓶颈出发，引入三项递进综合实验与分离工况动机。
 ### 互动升级点
-- 组件类型：`none`
-- 教师控制：无
-- 学生默认状态：漫画与回顾默认可见。
+原生 `pipeline` 三行流程两拍聚焦，零提前剧透具体数值。
 
-### 验收点
-- 页面只呈现导入漫画和简要场景回顾。
-- 不出现页内 AI 助手或提交占位文本。
-
-## 步骤 02｜本次课程目标：用跨域证据表达设计任务
-
-### 页面骨架
-- 模板：`objective_slide`
-- 区域：`objectives`
-- 模块：`objective-list:lesson-objectives`
-
+## step-02｜实验目标、路线图与教学模型边界
 ### 静态承载内容
-- 给出本次课程目标：
-  - 识别同一航向控制对象下动态、稳态、稳定裕度三类证据分别来自哪张图。
-  - 解释超前、积分、滞后控制器改变低频收益和中频相位的主要机制。
-  - 比较基准、超前、积分、滞后四个版本在单位斜坡误差、相角裕度、超调和调节时间上的收益与代价。
-  - 判断给定改进诉求应先写成哪类任务标签，并匹配相应的机制线。
-
+明确四项可核验实验目标及归一化 Car Lab 线性教学模型边界声明。
 ### 互动升级点
-- 组件类型：`none`
-- 学生任务：阅读本次课程目标。
+原生 `roadmap` 四柱路线图与目标清单两拍高亮。
 
-### 验收点
-- 课程目标单独成页，位于前测之前。
-- 本页不设置题目或提交。
-
-## 步骤 03｜前测：先贴任务标签，不先报控制器名称
-
-### 页面骨架
-- 模板：`question_stack`
-- 区域：`quiz`
-- 模块：`summary-card:pretest-anchor`、`activity-card-set:pretest-questions`
-
+## step-03｜先修前测：极点实部与开环极点诊断
 ### 静态承载内容
-- 前测只检查面对“更快”“更准”“兼顾稳与快”时，是否先写任务标签，再判断可能的机制线。
-- 页面内只保留题目与必要题组说明。
-
+先修基线两道独立选择题（`s²+2s+K=0` 与 `1/(s²-9)`）。
 ### 互动升级点
-- 组件类型：`quiz_group`
-- 学生任务：完成前测题组。
-- 反馈规则：教师可释放参考答案与错因标签。
+匿名投票与 `antiSpoilerLock` 抽屉锁定。
 
-### 教师控制
-- `release_activity`：教师控制开放。
-- `reveal_reference_answer`：教师切换整组参考答案。
-
-### 验收点
-- 删除页内 AI 助手。
-- 未作答状态下题干完整可见。
-
-## 步骤 04｜控制对象：本次课比较的同一艘船
-
-### 页面骨架
-- 模板：`object_task_slide`
-- 区域：`object` / `task`
-- 模块：`formula-card:plant-formula`、`summary-card:lesson-task`
-
+## step-04｜核心公式推导：四版本传函与一般镇定边界
 ### 静态承载内容
-- 给出本次课统一控制对象：
-$$
-P(s)=\frac{0.01715}{s(s+0.1)(s+2.14375)}
-$$
-- 给出基准控制器：
-$$
-C_0(s)=2.25
-$$
-- 明确本次课主要任务：在同一控制对象上比较基准、超前、积分和滞后等版本，把读图证据转写成“更偏动态改善”“更偏稳态改善”或“更偏综合折中”的任务判断。
-
+四版本闭环传递函数、平滑指数给定真有理控制量与一般不稳定二阶镇定充要条件。
 ### 互动升级点
-- 组件类型：`none`
-- 学生任务：阅读对象与任务，不作答。
+三行公式剧场逐拍高亮关键因子。
 
-### 验收点
-- 页面在基准读图页之前出现。
-- 学生无需依赖讲稿即可知道本次课比较的是同一个控制对象。
-
-## 步骤 05｜基准版本：从四联图读出性能指标
-
-### 页面骨架
-- 模板：`rust_metric_reading_board`
-- 区域：`panel` / `reveal` / `metric-input`
-- 模块：`rust-analysis-panel:baseline-rust-panel`、`step-reveal:baseline-conclusion-reveal`、`activity-card-set:baseline-metric-fill`
-
+## step-05｜图 3-9-1 精读：四版本同场阶跃与平滑给定控制量
 ### 静态承载内容
-- 将讲义 3.1 节图片转化为同样板式的 Rust 驱动四联图。
-- 四联图包括时域响应、根轨迹、幅频响应、相频响应。
-- 原图片下方模块全部删除，替换为指标填空。
-- 指标填空字段对应 3.1 节列出的读图指标：超调量、调节时间、相角裕度、增益裕度、单位斜坡稳态误差。
-- 教师释放答案后显示正确性能指标：
-  - 超调量：约 18.7%
-  - 调节时间：约 46 s
-  - 相角裕度：约 48°
-  - 增益裕度：约 17 dB
-  - 单位斜坡误差：约 25.9
-- 讲义 3.2 节读图基本结论作为教师控制的显影模块，教师点击后显示主要结论。
-
+精读图 3-9-1 三幅子图，区分单位阶跃输出工况与平滑给定控制代价工况。
 ### 互动升级点
-- 组件类型：`structured_compare`
-- 学生任务：在当前基准控制器作用下，通过读图填写性能指标。
-- 反馈规则：教师释放参考答案后显示正确指标；教师显影后显示 3.2 节主要结论。
+引导观察 `±5%` 误差带相对位置，不提前泄露 `step-06` 调节时间反转数值。
 
-### 教师控制
-- `release_activity`：教师控制开放指标填写。
-- `teacher_step_reveal`：教师控制 3.2 节结论显影。
-- `reveal_reference_answer`：教师切换指标答案。
-
-### 验收点
-- 不再使用静态截图替代互动四联图。
-- 指标填空和结论显影分属两个不同控制语义。
-
-## 步骤 06｜超前校正：调节增益、零点与极点
-
-### 页面骨架
-- 模板：`rust_tuning_workspace`
-- 区域：`workspace`
-- 模块：`summary-card:lead-task` + 3-9 专属 Rust 参数面板
-
+## step-06｜随堂预测：同极点结构下的误差带收稳顺序
 ### 静态承载内容
-- 控件区允许学生调节超前校正的三个参数：增益、零点、极点。
-- 控件区动态显示当前控制器传递函数。
-- 时域图同时显示校正前后曲线。
-- 幅频和相频图同时显示校正前、校正后和超前装置曲线。
-- 根轨迹只绘制校正之后的根轨迹，并随控件调整变化。
-
+投票预测同极点 `-1±j` 下误差 PD 与测速反馈的 `±5%` 调节时间关系。
 ### 互动升级点
-- 组件类型：`parameter_slider`
-- 学生任务：调节参数后提交设计。
-- 反馈规则：提交后依据校正效果给出评价，重点检查动态改善信号、相角余量与高频代价。
+匿名单选预测与 `antiSpoilerLock` 抽屉锁定。
 
-### 验收点
-- 删除页内 AI 助手和文本作答区。
-- 参数调节必须真实驱动 Rust/WASM 分析结果。
-
-## 步骤 07｜积分校正：调节增益与积分零点
-
-### 页面骨架
-- 模板：`rust_tuning_workspace`
-- 区域：`workspace`
-- 模块：`summary-card:integral-task` + 3-9 专属 Rust 参数面板
-
+## step-07｜数据揭晓：表 3-9-1 四版本全指标与峰值降幅
 ### 静态承载内容
-- 控件区允许学生调节增益和积分零点。
-- 控件区动态显示当前控制器传递函数。
-- 时域图显示校正前后的单位斜坡误差。
-- 幅频和相频图显示校正前、校正后和完整积分控制器曲线。
-- 根轨迹只绘制校正之后的根轨迹，并随控件调整变化。
-
+对照揭晓四版本精确指标、`2.983 vs 2.072 s` 反转及 `35.5%` 控制量峰值降幅。
 ### 互动升级点
-- 组件类型：`parameter_slider`
-- 学生任务：调节参数后提交设计。
-- 反馈规则：提交后依据稳态改善收益和中频代价给出评价。
+双栏结构对比卡片联动图 3-9-1 复核。
 
-### 验收点
-- 采用与超前页相同的交互逻辑。
-- 不保留旧图片下的文本作答区。
-
-## 步骤 08｜积分校正例子：调节校正零点与极点
-
-### 页面骨架
-- 模板：`rust_tuning_workspace`
-- 区域：`workspace`
-- 模块：`summary-card:integral-example-task`、`formula-card:integral-example-controller` + 3-9 专属 Rust 参数面板
-
+## step-08｜Car Lab 实时频域实验台：包围数跳变与裕度边界
 ### 静态承载内容
-- 设计任务：已固定下方积分控制器。
-$$
-C_{ic}(s)=2.25\left(1+\frac{1}{40s}\right)\frac{20s+1}{2s+1}
-$$
-- 强积分几乎消除单位斜坡误差，但相角裕度偏紧；现在只调节中频校正零点和极点，在保留低频积分任务的同时把相位裕度和动态品质拉回可用区。
-- 幅频和相频中的控制器曲线采用完整控制器曲线。
-- 根轨迹采用完整控制器对应的校正后根轨迹。
-- 时域图显示校正前后的单位斜坡误差。
-
+扫动比例缩放因子 `k`（`Kp=3k, Kd=2k`），观察 `R_CCW = 0 → 1` 与 `γ = 30°` 边界。
 ### 互动升级点
-- 组件类型：`parameter_slider`
-- 学生任务：完成零点与极点调节后提交。
-- 反馈规则：提交后依据积分收益、中频相位整理和稳定裕度变化给出评价。
+`bode_nyquist_lab` 实时五拍预设（`0.30/0.50/1.00/1.50/2.00`），明确区分参考阶跃与扰动恢复曲线。
 
-### 验收点
-- 页面插入在滞后对照之前。
-- 控件不暴露增益调节。
-
-## 步骤 09｜滞后对照：调节增益、零点与极点
-
-### 页面骨架
-- 模板：`rust_tuning_workspace`
-- 区域：`workspace`
-- 模块：`summary-card:lag-task` + 3-9 专属 Rust 参数面板
-
+## step-09｜实验二：RHP 非最小相位零点双向对照
 ### 静态承载内容
-- 调节任务：在不改变型别的前提下，把低频增益提高一倍。
-- 控件区允许学生调节增益、滞后零点和滞后极点，使单位斜坡误差约从 5.56 降到 2.78。
-- 控件区动态显示当前控制器传递函数。
-- 时域图显示校正前后的单位斜坡误差。
-- 幅频和相频图显示校正前、校正后和完整滞后控制器曲线。
-- 根轨迹只绘制完整控制器对应的校正后根轨迹，并保持关于实轴的共轭对称。
-
+固定闭环极点逆响应恶化（`-0.0464→-0.4065`）、开环稳定上界 `0<K<z` 与 `ωc,max` 收缩。
 ### 互动升级点
-- 组件类型：`parameter_slider`
-- 学生任务：完成参数调节后提交。
-- 反馈规则：提交后依据稳态误差压小程度和动态代价给出评价。
+图 3-9-2(c) 三拍对照解析。
 
-### 验收点
-- 采用与超前页相同的 Rust 驱动面板样式。
-- 参数提交可以在任意有效组合下完成。
-
-## 步骤 10｜后测：填写四个版本的综合映射表
-
-### 页面骨架
-- 模板：`mapping_workspace`
-- 区域：`table`
-- 模块：`table-builder:mapping-table-builder`
-
+## step-10｜Car Lab 三步可核验提交工作流
 ### 静态承载内容
-- 本页作为后测内容。
-- 学生作答区用表格填空承载四个版本需要填写的内容。
-- 表格字段覆盖版本、主要收益、主要代价、首先观察的域和任务标签。
-- 删除旧版下方长文本输入区。
-
+步骤 1（开环诊断）、步骤 2（闭环镇定与裕度）、步骤 3（同参扰动恢复与包络）。
 ### 互动升级点
-- 组件类型：`table_builder`
-- 学生任务：在表格中填写四个版本的综合映射。
-- 暂存规则：暂存后保存学生输入数据，允许切换到前面页面继续观察，再回到本页继续填写。
-- 提交规则：任何时间允许提交，即使仍有空白单元格也可以提交。
+诚实标定为教师控节奏分步记录/平台作业工作流。
 
-### 教师控制
-- `release_activity`：教师控制开放。
-- `reveal_reference_answer`：教师可展示参考映射。
-
-### 验收点
-- 表格填空提供暂存和提交。
-- 不再出现长段自由输入区。
-- 页面无页内 AI 助手。
-
-## 步骤 11｜总结：从读图比较走向设计任务表达
-
-### 页面骨架
-- 模板：`summary_only`
-- 区域：`summary`
-- 模块：`summary-card:summary-card`、`figure:course-info-graphic`
-
+## step-11｜软件实操预览：MATLAB / Octave 双兼容 10 行核心脚本
 ### 静态承载内容
-- 汇总本课形成的判断：同一控制对象下，不同校正动作会在时域、频域、根轨迹和稳态误差中暴露不同收益与代价。
-- 收束到后续设计任务表达：先写任务标签，再依据跨域证据选择候选机制。
-- 同页给出课程信息图 `3-9-info.png`，帮助学生把三种校正路线的证据分工带走。
-
+10 行双兼容核心复算脚本及终端实测六项输出。
 ### 互动升级点
-- 组件类型：`summary`
-- 学生任务：阅读总结。
+三拍逐段高亮代码行并核对数值。
 
-### 验收点
-- 本页只作为总结页。
-- 不设置后测题目或作答区。
+## step-12｜随堂后测：全新参数独立迁移验收
+### 静态承载内容
+三道全新显式参数化传递函数工况检验。
+### 互动升级点
+匿名投票与 `antiSpoilerLock` 抽屉锁定。
+
+## step-13｜总结回顾：四象限全景图与 3-10 衔接
+### 静态承载内容
+四象限工程要点总结、课后诊断快测 `qc-3-9-four-version-and-car` 与 3-10 预告。
+### 互动升级点
+原生 `infograph` 四象限全景与四项自查清单。

@@ -15,16 +15,16 @@
   ],
   "groups": [
     {
-      "title": "模型依赖与 MPC 中间位置",
-      "step_ids": ["step-04", "step-05", "step-06", "step-07", "step-08"],
+      "title": "双场景冲突与模型边界",
+      "step_ids": ["step-04", "step-05", "step-08"],
       "node_ids": [
         "模型依赖松动_5_54001",
         "MPC再定位_5_54002"
       ]
     },
     {
-      "title": "数据驱动进入条件",
-      "step_ids": ["step-09", "step-10", "step-11", "step-12"],
+      "title": "数据驱动进入与泛化边界",
+      "step_ids": ["step-07", "step-09", "step-10"],
       "node_ids": [
         "数据驱动控制_5_54003",
         "数据驱动进入条件_5_54004",
@@ -33,8 +33,8 @@
       ]
     },
     {
-      "title": "方法比较与责任分配",
-      "step_ids": ["step-13", "step-14", "step-15", "step-16", "step-17"],
+      "title": "方法比较与安全责任分配",
+      "step_ids": ["step-11", "step-12", "step-13"],
       "node_ids": [
         "模型数据责任分配_5_54007",
         "三路线控制比较_5_54008"

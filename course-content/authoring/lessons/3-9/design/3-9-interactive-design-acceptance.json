@@ -2,21 +2,40 @@
   "acceptance_version": 1,
   "lesson_id": "3-9",
   "status": "accepted",
-  "accepted_at": "2026-04-29T15:30:00+08:00",
-  "review_mode": "main_agent_componentized_runtime_alignment",
+  "accepted_at": "2026-12-19T11:10:00+08:00",
+  "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/3-9/design/3-9-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/3-9/design/3-9-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/3-9/design/3-9-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/3-9/design/3-9-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/3-9/sequence.json"
   },
   "checks": {
     "evidence_complete": "pass",
     "contract_alignment": "pass",
     "student_self_contained": "pass",
-    "componentized_manifest_runtime": "pass",
-    "rust_panel_alignment": "pass",
-    "visible_inline_ai_removed": "pass",
-    "display_page_placeholder_removed": "pass",
-    "posttest_summary_separated": "pass"
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28c32-034d-7720-981b-0276841fcc37",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R2 增量复审 0 P0 / 0 P1 / 3 P2（step-04 锚点、AI step-07 -11/-10、讲义去除 step-08 机读键均已修复并由 Kimi R3 复核闭环）。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_34a2fa94-b321-45ff-97ab-fe209dcbe88c",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R3 终轮限域复审 0 P0 / 0 P1 / 0 P2，全部整改闭环。"
+    }
+  ],
   "issues": []
 }

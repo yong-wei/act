@@ -1,0 +1,2454 @@
+{
+  "contract_version": 2,
+  "lesson_id": "4-8",
+  "course_title": "4-8 一体化实践：Car Lab 虚实偏差归因与 AI 协同诊断实战",
+  "course_route_segment": "unit-4-8-car-lab-residual-and-ai-diagnosis",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo"
+  },
+  "media_policy": {
+    "runtime_media_base": "/course-runtime/lessons/4-8/media"
+  },
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
+  "required_step_fields": [
+    "stage_layout",
+    "beats",
+    "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "title": "从理想标称曲线到实测抖动：虚实偏差归因导入",
+      "subtitle": "实车 80 帧遥测数据 → 线性机理剥离 → 船舶漂移与反例诊断",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 360,
+      "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：三层证据链",
+          "cue": "实车 80 帧遥测数据 · 教学线性剥离模型 · 船舶域迁移场景",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：核心诊断追问",
+          "cue": "实测曲线与标称仿真偏离时，应先检验哪些数据口径与物理因素？",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "三层证据边界声明",
+        "sections": [
+          {
+            "id": "s01-bg",
+            "title": "严禁混淆口径",
+            "body": "本课涉及三类证据来源：Car Lab 实车 80 帧蓝牙遥测、教学线性模型 P_car(s)=1/(s²−1) 与船舶域迁移工况。具体定量规律将在前测与快投闭票后逐层展开。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "本页仅交代课程主线与三类证据来源，严禁在前测闭票前透露 RMSE 含义、纯延时相角扣减公式、静差变化幅度或 AI 反例结果。"
+        ],
+        "board_cues": [
+          "实测80帧 ｜ 线性剥离 ｜ 船舶迁移 ｜ 闭票前不泄题"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "提醒学生带着问题进入前测，不急于抢先背诵结论。"
+        ]
+      },
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s01-hero",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "4-8 虚实偏差诊断三层工作流",
+          "payload": {
+            "caption": "4-8 主线：先划清三层证据来源，再开展机理剥离与反例审校",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r1",
+                  "header": "实测数据",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "80 帧遥测",
+                      "sub": "历时 16.645 s"
+                    },
+                    {
+                      "label": "校准参考",
+                      "sub": "基准 -2.012°"
+                    },
+                    {
+                      "label": "统计特征",
+                      "sub": "待课内辨析"
+                    }
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "header": "机理剥离",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "微分滤波",
+                      "sub": "N=10 实用结构"
+                    },
+                    {
+                      "label": "传输滞后",
+                      "sub": "采样/蓝牙延时"
+                    },
+                    {
+                      "label": "增益变化",
+                      "sub": "影响待定量核算"
+                    }
+                  ]
+                },
+                {
+                  "id": "r3",
+                  "header": "反例审校",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "船舶漂移",
+                      "sub": "吃水/舵机工况"
+                    },
+                    {
+                      "label": "候选评估",
+                      "sub": "对比两套方案"
+                    },
+                    {
+                      "label": "诊断铁律",
+                      "sub": "衔接 4-9"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s01-bridge",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "开始诊断前先带着两个问题：",
+            "items": [
+              {
+                "id": "q1",
+                "tag": "问题 1",
+                "title": "实测统计指标该如何解读？",
+                "text": "拿到一段实车倾角与固定校准角差值后，应怎样界定其物理统计口径？"
+              },
+              {
+                "id": "q2",
+                "tag": "问题 2",
+                "title": "遇到实测抖动该如何排查？",
+                "text": "只看理想零延时仿真响应速度，能否保证接入真实硬件后依然可靠？"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "确认三层证据来源与两个诊断问题后进入目标页。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-01",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三层证据边界清楚、零剧透"
+      ]
+    },
+    "step-02": {
+      "title": "学习目标与课堂路线图",
+      "subtitle": "四步完成三层界定、残差剥离、反例诊断与三步铁律",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四阶段路线",
+          "cue": "三层边界 → 残差剥离 → 反例诊断 → 三步铁律",
+          "visible_module_ids": [
+            "s02-road",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-road"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：四项学习目标",
+          "cue": "对齐数据口径辨析、延时容限量化与 AI 审校能力",
+          "visible_module_ids": [
+            "s02-road",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-goals"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "单元定位",
+        "sections": [
+          {
+            "id": "s02-link",
+            "title": "承上 4-7、启下 4-9",
+            "body": "本课验证 4-7 基准进入真实硬件与漂移工况时的退化规律，为 4-9 多目标硬约束 Pareto 寻优确立物理安全底线。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "说明实车遥测与数字孪生端可等价完成同一诊断链路。"
+        ],
+        "board_cues": [
+          "辨口径 ｜ 剥因素 ｜ 驳反例 ｜ 定底线"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "混淆静态直立偏置与动力学轨迹误差。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s02-road",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "4-8 虚实偏差诊断四阶段路线",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 三层边界",
+                  "name": "厘清数据口径",
+                  "sub": "实测/模型/迁移",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 残差剥离",
+                  "name": "三因素量化",
+                  "sub": "滤波/延时/增益",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 反例诊断",
+                  "name": "极端延时对撞",
+                  "sub": "比对两套候选",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 三步铁律",
+                  "name": "输出安全底线",
+                  "sub": "衔接 4-9 寻优",
+                  "group": 1,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "定量归因",
+                  "desc": "厘清口径 · 分因素验",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "工程审校",
+                  "desc": "独立复核 · 守住裕度",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "能力升级：从标称模型纸面达标，走向虚实偏差可解释诊断",
+              "beforeLabel": "凭直觉调参",
+              "afterLabel": "三步定量诊断"
+            }
+          }
+        },
+        {
+          "id": "s02-goals",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "学完本课，你应能够：",
+            "items": [
+              {
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "区分三层证据口径",
+                "text": "清楚实测偏置残差、理想线性剥离模型与船舶域迁移各自的适用范围。"
+              },
+              {
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "掌握延时容限评估",
+                "text": "在闭票后定量核算滤波、采样滞后与增益变化对稳定裕度的影响。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "审校 AI 推荐方案",
+                "text": "辨析名义仿真加速与极端硬件滞后工况下的潜在闭环风险。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "建立规范排查次序",
+                "text": "在面对实测抖振时能依据证据按规范顺序完成问题定位。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "明确四阶段诊断路线与学习目标。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-02",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "declarative roadmap 四阶段图"
+      ]
+    },
+    "step-03": {
+      "title": "随堂前测：残差口径与延时概念自检（3 题）",
+      "subtitle": "匿名作答，核查偏置残差含义、纯滞后相频效应与增益变化影响",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 360,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：前测 1——偏置残差口径",
+          "cue": "辨析相对固定校准直立基准角残差的统计含义",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：前测 2——纯延时频域影响",
+          "cue": "分析纯时间滞后对开环幅频与相频特性的作用",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：前测 3——增益缩水与静差",
+          "cue": "判断开环比例增益跌落对恒载静态偏差的影响",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "考前自检提示",
+        "sections": [
+          {
+            "id": "s03-tip",
+            "title": "中性作答说明",
+            "body": "本环节仅检测前置基础概念，不透露后文 AI 反例具体参数与结论。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "排查是否把 RMSE 误作模型轨迹预测误差。"
+        ],
+        "board_cues": [
+          "前测匿名作答 ｜ 闭票前不揭示答案"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误以为纯延时同时改变开环幅频增益。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s03-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "残差口径与延时概念自检（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名完成三道课前自检题。",
+        "activity_cards": [
+          {
+            "id": "pre-1",
+            "prompt": "实测倾角相对固定校准直立角 −2.012° 的统计指标 RMSE=3.1371°，其准确含义是什么？",
+            "options": [
+              {
+                "value": "A",
+                "label": "线性教学模型在阶跃激励下的预测误差"
+              },
+              {
+                "value": "B",
+                "label": "实车采样倾角相对校准基准的离散幅度"
+              },
+              {
+                "value": "C",
+                "label": "蓝牙通信信道单帧传输的典型丢包时长"
+              },
+              {
+                "value": "D",
+                "label": "闭环控制系统在稳态下的最大振荡周期"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "RMSE=3.1371° 是实车运行倾角相对固定物理校准基准角 −2.012° 的离散散布幅度，不能直接等同于动力学模型轨迹预测误差。",
+            "misconception_tag": "misread_bias_rmse",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-2",
+            "prompt": "在理想开环回路中额外串联一段纯传输滞后 e^(−τs) 后，频域响应会出现什么变化？",
+            "options": [
+              {
+                "value": "A",
+                "label": "幅频曲线大幅抬升，相频曲线保持不变"
+              },
+              {
+                "value": "B",
+                "label": "幅频曲线保持不变，相角随频率线性落"
+              },
+              {
+                "value": "C",
+                "label": "幅频曲线整体下降，高频噪声显著减弱"
+              },
+              {
+                "value": "D",
+                "label": "相频曲线整体抬高，稳定裕度随之增加"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "|e^(−jωτ)|=1 幅频不变，但 ∠e^(−jωτ)=−ωτ，产生随频率线性增大的滞后相移。",
+            "misconception_tag": "delay_mag_vs_phase",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-3",
+            "prompt": "存在常值负载力矩偏置 d_u 的无积分平衡内环中，开环增益跌落 15% 会带来什么后果？",
+            "options": [
+              {
+                "value": "A",
+                "label": "静态抗偏刚度减弱，稳态偏置残差增大"
+              },
+              {
+                "value": "B",
+                "label": "系统自动转为一型，稳态偏置彻底消失"
+              },
+              {
+                "value": "C",
+                "label": "剪切频率显著升高，延时容限成倍缩减"
+              },
+              {
+                "value": "D",
+                "label": "闭环特征根移至原点，形成等幅自振态"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "Car Lab 平衡内环无积分环节，增益跌落 15% 使闭环刚度下降，稳态偏置由 1/9 放大 +20% 至 1/7.5。",
+            "misconception_tag": "gain_drop_steady_bias",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answerDistribution",
+          "accuracy",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "misread_bias_rmse",
+          "delay_mag_vs_phase",
+          "gain_drop_steady_bias"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "accuracy_bar",
+          "option_distribution",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三题防剧透、长度与视觉宽度零偏置"
+      ]
+    },
+    "step-04": {
+      "title": "延时容限、有效裕度与静差放大三条核心公式",
+      "subtitle": "量化总延时、剪切频率与增益跌落对稳定性和静差的耦合作用",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：有效相角裕度",
+          "cue": "纯滞后在 ωc 处直接扣减 ωc·τd（弧度）相角",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：理论最大纯延时容限",
+          "cue": "固定无延时相角裕度时，τmax = γ(ωc) / ωc 与 ωc 成反比",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：恒载静差放大规律",
+          "cue": "0 型平衡内环中增益跌落 −15% 使稳态偏置 1/9 → 1/7.5（+20%）",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "三层模型界限",
+        "sections": [
+          {
+            "id": "s04-bnd",
+            "title": "教学线性剥离前提",
+            "body": "上述三式仅用于在线性教学模型上孤立拆解单因素贡献，实车非线性摩擦与限幅须另行在第五单元剖析。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调 τmax 的分子是弧度制裕度，分母是 ωc——固定无延时相角裕度 γ0 时 τmax 与 ωc 成反比；裕度仅相近时须用完整比值公式 γ/ωc 比较。"
+        ],
+        "board_cues": [
+          "γ_eff = γ0 − ωc·τd ｜ τmax = γ0/ωc ｜ 1/9 → 1/7.5 (+20%)"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "把角度制裕度直接除以 rad/s 而忘记换算弧度。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "虚实偏差定量归因三大公式",
+            "formula": "$$\\tau_{\\max} = \\frac{\\gamma(\\omega_c)}{\\omega_c},\\quad \\gamma_{\\mathrm{eff}} = \\gamma(\\omega_c) - \\omega_c \\tau_d$$",
+            "formulaLines": [
+              {
+                "id": "f1",
+                "label": "① 延时扣减",
+                "note": "在 ωc=4.80 rad/s 处，30 ms 滞后扣减 8.25°",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "\\Delta\\phi = -\\omega_c \\tau_d",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2",
+                    "latex": "\\gamma_{\\mathrm{eff}} = \\gamma_0 - \\omega_c\\tau_d",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "label": "② 延时容限",
+                "note": "固定无延时裕度 γ0（弧度制）时，τmax 与 ωc 成反比",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "\\tau_{\\max} = \\frac{\\gamma_0\\,(\\mathrm{rad})}{\\omega_c}",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "\\gamma_0\\text{ 固定}:\\; \\tau_{\\max} \\propto 1/\\omega_c",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 增益跌落",
+                "note": "Kp=10 跌至 8.5 时，稳态偏置 1/(Kp−1) 由 1/9 升至 1/7.5",
+                "tokens": [
+                  {
+                    "id": "t5",
+                    "latex": "e_b = \\frac{d_u}{K_p - 1}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t6",
+                    "latex": "\\frac{1}{9} \\to \\frac{1}{7.5}\\ (+20\\%)",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "后续实验与快投将结合具体对象参数定量检验这些关系对闭环表现的影响。"
+          }
+        },
+        {
+          "id": "s04-hint",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "两项单位与口径提醒：",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "单位检查",
+                "title": "角度与弧度先换算",
+                "text": "计算 τmax=γ/ωc 时，须先将度制相角裕度乘以 π/180。"
+              },
+              {
+                "id": "n2",
+                "tag": "滤波代价",
+                "title": "N=10 实用滤波",
+                "text": "物理可实现微分滤波 τf=kd/(10kp) 本身也会轻微收窄延时容限。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟推三组核心公式，核查单位换算与适用条件。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三拍 formula_line_ids 完整"
+      ]
+    },
+    "step-05": {
+      "title": "图 4-8-1 揭晓：实车遥测残差与三因素剥离",
+      "subtitle": "对照 80 帧蓝牙采样、线性剥离响应与船舶模型间相频退化",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 实车 80 帧遥测",
+          "cue": "原始 RMS 3.9282°；相对 −2.012° 基准的偏置残差 RMSE 3.1371°",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 三因素剥离",
+          "cue": "理想 PD 0.240s → N=10+30ms 46.18° → −15% 增益 45.58°（静差+20%）",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) 船舶域迁移",
+          "cue": "邮轮 T:4→5.2s 超调 5.93→9.24%；驱逐舰 τs=0.15s 裕度 45.07→31.10°",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "80 帧遥测口径备注",
+        "sections": [
+          {
+            "id": "s05-t",
+            "title": "极值与时长",
+            "body": "历时 16.645 s；原始倾角 [-11.82°, +8.32°]；相对基准偏置残差 [-9.8052°, +10.3345°]。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "引导学生分别读出三幅子图的物理来源，区分采样偏置、滤波/延时与舵机寄生惯性。"
+        ],
+        "board_cues": [
+          "RMSE 3.14° ｜ γ: 62.65→46.18→45.58° ｜ Dest: 45.07→31.10°"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "将 −2.012° 直立校准参考误读为零倾角。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-8-fig-01-carlab-sim2real-residuals.webp",
+            "badge": "图 4-8-1 揭晓",
+            "caption": "图 4-8-1：（a）Car Lab 80 帧遥测与偏置残差；（b）线性三因素剥离对照；（c）邮轮与驱逐舰相频退化"
+          }
+        },
+        {
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "三幅子图逐拍判读任务：",
+            "items": [
+              {
+                "id": "e1",
+                "tag": "子图 (a)",
+                "title": "实车 80 帧残差",
+                "text": "均值 −2.3951°、RMS 3.9282°；相对 −2.012° 基准的残差 RMSE 3.1371°。"
+              },
+              {
+                "id": "e2",
+                "tag": "子图 (b)",
+                "title": "线性三因素剥离",
+                "text": "叠加 N=10 滤波与 30 ms 后裕度降至 46.18°，再跌 15% 增益至 45.58°。"
+              },
+              {
+                "id": "e3",
+                "tag": "子图 (c)",
+                "title": "船舶失配退化",
+                "text": "邮轮漂移与驱逐舰未建模舵机滞后均明显抬高超调或压低稳定裕度。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐拍读图记录三类偏差来源及其定量退化幅度（6 min 判读练习）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅挂载 4-8-fig-01"
+      ]
+    },
+    "step-06": {
+      "title": "课堂快投：强滞后工况下调大 PD 增益的风险评估",
+      "subtitle": "匿名投票判断为压缩静态残差而大幅提升 PD 增益的闭环后果",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：发起快投",
+          "cue": "结合 τmax=γ/ωc 独立评估高增益方案在强滞后下的表现",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-4-8-high-gain"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：闭票剖析",
+          "cue": "教师闭票后揭晓 85 ms 同场硬碰硬对照结果",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-4-8-high-gain"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "快投题设背景",
+        "sections": [
+          {
+            "id": "s06-bg",
+            "title": "保持同口径滤波",
+            "body": "假设硬件存在丢包与蓝牙滞后叠加工况，对比稳健基线与成倍放大 PD 增益两类方案的频域与时域表现。闭票后再揭晓具体数值。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "提醒学生不要被名义零延时阶跃变快所迷惑，要盯住 ωc·τd 随带宽线性膨胀。"
+        ],
+        "board_cues": [
+          "闭票后揭晓：(45,12) ωc=12.84, τmax=0.0764s, 85ms γ=−6.32°"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误以为在 30 ms 下尚稳定就说明在 85 ms 下也安全。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-vote",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "课堂快投（1 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "匿名提交对高增益提速建议的风险评估。",
+        "activity_cards": [
+          {
+            "id": "vote-4-8-high-gain",
+            "prompt": "针对含蓝牙通信与采样滞后的平衡内环，大幅调大 PD 增益压缩误差会带来什么主要隐患？",
+            "options": [
+              {
+                "value": "A",
+                "label": "剪切频率大幅升高，延时容限随带宽显著收缩"
+              },
+              {
+                "value": "B",
+                "label": "开环幅值整体下降，系统响应速度变得过于缓慢"
+              },
+              {
+                "value": "C",
+                "label": "直流增益同步归零，导致稳态偏置被无限放大"
+              },
+              {
+                "value": "D",
+                "label": "高频测量噪声被过滤，执行器电压裕量更充裕"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "大幅提高 PD 增益会将剪切频率推高（例中由 4.80 升至 12.84 rad/s），τmax 由 0.1979s 坍塌 2.59 倍至 0.0764s；在 85 ms 滞后下有效相角裕度跌破 −6.32° 发散。",
+            "misconception_tag": "high_gain_delay_blindspot",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "optionDistribution",
+          "accuracy",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "high_gain_delay_blindspot"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "匿名快投零剧透、零长度偏置"
+      ]
+    },
+    "step-07": {
+      "title": "表 4-8-1 双栏对账：Car Lab 剥离与船舶失配",
+      "subtitle": "同口径汇总 Car Lab 线性剥离与邮轮/驱逐舰域迁移定量退化",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：左栏 Car Lab 剥离",
+          "cue": "理想 62.65° → 滤波 54.43° → +30ms 46.18° → −15% 增益 45.58°",
+          "visible_module_ids": [
+            "s07-cmp",
+            "s07-note"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：右栏船舶域迁移",
+          "cue": "邮轮 T=5.2s 超调 9.24%；驱逐舰 τs=0.15s GM 12.40→6.50 dB",
+          "visible_module_ids": [
+            "s07-cmp",
+            "s07-note"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "数据来源说明",
+        "sections": [
+          {
+            "id": "s07-src",
+            "title": "表 4-8-1 复算验证",
+            "body": "全部频域与船舶失配数值已通过 GNU Octave 复算（误差 <0.01°）；后续 Octave 工作坊仅复算基线、AI 方案及含舵机滞后的驱逐舰指标，其余工况见讲义附录。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐行对照表 4-8-1，强调为何 30 ms + −15% 后仍大于 45° 安全推荐线，而未建模舵机滞后已将驱逐舰拉至 31.10°。"
+        ],
+        "board_cues": [
+          "Car: 0.240→0.198s ｜ 邮轮: 5.93→9.24% ｜ 驱逐舰: 12.4→6.5 dB"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "忽略增益跌落对静差刚度的额外放大效应。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "双栏对账表 4-8-1：Car Lab 教学线性剥离试验与船舶对象虚实失配定量汇总。",
+            "left": {
+              "title": "Car Lab 线性三因素剥离",
+              "badge": "受控拆解",
+              "summary": "P_car(s)=1/(s²−1)，初角 5° 自由恢复",
+              "points": [
+                "理想 PD (10, 3√2)：ωc=4.5571, γ=62.65°, τmax=0.240s",
+                "N=10 滤波基线：ωc=4.7997, γ=54.43°, τmax=0.198s",
+                "叠加 τd=30 ms：ωc=4.7997, γ_eff=46.18°（仍 >45°）",
+                "再叠 −15% 增益：ωc=4.1549, γ_eff=45.58°（静差 +20%）"
+              ],
+              "metric": "滤波与 30 ms 滞后是首要相角扣减源"
+            },
+            "right": {
+              "title": "船舶对象域迁移失配",
+              "badge": "跨对象",
+              "summary": "参数漂移（邮轮）与阶次漏建模（驱逐舰）",
+              "points": [
+                "邮轮名义 T=4.0s：γ=63.43°, 超调 σ%=5.93%",
+                "邮轮漂移 T=5.2s：γ=61.07°, 超调恶化至 9.24%",
+                "驱逐舰名义：γ=45.07°, 幅值裕度 Kg=12.40 dB",
+                "驱逐舰舵机 τs=0.15s：γ=31.10°, Kg 跌至 6.50 dB"
+              ],
+              "metric": "未建模寄生惯性会同时重创相角与幅值裕度"
+            },
+            "verdict": "单靠名义仿真裕度偏紧时，微小参数漂移或寄生滞后就足以侵蚀安全余量。"
+          }
+        },
+        {
+          "id": "s07-note",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "对账核查点：",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "安全基线",
+                "title": "为何保留 45° 推荐门槛？",
+                "text": "为未知漂移、未建模执行器滞后与离散采样留足相角缓冲。"
+              },
+              {
+                "id": "n2",
+                "tag": "下步实验",
+                "title": "在驱逐舰寄生滞后回路试推增益",
+                "text": "下一步将实时观察盲目加大增益如何快速吞噬残余裕度。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对照表 4-8-1 记录各因素造成的相角裕度扣减与静差变化（5 min 对账练习）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "使用原生 payload.left/right/verdict/text"
+      ]
+    },
+    "step-08": {
+      "title": "含舵机寄生滞后驱逐舰增益扫频实验（4 拍）",
+      "subtitle": "在 L_d(s)=2.16k/[s(0.25s+1)(0.2s+1)(0.15s+1)] 上实测加增益吞噬裕度",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：k=0.50（保守安全）",
+          "cue": "ωc=1.014 rad/s，γ=55.65°，Kg=12.52 dB，σ%=12.06%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 0.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：k=0.80（逼近红线）",
+          "cue": "ωc=1.510 rad/s，γ=39.77°<45°，Kg=8.43 dB，σ%=31.50%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 0.8
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：k=1.00（名义增益）",
+          "cue": "ωc=1.792 rad/s，γ=31.10°，Kg=6.50 dB，σ%=43.05%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 1.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：k=1.40（激进逼近失稳）",
+          "cue": "ωc=2.268 rad/s，γ=17.26°，Kg=3.57 dB，σ%=63.10%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 1.4
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何加增益让未建模滞后更致命？",
+        "sections": [
+          {
+            "id": "s08-q",
+            "title": "寄生惯性在高频段贡献额外负相移",
+            "body": "未建模舵机滞后 0.15s 在低频影响微弱，但在被增益推高的交越频率 ωc 附近迅速贡献大额负相移，同时压低 γ 与 Kg 并抬高超调。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "4 拍滑块均精确落在 0.1 网格上；第 3 拍 k=1.00 直接复现表 4-8-1 驱逐舰 τs=0.15s 退化点。"
+        ],
+        "board_cues": [
+          "k: 0.5→1.0→1.4 ｜ γ: 55.7°→31.1°→17.3° ｜ OS: 12.1→43.1→63.1%"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "忽视高频寄生惯性而只看名义低频响应速度。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "驱逐舰含舵机寄生滞后 τs=0.15s 增益探索台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "plantNumerator": [
+              2.16
+            ],
+            "plantDenominator": [
+              0.0075,
+              0.1175,
+              0.6,
+              1,
+              0
+            ],
+            "gainRange": [
+              0.4,
+              1.6,
+              0.1
+            ],
+            "timeHorizonSec": 25,
+            "initialParams": {
+              "gain": 0.5
+            },
+            "showControls": true,
+            "submitLabel": "提交寄生滞后增益探索快照"
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "依次切换四个增益倍乘系数，观察未建模寄生滞后下的裕度坍塌：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. k = 0.50（稳健）",
+                "text": "ωc=1.01 rad/s，γ=55.65°，σ%=12.06%。"
+              },
+              {
+                "id": "g2",
+                "title": "2. k = 0.80（越界）",
+                "text": "ωc=1.51 rad/s，γ=39.77°，σ%=31.50%。"
+              },
+              {
+                "id": "g3",
+                "title": "3. k = 1.00（退化点）",
+                "text": "ωc=1.79 rad/s，γ=31.10°，Kg=6.50 dB。"
+              },
+              {
+                "id": "g4",
+                "title": "4. k = 1.40（危险）",
+                "text": "ωc=2.27 rad/s，γ=17.26°，σ%=63.10%。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动增益滑块记录从安全退让到逼近失稳的临界转变并提交快照。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "gain",
+          "phaseMarginDeg",
+          "overshootPct",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "四拍精确落 0.1 网格，经真实内核验证无 NaN"
+      ]
+    },
+    "step-09": {
+      "title": "图 4-8-2 揭晓：AI 激进方案反例与 85 ms 失稳",
+      "subtitle": "拆解 C_AI(s)=(45, 12) 如何将延时容限压缩 2.59 倍并在恶劣滞后下发散",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 容限坍塌 2.59×",
+          "cue": "剪切频率升至 12.84 rad/s，τmax 由 0.1979s 跌落至 0.0764s",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 同场 85 ms 对撞",
+          "cue": "AI 方案 γ_eff=−6.32° 在 2.3715s 达负向峰值 −25.79°；基线 +31.06° 收敛归零",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) 同口径裕度柱状图",
+          "cue": "30 ms 下 AI 仍保留 +34.15° 易造成安全幻觉，85 ms 立即跌破 0° 红线",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "高频极限增益隐患",
+        "sections": [
+          {
+            "id": "s09-hf",
+            "title": "Kc(∞)=495 的执行器风险",
+            "body": "C_AI(s)=45+12s/(0.0267s+1) 保持 N=10，高频极限增益达 495，较大误差跳变易使控制电压超过 ±12V 并显著放大测量噪声。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调 30 ms 时看似收敛的 +34.15° 正是最危险的“名义幻觉”，一旦叠加蓝牙丢包至 85 ms 立刻失稳。"
+        ],
+        "board_cues": [
+          "τmax: 0.1979→0.0764s (2.59×) ｜ 85ms: +31.06° vs −6.32°"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "只看名义零延时阶跃响应速度而忽略高频极限增益与延时容限。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-8-fig-02-ai-counterexample-diagnosis.webp",
+            "badge": "图 4-8-2 揭晓",
+            "caption": "图 4-8-2：（a）延时容限 2.59× 坍塌相频对照；（b）85 ms 同场发散 vs 收敛；（c）各工况有效相角裕度门槛柱状图"
+          }
+        },
+        {
+          "id": "s09-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "AI 激进反例审查清单：",
+            "items": [
+              {
+                "id": "e1",
+                "tag": "子图 (a)",
+                "title": "延时容限断崖收缩",
+                "text": "高剪切频率 12.8426 rad/s 将 τmax 由 0.1979s 压至 0.0764s（2.59×）。"
+              },
+              {
+                "id": "e2",
+                "tag": "子图 (b)",
+                "title": "85 ms 增幅失稳",
+                "text": "5° 初角下 AI 方案在 2.3715s 达负向绝对峰值 25.79°；安全基线末值回落至 0.003°。"
+              },
+              {
+                "id": "e3",
+                "tag": "子图 (c)",
+                "title": "识别 30 ms 安全幻觉",
+                "text": "轻滞后正裕度不代表极端通信滞后安全，须同口径比对 0°/45° 门槛。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对比三幅子图记录 AI 方案失稳的两项直接根因与高频限幅风险（7 min 反例审查练习）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅挂载 4-8-fig-02"
+      ]
+    },
+    "step-10": {
+      "title": "安全基线 vs AI 激进方案与工程三步铁律",
+      "subtitle": "双栏对比两套同口径 N=10 控制方案，固化实测异常排查顺序",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：左栏退让安全基线",
+          "cue": "保守剪切频率保留充足延时容限与硬件余量",
+          "visible_module_ids": [
+            "s10-cmp",
+            "s10-rule"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：右栏 AI 激进方案",
+          "cue": "名义加速代价是高频增益 495、容限坍塌 2.59× 与 85 ms 失稳",
+          "visible_module_ids": [
+            "s10-cmp",
+            "s10-rule"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "三步诊断铁律",
+        "sections": [
+          {
+            "id": "s10-r",
+            "title": "严禁盲目加大增益",
+            "body": "1. 先核采集与执行总延时 τd；2. 再核剪切频率与延时容限比 τmax=γ/ωc；3. 最后核算未建模高频寄生极点与增益漂移。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "要求学生背下并能口头复述三步排查铁律的先后因果顺序。"
+        ],
+        "board_cues": [
+          "① 核总延时 τd → ② 核 τmax=γ/ωc → ③ 核寄生极点/漂移"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "遭遇抖振先猜增益太小而非先核延时与容限。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "双栏对比退让安全基线 C_base(s) 与 AI 激进方案 C_AI(s) 在同口径 N=10 滤波下的综合指标。",
+            "left": {
+              "title": "安全基线 C_base (10, 3√2)",
+              "badge": "推荐稳健",
+              "summary": "N=10 实用微分滤波，τf=0.04243 s",
+              "points": [
+                "名义剪切与裕度：ωc=4.7997 rad/s, γ=54.43°",
+                "理论最大延时容限：τmax=0.1979 s（197.9 ms）",
+                "30 ms 轻度滞后：γ_eff=46.18°（高于 45° 线）",
+                "85 ms 恶劣滞后：γ_eff=+31.06°，光滑收敛至 0.003°"
+              ],
+              "metric": "以适度响应时间换取 2.59× 延时安全缓冲"
+            },
+            "right": {
+              "title": "AI 激进方案 C_AI (45, 12)",
+              "badge": "驳回反例",
+              "summary": "同口径 N=10 滤波，高频极限增益 Kc(∞)=495",
+              "points": [
+                "名义剪切与裕度：ωc=12.8426 rad/s, γ=56.23°",
+                "理论最大延时容限：τmax=0.0764 s（坍塌 2.59×）",
+                "30 ms 轻度滞后：γ_eff=34.15°（制造安全幻觉）",
+                "85 ms 恶劣滞后：γ_eff=−6.32°，负向绝对峰值 25.79°"
+              ],
+              "metric": "高增益易触顶 ±12V 限幅并放大高频测量噪声"
+            },
+            "verdict": "遇实测抖振严禁先加大增益，按“总延时 → 延时容限 → 寄生极点/漂移”三步排查。"
+          }
+        },
+        {
+          "id": "s10-rule",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "工程三步诊断铁律：",
+            "items": [
+              {
+                "id": "r1",
+                "tag": "第 1–2 步",
+                "title": "先核 τd 再算 τmax",
+                "text": "查清采集、蓝牙与执行总滞后，用弧度制 γ/ωc 判断安全缓冲是否充足。"
+              },
+              {
+                "id": "r2",
+                "tag": "第 3 步",
+                "title": "再查寄生极点与漂移",
+                "text": "逐项核验未建模执行器惯性及参数漂移，为 4-9 显式硬约束寻优提供底线。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐项完成三步诊断铁律卡片核对并写下本队 Car Lab 安全延时底线（6 min 演练）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "使用原生 payload.left/right/verdict/text"
+      ]
+    },
+    "step-11": {
+      "title": "GNU Octave 延时容限与失配复算工作坊",
+      "subtitle": "实际运行 10 行脚本一键复现 Car Lab 基线、AI 反例与驱逐舰退化",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：Car Lab 基线与 AI 对照",
+          "cue": "同口径 N=10 滤波复算 ωc、τmax 与 30/85 ms 裕度",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：驱逐舰舵机滞后复算",
+          "cue": "叠加 τs=0.15s 后计算 ωc=1.7920, PM=31.10°, GM=6.50 dB",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ],
+          "code_highlight_lines": [
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：运行核对与留痕",
+          "cue": "终端核对 2.59× 容限坍塌与 −6.32° 失稳值",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ],
+          "code_highlight_lines": [
+            10
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "完整附录脚本",
+        "sections": [
+          {
+            "id": "s11-full",
+            "title": "lab_4_8_sim2real_residuals.m",
+            "body": "完整脚本位于讲义附录，可同时复算 −15% 增益跌落与邮轮吃水漂移工况。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "要求学生实际运行并截图或粘贴终端数值至诊断记录卡。"
+        ],
+        "board_cues": [
+          "Base: tm=0.1979, pm85=31.06 ｜ AI: tm=0.0764, pm85=−6.32"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "deg2rad(pm0)/wc 中忘记将度转为弧度。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end; s = tf('s');\nfor p = {[10, 3*sqrt(2)], [45, 12]}\n  kp = p{1}(1); kd = p{1}(2); tf_ = kd/(kp*10);\n  L = (kp + kd*s/(tf_*s+1)) / (s^2-1); [~, pm0, ~, wc] = margin(L);\n  tm = deg2rad(pm0)/wc;\n  printf('kp=%.0f wc=%.4f PM0=%.2f tm=%.4f pm30=%.2f pm85=%.2f\\n', kp, wc, pm0, tm, pm0-rad2deg(wc*0.03), pm0-rad2deg(wc*0.085));\nend\nLd = 2.16 / (s*(0.25*s+1)*(0.2*s+1)*(0.15*s+1));\n[gm, pm, ~, wc] = margin(Ld);\nprintf('Dest+0.15s: wc=%.4f PM=%.2f GM=%.2f\\n', wc, pm, 20*log10(gm));",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "Car Lab",
+                "title": "1. 第 1–6 行：基线与 AI",
+                "text": "计算两组 N=10 控制方案的延时容限与 30/85 ms 裕度。"
+              },
+              {
+                "id": "c2",
+                "tag": "驱逐舰",
+                "title": "2. 第 7–9 行：寄生滞后",
+                "text": "验证叠加 τs=0.15s 后的开环相角与幅值裕度。"
+              },
+              {
+                "id": "c3",
+                "tag": "对账",
+                "title": "3. 第 10 行：打印核验",
+                "text": "实跑终端与表 4-8-1 及图 4-8-2 逐项比对。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s11-out",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "GNU Octave 实跑输出（EXIT 0）：",
+            "items": [
+              {
+                "id": "out1",
+                "tag": "Car Lab",
+                "title": "安全基线 vs AI 激进",
+                "text": "kp=10 wc=4.7997 PM0=54.43 tm=0.1979 pm30=46.18 pm85=31.06 | kp=45 wc=12.8426 PM0=56.23 tm=0.0764 pm30=34.15 pm85=-6.32"
+              },
+              {
+                "id": "out2",
+                "tag": "驱逐舰",
+                "title": "舵机滞后 +0.15s",
+                "text": "Dest+0.15s: wc=1.7920 PM=31.10 GM=6.50"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "实际运行 10 行 Octave 脚本并核对终端输出与表 4-8-1 数值，留存复算记录（8 min 实操）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "10 行脚本实跑 EXIT 0"
+      ]
+    },
+    "step-12": {
+      "title": "随堂后测：虚实归因与延时容限复盘（3 题）",
+      "subtitle": "匿名作答，独立检验残差口径、延时边界与异常排查流程",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 480,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：后测 1——延时容限比",
+          "cue": "比较两套控制方案在相同无延时裕度下的剪切频率影响",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：后测 2——轻滞后与恶劣滞后",
+          "cue": "评估轻度通信延时下稳定能否保证高延时安全",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：后测 3——异常排查次序",
+          "cue": "回顾实测抖振时的规范排查次序",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答提示",
+        "sections": [
+          {
+            "id": "s12-check",
+            "title": "中性自检说明",
+            "body": "请独立完成三道复盘单选题，闭票后再对照讲评与数值验证。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后重点复盘固定 γ0 时 τmax=γ0/ωc 反比关系（以及比值公式计算 2.59×）与三步排查次序。"
+        ],
+        "board_cues": [
+          "γ0 固定时 ωc↑ → τmax∝1/ωc ｜ 30ms≠85ms ｜ 先延时再漂移"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误把 30 ms 稳定直接外推至 85 ms 恶劣延时。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "随堂后测（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名完成三道中性复盘单选题。",
+        "activity_cards": [
+          {
+            "id": "post-1",
+            "prompt": "甲乙两套方案无延时相角裕度相同，但乙的剪切频率是甲的二倍多，二者的纯延时容限相比如何？",
+            "options": [
+              {
+                "value": "A",
+                "label": "乙方案延时容限约为甲方案的二倍多一些"
+              },
+              {
+                "value": "B",
+                "label": "二者延时容限基本相等，只与相角裕度有关"
+              },
+              {
+                "value": "C",
+                "label": "乙方案延时容限大幅收缩，约不足甲的一半"
+              },
+              {
+                "value": "D",
+                "label": "乙方案因带宽偏高，对通信滞后不再敏感"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "由 τmax=γ0/ωc 可知，无延时相角裕度相同时，剪切频率翻倍多会使最大纯延时容限成反比大幅收缩（例中按完整比值 (54.43°/4.7997)/(56.23°/12.8426) 得 0.1979s→0.0764s，收缩 2.59 倍）。",
+            "misconception_tag": "delay_margin_inverse_wc",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-2",
+            "prompt": "某平衡内环控制器在 30 ms 轻度滞后下仍保有正相角裕度并收敛，下列判断哪项严谨？",
+            "options": [
+              {
+                "value": "A",
+                "label": "该方案在更长蓝牙丢包延时下也会继续稳定"
+              },
+              {
+                "value": "B",
+                "label": "还须核验极端滞后与高频电压限幅才算稳妥"
+              },
+              {
+                "value": "C",
+                "label": "说明控制器已具备对抗未知参数漂移的能力"
+              },
+              {
+                "value": "D",
+                "label": "可以直接省略实物台架测试并投入正式运行"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "C_AI 在 30 ms 下保有 +34.15° 易形成安全幻觉，但在 85 ms 恶劣延时下即跌至 −6.32° 增幅发散，仍须核验极端滞后与执行器限幅。",
+            "misconception_tag": "extrapolate_light_delay",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-3",
+            "prompt": "硬件联调实测到预期之外的周期抖振或振幅放大时，哪一项排查次序最符合工程规范？",
+            "options": [
+              {
+                "value": "A",
+                "label": "先直接倍增比例增益，再观察稳态偏差趋势"
+              },
+              {
+                "value": "B",
+                "label": "先改写参考输入曲线，再移除微分滤波环节"
+              },
+              {
+                "value": "C",
+                "label": "先关闭故障保护限幅，再重新运行理想仿真"
+              },
+              {
+                "value": "D",
+                "label": "先核采集执行总延时，再验容限与寄生极点"
+              }
+            ],
+            "reference_answer": "D",
+            "explanation": "工程三步诊断铁律要求：先核采集与执行总延时 τd → 再核剪切频率与延时容限比 τmax=γ/ωc → 最后核算未建模高频寄生极点与增益漂移。",
+            "misconception_tag": "wrong_diag_order",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answerDistribution",
+          "accuracy",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "delay_margin_inverse_wc",
+          "extrapolate_light_delay",
+          "wrong_diag_order"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "accuracy_bar",
+          "option_distribution",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三题中性防剧透、长度与视觉宽度零偏置"
+      ]
+    },
+    "step-13": {
+      "title": "单元总结与 4-9 多目标硬约束衔接",
+      "subtitle": "固化虚实归因与延时安全底线，迈向真实 Pareto 前沿与考核 6",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
+      "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四象限诊断总览",
+          "cue": "三层证据界 · 三因素剥离 · 容限坍塌反例 · 三步排查铁律",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-info"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：衔接 4-9 硬约束寻优",
+          "cue": "把最小有效裕度、高频敏感度与限幅转化为显式不等式约束",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-take"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "下一讲预告",
+        "sections": [
+          {
+            "id": "s13-next",
+            "title": "4-9 多目标硬约束寻优与安全裁决",
+            "body": "将本讲确认的安全底线正式写入 5 项硬约束，构建非支配 Pareto 前沿并完成考核 6 终局裁决。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "收束“先查延时容限再动增益”的工程肌肉记忆，自然导入 4-9。"
+        ],
+        "board_cues": [
+          "辨口径 ｜ 剥因素 ｜ 驳反例 ｜ 下一站 4-9"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "确认学生保存了自己的 Octave 复算输出。"
+        ]
+      },
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s13-info",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "4-8 四象限总结总览",
+          "payload": {
+            "caption": "4-8 虚实偏差归因与延时容限诊断四象限",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "4-8",
+              "hubBottom": "偏差归因",
+              "quadrants": [
+                {
+                  "title": "1. 三层边界",
+                  "formula": "RMSE=3.14°",
+                  "desc": "偏置残差≠轨迹误差",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 因素剥离",
+                  "formula": "0.24→0.198s",
+                  "desc": "滤波延时与增益跌落",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 反例警示",
+                  "formula": "2.59× / −6.3°",
+                  "desc": "高增益在85ms失稳",
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 三步铁律",
+                  "formula": "τd→τmax→漂移",
+                  "desc": "严禁盲目拉高增益",
+                  "tone": "violet"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s13-take",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "带走三条诊断底线：",
+            "items": [
+              {
+                "id": "t1",
+                "tag": "底线 1",
+                "title": "先清证据口径",
+                "text": "区分实测偏置散布、教学剥离模型与船舶域迁移失配。"
+              },
+              {
+                "id": "t2",
+                "tag": "底线 2",
+                "title": "警惕容限坍塌",
+                "text": "高带宽虽加快名义收敛，但会挤压 τmax=γ/ωc 安全缓冲。"
+              },
+              {
+                "id": "t3",
+                "tag": "底线 3",
+                "title": "衔接 4-9 寻优",
+                "text": "将安全裕度与限幅写为显式硬约束，构建真实 Pareto 前沿。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "复盘四象限要点，准备进入 4-9。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-8-car-lab-residual-and-ai-diagnosis-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-8-car-lab-residual-and-ai-diagnosis/student/demo?step=step-13",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "s13-info infograph/quadrants，hubBottom≤4 汉字"
+      ]
+    }
+  }
+}

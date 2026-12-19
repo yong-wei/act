@@ -1,15 +1,20 @@
-{"source_id":"根轨迹法_2_e3f6c0c1","source_name":"根轨迹法","target_id":"零点引入与根轨迹重排_3_35001","target_name":"零点引入与根轨迹重排","relation":"leads_to","strength":0.95,"description":"3-5 以既有根轨迹读图为入口，继续推进到结构变化如何重排轨迹骨架。","run_id":"3-5"}
-{"source_id":"根轨迹绘制规则_3_2f9e8cb3","source_name":"根轨迹绘制规则","target_id":"零点引入与根轨迹重排_3_35001","target_name":"零点引入与根轨迹重排","relation":"contains","strength":0.9,"description":"零点改变实轴区段、终点分配与分支走向，必须建立在根轨迹规则基础上理解。","run_id":"3-5"}
-{"source_id":"闭环极点_3_f9432bf3","source_name":"闭环极点","target_id":"零点引入与根轨迹重排_3_35001","target_name":"零点引入与根轨迹重排","relation":"cross_domain","strength":0.9,"description":"轨迹骨架变化最终体现为闭环极点可达区域和主导极点候选区的变化。","run_id":"3-5"}
-{"source_id":"零点引入与根轨迹重排_3_35001","source_name":"零点引入与根轨迹重排","target_id":"左半平面零点的动态改善机理_3_35002","target_name":"左半平面零点的动态改善机理","relation":"leads_to","strength":0.95,"description":"只有先看懂轨迹重排，才能理解左半平面零点为什么常带来动态改善。","run_id":"3-5"}
-{"source_id":"主导极点_3_4c4c6bbd","source_name":"主导极点","target_id":"左半平面零点的动态改善机理_3_35002","target_name":"左半平面零点的动态改善机理","relation":"cross_domain","strength":0.88,"description":"零点改善动态的关键在于主导极点被拉向更合适的阻尼区域。","run_id":"3-5"}
-{"source_id":"左半平面零点的动态改善机理_3_35002","source_name":"左半平面零点的动态改善机理","target_id":"PD与测速反馈的等效阻尼对比_3_35003","target_name":"PD与测速反馈的等效阻尼对比","relation":"contains","strength":0.92,"description":"PD 与测速反馈都是动态改善的具体实现，但零点是否进入前向通道并不相同。","run_id":"3-5"}
-{"source_id":"阻尼比_3_b849784e","source_name":"阻尼比","target_id":"PD与测速反馈的等效阻尼对比_3_35003","target_name":"PD与测速反馈的等效阻尼对比","relation":"leads_to","strength":0.97,"description":"K_d 与 K_t 都通过提高等效阻尼比来改变振荡程度和主导极点位置。","run_id":"3-5"}
-{"source_id":"自然频率_10_51a8b7d0","source_name":"自然频率","target_id":"PD与测速反馈的等效阻尼对比_3_35003","target_name":"PD与测速反馈的等效阻尼对比","relation":"leads_to","strength":0.86,"description":"目标阻尼公式中的 ω_n 决定达到同一阻尼比所需的 K_d 与 K_t。","run_id":"3-5"}
-{"source_id":"PD与测速反馈的等效阻尼对比_3_35003","source_name":"PD与测速反馈的等效阻尼对比","target_id":"PD与超前的频域整形差异_3_35004","target_name":"PD与超前的频域整形差异","relation":"leads_to","strength":0.9,"description":"在区分显式前向零点与局部速度反馈后，课程继续比较左半平面零点如何在频域里以不同方式起作用。","run_id":"3-5"}
-{"source_id":"相角裕度_5_5a74b451","source_name":"相角裕度","target_id":"PD与超前的频域整形差异_3_35004","target_name":"PD与超前的频域整形差异","relation":"cross_domain","strength":0.95,"description":"PD 与超前的关键差异之一，落在相角裕度是如何被改善、集中在哪段频带。","run_id":"3-5"}
-{"source_id":"带宽_5_6730fda4","source_name":"带宽","target_id":"PD与超前的频域整形差异_3_35004","target_name":"PD与超前的频域整形差异","relation":"cross_domain","strength":0.9,"description":"PD 更容易持续推高交叉频率，而超前更强调在可接受带宽附近定向改善。","run_id":"3-5"}
-{"source_id":"左半平面零点的动态改善机理_3_35002","source_name":"左半平面零点的动态改善机理","target_id":"非最小相与右半平面零点_3_35005","target_name":"非最小相与右半平面零点","relation":"generalizes","strength":0.9,"description":"课程通过镜像对照把“零点改善动态”推进到“改善带条件且存在边界”的判断。","run_id":"3-5"}
-{"source_id":"PD与超前的频域整形差异_3_35004","source_name":"PD与超前的频域整形差异","target_id":"非最小相与右半平面零点_3_35005","target_name":"非最小相与右半平面零点","relation":"leads_to","strength":0.86,"description":"在经历左半平面零点的相位提前后，学生更容易理解右半平面零点为何带来额外相位滞后。","run_id":"3-5"}
-{"source_id":"相角裕度_5_5a74b451","source_name":"相角裕度","target_id":"非最小相与右半平面零点_3_35005","target_name":"非最小相与右半平面零点","relation":"cross_domain","strength":0.96,"description":"非最小相对象的难控性首先表现为额外相位滞后压缩稳定裕量。","run_id":"3-5"}
-{"source_id":"带宽_5_6730fda4","source_name":"带宽","target_id":"非最小相与右半平面零点_3_35005","target_name":"非最小相与右半平面零点","relation":"cross_domain","strength":0.92,"description":"右半平面零点迫使工程上采取更保守的带宽或交叉频率策略，以避免逆响应和峰值恶化。","run_id":"3-5"}
+{"source_id": "KP-008", "source_name": "反馈控制的增益损失与失稳代价", "target_id": "KP-090", "target_name": "闭环对参数摄动的Bode灵敏度函数", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-059", "source_name": "给定与扰动下的闭环及误差传函", "target_id": "KP-090", "target_name": "闭环对参数摄动的Bode灵敏度函数", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-010", "source_name": "传感器精度与非共位安装制约", "target_id": "KP-091", "target_name": "负载扰动抑制与测量噪声传递冲突", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-090", "source_name": "闭环对参数摄动的Bode灵敏度函数", "target_id": "KP-091", "target_name": "负载扰动抑制与测量噪声传递冲突", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-061", "source_name": "电力牵引调速与船载稳定平台建模", "target_id": "KP-092", "target_name": "巡航与调速系统开闭环灵敏度对比", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-091", "source_name": "负载扰动抑制与测量噪声传递冲突", "target_id": "KP-092", "target_name": "巡航与调速系统开闭环灵敏度对比", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-028", "source_name": "初值定理、终值定理及适用条件", "target_id": "KP-093", "target_name": "误差定义辨析与开环系统型别划分", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-059", "source_name": "给定与扰动下的闭环及误差传函", "target_id": "KP-093", "target_name": "误差定义辨析与开环系统型别划分", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-093", "source_name": "误差定义辨析与开环系统型别划分", "target_id": "KP-094", "target_name": "静态位置、速度与加速度误差系数", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-085", "source_name": "劳斯稳定判据与劳斯表构建", "target_id": "KP-095", "target_name": "典型给定输入下的稳态误差计算", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-094", "source_name": "静态位置、速度与加速度误差系数", "target_id": "KP-095", "target_name": "典型给定输入下的稳态误差计算", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-095", "source_name": "典型给定输入下的稳态误差计算", "target_id": "KP-096", "target_name": "动态误差系数与时变稳态误差求解", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-092", "source_name": "巡航与调速系统开闭环灵敏度对比", "target_id": "KP-097", "target_name": "扰动稳态误差与积分环节位置效应", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-095", "source_name": "典型给定输入下的稳态误差计算", "target_id": "KP-097", "target_name": "扰动稳态误差与积分环节位置效应", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-074", "source_name": "测速反馈阻尼改善与PD控制对比", "target_id": "KP-098", "target_name": "主副回路串级控制抗内环扰动原理", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-097", "source_name": "扰动稳态误差与积分环节位置效应", "target_id": "KP-098", "target_name": "主副回路串级控制抗内环扰动原理", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-007", "source_name": "前馈-反馈复合控制协同机理", "target_id": "KP-099", "target_name": "提高稳态精度措施与稳准折中权衡", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-088", "source_name": "应用劳斯判据求参数稳定区间", "target_id": "KP-099", "target_name": "提高稳态精度措施与稳准折中权衡", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-096", "source_name": "动态误差系数与时变稳态误差求解", "target_id": "KP-099", "target_name": "提高稳态精度措施与稳准折中权衡", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}
+{"source_id": "KP-098", "source_name": "主副回路串级控制抗内环扰动原理", "target_id": "KP-099", "target_name": "提高稳态精度措施与稳准折中权衡", "relation": "prerequisite", "strength": 0.9, "run_id": "3-5"}

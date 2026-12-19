@@ -62,7 +62,7 @@ export function createPrismaClassroomLifecycleRuntime(studentSync = false): Clas
     ...(isClassroomCapacityEnabled() ? {
       probeStudentAdmission: (sessionId: string, userId: string) => reserveInteractiveStudentAdmission(sessionId, userId, 'probe'),
     } : {}),
-    ...(studentSync && isClassroomCapacityEnabled() ? {
+    ...(studentSync ? {
       readStudentTeacherSync: async (sessionId: string) => {
         const shared = await loadSharedTeacherSync(sessionId);
         return shared ? toStudentTeacherSyncRecord(shared) : null;

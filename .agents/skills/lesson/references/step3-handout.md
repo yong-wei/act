@@ -15,17 +15,18 @@
 
 详细论述见 `course-content/docs/writing-guide.md` 第 1.4 节和 `course-content/AGENTS.override.md`"对工程腔、流程腔、防御腔的统一处理"前言。
 
-**1. 读取范文和范例**
+**1. 读取图谱前置简报、五本教材导入路线与文风指南**
 
-先读取主文风范本：`course-content/authoring/lessons/1-1/design/1-1-handout.md`。只提炼文风感受，不继承具体内容：
-   - 叙述节奏是否平稳
-   - 工程引入是否自然
-   - 概念解释是否通俗
-   - 图表与正文如何配合
-   - 小结与过渡如何收束
-2. 读取后立刻回到当前单元真实内容，避免复制范文的结构、例题、措辞与论证顺序
-3. 快速浏览 `course-content/docs/exemplary-passages.md` 中与当前单元类型相关的范例（开场型/概念讲解型/数学叙事型/收束型），建立正向文风参照
-4. 禁用词和句式：
+动笔前必须完成以下三件事（完整协同规程见 [教材调研与三方协同协议](textbook-survey-and-triparty.md)）：
+1. 运行 `python3 .agents/skills/lesson/scripts/kg_prereq_guard.py brief --lesson <id>`，列出本课可假设已知的先修概念与**严禁提前使用的后修术语表**。
+2. 调研 `course-content/authoring/resources/textbooks/` 中五本推荐教材（胡寿松第8版、Dorf、Franklin、Åström & Murray、刘胜）在本主题上的导入故事、直觉铺垫与概念顺序；**不得**把尚未经 2026 三方评审定稿的旧讲义当成无条件结构模板。
+3. 浏览 `course-content/docs/writing-guide.md` 与 `course-content/docs/exemplary-passages.md` 建立直觉化表达参照，并形成“大纲 + 概念出场表”。
+4. 将“大纲 + 概念出场表”交由 Astra 6.3（`use-codex`）与 Kimi 3.1 Pro（`use-kimi`）完成第一轮三方讨论并定稿后，再起草正文。
+3. **符号与工具表述约定**
+   - 符号统一采用 `course-content/authoring/terminology.md` 与 `kg-v2026.json` 拟定记法，正文中不做多教材符号对照。
+   - 区分经典工程软件的标准单视角命令/视图（如 `step`、`rlocus`、`bode`）与本课程教学平台专门开发的联动观察窗口，不把平台教学联动混同为通用工具默认视图。
+
+4. **禁用词和句式**：
    - 钉死，立住，不是……而是，不在于……而在于，以及任何类似的先否定再肯定句式。直接写出事实。
    - 作者态 / 教师态 / 编排态话语，例如"学生应该……""教师应该……""本节课的教学目的是……""这一讲只负责……""从课程结构看……""入口课要先把一个动作……""真正要被学生带走的是……"。
    - 教学策略标注："第一轮速通""第二轮速通""这里不进入正式推导""后续才会正式展开""本讲只建骨架"
@@ -34,7 +35,7 @@
 
 ## 标题合同
 
-- 标题格式统一为 `# 单元 X-X | 内容型标题`（如 `# 单元 1-2 | 模型与极点：系统行为的第一张地图`）。保留单元编号便于模块归属和日常管理，内容型标题让学生在目录中一眼看到这一章讲什么。
+- 标题格式统一为 `# 单元 X-Y | 内容型标题`（其中 `X-Y` 为 `{模块号}-{单元序号}`）。保留单元编号便于模块归属和日常管理，内容型标题让学生在目录中一眼看到这一章讲什么。
 - 内容型标题必须直接概括对象、方法、比较关系或归纳后的知识点。
 - 禁止问题式标题、口号式标题、纯课次/场景代号标题，以及依赖外部课次才能读懂的标题。
 - 仅看各级标题，应能还原本单元的知识骨架。
@@ -43,6 +44,13 @@
 ## 成文主流程
 
 以下是处理复杂文稿的可选写作方法；简单或已有清晰原稿的修订直接完成，只有实际问题才触发重写：
+
+### 阶段B-0｜零基础概念引入四项硬规范（正文起草必须遵守）
+
+1. **直觉先于命名**：先描述物理现象、工程矛盾或控制动作的需求，再给出正式术语；禁止用另一个尚未定义的新术语去解释当前概念。
+2. **严守图谱先后修顺序**：只允许使用本课先前段落已正式定义的概念，以及 `kg_prereq_guard.py brief` 放行的先修概念；属于后修课次的术语（如在绪论过早抛出的线性工作点、饱和、时间常数等）一律禁止未经铺垫出现。
+3. **首次出场给出准确定义并对齐图谱**：每个核心概念第一次正式亮相时，必须给出准确、对零基础友好的中文定义（对齐 `kg-v2026.json`；若讲义表述更清晰，定稿后须通过 `kg_prereq_guard.py sync-def` 与 `terminology.md` 双向同步）。
+4. **完稿机检与第二轮三方复核**：起草完成后必须先通过 `python3 .agents/skills/lesson/scripts/kg_prereq_guard.py audit --lesson <id> --handout <path> --strict` 与 `npm run handout:validate`，再交由 Astra 6.3 与 Kimi 3.1 Pro 进行第二轮正文与技术细节三方复核。
 
 ### 阶段A｜抽取 clean brief
 
@@ -134,9 +142,9 @@
 
 **图像内容**：工程现场感——真实的设备、控制室、海面、仪表盘，但构图和光影让读者感受到"这个场景正在被控制问题所困扰"。图文合并在同一次生成中完成——章节标题和一句核心引文作为图像的组成部分。
 
-**提示词示例**（1-1）：
+**提示词模板骨架**：
 
-> Engineering photograph, 16:9 landscape. View from a ship's bridge looking forward over the bow toward a restless sea. The helm instruments in the foreground show a heading deviation. The lighting is overcast, late afternoon, low saturation, deep navy and steel tones. At the lower portion of the image, overlaid directly on the photograph in a clean sans-serif typeface: the chapter title "单元 1-1 | 看见整门课：从反馈思想到控制全景" and below it in smaller text "当环境不断变化时，怎样让一个真实系统持续朝着期望状态工作？". The text should be white or light gray, placed over the darker area of the image for readability. National Geographic engineering feature editorial style.
+> Engineering photograph, 16:9 landscape. [Concrete engineering scene describing the physical system under control tension, overcast/cool low-saturation deep navy and steel editorial tones]. At the lower portion of the image, overlaid directly on the photograph in a clean sans-serif typeface: the chapter title "单元 X-Y | [内容型标题]" and below it in smaller text "[本单元核心工程矛盾或引导句]". White or light gray text placed over the darker lower region for crisp readability. National Geographic engineering feature editorial style.
 
 **信息图**（`[单元编号]-info.png`）类似规范：以该章核心概念的视觉摘要为主体——知识点结构图、关键公式的图形化表达、或三域联动的示意——配以最小文字标注。风格与封面图保持统一。
 
@@ -144,7 +152,7 @@
 
 **第一阶段：导入、目标、原理与案例头部**
 
-对于 1-1 类型的闪电速通单元，第一阶段包含全部速通主题段——每个主题段本身即是原理讲解与案例的交织。
+对于包含多组速通主题的导论或全景类单元，第一阶段应完整覆盖全部核心主题段——每个主题段本身即是原理讲解与微案例的交织。
 
 1. **问题 / 任务引入**
 2. **本次课程目标**
@@ -191,7 +199,7 @@
 
 **模块入口的"地图定位"**：
 
-每个模块的第 1 章（如 1-1、2-1、3-1、4-1、5-1），在开场之后放一个极简的定位边栏——不是正文段落，而是一个视觉上独立的小框：
+每个模块的首单元（`X-1`），在开场之后放一个极简的定位边栏——不是正文段落，而是一个视觉上独立的小框：
 
 ```markdown
 > 🗺 **你现在在这里**
@@ -203,7 +211,7 @@
 > 第26-31章：识别边界
 ```
 
-模块内部的章节（如 2-2、2-3）不需要这个框，只需要在开场段里有一句自然的位置提示。
+模块内部的后续单元不需要这个框，只需要在开场段里有一句自然的位置提示。
 
 ### 3.2 本次课程目标
 
@@ -366,7 +374,7 @@
 1. 至少安排以下其一：1 张结构/关系示意图 + 1 张响应/规律图；或 1 张示意图 + 2 张表格；或 3 张以上图表混排
 2. 图表不能只是"装饰"，必须承担解释任务
 3. 每幅图、每张表都要有正式编号与题名；图题编号由导出模板自动生成，表格则在 Markdown 源稿中单独写"表1. 标题"这一行
-4. 封面图与课末信息图固定按正文版心全宽导出；其余图片默认必须根据图中文字与正文的视觉字号关系单独设置 `width=...`
+4. **图内字号与宽度匹配**：封面图与课末信息图固定按正文版心全宽导出；其余图片内所有可读文字（刻度、坐标轴标题、图例、标注）在 PDF 中的实际渲染字号**最多比正文字号小一号**。若需缩小图片宽度嵌入，必须同步放大源图中的文字字号，禁止导出后图内文字偏小难辨。
 5. 讲义中的引入语、追问句、核心提醒若用 `>` 表示，则默认会在 PDF 中被渲染为浅底色提示块
 6. 若图表在正文中被用于解释概念、规律或比较结论，则正文必须同步出现对应的解析支撑
 7. 正文引用图、表、公式或文献时，必须使用规范交叉引用，不得写"上图 / 下图 / 下表 / 上式 / 图1 / 表2"
@@ -376,7 +384,7 @@
 11. 数值类图像的最终排版必须回到 `references/step7-multimedia-codegen.md`，不得在讲义阶段另起一套与多媒体规范不一致的出图样式
 11. 若讲义中使用跨域 `2×2` 图，默认子图顺序为"时域响应、根轨迹、幅频图、相频/裕度图"
 12. 若需要学生复现，正文只给 `.m` 文件名提示，最基本 MATLAB/Octave 代码放附录
-13. 表格必须有表头；不允许用"无表头纯数据块"代替正式表格
+13. **表格精简与列宽规则**：表格必须有表头，不允许用“无表头纯数据块”代替正式表格；单格文字须精简，避免堆砌长段落导致排版错乱；**严禁保留全空或几乎为空的列**（例如无单位内容时应直接省去“单位”列）；各列宽以**表格总高度最小化**为准则自动分配（由 `export_handout_pdf.py` 自动计算或按需通过 `<!-- pdf-table-cols: ... -->` 微调）。
 14. 讲义中给出的参考代码，默认统一采用 MATLAB/Octave 形式
 
 ---
@@ -425,8 +433,8 @@ python3 .agents/skills/lesson/scripts/export_handout_pdf.py \
 
 ### 导出前必须确认
 
-- `cover-comic.png` 若仍未制作完成，只允许导出 `handout-draft.pdf`，不得覆盖 `handout.pdf`
-- `info.png` 若仍未制作完成，只允许导出 `handout-draft.pdf`
+- 若该课次设计明确包含 `cover-comic.png` 或 `info.png` 但尚未生成，只允许使用 `--draft-mode` 导出 `handout-draft.pdf`，不得覆盖正式 `handout.pdf`。
+- 若该课次正文所引用的原生工程配图与矢量图均已齐备（且未规划尚未生成的大型封面/信息图），可直接导出正式 `handout.pdf`。
 
 ### 导出后必须检查
 

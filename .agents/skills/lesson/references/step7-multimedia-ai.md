@@ -118,10 +118,10 @@ Prompt:
 - 图像内容：工程现场感——每一张图像锚定该章的工程语境（以船舶为主线，在相关领域自然扩展）。构图和光影让读者感受到”这个场景正在被控制问题所困扰”。
 - 章节标题和一句核心引文作为图像的组成部分在同一次生成中完成。
 
-**提示词示例（1-1）：**
+**提示词模板骨架：**
 
 ```text
-Engineering photograph, 16:9 landscape. View from a ship's bridge looking forward over the bow toward a restless sea. The helm instruments in the foreground show a heading deviation of several degrees. The lighting is overcast, late afternoon, low saturation, deep navy and steel tones. At the lower portion of the image, overlaid directly on the photograph in a clean sans-serif typeface: the chapter title “单元 1-1 | 看见整门课：从反馈思想到控制全景” and below it in smaller text “当环境不断变化时，怎样让一个真实系统持续朝着期望状态工作？”. The text should be white or light gray, placed over the darker area of the image for readability. National Geographic engineering feature editorial style.
+Engineering photograph, 16:9 landscape. [Concrete engineering environment matching this unit's physical control problem, low saturation overcast lighting, deep navy and steel tones]. At the lower portion of the image, overlaid directly on the photograph in a clean sans-serif typeface: the chapter title “单元 X-Y | [内容型标题]” and below it in smaller text “[核心工程问题引导句]”. The text should be white or light gray, placed over the darker area of the image for readability. National Geographic engineering feature editorial style.
 ```
 
 **提示词要素：**
@@ -203,7 +203,7 @@ Prompt:
 ```text
 ## Agent 模式视频生成提示词
 
-为《自动控制原理》单元“时域响应基础”设计一段 15 秒课程导入视频，采用高质量 2D 动画实验短片风格。选择这一风格的原因是：本节需要把“同样到达目标，但过程差别很大”的动态对比做得直观、轻快、易于学生立刻看懂，同时又保留工程判断的紧张感。
+为《自动控制原理》当前单元设计一段 15 秒课程导入视频，采用高质量 2D 动画实验短片风格。选择这一风格的原因是：本节需要把“同样到达目标，但过程差别很大”的动态对比做得直观、轻快、易于学生立刻看懂，同时又保留工程判断的紧张感。
 
 镜头 1（0-3 秒）：实验台上两台同型号小车同时接到到达目标位置的指令，镜头居中推进，先把“同题竞争”的局面立起来。
 
@@ -211,7 +211,7 @@ Prompt:
 
 镜头 3（7-12 秒）：画面切到屏幕上的两条响应曲线，并和两台小车的真实运动做匹配剪辑，突出超调、回落和缓慢逼近的差异。
 
-镜头 4（12-15 秒）：两台车最终都到达目标，画面收束到标题“时域响应基础——从响应曲线到动态性能指标”，留下“都到了，为什么表现还不一样”的问题。
+镜头 4（12-15 秒）：两台车最终都到达目标，画面收束到标题“<单元主题——核心动态对比>”，留下“都到了，为什么表现还不一样”的问题。
 
 音效/配乐：轻微电机声、计时器提示音、克制的电子节奏，不要热血鼓点。
 

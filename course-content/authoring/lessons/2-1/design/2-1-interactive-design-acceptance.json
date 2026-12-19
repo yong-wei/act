@@ -1,0 +1,54 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "2-1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T00:40:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/2-1/design/2-1-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/2-1/design/2-1-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/2-1/design/2-1-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/2-1/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "round": 1,
+      "reviewer": "gpt-6.3-astra + kimi-code/k3.1-pro",
+      "verdict": "NEEDS_REVISION",
+      "p0": 0,
+      "p1": 4,
+      "p2": 8,
+      "summary": "修复 step-03 抽屉与 AI 上下文防剧透、step-08 提示去答案、step-12 中性引导、严格真分式与 Re(s)<0 分别陈述、力-电压阻抗 1/(容性·s) 公式、step-04 积分定理、K* 术语、step-11 initialParams.zeroLoc=8.0"
+    },
+    {
+      "round": 2,
+      "reviewer": "gpt-6.3-astra + kimi-code/k3.1-pro",
+      "verdict": "PASS / Kimi PASS",
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "summary": "Astra R2 (01a28a06-014b-7aa2-aeb1-a9eb954f53fd) 与 Kimi R2 (session_ed6d9476-7132-4d9c-829f-2c567bad96f5) 均 PASS"
+    },
+    {
+      "round": 3,
+      "reviewer": "kimi-code/k3.1-pro",
+      "verdict": "PASS (0 P0 / 0 P1)",
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "summary": "Kimi R3 增量核查 0 P0 / 0 P1；同步统一剩余 3 处“严格真分式”表述并复验通过"
+    }
+  ],
+  "issues": []
+}

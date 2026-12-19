@@ -18,6 +18,10 @@ import {
 } from 'lucide-react';
 
 import { useGlobalAI } from '@/components/providers/global-ai-provider';
+import {
+  requestClassroomConflictChoice,
+  type ClassroomConflictIdentity,
+} from '@/features/classroom/classroom-lifecycle-dialog';
 import { StageThemeToggle as ThemeToggle } from './stage-theme-toggle';
 import { lookupStudentClassroom } from '@/features/classroom/session/student-join-request';
 import { useTeacherClassroomLauncher } from '@/features/teacher/teacher-classroom-launcher';
@@ -75,48 +79,154 @@ export function UnifiedCourseEntry({
   }, [clearDynamicPageContext, manifest, subtitle, updatePageContext]);
 
   const role = normalizeRole(session?.user?.role ?? initialRole);
-  const isTeacher = role === 'TEACHER' || role === 'ADMIN';
+  const isAdmin = role === 'ADMIN';
+  const isTeacher = role === 'TEACHER' || isAdmin;
 
   const [joinCode, setJoinCode] = useState('');
   const [joining, setJoining] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'preview' | 'route' | 'media'>('preview');
 
   const mediaBase = `/course-runtime/lessons/${manifest.lessonId}/media`;
-  const introVideoFilename = manifest.steps[0]?.mediaBridge?.introVideoFilename ?? `${manifest.lessonId}-intro-video.mp4`;
-  const introVideoUrl = `${mediaBase}/${introVideoFilename}`;
-  const infographUrl = `${mediaBase}/${manifest.lessonId}-info.png`;
-  const summaryInfographSpec = (() => {
+  const introVideoFilename = manifest.steps[0]?.mediaBridge?.introVideoFilename ?? null;
+  const introVideoUrl = introVideoFilename ? `${mediaBase}/${introVideoFilename}` : null;
+  const step0DiagramMod = manifest.steps[0]?.modules.find((m) =>
+    Boolean(m.payload?.diagramId || m.payload?.diagramRef || isNativeDiagramSpec(m.payload?.diagramSpec)),
+  );
+  const step0DiagramId =
+    (typeof step0DiagramMod?.payload?.diagramId === 'string'
+      ? resolveNativeDiagramId(step0DiagramMod.payload.diagramId, manifest.lessonId, manifest.steps[0]?.id)
+      : null)
+    ?? resolveNativeDiagramId(manifest.steps[0]?.mediaBridge?.fallbackComicSrc, manifest.lessonId, manifest.steps[0]?.id);
+  const step0DiagramRef =
+    step0DiagramMod && typeof step0DiagramMod.payload?.diagramRef === 'string'
+      ? step0DiagramMod.payload.diagramRef
+      : null;
+  const step0DiagramSpec =
+    step0DiagramMod && isNativeDiagramSpec(step0DiagramMod.payload?.diagramSpec)
+      ? step0DiagramMod.payload.diagramSpec
+      : null;
+  const infographUrl = manifest.lessonId === '1-1' ? null : `${mediaBase}/${manifest.lessonId}-info.png`;
+  const summaryInfographMod = (() => {
     const lastStep = manifest.steps[manifest.steps.length - 1];
-    const mod = lastStep?.modules.find((m) => isNativeDiagramSpec(m.payload?.diagramSpec));
-    return mod && isNativeDiagramSpec(mod.payload.diagramSpec) ? mod.payload.diagramSpec : null;
+    return lastStep?.modules.find((m) =>
+      Boolean(m.payload?.diagramId || m.payload?.diagramRef || isNativeDiagramSpec(m.payload?.diagramSpec)),
+    ) ?? null;
   })();
-  const nativeInfographId = resolveNativeDiagramId(`${manifest.lessonId}-info.png`, manifest.lessonId, 'step-13');
+  const summaryInfographSpec =
+    summaryInfographMod && isNativeDiagramSpec(summaryInfographMod.payload?.diagramSpec)
+      ? summaryInfographMod.payload.diagramSpec
+      : null;
+  const summaryInfographRef =
+    summaryInfographMod && typeof summaryInfographMod.payload?.diagramRef === 'string'
+      ? summaryInfographMod.payload.diagramRef
+      : null;
+  const nativeInfographId =
+    (typeof summaryInfographMod?.payload?.diagramId === 'string'
+      ? resolveNativeDiagramId(summaryInfographMod.payload.diagramId, manifest.lessonId, 'step-13')
+      : null)
+    ?? resolveNativeDiagramId(
+      manifest.lessonId === '1-1' ? undefined : `${manifest.lessonId}-info.png`,
+      manifest.lessonId,
+      'step-13',
+    );
   const demoHref = `/interactive-learning/courses/${routeSegment}/student/demo`;
 
-  const handleTeacherLaunch = (launchElement: HTMLElement) => {
+  const handleTeacherLaunch = async (launchElement: HTMLElement) => {
     setError(null);
-    teacherLauncher.launch(
-      {
-        sourcePresetKey: presetKey,
-        preparePlanId: async () => {
-          const res = await fetch('/api/teacher/preset-lessons/clone', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ presetKey }),
-          });
-          const data = (await res.json()) as { lessonPlanId?: string; error?: string };
-          if (!res.ok || !data.lessonPlanId) {
-            throw new Error(data.error || '预置教案准备失败，请重试');
-          }
-          return data.lessonPlanId;
+    if (!isAdmin) {
+      teacherLauncher.launch(
+        {
+          sourcePresetKey: presetKey,
+          preparePlanId: async () => {
+            const res = await fetch('/api/teacher/preset-lessons/clone', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ presetKey }),
+            });
+            const data = (await res.json()) as { lessonPlanId?: string; error?: string };
+            if (!res.ok || !data.lessonPlanId) {
+              throw new Error(data.error || '预置教案准备失败，请重试');
+            }
+            return data.lessonPlanId;
+          },
+          onSessionReady: (sessionId) => {
+            router.push(`/interactive-learning/courses/${routeSegment}/teacher/${sessionId}/waiting`);
+          },
         },
-        onSessionReady: (sessionId) => {
-          router.push(`/interactive-learning/courses/${routeSegment}/teacher/${sessionId}/waiting`);
-        },
-      },
-      launchElement,
-    );
+        launchElement,
+      );
+      return;
+    }
+
+    setCreating(true);
+    try {
+      const preflightRes = await fetch('/api/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          launchContext: 'temporary',
+          sourcePresetKey: presetKey,
+        }),
+      });
+      const preflightData = (await preflightRes.json().catch(() => ({}))) as {
+        existingSessionId?: string;
+        requiresExplicitChoice?: boolean;
+        classroomIdentity?: unknown;
+        error?: string;
+      };
+      if (
+        preflightRes.status === 409
+        && preflightData.existingSessionId
+        && preflightData.requiresExplicitChoice
+      ) {
+        setCreating(false);
+        const choice = await requestClassroomConflictChoice({
+          identity: preflightData.classroomIdentity as ClassroomConflictIdentity | undefined,
+          message: preflightData.error,
+        });
+        if (choice === 'reuse') {
+          router.push(`/interactive-learning/courses/${routeSegment}/teacher/${preflightData.existingSessionId}/waiting`);
+          return;
+        }
+        if (choice !== 'new-session') return;
+        setCreating(true);
+      } else if (!preflightRes.ok && preflightRes.status !== 400) {
+        throw new Error(preflightData.error || '课堂查重失败');
+      }
+
+      const cloneRes = await fetch('/api/teacher/preset-lessons/clone', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ presetKey }),
+      });
+      const cloneData = (await cloneRes.json().catch(() => ({}))) as { lessonPlanId?: string; error?: string };
+      if (!cloneRes.ok || !cloneData.lessonPlanId) {
+        throw new Error(cloneData.error || '预置教案准备失败，请重试');
+      }
+
+      const createRes = await fetch('/api/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          planId: cloneData.lessonPlanId,
+          launchContext: 'temporary',
+          sourcePresetKey: presetKey,
+          duplicateAction: 'new-session',
+        }),
+      });
+      const createData = (await createRes.json().catch(() => ({}))) as { id?: string; error?: string };
+      if (!createRes.ok || !createData.id) {
+        throw new Error(createData.error || '课堂创建失败');
+      }
+
+      router.push(`/interactive-learning/courses/${routeSegment}/teacher/${createData.id}/waiting`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '发起互动课堂失败');
+    } finally {
+      setCreating(false);
+    }
   };
 
   const handleStudentJoin = async (e: React.FormEvent) => {
@@ -179,7 +289,7 @@ export function UnifiedCourseEntry({
                 color: 'var(--stage-accent)',
               }}
             >
-              {isTeacher ? '教师视角' : role === 'STUDENT' ? '学生视角' : '访客体验'}
+              {isAdmin ? '管理员视角' : isTeacher ? '教师视角' : role === 'STUDENT' ? '学生视角' : '访客体验'}
             </span>
             <ThemeToggle />
           </div>
@@ -223,7 +333,7 @@ export function UnifiedCourseEntry({
 
             <div className="flex flex-wrap items-center gap-4 text-xs font-semibold" style={{ color: 'var(--stage-ink-subtle)' }}>
               <span>✓ 支持双屏教师演讲控制台</span>
-              <span>✓ 高精度实时动态直拖仿真</span>
+              <span>{manifest.lessonId === '1-1' ? '✓ 远洋船舶静特性交互实验' : '✓ 高精度实时动态直拖仿真'}</span>
               <span>✓ 课后自动转只读复盘模式</span>
             </div>
           </div>
@@ -234,26 +344,33 @@ export function UnifiedCourseEntry({
               <div data-testid="entry-teacher-action" className="flex h-full flex-col justify-between gap-5">
                 <div className="space-y-2">
                   <div className="text-xs font-bold tracking-wider uppercase" style={{ color: 'var(--stage-accent)' }}>
-                    教师授课入口
+                    {isAdmin ? '管理员临时课堂入口' : '教师授课入口'}
                   </div>
                   <h2 className="text-2xl font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
-                    一键发起互动课堂
+                    {isAdmin ? '发起临时互动课堂' : '一键发起互动课堂'}
                   </h2>
                   <p className="text-sm leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
-                    生成大屏扫码候场海报，开启 16:9 投影主舞台与双屏演讲者控制台，全班作答与懂惑脉冲实时聚合。
+                    {isAdmin
+                      ? '本次课堂不绑定班级，将以临时课堂创建并生成课堂码，进入候场大屏与 16:9 投影主舞台。'
+                      : '生成大屏扫码候场海报，开启 16:9 投影主舞台与双屏演讲者控制台，全班作答与懂惑脉冲实时聚合。'}
                   </p>
                 </div>
 
                 <div className="space-y-3">
                   <button
                     type="button"
-                    onClick={(e) => handleTeacherLaunch(e.currentTarget)}
+                    disabled={creating}
+                    onClick={(e) => void handleTeacherLaunch(e.currentTarget)}
                     data-testid="entry-launch-classroom-btn"
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-bold text-white shadow-md"
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-bold text-white shadow-md disabled:opacity-60"
                     style={{ backgroundColor: 'var(--stage-accent)' }}
                   >
-                    <Presentation className="h-5 w-5" />
-                    发起互动课堂（进入候场大屏）
+                    {creating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Presentation className="h-5 w-5" />}
+                    {isAdmin
+                      ? creating
+                        ? '正在创建临时课堂…'
+                        : '发起临时互动课堂（进入候场大屏）'
+                      : '发起互动课堂（进入候场大屏）'}
                   </button>
                   <Link
                     href={demoHref}
@@ -380,14 +497,31 @@ export function UnifiedCourseEntry({
           <div className="p-7">
             {activeTab === 'preview' && (
               <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-                <div className="overflow-hidden rounded-2xl bg-slate-950 md:col-span-7">
-                  <video
-                    src={introVideoUrl}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="aspect-video w-full object-contain"
-                  />
+                <div className="overflow-hidden rounded-2xl border md:col-span-7" style={{ borderColor: 'var(--stage-border)', backgroundColor: 'var(--stage-bg)' }}>
+                  {introVideoUrl ? (
+                    <video
+                      src={introVideoUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="aspect-video w-full bg-slate-950 object-contain"
+                    />
+                  ) : (step0DiagramId || step0DiagramRef || step0DiagramSpec) ? (
+                    <ClassroomMotionRoot>
+                      <div className="aspect-video w-full p-2">
+                        <NativeStageDiagram
+                          diagramId={step0DiagramId}
+                          diagramRef={step0DiagramRef}
+                          spec={step0DiagramSpec}
+                          beatIndex={0}
+                        />
+                      </div>
+                    </ClassroomMotionRoot>
+                  ) : (
+                    <div className="flex aspect-video items-center justify-center p-6 text-sm" style={{ color: 'var(--stage-ink-muted)' }}>
+                      {manifest.steps[0]?.title}
+                    </div>
+                  )}
                 </div>
                 <div className="flex flex-col justify-between gap-4 md:col-span-5">
                   <div className="space-y-2.5">
@@ -397,7 +531,7 @@ export function UnifiedCourseEntry({
                     </div>
                     <h3 className="text-lg font-bold">{manifest.steps[0]?.title}</h3>
                     <p className="text-sm leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
-                      {manifest.steps[0]?.handoutDrawer?.summary ?? '先通过情景短片建立物理直觉，再带着核心问题进入课堂互动探究。'}
+                      {manifest.steps[0]?.handoutDrawer?.summary ?? '先通过课程情景图示建立物理直觉，再带着核心问题进入课堂互动探究。'}
                     </p>
                   </div>
                   <Link
@@ -438,28 +572,37 @@ export function UnifiedCourseEntry({
 
             {activeTab === 'media' && (
               <div className="flex flex-col items-center gap-4 pb-6">
-                {summaryInfographSpec || nativeInfographId ? (
+                {summaryInfographSpec || summaryInfographRef || nativeInfographId ? (
                   <ClassroomMotionRoot>
                     <div className="h-[480px] w-full max-w-4xl overflow-hidden rounded-2xl border p-2" style={{ borderColor: 'var(--stage-border)' }}>
-                      <NativeStageDiagram diagramId={nativeInfographId} spec={summaryInfographSpec} beatIndex={0} />
+                      <NativeStageDiagram
+                        diagramId={nativeInfographId}
+                        diagramRef={summaryInfographRef}
+                        spec={summaryInfographSpec}
+                        beatIndex={0}
+                      />
                     </div>
                   </ClassroomMotionRoot>
-                ) : (
+                ) : infographUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={infographUrl}
                     alt={`${manifest.courseTitle} 知识信息图`}
                     className="max-h-[480px] rounded-2xl border object-contain"
                     style={{ borderColor: 'var(--stage-border)' }}
                   />
-                )}
+                ) : null}
                 <p className="text-base" style={{ color: 'var(--stage-ink-muted)' }}>
-                  本课完整深读讲义、符号词典与 MATLAB 代码附录均内嵌于课堂每一幕右上角的「深读讲义」抽屉中。
+                  {manifest.lessonId === '1-1'
+                    ? '本课完整深读讲义、符号速查与分层练习均内嵌于课堂每一幕右上角的「深读讲义」抽屉中。'
+                    : '本课完整深读讲义、符号词典与 MATLAB 代码附录均内嵌于课堂每一幕右上角的「深读讲义」抽屉中。'}
                 </p>
               </div>
             )}
           </div>
         </section>
       </main>
+      {teacherLauncher.dialog}
     </div>
   );
 }

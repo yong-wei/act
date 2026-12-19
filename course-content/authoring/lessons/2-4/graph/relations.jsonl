@@ -1,0 +1,11 @@
+{"source_id": "KP-016", "source_name": "稳、快、准三大基本性能要求", "target_id": "KP-122", "target_name": "正弦稳态响应与频率特性物理定义", "relation": "prerequisite", "strength": 0.9, "run_id": "2-4"}
+{"source_id": "KP-026", "source_name": "拉氏变换线性、微分与积分定理", "target_id": "KP-122", "target_name": "正弦稳态响应与频率特性物理定义", "relation": "prerequisite", "strength": 0.8, "run_id": "2-4"}
+{"source_id": "KP-031", "source_name": "卷积积分定理与脉冲响应核意义", "target_id": "KP-122", "target_name": "正弦稳态响应与频率特性物理定义", "relation": "prerequisite", "strength": 0.9, "run_id": "2-4"}
+{"source_id": "KP-050", "source_name": "比例环节与积分环节传递函数", "target_id": "KP-122", "target_name": "正弦稳态响应与频率特性物理定义", "relation": "prerequisite", "strength": 0.9, "run_id": "2-4"}
+{"source_id": "KP-064", "source_name": "脉冲、阶跃、斜坡与加速度信号", "target_id": "KP-122", "target_name": "正弦稳态响应与频率特性物理定义", "relation": "prerequisite", "strength": 0.85, "run_id": "2-4"}
+{"source_id": "KP-065", "source_name": "时间响应的动态过程与稳态过程", "target_id": "KP-122", "target_name": "正弦稳态响应与频率特性物理定义", "relation": "prerequisite", "strength": 0.9, "run_id": "2-4"}
+{"source_id": "KP-068", "source_name": "一阶系统多输入响应微积分同构性", "target_id": "KP-122", "target_name": "正弦稳态响应与频率特性物理定义", "relation": "prerequisite", "strength": 0.85, "run_id": "2-4"}
+{"source_id": "KP-052", "source_name": "惯性环节与时间常数物理意义", "target_id": "KP-123", "target_name": "幅相频率特性（奈奎斯特极坐标图）", "relation": "prerequisite", "strength": 0.85, "run_id": "2-4"}
+{"source_id": "KP-053", "source_name": "二阶振荡环节与二阶微分环节", "target_id": "KP-123", "target_name": "幅相频率特性（奈奎斯特极坐标图）", "relation": "prerequisite", "strength": 0.85, "run_id": "2-4"}
+{"source_id": "KP-054", "source_name": "纯延迟环节与Padé有理分式近似", "target_id": "KP-123", "target_name": "幅相频率特性（奈奎斯特极坐标图）", "relation": "prerequisite", "strength": 0.85, "run_id": "2-4"}
+{"source_id": "KP-122", "source_name": "正弦稳态响应与频率特性物理定义", "target_id": "KP-123", "target_name": "幅相频率特性（奈奎斯特极坐标图）", "relation": "prerequisite", "strength": 0.95, "run_id": "2-4"}

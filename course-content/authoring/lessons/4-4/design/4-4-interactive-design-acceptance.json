@@ -2,17 +2,40 @@
   "acceptance_version": 1,
   "lesson_id": "4-4",
   "status": "accepted",
-  "accepted_at": "2026-04-22T10:58:49+0800",
+  "accepted_at": "2026-12-19T14:03:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/4-4/design/4-4-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/4-4/design/4-4-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/4-4/design/4-4-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/4-4/design/4-4-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/4-4/sequence.json"
   },
   "checks": {
     "evidence_complete": "pass",
     "contract_alignment": "pass",
     "student_self_contained": "pass",
-    "no_prose_pollution": "pass"
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28cca-4a80-7333-b843-91c14df453e1",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R2 限域复审 0 P0 / 0 P1 / 2 P2；唯一剩余的 step-12 教师讲评 −5.4241° 与讲义 L0(0.478145)=31.2938 dB/工程取值 b=36.705 已于签收前修复并重导出核验。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_711bbbe3-a412-48c4-a227-cc8bd6886c3b",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R2 限域复审 0 P0 / 0 P1 / 1 P2；唯一剩余的 step-12 教师讲评 −5.4241° 已于签收前同步修正并重导出；确认 unit-4-4-course.ts 旧版 49/49 导出完整保留。"
+    }
+  ],
   "issues": []
 }

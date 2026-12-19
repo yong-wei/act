@@ -1,25 +1,25 @@
 {
   "contract_version": 2,
   "lesson_id": "2-3",
-  "course_title": "2-3：频率响应基础与 Bode 图初步——从时域现象到频域图形入口",
+  "course_title": "2-3：典型输入、一阶 3T 与二阶欠阻尼阶跃响应",
   "course_route_segment": "unit-2-3-frequency-response-bode-intro",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/2-3/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
+    "content_blocks",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +30,60 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "回到地图——从时域对象走向频域对象",
-      "boppps_stage": "B",
+      "title": "回到时间轴——从传递函数走向动态标尺",
+      "subtitle": "将 2-1/2-2 所得传递函数参数翻译为时间轴上的快慢、平稳与稳态精度",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 300,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：时域翻译总体路径",
+          "cue": "展示从传函多项式出发，经典型信号激发到一/二阶标尺、黑箱辨识与阻尼改善的推进路径",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
+          ],
+          "focus_module_ids": [
+            "hero-diagram"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：三类核心工程追问",
+          "cue": "抛出工程设计的三大终极关切：走得多快、冲得多重、停稳差多少",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
+          ],
+          "focus_module_ids": [
+            "hero-narrative"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "导引：为什么不能只盯着传递函数多项式？",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "从 s 域参数到时间轴动态尺度",
+            "body": "虽然 s 域传递函数 Φ(s) 唯一刻画了零初值 LTI 系统动态，但用户验收合同提出的是“几秒内到达、允许冲过多少、最终差多少”等时间指标，因此必须打通“传递函数系数 ↔ 时间域波形”之间的定量翻译规则。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "开篇直击痛点：前面两讲我们都在 s 域列方程、化框图，可工程合同永远问的是几秒稳住、超调百分之几。",
+          "用左侧管线图预告全课五步推进：先规定阶跃基准与五项标尺，再看清一阶与二阶曲线规律，最后学会现场辨识与加阻尼纠偏。"
+        ],
+        "board_cues": [
+          "复频域传函 Φ(s) → 基准输入 → 动/稳态指标(快/冲/准) → 辨识与阻尼改善"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误以为拿到闭环传函就完成了控制系统设计，忽略了对时域响应过程形状的定量考核。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,133 +96,91 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "hero-diagram",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
           "payload": {
+            "caption": "时域分析主轴：从典型外作用进入一/二阶定量标尺与结构阻尼权衡",
             "diagramSpec": {
-              "kind": "quad-waveforms",
-              "cards": [
+              "kind": "pipeline",
+              "rows": [
                 {
-                  "id": "w1",
-                  "title": "低频慢节律",
-                  "badge": "0 dB 平台",
-                  "tag": "忠实跟随",
-                  "tone": "stable",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 56 134 Q 134 74, 212 134 T 368 134",
-                  "respPath": "M 56 134 Q 140 76, 218 134 T 370 134"
-                },
-                {
-                  "id": "w2",
-                  "title": "转折频率 ω=1/T",
-                  "badge": "−3 dB · −45°",
-                  "tag": "斜率转折点",
+                  "id": "r1",
+                  "header": "基准建立与一阶标尺",
                   "tone": "accent",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "inputPath": "M 56 134 Q 108 76, 160 134 T 264 134 T 368 134",
-                  "respPath": "M 56 134 Q 124 94, 176 134 T 280 134 T 370 134"
+                  "nodes": [
+                    {
+                      "label": "四类测试信号",
+                      "sub": "选阶跃作基准"
+                    },
+                    {
+                      "label": "五大阶跃指标",
+                      "sub": "td/tr/tp/σ%/ts"
+                    },
+                    {
+                      "label": "一阶 3T/4T 律",
+                      "sub": "斜坡落后 T"
+                    }
+                  ]
                 },
                 {
-                  "id": "w3",
-                  "title": "高频快节律",
-                  "badge": "−20 dB/dec",
-                  "tag": "大幅衰减",
-                  "tone": "amber",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "inputPath": "M 56 134 Q 76 74, 96 134 T 136 134 T 176 134 T 216 134 T 256 134 T 296 134 T 336 134",
-                  "respPath": "M 56 134 Q 82 124, 108 134 T 160 134 T 212 134 T 264 134 T 316 134 T 368 134"
-                },
-                {
-                  "id": "w4",
-                  "title": "Bode 对数骨架",
-                  "badge": "乘法变加法",
-                  "tag": "手绘利器",
-                  "tone": "violet",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "20lg|G₁G₂| = L₁(ω) + L₂(ω)",
-                  "caption": "对数坐标把串联乘法变为简单折线叠加！"
+                  "id": "r2",
+                  "header": "二阶基准与结构改善",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "四阻尼极点几何",
+                      "sub": "cosβ = ζ"
+                    },
+                    {
+                      "label": "欠阻尼指标公式",
+                      "sub": "σ% 仅由 ζ 定"
+                    },
+                    {
+                      "label": "黑箱辨识与阻尼",
+                      "sub": "FOPDT｜PD vs 测速"
+                    }
+                  ]
                 }
               ]
             }
           }
         },
         {
-          "id": "step-01-hook",
+          "id": "hero-narrative",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心追问",
           "payload": {
-            "headline": "把 2-2 的时间响应语言推进到 2-3 的频率对象语言。",
-            "subtext": "从方波谐波与正弦稳态出发，推导频率特性 G(jω)，掌握典型环节 Bode 对数坐标骨架手绘与多频重塑分析。",
+            "text": "面对已知传递函数或黑箱实验曲线，本讲聚焦回答三个核心时间域问题：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "低频慢舵与高频噪声",
-                "text": "看同一艘船为何忠实执行 0.2 rad/s 操舵指令，却几乎放行不了 10 rad/s 的海浪抖动。"
+                "id": "q1",
+                "tag": "快与冲",
+                "title": "1. 怎样用客观数字描述“快、稳、准”？",
+                "text": "确立单位阶跃统一基准及首次到达原则下的延迟、上升、峰值、超调与调节时间。"
               },
               {
-                "id": "pt-2",
-                "title": "虚轴与 Bode 对数坐标",
-                "text": "把 s 切片到虚轴 s=jω，用对数幅频/相频把串联相乘折算成直觉折线加法。"
+                "id": "q2",
+                "tag": "定量谱",
+                "title": "2. 一阶与二阶系统为何成为设计度量衡？",
+                "text": "掌握一阶微积分同构律与二阶仅靠 (ζ, ω_n) 即联通复平面极点与全部时域指标的简洁威力。"
+              },
+              {
+                "id": "q3",
+                "tag": "辨与改",
+                "title": "3. 黑箱怎样建模、超调过大怎样改结构？",
+                "text": "对 S 形响应作拐点切线求 FOPDT、对振荡二阶由峰值反推参数，并对比串联 PD 与测速负反馈。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《2-3：频率响应基础与 Bode 图初步——从…》的直观物理印象。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：把 2-2 的时间响应语言推进到 2-3 的频率对象语言。"
-        },
-        {
-          "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 回到地图——从时域对象走向频域对象 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把 2-2 的时间响应语言推进到 2-3 的频率对象语言。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "回到地图——从时域对象走向频域对象",
-            "body": "把 2-2 的时间响应语言推进到 2-3 的频率对象语言。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "建立从复频域系数到时间轴量化标尺的课程定位。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -186,189 +194,87 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把 2-2 的时间响应语言推进到 2-3 的频率对象语言。",
-        "allowed_scope": [
-          "回到地图——从时域对象走向频域对象"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-01"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-01",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "2-3-intro-video.mp4",
-        "caption": "从方波谐波与正弦稳态出发，推导频率特性 G(jω)，掌握典型环节 Bode 对…"
-      }
+        "pipeline SVG 矢量文字正常显示，无旧媒体引用"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "情境引入——系统为什么会挑节奏",
-      "boppps_stage": "B",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "驾驶员缓慢调舵与海浪高频拍打同时进入航向通道，理想的线性通道对不同频率应该呈现什么态度？"
-          }
-        },
-        {
-          "id": "step-02-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "情境引入——系统为什么会挑节奏",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
+      "title": "本讲学习目标：时域标尺、一二阶规律与结构取舍",
+      "subtitle": "明确四大核心能力目标与后续单元边界分工",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
+      "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+          "label": "阶段目标一｜基准与一阶",
+          "cue": "聚焦四类测试输入、五项指标定义及一阶 3T/4T 与微积分同构律",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-objectives"
+          ],
+          "focus_module_ids": [
+            "o1",
+            "o2"
+          ]
         },
         {
           "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+          "label": "阶段目标二｜二阶与辨改",
+          "cue": "聚焦二阶几何及欠阻尼定量计算、黑箱辨识及 PD/测速局部反馈结构对比",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-objectives"
+          ],
+          "focus_module_ids": [
+            "o3",
+            "o4"
+          ]
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《情境引入——系统为什么会挑节奏》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "船舶航向控制希望尽量无失真跟踪驾驶员的慢变舵令，同时抑制传感器高频测量毛刺与短周期海浪抖动。",
-        "estimated_minutes": 5,
+        "title": "2-3 目标边界与后续衔接说明",
         "sections": [
           {
-            "id": "h-summary",
-            "title": "情境引入——为什么系统必须挑节奏",
-            "body": "低频通带决定跟踪稳态精度，高频滚降决定抗噪能力与舵机机械寿命。"
+            "id": "s02-scope",
+            "title": "本讲聚焦一/二阶标准时域基准（高阶降阶与型别后移）",
+            "body": "本讲集中建立一阶与无零点二阶阶跃/脉冲/斜坡/非零初值响应、黑箱 FOPDT 与二阶反推以及 PD/测速改善；高阶主导极点近似与系统型别完整分类留待第三单元，频率响应分析于 2-4 展开。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "判断理想船舶航向通道对低频指令与高频扰动应采取的频率响应分工。",
-        "activity_cards": [
-          {
-            "id": "pre-2-3-intro-q1",
-            "prompt": "航向系统同时面对低频操舵指令（慢变）与高频传感器噪声（快抖）时，工程上最合理的频率响应分工是？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "低频段放大倍数接近 1 且滞后小（跟紧指令），高频段幅值迅速衰减滚降（滤除噪声）"
-              },
-              {
-                "value": "B",
-                "label": "从零频到无穷大频率一律等幅放大，越快抖动越要放大跟紧"
-              },
-              {
-                "value": "C",
-                "label": "把低频操纵指令完全拦截，只放大高频海浪抖动"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
+      "speaker_notes": {
+        "talking_points": [
+          "说明一阶 3T/4T、二阶欠阻尼指标以及 PD vs 测速反馈三根支柱构成本课完整闭环。"
+        ],
+        "board_cues": [
+          "基准信号与指标 ｜ 一阶 3T/4T 与同构 ｜ 二阶几何与计算 ｜ 辨识与 PD/测速"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "混淆 ±5% 与 ±2% 误差带公式系数，或在 2-3 就过早陷入高阶主导极点降阶复杂计算。"
         ]
       },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先建立“系统会区分低频命令和高频扰动”的直觉。",
-        "allowed_scope": [
-          "情境引入——系统为什么会挑节奏"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-scenario",
-        "step-02-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-03": {
-      "id": "step-03",
-      "title": "学习目标——这节课要建立哪套频域语言",
-      "boppps_stage": "O",
-      "stage_layout": "split-visual-explain",
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -381,137 +287,109 @@
       },
       "modules": [
         {
-          "id": "step-03-roadmap",
+          "id": "s02-roadmap",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
           "payload": {
+            "caption": "2-3 四阶能力路线图",
             "diagramSpec": {
               "kind": "roadmap",
               "stages": [
                 {
-                  "title": "阶段 1",
-                  "name": "频谱直觉",
-                  "sub": "方波与正弦",
+                  "title": "基准输入",
+                  "name": "四类信号定标",
+                  "sub": "瞬态稳态与指标",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "title": "阶段 2",
-                  "name": "频率特性",
-                  "sub": "令 s = jω",
+                  "title": "一阶对称",
+                  "name": "3T/4T 与同构",
+                  "sub": "斜坡落后 T",
                   "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "阶段 3",
-                  "name": "Bode 对数",
-                  "sub": "乘变加 · 分贝",
-                  "group": 1,
                   "tone": "amber"
                 },
                 {
-                  "title": "阶段 4",
-                  "name": "典型环节",
-                  "sub": "±20dB/dec 骨架",
+                  "title": "二阶基准",
+                  "name": "几何与定量谱",
+                  "sub": "σ% 唯看 ζ",
                   "group": 1,
                   "tone": "violet"
                 },
                 {
-                  "title": "阶段 5",
-                  "name": "稳态重塑",
-                  "sub": "单频/多频例题",
-                  "group": 2,
+                  "title": "辨改分化",
+                  "name": "辨识与阻尼改善",
+                  "sub": "FOPDT｜PD/测速",
+                  "group": 1,
                   "tone": "stable"
                 }
               ],
               "pillars": [
                 {
-                  "label": "建立频域语言",
-                  "desc": "同频输出 · 幅相变化",
+                  "label": "阶跃基准与一阶律",
+                  "desc": "td..ts · 3T/4T与斜坡T",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "label": "掌握手绘骨架",
-                  "desc": "尾 1 标准型 · 转折频率",
+                  "label": "二阶极点与定量谱",
+                  "desc": "cosβ=ζ · σ% 唯看 ζ",
                   "group": 1,
-                  "tone": "amber"
+                  "tone": "violet"
                 },
                 {
-                  "label": "会算稳态输出",
-                  "desc": "线性叠加逐频重塑",
-                  "group": 2,
+                  "label": "辨识与阻尼权衡",
+                  "desc": "FOPDT切线｜峰反推·PD/测速",
+                  "group": 1,
                   "tone": "stable"
                 }
               ],
-              "bottomTitle": "掌握 Bode 图的核心威力：不用复杂复数乘法，用折线加减一眼看穿系统全频段特性",
-              "beforeLabel": "逐频点手算复数",
-              "afterLabel": "尾 1 标准型秒画 Bode 骨架"
+              "bottomTitle": "建立标准时域度量衡，承接第三单元系统设计与综合",
+              "beforeLabel": "s 域分式",
+              "afterLabel": "时域量化基准"
             }
           }
         },
         {
-          "id": "step-03-goals",
+          "id": "s02-objectives",
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "核心学习目标",
           "payload": {
-            "summary": "建立从“正弦稳态不变性 → 虚轴频率特性 G(jω) → 四步 Bode 对数骨架 → 多频滤波权衡”的完整频域视野。",
             "items": [
               {
-                "id": "pt-1",
-                "title": "理解 s = jω 的物理来源",
-                "text": "说明为何渐近稳定系统待暂态消逝后，稳态输出角频率严格守恒，全信息落入 |G(jω)| 与 ∠G(jω)。"
+                "id": "o1",
+                "tag": "目标 1",
+                "title": "测试外作用与五项阶跃指标",
+                "text": "理解选择单位阶跃作基准的理据，辨析瞬态/稳态分解及 t_d, t_r, t_p, σ%, t_s 边界定义。"
               },
               {
-                "id": "pt-2",
-                "title": "手绘典型最小相位 Bode 骨架",
-                "text": "化尾 1 标准型、找转折频率、定 K/s^ν 低频线并逐拐点累加 ±20 / ±40 dB/dec 斜率。"
+                "id": "o2",
+                "tag": "目标 2",
+                "title": "一阶 3T/4T 与微积分同构律",
+                "text": "掌握初斜率 1/T、63.2% 与 3T/4T 刻度，能由阶跃响应微积分推得脉冲与斜坡偏差 e_ss=T。"
               },
               {
-                "id": "pt-3",
-                "title": "看穿多频叠加与带宽权衡",
-                "text": "会用 |G(jω)| 核算双频滤波残留，并理解高频滚降保护舵机的工程底线。"
+                "id": "o3",
+                "tag": "目标 3",
+                "title": "二阶极点几何与欠阻尼计算",
+                "text": "会求 t_r, t_p, σ%, t_s（±5%/±2% 口径）、斜坡偏差 2ζ/ω_n 与非零初值响应，阐明二阶基准地位。"
+              },
+              {
+                "id": "o4",
+                "tag": "目标 4",
+                "title": "黑箱辨识与 PD/测速结构对比",
+                "text": "对 S 形曲线作拐点切线求 FOPDT、对衰减振荡由 (M_p, t_p) 反推二阶参数，并定量对比 PD 与测速反馈。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "频率切片与正弦稳态",
-          "cue": "明确 s=jω 仅面向左半平面渐近稳定系统的稳态正弦检验。"
-        },
-        {
-          "id": "b2",
-          "label": "Bode 对数骨架与滤波",
-          "cue": "掌握典型环节转折斜率叠加法，能解释低频保真与高频抑噪分工。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "明确频率分量、正弦稳态响应和 Bode 首轮骨架三件事。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "学习目标——这节课要建立哪套频域语言",
-            "body": "明确频率分量、正弦稳态响应和 Bode 首轮骨架三件事。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "明确本讲四项能力目标与知识边界。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -525,46 +403,85 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "明确频率分量、正弦稳态响应和 Bode 首轮骨架三件事。",
-        "allowed_scope": [
-          "学习目标——这节课要建立哪套频域语言"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-03"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-02",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-03-roadmap",
-        "step-03-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "roadmap SVG 与四项目标卡完整渲染"
+      ]
     },
-    "step-04": {
-      "id": "step-04",
-      "title": "前测——低频、高频与正弦输入判断",
-      "boppps_stage": "P1",
+    "step-03": {
+      "title": "前测直觉诊断：一二阶环节特征参数回顾",
+      "subtitle": "调取 2-2 已学一阶惯性与二阶振荡环节概念独立自检",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "先修题 1｜一阶惯性参数",
+          "cue": "第 1 题回顾 2-2 一阶惯性环节中时间常数 T 与极点及响应进度的关系",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "先修题 2｜二阶标准型识别",
+          "cue": "第 2 题回顾 2-2 标准二阶振荡传函参数提取与极点位置对应",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "先修回忆路径（不含判断结论）",
+        "sections": [
+          {
+            "id": "s03-guide-1",
+            "title": "回顾 2-2 第 1.3–1.4 节基本定义",
+            "body": "请回顾 2-2 学过的一阶惯性标准型 G(s)=1/(Ts+1) 阶跃表达式，以及二阶振荡环节 ω_n²/(s²+2ζω_n s+ω_n²) 中分母常数项和一次项系数与参数的关系。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "前测严格只用 2-2 已引入的一阶 63.2% 与二阶 (ζ, ω_n) 定义做基线排查，绝不剧透本讲新指标或 3.5/(ζω_n) 公式。"
+        ],
+        "board_cues": [
+          "先修确认：1/(Ts+1) @ t=T · ω_n²/(s²+2ζω_n s+ω_n²) 参数拆解"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "将 2ζω_n 误当作阻尼比本身，或颠倒一阶时间常数 T 与响应快慢之间的关系。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -577,139 +494,350 @@
       },
       "modules": [
         {
-          "id": "step-04-scenario",
+          "id": "s03-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "本道前测题聚焦线性系统正弦稳态的核心前提：正弦激励经过稳定环节后频率、幅值与相角哪些会变、哪些守恒？"
+            "text": "完成两道 2-2 先修自测题（揭晓后讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "题 1｜2-2 一阶参数",
+                "text": "对于一阶惯性环节 1/(Ts+1)，检查时间常数 T 对极点位置与 63.2% 刻度时刻的影响。"
+              },
+              {
+                "id": "q2",
+                "label": "题 2｜2-2 二阶参数",
+                "text": "对照标准二阶分母 s²+2ζω_n s+ω_n²，读出 Φ(s)=9/(s²+3s+9) 的特征参数与极点类型。"
+              }
+            ]
           }
         },
         {
-          "id": "step-04-poll",
+          "id": "s03-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "前测——低频、高频与正弦输入判断",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《前测——低频、高频与正弦输入判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "核查正弦稳态不变性的核心误区：改变增益或惯性只会缩放幅值和移动相位，绝不会在稳态输出里凭空生出新频率。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "前测聚焦点",
-            "body": "对照 c_ss(t) = A|G(jω)|sin(ωt + ∠G(jω)) 检验同频保形律。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成课前概念前测：判断稳定线性系统对单频正弦输入产生的稳态输出特征。",
+        "interaction_kind": "quiz_group",
+        "student_task": "完成 2 题先修基础作答并提交。",
         "activity_cards": [
           {
-            "id": "pre-2-3-q1",
-            "prompt": "稳定线性定常系统 G(s) 在正弦信号 r(t)=3sin(5t) 长期激励下进入稳态，关于稳态输出 c_ss(t)，下列判断正确的是？",
+            "id": "card-pre-2-3-1",
+            "title": "前测题 1｜一阶时间常数 T 的物理与极点含义",
+            "prompt": "保持直流增益为 1 不变，把一阶惯性环节 G(s)=1/(Ts+1) 的时间常数从 T=1s 调整为 T=3s 后，单位阶跃下有？",
             "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "一阶惯性极点位于 s=-1/T，T 增大到 3 倍使极点移向虚轴至 -1/3，储能充放变缓，达到终值 63.2% 的时间从 1s 延长至 3s。",
             "options": [
               {
                 "value": "A",
-                "label": "输出角频率仍严格为 ω=5 rad/s，振幅变为 3|G(j5)|、相角偏移 ∠G(j5)"
+                "label": "负实极点向左远移至 s=-3，达到 63.2% 终值所需时间随之缩短为 1/3 s",
+                "misconception_tag": "t_bigger_faster"
               },
               {
                 "value": "B",
-                "label": "时间常数 T 越大，稳态输出角频率也会按比例变慢成 5/T"
+                "label": "单位阶跃稳态终值升高到原来的 3 倍，但达到 63.2% 的时间仍保持 1 s",
+                "misconception_tag": "t_changes_dc_gain"
               },
               {
                 "value": "C",
-                "label": "只要 |G(j5)| < 1，相位就必定表现为正相角超前"
+                "label": "负实极点向右靠近虚轴至 s=-1/3，达到 63.2% 终值的时间延长到 3 s",
+                "misconception_tag": null
               },
               {
                 "value": "D",
-                "label": "正弦稳态表达式中必须把初始状态 y(0⁻) 长期保留进去"
+                "label": "分母引入一对共轭复极点并导致输出在 t=3 s 附近出现周期性往复衰减",
+                "misconception_tag": "first_order_oscillation"
               }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            ]
+          },
+          {
+            "id": "card-pre-2-3-2",
+            "title": "前测题 2｜二阶振荡环节特征参数读取",
+            "prompt": "已知标准二阶环节传递函数为 G(s)=9/(s²+3s+9)，据此读出其无阻尼自然频率 ω_n、阻尼比 ζ 及极点分布为？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "由 ω_n²=9 得 ω_n=3 rad/s，由 2ζω_n=3 得 ζ=0.5，属于 0<ζ<1 区间，故有一对左半平面共轭复极点 -1.5 ± j1.5√3。",
+            "options": [
+              {
+                "value": "A",
+                "label": "ω_n = 9 rad/s，ζ = 1/6，极点位于左半平面负实轴上且彼此重合",
+                "misconception_tag": "forgot_sqrt_wn"
+              },
+              {
+                "value": "B",
+                "label": "ω_n = 3 rad/s，ζ = 0.5，极点是一对位于左半平面的共轭复极点",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "ω_n = 3 rad/s，ζ = 3.0，极点分裂为负实轴上两个相异的负实根",
+                "misconception_tag": "confused_2zwn_with_z"
+              },
+              {
+                "value": "D",
+                "label": "ω_n = 3 rad/s，ζ = 0.5，极点位于虚轴上呈现无衰减等幅持续振荡",
+                "misconception_tag": "complex_poles_on_imag"
+              }
+            ]
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
+        "open_browse": "teacher_only",
         "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
         ],
         "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "用三题暴露“同频不等于同幅、滤高频会更平滑”等起点误区。",
-        "allowed_scope": [
-          "前测——低频、高频与正弦输入判断"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-04"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-03",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "防剧透生效，选项长度均衡"
+      ]
+    },
+    "step-04": {
+      "title": "典型测试信号与一阶 3T/4T 及微积分同构律",
+      "subtitle": "选定单位阶跃基准，揭开一阶系统切线 1/T、63.2% 与斜坡偏差 T 的对称美",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：典型外作用与响应分解",
+          "cue": "聚焦第 1 卡：分辨脉冲/阶跃/斜坡/抛物线四类信号及动态 c_ts(t)+稳态 c_ss(t) 分解",
+          "visible_module_ids": [
+            "s04-fig",
+            "s04-points"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：一阶初斜率与 3T/4T 规则",
+          "cue": "聚焦图 2-3-1(a) 与第 2 卡：初切线 1/T 于 t=T 交终值线，3T 达 95.0%(±5%)、4T 达 98.2%(±2%)",
+          "visible_module_ids": [
+            "s04-fig",
+            "s04-points"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：脉冲/阶跃/斜坡微积分同构",
+          "cue": "聚焦图 2-3-1(b) 与第 3 卡：零初态因果 LTI 满足导/积分同构，单位斜坡稳态落后 e_ss=T",
+          "visible_module_ids": [
+            "s04-fig",
+            "s04-points"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
       ],
-      "evidence_sequence": [
-        "step-04-scenario",
-        "step-04-poll"
+      "handout_drawer": {
+        "title": "讲义 §1.1–1.2 与 §2.1–2.2 一阶完整推导",
+        "sections": [
+          {
+            "id": "s04-signals",
+            "title": "为何工程统一选单位阶跃 1(t) 作为动态评价基准？",
+            "body": "单位阶跃具备瞬间跳变（考最严酷冲击）、全频段成分覆盖以及物理合闸容易施加三大特点；稳定系统总响应 c(t)=c_ts(t)+c_ss(t)，其中动态过程 c_ts(t) 由闭环极点模态决定并渐近趋零，稳态过程 c_ss(t) 反映稳态跟踪精度。"
+          },
+          {
+            "id": "s04-first",
+            "title": "一阶脉冲 h(t)=(1/T)e^(-t/T) 与斜坡 c_ramp(t)=t-T+Te^(-t/T)",
+            "body": "零初始状态且受因果作用驱动时，脉冲 δ(t)=d1(t)/dt 与斜坡 t=∫1(τ)dτ 的响应直接对阶跃响应 1-e^(-t/T) 求导或积分即得；斜坡稳态渐近线 t-T 沿水平或垂直方向都恰好落后时间常数 T。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调用 2-3-fig-01 左右对照看通三件事：左图看 1/T 初切线和 3T/4T 误差带，右图看斜坡稳态误差恰好等于时间常数 T。",
+          "特别提醒学生：微积分同构律必须以零初始状态、因果输入和统一 0- 积分起点为前提。"
+        ],
+        "board_cues": [
+          "c(t)=c_ts+c_ss ｜ 一阶 1/(Ts+1): T→63.2%, 3T→95%(±5%), 4T→98.2%(±2%), e_ramp=T"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "混淆 t=T(63.2%) 与初切线 t=T(100%) 交点；忽略斜坡稳态偏差 e_ss=T 与时间常数 T 的线性正比矛盾。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "2-3-fig-01-first-order-isomorphism.webp",
+            "caption": "图 2-3-1 一阶系统阶跃/脉冲/斜坡微积分同构、3T/4T 误差带与稳态跟踪偏差 T"
+          }
+        },
+        {
+          "id": "s04-points",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "把握测试信号、响应分解及标准一阶系统 Φ(s)=1/(Ts+1) 三条铁律：",
+            "items": [
+              {
+                "id": "p1",
+                "tag": "外作用基准",
+                "title": "1. 四类测试输入与瞬态/稳态分解",
+                "text": "脉冲 δ(t)→1、阶跃 1(t)→1/s、斜坡 t→1/s²、抛物线 t²/2→1/s³；稳定系统 c(t)=c_ts(t)+c_ss(t)，阶跃因严酷且易实现作统一基准。"
+              },
+              {
+                "id": "p2",
+                "tag": "一阶标尺",
+                "title": "2. 初斜率 1/T 与 3T/4T 误差带规则",
+                "text": "c(t)=1-e^(-t/T) 在 t=0+ 初斜率为 1/T（t=T 切线交 y=1）；t=T 达 63.2%，±5% 带 t_s≈3T（95.0%），±2% 带 t_s≈4T（98.2%），t_r≈2.20T。"
+              },
+              {
+                "id": "p3",
+                "tag": "同构定律",
+                "title": "3. 零初值微积分同构与斜坡滞后 T",
+                "text": "对阶跃响应求导得脉冲响应 (1/T)e^(-t/T)，积分得斜坡响应 t-T+Te^(-t/T)，导致稳态跟踪偏差 e_ss=T（T 越大滞后越重）。"
+              }
+            ]
+          }
+        }
       ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 2-3-1 掌握一阶 3T/4T 与微积分同构规律。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "2-3-fig-01 清晰展示，三拍聚焦无遮挡"
+      ]
     },
     "step-05": {
-      "id": "step-05",
-      "title": "从时域问题走向频域问题",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
+      "title": "随堂快检 1：一阶系统时间尺度与斜坡跟踪偏差",
+      "subtitle": "针对船用温控水槽 Φ(s)=1/(4s+1) 定量核对两类误差带与斜坡稳态精度",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "随堂快检 1｜独立计算作答",
+          "cue": "分别对照一阶时间常数、误差带系数以及零初值斜坡积分规律独立计算作答",
+          "visible_module_ids": [
+            "s05-prompt",
+            "s05-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "一阶定量核算自检方向（不含具体数值结论）",
+        "sections": [
+          {
+            "id": "s05-tip",
+            "title": "核对三项特征量定义",
+            "body": "建议先从标准一阶分母 Ts+1 中读出时间常数 T，再分别核对 ±5% 与 ±2% 两种误差带各自对应的时间常数倍数、t=T 的幅值百分比以及单位斜坡稳态位置偏差表达式。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "排查三大常见误判：把 ±5% 当作 4T、把 t=T 记成 95%、误以为一阶能无偏差跟随斜坡。"
+        ],
+        "board_cues": [
+          "T=4s → t=4s 达 63.2%, t_s(±5%)≈3T=12s, t_s(±2%)≈4T=16s, e_ramp=T=4"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "选 A 混淆 ±5%(3T) 与 ±2%(4T) 且误认为无斜坡静差；选 C 把 63.2% 与 95% 记混。"
+        ]
+      },
       "layout": {
-        "template": "split-visual-explain",
+        "template": "live-poll-arena",
         "regions": [
           {
             "id": "stage",
@@ -720,128 +848,178 @@
       },
       "modules": [
         {
-          "id": "step-05-svg",
+          "id": "s05-prompt",
           "region": "stage",
-          "kind": "content.figure",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "从时域问题走向频域问题",
           "payload": {
-            "diagramRef": "2-3-command-vs-disturbance"
+            "text": "某船用温控水槽经测定符合标准一阶系统模型 Φ(s) = 1/(4s+1)：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "快检 1｜一阶综合检验",
+                "text": "在零初始状态下，独立计算 ±5%/±2% 调节时间、t=4s 阶跃进度及单位斜坡稳态偏差。"
+              }
+            ]
           }
         },
         {
-          "id": "step-05-cards",
+          "id": "s05-quiz",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "从时域问题走向频域问题",
           "payload": {
-            "summary": "时域看单条时间轨迹，频域按信号节奏逐一审查通行规则：慢指令接近无损通过，快扰动被惯性削平。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "低频通带跟随 (ωL=0.2)",
-                "text": "对 $G(s)=1/(s+1)$，$|G(j0.2)|\\approx 0.9806$、滞后 $-11.31^\\circ$，几乎原样跟紧缓慢舵令。"
-              },
-              {
-                "id": "pt-2",
-                "title": "高频阻带衰减 (ωH=10)",
-                "text": "同一环节对 $10\\,\\mathrm{rad/s}$ 抖动缩放为 $0.0995$ 倍，使干扰振幅降到原值的十分之一以下。"
-              },
-              {
-                "id": "pt-3",
-                "title": "同一枚硬币两面",
-                "text": "频域幅相特性与时域阶跃/脉冲响应共同刻画同一系统对象，互补而非推翻。"
-              }
-            ]
+            "interaction_kind": "single_choice"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "追踪低频舵令通路",
-          "cue": "点击左图“低频舵令通行”：ω=0.2 处幅值保留 98.1%，几乎无衰减。"
-        },
-        {
-          "id": "b2",
-          "label": "追踪高频扰动衰减",
-          "cue": "点击左图“高频扰动大幅衰减”：ω=10 处振幅压低到 0.0995 倍。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《从时域问题走向频域问题》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "完成观察视角切换：时域看整体，频域看规则。",
-        "estimated_minutes": 5,
-        "sections": [
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "选出全面符合标准一阶响应与微积分同构律的结论。",
+        "activity_cards": [
           {
-            "id": "h-summary",
-            "title": "从时域问题走向频域问题",
-            "body": "完成观察视角切换：时域看整体，频域看规则。"
+            "id": "card-qk1-2-3-1",
+            "title": "快检 1｜船用温控水槽一阶定量诊断",
+            "prompt": "已知标准一阶温控水槽传递函数为 Φ(s)=1/(4s+1)，在零初始状态下施加典型测试信号，以下结论完全正确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "T=4s：±5% 误差带 t_s≈3T=12s，±2% 带约为 4T=16s；t=T=4s 时到达终值 63.2%；单位斜坡稳态落后偏差 e_ss=T=4。",
+            "options": [
+              {
+                "value": "A",
+                "label": "当以 ±5% 误差带估算调节时间为 16s 时，单位斜坡稳态跟踪位置偏差最终归于零",
+                "misconception_tag": "confused_5pct_4t"
+              },
+              {
+                "value": "B",
+                "label": "按 ±5% 带调节时间约 12s（±2% 带约 16s），单位斜坡稳态偏差为 4",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "当时间推进到 t=4s 时单位阶跃响应达到 95%，且脉冲与斜坡响应彼此成导数关系",
+                "misconception_tag": "confused_632_95"
+              },
+              {
+                "value": "D",
+                "label": "系统的单位脉冲响应等于单位斜坡响应的时间均值，且 ±2% 带调节时间为 8s",
+                "misconception_tag": "wrong_isomorphism"
+              }
+            ]
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
       "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
         "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
+        "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
+          "selectedOption",
+          "resultState",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "完成观察视角切换：时域看整体，频域看规则。",
-        "allowed_scope": [
-          "从时域问题走向频域问题"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-05"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-05",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-svg",
-        "step-05-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "防剧透生效，选项长度均衡"
+      ]
     },
     "step-06": {
-      "id": "step-06",
-      "title": "方波、频率分量与重构直觉",
-      "boppps_stage": "P2",
+      "title": "五大动态指标定义、二阶四类阻尼区与设计基准地位",
+      "subtitle": "打通复平面极点几何位置（cosβ=ζ）与阶跃曲线五大首次到达标尺",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：五大阶跃动态性能指标",
+          "cue": "聚焦第 1 卡：明确 td/tr/tp 的首次到达原则，单调系统与欠阻尼对 tr 定义区别及 σ% 公式",
+          "visible_module_ids": [
+            "s06-fig",
+            "s06-points"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：四类阻尼区极点分布几何",
+          "cue": "聚焦图 2-3-2(a) 与第 2 卡：无阻尼虚轴、欠阻尼共轭复根 cosβ=ζ、临界重根、过阻尼分裂双实根",
+          "visible_module_ids": [
+            "s06-fig",
+            "s06-points"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：ζ=0.707 与二阶基准理据",
+          "cue": "聚焦图 2-3-2(b) 与第 3 卡：同 ω_n 禁超调选 ζ=1；兼顾敏捷平稳选折中 ζ≈0.707；解释二阶度量衡地位",
+          "visible_module_ids": [
+            "s06-fig",
+            "s06-points"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §1.3、§3.1 与 §3.3 指标界定与阻尼区细节",
+        "sections": [
+          {
+            "id": "s06-metrics",
+            "title": "五大动态性能指标精确定义",
+            "body": "td：首次到达 50% c(∞)；tr：欠阻尼取 0→100% 首次到达（单调取 10%→90%）；tp：首次越过终值达第一峰值；σ%=[c(tp)-c(∞)]/c(∞)×100%（无超调时为 0）；ts：进入并从此一直保持在 ±5% 或 ±2% 误差带内的最短时间。"
+          },
+          {
+            "id": "s06-damping",
+            "title": "大过阻尼近似与 ζ=0.707 折中内涵",
+            "body": "当过阻尼两实根距离悬殊 |s₂|≫|s₁| 时，快模态极快消失，大过阻尼长期趋势接近时间常数 1/|s₁| 的一阶系统；在允许轻微超调的通用场合，ζ=0.707（β=45°，σ%≈4.32%）是兼顾快速性与平稳性的经典折中基准，而非任意带下绝对最小 ts。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调图 2-3-2(a) 的圆弧与射线：固定 ω_n 改变 ζ，极点沿半径为 ω_n 的半圆从虚轴走向负实轴；过原点同条射线意味着同一阻尼比 ζ。",
+          "解释为什么二阶系统是全课基准：参数最少（仅两个）却同时囊括快慢、阻尼、振荡与几何映射。"
+        ],
+        "board_cues": [
+          "cosβ=ζ, ω_d=ω_n√(1-ζ²) ｜ ζ=0 虚根 ｜ 0<ζ<1 复根 ｜ ζ=1 二重负实根 ｜ ζ>1 双负实根"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误把上升时间 tr 在欠阻尼与一阶/过阻尼中的口径混为一谈；误以为 ζ=0.707 能在任何误差带下使 ts 数学最小。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -854,75 +1032,49 @@
       },
       "modules": [
         {
-          "id": "step-06-svg",
+          "id": "s06-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "方波、频率分量与重构直觉",
           "payload": {
-            "diagramRef": "2-3-square-harmonics"
+            "imageSrc": "2-3-fig-02-second-order-zeta.webp",
+            "caption": "图 2-3-2 标准二阶系统极点随 ζ 迁移几何图与五项阶跃性能指标标尺"
           }
         },
         {
-          "id": "step-06-cards",
+          "id": "s06-points",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "方波、频率分量与重构直觉",
           "payload": {
-            "summary": "方波等周期信号可拆为奇次谐波叠加；系统先压低高次谐波再累加，时域边缘尖角就会被自然抹平。",
+            "summary": "依托图 2-3-2 建立动态性能语言与二阶极点几何对应关系：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "尖角靠高次谐波支撑",
-                "text": "点击左侧“叠加前 1/3/7/15 项”可见：仅靠基频与 3 次谐波轮廓圆润，高次谐波越多跳变越陡。"
+                "id": "p1",
+                "tag": "指标口径",
+                "title": "1. 首次到达原则与误差带调节时间",
+                "text": "td(50%)、tr(0→100% 或 10%→90%)、tp(首峰)、σ%=(c_max-c_∞)/c_∞ 与进入并永不离开 ±5%/±2% 带的调节时间 ts。"
               },
               {
-                "id": "pt-2",
-                "title": "逐频响应再线性叠加",
-                "text": "第 $k$ 次谐波各自按 $|G(jk\\omega_0)|$ 缩放并移相 $\\angle G(jk\\omega_0)$，再合成为平稳波形。"
+                "id": "p2",
+                "tag": "极点几何",
+                "title": "2. 四类阻尼分区与 cosβ = ζ 对称律",
+                "text": "0<ζ<1 时 s=-ζω_n±jω_d；矢量长 ω_n、与负实轴夹角 β 满足 cosβ=ζ，同射线等超调、左移加速衰减。"
               },
               {
-                "id": "pt-3",
-                "title": "直觉与阶跃贯通",
-                "text": "阶跃信号含丰富高频谱成分，滤除高频虽平滑超调毛刺，但也会略微放缓上升前沿。"
+                "id": "p3",
+                "tag": "基准选型",
+                "title": "3. 临界无超调最优、ζ≈0.707 与基准地位",
+                "text": "同 ω_n 禁超调选 ζ=1 最快；允许微超调常用折中 ζ≈0.707（σ%≈4.32%）；大过阻尼可近似慢极点主导一阶模型。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "对比奇次谐波个数",
-          "cue": "点击左侧谐波项数按钮，观察 N 从 1 增到 15 如何逼近方波直角边缘。"
-        },
-        {
-          "id": "b2",
-          "label": "观察低通平滑效果",
-          "cue": "对比绿色滤波输出 c_ss(t)：高次谐波被 1/(s+1) 大幅衰减后，棱角自然圆润。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《方波、频率分量与重构直觉》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "方波、频率分量与重构直觉",
-            "body": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "掌握五大时域指标定义、四类阻尼区极点分布及二阶设计基准意义。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -936,48 +1088,127 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。",
-        "allowed_scope": [
-          "方波、频率分量与重构直觉"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-06"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-06",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-svg",
-        "step-06-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "2-3-fig-02 加载清晰，三拍高亮完整"
+      ]
     },
     "step-07": {
-      "id": "step-07",
-      "title": "正弦输入为什么会导向同频输出",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
+      "title": "二阶极点与动态指标实时交互实验台",
+      "subtitle": "直接拖拽 s 平面极点或滑块调节 (ζ, ω_n)，亲历曲线从振荡过冲跨向单调迟缓",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：弱欠阻尼 ζ=0.25",
+          "cue": "观察初始设定 ζ=0.25, ω_n=2.0：左图复极点紧靠虚轴（仅 σ=-0.50），右图呈现 44.4% 大超调与多轮衰减振荡",
+          "visible_module_ids": [
+            "s07-lab",
+            "s07-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "zeta": 0.25,
+            "wn": 2.0
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：工程折中 ζ=0.707",
+          "cue": "调至 ζ=0.707：复极点落于 45° 射线，M_p 骤降至 4.3%，±2% 带调节时间 ts 显著缩短，兼具快速与平稳",
+          "visible_module_ids": [
+            "s07-lab",
+            "s07-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "zeta": 0.707,
+            "wn": 2.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：临界阻尼 ζ=1.00",
+          "cue": "推至 ζ=1.00：两共轭复根在 s=-2.0 汇合为二重负实根，超调降为零，实现无超调下最快响应",
+          "visible_module_ids": [
+            "s07-lab",
+            "s07-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "zeta": 1.0,
+            "wn": 2.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：过阻尼拖拽与射线验证",
+          "cue": "增至 ζ=1.60：极点沿负实轴双向分裂出靠近虚轴的慢实极点，响应拖尾明显变长；再试沿固定角度外拖极点",
+          "visible_module_ids": [
+            "s07-lab",
+            "s07-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "zeta": 1.6,
+            "wn": 2.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "交互实验观测记录建议与误差带说明",
+        "sections": [
+          {
+            "id": "s07-lab-guide",
+            "title": "实验台实测 ts(±2%) 与讲义 ±5%/±2% 公式对照",
+            "body": "本实时计算画布顶部展示实测精确 tr、Mp 及 ±2% 误差带 ts（例如 ζ=0.25, ω_n=2.0 预设点实测采样 ts(±2%) 约 7.08s、解析值约 7.06s，与包络估算略有差异属波形在带内穿行所致；讲义 §3.2 同时给出了 ±5% 取 3.5/(ζω_n) 与 ±2% 取 4.4/(ζω_n) 两档经验近似）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "让学生在左图直接拖拽红叉叉极点：先水平左移看衰减更快、再沿过原点斜线往外拉，亲眼见证 M_p 百分数纹丝不动而时间尺度按 ω_n 反比例缩放！"
+        ],
+        "board_cues": [
+          "同射线外拉：ζ 不变 → σ% 不变，t_r/t_p/t_s 成倍缩短 ｜ ζ≥1：极点合一再分裂"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误把固定 ζ=0.707 在所有 ±2% / ±5% 误差带下的最优性绝对化。"
+        ]
+      },
       "layout": {
-        "template": "split-visual-explain",
+        "template": "compute-lab-stage",
         "regions": [
           {
             "id": "stage",
@@ -988,262 +1219,184 @@
       },
       "modules": [
         {
-          "id": "step-07-svg",
+          "id": "s07-lab",
           "region": "stage",
-          "kind": "content.figure",
+          "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "正弦输入为什么会导向同频输出",
+          "title": "二阶闭环极点与动态指标实测实验台",
           "payload": {
-            "diagramRef": "2-3-sine-in-out"
+            "capabilityRef": "control-stage-lab",
+            "scene": "second_order_spectrum",
+            "title": "标准二阶系统 Φ(s) = ω_n² / (s² + 2ζω_n s + ω_n²) 极点拖拽与曲线联动",
+            "initialParams": {
+              "zeta": 0.25,
+              "wn": 2.0
+            }
           }
         },
         {
-          "id": "step-07-cards",
+          "id": "s07-guide",
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "正弦输入为什么会导向同频输出",
           "payload": {
-            "summary": "复指数 $e^{j\\omega t}$ 是线性定常系统的特征函数；渐近稳定系统对实正弦输入进入稳态后保持同频不变，只按 $|G(j\\omega)|$ 缩放幅值、按 $\\angle G(j\\omega)$ 平移相角。",
+            "mission": "四档对照预设 ω_n=2.0 rad/s 依次观察 ζ 迁移；自由探索可随时调节 ω_n 滑块或沿过原点射线与水平方向直接拖拽极点观察实时指标：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "频率绝对守恒",
-                "text": "输入 $r(t)=A\\sin(\\omega t)$ 经稳定系统后，暂态极点衰减为零，稳态只剩强迫频率 $\\omega$。"
+                "id": "g1",
+                "tag": "档位 1",
+                "title": "弱欠阻尼 (ζ=0.25)",
+                "text": "高超调 44.4% 并伴随长串衰减摆动，对应左图近虚轴共轭复极点。"
               },
               {
-                "id": "pt-2",
-                "title": "幅值按模缩放 |G(jω)|",
-                "text": "点击左图 $\\omega=0.5\\to 10\\,\\mathrm{rad/s}$ 切换，可见振幅从接近 2 一路缩减。"
+                "id": "g2",
+                "tag": "档位 2",
+                "title": "45° 折中点 (ζ=0.707)",
+                "text": "超调骤压至 4.3%，兼顾低过冲与短时间，是常见工程参考点。"
               },
               {
-                "id": "pt-3",
-                "title": "相角按 ∠G(jω) 滞后",
-                "text": "稳态波峰不再与输入波峰对齐，滞后角度 $-\\arctan(0.5\\omega)$ 随频率升高趋向 $-90^\\circ$。"
+                "id": "g3",
+                "tag": "档位 3",
+                "title": "临界阻尼 (ζ=1.00)",
+                "text": "两极点合并于 s=-2.0，刚好消除一切超调且无拖尾极点。"
+              },
+              {
+                "id": "g4",
+                "tag": "档位 4",
+                "title": "过阻尼 (ζ=1.60) 与射线拖放",
+                "text": "分裂出一枚靠向虚轴的慢极点拉长过渡；尝试沿固定夹角拖拽验证 M_p 不变！"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "正弦稳态三条铁律",
-          "cue": "频率不变、振幅乘以 |G(jω)|、相角偏移 ∠G(jω)。"
-        },
-        {
-          "id": "b2",
-          "label": "多频点亲手切换",
-          "cue": "在左图切换 ω=0.5 / 2 / 4 / 10 rad/s，直观验证惯性环节频率越高衰减越深。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《正弦输入为什么会导向同频输出》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "抓住“频率不变，幅值改变，相位改变”这三条结论。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "正弦输入为什么会导向同频输出",
-            "body": "抓住“频率不变，幅值改变，相位改变”这三条结论。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "none",
+        "interaction_kind": "parameter_slider",
+        "student_task": "依次调控 ζ 滑块或拖拽极点，归纳不同阻尼区极点位置与阶跃指标变化规律。",
         "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "not_applicable",
+        "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
         "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
+          "dampingRatio",
+          "naturalFreq",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_telemetry"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "抓住“频率不变，幅值改变，相位改变”这三条结论。",
-        "allowed_scope": [
-          "正弦输入为什么会导向同频输出"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "workspace",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-07"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-07",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "second_order_spectrum 左右双图联动与滑块拖拽流畅，无底层引擎术语"
+      ]
     },
     "step-08": {
-      "id": "step-08",
-      "title": "幅值变化与相位变化的物理意义",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "幅值变化与相位变化的物理意义",
-          "payload": {
-            "diagramRef": "2-3-typical-bode-library"
-          }
-        },
-        {
-          "id": "step-08-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "幅值变化与相位变化的物理意义",
-          "payload": {
-            "summary": "把振幅变化和相位偏移摊在跨频带曲线上，立刻认出积分、一阶惯性与二阶振荡三类环节的频域指纹。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "比幅值更要比滚降速度",
-                "text": "一阶惯性高频按 $-20\\,\\mathrm{dB/dec}$ 下降，二阶振荡在 $\\omega_n$ 后按 $-40\\,\\mathrm{dB/dec}$ 更陡衰减。"
-              },
-              {
-                "id": "pt-2",
-                "title": "滞后反映惯性拖曳极限",
-                "text": "一阶相位从 $0^\\circ$ 滞后到 $-90^\\circ$；二阶欠阻尼跨越 $\\omega_n$（$-90^\\circ$）继续沉降到 $-180^\\circ$。"
-              },
-              {
-                "id": "pt-3",
-                "title": "点击图例逐条对比",
-                "text": "点击上方曲线胶囊分别隐藏/叠加 1/s、一阶与二阶曲线，对照拐点处的 $-3\\,\\mathrm{dB}$ 与 $-45^\\circ/-90^\\circ$。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
+      "title": "欠阻尼定量指标公式推导、斜坡偏差与非零初值",
+      "subtitle": "揭秘 ω_n 相消使 σ% 唯受 ζ 支配，统一 ±5% / ±2% 近似与斜坡矛盾",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "formula-assembly-theater",
       "beats": [
         {
           "id": "b1",
-          "label": "比较幅频滚降斜率",
-          "cue": "看左图：积分恒为 -20 dB/dec，一阶在 ω1=2 折向 -20，二阶在 ωn=4 处出现谐振微隆后折向 -40。"
+          "label": "第 1 拍：欠阻尼阶跃合成 c(t)",
+          "cue": "聚焦第 1 式：部分分式配方并用 cosβ=ζ 合成单正弦衰减包络形式，并给出单位脉冲响应 h(t)",
+          "visible_module_ids": [
+            "s08-formula"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ],
+          "formula_line_ids": [
+            "f1"
+          ],
+          "formula_active_line_id": "f1"
         },
         {
           "id": "b2",
-          "label": "对照相位滞后跨度",
-          "cue": "看右图：极点越多总相移越负，为下一讲 2-4 远离 -180° 禁区打下伏笔。"
+          "label": "第 2 拍：tr、tp 与 σ% (ω_n 相消)",
+          "cue": "聚焦第 2 式：代入 ω_d t_p = π 后系数前 √(1-ζ²) 抵消且 ω_n 全消（指数分母保留 √(1-ζ²)），证明超调唯看 ζ",
+          "visible_module_ids": [
+            "s08-formula"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：ts 误差带与斜坡矛盾",
+          "cue": "聚焦第 3 式：±5% 取 3.5/(ζω_n)、±2% 取 4.4/(ζω_n)，以及单位斜坡误差 e_ramp=2ζ/ω_n",
+          "visible_module_ids": [
+            "s08-formula"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《幅值变化与相位变化的物理意义》的核心逻辑。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。",
-        "estimated_minutes": 5,
+        "title": "讲义 §3.2 与 §3.4 详细推导与非零初值自由响应",
         "sections": [
           {
-            "id": "h-summary",
-            "title": "幅值变化与相位变化的物理意义",
-            "body": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。"
+            "id": "s08-ts-check",
+            "title": "调节时间经验近似 vs 包络保证 vs 实测时刻",
+            "body": "包络保证时间 t_env = -ln(ε√(1-ζ²))/(ζω_n)。以 ζ=0.25, ω_n=2.0 为例：±5% 经验式 3.5/(0.5)=7.00s，包络公式 6.06s，而实际曲线由于在包络内部穿行从上带边界入带实测 t_s≈5.40s。"
+          },
+          {
+            "id": "s08-nonzero",
+            "title": "非零初始条件自由衰减项与斜坡/超调矛盾",
+            "body": "存在初态 c(0-), ċ(0-) 时总像为强迫响应与零输入自由响应 [(s+2ζω_n)c(0-)+ċ(0-)]/(s²+2ζω_n s+ω_n²) 之和，ζ>0 时自由项衰减归零但不改变稳态；而斜坡偏差 e_ss=2ζ/ω_n 显示提高 ζ 压低超调却会放大斜坡位置滞后。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
+      "speaker_notes": {
+        "talking_points": [
+          "重点带学生走通第 2 式为什么 ω_n 会消掉：这解释了刚才实验台沿着过原点斜线拖动极点时 σ% 为什么纹丝不动！",
+          "澄清两类误差带系数 3.5 与 4.4，以免后续做题代错常数；补足非零初态影响起点峰谷但不改稳态的物理事实。"
         ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
+        "board_cues": [
+          "t_r=(π-β)/ω_d ｜ t_p=π/ω_d ｜ σ%=e^(-πζ/√(1-ζ²)) ｜ t_s≈3.5/(ζω_n) (±5%) / 4.4/(ζω_n) (±2%) ｜ e_ramp=2ζ/ω_n"
         ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。",
-        "allowed_scope": [
-          "幅值变化与相位变化的物理意义"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "将 ±5% 的 3.5 系数与 ±2% 的 4.4 系数写串；误用无零点超调公式直接套用含闭环零点的系统。"
         ]
       },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-svg",
-        "step-08-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "频率特性：G(jω)、幅频与相频",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
       "layout": {
         "template": "formula-assembly-theater",
         "regions": [
@@ -1256,48 +1409,64 @@
       },
       "modules": [
         {
-          "id": "step-09-formula",
+          "id": "s08-formula",
           "region": "stage",
           "kind": "content.formula",
           "must_be_visible": true,
-          "title": "频率特性 G(jω) 的幅频与相频分解",
+          "title": "无零点欠阻尼二阶系统核心公式推导链",
           "payload": {
-            "insight": "对于稳定线性系统，把传递函数中的 s 替换为 jω，立刻得到从 0 到 +∞ 全频段的放大倍数与相位滞后！",
+            "insight": "ω_n 在超调算式中消去、在调节时间与峰值时间分母成比例缩尺；同时阻尼比 ζ 对超调与斜坡偏差呈现天然制衡。",
+            "formula": "\\sigma\\% = e^{-\\frac{\\pi\\zeta}{\\sqrt{1-\\zeta^2}}}\\times 100\\%, \\qquad t_s \\approx \\frac{3.5}{\\zeta\\omega_n}\\;(\\pm 5\\%)\\;\\Big/\\;\\frac{4.4}{\\zeta\\omega_n}\\;(\\pm 2\\%)",
             "formulaLines": [
               {
                 "id": "f1",
-                "label": "① 传递函数沿虚轴 s = jω 求值",
-                "note": "前提：系统全部极点位于左半平面（渐近稳定）",
+                "label": "① 欠阻尼阶跃 c(t) 与脉冲响应 h(t)（0<ζ<1, β=arccosζ, ω_d=ω_n√(1-ζ²)）",
+                "note": "脉冲 h(t)=(ω_n/√(1-ζ²))e^(-ζω_n t)sin(ω_d t)；非零初值叠加零输入衰减项 [(s+2ζω_n)c(0⁻)+ċ(0⁻)]/D(s)",
                 "tokens": [
                   {
                     "id": "t1",
-                    "latex": "G(j\\omega) = G(s)\\big|_{s=j\\omega} = M(\\omega)e^{j\\varphi(\\omega)}",
-                    "colorRole": "target",
+                    "latex": "c(t)=1-\\frac{e^{-\\zeta\\omega_n t}}{\\sqrt{1-\\zeta^2}}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2",
+                    "latex": "\\sin(\\omega_d t + \\beta)",
+                    "colorRole": "transform",
                     "emphasis": "highlight"
                   }
                 ]
               },
               {
                 "id": "f2",
-                "label": "② 对数幅频特性 L(ω)（单位 dB）",
-                "note": "每增加 10 倍频程 (dec)，斜率 ±20 dB/dec 对应一阶环节",
+                "label": "② 首达上升时间、峰值时间与唯看阻尼比 ζ 的最大超调量",
+                "note": "代入 ω_d t_p=π 后系数前 √(1-ζ²) 抵消且 ω_n 全消（指数分母仍保留 √(1-ζ²)），故改 ω_n 仅缩尺时间不改超调",
                 "tokens": [
                   {
-                    "id": "t2",
-                    "latex": "L(\\omega) = 20\\lg|G(j\\omega)| = \\sum_i 20\\lg|G_i(j\\omega)|",
-                    "colorRole": "transform",
+                    "id": "t3",
+                    "latex": "t_r=\\frac{\\pi-\\beta}{\\omega_d},\\; t_p=\\frac{\\pi}{\\omega_d},",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "\\quad \\sigma\\%=e^{-\\frac{\\pi\\zeta}{\\sqrt{1-\\zeta^2}}}\\times 100\\%",
+                    "colorRole": "result",
                     "emphasis": "highlight"
                   }
                 ]
               },
               {
                 "id": "f3",
-                "label": "③ 相频特性 φ(ω)（单位 °）",
-                "note": "串联环节相位直接代数相加",
+                "label": "③ 调节时间两类近似与斜坡稳态矛盾（ζ>0 时 K_v=ω_n/(2ζ)）",
+                "note": "增大 ζ 压低 σ% 却线性放大斜坡稳态偏差 e_ramp=2ζ/ω_n，需借助 ω_n 提升或结构改善缓解",
                 "tokens": [
                   {
-                    "id": "t3",
-                    "latex": "\\varphi(\\omega) = \\angle G(j\\omega) = \\sum_i \\angle G_i(j\\omega)",
+                    "id": "t5",
+                    "latex": "t_s\\approx\\frac{3.5}{\\zeta\\omega_n}\\;(\\pm 5\\%)\\;\\Big/\\;\\frac{4.4}{\\zeta\\omega_n}\\;(\\pm 2\\%),",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "t6",
+                    "latex": "\\quad e_{\\mathrm{ss,ramp}}=\\frac{2\\zeta}{\\omega_n}",
                     "colorRole": "result",
                     "emphasis": "highlight"
                   }
@@ -1308,58 +1477,9 @@
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "代入 s=jω",
-          "formulaLineIds": [
-            "f1"
-          ],
-          "formulaActiveLineId": "f1",
-          "cue": "前提：系统全部极点位于左半平面（渐近稳定）"
-        },
-        {
-          "id": "b2",
-          "label": "对数幅频特性",
-          "formulaLineIds": [
-            "f1",
-            "f2"
-          ],
-          "formulaActiveLineId": "f2",
-          "cue": "每增加 10 倍频程 (dec)，斜率 ±20 dB/dec 对应一阶环节"
-        },
-        {
-          "id": "b3",
-          "label": "相频特性曲线",
-          "formulaLineIds": [
-            "f1",
-            "f2",
-            "f3"
-          ],
-          "formulaActiveLineId": "f3",
-          "cue": "串联环节相位直接代数相加"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "分拍展示《频率特性 G(jω) 的幅频与相频分解》核心推导，强调每一项符号的物理意义。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把对象、数学定义与回答问题三件事一一对应起来。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "频率特性：G(jω)、幅频与相频",
-            "body": "把对象、数学定义与回答问题三件事一一对应起来。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
-        "student_task": "跟随分步公式动态组装，理解虚轴切片 G(jω)、对数幅频 L(ω) 与相频 φ(ω) 的数学结构。",
+        "student_task": "按三拍跟随欠阻尼阶跃公式推演与参数耦合规律。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -1373,636 +1493,259 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把对象、数学定义与回答问题三件事一一对应起来。",
-        "allowed_scope": [
-          "频率特性：G(jω)、幅频与相频"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-09"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-08",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "content.formula KaTeX 与三拍高亮清晰无重叠"
+      ]
+    },
+    "step-09": {
+      "title": "随堂快检 2：无零点欠阻尼二阶系统定量计算",
+      "subtitle": "对闭环 Φ(s)=16/(s²+4s+16) 手算 (ζ, ω_n)、峰值时间、超调量与 ±5% 调节时间",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "随堂快检 2｜四步手算核对",
+          "cue": "依次从分母系数提取特征参数后，按本讲 ±5% 近似口径核算峰值时间、超调量与调节时间",
+          "visible_module_ids": [
+            "s09-prompt",
+            "s09-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
       ],
-      "evidence_sequence": [
-        "step-09-formula"
+      "handout_drawer": {
+        "title": "二阶指标定量核算通法（不含题目数值解）",
+        "sections": [
+          {
+            "id": "s09-guide",
+            "title": "参数提取与近似公式核算流程",
+            "body": "对照标准分母 s²+2ζω_n s+ω_n² 先列出 ω_n 与 ζ，检验是否处于欠阻尼区间，随后计算有阻尼振荡角频率 ω_d=ω_n√(1-ζ²)，分别代入峰值时间、指数超调量及指定误差带下的调节时间近似式。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "巩固讲义例题 Φ(s)=16/(s²+4s+16)：ζ=0.5 对应的超调 e^(-π/√3)≈16.3% 是最常备高频参考点。"
+        ],
+        "board_cues": [
+          "ω_n=4, ζ=0.5, ω_d=2√3 → t_p≈0.91s, σ%≈16.3%, t_s(±5%)≈1.75s, e_ramp=0.25"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "把 ω_n²=16 漏开方误作 ω_n=16；混淆 0.5 对应 16.3% 与 0.707 对应 4.3%；算错斜坡偏差 2ζ/ω_n。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "无零点单位负反馈二阶伺服系统闭环传递函数 Φ(s) = 16/(s²+4s+16)：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "快检 2｜欠阻尼算例",
+                "text": "按统一 ±5% 误差带近似 t_s≈3.5/(ζω_n) 口径，计算其核心特征参数与阶跃动态指标。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s09-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "single_choice"
+          }
+        }
       ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "选出全部特征参数与阶跃/斜坡指标均计算准确的一项。",
+        "activity_cards": [
+          {
+            "id": "card-qk2-2-3-1",
+            "title": "快检 2｜Φ(s)=16/(s²+4s+16) 定量指标辨析",
+            "prompt": "对于标准二阶闭环 Φ(s)=16/(s²+4s+16)（调节时间采用 ±5% 误差带近似 t_s≈3.5/(ζω_n)），以下计算完全准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "ω_n²=16→ω_n=4 rad/s，2ζω_n=4→ζ=0.5，ω_d=2√3，故 t_p=π/(2√3)≈0.91s，σ%=e^(-π/√3)×100%≈16.3%，t_s≈3.5/(0.5×4)=1.75s。",
+            "options": [
+              {
+                "value": "A",
+                "label": "ζ=0.25, ω_n=4 rad/s, t_p≈0.81s, σ%≈44.4%, t_s≈3.50s",
+                "misconception_tag": "wrong_zeta_025"
+              },
+              {
+                "value": "B",
+                "label": "ζ=0.50, ω_n=4 rad/s, t_p≈0.91s, σ%≈16.3%, t_s≈1.75s",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "ζ=0.50, ω_n=16 rad/s, t_p≈0.23s, σ%≈4.32%, t_s≈0.44s",
+                "misconception_tag": "forgot_sqrt_wn"
+              },
+              {
+                "value": "D",
+                "label": "ζ=0.50, ω_n=4 rad/s, t_p≈0.91s, 单位斜坡稳态偏差为 4.00",
+                "misconception_tag": "wrong_ramp_err"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透生效，选项长度均衡"
+      ]
     },
     "step-10": {
-      "id": "step-10",
-      "title": "为什么可以令 s=jω",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。"
-          }
-        },
-        {
-          "id": "step-10-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "为什么可以令 s=jω",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
+      "title": "黑箱阶跃辨识与 PD / 测速负反馈结构对照",
+      "subtitle": "对照 FOPDT 拐点切线、二阶振荡反推，以及相同特征根下的闭环零点与斜坡博弈",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "dual-compare-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《为什么可以令 s=jω》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "为什么可以令 s=jω",
-            "body": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "辨析为什么频率响应分析可以直接令拉氏变量 s = jω。",
-        "activity_cards": [
-          {
-            "id": "mid-2-3-q1",
-            "prompt": "为什么分析渐近稳定线性定常系统的正弦稳态响应时，可以直接将传递函数 G(s) 中的 s 替换为纯虚数 jω？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "渐近稳定极点的自由指数暂态项随时间衰减至零，稳态仅剩强迫正弦极点 ±jω 在虚轴上的留数响应"
-              },
-              {
-                "value": "B",
-                "label": "因为真实系统在任何时刻都不会存在暂态响应，实部 σ 永远为零"
-              },
-              {
-                "value": "C",
-                "label": "因为积分环节与所有惯性极点都天然位于 s 平面的右半边"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。",
-        "allowed_scope": [
-          "为什么可以令 s=jω"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-scenario",
-        "step-10-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-11": {
-      "id": "step-11",
-      "title": "为什么要画 Bode 图",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-11-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "为什么要画 Bode 图",
-          "payload": {
-            "diagramRef": "2-3-linear-vs-log-bode"
-          }
-        },
-        {
-          "id": "step-11-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "为什么要画 Bode 图",
-          "payload": {
-            "summary": "横轴取对数频率 lg ω 展开四个数量级的频带，纵轴改用分贝 L(ω)=20lg|G(jω)| 让串联乘除直接变成折线相加！",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "对数横轴解救低频",
-                "text": "线性横轴会把 $0.01\\sim 1\\,\\mathrm{rad/s}$ 挤成一条竖线；对数坐标中每放大 10 倍占等宽十倍频程 (dec)。"
-              },
-              {
-                "id": "pt-2",
-                "title": "分贝纵轴化乘为加",
-                "text": "$L(\\omega)=20\\lg|G_1 G_2|=L_1(\\omega)+L_2(\\omega)$，多环节手绘只要逐段累加斜率。"
-              },
-              {
-                "id": "pt-3",
-                "title": "−3.01 dB 半功率记忆点",
-                "text": "幅值跌至 $1/\\sqrt{2}\\approx 0.707$ 倍（功率减半）恰好对应 $20\\lg(1/\\sqrt{2})\\approx -3.01\\,\\mathrm{dB}$。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "线性轴低频盲区",
-          "cue": "看左图：低频 0.1–1 rad/s 的关键转折几乎全挤在左边框附近无法辨认。"
-        },
-        {
-          "id": "b2",
-          "label": "对数轴折线显形",
-          "cue": "看右图：改用对数坐标与 dB 后，ω1=1 与 ω2=4 处的 -20 → -40 → -60 dB/dec 转折一目了然！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《为什么要画 Bode 图》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "为什么要画 Bode 图",
-            "body": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "线性坐标、对数坐标和分贝表达各自解决不同可读性问题。",
-        "allowed_scope": [
-          "为什么要画 Bode 图"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-svg",
-        "step-11-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-12": {
-      "id": "step-12",
-      "title": "典型环节 Bode 第一判断",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-12-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "典型环节 Bode 幅频与相频实时探索台",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "bode_nyquist_lab",
-            "title": "三阶航向环路 Bode 骨架交互实验：G(s) = K / [s(Ts+1)(0.25s+1)]",
-            "initialParams": {
-              "gain": 1.0,
-              "T": 1.0
-            },
-            "config": {
-              "gainRange": [
-                0.5,
-                5.0,
-                0.5
-              ],
-              "settlingBandRatio": 0.05,
-              "timeHorizonSec": 14
-            }
-          }
-        },
-        {
-          "id": "step-12-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "同时拖动开环增益 $K$ 与主惯性常数 $T$：验证 $K$ 只把幅频整条上下平移 $20\\lg K$、$T$ 移动第一转折频率 $\\omega_1=1/T$！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "调 K 上下平移、相位不动",
-                "text": "基准 $K=1,T=1$ 得 $\\omega_c\\approx 0.78,\\ \\gamma\\approx 41.2^\\circ$；$K$ 翻倍上移 $+6.02\\,\\mathrm{dB}$ 而相频曲线完全重合。"
-              },
-              {
-                "id": "g2",
-                "title": "调 T 左/右移转折频率 ω1",
-                "text": "缩短 $T=0.5\\,\\mathrm{s}$ 使第一转折右移至 $\\omega_1=2.0\\,\\mathrm{rad/s}$，相位滞后推迟、裕度升至 $53.4^\\circ$。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plotState": {
-            "gain": 1.0,
-            "T": 1.0
-          },
-          "cue": "拖动开环增益 $K$（上下平移幅频、相位不动！）与惯性常数 $T$（移动转折频率 $\\omega=1/T$），亲手验证 Bode 骨架规律！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《典型环节 Bode 幅频与相频实时探索台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "典型环节 Bode 第一判断",
-            "body": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "拖动 K 与 T 滑块，观察对数幅频整条上下平移与转折频率 ω1=1/T 左右滑动的独立规律。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。",
-        "allowed_scope": [
-          "典型环节 Bode 第一判断"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-12-lab",
-        "step-12-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-13": {
-      "id": "step-13",
-      "title": "基础手绘骨架：标准型、转折频率与趋势",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
-      "layout": {
-        "template": "formula-assembly-theater",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13-formula",
-          "region": "stage",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "title": "Bode 骨架手绘三步曲：尾 1 标准型 → 转折频率 → 逐段叠斜率",
-          "payload": {
-            "insight": "化为尾 1 标准型 K/[s^v(T1s+1)...] 后，直流/低频截距由 K 定，每逢转折频率 ω=1/T 斜率再降 20 dB/dec！",
-            "formulaLines": [
-              {
-                "id": "b1",
-                "label": "① 化为“尾 1 时间常数标准型”",
-                "note": "常数项统一提取化为 1，直接暴露开环增益 K 与转折频率",
-                "tokens": [
-                  {
-                    "id": "t1",
-                    "latex": "G(s) = \\frac{K}{s^{\\nu}(T_1 s + 1)(T_2 s + 1)}",
-                    "colorRole": "known"
-                  }
-                ]
-              },
-              {
-                "id": "b2",
-                "label": "② 找低频段基线与全部转折频率",
-                "note": "起始斜率 −20ν dB/dec；ω=1 处基准高度 20lg K",
-                "tokens": [
-                  {
-                    "id": "t2",
-                    "latex": "\\omega_1 = \\frac{1}{T_1},\\quad \\omega_2 = \\frac{1}{T_2}\\;(\\text{每过分母一阶拐点斜率减 }20\\text{ dB/dec})",
-                    "colorRole": "transform",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "b3",
-                "label": "③ 一阶惯性在转折频率处的精确误差",
-                "note": "渐近线与真实曲线最大误差仅 −3 dB，相位恰好 −45°",
-                "tokens": [
-                  {
-                    "id": "t3",
-                    "latex": "\\omega = \\frac{1}{T}:\\; L = -3.01\\text{ dB},\\; \\varphi = -45^\\circ",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "化尾1标准型",
-          "formulaLineIds": [
-            "b1"
+          "label": "左栏：低阶黑箱阶跃辨识流程",
+          "cue": "聚焦左卡：S 形响应严格在最大斜率拐点作切线读取 τ 与 τ+T；衰减振荡二阶由 (M_p, t_p) 反解 (ζ, ω_n)",
+          "visible_module_ids": [
+            "s10-compare",
+            "s10-fig"
           ],
-          "formulaActiveLineId": "b1",
-          "cue": "常数项统一提取化为 1，直接暴露开环增益 K 与转折频率"
+          "focus_module_ids": [
+            "compare-left"
+          ]
         },
         {
           "id": "b2",
-          "label": "找基线与折点",
-          "formulaLineIds": [
-            "b1",
-            "b2"
+          "label": "右栏：串联 PD vs 测速局部负反馈",
+          "cue": "聚焦右卡：在 τ_d=K_t 时两者闭环极点相同；PD 引入左半零点抬高超调但保斜坡偏差，测速无零点但扩大斜坡偏差",
+          "visible_module_ids": [
+            "s10-compare",
+            "s10-fig"
           ],
-          "formulaActiveLineId": "b2",
-          "cue": "起始斜率 −20ν dB/dec；ω=1 处基准高度 20lg K"
+          "focus_module_ids": [
+            "compare-right"
+          ]
         },
         {
           "id": "b3",
-          "label": "转折频率误差",
-          "formulaLineIds": [
-            "b1",
-            "b2",
-            "b3"
+          "label": "底图：图 2-3-3 三联对照曲线",
+          "cue": "聚焦底图 2-3-3(a)(b)(c)：实证 PD 超调 9.53% vs 测速 4.60%，以及斜坡偏差 0.25 vs 0.70 演化对比",
+          "visible_module_ids": [
+            "s10-compare",
+            "s10-fig"
           ],
-          "formulaActiveLineId": "b3",
-          "cue": "渐近线与真实曲线最大误差仅 −3 dB，相位恰好 −45°"
+          "focus_module_ids": [
+            "s10-fig"
+          ]
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "分拍展示《Bode 骨架手绘三步曲：尾 1 标准型 → 转折频率 → 逐段叠斜率》核心推导，强调每一项符号的物理意义。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。",
-        "estimated_minutes": 5,
+        "title": "讲义 §4.1–4.2 与表 2-3-1 完整辨识及对比档案",
         "sections": [
           {
-            "id": "h-summary",
-            "title": "基础手绘骨架：标准型、转折频率与趋势",
-            "body": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。"
+            "id": "s10-id",
+            "title": "FOPDT 拐点切线与无零点二阶反解公式",
+            "body": "FOPDT G(s)=Ke^(-τs)/(Ts+1)：求增益 K=Δy_∞/Δu，在曲线一阶导最大拐点作最大斜率切线（不可任取两点割线），与初/终值水平线交点分别定 τ 与 τ+T。无零点衰减振荡二阶由 M_p=σ%/100% 得 ζ=(-ln M_p)/√[π²+(ln M_p)²]，再由 ω_n=π/(t_p√(1-ζ²)) 求得。"
+          },
+          {
+            "id": "s10-pd",
+            "title": "表 2-3-1 核心结构对照（令 τ_d=K_t）",
+            "body": "两措施特征多项式皆为 s²+(2ζω_n+τ_d ω_n²)s+ω_n²（ω_n 不变，ζ_eq=ζ+τ_d ω_n/2）。前向 PD (1+τ_d s) 保留 e_ramp=2ζ/ω_n 但加零点 s=-1/τ_d 抬超调且放大指令跳变冲击；输出测速反馈 K_t s 无闭环零点且不微分指令，代价是斜坡偏差扩大至 2ζ/ω_n + K_t。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "跟随分步公式动态组装理解核心数学机理。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
+      "speaker_notes": {
+        "talking_points": [
+          "本幕是连接建模辨识与第三单元校正设计的总枢纽：务必点透为什么分母一模一样，阶跃超调和斜坡误差却差了接近两倍！",
+          "强调工程第一性约束：FOPDT 切线必须落在导数最大拐点；实际选测速反馈需加低通滤除测速机噪声。"
         ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
+        "board_cues": [
+          "FOPDT: 拐点最大斜率切线 → K, τ, T ｜ PD vs 测速: 同极点, PD 增零点/保斜坡, 测速降超调/扩斜坡"
         ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。",
-        "allowed_scope": [
-          "基础手绘骨架：标准型、转折频率与趋势"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "用割线代替拐点切线读取 τ；误以为相同闭环极点就必然具有相同的阶跃超调和斜坡稳态偏差。"
         ]
       },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-formula"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-14": {
-      "id": "step-14",
-      "title": "例题一——单一正弦输入下的稳态输出",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
       "layout": {
-        "template": "split-visual-explain",
+        "template": "dual-compare-stage",
         "regions": [
           {
             "id": "stage",
@@ -2013,75 +1756,51 @@
       },
       "modules": [
         {
-          "id": "step-14-svg",
+          "id": "s10-compare",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "左栏归纳现场黑箱低阶模型辨识流程，右栏剖析等同闭环特征多项式下两类阻尼改善机构的结构分化。",
+            "left": {
+              "id": "compare-left",
+              "title": "黑箱实测低阶模型辨识",
+              "badge": "实测反推",
+              "points": [
+                "S 形单调曲线 → FOPDT 模型 Ke^(-τs)/(Ts+1)：求增益 K=Δy_∞/Δu",
+                "严格在一阶导最大拐点作最大斜率切线，截初/终值水平线读取 τ 与 τ+T",
+                "衰减振荡二阶：由 M_p 反解 ζ=(-ln M_p)/√(π²+ln²M_p)，再由 t_p 或 T_d 求 ω_n"
+              ]
+            },
+            "right": {
+              "id": "compare-right",
+              "title": "阻尼改善：串联 PD vs 测速局部负反馈",
+              "badge": "结构博弈",
+              "points": [
+                "取 τ_d=K_t 时同享 D(s)=s²+(2ζω_n+τ_dω_n²)s+ω_n²，ω_n 不变，ζ_eq 同步提升",
+                "前向 PD (1+τ_d s)：保留斜坡偏差 2ζ/ω_n，但加左半零点抬高超调并产生指令冲击",
+                "测速负反馈 (K_t s)：无闭环零点（超调 4.60%）且不微分指令，代价是斜坡偏差增 K_t"
+              ]
+            },
+            "verdict": "辨识严守拐点最大斜率切线；改善阻尼则呈现“PD 保斜坡但抬超调 vs 测速压超调但扩斜坡”的典型权衡。"
+          }
+        },
+        {
+          "id": "s10-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "例题一——单一正弦输入下的稳态输出",
           "payload": {
-            "diagramRef": "2-3-sine-in-out"
-          }
-        },
-        {
-          "id": "step-14-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "例题一——单一正弦输入下的稳态输出",
-          "payload": {
-            "summary": "例题 2-3-1：$G(s)=\\frac{1}{0.5s+1}$，输入 $r(t)=2\\sin(4t)$，按“定频率 → 代 jω → 算模角 → 写输出”四步完成。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "① 代入 ω=4 得复数 G(j4)",
-                "text": "$G(j4)=\\frac{1}{1+j2}$，立即看出实虚部拉出模长衰减与负向滞后。"
-              },
-              {
-                "id": "pt-2",
-                "title": "② 计算幅值比与分贝值",
-                "text": "$|G(j4)|=\\frac{1}{\\sqrt{5}}\\approx 0.4472$（$20\\lg 0.4472\\approx -6.99\\,\\mathrm{dB}$），振幅由 2 缩为 0.894。"
-              },
-              {
-                "id": "pt-3",
-                "title": "③ 计算滞后角与写全稳态式",
-                "text": "$\\angle G(j4)=-\\arctan 2\\approx -63.43^\\circ$，故 $c_{ss}(t)\\approx 0.894\\sin(4t-63.43^\\circ)$。"
-              }
-            ]
+            "imageSrc": "2-3-fig-03-fopdt-and-damping.webp",
+            "badge": "辨识与阻尼改善对比",
+            "caption": "图 2-3-3 FOPDT 拐点切线辨识及等阻尼下串联 PD 与测速反馈阶跃/斜坡对比"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "识别 ω=4 并求模值",
-          "cue": "将 ω=4 rad/s 代入 G(j4)=1/(1+j2)，得 |G(j4)| = 1/√5 ≈ 0.4472 (-6.99 dB)。"
-        },
-        {
-          "id": "b2",
-          "label": "核对相角与波形",
-          "cue": "相位滞后 -63.43°，对照左图 ω=4 默认工况，稳态输出振幅 0.894 且向右错开相位！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《例题一——单一正弦输入下的稳态输出》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "顺着题面、模值、相位、最终表达式四步链完成例题。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "例题一——单一正弦输入下的稳态输出",
-            "body": "顺着题面、模值、相位、最终表达式四步链完成例题。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "掌握 FOPDT 与二阶反推流程及 PD/测速负反馈的结构取舍。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -2095,48 +1814,115 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "顺着题面、模值、相位、最终表达式四步链完成例题。",
-        "allowed_scope": [
-          "例题一——单一正弦输入下的稳态输出"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-14"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-10",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-14-svg",
-        "step-14-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "dual-compare-stage 左/右聚焦及图 2-3-3 完整显示"
+      ]
     },
-    "step-15": {
-      "id": "step-15",
-      "title": "例题二：多频输入重塑与对照",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
+    "step-11": {
+      "title": "工具箱验证：PD 闭环零点效应与测速反馈对比脚本",
+      "subtitle": "一行行跑通串联 PD 与测速内环拼装、阶跃超调实测及单位斜坡稳态偏差核验",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：对象定义与两类闭环构建",
+          "cue": "聚焦代码第 1–5 行：构建 ζ_0=0.25, ω_n=2.0 前向对象，并搭出等 τ_d=K_t=0.45 的 Phi_pd 与 Phi_vf",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：阶跃超调差异量化验证",
+          "cue": "聚焦代码第 6–8 行：同一对闭环根 -1.40±j1.43 下，PD 超调实测 9.53%，测速反馈精准贴合无零点公式 4.60%",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n2"
+          ],
+          "code_highlight_lines": [
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：单位斜坡稳态跟踪偏差验证",
+          "cue": "聚焦代码第 9–12 行：串入积分斜坡源验证 t=7s 处 PD 稳态偏差守住 0.2500，测速反馈扩至 0.7000",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n3"
+          ],
+          "code_highlight_lines": [
+            9,
+            10,
+            11,
+            12
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §4.2 实战脚本逐行物理释义",
+        "sections": [
+          {
+            "id": "s11-script-notes",
+            "title": "代码里斜坡输入如何借助 tf([1],[1,0]) 构造？",
+            "body": "工具箱内置 step(Phi, t) 计算单位阶跃 (1/s) 响应；因为斜坡拉氏变换为 1/s² = (1/s)·(1/s)，因此执行 step(series(Phi, ramp), t)（其中 ramp=tf([1],[1,0]) 为纯积分 1/s）即直接算得精准的单位斜坡响应曲线，再用 r(t)-c(t) 即得跟踪偏差。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "带着学生逐行核对这段 12 行标准对比代码，注意用 ramp=1/s 串联 step() 算斜坡响应的巧妙写法。",
+          "让代码输出的数字 9.53% vs 4.60% 和 0.2500 vs 0.7000 与上一步表 2-3-1 的手算预测一一咬合！"
+        ],
+        "board_cues": [
+          "12 行验证: PD 9.53% / e_ramp=0.2500 vs 测速 4.60% / e_ramp=0.7000"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "混淆 feedback(G_ol, K_t*s) 测速内环后再加外环单位负反馈的串联层级关系。"
+        ]
+      },
       "layout": {
-        "template": "compute-lab-stage",
+        "template": "code-walkthrough-stage",
         "regions": [
           {
             "id": "stage",
@@ -2147,99 +1933,45 @@
       },
       "modules": [
         {
-          "id": "step-15-lab",
+          "id": "s11-code",
           "region": "stage",
-          "kind": "compute.panel",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "多频输入重塑与频域滤波实时对照",
+          "title": "PD 零点超调 vs 测速反馈斜坡代价对比脚本",
           "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "bode_nyquist_lab",
-            "title": "例题二滤波重塑对照台：G(s) = K / (s + 1)",
-            "initialParams": {
-              "gain": 1.0
-            },
-            "config": {
-              "plantNumerator": [
-                1
-              ],
-              "plantDenominator": [
-                1,
-                1
-              ],
-              "gainRange": [
-                0.5,
-                4.0,
-                0.5
-              ],
-              "settlingBandRatio": 0.05,
-              "timeHorizonSec": 8
-            }
-          }
-        },
-        {
-          "id": "step-15-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "观察 $G(s)=K/(s+1)$ 的 $0\\to -20\\,\\mathrm{dB/dec}$ 滚降如何放行 $\\omega_L=0.2$ 慢指令、压低 $\\omega_H=5\\sim 20$ 高频扰动！",
+            "language": "MATLAB",
+            "source": "wn = 2.0; z0 = 0.25; td = 0.45; t = (0:0.01:7.0)';\nG_ol = tf([wn^2], [1, 2*z0*wn, 0]);\nPhi_pd = feedback(series(tf([td, 1], [1]), G_ol), 1);\ninner = feedback(G_ol, tf([td, 0], [1]));\nPhi_vf = feedback(inner, 1);\n[yp, ~] = step(Phi_pd, t); [yv, ~] = step(Phi_vf, t);\nfprintf('PD=%.2f%% VF=%.2f%%\\n',(max(yp)-1)*100,(max(yv)-1)*100);\n% 输出: PD 9.53%, VF 4.60% (根 -1.40 +/- j1.43)\nramp = tf([1], [1, 0]);\n[rp, ~] = step(series(Phi_pd, ramp), t);\n[rv, ~] = step(series(Phi_vf, ramp), t);\nfprintf('Ramp PD=%.4f VF=%.4f\\n',t(end)-rp(end),t(end)-rv(end));",
             "items": [
               {
-                "id": "g1",
-                "title": "低频跟得准 (ωL=0.2)",
-                "text": "例题二 $K=1$ 时 $|G(j0.2)|\\approx 0.9806$（$-0.17\\,\\mathrm{dB}$），慢变化航向指令几乎原样通过。"
+                "id": "n1",
+                "tag": "拓扑构建",
+                "title": "1. 搭出等特征式 PD 与测速双闭环",
+                "text": "分别构造前向串联 (0.45s+1) 的 Phi_pd 与先收紧局部内环 K_t s 的双环 Phi_vf，令 ζ_eq=0.70。"
               },
               {
-                "id": "g2",
-                "title": "高频滤得出 (ωH=5 / 20)",
-                "text": "$\\omega_H=5$ 时降至 $0.1961$（$-14.15\\,\\mathrm{dB}$），$\\omega_H=20$ 时骤降为 $0.0499$（$-26.03\\,\\mathrm{dB}$），守护舵机寿命。"
+                "id": "n2",
+                "tag": "阶跃对比",
+                "title": "2. 实证闭环零点令 PD 超调翻倍",
+                "text": "两者共有相同极点 -1.40±j1.43，但 PD 因左半零点 s=-2.22 使实测超调升至 9.53%（测速仅 4.60%）。"
+              },
+              {
+                "id": "n3",
+                "tag": "斜坡代价",
+                "title": "3. 串联 1/s 核验斜坡稳态偏差演化",
+                "text": "测得 t=7s 稳态落后：PD 保守 0.2500 不变，而测速内环因拉低 K_v 使稳态滞后扩大至 0.7000。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "例题二基准 (K=1.0)",
-          "plotState": {
-            "gain": 1.0
-          },
-          "cue": "确认拐点 ω1=1 rad/s：左侧 Bode 图在低频贴紧 0 dB、高频按 -20 dB/dec 稳定滚降！"
-        },
-        {
-          "id": "b2",
-          "label": "带宽与抗噪权衡",
-          "cue": "试调增益 K：K 翻倍可扩宽 0 dB 带宽，但高频抗噪余量同步少 6 dB！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《多频输入重塑与频域滤波实时对照》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "例题 2-3-2：对 G(s)=1/(s+1) 施加双频叠加信号 r(t)=sin(0.2t)+0.5sin(5t)，稳态输出 0.981sin(0.2t-11.31°)+0.0981sin(5t-78.69°)，高频毛刺被平滑抑制。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "例题二——多频输入重塑与滤波权衡",
-            "body": "低频 ω=0.2 保留 98.1%，高频 ω=5 压至 19.6%，若扰动升至 ω=20 则骤降至 5.0%。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "固定一阶低通对象 G(s)=K/(s+1)：观察开环 Bode 曲线在 ω1=1 处按 -20 dB/dec 滚降，对比 ωL=0.2 保幅与 ωH=5/20 抗噪衰减规律。",
+        "interaction_kind": "none",
+        "student_task": "对照 12 行验证脚本核清结构差异对超调与斜坡精度的相反作用。",
         "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
         "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
@@ -2249,47 +1981,97 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "先独立写出分量处理顺序，再用页内 AI 核对推理链。",
-        "allowed_scope": [
-          "例题二——多频输入的重塑过程与 AI 对照"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "practice",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-15"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-11",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-15-lab",
-        "step-15-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "固定一阶低通对象 G(s)=K/(s+1)（拐点 ω1=1），验证低频保留与高频抑噪分工"
+        "12 行脚本三拍高亮 [1-5] [6-8] [9-12] 与右卡同步联动"
+      ]
     },
-    "step-16": {
-      "id": "step-16",
-      "title": "后测——对象会读，更要会画",
-      "boppps_stage": "P3",
+    "step-12": {
+      "title": "后测综合验收：同构规律、二阶非零初态与阻尼取舍",
+      "subtitle": "三道后测检验一阶/二阶动态基准、非零初值/过阻尼境界及黑箱辨识与 PD/测速结构",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 660,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜时域基准与响应性质",
+          "cue": "第 1 题：独立检查测试信号、自由模态衰减及一二阶斜坡跟踪关系",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜阻尼分区与临界折中",
+          "cue": "第 2 题：独立辨析无阻尼、欠阻尼、临界与大过阻尼系统的稳态及时间尺度规律",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "题 3｜二阶辨识与阻尼改善",
+          "cue": "第 3 题：独立完成黑箱 (t_p, σ%) 辨识、FOPDT 切线要点以及 PD 与测速对比计算",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测自检检查单（不含题解暗示）",
+        "sections": [
+          {
+            "id": "s12-hints",
+            "title": "作答核对清单",
+            "body": "核对 1：检查线性系统强迫与自由响应各项衰减条件、稳态贡献及导数/积分适用前提；核对 2：区分各阻尼区在无超调约束与允许轻微超调约束下的选型口径；核对 3：结合开环传函、期望阻尼比与零点存在性同时验算阶跃超调趋势和斜坡稳态偏差。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "三题全面验收典型输入与自由响应、阻尼区选型、FOPDT 拐点以及 PD/测速双栏定量机制。"
+        ],
+        "board_cues": [
+          "题1: 自由衰减与基准 ｜ 题2: 四阻尼区权衡 ｜ 题3: 辨识 + PD vs 测速反馈"
+        ],
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "混淆 PD 保持斜坡精度却增大超调的特征；将 0.707 误认为全部误差带下的数学极值点。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -2302,133 +2084,230 @@
       },
       "modules": [
         {
-          "id": "step-16-scenario",
+          "id": "s12-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。"
+            "text": "请依次独立完成三道后测验收题（教师揭晓后统一核对解析）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "题 1｜同构与自由态",
+                "text": "评估典型信号选择理据、非零初始状态自由模态特征与二阶斜坡跟踪约束。"
+              },
+              {
+                "id": "q2",
+                "label": "题 2｜阻尼区权衡",
+                "text": "判断临界阻尼、过阻尼降阶直觉及工程折中阻尼比 ζ≈0.707 的适用界限。"
+              },
+              {
+                "id": "q3",
+                "label": "题 3｜辨识与阻尼",
+                "text": "围绕 t_p=1.62s、σ%=44.4% 黑箱伺服对象，独立反推参数并核对等效 ζ_eq=0.70 下两方案表现。"
+              }
+            ]
           }
         },
         {
-          "id": "step-16-poll",
+          "id": "s12-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "后测——对象会读，更要会画",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测——对象会读，更要会画》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "后测——对象会读，更要会画",
-            "body": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成课后概念检验：判断增益翻倍对 Bode 幅频与相频曲线的影响规律。",
+        "interaction_kind": "quiz_group",
+        "student_task": "完成 3 道后测单选并等待教师揭晓讲评。",
         "activity_cards": [
           {
-            "id": "post-2-3-q1",
-            "prompt": "对于三阶环路 G(s) = K / [s(s+1)(0.25s+1)]，若仅将开环增益 K 从 1 扩大到 2，其开环 Bode 图会发生什么变化？",
+            "id": "card-post-2-3-1",
+            "title": "题 1｜测试信号、非零初值与二阶斜坡特性检验",
+            "prompt": "考察渐近稳定的标准一/二阶闭环系统（ζ>0, ω_n>0），关于典型外作用响应与非零初始条件结论正确的是？",
             "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "非零初始状态只激发按特征根衰减归零的零输入模态，改变起步瞬态峰谷而不改稳态终值；斜坡偏差 2ζ/ω_n 随 ζ 增大而放大；微积分同构律以零初值为前提。",
             "options": [
               {
                 "value": "A",
-                "label": "对数幅频 L(ω) 整条垂直上移约 +6.02 dB，转折频率与相频曲线 φ(ω) 保持不变"
+                "label": "非零初始状态会平移最终稳态终值高度，从而使单位阶跃出现常值稳态余差",
+                "misconception_tag": "ic_changes_steady"
               },
               {
                 "value": "B",
-                "label": "幅频曲线上移 2 dB，且相频曲线同步上移 2°"
+                "label": "固定自然频率 ω_n 时增大阻尼比 ζ，会同时减小阶跃超调和单位斜坡稳态偏差",
+                "misconception_tag": "larger_zeta_helps_ramp"
               },
               {
                 "value": "C",
-                "label": "第一转折频率从 1 rad/s 右移到 2 rad/s，高频斜率变成 -40 dB/dec"
+                "label": "非零初值激发按闭环极点衰减的自由模态，虽影响前几秒峰谷但稳态终值不变",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "即便初始位置和速度均非零，输入斜坡仍可直接按稳态阶跃曲线微分直接得出",
+                "misconception_tag": "isomorphism_with_nonzero_ic"
               }
-            ],
+            ]
+          },
+          {
+            "id": "card-post-2-3-2",
+            "title": "题 2｜二阶四类阻尼区选型与过阻尼近似辨析",
+            "prompt": "对比相同无阻尼自然频率 ω_n 下二阶系统的阻尼比选取与极端工况特性，工程理解准确的是？",
+            "response_kind": "choice.single",
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "explanation": "在严禁超调条件下 ζ=1 临界阻尼调节最快；ζ≈0.707 是兼顾敏捷与低超调折中点而非任意带绝对最小值；大过阻尼因慢实极点主导长期呈现一阶惯性特征。",
+            "options": [
+              {
+                "value": "A",
+                "label": "在禁止超调约束下临界阻尼调整最快，而大过阻尼久态可近似为慢实极点一阶模型",
+                "misconception_tag": null
+              },
+              {
+                "value": "B",
+                "label": "同时代入 ±5% 与 ±2% 两档误差带公式估算时，ζ=0.707 对应数学最短调节时间",
+                "misconception_tag": "zeta0707_absolute_min"
+              },
+              {
+                "value": "C",
+                "label": "当阻尼比降至 ζ=0 时系统仍具有限调节时间，且可在首峰值后衰减进入 ±2% 带内",
+                "misconception_tag": "undamped_has_ts"
+              },
+              {
+                "value": "D",
+                "label": "继续把阻尼比从 1 推高至 2.0 时，两个负实极点同时左移加速使系统更加敏捷",
+                "misconception_tag": "overdamped_moves_left"
+              }
+            ]
+          },
+          {
+            "id": "card-post-2-3-3",
+            "title": "题 3｜二阶黑箱辨识及 PD / 测速负反馈结构对比",
+            "prompt": "向二阶黑箱闭环施加单位阶跃测得 t_p=1.62s、σ%=44.4%，现不改 ω_n 并将等效阻尼比提至 ζ_eq=0.70（取 τ_d=K_t=0.45s），正确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "串联 PD 与测速局部负反馈同闭环极点（ζ_eq=0.70, ω_n=2.0）；PD 保留斜坡稳态偏差 0.25 但增零点 s=-2.22 抬高超调，测速无零点超调更小但斜坡偏差升至 0.70；FOPDT 须作拐点最大斜率切线。",
+            "options": [
+              {
+                "value": "A",
+                "label": "前向串联 PD 不引入闭环零点，故在同等阻尼比条件下实测超调低于测速反馈结构",
+                "misconception_tag": "pd_no_zero"
+              },
+              {
+                "value": "B",
+                "label": "输出测速反馈使闭环自然频率 ω_n 翻倍，同时将单位斜坡稳态偏差保留在 0.25 不变",
+                "misconception_tag": "tach_changes_wn"
+              },
+              {
+                "value": "C",
+                "label": "闭环极点相同；PD 保斜坡偏差 0.25 但加零点抬超调，测速无零点偏差增至 0.70",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "提取单调 S 形黑箱 FOPDT 参数时，可连接起步后前段两个采样点作割线代替最大斜率切线读取 τ",
+                "misconception_tag": "secant_replaces_tangent"
+              }
+            ]
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
+        "open_browse": "teacher_only",
         "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
         ],
         "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "question_distribution",
+          "top_error_question"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "检验你是否既会读频域对象，也会解释骨架趋势和工程含义。",
-        "allowed_scope": [
-          "后测——对象会读，更要会画"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-16"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-12",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-16 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-16-scenario",
-        "step-16-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "防剧透生效，3 节拍与 3 题卡一一对应"
+      ]
     },
-    "step-17": {
-      "id": "step-17",
-      "title": "总结与预告：走向 Nyquist 图形与双裕度入口",
-      "boppps_stage": "S",
+    "step-13": {
+      "title": "本讲知识总结与下一讲频率特性预告",
+      "subtitle": "收敛时域基准度量衡，跨越时频因果桥进入 2-4 频率响应与渐近稳定前提",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四象限全景知识收束",
+          "cue": "聚焦左图：一口气看清典型信号与指标、一阶 3T/4T 同构、二阶定量谱以及辨识与阻尼改善四位一体",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-fig"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "带走清单与下一讲 2-4 预告",
+          "cue": "聚焦右卡与下讲衔接：把一/二阶时域基准带上路，下一讲正式走进正弦激励与频率特性概念",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-summary"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "2-3 核心公式速记表与下讲预习提示",
+        "sections": [
+          {
+            "id": "s13-checklist",
+            "title": "四大核心公式与下讲桥接",
+            "body": "一阶：63.2%(T)、3T(±5%)、4T(±2%)、e_ramp=T；二阶：cosβ=ζ、σ%=e^(-πζ/√(1-ζ²))×100%、ts≈3.5/(ζω_n)[±5%] / 4.4/(ζω_n)[±2%]、e_ramp=2ζ/ω_n；对比：PD 保斜坡抬超调、测速降超调扩斜坡。下讲 2-4 切入连续正弦稳态激励！"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "带着“为何要选单位阶跃”与“二阶参数怎样主宰波形”两把钥匙，自然引出 2-4“如果喂入连续正弦波又如何”的时频桥接悬念。"
+        ],
+        "board_cues": [
+          "阶跃标尺 + 一阶 3T/4T + 二阶 (ζ,ω_n) + FOPDT/PD/测速 → 下讲 2-4 频率特性与稳定前提"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "将本讲标准无零点二阶公式无条件外推到所有含零点或大惯性高阶系统。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2441,85 +2320,85 @@
       },
       "modules": [
         {
-          "id": "step-17-infograph",
+          "id": "s13-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
           "payload": {
-            "diagramRef": "2-3-interactive-overview"
+            "caption": "2-3 典型输入、一阶 3T 与二阶欠阻尼阶跃响应全景收束图",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "2-3",
+              "hubBottom": "时域基准",
+              "quadrants": [
+                {
+                  "title": "1. 测试输入与指标",
+                  "formula": "td · tr · tp · σ% · ts",
+                  "desc": "单位阶跃统一基准 · 首次到达原则",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 一阶 3T/4T 与同构",
+                  "formula": "3T(±5%) / 4T(±2%)",
+                  "desc": "初斜率 1/T · 斜坡稳态落后 e=T",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 二阶几何与定量谱",
+                  "formula": "cosβ=ζ · σ%仅看ζ",
+                  "desc": "3.5/(ζωn) / 4.4/(ζωn) · 2ζ/ωn",
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 辨识与阻尼权衡",
+                  "formula": "FOPDT & PD vs 测速",
+                  "desc": "拐点切线法 · 零点超调 vs 斜坡",
+                  "tone": "stable"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-17-takeaways",
+          "id": "s13-summary",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 2-4《Nyquist 图与频域指标入口》：把 Bode 上下两张图合二为一，在复平面上定位轨迹与 (-1, j0) 的双裕度距离！",
+            "nextLessonHint": "下一讲《2-4 频率特性概念、时频因果与渐近稳定前提》将从“阶跃—方波—正弦分量”出发，揭开连续正弦激励下的稳态响应物理规律与积分环节解析边界。",
             "items": [
               {
-                "id": "pt-1",
-                "title": "正弦稳态不变性",
-                "text": "渐近稳定线性系统对正弦输入保持同频输出，仅按 $|G(j\\omega)|$ 与 $\\angle G(j\\omega)$ 改变幅值和相角。"
+                "id": "c1",
+                "tag": "评价标尺",
+                "title": "1. 分清典型信号与五项动态指标口径",
+                "text": "除 ts 永不离开 ±5%/±2% 带外，td, tr, tp 均为首次到达；欠阻尼与单调系统 tr 定义各异。"
               },
               {
-                "id": "pt-2",
-                "title": "对数坐标化乘为加",
-                "text": "横轴用对数频率、纵轴用分贝，把串联乘除直接变成折线叠加。"
+                "id": "c2",
+                "tag": "一阶对称",
+                "title": "2. 一阶 63.2%/3T/4T 与微积分同构",
+                "text": "零初值因果下脉冲与斜坡由阶跃微积分直接生发，一阶响应加快则斜坡滞后 T 同步减小。"
               },
               {
-                "id": "pt-3",
-                "title": "四步手绘 Bode 骨架",
-                "text": "先化“尾 1 标准型”与确定 $K/s^\\nu$ 基准段，再按转折点顺序累加 $\\pm 20/\\pm 40\\,\\mathrm{dB/dec}$。"
+                "id": "c3",
+                "tag": "二阶基准",
+                "title": "3. σ% 唯看 ζ、ts 依带宽与基准地位",
+                "text": "改变 ω_n 仅缩放时间不改 σ%；ζ≈0.707 为常用折中点；大过阻尼可近似慢极点一阶系统。"
               },
               {
-                "id": "pt-4",
-                "title": "带宽与抗噪权衡",
-                "text": "低频保跟随精度、高频自然滚降抑制噪声，下一讲进入 Nyquist 轨迹与双裕度读法。"
+                "id": "c4",
+                "tag": "工程选型",
+                "title": "4. 拐点切线辨识及 PD/测速结构权衡",
+                "text": "FOPDT 须沿最大斜率作切线；PD 抬超调保斜坡，测速减超调扩斜坡，服务第三单元设计。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 2-4《Nyquist 图与频域指标入口》：把 Bode 上下两张图合二为一，在复平面上定量读出相位裕度 γ 与增益裕度 Kg！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "用四条频域支柱收束本讲，并平滑过渡到 2-4 的 Nyquist 极坐标轨迹与五大频域指标读法。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "总结与后续预告——走向 Nyquist 图形与双裕度入口",
-            "body": "2-4 将作为“读图与量距离”的图形入口，系统稳定性判据（包围圈数）留待第三卷深入。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "收束本讲核心时间域度量体系并预习 2-4 频率特性。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -2533,41 +2412,29 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "session_finalize_ready"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "用四条频域支柱收束本课，并把视角推进到 2-4 的 Nyquist 图形与双裕度入口。",
-        "allowed_scope": [
-          "总结与后续预告——走向 Nyquist 与频域指标"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-3-frequency-response-bode-intro-v1",
+        "page_type": "summary",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-17"
+        "demo_path": "/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-17 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-17 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-17-infograph",
-        "step-17-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "收束 Bode 图核心骨架，下一讲把幅相合进复平面并首次读出 γ 与 Kg"
+        "infograph SVG 清晰居中，无下讲越界剧透"
+      ]
     }
   }
 }

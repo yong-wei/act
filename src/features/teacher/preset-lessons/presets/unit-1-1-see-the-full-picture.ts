@@ -15,7 +15,7 @@ export const UNIT_1_1_SEE_THE_FULL_PICTURE_PRESET: PresetLessonConfig = {
   title: UNIT_1_1_COURSE_TITLE,
   description: UNIT_1_1_COURSE_DESCRIPTION,
   totalDuration: 90,
-  tags: ['精品课程', '模块1', '控制全景', '反馈思想', '三域诊断'],
+  tags: ['精品课程', '模块1', '自动控制', '负反馈', '工程权衡'],
   items: UNIT_1_1_LESSON_STEPS.map((step, index) => ({
     stage: UNIT_1_1_STAGE_MAP[step.stage],
     order: index + 1,

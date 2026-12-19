@@ -1,0 +1,76 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "2-3",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T02:41:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/2-3/design/2-3-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/2-3/design/2-3-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/2-3/design/2-3-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/2-3/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "round": 1,
+      "reviewer": "Astra 6.3 xhigh",
+      "session_id": "01a28a44-c2e2-7c03-bc06-672995413592",
+      "status": "needs_revision",
+      "note": "0 P0 / 3 P1 / 7 P2（前/后测提示微修、讲义 quickcheck 去偏与 step-sync、dampingRegimeLabel 区间、SVG schema、step-08 formula_active_line_id、step-07 ts(±2%) 采样 7.08s 与预设口径、fprintf、stage-layouts badge）"
+    },
+    {
+      "round": 1,
+      "reviewer": "Kimi 3.1 Pro high",
+      "session_id": "session_5f2b119a-c768-4f9b-b5bd-5ac4b5d51c5b",
+      "status": "needs_revision",
+      "note": "0 P0 / 4 P1 / 5 P2（历史资产隔离核验、step-08 公式高亮、SVG schema、AI quickQuestions 中性化、sequence 分组对齐、SummaryInfographHubLayout 两拍高亮）"
+    },
+    {
+      "round": 2,
+      "reviewer": "Astra 6.3 xhigh",
+      "session_id": "01a28a44-c2e2-7c03-bc06-672995413592",
+      "status": "needs_revision",
+      "note": "0 P0 / 2 P1 / 4 P2（需执行 handout:compile 重编 interactive-handout.json、讲义题干标题微调、step-02 roadmap 0..1 分组、KP-065 移入 step-04..05）"
+    },
+    {
+      "round": 2,
+      "reviewer": "Kimi 3.1 Pro high",
+      "session_id": "session_5f2b119a-c768-4f9b-b5bd-5ac4b5d51c5b",
+      "status": "needs_revision",
+      "note": "0 P0 / 2 P1 / 3 P2（正式接受旧媒体连续性隔离证据；提出 step-02 分组可达、AI 问题中性化、KP-065 分组与讲义快检去偏）"
+    },
+    {
+      "round": 3,
+      "reviewer": "Kimi 3.1 Pro high",
+      "session_id": "session_5f2b119a-c768-4f9b-b5bd-5ac4b5d51c5b",
+      "status": "pass",
+      "note": "PASS（0 P0 / 0 P1 / 0 P2）"
+    },
+    {
+      "round": 3,
+      "reviewer": "Astra 6.3 xhigh",
+      "session_id": "01a28a44-c2e2-7c03-bc06-672995413592",
+      "status": "pass",
+      "note": "PASS（0 P0 / 1 P1 / 0 P2；已顺手把 2-3-handout.md 二级标题中性化重编并增补单测闭环）"
+    },
+    {
+      "round": 4,
+      "reviewer": "Browser E2E Verifier",
+      "session_id": "5bda384b-4f36-4864-a255-cf6f47dad5a6",
+      "status": "pass",
+      "note": "入口页、/student/demo 13 幕全拍、/teacher/demo 双分辨率及 /teacher/demo/console 全流程 0 console/page error；针对 step-02 roadmap 边距与 step-11 12 行代码溢出完成通用组件修复并经二次复核通过"
+    }
+  ],
+  "issues": []
+}

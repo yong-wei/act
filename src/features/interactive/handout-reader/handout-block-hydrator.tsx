@@ -22,8 +22,20 @@ import type {
   ControlAnalysisResult,
 } from '@/resources/control-system/analysis/types';
 import { useControlEngine } from '@/resources/control-system/analysis/use-control-engine';
-import { ensureWrappedLatex, parsePipeTableRow } from '@/lib/interactive-handout/math-normalization';
-import type { InteractiveHandoutBlock } from '@/lib/interactive-handout/types';
+import {
+  ensureWrappedLatex,
+  parsePipeTableAlignments,
+  parsePipeTableRow,
+} from '@/lib/interactive-handout/math-normalization';
+import {
+  extractStandaloneTableCaption,
+  isPipeTableStartAt,
+  parsePdfTableColsComment,
+} from '@/lib/interactive-handout/parser';
+import type {
+  HandoutTableAlignment,
+  InteractiveHandoutBlock,
+} from '@/lib/interactive-handout/types';
 import {
   ControlStageLab,
   type ControlStageLabConfig,
@@ -45,6 +57,8 @@ export interface HandoutBlockHydratorProps {
   onJumpToAnchor?: (anchorId: string) => void;
   /** True during an active live class session before teacher reveals answers. */
   antiSpoiler?: boolean;
+  /** True when answer-bearing deepdive blocks (e.g., dd-1-1-exercises) must stay locked until exercises unlock. */
+  deepDiveLocked?: boolean;
   /** Compact mode used inside classroom narrow side rail. */
   compact?: boolean;
 }
@@ -352,7 +366,8 @@ function InteractiveLabCard({
       showNyquist: block.showNyquist,
       controllerKind: block.controllerKind,
       feasibleRegion: block.feasibleRegion,
-      outputLabel: '输出 y(t)',
+      intuitiveLabels: block.scene === 'three_domain_ship' && block.widgetId === '1-2-three-domain-lab',
+      outputLabel: block.scene === 'three_domain_ship' && block.widgetId === '1-2-three-domain-lab' ? '航向角输出' : '输出 y(t)',
       allowSubmit: false,
     }),
     [
@@ -367,6 +382,7 @@ function InteractiveLabCard({
       block.showNyquist,
       block.timeHorizonSec,
       block.title,
+      block.widgetId,
       mappedParams,
     ],
   );
@@ -534,84 +550,470 @@ function DerivationTheaterCard({
   );
 }
 
+function isAnswerBearingDeepDive(block: Extract<InteractiveHandoutBlock, { type: 'deepdive' }>): boolean {
+  const key = block.blockKey.toLowerCase();
+  return (
+    key.includes('exercise')
+    || key.includes('answer')
+    || key.includes('solution')
+    || block.title.includes('解答')
+    || block.title.includes('答案')
+    || block.title.includes('参考')
+  );
+}
+
+function estimateVisualTextSegmentLength(segment: string): number {
+  const withoutDirectives = segment
+    .replace(/<!--[\s\S]*?-->/gu, '')
+    .replace(/\{\{tip\|([^|}]+)\|[^}]*\}\}/gu, '$1')
+    .replace(/\{\{param\|[^|}]+\|[^|}]+\|([^}]+)\}\}/gu, '$1')
+    .replace(/`([^`]+)`/gu, '$1')
+    .replace(/\*\*/gu, '')
+    .replace(/\*/gu, '');
+
+  const normalized = withoutDirectives.replace(/\$([^$\n]+)\$/gu, (_m, expr: string) =>
+    expr
+      .replace(/\\(?:mathrm|text|mathbf|operatorname)\{([^{}]*)\}/gu, '$1')
+      .replace(/\\(?:frac)\{([^{}]*)\}\{([^{}]*)\}/gu, '$1/$2')
+      .replace(/\\(?:displaystyle|limits|left|right|,|;|!)/gu, '')
+      .replace(/\\(?:vert|lvert|rvert)/gu, '|')
+      .replace(/\\(?:Vert|lVert|rVert|\|)/gu, '‖')
+      .replace(/\\[A-Za-z]+/gu, 'X')
+      .replace(/[{}^_]/gu, ''),
+  );
+
+  let width = 0;
+  for (const ch of normalized) {
+    width += ch.charCodeAt(0) > 127 ? 2 : 1;
+  }
+  return width;
+}
+
+function estimateVisualCellLength(cell: string): number {
+  const segments = cell.split(/<br\s*\/?>/iu);
+  let maxLen = 0;
+  for (const seg of segments) {
+    const len = estimateVisualTextSegmentLength(seg.trim());
+    if (len > maxLen) maxLen = len;
+  }
+  return maxLen;
+}
+
+function alignmentClassName(align?: HandoutTableAlignment): string {
+  if (align === 'center') return 'text-center';
+  if (align === 'right') return 'text-right';
+  return 'text-left';
+}
+
+function HandoutTableCard({
+  headers,
+  rows,
+  alignments,
+  colWidths,
+  caption,
+  compact = false,
+  nested = false,
+  onTriggerParam,
+  onOpenPopover,
+}: {
+  headers: string[];
+  rows: string[][];
+  alignments?: HandoutTableAlignment[];
+  colWidths?: number[];
+  caption?: string;
+  compact?: boolean;
+  nested?: boolean;
+  onTriggerParam?: (widgetId: string, params: Record<string, number>, label: string) => void;
+  onOpenPopover?: (term: string, refLessonId?: string) => void;
+}) {
+  const isDense = compact || headers.length >= 6;
+  const hasExplicitWidths =
+    Array.isArray(colWidths) &&
+    colWidths.length === headers.length &&
+    colWidths.every((w) => Number.isFinite(w) && w > 0);
+  const totalWidthWeight = hasExplicitWidths
+    ? colWidths!.reduce((sum, w) => sum + w, 0)
+    : 0;
+
+  const colMetrics = headers.map((header, ci) => {
+    const headerLen = estimateVisualCellLength(header);
+    let maxLen = headerLen;
+    for (const row of rows) {
+      const cellLen = estimateVisualCellLength(row[ci] ?? '');
+      if (cellLen > maxLen) maxLen = cellLen;
+    }
+    let minWidth = isDense ? '8.5rem' : '10rem';
+    let cellNoWrap = false;
+    if (maxLen <= 10) {
+      cellNoWrap = maxLen <= 7;
+      minWidth = '4.25rem';
+    } else if (maxLen <= 18) {
+      minWidth = isDense ? '6.5rem' : '7.5rem';
+    } else if (maxLen > 32) {
+      minWidth = isDense ? '13rem' : '15rem';
+    }
+    return {
+      headerNoWrap: headerLen <= 12,
+      cellNoWrap,
+      minWidth,
+      widthPct:
+        hasExplicitWidths && totalWidthWeight > 0
+          ? (colWidths![ci]! / totalWidthWeight) * 100
+          : null,
+    };
+  });
+
+  const tableMinWidth = hasExplicitWidths
+    ? `${Math.max(compact ? 420 : 520, headers.length * 115)}px`
+    : undefined;
+
+  const cellPadClass = isDense
+    ? 'px-2.5 py-2 text-[13px] leading-6'
+    : 'px-3.5 py-2.5 text-sm leading-6';
+
+  return (
+    <div
+      className={`${nested ? 'my-3' : 'my-5'} overflow-hidden rounded-2xl border`}
+      style={{
+        borderColor: 'var(--handout-border, var(--stage-border))',
+        backgroundColor: 'var(--handout-surface, var(--stage-surface))',
+      }}
+    >
+      {caption && (
+        <div
+          data-testid="handout-table-caption"
+          className="border-b px-4 py-2.5 text-center text-[13.5px] font-bold leading-6"
+          style={{
+            backgroundColor: 'var(--handout-surface, var(--stage-surface))',
+            borderColor: 'var(--handout-border, var(--stage-border))',
+            color: 'var(--handout-ink-strong, var(--stage-ink-strong))',
+          }}
+        >
+          <HandoutInlineRenderer
+            text={caption}
+            onTriggerParam={onTriggerParam}
+            onOpenPopover={onOpenPopover}
+          />
+        </div>
+      )}
+      <div className="overflow-x-auto">
+        <table
+          className="w-full border-collapse"
+          style={{
+            color: 'var(--handout-ink, var(--stage-ink))',
+            ...(tableMinWidth ? { minWidth: tableMinWidth } : {}),
+          }}
+        >
+          {hasExplicitWidths && (
+            <colgroup>
+              {colMetrics.map((metric, ci) => (
+                <col
+                  key={ci}
+                  style={metric.widthPct !== null ? { width: `${metric.widthPct.toFixed(2)}%` } : undefined}
+                />
+              ))}
+            </colgroup>
+          )}
+          <thead>
+            <tr
+              style={{
+                backgroundColor: 'var(--handout-surface-elevated, var(--stage-surface-elevated))',
+              }}
+            >
+              {headers.map((header, i) => {
+                const metric = colMetrics[i]!;
+                return (
+                  <th
+                    key={i}
+                    className={`border-b ${cellPadClass} ${alignmentClassName(alignments?.[i])} align-middle font-bold ${
+                      metric.headerNoWrap ? 'whitespace-nowrap' : ''
+                    }`}
+                    style={{
+                      borderColor: 'var(--handout-border, var(--stage-border))',
+                      color: 'var(--handout-ink-strong, var(--stage-ink-strong))',
+                      ...(hasExplicitWidths ? {} : { minWidth: metric.minWidth }),
+                    }}
+                  >
+                    <HandoutInlineRenderer
+                      text={header}
+                      onTriggerParam={onTriggerParam}
+                      onOpenPopover={onOpenPopover}
+                    />
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, rIdx) => {
+              const isLastRow = rIdx === rows.length - 1;
+              return (
+                <tr key={rIdx}>
+                  {headers.map((_, cIdx) => {
+                    const metric = colMetrics[cIdx]!;
+                    const cell = row[cIdx] ?? '';
+                    return (
+                      <td
+                        key={cIdx}
+                        className={`${isLastRow ? '' : 'border-b'} ${cellPadClass} ${alignmentClassName(alignments?.[cIdx])} align-top ${
+                          metric.cellNoWrap ? 'whitespace-nowrap' : ''
+                        }`}
+                        style={{
+                          borderColor: 'var(--handout-border, var(--stage-border))',
+                          ...(hasExplicitWidths ? {} : { minWidth: metric.minWidth }),
+                        }}
+                      >
+                        <HandoutInlineRenderer
+                          text={cell}
+                          onTriggerParam={onTriggerParam}
+                          onOpenPopover={onOpenPopover}
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function renderRichMarkdownSubBlocks(
+  raw: string,
+  options: {
+    compact?: boolean;
+    preserveSingleNewlines?: boolean;
+    paragraphClassName?: string;
+    onTriggerParam?: (widgetId: string, params: Record<string, number>, label: string) => void;
+    onOpenPopover?: (term: string, refLessonId?: string) => void;
+  },
+): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  const codeBlockRe = /```([^\n]*)\n([\s\S]*?)```/gu;
+  let lastIndex = 0;
+  let seq = 0;
+
+  const renderProseSegment = (segment: string) => {
+    const lines = segment.split(/\r?\n/u);
+    type PendingItem =
+      | { kind: 'para'; text: string }
+      | {
+          kind: 'table';
+          headers: string[];
+          rows: string[][];
+          alignments: HandoutTableAlignment[];
+          colWidths?: number[];
+          caption?: string;
+        };
+
+    const items: PendingItem[] = [];
+    let pendingCols: number[] | undefined;
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i]!;
+      const trimmed = line.trim();
+      if (!trimmed) {
+        i += 1;
+        continue;
+      }
+
+      const cols = parsePdfTableColsComment(line);
+      if (cols) {
+        pendingCols = cols;
+        i += 1;
+        continue;
+      }
+
+      if (trimmed.startsWith('<!--')) {
+        if (trimmed.includes('-->')) {
+          i += 1;
+          continue;
+        }
+        i += 1;
+        while (i < lines.length && !lines[i]!.includes('-->')) {
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        continue;
+      }
+
+      if (isPipeTableStartAt(lines, i)) {
+        const headers = parsePipeTableRow(trimmed);
+        const alignments = parsePipeTableAlignments(lines[i + 1]!, headers.length);
+        i += 2;
+        const rows: string[][] = [];
+        while (i < lines.length) {
+          const rowTrim = lines[i]!.trim();
+          if (!rowTrim) break;
+          if (rowTrim.startsWith('<!--') && rowTrim.includes('-->')) {
+            i += 1;
+            continue;
+          }
+          if (!rowTrim.includes('|')) break;
+          const parsedRow = parsePipeTableRow(lines[i]!);
+          if (parsedRow.length < headers.length) {
+            while (parsedRow.length < headers.length) parsedRow.push('');
+          }
+          rows.push(
+            parsedRow.length > headers.length && parsedRow.slice(headers.length).every((c) => c === '')
+              ? parsedRow.slice(0, headers.length)
+              : parsedRow,
+          );
+          i += 1;
+        }
+
+        const colWidths =
+          pendingCols && pendingCols.length === headers.length ? pendingCols : undefined;
+        pendingCols = undefined;
+
+        let caption: string | undefined;
+        const prevItem = items[items.length - 1];
+        if (prevItem && prevItem.kind === 'para' && !prevItem.text.includes('\n')) {
+          const aboveCap = extractStandaloneTableCaption(prevItem.text);
+          if (aboveCap) {
+            items.pop();
+            caption = aboveCap;
+          }
+        }
+        if (!caption) {
+          let look = i;
+          while (look < lines.length) {
+            const lt = lines[look]!.trim();
+            if (!lt) {
+              look += 1;
+              continue;
+            }
+            if (lt.startsWith('<!--') && lt.includes('-->')) {
+              look += 1;
+              continue;
+            }
+            break;
+          }
+          if (look < lines.length) {
+            const belowCap = extractStandaloneTableCaption(lines[look]!);
+            const nextAfterCap = lines[look + 1]?.trim() ?? '';
+            if (belowCap && (!nextAfterCap || nextAfterCap.startsWith('<!--') || isPipeTableStartAt(lines, look + 1))) {
+              caption = belowCap;
+              i = look + 1;
+            }
+          }
+        }
+
+        items.push({ kind: 'table', headers, rows, alignments, colWidths, caption });
+        continue;
+      }
+
+      const paraLines: string[] = [line];
+      i += 1;
+      while (i < lines.length) {
+        const nextLine = lines[i]!;
+        const nextTrim = nextLine.trim();
+        if (!nextTrim || nextTrim.startsWith('<!--') || isPipeTableStartAt(lines, i)) {
+          break;
+        }
+        paraLines.push(nextLine);
+        i += 1;
+      }
+      const paraText = paraLines.join('\n').trim();
+      if (paraText.includes('\n') || !extractStandaloneTableCaption(paraText)) {
+        pendingCols = undefined;
+      }
+      items.push({ kind: 'para', text: paraText });
+    }
+
+    for (const item of items) {
+      seq += 1;
+      if (item.kind === 'table') {
+        nodes.push(
+          <HandoutTableCard
+            key={`tbl-${seq}`}
+            headers={item.headers}
+            rows={item.rows}
+            alignments={item.alignments.some((a) => a !== 'left') ? item.alignments : undefined}
+            colWidths={item.colWidths}
+            caption={item.caption}
+            compact={options.compact}
+            nested
+            onTriggerParam={options.onTriggerParam}
+            onOpenPopover={options.onOpenPopover}
+          />,
+        );
+      } else {
+        nodes.push(
+          <div
+            key={`p-${seq}`}
+            className={`${options.paragraphClassName ?? 'my-2.5 text-[15px] leading-7'} ${
+              options.preserveSingleNewlines ? 'whitespace-pre-line' : ''
+            }`}
+          >
+            <HandoutInlineRenderer
+              text={item.text}
+              onTriggerParam={options.onTriggerParam}
+              onOpenPopover={options.onOpenPopover}
+            />
+          </div>,
+        );
+      }
+    }
+  };
+
+  for (const match of raw.matchAll(codeBlockRe)) {
+    const start = match.index ?? 0;
+    if (start > lastIndex) {
+      renderProseSegment(raw.slice(lastIndex, start));
+    }
+    seq += 1;
+    nodes.push(
+      <CodeSnippetCard
+        key={`code-${seq}`}
+        language={(match[1] ?? '').trim() || 'matlab'}
+        code={(match[2] ?? '').trimEnd()}
+      />,
+    );
+    lastIndex = start + match[0].length;
+  }
+
+  if (lastIndex < raw.length) {
+    renderProseSegment(raw.slice(lastIndex));
+  }
+
+  return nodes;
+}
+
 function DeepDiveAccordion({
   block,
+  antiSpoiler = false,
+  deepDiveLocked = false,
+  compact = false,
   onExpandDeepDive,
   onTriggerParam,
   onOpenPopover,
 }: {
   block: Extract<InteractiveHandoutBlock, { type: 'deepdive' }>;
+  antiSpoiler?: boolean;
+  deepDiveLocked?: boolean;
+  compact?: boolean;
   onExpandDeepDive?: (blockId: string, title: string) => void;
   onTriggerParam?: (widgetId: string, params: Record<string, number>, label: string) => void;
   onOpenPopover?: (term: string, refLessonId?: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const locked = Boolean(
+    (deepDiveLocked && isAnswerBearingDeepDive(block))
+    || (antiSpoiler && isAnswerBearingDeepDive(block)),
+  );
 
   const toggle = () => {
+    if (locked) return;
     const next = !open;
     setOpen(next);
     if (next) {
       onExpandDeepDive?.(block.blockKey, block.title);
     }
-  };
-
-  const renderInnerLines = (raw: string) => {
-    const segments = raw.split(/```[\s\S]*?```/gu);
-    const codeMatches = Array.from(raw.matchAll(/```([^\n]*)\n([\s\S]*?)```/gu));
-    const nodes: React.ReactNode[] = [];
-    segments.forEach((seg, idx) => {
-      const trimmed = seg.trim();
-      if (trimmed) {
-        // Render paragraph lines + simple tables cleanly
-        const blocks = trimmed.split(/\n{2,}/u);
-        blocks.forEach((b, bi) => {
-          const lines = b.split('\n');
-          if (lines.length >= 2 && lines[0]?.includes('|') && /^\|?(\s*:?-{2,}:?\s*\|)+/u.test(lines[1]?.trim() ?? '')) {
-            const headers = parsePipeTableRow(lines[0]);
-            const rows = lines.slice(2).map((row) => parsePipeTableRow(row));
-            nodes.push(
-              <div key={`tbl-${idx}-${bi}`} className="my-3 overflow-x-auto rounded-xl border" style={{ borderColor: 'var(--handout-border, var(--stage-border))' }}>
-                <table className="w-full border-collapse text-sm">
-                  <thead>
-                    <tr style={{ backgroundColor: 'var(--handout-surface-elevated, var(--stage-surface-elevated))' }}>
-                      {headers.map((h, hi) => (
-                        <th key={hi} className="border-b px-3 py-2 text-left font-semibold" style={{ borderColor: 'var(--handout-border, var(--stage-border))' }}>
-                          <PlainMathMarkdownText text={h} />
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((r, ri) => (
-                      <tr key={ri}>
-                        {r.map((cell, ci) => (
-                          <td key={ci} className="border-b px-3 py-2" style={{ borderColor: 'var(--handout-border, var(--stage-border))' }}>
-                            <PlainMathMarkdownText text={cell} />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>,
-            );
-          } else {
-            nodes.push(
-              <div key={`p-${idx}-${bi}`} className="my-2.5 text-[15px] leading-7">
-                <HandoutInlineRenderer text={b} onTriggerParam={onTriggerParam} onOpenPopover={onOpenPopover} />
-              </div>,
-            );
-          }
-        });
-      }
-      if (idx < codeMatches.length) {
-        const cm = codeMatches[idx]!;
-        nodes.push(
-          <CodeSnippetCard key={`code-${idx}`} language={cm[1].trim() || 'matlab'} code={cm[2].trimEnd()} />,
-        );
-      }
-    });
-    return nodes;
   };
 
   return (
@@ -625,29 +1027,44 @@ function DeepDiveAccordion({
     >
       <button
         type="button"
+        disabled={locked}
         onClick={toggle}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:opacity-90"
+        aria-expanded={locked ? false : open}
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:opacity-90 disabled:cursor-not-allowed"
         style={{ backgroundColor: 'var(--handout-surface-elevated, var(--stage-surface-elevated))' }}
       >
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-sm font-bold" style={{ color: 'var(--handout-ink-strong, var(--stage-ink-strong))' }}>
-            {open ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
+            {open && !locked ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
             <span><PlainMathMarkdownText text={block.title} /></span>
           </div>
-          {!open && block.summary && (
-            <p className="mt-0.5 pl-6 text-xs" style={{ color: 'var(--handout-ink-muted, var(--stage-ink-muted))' }}>
-              <PlainMathMarkdownText text={block.summary} />
+          {locked ? (
+            <p
+              data-testid={`handout-deepdive-locked-${block.blockKey}`}
+              className="mt-1 pl-6 text-xs font-semibold"
+              style={{ color: 'var(--stage-amber, #d97706)' }}
+            >
+              课堂防剧透保护中 · 待教师揭晓全部相关题卡或结课进入复盘态后自动解锁答案与解析
             </p>
+          ) : (
+            !open && block.summary && (
+              <p className="mt-0.5 pl-6 text-xs" style={{ color: 'var(--handout-ink-muted, var(--stage-ink-muted))' }}>
+                <PlainMathMarkdownText text={block.summary} />
+              </p>
+            )
           )}
         </div>
-        <span className="shrink-0 text-xs font-semibold" style={{ color: 'var(--handout-accent, var(--stage-accent))' }}>
-          {open ? '收起' : '展开推演'}
+        <span className="shrink-0 text-xs font-semibold" style={{ color: locked ? 'var(--stage-amber, #d97706)' : 'var(--handout-accent, var(--stage-accent))' }}>
+          {locked ? '待揭晓解锁' : open ? '收起' : '展开推演'}
         </span>
       </button>
-      {open && (
+      {open && !locked && (
         <div className="border-t px-4 py-3.5" style={{ borderColor: 'var(--handout-border, var(--stage-border))' }}>
-          {renderInnerLines(block.markdown)}
+          {renderRichMarkdownSubBlocks(block.markdown, {
+            compact,
+            onTriggerParam,
+            onOpenPopover,
+          })}
         </div>
       )}
     </div>
@@ -666,7 +1083,8 @@ function QuickCheckCard({
   const [selected, setSelected] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
 
-  const isCorrect = submitted && selected === block.referenceAnswer;
+  const effectiveAntiSpoiler = Boolean(antiSpoiler) || !block.referenceAnswer.trim();
+  const isCorrect = submitted && !effectiveAntiSpoiler && selected === block.referenceAnswer;
 
   return (
     <div
@@ -688,8 +1106,8 @@ function QuickCheckCard({
       <div className="space-y-2">
         {block.options.map((opt) => {
           const picked = selected === opt.value;
-          const revealRight = submitted && !antiSpoiler && opt.value === block.referenceAnswer;
-          const revealWrong = submitted && !antiSpoiler && picked && opt.value !== block.referenceAnswer;
+          const revealRight = submitted && !effectiveAntiSpoiler && opt.value === block.referenceAnswer;
+          const revealWrong = submitted && !effectiveAntiSpoiler && picked && opt.value !== block.referenceAnswer;
           return (
             <button
               key={opt.value}
@@ -730,7 +1148,11 @@ function QuickCheckCard({
           disabled={!selected}
           onClick={() => {
             setSubmitted(true);
-            onQuickCheckSubmit?.(block.cardId, selected, selected === block.referenceAnswer);
+            onQuickCheckSubmit?.(
+              block.cardId,
+              selected,
+              !effectiveAntiSpoiler && selected === block.referenceAnswer,
+            );
           }}
           className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white disabled:opacity-40"
           style={{ backgroundColor: 'var(--handout-accent, var(--stage-accent, #0284c7))' }}
@@ -739,14 +1161,14 @@ function QuickCheckCard({
           核对判断
         </button>
 
-        {submitted && antiSpoiler && (
+        {submitted && effectiveAntiSpoiler && (
           <span className="text-xs font-semibold" style={{ color: 'var(--handout-accent, var(--stage-accent))' }}>
             随堂进行中，答案将在教师揭晓后自动呈现
           </span>
         )}
       </div>
 
-      {submitted && !antiSpoiler && (
+      {submitted && !effectiveAntiSpoiler && (
         <div
           className="mt-3 rounded-xl border px-3.5 py-2.5 text-sm leading-6"
           style={{
@@ -830,6 +1252,7 @@ export function HandoutBlockHydrator({
   onQuickCheckSubmit,
   onJumpToAnchor,
   antiSpoiler = false,
+  deepDiveLocked = false,
   compact = false,
 }: HandoutBlockHydratorProps) {
   if (block.type === 'hr') {
@@ -911,44 +1334,16 @@ export function HandoutBlockHydrator({
 
   if (block.type === 'table') {
     return (
-      <div
-        className="my-5 overflow-x-auto rounded-2xl border"
-        style={{ borderColor: 'var(--handout-border, var(--stage-border))' }}
-      >
-        <table className="w-full border-collapse text-sm" style={{ color: 'var(--handout-ink, var(--stage-ink))' }}>
-          <thead>
-            <tr style={{ backgroundColor: 'var(--handout-surface-elevated, var(--stage-surface-elevated))' }}>
-              {block.headers.map((header, i) => (
-                <th
-                  key={i}
-                  className="border-b px-3.5 py-2.5 text-left font-bold"
-                  style={{
-                    borderColor: 'var(--handout-border, var(--stage-border))',
-                    color: 'var(--handout-ink-strong, var(--stage-ink-strong))',
-                  }}
-                >
-                  <PlainMathMarkdownText text={header} />
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {block.rows.map((row, rIdx) => (
-              <tr key={rIdx}>
-                {row.map((cell, cIdx) => (
-                  <td
-                    key={cIdx}
-                    className="border-b px-3.5 py-2.5"
-                    style={{ borderColor: 'var(--handout-border, var(--stage-border))' }}
-                  >
-                    <PlainMathMarkdownText text={cell} />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <HandoutTableCard
+        headers={block.headers}
+        rows={block.rows}
+        alignments={block.alignments}
+        colWidths={block.colWidths}
+        caption={block.caption}
+        compact={compact}
+        onTriggerParam={onTriggerParam}
+        onOpenPopover={onOpenPopover}
+      />
     );
   }
 
@@ -1034,6 +1429,9 @@ export function HandoutBlockHydrator({
     return (
       <DeepDiveAccordion
         block={block}
+        antiSpoiler={antiSpoiler}
+        deepDiveLocked={deepDiveLocked}
+        compact={compact}
         onExpandDeepDive={onExpandDeepDive}
         onTriggerParam={onTriggerParam}
         onOpenPopover={onOpenPopover}
@@ -1081,21 +1479,23 @@ export function HandoutBlockHydrator({
           <span><PlainMathMarkdownText text={block.title} /></span>
         </div>
         <div className="space-y-2 text-[15px] leading-7" style={{ color: 'var(--handout-ink, var(--stage-ink))' }}>
-          {block.markdown.split(/\n{2,}/u).map((para, idx) => (
-            <p key={idx} className="whitespace-pre-line">
-              <HandoutInlineRenderer
-                text={para}
-                onTriggerParam={onTriggerParam}
-                onOpenPopover={onOpenPopover}
-              />
-            </p>
-          ))}
+          {renderRichMarkdownSubBlocks(block.markdown, {
+            compact,
+            preserveSingleNewlines: true,
+            paragraphClassName: 'text-[15px] leading-7',
+            onTriggerParam,
+            onOpenPopover,
+          })}
         </div>
       </aside>
     );
   }
 
   if (block.type === 'symbols') {
+    const hasUnits = block.items.some((item) => {
+      const u = item.unit?.trim();
+      return Boolean(u && u !== '-' && u !== '—');
+    });
     return (
       <div
         className="my-5 overflow-hidden rounded-2xl border"
@@ -1112,35 +1512,50 @@ export function HandoutBlockHydrator({
           <Eye className="h-4 w-4" style={{ color: 'var(--handout-accent, var(--stage-accent))' }} />
           <span><PlainMathMarkdownText text={block.title} /></span>
         </div>
-        <table className="w-full border-collapse text-sm" style={{ color: 'var(--handout-ink, var(--stage-ink))' }}>
-          <tbody>
-            {block.items.map((item, idx) => (
-              <tr key={idx} data-testid={`handout-symbol-row-${idx}`}>
-                <td
-                  className="border-b px-4 py-2 font-medium"
-                  style={{ borderColor: 'var(--handout-border, var(--stage-border))' }}
-                >
-                  <PlainMathMarkdownText text={ensureWrappedLatex(item.symbol)} />
-                </td>
-                <td
-                  className="border-b px-4 py-2"
-                  style={{ borderColor: 'var(--handout-border, var(--stage-border))' }}
-                >
-                  <PlainMathMarkdownText text={item.meaning} />
-                </td>
-                <td
-                  className="border-b px-4 py-2 text-xs"
-                  style={{
-                    borderColor: 'var(--handout-border, var(--stage-border))',
-                    color: 'var(--handout-ink-muted, var(--stage-ink-muted))',
-                  }}
-                >
-                  {item.unit && item.unit !== '-' ? <PlainMathMarkdownText text={ensureWrappedLatex(item.unit)} /> : '—'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm" style={{ color: 'var(--handout-ink, var(--stage-ink))' }}>
+            <tbody>
+              {block.items.map((item, idx) => {
+                const isLast = idx === block.items.length - 1;
+                return (
+                  <tr key={idx} data-testid={`handout-symbol-row-${idx}`}>
+                    <td
+                      className={`${isLast ? '' : 'border-b'} whitespace-nowrap px-4 py-2 align-top font-medium`}
+                      style={{ borderColor: 'var(--handout-border, var(--stage-border))' }}
+                    >
+                      <PlainMathMarkdownText text={ensureWrappedLatex(item.symbol)} />
+                    </td>
+                    <td
+                      className={`${isLast ? '' : 'border-b'} px-4 py-2 align-top leading-6`}
+                      style={{ borderColor: 'var(--handout-border, var(--stage-border))' }}
+                    >
+                      <HandoutInlineRenderer
+                        text={item.meaning}
+                        onTriggerParam={onTriggerParam}
+                        onOpenPopover={onOpenPopover}
+                      />
+                    </td>
+                    {hasUnits ? (
+                      <td
+                        className={`${isLast ? '' : 'border-b'} whitespace-nowrap px-4 py-2 align-top text-xs`}
+                        style={{
+                          borderColor: 'var(--handout-border, var(--stage-border))',
+                          color: 'var(--handout-ink-muted, var(--stage-ink-muted))',
+                        }}
+                      >
+                        {item.unit && item.unit !== '-' && item.unit !== '—' ? (
+                          <PlainMathMarkdownText text={ensureWrappedLatex(item.unit)} />
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                    ) : null}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   }

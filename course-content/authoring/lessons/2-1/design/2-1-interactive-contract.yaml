@@ -1,25 +1,25 @@
 {
   "contract_version": 2,
   "lesson_id": "2-1",
-  "course_title": "2-1：建模与变换语言——从真实对象到统一分析对象",
+  "course_title": "2-1：LTI 模型等价基础、拉氏变换与传递函数",
   "course_route_segment": "unit-2-1-modeling-language",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/2-1/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
+    "content_blocks",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +30,62 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "回到地图：第二卷 为何先讲建模",
-      "boppps_stage": "B",
+      "title": "定量建模的双途径与三模型等价问题",
+      "subtitle": "从第一单元信号方框骨架走向可计算的微分方程、脉冲卷积与传递函数",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 300,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "双途径与等价桥梁",
+          "cue": "观察左侧演进管线：机理推演与实验辨识如何共同通向“微分方程 ↔ 卷积积分 ↔ 传递函数”统一描述",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
+          ],
+          "focus_module_ids": [
+            "hero-diagram"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "本讲三大追问",
+          "cue": "聚焦右侧三大核心追问：拉氏代数切换、零初态等价桥梁与不稳定对消工程红线",
+          "visible_module_ids": [
+            "hero-diagram",
+            "hero-narrative"
+          ],
+          "focus_module_ids": [
+            "q1",
+            "q2",
+            "q3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "导引：数学模型分类与建模双途径",
+        "sections": [
+          {
+            "id": "s01-dual-path",
+            "title": "机理建模与系统辨识双途径 & 内外双视角模型",
+            "body": "建立数学模型主要有两条途径：(1) 机理建模：基于牛顿定律、基尔霍夫定律、质量与能量守恒列写运动方程；(2) 系统辨识（实验法）：对装置施加测试信号记录输入输出并逼近数学结构。按描述视角分为外部输入—输出模型（微分/差分方程、传递函数、频率特性）与内部状态空间模型。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "承接 1-1 至 1-3：第一单元画出了负反馈方框图，但仅有箭头算不出船头冲多少、温度何时稳，必须建立定量数学模型。",
+          "点出本讲边界：聚焦连续线性定常系统的“微分方程 ↔ 脉冲卷积 ↔ 传递函数”等价主线，把典型环节与方框图化简留给下一讲 2-2。"
+        ],
+        "board_cues": [
+          "双途径：机理建模 vs 系统辨识 | 三模型：ODE ↔ 卷积核 ↔ 传递函数"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误把传递函数当成可以绕开零初始条件与物理规律的纯代数游戏。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,141 +98,93 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "hero-diagram",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "定量控制建模与三模型等价导图",
           "payload": {
+            "caption": "2-1 建模全脉络：物理定律/实验辨识 → 零初态等价桥梁 → 物理约束与红线",
             "diagramSpec": {
-              "kind": "quad-waveforms",
-              "cards": [
+              "kind": "pipeline",
+              "rows": [
                 {
-                  "id": "c1",
-                  "title": "微分方程起点",
-                  "badge": "物理定律",
-                  "tag": "联立繁琐",
-                  "tone": "amber",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "formula": "Jθ̈ + Bθ̇ = Ku(t)",
-                  "caption": "忠实但难直接化简多回路系统"
-                },
-                {
-                  "id": "c2",
-                  "title": "零初值拉氏变换",
-                  "badge": "代数引擎",
-                  "tag": "d/dt → s",
+                  "id": "row-path",
+                  "header": "1. 建模双途径：机理推导与系统辨识",
                   "tone": "accent",
-                  "focusBeats": [
-                    0,
-                    2
-                  ],
-                  "formula": "G(s) = Y(s) / U(s)",
-                  "caption": "彻底剥离外部输入与非零初值"
+                  "nodes": [
+                    {
+                      "label": "物理机理定律",
+                      "sub": "力学/电磁/热液守恒"
+                    },
+                    {
+                      "label": "系统辨识实验",
+                      "sub": "测试响应数据拟合"
+                    },
+                    {
+                      "label": "规范动力学模型",
+                      "sub": "外端口 vs 内部状态"
+                    }
+                  ]
                 },
                 {
-                  "id": "c3",
-                  "title": "典型环节积木库",
-                  "badge": "五大典型环节",
-                  "tag": "可复用拼装",
-                  "tone": "violet",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "K · 1/s · s · 1/(Ts+1) · Φ₂",
-                  "caption": "复杂船舶与电机皆可拆为标准环节"
-                },
-                {
-                  "id": "c4",
-                  "title": "结构图与梅森公式",
-                  "badge": "多回路求总传函",
-                  "tag": "一步闭环",
+                  "id": "row-bridge",
+                  "header": "2. 零初始条件 LTI 三模型等价桥梁",
                   "tone": "stable",
-                  "focusBeats": [
-                    1,
-                    2
-                  ],
-                  "formula": "Φ = Σ PkΔk / Δ",
-                  "caption": "从方框图与信号流图直接直达总传函"
+                  "nodes": [
+                    {
+                      "label": "时域微分方程",
+                      "sub": "固有模态与初值"
+                    },
+                    {
+                      "label": "脉冲卷积积分",
+                      "sub": "加权历史叠加核"
+                    },
+                    {
+                      "label": "复域传递函数",
+                      "sub": "代数比值与零极点",
+                      "tone": "amber"
+                    }
+                  ]
                 }
               ]
             }
           }
         },
         {
-          "id": "step-01-hook",
+          "id": "hero-narrative",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心追问",
           "payload": {
-            "headline": "第一卷 停留在现象直觉层，2-1 要正式建立对象语言，2-2 才在这些对象上讨论时间响应。",
-            "subtext": "系统建立拉氏变换、零初值传递函数、典型环节库、方框图化简与信号流图梅森公式的完整建模语言。",
+            "text": "第一单元看清了信号闭环骨架；本讲起用数学表达式定量描述对象动力学，集中回答三个关键问题：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "不是继续看快慢、稳不稳的表面现象。"
+                "id": "q1",
+                "tag": "复域引擎",
+                "title": "为什么微分方程要切换进 s 域？",
+                "text": "用 0⁻ 单边拉氏变换把微积分变为代数，在区分严格真分式初值条件与 sF(s) 左半开平面终值条件的前提下求全解。"
               },
               {
-                "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "而是把对象怎样被写出来、连起来、收束起来这条链真正立住。"
+                "id": "q2",
+                "tag": "等价物理",
+                "title": "三类输入输出模型何时真正等价？",
+                "text": "在零初始条件与因果有限维 LTI 前提下，微分方程、脉冲响应卷积与传递函数严格等价。"
+              },
+              {
+                "id": "q3",
+                "tag": "工程红线",
+                "title": "物理建模如何跨界并避开对消陷阱？",
+                "text": "用小偏差线性化与“力—电压”类比统一多物理域，严禁对消右半平面不稳定零极点。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《2-1：建模与变换语言——从真实对象到统一分析…》的直观物理印象。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：第一卷 停留在现象直觉层，2-1 要正式建立对象语言，2-2 才在这些对象上讨论时间响应。"
-        },
-        {
-          "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 回到地图——为什么第二卷 先从建模语言开始 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上角“导入视频”播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "第一卷 停留在现象直觉层，2-1 要正式建立对象语言，2-2 才在这些对象上讨论时间响应。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-map-banner",
-            "title": "模块定位",
-            "body": "第一卷 停留在现象直觉层，2-1 要正式建立对象语言，2-2 才在这些对象上讨论时间响应。"
-          },
-          {
-            "id": "h-today-task",
-            "title": "今天的任务",
-            "bullets": [
-              "不是继续看快慢、稳不稳的表面现象。",
-              "而是把对象怎样被写出来、连起来、收束起来这条链真正立住。"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "梳理建模双途径与三模型等价三大追问。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -194,196 +198,87 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "帮助学生理解 2-1 在整门课中的入口作用。",
-        "allowed_scope": [
-          "第一卷现象直觉",
-          "第二卷对象语言任务"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-01"
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-01",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "2-1-intro-video.mp4",
-        "caption": "系统建立拉氏变换、零初值传递函数、典型环节库、方框图化简与信号流图梅森公式的完…"
-      },
-      "subtitle": "从整课鸟瞰切入，先统一物理对象的数学表达语言"
+        "双行 pipeline SVG 清晰无重叠，右侧 3 条主线问题先全列后聚焦"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "情境引入——为什么光有微分方程还不够",
-      "boppps_stage": "B",
+      "title": "本讲学习目标：变换语言、等价桥梁与对消红线",
+      "subtitle": "建立从 0⁻ 拉氏运算、多域类比建模到复平面零极点定性分析的完整底座",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
       "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "情境引入——为什么光有微分方程还不够",
-          "payload": {
-            "diagramRef": "2-1-modeling-toolchain"
-          }
-        },
-        {
-          "id": "step-02-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "情境引入——为什么光有微分方程还不够",
-          "payload": {
-            "summary": "物理微分方程忠实描述瞬时定律，却无法直接拼装部件或复用分析结论。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "部件看不清",
-                "text": "仅看 $J\\ddot{\\theta}+B\\dot{\\theta}=Ku$，很难一眼拆出积分、惯性与放大增益分工。"
-              },
-              {
-                "id": "pt-2",
-                "title": "串联就重算",
-                "text": "多串一阶舵机就得重新列高阶微分方程并从头求解，无法模块化复用。"
-              },
-              {
-                "id": "pt-3",
-                "title": "初值混输入",
-                "text": "不进入零初值拉氏域并画成框图，历史初值与外界输入会一直纠缠在一起。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
       "beats": [
         {
           "id": "b1",
-          "label": "观察建模链",
-          "cue": "从物理微分方程出发，经零初值拉氏变换进入标准环节与拓扑闭环。"
+          "label": "复域变换与等价桥梁",
+          "cue": "聚焦前两项目标：掌握 0⁻ 单边拉氏定理与前提，理解零初态卷积核等价关系",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-objectives"
+          ],
+          "focus_module_ids": [
+            "o1",
+            "o2"
+          ]
         },
         {
           "id": "b2",
-          "label": "对比拼接难点",
-          "cue": "每增加一个串联或反馈部件，微分方程阶次都会被迫从头重新联立。"
-        },
-        {
-          "id": "b3",
-          "label": "引入代数表达",
-          "cue": "切换上方场景，对比单部件传函化与多部件闭环化简的分工。"
+          "label": "多域建模与对消红线",
+          "cue": "聚焦后两项目标：统一力—电压物理建模，严防右半平面零极点对消并读懂 K/K* 零极点图",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-objectives"
+          ],
+          "focus_module_ids": [
+            "o3",
+            "o4"
+          ]
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《情境引入——为什么光有微分方程还不够》的核心逻辑。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "情境引入——为什么光有微分方程还不够",
-        "estimated_minutes": 5,
+        "title": "2-1 课程能力目标与后续单元接口",
         "sections": [
           {
-            "id": "h-three-questions",
-            "title": "只拿着这条方程还不够的三件事",
-            "bullets": [
-              "能不能一眼判断它属于什么对象？",
-              "它以后怎么接控制器和传感器？",
-              "它进入反馈后，整体对象怎么写？"
-            ]
+            "id": "s02-boundary",
+            "title": "本讲聚焦重点与后续分流",
+            "body": "本讲建立单输入单输出 LTI 系统的传递函数标准模型与多物理域微分方程；六类典型环节库、方框图等效化简与梅森公式将在 2-2 专讲展开。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
+      "speaker_notes": {
+        "talking_points": [
+          "向学生明确四项达成标准：前两项偏向复域运算与卷积等价原理，后两项偏向物理域建模与传函结构红线。"
         ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
+        "board_cues": [
+          "0⁻拉氏+前提｜卷积等价核｜力-电压类比+线性化｜禁不稳定对消+K/K*"
         ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "让学生意识到微分方程不是后续分析的终点。",
-        "allowed_scope": [
-          "微分方程的物理意义",
-          "统一对象语言的必要性"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "避免一上来就套用记死公式，忽略终值定理与传递函数的严格前提。"
         ]
       },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-svg",
-        "step-02-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-03": {
-      "id": "step-03",
-      "title": "学习目标——今天要建哪条对象链",
-      "boppps_stage": "O",
-      "stage_layout": "split-visual-explain",
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -396,137 +291,109 @@
       },
       "modules": [
         {
-          "id": "step-03-roadmap",
+          "id": "s02-roadmap",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
           "payload": {
+            "caption": "2-1 四阶能力推进路线图",
             "diagramSpec": {
               "kind": "roadmap",
               "stages": [
                 {
-                  "title": "环节 1",
-                  "name": "零初值定义",
-                  "sub": "拉氏与传函",
+                  "title": "阶段一",
+                  "name": "0⁻ 拉氏引擎",
+                  "sub": "定理与终值校验",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "title": "环节 2",
-                  "name": "典型环节库",
-                  "sub": "惯性/积分/二阶",
+                  "title": "阶段二",
+                  "name": "卷积等价核",
+                  "sub": "零初态三模型桥梁",
                   "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "title": "环节 3",
-                  "name": "方框图连接",
-                  "sub": "串并反馈",
-                  "group": 1,
                   "tone": "amber"
                 },
                 {
-                  "title": "环节 4",
-                  "name": "信号流图",
-                  "sub": "梅森公式",
+                  "title": "阶段三",
+                  "name": "跨物理域建模",
+                  "sub": "线性化与力—电压",
                   "group": 1,
                   "tone": "violet"
                 },
                 {
-                  "title": "环节 5",
-                  "name": "余子式辨析",
-                  "sub": "多回路求总传函",
-                  "group": 2,
+                  "title": "阶段四",
+                  "name": "传函与零极点",
+                  "sub": "禁对消与 K/K*",
+                  "group": 1,
                   "tone": "stable"
                 }
               ],
               "pillars": [
                 {
-                  "label": "定义守边界",
-                  "desc": "零初值隔离外部响应",
+                  "label": "0⁻ 下限与严格前提",
+                  "desc": "终值须 Re(s)<0",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "label": "结构会化简",
-                  "desc": "方框图 ↔ 信号流图",
+                  "label": "平衡点切线与归一化",
+                  "desc": "力—电压统一骨架",
                   "group": 1,
-                  "tone": "amber"
+                  "tone": "violet"
                 },
                 {
-                  "label": "公式算得准",
-                  "desc": "梅森公式直出 Φ(s)",
-                  "group": 2,
+                  "label": "零极点与内部稳定",
+                  "desc": "禁右半平面零极点对消",
+                  "group": 1,
                   "tone": "stable"
                 }
               ],
-              "bottomTitle": "第二卷 建模基石：把任意多回路线性定常系统规范化为标准传递函数对象",
-              "beforeLabel": "手解联立微分方程",
-              "afterLabel": "梅森公式一步求 Φ(s)"
+              "bottomTitle": "从定性反馈骨架跃升为严格 LTI 数学建模体系",
+              "beforeLabel": "经验框图定性推演",
+              "afterLabel": "三模型等价与物理红线"
             }
           }
         },
         {
-          "id": "step-03-goals",
+          "id": "s02-objectives",
           "region": "stage",
           "kind": "content.cardSet",
           "must_be_visible": true,
-          "title": "核心学习目标",
           "payload": {
-            "summary": "本课打通“零初值传函定义 → 五大典型环节 → 方框图连接 → 信号流图与梅森公式”四步建模链。",
             "items": [
               {
-                "id": "pt-1",
-                "title": "守住零初值定义",
-                "text": "把固有传递函数 $G(s)=Y_{zs}(s)/U(s)$ 与历史初值自由响应彻底分开。"
+                "id": "o1",
+                "tag": "运算引擎",
+                "title": "1. 严守条件的拉氏运算与求解",
+                "text": "能应用 0⁻ 单边拉氏、位移定理与严格真分式初值定理、左半开平面极点前提下的终值定理，并作部分分式求含初值全解。"
               },
               {
-                "id": "pt-2",
-                "title": "拆解典型环节",
-                "text": "识别比例、积分、微分、一阶惯性与二阶振荡五大基础积木的动态指纹。"
+                "id": "o2",
+                "tag": "模型等价",
+                "title": "2. 阐明零初态卷积与传函等价",
+                "text": "能从脉冲切片加权累加解释零初始条件下 ODE、脉冲响应核卷积与传递函数的严格等价条件。"
               },
               {
-                "id": "pt-3",
-                "title": "玩转双图求总传函",
-                "text": "用串并反馈等效与梅森公式 $\\Phi=\\sum P_k\\Delta_k/\\Delta$ 处理任意交叉多回路。"
+                "id": "o3",
+                "tag": "多域建模",
+                "title": "3. 规范方程与“力—电压”类比",
+                "text": "能规范降幂列写 ODE、实施平衡点切线线性化与尺度归一化，统一机械、电路与热液对象建模。"
+              },
+              {
+                "id": "o4",
+                "tag": "约束洞察",
+                "title": "4. 守住对消红线与解析零极点",
+                "text": "能识破右半平面不稳定零极点对消隐藏发散的陷阱，掌握 K/K* 换算及零点留数对曲线的塑形作用。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "零初值边界",
-          "cue": "守住零初始条件与线性定常前提，建立固有传递函数模型。"
-        },
-        {
-          "id": "b2",
-          "label": "拓扑与梅森收束",
-          "cue": "掌握方框图三类基本连接与信号流图梅森公式求总体传函。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "学习目标——今天要建哪条对象链",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "学习目标——今天要建哪条对象链"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "明确本讲四项学习目标。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -540,47 +407,91 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "让学生先看到整条对象建立链。",
-        "allowed_scope": [
-          "六段对象链",
-          "先认对象再做连接"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-03"
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-02",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-03-roadmap",
-        "step-03-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "右栏 4 项能力目标首拍全列，两拍依次高亮无裁切"
+      ]
     },
-    "step-04": {
-      "id": "step-04",
-      "title": "前测——对象、初值与结构的三个误区",
-      "boppps_stage": "P1",
+    "step-03": {
+      "title": "前测直觉诊断：线性叠加与小偏差工作点",
+      "subtitle": "调取第一单元先修认知独立作答，不考察本讲未学新术语",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "先修题 1｜线性叠加",
+          "cue": "第 1 题回顾 1-3 广义叠加原理三判据，统计全班基线判断",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "先修题 2｜切线近似",
+          "cue": "第 2 题检查面对非线性系统时如何确立局部分析工作点",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "先修思考提示（作答前不含判断结论）",
+        "sections": [
+          {
+            "id": "s03-pre-1",
+            "title": "提示 1：回顾线性系统叠加分析的两个侧面",
+            "body": "回忆第一单元对线性系统的讨论：当装置同时具有非零初始储能与外加控制作用时，应怎样拆解总响应来检验齐次与叠加性质？"
+          },
+          {
+            "id": "s03-pre-2",
+            "title": "提示 2：回顾微积分切线逼近曲线的几何条件",
+            "body": "回忆微积分中用某一点的一阶切线斜率近似原函数增量变化时，需要对该点的可导性以及自变量偏离范围提出什么限定？"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "两道前测题严格仅用第一单元和工科微积分常识，绝不提前露出拉氏变换、传递函数或零极点术语。",
+          "若第 1 题忽略零输入分量的同学较多，讲 §1.5 与 §2.1 时着重强化零输入+零状态分离概念。"
+        ],
+        "board_cues": [
+          "前测检验：广义线性叠加三判据 · 工作点切线小增量前提"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误认为只要控制指令成比例就是线性，忽视系统初始状态偏移造成的总响应拆解。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -593,1745 +504,406 @@
       },
       "modules": [
         {
-          "id": "step-04-scenario",
+          "id": "s03-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "传递函数中的零初值能不能省略；遇到复杂分式先认对象还是直接化简；信号流图是不是方框图换个名字。"
+            "text": "依托 1-3 线性分类与基础微积分常识依次完成两道先修自测题：",
+            "items": [
+              {
+                "id": "q1",
+                "title": "题 1｜1-3 回顾",
+                "text": "回顾线性系统分类的完整条件：除零状态输入成比例外，零输入响应与总响应须如何满足叠加性？"
+              },
+              {
+                "id": "q2",
+                "title": "题 2｜先修微积分",
+                "text": "面对非线性阀门流量特征曲线，工程师用静态工作点切线斜率近似增量变化时必须守住什么约束？"
+              }
+            ]
           }
         },
         {
-          "id": "step-04-poll",
+          "id": "s03-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "前测——对象、初值与结构的三个误区",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《前测——对象、初值与结构的三个误区》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "传递函数中的零初值能不能省略；遇到复杂分式先认对象还是直接化简；信号流图是不是方框图换个名字。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-question-stems",
-            "title": "三道误区题必须完整落页",
-            "body": "传递函数中的零初值能不能省略；遇到复杂分式先认对象还是直接化简；信号流图是不是方框图换个名字。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "quiz_group",
-        "student_task": "完成《前测——对象、初值与结构的三个误区》课堂实时作答。",
+        "student_task": "完成 2 题先修基础诊断并等待教师揭晓讲评。",
+        "anti_spoiler": true,
         "activity_cards": [
           {
-            "id": "pre-2-1-q1",
-            "prompt": "定义系统传递函数 $G(s) = Y(s)/U(s)$ 时，对初始条件的要求是什么？",
+            "id": "card-pre-2-1-1",
+            "title": "题 1｜1-3 线性系统完整叠加判据",
+            "prompt": "判定一台物理装置是否满足“线性系统”分类时，除输入信号成比例叠加外，对初始状态影响还必须满足什么条件？",
             "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "必须假设系统全部初始条件为零（零初值）"
-              },
-              {
-                "value": "B",
-                "label": "初始条件越大传递函数越准确"
-              },
-              {
-                "value": "C",
-                "label": "传递函数会随输入信号幅值而改变"
-              }
-            ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "pre-2-1-q2",
-            "prompt": "两个串联环节 $G_1(s)$ 与 $G_2(s)$ 等效为一个整体时，总传递函数等于？",
-            "response_kind": "choice.single",
+            "explanation": "回扣 1-3 广义叠加原理三条件：零输入线性、零状态线性且总响应可分解为二者之和。",
             "options": [
               {
                 "value": "A",
-                "label": "$G_1(s) + G_2(s)$"
+                "label": "总响应须等于零输入响应与零状态响应之和，且零输入响应对初始状态也满足齐次与叠加性"
               },
               {
                 "value": "B",
-                "label": "$G_1(s) \\cdot G_2(s)$"
+                "label": "只要装置外观对称且不含电机摩擦，无论初始状态多大都自动按线性系统处理",
+                "misconception_tag": "card-pre-2-1_1_b"
               },
               {
                 "value": "C",
-                "label": "$G_1(s) / (1 + G_2(s))$"
+                "label": "只要把外部参考输入设为零，初始偏差就可以随意忽略不计",
+                "misconception_tag": "card-pre-2-1_1_c"
+              },
+              {
+                "value": "D",
+                "label": "只需要检验输出稳定后的终值与输入成正比即可，无需考察初始状态",
+                "misconception_tag": "card-pre-2-1_1_d"
               }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
+            ]
           },
           {
-            "id": "pre-2-1-q3",
-            "prompt": "信号流图与方框图都能表示多环节控制系统的传递关系，两者在工程应用中最关键的区别是？",
+            "id": "card-pre-2-1-2",
+            "title": "题 2｜局部切线近似的核心前提",
+            "prompt": "一条弯曲的阀门流量特性曲线，想要在某个正常工作工况附近近似成直线比例关系，工程师必须守住的前提是？",
             "response_kind": "choice.single",
+            "reference_answer": "A",
+            "explanation": "局部一阶切线（泰勒线性化）只在连续可微静态平衡点的小偏差邻域内有效。",
             "options": [
               {
                 "value": "A",
-                "label": "信号流图只能用于非线性时变系统，方框图只能用于一阶系统"
+                "label": "限定变量变化只维持在工作点附近的小偏差邻域内，利用一阶切线斜率近似增量"
               },
               {
                 "value": "B",
-                "label": "信号流图以变量为节点、增益为有向支路，在多回路嵌套时可直接套用梅森公式求总传函，避免频繁搬移比较点"
+                "label": "把整条非线性曲线从零开度到全开度强行拉成一条通过原点的直线",
+                "misconception_tag": "card-pre-2-1_2_b"
               },
               {
                 "value": "C",
-                "label": "信号流图与方框图求出的闭环传递函数分母一定不同"
+                "label": "只要增大调节幅度，就能让切线近似在全量程范围内误差归零",
+                "misconception_tag": "card-pre-2-1_2_c"
+              },
+              {
+                "value": "D",
+                "label": "随意挑选任意不可导的拐角点展开近似，且不需要事先核对静态平衡位置",
+                "misconception_tag": "card-pre-2-1_2_d"
               }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
+            ]
           }
         ]
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_unlock_only",
         "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "reveal_reference_answer": "teacher_button"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
         ],
         "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "解释学生为何在对象、初值和结构三件事上混淆。",
-        "allowed_scope": [
-          "误区解释",
-          "错因归类"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-04"
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-03",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "两题严禁泄露本讲新术语",
+        "未揭晓时学生端不可见答案与解析"
+      ]
+    },
+    "step-04": {
+      "title": "复域数学引擎：0⁻ 拉氏变换与初终值定理边界",
+      "subtitle": "把时域微积分改写为复频域代数方程，并严核终值定理的左半开平面红线",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "复变量与 0⁻ 定义",
+          "cue": "高亮第 1 式：Euler 公式打通衰减振荡复指数，单边积分必须取 0⁻ 下限以留住 δ(t) 与初值跃变",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "s04-formula"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f1"
+        },
+        {
+          "id": "b2",
+          "label": "微积分与位移定理",
+          "cue": "高亮第 2 式：微分化为乘 s 并自动嵌入 0⁻ 初始条件，时域纯延迟对应复域乘因子 exp(-τs)",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "s04-formula"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "初终值定理与反例红线",
+          "cue": "高亮第 3 式：终值定理仅当 sF(s) 全部极点严格在 Re(s)<0 时成立，虚轴/右半极点代 s=0 必错！",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "s04-formula"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
+        }
       ],
-      "evidence_sequence": [
-        "step-04-scenario",
-        "step-04-poll"
+      "handout_drawer": {
+        "title": "讲义 §1.1–1.3 表 2-1-1 常用变换对与 0⁻ 深潜",
+        "sections": [
+          {
+            "id": "s04-pairs",
+            "title": "表 2-1-1 常用时间信号拉氏变换对与傅里叶关系",
+            "body": "δ(t)↔1，1(t)↔1/s，t↔1/s²，tⁿ/n!↔1/sⁿ⁺¹，e^(-at)↔1/(s+a)，sin(ωt)↔ω/(s²+ω²)，cos(ωt)↔s/(s²+ω²)，e^(-at)sin(ωt)↔ω/[(s+a)²+ω²]。借实衰减因子 e^(-σt) 使阶跃/斜坡满足绝对可积条件。"
+          },
+          {
+            "id": "s04-zero-minus",
+            "title": "选读深潜：为什么必须用 0⁻ 而非 0⁺ 作为积分下限？",
+            "body": "单位阶跃 1(t) 在 t=0 处从 0 跳变到 1，其广义导数为 δ(t)。若取 0⁻，f(0⁻)=0，微分定理 s·(1/s)-0 = 1 与 δ(t) 变换完全自洽；若误取 0⁺，既漏掉 t=0 处的脉冲权重又因 f(0⁺)=1 导致错误。"
+          },
+          {
+            "id": "s04-theorems",
+            "title": "实位移、复位移、相似定理与终值反例警示",
+            "body": "实位移 L[f(t-τ)1(t-τ)]=e^(-τs)F(s)；复位移 L[e^(-at)f(t)]=F(s+a)；相似 L[f(at)]=(1/a)F(s/a)。F1(s)=1/(s-1) 与 F2(s)=ω/(s²+ω²) 分别在 s=1 与 ±jω 有极点，盲套 s→0 会给出虚假终值 0。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "解释欧拉公式如何把正弦与衰减打包为复指数 s=σ+jω，引出有理分式 N(s)=0 为有限零点、D(s)=0 为系统极点。",
+          "重点敲黑板：终值定理检验对象是 sF(s) 的极点而不是 F(s) 本身（比如 1/s 乘以 s 后极点消成 1，但在 ±jω 或右半平面有根则绝对禁用）。"
+        ],
+        "board_cues": [
+          "L[f]=∫₀⁻^∞ f(t)e^(-st)dt",
+          "L[df/dt]=sF(s)-f(0⁻)",
+          "终值定理校验 sF(s) 极点全在左半开平面 Re(s)<0"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "用 0⁺ 漏计 δ(t) 面积；直接对含虚轴正弦振荡项的 sF(s) 强套 lim(s→0)sF(s)。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "title": "复频域引擎核心公式与极限定理检验链",
+          "payload": {
+            "insight": "拉氏变换以 0⁻ 积分下限锁定初始跳变、将微积分化作乘除 s；终值定理须先检验 sF(s) 全部极点严格处于左半开平面。",
+            "formulaLines": [
+              {
+                "id": "f1",
+                "label": "① 复变量、欧拉公式与 0⁻ 单边拉氏定义",
+                "note": "e^(-σt) 确保阶跃/增长信号绝对可积；0⁻ 下限完整保留 t=0 处冲激 δ(t) 与初值跳变",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "s=\\sigma+j\\omega,\\; e^{j\\omega t}=\\cos\\omega t+j\\sin\\omega t",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2",
+                    "latex": "\\quad\\Longrightarrow\\quad F(s)=\\int_{0^-}^{\\infty} f(t)e^{-st}\\,\\mathrm{d}t",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "label": "② 微分与积分定理（自动嵌入 0⁻ 初值）及实/复位移定理",
+                "note": "积分变为除以 s；实位移 exp(-τs) 描述纯时间滞后，复位移对应 s 域坐标平移",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "\\mathcal{L}[\\dot f]=sF(s)-f(0^-),\\;\\mathcal{L}\\!\\left[\\int_{0^-}^{t}f(\\tau)\\mathrm{d}\\tau\\right]=\\frac{F(s)}{s}",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "\\quad\\mathcal{L}[f(t-\\tau)1(t-\\tau)]=e^{-\\tau s}F(s)",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t5",
+                    "latex": "\\quad\\mathcal{L}[e^{-at}f(t)]=F(s+a)",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 初值定理（严格真分式前提）与终值定理（左半开平面极点硬约束）",
+                "note": "初值只要求严格真分式；终值额外要求 sF(s) 全极点 Re(s)<0，含右半或虚轴极点代 s=0 必错！",
+                "tokens": [
+                  {
+                    "id": "t6",
+                    "latex": "f(0^+)=\\lim_{s\\to\\infty}sF(s)\\;(\\text{严格真分式})",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t7",
+                    "latex": "\\qquad f(\\infty)=\\lim_{s\\to 0}sF(s)",
+                    "colorRole": "result",
+                    "emphasis": "highlight"
+                  },
+                  {
+                    "id": "t8",
+                    "latex": "\\;\\Longleftrightarrow\\; sF(s)\\text{ 全极点 }\\mathrm{Re}(s)<0",
+                    "colorRole": "cancel"
+                  }
+                ]
+              }
+            ],
+            "formula": "F(s)=\\int_{0^-}^\\infty f(t)e^{-st}\\,\\mathrm{d}t,\\; f(\\infty)=\\lim_{s\\to 0}sF(s)"
+          }
+        }
       ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "按三拍跟随公式变换理解 0⁻ 下限、微积分与终值定理前提。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "3 条公式行全列后按拍高亮，相邻色块无碰撞重叠"
+      ]
     },
     "step-05": {
-      "id": "step-05",
-      "title": "拉氏变换的工程动机",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "拉氏变换的工程动机",
-          "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 拉氏变换的三大工程动机",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "微积分 → 代数",
-                      "sub": "零初值下 d/dt → s，高阶方程化多项式比",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "结构参数显形",
-                      "sub": "分母直接暴露时间常数、ωn 与极点分布",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "模块化可复用",
-                      "sub": "拆清对象固有脾气与外部输入波形",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 频域与复域代数桥梁",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "\\mathcal{L}\\{\\dot f(t)\\}=sF(s)-f(0^-),\\quad \\mathcal{L}\\{\\int_0^t f(\\tau)\\,d\\tau\\}=\\frac{F(s)}{s}",
-                  "badgeTitle": "核心变换",
-                  "badgeValue": "微积分算子 → 复代数因子 s 与 1/s"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "id": "step-05-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "拉氏变换的工程动机",
-          "payload": {
-            "summary": "把时域微积分折叠为围绕复变量 s 的代数运算，让结构分析与模块化拼装成为可能。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "微积分降维成代数",
-                "text": "零初值下 $n$ 阶求导直接变成乘 $s^n$，积分变成除以 $s$，不用每次换输入就重新积分求解。"
-              },
-              {
-                "id": "pt-2",
-                "title": "剥离激励与固有属性",
-                "text": "拉氏分式把对象固有极点与具体测试波形（阶跃、脉冲、斜坡）彻底拆开。"
-              },
-              {
-                "id": "pt-3",
-                "title": "支持图形化系统拼接",
-                "text": "各个部件先各自写成分式，就能在方框图与信号流图上直接连乘与闭合求解。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "微积分降维成代数",
-          "cue": "零初值下求导变成乘 $s$，高阶微分方程折叠成代数分式。"
-        },
-        {
-          "id": "b2",
-          "label": "分离对象与输入",
-          "cue": "先提取系统固有极点与时间常数，再谈具体波形输入与拼接复用。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《拉氏变换的工程动机》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "拉氏变换的工程动机",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "拉氏变换的工程动机"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把拉氏变换讲成课程中的工程语言切换。",
-        "allowed_scope": [
-          "微分变代数",
-          "统一对象"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-svg",
-        "step-05-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "零初值下传递函数怎样形成",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
-      "layout": {
-        "template": "formula-assembly-theater",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06-formula",
-          "region": "stage",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "title": "零初值下拉氏变换导出标准传递函数",
-          "payload": {
-            "insight": "只有令全部初始条件为零，输出与输入之比才成为仅取决于系统参数的固有传递函数 G(s)！",
-            "formulaLines": [
-              {
-                "id": "l1",
-                "label": "① 典型 n 阶线性定常微分方程",
-                "note": "系数 a_i, b_j 均为常实数",
-                "tokens": [
-                  {
-                    "id": "t1",
-                    "latex": "a_2\\ddot{y}+a_1\\dot{y}+a_0 y = b_1\\dot{u}+b_0 u",
-                    "colorRole": "known"
-                  }
-                ]
-              },
-              {
-                "id": "l2",
-                "label": "② 零初值条件消去全部初值项",
-                "note": "y(0⁻)=0, ẏ(0⁻)=0 ⇒ 零初始储能，微分直接化为乘 s（输入右侧若含导数亦取 0⁻ 初值）",
-                "tokens": [
-                  {
-                    "id": "t2",
-                    "latex": "(a_2 s^2 + a_1 s + a_0)Y(s) = (b_1 s + b_0)U(s)",
-                    "colorRole": "transform",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "l3",
-                "label": "③ 形成固有传递函数 G(s)",
-                "note": "分子多项式根 = 零点，分母多项式根 = 极点",
-                "tokens": [
-                  {
-                    "id": "t3",
-                    "latex": "G(s) = \\frac{Y(s)}{U(s)} = \\frac{b_1 s + b_0}{a_2 s^2 + a_1 s + a_0}",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "列写微分方程",
-          "formulaLineIds": [
-            "l1"
-          ],
-          "formulaActiveLineId": "l1",
-          "cue": "系数 a_i, b_j 均为常实数"
-        },
-        {
-          "id": "b2",
-          "label": "零初值拉氏变",
-          "formulaLineIds": [
-            "l1",
-            "l2"
-          ],
-          "formulaActiveLineId": "l2",
-          "cue": "y(0⁻)=0, ẏ(0⁻)=0 ⇒ 零初始储能，微分直接化为乘 s"
-        },
-        {
-          "id": "b3",
-          "label": "得出 G(s)",
-          "formulaLineIds": [
-            "l1",
-            "l2",
-            "l3"
-          ],
-          "formulaActiveLineId": "l3",
-          "cue": "分子多项式根 = 零点，分母多项式根 = 极点"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "分拍展示《零初值下拉氏变换导出标准传递函数》核心推导，强调每一项符号的物理意义。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "零初值下传递函数怎样形成",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "零初值下传递函数怎样形成"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "跟随分步公式动态组装理解核心数学机理。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把对象和具体输入彻底分开。",
-        "allowed_scope": [
-          "零初值定义",
-          "对象可复用"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-formula"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-07": {
-      "id": "step-07",
-      "title": "非零初值为什么不能混进对象定义",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "非零初值为什么不能混进对象定义",
-          "payload": {
-            "diagramSpec": {
-              "kind": "pipeline",
-              "rows": [
-                {
-                  "id": "row-1",
-                  "header": "① 线性系统总响应的双分量严格拆分",
-                  "tone": "accent",
-                  "nodes": [
-                    {
-                      "label": "零状态响应 Yzs(s)",
-                      "sub": "G(s)U(s)：定义固有传递函数",
-                      "tone": "accent"
-                    },
-                    {
-                      "label": "零输入响应 Yzi(s)",
-                      "sub": "Ty(0⁻)/(Ts+1)：仅由历史储能决定",
-                      "tone": "amber"
-                    },
-                    {
-                      "label": "固有特征不变",
-                      "sub": "非零初值不改变分母极点 (Ts+1)",
-                      "tone": "stable"
-                    }
-                  ]
-                },
-                {
-                  "id": "row-2",
-                  "header": "② 一阶对照显式",
-                  "tone": "stable",
-                  "nodes": [],
-                  "formula": "Y(s) = \\frac{K}{Ts+1}U(s) + \\frac{T\\,y(0^-)}{Ts+1}",
-                  "badgeTitle": "定义铁律",
-                  "badgeValue": "必须由 Yzs(s)/U(s) 提取固有 G(s)"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "id": "step-07-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "非零初值为什么不能混进对象定义",
-          "payload": {
-            "summary": "非零初值只增添分子自由响应项而不改变极点分母；传递函数只能由零初值受迫比提取。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "只变分子不改极点",
-                "text": "历史储能 $y(0^-)$ 在变换后只作为自由响应项 $Y_{zi}(s)$ 留存在分子叠加中，分母特征多项式不变。"
-              },
-              {
-                "id": "pt-2",
-                "title": "混算就会随输入漂移",
-                "text": "若直接把非零初值全响应除以 $U(s)$，比值会随输入幅值与初值大小改变，不再代表固有模型。"
-              },
-              {
-                "id": "pt-3",
-                "title": "线性叠加单独核算",
-                "text": "先在零初值下求 $G(s)=Y_{zs}(s)/U(s)$，非零历史状态由零输入响应单独累加。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "识别零输入附加项",
-          "cue": "看清非零初值项 T·y(0⁻)/(Ts+1) 仅反映昨日历史储能，不改变系统固有分母。"
-        },
-        {
-          "id": "b2",
-          "label": "守住零初值比值线",
-          "cue": "传函只能取零状态分量的比值 Yzs(s)/U(s)，历史初值贡献按线性叠加单独核算。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《非零初值为什么不能混进对象定义》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "线性系统的全响应严格拆分为零状态响应（对应固有传递函数 G(s)）与零输入响应（反映历史储能 y(0⁻)），二者分母极点相同但不能混进同一比值。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "非零初值为什么不能混进对象定义"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "只围绕对象项和初值项的边界解释。",
-        "allowed_scope": [
-          "对象项与初值项差别",
-          "非零初值为何额外带出状态项"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-08": {
-      "id": "step-08",
-      "title": "典型环节对象库：先看清对象由什么组成",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "典型一阶惯性环节 K/(Ts+1) 参数直觉实验",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "first_order_anchor",
-            "title": "典型一阶惯性环节 K/(Ts+1) 参数直觉实验",
-            "initialParams": {
-              "K": 1.2,
-              "T": 1.5
-            }
-          }
-        },
-        {
-          "id": "step-08-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "拖动增益 $K$ 与时间常数 $T$，直观感受最常用典型环节（一阶惯性）的稳态幅值与响应快慢！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "增益 K 管稳态高度",
-                "text": "增大 $K$ 直接拉高稳态终值，但到达 $63.2\\%$ 的时间不变。"
-              },
-              {
-                "id": "g2",
-                "title": "时间常数 T 管惯性快慢",
-                "text": "$T$ 越大，曲线爬升越平缓，极点 $p=-1/T$ 越靠近虚轴。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plotState": {
-            "K": 1.2,
-            "T": 1.5
-          },
-          "cue": "拖动增益 $K$ 与时间常数 $T$，直观感受最常用典型环节（一阶惯性）的稳态幅值与响应快慢！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察 t=T 处 63.2% 锚点、±2% 调节时间（≈4T）与极点 p=-1/T 的同步联动！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《典型一阶惯性环节 K/(Ts+1) 参数直觉实验》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "在经典五类典型环节对照表中定位一阶惯性环节 G(s)=K/(Ts+1)，拖动参数滑块验证 t=T 恒达终值 63.2% 与极点左移加快收敛规律。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-elements-table",
-            "title": "五类典型环节及其第一判断",
-            "bullets": [
-              "比例环节 | G(s)=K | 只有比例放大或缩小，不引入动态记忆 | 改变强弱，不改变动态阶次",
-              "积分环节 | G(s)=1/s | 输出是输入随时间的累积 | 引入记忆，常使系统慢慢积累",
-              "微分环节 | G(s)=s | 输出更敏感于输入变化率 | 强调变化趋势，对快变化敏感",
-              "一阶惯性环节 | G(s)=1/(Ts+1) | 存在滞后，响应不会立刻到位 | 不振荡，主要体现快慢差异",
-              "振荡环节 | G(s)=\\omega_n^2/(s^2+2\\zeta\\omega_n s+\\omega_n^2) | 同时包含快慢与振荡特征 | 可能超调、振荡、再稳定"
-            ]
-          },
-          {
-            "id": "h-lab-tasks",
-            "title": "一阶惯性实验台观察要点",
-            "bullets": [
-              "固定 T=1.5 s、只调节直流增益 K：稳态终值按 K 等比例升降，但到达终值 63.2% 的时刻始终锁定在 t=T。",
-              "固定 K=1.2、调大时间常数 T：实极点 p=-1/T 靠近虚轴，爬升变缓，±2% 调节时间按约 3.91T 线性拉长。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "拖动增益 $K$ 与时间常数 $T$，直观感受最常用典型环节（一阶惯性）的稳态幅值与响应快慢！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "帮助学生建立典型环节第一眼识别能力。",
-        "allowed_scope": [
-          "典型环节第一眼识别",
-          "先认对象再做运算",
-          "五类对象的最小判断"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-lab",
-        "step-08-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "结构图三类基本连接",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "结构图三类基本连接",
-          "payload": {
-            "diagramRef": "2-1-block-reduction-feedback"
-          }
-        },
-        {
-          "id": "step-09-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "结构图三类基本连接",
-          "payload": {
-            "summary": "任意复杂方框图都由串联、并联与负反馈三类基本拓扑递归拼装而成。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "串联相乘",
-                "text": "无负载拖曳效应时逐级相乘，$G_{\\mathrm{eq}}(s)=G_1(s)G_2(s)$。"
-              },
-              {
-                "id": "pt-2",
-                "title": "并联相加减",
-                "text": "同源分流并在求和点汇合，$G_{\\mathrm{eq}}(s)=G_1(s)\\pm G_2(s)$。"
-              },
-              {
-                "id": "pt-3",
-                "title": "负反馈闭环",
-                "text": "偏差 $E=R-HY$ 经前向通道驱动输出，等效单框为 $\\Phi(s)=G/(1+GH)$。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "列写偏差方程",
-          "cue": "观察左侧负反馈交互台第 1 步：比较点给出 $E(s)=R(s)-H(s)Y(s)$。"
-        },
-        {
-          "id": "b2",
-          "label": "提取闭环分母",
-          "cue": "点击第 2 步移项归并，理解 $[1+G(s)H(s)]$ 如何决定系统新特征。"
-        },
-        {
-          "id": "b3",
-          "label": "折叠为单框",
-          "cue": "点击第 3 步折叠为闭环总传函 $\\Phi(s)=G/(1+GH)$。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《结构图三类基本连接》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "结构图三类基本连接",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "结构图三类基本连接"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把串联、并联、反馈三类规则立住。",
-        "allowed_scope": [
-          "三类基本连接",
-          "反馈的核心意义"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-svg",
-        "step-09-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-10": {
-      "id": "step-10",
-      "title": "船舶航向系统：把对象真正连成系统",
-      "boppps_stage": "P2",
-      "stage_layout": "diagram-topology-stage",
-      "layout": {
-        "template": "diagram-topology-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10-topo",
-          "region": "stage",
-          "kind": "visual.blockDiagram",
-          "must_be_visible": true,
-          "title": "船舶航向系统：把对象真正连成系统",
-          "payload": {
-            "diagramRef": "2-1-ship-heading-physical-blocks",
-            "nodes": [
-              {
-                "id": "ref",
-                "label": "期望航向 R(s)",
-                "formula": "指令输入 [deg]",
-                "role": "input"
-              },
-              {
-                "id": "ctrl",
-                "label": "控制器与舵机 Gc(s)·Ga(s)",
-                "formula": "Kc / (Ta s + 1)",
-                "role": "controller"
-              },
-              {
-                "id": "plant",
-                "label": "船体转艏本体 Gp(s)",
-                "formula": "Kp / [s(Tp s + 1)]",
-                "role": "plant"
-              },
-              {
-                "id": "out",
-                "label": "实际航向 Y(s)",
-                "formula": "闭环输出 [deg]",
-                "role": "output"
-              }
-            ],
-            "feedbackLabel": "电罗经测量 H(s) = Kh",
-            "takeaway": "控制器、舵机与船体串联成前向通路 $G_{\\mathrm{fwd}}(s)=G_c(s)G_a(s)G_p(s)$，经罗经负反馈构成完整船舶航向闭环 $\\Phi(s)=\\frac{G_{\\mathrm{fwd}}}{1+G_{\\mathrm{fwd}}H}$！"
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "前向主通道",
-          "highlightGraphIds": [
-            "ref",
-            "ctrl",
-            "plant",
-            "out"
-          ],
-          "cue": "先沿着前向三环节串联（Gc·Ga·Gp）观察偏差如何驱动舵叶转向并积分成航向 Y(s)。"
-        },
-        {
-          "id": "b2",
-          "label": "罗经负反馈",
-          "highlightGraphIds": [
-            "feedback"
-          ],
-          "cue": "再看下方电罗经通道 H(s)=Kh 如何实时采集航向角并回送比较点构成负反馈闭合。"
-        },
-        {
-          "id": "b3",
-          "label": "全闭环收束",
-          "highlightGraphIds": [
-            "ref",
-            "ctrl",
-            "plant",
-            "out",
-            "feedback"
-          ],
-          "cue": "串联与反馈组合出三阶特征分母：代入参数即得 Φ(s) = 2 / (0.24s³ + 1.4s² + s + 2)！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合动态信号流拓扑图讲解《船舶航向系统：把对象真正连成系统》的闭环连接结构。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "船舶航向系统：把对象真正连成系统",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "船舶航向系统：把对象真正连成系统"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "让学生把抽象对象放回真实工程结构。",
-        "allowed_scope": [
-          "控制器/舵机/船体/传感器分工",
-          "反馈信号"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 diagram-topology-stage 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-topo"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-11": {
-      "id": "step-11",
-      "title": "方框图为什么还不够：信号流图补位",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-11-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "方框图为什么还不够：信号流图补位",
-          "payload": {
-            "diagramRef": "2-1-block-vs-sfg-mason"
-          }
-        },
-        {
-          "id": "step-11-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "方框图为什么还不够：信号流图补位",
-          "payload": {
-            "summary": "多回路交错时，移动方框图比较点极易出错；信号流图以变量为节点、支路写增益，配合梅森公式一步直达总传函。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "节点代表变量",
-                "text": "求和点与引出点统一抽象为节点 $X_i$，有向支路标明传递增益（负反馈带负号）。"
-              },
-              {
-                "id": "pt-2",
-                "title": "前向通路 $P_k$",
-                "text": "从输入到输出且不重复经过同一节点的单向路径（本例为 $P_1=G_1G_2$ 与 $P_2=G_3$）。"
-              },
-              {
-                "id": "pt-3",
-                "title": "一键同构切换",
-                "text": "点击左侧视图切换开关，实时核对多回路信号流图与方框图元件的一一对应。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "多回路方框图瓶颈",
-          "cue": "交叉分支较多时，搬移比较点或引出点容易漏掉负号与增益倍率。"
-        },
-        {
-          "id": "b2",
-          "label": "变量与支路抽象",
-          "cue": "在左侧工作台切换“信号流图 / 方框图”，核对节点 $X_1\\dots X_4$ 与元件映射。"
-        },
-        {
-          "id": "b3",
-          "label": "高亮通路与回路",
-          "cue": "分别点击 $P_1$、$P_2$ 与闭合回路 $L_1, L_a, L_b$，感受拓扑结构。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《方框图为什么还不够：信号流图补位》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "方框图为什么还不够：信号流图补位",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "方框图为什么还不够：信号流图补位"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把两种图形语言的分工说清。",
-        "allowed_scope": [
-          "模块连接",
-          "路径与回路"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-svg",
-        "step-11-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-12": {
-      "id": "step-12",
-      "title": "梅森公式的最小使用集",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
-      "layout": {
-        "template": "formula-assembly-theater",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-12-formula",
-          "region": "stage",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "title": "梅森公式（Mason Gain Formula）最小核心集",
-          "payload": {
-            "insight": "面对交叉多回路系统，不必反复移动引出点——直接数清前向通路 P_k 与独立回路 L_i 一步写出总传函！",
-            "formulaLines": [
-              {
-                "id": "m1",
-                "label": "① 梅森总增益公式",
-                "note": "P_k 为第 k 条前向通路增益，Δ 为特征式，Δ_k 为对应余子式",
-                "tokens": [
-                  {
-                    "id": "t1",
-                    "latex": "\\Phi(s) = \\frac{Y(s)}{R(s)} = \\frac{1}{\\Delta}\\sum_{k} P_k \\Delta_k",
-                    "colorRole": "target",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "m2",
-                "label": "② 系统特征式 Δ 展开规律",
-                "note": "1 − (所有单回路和) + (所有两两不接触回路乘积和) − …",
-                "tokens": [
-                  {
-                    "id": "t2",
-                    "latex": "\\Delta = 1 - \\sum_i L_i + \\sum_{i<j} L_i L_j - \\sum_{i<j<m} L_i L_j L_m + \\cdots",
-                    "colorRole": "transform",
-                    "emphasis": "highlight"
-                  }
-                ]
-              },
-              {
-                "id": "m3",
-                "label": "③ 余子式 Δ_k 的构造法",
-                "note": "从 Δ 中删去所有与前向通路 P_k 接触的回路，剩余项即 Δ_k（若有不接触回路则 Δ_k ≠ 1！）",
-                "tokens": [
-                  {
-                    "id": "t3",
-                    "latex": "\\Delta_k = \\Delta\\big|_{\\text{去掉与 } P_k \\text{ 接触的全部回路}}",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "①梅森总公式",
-          "formulaLineIds": [
-            "m1"
-          ],
-          "formulaActiveLineId": "m1",
-          "cue": "P_k 为第 k 条前向通路增益，Δ 为特征式，Δ_k 为对应余子式"
-        },
-        {
-          "id": "b2",
-          "label": "展开特征式 Δ",
-          "formulaLineIds": [
-            "m1",
-            "m2"
-          ],
-          "formulaActiveLineId": "m2",
-          "cue": "1 − (所有单回路和) + (所有两两不接触回路乘积和) − …"
-        },
-        {
-          "id": "b3",
-          "label": "求余子式 Δk",
-          "formulaLineIds": [
-            "m1",
-            "m2",
-            "m3"
-          ],
-          "formulaActiveLineId": "m3",
-          "cue": "从 Δ 中删去所有接触前向通路 P_k 的回路后求余子式 Δ_k（存在不接触 P_k 的旁支回路时，Δ_k 通常不再等于 1）"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "分拍展示《梅森公式（Mason Gain Formula）最小核心集》核心推导，强调每一项符号的物理意义。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "梅森公式的最小使用集",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "梅森公式的最小使用集"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "student_task": "跟随分步公式动态组装理解核心数学机理。",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "只保留梅森公式最小使用集。",
-        "allowed_scope": [
-          "前向通路",
-          "回路",
-          "互不接触回路",
-          "余子式"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-12-formula"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-13": {
-      "id": "step-13",
-      "title": "例题一：单回路闭环对象如何收束",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "单回路船舶航向闭环总传函实时验证",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "three_domain_ship",
-            "title": "单回路船舶航向闭环验证：Φ(s) = K / (1.2s² + s + K)",
-            "initialParams": {
-              "gain": 2.0
-            },
-            "config": {
-              "plantNumerator": [
-                1
-              ],
-              "plantDenominator": [
-                1.2,
-                1,
-                0
-              ],
-              "gainRange": [
-                0.5,
-                6,
-                0.5
-              ],
-              "settlingBandRatio": 0.02,
-              "timeHorizonSec": 14
-            }
-          }
-        },
-        {
-          "id": "step-13-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "滑动控制器增益 $K$，验证由梅森公式收束出的船舶闭环总传函 $\\Phi(s)$ 的实际动态表现！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "单回路梅森收束",
-                "text": "快舵机近似 $G(s)=K/[s(1.2s+1)]$，唯一前向通路 $P_1=G$，唯一回路 $L_1=-G$，得 $\\Phi=K/(1.2s^2+s+K)$。"
-              },
-              {
-                "id": "g2",
-                "title": "闭环极点演化",
-                "text": "$K=2.0$ 时阻尼比 $\\zeta\\approx 0.323$、超调约 $34.3\\%$；增大 $K$ 会推高自然频率并加剧振荡。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plotState": {
-            "gain": 2.0
-          },
-          "cue": "滑动控制器增益 $K$，验证由梅森公式收束出的船舶闭环总传函 $\\Phi(s)$ 的实际动态表现！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《单回路船舶航向闭环总传函实时验证》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "取快舵机极限 Ta→0, Tp=1.2 s，用三域联动台核对闭环传函 Φ(s) = K / (1.2s² + s + K) 在 K=0.5, 2.0, 4.5 下的极点与阶跃表现。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "例题一：单回路闭环对象如何收束"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "滑动控制器增益 $K$，验证由梅森公式收束出的船舶闭环总传函 $\\Phi(s)$ 的实际动态表现！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把例题组织顺序和闭环对象结论讲清。",
-        "allowed_scope": [
-          "对象识别",
-          "前向通路",
-          "闭环对象",
-          "信号流图验证"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-lab",
-        "step-13-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-14": {
-      "id": "step-14",
-      "title": "补充辨析：余子式为什么不一定等于 1",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "补充辨析：余子式为什么不一定等于 1",
-          "payload": {
-            "diagramRef": "2-1-block-vs-sfg-mason"
-          }
-        },
-        {
-          "id": "step-14-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "补充辨析：余子式为什么不一定等于 1",
-          "payload": {
-            "summary": "分母 $\\Delta$ 检查“全图互不接触回路”，分子余子式 $\\Delta_k$ 检查“哪个回路没碰到第 $k$ 条前向通路”。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "$\\Delta_1 = 1$ 的情况",
-                "text": "上支路 $P_1=G_1G_2$ 贯穿所有内部节点，三条回路 $L_1,L_a,L_b$ 均接触 $P_1$，删去后无剩余回路，故 $\\Delta_1=1$。"
-              },
-              {
-                "id": "pt-2",
-                "title": "$\\Delta_2 = 1-L_1 \\ne 1$",
-                "text": "下支路 $P_2=G_3$ 绕过了节点 $X_2,X_3$，局部回路 $L_1=-G_1H_1$ 与之不接触，因此 $\\Delta_2=1+G_1H_1$。"
-              },
-              {
-                "id": "pt-3",
-                "title": "物理约分直觉",
-                "text": "余子式 $\\Delta_k$ 刻画剩余旁支子图特征式；仅当旁支与外反馈解耦时才整因子约分，否则须与全式 $\\Delta$ 联合代入。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "点击对比 P1 与 P2",
-          "cue": "在左侧工作台依次点击 P1 与 P2，观察局部回路 L1 是否高亮或悬空。"
-        },
-        {
-          "id": "b2",
-          "label": "计算余子式 Δk",
-          "cue": "删去所有接触 Pk 的节点与支路，对剩余旁支回路组重新套用特征式，得到 Δ2 = 1 - L1。"
-        },
-        {
-          "id": "b3",
-          "label": "区分两个互不接触",
-          "cue": "分母看“回路↔回路互不接触”（本图 L1 与 Lb），分子看“回路↔前向通路不接触”。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《补充辨析：余子式为什么不一定等于 1》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "补充辨析：余子式为什么不一定等于 1",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "补充辨析：余子式为什么不一定等于 1"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "帮助学生把“回路之间互不接触”和“回路不接触该前向通路”分开。",
-        "allowed_scope": [
-          "接触关系",
-          "何时出现 Delta_k"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-14"
-      },
-      "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-14-svg",
-        "step-14-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-15": {
-      "id": "step-15",
-      "title": "后测——会不会用对象语言复述本课",
-      "boppps_stage": "P3",
+      "title": "随堂快检 1：初值/终值定理边界判别",
+      "subtitle": "比较 sF_a(s) 与 sF_b(s) 的极点位置，判断哪一个真正允许套用终值定理",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "快检设问与匿名投票",
+          "cue": "学生先自行写出 sF_a(s) 与 sF_b(s) 的所有分母根，再独立选择选项（未揭晓前不显示答案）",
+          "visible_module_ids": [
+            "s05-prompt",
+            "s05-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "终值定理校验操作口诀",
+        "sections": [
+          {
+            "id": "s05-check-rule",
+            "title": "先乘 s 约简再看剩余极点实部",
+            "body": "第一步先写出 sF(s) 并约去可消去的多项式因子；第二步求出 sF(s) 剩余分母的全部根；第三步只有当全部根的实部严格小于零（位于虚轴严格左侧）时，才允许代入 s=0 求稳态终值。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "不少同学见到能算出有限数值就以为极限存在，借本题彻底堵住虚轴极点（s=±j2 等幅振荡）盲套公式的漏洞。"
+        ],
+        "board_cues": [
+          "检验 sF(s) 全部极点是否均严格满足 Re(s)<0"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "混淆 F(s) 含 s=0 极点与 sF(s) 含虚轴极点；前者经乘 s 抵消后允许终值定理，后者仍含虚轴振荡故禁止。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -2344,134 +916,1370 @@
       },
       "modules": [
         {
-          "id": "step-15-scenario",
+          "id": "s05-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "本道后测题重点核验多回路信号流图里余子式 $\\Delta_k \\ne 1$ 的拓扑判定边界。"
+            "text": "比较 F_a(s)=3(s+2)/[s(s+1)(s+4)] 与 F_b(s)=(2s+1)/[s(s²+4)]，检验 sF(s) 极点分布：",
+            "items": [
+              {
+                "id": "q1",
+                "title": "快检 1｜终值边界",
+                "text": "给出 F_a(s)=3(s+2)/[s(s+1)(s+4)] 与 F_b(s)=(2s+1)/[s(s²+4)]，请逐一核查乘以 s 后的剩余极点位置并判断适用性。"
+              }
+            ]
           }
         },
         {
-          "id": "step-15-poll",
+          "id": "s05-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "后测——会不会用对象语言复述本课",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "single_choice"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测——会不会用对象语言复述本课》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "用后测核心题检验对信号流图前向通路与旁支回路接触关系的拓扑判定。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-post-quiz",
-            "title": "要点阐释",
-            "body": "核验何时会出现 $\\Delta_k$ 不等于 $1$ 的旁支回路拓扑结构。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "single_choice",
-        "student_task": "完成《后测——会不会用对象语言复述本课》课堂实时作答。",
+        "student_task": "检验 sF_a(s) 与 sF_b(s) 极点分布并提交判别结果。",
+        "anti_spoiler": true,
         "activity_cards": [
           {
-            "id": "post-2-1-q1",
-            "prompt": "在使用梅森增益公式 $\\Phi = \\frac{1}{\\Delta}\\sum P_k\\Delta_k$ 时，余子式 $\\Delta_k$ 何时不等于 $1$？",
+            "id": "card-qk1-2-1-1",
+            "title": "快检 1｜F_a(s) 与 F_b(s) 终值定理边界判别",
+            "prompt": "关于 F_a(s)=3(s+2)/[s(s+1)(s+4)] 与 F_b(s)=(2s+1)/[s(s²+4)] 能否套用终值定理求 t→∞ 稳态值，判断完全正确的是？",
             "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "sF_a(s)=3(s+2)/[(s+1)(s+4)] 极点为 -1,-4 均严格在左半平面，终值 1.5；sF_b(s)=(2s+1)/(s²+4) 含虚轴极点 ±j2（等幅正余弦振荡），极限不存在，不可套用。",
             "options": [
               {
                 "value": "A",
-                "label": "当系统中存在与第 $k$ 条前向通路 $P_k$ 完全不接触的独立回路时"
+                "label": "F_a(s) 和 F_b(s) 都满足终值定理条件，终值分别为 1.5 和 0.25",
+                "misconception_tag": "card-qk1-2-1_1_a"
               },
               {
                 "value": "B",
-                "label": "只要系统含负反馈，$\\Delta_k$ 永远等于 $0$"
+                "label": "只有 F_a(s) 满足条件（终值为 1.5）；sF_b(s) 在虚轴 s=±j2 仍有极点，不能使用终值定理"
               },
               {
                 "value": "C",
-                "label": "$\\Delta_k$ 在任何信号流图中都恒等于 $1$"
+                "label": "F_a(s) 在原点 s=0 有极点，所以同样不能套用终值定理",
+                "misconception_tag": "card-qk1-2-1_1_c"
+              },
+              {
+                "value": "D",
+                "label": "只要把 s=0 代入 sF_b(s) 算出有限值 0.25，就证明 f_b(t) 必定收敛到 0.25",
+                "misconception_tag": "card-qk1-2-1_1_d"
               }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            ]
           }
         ]
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_unlock_only",
         "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "reveal_reference_answer": "teacher_button"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
         ],
         "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "帮助学生定位自己仍卡在对象定义、结构表达还是余子式判断。",
-        "allowed_scope": [
-          "错因定位",
-          "对象语言复述"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-15"
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-05",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-15-scenario",
-        "step-15-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "单题抗剧透生效，抽屉仅提供检验步骤口诀不泄露 B"
+      ]
     },
-    "step-16": {
-      "id": "step-16",
-      "title": "全课总结：对象语言与下讲预告",
-      "boppps_stage": "S",
+    "step-06": {
+      "title": "理论桩 1：卷积积分物理核与部分分式全解",
+      "subtitle": "理解为何 s 域乘法等价于时域加权叠加，并用留数反变换一次解出零输入与零状态响应",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "脉冲切片与卷积核",
+          "cue": "对照图 2-1-1：输入被切成窄脉冲加权序列，零初态下 Y(s)=G(s)U(s) 本质是时移脉冲响应核 g(t) 的叠加",
+          "visible_module_ids": [
+            "s06-fig",
+            "s06-points"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "无重根部分分式",
+          "cue": "互异单实极点生成衰减实指数 e^(p_i t)，共轭复极点合并为阻尼振荡 e^(-σt)sin(ω_d t+φ)",
+          "visible_module_ids": [
+            "s06-fig",
+            "s06-points"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "重极点与含初值全解",
+          "cue": "重极点须补全 r 项并生成 t^k e^(pt) 模态；用拉氏法代入 0⁻ 初值可一次求得自由+强迫全解",
+          "visible_module_ids": [
+            "s06-fig",
+            "s06-points"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §1.4–1.5 卷积直通项与高阶微课衔接",
+        "sections": [
+          {
+            "id": "s06-conv-direct",
+            "title": "含直通项 G(s)=D+H(s) 的完整零状态表达式",
+            "body": "若系统含直接前馈直通项 D，则零状态输出完整写作 y_zs(t) = D·u(t) + ∫₀⁻^t h(t-τ)u(τ)dτ。图 2-1-1(b) 虚线用离散脉宽 Δ=0.4s 展示面积等效脉冲和如何逼近连续极限积分；严谨阶跃收敛证明与非齐次边界特例可进阶学习高阶微课。"
+          },
+          {
+            "id": "s06-partial-frac",
+            "title": "假分式预处理与重极点留数展开公式",
+            "body": "遇假分式须先多项式长除拆出整式加严格真分式；若在 s=p 有 r 重极点，须写为 Σ_{m=1}^r c_m/(s-p)^m，系数由高阶导数极限 c_{r-k}=(1/k!)lim_{s→p} d^k[(s-p)^r F(s)]/ds^k 或通分待定系数求得。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "针对未修过《信号与系统》的学生，用图 2-1-1 把 Y(s)=G(s)U(s) 翻译成直观的“昨天激励的余波加上今天激励的新响应”。",
+          "课上演示完一题部分分式拆解后，明确高阶微课 ext-2-1 负责严密极限证明，课堂把时间留在概念图景与解题框架上。"
+        ],
+        "board_cues": [
+          "Y_zs(s)=G(s)U(s) ↔ Du(t)+∫₀⁻^t h(t-τ)u(τ)dτ",
+          "Y(s) = Y_zi(自由模态) + Y_zs(强迫分量)"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "r 重极点遗漏低次幂项 (s-p)^1..(s-p)^(r-1)；忘记先对假分式做长除法直接写部分分式。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "2-1-fig-01-convolution-intuition.webp",
+            "caption": "图 2-1-1 零初始条件下 LTI 系统卷积积分物理图景（窄脉冲切分 + 脉冲响应核叠加）"
+          }
+        },
+        {
+          "id": "s06-points",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "payload": {
+            "items": [
+              {
+                "id": "p1",
+                "tag": "物理核",
+                "title": "卷积积分定理与脉冲响应核",
+                "text": "在零初始条件下，Y(s)=G(s)U(s) 等价于把输入切成窄脉冲后对脉冲响应核 g(t) 时移加权求和；含直通项时加 D·u(t)。"
+              },
+              {
+                "id": "p2",
+                "tag": "单极点",
+                "title": "部分分式展开：单实根与共轭复根",
+                "text": "互异极点用留数 k_i=lim(s→p_i)(s-p_i)F(s) 拆分，左半实极点对应衰减实指数，共轭复极点对应阻尼正弦振荡。"
+              },
+              {
+                "id": "p3",
+                "tag": "全响应",
+                "title": "重极点展开与含初值常微分方程",
+                "text": "r 重极点须展开 r 项生成 t^k e^(pt)；对 ODE 两端取 0⁻ 拉氏变换并代入初值，一次反演同时得出零输入与零状态全解。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 2-1-1 理解卷积等价物理意义与部分分式分类求解。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "图 2-1-1 清晰加载",
+        "右栏 3 卡首拍全列，三拍逐卡聚焦"
+      ]
+    },
+    "step-07": {
+      "title": "规范微分方程、小偏差线性化与跨物理域类比",
+      "subtitle": "建立“出力—速度 / 电压—电流 / 压差—流量”统一机理骨架，告别死记多领域零散公式",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四步列写与固有模态",
+          "cue": "聚焦第 1 卡：输出在左、输入扰动在右且降幂排列；左端特征方程 D(s)=0 的根决定全部内部固有模态",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-points"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "小偏差线性化与尺度边界",
+          "cue": "聚焦第 2 卡：先求静态平衡点 f(x₀,u₀)=0 再作一阶泰勒展开，大跨度时间尺度须归一化并严守小扰动邻域",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-points"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "力—电压类比与典型设备",
+          "cue": "对照图 2-1-2 聚焦第 3 卡：机械 ms+f+k/s、电路 Ls+R+1/(Cs) 与流体 Is+R_f+1/(C_f s) 共享 [惯性·s+阻尼+1/(容性·s)] 结构；减速齿轮惯量按 1/i² 折算",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-points"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §2.1–2.2 表 2-1-2 类比档案与典型伺服器件公式",
+        "sections": [
+          {
+            "id": "s07-table",
+            "title": "表 2-1-2 力—电压类比跨物理域元件与系统方程对照",
+            "body": "机械平动(m, f, 1/k: mẍ+fẋ+kx=F) ↔ 定轴转动(J, f_r, 1/k_r: Jθ̈+f_rθ̇+k_rθ=M) ↔ 串联 RLC(L, R, C: L·di/dt+R·i+(1/C)∫idt=u) ↔ 流体管路(I, R_f, C_f: I·dQ/dt+R_f·Q+(1/C_f)∫Qdt=ΔP)。"
+          },
+          {
+            "id": "s07-components",
+            "title": "齿轮折算、有源运放、热液滞后与伺服传感器模型要点",
+            "body": "(1) 齿数比 i=z₂/z₁ 齿轮箱负载折算到电机轴：J_eq=J_m+J_L/i²；(2) 理想运放线性区“虚短”“虚断”得反相传函 -Z_f(s)/Z_i(s)；(3) 热炉一阶 C_t Ṫ+T/R_t=q_in、双容水槽耦合成二阶，长管输运乘 exp(-τs)；(4) 直流电机连立电枢与转矩方程得二阶/三阶对象；交流伺服与铁心线圈在工作点求偏导增量；电位器为比例 K_p，测速发电机为微分 K_t。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调规范微分方程书写纪律（左边输出右边输入均降幂）为后文特征方程与相对阶 n≥m 打好格式地基。",
+          "长推导与具体元件档案收进讲义档案与抽屉，堂上抓透“力—电压”同构规律及小偏差线性化两步法与适用边界。"
+        ],
+        "board_cues": [
+          "平衡点 f(x₀,u₀)=0 + 一阶泰勒",
+          "J_eq = J_m + J_L/i² | 力-电压同构：[惯性·s + 阻尼 + 1/(容性·s)]（弹簧顺度为 1/k）"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "齿轮负载折算忘平方（写成 J_L/i）；串联双容水箱误以为两个一阶无耦合简单相乘。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "2-1-fig-02-domain-analogy.webp",
+            "caption": "图 2-1-2 跨物理域同构模型：力—电压相似类比统一骨架"
+          }
+        },
+        {
+          "id": "s07-points",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "payload": {
+            "items": [
+              {
+                "id": "p1",
+                "tag": "规范写法",
+                "title": "降幂排列方程与内部固有模态",
+                "text": "输出及其导数居左、输入及扰动居右均降幂排列；左端特征方程 D(s)=0 的根 λ_i 唯一锚定系统的固有自由模态。"
+              },
+              {
+                "id": "p2",
+                "tag": "近似边界",
+                "title": "平衡点小偏差线性化与归一化",
+                "text": "先令导数为零求 (x₀,u₀) 再作一阶泰勒切线展开；多时间尺度系统须按特征量归一化，且严防偏移超出线性化邻域。"
+              },
+              {
+                "id": "p3",
+                "tag": "多域同构",
+                "title": "力—电压类比与典型机电组件",
+                "text": "统一映射广义力/压差↔电压、速度/流量↔电流；覆盖齿轮 1/i² 折算、RLC 复阻抗、理想运放虚短虚断及直流/交流伺服。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 2-1-2 掌握跨物理域统一骨架与齿轮折算规律。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "图 2-1-2 清晰无裁切",
+        "表 2-1-2 详表进抽屉保持主屏凝练"
+      ]
+    },
+    "step-08": {
+      "title": "随堂快检 2：减速齿轮惯量折算与线性化",
+      "subtitle": "把船用雷达负载惯量按动能等效原理正确折算到高速驱动电机轴",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "快检设问与匿名作答",
+          "cue": "学生根据等动能关系自主心算 J_L/i² 后相加，提交后等待教师统一揭晓",
+          "visible_module_ids": [
+            "s08-prompt",
+            "s08-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "传动机构等效折算物理依据",
+        "sections": [
+          {
+            "id": "s08-inertia-basis",
+            "title": "等动能与等功耗原理",
+            "body": "设电机轴角速度为 ω₁，经无损耗减速比为 i=ω₁/ω₂ 的齿轮箱带动负载轴旋转。令电机端等效负载动能 (1/2)J_eq'ω₁² 等于负载实际动能 (1/2)J_Lω₂²，即可严格推导出等效因子与 i 的幂次关系。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "重点抓“是 1/i 还是 1/i²，乘还是除”：高减速比能以平方级大幅卸载电机轴承受的负载惯量冲击，这正是伺服必须配减速机的力学理由。"
+        ],
+        "board_cues": [
+          "ω₂ = ω₁/i → (1/2)J_L(ω₁/i)² → J_L/i²"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "选 B (0.07) 的同学误用线性比例 1/i；选 D (6.27) 的同学反乘以 i²。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "减速比 i=z₂/z₁=5，负载惯量 J_L=0.25 kg·m²，电机转子惯量 J_m=0.02 kg·m²：",
+            "items": [
+              {
+                "id": "q1",
+                "title": "快检 2｜惯量折算",
+                "text": "减速比 i=5，雷达负载 J_L=0.25 kg·m²，电机转子 J_m=0.02 kg·m²，按等动能原理折算电机轴总等效转动惯量。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s08-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "single_choice"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "计算折算至电机轴的总等效转动惯量 J_eq 并提交。",
+        "anti_spoiler": true,
+        "activity_cards": [
+          {
+            "id": "card-qk2-2-1-1",
+            "title": "快检 2｜减速齿轮箱负载转动惯量等效折算",
+            "prompt": "某直流伺服电机通过减速比 i = 5 的无间隙齿轮箱驱动惯量 J_L = 0.25 kg·m² 的雷达负载，电机自身惯量 J_m = 0.02 kg·m²。折算到电机轴的总等效转动惯量 J_eq 为？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "折算到高速电机轴的负载等效惯量为 J_L/i² = 0.25/25 = 0.01 kg·m²，加上电机自身惯量得 J_eq = 0.02 + 0.01 = 0.03 kg·m²。",
+            "options": [
+              {
+                "value": "A",
+                "label": "0.27 kg·m²",
+                "misconception_tag": "card-qk2-2-1_1_a"
+              },
+              {
+                "value": "B",
+                "label": "0.07 kg·m²",
+                "misconception_tag": "card-qk2-2-1_1_b"
+              },
+              {
+                "value": "C",
+                "label": "0.03 kg·m²"
+              },
+              {
+                "value": "D",
+                "label": "6.27 kg·m²",
+                "misconception_tag": "card-qk2-2-1_1_d"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_unlock_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_button"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透生效，抽屉推导仅给等动能关系不泄露 0.03"
+      ]
+    },
+    "step-09": {
+      "title": "传递函数铁律与不稳定零极点对消红线",
+      "subtitle": "辨清外端口比值与内部特征模态的区别，揭穿“代数约掉右半极点”的致命假象",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "传函定义与四条铁律",
+          "cue": "聚焦第 1 卡：零初态定义仅由自身结构决定，须满足物理因果 n≥m、无负载效应且不含自由分量",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-points"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "一阶模型三端贯通",
+          "cue": "聚焦第 2 卡：同一个 ẏ+ay=bu 闭环串联 ODE、传递函数 b/(s+a) 与脉冲响应核 b·e^(-at)",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-points"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "链路 A/B 对消灾难警示",
+          "cue": "对照图 2-1-3 聚焦第 3 卡：外部 y(t)看似平静趋向 0.5，中间节点 w(t)=e^t-1 与扰动/初值早已指数失控！",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-points"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §3.1–3.2 一阶贯通闭环与链路 A/B 全式",
+        "sections": [
+          {
+            "id": "s09-chain-ab",
+            "title": "为何绝不能把右半平面零极点对消当作镇定手段？",
+            "body": "设 G_p(s)=1/(s-1), G_c(s)=(s-1)/(s+2)。链路 A (r→G_p→w→G_c→y) 中，即使零初值阶跃下 y(t)=0.5(1-e^-2t) 平稳，中间物理输出 w(t)=e^t-1 已按指数发散。链路 B (r→G_c→(+d)→G_p→y) 总式 Y(s)=R(s)/(s+2)+D(s)/(s-1)+y(0⁻)/(s-1)，任意非零初值或一般扰动立即激发 e^t 发散（极少数满足精确抵消条件的特殊可构造扰动如 D(s)=(s-1)/(s+1)² 属不可依赖的巧合）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调“级联乘法 G1·G2 成立要求无负载效应”——前级若被后级汲取电流/扭矩，不能直接套乘，须先联立网孔方程或加缓冲隔离。",
+          "重点停留在图 2-1-3：左图外稳内炸，右图微扰立即抬头，确立内部特征模态 vs 约简传函外通道极点的根本区别。"
+        ],
+        "board_cues": [
+          "铁律：结构决定 · n≥m · 无负载效应 · 仅零初态外端口",
+          "禁右半平面零极点对消：内部模态真实未消"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "以为分式分子分母约去 (s-1) 后，物理对象里那个不稳定指数增长模态就真的消失了。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "2-1-fig-03-unstable-cancellation.webp",
+            "caption": "图 2-1-3 工程红线：右半平面不稳定零极点对消掩盖内部发散模态（数值仿真）"
+          }
+        },
+        {
+          "id": "s09-points",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "payload": {
+            "items": [
+              {
+                "id": "p1",
+                "tag": "四条铁律",
+                "title": "传递函数定义与物理边界",
+                "text": "零初态下仅由结构参数决定；物理可实现需 n≥m；多环节相乘前提是无负载效应；不承载非零初态自由分量。"
+              },
+              {
+                "id": "p2",
+                "tag": "三端贯通",
+                "title": "一阶模型三类描述等价闭环",
+                "text": "ẏ+ay=bu (a>0, y(0⁻)=0) 的微分方程、传递函数 b/(s+a) 与卷积核 b·e^(-at)1(t) 严丝合缝互译。"
+              },
+              {
+                "id": "p3",
+                "tag": "禁止对消",
+                "title": "不稳定零极点对消的致命欺骗性",
+                "text": "对消右半因子后外部读数看似平稳，但中间变量 w(t)=e^t-1 或微扰与非零初值仍将激发出指数发散模态。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "分析图 2-1-3 两条级联链路，建立不稳定对消工程红线意识。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "图 2-1-3 清晰显示链路 A 与链路 B 发散曲线"
+      ]
+    },
+    "step-10": {
+      "title": "两种标准型增益换算与 s 平面零极点图机理",
+      "subtitle": "厘清尾一 K 与首一 K* 换算因子，看懂极点定模态与零点重塑留数、引发反向初动的机制",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "尾一 K vs 首一 K*",
+          "cue": "聚焦左卡：尾一开环增益 K = lim(s→0) s^ν G(s) 仅在 ν=0 时等于静态直流增益 G(0)；首一化提时间常数乘除得 K*",
+          "visible_module_ids": [
+            "s10-compare",
+            "s10-fig"
+          ],
+          "focus_module_ids": [
+            "compare-left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "极点模态 vs 零点留数",
+          "cue": "聚焦右卡：极点 (×) 唯一决定固有指数/振荡模态与稳定性；零点 (○) 不改模态形式，但改写留数权重、峰值乃至导致右半零点反向初动",
+          "visible_module_ids": [
+            "s10-compare",
+            "s10-fig"
+          ],
+          "focus_module_ids": [
+            "compare-right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "对照图 2-1-4 曲线实证",
+          "cue": "结合下方图 2-1-4 验证同极点 p=-1±j2 下，左半零点 z=-1.5 抬高峰值、右半零点 z=+1.5 产生先负后正反向初动",
+          "visible_module_ids": [
+            "s10-compare",
+            "s10-fig"
+          ],
+          "focus_module_ids": [
+            "s10-fig"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "讲义 §3.3 双标准型公式与零点留数影响机制",
+        "sections": [
+          {
+            "id": "s10-k-kstar",
+            "title": "尾一常数标准型与首一零极点标准型严格换算",
+            "body": "尾一型 G(s) = K·∏(τ_j s + 1) / [s^ν ∏(T_i s + 1)]，首一型 G(s) = K*·∏(s - z_j) / ∏(s - p_k)，故 K* = K · (∏ τ_j) / (∏ T_i)。注意 K 仅当积分重数 ν=0 时才等于 G(0)，而 K* 将在第三单元图形化分析法中扮演核心增益标尺。"
+          },
+          {
+            "id": "s10-zeros",
+            "title": "相同极点配不同零点的物理差异（图 2-1-4）",
+            "body": "图 2-1-4 固定极点 p=-1±j2 与终值 1：无有限零点时初始斜率为零；加左半零点 z=-1.5 使相对阶降至 1，初始斜率变为正值从而大幅拉快上升并抬高峰值；加右半零点 z=+1.5 时因分子符号逆转，初期响应先跌破 0 再折返爬升（反向初动）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "很多初学者常把有积分器 s^ν 的 K 误叫直流增益，务必要通过 K = lim(s→0) s^ν G(s) 辨明仅 ν=0 时才是 G(0)。",
+          "预告下一步实验台将亲自固定复极点、拖动左半零点观察它对阶跃响应的实操塑形效应。"
+        ],
+        "board_cues": [
+          "K* = K · ∏τ_j / ∏T_i",
+          "极点(×)定固有模态 · 零点(○)定留数与初斜率(右半零点→反向初动)"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误以为加了一个左半零点 s+2 就在时域响应里多出 e^-2t 指数项。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-compare",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "left": {
+              "id": "compare-left",
+              "title": "双标准型增益精确换算：K ↔ K*",
+              "badge": "参数标尺",
+              "points": [
+                "尾一常数型突出时间常数：G(s) = K·∏(τ_j s+1) / [s^ν ∏(T_i s+1)]",
+                "开环增益 K = lim(s→0) s^ν G(s)，仅当 ν=0 无积分环节时等于直流增益 G(0)",
+                "提取各因子 s 系数化首一得首一零极点增益 K* = K · ∏τ_j / ∏T_i"
+              ]
+            },
+            "right": {
+              "id": "compare-right",
+              "title": "s 平面分布分工：极点 (×) vs 零点 (○)",
+              "badge": "动力学机理",
+              "points": [
+                "极点位置唯一决定该通道可见的固有指数/振荡模态及衰减快慢",
+                "有限零点不新增或更改固有模态形式，却改写留数权重、峰值与初斜率",
+                "左半零点加速抬升与推高峰值；右半零点诱发先负后正的反向初动"
+              ]
+            },
+            "verdict": "极点定住系统“能产生什么模态”，零点改写“各模态占多少权重”；先定 K 与 K* 再看零极点图便一目了然。",
+            "text": "左栏对比尾一常数型开环增益 K 与首一零极点型增益 K* 的换算规则，右栏辨明 s 平面极点定模态与零点重塑留数的动力学分工。"
+          }
+        },
+        {
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "2-1-fig-04-pole-zero-effects.webp",
+            "caption": "图 2-1-4 复平面零极点图与动态响应机理：同极点 p=-1±j2 配无零点 / 左零点 z=-1.5 / 右零点 z=+1.5"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对照左/右卡与图 2-1-4 辨明增益换算及零点作用机理。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "dual-compare-stage 左/右卡 focus_module_ids 分别对应 compare-left / compare-right",
+        "图 2-1-4 完整可见无溢出"
+      ]
+    },
+    "step-11": {
+      "title": "实时零极点动态实验台：零点偏移与极点阻尼对比",
+      "subtitle": "前两拍固定二阶极点仅拖动左半零点 z，第三拍调整阻尼比 ζ，对比零点与极点各自对响应的独立影响",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：远零点参考基准 (z=8.0)",
+          "cue": "观察左侧画布：当零点 z=8.0 远离主导极点（ζ=0.45, ωn=2.24）时，零点微分增益小，响应接近常规二阶对象",
+          "visible_module_ids": [
+            "s11-lab",
+            "s11-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "zeroLoc": 8.0,
+            "zeta": 0.45
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：移近左零点 (z=1.5)",
+          "cue": "对比同极点下将左零点拖至 z=1.5：零点未变极点实部与频率，却显著增大留数权重，使初斜率变陡、峰值大幅冲高！",
+          "visible_module_ids": [
+            "s11-lab",
+            "s11-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "zeroLoc": 1.5,
+            "zeta": 0.45
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：减小阻尼移近虚轴 (ζ=0.25)",
+          "cue": "将阻尼比降到 ζ=0.25 使极点本身右移逼近虚轴，对比零点效应与极点实部向右衰减变慢导致的多轮持久振荡",
+          "visible_module_ids": [
+            "s11-lab",
+            "s11-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "zeroLoc": 1.5,
+            "zeta": 0.25
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "实验台模型 H(s)=(ωn²/z)(s+z)/(s²+2ζωn s+ωn²) 定性指南",
+        "sections": [
+          {
+            "id": "s11-lab-note",
+            "title": "固定直流增益为 1 时如何分解零点微分成分？",
+            "body": "把传函写为 H(s) = [ωn²/(s²+2ζωn s+ωn²)] · (1 + s/z)。当 z 极大时 s/z 项可略，系统近似纯极点二阶；当 z 减小靠近虚轴时，导数项 (1/z)·s 在起步瞬间给出强脉冲前冲，大幅提升上升速度的同时推高超调。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "先通过第 1→2 拍锁定阻尼 ζ=0.45 仅推近零点 z，直观巩固“极点不变而仅变留数就能改爆超调”的定理。",
+          "再切第 3 拍降 ζ，区分“零点拉大起步首峰但衰减快”与“极点靠虚轴令整条响应拖尾振荡久”的本质不同。"
+        ],
+        "board_cues": [
+          "固定极点拖近 z → 起步变陡/超调抬高；降 ζ 右移极点 → 衰减变慢/振荡轮次增加"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "学生易把所有高超调都归咎于低阻尼极点，需借本实验台看清近虚轴左零点的推波助澜。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "零极点位置与动态响应联动探索台",
+          "payload": {
+            "scene": "pole_zero_explorer",
+            "title": "二阶通道与可调左半零点交互验证：H(s) = (ωn²/z)(s+z)/(s²+2ζωn s+ωn²)",
+            "initialParams": {
+              "zeroLoc": 8.0,
+              "zeta": 0.45,
+              "wn": 2.24
+            },
+            "capabilityRef": "control-stage-lab"
+          }
+        },
+        {
+          "id": "s11-guide",
+          "region": "stage",
+          "kind": "content.cardSet",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "前两拍固定极点参数 ζ=0.45 拖动左半零点 z（8.0→1.5），第三拍将阻尼比调至 ζ=0.25 移动极点，对比“零点改留数、极点改模态”的分工规律。",
+            "items": [
+              {
+                "id": "g1",
+                "tag": "步骤 1",
+                "title": "远零点基准 (z=8.0, ζ=0.45)",
+                "text": "零点远在极点实部左侧，附加 s/z 成分弱，曲线接近纯二阶基准。"
+              },
+              {
+                "id": "g2",
+                "tag": "步骤 2",
+                "title": "近零点推近 (z=1.5, ζ=0.45)",
+                "text": "保持极点纹丝不动，把零点向虚轴推近至 z=1.5，观察初始斜率变陡与峰值明显飙升。"
+              },
+              {
+                "id": "g3",
+                "tag": "步骤 3",
+                "title": "低阻尼对比 (z=1.5, ζ=0.25)",
+                "text": "继续减小 ζ 使共轭极点贴近虚轴，感受衰减指数变小导致的持久振荡拖尾。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动零点 z 与阻尼比 ζ 滑块，对比 3 拍波形特征后记录探究观察。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_button",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "workspace",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "pole_zero_explorer 交互面板与 s 平面/阶跃图正常渲染无报错",
+        "学生可见字段无底层计算引擎名词"
+      ]
+    },
+    "step-12": {
+      "title": "后测综合验收：不稳定对消红线与双标准型换算",
+      "subtitle": "两道核心检验题精准核查传函对消隐患与 K/K* 及有限零点作用机理",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 660,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜对消发散隐患",
+          "cue": "第 1 题：请独立写出含扰动 d(t) 与初值 y(0⁻) 的总输出代数表达式，判断该级联结构的稳定性结论",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜K* 换算与零点作用",
+          "cue": "第 2 题：请独立提取首一零极点型系数求出 K* 并判断有限零点对模态与留数的影响，提交后核对详析",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "验收考前自检提示（无答案提示）",
+        "sections": [
+          {
+            "id": "s12-guide",
+            "title": "自检两条基本准则",
+            "body": "准则一：化简前先把各框内部通路与扰动入口、初值响应写出完整代数表达式再判断是否真的消失；准则二：由尾一型 (τs+1) 化为首一型 (s+1/τ) 时务必在括号外逐项提出各自的时间常数系数。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "这两题直接对应讲义随堂快检 3 与快检 4 的核心工程考点，确保所有同学真正跨过“盲目约分”和“K/K* 混淆”两道坎。"
+        ],
+        "board_cues": [
+          "Y(s) = R(s)/(s+4) + D(s)/(s-2) + y(0⁻)/(s-2)",
+          "K* = K·∏τ_j / ∏T_i"
+        ],
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "算 K* 时忘记提取分子 0.5 或分母 0.2/0.25；误认为左半零点会消灭不稳定极点。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请依次完成以下两道后测综合检验题（教师揭晓后核对详析）：",
+            "items": [
+              {
+                "id": "q1",
+                "title": "题 1｜对消红线",
+                "text": "串联 (s-2)/(s+4) 与 1/(s-2) 后外部看似稳定，结合扰动入口 d(t) 与初值 y(0⁻) 判定系统真实演化结果。"
+              },
+              {
+                "id": "q2",
+                "title": "题 2｜首一增益 K* 与零点",
+                "text": "将尾一型 G(s)=2.5(0.5s+1)/[s(0.2s+1)(0.25s+1)] 提取首一因子求出 K*，并判别零点 s=-2 对模态与留数的影响。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "完成 2 道后测综合验收题并核对教师逐题讲评。",
+        "anti_spoiler": true,
+        "activity_cards": [
+          {
+            "id": "card-post-2-1-1",
+            "title": "题 1｜右半平面不稳定零极点对消红线",
+            "prompt": "对象 G_p(s)=1/(s-2) 按 r→G_c→(+d)→G_p→y 串联控制器 G_c(s)=(s-2)/(s+4)，外部传函看似 Y(s)/R(s)=1/(s+4)。以下判断完全正确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "该串联结构总输出含 D(s)/(s-2)+y(0⁻)/(s-2)，虽然零初值零扰动外通道看似稳定，内部 s=2 发散模态依然真实存在。",
+            "options": [
+              {
+                "value": "A",
+                "label": "因 s-2 已约去，该系统即使内部受扰动或存在非零初值也一定全局稳定",
+                "misconception_tag": "card-post-2-1_1_a"
+              },
+              {
+                "value": "B",
+                "label": "若仅存在非零初值 y(0⁻)=ε≠0，或仅在零初值下遭遇单独微小阶跃扰动 d(t)，输出均会出现发散模态 e^(2t) 而失控"
+              },
+              {
+                "value": "C",
+                "label": "只要把分子换成左半平面零点，就能把对象内部的 s-2 彻底抹除",
+                "misconception_tag": "card-post-2-1_1_c"
+              },
+              {
+                "value": "D",
+                "label": "在严格零初值且无扰动、输入为单位阶跃时，外部总输出 y(t) 也会发散",
+                "misconception_tag": "card-post-2-1_1_d"
+              }
+            ]
+          },
+          {
+            "id": "card-post-2-1-2",
+            "title": "题 2｜首一零极点增益 K* 换算与零点作用机理",
+            "prompt": "已知尾一型 G(s) = 2.5(0.5s+1) / [s(0.2s+1)(0.25s+1)]，化为首一零极点型后首一增益 K* 及零点 s=-2 的动态作用为？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "K* = 2.5 × 0.5 / (0.2 × 0.25) = 25；零点不增删分母极点决定的固有指数模态，但显著改变留数权值与初始响应形态。",
+            "options": [
+              {
+                "value": "A",
+                "label": "K*=2.5；加入零点 -2 会额外生成一条新的 e^(-2t) 指数衰减模态",
+                "misconception_tag": "card-post-2-1_2_a"
+              },
+              {
+                "value": "B",
+                "label": "K*=25；有限零点 -2 不改变极点决定的固有指数模态形式，但会改写各模态留数权重与响应形态"
+              },
+              {
+                "value": "C",
+                "label": "K*=4；分母含 s=0 极点时仍可直接用终值定理算出其单位阶跃稳态终值为 2.5",
+                "misconception_tag": "card-post-2-1_2_c"
+              },
+              {
+                "value": "D",
+                "label": "K*=10；分子阶次低于分母阶次时不满足物理可实现性",
+                "misconception_tag": "card-post-2-1_2_d"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_button",
+        "open_browse": "teacher_unlock_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_button"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "question_distribution",
+          "top_error_question"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "两题抗剧透生效，题干无内部编号泄露"
+      ]
+    },
+    "step-13": {
+      "title": "本讲知识总结、高阶微课回流与下讲预告",
+      "subtitle": "把拉氏运算、卷积核、物理建模与对消红线收束为统一对象语言，衔接入典型环节与结构图",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四象限全景图",
+          "cue": "聚焦左侧四象限矢量总览：0⁻拉氏边界 → 卷积等价核 → 力—电压建模 → 对消红线与 K/K*",
+          "visible_module_ids": [
+            "s13-diagram",
+            "s13-takeaways"
+          ],
+          "focus_module_ids": [
+            "s13-diagram"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "四条核心带走清单",
+          "cue": "聚焦右侧四条硬核清单与高阶微课回流：把微课得出的带直通项卷积式放回一阶例验证三解合一",
+          "visible_module_ids": [
+            "s13-diagram",
+            "s13-takeaways"
+          ],
+          "focus_module_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "下节预告：2-2 结构连接",
+          "cue": "聚焦右下预告：下一讲 2-2 把单个对象拼成系统蓝图，学习六类典型环节、方框图等效化简与梅森公式",
+          "visible_module_ids": [
+            "s13-diagram",
+            "s13-takeaways"
+          ],
+          "focus_module_ids": [
+            "s13-takeaways"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "本讲核心知识清单与高阶微课回流指引",
+        "sections": [
+          {
+            "id": "s13-ext",
+            "title": "高阶拓展微课回流自检闭环",
+            "body": "对“短脉冲累加为何必然收敛到卷积积分（含直通项）”以及“零初态有时为何不能直接写纯卷积”感兴趣的同学，可进入高阶微课进一步研习，并将结果 Y_zs(s)=(D+H(s))U(s) 放回 §3.1 一阶物理例，独立验证微分方程解 = 卷积积分解 = 传递函数反变换解的三端闭环。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "总结收束四大模块支柱，引导基础扎实或学有余力的同学课后查看拓展微课并完成三解合一自检。",
+          "预告 2-2：今天拿到各个零件的传递函数之后，下节课学习如何把串并反馈和复杂交叉回路化简为总闭环传递函数。"
+        ],
+        "board_cues": [
+          "0⁻拉氏+Re<0 · 卷积等价(ext-2-1) · 力-电压类比 · 禁右半对消+K/K*",
+          "下讲 2-2：典型环节、方框图等效与信号流图"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "遗漏课后一阶模型“三解合一”闭环验证。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2484,85 +2292,85 @@
       },
       "modules": [
         {
-          "id": "step-16-infograph",
+          "id": "s13-diagram",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
           "payload": {
-            "diagramRef": "2-1-interactive-overview"
+            "caption": "2-1 建模、拉氏变换与传函约束四象限信息图",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "2-1",
+              "hubBottom": "模型与变换",
+              "quadrants": [
+                {
+                  "title": "1. 0⁻ 拉氏引擎",
+                  "formula": "Re(s)<0 方用终值",
+                  "desc": "微分嵌初值 · 位移与部分分式",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 卷积核等价",
+                  "formula": "ODE ↔ g(t) ↔ G(s)",
+                  "desc": "零初态成立 + 直通项 D·u(t)",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 多域物理建模",
+                  "formula": "力—电压同构类比",
+                  "desc": "小偏差线性化 + 齿轮 1/i²",
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 红线与 K/K*",
+                  "formula": "禁右半平面零极点对消",
+                  "desc": "极点定模态 · 零点重塑留数",
+                  "tone": "stable"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-16-takeaways",
+          "id": "s13-takeaways",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 2-2《时域响应基础》：带着建好的传递函数进入时域，亲手拖拽 s 平面极点解锁四大动态指标！",
+            "nextLessonHint": "下一讲《2-2 典型环节、方框图等效化简与信号流图》将汇总六类典型动态环节，掌握复杂多回路方框图移动等效与梅森增益公式求取总传递函数。",
             "items": [
               {
-                "id": "pt-1",
-                "title": "零初值铁律",
-                "text": "传递函数 $G(s)=Y_{zs}(s)/U(s)$ 必须在零初值与线性定常前提下定义，严禁混入历史自由响应。"
+                "id": "c1",
+                "tag": "运算铁律",
+                "title": "1. 0⁻ 下限与严格前提检验",
+                "text": "单边积分取 0⁻；初值要求严格真分式，终值要求 sF(s) 全部极点严格满足 Re(s)<0。"
               },
               {
-                "id": "pt-2",
-                "title": "五类积木拆解",
-                "text": "比例、积分、微分、一阶惯性（$t=T$ 达 $63.2\\%$）与二阶振荡构成标准积木库。"
+                "id": "c2",
+                "tag": "等价桥梁",
+                "title": "2. 零初态三模型等价与微课回流",
+                "text": "零初态下微分方程、卷积核（含直通项）与传函等价，可在高阶微课完成一阶例三解合一验证。"
               },
               {
-                "id": "pt-3",
-                "title": "方框图 ↔ 梅森公式",
-                "text": "单环用串并反馈化简，多回路交叉用 $\\Phi=\\sum P_k\\Delta_k/\\Delta$ 并逐项核对 $\\Delta_k$。"
+                "id": "c3",
+                "tag": "统一骨架",
+                "title": "3. 小偏差线性化与力—电压类比",
+                "text": "平衡点切线加尺度归一化建立物理模型，按力—电压统一机械、电路与热液动态。"
               },
               {
-                "id": "pt-4",
-                "title": "交接下一讲",
-                "text": "有了闭环传函 $\\Phi(s)$ 后，下一讲用单位阶跃定量测出 $t_r, t_p, M_p, t_s$。"
+                "id": "c4",
+                "tag": "结构红线",
+                "title": "4. 禁止不稳定对消与读懂零极点",
+                "text": "认清内稳与外约的区别，熟练换算 K 与 K* 并区分极点模态与零点留数作用。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 2-2《时域响应基础》：带着建好的传递函数进入时域，亲手拖拽 s 平面极点解锁四大动态指标！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "零初值传递函数定义 → 五大典型环节 → 方框图三连接 → 信号流图与梅森公式闭环收束",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary-chain",
-            "title": "要点阐释",
-            "body": "从物理微分方程出发，经零初值拉氏变换与五类典型环节积木拆解，利用方框图与梅森公式将多回路系统收束为总体闭环传递函数 Φ(s)。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "复盘本讲四块知识并预习 2-2 典型环节与结构图。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -2576,45 +2384,29 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "session_finalize_ready"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "用四个关键词收束本课，并把视角推进到下一课。",
-        "allowed_scope": [
-          "对象建立",
-          "对象识别",
-          "结构表达",
-          "总体对象",
-          "2-2 过渡"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-2-1-modeling-language-v1",
+        "page_type": "summary",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-16"
+        "demo_path": "/interactive-learning/courses/unit-2-1-modeling-language/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-16 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-16-infograph",
-        "step-16-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "收束传函与结构图建模语言，下一讲进入时域响应分析"
+        "summary-infograph-hub 四象限 SVG、四清单与下讲预告区清晰无重叠"
+      ]
     }
   }
 }

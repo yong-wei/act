@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   CLASSROOM_STAGE_LAYOUT_IDS,
@@ -27,7 +27,11 @@ import {
   resolveNativeDiagramId,
 } from '@/features/interactive/classroom-runtime/native-stage-diagrams';
 import { ClassroomStageRenderer } from '@/features/interactive/classroom-runtime/stage-layouts';
-import { anonymizeTelemetryForProjection } from '@/features/interactive/classroom-runtime/types';
+import {
+  anonymizeTelemetryForProjection,
+  persistTeacherSyncMutation,
+  type ClassroomStageSyncPayload,
+} from '@/features/interactive/classroom-runtime/types';
 
 function makeStep(layout: string, overrides?: Partial<InteractiveRuntimeStepManifest>): InteractiveRuntimeStepManifest {
   return {
@@ -336,11 +340,18 @@ describe('Classroom 2.0 stage viewport, theme tokens, motion beats, layouts & co
     expect(entryCtx.stepId).toBe('course-entry');
     expect(entryCtx.systemPromptExtension).toContain('1-1：看见控制全貌');
 
+    expect(resolveNativeDiagramId(undefined, '1-1', 'step-01')).toBe('unit-1-1-cruise-hero-2026');
+    expect(resolveNativeDiagramId(undefined, '1-1', 'step-05')).toBe('unit-1-1-open-loop-2026');
+    expect(resolveNativeDiagramId(undefined, '1-1', 'step-06')).toBe('unit-1-1-closed-loop-2026');
+    expect(resolveNativeDiagramId(undefined, '1-1', 'step-09')).toBe('unit-1-1-composite-2026');
+    expect(resolveNativeDiagramId(undefined, '1-1', 'step-13')).toBe('unit-1-1-summary-2026');
+
     for (const [asset, expectedId] of [
-      ['1-1-cover-comic.png', 'unit-1-1-hero'],
-      ['1-1-open-loop-block.png', 'unit-1-1-nomoto-model'],
-      ['1-1-example-correction-triptych.png', 'unit-1-1-roadmap'],
-      ['1-1-info.png', 'unit-1-1-infograph'],
+      ['unit-1-1-cruise-hero-2026', 'unit-1-1-cruise-hero-2026'],
+      ['1-1-ship-open-loop-2026.webp', 'unit-1-1-open-loop-2026'],
+      ['1-1-ship-closed-loop-2026.webp', 'unit-1-1-closed-loop-2026'],
+      ['1-1-ship-composite-2026.webp', 'unit-1-1-composite-2026'],
+      ['unit-1-1-summary-2026', 'unit-1-1-summary-2026'],
       ['2-2-ship-01-three-case-time-response-gallery.png', 'unit-2-2-hero'],
       ['2-2-td-01-time-domain-input-response-overview.svg', 'unit-2-2-test-inputs'],
       ['2-2-info.png', 'unit-2-2-infograph'],
@@ -460,5 +471,169 @@ describe('Classroom 2.0 stage viewport, theme tokens, motion beats, layouts & co
     expect(fourTabHtml).toContain('船体惯性 Th=42.0 s 辨识');
     expect(fourTabHtml).toContain('扰动入口 Gd(s) 边界对比');
     expect(fourTabHtml).toContain('4-7 分段因果链摘要');
+  });
+
+  it('rebases against pre-mutation baseline during pre-read and retries 409 conflicts without losing concurrent device updates (P1-02-B)', async () => {
+    const prevAuthoritative: ClassroomStageSyncPayload = {
+      activeStepId: 'step-01',
+      activeBeatIndex: 0,
+      activeOverlay: 'none',
+      countdownEndsAt: null,
+      releasedStepIds: [],
+      revealedStepIds: [],
+      releasedCardIds: [],
+      revealedCardIds: [],
+      stepRevealProgress: {},
+      openBrowse: false,
+      updatedAt: 1000,
+    };
+    const updater = (prev: ClassroomStageSyncPayload): ClassroomStageSyncPayload => ({
+      ...prev,
+      countdownEndsAt: 9000,
+    });
+    const optimisticNext: ClassroomStageSyncPayload = {
+      ...updater(prevAuthoritative),
+      updatedAt: 1600,
+    };
+
+    const postedBodies: Array<{ expectedUpdatedAt: number | null; data: ClassroomStageSyncPayload }> = [];
+    const resolvedSnapshots: ClassroomStageSyncPayload[] = [];
+    const fetchSpy = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes('scope=projection') && (!init?.method || init.method === 'GET')) {
+        return new Response(JSON.stringify({
+          teacherSync: {
+            data: {
+              ...prevAuthoritative,
+              activeStepId: 'step-12',
+              releasedStepIds: ['step-12'],
+              updatedAt: 1500,
+            },
+          },
+        }), { status: 200 });
+      }
+      const parsed = JSON.parse(String(init?.body ?? '{}')) as {
+        expectedUpdatedAt: number | null;
+        data: ClassroomStageSyncPayload;
+      };
+      postedBodies.push(parsed);
+      if (postedBodies.length === 1) {
+        return new Response(JSON.stringify({
+          error: 'Teacher sync state is stale',
+          serverUpdatedAt: 1700,
+          teacherSync: {
+            data: {
+              ...prevAuthoritative,
+              activeStepId: 'step-12',
+              releasedStepIds: ['step-12'],
+              revealedStepIds: ['step-12'],
+              updatedAt: 1700,
+            },
+          },
+        }), { status: 409 });
+      }
+      return new Response(JSON.stringify({ id: 'saved' }), { status: 200 });
+    });
+
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+    try {
+      await persistTeacherSyncMutation({
+        sessionId: 'sess-concurrent',
+        lessonId: '1-1',
+        firstStepId: 'step-01',
+        prevAuthoritative,
+        optimisticNext,
+        updater,
+        applyResolved: (resolved) => {
+          resolvedSnapshots.push(resolved);
+        },
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+
+    expect(postedBodies).toHaveLength(2);
+    expect(postedBodies[0]!.expectedUpdatedAt).toBe(1500);
+    expect(postedBodies[0]!.data.releasedStepIds).toEqual(['step-12']);
+    expect(postedBodies[0]!.data.countdownEndsAt).toBe(9000);
+    expect(postedBodies[1]!.expectedUpdatedAt).toBe(1700);
+    expect(postedBodies[1]!.data.releasedStepIds).toEqual(['step-12']);
+    expect(postedBodies[1]!.data.revealedStepIds).toEqual(['step-12']);
+    expect(postedBodies[1]!.data.countdownEndsAt).toBe(9000);
+    const finalResolved = resolvedSnapshots[resolvedSnapshots.length - 1]!;
+    expect(finalResolved.revealedStepIds).toEqual(['step-12']);
+    expect(finalResolved.countdownEndsAt).toBe(9000);
+  });
+
+  it('rolls back local state to last confirmed server snapshot when all 409 conflict retries are exhausted', async () => {
+    const prevAuthoritative: ClassroomStageSyncPayload = {
+      activeStepId: 'step-01',
+      activeBeatIndex: 0,
+      activeOverlay: 'none',
+      countdownEndsAt: null,
+      releasedStepIds: [],
+      revealedStepIds: [],
+      releasedCardIds: [],
+      revealedCardIds: [],
+      stepRevealProgress: {},
+      openBrowse: false,
+      updatedAt: 1000,
+    };
+    const updater = (prev: ClassroomStageSyncPayload): ClassroomStageSyncPayload => ({
+      ...prev,
+      countdownEndsAt: 9000,
+    });
+    const optimisticNext: ClassroomStageSyncPayload = {
+      ...updater(prevAuthoritative),
+      updatedAt: 1600,
+    };
+
+    const resolvedSnapshots: ClassroomStageSyncPayload[] = [];
+    const fetchSpy = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes('scope=projection') && (!init?.method || init.method === 'GET')) {
+        return new Response(JSON.stringify({
+          teacherSync: {
+            data: { ...prevAuthoritative, activeStepId: 'step-11', updatedAt: 1500 },
+          },
+        }), { status: 200 });
+      }
+      return new Response(JSON.stringify({
+        error: 'conflict',
+        serverUpdatedAt: 1800,
+        teacherSync: {
+          data: {
+            ...prevAuthoritative,
+            activeStepId: 'step-12',
+            releasedStepIds: ['step-12'],
+            countdownEndsAt: null,
+            updatedAt: 1800,
+          },
+        },
+      }), { status: 409 });
+    });
+
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+    try {
+      await persistTeacherSyncMutation({
+        sessionId: 'sess-exhaust',
+        lessonId: '1-1',
+        firstStepId: 'step-01',
+        prevAuthoritative,
+        optimisticNext,
+        updater,
+        applyResolved: (resolved) => {
+          resolvedSnapshots.push(resolved);
+        },
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+
+    const finalState = resolvedSnapshots[resolvedSnapshots.length - 1]!;
+    expect(finalState.updatedAt).toBe(1800);
+    expect(finalState.activeStepId).toBe('step-12');
+    expect(finalState.releasedStepIds).toEqual(['step-12']);
+    expect(finalState.countdownEndsAt).toBeNull();
   });
 });

@@ -1,709 +1,120 @@
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-互动页面设计 | 单元 3-6：零点作用与动态改善实验——从性能目标到校正设计
-技术栈：Next.js 14 + TypeScript + Tailwind CSS + shadcn/ui
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Classroom 2.0 互动页面设计蓝图 | 3-6：奈奎斯特稳定判据、对数频率判据与稳定裕度
 
-## 文档职责
-- 本文件是供人审阅的页面蓝图，只描述页面模板、阅读顺序、固定证据、互动升级位、教师聚合、AI 边界与学生页预览口径。
-- 同目录 [interactive-contract.yaml](./interactive-contract.yaml) 是机读契约；两者必须逐步骤一一对应。
-- 本次重构保留“五任务设计链”，但页面节奏改为“证据页 -> 推导显影页 -> 关键工作区”的混合结构，不再将整课写成连续工作区串联。
-- 本课直接引用 `manifest.json` 与 `course-content/authoring/knowledge/cards/lessons/3-6/sequence.json` 中的节点分组，不再另行发明步骤主线。
+## 一、全课 13 幕编排与契约映射总览
 
-## 表述规则
-- 页面描述只保留客观结构：区域、模块、文本、公式、图组、表格、互动组件、反馈规则、教师聚合与验收条件。
-- 动作化表述禁用：`展示`、`引导`、`让学生`、`教师讲`、`先做一次`、`跟随推导` 等。
-- 讲义中的对象、公式、图后结论、比较表与边界判断必须显式落页，不得以“见讲义”“课堂口述”“实现时补充”替代。
-- 曲线图默认升级为参数联动仿真板；结构图、任务链图、比较图和判断矩阵默认升级为前端原生组件或点击显影板。
-- 预览入口固定为学生演示页；教师端模板弹窗只用于看课堂骨架，不代替真实页面预览。
+- 本文件为 `3-6` 课次 Classroom 2.0 互动设计的 2026 版蓝图真源，与 `3-6-interactive-contract.yaml`（`contract_version: 2`，13 幕 `5400s`）、`3-6-handout.md` 及 `KP-130, KP-137..KP-144` 对齐。
 
-## 全课总览
-| 步骤 | 标题 | 页面模板 | 证据重心 | 互动组件 | 预估学生实践 |
-|------|------|----------|----------|----------|--------------|
-| step-01 | 封面导入：目标必须先于工具 | `binary_choice_illustration` | 封面媒体、核心追问、入口误判 | `single_choice` | 2 分钟 |
-| step-02 | 回到地图：从 `3-5` 的机理走向 `3-6` 的设计 | `map_hero_slide` | 路径图、主线卡、边界卡 | `none` | 0 分钟 |
-| step-03 | 五任务设计链与提交物总览 | `goal_chain_slide` | 五任务链、交付物、实践规则 | `none` | 0 分钟 |
-| step-04 | 前测：三类目标分别从哪里进入 | `question_stack` | 三题前测、理由栏 | `quiz_group` | 6 分钟 |
-| step-05 | 任务书：统一对象、三类装置与五任务入口 | `evidence_board` | 对象公式、三类校正表达式、任务书表格 | `categorize_and_confirm` | 4 分钟 |
-| step-06 | 时域指标如何变成设计可行域 | `derivation_reveal_board` | 翻译公式、可行域结论、纯增益失败证据 | `workspace_builder` | 8 分钟 |
-| step-07 | 任务 A：`PD` 时域设计 | `parametric_sim_board` | 设计点、相角条件、模值条件、三面板验收 | `parameter_workspace` | 12 分钟 |
-| step-08 | 任务 B 的证据板：测速反馈为何不是“换位置的 `PD`” | `structure_evidence_board` | 原生结构图、等效特征方程、对照表 | `none` | 4 分钟 |
-| step-09 | 任务 B：测速反馈时域设计 | `parametric_sim_board` | 等效极点位置、模值条件、三面板验收 | `parameter_workspace` | 10 分钟 |
-| step-10 | 推导显影 B：频域目标如何进入超前设计 | `derivation_reveal_board` | 共同频域目标、只调增益失败、超前四步链 | `structured_response` | 4 分钟 |
-| step-11 | 任务 C：超前频域设计 | `frequency_design_workspace` | 超前参数链、Bode 双图、阶跃回查 | `parameter_workspace` | 10 分钟 |
-| step-12 | 推导显影 C：为何同一频域指标下还要再做一次 `PD` | `compare_reveal_board` | 共同目标卡、`PD` 频域相角条件、比较维度表 | `structured_response` | 4 分钟 |
-| step-13 | 任务 D：同指标下的 `PD` 频域设计与并排比较 | `comparison_lab_board` | `PD` 频域设计、超前对照板、差异记录 | `structured_compare` | 8 分钟 |
-| step-14 | 任务 E：右半平面零点下的边界与结构选择 | `boundary_decision_workspace` | 边界对象、风险图、保守示例抽屉、选择矩阵 | `decision_submit` | 8 分钟 |
-| step-15 | 后测与收束：从指标走到结构选择 | `summary_assessment_board` | 三题后测、三句结论、信息图、去向卡 | `quiz_group + exit_reflection` | 4 分钟 |
+| 幕次 | BOPPPS | 讲义锚点 | 舞台模板 (`stage_layout`) | 教学核心与节拍设计 | 关键交互与媒体模块 |
+|---|---|---|---|---|---|
+| `step-01` | B 导入 | `### 0.1` | `hero-media-bridge` | 不求闭环极点如何凭开环曲线判稳（2 拍） | `content.figure`（`pipeline` 3 行） |
+| `step-02` | O 目标 | `### 0.2` | `split-visual-explain` | 四阶学习路线图 + 与 3-7 / 3-10 边界分工（2 拍） | `content.figure`（`roadmap`） |
+| `step-03` | P1 前测 | `### 0.3` | `live-poll-arena` | 劳斯先决判稳 + 一阶惯性频响幅相基线（2 拍 2 题） | `quiz_group`（`card-pre-3-6-1..2`） |
+| `step-04` | P2 推导 | `### 1.1` / `1.2` / `1.3` | `formula-assembly-theater` | 概略曲线起止与负实轴、`R=P-Z` 及 `γ/h/Kg` 定义（3 拍高亮） | `content.formula`（`eq-1..3`） |
+| `step-05` | P2 讲授 | `### 2.1` / `2.2` | `split-visual-explain` | 常规奈氏判据、纯滞后临界时滞与虚轴补弧计数（3 拍） | `3-6-fig-01-nyquist-contour-and-margins.webp` |
+| `step-06` | P2 快检 | `### 2.2b` | `live-poll-arena` | 随堂快检 1：补弧正负穿越计数与双裕度前置前提辨析 | `single_choice`（`card-qk1-3-6-1`） |
+| `step-07` | P2 对比 | `### 2.3` | `dual-compare-stage` | 三阶标杆频域求解 `K=4` vs 劳斯/根轨迹同源验算（3 拍） | `3-6-fig-01-nyquist-contour-and-margins.webp` |
+| `step-08` | P2 实验 | `### 2.3b` | `compute-lab-stage` | 标杆 `K/[s(0.5s+1)(0.2s+1)]` 三域交互实验台（4 拍） | `bode_nyquist_lab` |
+| `step-09` | P2 讲授 | `### 3.1` | `split-visual-explain` | 对数频率判据、`ν=1/2/3` 补线分类与条件稳定（3 拍） | `3-6-fig-02-bode-criterion-and-dual-margins.webp` |
+| `step-10` | P2 剖析 | `### 3.2` | `split-visual-explain` | 双裕度联合规范、`P=0` 前提与工程推荐区间（3 拍） | `3-6-fig-02-bode-criterion-and-dual-margins.webp` |
+| `step-11` | P2 演练 | `### 3.3` | `code-walkthrough-stage` | 11 行 MATLAB 与 Octave 双兼容裕度与时滞校核脚本（3 拍） | `content.rich`（11 行代码 3 拍） |
+| `step-12` | P3 后测 | `### 3.4` | `live-poll-arena` | 3 题综合验收：`ωg/h/Kg`、II 型补线计数、纯滞后上界 | `quiz_group`（`card-post-3-6-1..3`） |
+| `step-13` | S 总结 | `## 本讲核心知识清单` | `summary-infograph-hub` | 四象限知识图谱收束与 3-7 / 3-10 预告（2 拍） | `content.figure`（`infograph` 4 象限） |
 
-> 核心实践承接位于 `step-04`、`step-05`、`step-06`、`step-07`、`step-08`、`step-09`、`step-10`、`step-11`、`step-12`、`step-13`、`step-14`，其中可计入课堂实践训练的操作、记录、对比、判断与提交累计约 `54` 分钟；与 `design/3-6-boppps.md` 中的实践时长口径保持一致。
+## 讲义核心内容映射
 
-## 节点与步骤分组
-- `group-01｜从 3-5 机理切到目标翻译`：`step-01` 到 `step-06`
-- `group-02｜任务 A / B：时域目标驱动设计`：`step-07` 到 `step-09`
-- `group-03｜任务 C / D：频域目标驱动设计`：`step-10` 到 `step-13`
-- `group-04｜任务 E 与课末收束`：`step-14` 到 `step-15`
-
-## 证据单元升级决策表
-| 证据单元 | 证据类型 | 来源锚点 | 目标步骤 | 升级方式 | 保留元素 | 不得删减内容 | 验收点 |
+| handout_anchor | core_item_type | must_appear_content | target_step | page_mode | interaction_upgrade | media_or_table_ref | acceptance_note |
 |---|---|---|---|---|---|---|---|
-| `eu-01` | `concept + bridge` | `### 1.1 上一课的成果与本课的挑战` | `step-02` | `静态保留` | `3-5 -> 3-6 -> 3-7` 路径图、主线切换句 | `3-5 讲机理，3-6 讲目标驱动设计，3-7 讲稳态改善` | 首屏必须看出本课在模块 3 中的位置 |
-| `eu-02` | `task_card` | `### 1.2 本课主线` | `step-03` | `原生重绘` | 五任务链、交付物、实践规则 | 五个任务名称与顺序、固定提交物 | 不得缩成“若干设计任务” |
-| `eu-03` | `task_card + quiz` | `### 1.3 先做一次“目标翻译”预测` | `step-04` | `原生表单` | 三题前测、理由栏 | “先独立判断，再进入 AI 对照”的顺序 | 页面内不出现显式 AI gate，顺序约束转入控灵助手上下文 |
-| `eu-04` | `object + formula + table` | `### 2.1`、`### 2.2`、`### 2.3` | `step-05` | `原生重绘` | $$G_p(s)=\frac{4}{s(s+0.8)}$$、`PD`/测速反馈/超前表达式、五任务表 | 对象公式、三类装置的标准表达、任务 A-E 与推荐工具 | 对象卡、表达式卡和任务表必须同屏 |
-| `eu-05` | `derivation` | `### 2.4 将时域指标翻译为目标区域` | `step-06` | `点击显影` | $$M_p$$ 与 $$t_s$$ 翻译公式、$\zeta \ge 0.456$、$\operatorname{Re}(s)\le -1$ | 从指标到区域的推导链，以及纯增益无法进入区域的结论 | 必须看出“公式 -> 代入 -> 区域 -> 失败原因”四层 |
-| `eu-06` | `curve_figure + conclusion` | `### 2.4 将时域指标翻译为目标区域` | `step-06` | `统一仿真引擎` | 复平面可行域、纯增益根轨迹、纯增益失败记录 | 原对象复根实部固定在 `-0.4`，无法达到 $\operatorname{Re}(s)\le -1$ | 根轨迹面板在左，记录区在右，基线态必须复现讲义中的纯增益失败图景 |
-| `eu-07` | `derivation` | `### 3.1`、`### 3.2`、`### 3.3` | `step-07` | `点击显影 + 参数联动` | 设计点 $$s_d=-1.1\pm j1.67$$、相角条件、模值条件 | 设计点选择理由、$$T_d \approx 0.35$$、$$K \approx 1.00$$、验收逻辑 | 不得只保留最终参数结果式 |
-| `eu-08` | `curve_figure` | `![3-6-pd-design.png]` | `step-07` | `参数联动` | 根轨迹、阶跃响应、指标卡三面板 | 目标区域叠加、基线参数、通过态与失败态 | 三面板默认态必须与讲义图一致 |
-| `eu-09` | `structure_figure + derivation + table` | `### 4.1`、`### 4.2`、`### 4.4` | `step-08`、`step-09` | `原生重绘 + 点击显影 + 参数联动` | 测速反馈结构图、等效特征方程、`PD` 对照表 | “先定等效极点，再求 $K_t$，最后由模值条件求 $K$” 的顺序 | `step-08` 必须先显式落出结构差异，且不设置独立学生作答区 |
-| `eu-10` | `curve_figure` | `![3-6-rate-feedback-design.png]` | `step-09` | `参数联动` | 等效根轨迹、阶跃响应、指标卡三面板 | 基线参数 $$K_t=0.35$$、$$K=1.00$$ 与 `PD` 区别 | 工作区必须支持顺序检查而非只收最终参数 |
-| `eu-11` | `derivation` | `### 5.1` 到 `### 5.5` | `step-10`、`step-11` | `点击显影 + 参数联动` | 共同频域目标、只调增益失败、超前四步链 | $$PM \ge 50^\circ$$、$\omega_c \approx 3$、补角、布置频带、由幅值条件求 $K_c$ | 不得只留下“超前形式 + 调参面板” |
-| `eu-12` | `curve_figure` | `![3-6-lead-design.png]` | `step-11` | `参数联动` | 幅频图、相频图、阶跃回查、指标卡 | 基线超前参数、双裕度标注、时域回查 | 频域双图与时域回查必须同屏 |
-| `eu-13` | `derivation + compare` | `### 6.1` 到 `### 6.5` | `step-12`、`step-13` | `点击显影 + 参数联动 + 原生表格` | 同一频域目标卡、`PD` 频域相角条件、比较维度表 | “同指标比较副作用”这一课程意图 | 比较板不得只写“二者都达标” |
-| `eu-14` | `curve_figure` | `![3-6-pd-frequency-design.png]` | `step-13` | `参数联动` | `PD` 频域工作区、与超前并排比较板 | 共同频域目标、`PD` 参数链、时域副作用比较 | 必须支持同屏比较超调、调节时间和高频放大风险 |
-| `eu-15` | `curve_figure + boundary + task_card` | `### 7.1` 到 `### 7.4`、`附录 B` | `step-14` | `参数联动 + 点击显影` | $$G_{nmp}(s)=\frac{4(1-0.3s)}{s(s+0.8)}$$、风险图、保守示例抽屉、选择矩阵 | “先改目标，再选结构”的边界结论，以及三个保守示例入口 | 不得只保留风险图，不得省略保守示例 |
-| `eu-16` | `summary + infographic` | `## 八、本课小结与前后衔接` | `step-15` | `静态保留` | 三句结论、`3-6-info.png`、去向卡 | 时域入口、频域入口、非最小相边界三句结论 | 信息图与三句结论必须同屏 |
+| `### 0.1 课程引入与核心问题` | 场景问题链 | 无需解闭环极点并包容纯滞后的频域判稳动机 | `step-01` | `hero-media-bridge` | 原生三行流程卡聚焦 | `pipeline` 原生图 | 无后修越界词 |
+| `### 0.2 课堂学习目标与衔接边界` | 目标与分工 | 奈氏/Bode 判据、双裕度与纯滞后及 3-7/3-10 边界 | `step-02` | `split-visual-explain` | 四阶段路线与目标列表 | `roadmap` 原生图 | pillars 防溢出 |
+| `### 0.3 先修基线测试作答须知` | 先修前测 | 三阶劳斯判稳与一阶惯性频响幅相基线 | `step-03` | `live-poll-arena` | 匿名双题单选防剧透锁定 | 无图纯题卡 | 选项去偏 |
+| `### 1.1 开环概略奈氏曲线起止象限与交点` | 绘图规则 | 低频型别 `ν`、高频阶差 `n-m` 与 `Re<0` 负实轴穿越 | `step-04` | `formula-assembly-theater` | 与 `1.2/1.3` 同屏要点对照 | `content.rich` | 覆盖 `1.1` |
+| `### 1.2 复变辐角原理与奈奎斯特围线映射` | 公式推导 | 辅助函数 `F=1+GH` 与顺时针围线映射 `R=P-Z` | `step-04` | `formula-assembly-theater` | 3 行 Token 公式剧场高亮 | `content.formula` | KaTeX 无重叠 |
+| `### 1.3 截止频率 $\omega_c$、穿越频率 $\omega_g$ 与双稳定裕度定义` | 指标定义 | `ωc`、`γ=180°+φ(ωc)`、`ωg`、`h` 与 `Kg=20lg h` | `step-04` | `formula-assembly-theater` | 3 行 Token 公式剧场高亮 | `content.formula` | KaTeX 无重叠 |
+| `### 2.1 开环无虚轴极点的常规奈氏判据与纯滞后临界时滞` | 核心判据 | `Z=P-R=0` 与半开区间 `0≤τ<τ_crit=γ(rad)/ωc` | `step-05` | `split-visual-explain` | 结合图 3-6-1 三拍解析 | `3-6-fig-01-nyquist-contour-and-margins.webp` | 对齐 Octave |
+| `### 2.2 含虚轴极点补弧与正负穿越奈氏判据` | 补弧规则 | 右半小圆避让、顺时针 `ν·90°` 补弧与 `Z=P-2(N+-N-)=0` | `step-05` | `split-visual-explain` | 结合图 3-6-1 三拍解析 | `3-6-fig-01-nyquist-contour-and-margins.webp` | 对齐 Octave |
+| `### 2.2b 随堂快检核查要点（不含题解提示）` | 随堂快检 | 虚轴补弧正负穿越计数与双裕度前置前提 | `step-06` | `live-poll-arena` | 匿名快检单选防剧透锁定 | 无图纯题卡 | 选项去偏 |
+| `### 2.3 唯一贯穿三阶标杆算例（奈氏几何 $\to$ 临界增益 $\to$ 双裕度与纯滞后）` | 标杆对照 | `K=4` 截距 `-4/7`、`h=1.75`、`γ=15.272°`、`τ_crit=0.1135 s` 与劳斯 `0<K<7` | `step-07` | `dual-compare-stage` | 双栏对比 + 图 3-6-1 | `3-6-fig-01-nyquist-contour-and-margins.webp` | 对齐 Octave |
+| `### 2.3b 三阶标杆频域与时域三域实时实验` | 交互实验 | 拖动 `K=2, 4, 7, 9` 联动观察奈氏/Bode/阶跃与双裕度 | `step-08` | `compute-lab-stage` | 增益预设与实时读数面板 | `bode_nyquist_lab` | 实测 WASM |
+| `### 3.1 对数频率稳定判据与频域条件稳定` | 核心判据 | `L>0 dB` 频段补线分类 `ν=1/2/3` 与条件稳定 `N=0` | `step-09` | `split-visual-explain` | 结合图 3-6-2 三拍解析 | `3-6-fig-02-bode-criterion-and-dual-margins.webp` | 对齐 Octave |
+| `### 3.2 相角与幅值双裕度联合判稳规范` | 工程规范 | `P=0` 前提、`γ∈[30°,60°]` 与 `Kg≥6 dB` 经验区间 | `step-10` | `split-visual-explain` | 结合图 3-6-2 三拍解析 | `3-6-fig-02-bode-criterion-and-dual-margins.webp` | 对齐 Octave |
+| `### 3.3 软件实操预览（MATLAB 与 GNU Octave 双兼容互校）` | 双兼容脚本 | 11 行脚本复现 `K=4` 双裕度、`τ_crit` 及 `K=2,7,9` 最大实部 | `step-11` | `code-walkthrough-stage` | 11 行代码三拍逐段高亮 | `content.rich`（3 拍高亮） | Octave exit=0 |
+| `### 3.4 后测综合验收作答须知（不含题解提示）` | 随堂后测 | `ωg/h/Kg` 计算、II 型端点半次计数与纯滞后上界 3 题 | `step-12` | `live-poll-arena` | 3 节拍自动切题与防剧透锁定 | 无图纯题卡 | 选项去偏 |
+| `## 本讲核心知识清单` | 总结与预告 | 四象限知识图谱收束及 3-7 / 3-10 衔接预告 | `step-13` | `summary-infograph-hub` | 四象限全景与 4 条带走卡片 | `infograph` 原生图 | 术语洁净 |
 
-## 混合证据顺序表
-| 步骤 | 先出现什么 | 再出现什么 | 最后出现什么 | 同屏要求 |
-|------|------------|------------|--------------|----------|
-| `step-01` | 封面媒体 | 核心追问 | 首反应选择 | 媒体、问题、按钮同屏 |
-| `step-02` | 路径图 | 主线切换卡 | 边界卡 | 三块必须同屏，不折叠 |
-| `step-03` | 五任务链 | 交付物卡 | 实践规则卡 | 五任务链与交付物并排两列，实践规则整行收束 |
-| `step-04` | 三题前测 | 理由栏 | 顺序约束转入控灵助手 | 页面内不出现显式 AI gate |
-| `step-05` | 对象公式卡 | 三类校正表达式卡 | 五任务表与入口分类区 | 对象卡、表达式卡、任务表同屏 |
-| `step-06` | 时域翻译公式 | 代入与区域结论显影 | 统一引擎根轨迹面板与记录区 | 公式先点击显影，再在下方以左图右记录方式完成工作区 |
-| `step-07` | 设计点卡与顺序卡 | 相角条件与模值条件显影 | 三面板工作区与记录卡 | 设计点、公式链、工作区同屏 |
-| `step-08` | 原生结构图 | 等效特征方程显影 | `PD`/测速反馈对照表 | 结构图与方程同屏，不设置独立学生作答区 |
-| `step-09` | 等效极点目标卡 | 模值条件与参数顺序提示 | 三面板工作区与一句解释提交 | 顺序提示必须位于工作区上方 |
-| `step-10` | 共同频域目标卡 | 只调增益失败证据 | 超前四步显影链与简答框 | 目标卡与失败证据同屏 |
-| `step-11` | 超前形式卡 | 参数求解顺序卡 | Bode 双图、阶跃回查与记录卡 | 双图与时域回查同屏 |
-| `step-12` | 共同目标卡 | `PD` 频域相角条件显影 | 比较维度表与进入工作区提示 | 目标卡与比较维度表同屏 |
-| `step-13` | `PD` 频域工作区 | 并排比较板 | 差异提交区 | 工作区和比较板同屏 |
-| `step-14` | 边界对象卡 | 风险图与保守示例抽屉 | 结构选择矩阵与理由提交区 | 对象、风险图、选择矩阵同屏 |
-| `step-15` | 三题后测 | 三句结论 | 信息图与退出反思 | 后测完成后才出现退出反思 |
-
-## 曲线镜像与运行时合同
-| 步骤 | 图组 / 证据 | 基线态 | 图组镜像 | 控件 | 运行时合同 |
-|------|-------------|--------|----------|------|------------|
-| `step-06` | 纯增益失败复平面板 | 原对象、仅调比例增益、复根实部固定在 `-0.4` | 上方公式显影 + 下方左根轨迹右记录 | `K` 滑块 | `caseId=unit-3-6-pure-gain-failure`；`engine=useControlEngine + RootLocusPanel`；`axis_policy=fixed_extent`；`sampling_policy=critical_point_dense` |
-| `step-07` | `PD` 三面板 | $$T_d=0.35$$、$$K=1.00$$、目标区域开启 | 左根轨迹 / 右上阶跃 / 右下指标卡 | `T_d`、`K` 滑块 | `caseId=unit-3-6-pd-time-domain`；`outputs=[root_locus, step_response, metrics]`；`overlay_policy=[feasible_region,current_poles,mp_ts]` |
-| `step-09` | 测速反馈三面板 | $$K_t=0.35$$、$$K=1.00$$、等效极点为 `-2.2` | 左等效根轨迹 / 右上阶跃 / 右下指标卡 | `K_t`、`K` 滑块 | `caseId=unit-3-6-rate-feedback`；`outputs=[root_locus, step_response, metrics]`；`overlay_policy=[equivalent_pole,current_poles,mp_ts]` |
-| `step-11` | 超前频域工作区 | 讲义基线超前参数 | `2×2`：幅频 / 相频 / 阶跃回查 / 指标卡 | `a`、`T`、`K_c` 滑块 | `caseId=unit-3-6-lead-design`；`outputs=[bode_mag, bode_phase, step_response, metrics]`；`overlay_policy=[pm_gm,wc,mp_ts]` |
-| `step-13` | 频域 `PD` + 超前比较板 | 与 `step-11` 共用频域目标；`PD` 基线参数为讲义结果 | 左 `PD` 频域工作区，右并排比较表 | `T_d`、`K` 滑块 + 结构化比较表 | `caseId=unit-3-6-pd-frequency`；`outputs=[bode_mag, bode_phase, step_response, metrics, compare_summary]`；`overlay_policy=[pm_gm,wc,mp_ts]` |
-| `step-14` | 非最小相边界板 | 右半平面零点位于 `+3.33`，默认沿用原频域目标并标记“不可直接照搬” | 左风险图，右选择矩阵，下方保守示例抽屉 | `target_profile` 切换、结构勾选、理由提交 | `caseId=unit-3-6-nmp-boundary`；`outputs=[bode_mag, bode_phase, step_response, risk_flags]`；`overlay_policy=[inverse_response,rhp_zero_marker,pm_gm]` |
-
-## 步骤 01｜封面导入：目标必须先于工具
-
-### 页面骨架
-- 模板：`binary_choice_illustration`
-- 区域：
-  - `media`：封面漫画或导入视频
-  - `question`：核心追问
-  - `interaction`：首反应选择
-
-### 模块清单
-- `cover-media`：`3-6-cover-comic.png` 或 `3-6-intro-video.mp4`
-- `core-question-card`：导入追问卡
-- `first-reaction-choice`：首反应单选组件
-
-### 固定证据
-- 核心追问固定写明：为什么同样都在引入零点相关装置，有时入口是目标极点区域，有时入口却是相角裕度与截止频率。
-- 副标题固定写明：本课不再停留在“零点会不会改善”，而进入“目标如何驱动结构与参数选择”。
-
+## step-01｜场景导入：不求闭环根，只看开环曲线如何一眼判稳
+### 静态承载内容
+承接 3-1 劳斯判据、3-2 根轨迹与 3-5 分频段权衡，引出天然包容纯滞后、免求闭环极点的频域判稳问题。
 ### 互动升级点
-- 组件类型：`single_choice`
-- 选项固定为：
-  - A：先看根轨迹
-  - B：先看 `Bode` 图
-  - C：先看目标是什么
-- 正确项：`C`
-- 反馈规则：只提示“入口必须先按目标分类”，不提前公布后续设计结果。
+原生 `pipeline` 三行管线两拍高亮，串联“围线与判据—双裕度与纯滞后—对数判据与规范”全景。
 
-### 埋点与教师数据
-- 埋点摘要：`selectedOption`、`resultState`、`teacherRevealSeen`
-- 教师聚合：`option_distribution`、`goal_entry_confusion_rate`
-
-### AI 边界
-- 允许范围：目标、入口、工具分类
-- 禁止范围：后续参数结果
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-01`
-- 对齐要求：封面媒体、核心追问和选择按钮首屏同时可见。
-
-## 步骤 02｜回到地图：从 `3-5` 的机理走向 `3-6` 的设计
-
-### 页面骨架
-- 模板：`map_hero_slide`
-- 区域：
-  - `header`：模块 3 路径图
-  - `lead`：主线切换卡
-  - `summary`：本课边界卡
-
-### 模块清单
-- `stage-map`：高亮 `3-5 -> 3-6 -> 3-7`
-- `bridge-card`：主线切换卡
-- `boundary-card`：边界说明卡
-
-### 固定证据
-- 切换卡固定写明：`3-5` 回答“零点为什么改变动态”，`3-6` 回答“目标如何驱动结构与参数”，`3-7` 再进入稳态改善线。
-- 边界卡固定写明：本课只做目标驱动设计与边界判断，不进入模块 4 的完整方案整定。
-
+## step-02｜课程目标与 3-6 / 3-7 / 3-10 衔接边界
+### 静态承载内容
+明确概略曲线、补弧判据、对数判据、双裕度与纯滞后四项目标，划清与 3-7（高阶判稳与纯时延综合）和 3-10（多穿越实验）分工。
 ### 互动升级点
-- 组件类型：`none`
+原生 `roadmap` 分组路线图两拍高亮四阶段目标与两条纪律支柱。
 
-### 埋点与教师数据
-- 埋点摘要：`viewed`、`timeOnStep`、`teacherFollowSync`
-- 教师聚合：`view_count`、`sync_status`
-
-### AI 边界
-- 允许范围：前后课关系、主线切换、本课边界
-- 禁止范围：具体参数计算
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-02`
-- 对齐要求：路径图、主线卡和边界卡必须同屏。
-
-## 步骤 03｜五任务设计链与提交物总览
-
-### 页面骨架
-- 模板：`goal_chain_slide`
-- 区域：
-  - `chain`：五任务链（左列）
-  - `outputs`：提交物卡（右列）
-  - `rules`：实践规则卡
-
-### 模块清单
-- `task-chain`：五任务流程卡
-- `deliverable-card-row`：固定交付物卡
-- `practice-rule-card`：课堂实践与提交规则
-
-### 固定证据
-- 五任务链固定为：时域 `PD`、时域测速反馈、频域超前、同指标下的频域 `PD`、右半平面零点边界选择。
-- 固定提交物完整列出：`指标翻译表`、`时域设计记录`、`频域设计记录`、`边界判断卡`、`一页设计报告`。
-- 实践规则固定写明：记录重点是设计链、判断句与比较结果，而不是死记单一参数数值。
-
+## step-03｜先修基线唤醒（P1 前测）
+### 静态承载内容
+两道匿名单选唤醒 3-1 三阶劳斯判稳与 2-3/2-4 一阶惯性环节特征频率幅相基础。
 ### 互动升级点
-- 组件类型：`none`
+`live-poll-arena` 双拍切题匿名作答，讲义锁定单一中性提示节（零剧透）。
 
-### 埋点与教师数据
-- 埋点摘要：`viewed`、`timeOnStep`
-- 教师聚合：`view_count`
-
-### AI 边界
-- 允许范围：目标、任务链、交付物、实践规则
-- 禁止范围：参数答案
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-03`
-- 对齐要求：任务链与交付物并排两列呈现，不得拆成两步，也不设置独立学生作答区。
-
-## 步骤 04｜前测：三类目标分别从哪里进入
-
-### 页面骨架
-- 模板：`question_stack`
-- 区域：
-  - `question-stack`：三题前测
-  - `record`：一句理由栏
-
-### 模块清单
-- `pretest-q1`：时域目标入口题
-- `pretest-q2`：频域目标入口题
-- `pretest-q3`：右半平面零点边界题
-- `reason-record`：理由填写栏
-
-### 固定证据
-- 三道题干全部明文落页，分别对应：$M_p/t_s$、$PM/\omega_c$、右半平面零点。
-- 顺序约束固定写明：先独立完成三题与理由，再进入控灵助手中的错因对照；控灵助手不代替学生作答。
-
+## step-04｜概略奈氏曲线、辐角原理与双稳定裕度定义
+### 静态承载内容
+覆盖 `### 1.1 / 1.2 / 1.3`：起止象限与负实轴交点、`R=P-Z` 映射、以及 `ωc/γ` 与 `ωg/h/Kg` 定义。
 ### 互动升级点
-- 组件类型：`quiz_group`
-- 作答模型：三题前测 + 一句理由
-- 反馈规则：只显示正确率与误区标签，不直接给出完整标准答案
+`formula-assembly-theater` 三拍逐行高亮激活，KaTeX 清晰排版。
 
-### 埋点与教师数据
-- 埋点摘要：`attemptCount`、`resultState`、`errorBucket`、`reasonTextSubmitted`
-- 教师聚合：`question_distribution`、`top_misconceptions`
-
-### AI 边界
-- 允许范围：错因归类、术语纠偏、入口对照
-- 禁止范围：生成完整答案
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-04`
-- 对齐要求：三题与理由栏在未作答状态下同时可见；页面内不出现显式 AI gate。
-
-## 步骤 05｜任务书：统一对象、三类装置与五任务入口
-
-### 页面骨架
-- 模板：`evidence_board`
-- 区域：
-  - `object`：对象公式卡
-  - `expressions`：三类校正表达式卡
-  - `tasks`：五任务表与入口分类区
-
-### 模块清单
-- `plant-card`：示例对象卡
-- `controller-expression-tabs`：`PD`、测速反馈、超前表达式卡
-- `task-table`：五任务与推荐工具表
-- `entry-classifier`：入口分类组件
-
-### 固定证据
-- 对象卡固定给出
-
-$$
-G_p(s)=\frac{4}{s(s+0.8)}
-$$
-
-- 三类装置卡必须完整给出
-
-$$
-G_{PD}(s)=K(1+T_d s)
-$$
-
-$$
-U(s)=K E(s)-K_t sY(s)
-$$
-
-$$
-G_{lead}(s)=K_c\frac{aTs+1}{Ts+1},\qquad a>1
-$$
-
-- 任务表固定写出五个任务、目标类型和推荐工具。
-
+## step-05｜常规奈氏判据、纯滞后临界时滞与虚轴极点补弧
+### 静态承载内容
+结合图 3-6-1 解析 `Z=P-R=0`、纯滞后半开区间 `0≤τ<τ_crit` 及原点 `ν` 重积分右半小圆顺时针补弧规则。
 ### 互动升级点
-- 组件类型：`categorize_and_confirm`
-- 学生任务：把五个任务分别拖入“先上根轨迹 / 先上 Bode 图 / 先重审目标”三栏
-- 反馈规则：允许二次调整；第一次只提示入口类型，不给后续参数
+结合 `3-6-fig-01-nyquist-contour-and-margins.webp` 三拍剖析判据条件与穿越方向。
 
-### 埋点与教师数据
-- 埋点摘要：`bucketAssignment`、`attemptCount`、`timeOnStep`
-- 教师聚合：`goal_bucket_distribution`、`misbucket_rate`
-
-### AI 边界
-- 允许范围：对象、任务、目标分类
-- 禁止范围：替学生完成分类
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-05`
-- 对齐要求：对象卡、表达式卡、任务表与分类组件必须同屏。
-
-## 步骤 06｜时域指标如何变成设计可行域
-
-### 页面骨架
-- 模板：`derivation_reveal_board`
-- 区域：
-  - `derivation`：公式显影区
-  - `figure`：统一引擎根轨迹面板（左列）
-  - `record`：翻译记录表（右列）
-
-### 模块清单
-- `translation-formula-panel`：时域指标翻译公式
-- `feasible-region-reveal`：显影链
-- `pure-gain-failure-plot`：统一引擎纯增益失败根轨迹面板
-- `translation-record-table`：记录表
-
-### 固定证据
-- 公式卡必须完整给出
-
-$$
-M_p=e^{-\frac{\zeta\pi}{\sqrt{1-\zeta^2}}}\times100\%
-$$
-
-$$
-t_s \approx \frac{4}{\zeta\omega_n}
-$$
-
-- 结论卡固定写明：$\zeta \ge 0.456$，$\operatorname{Re}(s)\le -1$。
-- 失败证据卡固定写明：纯增益根轨迹的复根实部始终停在 `-0.4`，因此纯增益不能进入本课可行域。
-
+## step-06｜随堂快检 1：含虚轴极点补弧穿越计数与双裕度前提辨析
+### 静态承载内容
+围绕 `ν=3` 补线穿越计数与 `P=2` 双裕度适用前提开展匿名单选快检。
 ### 互动升级点
-- 组件类型：`workspace_builder`
-- 学生任务：点击核心翻译公式依次显影约束结论，再拖动增益观察纯增益闭环根轨迹，并填写一句纯增益失败原因
-- 反馈规则：只提示边界叠加是否正确，不替代学生写出结论句
+`live-poll-arena` 匿名四选一随堂快检，讲义锁定单一中性节，提交后等待教师揭晓。
 
-### 埋点与教师数据
-- 埋点摘要：`constraintOverlayState`、`recordSubmitted`、`attemptCount`
-- 教师聚合：`overlay_accuracy`、`pure_gain_failure_tags`
-
-### AI 边界
-- 允许范围：指标翻译、阻尼线、实部边界、纯增益失败原因
-- 禁止范围：替学生直接写翻译结论
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-06`
-- 对齐要求：公式显影位于上方；下方使用统一仿真引擎，根轨迹面板在左，记录区在右。
-
-## 步骤 07｜任务 A：`PD` 时域设计
-
-### 页面骨架
-- 模板：`parametric_sim_board`
-- 区域：
-  - `evidence`：设计点与顺序卡
-  - `derivation`：相角条件与模值条件显影区
-  - `workspace`：三面板工作区与记录卡
-
-### 模块清单
-- `pd-design-point-card`：设计点卡
-- `pd-derivation-reveal`：相角条件与模值条件显影区
-- `pd-tri-panel-workspace`：根轨迹 / 阶跃 / 指标卡三面板
-- `pd-record-card`：参数与验收记录卡
-
-### 固定证据
-- 设计点卡固定给出
-
-$$
-s_d=-1.1\pm j1.67
-$$
-
-- 控制器形式卡固定给出
-
-$$
-G_{PD}(s)=K(1+T_d s)
-$$
-
-- 顺序卡固定写明：先定设计点，再用相角条件求 $T_d$，再用模值条件求 $K$，最后用阶跃响应验收。
-- 基线提示卡固定写明：本课参考结果为 $T_d \approx 0.35$、$K \approx 1.00$，但提交重点是设计链与验收逻辑。
-
+## step-07｜三阶标杆全链路求解 vs 劳斯与根轨迹同源验算
+### 静态承载内容
+对照 `K=4` 标杆的频域截距 `-4/7`、`h=1.75`、`γ=15.272°`、`τ_crit=0.1135 s` 与劳斯 `0<K<7` 同源结果。
 ### 互动升级点
-- 组件类型：`parameter_workspace`
-- 开放参数：`T_d`、`K`
-- 学生任务：调参直到目标区域与时域指标同时通过，并提交一句“为什么零点位置能把轨迹拉入可行域”
-- 反馈规则：保留调参轨迹；只给出通过 / 未通过状态
+`dual-compare-stage` 双栏对照三拍联动 `3-6-fig-01-nyquist-contour-and-margins.webp`。
 
-### 埋点与教师数据
-- 埋点摘要：`parameterTrail`、`validationState`、`recordSubmitted`
-- 教师聚合：`final_parameter_distribution`、`validation_pass_rate`
-
-### AI 边界
-- 允许范围：设计点、相角条件、模值条件、验收逻辑
-- 禁止范围：跳过设计点直接背答案
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-07`
-- 对齐要求：设计点、公式显影区、三面板工作区与记录卡必须同屏。
-
-## 步骤 08｜任务 B 的证据板：测速反馈为何不是“换位置的 `PD`”
-
-### 页面骨架
-- 模板：`structure_evidence_board`
-- 区域：
-  - `structure`：原生结构图
-  - `derivation`：等效特征方程显影区
-  - `compare`：`PD` / 测速反馈对照表
-
-### 模块清单
-- `rate-structure-diagram`：原生结构图
-- `rate-derivation-reveal`：等效特征方程显影区
-- `pd-rate-contrast-table`：对照表
-
-### 固定证据
-- 结构图旁必须完整给出
-
-$$
-U(s)=K E(s)-K_t sY(s)
-$$
-
-$$
-1+\frac{4K}{s(s+0.8+4K_t)}=0
-$$
-
-- 顺序卡固定写明：先决定等效极点位置，再求 $K_t$，最后由模值条件求 $K$。
-- 对照表固定写明：测速反馈的抓手是等效极点，不是“把 `PD` 换个位置”。
-
+## step-08｜三阶标杆频域与时域三域实时实验台（4 拍实测）
+### 静态承载内容
+依托 `bode_nyquist_lab` 实测 `K=2, 4, 7, 9` 下双裕度、奈氏临界点包围关系与阶跃超调变化。
 ### 互动升级点
-- 组件类型：`none`
-- 学生任务：本页不设置独立学生作答区，只负责完成结构差异阅读与证据对照
-- 反馈规则：不单独提交，作为进入 `step-09` 前的证据板
+切换增益预设 `K` 与滑块联动实时奈氏/Bode/阶跃曲线及数值读数。
 
-### 埋点与教师数据
-- 埋点摘要：`revealOrder`、`completedState`
-- 教师聚合：`reveal_order_accuracy`、`pd_rate_confusion_rate`
-
-### AI 边界
-- 允许范围：结构图、等效方程、设计抓手差异
-- 禁止范围：把测速反馈误写成前向显式增零点
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-08`
-- 对齐要求：结构图、等效方程和对照表必须同屏；结构图必须采用原生方式绘制，且不设置独立学生作答区。
-
-## 步骤 09｜任务 B：测速反馈时域设计
-
-### 页面骨架
-- 模板：`parametric_sim_board`
-- 区域：
-  - `evidence`：等效极点目标卡
-  - `derivation`：模值条件与顺序提示
-  - `workspace`：三面板工作区与解释提交
-
-### 模块清单
-- `rate-target-card`：等效极点目标卡
-- `rate-modulus-reveal`：模值条件显影区
-- `rate-tri-panel-workspace`：等效根轨迹 / 阶跃 / 指标卡三面板
-- `rate-record-card`：解释提交卡
-
-### 固定证据
-- 等效极点目标卡固定写明：将原极点 `-0.8` 左移到 `-2.2`，使复根实部稳定落在 `-1.1`。
-- 参数提示卡固定写明：本课基线结果为 $K_t=0.35$、$K=1.00$。
-
+## step-09｜对数频率稳定判据、补线分类与频域条件稳定
+### 静态承载内容
+依托图 3-6-2 解析 `L(ω)>0 dB` 频段内 `ν=1/2/3` 低频补线分类及条件稳定系统净穿越 `N=0` 机制。
 ### 互动升级点
-- 组件类型：`parameter_workspace`
-- 开放参数：`K_t`、`K`
-- 学生任务：完成参数调整并提交一句“为什么这里先定等效极点，而不是先猜某个零点”
-- 反馈规则：参数顺序正确且指标达标后才允许提交
+`split-visual-explain` 三拍厘清补画方向与实际围线计数方向差异。
 
-### 埋点与教师数据
-- 埋点摘要：`parameterTrail`、`adjustmentOrder`、`recordSubmitted`
-- 教师聚合：`adjustment_order_distribution`、`rate_validation_pass_rate`
-
-### AI 边界
-- 允许范围：等效极点位置、模值条件、顺序检查
-- 禁止范围：只报参数结果不解释设计抓手
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-09`
-- 对齐要求：等效极点目标卡、模值条件提示和三面板工作区必须同屏。
-
-## 步骤 10｜推导显影 B：频域目标如何进入超前设计
-
-### 页面骨架
-- 模板：`derivation_reveal_board`
-- 区域：
-  - `goal`：共同频域目标卡
-  - `evidence`：只调增益失败证据
-  - `derivation`：超前四步显影链
-
-### 模块清单
-- `shared-frequency-goal-card`：共同频域目标卡
-- `gain-only-failure-card`：只调增益失败证据
-- `lead-derivation-reveal`：超前四步显影链
-- `lead-intent-response`：一句简答框
-
-### 固定证据
-- 共同目标卡必须完整给出
-
-$$
-PM \ge 50^\circ,\qquad \omega_c \approx 3\,\mathrm{rad/s}
-$$
-
-- 失败证据卡固定写明：若只调增益把交叉频率推到 `3 rad/s`，相角裕度不足，不能直接验收。
-- 显影链固定写成：先读所缺补角，再确定最大超前角，再把最大超前角布置到目标截止频率，再由幅值条件求 $K_c$。
-
+## step-10｜相角与幅值双裕度联合判稳规范
+### 静态承载内容
+依托图 3-6-2 讲解 `P=0` 与单穿越前提、避免孤立看单一裕度，以及经验推荐区间 `γ∈[30°,60°], Kg≥6 dB`。
 ### 互动升级点
-- 组件类型：`structured_response`
-- 学生任务：写一句“为什么频域设计必须先看若只调增益会怎样”
-- 反馈规则：只检查关键语义标签是否包含“交叉频率”和“相角裕度”
+`split-visual-explain` 三拍剖析低裕度振荡风险与规范边界。
 
-### 埋点与教师数据
-- 埋点摘要：`responseSubmitted`、`keywordCoverage`
-- 教师聚合：`keyword_coverage_distribution`
-
-### AI 边界
-- 允许范围：共同目标、失败证据、四步链条
-- 禁止范围：提前给出超前最终参数
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-10`
-- 对齐要求：共同目标、失败证据和四步显影链必须同屏。
-
-## 步骤 11｜任务 C：超前频域设计
-
-### 页面骨架
-- 模板：`frequency_design_workspace`
-- 区域：
-  - `formula`：超前形式卡与顺序卡
-  - `workspace`：Bode 双图与阶跃回查
-  - `record`：超前设计记录卡
-
-### 模块清单
-- `lead-formula-card`：超前控制器形式卡
-- `lead-sequence-card`：参数求解顺序卡
-- `lead-frequency-workspace`：`2×2` 工作区
-- `lead-record-card`：记录卡
-
-### 固定证据
-- 控制器形式卡必须完整给出
-
-$$
-G_{lead}(s)=K_c\frac{aTs+1}{Ts+1},\qquad a>1
-$$
-
-- 顺序卡固定写明：补角 -> 布置频带 -> 求 $K_c$ -> 回查阶跃代价。
-
+## step-11｜软件实操预览：MATLAB 与 GNU Octave 双兼容校核脚本
+### 静态承载内容
+展示 11 行双兼容脚本输出标杆 `K=4` 全套裕度、`τ_crit=0.1135 s` 及 `K=2,7,9` 闭环最大实部。
 ### 互动升级点
-- 组件类型：`parameter_workspace`
-- 开放参数：`a`、`T`、`K_c`
-- 学生任务：完成超前设计并记录“为何频域通过后仍要回查时域”
-- 反馈规则：Bode 指标和时域回查都通过后才标记完成
+`code-walkthrough-stage` 三拍高亮条件加载 `control` 包、裕度读取与增益边界检验。
 
-### 埋点与教师数据
-- 埋点摘要：`parameterTrail`、`marginState`、`recordSubmitted`
-- 教师聚合：`lead_parameter_distribution`、`margin_recovery_rate`
-
-### AI 边界
-- 允许范围：补角、交叉频率、幅值条件、时域回查
-- 禁止范围：把超前设计压成“调到看起来差不多”
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-11`
-- 对齐要求：超前形式卡、顺序卡、Bode 双图、阶跃回查与记录卡必须同屏。
-
-## 步骤 12｜推导显影 C：为何同一频域指标下还要再做一次 `PD`
-
-### 页面骨架
-- 模板：`compare_reveal_board`
-- 区域：
-  - `goal`：共同频域目标卡
-  - `derivation`：`PD` 频域相角条件显影
-  - `compare`：比较维度表
-
-### 模块清单
-- `shared-goal-card`：共同频域目标卡
-- `pd-frequency-derivation`：`PD` 频域相角条件显影区
-- `compare-rubric-table`：比较维度表
-- `entry-note`：进入工作区提示卡
-
-### 固定证据
-- 共同目标卡必须再次完整给出
-
-$$
-PM \ge 50^\circ,\qquad \omega_c \approx 3\,\mathrm{rad/s}
-$$
-
-- 比较维度表固定要求记录：达标情况、超调、调节时间、高频放大风险。
-- 提示卡固定写明：任务 D 不是重复任务 C，而是要在同一指标下比较不同结构带来的时域代价。
-
+## step-12｜后测综合验收：裕度计算、补线计数与纯滞后上界
+### 静态承载内容
+三道全新算例后测分别检验 `ωg/h/Kg` 求解、II 型端点半次计数判稳与纯滞后允许区间。
 ### 互动升级点
-- 组件类型：`structured_response`
-- 学生任务：勾选“为什么必须沿用相同频域指标”对应的理由标签
-- 反馈规则：理由标签缺少“比较副作用”则不开放下一步
+`live-poll-arena` 三节拍自动切题、严格防剧透锁定与错因分布统计。
 
-### 埋点与教师数据
-- 埋点摘要：`reasonTags`、`completedState`
-- 教师聚合：`reason_tag_distribution`、`empty_reason_rate`
-
-### AI 边界
-- 允许范围：共同目标、比较维度、`PD` 频域入口
-- 禁止范围：只讲频域达标，不提比较意图
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-12`
-- 对齐要求：共同目标卡、显影区和比较维度表必须同屏。
-
-## 步骤 13｜任务 D：同指标下的 `PD` 频域设计与并排比较
-
-### 页面骨架
-- 模板：`comparison_lab_board`
-- 区域：
-  - `workspace`：`PD` 频域工作区
-  - `compare`：与超前的并排比较板
-  - `submit`：差异提交区
-
-### 模块清单
-- `pd-frequency-workspace`：`PD` 频域工作区
-- `lead-pd-compare-board`：超前 / `PD` 并排比较板
-- `difference-submit-card`：结构化差异提交卡
-
-### 固定证据
-- 工作区上方固定保留共同目标条和 `PD` 频域相角条件摘要。
-- 比较板固定要求同步填写：是否达标、$M_p$、$t_s$、高频放大风险、推荐结构。
-
+## step-13｜本讲总结与 3-7 / 3-10 衔接预告
+### 静态承载内容
+汇总三法同源、补弧计数、双裕度规范与纯滞后上界四象限清单，衔接 3-7 与 3-10。
 ### 互动升级点
-- 组件类型：`structured_compare`
-- 学生任务：完成 `PD` 频域设计，并填写与超前方案的结构化比较表
-- 反馈规则：只接受结构化比较；“都达标”或“差不多”视为未完成
-
-### 埋点与教师数据
-- 埋点摘要：`comparisonSubmitted`、`differenceTags`、`validationState`
-- 教师聚合：`difference_tag_distribution`、`empty_comparison_rate`
-
-### AI 边界
-- 允许范围：共同目标、结构化比较、时域回查
-- 禁止范围：只看频域达标就结束
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-13`
-- 对齐要求：工作区、并排比较板和差异提交区必须同屏。
-
-## 步骤 14｜任务 E：右半平面零点下的边界与结构选择
-
-### 页面骨架
-- 模板：`boundary_decision_workspace`
-- 区域：
-  - `boundary-object`：边界对象卡
-  - `risk`：风险图与保守示例抽屉
-  - `decision`：结构选择矩阵与理由提交
-
-### 模块清单
-- `nmp-object-card`：边界对象卡
-- `risk-figure-panel`：非最小相风险图
-- `conservative-example-drawer`：附录 B 三个保守示例抽屉
-- `decision-matrix`：结构选择矩阵
-- `decision-submit-card`：理由提交卡
-
-### 固定证据
-- 边界对象卡必须完整给出
-
-$$
-G_{nmp}(s)=\frac{4(1-0.3s)}{s(s+0.8)}
-$$
-
-- 风险说明固定写明：右半平面零点位于 `+3.33`，原来的 $\omega_c \approx 3$ 目标已经过于激进。
-- 结论卡固定写明：非最小相对象下先改目标，再选 `PD`、测速反馈或超前。
-- 抽屉区必须保留附录 B 中三种保守示例的入口，不把示例完全移出互动页。
-
-### 互动升级点
-- 组件类型：`decision_submit`
-- 学生任务：先判断原目标是否仍可行，再在三种结构中做出优先选择，并提交一句依据
-- 反馈规则：提交前必须先勾选“已重审目标”，避免跳过边界判断直接选结构
-
-### 埋点与教师数据
-- 埋点摘要：`feasibilityChoice`、`structureChoice`、`reasonSubmitted`
-- 教师聚合：`structure_choice_distribution`、`boundary_skip_rate`
-
-### AI 边界
-- 允许范围：边界对象、目标重审、结构选择依据
-- 禁止范围：在不重审目标时直接推荐结构
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-14`
-- 对齐要求：边界对象卡、风险图、示例抽屉和选择矩阵必须同屏。
-
-## 步骤 15｜后测与收束：从指标走到结构选择
-
-### 页面骨架
-- 模板：`summary_assessment_board`
-- 区域：
-  - `quiz`：三题后测
-  - `summary`：三句结论
-  - `close`：信息图与退出反思
-
-### 模块清单
-- `posttest-group`：三题后测
-- `three-line-summary`：三句结论卡
-- `info-graphic`：`3-6-info.png`
-- `exit-reflection`：一句退出反思
-
-### 固定证据
-- 三句结论固定为：
-  - 时域指标先翻译成目标区域，再决定是否需要左半平面零点或等效极点左移；
-  - 频域指标先翻译成相角裕度与截止频率，再比较不同结构的副作用；
-  - 右半平面零点下，目标本身就是设计变量的一部分。
-
-### 互动升级点
-- 组件类型：`quiz_group + exit_reflection`
-- 学生任务：完成三题后测，再写一句“我会先看目标还是先看工具”的反思
-- 反馈规则：后测完成前，退出反思区保持锁定
-
-### 埋点与教师数据
-- 埋点摘要：`posttestAccuracy`、`reflectionSubmitted`
-- 教师聚合：`posttest_distribution`、`reflection_keyword_cloud`
-
-### AI 边界
-- 允许范围：课末总结、概念收束、后续去向
-- 禁止范围：重做整套设计题答案
-
-### 预览口径
-- 学生页预览：`/interactive-learning/courses/unit-3-6-zero-design-workshop/student/demo?step=step-15`
-- 对齐要求：后测、三句结论、信息图与退出反思必须构成完整收束页。
+`summary-infograph-hub` 四象限全景知识图谱与四张带走清单卡片两拍收束。

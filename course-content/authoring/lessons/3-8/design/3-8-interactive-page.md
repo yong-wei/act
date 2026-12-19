@@ -1,614 +1,118 @@
-# 3-8 互动课程设计：频域判别与跨域综合语言
+# Classroom 2.0 互动页面设计蓝图 | 3-8 实验：根轨迹读图验证与主导极点失效反例实验
 
-## 文档职责
+## 一、全课 13 幕编排与契约映射总览
 
-本文件是 3-8 互动课程的人读页面蓝图；同目录 `interactive-contract.yaml` 是机读契约。两者按 `step-01` 到 `step-22` 一一对应。
+- 本文件为 `3-8` 一体化实验课 Classroom 2.0 互动设计的 2026 版蓝图真源，与 `3-8-interactive-contract.yaml`（`contract_version: 2`，13 幕 `5400s`）、`3-8-handout.md` 及 11 张复用知识卡（`KP-048, KP-075..KP-080, KP-106, KP-108, KP-109, KP-119`）对齐。
 
-## 全课总览
-
-| 步骤 | 页面标题 | 主阅读顺序 | 互动类型 |
-| --- | --- | --- | --- |
-| `step-01` | 导入：三类结构变化为什么需要统一频域语言 | 导入问题 -> 封面漫画 -> 本课核心问题 | `none` |
-| `step-02` | 课程目标：用频域语言解释结构变化与稳定边界 | 布鲁姆能力目标单列表 | `none` |
-| `step-03` | 前测：四类典型误判先暴露出来 | 前置基础说明 -> 前测题组 -> 理由记录 | `quiz_group` |
-| `step-04` | 四类结构变化总表：先给开环传函与频率响应，再看频域指纹 | 开环传递函数 -> 频率响应 -> 四类结构变化总表 | `none` |
-| `step-05` | 2.2.1 增益提升：整条曲线一起被抬高 | 公式 -> 对应文案 -> Rust 四联互动面板 | `none` |
-| `step-06` | 2.2.2 左半平面零点：重点改写中频 | 公式 -> 对应文案 -> Rust 四联互动面板 | `none` |
-| `step-07` | 2.2.3 极点增加与积分环节：先给精度，再收紧余量 | 公式 -> 对应文案 -> Rust 四联互动面板 | `none` |
-| `step-08` | 2.2.4 右半平面零点：为什么“看起来更强”却可能更难控制 | 公式 -> 对应文案 -> Rust 四联互动面板 | `none` |
-| `step-09` | 例题 1：先从哪一段频带开始判断结构变化 | 完整题面 -> 已知变化列表 -> 逐步显影链 -> 独立作答卡 -> 参考答案 | `activity_cards` |
-| `step-10` | 从幅角原理到 Nyquist 判据：为什么要研究 F(s)=1+G(s)H(s) | 幅角原理公式 -> 闭环特征方程 -> F(s) 零点与闭环极点 -> (-1,0) 临界点 -> P/N/Z 判稳顺序 | `teacher_reveal_only` |
-| `step-11` | 例题 2：第一组 Nyquist 快速判稳题 | 例题 2 题面 -> Nyquist 图形 -> P/N/Z 判稳表 -> 边界提醒 | `none` |
-| `step-12` | 例题 3：靠近边界与越过边界有什么本质不同 | 完整题面 -> 边界对照图 -> 增益区间说明 -> 分类作答区 | `card_sort` |
-| `step-13` | Bode 判稳：截止频率、相角裕度和增益裕度 | Bode 图 -> 指标定义 -> 三语言对照 -> 热点标注区 | `hotspot_labeling` |
-| `step-14` | 例题 4：由 Bode 图直接判断系统在边界哪一侧 | 完整题面 -> 读图顺序 -> 独立作答卡 -> 参考答案 | `activity_cards` |
-| `step-15` | 三频段分工：精度、速度与代价不能混读 | 三频段总图 -> 频带职责表 -> 频域量读回表 -> 频带聚焦区 | `band_focus_panel` |
-| `step-16` | 例题 5：目标切换时，先改哪一段频带 | 完整题面 -> 独立作答卡 -> 频段分工回看 | `goal_cards` |
-| `step-17` | 航向控制案例：先把基线方案的问题读清楚 | 案例背景 -> 基线 2×2 图 -> 基线指标 -> 证据标注卡 | `evidence_mark_cards` |
-| `step-18` | 航向控制案例：把时域指标翻译成频域目标，再看超前校正 | 指标翻译链 -> 超前网络 -> 前后对照 2×2 图 -> 指标表 -> 结构化比较卡 | `structured_compare` |
-| `step-19` | 稳定平台案例：为什么“只改增益”会左右为难 | 控制框图 -> 激进基线 / 仅降增益对照 -> 矛盾说明 -> 方案投票卡 | `scheme_vote_cards` |
-| `step-20` | 稳定平台案例：超前校正怎样兼顾速度和平稳 | 三方案 2×2 图 -> 指标表 -> 固定结论 -> 结构化比较卡 | `structured_compare` |
-| `step-21` | 后测：把完整判断链独立走一遍 | 后测题组 -> 剩余错因回看 -> 班级聚合条 | `quiz_group` |
-| `step-22` | 总结与去向：`3-9` 和模块 4 从哪里接走本课 | 四条结论 -> 信息图 -> 去向卡 -> 一句反思 | `reflection_card` |
+| 幕次 | BOPPPS | 讲义锚点 | 舞台模板 (`stage_layout`) | 教学核心与节拍设计 | 关键交互与媒体模块 |
+|---|---|---|---|---|---|
+| `step-01` | B 导入 | `### 0.1` | `hero-media-bridge` | 近似盲区与独立判断纪律引入（2 拍） | `content.figure`（`pipeline` 3 行） |
+| `step-02` | O 目标 | `### 0.2` | `split-visual-explain` | 四阶实验路线图与 3-9 衔接（2 拍） | `content.figure`（`roadmap`） |
+| `step-03` | P1 前测 | `### 0.3` | `live-poll-arena` | 等阻尼线几何与稳态增益保持（2 拍 2 题） | `quiz_group`（`card-pre-3-8-1..2`） |
+| `step-04` | P2 推导 | `## 一` / `## 二` | `formula-assembly-theater` | 四字段纪律、`K*=12K` 与三节点推导（3 拍高亮） | `content.formula`（`eq-1..3`） |
+| `step-05` | P2 讲授 | `### 2.2` | `split-visual-explain` | `K*=14.625` 先预测后校核与高频 Bode 分化（3 拍） | `3-8-fig-01-rlocus-window-validation.webp` |
+| `step-06` | P2 快检 | `### 2.2b` | `live-poll-arena` | 随堂快检 1：原轨迹根之和约束下的实部比范围 | `single_choice`（`card-qk1-3-8-1`） |
+| `step-07` | P2 对比 | `### 2.2c` | `dual-compare-stage` | 双段非连通合规窗 vs 中间超界缺口（3 拍） | `3-8-fig-01-rlocus-window-validation.webp` |
+| `step-08` | P2 实验 | `### 2.2d` | `compute-lab-stage` | 三阶航向根轨迹实时实验台（5 拍实测 `K*=5.049..96.0`） | `root_locus_lab` |
+| `step-09` | P2 讲授 | `## 三` | `split-visual-explain` | 开关 A（左/右半零点）与开关 B（偶极子残余）（3 拍） | `3-8-fig-02-three-counterexample-switches.webp` |
+| `step-10` | P2 剖析 | `### 3.2` | `split-visual-explain` | 开关 C 渐变迟滞与四字段归档规程（3 拍） | `3-8-fig-02-three-counterexample-switches.webp` |
+| `step-11` | P2 演练 | `### 3.3` | `code-walkthrough-stage` | 10 行 MATLAB 与 Octave 双兼容复算脚本（3 拍） | `content.rich`（10 行代码 3 拍） |
+| `step-12` | P3 后测 | `### 3.4` | `live-poll-arena` | 3 题全新算例：根之和核算、偶极子效应、零点初响应 | `quiz_group`（`card-post-3-8-1..3`） |
+| `step-13` | S 总结 | `## 本实验关键验收产出` | `summary-infograph-hub` | 四象限验收清单 + 课后诊断自测与 3-9 预告（2 拍） | `content.figure`（`infograph` 4 象限） |
 
 ## 讲义核心内容映射
 
-- 讲义 2.2 的开环传函、频率响应和总表进入 `step-04`。
-- 讲义 2.2.1 到 2.2.4 分别进入 `step-05` 到 `step-08`，四页统一采用“公式和文案 -> Rust 四联面板”。
-- 当前旧 `step-06` 例题页后移为 `step-09`，并修复显影默认层级、教师推进和学生浏览语义。
-- 讲义 2.3.1 与 2.3.2 的主要推导进入 `step-10`。
-- 例题 2 进入 `step-11`，题面置顶，随后给图形和判稳表，不设置互动。
-- 例题 3 后移为 `step-12`，题面补入 `L(s)=K/[(s+1)(s+2)(s+4)]`。
-- 讲义 2.4.1 进入 `step-13`，完整保留裕度公式。
+| handout_anchor | core_item_type | must_appear_content | target_step | page_mode | interaction_upgrade | media_or_table_ref | acceptance_note |
+|---|---|---|---|---|---|---|---|
+| `### 0.1 实验导入与核心问题` | 场景问题链 | 近似校验缺失与三大隐患引入 | `step-01` | `hero-media-bridge` | 原生三行流程卡聚焦 | `pipeline` 原生图 | 无前测泄题 |
+| `### 0.2 实验目标与工作纪律` | 目标与纪律 | 先预测后校核再拨开关及四字段证据 | `step-02` | `split-visual-explain` | 四阶段路线与目标列表 | `roadmap` 原生图 | pillars 防溢出 |
+| `### 0.3 先修基线测试作答须知` | 先修前测 | 等阻尼几何与稳态增益保持 | `step-03` | `live-poll-arena` | 匿名双题单选防剧透锁定 | 无图纯题卡 | 选项去偏 |
+| `## 一、实验纪律：四字段独立判断证据与解锁流程` | 规范流程 | 解锁前三字段锁定与解锁后第四字段归档 | `step-04` | `formula-assembly-theater` | 与任务一节点同屏对照 | `content.rich` | 覆盖 `## 一` |
+| `## 二、实验任务一：航向对象根轨迹读图与双段合规窗口` | 公式推导 | `K*=12K`、分离点 `-0.9028`、临界 `96`、`ζ=0.5` 点 `14.625` | `step-04` | `formula-assembly-theater` | 3 行 Token 公式剧场高亮 | `content.formula` | KaTeX 无重叠 |
+| `### 2.2 先预测后校核标杆对比` | 标杆校核 | `T2` vs `T3` 误差 `0.49` 百分点及 Bode `-60/-40` 分化 | `step-05` | `split-visual-explain` | 结合图 3-8-1 三拍解析 | `3-8-fig-01-rlocus-window-validation.webp` | 对齐 Octave |
+| `### 2.2b 随堂快检核查要点（不含题解提示）` | 随堂快检 | 根之和约束下共轭分支实部比判别 | `step-06` | `live-poll-arena` | 匿名快检单选防剧透锁定 | 无图纯题卡 | 选项去偏 |
+| `### 2.2c 非连通可用增益窗口警惕` | 方法对比 | `[6.312,9.423]∪[12.100,16.858]` vs 缺口 `4.149s` | `step-07` | `dual-compare-stage` | 双栏对照 + 图 3-8-1 | `3-8-fig-01-rlocus-window-validation.webp` | 对齐 Octave |
+| `### 2.2d 三阶航向标杆实时根轨迹实验台` | 交互实验 | `root_locus_lab` 五拍实测 `K*=5.049..96.0` | `step-08` | `compute-lab-stage` | 增益预设与实时波形 | `root_locus_lab` | 实测 WASM |
+| `## 三、实验任务二：三大“失效反例开关”机制与实测比对` | 实验主线 | 开关 A `62.24%` / `-0.2505` 与开关 B `15.81%→24.52%` | `step-09` | `split-visual-explain` | 结合图 3-8-2 三拍解析 | `3-8-fig-02-three-counterexample-switches.webp` | 对齐 Octave |
+| `### 3.2 开关 C 渐变机制与四字段留痕归档` | 机制实证 | `r=6→5→2.2` 超调 `15.25%→9.28%` 渐变迟滞 | `step-10` | `split-visual-explain` | 结合图 3-8-2 三拍解析 | `3-8-fig-02-three-counterexample-switches.webp` | 对齐 Octave |
+| `### 3.3 软件实操预览（MATLAB 与 GNU Octave 双兼容复算）` | 双兼容脚本 | 10 行脚本复现 `T3/A/B/C` 指标 | `step-11` | `code-walkthrough-stage` | 10 行代码三拍逐段高亮 | `content.rich`（3 拍高亮） | Octave exit=0 |
+| `### 3.4 后测综合验收作答须知（不含题解提示）` | 随堂后测 | 全新三题：根之和核算、偶极子效应、零点初响应 | `step-12` | `live-poll-arena` | 3 节拍自动切题与防剧透锁定 | 无图纯题卡 | 选项去偏 |
+| `## 本实验关键验收产出` | 总结与自测 | 四象限验收清单、课后诊断快检与 3-9 预告 | `step-13` | `summary-infograph-hub` | 四象限全景与 4 条验收卡片 | `infograph` 原生图 | 术语洁净 |
 
-## 步骤 01｜导入：三类结构变化为什么需要统一频域语言
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-01` 为准。
-### 模块清单
-- `intro-question`：导入问题
-- `cover-comic`：结构变化的频域入口
-- `core-question`：本页核心问题
+## step-01｜场景导入：为何“先看曲线再凑解释”会失真
 ### 静态承载内容
-- 主阅读顺序：导入问题 -> 封面漫画 -> 本课核心问题。
-### 混合证据顺序
-- 导入问题
-- 封面漫画
-- 本课核心问题
+从主导极点降阶常见隐患切入，建立独立预测与失效验证意识。
 ### 互动升级点
-- `none`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=visible`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-01`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：导入：三类结构变化为什么需要统一频域语言。
+原生 `pipeline` 三行管线两拍高亮，串联“四字段锁定—双段窗口—三开关反例”。
 
-## 步骤 02｜课程目标：用频域语言解释结构变化与稳定边界
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-02` 为准。
-### 模块清单
-- `bloom-objectives`：完成本单元后，学习者能够
+## step-02｜实验目标、四字段留痕与 3-9 衔接边界
 ### 静态承载内容
-- 主阅读顺序：布鲁姆能力目标单列表。
-### 混合证据顺序
-- 布鲁姆能力目标单列表
+明确四项核心实验目标、分步锁定纪律与 3-9 航向四版本控制器衔接。
 ### 互动升级点
-- `none`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=visible`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-02`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：课程目标：用频域语言解释结构变化与稳定边界。
+原生 `roadmap` 分组路线图两拍高亮四阶段目标与两条纪律支柱。
 
-## 步骤 03｜前测：四类典型误判先暴露出来
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-03` 为准。
-### 模块清单
-- `misconception-list`：bullet-card
-- `pretest-card-group`：quiz-group
-- `reason-record`：reason-record
-- `ai-lock-note`：notice-card
+## step-03｜先修基线唤醒（P1 前测）
 ### 静态承载内容
-- 主阅读顺序：前置基础说明 -> 前测题组 -> 理由记录。
-### 混合证据顺序
-- 前置基础说明
-- 前测题组
-- 理由记录
+两道匿名单选唤醒等阻尼线几何与二阶近似稳态增益保持认知。
 ### 互动升级点
-- `quiz_group`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-03`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：前测：四类典型误判先暴露出来。
+`live-poll-arena` 双拍切题匿名作答，讲义锁定单一中性提示节（零剧透）。
 
-## 步骤 04｜四类结构变化总表：先给开环传函与频率响应，再看频域指纹
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-04` 为准。
-### 模块清单
-- `open-loop-transfer`：开环传递函数
-- `frequency-response`：开环频率响应
-- `fingerprint-table`：四类结构变化的频域指纹总表
+## step-04｜四字段纪律、增益换算与三大关键节点推导
 ### 静态承载内容
-- 主阅读顺序：开环传递函数 -> 频率响应 -> 四类结构变化总表。
-- 先显示 `L(s)=G(s)H(s)` 与 `L(jω)=G(jω)H(jω)`，再显示四类结构变化表。下方不放阅读口令、教师控制或学生作答。
-### 混合证据顺序
-- 开环传递函数
-- 频率响应
-- 四类结构变化总表
+覆盖 `## 一` 与 `## 二` 前半：四字段锁定规程、`K*=12K`、分离点、虚轴临界点与 `ζ=0.5` 标杆点。
 ### 互动升级点
-- `none`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=visible`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-04`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：四类结构变化总表：先给开环传函与频率响应，再看频域指纹。
+`formula-assembly-theater` 三拍逐行高亮激活，KaTeX 清晰排版。
 
-## 步骤 05｜2.2.1 增益提升：整条曲线一起被抬高
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-05` 为准。
-### 模块清单
-- `step-05-formula`：讲义 2.2.1 公式
-- `step-05-explain`：对应文案
-- `step-05-rust-panel`：Rust 驱动四联互动面板
+## step-05｜实验任务一：先预测后校核与高频 Bode 分化
 ### 静态承载内容
-- 主阅读顺序：公式 -> 对应文案 -> Rust 四联互动面板。
-- 讲义公式：L_{\text{new}}(j\omega)=\alpha L(j\omega); 20\log_{10}\alpha\ \text{dB}。
-- 对应文案：若开环增益从 K 增大为 αK，其中 α>1，幅频曲线整体上移，相位曲线基本保持原状。截止频率通常右移，系统速度提高；穿越点更靠近相位不足区，相角裕度常减小。
-- Rust 四联面板固定为左上时域曲线、右上 Bode 幅相合并、左下根轨迹、右下控件；基准与变参数曲线同时绘制。
-### 混合证据顺序
-- 公式
-- 对应文案
-- Rust 四联互动面板
+对照 `K*=14.625` 处二阶预测 `T2` 与完整三阶 `T3` 时域及闭环 Bode 高频斜率差。
 ### 互动升级点
-- `none`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=visible`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-05`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：2.2.1 增益提升：整条曲线一起被抬高。
+结合 `3-8-fig-01-rlocus-window-validation.webp` 三拍剖析低阶近似可行性。
 
-## 步骤 06｜2.2.2 左半平面零点：重点改写中频
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-06` 为准。
-### 模块清单
-- `step-06-formula`：讲义 2.2.2 公式
-- `step-06-explain`：对应文案
-- `step-06-rust-panel`：Rust 驱动四联互动面板
+## step-06｜随堂快检 1：原开环轨迹实部比约束判别
 ### 静态承载内容
-- 主阅读顺序：公式 -> 对应文案 -> Rust 四联互动面板。
-- 讲义公式：G_z(s)=1+\frac{s}{z},\quad z>0。
-- 对应文案：左半平面零点在零点附近频带同时改写幅值和相位：幅值在较高频率开始上升，相位在中频段出现提前，中频段更容易获得动态积极性。
-- Rust 四联面板固定为左上时域曲线、右上 Bode 幅相合并、左下根轨迹、右下控件；基准与变参数曲线同时绘制。
-### 混合证据顺序
-- 公式
-- 对应文案
-- Rust 四联互动面板
+围绕原开环三阶对象共轭分支根之和与第三极点实部比下限开展匿名单选快检。
 ### 互动升级点
-- `none`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=visible`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-06`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：2.2.2 左半平面零点：重点改写中频。
+`live-poll-arena` 匿名四选一随堂快检，讲义锁定单一中性节，提交后等待教师揭晓。
 
-## 步骤 07｜2.2.3 极点增加与积分环节：先给精度，再收紧余量
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-07` 为准。
-### 模块清单
-- `step-07-formula`：讲义 2.2.3 公式
-- `step-07-explain`：对应文案
-- `step-07-rust-panel`：Rust 驱动四联互动面板
+## step-07｜非连通双段合规窗口 vs 超界缺口双栏对照
 ### 静态承载内容
-- 主阅读顺序：公式 -> 对应文案 -> Rust 四联互动面板。
-- 讲义公式：G_i(s)=\frac{1}{s}。
-- 对应文案：积分环节本质上是在原点增加一个极点。低频增益增强会改善稳态精度与抗缓变扰动能力，同时相位下降得更早，中频相位余量变紧。
-- Rust 四联面板固定为左上时域曲线、右上 Bode 幅相合并、左下根轨迹、右下控件；基准与变参数曲线同时绘制。
-### 混合证据顺序
-- 公式
-- 对应文案
-- Rust 四联互动面板
+对照两段可用窗口 `[6.312, 9.423] ∪ [12.100, 16.858]` 与缺口 `(9.423, 12.100)`（`ts5` 达 `4.149s`）。
 ### 互动升级点
-- `none`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=visible`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-07`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：2.2.3 极点增加与积分环节：先给精度，再收紧余量。
+`dual-compare-stage` 双栏对照三拍联动 `3-8-fig-01-rlocus-window-validation.webp`。
 
-## 步骤 08｜2.2.4 右半平面零点：为什么“看起来更强”却可能更难控制
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-08` 为准。
-### 模块清单
-- `step-08-formula`：讲义 2.2.4 公式
-- `step-08-explain`：对应文案
-- `step-08-rust-panel`：Rust 驱动四联互动面板
+## step-08｜三阶航向标杆实时根轨迹实验台（5 拍实测）
 ### 静态承载内容
-- 主阅读顺序：公式 -> 对应文案 -> Rust 四联互动面板。
-- 讲义公式：G_{\text{nmp}}(s)=1-\frac{s}{z},\quad z>0。
-- 对应文案：右半平面零点可能让幅值看起来更强，但相位朝不利方向变化。只看截止频率上升会造成误判，相位代价过大时会提高超调风险，甚至把系统推向临界状态。
-- Rust 四联面板固定为左上时域曲线、右上 Bode 幅相合并、左下根轨迹、右下控件；基准与变参数曲线同时绘制。
-### 混合证据顺序
-- 公式
-- 对应文案
-- Rust 四联互动面板
+依托 `root_locus_lab` 实测 `K*=5.049, 8.0, 11.0, 14.625, 96.0` 的 `±5%` 调节时间与超调演化。
 ### 互动升级点
-- `none`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=visible`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-08`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：2.2.4 右半平面零点：为什么“看起来更强”却可能更难控制。
+切换增益预设 `K*`（`gainRange: [2, 100, 0.5]`）实时观察窗口与缺口切换。
 
-## 步骤 09｜例题 1：先从哪一段频带开始判断结构变化
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-09` 为准。
-### 模块清单
-- `problem-statement-card`：完整题面
-- `given-change-list`：三种结构变化
-- `step-reveal-column`：显影链
-- `activity-card-grid`：作答区
-- `reference-answer-card`：参考答案
+## step-09｜实验任务二：开关 A（附加零点）与开关 B（偶极子残余）
 ### 静态承载内容
-- 主阅读顺序：完整题面 -> 已知变化列表 -> 逐步显影链 -> 独立作答卡 -> 参考答案。
-### 混合证据顺序
-- 完整题面
-- 已知变化列表
-- 逐步显影链
-- 独立作答卡
-- 参考答案
+依托图 3-8-2 解剖左半零点飙升 `62.24%`、右半零点 `-0.2505` 逆响应与偶极子稳态 `1.000` 下的超调畸变。
 ### 互动升级点
-- `activity_cards`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=separate_toggle`；`teacher_step_reveal=teacher_only`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-09`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：例题 1：先从哪一段频带开始判断结构变化。
+`split-visual-explain` 三拍辨析主极点与稳态值不变时的降阶失真。
 
-## 步骤 10｜从幅角原理到 Nyquist 判据：为什么要研究 F(s)=1+G(s)H(s)
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-10` 为准。
-### 模块清单
-- `argument-principle-formula`：幅角原理
-- `closed-loop-formulas`：闭环与辅助函数
-- `symbol-meaning-table`：P、N、Z 的含义
-- `argument-reveal-chain`：推导逻辑显影
+## step-10｜开关 C 渐变迟滞实证与四字段证据归档
 ### 静态承载内容
-- 主阅读顺序：幅角原理公式 -> 闭环特征方程 -> F(s) 零点与闭环极点 -> (-1,0) 临界点 -> P/N/Z 判稳顺序。
-- 页面同时承载幅角原理、闭环特征方程、`F(s)=1+G(s)H(s)`、临界点 `(-1,0)` 和 `N=P-Z` 的逻辑桥接。
-### 混合证据顺序
-- 幅角原理公式
-- 闭环特征方程
-- F(s) 零点与闭环极点
-- (-1,0) 临界点
-- P/N/Z 判稳顺序
+剖析第三实极点比 `r=6→5→2.2` 渐变压低超调与推迟峰值，说明四字段第四项修正依据。
 ### 互动升级点
-- `teacher_reveal_only`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=separate_toggle`；`teacher_step_reveal=teacher_only`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=locked`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-10`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：从幅角原理到 Nyquist 判据：为什么要研究 F(s)=1+G(s)H(s)。
+`split-visual-explain` 三拍强化“经验门槛非断崖”判断纪律。
 
-## 步骤 11｜例题 2：第一组 Nyquist 快速判稳题
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-11` 为准。
-### 模块清单
-- `example-2-problem`：例题 2 题面
-- `quickcheck-image`：comparison-graphic
-- `pnz-table`：Nyquist 快速判稳 P/N/Z 表
-- `boundary-note`：判稳顺序
+## step-11｜软件实操预览：MATLAB 与 GNU Octave 双兼容复算脚本
 ### 静态承载内容
-- 主阅读顺序：例题 2 题面 -> Nyquist 图形 -> P/N/Z 判稳表 -> 边界提醒。
-- 例题 2 题面在最上方，图形紧随其后；本页只展示图形和判稳表，不设置学生互动。
-### 混合证据顺序
-- 例题 2 题面
-- Nyquist 图形
-- P/N/Z 判稳表
-- 边界提醒
+展示 10 行双兼容脚本复现 `T3`、开关 A、开关 B 与开关 C 关键阶跃指标。
 ### 互动升级点
-- `none`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=visible`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-11`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：例题 2：第一组 Nyquist 快速判稳题。
+`code-walkthrough-stage` 三拍高亮条件加载、开关模型构建与输出核验。
 
-## 步骤 12｜例题 3：靠近边界与越过边界有什么本质不同
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-12` 为准。
-### 模块清单
-- `design-example-card`：完整题面
-- `boundary-figure`：comparison-graphic
-- `gain-interval-note`：summary-card
-- `card-sort-zone`：增益区间分类作答
+## step-12｜后测综合验收：根之和核算、偶极子效应与零点初响应
 ### 静态承载内容
-- 主阅读顺序：完整题面 -> 边界对照图 -> 增益区间说明 -> 分类作答区。
-- 题面必须包含公式 `L(s)=K/[(s+1)(s+2)(s+4)]`。
-### 混合证据顺序
-- 完整题面
-- 边界对照图
-- 增益区间说明
-- 分类作答区
+三道全新算例检验 `G(s)=K*/[s(s+3)(s+9)]` 根之和、非理想偶极子与左右半零点初响应。
 ### 互动升级点
-- `card_sort`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=separate_toggle`；`teacher_step_reveal=teacher_only`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-12`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：例题 3：靠近边界与越过边界有什么本质不同。
+`live-poll-arena` 三节拍自动切题、严格防剧透锁定与错因分布统计。
 
-## 步骤 13｜Bode 判稳：截止频率、相角裕度和增益裕度
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-13` 为准。
-### 模块清单
-- `bode-image`：comparison-graphic
-- `indicator-formula-list`：2.4.1 指标定义
-- `three-language-table`：同一稳定问题的三种语言
-- `hotspot-labeling-zone`：hotspot-labeling
+## step-13｜本实验验收清单、课后自测与 3-9 衔接预告
 ### 静态承载内容
-- 主阅读顺序：Bode 图 -> 指标定义 -> 三语言对照 -> 热点标注区。
-- 公式必须包含 `|L(jωc)|=1`、`γ=180°+∠L(jωc)`、`∠L(jωπ)=-180°`、`Gm=1/|L(jωπ)|` 与 `Gm,dB=-20log10|L(jωπ)|`。
-### 混合证据顺序
-- Bode 图
-- 指标定义
-- 三语言对照
-- 热点标注区
+汇总四象限实验验收产出、课后诊断快检 `qc-3-8-counterexamples` 及 3-9 衔接预告。
 ### 互动升级点
-- `hotspot_labeling`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=always_on`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-13`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：Bode 判稳：截止频率、相角裕度和增益裕度。
-
-## 步骤 14｜例题 4：由 Bode 图直接判断系统在边界哪一侧
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-14` 为准。
-### 模块清单
-- `problem-statement-card`：worked-example-card
-- `bode-example-image`：comparison-graphic
-- `reading-order-card`：process-card
-- `activity-card-grid`：作答区
-- `reference-answer-card`：参考答案
-### 静态承载内容
-- 主阅读顺序：完整题面 -> 读图顺序 -> 独立作答卡 -> 参考答案。
-### 混合证据顺序
-- 完整题面
-- 读图顺序
-- 独立作答卡
-- 参考答案
-### 互动升级点
-- `activity_cards`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=separate_toggle`；`teacher_step_reveal=teacher_only`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-14`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：例题 4：由 Bode 图直接判断系统在边界哪一侧。
-
-## 步骤 15｜三频段分工：精度、速度与代价不能混读
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-15` 为准。
-### 模块清单
-- `three-band-image`：comparison-graphic
-- `band-duty-table`：三频段职责表
-- `metric-readback-table`：频域量读回闭环表现
-- `band-focus-panel`：band-focus-panel
-### 静态承载内容
-- 主阅读顺序：三频段总图 -> 频带职责表 -> 频域量读回表 -> 频带聚焦区。
-### 混合证据顺序
-- 三频段总图
-- 频带职责表
-- 频域量读回表
-- 频带聚焦区
-### 互动升级点
-- `band_focus_panel`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=always_on`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=visible`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-15`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：三频段分工：精度、速度与代价不能混读。
-
-## 步骤 16｜例题 5：目标切换时，先改哪一段频带
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-16` 为准。
-### 模块清单
-- `goal-switch-card`：worked-example-card
-- `activity-card-grid`：作答区
-- `frequency-band-review`：三频段回看
-### 静态承载内容
-- 主阅读顺序：完整题面 -> 独立作答卡 -> 频段分工回看。
-### 混合证据顺序
-- 完整题面
-- 独立作答卡
-- 频段分工回看
-### 互动升级点
-- `goal_cards`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-16`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：例题 5：目标切换时，先改哪一段频带。
-
-## 步骤 17｜航向控制案例：先把基线方案的问题读清楚
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-17` 为准。
-### 模块清单
-- `case-context-card`：case-context-card
-- `baseline-2x2-figure`：interactive-figure-panel
-- `metric-strip`：metric-strip
-- `evidence-mark-cards`：activity-card-grid
-### 静态承载内容
-- 主阅读顺序：案例背景 -> 基线 2×2 图 -> 基线指标 -> 证据标注卡。
-### 混合证据顺序
-- 案例背景
-- 基线 2×2 图
-- 基线指标
-- 证据标注卡
-### 互动升级点
-- `evidence_mark_cards`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=always_on`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-17`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：航向控制案例：先把基线方案的问题读清楚。
-
-## 步骤 18｜航向控制案例：把时域指标翻译成频域目标，再看超前校正
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-18` 为准。
-### 模块清单
-- `translation-chain-card`：formula-card
-- `lead-network-card`：formula-card
-- `compare-2x2-figure`：interactive-figure-panel
-- `metrics-table`：航向控制基线与超前校正指标表
-- `structured-compare-zone`：structured-compare
-### 静态承载内容
-- 主阅读顺序：指标翻译链 -> 超前网络 -> 前后对照 2×2 图 -> 指标表 -> 结构化比较卡。
-### 混合证据顺序
-- 指标翻译链
-- 超前网络
-- 前后对照 2×2 图
-- 指标表
-- 结构化比较卡
-### 互动升级点
-- `structured_compare`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=separate_toggle`；`teacher_step_reveal=teacher_only`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-18`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：航向控制案例：把时域指标翻译成频域目标，再看超前校正。
-
-## 步骤 19｜稳定平台案例：为什么“只改增益”会左右为难
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-19` 为准。
-### 模块清单
-- `platform-structure-graphic`：comparison-graphic
-- `aggressive-vs-slow-figure`：interactive-figure-panel
-- `contradiction-note`：summary-card
-- `scheme-vote-cards`：activity-card-grid
-### 静态承载内容
-- 主阅读顺序：控制框图 -> 激进基线 / 仅降增益对照 -> 矛盾说明 -> 方案投票卡。
-### 混合证据顺序
-- 控制框图
-- 激进基线 / 仅降增益对照
-- 矛盾说明
-- 方案投票卡
-### 互动升级点
-- `scheme_vote_cards`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=always_on`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-19`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：稳定平台案例：为什么“只改增益”会左右为难。
-
-## 步骤 20｜稳定平台案例：超前校正怎样兼顾速度和平稳
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-20` 为准。
-### 模块清单
-- `three-scheme-2x2-figure`：interactive-figure-panel
-- `metrics-table`：稳定平台三方案指标表
-- `fixed-conclusion-card`：summary-card
-- `structured-compare-zone`：structured-compare
-### 静态承载内容
-- 主阅读顺序：三方案 2×2 图 -> 指标表 -> 固定结论 -> 结构化比较卡。
-### 混合证据顺序
-- 三方案 2×2 图
-- 指标表
-- 固定结论
-- 结构化比较卡
-### 互动升级点
-- `structured_compare`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=separate_toggle`；`teacher_step_reveal=teacher_only`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-20`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：稳定平台案例：超前校正怎样兼顾速度和平稳。
-
-## 步骤 21｜后测：把完整判断链独立走一遍
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-21` 为准。
-### 模块清单
-- `posttest-card-group`：quiz-group
-- `remaining-confusion-note`：summary-card
-- `teacher-aggregation-strip`：teacher-strip
-### 静态承载内容
-- 主阅读顺序：后测题组 -> 剩余错因回看 -> 班级聚合条。
-### 混合证据顺序
-- 后测题组
-- 剩余错因回看
-- 班级聚合条
-### 互动升级点
-- `quiz_group`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=separate_toggle`；`open_browse=not_applicable`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=separate_toggle`。
-### 学生默认状态
-- `default_visibility=hidden`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-21`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：后测：把完整判断链独立走一遍。
-
-## 步骤 22｜总结与去向：`3-9` 和模块 4 从哪里接走本课
-### 页面骨架
-- 模板与区域以 `interactive-contract.yaml` 中 `step-22` 为准。
-### 模块清单
-- `summary-card-row`：summary-card-row
-- `info-graphic`：media-card
-- `next-step-card`：next-step-card
-- `reflection-card`：reflection-card
-### 静态承载内容
-- 主阅读顺序：四条结论 -> 信息图 -> 去向卡 -> 一句反思。
-### 混合证据顺序
-- 四条结论
-- 信息图
-- 去向卡
-- 一句反思
-### 互动升级点
-- `reflection_card`；若为 `none`，页面不渲染作答壳层。
-### 教师控制
-- `release_activity=not_applicable`；`open_browse=always_on`；`teacher_step_reveal=not_applicable`；`reveal_reference_answer=not_applicable`。
-### 学生默认状态
-- `default_visibility=visible`。
-### 预览口径
-- `/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment/student/demo?step=step-22`。
-### 脱离讲稿自包含检查
-- 当前页必须仅凭页面内容说明对象、证据和判断动作：总结与去向：`3-9` 和模块 4 从哪里接走本课。
+`summary-infograph-hub` 四象限全景知识图谱与四张带走卡片两拍收束。

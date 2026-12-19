@@ -1,0 +1,3 @@
+{"source_id": "KP-152", "source_name": "误差积分准则（ISE、IAE与ITSE）", "target_id": "KP-180", "target_name": "控制硬约束多目标权衡与Pareto前沿", "relation": "prerequisite", "strength": 0.9, "run_id": "4-9"}
+{"source_id": "KP-157", "source_name": "执行器幅值限幅对系统带宽的约束", "target_id": "KP-180", "target_name": "控制硬约束多目标权衡与Pareto前沿", "relation": "prerequisite", "strength": 0.9, "run_id": "4-9"}
+{"source_id": "KP-180", "source_name": "控制硬约束多目标权衡与Pareto前沿", "target_id": "KP-181", "target_name": "固定结构控制器数值寻优与热启动", "relation": "prerequisite", "strength": 0.9, "run_id": "4-9"}

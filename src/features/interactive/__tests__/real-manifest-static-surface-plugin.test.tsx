@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -11,16 +9,51 @@ import { composeManifestPluginRegistry } from '../shared/manifest-runtime/plugin
 import { staticSurface3DPluginSet } from '../shared/manifest-runtime/plugins/static-surface-3d-module';
 
 /**
- * Issue #1575 acceptance against the REAL 1-2 runtime manifest: the pilot
- * `compute.panel` / `static-surface-3d` module renders through the owned
- * plugin (registry composition → exact-key lookup → plugin render), not a
- * central branch.
+ * Issue #1575 acceptance against a canonical `static-surface-3d` manifest
+ * fixture (1-2 migrated to the 2026 zero-jargon three-domain syllabus and no
+ * longer embeds the transfer-function 3D magnitude surface).
  */
-describe('real 1-2 manifest static-surface-3d plugin pipeline', () => {
-  const raw = JSON.parse(readFileSync(
-    join(process.cwd(), 'course-content/runtime/lessons/1-2/interactive-manifest.json'),
-    'utf8',
-  ));
+describe('canonical manifest static-surface-3d plugin pipeline', () => {
+  const raw = {
+    contract_version: 1,
+    lesson_id: '2-3',
+    course_title: '2-3 测试夹具：极点幅值曲面',
+    steps: {
+      'step-09': {
+        id: 'step-09',
+        title: '极点的几何来源——三维幅值曲面',
+        boppps_stage: 'Participatory',
+        layout: { template: 'stacked_regions', regions: [{ id: 'main', width: 'full', order: 1 }] },
+        modules: [
+          {
+            id: 'magnitude-surface',
+            region: 'main',
+            kind: 'compute.panel',
+            must_be_visible: true,
+            payload: {
+              capabilityRef: 'static-surface-3d',
+              spec_key: 'pole_magnitude_3d',
+              title: '极点幅值曲面',
+              caption: '拖拽旋转，滚轮缩放。',
+              data: { url: '/course-runtime/lessons/1-2/media/generated-data/pole-magnitude-surface.json' },
+              axes: {
+                x: { label: '实部 σ' },
+                y: { label: '虚部 jω' },
+                z: { label: '20log10|G(s)|' },
+              },
+              colorScale: { label: '幅值 dB', min: -20, max: 60 },
+              defaultCamera: { position: [3, 3, 2], target: [0, 0, 0], zoom: 1 },
+              fallback: {
+                image: '/course-runtime/lessons/1-2/media/1-2-fig-08-magnitude-surface.png',
+                alt: '船舶传递函数极点幅值曲面的静态图',
+              },
+            },
+          },
+        ],
+        content_blocks: {},
+      },
+    },
+  };
   const manifest = normalizeInteractiveRuntimeManifest(raw);
   expect(manifest).not.toBeNull();
 

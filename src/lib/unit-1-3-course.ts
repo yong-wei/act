@@ -14,6 +14,7 @@ export type UNIT_1_3TeacherControlMode =
   | 'not_applicable'
   | 'page_load_open'
   | 'teacher_toggle'
+  | 'teacher_button'
   | 'teacher_only'
   | 'teacher_direct'
   | 'enabled';
@@ -106,10 +107,10 @@ export const UNIT_1_3_STUDENT_ITEM_ID = 'student:unit13:state';
 export const UNIT_1_3_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_1_3_STUDENT_STATE_KEY = 'course';
 export const UNIT_1_3_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_1_3_COURSE_TITLE = '1-3：参数变化与极点迁移';
-export const UNIT_1_3_COURSE_SUBTITLE = 'Parameter Change and Pole Migration';
+export const UNIT_1_3_COURSE_TITLE = '1-3：系统的典型组成、多维分类、学科演进与工程伦理';
+export const UNIT_1_3_COURSE_SUBTITLE = 'System Architecture, Taxonomy, Evolution & Engineering Ethics';
 export const UNIT_1_3_COURSE_DESCRIPTION =
-  '围绕开环与闭环增益角色、闭环特征方程、极点迁移、时域响应和根轨迹雏形，建立参数变化推动系统行为变化的证据链。';
+  '围绕反馈控制系统五大职能元件、功能方框图四步抽图法、传感器精度与非共位安装制约、多维分类坐标、学科演进及绿色故障安全伦理，完成第一单元全景收官。';
 
 export const UNIT_1_3_STAGE_LABEL: Record<UNIT_1_3StageCode, string> = {
   B: 'B · 导入',
@@ -130,7 +131,7 @@ export const UNIT_1_3_STAGE_MAP: Record<UNIT_1_3StageCode, BopppsStage> = {
 };
 
 function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_1_3PageType {
-  if (interactionKind === 'none') return stepId === 'step-11' ? 'summary' : 'display';
+  if (interactionKind === 'none') return stepId === 'step-13' ? 'summary' : 'display';
   if (
     interactionKind === 'quiz_group' ||
     interactionKind === 'step_reveal' ||
@@ -145,17 +146,19 @@ function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_
 }
 
 const STEP_SOURCE = [
-  ['step-01', 'B', '导入——自动舵增益旋钮与极点迁移现象', '从自动舵调参现象引出参数推动极点迁移。', 'none', '6 min'],
-  ['step-02', 'O', '课程目标', '明确参数、极点、响应和根轨迹之间的学习链。', 'none', '4 min'],
-  ['step-03', 'P1', '前测——进入根轨迹前的准备', '检查极点读图、二次方程根类型和闭环结构基础。', 'quiz_group', '6 min'],
-  ['step-04', 'P2', '开环与闭环——同一个增益，两种命运', '用结构图与代数推导区分开环和闭环增益角色。', 'single_choice', '14 min'],
-  ['step-05', 'P2', '极点移动有连续性，响应变化也有连续性', '从极点公式建立 K 的三个连续区段。', 'none', '11 min'],
-  ['step-06', 'P2', '从极点到曲线——三组 K 值的时域全貌', '联动读取 K、闭环极点、阶跃响应和性能指标。', 'interactive_figure_submit', '12 min'],
-  ['step-07', 'P2', '根轨迹雏形——把极点路径画在同一张图上', '把离散极点位置提升为随 K 连续变化的根轨迹。', 'interactive_figure_submit', '10 min'],
-  ['step-08', 'P2', '例题——追踪极点迁移，预判行为变化', '迁移使用特征方程、极点公式和区段判断方法。', 'single_choice', '9 min'],
-  ['step-09', 'P2', '案例——自动舵增益调节的三次记录', '把极点迁移结论用于自动舵增益取舍。', 'single_choice', '9 min'],
-  ['step-10', 'P3', '后测', '检验增益角色、极点迁移阶段和根轨迹定义。', 'quiz_group', '6 min'],
-  ['step-11', 'S', '总结——三个可带走的判断', '收束开环结构、闭环特征方程、极点迁移、响应与根轨迹证据链。', 'none', '3 min'],
+  ['step-01', 'B', '从黑箱走向内部：工程装置的信号结构与安全底线', '把电机、传感器、阀门与控制器代码统一为可分析的工程语言。', 'none', '5 分钟'],
+  ['step-02', 'O', '本讲学习目标：结构抽象、系统分类与安全伦理', '建立反馈组成、抽图法则、多维分类与故障安全工程准则。', 'none', '4 分钟'],
+  ['step-03', 'P1', '前测直觉诊断：反馈回路与先修基础检验', '依托 1-1 与 1-2 先修直觉独立作答，不考察本讲新名词。', 'quiz_group', '5 分钟'],
+  ['step-04', 'P2', '反馈控制系统五大职能元件与机电信号通路', '按信号因果职能分解系统，厘清前向通路与主反馈通路。', 'none', '9 分钟'],
+  ['step-05', 'P2', '物理系统功能方框图四步抽图法与多对象同构', '剥离机械安装与能源细节，提炼单向信号因果方框图。', 'none', '9 分钟'],
+  ['step-06', 'P2', '传感器精度封顶效应、非共位制约与机电协同', '认清主反馈通路精度瓶颈、非共位安装三类机理与机电四元集成。', 'none', '9 分钟'],
+  ['step-07', 'P2', '随堂快检：传感器偏差与前向增益边界', '检验主反馈支路测量偏差能否通过增大前向放大倍数消除。', 'quiz_group', '5 分钟'],
+  ['step-08', 'P2', '控制系统多维分类坐标体系', '从参考输入规律、广义叠加线性、时变、采样、维数与空间分布定型系统。', 'none', '9 分钟'],
+  ['step-09', 'P2', '随堂快检：大型液货无人船多维分类判别', '将四组分类坐标联合应用到真实海洋工程巡航任务。', 'quiz_group', '5 分钟'],
+  ['step-10', 'P2', '从古代机械智慧到《工程控制论》的演进脉络', '理解控制理论为何由工程痛点催生，感悟华夏自控启明星精神。', 'none', '7 分钟'],
+  ['step-11', 'P2', '绿色可持续控制、故障安全伦理与考核规范', '把安全余量与硬件红线放在最高优先级，严守考核 1 与 AI 协同边界。', 'none', '7 分钟'],
+  ['step-12', 'P3', '后测与考核 1 样题演练：故障安全、伦理与方框图综合检验', '三道客观选择题精准验收本讲学习目标与安全伦理底线。', 'quiz_group', '11 分钟'],
+  ['step-13', 'S', '本讲知识总结、考核提醒与第二单元预告', '收束第一单元导论全景，开启第二单元系统动力学建模。', 'none', '5 分钟'],
 ] as const;
 
 export const UNIT_1_3_LESSON_STEPS: readonly UNIT_1_3StepDefinition[] = STEP_SOURCE.map(
@@ -292,7 +295,7 @@ export function buildUNIT_1_3ParameterSnapshots({
 export const UNIT_1_3_PREMIUM_LESSON_CARD = {
   id: UNIT_1_3_RESOURCE_KEY,
   title: UNIT_1_3_COURSE_TITLE,
-  description: '精品互动课：从自动舵增益旋钮出发，联读闭环特征方程、极点迁移、时域响应与根轨迹雏形。',
+  description: '精品互动课：掌握反馈控制系统五大职能与抽图法则、传感非共位制约、多维分类坐标及故障安全与考核规范。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_1_3_ROUTE_SEGMENT}`,
   badge: '精品课程',

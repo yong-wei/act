@@ -1,0 +1,29 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Helvetica Neue}
+\setCJKmainfont{Hiragino Sans GB}
+\usetikzlibrary{arrows.meta,positioning}
+
+\begin{document}
+\begin{tikzpicture}[auto]
+  \tikzset{
+    block/.style={rectangle, draw={rgb,255:red,74;green,144;blue,217}, fill=none, line width=1.2pt,
+      minimum height=0.95cm, minimum width=2.2cm, inner sep=5pt, font=\normalsize\bfseries, align=center},
+    signal/.style={-{Latex}, draw={rgb,255:red,51;green,51;blue,51}, line width=1.2pt},
+    dist/.style={-{Latex}, draw={rgb,255:red,217;green,83;blue,79}, line width=1.2pt},
+    siglabel/.style={font=\small, fill=none, inner sep=2pt}
+  }
+
+  \node (r) at (0,0) {};
+  \node[block] (controller) at (3.3,0) {控制器};
+  \node[block, minimum width=3.4cm] (plant) at (8.0,0) {推进机构与船体\\[-1pt]\small（被控对象）};
+  \node (y) at (12.2,0) {};
+  \node[align=center, siglabel] (d) at (8.0,1.95) {扰动 $d(t)$\\[-1pt]\small（如逆风阻力）};
+
+  \draw[signal] (r) -- node[siglabel, above=3pt, align=center] {参考输入 $r(t)$\\[-1pt]\small（目标航速）} (controller);
+  \draw[signal] (controller) -- node[siglabel, above=3pt, align=center] {控制量 $u(t)$\\[-1pt]\small（推进指令）} (plant);
+  \draw[signal] (plant) -- node[siglabel, above=3pt, align=center] {实际输出 $y(t)$\\[-1pt]\small（实际航速）} (y);
+  \draw[dist] (d.south) -- (plant.north);
+\end{tikzpicture}
+\end{document}

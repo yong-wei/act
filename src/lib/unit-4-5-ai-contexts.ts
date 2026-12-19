@@ -2,26 +2,26 @@ import type { AIContextConfig } from '@/types/ai-context';
 
 export const UNIT_4_5_COURSE_META = {
   courseId: 'unit-4-5-constraint-aware-parameter-optimization-v1',
-  courseTitle: '4-5：约束下的优化设计实践：参数约束翻译与带约束参数优化',
+  courseTitle: '4-5：鲁棒控制基石与工程虚实校核：不确定性建模、卡里托诺夫定理、内模整定与 QFT 模板',
   courseDescription:
-    '围绕无约束候选越界、课程目标、硬约束翻译、罚函数、求解链、权重重排、结构差异、后测与总结信息图，把 4-4 的候选族推进成固定结构下可交付的可接受解。',
-  keyConcepts: ['硬约束', '参数范围', '罚函数', '可行域迁移', '权重重排', '结构边界'],
+    '掌握乘性不确定性权函数包络、卡里托诺夫四顶点判据、IMC 单参数 λ 鲁棒 PID、小增益圆盘与 QFT 不确定模板及双实体虚实残差归因。',
+  keyConcepts: ['乘性不确定性', '卡里托诺夫定理', '内模控制', '单参数λ整定', '小增益判据', 'QFT模板', '虚实残差'],
 } as const;
 
 const STEP_CONFIG = {
-  'step-01': { title: '无约束候选越界：时间指标更好，为什么仍不可交付', pageType: 'theory', purpose: '固定“更优不等于可交付”的入口。', questions: ['这一页最核心的断裂是什么？', '哪条证据最直接说明无约束候选不能交付？'] },
-  'step-02': { title: '本次课程目标：完成这轮实践后应能做到什么', pageType: 'theory', purpose: '独立呈现本课课程目标。', questions: ['本课要完成哪五项能力？', '为什么这一页只写本课目标？'] },
-  'step-03': { title: '自由目标收益与工程复核：更优为什么还不等于可用', pageType: 'theory', purpose: '把收益与工程复核重新对齐。', questions: ['左表和右表分别在说明什么？', '为什么收益不能自动等于可用？'] },
-  'step-04': { title: '三条硬约束第一次被显性提出', pageType: 'practice', purpose: '把三条硬边界升格为交付裁决语言。', questions: ['哪条边界最直接挡住控制量爆表？', '为什么相角裕度未崩塌仍不足以放行？'] },
-  'step-05': { title: '参数范围与硬约束分别在回答什么', pageType: 'practice', purpose: '区分参数范围与输出侧硬约束的职责。', questions: ['参数范围在回答什么问题？', '输出侧硬约束又在回答什么问题？'] },
-  'step-06': { title: '罚函数把边界写进模型', pageType: 'theory', purpose: '固定“偏好没变，规则变了”。', questions: ['罚函数改变的是偏好还是规则？', '什么时候 P(theta) 会从 0 变大？'] },
-  'step-07': { title: '求解输入与六步求解链：求解器究竟在消费什么', pageType: 'theory', purpose: '说明求解器只是在消费问题定义。', questions: ['为什么本页重点不是 API？', '六步求解链具体是哪六步？'] },
-  'step-08': { title: '同一权重下，为什么会分出两组最优', pageType: 'theory', purpose: '解释同权重下的可行域迁移。', questions: ['同一权重下为什么会出现两组参数？', '变化为什么发生在可行域而不是偏好？'] },
-  'step-09': { title: '权重影响：可行域不变时，收益会怎样被重新分配', pageType: 'theory', purpose: '解释讲义 6.4 的权重重排。', questions: ['三组权重分别偏向什么？', '为什么控制能量降低时调节时间会上升？'] },
-  'step-10': { title: '同一主案例下：优化 PID 和优化超前结构为什么会分化', pageType: 'theory', purpose: '说明结构改变会把最优区间带向不同位置。', questions: ['为什么这里不能只比较谁赢了？', '参数优化和结构选择分别回答什么问题？'] },
-  'step-11': { title: '三方案闭环比较：当前结果为何可接受但不是终局', pageType: 'theory', purpose: '回收可接受标准、余量告警与去向。', questions: ['为什么当前结果只能算可接受？', '为什么它还不能被当成终局？'] },
-  'step-12': { title: '后测：边界、求解与解释是否已经成链', pageType: 'quiz', purpose: '用三题后测检查判断链。', questions: ['本课最容易混淆的三类判断分别是什么？', '当前结果为什么仍需继续被审视？'] },
-  'step-13': { title: '总结：把越界证据、约束翻译与结构边界连成一条链', pageType: 'summary', purpose: '用总结页与信息图收束本课。', questions: ['这一课最终带走哪五条结论？', '4-6 会从哪里接走问题？'] },
+  'step-01': { title: '名义模型失灵：为什么桌面满分却上船/上车振荡？', pageType: 'theory', tools: ['explain_concept'], purpose: '从桌面名义模型与真船真车残差的落差引出鲁棒防线。' },
+  'step-02': { title: '学习目标与课堂路线图', pageType: 'theory', tools: ['explain_concept'], purpose: '明确四项学习目标与两大科学纪律。' },
+  'step-03': { title: '随堂前测：直觉基线诊断（3 题）', pageType: 'quiz', tools: ['hint_only'], purpose: '摸底不确定性包络、区间多项式与内模结构直觉；闭票前防剧透。' },
+  'step-04': { title: '三条鲁棒基石方程逐行装配', pageType: 'theory', tools: ['explain_concept'], purpose: '逐拍讲解乘性包络、卡里托诺夫四顶点与小增益判据前提。' },
+  'step-05': { title: '图 4-5-1 揭晓：乘性包络与卡里托诺夫四顶点', pageType: 'theory', tools: ['explain_concept'], purpose: '核验 Wm 上确界 0.9091 与 K3 右半平面极点 +0.0372±j2.0560。' },
+  'step-06': { title: '课堂快投：为什么仅查中心点会漏判失稳？', pageType: 'quiz', tools: ['hint_only'], purpose: '辨析区间多项式交错极端组合导致失稳；闭票前防剧透。' },
+  'step-07': { title: '内模原理与单参数 λ 鲁棒 PID 整定', pageType: 'theory', tools: ['explain_concept'], purpose: '对照表 4-5-2 三组 λ 参数与输入负载扰动慢极点留存。' },
+  'step-08': { title: 'QFT 标称对象增益折衷实时探索（4 拍）', pageType: 'practice', tools: ['explain_concept', 'provide_guidance'], purpose: '引导对比 k=0.50/1.00/1.50/2.00 的相角裕度与超调量。' },
+  'step-09': { title: '图 4-5-2 揭晓：小增益圆盘与 QFT 模板', pageType: 'theory', tools: ['explain_concept'], purpose: '核验圆盘避开临界点、离散漏判 ω=1.4839 与 CB+F 达标。' },
+  'step-10': { title: '双实体（船舶/Car Lab）虚实残差归因', pageType: 'theory', tools: ['explain_concept'], purpose: '严格区分模型间验证偏差与真实蓝牙遥测虚实残差。' },
+  'step-11': { title: 'GNU Octave 独立复算工作坊（10 行脚本）', pageType: 'practice', tools: ['explain_concept', 'provide_guidance'], purpose: '讲解 10 行独立复算脚本与终端指标对账。' },
+  'step-12': { title: '随堂后测：新工况独立迁移验收（3 题）', pageType: 'quiz', tools: ['hint_only'], purpose: '引导独立完成新区间族、IMC λ 与前置预滤波器计算；闭票前防剧透。' },
+  'step-13': { title: '单元总结与 4-6 结构编码衔接', pageType: 'theory', tools: ['explain_concept'], purpose: '收束四大鲁棒支柱并衔接后续课程。' },
 } as const;
 
 function buildContext(stepId: string): AIContextConfig {
@@ -33,14 +33,14 @@ function buildContext(stepId: string): AIContextConfig {
     pageType: config.pageType,
     stepId,
     topic: config.title,
-    learningObjectives: [config.purpose, '回答时只回接本页证据，不替学生直接生成整页作答。'],
-    knowledgeType: 'D',
-    tools: ['explain_concept', 'provide_guidance', 'check_answer'],
+    learningObjectives: [config.purpose, '回答仅回接本页已公开证据，不提前泄露未闭票测验答案。'],
+    knowledgeType: 'X+C',
+    tools: [...config.tools],
     quickQuestions: [
-      { label: '本页目标', question: config.questions[0] },
-      { label: '常见误判', question: config.questions[1] },
+      { label: '本页核心', question: `本页“${config.title}”的核心判据与适用前提是什么？` },
+      { label: '常见误区', question: '本页最容易忽视的定理前提或工程边界有哪些？' },
     ],
-    systemPromptExtension: `${config.purpose} 回答时只使用本页证据，不替学生直接生成完整作答。`,
+    systemPromptExtension: `${config.purpose} 回答仅使用当前页面公开证据；测验与投票页严格防剧透。`,
   };
 }
 

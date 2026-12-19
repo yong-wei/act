@@ -1,29 +1,24 @@
-# 4-7-intro-video.mp4
+# 4-7 处理后媒体索引与溯源声明（2026 版）
 
-- 高保真模型中的完整控制器设计闭环
+## 1. 2026 版正式挂载图像（SHA-256 已核验）
 
-本地成品已发布：`media/processed/4-7-intro-video.mp4`（闲聊自控 Remotion 导入片，2026-08-17）。
+| 文件名 | SHA-256 | 挂载幕次 | 溯源说明 |
+| --- | --- | --- | --- |
+| `4-7-fig-01-assessment5-gate-and-arch.webp` | `e687b636730e1b36fe62651245329f21d4f8d5ff28e597e04e127caa8d1921c1` | `step-04` | 考核 5 双阶段时钟与闸门示意、三对象动力学特征维度对照与锁前空白拆解卡（注：保留原图哈希未重绘，图中“服务端闸门”当前对应超星提交锁定 + 教师步进放行） |
+| `4-7-fig-02-handcalc-baseline-and-ai-iter.webp` | `b50bcd7efa93b238928d13d50fdf472934bd1d13ec7ac5056dafe963dd06e240` | `step-09` | 数值经 `raw/generate_2026_figures.m` 独立 Octave 复算校核；**注（保留原图哈希不变）**：图内候选 `(14, 5.8)` 偏离原 `ωn=3` 约束，解锁后仍须复核高频测噪与限幅 |
 
-# 4-7-slides.pdf
+配套印刷矢量 PDF 与教材版备选图（保留原件未覆写）：
+- `4-7-fig-01-assessment5-gate-and-arch.pdf`（`processed/` 与 `published/` 一致）：`111e7d35ae8944da001e81878eadba885e334fde70a6e9cb6ab458546046d2a1`
+- `4-7-fig-02-handcalc-baseline-and-ai-iter.pdf`（`processed/` 与 `published/` 一致）：`a388cb164dcd547212d9a08a04cc1b065d4cf87ccd98c2ef4b2088fa94204b20`
+- `4-7-fig-01-textbook.webp`（仅 `<!-- pdf-only-start -->` 印刷版使用，`processed/`）：`934a187e32ed208f6fad11a1d34780e640322f765c4ce32c4313c51912655a63`
+- `4-7-fig-01-textbook.pdf`（仅 `<!-- pdf-only-start -->` 印刷版使用，`processed/`）：`5a38a5af7c4e129cc5a0e93bfe90fb592b71a1f26a8bc25bd0c53615b8ebf139`
+- `4-7-fig-02-textbook.webp`（仅 `<!-- pdf-replace: -->` 印刷版使用，`processed/`）：`2e772ebe1a69f5f20e58a5a9102c722b22339f5957671e47a1bdc63802d47d16`
+- `4-7-fig-02-textbook.pdf`（仅 `<!-- pdf-replace: -->` 印刷版使用，`processed/`）：`1d9040987a78dbf67322e8d12a83db0fef40888b075f3bc3fbd3b49497f7ca50`
 
-- 航向掌控：从传统PID到遗传算法的进化之旅
+## 2. 独立核验 CSV
 
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=5fc26470eff707b29269ed727ce98d1f&v=1777250267854&puid=26652392&enc=efcff08ba2852aee4e7fc68afc9654d2&wps=8b9146e5e97b7856b3ff21bf6c0c04d0d70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=81459315&timestamp=1777250267854&signature=668b7c0f7061e6a0dd94a5361f1b87fe
+- `raw/generated-data/verify_4_7_cruise.csv`、`raw/generated-data/verify_4_7_carlab.csv` 由 `raw/generate_2026_figures.m` 在 GNU Octave 下生成，**未**覆写上述已批准成品图。
 
-# 4-7-course.mp4
+## 3. 历史隔离资产（2026 版不再挂载）
 
-- 工程师带你解锁：巨轮的自动驾驶系统
-
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=cc1d09a4fe6e478f657af1ae503ec756&v=1777250253505&puid=26652392&enc=b49b58d2a0ef62aa0e0ddf6c33d79df7&wps=8b9146e5e97b785663d3c7e0aa2ef346d70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=166234699&timestamp=1777250253505&signature=bcca6eedd5e98d140e650956ae1d4a77
-
-# 4-7-audio.m4a
-
-- 遗传算法驯服巨轮
-
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=645d0888df9a09aa9f355e3fb3fb7e6a&v=1777250237612&puid=26652392&enc=9b7cbc0e2f34f09ac2e0aa85d11b2d61&wps=8b9146e5e97b78561d24cb9ecff68697d70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=-1006394203&timestamp=1777250237612&signature=40075bb072483bcfd3ed584cd44366be
-
-# 4-7-handout.md
-
-本讲义主要探讨了**自动化控制系统**的设计与性能评估，特别侧重于**船舶航向控制**的应用。文档通过**数学建模**展示了多种**成本函数**与**惩罚机制**，旨在优化控制器在处理轨迹偏离和舵角限制时的表现。通过对**Bode图**、**Nyquist曲线**及**根轨迹**的详细分析，研究了系统在时域与频域内的**稳定性**。此外，资料中对比了不同参数设置下的**PI与PID控制器**效能，并利用**仿真图像**直观呈现了系统在应对方波指令时的追踪能力。最终，这些内容为实现**高保真度**的航行自动化提供了理论依据与工程参数参考。
-
-这份讲义围绕驱逐舰航向控制的高保真设计闭环展开：先用分段辨识把舵机、船体艏摇与扰动通道写成可解释的低阶模型，再用传统控制四联图和优化搜索分别确定控制器。讲义进一步把无扰动、扰动和航向传感器噪声三类边界放到同一高保真任务中比较，帮助学生判断经典控制结构在工程任务中的可用范围。
+除上表所列 8 项 `4-7-fig-*` 文件外，`media/processed/` 中其余早期“驱逐舰高保真辨识闭环”版本 PNG 图像与旧音视频/课件（`4-7-audio.m4a`、`4-7-course.mp4`、`4-7-intro-video.mp4`、`4-7-slides.pdf` 等）均作为历史隔离资产留档，2026 版互动课与讲义均不引用。

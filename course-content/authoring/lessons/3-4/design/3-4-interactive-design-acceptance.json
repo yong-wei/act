@@ -2,17 +2,44 @@
   "acceptance_version": 1,
   "lesson_id": "3-4",
   "status": "accepted",
-  "accepted_at": "2026-04-20T11:43:28+08:00",
+  "accepted_at": "2026-12-19T08:25:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/3-4/design/3-4-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/3-4/design/3-4-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/3-4/design/3-4-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/3-4/design/3-4-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/3-4/sequence.json"
   },
   "checks": {
     "evidence_complete": "pass",
     "contract_alignment": "pass",
     "student_self_contained": "pass",
-    "no_prose_pollution": "pass"
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "codex-astra-6.3-xhigh",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R3 终审 PASS（0 P0 / 0 实质 P1 / 4 项非阻断 P2 已随浏览器复检同步润色）：验证第 4 拍模态归因（共轭振荡 -0.09080 vs 慢实极点 +0.04573）、极点移动方向、6 子图完整复现链与 CSV 字节一致、灵敏度/1%->10% 限定及测验防剧透闭环。"
+    },
+    {
+      "reviewer": "kimi-k3.1-pro-high",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R3 终审 PASS（0 P0 / 0 实质 P1 / 3 项非阻断 P2 已同步润色）：确认四份 CSV 与 6778 行复平面根轨迹分支数据完整、KP-115..121 知识卡与图谱零禁词一致、step-11 双兼容脚本 Octave exit 0 及防剧透/去偏通过。"
+    },
+    {
+      "reviewer": "browser-e2e-flash",
+      "rounds": 2,
+      "verdict": "PASS",
+      "summary": "http://localhost:3001 入口页与 /student/demo 全 13 幕实机验收 PASS，修复并复检 step-02 roadmap SVG（1440x900 展开/收起与 1053x996 下 svgClippedCount=0, textOverlapCount=0, rectOverflowCount=0），step-08 4 预设实时刷新且无频域裕度显示，step-13 四象限无裁切，0 HTTP>=400 / console errors。"
+    }
+  ],
   "issues": []
 }

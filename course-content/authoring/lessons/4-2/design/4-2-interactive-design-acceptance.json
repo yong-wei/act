@@ -2,17 +2,40 @@
   "acceptance_version": 1,
   "lesson_id": "4-2",
   "status": "accepted",
-  "accepted_at": "2026-04-19T20:29:59+08:00",
-  "review_mode": "main_agent_fallback",
+  "accepted_at": "2026-12-19T12:51:00+08:00",
+  "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/4-2/design/4-2-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/4-2/design/4-2-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/4-2/design/4-2-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/4-2/design/4-2-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/4-2/sequence.json"
   },
   "checks": {
     "evidence_complete": "pass",
     "contract_alignment": "pass",
     "student_self_contained": "pass",
-    "no_prose_pollution": "pass"
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28c94-8447-78b2-8d5f-7f452b457b2b",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R2 限域复审 0 P0 / 0 P1；R1 全部 2 P1 + 6 P2 及 11 组整改项逐条闭环，直流含入 Ms=12.50/2.27/1.512/1.513 与 CSV 字段语义均经独立复算一致。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_0ce62c12-96cd-4121-8529-e2b0d7d59649",
+      "rounds": 2,
+      "verdict": "PASS",
+      "summary": "R2 限域复审 0 P0 / 0 P1 / 0 P2；R1 全部 3 P1 + 4 P2 闭环，图谱 KP-271/275 前提与开区间、卡片分离、AI pageType 与 ext-6-1 清理全部通过。"
+    }
+  ],
   "issues": []
 }

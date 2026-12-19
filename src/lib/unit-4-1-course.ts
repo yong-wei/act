@@ -13,6 +13,7 @@ export type UNIT_4_1PageType =
   | 'display'
   | 'summary'
   | 'binary_choice'
+  | 'single_choice'
   | 'quiz_group'
   | 'parameter_slider'
   | 'triple_match'
@@ -24,7 +25,10 @@ export type UNIT_4_1TeacherControlMode =
   | 'page_load_open'
   | 'teacher_toggle'
   | 'teacher_only'
-  | 'teacher_direct';
+  | 'teacher_direct'
+  | 'manual_release'
+  | 'locked_until_release'
+  | 'after_poll_close';
 
 export interface UNIT_4_1PageRegionContract {
   id: string;
@@ -121,10 +125,10 @@ export const UNIT_4_1_STUDENT_ITEM_ID = 'student:unit41:state';
 export const UNIT_4_1_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_4_1_STUDENT_STATE_KEY = 'course';
 export const UNIT_4_1_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_4_1_COURSE_TITLE = '4-1：设计起点：性能指标体系、工程约束与可行域表达';
-export const UNIT_4_1_COURSE_SUBTITLE = 'Design Task Expression';
+export const UNIT_4_1_COURSE_TITLE = '4-1 工程设计任务与约束表达：积分准则、物理限幅与二自由度架构';
+export const UNIT_4_1_COURSE_SUBTITLE = 'Design Task Expression & Constraints';
 export const UNIT_4_1_COURSE_DESCRIPTION =
-  '围绕性能指标角色、硬约束/软目标/观察指标、可行域分层和双案例联读，把模块 3 的分析证据收束成可交给 4-2/4-3 的任务表达卡。';
+  '建立硬约束/软目标/观察指标契约，掌握 ISE/IAE/ITSE/ITAE 与阶跃/斜坡原型边界、双积分带宽平方封顶与二自由度前置预滤波/无差拍同口径裁决。';
 
 export const UNIT_4_1_STAGE_LABEL: Record<UNIT_4_1StageCode, string> = {
   B: 'B · 导入',
@@ -146,241 +150,140 @@ export const UNIT_4_1_STAGE_MAP: Record<UNIT_4_1StageCode, BopppsStage> = {
 
 export const UNIT_4_1_PAGE_CONTRACTS: Record<string, UNIT_4_1PageContract> = {
   'step-01': {
-    layout: {
-      template: 'map_hero_slide',
-      regions: [
-        { id: 'header', width: 'full', order: 1 },
-        { id: 'lead', width: 'full', order: 2 },
-        { id: 'summary', width: 'full', order: 3 },
-      ],
-      readingOrder: ['封面情境图', '课程信息图', '导入问题'],
-    },
+    layout: { template: 'hero-media-bridge', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s01-hero", "s01-bridge"] },
     interactionKind: 'none',
-    interactionArchetype: 'entry_overview',
-    teacherInsightWidgets: ['view_count', 'sync_status'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep', 'teacherFollowSync'],
+    interactionArchetype: 'none',
+    teacherInsightWidgets: ["view_count", "sync_status"],
+    telemetrySummaryFields: ["viewed", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'not_applicable', openBrowse: 'page_load_open', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'not_applicable' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-01',
   },
   'step-02': {
-    layout: {
-      template: 'goal_boundary_slide',
-      regions: [
-        { id: 'goals', width: 'full', order: 1 },
-      ],
-      readingOrder: ['本次课程目标'],
-    },
+    layout: { template: 'split-visual-explain', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s02-map", "s02-goals"] },
     interactionKind: 'none',
-    interactionArchetype: 'objective_alignment',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
+    interactionArchetype: 'none',
+    teacherInsightWidgets: ["view_count", "sync_status"],
+    telemetrySummaryFields: ["viewed", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'not_applicable', openBrowse: 'page_load_open', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'not_applicable' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-02',
   },
   'step-03': {
-    layout: {
-      template: 'question_stack',
-      regions: [
-        { id: 'question-stack', width: 'full', order: 1 },
-        { id: 'submit-bar', width: 'full', order: 2 },
-      ],
-      readingOrder: ['前测基本知识点', '三题预判'],
-    },
+    layout: { template: 'live-poll-arena', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s03-quiz"] },
     interactionKind: 'quiz_group',
-    interactionArchetype: 'diagnostic_quiz',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket', 'teacherRevealSeen'],
-    misconceptionTags: ['stable_equals_done', 'same_sort_for_all_scenarios', 'all_metrics_same_priority'],
+    interactionArchetype: 'quiz_group',
+    teacherInsightWidgets: ["option_histogram", "correct_rate", "sync_status"],
+    telemetrySummaryFields: ["answers", "correctCount", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'manual_release', openBrowse: 'locked_until_release', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'after_poll_close' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-03',
   },
   'step-04': {
-    layout: {
-      template: 'case_study_dashboard',
-      regions: [
-        { id: 'object', width: 'full', order: 1 },
-        { id: 'evidence', width: 'full', order: 2 },
-        { id: 'analysis', width: 'full', order: 3 },
-      ],
-      readingOrder: ['对象/背景', '模型与公式', '图像与曲线', '指标/边界', '判断与任务卡'],
-    },
-    interactionKind: 'parameter_slider',
-    interactionArchetype: 'parametric_sim',
-    teacherInsightWidgets: ['field_completion_rate', 'top_error_buckets'],
-    telemetrySummaryFields: ['fieldCompletion', 'errorBucket', 'timeOnStep'],
-    misconceptionTags: ['ship_speed_first', 'ignored_margin_boundary'],
+    layout: { template: 'formula-assembly-theater', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s04-eq", "s04-note"] },
+    interactionKind: 'none',
+    interactionArchetype: 'none',
+    teacherInsightWidgets: ["view_count", "sync_status"],
+    telemetrySummaryFields: ["viewed", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
-    figureLayoutMirror: '2x2',
-    controlsPlacement: 'below_figure',
-    controlsCollapsedByDefault: true,
+    teacherControls: { releaseActivity: 'not_applicable', openBrowse: 'page_load_open', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'not_applicable' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-04',
   },
   'step-05': {
-    layout: {
-      template: 'case_study_dashboard',
-      regions: [
-        { id: 'object', width: 'full', order: 1 },
-        { id: 'evidence', width: 'full', order: 2 },
-        { id: 'analysis', width: 'full', order: 3 },
-      ],
-      readingOrder: ['对象/背景', '模型与公式', '图像与曲线', '指标/边界', '判断与任务卡'],
-    },
-    interactionKind: 'parameter_slider',
-    interactionArchetype: 'parametric_sim',
-    teacherInsightWidgets: ['field_completion_rate', 'top_error_buckets'],
-    telemetrySummaryFields: ['fieldCompletion', 'errorBucket', 'timeOnStep'],
-    misconceptionTags: ['platform_can_relax_margin', 'speed_only_no_boundary'],
+    layout: { template: 'split-visual-explain', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s05-fig", "s05-list"] },
+    interactionKind: 'none',
+    interactionArchetype: 'none',
+    teacherInsightWidgets: ["view_count", "sync_status"],
+    telemetrySummaryFields: ["viewed", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
-    figureLayoutMirror: 'custom-grid',
-    controlsPlacement: 'below_figure',
-    controlsCollapsedByDefault: true,
+    teacherControls: { releaseActivity: 'not_applicable', openBrowse: 'page_load_open', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'not_applicable' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-05',
   },
   'step-06': {
-    layout: {
-      template: 'contrast_summary_board',
-      regions: [
-        { id: 'matrix', width: 'full', order: 1 },
-        { id: 'sorting', width: 'full', order: 2 },
-        { id: 'summary', width: 'full', order: 3 },
-      ],
-      readingOrder: ['对照矩阵', '排序结果', '一句话收束'],
-    },
-    interactionKind: 'card_sort',
-    interactionArchetype: 'evidence_reorder',
-    teacherInsightWidgets: ['sorting_distribution', 'completion_rate'],
-    telemetrySummaryFields: ['sortAttempted', 'sortCorrected', 'timeOnStep'],
-    misconceptionTags: ['same_sort_for_all_scenarios'],
+    layout: { template: 'live-poll-arena', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s06-quiz"] },
+    interactionKind: 'single_choice',
+    interactionArchetype: 'single_choice',
+    teacherInsightWidgets: ["option_histogram", "correct_rate", "sync_status"],
+    telemetrySummaryFields: ["answers", "correctCount", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'manual_release', openBrowse: 'locked_until_release', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'after_poll_close' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-06',
   },
   'step-07': {
-    layout: {
-      template: 'formula_table_match',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'tables', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-      readingOrder: ['问题分工', '公式与指标', '角色映射'],
-    },
-    interactionKind: 'triple_match',
-    interactionArchetype: 'concept_role_mapping',
-    teacherInsightWidgets: ['common_mismatch_pairs', 'completion_rate'],
-    telemetrySummaryFields: ['matchAttempted', 'matchCorrected', 'timeOnStep'],
-    misconceptionTags: ['integral_index_as_hard_constraint', 'time_freq_mixup'],
+    layout: { template: 'dual-compare-stage', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s07-cmp"] },
+    interactionKind: 'none',
+    interactionArchetype: 'none',
+    teacherInsightWidgets: ["view_count", "sync_status"],
+    telemetrySummaryFields: ["viewed", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'not_applicable', openBrowse: 'page_load_open', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'not_applicable' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-07',
   },
   'step-08': {
-    layout: {
-      template: 'comparison_panel_with_sort',
-      regions: [
-        { id: 'rules', width: 'full', order: 1 },
-        { id: 'card-bank', width: 'full', order: 2 },
-        { id: 'sort-area', width: 'full', order: 3 },
-      ],
-      readingOrder: ['分类规则', '指标卡组', '角色归类'],
-    },
-    interactionKind: 'card_sort',
-    interactionArchetype: 'role_classification',
-    teacherInsightWidgets: ['bucket_distribution', 'common_sort_errors'],
-    telemetrySummaryFields: ['attemptCount', 'sortBucket', 'timeOnStep'],
-    misconceptionTags: ['observation_as_constraint', 'soft_target_as_hard_constraint'],
+    layout: { template: 'compute-lab-stage', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s08-lab", "s08-guide"] },
+    interactionKind: 'parameter_slider',
+    interactionArchetype: 'parameter_slider',
+    teacherInsightWidgets: ["param_heatmap", "sync_status"],
+    telemetrySummaryFields: ["zeta", "wn", "feasible_satisfied", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'not_applicable', openBrowse: 'page_load_open', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'not_applicable' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-08',
   },
   'step-09': {
-    layout: {
-      template: 'task_card_workspace',
-      regions: [
-        { id: 'template', width: 'full', order: 1 },
-        { id: 'evidence', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-      ],
-      readingOrder: ['模板字段', '证据来源', '任务表达卡填写'],
-    },
-    interactionKind: 'task_card_workspace',
-    interactionArchetype: 'task_card_workspace',
-    teacherInsightWidgets: ['field_completion_rate', 'submission_overview', 'top_missing_fields'],
-    telemetrySummaryFields: ['fieldCompletion', 'submissionState', 'timeOnStep'],
-    misconceptionTags: ['missing_priority', 'missing_evidence_source'],
+    layout: { template: 'split-visual-explain', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s09-fig", "s09-list"] },
+    interactionKind: 'none',
+    interactionArchetype: 'none',
+    teacherInsightWidgets: ["view_count", "sync_status"],
+    telemetrySummaryFields: ["viewed", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'not_applicable', openBrowse: 'page_load_open', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'not_applicable' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-09',
   },
   'step-10': {
-    layout: {
-      template: 'layered_region_board',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'diagram', width: 'full', order: 2 },
-        { id: 'decision', width: 'full', order: 3 },
-      ],
-      readingOrder: ['集合关系', '分层图示', '边界判断'],
-    },
-    interactionKind: 'binary_choice',
-    interactionArchetype: 'layer_judgement',
-    teacherInsightWidgets: ['option_distribution', 'misconception_rate'],
-    telemetrySummaryFields: ['selectedOption', 'resultState', 'errorBucket'],
-    misconceptionTags: ['stable_equals_acceptable', 'acceptable_equals_optimal'],
+    layout: { template: 'split-visual-explain', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s10-fig", "s10-list"] },
+    interactionKind: 'none',
+    interactionArchetype: 'none',
+    teacherInsightWidgets: ["view_count", "sync_status"],
+    telemetrySummaryFields: ["viewed", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'not_applicable', openBrowse: 'page_load_open', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'not_applicable' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-10',
   },
   'step-11': {
-    layout: {
-      template: 'misconception_board',
-      regions: [
-        { id: 'cards', width: 'full', order: 1 },
-        { id: 'checklist', width: 'full', order: 2 },
-        { id: 'decision', width: 'full', order: 3 },
-      ],
-      readingOrder: ['误判卡', '五步清单', '纠偏判断'],
-    },
-    interactionKind: 'binary_choice',
-    interactionArchetype: 'misconception_diagnosis',
-    teacherInsightWidgets: ['misconception_distribution', 'top_error_buckets'],
-    telemetrySummaryFields: ['selectedOption', 'resultState', 'errorBucket'],
-    misconceptionTags: ['stable_equals_done', 'all_metrics_same_priority', 'single_graph_conclusion'],
+    layout: { template: 'code-walkthrough-stage', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s11-code", "s11-out"] },
+    interactionKind: 'none',
+    interactionArchetype: 'none',
+    teacherInsightWidgets: ["view_count", "sync_status"],
+    telemetrySummaryFields: ["viewed", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'not_applicable', openBrowse: 'page_load_open', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'not_applicable' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-11',
   },
   'step-12': {
-    layout: {
-      template: 'summary_quiz_board',
-      regions: [
-        { id: 'quiz', width: 'full', order: 1 },
-      ],
-      readingOrder: ['后测题组'],
-    },
+    layout: { template: 'live-poll-arena', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s12-quiz"] },
     interactionKind: 'quiz_group',
-    interactionArchetype: 'post_assessment_quiz',
-    teacherInsightWidgets: ['question_distribution', 'completion_rate', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'timeOnStep'],
-    misconceptionTags: ['missing_task_card_input', 'acceptable_equals_optimal', 'same_sort_for_all_scenarios'],
+    interactionArchetype: 'quiz_group',
+    teacherInsightWidgets: ["option_histogram", "correct_rate", "sync_status"],
+    telemetrySummaryFields: ["answers", "correctCount", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'manual_release', openBrowse: 'locked_until_release', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'after_poll_close' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-12',
   },
   'step-13': {
-    layout: {
-      template: 'summary_quiz_board',
-      regions: [
-        { id: 'infograph', width: 'full', order: 1 },
-        { id: 'summary', width: 'full', order: 2 },
-        { id: 'stats', width: 'full', order: 3 },
-      ],
-      readingOrder: ['课程信息图', '四句带走', '课堂表现统计'],
-    },
+    layout: { template: 'summary-infograph-hub', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ["s13-info", "s13-take"] },
     interactionKind: 'none',
-    interactionArchetype: 'lesson_summary',
-    teacherInsightWidgets: ['class_summary_stats'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep', 'submittedPages', 'parameterSnapshots'],
+    interactionArchetype: 'none',
+    teacherInsightWidgets: ["view_count", "sync_status"],
+    telemetrySummaryFields: ["viewed", "timeOnStep"],
     aiDeliveryMode: 'hidden_page_context',
+    teacherControls: { releaseActivity: 'not_applicable', openBrowse: 'page_load_open', teacherStepReveal: 'teacher_only', revealReferenceAnswer: 'not_applicable' },
     previewDemoPath: '/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-13',
   },
 };
 
 export const UNIT_4_1_INTERACTIVE_PAGE_TYPES = new Set<UNIT_4_1PageType>([
   'binary_choice',
+  'single_choice',
   'quiz_group',
   'parameter_slider',
   'triple_match',
@@ -390,110 +293,19 @@ export const UNIT_4_1_INTERACTIVE_PAGE_TYPES = new Set<UNIT_4_1PageType>([
 ]);
 
 export const UNIT_4_1_LESSON_STEPS: UNIT_4_1StepDefinition[] = [
-  {
-    id: 'step-01',
-    stage: 'B',
-    title: '任务表达入口：从跨域证据写出设计任务',
-    hint: '用封面情境图、课程信息图和导入问题进入任务表达。',
-    duration: '4 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-02',
-    stage: 'O',
-    title: '本次课程目标',
-    hint: '列出四项布鲁姆动词驱动的课程目标。',
-    duration: '4 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-03',
-    stage: 'P1',
-    title: '同图异读预判：为什么同一套证据会写出两张任务书',
-    hint: '考察稳定性判断、时域与频域指标含义、积分误差指标含义，以及指标角色与优先级基础。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-04',
-    stage: 'P2',
-    title: '主场景 A：客船航向控制先保什么',
-    hint: '围绕对象框图、四联图和任务卡，把客船场景压实成“平顺与储备优先，再谈提速”。',
-    duration: '9 min',
-    pageType: 'parameter_slider',
-  },
-  {
-    id: 'step-05',
-    stage: 'P2',
-    title: '对照案例 B：稳定平台为什么把速度排得更前',
-    hint: '围绕特殊布局综合图，区分“速度前移”与“边界失效”不是一回事。',
-    duration: '8 min',
-    pageType: 'parameter_slider',
-  },
-  {
-    id: 'step-06',
-    stage: 'P2',
-    title: '双案例对照：排序变化来自哪里',
-    hint: '把双案例读回同一套语言，并通过排序任务压实“语言相同，排序不同”。',
-    duration: '7 min',
-    pageType: 'card_sort',
-  },
-  {
-    id: 'step-07',
-    stage: 'P2',
-    title: '指标角色重组：时域、频域、积分误差各自回答什么',
-    hint: '把时域、频域、积分误差三类指标重新配回“过程接受度 / 储备边界 / 累计代价”。',
-    duration: '7 min',
-    pageType: 'triple_match',
-  },
-  {
-    id: 'step-08',
-    stage: 'P2',
-    title: '任务分类：硬约束、软目标、观察指标',
-    hint: '把指标名称改写成任务角色，明确哪些是底线、哪些是继续争取、哪些只是解释后果。',
-    duration: '7 min',
-    pageType: 'card_sort',
-  },
-  {
-    id: 'step-09',
-    stage: 'P2',
-    title: '任务表达卡工作区：把后续设计输入写全',
-    hint: '选择一个案例，把对象、目标、硬约束、软目标、观察指标与证据来源写完整。',
-    duration: '10 min',
-    pageType: 'task_card_workspace',
-  },
-  {
-    id: 'step-10',
-    stage: 'P2',
-    title: '区域分层：可行域、满意域、最优域不是一步',
-    hint: '把“能做、可接受、当前最优”分层写清，明确 4-1 先到可行与满意，不求最优。',
-    duration: '6 min',
-    pageType: 'binary_choice',
-  },
-  {
-    id: 'step-11',
-    stage: 'P2',
-    title: '误判检查：稳定不等于完成，可行不等于最优',
-    hint: '核对任务表达中指标排序、区域层级和证据来源的判断。',
-    duration: '6 min',
-    pageType: 'binary_choice',
-  },
-  {
-    id: 'step-12',
-    stage: 'P3',
-    title: '后测：先写任务，再谈方法',
-    hint: '三道后测题检查任务表达、区域分层与同图异读判断。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-13',
-    stage: 'S',
-    title: '总结：任务表达卡成为后续设计输入',
-    hint: '用信息图、四句带走和课堂表现统计完成收束。',
-    duration: '4 min',
-    pageType: 'summary',
-  },
+  { id: 'step-01', stage: 'B', title: '任务表达入口：从模糊需求到工程约束契约', hint: '围绕硬约束/软目标/观察指标进入第四单元综合设计起点。', duration: '3 min', pageType: 'display' },
+  { id: 'step-02', stage: 'O', title: '本次课程目标与四阶段路线图', hint: '明确积分准则、带宽平方封顶与二自由度裁决目标及 4-2 衔接。', duration: '3 min', pageType: 'display' },
+  { id: 'step-03', stage: 'P1', title: '先修前测：ITAE 原型与任务角色辨析', hint: '独立完成 2 道先修诊断选择题并提交。', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: '核心公式剧场：积分泛函、带宽平方约束与预滤波', hint: '逐拍建立积分准则、双积分限幅公式与二自由度跟踪关系。', duration: '7 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '图 4-1-1 精读：积分倾向、三大拓扑与带宽封顶', hint: '精读阻尼倾向、三大拓扑框图与 u_max=75 封顶（不含第 4 节答案）。', duration: '8 min', pageType: 'display' },
+  { id: 'step-06', stage: 'P2', title: '随堂预测：二自由度前置预滤波对超调的影响', hint: '在揭晓温控双方案仿真与图 4-1-2 前独立投票预测。', duration: '6 min', pageType: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: '双栏对比：串联校正 vs 局部反馈校正', hint: '对照位置、抗扰特征与真有理/严格真预滤波控制峰值差异。', duration: '8 min', pageType: 'display' },
+  { id: 'step-08', stage: 'P2', title: '二阶可行域实时探索（5 拍实测）', hint: '调节阻尼比 ζ 与自然频率 ωn，对照 ISE、ITAE 与无差拍二阶原型落点。', duration: '11 min', pageType: 'parameter_slider' },
+  { id: 'step-09', stage: 'P2', title: '图 4-1-2 揭晓：二自由度预滤波与控制峰值', hint: '核对消零点超调剧降、全时程控制峰值与反制动谷值。', duration: '9 min', pageType: 'display' },
+  { id: 'step-10', stage: 'P2', title: '连续无差拍系数表与双层反转裁决', hint: '对照表 4-1-3 同口径硬约束、软目标与观察指标执行一票否决。', duration: '8 min', pageType: 'display' },
+  { id: 'step-11', stage: 'P2', title: '软件实操预览：MATLAB/GNU Octave 双兼容 10 行核心脚本', hint: '逐段阅读温控双候选硬软观察指标复算脚本。', duration: '6 min', pageType: 'display' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：全新参数独立迁移验收（3 题）', hint: '独立完成 R0=2 限幅、三阶斜坡原型与新温控对象裁决。', duration: '9 min', pageType: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '总结回顾：四象限全景图与 4-2 衔接', hint: '完成讲义末尾课后随堂核对题并衔接 4-2 回路整形。', duration: '6 min', pageType: 'summary' },
 ] as const;
 
 function pageTypeFromManifestStep(step: InteractiveRuntimeStepManifest): UNIT_4_1PageType {
@@ -503,6 +315,7 @@ function pageTypeFromManifestStep(step: InteractiveRuntimeStepManifest): UNIT_4_
   }
   if (
     kind === 'binary_choice' ||
+    kind === 'single_choice' ||
     kind === 'quiz_group' ||
     kind === 'parameter_slider' ||
     kind === 'triple_match' ||
@@ -521,7 +334,7 @@ function pageContractFromManifestStep(step: InteractiveRuntimeStepManifest): UNI
     layout: {
       template: step.layout.template,
       regions: step.layout.regions,
-      readingOrder: [],
+      readingOrder: step.modules.map((mod) => mod.id),
     },
     interactionKind: pageType === 'display' || pageType === 'summary' ? 'none' : pageType,
     interactionArchetype: step.interactionSpec.interactionKind,
@@ -585,17 +398,16 @@ export function createEmptyUNIT_4_1StudentState(studentName: string): UNIT_4_1St
 export const UNIT_4_1_PREMIUM_LESSON_CARD = {
   id: 'unit-4-1-design-task-expression',
   title: UNIT_4_1_COURSE_TITLE,
-  description: '精品互动课：把性能指标、工程约束、可行域分层与双案例证据收束成任务表达卡。',
+  description: '精品互动课：建立硬约束/软目标契约、积分准则、带宽平方封顶与二自由度预滤波裁决。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_4_1_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_4_1_MEDIA_BY_STEP_ID: Record<string, string> = {
-  'step-01': '/course-runtime/lessons/4-1/media/4-1-cover-comic.png',
-  'step-04': '/course-runtime/lessons/4-1/media/4-1-ship-heading-quad.png',
-  'step-05': '/course-runtime/lessons/4-1/media/4-1-platform-pitch-quad.png',
-  'step-13': '/course-runtime/lessons/4-1/media/4-1-info.png',
+  'step-05': '/course-runtime/lessons/4-1/media/4-1-fig-01-integral-criteria-and-bandwidth-cap.webp',
+  'step-09': '/course-runtime/lessons/4-1/media/4-1-fig-02-topology-and-deadbeat-comparison.webp',
+  'step-10': '/course-runtime/lessons/4-1/media/4-1-fig-02-topology-and-deadbeat-comparison.webp',
 };
 
 export function getUNIT_4_1MediaSrc(stepId: string) {

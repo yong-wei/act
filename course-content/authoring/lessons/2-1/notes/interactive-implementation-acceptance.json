@@ -1,0 +1,56 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "2-1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T00:40:00+08:00",
+  "review_mode": "subagent",
+  "implementation_contract_source": "course-content/runtime/lessons/2-1/interactive-manifest.json",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/2-1/interactive-manifest.json",
+    "course-content/runtime/lessons/2-1/review/review-report.md",
+    "course-content/runtime/lessons/2-1/review/interactive-page-check.json",
+    "course-content/runtime/lessons/2-1/interactive-handout.json"
+  ],
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [],
+      "evidence": [
+        "Synced from 2-1-interactive-design-acceptance.json: step-03 drawer/AI anti-spoiler, step-08 hint neutrality, and step-12 neutral guidance verified in R2/R3."
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": ["step-01", "step-02", "step-03", "step-04", "step-05", "step-06", "step-07", "step-08", "step-09", "step-10", "step-11", "step-12", "step-13"],
+      "evidence": [
+        "13 steps, 5400s, 25 modules, 6 activity cards; authoring contract and runtime manifest are byte-identical.",
+        "Browser E2E check recorded as pass in 2-1-interactive-design-acceptance.json."
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [],
+      "evidence": [
+        "step-11 initialParams.zeroLoc=8.0 and all R1/R2/R3 fixes recorded as passed in 2-1-interactive-design-acceptance.json."
+      ]
+    }
+  },
+  "independent_review_rounds": [
+    {
+      "round": 1,
+      "scope": "Astra R1+R2 (01a28a06-014b-7aa2-aeb1-a9eb954f53fd)",
+      "result": "PASS",
+      "evidence": "R1 (0/4/8 combined) -> R2 PASS (0/0/0)."
+    },
+    {
+      "round": 2,
+      "scope": "Kimi R1+R2+R3 (session_ed6d9476-7132-4d9c-829f-2c567bad96f5)",
+      "result": "PASS",
+      "evidence": "R1 -> R2 PASS -> R3 PASS (0 P0 / 0 P1 / 1 P2 synced)."
+    }
+  ],
+  "deferred_notes": [
+    "review_lesson_content.py still holds a legacy page_contracts_const entry for 2-1 while runtime reads the v2 interactive-manifest.json directly; mtime-based stale_review warning reflects unchanged-byte skips on export."
+  ],
+  "issues": []
+}

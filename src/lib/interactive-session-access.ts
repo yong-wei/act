@@ -44,10 +44,6 @@ export async function readPilotStudentReplayContext(
     status = classSession.status;
   }
 
-  if (status !== 'FINISHED') {
-    return { status, submittedAnswers: {} };
-  }
-
   const savedRows = await prisma.studentStepResponse.findMany({
     where: { sessionId, userId },
     select: { stepId: true, responseData: true },

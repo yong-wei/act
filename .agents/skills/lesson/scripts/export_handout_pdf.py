@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import re
 import shutil
@@ -734,6 +735,7 @@ def extract_tikzpicture(source_path: Path) -> str | None:
 
 def normalize_tikzpicture_for_pdf(tikzpicture: str) -> str:
     replacements = {
+        r"font=\normalsize\bfseries": r"font=\bfseries",
         r"font=\footnotesize\bfseries": r"font=\bfseries",
         r"font=\small\bfseries": r"font=\bfseries",
         r"font=\scriptsize\bfseries": r"font=\bfseries",
@@ -769,7 +771,7 @@ def rewrite_tikz_png_includes(tex_path: Path) -> Path | None:
     created_fragment_dir = False
 
     pattern = re.compile(
-        r"\\includegraphics(?P<opts>\[[^\]]*\])?\{(?P<target>[^}]+?/media/processed/(?P<stem>[^}/]+)\.png)\}"
+        r"\\includegraphics(?P<opts>\[[^\]]*\])?\{(?P<target>[^}]+?/media/processed/(?P<stem>[^}/]+)\.(?:png|webp))\}"
     )
 
     def replace(match: re.Match[str]) -> str:
@@ -797,7 +799,7 @@ def rewrite_tikz_png_includes(tex_path: Path) -> Path | None:
 
 def rewrite_image_includes_to_vector_pdf_when_available(tex_path: Path) -> None:
     content = tex_path.read_text(encoding="utf-8")
-    pattern = re.compile(r"\\includegraphics(?P<opts>\[[^\]]*\])?\{(?P<target>[^}]+\.(?:png|jpe?g))\}", re.IGNORECASE)
+    pattern = re.compile(r"\\includegraphics(?P<opts>\[[^\]]*\])?\{(?P<target>[^}]+\.(?:png|jpe?g|webp))\}", re.IGNORECASE)
 
     def replace(match: re.Match[str]) -> str:
         target = match.group("target")
@@ -973,6 +975,191 @@ def build_rebalanced_longtable_spec(column_count: int) -> str | None:
     return build_longtable_spec_from_ratios(ratios)
 
 
+def strip_latex_for_width_estimate(cell: str) -> str:
+    text = re.sub(r"\\begin\{minipage\}(?:\[[^\]]*\])?\{[^}]*\}", " ", cell)
+    text = text.replace(r"\end{minipage}", " ")
+    for macro in (r"\raggedright", r"\centering", r"\arraybackslash", r"\noalign{}"):
+        text = text.replace(macro, " ")
+    text = re.sub(r"\\(?:textbf|emph|textit|text|mathrm|mathbf|mathit)\{([^{}]*)\}", r"\1", text)
+    text = text.replace(r"\(", "").replace(r"\)", "").replace("$", "")
+    text = re.sub(r"\\(?:Delta|Sigma|Omega|alpha|beta|gamma|sigma|tau|omega|le|ge|ne|pm|times|cdot)\b", "XX", text)
+    text = re.sub(r"\\[a-zA-Z]+", " ", text)
+    text = text.replace("{", "").replace("}", "").replace("\\", "")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def estimate_latex_cell_visual_width(cell: str) -> tuple[float, float]:
+    plain = strip_latex_for_width_estimate(cell)
+    if not plain:
+        return 0.0, 2.0
+
+    def char_width(ch: str) -> float:
+        if ch.isspace():
+            return 0.55
+        if ord(ch) > 127:
+            return 2.0
+        return 1.0
+
+    total = sum(char_width(ch) for ch in plain)
+    max_token = 4.0
+    for token in plain.split():
+        # CJK 字符按单字断行，连续 ASCII/数学记号估算为整段不可断宽度
+        ascii_run = 0.0
+        for ch in token:
+            if ord(ch) <= 127:
+                ascii_run += 1.0
+                if ascii_run > max_token:
+                    max_token = ascii_run
+            else:
+                ascii_run = 0.0
+    return total, min(max_token, 18.0)
+
+
+def extract_longtable_rows(table_lines: list[str], column_count: int) -> list[list[str]]:
+    if column_count <= 0:
+        return []
+    rows: list[list[str]] = []
+    in_body = False
+    seen_endfirsthead = False
+    skip_until_endhead = False
+    buf = ""
+    control_prefixes = (
+        r"\midrule",
+        r"\bottomrule",
+        r"\caption",
+        r"\label",
+        r"\end{longtable}",
+    )
+    for raw in table_lines:
+        s = raw.strip()
+        if not s:
+            continue
+        if s.startswith(r"\toprule"):
+            in_body = True
+            buf = ""
+            continue
+        if not in_body:
+            continue
+        if s.startswith(r"\endfirsthead"):
+            seen_endfirsthead = True
+            skip_until_endhead = True
+            buf = ""
+            continue
+        if s.startswith(r"\endhead"):
+            skip_until_endhead = False
+            buf = ""
+            continue
+        if s.startswith(r"\endfoot") or s.startswith(r"\endlastfoot"):
+            buf = ""
+            continue
+        if skip_until_endhead or any(s.startswith(prefix) for prefix in control_prefixes):
+            buf = ""
+            continue
+        buf = f"{buf} {s}".strip() if buf else s
+        if re.search(r"(?:\\\\|\\tabularnewline)\s*$", buf):
+            row_text = re.sub(r"(?:\\\\|\\tabularnewline)\s*$", "", buf)
+            cells = [c.strip() for c in re.split(r"(?<!\\)&", row_text)]
+            if len(cells) == column_count:
+                rows.append(cells)
+            buf = ""
+    if seen_endfirsthead and not rows:
+        return []
+    return rows
+
+
+def optimize_longtable_column_ratios(table_lines: list[str], column_count: int) -> list[float] | None:
+    if column_count <= 1:
+        return None
+    rows = extract_longtable_rows(table_lines, column_count)
+    if not rows:
+        return None
+
+    W_total = max(40.0, 84.0 - 2.6 * (column_count - 1))
+    cell_widths: list[list[float]] = []
+    col_token_min = [4.0] * column_count
+    for row in rows:
+        row_w: list[float] = []
+        for c, cell in enumerate(row):
+            w, tok = estimate_latex_cell_visual_width(cell)
+            row_w.append(max(w, 1.0))
+            if tok > col_token_min[c]:
+                col_token_min[c] = tok
+        cell_widths.append(row_w)
+
+    floor_pct = [
+        max(7, min(20, math.ceil((col_token_min[c] * 1.15) / W_total * 100.0)))
+        for c in range(column_count)
+    ]
+    max_floor_sum = max(column_count * 6, 82)
+    while sum(floor_pct) > max_floor_sum:
+        idx = max(range(column_count), key=lambda c: floor_pct[c])
+        if floor_pct[idx] <= 6:
+            break
+        floor_pct[idx] -= 1
+
+    def score(pct: list[int]) -> tuple[int, int, float]:
+        total_h = 0
+        max_h = 1
+        quad = 0.0
+        caps = [max(1.0, W_total * (p / 100.0)) for p in pct]
+        for row_w in cell_widths:
+            rh = 1
+            for c, w in enumerate(row_w):
+                cap = caps[c]
+                lines_c = 1 if w <= cap else math.ceil((w * 1.08) / cap)
+                if lines_c > rh:
+                    rh = lines_c
+                quad += (w * 1.08 / cap) ** 2
+            total_h += rh
+            if rh > max_h:
+                max_h = rh
+        return total_h, max_h, round(quad, 6)
+
+    pct = floor_pct[:]
+    remaining = 100 - sum(pct)
+    while remaining > 0:
+        best_c = 0
+        best_s: tuple[int, int, float] | None = None
+        for c in range(column_count):
+            pct[c] += 1
+            cand = score(pct)
+            if best_s is None or cand < best_s:
+                best_s = cand
+                best_c = c
+            pct[c] -= 1
+        pct[best_c] += 1
+        remaining -= 1
+
+    current_score = score(pct)
+    improved = True
+    while improved:
+        improved = False
+        best_pair: tuple[int, int] | None = None
+        best_score = current_score
+        for src in range(column_count):
+            if pct[src] <= floor_pct[src]:
+                continue
+            for dst in range(column_count):
+                if src == dst:
+                    continue
+                pct[src] -= 1
+                pct[dst] += 1
+                cand = score(pct)
+                if cand < best_score:
+                    best_score = cand
+                    best_pair = (src, dst)
+                pct[src] += 1
+                pct[dst] -= 1
+        if best_pair is not None:
+            s_idx, d_idx = best_pair
+            pct[s_idx] -= 1
+            pct[d_idx] += 1
+            current_score = best_score
+            improved = True
+
+    return [p / 100.0 for p in pct]
+
+
 def count_longtable_columns(spec: str) -> int:
     lines = [line.strip() for line in spec.splitlines() if line.strip()]
     begin_index = next(
@@ -1045,22 +1232,58 @@ def rewrite_longtable_preambles(
     auto_index = 0
     index = 0
     pending_caption: tuple[str, str, list[float] | None] | None = None
+    strip_ltcaptype_closing_brace = False
 
     while index < len(lines):
-        match = MANUAL_TABLE_CAPTION_RE.match(lines[index].strip())
-        if match:
-            next_index = index + 1
-            while next_index < len(lines) and not lines[next_index].strip():
-                next_index += 1
+        if strip_ltcaptype_closing_brace and lines[index].strip() == r"\end{longtable}":
+            rewritten.append(lines[index])
+            index += 1
+            if index < len(lines) and lines[index].strip() == "}":
+                index += 1
+            strip_ltcaptype_closing_brace = False
+            continue
 
-            if next_index < len(lines) and lines[next_index].lstrip().startswith(r"\begin{longtable}"):
-                auto_index += 1
-                title = re.sub(r"\s*\\\s*$", "", match.group("title").strip())
-                label, ratios = parse_table_caption_attrs(match.group("attrs"))
-                label = label or f"tbl:auto-{auto_index}"
-                pending_caption = (title, label, ratios)
-                index = next_index
-                continue
+        if lines[index].strip().startswith("表"):
+            para_lines: list[str] = []
+            para_end = index
+            while para_end < len(lines) and len(para_lines) < 6:
+                candidate_stripped = lines[para_end].strip()
+                if (
+                    not candidate_stripped
+                    or candidate_stripped.startswith(r"\begin{")
+                    or candidate_stripped.startswith(r"{\def\LTcaptype{none}")
+                ):
+                    break
+                para_lines.append(candidate_stripped)
+                para_end += 1
+
+            match = MANUAL_TABLE_CAPTION_RE.match(" ".join(para_lines))
+            if match:
+                next_index = para_end
+                while next_index < len(lines) and not lines[next_index].strip():
+                    next_index += 1
+
+                target_table_index: int | None = None
+                has_ltcaptype_wrapper = False
+                if next_index < len(lines) and lines[next_index].lstrip().startswith(r"\begin{longtable}"):
+                    target_table_index = next_index
+                elif (
+                    next_index + 1 < len(lines)
+                    and lines[next_index].strip().startswith(r"{\def\LTcaptype{none}")
+                    and lines[next_index + 1].lstrip().startswith(r"\begin{longtable}")
+                ):
+                    target_table_index = next_index + 1
+                    has_ltcaptype_wrapper = True
+
+                if target_table_index is not None:
+                    auto_index += 1
+                    title = re.sub(r"\s*\\\s*$", "", match.group("title").strip())
+                    label, ratios = parse_table_caption_attrs(match.group("attrs"))
+                    label = label or f"tbl:auto-{auto_index}"
+                    pending_caption = (title, label, ratios)
+                    strip_ltcaptype_closing_brace = has_ltcaptype_wrapper
+                    index = target_table_index
+                    continue
 
         if not lines[index].lstrip().startswith(r"\begin{longtable}"):
             rewritten.append(lines[index])
@@ -1095,7 +1318,18 @@ def rewrite_longtable_preambles(
         if custom_ratios and len(custom_ratios) == column_count:
             new_spec = build_longtable_spec_from_ratios(custom_ratios)
         else:
-            new_spec = build_rebalanced_longtable_spec(column_count)
+            table_end = index
+            while table_end < len(lines) and not lines[table_end].lstrip().startswith(r"\end{longtable}"):
+                table_end += 1
+            auto_ratios = optimize_longtable_column_ratios(
+                preamble_lines + lines[index : table_end + 1],
+                column_count,
+            )
+            new_spec = (
+                build_longtable_spec_from_ratios(auto_ratios)
+                if auto_ratios
+                else build_rebalanced_longtable_spec(column_count)
+            )
         if new_spec:
             rewritten.append(rf"\begin{{longtable}}[]{{{new_spec}}}" + "\n")
             if pending_caption:
@@ -1187,7 +1421,7 @@ def rewrite_latex_file_for_pdf_layout(
 
 
 def normalize_raster_includes(tex_path: Path) -> Path | None:
-    pattern = r"\\includegraphics(?:\[[^\]]*\])?{([^}]+\.(?:png|jpe?g))}"
+    pattern = r"\\includegraphics(?:\[[^\]]*\])?{([^}]+\.(?:png|jpe?g|webp))}"
     content = tex_path.read_text(encoding="utf-8")
     matches = list(dict.fromkeys(re.findall(pattern, content, flags=re.IGNORECASE)))
     if not matches:

@@ -12,6 +12,41 @@ import {
 
 export type UNIT_4_3StageCode = 'B' | 'O' | 'P1' | 'P2' | 'P3' | 'S';
 export type UNIT_4_3PageType = InteractiveInteractionKind;
+export type UNIT_4_3TeacherControlMode =
+  | 'not_applicable'
+  | 'page_load_open'
+  | 'teacher_toggle'
+  | 'teacher_only'
+  | 'teacher_direct'
+  | 'manual_release'
+  | 'locked_until_release'
+  | 'after_poll_close';
+
+export interface UNIT_4_3PageRegionContract {
+  id: string;
+  width: 'full' | 'half';
+  order: number;
+}
+
+export interface UNIT_4_3PageContract {
+  layout: {
+    template: string;
+    regions: UNIT_4_3PageRegionContract[];
+    readingOrder: string[];
+  };
+  interactionKind: InteractiveInteractionKind;
+  teacherControls: {
+    releaseActivity: UNIT_4_3TeacherControlMode;
+    openBrowse: UNIT_4_3TeacherControlMode;
+    teacherStepReveal: UNIT_4_3TeacherControlMode;
+    revealReferenceAnswer: UNIT_4_3TeacherControlMode;
+  };
+  teacherInsightWidgets: string[];
+  telemetrySummaryFields: string[];
+  misconceptionTags?: string[];
+  aiDeliveryMode: 'hidden_page_context';
+  previewDemoPath: string;
+}
 
 export interface UNIT_4_3RuntimeStepDefinition {
   id: string;
@@ -80,10 +115,10 @@ export const UNIT_4_3_STUDENT_ITEM_ID = 'student:unit43:state';
 export const UNIT_4_3_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_4_3_STUDENT_STATE_KEY = 'course';
 export const UNIT_4_3_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_4_3_COURSE_TITLE = '4-3：经典复合控制的初始方案落地：从单结构候选到工程可运行方案';
-export const UNIT_4_3_COURSE_SUBTITLE = 'Initial Scheme Practice';
+export const UNIT_4_3_COURSE_TITLE = '4-3：控制架构选型：前馈复合控制、模型失配边界与局部反馈去敏';
+export const UNIT_4_3_COURSE_SUBTITLE = 'Compound Control, Mismatch Limits & Local Feedback';
 export const UNIT_4_3_COURSE_DESCRIPTION =
-  '围绕单结构候选缺口、经典复合控制边界、前馈与反馈分工、实现层保护和客船首轮记录，把已有反馈主结构推进为工程可运行的初始方案。';
+  '掌握按扰动与按输入前馈复合控制、模型失配恶化阈值（g>2；首周期 60°<θ<300°）及积分外置硬/软局部反馈去敏权衡。';
 
 export const UNIT_4_3_STAGE_LABEL: Record<UNIT_4_3StageCode, string> = {
   B: 'B · 导入',
@@ -104,201 +139,101 @@ export const UNIT_4_3_STAGE_MAP: Record<UNIT_4_3StageCode, BopppsStage> = {
 };
 
 export const UNIT_4_3_STEP_RUNTIME_META: Record<string, UNIT_4_3StepRuntimeMeta> = {
-  'step-01': { stage: 'B', duration: '4 min' },
-  'step-02': { stage: 'O', duration: '4 min' },
-  'step-03': { stage: 'P1', duration: '8 min' },
-  'step-04': { stage: 'P2', duration: '5 min' },
-  'step-05': { stage: 'P2', duration: '5 min' },
-  'step-06': { stage: 'P2', duration: '6 min' },
-  'step-07': { stage: 'P2', duration: '6 min' },
-  'step-08': { stage: 'P2', duration: '6 min' },
-  'step-09': { stage: 'P2', duration: '5 min' },
-  'step-10': { stage: 'P2', duration: '5 min' },
-  'step-11': { stage: 'P2', duration: '5 min' },
-  'step-12': { stage: 'P2', duration: '6 min' },
-  'step-13': { stage: 'P2', duration: '5 min' },
-  'step-14': { stage: 'P2', duration: '6 min' },
-  'step-15': { stage: 'P2', duration: '6 min' },
-  'step-16': { stage: 'P2', duration: '5 min' },
-  'step-17': { stage: 'P2', duration: '6 min' },
-  'step-18': { stage: 'P3', duration: '7 min' },
-  'step-19': { stage: 'S', duration: '5 min' },
+  'step-01': { stage: 'B', duration: '3 min' },
+  'step-02': { stage: 'O', duration: '3 min' },
+  'step-03': { stage: 'P1', duration: '5 min' },
+  'step-04': { stage: 'P2', duration: '7 min' },
+  'step-05': { stage: 'P2', duration: '10 min' },
+  'step-06': { stage: 'P2', duration: '5 min' },
+  'step-07': { stage: 'P2', duration: '8 min' },
+  'step-08': { stage: 'P2', duration: '11 min' },
+  'step-09': { stage: 'P2', duration: '9 min' },
+  'step-10': { stage: 'P2', duration: '9 min' },
+  'step-11': { stage: 'P2', duration: '6 min' },
+  'step-12': { stage: 'P3', duration: '8 min' },
+  'step-13': { stage: 'S', duration: '6 min' },
+};
+
+const VIEW_CONTROLS: UNIT_4_3PageContract['teacherControls'] = {
+  releaseActivity: 'not_applicable',
+  openBrowse: 'page_load_open',
+  teacherStepReveal: 'teacher_only',
+  revealReferenceAnswer: 'not_applicable',
+};
+
+const QUIZ_CONTROLS: UNIT_4_3PageContract['teacherControls'] = {
+  releaseActivity: 'manual_release',
+  openBrowse: 'locked_until_release',
+  teacherStepReveal: 'teacher_only',
+  revealReferenceAnswer: 'after_poll_close',
+};
+
+const DEMO_BASE = `/interactive-learning/courses/${UNIT_4_3_ROUTE_SEGMENT}/student/demo?step=`;
+
+function viewContract(stepId: string, template: string, readingOrder: string[]): UNIT_4_3PageContract {
+  return {
+    layout: { template, regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder },
+    interactionKind: 'none',
+    teacherControls: VIEW_CONTROLS,
+    teacherInsightWidgets: ['view_count', 'sync_status'],
+    telemetrySummaryFields: ['viewed', 'timeOnStep'],
+    aiDeliveryMode: 'hidden_page_context',
+    previewDemoPath: `${DEMO_BASE}${stepId}`,
+  };
+}
+
+function quizContract(stepId: string, interactionKind: 'quiz_group' | 'single_choice', readingOrder: string[]): UNIT_4_3PageContract {
+  return {
+    layout: { template: 'live-poll-arena', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder },
+    interactionKind,
+    teacherControls: QUIZ_CONTROLS,
+    teacherInsightWidgets: ['option_histogram', 'correct_rate', 'sync_status'],
+    telemetrySummaryFields: ['answers', 'correctCount', 'timeOnStep'],
+    aiDeliveryMode: 'hidden_page_context',
+    previewDemoPath: `${DEMO_BASE}${stepId}`,
+  };
+}
+
+export const UNIT_4_3_PAGE_CONTRACTS: Record<string, UNIT_4_3PageContract> = {
+  'step-01': viewContract('step-01', 'hero-media-bridge', ['s01-hero', 's01-bridge']),
+  'step-02': viewContract('step-02', 'split-visual-explain', ['s02-map', 's02-goals']),
+  'step-03': quizContract('step-03', 'quiz_group', ['s03-quiz']),
+  'step-04': viewContract('step-04', 'formula-assembly-theater', ['s04-formula', 's04-hint']),
+  'step-05': viewContract('step-05', 'split-visual-explain', ['s05-fig', 's05-list']),
+  'step-06': quizContract('step-06', 'single_choice', ['s06-vote']),
+  'step-07': viewContract('step-07', 'dual-compare-stage', ['s07-cmp']),
+  'step-08': {
+    layout: { template: 'compute-lab-stage', regions: [{ id: 'stage', width: 'full', order: 1 }], readingOrder: ['s08-lab', 's08-guide'] },
+    interactionKind: 'parameter_slider',
+    teacherControls: VIEW_CONTROLS,
+    teacherInsightWidgets: ['param_heatmap', 'sync_status'],
+    telemetrySummaryFields: ['gain', 'phaseMarginDeg', 'overshootPct', 'timeOnStep'],
+    aiDeliveryMode: 'hidden_page_context',
+    previewDemoPath: `${DEMO_BASE}step-08`,
+  },
+  'step-09': viewContract('step-09', 'split-visual-explain', ['s09-fig', 's09-list']),
+  'step-10': viewContract('step-10', 'split-visual-explain', ['s10-fig', 's10-list']),
+  'step-11': viewContract('step-11', 'code-walkthrough-stage', ['s11-code', 's11-out']),
+  'step-12': quizContract('step-12', 'quiz_group', ['s12-quiz']),
+  'step-13': viewContract('step-13', 'summary-infograph-hub', ['s13-info', 's13-take']),
 };
 
 export const UNIT_4_3_PRESET_STEPS: Array<
   UNIT_4_3RuntimeStepDefinition & { interactive: boolean }
 > = [
-  {
-    id: 'step-01',
-    stage: 'B',
-    title: '单结构候选走向工程复合方案',
-    hint: '把 4-3 固定为从单结构候选进入工程复合方案。',
-    duration: '4 min',
-    pageType: 'display',
-    interactive: false,
-  },
-  {
-    id: 'step-02',
-    stage: 'O',
-    title: '本次课程目标',
-    hint: '目标只描述本次课程能力。',
-    duration: '4 min',
-    pageType: 'display',
-    interactive: false,
-  },
-  {
-    id: 'step-03',
-    stage: 'P1',
-    title: '前置基础读图与信号判断',
-    hint: '检查前置读图能力。',
-    duration: '8 min',
-    pageType: 'quiz_group',
-    interactive: true,
-  },
-  {
-    id: 'step-04',
-    stage: 'P2',
-    title: '单结构候选留下的设计缺口',
-    hint: '从单结构候选缺口进入复合控制。',
-    duration: '5 min',
-    pageType: 'quiz_group',
-    interactive: true,
-  },
-  {
-    id: 'step-05',
-    stage: 'P2',
-    title: '狭义复合控制与广义复合控制边界',
-    hint: '固定本课复合控制范围。',
-    duration: '5 min',
-    pageType: 'card_sort',
-    interactive: true,
-  },
-  {
-    id: 'step-06',
-    stage: 'P2',
-    title: '反馈主结构与复合控制总表达',
-    hint: '复合控制不是简单把 C(s) 写长。',
-    duration: '6 min',
-    pageType: 'step_reveal',
-    interactive: true,
-  },
-  {
-    id: 'step-07',
-    stage: 'P2',
-    title: '扰动前馈与反馈的分工关系',
-    hint: '扰动前馈提前补偿但不替代反馈。',
-    duration: '6 min',
-    pageType: 'activity_card_set',
-    interactive: true,
-  },
-  {
-    id: 'step-08',
-    stage: 'P2',
-    title: '参考前馈与给定通道塑形',
-    hint: '参考前馈提前处理参考变化，低通限制逆模型风险。',
-    duration: '6 min',
-    pageType: 'activity_card_set',
-    interactive: true,
-  },
-  {
-    id: 'step-09',
-    stage: 'P2',
-    title: 'Bode 主环路分析的适用边界',
-    hint: '只看 Bode 主环路不足以验证复合控制方案。',
-    duration: '5 min',
-    pageType: 'activity_card_set',
-    interactive: true,
-  },
-  {
-    id: 'step-10',
-    stage: 'P2',
-    title: '微分滤波与输出微分实现',
-    hint: '微分项必须经过工程实现处理。',
-    duration: '5 min',
-    pageType: 'card_sort',
-    interactive: true,
-  },
-  {
-    id: 'step-11',
-    stage: 'P2',
-    title: '给定滤波与二自由度结构',
-    hint: '给定滤波体现二自由度信号分工。',
-    duration: '5 min',
-    pageType: 'activity_card_set',
-    interactive: true,
-  },
-  {
-    id: 'step-12',
-    stage: 'P2',
-    title: '限幅斜率限制与抗积分饱和',
-    hint: '抗饱和处理的是饱和后的恢复问题。',
-    duration: '6 min',
-    pageType: 'activity_card_set',
-    interactive: true,
-  },
-  {
-    id: 'step-13',
-    stage: 'P2',
-    title: '客船对象扰动加入点与反馈主结构',
-    hint: '固定客船控制输入通道和扰动通道的差异。',
-    duration: '5 min',
-    pageType: 'activity_card_set',
-    interactive: true,
-  },
-  {
-    id: 'step-14',
-    stage: 'P2',
-    title: '客船扰动前馈的参数补偿',
-    hint: '扰动前馈参数同时改变扰动偏移和舵角补偿。',
-    duration: '6 min',
-    pageType: 'interactive_figure_submit',
-    interactive: true,
-  },
-  {
-    id: 'step-15',
-    stage: 'P2',
-    title: '客船参考前馈的参数补偿',
-    hint: '参考前馈单独减少变化给定阶段的跟随滞后。',
-    duration: '6 min',
-    pageType: 'interactive_figure_submit',
-    interactive: true,
-  },
-  {
-    id: 'step-16',
-    stage: 'P2',
-    title: '客船给定滤波的平顺性权衡',
-    hint: '给定滤波牺牲跟踪速度换取更平滑控制量。',
-    duration: '5 min',
-    pageType: 'interactive_figure_submit',
-    interactive: true,
-  },
-  {
-    id: 'step-17',
-    stage: 'P2',
-    title: '客船执行器保护与抗饱和验证',
-    hint: '含全部复合装置的抗饱和验证形成下一轮优化入口。',
-    duration: '6 min',
-    pageType: 'interactive_figure_submit',
-    interactive: true,
-  },
-  {
-    id: 'step-18',
-    stage: 'P3',
-    title: '复合控制初始方案后测',
-    hint: '后测检查本课目标达成。',
-    duration: '7 min',
-    pageType: 'quiz_group',
-    interactive: true,
-  },
-  {
-    id: 'step-19',
-    stage: 'S',
-    title: '经典复合控制方案总结',
-    hint: '总结经典复合控制初始方案并指向下一轮权衡优化。',
-    duration: '5 min',
-    pageType: 'display',
-    interactive: false,
-  },
+  { id: 'step-01', stage: 'B', title: '架构破局入口：单回路天花板之后怎么办？', hint: '从扰动/输入前馈复合控制、模型失配阈值到局部去敏。', duration: '3 min', pageType: 'display', interactive: false },
+  { id: 'step-02', stage: 'O', title: '学习目标与四阶段路线', hint: '明确扰动前馈、输入顺馈、失配边界与局部去敏四项目标。', duration: '3 min', pageType: 'display', interactive: false },
+  { id: 'step-03', stage: 'P1', title: '先修基线测试（3 题）', hint: '复核前馈—反馈协同、积分环节位置效应与局部反馈。', duration: '5 min', pageType: 'quiz_group', interactive: true },
+  { id: 'step-04', stage: 'P2', title: '按扰动补偿与三条核心公式预览', hint: '建立扰动全补偿、输入顺馈误差式与局部等效传函。', duration: '7 min', pageType: 'display', interactive: false },
+  { id: 'step-05', stage: 'P2', title: '图 4-3-1 精读：前馈拓扑、斜坡消差与失配', hint: '核验双前馈注入点、可实现速度前馈与过补偿阈值。', duration: '10 min', pageType: 'display', interactive: false },
+  { id: 'step-06', stage: 'P2', title: '随堂预测：硬反馈误包积分环节会怎样？', hint: '独立预测比例局部负反馈直接包围积分电机的型别变化。', duration: '5 min', pageType: 'single_choice', interactive: true },
+  { id: 'step-07', stage: 'P2', title: '双栏对比：增益失配 vs 寄生滞后失配边界', hint: '对照两类失配恶化阈值与负反馈兜底边界。', duration: '8 min', pageType: 'display', interactive: false },
+  { id: 'step-08', stage: 'P2', title: 'I 型单回路增益折衷实时探索（4 拍）', hint: '调节增益 k 亲历硬拉单回路增益压静差的裕度坍塌。', duration: '11 min', pageType: 'parameter_slider', interactive: true },
+  { id: 'step-09', stage: 'P2', title: '图 4-3-2 揭晓：硬/软局部反馈去敏', hint: '量化 Km±40% 漂移下硬比例与软测速的频段分工。', duration: '9 min', pageType: 'display', interactive: false },
+  { id: 'step-10', stage: 'P2', title: '三层选型收束卡与投票揭晓', hint: '揭晓投票并按三层框架框定工程初案。', duration: '9 min', pageType: 'display', interactive: false },
+  { id: 'step-11', stage: 'P2', title: '软件实操预览：MATLAB/GNU Octave 双兼容 10 行核心脚本', hint: '复算扰动前馈、斜坡误差与硬/软局部反馈直流增益。', duration: '6 min', pageType: 'display', interactive: false },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：新工况独立迁移验收（3 题）', hint: '检验低通滚降、失配阈值与新局部反馈参数。', duration: '8 min', pageType: 'quiz_group', interactive: true },
+  { id: 'step-13', stage: 'S', title: '总结回顾：四象限全景图与 4-4 衔接', hint: '完成讲义末尾课后随堂核对题并衔接 4-4 优化设计。', duration: '6 min', pageType: 'display', interactive: false },
 ];
 
 export function buildUNIT_4_3RuntimeSteps(
@@ -333,6 +268,35 @@ export function getUNIT_4_3StepManifest(
   return getInteractiveRuntimeStep(manifest, stepId) ?? manifest.steps[0];
 }
 
+export function getUNIT_4_3PageContractFromManifest(
+  manifest: InteractiveRuntimeManifest | null | undefined,
+  stepId: string,
+): UNIT_4_3PageContract {
+  if (!manifest) {
+    throw new Error('4-3 runtime manifest is required for page rendering.');
+  }
+  const step = getUNIT_4_3StepManifest(manifest, stepId);
+  return {
+    layout: {
+      template: step.layout.template,
+      regions: step.layout.regions,
+      readingOrder: step.modules.map((mod) => mod.id),
+    },
+    interactionKind: step.interactionSpec.interactionKind,
+    teacherControls: {
+      releaseActivity: step.teacherControls.releaseActivity as UNIT_4_3TeacherControlMode,
+      openBrowse: step.teacherControls.openBrowse as UNIT_4_3TeacherControlMode,
+      teacherStepReveal: step.teacherControls.teacherStepReveal as UNIT_4_3TeacherControlMode,
+      revealReferenceAnswer: step.teacherControls.revealReferenceAnswer as UNIT_4_3TeacherControlMode,
+    },
+    teacherInsightWidgets: step.teacherInsightSpec.widgets,
+    telemetrySummaryFields: step.telemetrySpec.summaryFields,
+    misconceptionTags: step.telemetrySpec.misconceptionTags,
+    aiDeliveryMode: 'hidden_page_context',
+    previewDemoPath: step.previewContract.demoPath,
+  };
+}
+
 export function isUNIT_4_3InteractivePageType(pageType: string) {
   return isInteractiveRuntimePageType(pageType);
 }
@@ -354,7 +318,7 @@ export function createEmptyUNIT_4_3StudentState(studentName: string): UNIT_4_3St
 export const UNIT_4_3_PREMIUM_LESSON_CARD = {
   id: 'unit-4-3-initial-scheme-practice-first-validation',
   title: UNIT_4_3_COURSE_TITLE,
-  description: '精品互动课：把单结构候选缺口、前馈与反馈分工、给定滤波、执行器保护和抗饱和验证连接成经典复合控制初始方案。',
+  description: UNIT_4_3_COURSE_DESCRIPTION,
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_4_3_ROUTE_SEGMENT}`,
   badge: '精品课程',

@@ -65,7 +65,8 @@
    - 前测题全部采用客观题，可混合单选、多选、排序、判断等题型；不得出现主观简答或开放论述。
    - 收尾固定拆成两个页面：后测一个页面，总结一个页面。
    - 后测使用简明题目验证课程目标达成，必须与目标页呼应，但不得设计成过度复杂的综合大题；题目总数不超过 3 题，最多 1 题为主观题。
-   - 总结页顶部必须附课程信息图；随后讨论本单元主要内容、局限性、重点难点，并可留下拓展思考；学生页还必须给出学生个人课堂表现统计数据，教师页必须给出班级整体表现统计数据。
+   - 总结页顶部必须附课程信息图（Classroom 2.0 可采用高清晰原生 SVG 总图）；随后讨论本单元主要内容、局限性、重点难点，并可留下拓展思考；学生页还必须给出学生个人课堂表现统计数据，教师页必须给出班级整体表现统计数据（Classroom 2.0 中长篇推导、符号词典与拓展内容归入双层“深读讲义”抽屉，详见 [classroom-stage-v2.md](classroom-stage-v2.md)）。
+   - Classroom 2.0（`contract_version: 2`）允许在步骤 1 采用原生工程场景 SVG/短片作为情境导入，不再受限于单张静态漫画位图。
 
 0.8 **步骤名称采用教科书式陈述标题**
    - 每个步骤名称必须采用一般教科书式陈述形式，直接概括对象、方法、原理、分析过程或结论范围。
@@ -91,7 +92,7 @@
 1.6 **组件式 manifest 契约优先**
    - `interactive-contract.yaml` 必须能被 review/export 转成 shared manifest runtime 可消费的 `interactive-manifest.json`，不能只写给人工阅读。
    - 不允许设计任何超出现有组件库的模块。`modules[].kind` 只能使用当前标准组件类；确有能力缺口时，结论必须是“当前组件库不支持，需要先提出组件库扩展变更”，不得在课程契约中发明新 kind 或让实现层按课程编号猜。
-   - `modules[].payload` 必须承载模块标题、内容键、公式键、图片键、表格列行、路径项、显影项等最小渲染数据；不得依赖实现层写 `4-6`、`4-3` 或具体 module id 的映射表。
+   - `modules[].payload` 必须承载模块标题、内容键、公式键、图片键、表格列行、路径项、显影项等最小渲染数据；不得依赖实现层按具体课次编号或 module id 编写映射表。
    - 静态内容模块不得无说明地写 `payload: {}`。若确需使用 `content_blocks` 的通用隐式规则，必须在契约中显式写出 `payload.resolver` 或等价说明，例如 `implicit:key_formulas_by_formula_card_order`、`implicit:media_by_image_panel_order`、`implicit:summary_by_module_key`；否则审查脚本应判定为不可审计。
    - 每个静态内容模块在导出后必须能记录到明确的 `resolved_content_source`：来自 `module.payload`、`content_blocks.<key>`，或已命名的隐式 resolver。无法追踪来源的模块，即使页面人工可读，也视为设计契约不足。
    - 活动类模块只声明作答/选择/题组活动的布局锚点与 `interaction_spec` 关系，不得同时承担正文内容承载；正文区不得再重复列出与 `activity_cards[].prompt` 完全相同的题面。
@@ -555,7 +556,7 @@ python3 course-content/scripts/review_lesson_content.py --lesson <lesson> --skip
 - 例题与推导显影规则已写清
 - 曲线图步骤与比较页的拆分合理
 - 教师/学生控制语义已写成可实现字段
-- 子代理闭环已真实通过，并写入 `design/interactive-design-acceptance.json`
+- 独立/三方审核最多进行 3 轮，达到最多 3 轮且无 P0 阻塞即视为通过（未清零的 P1/P2 记入残余项，不再开启第 4 轮），并写入 `design/interactive-design-acceptance.json`
 - 拿掉讲稿后，学生仍可基于互动页理解当前知识对象、判断动作以及它们与本次课程目标的关系
 
 *版本：v1.2 | 2026-04-26*

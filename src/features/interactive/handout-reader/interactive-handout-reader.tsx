@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 
 import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
-import { buildLessonHandoutPdfAssetPath, buildLessonHandoutPrintPath } from '@/lib/handout-pdf';
+import { buildLessonHandoutPdfApiPath, buildLessonHandoutPrintPath } from '@/lib/handout-pdf';
 import type {
   InteractiveHandoutBookIndex,
   InteractiveHandoutDocument,
@@ -54,6 +54,9 @@ export interface InteractiveHandoutReaderProps {
   returnTo?: string;
   pathId?: string;
   nodeId?: string;
+  sessionId?: string;
+  antiSpoiler?: boolean;
+  deepDiveLocked?: boolean;
 }
 
 const THEME_TOKENS: Record<
@@ -193,10 +196,43 @@ export function InteractiveHandoutReader({
   returnTo,
   pathId,
   nodeId,
+  sessionId,
+  antiSpoiler = false,
+  deepDiveLocked = false,
 }: InteractiveHandoutReaderProps) {
   const { status: sessionStatus, data: sessionData } = useSession();
   const isAuthenticated = sessionStatus === 'authenticated' && Boolean(sessionData?.user);
   const ai = useOptionalGlobalAI();
+  const [liveUnlockedDeepDives, setLiveUnlockedDeepDives] = useState<Record<string, string>>({});
+  const [liveExercisesUnlocked, setLiveExercisesUnlocked] = useState<boolean>(!deepDiveLocked);
+
+  useEffect(() => {
+    setLiveExercisesUnlocked(!deepDiveLocked);
+  }, [deepDiveLocked]);
+
+  useEffect(() => {
+    if (!sessionId || !deepDiveLocked) return undefined;
+    let cancelled = false;
+    void fetch(`/api/session/${sessionId}/reveal`, { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok || cancelled) return;
+        const json = (await res.json()) as {
+          exercisesUnlocked?: boolean;
+          unlockedDeepDives?: Record<string, string>;
+        };
+        if (cancelled) return;
+        if (json.unlockedDeepDives) {
+          setLiveUnlockedDeepDives(json.unlockedDeepDives);
+        }
+        if (json.exercisesUnlocked === true) {
+          setLiveExercisesUnlocked(true);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [deepDiveLocked, sessionId]);
 
   const [theme, setTheme] = useState<HandoutReaderTheme>('porcelain');
   const [fontScale, setFontScale] = useState<HandoutFontScale>('md');
@@ -854,26 +890,30 @@ export function InteractiveHandoutReader({
               {fontScale === 'sm' ? '小' : fontScale === 'lg' ? '大' : '标准'}
             </button>
 
-            <a
-              href={buildLessonHandoutPdfAssetPath(doc.lessonId)}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="handout-pdf-print-link"
-              title="打开出版级 PDF 打印版"
-              className="hidden items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold md:inline-flex"
-              style={{ borderColor: 'var(--handout-border)', color: 'var(--handout-ink-muted)' }}
-            >
-              <FileDown className="h-3.5 w-3.5" />
-              PDF 打印版
-            </a>
-            <Link
-              href={buildLessonHandoutPrintPath(doc.lessonId)}
-              target="_blank"
-              data-testid="handout-web-print-link"
-              className="sr-only"
-            >
-              Web 打印版
-            </Link>
+            {!((antiSpoiler || deepDiveLocked) && !liveExercisesUnlocked) && (
+              <>
+                <a
+                  href={buildLessonHandoutPdfApiPath(doc.lessonId, sessionId)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="handout-pdf-print-link"
+                  title="打开出版级 PDF 打印版"
+                  className="hidden items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold md:inline-flex"
+                  style={{ borderColor: 'var(--handout-border)', color: 'var(--handout-ink-muted)' }}
+                >
+                  <FileDown className="h-3.5 w-3.5" />
+                  PDF 打印版
+                </a>
+                <Link
+                  href={buildLessonHandoutPrintPath(doc.lessonId, { sessionId })}
+                  target="_blank"
+                  data-testid="handout-web-print-link"
+                  className="sr-only"
+                >
+                  Web 打印版
+                </Link>
+              </>
+            )}
 
             <Link
               href={`/interactive-learning/courses/${doc.routeSegment}/student/demo`}
@@ -1121,21 +1161,32 @@ export function InteractiveHandoutReader({
                       </div>
                     )}
 
-                    {section.blocks.map((block) => (
-                      <HandoutBlockHydrator
-                        key={block.id}
-                        block={block}
-                        widgetOverrides={widgetOverrides}
-                        onTriggerParam={handleTriggerParam}
-                        onOpenPopover={handleOpenPopover}
-                        onExpandDeepDive={handleExpandDeepDive}
-                        onLabInteract={(widgetId, summary) => {
-                          activeLabSummariesRef.current[widgetId] = summary;
-                          void markSectionInteract(section.anchorId);
-                        }}
-                        onQuickCheckSubmit={handleQuickCheckSubmit}
-                      />
-                    ))}
+                    {section.blocks.map((block) => {
+                      const unlockedMarkdown =
+                        block.type === 'deepdive' ? liveUnlockedDeepDives[block.blockKey] : undefined;
+                      const effectiveBlock = unlockedMarkdown
+                        ? { ...block, markdown: unlockedMarkdown }
+                        : block;
+                      const blockLocked =
+                        deepDiveLocked && !liveExercisesUnlocked && !unlockedMarkdown;
+                      return (
+                        <HandoutBlockHydrator
+                          key={block.id}
+                          block={effectiveBlock}
+                          widgetOverrides={widgetOverrides}
+                          antiSpoiler={antiSpoiler && !liveExercisesUnlocked}
+                          deepDiveLocked={blockLocked}
+                          onTriggerParam={handleTriggerParam}
+                          onOpenPopover={handleOpenPopover}
+                          onExpandDeepDive={handleExpandDeepDive}
+                          onLabInteract={(widgetId, summary) => {
+                            activeLabSummariesRef.current[widgetId] = summary;
+                            void markSectionInteract(section.anchorId);
+                          }}
+                          onQuickCheckSubmit={handleQuickCheckSubmit}
+                        />
+                      );
+                    })}
 
                     {section.order > 0 ? (() => {
                       const secDone = completedSections.includes(section.anchorId);

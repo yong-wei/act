@@ -1,0 +1,2463 @@
+{
+  "contract_version": 2,
+  "lesson_id": "4-9",
+  "course_title": "4-9 一体化实践：约束多目标寻优、AI 交叉验证与工程安全裁决（考核 6）",
+  "course_route_segment": "unit-4-9-multiobjective-optimization-and-safety",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo"
+  },
+  "media_policy": {
+    "runtime_media_base": "/course-runtime/lessons/4-9/media"
+  },
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
+  "required_step_fields": [
+    "stage_layout",
+    "beats",
+    "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "title": "第四单元终局收官与考核 6 导入",
+      "subtitle": "六步全动作链闭环：约束寻优 → 反例排雷 → 安全裁决签署",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 360,
+      "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：六步动作链与双维评价",
+          "cue": "任务数学化 → 回路成形 → 手写初设 → 虚实归因 → 约束寻优 → 安全裁决",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：终局核心追问",
+          "cue": "怎样在冲突目标与五项硬边界之间做出透明可审计的工程裁决？",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "考核 6 双维评分与分工",
+        "sections": [
+          {
+            "id": "s01-bg",
+            "title": "7.00 分双维独立评价",
+            "body": "CO3（工程设计与权衡，3.00 分）与 CO4（人机分工与反例裁决，4.00 分）分开记分；参数快照与签署单可通过超星作业/教师台留存归档，互动课启用教师步进锁（个体签署审批工作流列为后续演进项）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "本步仅交代六步动作链与考核 6 评分框架，严禁提前透露 S1/S2/S3 选型结果、25.0667 反例或 AI 反例 A/B 数值。"
+        ],
+        "board_cues": [
+          "CO3 3.00 ｜ CO4 4.00 ｜ 证据直通阶段二 ｜ 闭票前不泄题"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误把多目标优化当成单一最小误差数值竞赛。"
+        ]
+      },
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s01-hero",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "4-9 第四单元六步全动作链",
+          "payload": {
+            "caption": "4-9 考核 6：串联前置各环节，形成可审计安全裁决闭环",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r1",
+                  "header": "前置基础",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "任务与约束",
+                      "sub": "硬边界数学化"
+                    },
+                    {
+                      "label": "手写初设",
+                      "sub": "锁定基准锚点"
+                    },
+                    {
+                      "label": "虚实归因",
+                      "sub": "延时与漂移底线"
+                    }
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "header": "多目标寻优",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "固定结构",
+                      "sub": "沿用锚点搜索"
+                    },
+                    {
+                      "label": "五项硬约束",
+                      "sub": "筛选可行候选"
+                    },
+                    {
+                      "label": "前沿权衡",
+                      "sub": "待课内比对"
+                    }
+                  ]
+                },
+                {
+                  "id": "r3",
+                  "header": "裁决收束",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "三步排雷",
+                      "sub": "核查候选方案"
+                    },
+                    {
+                      "label": "安全签署",
+                      "sub": "CO3 + CO4"
+                    },
+                    {
+                      "label": "直通阶段二",
+                      "sub": "留痕归档"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s01-bridge",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "进入终局实践前先明确两个问题：",
+            "items": [
+              {
+                "id": "q1",
+                "tag": "问题 1",
+                "title": "为何不能只追求误差最小？",
+                "text": "当跟踪误差与控制能耗、物理限幅相互冲突时，单点极值未必可落地。"
+              },
+              {
+                "id": "q2",
+                "tag": "问题 2",
+                "title": "为何要分开评 CO3 与 CO4？",
+                "text": "独立权衡寻优能力与反例排雷裁决能力各有独立证据，不可机械替代。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "确认考核 6 双维度评分结构与六步闭环位置。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-01",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "中性无剧透导入"
+      ]
+    },
+    "step-02": {
+      "title": "学习目标与课堂路线图",
+      "subtitle": "四步完成约束定义、前沿权衡、反例排雷与安全签署",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四阶段收官路线",
+          "cue": "约束定义 → 前沿权衡 → 反例排雷 → 安全裁决",
+          "visible_module_ids": [
+            "s02-road",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-road"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：四项学习目标",
+          "cue": "对齐可行域筛选、双口径验收、AI 排雷与边界签署能力",
+          "visible_module_ids": [
+            "s02-road",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-goals"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "单元收官位置",
+        "sections": [
+          {
+            "id": "s02-link",
+            "title": "第四单元终点与第五单元起点",
+            "body": "完成考核 6 线性收官后，第五单元将进入执行器饱和、死区、齿隙与抗积分饱和等非线性边界。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "保持前测与快投前的中性表述，不泄露推荐方案或具体反例结论。"
+        ],
+        "board_cues": [
+          "定约束 ｜ 析前沿 ｜ 排反例 ｜ 签边界"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "误把光滑输入当成可跳过初始变化率校核的理由。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s02-road",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "4-9 考核 6 四阶段收官路线",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 约束定义",
+                  "name": "五项硬边界",
+                  "sub": "统一验收口径",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 前沿权衡",
+                  "name": "非支配筛选",
+                  "sub": "对比典型方案",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 反例排雷",
+                  "name": "三步交叉核",
+                  "sub": "噪放/漂移/摄动",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 安全签署",
+                  "name": "终局裁决单",
+                  "sub": "直通阶段二",
+                  "group": 1,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "CO3 · 3.00 分",
+                  "desc": "锁锚点 · 做权衡",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "CO4 · 4.00 分",
+                  "desc": "驳反例 · 签边界",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "能力升级：从参数调优走到可审计、可追责的工程安全裁决",
+              "beforeLabel": "单目标追极值",
+              "afterLabel": "硬约束安全裁决"
+            }
+          }
+        },
+        {
+          "id": "s02-goals",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "学完本课，你应能够：",
+            "items": [
+              {
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "建立五项硬约束可行域",
+                "text": "在固定超前结构下联合核查频域裕度、灵敏度与执行器物理限制。"
+              },
+              {
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "客观权衡非支配前沿解",
+                "text": "综合跟踪误差、控制能耗与参数漂移余量解释方案取舍依据。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "执行三步 AI 反例排雷",
+                "text": "逐项核验高频控制灵敏度、慢极点对消漂移与最坏联合摄动表现。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "完成安全裁决签署与留痕",
+                "text": "写清采纳方案、驳回反例证据与已知线性适用边界声明。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "明确四阶段收官路线与 CO3/CO4 目标。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-02",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "declarative roadmap 四阶段图，零剧透"
+      ]
+    },
+    "step-03": {
+      "title": "随堂前测：多目标寻优与灵敏度自检（3 题）",
+      "subtitle": "匿名作答，核查非支配解含义、光滑参考目的与灵敏度峰值概念",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 360,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：前测 1——非支配解含义",
+          "cue": "区分双目标互不支配与单目标全局最小",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：前测 2——光滑参考指令",
+          "cue": "思考理想阶跃作用在含零点超前网络时的控制初值变化",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：前测 3——灵敏度峰值 Ms",
+          "cue": "联系 Nyquist 曲线与临界点 (−1, j0) 的几何距离",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "考前自检提示",
+        "sections": [
+          {
+            "id": "s03-tip",
+            "title": "中性作答说明",
+            "body": "本环节确认前置基础概念，不透露后文代表方案参数与 AI 反例数值。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "排查是否有人把灵敏度峰值 Ms 与高频控制灵敏度 |CS|hf 混淆。"
+        ],
+        "board_cues": [
+          "前测匿名作答 ｜ 闭票前不揭示答案"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误以为存在同时让 ITAE 与能耗都最小的唯一点。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s03-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "多目标与灵敏度概念自检（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名完成三道课前自检题。",
+        "activity_cards": [
+          {
+            "id": "pre-1",
+            "prompt": "在同时最小化跟踪误差 ITAE 与控制能耗 Ju 的可行解集中，非支配解的特征是什么？",
+            "options": [
+              {
+                "value": "A",
+                "label": "不存在两项不劣且至少一项更优的可行解"
+              },
+              {
+                "value": "B",
+                "label": "两项指标的数值同时处于可行集最小区间"
+              },
+              {
+                "value": "C",
+                "label": "对应控制器在开环中具备较高的交越频率"
+              },
+              {
+                "value": "D",
+                "label": "综合误差最小且能够兼顾较低的能源损耗"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "非支配（Pareto 最优）解意味着无法在不恶化至少一个目标的前提下继续改善另一个目标。",
+            "misconception_tag": "misread_pareto",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-2",
+            "prompt": "评估一阶超前网络的舵速变化率时，本课选用光滑参考 r(t)=1−e^(−2t) 的主要目的是什么？",
+            "options": [
+              {
+                "value": "A",
+                "label": "便于在时域积分窗口内放大稳态跟踪误差"
+              },
+              {
+                "value": "B",
+                "label": "避免理想阶跃在初始时刻产生无穷大脉冲"
+              },
+              {
+                "value": "C",
+                "label": "令双正则控制器在低频段获得更高相位角"
+              },
+              {
+                "value": "D",
+                "label": "使闭环阶跃响应的调节时间缩短到五秒内"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "理想阶跃输入双正则超前网络会在 t=0 产生控制量跳变与无穷大变化率脉冲；光滑参考使 u(0)=0 且变化率连续有界。",
+            "misconception_tag": "why_smooth_ref",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-3",
+            "prompt": "开环 Nyquist 曲线越靠近临界点 (−1, j0) 时，闭环灵敏度峰值 Ms 通常会如何变化？",
+            "options": [
+              {
+                "value": "A",
+                "label": "保持稳定不变，主要由参考幅值决定峰值"
+              },
+              {
+                "value": "B",
+                "label": "单调减小并令闭环系统相对稳定裕度提升"
+              },
+              {
+                "value": "C",
+                "label": "显著增大并使闭环抗参数摄动鲁棒性变差"
+              },
+              {
+                "value": "D",
+                "label": "先减后增并使低频稳态跟踪偏差明显缩小"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "Ms=max|1/(1+L(jω))|=1/d_min，曲线越逼近 (−1, j0)，最短距离越小、Ms 越高、鲁棒性越差。",
+            "misconception_tag": "ms_nyquist_distance",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answerDistribution",
+          "accuracy",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "misread_pareto",
+          "why_smooth_ref",
+          "ms_nyquist_distance"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "accuracy_bar",
+          "option_distribution",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三题中性防剧透、宽度零偏置"
+      ]
+    },
+    "step-04": {
+      "title": "固定结构锚点、解析初始舵速与五项硬约束装配",
+      "subtitle": "锁定 Tz=4.0s 超前结构，建立双口径变化率验收与五道安全红线",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：固定结构搜索网格",
+          "cue": "K∈[0.6, 2.4] (Δ=0.05), Tp∈[0.35, 1.25] (Δ=0.05)，共 37×19=703 组",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：解析初始变化率",
+          "cue": "平滑参考 R(s)=2/[s(s+2)] 下 |u̇(0+)|=lim s²U(s)=8K/Tp",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：五项工程硬约束",
+          "cue": "γ≥48°, Ms≤1.60, |CS|hf≤25, |u|≤10, max{|u̇|grid, 8K/Tp}≤25",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "频段与步长口径",
+        "sections": [
+          {
+            "id": "s04-cfg",
+            "title": "统一核算窗口",
+            "body": "时域积分窗口 [0,25]s，离散步长 Δt=0.002s；高频抑噪频段 ω∈[10, 316.23] rad/s；漂移复核工况 T=4.0→5.2s（+30%）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "本步不剧透具体离散差分漏检反例 (2.35, 0.75)，留给 step-06 快投闭票后揭晓。"
+        ],
+        "board_cues": [
+          "703 网格 ｜ |u̇(0+)|=8K/Tp ｜ 五项硬约束全达标"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "遗漏高频控制灵敏度 |CS|hf 约束而只查相角裕度。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "邮轮固定结构约束寻优数学表述",
+            "formula": "$$C(s)=K\\frac{4s+1}{T_p s+1},\\quad |\\dot{u}(0^+)|=\\frac{8K}{T_p}$$",
+            "formulaLines": [
+              {
+                "id": "f1",
+                "label": "① 固定结构",
+                "note": "沿用对消标称慢极点锚点 Tz=4.0s，共 703 组候选",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "C(s)=K\\frac{4s+1}{T_p s+1}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2",
+                    "latex": "37\\times 19=703",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "label": "② 解析初值",
+                "note": "初值定理精确算出 t=0+ 舵速斜率，补齐离散差分盲区",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "\\lim_{s\\to\\infty} s^2 U(s)",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "|\\dot{u}(0^+)|=\\frac{8K}{T_p}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 五项硬界",
+                "note": "全达标后再按 ITAE=∫₀²⁵t|r−y|dt 与 Ju=∫₀²⁵u²dt 非支配筛选，并复核 +30% 吃水漂移（T=5.2s）",
+                "tokens": [
+                  {
+                    "id": "t5",
+                    "latex": "\\gamma\\ge 48^\\circ,\\; M_s\\le 1.60",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t6",
+                    "latex": "|CS|_{\\mathrm{hf}}\\le 25,\\; |\\dot{u}|\\le 25",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "先用五项硬约束划定可行域，再按双目标 ITAE=∫₀²⁵ t|r−y|dt 与能耗 Ju=∫₀²⁵ u²dt 非支配筛选，并同步复核 +30% 吃水漂移（T=5.2s）。"
+          }
+        },
+        {
+          "id": "s04-hint",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "两项关键核算口径：",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "双目标",
+                "title": "ITAE 与能耗 Ju",
+                "text": "ITAE=∫₀²⁵ t|r−y|dt 衡量跟踪品质；Ju=∫₀²⁵ u²dt 衡量操舵能耗。"
+              },
+              {
+                "id": "n2",
+                "tag": "吃水漂移",
+                "title": "同口径 +30%T 复核",
+                "text": "对筛出解同步代入 T=5.2s 校验剩余相角裕度与阶跃超调。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟推解析初始舵速 8K/Tp 并核对五项硬约束口径。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三拍 formula_line_ids 完整，不剧透快投实例"
+      ]
+    },
+    "step-05": {
+      "title": "图 4-9-1 揭晓：可行域、88 组 Pareto 前沿与漂移舵速",
+      "subtitle": "从 703 组候选中筛出 576 组可行解与 88 组严格非支配前沿",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 五硬约束可行域",
+          "cue": "红线 |u̇|max=25 直接切出不可行区；703 组中 576 组可行",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 真实非支配前沿",
+          "cue": "88 组 Pareto 前沿清晰呈现 ITAE 与能耗 Ju 的此消彼长",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) +30%T 舵速曲线",
+          "cue": "S3 紧贴 25 红线余量微弱；越界解 (2.20, 0.45) 远超上限被淘汰",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "图例与表格口径说明",
+        "sections": [
+          {
+            "id": "s05-note",
+            "title": "差分峰值 vs 解析初值",
+            "body": "图 (c) 图例给出 Δt=0.002s 网格差分峰值（5.32, 11.96, 24.64, 38.96）；解析初值 8K/Tp 分别为 5.33, 12.00, 24.73, 39.11。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "指导学生先看可行域边界，再沿蓝色非支配脊线比较 S1/S2/S3 与越界红叉的物理取舍。"
+        ],
+        "board_cues": [
+          "703 → 576 可行 → 88 Pareto ｜ 红叉越界 39.11>25"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "忽视 S3 贴线运行缺乏海况裕度。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-9-fig-01-constrained-opt-and-pareto.webp",
+            "badge": "图 4-9-1 揭晓",
+            "caption": "图 4-9-1：（a）5 硬约束可行域；（b）ITAE vs Ju 88 组非支配前沿；（c）+30% 吃水漂移舵速验证"
+          }
+        },
+        {
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "三幅子图读图任务：",
+            "items": [
+              {
+                "id": "e1",
+                "tag": "子图 (a)",
+                "title": "硬约束主导边界",
+                "text": "高 K、小 Tp 右下角被 |u̇|max=25 红线切掉，剩 576 组可行解。"
+              },
+              {
+                "id": "e2",
+                "tag": "子图 (b)",
+                "title": "88 组非支配前沿",
+                "text": "越界解看似误差最低，实则处于可行域外，必须淘汰。"
+              },
+              {
+                "id": "e3",
+                "tag": "子图 (c)",
+                "title": "漂移舵速余量",
+                "text": "S2 舵速低于红线一半，而 S3 已达 24.64/24.73 贴线临界。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐拍读图记录主导失效边界与 S1/S2/S3 权衡位置（6 min 读图练习）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅挂载 4-9-fig-01"
+      ]
+    },
+    "step-06": {
+      "title": "课堂快投：离散差分与解析初值边界判定",
+      "subtitle": "匿名评估当离散差分峰值略低于限幅、而解析初值超限时该如何裁决",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：发起快投",
+          "cue": "结合初始变化率双口径验收原则独立做出判定",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-4-9-du0-check"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：闭票剖析",
+          "cue": "教师闭票后揭晓 (2.35, 0.75) 与等号临界点 (1.25, 0.40) 实例",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-4-9-du0-check"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "快投题设背景",
+        "sections": [
+          {
+            "id": "s06-bg",
+            "title": "硬约束 |u̇|≤25 验收口径",
+            "body": "有限时间网格中点差分可能略微低估 t=0+ 处的连续右导数峰值。闭票后再揭晓具体漏检参数点。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后板书 (2.35, 0.75): 差分 24.9895 < 25 但解析 25.0667 > 25 予以剔除；(1.25, 0.40) 恰为 25.0000 保留。"
+        ],
+        "board_cues": [
+          "(2.35,0.75): 24.99 vs 25.07 → 剔除 ｜ (1.25,0.40): 25.00 → 保留"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误以为只要数值仿真差分过关就一定满足连续硬约束。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-vote",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "课堂快投（1 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "匿名提交对临界候选解的双口径验收裁决。",
+        "activity_cards": [
+          {
+            "id": "vote-4-9-du0-check",
+            "prompt": "某候选解在 Δt=0.002s 差分峰值略低于 25，但解析初始变化率 8K/Tp 超过 25，应如何判定？",
+            "options": [
+              {
+                "value": "A",
+                "label": "予以放行，因时域差分结果已覆盖运行窗口"
+              },
+              {
+                "value": "B",
+                "label": "予以剔除，因连续初始斜率已突破物理上限"
+              },
+              {
+                "value": "C",
+                "label": "予以放行，因离散网格步长取细后误差可控"
+              },
+              {
+                "value": "D",
+                "label": "予以剔除，因高频灵敏度指标也会同步超限"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "离散中点差分会低估初始时刻峰值（如 (2.35, 0.75) 差分 24.9895 而解析 8K/Tp=25.0667>25）；双口径取 max 才不会漏检越界解。",
+            "misconception_tag": "trust_coarse_diff_only",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "optionDistribution",
+          "accuracy",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "trust_coarse_diff_only"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "匿名快投零剧透、宽度零偏置"
+      ]
+    },
+    "step-07": {
+      "title": "表 4-9-1 双栏对账：Pareto 前沿解 vs 越界淘汰解",
+      "subtitle": "比较 S1/S2/S3 权衡取舍与 (2.20, 0.45) 越界淘汰定量证据",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：左栏均衡主选 S2",
+          "cue": "舵速 12.00 不到红线一半，|CS|hf=6.00，+30%T 超调仅 5.34%",
+          "visible_module_ids": [
+            "s07-cmp",
+            "s07-note"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：右栏边界对比 S3 与越界解",
+          "cue": "S3 贴线 24.73 无海况余量；(2.20, 0.45) 解析舵速 39.11 直接淘汰",
+          "visible_module_ids": [
+            "s07-cmp",
+            "s07-note"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "舒适解 S1 参考",
+        "sections": [
+          {
+            "id": "s07-s1",
+            "title": "S1 (0.80, 1.20) 指标",
+            "body": "名义 PM=70.14°, Ms=1.220, ITAE=9.0525, Ju=3.8315, |u|max=1.57, |u̇|0=5.33, |CS|hf=2.67；+30%T 漂移 PM=65.18°, σ%=5.78%。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调 S2 是工程安全余量与跟踪响应的最佳折中推荐解，而非唯一的数学 Pareto 解。"
+        ],
+        "board_cues": [
+          "S2: ITAE 4.35 / Ju 9.49 / u̇ 12.00 ｜ 越界: u̇ 39.11>25"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "只盯 ITAE 最小值而忽略贴线余量风险。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "双栏对照表 4-9-1：均衡推荐主选 S2 与贴线敏捷解 S3 / 越界淘汰解全指标比对。",
+            "left": {
+              "title": "均衡推荐主选 S2 (1.20, 0.80)",
+              "badge": "CO3 推荐",
+              "summary": "位于 88 组非支配前沿中段，余量充裕",
+              "points": [
+                "名义裕度与灵敏度：γ=70.14°, Ms=1.220",
+                "双目标权衡：ITAE=4.3478, Ju=9.4859",
+                "执行与抑噪：|u|=2.90, |u̇|0=12.00, |CS|hf=6.00",
+                "+30%T 吃水漂移：γ=66.67°, 超调仅 5.34%"
+              ],
+              "metric": "舵速与高频噪放均低于硬红线一半"
+            },
+            "right": {
+              "title": "S3 敏捷解 & 越界淘汰解",
+              "badge": "贴线/淘汰",
+              "summary": "追逐更低 ITAE 带来的物理红线代价",
+              "points": [
+                "S3 (1.70, 0.55)：ITAE=2.3250, Ju=20.7797（合法）",
+                "S3 风险：|u̇|0=24.73 紧贴 25 红线，无海况余量",
+                "越界解 (2.20, 0.45)：ITAE=1.5164, Ju=35.3269",
+                "淘汰铁证：|u̇|0=39.11>25（差分 38.96），直接出局"
+              ],
+              "metric": "不可行解即便误差再低也禁止进入候选签收"
+            },
+            "verdict": "S2 在误差、能耗、舵速安全余量与抗漂移鲁棒性间均衡（另附 S1 舒适解 (0.80,1.20)：ITAE=9.0525, Ju=3.8315, |u̇|0=5.33）；下一步在 S2 标称回路上实测增益放大跌破 48°。"
+          }
+        },
+        {
+          "id": "s07-note",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "补充对照：",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "S1 舒适解",
+                "title": "S1 (0.80, 1.20) 节能柔和",
+                "text": "Ju=3.8315 最低、舵速仅 5.33，但 ITAE=9.0525 跟踪较慢。"
+              },
+              {
+                "id": "n2",
+                "tag": "下步实验",
+                "title": "在 S2 回路上扫频看裕度",
+                "text": "下一步用真实 S2 标称开环验证增益放大如何跌破 48° 硬约束。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "完成 S1/S2/S3 与越界解指标对账并写明选型理由（6 min 选型练习）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "使用原生 payload.left/right/verdict/text"
+      ]
+    },
+    "step-08": {
+      "title": "S2 标称回路增益扫频实验（4 拍）",
+      "subtitle": "在 L(s)=0.48k/[s(0.8s+1)] 上实测增益倍数突破 γ≥48° 硬约束",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：k=0.50（保守慢响应）",
+          "cue": "ωc=0.236 rad/s，γ=79.32°，σ%=0.00%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 0.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：k=1.00（S2 主选）",
+          "cue": "ωc=0.452 rad/s，γ=70.14°，σ%=1.37%（充裕安全）",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 1.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：k=2.00（增益翻倍）",
+          "cue": "ωc=0.807 rad/s，γ=57.17°，单位阶跃 σ%=11.28%（余量收窄）",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 2.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：k=4.00（越界失格）",
+          "cue": "ωc=1.320 rad/s，γ=43.44°<48°，σ%=25.03%（淘汰）",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 4.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何 S2 保留大裕度？",
+        "sections": [
+          {
+            "id": "s08-q",
+            "title": "留余量对抗漂移与舵速上限（单位阶跃口径）",
+            "body": "S2 标称开环在对消后为 L(s)=0.48/[s(0.8s+1)]；本实验台显示标准单位阶跃超调（区别于前沿筛选的光滑参考 r(t)=1−e^(−2t)）。将增益放大至 4 倍虽加速响应，但相角裕度跌破 48° 硬门槛且初始舵速成倍飙升。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "4 拍滑块均精确落在 0.5 网格上；第 2 拍 k=1.0 直接复现 S2 标称裕度 70.14°。"
+        ],
+        "board_cues": [
+          "k: 0.5→1.0(S2)→2.0→4.0 ｜ γ: 79.3°→70.1°→57.2°→43.4°"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误把单点提速等同于多目标综合最优。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "S2 标称对消回路 L(s)=0.48k/[s(0.8s+1)] 探索台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "plantNumerator": [
+              0.48
+            ],
+            "plantDenominator": [
+              0.8,
+              1,
+              0
+            ],
+            "gainRange": [
+              0.5,
+              4.5,
+              0.5
+            ],
+            "timeHorizonSec": 25,
+            "initialParams": {
+              "gain": 1.0
+            },
+            "showControls": true,
+            "allowSubmit": true,
+            "submitLabel": "提交 S2 增益倍数探索快照"
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "依次切换四个增益倍乘系数，观察相角裕度逼近并突破 48° 硬线：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. k = 0.50（慢响应）",
+                "text": "ωc=0.24 rad/s，γ=79.32°，无超调。"
+              },
+              {
+                "id": "g2",
+                "title": "2. k = 1.00（S2 基准）",
+                "text": "ωc=0.45 rad/s，γ=70.14°，σ%=1.37%。"
+              },
+              {
+                "id": "g3",
+                "title": "3. k = 2.00（提速）",
+                "text": "ωc=0.81 rad/s，γ=57.17°，σ%=11.28%。"
+              },
+              {
+                "id": "g4",
+                "title": "4. k = 4.00（越界）",
+                "text": "ωc=1.32 rad/s，γ=43.44°<48°，σ%=25.03%。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动增益滑块记录相角裕度跌破 48° 的临界位置并提交快照。",
+        "activity_cards": [
+          {
+            "id": "lab-4-9-s2-gain",
+            "response_kind": "parameter.set",
+            "prompt": "拖动增益倍数滑块定位 S2 标称回路相角裕度跌破 48° 的临界位置并提交快照。"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "gain",
+          "phaseMarginDeg",
+          "overshootPct",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "四拍精确落 0.5 网格，真实内核验证无 NaN"
+      ]
+    },
+    "step-09": {
+      "title": "图 4-9-2 揭晓：AI 候选“三步反例排雷”",
+      "subtitle": "拦截高频噪放爆表的反例 A 与联合摄动穿透禁忌圆的反例 B",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 反例 A 高频噪放",
+          "cue": "高频增益比 50 致 |CS|hf=49.903>25；漏消慢极点致漂移 σ%=25.18%, ts=18.11s",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 反例 B 联合摄动崩溃",
+          "cue": "名义 γ=51.85° 掩盖危险；+25%K/+30%T/τs=0.15s 后 γ=29.52°, Ms=2.608",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) 考核 6 闭环流程",
+          "cue": "复核三步排雷证据并写入安全裁决签署单，直通阶段二",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "反例 A/B 完整传函",
+        "sections": [
+          {
+            "id": "s09-ex",
+            "title": "被驳回的 AI 建议",
+            "body": "反例 A（邮轮）：C_A(s)=2.5(s+1)/(0.05s+1)，名义 γ=51.70°, Ms=1.263 但 |CS|hf=49.903；反例 B（驱逐舰）：C_B(s)=2.8(1.5s+1)/(0.05s+1)，联合摄动下 σ%=46.62%, |CS|hf=83.833。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调三步排雷顺序：高频抑噪 |CS|hf → 慢极点对消漂移 → 最坏联合摄动。"
+        ],
+        "board_cues": [
+          "反例A: 49.90>25, 25.18% ｜ 反例B: 29.52°, Ms=2.608>2.2"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "只看 AI 给出的名义相角裕度 >50° 就直接签收。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-9-fig-02-ai-cross-check-and-signoff.webp",
+            "badge": "图 4-9-2 揭晓",
+            "caption": "图 4-9-2：（a）反例 A 高频 |CS|hf 爆表与漂移隐患；（b）反例 B 联合摄动穿透 Ms=2.2 禁忌圆；（c）考核 6 闭环"
+          }
+        },
+        {
+          "id": "s09-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "三步反例排雷审查清单：",
+            "items": [
+              {
+                "id": "e1",
+                "tag": "子图 (a)",
+                "title": "驳回 AI 反例 A",
+                "text": "|CS|hf=49.903 远超 25 红线；漏消 4s 慢极点致漂移超调 25.18%、调节 18.11s。"
+              },
+              {
+                "id": "e2",
+                "tag": "子图 (b)",
+                "title": "驳回 AI 反例 B",
+                "text": "联合摄动下 γ 由 51.85° 崩至 29.52°，Ms=2.608 深入禁忌圆，超调 46.62%。"
+              },
+              {
+                "id": "e3",
+                "tag": "子图 (c)",
+                "title": "形成 CO4 驳回证据",
+                "text": "三步排雷记录直接作为考核 6 安全裁决签署单的核心证据。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐项核查反例 A/B 的越限证据并写下三步排雷驳回意见（7 min 反例审查）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅挂载 4-9-fig-02"
+      ]
+    },
+    "step-10": {
+      "title": "表 4-9-2 考核 6 安全裁决签署单对照",
+      "subtitle": "双栏固化 CO3 采纳方案与 CO4 反例驳回证据及线性理论边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：左栏 CO3 推荐采纳",
+          "cue": "采纳 Pareto 均衡解 S2 (1.20, 0.80)，留足舵速与抑噪余量",
+          "visible_module_ids": [
+            "s10-cmp",
+            "s10-rule"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：右栏 CO4 反例驳回",
+          "cue": "逐一驳回越界解与 AI 反例 A/B，附完整量化铁证",
+          "visible_module_ids": [
+            "s10-cmp",
+            "s10-rule"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "已知残余风险声明",
+        "sections": [
+          {
+            "id": "s10-bnd",
+            "title": "线性理论天花板",
+            "body": "当强海况迫使舵令持续顶至物理极限，或存在显著低速摩擦与非理想开关特性时，须转入第五单元非线性分析与抗饱和保护兜底。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "确认每位学生在超星作业或纸质单上填齐 CO3 采纳栏、CO4 驳回栏与边界声明栏。"
+        ],
+        "board_cues": [
+          "采纳 S2 ｜ 驳回越界+A+B ｜ 声明线性边界 ｜ 衔接阶段二"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "签收表缺少反例具体越限数字或遗漏边界声明。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "双栏对照表 4-9-2：考核 6 教师安全裁决收束签署单（直通课外阶段二）。",
+            "left": {
+              "title": "1. 推荐采纳方案（CO3 · 3.00 分）",
+              "badge": "签署采纳",
+              "summary": "均衡前沿解 S2 (K=1.20, Tp=0.80)，锚点 Tz=4.0s",
+              "points": [
+                "名义频域指标：γ=70.14°, Ms=1.220",
+                "高频噪放控制：|CS|hf=6.00 远低于 25 红线",
+                "物理执行裕度：|u|=2.90, |u̇|0=12.00（<12.5）",
+                "+30% 吃水漂移：γ=66.67°, 超调仅 5.34%"
+              ],
+              "metric": "可审计的跟踪—能耗—鲁棒均衡解"
+            },
+            "right": {
+              "title": "2. 驳回反例证据（CO4 · 4.00 分）",
+              "badge": "签署驳回",
+              "summary": "三类越限或失稳风险方案全部拦截",
+              "points": [
+                "越界激进解 (2.20, 0.45)：|u̇|0=39.11>25",
+                "AI 反例 A：|CS|hf=49.903>25（噪放近 50×）",
+                "反例 A 漂移：超调 25.18%, 调节 18.11 s",
+                "AI 反例 B 联合摄动：γ=29.52°, Ms=2.608, σ%=46.62%"
+              ],
+              "metric": "逐项附复算证据，杜绝盲目照抄 AI"
+            },
+            "verdict": "签署单须同步保留寻优快照与终端复算输出直通阶段二，并声明强风暴持续限幅与摩擦非理想等线性理论适用边界。"
+          }
+        },
+        {
+          "id": "s10-rule",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "阶段二直接复用要求：",
+            "items": [
+              {
+                "id": "r1",
+                "tag": "证据留痕",
+                "title": "保留参数快照与输出",
+                "text": "将寻优快照、反例排查与终端输出作为阶段二合规输入。"
+              },
+              {
+                "id": "r2",
+                "tag": "边界声明",
+                "title": "注明残余风险",
+                "text": "明确线性设计的适用上限，为第五单元非线性保护留接口。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "按表 4-9-2 填写本人安全裁决签署单并核齐三栏量化依据（6 min 填报练习）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "使用原生 payload.left/right/verdict/text"
+      ]
+    },
+    "step-11": {
+      "title": "GNU Octave 代表方案与 AI 反例复算工作坊",
+      "subtitle": "实际运行 10 行脚本复核 S1/S2/S3、越界解与 AI 反例 A 指标",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：模型与频率网格",
+          "cue": "构造标称/漂移邮轮传函与 [10⁻², 316.23] 频率向量",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：遍历四组代表解",
+          "cue": "复算解析舵速 8K/Tp、PM、Ms、|CS|hf 与 +30%T 漂移超调",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ],
+          "code_highlight_lines": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：AI 反例 A 复算",
+          "cue": "核实 |CS|hf=49.903 与漂移超调 25.18%",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ],
+          "code_highlight_lines": [
+            9,
+            10
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "完整附录脚本",
+        "sections": [
+          {
+            "id": "s11-full",
+            "title": "lab_4_9_pareto_and_crosscheck.m",
+            "body": "完整脚本位于讲义附录，可同时复算 AI 反例 B 联合摄动（γ=29.52°, Ms=2.608, σ%=46.62%）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "要求学生实际运行并截图留痕作为 CO4 复算证据；提醒反例 B 见讲义附录完整脚本。"
+        ],
+        "board_cues": [
+          "S2: du0=12.00, CShf=6.00 ｜ AI_A: CShf=49.903, dOS=25.18%"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "混淆光滑参考 R(s)=2/[s(s+2)] 与未光滑阶跃基准。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end; s = tf('s');\nG0 = 0.4/(s*(4*s+1)); Gd = 0.4/(s*(5.2*s+1)); w = logspace(-2, log10(316.23), 2500);\nfor r = {{'S1',0.8,1.2},{'S2',1.2,0.8},{'S3',1.7,0.55},{'Bad',2.2,0.45}}\n  K = r{1}{2}; Tp = r{1}{3}; C = K*(4*s+1)/(Tp*s+1); [~, pm0] = margin(C*G0);\n  S0 = squeeze(freqresp(1/(1+C*G0), w)); CS = squeeze(freqresp(C, w)).*S0;\n  [~, pmd] = margin(C*Gd); osd = (max(step(feedback(C*Gd, 1)*tf(2,[1 2]), 0:0.002:25))-1)*100;\n  printf('%s: du0=%.2f PM=%.2f Ms=%.3f CShf=%.2f | dPM=%.2f dOS=%.2f%%\\n', r{1}{1}, 8*K/Tp, pm0, max(abs(S0)), max(abs(CS(w>=10))), pmd, osd);\nend\nCA = 2.5*(s+1)/(0.05*s+1); SA = squeeze(freqresp(1/(1+CA*G0), w)); CSA = squeeze(freqresp(CA, w)).*SA;\nprintf('AI_A: CShf=%.3f dOS=%.2f%%\\n', max(abs(CSA(w>=10))), (max(step(feedback(CA*Gd,1),0:0.002:25))-1)*100);",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "准备",
+                "title": "1. 第 1–2 行：模型与频段",
+                "text": "定义标称/漂移邮轮模型及 [10⁻², 316.23] 频率向量。"
+              },
+              {
+                "id": "c2",
+                "tag": "前沿",
+                "title": "2. 第 3–8 行：四组代表解",
+                "text": "复现 S1 du0=5.33/CShf=2.67、S2 du0=12.00/CShf=6.00、S3 du0=24.73/CShf=12.36、越界 du0=39.11。"
+              },
+              {
+                "id": "c3",
+                "tag": "反例",
+                "title": "3. 第 9–10 行：AI 反例 A",
+                "text": "复现 AI_A: CShf=49.903, dOS=25.18%（反例 B 联合摄动见讲义附录完整脚本）。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s11-out",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "GNU Octave 实跑输出（EXIT 0）：",
+            "items": [
+              {
+                "id": "out1",
+                "tag": "代表解",
+                "title": "S1 / S2 / S3 / 越界解",
+                "text": "S1: du0=5.33, CShf=2.67 | S2: du0=12.00, CShf=6.00 | S3: du0=24.73, CShf=12.36 | Bad: du0=39.11"
+              },
+              {
+                "id": "out2",
+                "tag": "AI 反例 A",
+                "title": "高频噪放与漂移验证",
+                "text": "AI_A: CShf=49.903 dOS=25.18%（反例 B 联合摄动见讲义附录脚本）"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "实际运行 10 行 Octave 脚本并核对表 4-9-1 与反例 A 终端输出，留存复算记录（8 min 实操）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "10 行脚本实跑 EXIT 0"
+      ]
+    },
+    "step-12": {
+      "title": "随堂后测：硬约束寻优与反例排雷复盘（3 题）",
+      "subtitle": "匿名作答，独立检验前沿取舍、高频灵敏度与联合摄动判断",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 480,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：后测 1——前沿解权衡取舍",
+          "cue": "综合误差指标与执行器限幅余量对比候选方案",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：后测 2——高频控制灵敏度",
+          "cue": "评估控制器高频增益比过大对传感测量通道的影响",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：后测 3——联合摄动核验",
+          "cue": "判断单一标称裕度达标能否代表联合摄动安全",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答提示",
+        "sections": [
+          {
+            "id": "s12-check",
+            "title": "中性自检说明",
+            "body": "请独立完成三道复盘单选题，闭票后再对照讲评与签署单。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后重点巩固贴线风险、高频 |CS|hf 与最坏联合摄动三步核查。"
+        ],
+        "board_cues": [
+          "留余量 ｜ 查 |CS|hf ｜ 验联合摄动"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误把单点名义裕度高当作全工况鲁棒。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "随堂后测（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名完成三道中性复盘单选题。",
+        "activity_cards": [
+          {
+            "id": "post-1",
+            "prompt": "比较同一可行前沿上的均衡解与贴近变化率上限的敏捷解，工程主选优先考虑均衡解的原因是？",
+            "options": [
+              {
+                "value": "A",
+                "label": "为参数漂移与海况变化留出物理舵速余量"
+              },
+              {
+                "value": "B",
+                "label": "因为敏捷解在数学定义上属于不可行范围"
+              },
+              {
+                "value": "C",
+                "label": "因为均衡解的跟踪误差指标在全集中最低"
+              },
+              {
+                "value": "D",
+                "label": "因为贴线运行能让舵机长期保持低能耗态"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "S3 虽属合法前沿解但 |u̇|0=24.73 紧贴 25 红线无缓冲余量；S2 以 12.00 舵速兼顾良好跟踪、低能耗与抗漂移鲁棒性。",
+            "misconception_tag": "pick_boundary_edge_blindly",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-2",
+            "prompt": "某 AI 推荐的超前网络名义相角裕度超过 50°，但高频控制灵敏度接近 50，主要隐患是什么？",
+            "options": [
+              {
+                "value": "A",
+                "label": "稳态跟踪指令会因为直流增益低而发散掉"
+              },
+              {
+                "value": "B",
+                "label": "被控对象慢极点会自动移动到右半复平面"
+              },
+              {
+                "value": "C",
+                "label": "高频传感测量噪声被放大并冲击执行机构"
+              },
+              {
+                "value": "D",
+                "label": "开环幅频曲线在低频段斜率会大幅度抬升"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "|CS|hf=49.903>25 意味着传感器高频噪声被放大近 50 倍直接驱动执行器，易造成剧烈抖振与限幅饱和。",
+            "misconception_tag": "ignore_cs_hf",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-3",
+            "prompt": "某控制器在标称模型上获得 51.8° 相角裕度与较低灵敏度峰值，面对联合摄动应采取哪种态度？",
+            "options": [
+              {
+                "value": "A",
+                "label": "沿用当前参数并在名义工况下微调比例增益"
+              },
+              {
+                "value": "B",
+                "label": "叠加最坏摄动与寄生惯性重新核验裕度红线"
+              },
+              {
+                "value": "C",
+                "label": "改用更长时域窗口复查名义参考响应平稳性"
+              },
+              {
+                "value": "D",
+                "label": "先将高频滤波时间常数增大再做标称复核验"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "AI 反例 B 标称 PM=51.85° 看似稳健，但叠加 +25% 增益、+30% 主惯性与 τs=0.15s 后跌至 29.52°、Ms=2.608 穿透禁忌圆。",
+            "misconception_tag": "skip_joint_perturbation",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answerDistribution",
+          "accuracy",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "pick_boundary_edge_blindly",
+          "ignore_cs_hf",
+          "skip_joint_perturbation"
+        ]
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "accuracy_bar",
+          "option_distribution",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三题中性防剧透、宽度零偏置"
+      ]
+    },
+    "step-13": {
+      "title": "第四单元收官与 5-1 非线性边界衔接",
+      "subtitle": "完成线性约束寻优与安全裁决闭环，迈向饱和、死区与齿隙边界",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
+      "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：考核 6 四象限总览",
+          "cue": "五硬约束 · 前沿权衡 · 三步排雷 · 安全签署",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-info"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：衔接第五单元 5-1",
+          "cue": "识别强风暴持续限幅与摩擦非理想如何触碰线性理论天花板",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-take"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "第五单元预告",
+        "sections": [
+          {
+            "id": "s13-next",
+            "title": "5-1 非线性本质与执行器限幅",
+            "body": "下一步将剖析饱和、死区、库仑摩擦、齿隙迟滞与抗积分饱和如何打破线性叠加原理。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "祝贺全班完成第四单元线性综合与考核 6 收官！"
+        ],
+        "board_cues": [
+          "703→576→88 ｜ 采纳 S2 ｜ 驳回 A/B ｜ 下一站 5-1"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "确认每位学生完成签署单留痕归档。"
+        ]
+      },
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s13-info",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "4-9 四象限收官总览",
+          "payload": {
+            "caption": "4-9 考核 6 约束寻优与安全裁决四象限",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "4-9",
+              "hubBottom": "考核六",
+              "quadrants": [
+                {
+                  "title": "1. 五硬约束",
+                  "formula": "703 → 576",
+                  "desc": "解析8K/Tp防漏检",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 前沿权衡",
+                  "formula": "88 Pareto → S2",
+                  "desc": "舵速留余量过一半",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 三步排雷",
+                  "formula": "A:49.9 / B:2.61",
+                  "desc": "驳回噪放与摄动崩",
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 安全签署",
+                  "formula": "CO3=3 · CO4=4",
+                  "desc": "直通课外阶段二",
+                  "tone": "violet"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s13-take",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "第四单元终局带走三条原则：",
+            "items": [
+              {
+                "id": "t1",
+                "tag": "原则 1",
+                "title": "硬界先于寻优",
+                "text": "五项硬约束与解析初始变化率共同守住物理底线。"
+              },
+              {
+                "id": "t2",
+                "tag": "原则 2",
+                "title": "反例胜于幻觉",
+                "text": "必须执行高频噪放、漂移与联合摄动三步独立排雷。"
+              },
+              {
+                "id": "t3",
+                "tag": "原则 3",
+                "title": "衔接 5-1 非线性",
+                "text": "认清线性设计上限，准备进入饱和、死区与抗积分饱和。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "复盘考核 6 四象限总览，准备迈入第五单元 5-1。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-9-multiobjective-optimization-and-safety-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-9-multiobjective-optimization-and-safety/student/demo?step=step-13",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "s13-info infograph/quadrants，hubBottom≤4 汉字"
+      ]
+    }
+  }
+}

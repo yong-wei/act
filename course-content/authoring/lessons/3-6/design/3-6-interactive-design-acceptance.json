@@ -1,0 +1,41 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-6",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T09:32:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/3-6/design/3-6-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/3-6/design/3-6-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/3-6/design/3-6-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/3-6/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28bd9-6f2a-7a51-b4bc-db9980789177",
+      "rounds": 2,
+      "verdict": "PASS",
+      "summary": "R2 增量复审 0 P0 / 0 实质 P1；2 处非阻塞文案 P2（K=9 板书与 multimedia 11 行）已在 R2->R3 收尾闭环。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_e39638bb-8061-4695-af08-e4c6720e126f",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R3 最小增量复审 0 P0 / 0 实质 P1；card-post-3-6-2 独立综合场景、11 行脚本与 K=9 板书全部 RESOLVED。"
+    }
+  ],
+  "issues": []
+}

@@ -1,0 +1,41 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "4-8",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T16:10:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/4-8/design/4-8-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/4-8/design/4-8-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/4-8/design/4-8-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/4-8/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28d46-3549-7873-9548-e04fa3d8274f",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R1 REVISE (0/1/5) → R2 PASS_WITH_NOTES (0/0/2)；残余 2 项 P2 文案（附录复现范围与固定 γ0 条件）已于归档前闭合。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_e50d98a1-1326-4f1d-946f-da53ac576568",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R1 REVISE (0/1/3) → R2 PASS_WITH_NOTES (0/0/2)；残余 2 项 P2 文案已于归档前闭合。"
+    }
+  ],
+  "issues": []
+}

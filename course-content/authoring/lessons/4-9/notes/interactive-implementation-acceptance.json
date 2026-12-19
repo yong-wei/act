@@ -1,0 +1,61 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "4-9",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T16:43:00+08:00",
+  "review_mode": "subagent",
+  "implementation_contract_source": "course-content/runtime/lessons/4-9/interactive-manifest.json",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/4-9/interactive-manifest.json",
+    "course-content/runtime/lessons/4-9/review/review-report.md",
+    "course-content/runtime/lessons/4-9/review/interactive-page-check.json",
+    "course-content/runtime/lessons/4-9/interactive-handout.json"
+  ],
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [],
+      "evidence": [
+        "All 13 steps use ai_context_spec.delivery_mode = hidden_page_context",
+        "step-01..06 and step-12 all set ai_context_spec.anti_spoiler = true; selectCompanionHandoutSections verified zero leak with lockToCurrentStep=true"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": ["step-01", "step-02", "step-03", "step-04", "step-05", "step-06", "step-07", "step-08", "step-09", "step-10", "step-11", "step-12", "step-13"],
+      "evidence": [
+        "13 steps, 5400s, 23 modules, 7 quiz cards (bias=0/0 incl. EAW, abs_hits=[]), all open_browse=teacher_toggle",
+        "step-08 configures allowSubmit=true, release_activity=teacher_toggle, sole parameter.set card lab-4-9-s2-gain (frontend + server scoring verified by Astra R3 & browser click test)",
+        "Astra R1 independently verified full 703->577->576->88 grid, S1/S2/S3/Bad, (2.35,0.75)=25.0667, (1.25,0.40)=25.0000, and AI A/B Octave scripts (EXIT 0)",
+        "Browser E2E subagent 0282af9b-8a57-4abe-8eab-701237d04694 passed all 13 steps + step-06 clean handout + step-08 Nyquist & submit click with 0 errors"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [],
+      "evidence": [
+        "Approved 4-9-fig-01 (step-05) and 4-9-fig-02 (step-09) mounted with verified 64-char SHA-256 unchanged",
+        "step-08 uses real bode_nyquist_lab 4-beat simulation on L(s)=0.48k/[s(0.8s+1)] with plantTemplate omitted to avoid mismatched Nyquist asymptote"
+      ]
+    }
+  },
+  "independent_review_rounds": [
+    {
+      "round": 1,
+      "scope": "Astra R1+R2+R3 (01a28d60-f490-7ed0-9ec6-5c504c7f0c45)",
+      "result": "PASS_WITH_DEFERRED_PLATFORM_NOTE",
+      "evidence": "R1 (0/3/4) -> R2 (0/2/1) -> R3 (0/1/1, 0 P0). step-08 submit & server scoring closed; step-04 5-constraint cue restored post-R3 with unit test. Shared runtime future-step handout lock gap (student-stage.tsx:491-492) recorded as platform DEFER."
+    },
+    {
+      "round": 2,
+      "scope": "Kimi R1+R2 (session_7db72249-4100-41e6-b4b1-59936e651be6)",
+      "result": "PASS_WITH_NOTES",
+      "evidence": "R1 (0/1/5) -> R2 PASS_WITH_NOTES (0/0/1). step-06 handout spoiler and quiz quality closed; KG KP-152/157/273/183 notes deferred to upstream kg-v2026.json."
+    }
+  ],
+  "deferred_notes": [
+    "Platform follow-up (shared runtime): student-stage.tsx:491-492 unlocks full handout on a previously revealed step even while a later quiz/vote step remains unrevealed.",
+    "Upstream KG enhancement notes (do not diverge in lesson overlay): KP-152 ITAE mention, KP-157 ωc² qualifier, KP-273->KP-181 / KP-181->KP-183 edges."
+  ],
+  "issues": []
+}

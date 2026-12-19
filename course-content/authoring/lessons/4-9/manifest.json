@@ -1,0 +1,40 @@
+{
+  "lesson_id": "4-9",
+  "title": "4-9 一体化实践：约束多目标寻优、AI 交叉验证与工程安全裁决（考核 6）",
+  "layer": "层4",
+  "unit_type": "实践",
+  "hours": 2,
+  "knowledge_type": "P+M",
+  "graph_version": "2026",
+  "focus_node_ids": [],
+  "reuse_node_ids": [
+    "KP-152",
+    "KP-157",
+    "KP-273",
+    "KP-180",
+    "KP-181",
+    "KP-183"
+  ],
+  "entry_nodes": [
+    "KP-152",
+    "KP-157",
+    "KP-273"
+  ],
+  "summary_nodes": [
+    "KP-180",
+    "KP-181",
+    "KP-183"
+  ],
+  "card_order": [
+    "KP-152",
+    "KP-157",
+    "KP-273",
+    "KP-180",
+    "KP-181",
+    "KP-183"
+  ],
+  "preceding_lesson": "4-8",
+  "following_lesson": "5-1",
+  "refinement_units": [],
+  "ideological_point": "工程最优解从不是无约束的数值极值，而是在守住硬安全边界后，经过反例排雷并敢于签字担责的透明权衡。"
+}

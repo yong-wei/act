@@ -1,0 +1,53 @@
+{
+  "lesson_id": "6-1",
+  "graph_version": "2026",
+  "groups": [
+    {
+      "group_id": "five-gates",
+      "title": "289 知识点图谱与五扇枢纽门",
+      "step_ids": [
+        "step-04",
+        "step-05"
+      ],
+      "node_ids": [
+        "KP-214",
+        "KP-222",
+        "KP-229"
+      ]
+    },
+    {
+      "group_id": "ten-self-checks",
+      "title": "十大止损自检与安全底线",
+      "step_ids": [
+        "step-07",
+        "step-09",
+        "step-10"
+      ],
+      "node_ids": [
+        "KP-287",
+        "KP-289"
+      ]
+    },
+    {
+      "group_id": "summary",
+      "title": "全课收束与高阶拓展导航",
+      "step_ids": [
+        "step-13"
+      ],
+      "node_ids": [
+        "KP-214",
+        "KP-222",
+        "KP-229",
+        "KP-287",
+        "KP-289"
+      ]
+    }
+  ],
+  "card_order": [
+    "KP-214",
+    "KP-222",
+    "KP-229",
+    "KP-287",
+    "KP-289"
+  ]
+}

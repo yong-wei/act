@@ -1,41 +1,14 @@
-# 4-4 数值产线说明
+# 4-4 数值产线说明（2026 版）
 
-本目录用于生成单元 `4-4` 的优化建模案例数据与图像。
+## 1. 2026 版正式图像与独立核验脚本
 
-## Octave 依赖
+- 正式批准成品图（`../processed/` 与 `../published/`，SHA-256 见 `../processed/4-4-media.md`）：
+  - `4-4-fig-01-root-locus-pid-and-zn.{png,pdf}`
+  - `4-4-fig-02-bode-series-and-notch.{png,pdf}`
+- 独立 MATLAB/GNU Octave 复算脚本：`generate_2026_figures.m`
+  - 仅导出 `generated-data/verify_4_4_root_locus.csv`、`generated-data/verify_4_4_pid.csv`、`generated-data/verify_4_4_bode.csv`，绝不覆写已批准 PNG/PDF。
+  - 运行命令：`octave-cli -qfH --no-gui course-content/authoring/lessons/4-4/media/raw/generate_2026_figures.m`
 
-首次使用前，先在本机 Octave 环境安装并校验下面的包：
+## 2. 历史脚本（保留追溯，2026 版不调用）
 
-```bash
-octave --quiet --eval "pkg install -forge struct"
-octave --quiet --eval "pkg install -forge datatypes"
-octave --quiet --eval "pkg install -forge statistics"
-octave --quiet --eval "pkg install -forge optim"
-octave --quiet --eval "pkg list"
-octave --quiet --eval "pkg load optim; which fmincon"
-```
-
-本课的后台优化脚本依赖 `control` 与 `optim`。其中：
-
-- 航向保持主案例使用 `fmincon` 完成有界参数搜索；
-- 横摇边界案例使用一维参数搜索补充“任务通道变化后，目标函数必须改写”的证据链。
-
-## 生成步骤
-
-1. 生成优化数据：
-
-```bash
-octave --quiet course-content/authoring/lessons/4-4/media/raw/generate_optimization_data.m
-```
-
-2. 生成图像：
-
-```bash
-python3 course-content/authoring/lessons/4-4/media/raw/render_optimization_figures.py
-```
-
-## 产物
-
-- `generated-data/4-4-optimization-data.json`
-- `../processed/4-4-ship-heading-optimization-compare.png`
-- `../processed/4-4-roll-optimization-compare.png`
+- `generate_diagnosis_data.m`、`generate_optimization_data.m`、`render_diagnosis_figures.py`、`render_gradient_descent.py`、`render_optimization_figures.py` 为旧版“多目标权衡与优化建模”历史产物，保留以备追溯。

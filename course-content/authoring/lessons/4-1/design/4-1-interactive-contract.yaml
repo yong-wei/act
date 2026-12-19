@@ -1,25 +1,24 @@
 {
   "contract_version": 2,
   "lesson_id": "4-1",
-  "course_title": "4-1：设计起点：性能指标体系、工程约束与可行域表达",
+  "course_title": "4-1 工程设计任务与约束表达：积分准则、物理限幅与二自由度架构",
   "course_route_segment": "unit-4-1-design-task-expression",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/4-1/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,59 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "任务表达入口：从跨域证据写出设计任务",
-      "boppps_stage": "B",
+      "title": "任务表达入口：从模糊需求到工程约束契约",
+      "subtitle": "把“又快又稳还不伤执行器”翻译为可定量检验的硬约束、软目标与观察指标",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 180,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：工程设计任务主线",
+          "cue": "聚焦三步管线：任务契约分类 → 物理限幅封顶 → 二自由度裁决",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：先守底线再争优化",
+          "cue": "带着标杆温控过程 P(s)=1/(s+1)² 进入硬约束表达",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为什么第四单元先讲任务表达？",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "先写契约再谈整定",
+            "body": "设计起点不是盲目调参数，而是把工程需求拆分为硬约束（一票否决）、软目标（择优压低）与观察指标（揭示副作用）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "说明 4-1 是第四单元综合设计入口，重点在于把模糊需求写进可计算的约束契约。"
+        ],
+        "board_cues": [
+          "硬约束（否决） / 软目标（择优） / 观察指标（副作用）"
+        ],
+        "timing_hint": "3 分钟",
+        "misconception_watch": [
+          "混淆控制律整定与任务表达边界。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,899 +94,309 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "s01-hero",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "从第三卷分析迈向第四卷综合：设计起点与任务表达架构图",
+          "title": "任务表达与约束裁决主线",
           "payload": {
-            "diagramRef": "4-1-design-bridge"
-          }
-        },
-        {
-          "id": "step-01-hook",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "核心追问",
-          "payload": {
-            "headline": "任务表达入口：从跨域证据写出设计任务",
-            "subtext": "从分析转向综合设计的第一步：将工程需求翻译为硬约束、软目标与观察指标，区分可行域、满意域与最优域。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "面对同一套稳定性、动态性能和频域储备证据，客船航向控制与稳定平台会形成怎样不同的目标、约束和优先级？"
-              },
-              {
-                "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "把这些证据写成任务表达卡时，哪些指标应成为底线，哪些指标应成为改进方向，哪些指标只用于观察后果？"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《4-1：设计起点：性能指标体系、工程约束与可行…》的直观物理印象。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：任务表达入口：从跨域证据写出设计任务"
-        },
-        {
-          "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 任务表达入口：从跨域证据写出设计任务 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击工具栏「导入视频」播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "任务表达入口：从跨域证据写出设计任务",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-intro_question",
-            "title": "导入问题",
-            "bullets": [
-              "面对同一套稳定性、动态性能和频域储备证据，客船航向控制与稳定平台会形成怎样不同的目标、约束和优先级？",
-              "把这些证据写成任务表达卡时，哪些指标应成为底线，哪些指标应成为改进方向，哪些指标只用于观察后果？"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用封面情境图、课程信息图和导入问题，引出从跨域证据写出设计任务的学习任务。",
-        "allowed_scope": [
-          "封面情境",
-          "课程信息图",
-          "导入问题"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-01"
-      },
-      "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "4-1-intro-video.mp4",
-        "caption": "从分析转向综合设计的第一步：将工程需求翻译为硬约束、软目标与观察指标，区分可行…"
-      }
-    },
-    "step-02": {
-      "id": "step-02",
-      "title": "本次课程目标",
-      "boppps_stage": "O",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02-roadmap",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "主场景 A · 客船航向控制通道结构与海浪外扰进入点",
-          "payload": {
-            "diagramRef": "4-1-ship-heading-block"
-          }
-        },
-        {
-          "id": "step-02-goals",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "核心学习目标",
-          "payload": {
-            "summary": "从分析转向综合设计的第一步：将工程需求翻译为硬约束、软目标与观察指标，区分可行域、满意域与最优域。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "解释同一套跨域证据在不同工程场景中导出不同任务排序的原因。"
-              },
-              {
-                "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "区分时域、频域与积分误差指标分别回答的问题。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "判别指标在任务书中承担硬约束、软目标或观察指标的角色。"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "撰写包含对象、目标、约束、优先级与证据来源的任务表达卡。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "目标 1",
-          "cue": "关键要点 1：解释同一套跨域证据在不同工程场景中导出不同任务排序的原因。"
-        },
-        {
-          "id": "b2",
-          "label": "目标 2",
-          "cue": "关键要点 2：区分时域、频域与积分误差指标分别回答的问题。"
-        },
-        {
-          "id": "b3",
-          "label": "目标 3",
-          "cue": "关键要点 3：判别指标在任务书中承担硬约束、软目标或观察指标的角色。"
-        },
-        {
-          "id": "b4",
-          "label": "目标 4",
-          "cue": "关键要点 4：撰写包含对象、目标、约束、优先级与证据来源的任务表达卡。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "本次课程目标",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-goals",
-            "title": "本次课程目标",
-            "bullets": [
-              "解释同一套跨域证据在不同工程场景中导出不同任务排序的原因。",
-              "区分时域、频域与积分误差指标分别回答的问题。",
-              "判别指标在任务书中承担硬约束、软目标或观察指标的角色。",
-              "撰写包含对象、目标、约束、优先级与证据来源的任务表达卡。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "呈现本次课程目标，目标全部使用可观察动作表达。",
-        "allowed_scope": [
-          "目标卡"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-roadmap",
-        "step-02-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-03": {
-      "id": "step-03",
-      "title": "同图异读：一套证据写两张任务书",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-03-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "同图异读：客船航向与稳定平台为何写出相反优先级",
-          "payload": {
-            "diagramRef": "4-1-case-compare-summary"
-          }
-        },
-        {
-          "id": "step-03-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "同图异读前测与优先级拆解",
-          "payload": {
-            "summary": "考察“稳定只是起点、带宽非越大越好、指标必须按硬/软/观察分级”的三道前测判断。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "稳定≠完事",
-                "text": "系统极点都在左半平面只是最低门槛，必须写明目标与硬约束范围。"
-              },
-              {
-                "id": "pt-2",
-                "title": "带宽两面性",
-                "text": "带宽变宽提高速度却压缩相角储备并放大噪声，优劣取决于工程背景。"
-              },
-              {
-                "id": "pt-3",
-                "title": "职能分工",
-                "text": "在伴随答题栏逐题判断硬约束、软目标与观察指标的排列优先级。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《同图异读预判：为什么同一套证据会写出两张任务书》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "本页考察控制系统稳定性判断、时域与频域指标含义、积分误差指标含义，以及指标角色与优先级的基础认识。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-case-note",
-            "title": "前测基本知识点",
-            "body": "本页考察控制系统稳定性判断、时域与频域指标含义、积分误差指标含义，以及指标角色与优先级的基础认识。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成《同图异读预判：为什么同一套证据会写出两张任务书》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "pretest-q1",
-            "prompt": "系统已经稳定，下列哪项判断最准确？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "已经稳定就说明任务已经完成，可以直接跳过任务表达"
-              },
-              {
-                "value": "B",
-                "label": "稳定只是起点，还要把目标、约束和优先级写清楚"
-              },
-              {
-                "value": "C",
-                "label": "稳定后只需要继续提高带宽，不用再看别的指标"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "pretest-q2",
-            "prompt": "关于带宽，下列说法哪项更准确？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "带宽越大越好，不需要再看储备和代价"
-              },
-              {
-                "value": "B",
-                "label": "带宽变大是否有利，要结合场景目标和储备边界一起判断"
-              },
-              {
-                "value": "C",
-                "label": "只要根轨迹稳定，带宽就不再重要"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "pretest-q3",
-            "prompt": "关于“所有指标都重要”，下列说法最准确的是：",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "只要把指标全部列出来，不分主次也算合格任务书"
-              },
-              {
-                "value": "B",
-                "label": "合格任务书必须说明哪些是硬约束、哪些是软目标、哪些只是观察指标"
-              },
-              {
-                "value": "C",
-                "label": "只有频域指标才需要排序，时域指标不用排序"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "本页考察控制系统稳定性判断、时域与频域指标含义、积分误差指标含义，以及指标角色与优先级的基础认识。",
-        "allowed_scope": [
-          "术语纠偏",
-          "错因标签"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-03"
-      },
-      "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-03-svg",
-        "step-03-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "面向不同工程场景，同一响应曲线为何会得出相反评判？"
-    },
-    "step-04": {
-      "id": "step-04",
-      "title": "主场景 A：客船航向控制先保什么",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-04-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "主场景 A：客船航向平稳优先可行域探究",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "feasible_region_challenge",
-            "title": "主场景 A：客船航向平稳优先可行域探究",
-            "initialParams": {
-              "zeta": 0.72,
-              "wn": 2.8
+            "caption": "4-1 工程设计任务主线：任务分类契约 → 积分与物理限幅 → 二自由度预滤波裁决",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r1",
+                  "header": "任务分类契约",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "硬约束底线",
+                      "sub": "一票否决边界"
+                    },
+                    {
+                      "label": "软目标择优",
+                      "sub": "可行域内压低"
+                    },
+                    {
+                      "label": "观察指标",
+                      "sub": "揭示隐性代价"
+                    }
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "header": "积分与物理限幅",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "ISE/IAE/ITSE",
+                      "sub": "全过程误差泛函"
+                    },
+                    {
+                      "label": "ITAE 标准表",
+                      "sub": "阶跃斜坡不混用"
+                    },
+                    {
+                      "label": "带宽平方封顶",
+                      "sub": "max|u|=3R0ωc²"
+                    }
+                  ]
+                },
+                {
+                  "id": "r3",
+                  "header": "二自由度裁决",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "前置预滤波",
+                      "sub": "对消左半零点"
+                    },
+                    {
+                      "label": "连续无差拍",
+                      "sub": "严控 ±2% 回落"
+                    },
+                    {
+                      "label": "衔接 4-2",
+                      "sub": "输出设计任务卡"
+                    }
+                  ]
+                }
+              ]
             }
           }
         },
         {
-          "id": "step-04-guide",
+          "id": "s01-bridge",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "实验观察任务",
           "payload": {
-            "mission": "本演练台采用标准化二阶原型（$\\zeta\\ge 0.50,\\ \\sigma\\ge 2.00\\text{ s}^{-1}$）便于秒级拖拽演示：把极点拖进绿色楔形可行区，体会“闭环稳定不等于满足约束”！",
+            "summary": "进入本讲的核心追问：",
+            "items": [
+              {
+                "id": "q1",
+                "tag": "追问一",
+                "title": "怎么定量描述“既快又稳”",
+                "text": "如何用误差积分泛函表达全过程动态偏好？"
+              },
+              {
+                "id": "q2",
+                "tag": "追问二",
+                "title": "带宽能不能无限右移",
+                "text": "执行器物理输出上限怎样封顶开环截止频率？"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "阅读三步主线并思考两个核心追问。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-01",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "导入无后续对决答案泄露"
+      ]
+    },
+    "step-02": {
+      "title": "本次课程目标与四阶段路线图",
+      "subtitle": "明确 4-1 任务表达边界，打通向 4-2 三频段回路整形的接口",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 180,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四阶段学习路径",
+          "cue": "从积分准则出发，经过拓扑与物理限幅，落脚同口径裁决",
+          "visible_module_ids": [
+            "s02-map",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-map"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：三条可验收目标",
+          "cue": "确认本讲只做任务表达与候选裁决，不提前展开参数寻优",
+          "visible_module_ids": [
+            "s02-map",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-goals"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "本讲与后续课次的职责边界",
+        "sections": [
+          {
+            "id": "s02-b",
+            "title": "先表达，后整定",
+            "body": "4-1 建立任务契约、积分准则与限幅边界；期望开环整形与控制器选型分别留待 4-2 与 4-3 展开。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调本讲三条核心目标与后续 4-2 接口。"
+        ],
+        "board_cues": [
+          "积分准则 → 限幅封顶 → 预滤波 → 同口径裁决"
+        ],
+        "timing_hint": "3 分钟",
+        "misconception_watch": [
+          "提前要求本讲学会完整多目标参数优化。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s02-map",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "title": "4-1 四阶段路线图",
+          "payload": {
+            "caption": "4-1 四阶段学习路线图",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 契约分类",
+                  "name": "硬 / 软 / 观察",
+                  "sub": "先立否决底线",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 积分原型",
+                  "name": "ISE/IAE/ITAE",
+                  "sub": "阶跃斜坡不混用",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 物理限幅",
+                  "name": "带宽平方封顶",
+                  "sub": "真有理峰值校核",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 架构裁决",
+                  "name": "预滤波与无差拍",
+                  "sub": "衔接 4-2 回路整形",
+                  "group": 1,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "约束表达纪律",
+                  "desc": "先边界 · 后优化",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "硬件红线纪律",
+                  "desc": "查峰值 · 判否决",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "视角升级：从单元 3 给定参数分析，走向单元 4 先立约束再裁决",
+              "beforeLabel": "给定参数分析",
+              "afterLabel": "约束契约裁决"
+            }
+          }
+        },
+        {
+          "id": "s02-goals",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "学完本讲应能独立做到：",
             "items": [
               {
                 "id": "g1",
-                "title": "硬约束划出红线",
-                "text": "讲义客船 Lh 基线 (Mp=32.0%, ts=83.3s) 虽全部极点在左半平面，却双双跌出可行区（演练台采用独立归一化时间尺度）。"
+                "tag": "目标 1",
+                "title": "拆解任务契约",
+                "text": "划分硬约束、软目标与观察指标，区分阶跃与斜坡原型。"
               },
               {
                 "id": "g2",
-                "title": "双边界缺一不可",
-                "text": "仅阻尼擦线 ζ=0.50 但 σ=1.60 < 2.00 仍不合规；须同时满足倾角与左移衰减深度约束。"
+                "tag": "目标 2",
+                "title": "估算带宽上界",
+                "text": "用双积分标杆真有理模型核验执行器物理限幅约束。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "执行同口径裁决",
+                "text": "理解前置预滤波消零点与无差拍方案的硬约束判定。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "cue": "拖拽极点寻找“低超调、柔和收敛”的客船可行解，感受硬约束对极点区域的切割！",
-          "plot_state": {
-            "zeta": 0.72,
-            "wn": 2.8
-          }
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《主场景 A：客船航向平稳优先可行域探究》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "客船场景先保平顺与储备，再谈提速。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-sorting",
-            "title": "入口排序",
-            "body": "客船场景先保平顺与储备，再谈提速。"
-          },
-          {
-            "id": "h-lab-scale",
-            "title": "演示原型说明",
-            "body": "交互演练台固定使用秒级标准化二阶原型 ωn^2/(s^2+2ζωn s+ωn^2)，与讲义三阶全尺度客船模型各自独立。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "拖拽极点寻找“低超调、柔和收敛”的客船可行解，感受硬约束对极点区域的切割！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把主场景 A 的入口排序压实为平顺与储备优先。",
-        "allowed_scope": [
-          "对象框图",
-          "四联图证据",
-          "任务排序"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-lab",
-        "step-04-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-05": {
-      "id": "step-05",
-      "title": "对照案例 B：稳定平台为何重速度",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "对照案例 B：稳定平台快速响应调校台",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "compensator_design_lab",
-            "title": "对照案例 B：稳定平台快速响应调校台",
-            "initialParams": {
-              "gain": 4.5,
-              "tau": 0.45,
-              "alpha": 0.2
-            },
-            "controllerKind": "lead"
-          }
-        },
-        {
-          "id": "step-05-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "本演练台采用归一化演示对象 $1/[s(1.2s+1)]$：保持高增益 $K=4.5$ 维持带宽，调节超前 $\\alpha$（0.20 vs 0.70）把相角裕度救回 $54.3^\\circ$、过冲压半以上！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "先保带宽速度优势",
-                "text": "稳定平台面对浪涌干扰不能靠降 K 丢 10 倍速度（如讲义 0.2Pp 虽降超调却令 ts 拖至 1.92 s）。"
-              },
-              {
-                "id": "g2",
-                "title": "中频补角抑过冲",
-                "text": "同在 K=4.5 下将 α 从 0.70 收至 0.20，PM 从 32.6° 抬到 54.3°、Mp 由 39.8% 压至 18.1%。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "cue": "拉高穿越频率与超前补偿，对比稳定平台如何把“高带宽、短上升时间”排在更靠前位置！",
-          "plot_state": {
-            "gain": 4.5,
-            "tau": 0.45,
-            "alpha": 0.2
-          }
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《对照案例 B：稳定平台快速响应调校台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "案例 B 保留根轨迹主视区和右侧窄图，只服务排序重排的短对照任务。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-layout-note",
-            "title": "布局说明",
-            "body": "案例 B 保留根轨迹主视区和右侧窄图，只服务排序重排的短对照任务。"
-          },
-          {
-            "id": "h-sorting",
-            "title": "入口排序",
-            "body": "平台场景先保速度优势，再把超调与储备整理到位。"
-          },
-          {
-            "id": "h-lab-scale",
-            "title": "演示原型说明",
-            "body": "交互演练台使用归一化积分加惯性对象 1/[s(1.2s+1)] 验证超前“保带宽+降过冲”逻辑，与讲义五阶稳定平台 5Pp 模型各自独立。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "拉高穿越频率与超前补偿，对比稳定平台如何把“高带宽、短上升时间”排在更靠前位置！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "让学生区分速度前移与边界放松不是一回事。",
-        "allowed_scope": [
-          "高带宽与储备代价",
-          "综合图布局"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-lab",
-        "step-05-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "拆解稳定平台任务需求，说明速度与抗扰优先级的变化"
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "双案例对照：排序变化来自哪里",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "对照案例 B · 船载稳定平台双环伺服控制框图及五阶等效",
-          "payload": {
-            "diagramRef": "4-1-platform-pitch-block"
-          }
-        },
-        {
-          "id": "step-06-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "双案例对照：排序变化来自哪里",
-          "payload": {
-            "summary": "对称比较客船单环与平台双环结构：分析语言相同，但工程使命使优先级顺序完全翻转。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "时域抓首因",
-                "text": "客船首先暴露 32.0% 舒适度超调与 83.3s 慢收敛；平台先守 ts=0.174s 高速优势。"
-              },
-              {
-                "id": "pt-2",
-                "title": "复域看极点",
-                "text": "客船主导极点 ζ=0.341 停在楔形外；平台五阶内环阻尼已高，核心在于外环补角。"
-              },
-              {
-                "id": "pt-3",
-                "title": "频域定策略",
-                "text": "客船慎用高 K 而需中频减震；平台严禁降 K 丢 10 倍带宽，应在中频结构补相。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：左上时域首先暴露什么。"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：根轨迹首先提示什么。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：幅频首先提示什么。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《双案例对照：排序变化来自哪里》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "语言相同，排序不同；变化的是任务优先级，不是分析语言本身。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-matrix-rows",
-            "title": "对照矩阵四行",
-            "bullets": [
-              "左上时域首先暴露什么。",
-              "根轨迹首先提示什么。",
-              "幅频首先提示什么。",
-              "相频与裕度首先提示什么。"
-            ]
-          },
-          {
-            "id": "h-core-fact",
-            "title": "核心判断",
-            "body": "语言相同，排序不同；变化的是任务优先级，不是分析语言本身。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "浏览学习目标与四阶段路线。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -946,867 +404,84 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "压实同图异读是稳定结论，而不是个别案例巧合。",
-        "allowed_scope": [
-          "双案例排序差异"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-06"
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-02",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-svg",
-        "step-06-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "三视口零溢出零裁切零重叠"
+      ]
     },
-    "step-07": {
-      "id": "step-07",
-      "title": "指标角色重组：三类指标各答什么",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "硬约束、软目标与观察指标角色矩阵及 ISE/IAE/ITAE 性格对照",
-          "payload": {
-            "diagramRef": "4-1-indicator-role-matrix"
-          }
-        },
-        {
-          "id": "step-07-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "指标角色重组：时域、频域、积分误差各自回答什么",
-          "payload": {
-            "summary": "这里只回收最小指标语言，不展开为优化算法专题。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "过程是否可接受。"
-              },
-              {
-                "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "离风险边界和任务频带还有多远。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "全过程累计付出了什么代价。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：过程是否可接受。"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：离风险边界和任务频带还有多远。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：全过程累计付出了什么代价。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《指标角色重组：时域、频域、积分误差各自回答什么》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "这里只回收最小指标语言，不展开为优化算法专题。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-questions",
-            "title": "三类问题",
-            "bullets": [
-              "过程是否可接受。",
-              "离风险边界和任务频带还有多远。",
-              "全过程累计付出了什么代价。"
-            ]
-          },
-          {
-            "id": "h-role-note",
-            "title": "角色提醒",
-            "body": "这里只回收最小指标语言，不展开为优化算法专题。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把三类指标回答的问题说清楚。",
-        "allowed_scope": [
-          "时域指标",
-          "频域指标",
-          "积分误差类指标"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "理清时域指标、频域裕度与积分误差各自的评价分工"
-    },
-    "step-08": {
-      "id": "step-08",
-      "title": "任务分类：硬约束、软目标、观察指标",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "主场景 A（客船 Lh=2.25Ph）跨域四联诊断与任务分类映射",
-          "payload": {
-            "diagramRef": "4-1-ship-heading-quad"
-          }
-        },
-        {
-          "id": "step-08-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "任务分类：硬约束、软目标、观察指标",
-          "payload": {
-            "summary": "角色由任务决定，不由名词决定。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "硬约束",
-                "text": "不能破。"
-              },
-              {
-                "id": "pt-2",
-                "title": "软目标",
-                "text": "守住底线后继续争取。"
-              },
-              {
-                "id": "pt-3",
-                "title": "观察指标",
-                "text": "用来解释代价与后果。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "硬约束",
-          "cue": "硬约束：不能破。"
-        },
-        {
-          "id": "b2",
-          "label": "软目标",
-          "cue": "软目标：守住底线后继续争取。"
-        },
-        {
-          "id": "b3",
-          "label": "观察指标",
-          "cue": "观察指标：用来解释代价与后果。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《任务分类：硬约束、软目标、观察指标》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "角色由任务决定，不由名词决定。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-rules",
-            "title": "分类规则",
-            "bullets": [
-              "硬约束：不能破。",
-              "软目标：守住底线后继续争取。",
-              "观察指标：用来解释代价与后果。"
-            ]
-          },
-          {
-            "id": "h-reminder",
-            "title": "固定提醒",
-            "body": "角色由任务决定，不由名词决定。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把指标名称改写成任务角色。",
-        "allowed_scope": [
-          "分类规则",
-          "错因说明"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-svg",
-        "step-08-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "任务表达卡工作区：把后续设计输入写全",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "七字段设计任务表达卡规范工作流模板",
-          "payload": {
-            "diagramRef": "4-1-task-card-template"
-          }
-        },
-        {
-          "id": "step-09-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "任务表达卡工作区：把后续设计输入写全",
-          "payload": {
-            "summary": "形成可交给 4-2/4-3/4-4 的统一输入卡。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "对象"
-              },
-              {
-                "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "控制目标"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "最紧矛盾"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "硬约束"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：对象"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：控制目标"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：最紧矛盾"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《任务表达卡工作区：把后续设计输入写全》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "任务表达卡工作区：把后续设计输入写全",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-fields",
-            "title": "七字段",
-            "bullets": [
-              "对象",
-              "控制目标",
-              "最紧矛盾",
-              "硬约束",
-              "软目标",
-              "观察指标",
-              "证据来源"
-            ]
-          },
-          {
-            "id": "h-checklist",
-            "title": "五步判断清单",
-            "bullets": [
-              "当前场景最不能接受的后果是什么。",
-              "这些后果先落在哪些指标上。",
-              "当前工作点是否进入允许区域。",
-              "再改善会先碰到什么代价。",
-              "最后再写排序和任务卡。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "形成可交给 4-2/4-3/4-4 的统一输入卡。",
-        "allowed_scope": [
-          "字段完整性检查",
-          "误判提醒"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-svg",
-        "step-09-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-10": {
-      "id": "step-10",
-      "title": "区域分层：可行域、满意域、最优域",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "稳定域 · 可行域 · 满意域 · 最优域四级筛选漏斗",
-          "payload": {
-            "diagramRef": "4-1-region-layering"
-          }
-        },
-        {
-          "id": "step-10-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "区域分层：可行域、满意域、最优域不是一步",
-          "payload": {
-            "summary": "4-1 只把边界画到当前可接受，不直接把稳定写成已经最优。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "可行域",
-                "text": "先排除不能做。"
-              },
-              {
-                "id": "pt-2",
-                "title": "满意域",
-                "text": "当前已经可接受。"
-              },
-              {
-                "id": "pt-3",
-                "title": "最优域",
-                "text": "后续课程才有资格比较。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "可行域",
-          "cue": "可行域：先排除不能做。"
-        },
-        {
-          "id": "b2",
-          "label": "满意域",
-          "cue": "满意域：当前已经可接受。"
-        },
-        {
-          "id": "b3",
-          "label": "最优域",
-          "cue": "最优域：后续课程才有资格比较。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《区域分层：可行域、满意域、最优域不是一步》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "4-1 只把边界画到当前可接受，不直接把稳定写成已经最优。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-meaning",
-            "title": "三层区域",
-            "bullets": [
-              "可行域：先排除不能做。",
-              "满意域：当前已经可接受。",
-              "最优域：后续课程才有资格比较。"
-            ]
-          },
-          {
-            "id": "h-warning",
-            "title": "边界提醒",
-            "body": "4-1 只把边界画到当前可接受，不直接把稳定写成已经最优。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "activity_cards": [
-          {
-            "id": "layer-judgement",
-            "prompt": "“当前指标都满足，所以这已经是最优解。”这句话最准确的判断是：",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "把稳定或刚满足边界误当成已经可接受"
-              },
-              {
-                "value": "B",
-                "label": "把已经可接受误当成已经最优"
-              },
-              {
-                "value": "C",
-                "label": "只要指标满足就一定是最优域"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把稳定、可接受、最优三层差别说透。",
-        "allowed_scope": [
-          "分层关系",
-          "错因说明"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-svg",
-        "step-10-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "澄清从满足底线到满意方案再到帕累托最优的递进层次"
-    },
-    "step-11": {
-      "id": "step-11",
-      "title": "误判检查：稳定≠完成、可行≠最优",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-11-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "稳定平台 5Pp vs 0.2Pp 对照实证：为何稳定≠完成、降K≠合适",
-          "payload": {
-            "diagramRef": "4-1-platform-pitch-quad"
-          }
-        },
-        {
-          "id": "step-11-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "误判检查：稳定不等于完成，可行不等于最优",
-          "payload": {
-            "summary": "在进入 4-2 前清理入口误判。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "稳定 = 任务完成。"
-              },
-              {
-                "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "所有指标同等重要。"
-              },
-              {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "只看一张图就能直接下结论。"
-              },
-              {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "当前场景最不能接受的后果是什么。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "关键要点 1：稳定 = 任务完成。"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "关键要点 2：所有指标同等重要。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "关键要点 3：只看一张图就能直接下结论。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《误判检查：稳定不等于完成，可行不等于最优》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "误判检查：稳定不等于完成，可行不等于最优",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-misconceptions",
-            "title": "三类误判",
-            "bullets": [
-              "稳定 = 任务完成。",
-              "所有指标同等重要。",
-              "只看一张图就能直接下结论。"
-            ]
-          },
-          {
-            "id": "h-checklist",
-            "title": "五步清单",
-            "bullets": [
-              "当前场景最不能接受的后果是什么。",
-              "这些后果会先落在哪些指标上。",
-              "当前工作点有没有进入当前任务允许区域。",
-              "若继续改善，会先碰到哪类代价。",
-              "最后该怎样写成任务书。"
-            ]
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "activity_cards": [
-          {
-            "id": "misconception-judge",
-            "prompt": "“单看一张图就足够写结论。”这类说法最准确的归类是：",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "把稳定误当成任务完成"
-              },
-              {
-                "value": "B",
-                "label": "把所有指标看成同等重要"
-              },
-              {
-                "value": "C",
-                "label": "把单图线索误当成完整任务结论"
-              }
-            ],
-            "reference_answer": "C",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "在进入 4-2 前清理入口误判。",
-        "allowed_scope": [
-          "误判分类",
-          "工程判断顺序"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-svg",
-        "step-11-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "通过典型工程误判案例固化多指标综合评价底线思维"
-    },
-    "step-12": {
-      "id": "step-12",
-      "title": "后测：先写任务，再谈方法",
-      "boppps_stage": "P3",
+    "step-03": {
+      "title": "先修前测：ITAE 原型与任务角色辨析",
+      "subtitle": "2 道匿名先修诊断题（作答期锁定讲义抽屉）",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 360,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：前测 1——阶跃与斜坡原型",
+          "cue": "判断无零点阶跃原型与斜坡原型之间的本质差异",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "card-pre-4-1-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：前测 2——硬约束与软目标",
+          "cue": "识别一票否决边界与可行域内择优指标的分工",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "card-pre-4-1-2"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "前测作答须知（中性提示）",
+        "sections": [
+          {
+            "id": "s03-lock",
+            "title": "独立完成诊断",
+            "body": "作答期间已锁定其余正文，请在草稿纸上写出判断依据后再提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "快速收口两道前测，摸底学生是否混淆阶跃/斜坡原型及硬约束/软目标。"
+        ],
+        "board_cues": [
+          "Q1: 斜坡须配一次零点 ｜ Q2: 软目标服从硬约束"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误以为斜坡输入只需套用无零点阶跃特征多项式。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -1819,176 +494,1790 @@
       },
       "modules": [
         {
-          "id": "step-12-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "后测只检查任务表达、指标角色与区域分层，不新增概念。"
-          }
-        },
-        {
-          "id": "step-12-poll",
+          "id": "s03-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "后测：先写任务，再谈方法",
-          "payload": {}
+          "title": "先修诊断（2 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测：先写任务，再谈方法》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "后测只检查任务表达、指标角色与区域分层，不新增概念。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-post-quiz-title",
-            "title": "后测题组",
-            "body": "后测只检查任务表达、指标角色与区域分层，不新增概念。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "quiz_group",
-        "student_task": "完成《后测：先写任务，再谈方法》课堂实时作答。",
+        "student_task": "独立完成 2 道先修诊断选择题。",
         "activity_cards": [
           {
-            "id": "post-q1",
-            "prompt": "4-1 最先要做的动作是什么？",
-            "response_kind": "choice.single",
+            "id": "card-pre-4-1-1",
+            "title": "前测 1：ITAE 标准原型与积分准则辨析",
+            "prompt": "关于误差积分准则与 ITAE 标准闭环原型表，下列哪一项表述准确？",
             "options": [
               {
+                "label": "三阶阶跃原型与斜坡原型分母相同且都无有限零点",
                 "value": "A",
-                "label": "直接给出控制器结构"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "斜坡原型须保留匹配一次零点以使速度误差为零位",
                 "value": "B",
-                "label": "先把目标、约束、优先级和证据来源写成任务表达卡"
+                "misconception_tag": ""
               },
               {
+                "label": "ISE 准则对后期小误差最敏感且能消除长尾振荡",
                 "value": "C",
-                "label": "先默认所有场景都追求更大带宽"
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "将斜坡原型直接用于阶跃输入可压低超调至百分二",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
               }
             ],
             "reference_answer": "B",
-            "submit_scope": "per_step"
+            "explanation": "斜坡无静差原型须保留分子一次零点与分母低次项对齐；阶跃原型则无有限闭环零点，二者不能混用。",
+            "response_kind": "choice.single"
           },
           {
-            "id": "post-q2",
-            "prompt": "关于可行域、满意域和最优域，下列哪项最准确？",
-            "response_kind": "choice.single",
+            "id": "card-pre-4-1-2",
+            "title": "前测 2：硬约束、软目标与观察指标分工",
+            "prompt": "在工程设计任务分类契约中，关于软目标的定位准确的是？",
             "options": [
               {
+                "label": "软目标在满足硬约束的前提下择优压低以助于排序",
                 "value": "A",
-                "label": "只要进入稳定域，就等于进入最优域"
+                "misconception_tag": ""
               },
               {
+                "label": "硬约束可通过增大软目标权重来暂时豁免继续采用",
                 "value": "B",
-                "label": "可行、满意、最优必须分层，4-1 只先写到可行和满意"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "观察指标属于一票否决边界，任一项越界即判淘汰",
                 "value": "C",
-                "label": "最优域只和时域指标有关，与频域储备无关"
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "执行器控制上限属于软目标，只在最后总结中提及",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
               }
             ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "post-q3",
-            "prompt": "同一套分析图会在两个案例里读出不同排序，最主要原因是什么？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "因为两个案例的基础语言完全不同"
-              },
-              {
-                "value": "B",
-                "label": "因为场景目标不同，任务优先级会重排，但证据语言不变"
-              },
-              {
-                "value": "C",
-                "label": "因为只有客船案例才需要看储备"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
+            "reference_answer": "A",
+            "explanation": "硬约束具有一票否决效力（如稳定性、超调与执行器上限），软目标只能在全部硬约束满足后用于方案择优。",
+            "response_kind": "choice.single"
           }
         ]
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透锁生效，选项双口径无偏置"
+      ]
+    },
+    "step-04": {
+      "title": "核心公式剧场：积分泛函、带宽平方约束与预滤波",
+      "subtitle": "逐拍建立 ISE/IAE/ITSE/ITAE、双积分限幅公式与二自由度跟踪关系",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：误差积分泛函",
+          "cue": "ISE 重罚初始偏差，ITAE 对后期残余振荡施加递增惩罚",
+          "visible_module_ids": [
+            "s04-eq",
+            "s04-note"
+          ],
+          "focus_module_ids": [
+            "eq-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：真有理带宽平方封顶",
+          "cue": "双积分标杆下控制峰值随截止频率平方增长",
+          "visible_module_ids": [
+            "s04-eq",
+            "s04-note"
+          ],
+          "focus_module_ids": [
+            "eq-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：二自由度级联结构式",
+          "cue": "仅列环外 Gp(s) 与反馈闭环的级联关系，影响留待随堂预测检验",
+          "visible_module_ids": [
+            "s04-eq",
+            "s04-note"
+          ],
+          "focus_module_ids": [
+            "eq-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何检验峰值须用真有理控制器？",
+        "sections": [
+          {
+            "id": "s04-tip",
+            "title": "避免理想微分冲激",
+            "body": "分子阶次高于分母的理想微分在阶跃瞬间产生数学冲激，无法量化有限物理驱动上限，须使用高频增益有限的真有理控制器。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "提醒学生不要把瞬态峰值 max|u| 混同为能量积分 Jdu，且严禁混用阶跃与斜坡 ITAE 表。"
+        ],
+        "board_cues": [
+          "J_ITAE=∫t|e|dt ｜ ωc≤√(u_max/3R0) ｜ T=Gp·T_no"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "误认为提高截止频率只让控制峰值线性增加。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-eq",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "积分准则、限幅上界与二自由度核心关系",
+            "formula": "$$P(s)=\\frac{1}{(s+1)^2},\\quad \\omega_n=10\\,\\text{rad/s}$$",
+            "formulaLines": [
+              {
+                "id": "eq-1",
+                "label": "① 误差积分泛函",
+                "note": "ISE 重罚初始偏差，ITAE 严惩长尾残余振荡",
+                "tokens": [
+                  {
+                    "id": "eq1-a",
+                    "latex": "J_{\\mathrm{ISE}}=\\int_0^\\infty e^2\\,dt",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq1-b",
+                    "latex": "J_{\\mathrm{ITAE}}=\\int_0^\\infty t|e|\\,dt",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-2",
+                "label": "② 带宽平方封顶",
+                "note": "双积分真有理族下，ωc 翻倍须 4 倍驱动上限",
+                "tokens": [
+                  {
+                    "id": "eq2-a",
+                    "latex": "\\max|u|=3R_0\\omega_c^2",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq2-b",
+                    "latex": "\\omega_c\\le\\sqrt{u_{\\max}/(3R_0)}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-3",
+                "label": "③ 二自由度级联式",
+                "note": "环外串联 Gp(s)，其对超调与特征方程的影响将在随堂预测中核验",
+                "tokens": [
+                  {
+                    "id": "eq3-a",
+                    "latex": "T(s)=G_p(s)T_{\\mathrm{no}}(s)",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq3-b",
+                    "latex": "S(s)=[1+P(s)C(s)]^{-1}",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "先用积分准则刻画偏好，再用真有理开环截止频率峰值公式守住硬件红线，随后通过预测与实验检验前置预滤波作用。"
+          }
+        },
+        {
+          "id": "s04-note",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "公式速记要点：",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "标准表",
+                "title": "阶跃 vs 斜坡原型",
+                "text": "三阶阶跃无零点 (1.75, 2.15)，三阶斜坡配 3.25x+1。"
+              },
+              {
+                "id": "n2",
+                "tag": "真有理",
+                "title": "t=0+ 初值可控",
+                "text": "CΩ(s)=Ω²(3s+Ω)/(s+3Ω) 使 u(0+)=3R0Ω² 有限可检。"
+              },
+              {
+                "id": "n3",
+                "tag": "无差拍",
+                "title": "三阶系数表",
+                "text": "x³+1.90x²+2.20x+1 配合预滤波压低反冲出带。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随三拍高亮确认三组核心公式及其适用条件。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "用三道后测题检查任务表达、区域分层与同图异读判断。",
-        "allowed_scope": [
-          "四句带走",
-          "后续课次去向"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-12"
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-04",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "KaTeX 零报错、零裁切、零色块重叠"
+      ]
+    },
+    "step-05": {
+      "title": "图 4-1-1 精读：积分倾向、三大拓扑与带宽封顶",
+      "subtitle": "仅呈现第 1–3 节证据，不提前泄露第 4 节温控标杆双方案对决",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 阻尼倾向对比",
+          "cue": "ISE 轻阻尼快但超调 16.3%，ITAE 二阶原型 ζ=0.700 超调 4.6%",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 三大拓扑结构",
+          "cue": "串联、局部负反馈与二自由度前置预滤波的信号接法",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) u_max=75 封顶",
+          "cue": "ωc=2/4/5/6 对应峰值 12/48/75/108，6 rad/s 越过红线",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
       ],
-      "evidence_sequence": [
-        "step-12-scenario",
-        "step-12-poll"
+      "handout_drawer": {
+        "title": "如何阅读三大拓扑的反馈极性？",
+        "sections": [
+          {
+            "id": "s05-t",
+            "title": "先认清比较点符号",
+            "body": "串联校正直接乘在主通道；局部负反馈包住易变内环环节；前置预滤波位于主比较点之外，只整形参考输入。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "切忌提前揭晓第 4 节温控标杆 37.055 vs 35.272 与连续无差拍获胜结论。"
+        ],
+        "board_cues": [
+          "(a) 阻尼倾向 ｜ (b) 三类拓扑 ｜ (c) ωc=5 碰 75, ωc=6 达 108"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误把前置预滤波画进反馈回路内。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-1-fig-01-integral-criteria-and-bandwidth-cap.webp",
+            "badge": "图 4-1-1 精读",
+            "caption": "图 4-1-1：（a）误差积分准则动态阻尼倾向；（b）串联、局部负反馈与二自由度拓扑；（c）双积分标杆带宽平方封顶"
+          }
+        },
+        {
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "三幅子图关键读数：",
+            "items": [
+              {
+                "id": "e1",
+                "tag": "子图 (a)",
+                "title": "ζ=0.50 vs 0.70 vs 1.00",
+                "text": "ISE 倾向超调 16.3%，ITAE 二阶原型降至 4.6%。"
+              },
+              {
+                "id": "e2",
+                "tag": "子图 (b)",
+                "title": "三类基本拓扑",
+                "text": "串联在主前向、局部在副反馈、预滤波在环外输入端。"
+              },
+              {
+                "id": "e3",
+                "tag": "子图 (c)",
+                "title": "平方率封顶红线",
+                "text": "R0=1、u_max=75 时 ωc=5 触顶，ωc=6 达 108 越界。"
+              }
+            ]
+          }
+        }
       ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "按三拍顺序精读图 4-1-1 三幅子图。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "仅加载 4-1-fig-01，不泄露 4-1-fig-02"
+      ]
+    },
+    "step-06": {
+      "title": "随堂预测：二自由度前置预滤波对超调的影响",
+      "subtitle": "在揭晓温控双方案仿真与图 4-1-2 前独立投票（作答期锁定抽屉）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：独立审题与投票",
+          "cue": "思考前置预滤波位于反馈环之外意味着什么",
+          "visible_module_ids": [
+            "s06-quiz"
+          ],
+          "focus_module_ids": [
+            "card-qk1-4-1-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：闭票后进入双栏对比与实验",
+          "cue": "带着预测继续核验拓扑差异与可行域动态特性",
+          "visible_module_ids": [
+            "s06-quiz"
+          ],
+          "focus_module_ids": [
+            "card-qk1-4-1-1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "随堂预测提示（中性提示）",
+        "sections": [
+          {
+            "id": "s06-lock",
+            "title": "区分环内与环外",
+            "body": "串联在参考输入端的稳定低通环节 Gp(s) 与反馈闭环回路是什么乘积关系？请据此预判超调与特征根变化。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "切忌提前说出 33.88% → 1.980% 的具体数字，留待图 4-1-2 揭晓。"
+        ],
+        "board_cues": [
+          "环外 Gp(s) 改变特征方程吗？消去哪枚零点？"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误把环外预滤波当作环内串联滞后环节分析。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "前置预滤波效果预测",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "预测串联环外前置预滤波后的超调与闭环稳定性。",
+        "activity_cards": [
+          {
+            "id": "card-qk1-4-1-1",
+            "title": "随堂预测：前置预滤波对消稳定左半闭环零点",
+            "prompt": "对单位负反馈系统 T_no(s)=(15.5s²+214s+1000)/(s³+17.5s²+215s+1000)，在参考输入端串联稳定低通预滤波器 Gp(s)=1000/(15.5s²+214s+1000) 后，阶跃超调量会怎样变化？",
+            "options": [
+              {
+                "label": "保持不变，因预滤波只修改控制量初值并不影响超调",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "明显升高，因串联低通环节在环内追加额外相角滞后",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "显著下降，因环外对消左半闭环零点而不改反馈特性",
+                "value": "C",
+                "misconception_tag": ""
+              },
+              {
+                "label": "变为发散，因前置通道接入后破坏了闭环的特征方程",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "Gp(s) 位于反馈环之外，对消了 -6.90±j4.11 的左半平面闭环零点，在不改变特征方程与 S(s) 下使超调从 33.88% 降至 1.980%。",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透锁生效，选项无偏置"
+      ]
+    },
+    "step-07": {
+      "title": "双栏对比：串联校正 vs 局部反馈校正",
+      "subtitle": "对照位置、抗扰特征与峰值机理（不提前揭晓第 4 节图 4-1-2）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：串联校正特点",
+          "cue": "位于主前向低能量偏差端，直接乘性重塑开环零极点",
+          "visible_module_ids": [
+            "s07-cmp"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：局部负反馈特点",
+          "cue": "以副回路包围易变内环环节，就地衰减二次扰动",
+          "visible_module_ids": [
+            "s07-cmp"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：控制量峰值机理区分",
+          "cue": "无预滤波峰值常在 t=0+，严格真预滤波推迟至暂态途中",
+          "visible_module_ids": [
+            "s07-cmp"
+          ],
+          "focus_module_ids": [
+            "verdict"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "Dorf Table 12.3 的启示",
+        "sections": [
+          {
+            "id": "s07-d",
+            "title": "峰值推迟但依然陡增",
+            "body": "严格真前置预滤波虽令 u(0+)=0，但 ωn 从 10→20→40 倍增时，模型精确复算峰值仍从 35.08→136.72→539.84 陡升。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "比较两种拓扑适用条件，同时说明严格真前置预滤波下控制峰值为何依然随 ωn 急剧放大。"
+        ],
+        "board_cues": [
+          "串联：低成本乘性整形 ｜ 局部反馈：内环抗扰稳健"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误以为加上前置预滤波就能彻底消除高带宽控制峰值问题。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "两类基础单回路拓扑的工程权衡：",
+            "left": {
+              "id": "left",
+              "badge": "前向通道",
+              "title": "串联校正",
+              "points": [
+                "置于比较点之后、功率放大环节之前，信号功率低微",
+                "结构简洁、实现成本低，数学上对应开环零极点乘积",
+                "面对对象内部参数大幅漂移时敏感度相对较高"
+              ]
+            },
+            "right": {
+              "id": "right",
+              "badge": "副反馈支路",
+              "title": "局部负反馈校正",
+              "points": [
+                "如测速机内环或电流/力矩副环，包围易变执行环节",
+                "就地削弱内环二次扰动，改善局部等效时间常数",
+                "代价是需增设内环传感器并增加硬件接线复杂度"
+              ]
+            },
+            "verdict": "无前置预滤波且高频增益有限时峰值多出现在 t=0+；串联严格真前置预滤波虽令初值为零，高带宽下暂态峰值仍会急剧升高。"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对比两类拓扑优劣并归纳峰值出现时刻规律。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "不含 4-1-fig-02 与温控标杆最终数值"
+      ]
+    },
+    "step-08": {
+      "title": "二阶可行域实时探索（5 拍实测）",
+      "subtitle": "调节阻尼比 ζ 与自然频率 ωn，对照 ISE、ITAE 与无差拍二阶原型落点",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 660,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：ζ=0.50, ωn=2.0（轻阻尼越界）",
+          "cue": "σ%=16.30% > 5%，ts=4.064 s > 3.2 s，未满足可行域",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "zeta": 0.5,
+            "wn": 2.0
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：ζ=0.70, ωn=2.0（ITAE 二阶入域）",
+          "cue": "σ%=4.60%，ts=3.014 s，刚好满足全部时域硬约束",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "zeta": 0.7,
+            "wn": 2.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：ζ=0.70, ωn=4.0（提速但须查峰值）",
+          "cue": "ωn 翻倍将 ts 压缩至 1.507 s，但真实执行器峰值陡增",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "zeta": 0.7,
+            "wn": 4.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：ζ=0.91, ωn=4.0（无差拍二阶原型）",
+          "cue": "σ%=0.10%，ts=1.233 s，平顺快速入带且无明显反冲",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "zeta": 0.91,
+            "wn": 4.0
+          }
+        },
+        {
+          "id": "b5",
+          "label": "第 5 拍：ζ=1.00, ωn=4.0（临界阻尼对比）",
+          "cue": "σ%=0.00%，ts=1.461 s，过度加阻尼反而慢于 ζ=0.91",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g5"
+          ],
+          "plot_state": {
+            "zeta": 1.0,
+            "wn": 4.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何满足时域可行域仍须复核硬件上限？",
+        "sections": [
+          {
+            "id": "s08-tip",
+            "title": "先查时域再查控制量",
+            "body": "本二阶实验台仅可视化时域超调与调节时间可行域；在工程上，提高 ωn 加快响应的同时必须单独校核执行器控制量峰值是否越界。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "重点对比 ζ=0.70/ωn=2 与 ζ=0.70/ωn=4 的 ts 减半效应，以及 ζ=0.91 比 ζ=1.00 更快的无差拍特性。"
+        ],
+        "board_cues": [
+          "(0.50,2): 越界 → (0.70,2): 入域 → (0.70,4): 快一半 → (0.91,4): 1.23s"
+        ],
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "误以为阻尼越大调节时间必然越短。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "二阶原型阻尼与带宽 · 可行域实时探索台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "feasible_region_challenge",
+            "initialParams": {
+              "zeta": 0.5,
+              "wn": 2.0
+            },
+            "feasibleRegion": {
+              "maxOvershootPercent": 5,
+              "maxSettlingTimeSec": 3.2,
+              "minZeta": 0.69,
+              "minSigma": 1.35
+            },
+            "showControls": true,
+            "submitLabel": "提交二阶可行域探索快照"
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "依次切换五个工况，对比超调量、调节时间与可行域判定：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. ζ=0.50, ωn=2.0",
+                "text": "σ%=16.30%，ts=4.064 s，越界。"
+              },
+              {
+                "id": "g2",
+                "title": "2. ζ=0.70, ωn=2.0",
+                "text": "σ%=4.60%，ts=3.014 s，入域。"
+              },
+              {
+                "id": "g3",
+                "title": "3. ζ=0.70, ωn=4.0",
+                "text": "σ%=4.60%，ts=1.507 s，提速减半。"
+              },
+              {
+                "id": "g4",
+                "title": "4. ζ=0.91, ωn=4.0",
+                "text": "σ%=0.10%，ts=1.233 s，无差拍。"
+              },
+              {
+                "id": "g5",
+                "title": "5. ζ=1.00, ωn=4.0",
+                "text": "σ%=0.00%，ts=1.461 s，偏慢。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "调节 ζ 与 ωn 对比四类原型落点与可行域约束。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "zeta",
+          "wn",
+          "feasible_satisfied",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "workspace",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "analyze_step_response",
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "五拍参数均经真实内核验证无 NaN"
+      ]
+    },
+    "step-09": {
+      "title": "图 4-1-2 揭晓：二自由度预滤波与控制峰值",
+      "subtitle": "揭晓温控标杆消零点超调剧降、全时程反制动谷值与双指标散点权衡",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 消零点剧降",
+          "cue": "引入 Gp,I(s) 对消 -6.90±j4.11 零点后超调从 33.88% 降至 1.980%",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 全时程控制峰值",
+          "cue": "ITAE+Gp 峰值 37.055 越过红线 36，无差拍+Gp 峰值 35.272 守界",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) 双指标权衡散点",
+          "cue": "ITAE 略优但 JΔu 高出约 15%（无差拍暂态控制代价低约 13.0%）且硬件越界",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何只看 ±5% 宽误差带会被误导？",
+        "sections": [
+          {
+            "id": "s09-b",
+            "title": "回落出带拉长调节时间",
+            "body": "ITAE+Gp 虽超调低于 2%，但回落至 -2.349% 短暂钻出 ±2% 误差带，使 ts(±2%) 拉长至 0.754 s（对照宽带 ts(±5%)=0.359 s）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对照步骤 6 投票结果揭晓 33.88% → 1.980% 及反制动谷值 -16.35 vs -13.88。"
+        ],
+        "board_cues": [
+          "33.88% → 1.980% ｜ max|u|: 37.055(越界) vs 35.272(达标)"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "忽视负向反制动谷值或只核对 t=0+ 时刻的控制量。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-1-fig-02-topology-and-deadbeat-comparison.webp",
+            "badge": "图 4-1-2 揭晓",
+            "caption": "图 4-1-2：（a）预滤波消零点与 ±2% 误差带反转；（b）全时程控制量峰值与负向谷值；（c）ITAE 与 JΔu 权衡"
+          }
+        },
+        {
+          "id": "s09-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "温控标杆对决三项铁证：",
+            "items": [
+              {
+                "id": "e1",
+                "tag": "子图 (a)",
+                "title": "消零点超调 33.88% → 1.980%",
+                "text": "反馈特征根与灵敏度 S(s) 保持不变，但回落 -2.349% 短暂出带。"
+              },
+              {
+                "id": "e2",
+                "tag": "子图 (b)",
+                "title": "控制峰值 37.055 vs 35.272",
+                "text": "ITAE+Gp 击穿硬上限 36，并伴随更深反制动谷值 -16.35。"
+              },
+              {
+                "id": "e3",
+                "tag": "子图 (c)",
+                "title": "暂态控制代价对比",
+                "text": "无差拍+Gp 的 JΔu=161.37，相比 ITAE+Gp 的 185.49 降低约 13.0%。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 4-1-2 核对零点对消、误差带反转与峰值越界。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "4-1-fig-02 正常加载且数据对齐表 4-1-3"
+      ]
+    },
+    "step-10": {
+      "title": "连续无差拍系数表与双层反转裁决",
+      "subtitle": "对照表 4-1-3 同口径硬约束、软目标与观察指标，确立一票否决纪律",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：第一层反转（误差带收紧）",
+          "cue": "从 ±5% 宽带收紧到 ±2% 后，无差拍 ts 从落后反转为领先近一倍",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "r1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：第二层反转（硬约束否决）",
+          "cue": "ITAE 软目标虽略优，但 max|u|=37.055>36 一票出局",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "r2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：观察指标补全决策",
+          "cue": "连续无差拍同时降低暂态控制代价 JΔu 约 13.0%",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "r3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "连续无差拍标准分母多项式速查",
+        "sections": [
+          {
+            "id": "s10-d",
+            "title": "二至四阶归一化系数",
+            "body": "二阶 x²+1.82x+1；三阶 x³+1.90x²+2.20x+1；四阶 x⁴+2.20x³+3.50x²+2.80x+1（配合前置预滤波消零点）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "收束“软目标必须向硬约束让路”，提醒工程评审先筛可行域再比软目标。"
+        ],
+        "board_cues": [
+          "ITAE(淘汰: 37.055>36) vs 无差拍(达标: 35.272≤36, ts2=0.404s)"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "用单项软目标掩盖硬件红线越界。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-1-fig-02-topology-and-deadbeat-comparison.webp",
+            "badge": "双层反转",
+            "caption": "复用图 4-1-2 对照表 4-1-3 执行同口径硬约束否决"
+          }
+        },
+        {
+          "id": "s10-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "表 4-1-3 同口径裁决三要点：",
+            "items": [
+              {
+                "id": "r1",
+                "tag": "反转 1",
+                "title": "±2% 误差带反转",
+                "text": "ts(±2%)：无差拍 0.404 s vs ITAE 0.754 s。"
+              },
+              {
+                "id": "r2",
+                "tag": "反转 2",
+                "title": "硬约束否决淘汰",
+                "text": "ITAE 峰值 37.055 > 36 出局；无差拍 35.272 守界。"
+              },
+              {
+                "id": "r3",
+                "tag": "观察项",
+                "title": "隐性代价更低",
+                "text": "JΔu：161.37 vs 185.49（暂态控制代价降低约 13.0%）。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "按三拍总结表 4-1-3 双层反转与淘汰依据。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "数值与讲义表 4-1-3 及 Octave 复算一致"
+      ]
+    },
+    "step-11": {
+      "title": "软件实操预览：MATLAB/GNU Octave 双兼容 10 行核心脚本",
+      "subtitle": "复算温控标杆双候选超调、调节时间、控制峰值、ITAE 与 JΔu",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：第 1–3 行——环境兼容与传递函数",
+          "cue": "按需加载 control 包并定义三阶 ITAE 与无差拍闭环模型",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：第 4–6 行——控制通道与阶跃仿真",
+          "cue": "构建 U_I/U_D 控制通道并求解单位阶跃输出与控制量序列",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：第 7–10 行——指标提取与打印",
+          "cue": "提取 σ%、ts(±2%)、max|u|、ITAE 与 JΔu 并对照表 4-1-3",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "跨平台脚本兼容性说明",
+        "sections": [
+          {
+            "id": "s11-why",
+            "title": "MATLAB 与 GNU Octave 通用语法",
+            "body": "采用 exist('OCTAVE_VERSION','builtin') 条件加载 control 包，使用标准 fprintf 与 end 闭合，已在 GNU Octave 实跑通过（退出码 0）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "说明讲义附录同步保留完整脚本，本页聚焦 10 行核心比对逻辑。"
+        ],
+        "board_cues": [
+          "ITAE: 1.980%/0.754s/37.055 ｜ Dead: 1.651%/0.404s/35.272"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "在 MATLAB 中误直接执行 pkg load control。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end\ns = tf('s'); t = (0:0.0005:10)';\nT_I = 1000 / (s^3 + 17.5*s^2 + 215*s + 1000);\nT_D = 1000 / (s^3 + 19.0*s^2 + 220*s + 1000);\nU_I = 1000*(s + 1)^2 / (s^3 + 17.5*s^2 + 215*s + 1000);\nU_D = 1000*(s + 1)^2 / (s^3 + 19.0*s^2 + 220*s + 1000);\nyI = step(T_I, t); yD = step(T_D, t); uI = step(U_I, t); uD = step(U_D, t);\nts = @(y, b) t(find(abs(y - 1) > b, 1, 'last'));\nfprintf('ITAE: OS=%.3f%% ts2=%.3fs umax=%.3f ITAE=%.5f Jdu=%.2f\\n', (max(yI)-1)*100, ts(yI,0.02), max(abs(uI)), trapz(t,t.*abs(1-yI)), trapz(t,(uI-1).^2));\nfprintf('Dead: OS=%.3f%% ts2=%.3fs umax=%.3f ITAE=%.5f Jdu=%.2f\\n', (max(yD)-1)*100, ts(yD,0.02), max(abs(uD)), trapz(t,t.*abs(1-yD)), trapz(t,(uD-1).^2));",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "兼容建模",
+                "title": "1. 第 1–3 行：环境判断与 ITAE 闭环模型",
+                "text": "条件加载 control 包并搭建三阶 ITAE 原型。"
+              },
+              {
+                "id": "c2",
+                "tag": "双通道仿真",
+                "title": "2. 第 4–6 行：无差拍模型与控制量通道",
+                "text": "同步构造输出通道与执行器控制通道 U(s)。"
+              },
+              {
+                "id": "c3",
+                "tag": "指标核对",
+                "title": "3. 第 7–10 行：硬软观察指标同步打印",
+                "text": "核对 ITAE 37.055 越界与无差拍 35.272 守界。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s11-out",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "GNU Octave 实测终端输出：",
+            "items": [
+              {
+                "id": "o1",
+                "tag": "输出",
+                "title": "ITAE: OS=1.980% ts2=0.754s umax=37.055 ITAE=0.03143 Jdu=185.49 | Dead: OS=1.651% ts2=0.404s umax=35.272 ITAE=0.03166 Jdu=161.37",
+                "text": "与讲义表 4-1-3 及图 4-1-2 逐项一致。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐段阅读 10 行双兼容脚本并核对指标。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "10 行脚本 Octave 实跑 EXIT 0 且行号 1-3/4-6/7-10 一致"
+      ]
+    },
+    "step-12": {
+      "title": "随堂后测：全新参数独立迁移验收（3 题）",
+      "subtitle": "3 题全新显式参数化模型（作答期锁定讲义抽屉）",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 540,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：后测 1——R0=2 双积分带宽上界",
+          "cue": "代入 ωc≤√(u_max/(3R0)) 计算阶跃幅值翻倍后的新上界",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "card-post-4-1-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：后测 2——ωn=4 非归一化斜坡 ITAE 原型",
+          "cue": "按 x=s/4 将三阶斜坡原型反归一化并匹配一次零点",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "card-post-4-1-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：后测 3——新对象 P=1/(s+2)² 裁决",
+          "cue": "在 u_max=27.5 硬约束下对 ITAE 与无差拍候选作淘汰判定",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "card-post-4-1-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答须知（中性提示）",
+        "sections": [
+          {
+            "id": "s12-lock",
+            "title": "独立完成新工况计算",
+            "body": "本题组三道题均使用全新参数条件，请在草稿纸上写出公式与判断依据后再提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后重点点评 Q1 平方根关系与 Q3 硬约束 u_max=27.5 的一票否决。"
+        ],
+        "board_cues": [
+          "Q1: √(75/6)=3.54 ｜ Q2: x³+1.75x²+3.25x+1 ｜ Q3: 无差拍可行"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "把阶跃幅值 R0 翻倍误算成允许截止频率减半。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "独立迁移后测（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成 3 道全新参数工况验收题。",
+        "activity_cards": [
+          {
+            "id": "card-post-4-1-1",
+            "title": "后测 1：阶跃幅值翻倍后的带宽上界",
+            "prompt": "双积分标杆 P(s)=1/s² 配真有理串联超前族 CΩ(s)=Ω²(3s+Ω)/(s+3Ω)，若执行器上限仍为 u_max=75，而阶跃幅值由 R0=1 增至 R0=2，允许的最高截止频率 ωc 变为？",
+            "options": [
+              {
+                "label": "上限仍为 5 rad/s，因阶跃幅值变化不影响控制峰值",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "降至 3.54 rad/s，因峰值随幅值与截止频率平方增长",
+                "value": "B",
+                "misconception_tag": ""
+              },
+              {
+                "label": "降至 2.50 rad/s，因最高截止频率与阶跃幅值成反比",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "升至 7.07 rad/s，因阶跃翻倍会带来更高的响应速率",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "由 max|u|=3R0ωc²≤u_max 得 ωc≤√(75/(3×2))=√12.5≈3.5355 rad/s。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "card-post-4-1-2",
+            "title": "后测 2：非归一化 ωn=4 rad/s 三阶斜坡 ITAE 原型",
+            "prompt": "某随动系统要求跟踪单位斜坡指令无稳态速度误差，设目标特征频率 ωn=4 rad/s。按 Dorf Table 5.4 将三阶斜坡 ITAE 原型反归一化后，应选用哪一组闭环传函？",
+            "options": [
+              {
+                "label": "分母 s³+7s²+34.4s+64，分子取常数64无有限零点",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "分母 s³+7s²+52s+64，分子取常数64消去一次零点",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "分母 s³+7s²+52s+64，分子配一次项52s+64对齐",
+                "value": "C",
+                "misconception_tag": ""
+              },
+              {
+                "label": "分母 s³+7.6s²+35.2s+64，混用连续无差拍系数表",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "代入 x=s/4 得分母 s³+1.75×4s²+3.25×16s+64=s³+7s²+52s+64，分子须配一次项 52s+64 与分母低次项对齐以消除速度误差。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "card-post-4-1-3",
+            "title": "后测 3：新温控对象硬约束淘汰裁决",
+            "prompt": "对新对象 P(s)=1/(s+2)² 取 ωn=8 rad/s，硬约束为 σ%<2% 且 max|u|≤27.5。三阶 ITAE+预滤波测得 σ%=1.98%、max|u|=28.24、ITAE=0.0491、ts(±2%)=0.943 s；无差拍+预滤波测得 σ%=1.65%、max|u|=26.81、ITAE=0.0495、ts(±2%)=0.504 s。哪项裁决合理？",
+            "options": [
+              {
+                "label": "ITAE 候选可行，因它拥有更小的 ITAE 代价与宽带调节时间",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "无差拍候选可行，因峰值 26.81 守界且两百分点调节更短",
+                "value": "B",
+                "misconception_tag": ""
+              },
+              {
+                "label": "两候选都不可行，因二者的阶跃超调都已经突破百分之二",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "两候选都可自由选用，因宽误差带调节时间差异不足半成",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "两者超调分别为 1.980% 与 1.651% 均低于 2%，但 ITAE 峰值 28.24 越过 27.5 硬上限出局；无差拍峰值 26.81 守界且 ts(±2%)=0.504 s 显著更短。",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三道全新参数题无绝对词、无长度偏置、防剧透锁定"
+      ]
     },
     "step-13": {
-      "id": "step-13",
-      "title": "总结：任务表达卡成为后续设计输入",
-      "boppps_stage": "S",
+      "title": "总结回顾：四象限全景图与 4-2 衔接",
+      "subtitle": "收束任务契约、积分准则、物理限幅与二自由度裁决，预告 4-2",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 360,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四象限知识全景",
+          "cue": "串联任务契约、积分原型、平方限幅与预滤波无差拍四条支柱",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-info"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：验收清单与 4-2 预告",
+          "cue": "提示完成讲义末尾课后随堂核对题，并衔接 4-2 三频段回路整形",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-take"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "课后核对与下讲衔接",
+        "sections": [
+          {
+            "id": "s13-next",
+            "title": "衔接 4-2 回路整形",
+            "body": "请完成讲义末尾的课后随堂核对题，下一讲将把任务约束转化为期望开环低、中、高三频段目标形状。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "总结“先守边界、再争优化”，提示学生打开讲义末尾完成随堂核对题。"
+        ],
+        "board_cues": [
+          "任务契约 → 积分原型 → ωc≤√(u_max/3R0) → 预滤波/无差拍"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "遗漏讲义末尾课后核对题。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2001,105 +2290,88 @@
       },
       "modules": [
         {
-          "id": "step-13-infograph",
+          "id": "s13-info",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "单元 4-1 全景知识总览：任务表达卡、指标角色与可行域分层",
+          "title": "4-1 四象限知识总览",
           "payload": {
-            "diagramRef": "4-1-interactive-overview"
+            "caption": "4-1 工程设计任务与约束表达四象限全景总结",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "4-1",
+              "hubBottom": "任务契约",
+              "quadrants": [
+                {
+                  "title": "1. 约束分类",
+                  "formula": "硬 / 软 / 观察",
+                  "desc": "先守硬约束底线",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 积分原型",
+                  "formula": "ISE / IAE / ITAE",
+                  "desc": "阶跃斜坡不混用",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 限幅封顶",
+                  "formula": "max|u|=3R0ωc²",
+                  "desc": "ωc 翻倍需 4 倍限幅",
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 预滤波裁决",
+                  "formula": "T=Gp·T_no",
+                  "desc": "无差拍守界低代价",
+                  "tone": "violet"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-13-takeaways",
+          "id": "s13-take",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 4-2《控制器选型原理》：带着写好的设计任务书，选出最匹配任务的控制器结构并算出首轮整定参数！",
+            "nextLessonHint": "下一讲 4-2：期望开环三频段回路整形与控制器选型入口。请先完成讲义末尾的课后随堂核对题。",
             "items": [
               {
-                "id": "pt-1",
-                "title": "关键要点 1",
-                "text": "稳定只是设计起点，不是设计终点。"
+                "id": "t1",
+                "title": "任务分类契约",
+                "text": "硬约束一票否决，软目标在可行域内择优压低。"
               },
               {
-                "id": "pt-2",
-                "title": "关键要点 2",
-                "text": "同一套跨域证据会因为工程场景不同而读出不同任务排序。"
+                "id": "t2",
+                "title": "原型不混用",
+                "text": "区分阶跃无零点原型与斜坡配一次零点原型。"
               },
               {
-                "id": "pt-3",
-                "title": "关键要点 3",
-                "text": "进入设计前必须把最紧矛盾、硬约束、软目标、观察指标和证据来源写成任务表达卡。"
+                "id": "t3",
+                "title": "硬件红线约束",
+                "text": "真有理模型下执行器上限硬性封顶闭环带宽。"
               },
               {
-                "id": "pt-4",
-                "title": "关键要点 4",
-                "text": "可行域不等于满意域，满意域也不等于最优域。"
+                "id": "t4",
+                "title": "二自由度裁决",
+                "text": "环外预滤波消零点，表 4-1-3 无差拍守界且暂态控制代价更低。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 4-2《控制器选型原理》：带着写好的设计任务书，选出最匹配任务的控制器结构并算出首轮整定参数！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "总结：任务表达卡成为后续设计输入",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-takeaways",
-            "title": "四句带走",
-            "bullets": [
-              "稳定只是设计起点，不是设计终点。",
-              "同一套跨域证据会因为工程场景不同而读出不同任务排序。",
-              "进入设计前必须把最紧矛盾、硬约束、软目标、观察指标和证据来源写成任务表达卡。",
-              "可行域不等于满意域，满意域也不等于最优域。"
-            ]
-          },
-          {
-            "id": "h-next_step",
-            "title": "后续去向",
-            "bullets": [
-              "4-2：按任务筛选可行结构。",
-              "4-3：按任务卡形成初始方案方向。",
-              "4-4：用失败诊断回看任务表达是否准确。"
-            ]
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "回顾四象限知识并完成讲义末尾随堂核对题。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -2107,42 +2379,31 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "收束 4-1 的四句判断，并展示个人或班级课堂表现统计。",
-        "allowed_scope": [
-          "本课总结",
-          "任务表达卡",
-          "后续课次输入"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-1-design-task-expression-v1",
+        "page_type": "summary",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "summarize_takeaways",
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-13"
+        "demo_path": "/interactive-learning/courses/unit-4-1-design-task-expression/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-infograph",
-        "step-13-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "四象限总结图渲染洁净，讲义抽屉绑定课后随堂核对题"
+      ]
     }
   }
 }

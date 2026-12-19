@@ -1,0 +1,69 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "2-2",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T01:10:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/2-2/design/2-2-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/2-2/design/2-2-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/2-2/design/2-2-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/2-2/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "round": 1,
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28a1e-32d8-7592-9437-7a7203a916cb",
+      "verdict": "NEEDS_REVISION",
+      "counts": "0 P0 / 4 P1 / 9 P2"
+    },
+    {
+      "round": 1,
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_6a29123a-aaa9-4501-b645-7740e8b91a12",
+      "verdict": "NEEDS_REVISION",
+      "counts": "0 P0 / 5 P1 / 3 P2"
+    },
+    {
+      "round": 2,
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28a1e-32d8-7592-9437-7a7203a916cb",
+      "verdict": "NEEDS_REVISION",
+      "counts": "0 P0 / 1 P1 / 3 P2"
+    },
+    {
+      "round": 2,
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_6a29123a-aaa9-4501-b645-7740e8b91a12",
+      "verdict": "NEEDS_REVISION",
+      "counts": "0 P0 / 1 P1 / 4 P2"
+    },
+    {
+      "round": 3,
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28a1e-32d8-7592-9437-7a7203a916cb",
+      "verdict": "PASS",
+      "counts": "0 P0 / 0 P1 / 0 P2"
+    },
+    {
+      "round": 3,
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_6a29123a-aaa9-4501-b645-7740e8b91a12",
+      "verdict": "PASS",
+      "counts": "0 P0 / 0 P1 / 0 P2"
+    }
+  ],
+  "issues": []
+}

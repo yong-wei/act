@@ -9,6 +9,7 @@ export type UNIT_2_2PageType =
   | 'display'
   | 'summary'
   | 'binary_choice'
+  | 'single_choice'
   | 'quiz_group'
   | 'short_response'
   | 'parameter_slider'
@@ -39,6 +40,7 @@ export interface UNIT_2_2PageContract {
   misconceptionTags?: string[];
   previewDemoPath: string;
 }
+
 export type Unit22WorkspaceKind =
   | 'time-constant'
   | 'second-order-parameter-map'
@@ -47,6 +49,7 @@ export type Unit22WorkspaceKind =
   | 'settling-band'
   | 'worked-example'
   | 'pole-region'
+  | 'block-reduction'
   | 'none';
 
 export interface UNIT_2_2StepDefinition {
@@ -109,10 +112,10 @@ export const UNIT_2_2_STUDENT_ITEM_ID = 'student:unit22:state';
 export const UNIT_2_2_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_2_2_STUDENT_STATE_KEY = 'course';
 export const UNIT_2_2_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_2_2_COURSE_TITLE = '2-2：时域响应基础——从响应曲线到动态性能指标';
-export const UNIT_2_2_COURSE_SUBTITLE = 'Time-Domain Response';
+export const UNIT_2_2_COURSE_TITLE = '2-2：典型动态环节、方框图等效与信号流图补充';
+export const UNIT_2_2_COURSE_SUBTITLE = 'Typical Elements & Block Reduction';
 export const UNIT_2_2_COURSE_DESCRIPTION =
-  '围绕单位阶跃响应、一阶与二阶系统标准型、上升时间、峰值时间、超调量与调节时间，建立从闭环传递函数到动态性能语言的第一套分析框架。';
+  '建立六类典型动态环节与 Padé 近似特征，掌握结构图搬移信号守恒法则及双作用四类传函共享特征式，补充梅森增益公式交叉核验并安全验证海事机电多回路。';
 
 export const UNIT_2_2_STAGE_LABEL: Record<UNIT_2_2StageCode, string> = {
   B: 'B · 导入',
@@ -132,250 +135,155 @@ export const UNIT_2_2_STAGE_MAP: Record<UNIT_2_2StageCode, BopppsStage> = {
   S: 'SUMMARY',
 };
 
-export const UNIT_2_2_PAGE_CONTRACTS: Record<string, UNIT_2_2PageContract> = {
-  'step-01': {
-    layout: {
-      template: 'map_hero_slide',
-      regions: [
-        { id: 'header', width: 'full', order: 1 },
-        { id: 'lead', width: 'full', order: 2 },
-        { id: 'summary', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count', 'sync_status'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep', 'teacherFollowSync'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-01',
+const STEP_SOURCE: ReadonlyArray<{
+  id: string;
+  stage: UNIT_2_2StageCode;
+  title: string;
+  hint: string;
+  duration: string;
+  pageType: UNIT_2_2PageType;
+  stageLayout: string;
+  widgets: string[];
+  workspaceKind?: Unit22WorkspaceKind;
+}> = [
+  {
+    id: 'step-01',
+    stage: 'B',
+    title: '从单器件方程到多回路系统积木',
+    hint: '把 2-1 单体传递函数装进“典型积木”，用结构图为主线、流图作补充化简复杂系统。',
+    duration: '5 分钟',
+    pageType: 'display',
+    stageLayout: 'hero-media-bridge',
+    widgets: ['view_count', 'sync_status'],
+    workspaceKind: 'block-reduction',
   },
-  'step-02': {
-    layout: {
-      template: 'dual_response_vote',
-      regions: [
-        { id: 'chart', width: 'full', order: 1 },
-        { id: 'questions', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'binary_choice',
-    teacherInsightWidgets: ['option_distribution', 'reveal_correction_rate'],
-    telemetrySummaryFields: ['selectedOption', 'resultState', 'teacherRevealSeen', 'timeOnStep'],
-    misconceptionTags: ['stability_equals_good_performance'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-02',
+  {
+    id: 'step-02',
+    stage: 'O',
+    title: '本讲学习目标：典型积木、结构搬移与多回路核验',
+    hint: '建立“典型环节—结构图主线—流图补充—多回路工具箱核验”四位一体能力。',
+    duration: '4 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
+    workspaceKind: 'block-reduction',
   },
-  'step-03': {
-    layout: {
-      template: 'goal_chain_slide',
-      regions: [
-        { id: 'goals', width: 'full', order: 1 },
-        { id: 'chain', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-03',
+  {
+    id: 'step-03',
+    stage: 'P1',
+    title: '前测直觉诊断：级联乘法条件与约简红线',
+    hint: '调取 2-1 传递函数先修原则独立作答，严禁剧透本讲新概念。',
+    duration: '5 分钟',
+    pageType: 'quiz_group',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
-  'step-04': {
-    layout: {
-      template: 'question_stack',
-      regions: [
-        { id: 'question-stack', width: 'full', order: 1 },
-        { id: 'submit-bar', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket', 'teacherRevealSeen'],
-    misconceptionTags: ['time_constant_direction_confusion', 'overshoot_metric_confusion', 'stability_vs_no_overshoot'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-04',
+  {
+    id: 'step-04',
+    stage: 'P2',
+    title: '控制系统的六类典型动态环节与 Padé 近似',
+    hint: '把纷繁物理装置拆进六种数学积木，看透纯微分不可实现与一阶 Padé 反向跳变假象。',
+    duration: '9 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-05': {
-    layout: {
-      template: 'table_plus_formula_plus_short_response',
-      regions: [
-        { id: 'formula-strip', width: 'full', order: 1 },
-        { id: 'contrast-table', width: 'full', order: 2 },
-        { id: 'reflection', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'short_response',
-    teacherInsightWidgets: ['response_word_cloud', 'common_reason_tags'],
-    telemetrySummaryFields: ['responseSubmitted', 'responseLength', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-05',
+  {
+    id: 'step-05',
+    stage: 'P2',
+    title: '一阶惯性交互台：时间常数 T 与 63.2% 锚点',
+    hint: '调节一阶惯性环节 1/(Ts+1) 的时间常数 T，直观看清极点 -1/T 与响应迟钝程度。',
+    duration: '7 分钟',
+    pageType: 'parameter_slider',
+    stageLayout: 'compute-lab-stage',
+    widgets: ['view_count', 'sync_status'],
+    workspaceKind: 'time-constant',
   },
-  'step-06': {
-    layout: {
-      template: 'courseware_top_slider_bottom',
-      regions: [
-        { id: 'formula-card', width: 'full', order: 1 },
-        { id: 'media', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'parameter_slider',
-    teacherInsightWidgets: ['time_constant_distribution', 'prediction_summary'],
-    telemetrySummaryFields: ['sliderChanged', 'anchorViewed', 'predictionSubmitted'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-06',
+  {
+    id: 'step-06',
+    stage: 'P2',
+    title: '随堂快检 1：典型环节极点与 Padé 近似特性',
+    hint: '分析含一阶惯性与纯延迟串联对象的 Padé 有理近似极点分布与阶跃初动特征。',
+    duration: '5 分钟',
+    pageType: 'single_choice',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
-  'step-07': {
-    layout: {
-      template: 'parameter_role_match',
-      regions: [
-        { id: 'formula-card', width: 'full', order: 1 },
-        { id: 'role-table', width: 'full', order: 2 },
-        { id: 'match-zone', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'triple_match',
-    teacherInsightWidgets: ['common_mismatch_pairs', 'completion_rate'],
-    telemetrySummaryFields: ['matchAttempted', 'matchCorrected', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-07',
+  {
+    id: 'step-07',
+    stage: 'P2',
+    title: '结构图等效变换主线与双作用四类闭环传函',
+    hint: '牢记负反馈分母取加号、信号守恒搬移及禁止点互换红线，掌握 R(s)/N(s) 共享特征式。',
+    duration: '9 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-08': {
-    layout: {
-      template: 'family_compare_switcher',
-      regions: [
-        { id: 'family-summary', width: 'full', order: 1 },
-        { id: 'shared-chart', width: 'full', order: 2 },
-        { id: 'switcher', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'tab_switch',
-    teacherInsightWidgets: ['family_focus_distribution'],
-    telemetrySummaryFields: ['familySwitched', 'compareViewToggled'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-08',
+  {
+    id: 'step-08',
+    stage: 'P2',
+    title: '随堂快检 2：比较点与引出点搬移改错',
+    hint: '对照信号守恒原则，判断解开相邻“先比较点后引出点”交叉支路的唯一正确化简方法。',
+    duration: '5 分钟',
+    pageType: 'single_choice',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
-  'step-09': {
-    layout: {
-      template: 'metric_overview_overlay',
-      regions: [
-        { id: 'summary-table', width: 'full', order: 1 },
-        { id: 'overlay-chart', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'metric_overlay',
-    teacherInsightWidgets: ['metric_attention_distribution'],
-    telemetrySummaryFields: ['metricToggled', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-09',
+  {
+    id: 'step-09',
+    stage: 'P2',
+    title: '补充工具：信号流图转换与梅森增益公式',
+    hint: '在多于三条交叉回路时无需反复搬移方框，直接用节点、回路与余因子直取总传递函数。',
+    duration: '9 分钟',
+    pageType: 'display',
+    stageLayout: 'formula-assembly-theater',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-10': {
-    layout: {
-      template: 'formula_explain_checklist',
-      regions: [
-        { id: 'definition-card', width: 'full', order: 1 },
-        { id: 'formula-card', width: 'full', order: 2 },
-        { id: 'reason-check', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'reason_check',
-    teacherInsightWidgets: ['prediction_distribution', 'reason_tag_cloud'],
-    telemetrySummaryFields: ['predictionSubmitted', 'reasonLength', 'teacherRevealSeen'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-10',
+  {
+    id: 'step-10',
+    stage: 'P2',
+    title: '海事与机电工程多回路建模及内外环分工',
+    hint: '落地野本操纵性模型、减摇鳍闭环，并分清电力牵引与船载稳定平台的内外环物理角色。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'dual-compare-stage',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-11': {
-    layout: {
-      template: 'dual_formula_reason_check',
-      regions: [
-        { id: 'formula-pair', width: 'full', order: 1 },
-        { id: 'key-claim', width: 'full', order: 2 },
-        { id: 'check-zone', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'formula_pair_check',
-    teacherInsightWidgets: ['formula_confusion_rate'],
-    telemetrySummaryFields: ['formulaMatched', 'claimViewed'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-11',
+  {
+    id: 'step-11',
+    stage: 'P2',
+    title: '控制系统工具箱互转、多回路连接与 minreal 安全红线',
+    hint: '对照三类模型对象转换与 feedback 拼装代码，守住 minreal 约简前先查验极点的工程规范。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'code-walkthrough-stage',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-12': {
-    layout: {
-      template: 'error_band_workspace',
-      regions: [
-        { id: 'definition-card', width: 'full', order: 1 },
-        { id: 'formula-card', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-        { id: 'summary', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'parameter_workspace',
-    teacherInsightWidgets: ['band_selection_distribution', 'common_reason_tags'],
-    telemetrySummaryFields: ['bandChanged', 'parameterChanged', 'teacherRevealAdvanced'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-12',
+  {
+    id: 'step-12',
+    stage: 'P3',
+    title: '后测综合验收：四类传函、梅森旁路与多回路安全',
+    hint: '三道随堂检验题精准验收双作用特征式、梅森余因子规则以及多回路/minreal 工程规范。',
+    duration: '11 分钟',
+    pageType: 'quiz_group',
+    stageLayout: 'live-poll-arena',
+    widgets: ['question_distribution', 'top_error_question'],
   },
-  'step-13': {
-    layout: {
-      template: 'worked_example_workspace',
-      regions: [
-        { id: 'problem', width: 'full', order: 1 },
-        { id: 'method', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-        { id: 'chart', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'worked_example_workspace',
-    teacherInsightWidgets: ['wrong_step_distribution', 'common_error_fields'],
-    telemetrySummaryFields: ['methodCompleted', 'intermediateValueEdited', 'resultChecked'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-13',
+  {
+    id: 'step-13',
+    stage: 'S',
+    title: '本讲知识总结与下一讲时域响应预告',
+    hint: '将典型积木、结构化简与流图校验收敛成规范闭环模型，准备观察响应曲线的定量品质。',
+    duration: '5 分钟',
+    pageType: 'summary',
+    stageLayout: 'summary-infograph-hub',
+    widgets: ['session_finalize_ready'],
   },
-  'step-14': {
-    layout: {
-      template: 'compare_then_ai',
-      regions: [
-        { id: 'method', width: 'full', order: 1 },
-        { id: 'constraints', width: 'full', order: 2 },
-        { id: 'ai-panel', width: 'full', order: 3 },
-        { id: 'pole-region', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'ai_compare_workspace',
-    teacherInsightWidgets: ['draft_completion_rate', 'ai_usage_rate', 'common_logic_gaps'],
-    telemetrySummaryFields: ['draftSubmitted', 'aiOpened', 'aiRoundCompleted', 'revisionConfirmed'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-14',
-  },
-  'step-15': {
-    layout: {
-      template: 'mapping_table_with_plane',
-      regions: [
-        { id: 'method-links', width: 'full', order: 1 },
-        { id: 'mapping-table', width: 'full', order: 2 },
-        { id: 'highlight-plane', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'mapping_highlight',
-    teacherInsightWidgets: ['mapping_focus_distribution'],
-    telemetrySummaryFields: ['mappingRowSelected', 'hoverFormula'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-15',
-  },
-  'step-16': {
-    layout: {
-      template: 'post_quiz_stack',
-      regions: [
-        { id: 'quiz-stack', width: 'full', order: 1 },
-        { id: 'submit-bar', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'explanation_tag_summary'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'teacherRevealSeen'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-16',
-  },
-  'step-17': {
-    layout: {
-      template: 'summary_infographic',
-      regions: [
-        { id: 'takeaways', width: 'full', order: 1 },
-        { id: 'cheatsheet', width: 'full', order: 2 },
-        { id: 'next-links', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['quick_reference_open_rate'],
-    telemetrySummaryFields: ['viewed', 'quickReferenceOpened'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-2-time-domain-response/student/demo?step=step-17',
-  },
-};
+];
 
 export const UNIT_2_2_INTERACTIVE_PAGE_TYPES = new Set<UNIT_2_2PageType>([
   'binary_choice',
+  'single_choice',
   'quiz_group',
   'short_response',
   'parameter_slider',
@@ -390,151 +298,37 @@ export const UNIT_2_2_INTERACTIVE_PAGE_TYPES = new Set<UNIT_2_2PageType>([
   'mapping_highlight',
 ]);
 
-export const UNIT_2_2_LESSON_STEPS: UNIT_2_2StepDefinition[] = [
-  {
-    id: 'step-01',
-    stage: 'B',
-    title: '回到地图——从传函走向响应曲线',
-    hint: '前两课解决系统怎么写出来，这一课开始解决系统会怎样表现。',
-    duration: '3 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-02',
-    stage: 'B',
-    title: '情境引入——稳定并不等于表现一样',
-    hint: '比较两条都稳定的曲线，先建立“动态过程也要评价”的意识。',
-    duration: '4 min',
-    pageType: 'binary_choice',
-  },
-  {
-    id: 'step-03',
-    stage: 'O',
-    title: '学习目标——本课要建立哪套语言',
-    hint: '明确会看、会算、会连这三类目标。',
-    duration: '2 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-04',
-    stage: 'P1',
-    title: '前测——快、稳、冲分别看什么',
-    hint: '用三道速测题暴露“稳定、快速、超调”之间的混淆。',
-    duration: '5 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-05',
-    stage: 'P2',
-    title: '时域分析对象与典型输入',
-    hint: '区分脉冲、阶跃、斜坡，但把单位阶跃确立为本课默认场景。',
-    duration: '5 min',
-    pageType: 'short_response',
-  },
-  {
-    id: 'step-06',
-    stage: 'P2',
-    title: '一阶系统阶跃响应与时间常数',
-    hint: '抓住 t=T 时达到终值 63.2% 这一锚点，理解时间尺度。',
-    duration: '10 min',
-    pageType: 'parameter_slider',
-    workspaceKind: 'time-constant',
-  },
-  {
-    id: 'step-07',
-    stage: 'P2',
-    title: '二阶系统标准型：ωn、ζ、ωd',
-    hint: '把自然频率、阻尼比和阻尼振荡频率三者各自负责的现象说清楚。',
-    duration: '7 min',
-    pageType: 'triple_match',
-    workspaceKind: 'second-order-parameter-map',
-  },
-  {
-    id: 'step-08',
-    stage: 'P2',
-    title: '四种响应家族对比',
-    hint: '把无阻尼、欠阻尼、临界阻尼、过阻尼看成阻尼比连续变化的一条谱。',
-    duration: '6 min',
-    pageType: 'tab_switch',
-    workspaceKind: 'response-family',
-  },
-  {
-    id: 'step-09',
-    stage: 'P2',
-    title: '动态性能指标总览',
-    hint: '先把上升时间、峰值时间、超调量、调节时间的语言全景搭起来。',
-    duration: '4 min',
-    pageType: 'metric_overlay',
-    workspaceKind: 'metric-overview',
-  },
-  {
-    id: 'step-10',
-    stage: 'P2',
-    title: '上升时间的定义与推导',
-    hint: '理解“第一次到达终值”的含义，并判断 wn 变化对 tr 的影响。',
-    duration: '6 min',
-    pageType: 'reason_check',
-  },
-  {
-    id: 'step-11',
-    stage: 'P2',
-    title: '峰值时间与超调量',
-    hint: '明确 Mp 主要由 zeta 决定，而不是由 wn 决定。',
-    duration: '7 min',
-    pageType: 'formula_pair_check',
-  },
-  {
-    id: 'step-12',
-    stage: 'P2',
-    title: '调节时间与误差带',
-    hint: '区分严格定义与工程近似，并把注意力转到极点实部。',
-    duration: '7 min',
-    pageType: 'parameter_workspace',
-    workspaceKind: 'settling-band',
-  },
-  {
-    id: 'step-13',
-    stage: 'P2',
-    title: '例题一——已知参数求指标',
-    hint: '按“读 wn、zeta -> 求 wd -> 顺推四指标”的三步法组织解题。',
-    duration: '8 min',
-    pageType: 'worked_example_workspace',
-    workspaceKind: 'worked-example',
-  },
-  {
-    id: 'step-14',
-    stage: 'P2',
-    title: '例题二——由指标反推参数区域 + AI 对照',
-    hint: '先独立判断参数约束，再让 AI 帮你核对推理链。',
-    duration: '10 min',
-    pageType: 'ai_compare_workspace',
-  },
-  {
-    id: 'step-15',
-    stage: 'P2',
-    title: '方法总结与轻量桥接——从时域指标走向参数与极点趋势',
-    hint: '把“更快、更稳、更小超调”翻译成复平面中的极点区域语言。',
-    duration: '5 min',
-    pageType: 'mapping_highlight',
-    workspaceKind: 'pole-region',
-  },
-  {
-    id: 'step-16',
-    stage: 'P3',
-    title: '后测——公式会算，更要会解释',
-    hint: '检验你是否能把公式结果翻译回系统品质语言。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-17',
-    stage: 'S',
-    title: '总结与后续预告',
-    hint: '用关键词收束时域分析，并把视角推进到极点与性能映射。',
-    duration: '5 min',
-    pageType: 'summary',
-  },
-] as const;
+export const UNIT_2_2_PAGE_CONTRACTS: Record<string, UNIT_2_2PageContract> = Object.fromEntries(
+  STEP_SOURCE.map((step) => [
+    step.id,
+    {
+      layout: {
+        template: step.stageLayout,
+        regions: [{ id: 'stage', width: 'full' as const, order: 1 }],
+      },
+      interactionKind: UNIT_2_2_INTERACTIVE_PAGE_TYPES.has(step.pageType)
+        ? (step.pageType as Exclude<UNIT_2_2PageType, 'display' | 'summary'>)
+        : 'none',
+      teacherInsightWidgets: step.widgets,
+      telemetrySummaryFields: step.pageType === 'parameter_slider'
+        ? ['timeConstant', 'gain', 'timeOnStep']
+        : UNIT_2_2_INTERACTIVE_PAGE_TYPES.has(step.pageType)
+          ? ['selectedOption', 'resultState', 'timeOnStep']
+          : ['viewed', 'timeOnStep'],
+      previewDemoPath: `/interactive-learning/courses/${UNIT_2_2_ROUTE_SEGMENT}/student/demo?step=${step.id}`,
+    },
+  ]),
+);
+
+export const UNIT_2_2_LESSON_STEPS: UNIT_2_2StepDefinition[] = STEP_SOURCE.map((step) => ({
+  id: step.id,
+  stage: step.stage,
+  title: step.title,
+  hint: step.hint,
+  duration: step.duration,
+  pageType: step.pageType,
+  ...(step.workspaceKind ? { workspaceKind: step.workspaceKind } : {}),
+}));
 
 export function getUNIT_2_2Step(stepId: string) {
   return UNIT_2_2_LESSON_STEPS.find((step) => step.id === stepId) ?? UNIT_2_2_LESSON_STEPS[0];
@@ -563,22 +357,18 @@ export function createEmptyUNIT_2_2StudentState(studentName: string): UNIT_2_2St
 }
 
 export const UNIT_2_2_PREMIUM_LESSON_CARD = {
-  id: 'unit-2-2-time-domain-response',
+  id: UNIT_2_2_ROUTE_SEGMENT,
   title: UNIT_2_2_COURSE_TITLE,
-  description: '精品互动课：把闭环传递函数翻译成响应曲线与动态性能指标。',
+  description: UNIT_2_2_COURSE_DESCRIPTION,
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_2_2_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_2_2_MEDIA_BY_STEP_ID: Record<string, string> = {
-  'step-02': '/course-runtime/lessons/2-2/media/2-2-td-04-time-domain-indices-annotated.svg',
-  'step-05': '/course-runtime/lessons/2-2/media/2-2-td-01-time-domain-input-response-overview.svg',
-  'step-06': '/course-runtime/lessons/2-2/media/2-2-td-02-first-order-step-time-constant.svg',
-  'step-08': '/course-runtime/lessons/2-2/media/2-2-td-03-second-order-response-families.svg',
-  'step-09': '/course-runtime/lessons/2-2/media/2-2-td-04-time-domain-indices-annotated.svg',
-  'step-13': '/course-runtime/lessons/2-2/media/2-2-td-05-example-response-with-indices.svg',
-  'step-15': '/course-runtime/lessons/2-2/media/2-2-td-06-time-spec-to-pole-region.svg',
+  'step-04': '/course-runtime/lessons/2-2/media/2-2-fig-01-typical-blocks-pade.webp',
+  'step-07': '/course-runtime/lessons/2-2/media/2-2-fig-02-block-reduction-rules.webp',
+  'step-10': '/course-runtime/lessons/2-2/media/2-2-fig-03-marine-multiloop.webp',
 };
 
 export function getUNIT_2_2MediaSrc(stepId: string) {
@@ -609,8 +399,8 @@ export const UNIT_2_2_SESSION_ADAPTER: LessonSessionAdapter<
   lessonKey: UNIT_2_2_LESSON_KEY,
   studentItemId: UNIT_2_2_STUDENT_ITEM_ID,
   teacherItemId: UNIT_2_2_TEACHER_SYNC_ITEM_ID,
-  studentStateKey: 'course',
-  teacherStateKey: 'teacher-sync',
+  studentStateKey: UNIT_2_2_STUDENT_STATE_KEY,
+  teacherStateKey: UNIT_2_2_TEACHER_STATE_KEY,
   createEmptyStudentState: createEmptyUNIT_2_2StudentState,
   isStudentState: isUNIT_2_2StudentState,
   isTeacherSyncState: isUNIT_2_2TeacherSyncState,

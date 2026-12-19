@@ -1,25 +1,24 @@
 {
   "contract_version": 2,
   "lesson_id": "4-6",
-  "course_title": "4-6：场景迁移与方案比较：固定结构优化边界与结构编码入口",
+  "course_title": "4-6 约束多目标权衡、期望特性综合、数值寻优热启动与 AI 合规复核",
   "course_route_segment": "unit-4-6-fixed-structure-boundary-structural-encoding",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/4-6/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,59 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "场景迁移：为何不能只说再调参数",
-      "boppps_stage": "B",
+      "title": "两难权衡与合规防线：为什么误差小仍可能失格？",
+      "subtitle": "从硬约束 Pareto 权衡、期望对数特性、可行热启动到智能工具合规复核",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 360,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：三段主线",
+          "cue": "硬约束权衡与期望原型 → 数值寻优热启动 → 工具合规复核闸门",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：核心追问",
+          "cue": "把误差指标压到更小后，还要检查哪些物理边界与内部通道？",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "统一三阶标杆对象与课程定位",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "统一三阶标杆与光滑参考",
+            "body": "P(s)=1/[s(s+1)(0.2s+1)]，带一阶低通滤波 PID（Tf=0.05s），光滑单位阶跃参考 r(t)=1−e^(−2t)；末尾衔接高阶结构编码拓展。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "从误差最小化与物理代价冲突切入，引出约束筛选与合规复核主线。"
+        ],
+        "board_cues": [
+          "硬约束前沿 ｜ 期望 Bode ｜ 可行热启动 ｜ 四道闸门"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误以为只要名义跟踪曲线平滑、裕度够大，方案就可直接交付。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,135 +94,195 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "s01-hero",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
+          "title": "约束多目标权衡、期望综合与合规复核主线",
           "payload": {
-            "diagramRef": "4-6-migration-roadmap"
+            "caption": "4-6 知识主线：硬约束权衡与期望原型 → 非凸寻优热启动 → 智能辅助合规复核",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r1",
+                  "header": "权衡综合",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "硬边界筛选",
+                      "sub": "约束与目标先分离"
+                    },
+                    {
+                      "label": "Pareto 前沿",
+                      "sub": "误差与能耗折中"
+                    },
+                    {
+                      "label": "期望 Bode",
+                      "sub": "典型 I/II 型原型"
+                    }
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "header": "寻优启动",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "非凸约束域",
+                      "sub": "起点决定收敛去向"
+                    },
+                    {
+                      "label": "可行种子",
+                      "sub": "稳定不等于可行"
+                    },
+                    {
+                      "label": "结构拓展",
+                      "sub": "边界闭合需升维"
+                    }
+                  ]
+                },
+                {
+                  "id": "r3",
+                  "header": "合规复核",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "五要素提示",
+                      "sub": "锁定对象与限幅"
+                    },
+                    {
+                      "label": "四道闸门",
+                      "sub": "逐项核验物理边界"
+                    },
+                    {
+                      "label": "离散重检",
+                      "sub": "防粗步长伪稳定"
+                    }
+                  ]
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-01-hook",
+          "id": "s01-bridge",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心追问",
           "payload": {
-            "headline": "换船换任务后，只重调固定结构参数甚至只沿用旧目标函数都会双双触顶，必须把“控制器结构号”一起编进搜索变量！",
-            "subtext": "以高机动驱逐舰 20 s 往返方波机动检验客船迁移边界：先重写任务对齐代价，再搭建六维混合编码跨越三参数挤占。",
+            "summary": "进入本课前先思考两个工程问题：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "迁移失配证据",
-                "text": "旧目标重搜固定超前得出 |u|=7.74>7.1 与 Etraj=517.4>500 双双越界。"
+                "id": "q1",
+                "tag": "问题 1",
+                "title": "误差最小就最优吗？",
+                "text": "当稳态误差和稳定裕度都达标时，还可能忽略哪些执行器物理代价值？"
               },
               {
-                "id": "pt-2",
-                "title": "协同破局主线",
-                "text": "用六维统一编码把 5 类结构放入同一空间，由 PSO 选出通过五项主筛的 PI+超前 (C4)。"
+                "id": "q2",
+                "tag": "问题 2",
+                "title": "表面收敛就安全吗？",
+                "text": "辅助工具给出一个纸面传递函数后，交由现场执行前该核验哪些要素？"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察情境图示",
-          "cue": "浏览左侧场景迁移与六维统一编码路线，梳理从“旧目标重搜失配”到“PI+超前协同过线”的决策链。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”"
-        },
-        {
-          "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数” 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击起始视口“导入视频”播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "带着两个工程问题进入本课。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "用表 1、旧解回收和新证据钉住“问题写法失效”的入口。",
-        "allowed_scope": [
-          "从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-01"
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-01",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "4-6-intro-video.mp4",
-        "caption": "从客船单步保持切向驱逐舰连续方波机动，完成目标重构与六维统一结构编码。"
-      },
-      "subtitle": "从客船迁移到高机动驱逐舰，剖析固定结构失配的根源"
+        "零旧视频依赖、零前测剧透"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "本次课程目标：完成结构迁移判断",
-      "boppps_stage": "O",
+      "title": "学习目标与课堂路线图",
+      "subtitle": "四步贯通硬约束权衡、期望对数特性、热启动寻优与合规四闸门",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四阶段路线",
+          "cue": "Pareto 权衡 → 期望 Bode → 可行热启动 → 合规四闸门",
+          "visible_module_ids": [
+            "s02-road",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-road"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：四项学习目标",
+          "cue": "逐条对齐可测量的计算、辨析与核验能力",
+          "visible_module_ids": [
+            "s02-road",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-goals"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "本课衔接关系",
+        "sections": [
+          {
+            "id": "s02-link",
+            "title": "承前启后",
+            "body": "承接 4-4 经典串联整定与 4-5 鲁棒边界，本课建立多约束折中与工具复核标准，后续进入 4-7 高保真验证与扰动边界闭环。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调本课既做数学综合，也立下辅助设计的人机核验纪律。"
+        ],
+        "board_cues": [
+          "约束→目标 ｜ 原型→热启动 ｜ 提示→复核"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "误把数值寻优当作跳过经典分析的黑箱捷径。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -187,134 +295,203 @@
       },
       "modules": [
         {
-          "id": "step-02-roadmap",
+          "id": "s02-road",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
           "payload": {
-            "diagramRef": "4-6-migration-roadmap"
+            "caption": "约束多目标权衡、期望综合与合规复核的四阶递进路线",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 硬约束 Pareto",
+                  "name": "前沿与淘汰",
+                  "sub": "误差与能耗折中",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 期望 Bode",
+                  "name": "典型 I/II 型",
+                  "sub": "由期望曲线反推",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 寻优热启动",
+                  "name": "可行种子",
+                  "sub": "区分稳定与可行",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 合规四闸门",
+                  "name": "人机协同",
+                  "sub": "复核因果与裕度",
+                  "group": 1,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "物理边界纪律",
+                  "desc": "先过约束 · 再谈最优",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "工程核验纪律",
+                  "desc": "锁提示 · 查内稳",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "视角升级：从盲目压低单指标，走向硬约束可行域与可信复核",
+              "beforeLabel": "单指标寻优",
+              "afterLabel": "多约束合规综合"
+            }
           }
         },
         {
-          "id": "step-02-goals",
+          "id": "s02-goals",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心学习目标",
           "payload": {
-            "summary": "认清固定控制器结构的性能天花板：学会通过不可行边界诊断何时必须跨结构升级，建立结构编码与跨场景迁移能力。",
+            "summary": "学完本课，你应能够：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "对比两代舰型任务",
-                "text": "识别驱逐舰每 20 s 翻转方波下的切换过渡误差与航迹偏离焦点。"
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "区分硬约束筛选与 Pareto 前沿",
+                "text": "用光滑参考评估变化率边界，识别非支配解与越界淘汰解。"
               },
               {
-                "id": "pt-2",
-                "title": "对齐专用代价",
-                "text": "证明目标函数校准先于结构切换，旧目标下连变结构也会超限。"
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "运用典型 I/II 型期望特性法",
+                "text": "按给定指标计算交越频率、相角裕度与适用边界。"
               },
               {
-                "id": "pt-3",
-                "title": "掌握六维解码链",
-                "text": "通过首槽定结构 k 与掩蔽忽略槽位，在 [0,1]^6 中无歧义表达五类经典控制律。"
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "执行可行热启动数值寻优",
+                "text": "对比坏初值、经验初值与可行种子的收敛差异。"
               },
               {
-                "id": "pt-4",
-                "title": "严防伪优陷阱",
-                "text": "学会通过支路归零拆解与硬执行门槛驳回组合退化及 39.09 探针伪优解。"
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "完成 AI 辅助设计合规复核",
+                "text": "编写五要素提示模板，并依四道闸门逐项核查输出控制器。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "目标 1",
-          "cue": "识别驱逐舰每 20 s 翻转方波下的切换过渡误差与航迹偏离焦点。"
-        },
-        {
-          "id": "b2",
-          "label": "目标 2",
-          "cue": "证明目标函数校准先于结构切换，旧目标下连变结构也会超限。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "本次课程目标：完成这轮迁移判断后应能做到什么",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "本次课程目标：完成这轮迁移判断后应能做到什么"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "对照四阶段路线明确本课学习目标。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "独立呈现本课布鲁姆能力目标。",
-        "allowed_scope": [
-          "本次课程目标：完成这轮迁移判断后应能做到什么"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-02"
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-02",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-roadmap",
-        "step-02-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "掌握场景重排、代价重写与五类控制器结构的统一编码"
+        "使用 declarative roadmap 四阶段图"
+      ]
     },
     "step-03": {
-      "id": "step-03",
-      "title": "迁移任务重排：客船与驱逐舰之异",
-      "boppps_stage": "P2",
+      "title": "随堂前测：前置直觉诊断（3 题）",
+      "subtitle": "匿名作答，诊断理想微分、执行器变化率与内部稳定直觉",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 360,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：前测 1——理想微分与阶跃",
+          "cue": "思考信号突变时刻微分环节的输出变化与高频特性",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：前测 2——执行器变化率",
+          "cue": "思考线性小信号裕度之外的物理执行器边界",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：前测 3——约简与内部稳定",
+          "cue": "观察不同传递通道的极点分布特征",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "课前诊断说明",
+        "sections": [
+          {
+            "id": "s03-note",
+            "title": "独立作答提示",
+            "body": "本环节仅用于摸清前置认知起点，不计入终结性考核；请围绕信号导数、执行器约束与传递函数约简独立判断。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "前测阶段不揭示结论，只收集学生对执行器边界与假稳定的常见误区分布。"
+        ],
+        "board_cues": [
+          "前测匿名作答 ｜ 教师闭票后展开剖析"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "关注选择“约简稳定即可交付”或“只看误差指标即可”的比例。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -327,135 +504,435 @@
       },
       "modules": [
         {
-          "id": "step-03-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "围绕《迁移场景任务重排：客船与驱逐舰到底换了什么》完成实时课堂判断并核对解析。"
-          }
-        },
-        {
-          "id": "step-03-poll",
+          "id": "s03-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "迁移场景任务重排：客船与驱逐舰到底换了什么",
-          "payload": {}
+          "title": "前置直觉诊断（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《迁移场景任务重排：客船与驱逐舰到底换了什么》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "迁移场景任务重排：客船与驱逐舰到底换了什么",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "迁移场景任务重排：客船与驱逐舰到底换了什么"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《迁移场景任务重排：客船与驱逐舰到底换了什么》课堂实时作答。",
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名完成三道课前诊断题。",
         "activity_cards": [
           {
-            "id": "pre-4-6-q1",
-            "prompt": "从客船单步保持切向驱逐舰连续方波机动后，仅在固定超前结构上遍历参数仍无法过筛，根本原因与正确对策是？",
-            "response_kind": "choice.single",
+            "id": "pre-1",
+            "prompt": "将无滤波理想微分环节直接作用在理想单位阶跃输入上，控制器输出端会出现什么现象？",
             "options": [
               {
                 "value": "A",
-                "label": "需先将代价权重与方波过渡/航迹对齐，再放开统一结构编码打破三参数挤占"
+                "label": "初始时刻出现无界冲激，物理无法实现"
               },
               {
                 "value": "B",
-                "label": "只需缩小步长重搜固定超前结构参数就一定能压低全部方波误差"
+                "label": "稳态阶段自动衰减为零，响应更加平滑"
               },
               {
                 "value": "C",
-                "label": "直接忽略 $|u|_{\\max}\\le 7.1$ 上限以换取更小航迹误差"
+                "label": "高频测量噪声被大幅压低，裕度显著增大"
+              },
+              {
+                "value": "D",
+                "label": "输出幅值保持在单位值内，仅延迟半个周期"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step",
-            "explanation": "表 4-6-3 证明：沿用客船代价或锁定固定超前结构（C1~C3）都会因目标偏置或三参数挤占而无法全部过线，必须先对齐驱逐舰代价再释放结构编码。"
+            "explanation": "理想阶跃在 t=0 发生跃变，无滤波微分对应理想冲激导数，且高频增益随频率无限增长，物理执行器无法实现；工程上需加一阶低通滤波或采用光滑参考。",
+            "misconception_tag": "ideal_deriv_jump",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-2",
+            "prompt": "某候选控制方案的稳态误差与稳定双裕度都已满足要求，为什么仍需核查执行器变化率？",
+            "options": [
+              {
+                "value": "A",
+                "label": "因为变化率决定低频稳态增益误差的大小"
+              },
+              {
+                "value": "B",
+                "label": "因为指令突变超限会引发饱和失真与磨损"
+              },
+              {
+                "value": "C",
+                "label": "因为变化率越大系统阻尼比就越接近最优"
+              },
+              {
+                "value": "D",
+                "label": "因为变化率指标能替代幅值裕度进行判稳"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "稳定裕度反映小信号线性鲁棒性，而过大的初始控制变化率会使物理执行器触及速率限幅，导致实际闭环偏离线性设计并损伤机械结构。",
+            "misconception_tag": "ignore_rate_limit",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-3",
+            "prompt": "约简后的参考跟踪传递函数 T(s) 极点全在左半平面，能否据此确认闭环内部稳定？",
+            "options": [
+              {
+                "value": "A",
+                "label": "能，因为参考跟踪极点代表了整套闭环"
+              },
+              {
+                "value": "B",
+                "label": "能，因为相角裕度大于四十五度就足够"
+              },
+              {
+                "value": "C",
+                "label": "不能，须核验其他通道是否残留右半极点"
+              },
+              {
+                "value": "D",
+                "label": "不能，因为左半平面复极点会引发指数发散"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "若存在不稳定零极点对消，约简后的 T(s) 会掩盖右半平面模态，但扰动至输出通道仍会保留该不稳定极点并引起内部发散。",
+            "misconception_tag": "reduced_tf_illusion",
+            "response_kind": "choice.single"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "answerDistribution",
+          "accuracy",
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "ideal_deriv_jump",
+          "ignore_rate_limit",
+          "reduced_tf_illusion"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "accuracy_bar",
+          "option_distribution",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把对象、任务和筛选线的重排写实。",
-        "allowed_scope": [
-          "迁移场景任务重排：客船与驱逐舰到底换了什么"
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
         ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三题防剧透、无唯一最长最短偏置"
+      ]
+    },
+    "step-04": {
+      "title": "三条核心结构式逐行装配",
+      "subtitle": "光滑参考初值变化率、典型 II 型参数关系与归一化双目标代价函数",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：变化率初值",
+          "cue": "光滑参考 R(s)=1/[s(0.5s+1)] 下 u'(0+)=2(Kp+20Kd)",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：典型 II 型关系",
+          "cue": "中频宽度 h=τ/T 决定最大相角裕度与增益 K",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：归一化代价函数",
+          "cue": "把误差 ITAE 与能耗 Ju 归一化加权并置于硬约束可行域内",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "转折频率比 h 的定义",
+        "sections": [
+          {
+            "id": "s04-h",
+            "title": "统一记号说明",
+            "body": "本课统一以转折频率比 h=τ/T>1 表示典型 II 型中频对数宽度，几何中心 ωm=1/(T√h) 处达到最大相角裕度 sin γm=(h−1)/(h+1)，K=1/(T²h^(3/2))。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐行交代三个方程的物理含义：限幅约束可算、期望曲线可推、目标权衡可比。"
+        ],
+        "board_cues": [
+          "u'(0+)=2(Kp+20Kd) ｜ sin γm=(h−1)/(h+1) ｜ J=0.6ITAE/5+0.4Ju/3"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "混淆理想阶跃与光滑参考下的初始控制变化率公式。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "约束综合与优化热启动三条核心式",
+            "formula": "$$P(s)=\\frac{1}{s(s+1)(0.2s+1)}$$",
+            "formulaLines": [
+              {
+                "id": "f1",
+                "label": "① 变化率初值",
+                "note": "光滑参考 r(t)=1−e^(−2t) 下滤波 PID（Tf=0.05s）初值导数有限可算",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "\\dot{u}(0^+)=\\lim_{s\\to\\infty} s^2 U(s)",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2",
+                    "latex": "2(K_p+20K_d)",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "label": "② 典型 II 型",
+                "note": "中频宽度 h=τ/T 决定最大相角裕度与开环增益",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "\\sin\\gamma_m=\\frac{h-1}{h+1}",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "K=\\frac{1}{T^2 h^{3/2}}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 归一化代价",
+                "note": "先用硬约束筛出可行域，再比较误差 ITAE 与能耗 Ju 的加权折中",
+                "tokens": [
+                  {
+                    "id": "t5",
+                    "latex": "J(\\theta)=0.6\\frac{\\mathrm{ITAE}}{5.0}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t6",
+                    "latex": "+0.4\\frac{J_u}{3.0}",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "三式分别对应物理速率可核验、期望曲线可直推与多目标可量化比较。"
+          }
+        },
+        {
+          "id": "s04-hint",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "装配前提与硬约束门槛：",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "光滑参考",
+                "title": "为何加光滑参考？",
+                "text": "消除理想阶跃 t=0 处微分冲激，令导数上限 ≤28.0 严格可解析检验。"
+              },
+              {
+                "id": "n2",
+                "tag": "硬边界",
+                "title": "六项硬约束门槛",
+                "text": "γ≥45°、Kg≥6 dB、Ms≤1.65、σ%≤20%、|u|≤4.0、|u'|≤28.0。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随三拍逐行看懂公式来源与约束条件。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-03"
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-04",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-03-scenario",
-        "step-03-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "逐项对比两类舰船的航速、舵机带宽与机动任务优先级"
+        "三拍 formula_line_ids 与 formula_active_line_id 完整"
+      ]
     },
-    "step-04": {
-      "id": "step-04",
-      "title": "固定结构失配：拖尾、偏离与过载",
-      "boppps_stage": "P2",
+    "step-05": {
+      "title": "图 4-6-1 揭晓：Pareto 前沿、期望 Bode 与热启动",
+      "subtitle": "对照越界淘汰解 E_viol、典型 I/II 型开环形状与 SLSQP 可行收敛轨迹",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 离散非支配集",
+          "cue": "P1~P4 在候选集内互不支配；E_viol 因 u'(0+)=64.50>28 淘汰",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 期望 Bode",
+          "cue": "典型 I 型 γ=65.53°（σ%=4.32%）；典型 II 型 h=5 时 γ=41.81°",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) 热启动轨迹",
+          "cue": "从可行种子 P2 启动寻优，四位小数终点略超限（σ%=20.0030%），签收采用留余代表解 P4（−32.41%）",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "关键数值与精度复核",
+        "sections": [
+          {
+            "id": "s05-num",
+            "title": "六项约束与四位小数精度",
+            "body": "完整六项约束为 γ≥45°, Kg≥6 dB, Ms≤1.65, σ%≤20%, |u|≤4.0, max|u'|≤28.0。图内四位小数终点 (1.2159,0.1993,0.6379) 实算 σ%=20.0030%（略超 20% 达 0.0030 个百分点，J=0.96474），故严格签收采用留余代表解 P4=(1.2149,0.1977,0.6380)（σ%=19.90%, J=0.96917, −32.41%）；坏初值 BadSeed 在 30s 有限窗内 J=4890.60。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "说明 P1~P4 仅在给定离散候选集内互不支配，严格签收以六项全过线的 P4 为准。"
+        ],
+        "board_cues": [
+          "E_viol: u'(0+)=64.5>28 ｜ I型 γ=65.5° ｜ P2→P4: −32.41%"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误将非可行点 E_viol 当作更优 Pareto 前沿点，或忽略四位小数截断误差。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -468,131 +945,141 @@
       },
       "modules": [
         {
-          "id": "step-04-svg",
+          "id": "s05-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现",
           "payload": {
-            "diagramRef": "4-6-destroyer-mismatch-evidence"
+            "imageSrc": "4-6-fig-01-pareto-desired-bode-and-opt.webp",
+            "badge": "图 4-6-1 揭晓",
+            "caption": "图 4-6-1：（a）Pareto 非支配前沿与 E_viol 淘汰；（b）典型 I/II 型期望 Bode；（c）SLSQP 热启动收敛 vs 失稳坏初值"
           }
         },
         {
-          "id": "step-04-cards",
+          "id": "s05-list",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现",
           "payload": {
-            "summary": "在驱逐舰 Pd 上直接重搜固定超前结构并沿用客船代价 B，产生三重超限失配；必须切向对题代价与多结构空间。",
+            "summary": "三幅子图逐拍精读：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "起动与方波双超限",
-                "text": "C1 阶跃起动峰值达 7.70（方波段达 7.74），越过 |u|<=7.1 硬边界。"
+                "id": "e1",
+                "tag": "子图 (a)",
+                "title": "先筛硬约束再权衡",
+                "text": "离散集 P1→P4 上 ITAE 从 17.71 降至 6.72，Ju 从 0.55 升至 1.22；E_viol 变化率超限 2.3 倍被一票淘汰。"
               },
               {
-                "id": "pt-2",
-                "title": "航迹积分滞后越线",
-                "text": "方波累积航迹偏离 Etraj=517.40 m·s，超过 500.0 主筛选上限（权重 A/C 重搜亦然）。"
+                "id": "e2",
+                "tag": "子图 (b)",
+                "title": "期望曲线直推校正",
+                "text": "典型 I 型 ωc=2.28 rad/s, γ=65.53°；典型 II 型 h=5 时 ωm=4.47 rad/s, γ=41.81°<45°。"
+              },
+              {
+                "id": "e3",
+                "tag": "子图 (c)",
+                "title": "起点决定非凸寻优",
+                "text": "坏初值 30s 窗 J=4890.60（由稳定约束拦截）；从 P2 启动寻优，四位小数终点 σ%=20.0030% 略超限，签收采用 P4（−32.41%）。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "客船语言把首段收敛和总体能量看得比连续快速机动更重。"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "固定超前结构只有三项有效参数，低频恢复、中频提速和动作边界只能互相挤占。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "当验证换成“方波跟踪 + 航迹积分”后，旧写法的缺口被持续放大。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "逐拍对照三幅子图核验关键数值与边界。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把三类失配信号落成可读可见的证据链。",
-        "allowed_scope": [
-          "固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-04"
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-05",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-svg",
-        "step-04-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "诊断沿用旧结构后为何拖尾、航迹偏离与舵机过载同现"
+        "仅挂载 4-6-fig-01，与 verify_4_6_pareto.csv 一致"
+      ]
     },
-    "step-05": {
-      "id": "step-05",
-      "title": "驱逐舰专用代价：为何必须重写",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
+    "step-06": {
+      "title": "课堂快投：Z-N 经典初值的热启动评估",
+      "subtitle": "匿名投票判断临界比例度初值在多约束体系下的适用性",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：发起快投",
+          "cue": "结合六项硬约束，独立评估经典公式初值的可行性",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-4-6-zn-seed"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：闭票剖析",
+          "cue": "教师闭票后统一核验裕度、超调、控制幅值与变化率结果",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-4-6-zn-seed"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "Z-N 临界参数信息",
+        "sections": [
+          {
+            "id": "s06-zn",
+            "title": "Ku=6.0, Pu=2.8099s",
+            "body": "代入经典临界比例度公式得 PID 初值 (3.6000, 2.5624, 1.2645)；请结合本课六项硬约束独立判断其能否直接充当可行热启动，闭票后揭晓实测指标。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "纠正常见误区：闭环稳定只是可行域的必要条件之一，远不等价于严格可行热启动。"
+        ],
+        "board_cues": [
+          "Kg=20.39✓ |u|=3.00✓ ｜ γ=21.6°✗ Ms=2.69✗ σ%=46.0%✗ u'=57.8✗"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误以为 Z-N 公式算出的 PID 参数天然满足现代鲁棒与速率约束，或误以为正比例缩放能修好相角裕度。"
+        ]
+      },
       "layout": {
-        "template": "compute-lab-stage",
+        "template": "live-poll-arena",
         "regions": [
           {
             "id": "stage",
@@ -603,279 +1090,147 @@
       },
       "modules": [
         {
-          "id": "step-05-lab",
+          "id": "s06-vote",
           "region": "stage",
-          "kind": "compute.panel",
+          "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "突破纯 P 天花板：切换超前校正拓展可行域",
+          "title": "课堂快投（1 题）",
           "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "compensator_design_lab",
-            "title": "突破纯 P 天花板：切换超前校正拓展可行域",
-            "initialParams": {
-              "gain": 3.5,
-              "tau": 0.6,
-              "alpha": 0.2
-            },
-            "controllerKind": "lead"
-          }
-        },
-        {
-          "id": "step-05-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "在 1/[s(1.2s+1)] 实验台上切替保守、快速(α=0.2)与弱超前(α=0.75)三组预设，观察超前固定三参数如何在调节时间、相位裕度与控制峰值间互相挤占。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "低 α 逼高控制峰",
-                "text": "把 α 缩至 0.2 使 ts 缩至 2.74 s，控制峰值同时飙至 17.50。"
-              },
-              {
-                "id": "pt-2",
-                "title": "松开 α 跌穿裕度",
-                "text": "放大 α 到 0.75 使峰控回落到 4.67，但 PM 骤跌至 33.91°、超调高达 37.46%。"
-              }
-            ]
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plot_state": {
-            "gain": 3.5,
-            "tau": 0.6,
-            "alpha": 0.2
-          },
-          "cue": "感受把纯 P 升级为超前校正后，原本不可达的“快且小超调”区域如何瞬间打开！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《突破纯 P 天花板：切换超前校正拓展可行域》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "驱逐舰专用代价函数：为什么比较对象必须重写",
-        "estimated_minutes": 5,
-        "sections": [
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "结合六项硬约束提交判断，闭票后对照实测核验。",
+        "activity_cards": [
           {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "驱逐舰专用代价函数：为什么比较对象必须重写"
+            "id": "vote-4-6-zn-seed",
+            "prompt": "对三阶标杆用 Z-N 临界比例度算出闭环稳定的 PID 初值后，能否直接作为可行热启动？",
+            "options": [
+              {
+                "value": "A",
+                "label": "可以，因为闭环稳定与幅值裕度达标就够"
+              },
+              {
+                "value": "B",
+                "label": "不行，虽稳但多项动态与速率约束已越界"
+              },
+              {
+                "value": "C",
+                "label": "可以，因为临界公式针对该对象留足裕度"
+              },
+              {
+                "value": "D",
+                "label": "不行，因为该组参数会让闭环立刻发散掉"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "该初值闭环渐近稳定且 Kg=20.39 dB、|u|max=2.9970 达标，但实算 γ=21.56°<45°、Ms=2.685>1.65、σ%=46.05%>20%、u'(0+)=57.78>28；正比例缩放 α·C_ZN 全频最大相角裕度仅 22.90°<45°，须重配比例或改选可行种子 P2。",
+            "misconception_tag": "stable_equals_feasible",
+            "response_kind": "choice.single"
           }
         ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "感受把纯 P 升级为超前校正后，原本不可达的“快且小超调”区域如何瞬间打开！",
-        "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
+          "optionDistribution",
+          "accuracy",
           "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "stable_equals_feasible"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "option_distribution",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把五项比较对象写成清楚的职责表。",
-        "allowed_scope": [
-          "驱逐舰专用代价函数：为什么比较对象必须重写"
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
         ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
+        "anti_spoiler": true
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-05"
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-06",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-lab",
-        "step-05-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "依据高机动任务重设目标项与硬约束，建立正确比较基准"
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "何时把结构选择正式抬成问题本身",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06-svg",
-          "region": "split-visual",
-          "kind": "content.figure",
-          "title": "四类方案矩阵对照：固定超前何处触顶",
-          "must_be_visible": true,
-          "payload": {
-            "diagramRef": "4-6-hybrid-search-comparison"
-          }
-        },
-        {
-          "id": "step-06-cards",
-          "region": "split-explain",
-          "kind": "content.cardSet",
-          "title": "何时把结构选择正式抬成问题本身",
-          "must_be_visible": true,
-          "payload": {
-            "summary": "当换用对题代价后固定超前（C3）仍因三参数挤占使 Etraj=595.60 超限，便具备放开控制器结构的充分理由。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "目标先对齐（C2 警示）",
-                "text": "沿用客船代价时哪怕允许变结构，C2 仍收在超前且 Etraj=506.12 超限。"
-              },
-              {
-                "id": "pt-2",
-                "title": "三参数挤占触顶（C3 实证）",
-                "text": "改用驱逐舰代价后锁定固定超前，控峰压回 7.06 却导致轨迹偏离反升至 595.60。"
-              },
-              {
-                "id": "pt-3",
-                "title": "结构拆分破局（C4 过线）",
-                "text": "切换 PI+超前拆解低频纠偏（Ti=42.42 s）与中频相位（66.43°），五项主筛选全过。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "固定结构已无法同时解释速度收益、动作边界和稳健性余量。"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "同一组参数同时承担低频、中频和高频职责。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "继续调参只会在同一小块可用域里交换代价。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《何时把结构选择正式抬成问题本身》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "何时把结构选择正式抬成问题本身",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "何时把结构选择正式抬成问题本身"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把结构搜索引入条件钉成显性判断链。",
-        "allowed_scope": [
-          "何时把结构选择正式抬成问题本身"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-svg",
-        "step-06-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "匿名快投防剧透、长度零偏置"
+      ]
     },
     "step-07": {
-      "id": "step-07",
-      "title": "五类结构统一编码：先结构再参数",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
+      "title": "Pareto 候选集与典型 I/II 型选型边界",
+      "subtitle": "双栏对照表 4-6-1 可行前沿数据与典型原型工程约束",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：左栏 Pareto 权衡",
+          "cue": "从 P1 到 P4 逐步用能耗换取更小 ITAE 与更快调节时间",
+          "visible_module_ids": [
+            "s07-cmp",
+            "s07-note"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：右栏 I/II 型边界",
+          "cue": "典型 II 型若要求 γ≥45° 须 h≥5.8284；加预滤波会引入斜坡误差 τp",
+          "visible_module_ids": [
+            "s07-cmp",
+            "s07-note"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "拓展思考：固定结构天花板",
+        "sections": [
+          {
+            "id": "s07-ext",
+            "title": "何时需要升级控制结构？",
+            "body": "只有在同时限定带宽、调节时间与参数范围后可行交集确实为空（无附加带宽限制时典型 II 型提高 h 仍可兼顾零斜坡误差与低超调，如 T=0.1, h=16 得 γ=61.93°, σ%=17.31%），才应升维至结构编码向量 x_struct。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对比典型 I 型低超调（4.32%）与典型 II 型斜坡无静差高超调（37.30%）的物理代价，补充离散集 P1~P4 全貌。"
+        ],
+        "board_cues": [
+          "P1..P4 离散非支配 ｜ II 型 h≥5.8284 ｜ 预滤波斜坡误差=τp"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误以为加前置预滤波压低阶跃超调不会影响斜坡稳态误差。"
+        ]
+      },
       "layout": {
-        "template": "split-visual-explain",
+        "template": "dual-compare-stage",
         "regions": [
           {
             "id": "stage",
@@ -886,139 +1241,195 @@
       },
       "modules": [
         {
-          "id": "step-07-svg",
-          "region": "split-visual",
-          "kind": "content.figure",
-          "title": "GA 在六维编码空间 [0,1]^6 内的解码与进化",
+          "id": "s07-cmp",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "diagramRef": "4-6-ga-mechanism"
+            "text": "双栏对照表 4-6-1 离散候选集（P1~P4 与 E_viol）及典型 I/II 型原型边界声明。",
+            "left": {
+              "title": "表 4-6-1：离散候选集 P1~P4 vs 淘汰解",
+              "badge": "硬约束优先",
+              "summary": "以下四组仅在给定离散集合内互不支配",
+              "points": [
+                "P1 (0.70, 0.05, 0.25)：ITAE=17.71, Ju=0.55, u'(0+)=11.40（节能稳健）",
+                "P2 (1.00, 0.10, 0.50)：ITAE=10.95, Ju=0.90, J0=1.4340（热启动种子）",
+                "P3 (1.12, 0.14, 0.56)：ITAE=8.71, Ju=1.06, u'(0+)=24.64（均衡过渡）",
+                "P4 (1.2149, 0.1977, 0.6380)：ITAE=6.72, Ju=1.22, u'(0+)=27.95（留余代表解）",
+                "E_viol (2.25, 0.42, 1.50)：ITAE=3.04 更低但 u'(0+)=64.50>28（淘汰）"
+              ],
+              "metric": "六项全过线：γ≥45° · Kg≥6dB · Ms≤1.65 · σ%≤20% · |u|≤4 · |u'|≤28"
+            },
+            "right": {
+              "title": "典型 I 型 vs 典型 II 型边界声明",
+              "badge": "原型综合",
+              "summary": "统一采用转折频率比 h=τ/T>1 定义中频宽度",
+              "points": [
+                "典型 I 型 (KT=1/2)：K=2.5, T=0.2 → ωc=2.275 rad/s, γ=65.53°, σ%=4.32%",
+                "典型 II 型原型 (h=5)：ωm=4.472 rad/s, γ=41.81°<45°, σ%=37.30%",
+                "满足 γ≥45° 门槛：h≥3+2√2≈5.8284（数值门禁宜取 5.8285）",
+                "预滤波代价：串入 1/(τps+1) 平滑超调，但单位斜坡稳态误差升为 τp"
+              ],
+              "metric": "Gc(s)=Ld(s)/G0(s) 须复核正则性（deg Nc ≤ deg Dc）"
+            },
+            "verdict": "先用六项硬约束筛选可行域，再按原型条件与目标权重决策。"
           }
         },
         {
-          "id": "step-07-pso-ref",
-          "region": "split-visual",
-          "kind": "content.figure",
-          "title": "PSO 双最优牵引跨结构搜索机制",
+          "id": "s07-note",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "diagramRef": "4-6-pso-mechanism"
-          }
-        },
-        {
-          "id": "step-07-cards",
-          "region": "split-explain",
-          "kind": "content.cardSet",
-          "title": "五类结构统一编码：先判结构再解释参数",
-          "must_be_visible": true,
-          "payload": {
-            "summary": "用归一化向量 z in [0,1]^6 统一表达 PI、超前、PI+超前、滞后+超前与滤波 PID 五类结构，确保参数物理量纲纯粹。",
+            "summary": "两条关键边界提醒：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "先解码首槽 z0",
-                "text": "k=max(1,ceil(5z0)) 选定控制家族后再映射有效槽位，示例 z0=0.50 解码为 k=3 (PI+超前)。"
+                "id": "n1",
+                "tag": "可实现",
+                "title": "正则性与最小相位前提",
+                "text": "Gc(s)=Ld(s)/G0(s) 须满足分子阶次不高于分母阶次，且不抵消右半平面零极点。"
               },
               {
-                "id": "pt-2",
-                "title": "掩蔽而非删维",
-                "text": "GA 与 PSO 均保持 6 维搜索演化，仅在物理控制律解码时忽略 z5 等多余槽位。"
+                "id": "n2",
+                "tag": "升维",
+                "title": "可行域闭合时的出口",
+                "text": "固定阶次内无解时须升维至包含前馈、预滤波、陷波与增益调度的结构编码。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "首槽定结构编号",
-          "cue": "先由 k = max(1, ceil(5 z0)) 解码出 1~5 号哪一类控制器结构家族。"
-        },
-        {
-          "id": "b2",
-          "label": "掩蔽多余参数槽位",
-          "cue": "搜索全程更新 6 维向量，但解码物理传递函数时明确屏蔽未启用槽位。"
-        },
-        {
-          "id": "b3",
-          "label": "GA 与 PSO 双机制联动",
-          "cue": "点击左上方标签切换对比 GA 的交叉微扰与 PSO 的双最优牵引搜索机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《五类结构的统一编码：先判结构，再解释参数》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "五类结构的统一编码：先判结构，再解释参数",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "五类结构的统一编码：先判结构，再解释参数"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "对比可行权衡与原型适用条件，记录结构升级触发条件。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把统一编码稳定落成“结构优先”的解码链。",
-        "allowed_scope": [
-          "五类结构的统一编码：先判结构，再解释参数"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-07"
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-07",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "用统一编码空间表达五类控制器，先判结构再解释参数"
+        "数据与 verify_4_6_pareto.csv / desired_bode.csv 严格一致"
+      ]
     },
     "step-08": {
-      "id": "step-08",
-      "title": "四类方案矩阵：先问目标再问结构",
-      "boppps_stage": "P2",
+      "title": "典型 I 型开环增益折衷实时探索（4 拍）",
+      "subtitle": "在 Ld(s)=k/[s(0.2s+1)] 上对比 KT=0.20 / 0.50 / 1.00 / 1.60 的裕度与超调",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
       "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：k=1.0（KT=0.20）",
+          "cue": "ωc=0.981 rad/s，γ=78.90°，σ%=0.00%（过阻尼偏慢）",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 1.0
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：k=2.5（KT=0.50 最佳）",
+          "cue": "ωc=2.275 rad/s，γ=65.53°，σ%=4.32%（典型 I 型最佳阻尼）",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 2.5
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：k=5.0（KT=1.00）",
+          "cue": "ωc=3.931 rad/s，γ=51.83°，σ%=16.30%（接近超调上限）",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 5.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：k=8.0（KT=1.60 越界）",
+          "cue": "ωc=5.423 rad/s，γ=42.68°<45°，σ%=25.87%>20%（越界）",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 8.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "与典型 I 型最佳阻尼准则衔接",
+        "sections": [
+          {
+            "id": "s08-q",
+            "title": "为何 KT=0.5 是经典折中？",
+            "body": "Ld(s)=K/[s(Ts+1)] 闭环阻尼比 ζ=1/(2√(KT))；取 KT=0.5 得 ζ=√2/2≈0.7071、σ%=4.32%、γ=65.53°；继续拉高增益到 k=8.0 将同时越过 γ≥45° 与 σ%≤20% 两条硬边界。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "4 拍指南卡恰好完整显示，学生可直接观察 KT 从 0.2 到 1.6 时裕度与超调的反向拉锯。"
+        ],
+        "board_cues": [
+          "k=2.5 → KT=0.5, γ=65.5° ｜ k=8.0 → γ=42.7°✗, σ%=25.9%✗"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为提高开环增益只会加快响应而不损失相角裕度。"
+        ]
+      },
       "layout": {
         "template": "compute-lab-stage",
         "regions": [
@@ -1031,147 +1442,184 @@
       },
       "modules": [
         {
-          "id": "step-08-lab",
+          "id": "s08-lab",
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "多自由度 PID 结构跨场景验证台",
+          "title": "典型 I 型开环对象 Ld(s)=k/[s(0.2s+1)] 实时折衷台",
           "payload": {
             "capabilityRef": "control-stage-lab",
-            "scene": "compensator_design_lab",
-            "title": "多自由度 PID 结构跨场景验证台",
-            "initialParams": {
-              "kp": 2.2,
-              "ki": 0.2,
-              "kd": 1.2
-            },
+            "scene": "bode_nyquist_lab",
             "plantNumerator": [
               1
             ],
             "plantDenominator": [
+              0.2,
               1,
-              3,
-              2,
               0
             ],
-            "controllerKind": "pid"
+            "plantTemplate": "integrator_first_order",
+            "gainRange": [
+              0.5,
+              9.0,
+              0.5
+            ],
+            "timeHorizonSec": 8,
+            "initialParams": {
+              "gain": 2.5
+            },
+            "showControls": true,
+            "submitLabel": "提交典型 I 型增益折衷快照"
           }
         },
         {
-          "id": "step-08-guide",
+          "id": "s08-guide",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "实验观察任务",
           "payload": {
-            "mission": "切换三阶对象 1/[s(s+1)(s+2)] 上的四组预设（去微分 PI、默认强积分 PID、弱积分达标、强比例高冲组），体会为何适当积分配比超前能既消静差又保低超调。",
+            "mission": "依次切换四个增益工况，定位最佳阻尼与越界阈值：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "积分过强拖慢",
-                "text": "默认 ki=0.2 使 12 s 末输出仍停在 1.0333，减弱至 ki=0.02 后 5.97 s 干净入带（Mp=4.07%）。"
+                "id": "g1",
+                "title": "1. k = 1.0 (KT=0.2)",
+                "text": "ωc=0.98 rad/s，γ=78.90°，σ%=0.00%。"
               },
               {
-                "id": "pt-2",
-                "title": "四类方案收口",
-                "text": "C4 的 Ti=42.42 s 与超前环节正实现了弱积分纠偏与强相位补偿的分工平衡。"
+                "id": "g2",
+                "title": "2. k = 2.5 (KT=0.5)",
+                "text": "ωc=2.28 rad/s，γ=65.53°，σ%=4.32%。"
+              },
+              {
+                "id": "g3",
+                "title": "3. k = 5.0 (KT=1.0)",
+                "text": "ωc=3.93 rad/s，γ=51.83°，σ%=16.30%。"
+              },
+              {
+                "id": "g4",
+                "title": "4. k = 8.0 (KT=1.6)",
+                "text": "ωc=5.42 rad/s，γ=42.68°，σ%=25.87%。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "plot_state": {
-            "kp": 2.2,
-            "ki": 0.2,
-            "kd": 1.2
-          },
-          "cue": "在更难控的三阶对象上调校 PID，验证高自由度结构如何驯服原本极易失稳的高阶系统！"
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《多自由度 PID 结构跨场景验证台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "四类方案比较矩阵：先问目标是否对题，再问结构是否够用",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "四类方案比较矩阵：先问目标是否对题，再问结构是否够用"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "parameter_slider",
-        "student_task": "在更难控的三阶对象上调校 PID，验证高自由度结构如何驯服原本极易失稳的高阶系统！",
+        "student_task": "拖动增益滑块对比四组 KT 工况的相角裕度与阶跃超调。",
         "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
+          "gain",
+          "phaseMarginDeg",
+          "overshootPct",
           "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "param_heatmap",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把目标错位和结构边界拆成两道判断。",
-        "allowed_scope": [
-          "四类方案比较矩阵：先问目标是否对题，再问结构是否够用"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-08"
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-08",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-lab",
-        "step-08-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "横向对比四类候选方案，确认目标对题且结构能力够用"
+        "四拍经真实内核验证无 NaN 且 4 卡全显"
+      ]
     },
     "step-09": {
-      "id": "step-09",
-      "title": "结构搜索验证：低代价≠自动交付",
-      "boppps_stage": "P2",
+      "title": "图 4-6-2 揭晓：AI 四道合规闸门与两项反例",
+      "subtitle": "拦截非正则 PD 高频噪声放大与右半平面极点对消虚假稳定陷阱",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 四道强制闸门",
+          "cue": "因果正则性 → RHP 禁消律 → 双裕度与 |CS|≤15 → 离散与步长重检",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 非正则 PD 反例",
+          "cue": "C_bad1=2.5(s+1) 高频 |CS(j100)|=250.32>>15；合规 P4 最大 13.7055",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) RHP 对消陷阱",
+          "cue": "T_red 表面收敛；PS 保留 s=+1（留数 +11/94，单位脉冲响应发散项 +(11/94)e^(+t)）",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "两项反例定量复核",
+        "sections": [
+          {
+            "id": "s09-c1",
+            "title": "反例一高频渐近对比",
+            "body": "C_bad1=2.5(s+1)（m=1>n=0）在 ω=10 处 |CS|=27.8733、ω=100 处 250.3246；合规 P4 在 [10,100] 最大仅 13.7055（高频渐近极限 Kp+20Kd=13.9749<15）。"
+          },
+          {
+            "id": "s09-c2",
+            "title": "反例二内部模态通道",
+            "body": "PS(s)=s(s+10)/[(s−1)(s³+13s²+40s+40)] 在 s=+1 处单位脉冲响应留数 +11/94=+0.117021；一般可激发该模态的扰动发散系数取决于输入在 s=+1 处的激励分量。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调 AI 工具的最大风险在于生成看似平滑却违反物理因果或内部稳定的方案。"
+        ],
+        "board_cues": [
+          "|CS(j100)|: 250.32 vs 13.71 ｜ PS 留数=+11/94，单位脉冲 +(11/94)e^(+t)"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "只看参考跟踪阶跃响应 T(s) 就放行含 RHP 对消的控制器。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -1184,149 +1632,502 @@
       },
       "modules": [
         {
-          "id": "step-09-svg",
+          "id": "s09-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "GA vs PSO 有限预算收敛对照",
           "payload": {
-            "diagramRef": "4-6-hybrid-search-convergence"
+            "imageSrc": "4-6-fig-02-ai-compliance-and-counterexamples.webp",
+            "badge": "图 4-6-2 揭晓",
+            "caption": "图 4-6-2：（a）AI 四道强制工程合规闸门；（b）非正则 PD 高频放大失格；（c）RHP 极点对消导致 PS 通道发散"
           }
         },
         {
-          "id": "step-09-cards",
+          "id": "s09-list",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付",
           "payload": {
-            "summary": "对比有限预算下 GA/PSO 收敛规律与两条专项验证，严格区分“数值代价略降”与“结构升级可交付”。",
+            "summary": "两类违规反例逐拍解剖：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "小预算随机敏感性",
-                "text": "8×20 代内 GA 停在 1.9360 而 PSO 抵达 1.2372，重点验证编码可行而非宣称全局最优。"
+                "id": "e1",
+                "tag": "子图 (a)",
+                "title": "四道闸门一票否决",
+                "text": "依次校验因果正则、RHP 禁消律、双裕度/高频抑噪与离散步长一致性。"
               },
               {
-                "id": "pt-2",
-                "title": "排查伪优与零支路",
-                "text": "13 维扩展候选实际使 Fr=0, Hr=0；激进前馈探针甚至以 |u|=39.09 换取航迹分。"
+                "id": "e2",
+                "tag": "子图 (b)",
+                "title": "非正则 PD 失格",
+                "text": "无滤波微分在 [10,100] rad/s 将测量噪声放大至 27.87~250.32，远超上限 15。"
+              },
+              {
+                "id": "e3",
+                "tag": "子图 (c)",
+                "title": "约简稳定假象",
+                "text": "T_red 极点全在左半平面，但 PS 通道保留 s=+1，单位脉冲扰动沿 +0.117021e^(+t) 发散。"
               }
             ]
-          }
-        },
-        {
-          "id": "step-09-combo-ref",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "13 维组合结构零支路核查",
-          "payload": {
-            "diagramRef": "4-6-combo-control-effects"
-          }
-        },
-        {
-          "id": "step-09-ffprobe-ref",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "前馈过载探针硬门槛否决",
-          "payload": {
-            "diagramRef": "4-6-feedforward-probe"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "关键要点 1",
-          "cue": "收敛图只说明搜索会把结果推向哪一类结构家族。"
-        },
-        {
-          "id": "b2",
-          "label": "关键要点 2",
-          "cue": "组合结构候选虽然总代价更低，但前馈与测速反馈最终收缩成零增益。"
-        },
-        {
-          "id": "b3",
-          "label": "关键要点 3",
-          "cue": "只要筛选线没有写成真正硬约束，优化器就会继续沿总代价允许的方向下降。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "逐拍读懂四道闸门与两类典型违规反例。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把专项验证的真正结论固定为边界判断。",
-        "allowed_scope": [
-          "结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-09"
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-09",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-svg",
-        "step-09-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "结合专项边界验证说明总代价更低仍须通过全工况核验"
+        "仅挂载 4-6-fig-02-ai-compliance-and-counterexamples.webp"
+      ]
     },
     "step-10": {
-      "id": "step-10",
-      "title": "当堂后测：迁移判断与统一编码",
-      "boppps_stage": "P3",
+      "title": "五要素提示模板与闸门处分标准",
+      "subtitle": "双栏对齐人机协同输入契约与表 4-6-2 四道输出复核准则",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：左栏五要素输入契约",
+          "cue": "严禁无约束提问，必须锁对象、不确定性、采样延时、限幅与双裕度",
+          "visible_module_ids": [
+            "s10-cmp",
+            "s10-rule"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：右栏四道输出处分表",
+          "cue": "对每道违规给出定量症状与明确工程处分（补滤波/否决/重配/重检）",
+          "visible_module_ids": [
+            "s10-cmp",
+            "s10-rule"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "离散复核基准",
+        "sections": [
+          {
+            "id": "s10-ts",
+            "title": "半拍延时与步长核查",
+            "body": "在 Ts=0.005s (200Hz) 下采用 Tustin 或 ZOH 离散化，并对比半步长与两倍步长闭环仿真结果，排除数值漂移伪稳定。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "把提示词当工程任务书来写，把输出复核当签发审批表来执行。"
+        ],
+        "board_cues": [
+          "输入五要素 ｜ 输出四闸门 ｜ 拒收假稳定"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "只做连续域粗步长仿真就跳过离散重检。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "双栏对齐五要素输入提示词模板与表 4-6-2 四道输出工程合规复核闸门。",
+            "left": {
+              "title": "五要素输入提示词模板",
+              "badge": "输入契约",
+              "summary": "向 AI 发起控制器设计前须逐项锁定工程边界",
+              "points": [
+                "1. 精确被控对象传函（积分重数、增益与左右半平面零极点）",
+                "2. 明确不确定性范围（参数区间或权函数 Wm(s)）",
+                "3. 锁定采样周期 Ts=0.005s 与半拍计算保持延时 ≈0.5Ts",
+                "4. 幅值/速率限幅 |u|≤umax, |u'|≤vmax 与高频 |CS|≤15",
+                "5. 双裕度 γ≥45°, Kg≥6dB, Ms≤1.65 与能耗折中范围"
+              ],
+              "metric": "严禁无约束提问（如“帮我设计最好的控制器”）"
+            },
+            "right": {
+              "title": "表 4-6-2：四道闸门处分标准",
+              "badge": "输出签核",
+              "summary": "对 AI 返回的任意候选传递函数逐闸一票否决",
+              "points": [
+                "一、因果与正则性：deg Nc≤deg Dc；非正则 PD 高频 250.32 → 补滤波",
+                "二、RHP 禁消律：禁消 RHP 零极点；PS 留数 +0.1170 → 直接否决",
+                "三、双裕度与抑噪：全频扫查 γ/Kg/Ms/|CS|；Z-N Ms=2.685 → 重配比例重搜",
+                "四、采样与步长鲁棒：Ts=0.005s 离散重检与半/双步长一致性复核"
+              ],
+              "metric": "须同时核查 T / S / CS / PS 四条闭环通道"
+            },
+            "verdict": "输入五要素锁住边界，输出四闸门守住因果、内稳与离散鲁棒底线。"
+          }
+        },
+        {
+          "id": "s10-rule",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "人机协同签核底线：",
+            "items": [
+              {
+                "id": "r1",
+                "tag": "禁无约束",
+                "title": "杜绝“帮我设计最好控制器”",
+                "text": "缺少采样率、限幅与不确定边界的提问必然诱发高带宽失格方案。"
+              },
+              {
+                "id": "r2",
+                "tag": "全通道",
+                "title": "同时核查 T/S/CS/PS",
+                "text": "只看参考跟踪阶跃容易漏判内部发散与高频放大。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对照五要素模板与四道闸门掌握标准人机复核流程。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "与表 4-6-2 严格一致"
+      ]
+    },
+    "step-11": {
+      "title": "GNU Octave 核心复算工作坊",
+      "subtitle": "10 行脚本一键复算 P4 合规指标、典型 I 型参数与两项违规反例",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：对象与合规 P4",
+          "cue": "构造三阶标杆 P 与安全留余解 C4，读取双裕度",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：典型 I 型与高频抑噪",
+          "cue": "复算典型 I 型 wc/PM 并对比合规与非正则 |CS(j100)|",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ],
+          "code_highlight_lines": [
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：PS 留数核验与输出",
+          "cue": "用 residue 提取 s=+1 不稳定留数 +0.117021",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ],
+          "code_highlight_lines": [
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "完整附录脚本",
+        "sections": [
+          {
+            "id": "s11-full",
+            "title": "lab4_6_opt_and_ai_audit.m",
+            "body": "完整附录脚本位于讲义附录，覆盖 P1~P4、E_viol、BadSeed（含三点邻域）、Z-N 初值及缩放上限、典型 I/II 型（含 h=16）及两项合规反例全部复算。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "展示如何用 10 行可读脚本独立证伪辅助工具给出的危险控制器。"
+        ],
+        "board_cues": [
+          "P4: 13.7055 vs bad: 250.3246 ｜ res(+1)=+0.117021"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "提醒 freqresp 返回三维数组需用 squeeze 展平。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end; s = tf('s');\nP = 1/(s*(s+1)*(0.2*s+1));\nC4 = 1.2149 + 0.1977/s + 0.6380*s/(0.05*s+1);\n[gm4, pm4] = margin(P*C4);\nLd1 = 2.5/(s*(0.2*s+1)); [~, pm1, ~, wc1] = margin(Ld1);\ncs100_bad = abs(2.5*(100i+1)/(1+(2.5*(100i+1))/(100i*(100i+1)*(20i+1))));\ncs100_ok = abs(squeeze(freqresp(feedback(C4, P), 100)));\n[rp, pp] = residue([1 10 0], conv([1 -1], [1 13 40 40]));\nres1 = rp(abs(pp - 1) < 1e-8);\nprintf('P4: PM=%.2f GM=%.2fdB |CS|=%.4f | TypeI: wc=%.4f PM=%.2f | bad=%.4f | res=%+.6f\\n', pm4, 20*log10(gm4), cs100_ok, wc1, pm1, cs100_bad, res1);",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "合规 P4",
+                "title": "1. 第 1–4 行：标杆与 P4 双裕度",
+                "text": "构造三阶对象与安全留余解，核验 PM 与 GM。"
+              },
+              {
+                "id": "c2",
+                "tag": "高频抑噪",
+                "title": "2. 第 5–7 行：典型 I 型与 |CS|",
+                "text": "对比合规 P4 与非正则理想 PD 在 ω=100 处的放大倍数。"
+              },
+              {
+                "id": "c3",
+                "tag": "内部模态",
+                "title": "3. 第 8–10 行：PS 留数与打印",
+                "text": "用 residue 提取 s=+1 不稳定留数 +0.117021。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s11-out",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "GNU Octave 实跑输出（EXIT 0）：",
+            "items": [
+              {
+                "id": "out1",
+                "tag": "合规解",
+                "title": "安全留余解 P4",
+                "text": "PM=53.50 deg, GM=29.24 dB, |CS(j100)|=13.7055 ≤ 15"
+              },
+              {
+                "id": "out2",
+                "tag": "反例",
+                "title": "典型 I 型与违规定量",
+                "text": "TypeI: wc=2.2754, PM=65.53 deg | bad |CS(j100)|=250.3246 | res(+1)=+0.117021"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐行跟读 10 行脚本并核对独立终端输出。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "10 行脚本实跑 EXIT 0，三拍 code_highlight_lines 齐全"
+      ]
+    },
+    "step-12": {
+      "title": "随堂后测：新工况迁移与合规判断（3 题）",
+      "subtitle": "匿名作答，检验典型 II 型裕度边界、正则抑噪与内部稳定判别",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 480,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：后测 1——典型 II 型 h 边界",
+          "cue": "运用 sin γm=(h−1)/(h+1) 反解满足四十五度门槛的最小宽度",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：后测 2——非正则与高频抑噪",
+          "cue": "对照分子分母阶次与 [10,100] rad/s 控制灵敏度硬限",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：后测 3——对消方案评估",
+          "cue": "对比参考跟踪与扰动输出两个通道的极点特征",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测核查要点",
+        "sections": [
+          {
+            "id": "s12-check",
+            "title": "三道迁移维度",
+            "body": "第 1 题考典型 II 型相角裕度门槛反推；第 2 题考正则性与高频 |CS| 核验；第 3 题考不稳定零极点对消下的内部扰动模态。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后重点复盘 sin γm=(h−1)/(h+1) 与 PS 通道留数核查。"
+        ],
+        "board_cues": [
+          "h≥5.8284 ｜ m≤n 且 |CS|≤15 ｜ 禁消 RHP 极点"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "混淆 γ=45° 对应的 h=5.8284 与教学原型 h=5。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -1339,130 +2140,200 @@
       },
       "modules": [
         {
-          "id": "step-10-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "围绕《后测：目标错位、结构边界与统一编码是否已经连成链》完成实时课堂判断并核对解析。"
-          }
-        },
-        {
-          "id": "step-10-poll",
+          "id": "s12-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "后测：目标错位、结构边界与统一编码是否已经连成链",
-          "payload": {}
+          "title": "随堂后测（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测：目标错位、结构边界与统一编码是否已经连成链》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "后测：目标错位、结构边界与统一编码是否已经连成链",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "后测：目标错位、结构边界与统一编码是否已经连成链"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《后测：目标错位、结构边界与统一编码是否已经连成链》课堂实时作答。",
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名完成三道随堂后测题。",
         "activity_cards": [
           {
-            "id": "post-4-6-q1",
-            "prompt": "两种控制器结构都完全满足任务书的全部硬约束，其中简单结构鲁棒裕度相近、仅稳态快 0.1s 弱于高阶结构，工程上通常应？",
-            "response_kind": "choice.single",
+            "id": "post-1",
+            "prompt": "若典型 II 型对称最佳原型要求最大相角裕度不低于四十五度，中频宽度比 h 至少需取多大？",
             "options": [
               {
                 "value": "A",
-                "label": "优先选择结构更简洁、易维护、参数敏感度低的方案（工程简洁原则）"
+                "label": "取 h≈5.83，较示例的五更宽才能过线"
               },
               {
                 "value": "B",
-                "label": "阶次越高越先进，无条件选最复杂结构"
+                "label": "取 h≈3.00，收窄中频可大幅提升裕度"
+              },
+              {
+                "value": "C",
+                "label": "取 h≈4.50，略小于五即能压过四十五"
+              },
+              {
+                "value": "D",
+                "label": "取 h≈2.00，降低增益就能满足硬门槛"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "explanation": "由 sin γm=(h−1)/(h+1) 反解得 h=(1+sin45°)/(1−sin45°)=5.8284；示例 h=5 仅得 γ=41.81°<45°。",
+            "misconception_tag": "type2_h_bound_error",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-2",
+            "prompt": "某辅助工具推荐无滤波理想 PD 控制器，复核其高频控制灵敏度时哪项结论准确？",
+            "options": [
+              {
+                "value": "A",
+                "label": "分子高于分母无妨，只需低频增益够大"
+              },
+              {
+                "value": "B",
+                "label": "非正则引发高频噪声剧增，须补加滤波"
+              },
+              {
+                "value": "C",
+                "label": "若阶跃超调偏小，高频增益也无需限制"
+              },
+              {
+                "value": "D",
+                "label": "高频测量噪声会自动被纯微分衰减为零"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "C_bad1=2.5(s+1) 属非正则（m=1>n=0），高频 |CS| 在 [10,100] 飙升至 27.87~250.32，远超硬限 15，必须串入低通滤波转为正则/严格真分式。",
+            "misconception_tag": "improper_pd_pass",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-3",
+            "prompt": "面对含 s=+1 不稳定极点的对象，采用零点对消后发现约简 T_red 稳定，应如何处置？",
+            "options": [
+              {
+                "value": "A",
+                "label": "予以放行，因为标称参考跟踪已稳定"
+              },
+              {
+                "value": "B",
+                "label": "微调采样周期，让对消点向原点靠拢"
+              },
+              {
+                "value": "C",
+                "label": "保留原结构，只加前置预滤波平滑超调"
+              },
+              {
+                "value": "D",
+                "label": "一票否决，扰动通道仍残存发散模态"
+              }
+            ],
+            "reference_answer": "D",
+            "explanation": "约简虽掩盖了 T_red 中的 s=+1，但负载扰动通道 PS 保留该右半平面极点（单位脉冲留数 +0.117021），可激发该模态的扰动即可令输出指数发散，必须一票否决。",
+            "misconception_tag": "rhp_cancel_accept",
+            "response_kind": "choice.single"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "answerDistribution",
+          "accuracy",
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "type2_h_bound_error",
+          "improper_pd_pass",
+          "rhp_cancel_accept"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "检查学生是否已把目标、结构与编码连成链。",
-        "allowed_scope": [
-          "后测：目标错位、结构边界与统一编码是否已经连成链"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "accuracy_bar",
+          "option_distribution",
+          "sync_status"
         ]
       },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-10"
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-12",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-scenario",
-        "step-10-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "检验目标错位识别、结构边界与统一编码是否连成闭环"
+        "三题防剧透、无唯一最长最短偏置"
+      ]
     },
-    "step-11": {
-      "id": "step-11",
-      "title": "总结：从任务重排到结构编码链",
-      "boppps_stage": "S",
+    "step-13": {
+      "title": "单元总结与 4-7 衔接",
+      "subtitle": "四大工程支柱收束约束多目标权衡、期望综合、热启动与合规复核",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四象限全景收束",
+          "cue": "Pareto 权衡 · 期望 Bode · 可行热启动 · 合规四闸门",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-info"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：衔接下一课 4-7",
+          "cue": "带着硬约束与复核清单进入驱逐舰高保真验证与扰动边界闭环",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-take"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "课后拓展阅读",
+        "sections": [
+          {
+            "id": "s13-ext",
+            "title": "高阶拓展接口",
+            "body": "当固定阶次内可行域彻底闭合时，可查阅本单元高阶拓展专题，了解前馈、预滤波、二阶陷波与增益调度构成的结构编码升级方法。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用四象限中心圆收束本课四个核心能力块，提醒课后实跑附录 Octave 脚本。"
+        ],
+        "board_cues": [
+          "约束前沿 ｜ 期望原型 ｜ 可行热启动 ｜ 四道闸门 → 4-7"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "确认学生已能分清“稳定初值”与“可行热启动”。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -1475,133 +2346,115 @@
       },
       "modules": [
         {
-          "id": "step-11-infograph",
+          "id": "s13-info",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "4-6 四象限知识总览",
           "payload": {
-            "diagramRef": "4-6-interactive-overview"
+            "caption": "4-6 约束多目标权衡、期望综合、热启动与合规四闸门四象限总览",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "4-6",
+              "hubBottom": "约束综合",
+              "quadrants": [
+                {
+                  "title": "1. 离散前沿筛选",
+                  "formula": "ITAE vs Ju",
+                  "desc": "先过六项硬约束再折中",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 期望 Bode",
+                  "formula": "h≥5.8285",
+                  "desc": "典型 I/II 型直推与正则复核",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 可行热启动",
+                  "formula": "P2→P4 −32.4%",
+                  "desc": "稳定≠可行，重配胜缩放",
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 合规四闸门",
+                  "formula": "|CS|≤15 · PS",
+                  "desc": "正则/禁消/离散复核",
+                  "tone": "violet"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-11-takeaways",
+          "id": "s13-take",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 4-7《高保真辨识、设计验证与扰动边界》：直接面对三自由度 055 驱逐舰代理模型，检验分段辨识与风浪传感器边界！",
+            "summary": "带走三条工程合规准则：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "任务剖面决定目标",
-                "text": "连续方波机动把焦点从单步快停转到 8 s 过渡与航迹偏离上限 500。"
+                "id": "t1",
+                "tag": "准则 1",
+                "title": "约束与目标先分离",
+                "text": "越界解即使误差再小也须一票淘汰，不入 Pareto 前沿。"
               },
               {
-                "id": "pt-2",
-                "title": "先改代价再变结构",
-                "text": "客船代价下变结构仍失败，必须先用专用 Jd 对齐任务再释放五类结构。"
+                "id": "t2",
+                "tag": "准则 2",
+                "title": "起点决定非凸寻优",
+                "text": "Z-N 越界时正比例缩放未必有效，须重配比例或改选严格可行种子 P2。"
               },
               {
-                "id": "pt-3",
-                "title": "六维编码清晰解码",
-                "text": "由首槽确定家族编号 k 并掩蔽忽略槽位，选出全过线的 PI+超前方案 C4。"
-              },
-              {
-                "id": "pt-4",
-                "title": "硬门限防范伪优解",
-                "text": "严守 |u|max<=7.1 与新增支路非退化审核，拒绝 39.09 过载与零增益退化候选。"
+                "id": "t3",
+                "tag": "准则 3",
+                "title": "衔接 4-7 验证闭环",
+                "text": "带着五要素提示与四道闸门进入驱逐舰高保真验证与扰动边界闭环。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 4-7《高保真辨识、设计验证与扰动边界》：进入驱逐舰高保真综合验收闭环！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "总结：从任务重排到结构编码入口的完整判断链",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "总结：从任务重排到结构编码入口的完整判断链"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "复盘四象限要点，准备进入 4-7 验证闭环。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "收束本课并移交 4-7。",
-        "allowed_scope": [
-          "总结：从任务重排到结构编码入口的完整判断链"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-11"
+        "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-infograph",
-        "step-11-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "收束跨场景迁移设计方法论，衔接下一讲全流程综合对比"
+        "s13-info infograph/quadrants，hubBottom≤4 汉字"
+      ]
     }
   }
 }

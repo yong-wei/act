@@ -73,7 +73,7 @@
 - `course-content/authoring/lessons/[单元编号]/graph/relations.jsonl`
 - `course-content/authoring/knowledge/cards/lessons/[单元编号]/sequence.json`（互动设计阶段定稿；lesson 阶段仅可作为候选草案）
 
-**章节编号约定**：全课程统一使用 `{模块号}-{单元序号}` 格式（如 `1-1`、`3-5`、`5-6`）。这种编号对模块归属和日常管理都更方便。
+**章节编号约定**：全课程统一使用 `{模块号}-{单元序号}` 格式（即 `X-Y`，例如模块首单元为 `X-1`）。这种编号对模块归属和日常管理都更方便。
 
 ## 协作原则
 
@@ -82,7 +82,8 @@
 - 资源库只提供候选素材，不直接拼贴为新课。
 - 当讲义、教师讲义、BOPPPS 或媒体规格需要大型教材、参考书或多媒体转录材料支撑时，先通过 Source Pack 获取可审计证据，不得把整本书、整份参考资料或大段转录直接塞入模型上下文。默认命令为 `npm run source:pack -- build --profile lesson-authoring --query "<主题/图谱节点/能力目标>" --candidates <reviewed-source-pack-items.json> --out course-content/authoring/source-packs/<单元编号>/<用途> --format both --top-k 6`；交付前保留 `source-pack.md`、`source-pack.json` 与 `source-pack.audit.json`，正文引用时保留 citation target id 或 retrieval chunk id。
 - 标题 = 知识骨架：学生版讲义的标题必须直接概括对象、方法、比较关系或归纳后的知识点；正文可以用问题引导，但问题不进入标题。
-- 术语、符号和命名以 `course-content/authoring/terminology.md` 为唯一真源。创作、续写或修订讲义前必须读取该文件；引入新术语或改动符号记法时，必须同步更新该文件，不得只在单元讲义里维护临时术语表。
+- 术语、符号和命名以 `course-content/authoring/terminology.md` 与 `course-content/authoring/knowledge-graph-v2026/kg-v2026.json` 为真源。创作、续写或修订讲义前必须读取术语表并运行 `python3 .agents/skills/lesson/scripts/kg_prereq_guard.py brief --lesson <id>`；引入新术语、定义或改动符号记法时，必须同步更新两者，不得只在单元讲义里维护临时术语表。
+- 讲义写作执行五阶段协议（见 [教材调研与三方协同协议](textbook-survey-and-triparty.md)）：Stage 0（图谱前置简报 + 五本大纲教材调研）→ Stage 1（大纲与概念出场表 → Astra 6.3 + Kimi 3.1 Pro 第一轮三方讨论）→ Stage 2（零跳步起草 + 统一课程拟定符号 + `kg_prereq_guard.py audit --strict`）→ Stage 3（Astra 6.3 + Kimi 3.1 Pro 第二轮三方正文复核）→ Stage 4（`sync-def` 双向同步图谱 + 教师审核确认后才进互动课）。每阶段三方评审最多 3 轮，0 个 P0 阻塞即通过；调用 Kimi 时设置充裕超时并限定输入范围。
 
 ## 文风规范
 
@@ -128,10 +129,9 @@
    - 这 45 分钟以上的训练时间必须在 `design/{unit}-boppps.md` 中可追踪。
    - 只计入学生实际操作、观察、判断、记录、对比、修正、提交等参与式活动。
 
-3. **范文只借文风，不借内容**
-   - 生成讲义前先读取 `course-content/authoring/lessons/1-1/design/1-1-handout.md` 作为主文风范本。
-   - 只提炼文风特征（叙述节奏、工程引入方式、概念解释深度、图表与正文配合、小结与过渡收束），不得照抄其结构、句子、例题或段落顺序。
-   - 1-1 是本课程经过多轮精炼后的最高文风标准，代表了当前确定的作者声音和叙事节奏。
+3. **以经典教材与 2026 定稿范本借文风，严防术语早产**
+   - 生成讲义前先检索 `course-content/authoring/resources/textbooks/` 中五本大纲推荐教材在对应章节的导入路径与直觉建立方式，再对照已通过 2026 三方评审定稿的范本与 `course-content/docs/writing-guide.md`。
+   - 只提炼文风与认知阶梯（工程引入自然度、直觉先于命名、图表与正文配合、小结与过渡收束），不得照抄结构或例题，更不得把历史遗留文稿中的未解释术语搬进当前课次。
 
 4. **公式统一规范**
    - 行内公式一律使用 `$...$`，行间公式一律使用 `$$...$$`。
@@ -142,7 +142,7 @@
    - Octave 负责数值计算与导出数据。
    - Python/matplotlib 负责最终排版出图。
    - 主要数值曲线统一采用"两段式流程"：`Octave` 导出数据，`Python/matplotlib` 最终排版。
-   - 3-6 单元的数值图风格为统一基线。
+   - 以技能模板 `templates/matplotlib-render-template.py.tpl` 规定的字体、线型、网格、留白与摘要框为统一数值图基线。
    - 默认优先使用 `step()`、`bode()`、`nyquist()`、`rlocus()`、`lsim()`、`margin()` 等高层函数。
    - 凡涉及根轨迹出图，必须使用 `Octave` 的 `rlocus(sys)` 自动采样结果作为根轨迹数据源，禁止自行给出固定增益采样点、固定根轨迹采样表或用 `logspace/linspace` 手工扫增益后连线。
    - 根轨迹若转为 `Python/matplotlib` 复绘，必须调用 lesson 技能的 `root_locus_branch_match.py` 做分支连续匹配与审计；匹配输入仍必须来自 `rlocus(sys)` 自动采样结果。
@@ -171,26 +171,26 @@
     - 不允许最终交付中混用无前缀旧命名。
 
 11. **图表标题、编号与 PDF 版式必须双轨一致**
-    - 学生版 Markdown 中每张正文图片都必须有手动编号标题，格式为 `图[单元号]-[序号] 标题`，例如 `图1-1-1 闭环控制系统的基本结构`。封面图和封底/总结图不编号。
+    - 学生版 Markdown 中每张正文图片都必须有手动编号标题，格式为 `图[单元号]-[序号] 标题`，例如 `图X-Y-1 闭环控制系统的基本结构`。封面图和封底/总结图不编号。
     - Markdown 图片标题写在图片下方，便于人工审核和按编号检索；标题必须确定、具体，不使用文件名、章节标题或泛泛说明代替。
     - Markdown 阶段用于网页或本地预览的方框图、信号流图、电路图、机械结构图等线框图 PNG 必须为白底展平图，不得保留透明底；暗色页面或 PDF 预览中不能出现线条、公式或中文标签因背景继承而不可读。
-    - PDF 版本中图片由导出链路自动编号为 `图[单元号]-[序号]`，例如 `图1-1-2`；表格自动编号为 `表[单元号]-[序号]`，例如 `表1-1-2`；不得出现手动编号与自动编号叠加。
-    - PDF 版本中所有行间公式都必须自动编号为 `[单元号]-[序号]`，例如 `(1-1-1)`；不得在 Markdown 正文中手写公式编号。
+    - PDF 版本中图片由导出链路自动编号为 `图[单元号]-[序号]`，例如 `图X-Y-2`；表格自动编号为 `表[单元号]-[序号]`，例如 `表X-Y-2`；不得出现手动编号与自动编号叠加。
+    - PDF 版本中所有行间公式都必须自动编号为 `[单元号]-[序号]`，例如 `(X-Y-1)`；不得在 Markdown 正文中手写公式编号。
     - PDF 版本中图片本身和标题必须严格居中，标题位于图片下方且严格居中；表格必须使用三线表风格，表格整体严格居中，表题严格居中。
     - PDF 导出时，若图片来源是 TikZ 线框图，不得把已导出的 PNG/PDF 图片再作为 `\includegraphics` 嵌入；应使用原生 TikZ 源码随讲义一起编译渲染，不做 `resizebox`、`scale`、局部字号缩放或其他放大缩小，默认继承正文模板的字体、字号和公式样式。
     - PDF 字体体系采用出版级网页混合观感：正文中文使用宋体类，正文西文使用 TeX Gyre Termes，标题使用黑体类，公式使用 TeX Gyre Termes Math；代码块和代码注释统一使用同一套无衬线字体并保证中文正确显示。
     - PDF 模板中标题后的第一段仍必须首行缩进 2 字符；不得因 `titlesec`、`parskip` 或 Pandoc 默认行为取消标题后首段缩进。
     - PDF 中 MATLAB/Octave 代码块必须使用统一模板：浅底色边框代码框，关键词按 MATLAB 默认蓝色高亮，注释按 MATLAB 默认绿色显示，代码字号与正文一致。不得在单份讲义中手写局部代码块样式。
-    - 课程图表默认使用统一字号体系；除非图形过大导致页面无法完整显示，不应单独缩小图内字号。
-    - Octave 单坐标轴分析图在 PDF 中默认不超过 60% 版心宽度；二联图、三联图、四联图可按比较需要使用完整版心。若单图缩小嵌入，源图坐标轴、图例、标注字号必须相应放大，使 PDF 中实际观感接近正文。
-    - Octave 图在 Markdown 阶段使用 PNG，在 PDF 定稿阶段优先使用同名矢量 PDF；图中坐标轴数值、坐标轴标题、图例、标注等所有可见文字应与 PDF 正文字号观感基本一致，且默认不写图内标题。
-    - 学生版 Markdown 中每张表格都必须有手动编号标题，格式为 `表[单元号]-[序号] 标题`，例如 `表1-1-1 开环控制与闭环控制对比`。
-    - PDF 抽查时若出现重复编号、图表标题缺失、标题不居中、图片不居中、表格非三线表或表序未按单元号组织，视为版面未通过。
+    - 课程图表默认使用统一字号体系；配图内所有可读文字（刻度、坐标轴标题、图例、标注）在 PDF 中的实际渲染字号**最多比正文字号小一号**，不得单独压小图内字号。
+    - Octave 单坐标轴分析图在 PDF 中默认不超过 60% 版心宽度；二联图、三联图、四联图可按比较需要使用完整版心。若单图缩小嵌入，源图坐标轴、图例、标注字号必须相应放大，确保 PDF 中实际观感不小于正文字号小一号。
+    - Octave 图在 Markdown 阶段使用 PNG，在 PDF 定稿阶段优先使用同名矢量 PDF；图中坐标轴数值、坐标轴标题、图例、标注等所有可见文字应遵循上述字号下限，且默认不写图内标题。
+    - 学生版 Markdown 中每张表格都必须有手动编号标题，格式为 `表[单元号]-[序号] 标题`，例如 `表X-Y-1 开环控制与闭环控制对比`。表格内容须精简，省略全空列（如空单位栏），列宽以**表格总高度最小化**自动分配。
+    - PDF 抽查时若出现重复编号、图表标题缺失、标题不居中、图片不居中、图内字号过小、表格存在空列或列宽挤压混乱、非三线表或表序未按单元号组织，视为版面未通过。
 
 12. **讲义必须导出正式 PDF**
     - 学生版与教师版 Markdown 定稿后，都必须导出同目录 PDF。
     - 默认使用 `.agents/skills/lesson/scripts/export_handout_pdf.py` 与统一模板。
-    - 若 `cover-comic.png` 与 `info.png` 尚未完成，只允许使用 `--draft-mode` 导出草稿 PDF。
+    - 仅当设计明确规划的 `cover-comic.png` 或 `info.png` 尚未完成时，才使用 `--draft-mode` 导出草稿 PDF；其余正文所引配图齐备时可直接导出正式 PDF。
 
 13. **PDF 版面必须抽样复核**
     - 学生版和教师版 PDF 都至少抽查首页、图表页、公式密集页、附录代码页或板书/课堂组织页。
@@ -236,9 +236,9 @@
 3. 对应模块的 `course-content/syllabus-refactor/unit-design-details/module<1|2|3|4|5>.md`
 4. `course-content/authoring/shared/lesson-id-map.json`
 5. `course-content/authoring/terminology.md`（术语、符号与命名唯一真源）
-6. `course-content/authoring/lessons/1-1/design/1-1-handout.md`（主文风范本，代表当前确定的作者声音和叙事节奏）
-7. `course-content/docs/writing-guide.md`（文风正向指南）
-8. `course-content/AGENTS.override.md`（文风负面清单）
+6. `course-content/docs/writing-guide.md`（文风正向指南，代表当前确定的作者声音和叙事节奏）
+7. `course-content/AGENTS.override.md`（文风负面清单）
+8. `course-content/docs/exemplary-passages.md`（正反段落范例参照）
 
 其中：
 - `module-skeletons.md` 决定课程骨架、课型、学时与内部编号约束。

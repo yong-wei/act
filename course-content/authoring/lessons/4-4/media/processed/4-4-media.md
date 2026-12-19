@@ -1,29 +1,23 @@
-# 4-4-intro-video.mp4
+# 4-4 处理后媒体索引与溯源声明（2026 版）
 
-- 多目标拉扯下的优化方向评审
+## 1. 2026 版正式挂载图像（SHA-256 已核验）
 
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=d3eeb6e9cb3a911e3455636f90376fc3&v=1778557361128&puid=26652392&enc=911602953f2a5fa00784f31cb774a195&wps=94fc81c39e3d916c12e537184a74038dd70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=-743507198&timestamp=1778557361128&signature=028fb58062de6c128c2f3420df697c53
+| 文件名 | SHA-256 | 挂载幕次 | 溯源说明 |
+| --- | --- | --- | --- |
+| `4-4-fig-01-root-locus-pid-and-zn.webp` | `a74a18c6f7b0a1346996c720799f750bc4114391513578c1d7b909c4eecf9459` | `step-05` | 由 `raw/generate_4_4_figures.py` 生成；数值经 `raw/generate_2026_figures.m` 独立 Octave 复算校核 |
+| `4-4-fig-02-bode-series-and-notch.webp` | `af45f408f5758c9ae13939846cc718e5fa05b56d834e42e2c702151375593be7` | `step-09` | 由 `raw/generate_4_4_figures.py` 生成；数值经 `raw/generate_2026_figures.m` 独立 Octave 复算校核 |
 
-本地成品已发布：`media/processed/4-4-intro-video.mp4`（闲聊自控 Remotion 导入片，2026-08-17）。
+配套印刷矢量 PDF：
+- `4-4-fig-01-root-locus-pid-and-zn.pdf`（`processed/` 与 `published/` 一致）：`e00d4889edd6cda8a05a3f42e82dc971c1ae0065ffe3c3c4a867a7cf82106fac`
+- `4-4-fig-02-bode-series-and-notch.pdf`（`processed/`）：`9f292415daf0ababb11f81ee9a1e2880964779c719deb7b0b55db2dcd8903593`
+- `4-4-fig-02-bode-series-and-notch.pdf`（`published/`）：`631443f9b959bd9d69ddd72eb66784167389cfcebb15fdff1d4edaec599b2225`（保留原件未覆写）
 
-# 4-4-slides.pdf
+## 2. 独立核验 CSV（部分覆盖声明）
 
-- 控制系统优化：硬核玩家的通关秘籍
+- `raw/generated-data/verify_4_4_root_locus.csv`、`raw/generated-data/verify_4_4_pid.csv` 与 `raw/generated-data/verify_4_4_bode.csv` 由 `raw/generate_2026_figures.m` 在 GNU Octave 下生成，**未**覆写上述 4 份已批准成品图。
 
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=e466c6b54480852a111ed0bfbef6fa95&v=1777011176610&puid=26652392&enc=36d2e3673bd524678e870f84163c5ce9&wps=a2a9481702a01918bddaf302c67269b1d70d687fb84ea7b5
+## 3. 历史隔离资产（2026 版不再挂载）
 
-# 4-4-course.mp4
-
-- 控制器优化大挑战：一场工程学的探索之旅
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=f7c402f8fbbc7992b10bcd91f218318a&v=1777011136871&puid=26652392&enc=30cfb748cf9ada23201bb1d79505ba86&wps=a2a9481702a0191801a343f25ceac75ad70d687fb84ea7b5
-
-# 4-4-audio.m4a
-
-- 自动化控制的帕累托权衡
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=3613dbc5e86ce962869d691788106600&v=1777011118272&puid=26652392&enc=0f75f9695475f1be275f25770c634911&wps=a2a9481702a019189d13708b20e00c02d70d687fb84ea7b5
-
-# 4-4-handout.md
-
-这份讲义详细介绍了**自动化控制系统**中的**参数优化方法**。文章重点讨论了如何通过**梯度下降法**寻找目标函数的最优解，并利用 **Pareto 前沿**概念处理多指标优化问题。文中给出了具体的**传递函数**数学模型，并针对不同的**性能指标**（如 ITAE 和 ITSE）进行了量化分析与比较。通过对**控制器参数**的精细调节，展示了系统在稳态精度与动态响应之间的平衡过程。此外，资料中还包含了多组**实验数据表**与搜索路径图表，直观地阐述了**算法迭代**在控制系统设计中的实际应用。
+以下文件为早期“多目标权衡与控制器优化设计”版本历史产物，保留以备追溯，2026 版互动课与讲义均不引用：
+- 13 张旧 PNG：`4-4-cover-comic.png`、`4-4-gradient-descent-path.png`、`4-4-info.png`、`4-4-pareto-front.png`、`4-4-pareto-response-compare.png`、`4-4-roll-channel-contrast.png`、`4-4-roll-fin-compensation-structure.png`、`4-4-roll-optimization-compare.png`、`4-4-ship-heading-diagnosis-compare.png`、`4-4-ship-heading-optimization-compare.png`、`4-4-ship-heading-parameter-mismatch-compare.png`、`4-4-ship-heading-selection-mismatch-compare.png`、`4-4-ship-heading-unconstrained-weight-compare.png`
+- 4 项旧音视频与课件：`4-4-audio.m4a`、`4-4-course.mp4`、`4-4-intro-video.mp4`、`4-4-slides.pdf`

@@ -70,8 +70,18 @@ export function ClassroomStageViewport({
     renderedHeight: STAGE_CANVAS_HEIGHT,
   }));
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const isFullscreenRef = useRef(false);
 
   const fullBleed = compact || isFullscreen || edgeToEdge;
+
+  const syncFullscreen = useCallback(() => {
+    const fs = detectBrowserFullscreen();
+    setIsFullscreen(fs);
+    if (isFullscreenRef.current !== fs) {
+      isFullscreenRef.current = fs;
+      onFullscreenChange?.(fs);
+    }
+  }, [onFullscreenChange]);
 
   const measure = useCallback(() => {
     const el = outerRef.current;
@@ -84,13 +94,6 @@ export function ClassroomStageViewport({
   }, [fullBleed]);
 
   useEffect(() => {
-    const syncFullscreen = () => {
-      const fs = detectBrowserFullscreen();
-      setIsFullscreen((prev) => {
-        if (prev !== fs) onFullscreenChange?.(fs);
-        return fs;
-      });
-    };
     syncFullscreen();
     measure();
     const el = outerRef.current;
@@ -109,17 +112,12 @@ export function ClassroomStageViewport({
       observer.disconnect();
       window.removeEventListener('resize', onResize);
     };
-  }, [measure, onFullscreenChange]);
+  }, [measure, syncFullscreen]);
 
   useEffect(() => {
-    const handleFsChange = () => {
-      const fs = detectBrowserFullscreen();
-      setIsFullscreen(fs);
-      onFullscreenChange?.(fs);
-    };
-    document.addEventListener('fullscreenchange', handleFsChange);
-    return () => document.removeEventListener('fullscreenchange', handleFsChange);
-  }, [onFullscreenChange]);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, [syncFullscreen]);
 
   const toggleFullscreen = useCallback(async () => {
     const target = document.documentElement ?? fullscreenTargetRef?.current ?? outerRef.current;
@@ -231,6 +229,9 @@ export interface ClassroomHandoutDrawerProps {
   currentStepId?: string;
   sessionId?: string;
   antiSpoiler?: boolean;
+  lockToCurrentStep?: boolean;
+  deepDiveLocked?: boolean;
+  unlockedDeepDives?: Record<string, string>;
 }
 
 /**
@@ -249,6 +250,9 @@ export function ClassroomHandoutDrawer({
   currentStepId,
   sessionId,
   antiSpoiler = false,
+  lockToCurrentStep,
+  deepDiveLocked = false,
+  unlockedDeepDives,
 }: ClassroomHandoutDrawerProps) {
   useEffect(() => {
     if (!open) return undefined;
@@ -327,21 +331,32 @@ export function ClassroomHandoutDrawer({
               fallbackDrawer={handout}
               sessionId={sessionId}
               antiSpoiler={antiSpoiler}
+              lockToCurrentStep={lockToCurrentStep}
+              deepDiveLocked={deepDiveLocked}
+              unlockedDeepDives={unlockedDeepDives}
               isDrawer
             />
-          ) : !handout || handout.sections.length === 0 ? (
-            <div
-              className="rounded-xl border p-5 text-sm"
-              style={{
-                borderColor: 'var(--stage-border)',
-                backgroundColor: 'var(--stage-surface-elevated)',
-                color: 'var(--stage-ink-muted)',
-              }}
-            >
-              本幕核心推导与结论已完整呈现在主舞台上，可结合下方交互实验直接巩固理解。
-            </div>
-          ) : (
-            handout.sections.map((section) => (
+          ) : (() => {
+            const visibleSections = !handout
+              ? []
+              : antiSpoiler || deepDiveLocked
+                ? handout.sections.filter((sec) => !/解答|答案|参考|自测|冲突|矛盾|极性|代价|前测/.test(sec.title))
+                : handout.sections;
+            if (visibleSections.length === 0) {
+              return (
+                <div
+                  className="rounded-xl border p-5 text-sm"
+                  style={{
+                    borderColor: 'var(--stage-border)',
+                    backgroundColor: 'var(--stage-surface-elevated)',
+                    color: 'var(--stage-ink-muted)',
+                  }}
+                >
+                  本幕核心推导与结论已呈现在主舞台上，防剧透期间相关自测解析将在教师揭晓后解锁。
+                </div>
+              );
+            }
+            return visibleSections.map((section) => (
               <section
                 key={section.id}
                 className="space-y-3 rounded-xl border p-4"
@@ -445,8 +460,8 @@ export function ClassroomHandoutDrawer({
                   </pre>
                 )}
               </section>
-            ))
-          )}
+            ));
+          })()}
         </div>
       </aside>
     </div>

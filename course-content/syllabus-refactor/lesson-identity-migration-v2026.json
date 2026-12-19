@@ -1,0 +1,1032 @@
+{
+  "schemaVersion": "lesson-identity-migration.v2026",
+  "generatedAt": "2026-12-16",
+  "sourceFiles": [
+    "src/lib/interactive-lesson-identity.ts",
+    "src/features/interactive/course-submission-gate-inventory.ts",
+    "course-content/syllabus-refactor/syllabus-2026-official.md",
+    "course-content/syllabus-refactor/handout-interactive-refactor-plan.md"
+  ],
+  "summary": {
+    "legacyLessonCount": 31,
+    "newLessonCount": 32,
+    "newLectureCount": 24,
+    "newIntegratedPracticeCount": 8,
+    "synonymousReuseLessonIds": [
+      "1-1",
+      "4-1",
+      "5-1",
+      "5-2"
+    ],
+    "brandNewLessonIds": [
+      "4-8",
+      "6-1"
+    ],
+    "demotedElectiveLegacyLessonIds": [
+      "4-6"
+    ],
+    "mappingSemanticsNote": "legacyLessons[].targetNewLessonIds 描述旧讲教学知识流与拓展去向（含旧 4-6 以拓展 :::deepdive 卡形式挂接进新 4-6）；newLessons[].sourceLegacyLessonIds 描述新讲主干内容素材来源（含新 1-3 吸收旧 1-1 课程规范）。两方向按素材与拓展挂接语义允许非对称，历史学生数据与外部凭证反向溯源一律以 legacyCanonicalId 对应旧讲只读归档为准，不得按 sourceLegacyLessonIds 自动合并归属。",
+    "baselineGateAnomalies": [
+      {
+        "legacyLessonId": "3-5",
+        "issue": "minimumResponseSteps_misconfigured_zero",
+        "gateMinimumResponseSteps": 0,
+        "actualManifestResponseSteps": 2,
+        "resolution": "修正新对应讲次门禁阈值为 >= 3 步"
+      },
+      {
+        "legacyLessonId": "3-6",
+        "issue": "minimumResponseSteps_misconfigured_zero",
+        "gateMinimumResponseSteps": 0,
+        "actualManifestResponseSteps": 4,
+        "resolution": "修正新对应讲次门禁阈值为 >= 3 步"
+      },
+      {
+        "legacyLessonId": "4-4",
+        "issue": "actual_steps_below_gate_minimum",
+        "gateMinimumResponseSteps": 4,
+        "actualManifestResponseSteps": 3,
+        "resolution": "在对应新 4-6 重构与 Wave 3 门禁校准中同步补齐可提交步或校准门禁"
+      }
+    ]
+  },
+  "legacyLessons": [
+    {
+      "legacyLessonId": "1-1",
+      "legacyCanonicalId": "1-1",
+      "legacyRouteSegment": "unit-1-1-see-the-full-picture",
+      "legacyPresetKey": "unit-1-1-see-the-full-picture-v1",
+      "legacyLessonKey": "unit-1-1",
+      "legacyTitle": "1-1：看见整门课——从反馈思想到控制全景",
+      "gateMinimumResponseSteps": 3,
+      "actualManifestResponseSteps": 3,
+      "migrationKind": "synonymous_reuse",
+      "targetNewLessonIds": [
+        "1-1"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "1-1",
+      "historicalAccessPolicy": "keep_active_canonical"
+    },
+    {
+      "legacyLessonId": "1-2",
+      "legacyCanonicalId": "1-2",
+      "legacyRouteSegment": "unit-1-2-modeling-from-object-to-system",
+      "legacyPresetKey": "unit-1-2-modeling-from-object-to-system-v1",
+      "legacyLessonKey": "unit-1-2-modeling-from-object-to-system-v1",
+      "legacyTitle": "1-2：建模——从真实对象到可分析的系统",
+      "gateMinimumResponseSteps": 6,
+      "actualManifestResponseSteps": 7,
+      "migrationKind": "merged_shift",
+      "targetNewLessonIds": [
+        "1-3"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "1-3",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "1-3",
+      "legacyCanonicalId": "1-3",
+      "legacyRouteSegment": "unit-1-3-parameter-pole-migration",
+      "legacyPresetKey": "unit-1-3-parameter-pole-migration-v1",
+      "legacyLessonKey": "unit-1-3-parameter-pole-migration-v1",
+      "legacyTitle": "1-3：参数变化与极点迁移",
+      "gateMinimumResponseSteps": 5,
+      "actualManifestResponseSteps": 6,
+      "migrationKind": "merged_compress",
+      "targetNewLessonIds": [
+        "1-2"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "1-2",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "1-4",
+      "legacyCanonicalId": "1-4",
+      "legacyRouteSegment": "unit-1-4-time-frequency-views",
+      "legacyPresetKey": "unit-1-4-time-frequency-views-v1",
+      "legacyLessonKey": "unit-1-4-time-frequency-views-v1",
+      "legacyTitle": "1-4：时域与频域——同一个系统的两种观察视角",
+      "gateMinimumResponseSteps": 6,
+      "actualManifestResponseSteps": 9,
+      "migrationKind": "merged_compress",
+      "targetNewLessonIds": [
+        "1-2"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "1-2",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "1-5",
+      "legacyCanonicalId": "1-5",
+      "legacyRouteSegment": "unit-1-5-three-domain-gain-sweep",
+      "legacyPresetKey": "unit-1-5-three-domain-gain-sweep-v1",
+      "legacyLessonKey": "unit-1-5-three-domain-gain-sweep-v1",
+      "legacyTitle": "1-5：三域联动——一个增益如何改变稳定性",
+      "gateMinimumResponseSteps": 6,
+      "actualManifestResponseSteps": 9,
+      "migrationKind": "merged_compress",
+      "targetNewLessonIds": [
+        "1-2"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "1-2",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "2-1",
+      "legacyCanonicalId": "2-1",
+      "legacyRouteSegment": "unit-2-1-modeling-language",
+      "legacyPresetKey": "unit-2-1-modeling-language-v1",
+      "legacyLessonKey": "unit-2-1-modeling-language-v1",
+      "legacyTitle": "2-1：建模与变换语言——从真实对象到统一分析对象",
+      "gateMinimumResponseSteps": 2,
+      "actualManifestResponseSteps": 4,
+      "migrationKind": "split_upgrade",
+      "targetNewLessonIds": [
+        "2-1",
+        "2-2"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "2-1",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_primary"
+    },
+    {
+      "legacyLessonId": "2-2",
+      "legacyCanonicalId": "2-2",
+      "legacyRouteSegment": "unit-2-2-time-domain-response",
+      "legacyPresetKey": "unit-2-2-time-domain-response-v1",
+      "legacyLessonKey": "unit-2-2-time-domain-response-v1",
+      "legacyTitle": "2-2：时域响应基础——从响应曲线到动态性能指标",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 4,
+      "migrationKind": "same_number_semantic_shift",
+      "targetNewLessonIds": [
+        "2-3"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "2-3",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "2-3",
+      "legacyCanonicalId": "2-3",
+      "legacyRouteSegment": "unit-2-3-frequency-response-bode-intro",
+      "legacyPresetKey": "unit-2-3-frequency-response-bode-intro-v1",
+      "legacyLessonKey": "unit-2-3-frequency-response-bode-intro-v1",
+      "legacyTitle": "2-3：频率响应基础与 Bode 图初步——从时域现象到频域图形入口",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 6,
+      "migrationKind": "split_and_shift",
+      "targetNewLessonIds": [
+        "2-4",
+        "2-5"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "2-4",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_primary"
+    },
+    {
+      "legacyLessonId": "2-4",
+      "legacyCanonicalId": "2-4",
+      "legacyRouteSegment": "unit-2-4-nyquist-margin-entry",
+      "legacyPresetKey": "unit-2-4-nyquist-margin-entry-v1",
+      "legacyLessonKey": "unit-2-4-nyquist-margin-entry-v1",
+      "legacyTitle": "2-4：Nyquist 图与频域指标入口——把 Bode 图收束为轨迹、裕度与反向识别",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 6,
+      "migrationKind": "split_and_shift",
+      "targetNewLessonIds": [
+        "2-5",
+        "3-6"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "2-5",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_primary"
+    },
+    {
+      "legacyLessonId": "3-1",
+      "legacyCanonicalId": "3-1",
+      "legacyRouteSegment": "unit-3-1-pure-pole-stability-and-dynamics",
+      "legacyPresetKey": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+      "legacyLessonKey": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+      "legacyTitle": "3-1：纯极点视角下的稳定、模态与双域近似——为什么高阶系统仍能用低阶模型理解",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 7,
+      "migrationKind": "split_and_merge",
+      "targetNewLessonIds": [
+        "3-1",
+        "3-3"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "3-1",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_primary"
+    },
+    {
+      "legacyLessonId": "3-2",
+      "legacyCanonicalId": "3-2",
+      "legacyRouteSegment": "unit-3-2-routh-stability-boundary",
+      "legacyPresetKey": "unit-3-2-routh-stability-boundary-v1",
+      "legacyLessonKey": "unit-3-2-routh-stability-boundary-v1",
+      "legacyTitle": "3-2：劳斯判据——从高阶系统稳定判定到参数可行域",
+      "gateMinimumResponseSteps": 3,
+      "actualManifestResponseSteps": 5,
+      "migrationKind": "split_upgrade",
+      "targetNewLessonIds": [
+        "3-1",
+        "3-7"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "3-1",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_primary"
+    },
+    {
+      "legacyLessonId": "3-3",
+      "legacyCanonicalId": "3-3",
+      "legacyRouteSegment": "unit-3-3-root-locus-rules",
+      "legacyPresetKey": "unit-3-3-root-locus-rules-v1",
+      "legacyLessonKey": "unit-3-3-root-locus-rules-v1",
+      "legacyTitle": "3-3：根轨迹机制与完整法则——为什么参数变化会推动闭环极点迁移",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 6,
+      "migrationKind": "same_number_semantic_shift",
+      "targetNewLessonIds": [
+        "3-2"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "3-2",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "3-4",
+      "legacyCanonicalId": "3-4",
+      "legacyRouteSegment": "unit-3-4-root-locus-reading-validation",
+      "legacyPresetKey": "unit-3-4-root-locus-reading-validation-v1",
+      "legacyLessonKey": "unit-3-4-root-locus-reading-validation-v1",
+      "legacyTitle": "3-4：根轨迹读图与对象化验证——把法则真正用到主图、参数窗口与工程后果上",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 6,
+      "migrationKind": "split_upgrade",
+      "targetNewLessonIds": [
+        "3-3",
+        "3-8"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "3-3",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_primary"
+    },
+    {
+      "legacyLessonId": "3-5",
+      "legacyCanonicalId": "3-5",
+      "legacyRouteSegment": "unit-3-5-zero-dynamic-improvement",
+      "legacyPresetKey": "unit-3-5-zero-dynamic-improvement-v1",
+      "legacyLessonKey": "unit-3-5-zero-dynamic-improvement-v1",
+      "legacyTitle": "3-5：零点引入与动态改善——为什么改变结构后，轨迹和响应会一起变",
+      "gateMinimumResponseSteps": 0,
+      "actualManifestResponseSteps": 2,
+      "migrationKind": "same_number_semantic_shift",
+      "targetNewLessonIds": [
+        "3-4"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "3-4",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "3-6",
+      "legacyCanonicalId": "3-6",
+      "legacyRouteSegment": "unit-3-6-zero-design-workshop",
+      "legacyPresetKey": "unit-3-6-zero-design-workshop-v1",
+      "legacyLessonKey": "unit-3-6-zero-design-workshop-v1",
+      "legacyTitle": "3-6：零点作用与动态改善实验——从性能目标到校正设计",
+      "gateMinimumResponseSteps": 0,
+      "actualManifestResponseSteps": 4,
+      "migrationKind": "same_number_semantic_shift",
+      "targetNewLessonIds": [
+        "3-9"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "3-9",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "3-7",
+      "legacyCanonicalId": "3-7",
+      "legacyRouteSegment": "unit-3-7-steady-error-low-frequency-compensation",
+      "legacyPresetKey": "unit-3-7-steady-error-low-frequency-compensation-v1",
+      "legacyLessonKey": "unit-3-7-steady-error-low-frequency-compensation-v1",
+      "legacyTitle": "3-7：型别、积分环节与稳态改善——PI 与滞后校正的低频补偿机理",
+      "gateMinimumResponseSteps": 2,
+      "actualManifestResponseSteps": 4,
+      "migrationKind": "same_number_semantic_shift",
+      "targetNewLessonIds": [
+        "3-5"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "3-5",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "3-8",
+      "legacyCanonicalId": "3-8",
+      "legacyRouteSegment": "unit-3-8-frequency-domain-translation-judgment",
+      "legacyPresetKey": "unit-3-8-frequency-domain-translation-judgment-v1",
+      "legacyLessonKey": "unit-3-8-frequency-domain-translation-judgment-v1",
+      "legacyTitle": "3-8：频域判别与跨域综合语言",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 13,
+      "migrationKind": "same_number_semantic_shift",
+      "targetNewLessonIds": [
+        "3-6"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "3-6",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "3-9",
+      "legacyCanonicalId": "3-9",
+      "legacyRouteSegment": "unit-3-9-cross-domain-mapping-lab",
+      "legacyPresetKey": "unit-3-9-cross-domain-mapping-lab-v1",
+      "legacyLessonKey": "unit-3-9-cross-domain-mapping-lab-v1",
+      "legacyTitle": "3-9：稳定—动态—稳态综合映射实验",
+      "gateMinimumResponseSteps": 1,
+      "actualManifestResponseSteps": 5,
+      "migrationKind": "same_number_semantic_shift",
+      "targetNewLessonIds": [
+        "3-10"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "3-10",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "4-1",
+      "legacyCanonicalId": "4-1",
+      "legacyRouteSegment": "unit-4-1-design-task-expression",
+      "legacyPresetKey": "unit-4-1-design-task-expression-v1",
+      "legacyLessonKey": "unit-4-1-design-task-expression-v1",
+      "legacyTitle": "4-1：设计起点：性能指标体系、工程约束与可行域表达",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 6,
+      "migrationKind": "synonymous_reuse",
+      "targetNewLessonIds": [
+        "4-1"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "4-1",
+      "historicalAccessPolicy": "keep_active_canonical"
+    },
+    {
+      "legacyLessonId": "4-2",
+      "legacyCanonicalId": "4-2",
+      "legacyRouteSegment": "unit-4-2-controller-selection-first-start",
+      "legacyPresetKey": "unit-4-2-controller-selection-first-start-v1",
+      "legacyLessonKey": "unit-4-2-controller-selection-first-start-v1",
+      "legacyTitle": "4-2：控制器选型原理：不同控制结构为何适合不同任务",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 9,
+      "migrationKind": "split_upgrade",
+      "targetNewLessonIds": [
+        "4-2",
+        "4-3"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "4-2",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_primary"
+    },
+    {
+      "legacyLessonId": "4-3",
+      "legacyCanonicalId": "4-3",
+      "legacyRouteSegment": "unit-4-3-initial-scheme-practice-first-validation",
+      "legacyPresetKey": "unit-4-3-initial-scheme-practice-first-validation-v1",
+      "legacyLessonKey": "unit-4-3-initial-scheme-practice-first-validation-v1",
+      "legacyTitle": "4-3：经典复合控制的初始方案落地：从单结构候选到工程可运行方案",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 7,
+      "migrationKind": "split_upgrade",
+      "targetNewLessonIds": [
+        "4-4",
+        "4-5",
+        "4-7"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "4-4",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_primary"
+    },
+    {
+      "legacyLessonId": "4-4",
+      "legacyCanonicalId": "4-4",
+      "legacyRouteSegment": "unit-4-4-fixed-structure-optimization-modeling",
+      "legacyPresetKey": "unit-4-4-fixed-structure-optimization-modeling-v1",
+      "legacyLessonKey": "unit-4-4-fixed-structure-optimization-modeling-v1",
+      "legacyTitle": "4-4：多目标权衡与控制器优化设计",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 3,
+      "migrationKind": "merged_shift",
+      "targetNewLessonIds": [
+        "4-6"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "4-6",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "4-5",
+      "legacyCanonicalId": "4-5",
+      "legacyRouteSegment": "unit-4-5-constraint-aware-parameter-optimization",
+      "legacyPresetKey": "unit-4-5-constraint-aware-parameter-optimization-v1",
+      "legacyLessonKey": "unit-4-5-constraint-aware-parameter-optimization-v1",
+      "legacyTitle": "4-5：约束下的优化设计实践：参数约束翻译与带约束参数优化",
+      "gateMinimumResponseSteps": 1,
+      "actualManifestResponseSteps": 3,
+      "migrationKind": "merged_compress",
+      "targetNewLessonIds": [
+        "4-9"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "4-9",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "4-6",
+      "legacyCanonicalId": "4-6",
+      "legacyRouteSegment": "unit-4-6-fixed-structure-boundary-structural-encoding",
+      "legacyPresetKey": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+      "legacyLessonKey": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
+      "legacyTitle": "4-6：场景迁移与方案比较：固定结构优化边界与结构编码入口",
+      "gateMinimumResponseSteps": 2,
+      "actualManifestResponseSteps": 4,
+      "migrationKind": "demoted_to_elective_deepdive",
+      "targetNewLessonIds": [
+        "4-6"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "4-6",
+      "historicalAccessPolicy": "readonly_elective_extension_card"
+    },
+    {
+      "legacyLessonId": "4-7",
+      "legacyCanonicalId": "4-7",
+      "legacyRouteSegment": "unit-4-7-destroyer-hifi-design-closure",
+      "legacyPresetKey": "unit-4-7-destroyer-hifi-design-closure-v1",
+      "legacyLessonKey": "unit-4-7-destroyer-hifi-design-closure-v1",
+      "legacyTitle": "4-7：高保真辨识、设计验证与扰动边界",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 6,
+      "migrationKind": "merged_compress",
+      "targetNewLessonIds": [
+        "4-9"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "4-9",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "5-1",
+      "legacyCanonicalId": "5-1",
+      "legacyRouteSegment": "unit-5-1-linear-backbone-boundaries",
+      "legacyPresetKey": "unit-5-1-linear-backbone-boundaries-v1",
+      "legacyLessonKey": "unit-5-1-linear-backbone-boundaries-v1",
+      "legacyTitle": "5-1：线性主干的边界：饱和、死区、滞回、切换与模型失配",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 7,
+      "migrationKind": "synonymous_reuse",
+      "targetNewLessonIds": [
+        "5-1"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "5-1",
+      "historicalAccessPolicy": "keep_active_canonical"
+    },
+    {
+      "legacyLessonId": "5-2",
+      "legacyCanonicalId": "5-2",
+      "legacyRouteSegment": "unit-5-2-nonlinear-analysis-entry",
+      "legacyPresetKey": "unit-5-2-nonlinear-analysis-entry-v1",
+      "legacyLessonKey": "unit-5-2-nonlinear-analysis-entry-v1",
+      "legacyTitle": "5-2：非线性系统的最小分析入口",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 9,
+      "migrationKind": "synonymous_reuse",
+      "targetNewLessonIds": [
+        "5-2"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "5-2",
+      "historicalAccessPolicy": "keep_active_canonical"
+    },
+    {
+      "legacyLessonId": "5-3",
+      "legacyCanonicalId": "5-3",
+      "legacyRouteSegment": "unit-5-3-mass-coordination-chain",
+      "legacyPresetKey": "unit-5-3-mass-coordination-chain-v1",
+      "legacyLessonKey": "unit-5-3-mass-coordination-chain-v1",
+      "legacyTitle": "5-3：从单回路控制到复杂自主系统链路",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 11,
+      "migrationKind": "merged_compress",
+      "targetNewLessonIds": [
+        "5-3"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "5-3",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "5-4",
+      "legacyCanonicalId": "5-4",
+      "legacyRouteSegment": "unit-5-4-data-driven-mpc-transition",
+      "legacyPresetKey": "unit-5-4-data-driven-mpc-transition-v1",
+      "legacyLessonKey": "unit-5-4-data-driven-mpc-transition-v1",
+      "legacyTitle": "5-4：从模型驱动到数据驱动",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 13,
+      "migrationKind": "merged_compress",
+      "targetNewLessonIds": [
+        "5-3"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "5-3",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "5-5",
+      "legacyCanonicalId": "5-5",
+      "legacyRouteSegment": "unit-5-5-policy-learning-entry-risk",
+      "legacyPresetKey": "unit-5-5-policy-learning-entry-risk-v1",
+      "legacyLessonKey": "unit-5-5-policy-learning-entry-risk-v1",
+      "legacyTitle": "5-5：从显式控制器到策略学习",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 13,
+      "migrationKind": "merged_compress",
+      "targetNewLessonIds": [
+        "5-3"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "5-3",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    },
+    {
+      "legacyLessonId": "5-6",
+      "legacyCanonicalId": "5-6",
+      "legacyRouteSegment": "unit-5-6-method-comparison-cold-chain",
+      "legacyPresetKey": "unit-5-6-method-comparison-cold-chain-v1",
+      "legacyLessonKey": "unit-5-6-method-comparison-cold-chain-v1",
+      "legacyTitle": "5-6：方法迁移与前沿比较",
+      "gateMinimumResponseSteps": 4,
+      "actualManifestResponseSteps": 12,
+      "migrationKind": "scenario_replaced",
+      "targetNewLessonIds": [
+        "5-4"
+      ],
+      "chaoxingRedirectTargetNewLessonId": "5-4",
+      "historicalAccessPolicy": "readonly_archive_redirect_to_target"
+    }
+  ],
+  "newLessons": [
+    {
+      "lessonId": "1-1",
+      "unit": 1,
+      "courseKind": "讲授",
+      "title": "为什么需要负反馈：从抗扰直觉到最小闭环",
+      "newCanonicalId": "1-1",
+      "newRouteSegment": "unit-1-1-see-the-full-picture",
+      "sourceLegacyLessonIds": [
+        "1-1"
+      ],
+      "identityAction": "synonymous_reuse",
+      "reusesLegacyIdentity": true,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "1-2",
+      "unit": 1,
+      "courseKind": "讲授",
+      "title": "多域联动直觉与控制全景概览",
+      "newCanonicalId": "1-2-v2026",
+      "newRouteSegment": "unit-1-2-multidomain-panoramic-2026",
+      "sourceLegacyLessonIds": [
+        "1-3",
+        "1-4",
+        "1-5"
+      ],
+      "identityAction": "new_canonical_for_merged_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "1-3",
+      "unit": 1,
+      "courseKind": "讲授",
+      "title": "系统组成、分类演进与人机协作边界（含考核 1）",
+      "newCanonicalId": "1-3-v2026",
+      "newRouteSegment": "unit-1-3-taxonomy-ethics-quiz1-2026",
+      "sourceLegacyLessonIds": [
+        "1-1",
+        "1-2"
+      ],
+      "identityAction": "new_canonical_for_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "2-1",
+      "unit": 2,
+      "courseKind": "讲授",
+      "title": "LTI 模型等价性与变换语言（含零初值与对消警示）",
+      "newCanonicalId": "2-1-v2026",
+      "newRouteSegment": "unit-2-1-lti-model-equivalence-2026",
+      "sourceLegacyLessonIds": [
+        "2-1"
+      ],
+      "identityAction": "new_canonical_for_split_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "2-2",
+      "unit": 2,
+      "courseKind": "讲授",
+      "title": "典型环节、方框图化简与信号流图补充",
+      "newCanonicalId": "2-2-v2026",
+      "newRouteSegment": "unit-2-2-blocks-sfg-2026",
+      "sourceLegacyLessonIds": [
+        "2-1"
+      ],
+      "identityAction": "new_canonical_for_split_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "2-3",
+      "unit": 2,
+      "courseKind": "讲授",
+      "title": "时域响应基础：一阶 3T 与二阶基准",
+      "newCanonicalId": "2-3-v2026",
+      "newRouteSegment": "unit-2-3-time-domain-benchmark-2026",
+      "sourceLegacyLessonIds": [
+        "2-2"
+      ],
+      "identityAction": "new_canonical_for_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "2-4",
+      "unit": 2,
+      "courseKind": "讲授",
+      "title": "频率特性时频因果与稳定前提（含积分环节辨析）",
+      "newCanonicalId": "2-4-v2026",
+      "newRouteSegment": "unit-2-4-freq-response-premise-2026",
+      "sourceLegacyLessonIds": [
+        "2-3"
+      ],
+      "identityAction": "new_canonical_for_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "2-5",
+      "unit": 2,
+      "courseKind": "讲授",
+      "title": "典型环节 Bode 骨架、反识别与基础裕度（含考核 2）",
+      "newCanonicalId": "2-5-v2026",
+      "newRouteSegment": "unit-2-5-bode-skeleton-quiz2-2026",
+      "sourceLegacyLessonIds": [
+        "2-3",
+        "2-4"
+      ],
+      "identityAction": "new_canonical_for_new_slot_and_split",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "3-1",
+      "unit": 3,
+      "courseKind": "讲授",
+      "title": "闭环极点模态与有限阶劳斯判据（含纯时延边界）",
+      "newCanonicalId": "3-1-v2026",
+      "newRouteSegment": "unit-3-1-poles-routh-finite-order-2026",
+      "sourceLegacyLessonIds": [
+        "3-1",
+        "3-2"
+      ],
+      "identityAction": "new_canonical_for_split_merge",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "3-2",
+      "unit": 3,
+      "courseKind": "讲授",
+      "title": "根轨迹核心法则与广义参数根轨迹",
+      "newCanonicalId": "3-2-v2026",
+      "newRouteSegment": "unit-3-2-root-locus-rules-2026",
+      "sourceLegacyLessonIds": [
+        "3-3"
+      ],
+      "identityAction": "new_canonical_for_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "3-3",
+      "unit": 3,
+      "courseKind": "讲授",
+      "title": "主导极点降阶桥梁与失效反例机制",
+      "newCanonicalId": "3-3-v2026",
+      "newRouteSegment": "unit-3-3-dominant-pole-counterexamples-2026",
+      "sourceLegacyLessonIds": [
+        "3-1",
+        "3-4"
+      ],
+      "identityAction": "new_canonical_for_split_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "3-4",
+      "unit": 3,
+      "courseKind": "讲授",
+      "title": "零点机理、局部负反馈与 Car Lab 镇定",
+      "newCanonicalId": "3-4-v2026",
+      "newRouteSegment": "unit-3-4-zero-local-feedback-carlab-2026",
+      "sourceLegacyLessonIds": [
+        "3-5"
+      ],
+      "identityAction": "new_canonical_for_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "3-5",
+      "unit": 3,
+      "courseKind": "讲授",
+      "title": "灵敏度 S/T 折中与双通道稳态误差",
+      "newCanonicalId": "3-5-v2026",
+      "newRouteSegment": "unit-3-5-sensitivity-st-steady-error-2026",
+      "sourceLegacyLessonIds": [
+        "3-7"
+      ],
+      "identityAction": "new_canonical_for_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "3-6",
+      "unit": 3,
+      "courseKind": "讲授",
+      "title": "特征方程同源 Nyquist 判稳与裕度",
+      "newCanonicalId": "3-6-v2026",
+      "newRouteSegment": "unit-3-6-nyquist-stability-margins-2026",
+      "sourceLegacyLessonIds": [
+        "2-4",
+        "3-8"
+      ],
+      "identityAction": "new_canonical_for_shifted_merge",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "3-7",
+      "unit": 3,
+      "courseKind": "教学做一体化",
+      "title": "劳斯参数稳定域与纯时延对照实践（含考核 3）",
+      "newCanonicalId": "3-7-v2026",
+      "newRouteSegment": "unit-3-7-routh-delay-practice-quiz3-2026",
+      "sourceLegacyLessonIds": [
+        "3-2"
+      ],
+      "identityAction": "new_canonical_for_split_practice",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "3-8",
+      "unit": 3,
+      "courseKind": "教学做一体化",
+      "title": "主导极点近似与失效反例核验实验室",
+      "newCanonicalId": "3-8-v2026",
+      "newRouteSegment": "unit-3-8-dominant-pole-lab-2026",
+      "sourceLegacyLessonIds": [
+        "3-4"
+      ],
+      "identityAction": "new_canonical_for_split_practice",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "3-9",
+      "unit": 3,
+      "courseKind": "教学做一体化",
+      "title": "零点/局部负反馈与 Car Lab 平衡内环实践",
+      "newCanonicalId": "3-9-v2026",
+      "newRouteSegment": "unit-3-9-local-feedback-carlab-lab-2026",
+      "sourceLegacyLessonIds": [
+        "3-6"
+      ],
+      "identityAction": "new_canonical_for_shifted_practice",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "3-10",
+      "unit": 3,
+      "courseKind": "教学做一体化",
+      "title": "灵敏度 S/T—三域联动综合映射实践（含考核 4）",
+      "newCanonicalId": "3-10-v2026",
+      "newRouteSegment": "unit-3-10-sensitivity-mapping-quiz4-2026",
+      "sourceLegacyLessonIds": [
+        "3-9"
+      ],
+      "identityAction": "new_canonical_for_shifted_practice",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "4-1",
+      "unit": 4,
+      "courseKind": "讲授",
+      "title": "性能指标分解、约束表达与误差准则",
+      "newCanonicalId": "4-1",
+      "newRouteSegment": "unit-4-1-design-task-expression",
+      "sourceLegacyLessonIds": [
+        "4-1"
+      ],
+      "identityAction": "synonymous_reuse",
+      "reusesLegacyIdentity": true,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "4-2",
+      "unit": 4,
+      "courseKind": "讲授",
+      "title": "期望开环三频段回路整形原则",
+      "newCanonicalId": "4-2-v2026",
+      "newRouteSegment": "unit-4-2-three-band-loop-shaping-2026",
+      "sourceLegacyLessonIds": [
+        "4-2"
+      ],
+      "identityAction": "new_canonical_for_split_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "4-3",
+      "unit": 4,
+      "courseKind": "讲授",
+      "title": "控制架构三层次选型与前馈边界",
+      "newCanonicalId": "4-3-v2026",
+      "newRouteSegment": "unit-4-3-three-tier-architecture-2026",
+      "sourceLegacyLessonIds": [
+        "4-2"
+      ],
+      "identityAction": "new_canonical_for_split_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "4-4",
+      "unit": 4,
+      "courseKind": "讲授",
+      "title": "串联校正频域整形与 PID 工程整定",
+      "newCanonicalId": "4-4-v2026",
+      "newRouteSegment": "unit-4-4-series-compensation-pid-2026",
+      "sourceLegacyLessonIds": [
+        "4-3"
+      ],
+      "identityAction": "new_canonical_for_split_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "4-5",
+      "unit": 4,
+      "courseKind": "讲授",
+      "title": "双实体虚实校核与残差/偏差归因",
+      "newCanonicalId": "4-5-v2026",
+      "newRouteSegment": "unit-4-5-dual-entity-residual-attribution-2026",
+      "sourceLegacyLessonIds": [
+        "4-3"
+      ],
+      "identityAction": "new_canonical_for_split_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "4-6",
+      "unit": 4,
+      "courseKind": "讲授",
+      "title": "固定结构多目标优化建模与 Pareto 边界（含结构编码拓展卡）",
+      "newCanonicalId": "4-6-v2026",
+      "newRouteSegment": "unit-4-6-fixed-structure-pareto-2026",
+      "sourceLegacyLessonIds": [
+        "4-4"
+      ],
+      "identityAction": "new_canonical_for_shifted_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "4-7",
+      "unit": 4,
+      "courseKind": "教学做一体化",
+      "title": "独立初设与 AI 协同设计实践（考核 5 强闸门）",
+      "newCanonicalId": "4-7-v2026",
+      "newRouteSegment": "unit-4-7-independent-design-gate-quiz5-2026",
+      "sourceLegacyLessonIds": [
+        "4-3"
+      ],
+      "identityAction": "new_canonical_for_split_practice",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "4-8",
+      "unit": 4,
+      "courseKind": "教学做一体化",
+      "title": "Car Lab 平衡内环调参与虚实对照实践",
+      "newCanonicalId": "4-8-v2026",
+      "newRouteSegment": "unit-4-8-carlab-residual-practice-2026",
+      "sourceLegacyLessonIds": [],
+      "identityAction": "brand_new_lesson",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 3
+    },
+    {
+      "lessonId": "4-9",
+      "unit": 4,
+      "courseKind": "教学做一体化",
+      "title": "约束参数寻优、反例核验与安全裁决（含考核 6）",
+      "newCanonicalId": "4-9",
+      "newRouteSegment": "unit-4-9-multiobjective-optimization-and-safety",
+      "legacyPlannedAliases": [
+        "4-9-v2026",
+        "unit-4-9-constrained-opt-safety-quiz6-2026"
+      ],
+      "sourceLegacyLessonIds": [
+        "4-5",
+        "4-7"
+      ],
+      "identityAction": "new_canonical_for_merged_practice",
+      "reusesLegacyIdentity": false,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "5-1",
+      "unit": 5,
+      "courseKind": "讲授",
+      "title": "线性主干工程边界与物理硬约束",
+      "newCanonicalId": "5-1",
+      "newRouteSegment": "unit-5-1-linear-backbone-boundaries",
+      "sourceLegacyLessonIds": [
+        "5-1"
+      ],
+      "identityAction": "synonymous_reuse",
+      "reusesLegacyIdentity": true,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "5-2",
+      "unit": 5,
+      "courseKind": "讲授",
+      "title": "非线性分析最小入口：相平面与描述函数",
+      "newCanonicalId": "5-2",
+      "newRouteSegment": "unit-5-2-nonlinear-analysis-entry",
+      "sourceLegacyLessonIds": [
+        "5-2"
+      ],
+      "identityAction": "synonymous_reuse",
+      "reusesLegacyIdentity": true,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "5-3",
+      "unit": 5,
+      "courseKind": "讲授",
+      "title": "深远海 MASS 与控制路线迁移条件",
+      "newCanonicalId": "5-3",
+      "newRouteSegment": "unit-5-3-mass-coordination-chain",
+      "legacyPlannedAliases": [
+        "5-3-v2026",
+        "unit-5-3-mass-migration-conditions-2026"
+      ],
+      "sourceLegacyLessonIds": [
+        "5-3",
+        "5-4",
+        "5-5"
+      ],
+      "identityAction": "synonymous_reuse_with_merged_aliases",
+      "reusesLegacyIdentity": true,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "5-4",
+      "unit": 5,
+      "courseKind": "教学做一体化",
+      "title": "约束冲突同题比较与安全决策（含考核 7）",
+      "newCanonicalId": "5-4",
+      "newRouteSegment": "unit-5-4-data-driven-mpc-transition",
+      "legacyPlannedAliases": [
+        "5-4-v2026",
+        "unit-5-4-conflict-decision-quiz7-2026"
+      ],
+      "sourceLegacyLessonIds": [
+        "5-6"
+      ],
+      "identityAction": "synonymous_reuse_with_merged_aliases",
+      "reusesLegacyIdentity": true,
+      "targetMinimumResponseSteps": 4
+    },
+    {
+      "lessonId": "6-1",
+      "unit": 6,
+      "courseKind": "讲授",
+      "title": "知识图谱全局收束与综合答疑",
+      "newCanonicalId": "6-1",
+      "newRouteSegment": "unit-6-1-course-kg-capstone-and-self-check",
+      "legacyPlannedAliases": [
+        "6-1-v2026",
+        "unit-6-1-kg-closure-2026"
+      ],
+      "sourceLegacyLessonIds": [],
+      "identityAction": "brand_new_lesson",
+      "reusesLegacyIdentity": true,
+      "targetMinimumResponseSteps": 2
+    }
+  ]
+}

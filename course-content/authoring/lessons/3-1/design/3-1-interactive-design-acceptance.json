@@ -1,0 +1,45 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T05:48:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/3-1/design/3-1-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/3-1/design/3-1-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/3-1/design/3-1-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/3-1/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "round": "R1",
+      "astra_verdict": "NEEDS_REVISION (0 P0 / 5 P1 / 4 P2)",
+      "kimi_verdict": "NEEDS_REVISION (1 P0 / 7 P1 / 5 P2)",
+      "summary": "关闭 routh_param_t_lead 后修 Bode/根轨迹分支暴露 P0 与临界阈值 1e-3 误判（收紧为 Rust asymptoticallyStable + 1e-6 并在 3,268 网格点复算零误判），补全讲义快检四方程与特殊行正系数反例 s^4+s^3+s^2+s+1，去重测验题干与 AI 防剧透，统一第 11 幕 Padé [1/1] + polyval 脚本。"
+    },
+    {
+      "round": "R2",
+      "astra_verdict": "NEEDS_REVISION (0 P0 / 2 P1 / 1 P2)",
+      "kimi_verdict": "PASS (0 P0 / 0 P1 / 3 P2)",
+      "summary": "Kimi R2 率先达 0 P0 / 0 P1；按 Astra R2 与 Kimi R2 反馈精准限定 step-12 Q3 非实共轭极点边界、清除“标尺”泄密词、统一“五阶增广劳斯表”与全零行非半单临界条件，并同步 step-03/06 教师备注。"
+    },
+    {
+      "round": "R3",
+      "astra_verdict": "PASS (0 P0 / 0 P1 / 0 P2)",
+      "kimi_verdict": "0 P0 / 1 P1 (card-post-3-1-3 解析去掉“仅当”绝对化并补全其他原点对称根可能，已合入并补充单测断言)",
+      "summary": "Astra R3 全绿（0 P0 / 0 P1 / 0 P2），Kimi R3 达 0 P0 并按建议修正后测第 3 题解析并补齐回归；5 文件 21 项 Vitest、全量 typecheck 与浏览器 13 幕实机 E2E 全部 PASS（0 console.error / 0 >=400 请求）。"
+    }
+  ],
+  "issues": []
+}

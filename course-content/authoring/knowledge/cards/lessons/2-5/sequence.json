@@ -1,0 +1,81 @@
+{
+  "lesson_id": "2-5",
+  "groups": [
+    {
+      "group_name": "时频困境破局、学习目标与先修基线",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03"
+      ],
+      "node_ids": []
+    },
+    {
+      "group_name": "Bode 分贝坐标、Nichols 等值轮廓与六类典型环节骨架",
+      "step_ids": [
+        "step-04",
+        "step-05",
+        "step-06"
+      ],
+      "node_ids": [
+        "KP-124",
+        "KP-125",
+        "KP-126",
+        "KP-127",
+        "KP-128",
+        "KP-129",
+        "KP-135"
+      ]
+    },
+    {
+      "group_name": "开环渐近线画法、扫频实验与最小相位辨析",
+      "step_ids": [
+        "step-07",
+        "step-08",
+        "step-09"
+      ],
+      "node_ids": [
+        "KP-131",
+        "KP-132",
+        "KP-133",
+        "KP-134"
+      ]
+    },
+    {
+      "group_name": "实测 Bode 反识别、Octave 互验、后测与单元收束",
+      "step_ids": [
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "node_ids": [
+        "KP-136"
+      ]
+    }
+  ],
+  "card_order": [
+    "KP-124",
+    "KP-125",
+    "KP-126",
+    "KP-127",
+    "KP-128",
+    "KP-129",
+    "KP-135",
+    "KP-131",
+    "KP-132",
+    "KP-133",
+    "KP-134",
+    "KP-136"
+  ],
+  "entry_nodes": [
+    "KP-124"
+  ],
+  "summary_nodes": [
+    "KP-127",
+    "KP-129",
+    "KP-131",
+    "KP-133",
+    "KP-136"
+  ]
+}

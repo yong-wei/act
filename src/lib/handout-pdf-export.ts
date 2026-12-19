@@ -37,9 +37,11 @@ async function resolveChromiumExecutablePath() {
 export async function generateLessonHandoutPdf({
   origin,
   lessonId,
+  internalToken,
 }: {
   origin: string;
   lessonId: string;
+  internalToken?: string;
 }) {
   const runtime = await loadLessonRuntimeEntry(lessonId);
   const executablePath = await resolveChromiumExecutablePath();
@@ -56,7 +58,7 @@ export async function generateLessonHandoutPdf({
       colorScheme: 'light',
     });
     const page = await context.newPage();
-    await page.goto(buildLessonHandoutPrintUrl({ origin, lessonId }), {
+    await page.goto(buildLessonHandoutPrintUrl({ origin, lessonId, internalExportToken: internalToken }), {
       waitUntil: 'networkidle',
     });
     await page.waitForSelector('[data-handout-print-ready="true"]', {

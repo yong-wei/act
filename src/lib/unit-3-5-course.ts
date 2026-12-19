@@ -8,6 +8,8 @@ export type UNIT_3_5StageCode = 'B' | 'O' | 'P1' | 'P2' | 'P3' | 'S';
 export type UNIT_3_5PageType =
   | 'display'
   | 'binary_choice'
+  | 'single_choice'
+  | 'parameter_slider'
   | 'quiz_group'
   | 'annotation_choice'
   | 'compare_note'
@@ -34,6 +36,14 @@ export interface UNIT_3_5PageContract {
   interactionKind: Exclude<UNIT_3_5PageType, 'display'> | 'none';
   teacherInsightWidgets: string[];
   telemetrySummaryFields: string[];
+  teacherControls?: {
+    releaseActivity: 'teacher_toggle' | 'not_applicable';
+    openBrowse: 'page_load_open' | 'teacher_only';
+    teacherStepReveal: 'teacher_only' | 'not_applicable';
+    revealReferenceAnswer: 'teacher_toggle' | 'not_applicable';
+    instructorDemoTools: string[];
+  };
+  aiDeliveryMode?: 'hidden_page_context';
   misconceptionTags?: string[];
   previewDemoPath: string;
 }
@@ -97,10 +107,10 @@ export const UNIT_3_5_STUDENT_ITEM_ID = 'student:unit35:state';
 export const UNIT_3_5_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_3_5_STUDENT_STATE_KEY = 'course';
 export const UNIT_3_5_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_3_5_COURSE_TITLE = '3-5：零点引入与动态改善——为什么改变结构后，轨迹和响应会一起变';
-export const UNIT_3_5_COURSE_SUBTITLE = 'Zero Dynamic Improvement';
+export const UNIT_3_5_COURSE_TITLE = '3-5：灵敏度函数 S/T 约束、系统型别与稳态精度综合分析';
+export const UNIT_3_5_COURSE_SUBTITLE = 'Sensitivity, System Type & Steady-State Precision';
 export const UNIT_3_5_COURSE_DESCRIPTION =
-  '围绕“只调增益为什么不够 -> 零点怎样重排根轨迹 -> PD/测速反馈与超前怎样改变三域表现 -> 非最小相边界为何需要保守带宽”这条链，把零点从概念讲成判断语言。';
+  '围绕 S/T 复恒等式、参数摄动与抗扰抑噪冲突、系统型别与两步误差计算、动态误差级数、扰动积分位置效应、串级快速副环及稳准折中工具箱展开。';
 
 export const UNIT_3_5_STAGE_LABEL: Record<UNIT_3_5StageCode, string> = {
   B: 'B · 导入',
@@ -120,223 +130,10 @@ export const UNIT_3_5_STAGE_MAP: Record<UNIT_3_5StageCode, BopppsStage> = {
   S: 'SUMMARY',
 };
 
-export const UNIT_3_5_PAGE_CONTRACTS: Record<string, UNIT_3_5PageContract> = {
-  'step-01': {
-    layout: {
-      template: 'map_hero_slide',
-      regions: [
-        { id: 'header', width: 'full', order: 1 },
-        { id: 'lead', width: 'full', order: 2 },
-        { id: 'summary', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count', 'sync_status'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep', 'teacherFollowSync'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-01',
-  },
-  'step-02': {
-    layout: {
-      template: 'goal_chain_slide',
-      regions: [
-        { id: 'objects', width: 'full', order: 1 },
-        { id: 'outputs', width: 'full', order: 2 },
-        { id: 'metrics', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-02',
-  },
-  'step-03': {
-    layout: {
-      template: 'question_stack',
-      regions: [
-        { id: 'question-stack', width: 'full', order: 1 },
-        { id: 'record', width: 'full', order: 2 },
-        { id: 'feedback', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket', 'intuitionTextSubmitted'],
-    misconceptionTags: ['zero_equals_gain', 'pd_equals_rate_feedback', 'rhp_zero_still_helpful'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-03',
-  },
-  'step-04': {
-    layout: {
-      template: 'figure_annotation_workspace',
-      regions: [
-        { id: 'figure', width: 'full', order: 1 },
-        { id: 'legend', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'annotation_choice',
-    teacherInsightWidgets: ['branch_choice_distribution', 'real_axis_confusion_map'],
-    telemetrySummaryFields: ['selectedBranchRegion', 'selectedRealAxisSegment', 'attemptCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-04',
-  },
-  'step-05': {
-    layout: {
-      template: 'dual_figure_compare_workspace',
-      regions: [
-        { id: 'figure', width: 'full', order: 1 },
-        { id: 'compare', width: 'full', order: 2 },
-        { id: 'record', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'compare_note',
-    teacherInsightWidgets: ['keyword_coverage', 'top_missing_reasoning_fields'],
-    telemetrySummaryFields: ['compareNoteSubmitted', 'usedKeywords', 'attemptCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-05',
-  },
-  'step-06': {
-    layout: {
-      template: 'contrast_summary_board',
-      regions: [
-        { id: 'table', width: 'full', order: 1 },
-        { id: 'risk', width: 'full', order: 2 },
-        { id: 'record', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'risk_prediction_submit',
-    teacherInsightWidgets: ['risk_prediction_distribution', 'top_reason_tags'],
-    telemetrySummaryFields: ['selectedRiskClaim', 'reasonTag', 'attemptCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-06',
-  },
-  'step-07': {
-    layout: {
-      template: 'structure_compare_slide',
-      regions: [
-        { id: 'media', width: 'full', order: 1 },
-        { id: 'terms', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'binary_choice',
-    teacherInsightWidgets: ['option_distribution', 'structure_confusion_rate'],
-    telemetrySummaryFields: ['selectedOption', 'resultState'],
-    misconceptionTags: ['rate_feedback_equals_forward_zero'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-07',
-  },
-  'step-08': {
-    layout: {
-      template: 'formula_workspace',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'example', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'worked_example_workspace',
-    teacherInsightWidgets: ['numeric_error_distribution', 'missing_keyword_rate'],
-    telemetrySummaryFields: ['numericAnswer', 'reasonKeywords', 'attemptCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-08',
-  },
-  'step-09': {
-    layout: {
-      template: 'tri_domain_compare_workspace',
-      regions: [
-        { id: 'graphs', width: 'full', order: 1 },
-        { id: 'summary', width: 'full', order: 2 },
-        { id: 'record', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'structured_compare',
-    teacherInsightWidgets: ['domain_missing_rate', 'top_confused_domains'],
-    telemetrySummaryFields: ['domainCoverage', 'differenceCount', 'attemptCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-09',
-  },
-  'step-10': {
-    layout: {
-      template: 'frequency_principle_workspace',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'bands', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'frequency_band_labeling',
-    teacherInsightWidgets: ['band_confusion_heatmap'],
-    telemetrySummaryFields: ['bandLabelsPlaced', 'attemptCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-10',
-  },
-  'step-11': {
-    layout: {
-      template: 'lead_phase_peak_workspace',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'graphic', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'phase_peak_locator',
-    teacherInsightWidgets: ['peak_band_distribution', 'target_metric_confusion_rate'],
-    telemetrySummaryFields: ['peakBandSelection', 'targetMetricSelection', 'attemptCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-11',
-  },
-  'step-12': {
-    layout: {
-      template: 'design_rule_matrix',
-      regions: [
-        { id: 'rules', width: 'full', order: 1 },
-        { id: 'matrix', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'scenario_sort_matrix',
-    teacherInsightWidgets: ['scenario_confusion_matrix'],
-    telemetrySummaryFields: ['scenarioPlacements', 'attemptCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-12',
-  },
-  'step-13': {
-    layout: {
-      template: 'nonminimum_phase_compare',
-      regions: [
-        { id: 'objects', width: 'full', order: 1 },
-        { id: 'media', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'term_explainer',
-    teacherInsightWidgets: ['missing_term_rate'],
-    telemetrySummaryFields: ['usedTerms', 'attemptCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-13',
-  },
-  'step-14': {
-    layout: {
-      template: 'boundary_decision_workspace',
-      regions: [
-        { id: 'risk-table', width: 'full', order: 1 },
-        { id: 'summary', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'rule_check',
-    teacherInsightWidgets: ['rule_gap_distribution'],
-    telemetrySummaryFields: ['ruleSelectionState', 'missingPartTag', 'attemptCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-14',
-  },
-  'step-15': {
-    layout: {
-      template: 'summary_quiz_board',
-      regions: [
-        { id: 'quiz', width: 'full', order: 1 },
-        { id: 'summary', width: 'full', order: 2 },
-        { id: 'next', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['post_quiz_distribution', 'exit_keyword_gap'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'keywordCoverage'],
-    previewDemoPath: '/interactive-learning/courses/unit-3-5-zero-dynamic-improvement/student/demo?step=step-15',
-  },
-};
-
 export const UNIT_3_5_INTERACTIVE_PAGE_TYPES = new Set<UNIT_3_5PageType>([
   'binary_choice',
+  'single_choice',
+  'parameter_slider',
   'quiz_group',
   'annotation_choice',
   'compare_note',
@@ -350,128 +147,61 @@ export const UNIT_3_5_INTERACTIVE_PAGE_TYPES = new Set<UNIT_3_5PageType>([
   'rule_check',
 ]);
 
-export const UNIT_3_5_LESSON_STEPS: UNIT_3_5StepDefinition[] = [
-  {
-    id: 'step-01',
-    stage: 'B',
-    title: '回到地图：从沿轨迹读图转向结构改变',
-    hint: '只阅读，不提交。',
-    duration: '6 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-02',
-    stage: 'O',
-    title: '统一对象与观察框架：四个版本、三项产出、四个观察量',
-    hint: '只建立比较框架，不提交。',
-    duration: '5 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-03',
-    stage: 'P1',
-    title: '前测：三类起点误判先落地',
-    hint: '完成三道前测，并提交一句直觉判断。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-04',
-    stage: 'P2',
-    title: '二阶对象接入零点：先看哪条分支被拉走',
-    hint: '标记被零点拉走的分支，并勾选被重排的实轴区段。',
-    duration: '6 min',
-    pageType: 'annotation_choice',
-  },
-  {
-    id: 'step-05',
-    stage: 'P2',
-    title: '三阶对象接入零点：零点位置怎样改写主导分支',
-    hint: '完成一句比较判断，并同时提到零点位置与主导分支变化。',
-    duration: '6 min',
-    pageType: 'compare_note',
-  },
-  {
-    id: 'step-06',
-    stage: 'P2',
-    title: '第一收束：左半平面零点常改善动态，右半平面零点需另看边界',
-    hint: '提交一个风险预测，并写一句理由。',
-    duration: '6 min',
-    pageType: 'risk_prediction_submit',
-  },
-  {
-    id: 'step-07',
-    stage: 'P2',
-    title: '结构辨认：PD 与测速反馈不靠名字判断',
-    hint: '判断测速反馈是否在前向通道显式增加零点。',
-    duration: '5 min',
-    pageType: 'binary_choice',
-  },
-  {
-    id: 'step-08',
-    stage: 'P2',
-    title: '阻尼工作区：由目标阻尼反求 $K_d$ 与 $K_t$',
-    hint: '填写 Kd=Kt 的数值，并写一句结构解释。',
-    duration: '5 min',
-    pageType: 'worked_example_workspace',
-  },
-  {
-    id: 'step-09',
-    stage: 'P2',
-    title: 'PD 与测速反馈的三域对照：同样提阻尼，不等于结构相同',
-    hint: '分别填写共同点与不同点，并覆盖根轨迹、时域、频域三个域。',
-    duration: '5 min',
-    pageType: 'structured_compare',
-  },
-  {
-    id: 'step-10',
-    stage: 'P2',
-    title: 'PD 单独装置的频域指纹：中高频抬升与高频代价',
-    hint: '为低频、拐点后与高频区域放置正确标签。',
-    duration: '5 min',
-    pageType: 'frequency_band_labeling',
-  },
-  {
-    id: 'step-11',
-    stage: 'P2',
-    title: '超前单独装置的频域指纹：相位峰、补角与作用频带',
-    hint: '定位相位峰频带，并匹配其主要改善对象。',
-    duration: '5 min',
-    pageType: 'phase_peak_locator',
-  },
-  {
-    id: 'step-12',
-    stage: 'P2',
-    title: '频域对照：什么时候优先想 PD，什么时候优先想超前',
-    hint: '把四个场景拖放到优先想 PD、优先想超前、需要再判边界三栏。',
-    duration: '5 min',
-    pageType: 'scenario_sort_matrix',
-  },
-  {
-    id: 'step-13',
-    stage: 'P2',
-    title: '非最小相入口：镜像零点、逆响应与“先反向动”',
-    hint: '写出为什么会先反向动的一句解释。',
-    duration: '5 min',
-    pageType: 'term_explainer',
-  },
-  {
-    id: 'step-14',
-    stage: 'P2',
-    title: '频域边界：右半平面零点为何限制带宽',
-    hint: '判断规则陈述是否同时包含结论与原因。',
-    duration: '6 min',
-    pageType: 'rule_check',
-  },
-  {
-    id: 'step-15',
-    stage: 'P3',
-    title: '后测与收束：四个观察量、风险边界与 3-6 入口',
-    hint: '完成两题客观题和一题简短解释题。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-] as const;
+interface Unit35InternalStepConfig extends UNIT_3_5StepDefinition {
+  stageLayout: string;
+  widgets: string[];
+}
+
+const UNIT_3_5_INTERNAL_STEPS: readonly Unit35InternalStepConfig[] = [
+  { id: 'step-01', stage: 'B', title: '场景导入：为什么不能把前向增益拧到无穷大', hint: '建立“S/T 冲突—型别与误差—积分位置与串级—稳准折中”的整体脉络。', duration: '5 分钟', pageType: 'display', stageLayout: 'hero-media-bridge', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-02', stage: 'O', title: '课程目标与 3-5 / 3-6 / 3-10 衔接边界', hint: '明确本讲四项核心目标与 3-6 / 3-10 衔接边界。', duration: '4 分钟', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-03', stage: 'P1', title: '先修基线唤醒（P1 前测）', hint: '匿名作答两道先修热身题，激活劳斯判稳与近原点偶极子认知。', duration: '5 分钟', pageType: 'quiz_group', stageLayout: 'live-poll-arena', widgets: ['question_distribution'] },
+  { id: 'step-04', stage: 'P2', title: 'Bode 灵敏度函数、复恒等式、有限摄动与型别划分', hint: '掌握对数灵敏度区分、复恒等式边界、有限摄动重算公式以及 E=HE\' 误差坐标与系统型别 ν。', duration: '8 分钟', pageType: 'display', stageLayout: 'formula-assembly-theater', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-05', stage: 'P2', title: '抗扰—抑噪根本冲突与巡航/调速开闭环对比', hint: '结合图 3-5-1 理解频段妥协、执行器高频激励与巡航负载压缩。', duration: '9 分钟', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-06', stage: 'P2', title: '随堂快检 1：系统型别与静态误差系数辨析', hint: '独立判定开环系统型别并计算相应静态误差系数后提交。', duration: '5 分钟', pageType: 'single_choice', stageLayout: 'live-poll-arena', widgets: ['option_distribution', 'reveal_correction_rate'] },
+  { id: 'step-07', stage: 'P2', title: '两步误差计算法、动态级数与 PI / 滞后补偿对照', hint: '对比两步稳态误差法则与 PI/滞后补偿差异。', duration: '8 分钟', pageType: 'display', stageLayout: 'dual-compare-stage', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-08', stage: 'P2', title: '远洋船舶定速巡航工程权衡实验台（4 拍实测）', hint: '切换四种模式与增益 K，实测单增益冲突并提交工程改进方案。', duration: '8 分钟', pageType: 'parameter_slider', stageLayout: 'compute-lab-stage', widgets: ['param_heatmap', 'sync_status'] },
+  { id: 'step-09', stage: 'P2', title: '扰动稳态误差与积分环节位置效应', hint: '依托图 3-5-2(a) 掌握扰动点积分位置铁律与反馈串积分风险。', duration: '8 分钟', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-10', stage: 'P2', title: '主副回路串级抗扰与稳准折中工程权衡', hint: '掌握串级快速副环三大前提与五大稳准工具箱。', duration: '6 分钟', pageType: 'display', stageLayout: 'split-visual-explain', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-11', stage: 'P2', title: '软件实操预览：MATLAB 与 GNU Octave 双兼容校核脚本', hint: '逐拍理解 10 行双兼容脚本逻辑并在本地复现四类核心核验。', duration: '8 分钟', pageType: 'display', stageLayout: 'code-walkthrough-stage', widgets: ['view_count', 'sync_status'] },
+  { id: 'step-12', stage: 'P3', title: '后测综合验收：有限摄动、扰动积分位置与低频补偿', hint: '依次独立完成 3 道后测验收题并等待教师揭晓讲评。', duration: '11 分钟', pageType: 'quiz_group', stageLayout: 'live-poll-arena', widgets: ['question_distribution', 'top_error_question'] },
+  { id: 'step-13', stage: 'S', title: '本讲总结与 3-6 频域判稳 / 3-10 读图实验衔接预告', hint: '整合掌握 S/T 约束、型别与两步误差、积分位置串级与稳准工具箱。', duration: '5 分钟', pageType: 'display', stageLayout: 'summary-infograph-hub', widgets: ['session_finalize_ready'] },
+];
+
+export const UNIT_3_5_LESSON_STEPS: UNIT_3_5StepDefinition[] = UNIT_3_5_INTERNAL_STEPS.map(
+  ({ stageLayout: _stageLayout, widgets: _widgets, ...step }) => step,
+);
+
+export const UNIT_3_5_PAGE_CONTRACTS: Record<string, UNIT_3_5PageContract> = Object.fromEntries(
+  UNIT_3_5_INTERNAL_STEPS.map((step) => {
+    const isQuiz = step.pageType === 'quiz_group' || step.pageType === 'single_choice';
+    return [
+      step.id,
+      {
+        layout: {
+          template: step.stageLayout,
+          regions: [{ id: 'stage', width: 'full' as const, order: 1 }],
+        },
+        interactionKind: step.pageType === 'display' ? 'none' : step.pageType,
+        teacherInsightWidgets: [...step.widgets],
+        telemetrySummaryFields: isQuiz
+          ? ['selectedOption', 'resultState', 'timeOnStep']
+          : step.id === 'step-08'
+            ? ['controlMode', 'K', 'windDisturbanceD', 'noiseStepDn', 'timeOnStep']
+            : ['viewed', 'timeOnStep'],
+        teacherControls: {
+          releaseActivity: isQuiz ? 'teacher_toggle' : 'not_applicable',
+          openBrowse: isQuiz ? 'teacher_only' : 'page_load_open',
+          teacherStepReveal: isQuiz ? 'not_applicable' : 'teacher_only',
+          revealReferenceAnswer: isQuiz ? 'teacher_toggle' : 'not_applicable',
+          instructorDemoTools: [],
+        },
+        aiDeliveryMode: 'hidden_page_context',
+        previewDemoPath: `/interactive-learning/courses/${UNIT_3_5_ROUTE_SEGMENT}/student/demo?step=${step.id}`,
+      },
+    ];
+  }),
+);
 
 export function getUNIT_3_5Step(stepId: string) {
   return UNIT_3_5_LESSON_STEPS.find((step) => step.id === stepId) ?? UNIT_3_5_LESSON_STEPS[0];
@@ -486,7 +216,7 @@ export function isUNIT_3_5InteractivePageType(pageType: UNIT_3_5PageType) {
 }
 
 export function isUNIT_3_5AiPageType(_pageType: UNIT_3_5PageType) {
-  return true;
+  return false;
 }
 
 export function createEmptyUNIT_3_5StudentState(studentName: string): UNIT_3_5StudentCourseState {
@@ -500,23 +230,19 @@ export function createEmptyUNIT_3_5StudentState(studentName: string): UNIT_3_5St
 }
 
 export const UNIT_3_5_PREMIUM_LESSON_CARD = {
-  id: 'unit-3-5-zero-dynamic-improvement',
+  id: UNIT_3_5_ROUTE_SEGMENT,
   title: UNIT_3_5_COURSE_TITLE,
-  description: '精品互动课：零点重排、PD/测速反馈对照、超前频域原则与非最小相边界。',
+  description: UNIT_3_5_COURSE_DESCRIPTION,
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_3_5_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_3_5_MEDIA_BY_STEP_ID: Record<string, string> = {
-  'step-01': '/course-runtime/lessons/3-5/media/3-5-cover-comic.png',
-  'step-04': '/course-runtime/lessons/3-5/media/3-5-rl-01-low-order-zero-compare.png',
-  'step-05': '/course-runtime/lessons/3-5/media/3-5-rl-02-high-order-zero-compare.png',
-  'step-07': '/course-runtime/lessons/3-5/media/3-5-md-01-pd-rate-structure.png',
-  'step-09': '/course-runtime/lessons/3-5/media/3-5-rl-03-pd-rate-compare.png',
-  'step-12': '/course-runtime/lessons/3-5/media/3-5-rl-04-pd-lead-compare.png',
-  'step-13': '/course-runtime/lessons/3-5/media/3-5-rl-05-nmp-compare.png',
-  'step-15': '/course-runtime/lessons/3-5/media/3-5-info.png',
+  'step-05': '/course-runtime/lessons/3-5/media/3-5-fig-01-sensitivity-noise-cruise.webp',
+  'step-07': '/course-runtime/lessons/3-5/media/3-5-fig-01-sensitivity-noise-cruise.webp',
+  'step-09': '/course-runtime/lessons/3-5/media/3-5-fig-02-disturbance-integrator-cascade.webp',
+  'step-10': '/course-runtime/lessons/3-5/media/3-5-fig-02-disturbance-integrator-cascade.webp',
 };
 
 export function getUNIT_3_5MediaSrc(stepId: string) {

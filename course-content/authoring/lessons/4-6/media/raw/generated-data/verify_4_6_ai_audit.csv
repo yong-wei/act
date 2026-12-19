@@ -1,0 +1,4 @@
+case,cs_j10,cs_j100,cs_band_max,cs_inf_limit,ps_unstable_pole,ps_residue
+Proper_P4,6.5104,13.7055,13.7055,13.9749,NaN,NaN
+Improper_Cbad1,27.8733,250.3246,NaN,NaN,NaN,NaN
+RHP_cancel_PS,NaN,NaN,NaN,NaN,1.0000,0.117021

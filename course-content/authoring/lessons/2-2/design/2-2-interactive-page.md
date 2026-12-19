@@ -1,61 +1,24 @@
-# 2-2 时域响应基础：从响应曲线到动态性能指标（Classroom 2.0 互动演播设计）
+# 2-2 互动课程页面设计蓝图（2026 版 Classroom 2.0）
 
-> 课次版本：`contract_version: 2`｜总幕数：13 幕（适配 90 分钟课堂）｜计算内核：100% Rust/WASM `control-stage-lab`（零 TS 手算）
+- **课次标识**：`2-2`（路由保留 `unit-2-2-time-domain-response`，Preset Key 保留 `unit-2-2-time-domain-response-v1`）
+- **课程标题**：`2-2：典型动态环节、方框图等效与信号流图补充`
+- **知识边界**：承接 `2-1` 单体部件传递函数与严禁不稳定对消原则，集中建立六类典型动态环节、纯延迟一/二阶 Padé 近似、结构图等效与比较点/引出点搬移、给定与扰动双作用四类传函、补充工具信号流图与梅森公式、船舶野本/减摇鳍/牵引/稳定平台多回路模型及控制系统工具箱互验。**明确后移**：一阶 $3T$ 全套推导与二阶 $\zeta$ 各分区及动态指标体系正式展开归口 `2-3`，完整 Nyquist 判稳归口第三单元，严禁越界展开。
+- **课次节奏与时长**：13 幕覆盖 90 分钟教学（5400s：`B` 5m + `O` 4m + `P1` 5m + `P2` 60m + `P3` 11m + `S` 5m）。
 
-## 教学主线与双层内容架构
+## 讲义章节覆盖与 13 幕编排表
 
-- **主舞台（16:9 零内部滚动）**：从三艘船同受阶跃指令的响应竞赛切入，沿「典型输入 → 一阶 63.2% 锚点 → 二阶四阻尼连续谱与可直拖 s 平面极点 → 四大时域指标图上热区 → Manim 风格公式推导剧场 → 例题一正向验证 → 例题二全班可行域散点 POE 整定挑战 → 快稳矛盾权衡 → 1 幕 MATLAB 聚光灯阻尼比扫描 → 后测与信息图收束」完整演绎。
-- **深读讲义抽屉（`handout_drawer`）**：保留完整拉普拉斯反变换、四大指标完整解析推导、符号词典与附录完整 MATLAB 脚本。
-- **教师私密讲稿（`speaker_notes`）**：仅教师副屏控制台可见，严格服务端裁剪不向学生泄露。
-
-## step-01｜情景导入：同样稳定，为何有的船慢如蜗牛、有的猛烈震荡？
-- **BOPPPS**：Bridge-in + Objectives｜**版式**：`hero-media-bridge`｜**节拍**：3 拍
-- **主舞台**：左侧播放 `2-2-intro-video.mp4`（可切 `2-2-ship-01-three-case-time-response-gallery.png`），右侧逐拍浮现核心追问与 3 条学习目标。
-
-## step-02｜课前直觉投票：船舶改向任务中，哪类响应曲线最符合工程需求？
-- **BOPPPS**：Pre-assessment｜**版式**：`live-poll-arena`｜**节拍**：2 拍
-- **主舞台**：对比缓慢过阻尼、适度欠阻尼、剧烈震荡与等幅振荡四类曲线，防剧透投票后投屏分布。
-
-## step-03｜为什么工程上偏爱用「单位阶跃」给系统做体检？
-- **BOPPPS**：Participatory｜**版式**：`split-visual-explain`｜**节拍**：3 拍
-- **主舞台**：左侧呈现典型输入对照图 `2-2-td-01-time-domain-input-response-overview.svg`，右侧逐拍解析阶跃、斜坡、脉冲与正弦输入的工程含义。
-
-## step-04｜一阶惯性系统：锁定 $t=T$ 处的 63.2% 黄金锚点
-- **BOPPPS**：Participatory｜**版式**：`compute-lab-stage`｜**节拍**：3 拍
-- **主舞台**：Rust/WASM 驱动 `first_order_anchor` 画布，实时拖动增益 $K$ 与时间常数 $T$，直观验证 $t=T$ 时恒达终值的 63.2%，并观察 $t_r\approx 2.2T$、$t_s\approx 4T$ 的线性尺度规律。
-
-## step-05｜二阶系统连续谱：直接拖拽 s 平面极点，看穿四种阻尼态
-- **BOPPPS**：Participatory｜**版式**：`compute-lab-stage`｜**节拍**：4 拍
-- **主舞台**：Rust/WASM 驱动 `second_order_spectrum` 双联画布，**直接拖拽左侧 s 平面共轭极点**，实时改变 $(\zeta,\omega_n)$ 并同步观看右侧阶跃曲线描边、衰减包络线与 $\pm 2\%$ 误差带变化。
-
-## step-06｜四大时域指标图上定位：亲手点出 $t_r, t_p, M_p, t_s$ 的几何位置
-- **BOPPPS**：Participatory｜**版式**：`compute-lab-stage`｜**节拍**：3 拍
-- **主舞台**：Rust/WASM `curve_hotspot_quiz` 图上热区互动，学生在标准欠阻尼曲线上直接点击目标性能指标位置并提交，教师屏叠加全班热力图圆圈并一键揭晓精确标尺。
-
-## step-07｜Manim 风格公式剧场：从极点位置 $(\sigma,\omega_d)$ 推导出四大指标
-- **BOPPPS**：Participatory｜**版式**：`formula-assembly-theater`｜**节拍**：4 拍
-- **主舞台**：Token 级公式组装动态演绎：$s_{1,2}=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2} \to t_p=\frac{\pi}{\omega_d} \to M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}} \to t_s\approx\frac{4}{\zeta\omega_n}$。
-
-## step-08｜例题一正向实战：已知 $G(s)=\frac{16}{s^2+4s+16}$，先算指标再用画布验证
-- **BOPPPS**：Participatory｜**版式**：`split-visual-explain`｜**节拍**：4 拍
-- **主舞台**：左侧 `second_order_spectrum` 预置 $\omega_n=4,\zeta=0.5$ 实时波形，右侧逐拍核对「读出 $(\omega_n,\zeta)\to$ 算 $\omega_d=3.464\to$ 核对 $t_p=0.91\text{ s}, M_p=16.3\%, t_s=2.0\text{ s}$」。
-
-## step-09｜例题二可行域 POE 挑战：把极点拖进 $M_p\le 16.3\%$ 且 $t_s\le 2\text{ s}$ 绿色楔形区
-- **BOPPPS**：Participatory｜**版式**：`compute-lab-stage`｜**节拍**：3 拍
-- **主舞台**：Rust/WASM `feasible_region_challenge` 实时渲染 s 平面可行域楔形区（$\zeta\ge 0.5, \sigma\ge 2.0$），学生拖动极点找到可行参数并提交，教师屏实时叠加全班绿/红散点云！
-
-## step-10｜快与稳的永恒权衡：为什么不能无限减小 $\zeta$ 或只增大 $\omega_n$？
-- **BOPPPS**：Participatory｜**版式**：`dual-compare-stage`｜**节拍**：3 拍
-- **主舞台**：左右并列对比「高阻尼稳健策略 ($\zeta\in[0.7,1.0]$)」与「低阻尼激进策略 ($\zeta<0.3$)」在上升时间、超调量、执行器饱和与能量消耗上的权衡。
-
-## step-11｜聚光灯代码演进：8 行 MATLAB 扫出二阶系统阻尼比族曲线
-- **BOPPPS**：Participatory｜**版式**：`code-walkthrough-stage`｜**节拍**：3 拍
-- **主舞台**：左侧 8 行聚光灯 MATLAB 脚本（构建传函、`step`、`stepinfo`），逐拍高亮并与右侧 Rust/WASM 实时二阶波形同步联动。
-
-## step-12｜当堂检测：指标变化反向诊断极点移动方向
-- **BOPPPS**：Post-assessment｜**版式**：`live-poll-arena`｜**节拍**：2 拍
-- **主舞台**：当堂高辨识度单选，检验学生是否真正打通「时域指标 ↔ $(\zeta,\omega_n)$ ↔ s 平面极点几何区域」。
-
-## step-13｜全课收束：时域响应一图总览与下讲预告
-- **BOPPPS**：Summary｜**版式**：`summary-infograph-hub`｜**节拍**：3 拍
-- **主舞台**：左侧呈现高清知识信息图 `2-2-info.png`，右侧逐拍总结 4 条核心规律并衔接下一讲《2-3 频域响应与 Bode 图入门》。
+| 幕次 | 阶段 | 对应讲义章节 | 舞台模板 (`stage_layout`) | 节拍与元素出现顺序 | 媒体 / 互动方式 |
+| --- | --- | --- | --- | --- | --- |
+| `step-01` | B 导入 | 导引 | `hero-media-bridge` | 左：部件方程到多回路结构图与流图补充演进管线；右：多回路建模三大核心追问（b1 图解 / b2 追问） | 原生 `pipeline` 矢量图 |
+| `step-02` | O 目标 | 课程目标 | `split-visual-explain` | 左：四阶课程路线图；右：4 条能力目标首拍全列、两拍聚焦 | 原生 `roadmap` 矢量图 |
+| `step-03` | P1 前测 | 先修基线 | `live-poll-arena` | 2 题客观单选（仅考 2-1 先修：无负载效应级联前提、右半平面不稳定对消红线；防剧透） | 双题 `choice.single` |
+| `step-04` | P2 讲授 | `§1.1–1.5` 六类典型环节 | `split-visual-explain` | 左：`2-2-fig-01` 典型环节与一/二阶 Padé 阶跃对比图；右：比例/积分/微分滤波、惯性/二阶振荡、纯延迟与 Padé 右半零点 $y(0^+)=-1$ 假象（3 拍聚焦） | `2-2-fig-01-typical-blocks-pade.webp`（表 2-2-1 与直通分解入抽屉） |
+| `step-05` | P2 探索 | `§1.3` 一阶惯性时间常数实测 | `compute-lab-stage` | 实时一阶曲线实验台（`first_order_anchor`，默认 $K=1.0, T=0.5$，`intuitiveLabels: true`）；3 拍对比 $T=0.5 / 1.5 / 3.0\,\mathrm{s}$ 的 $63.2\%$ 锚点与 $\pm 2\%$（$4T$）实测线，对照讲义 $\pm 5\%$（$3T$）与实极点 $-1/T$ 含义 | `compute.panel` (`first_order_anchor`) |
+| `step-06` | P2 快检 | `§1.3–1.5` 随堂快检 1 | `live-poll-arena` | 左：加热炉滞后一阶 Padé 近似场景提示；右：4 选 1 判别左半极点 $s=-2$、右半零点 $s=+2$ 与初跳 $y(0^+)=-1$（防剧透） | `single_choice` 客观题 |
+| `step-07` | P2 讲授 | `§2.1–2.3` 结构图与四类传函 | `split-visual-explain` | 左：`2-2-fig-02` 基本连接、搬移法则红线、双作用四通道与补充流图；右：串并反馈公式、搬移信号守恒红线、R/N 共享特征式 $D(s)$（3 拍聚焦） | `2-2-fig-02-block-reduction-rules.webp` |
+| `step-08` | P2 快检 | `§2.2` 随堂快检 2 | `live-poll-arena` | 左：先比较点后引出点干线化简问题；右：4 选 1 辨别引出点顺移过 $G_2$ 乘 $1/G_2$ 的等价操作（防剧透） | `single_choice` 客观题 |
+| `step-09` | P2 讲授 | `§3.1–3.2` 信号流图与梅森公式 | `formula-assembly-theater` | 3 行 Token 公式剧场：流图转换节点与虚支路拆分、梅森公式 $P=(1/\Delta)\sum P_k\Delta_k$ 与交错特征式、图 2-2-2(d) 双通路双不接触回路全解 | `content.formula`（3 拍聚焦高亮） |
+| `step-10` | P2 辨析 | `§4.1–4.2` 海事机电多回路对照 | `dual-compare-stage` | 左卡（`compare-left`）：船舶野本 $K/[s(Ts+1)]$ 与主动减摇鳍抗浪闭环；右卡（`compare-right`）：电力牵引电流内环/转速外环 vs 稳定平台速率内环/姿态外环；底：`2-2-fig-03` | 双栏对照 + `2-2-fig-03-marine-multiloop.webp` |
+| `step-11` | P2 演练 | `§4.3` 工具箱互转与 minreal 红线 | `code-walkthrough-stage` | 左：11 行标准多回路拼装与双重核验代码；右：3 拍拆解 `feedback`/`series` $\to$ 先 `pole()` 再 `minreal()` $\to$ `zpkdata`/`ss` 互转并对比原/约简模型及手算解析模型 $10^{-14}$ 级互验 | `content.rich`（携带 `source` 与 3 拍代码行高亮） |
+| `step-12` | P3 后测 | `§2.3, §3.2, §4.2–4.3` 后测验收 | `live-poll-arena` | 3 道客观单选：$\Phi_{en}(s)$ 与共享特征式、不共享节点前馈旁路 $\Delta_2=\Delta$、多回路内外环分工与 `minreal` 先查 `pole`（防剧透） | 3 题 `choice.single` |
+| `step-13` | S 总结 | 本讲知识清单 & 下讲预告 | `summary-infograph-hub` | 左：四象限知识总览信息图；右：4 条带走清单与下一讲 `2-3`（时域响应基础与二阶动态指标）预告 | 原生 `infograph` 矢量图 |

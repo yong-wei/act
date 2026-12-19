@@ -1,0 +1,11 @@
+{"source_id": "KP-016", "source_name": "稳、快、准三大基本性能要求", "target_id": "KP-082", "target_name": "线性系统稳定充要条件与全局特性", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}
+{"source_id": "KP-035", "source_name": "线性系统的叠加性与固有运动模态", "target_id": "KP-082", "target_name": "线性系统稳定充要条件与全局特性", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}
+{"source_id": "KP-059", "source_name": "给定与扰动下的闭环及误差传函", "target_id": "KP-082", "target_name": "线性系统稳定充要条件与全局特性", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}
+{"source_id": "KP-082", "source_name": "线性系统稳定充要条件与全局特性", "target_id": "KP-083", "target_name": "特征方程系数严格同号必要条件", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}
+{"source_id": "KP-083", "source_name": "特征方程系数严格同号必要条件", "target_id": "KP-084", "target_name": "赫尔维茨稳定判据与低阶判稳", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}
+{"source_id": "KP-084", "source_name": "赫尔维茨稳定判据与低阶判稳", "target_id": "KP-085", "target_name": "劳斯稳定判据与劳斯表构建", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}
+{"source_id": "KP-085", "source_name": "劳斯稳定判据与劳斯表构建", "target_id": "KP-086", "target_name": "劳斯表首列为零的ε极限代换法", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}
+{"source_id": "KP-085", "source_name": "劳斯稳定判据与劳斯表构建", "target_id": "KP-087", "target_name": "劳斯表全零行与辅助多项式求纯虚根", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}
+{"source_id": "KP-087", "source_name": "劳斯表全零行与辅助多项式求纯虚根", "target_id": "KP-088", "target_name": "应用劳斯判据求参数稳定区间", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}
+{"source_id": "KP-070", "source_name": "欠阻尼二阶系统动态指标计算", "target_id": "KP-089", "target_name": "虚轴左移变换检验相对稳定度储备", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}
+{"source_id": "KP-088", "source_name": "应用劳斯判据求参数稳定区间", "target_id": "KP-089", "target_name": "虚轴左移变换检验相对稳定度储备", "relation": "prerequisite", "strength": 0.9, "run_id": "3-1"}

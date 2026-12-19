@@ -1,0 +1,45 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "2-5",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T04:10:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/2-5/design/2-5-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/2-5/design/2-5-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/2-5/design/2-5-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/2-5/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "round": "R1",
+      "astra_verdict": "NEEDS_REVISION (0 P0 / 4 P1 / 4 P2)",
+      "kimi_verdict": "NEEDS_REVISION (0 P0 / 3 P1 / 3 P2)",
+      "summary": "补齐 PipelineDiagram/RoadmapDiagram/formulaLines 契约、闭合测验/讲义抽屉防剧透、区分右半零点与纯延迟、对齐 AI 工具/Kg 注入与节拍切题，并登记 2-5 主审查注册。"
+    },
+    {
+      "round": "R2",
+      "astra_verdict": "NEEDS_REVISION (0 P0 / 1 P1 / 2 P2)",
+      "kimi_verdict": "NEEDS_REVISION (0 P0 / 2 P1 / 0 P2)",
+      "summary": "在 student-stage/stage-viewport/classroom-handout-companion 分离测验锁定 lockToCurrentStep 与一般防剧透：测验幕于正式课堂及 Demo 未自检前隐藏全屏电子书入口与整讲切换，非测验幕恢复正常整讲阅读；补齐 6 题选项断言与真实 SSR 断言。"
+    },
+    {
+      "round": "R3",
+      "kimi_verdict": "PASS (0 P0 / 0 P1 / 0 P2)",
+      "astra_verdict": "0 P0 / 1 P1 / 0 P2 (Demo 部分提交后顺手收紧逐题揭晓至 allCardsDone 后才解锁整幕)",
+      "summary": "Kimi R3 全通过；按 Astra R3 唯一 P1 建议完成 resolveRevealedCardIdsForStep 与 Demo 逐题揭晓修复后，5 文件 26 项 Vitest、全量 typecheck 与浏览器 13 幕实机 E2E 全部 PASS（0 console.error / 0 pageerror）。"
+    }
+  ],
+  "issues": []
+}

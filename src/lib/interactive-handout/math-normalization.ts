@@ -22,7 +22,7 @@ export function ensureWrappedLatex(expr: string): string {
 }
 
 /**
- * Split a `|`-delimited line outside `$...$` / `$$...$$` / `` `...` `` and escaped `\|`.
+ * Split a `|`-delimited line outside `$...$` / `$$...$$` / `` `...` `` / `{{...}}` and escaped `\|`.
  */
 export function splitPipeOutsideMath(line: string): string[] {
   const cells: string[] = [];
@@ -30,6 +30,7 @@ export function splitPipeOutsideMath(line: string): string[] {
   let inBacktick = false;
   let inMath = false;
   let mathDelimLen = 1;
+  let directiveBraceDepth = 0;
 
   for (let i = 0; i < line.length; i += 1) {
     const ch = line[i];
@@ -62,7 +63,32 @@ export function splitPipeOutsideMath(line: string): string[] {
       continue;
     }
 
-    if (!inMath && ch === '|') {
+    if (inMath) continue;
+
+    if (directiveBraceDepth === 0) {
+      if (ch === '{' && line[i + 1] === '{') {
+        directiveBraceDepth = 2;
+        i += 1;
+        continue;
+      }
+    } else {
+      if (ch === '{') {
+        directiveBraceDepth += 1;
+        continue;
+      }
+      if (ch === '}') {
+        if (directiveBraceDepth === 2 && line[i + 1] === '}') {
+          directiveBraceDepth = 0;
+          i += 1;
+        } else {
+          directiveBraceDepth = Math.max(2, directiveBraceDepth - 1);
+        }
+        continue;
+      }
+      continue;
+    }
+
+    if (ch === '|') {
       cells.push(line.slice(start, i));
       start = i + 1;
     }
@@ -71,15 +97,85 @@ export function splitPipeOutsideMath(line: string): string[] {
   return cells;
 }
 
+function unescapeProseTablePipes(cell: string): string {
+  let out = '';
+  let inBacktick = false;
+  let inMath = false;
+  let mathDelimLen = 1;
+
+  for (let i = 0; i < cell.length; i += 1) {
+    const ch = cell[i];
+    if (ch === '\\' && i + 1 < cell.length) {
+      const next = cell[i + 1]!;
+      if (!inMath && !inBacktick && next === '|') {
+        out += '|';
+      } else {
+        out += ch + next;
+      }
+      i += 1;
+      continue;
+    }
+    if (!inMath && ch === '`') {
+      inBacktick = !inBacktick;
+      out += ch;
+      continue;
+    }
+    if (!inBacktick && ch === '$') {
+      if (!inMath) {
+        if (cell[i + 1] === '$') {
+          inMath = true;
+          mathDelimLen = 2;
+          out += '$$';
+          i += 1;
+          continue;
+        }
+        inMath = true;
+        mathDelimLen = 1;
+      } else if (mathDelimLen === 2 && cell[i + 1] === '$') {
+        inMath = false;
+        out += '$$';
+        i += 1;
+        continue;
+      } else if (mathDelimLen === 1) {
+        inMath = false;
+      }
+    }
+    out += ch;
+  }
+
+  return out;
+}
+
 export function parsePipeTableRow(line: string): string[] {
   const trimmed = line.trim();
   const stripped = trimmed.replace(/^\|/u, '').replace(/\|$/u, '');
-  return splitPipeOutsideMath(stripped).map((cell) => cell.trim());
+  return splitPipeOutsideMath(stripped).map((cell) => unescapeProseTablePipes(cell.trim()));
+}
+
+export function parsePipeTableAlignments(
+  separatorLine: string,
+  expectedCols?: number,
+): Array<'left' | 'center' | 'right'> {
+  const raw = parsePipeTableRow(separatorLine).map((cell) => {
+    const s = cell.trim();
+    const startsColon = s.startsWith(':');
+    const endsColon = s.endsWith(':');
+    if (startsColon && endsColon) return 'center' as const;
+    if (endsColon) return 'right' as const;
+    return 'left' as const;
+  });
+  if (typeof expectedCols === 'number' && expectedCols >= 0) {
+    const normalized = raw.slice(0, expectedCols);
+    while (normalized.length < expectedCols) normalized.push('left');
+    return normalized;
+  }
+  return raw;
 }
 
 /**
  * Inside GFM / Pandoc pipe-table rows, replace unescaped `|` inside `$...$` with `\vert `
  * so markdown table tokenizers never split absolute values or conditional notation across cells.
+ * Also skips `{{...}}` inline directives so embedded `|` delimiters remain intact.
  */
 export function escapeTableMathPipesForGfm(markdown: string): string {
   const lines = markdown.split(/\r?\n/u);
@@ -115,6 +211,8 @@ export function escapeTableMathPipesForGfm(markdown: string): string {
     let rebuilt = '';
     let inBacktick = false;
     let inMath = false;
+    let mathDelimLen = 1;
+    let directiveBraceDepth = 0;
     for (let i = 0; i < line.length; i += 1) {
       const ch = line[i];
       if (ch === '\\' && i + 1 < line.length) {
@@ -127,8 +225,70 @@ export function escapeTableMathPipesForGfm(markdown: string): string {
         rebuilt += ch;
         continue;
       }
+      if (!inBacktick && directiveBraceDepth === 0 && ch === '{' && line[i + 1] === '{') {
+        directiveBraceDepth = 2;
+        rebuilt += '{{';
+        i += 1;
+        continue;
+      }
+      if (!inBacktick && directiveBraceDepth > 0) {
+        if (ch === '$') {
+          if (!inMath) {
+            if (line[i + 1] === '$') {
+              inMath = true;
+              mathDelimLen = 2;
+              rebuilt += '$$';
+              i += 1;
+              continue;
+            }
+            inMath = true;
+            mathDelimLen = 1;
+          } else if (mathDelimLen === 2 && line[i + 1] === '$') {
+            inMath = false;
+            rebuilt += '$$';
+            i += 1;
+            continue;
+          } else if (mathDelimLen === 1) {
+            inMath = false;
+          }
+          rebuilt += ch;
+          continue;
+        }
+        if (!inMath) {
+          if (ch === '{') {
+            directiveBraceDepth += 1;
+          } else if (ch === '}') {
+            if (directiveBraceDepth === 2 && line[i + 1] === '}') {
+              directiveBraceDepth = 0;
+              rebuilt += '}}';
+              i += 1;
+              continue;
+            }
+            directiveBraceDepth = Math.max(2, directiveBraceDepth - 1);
+          }
+        }
+        rebuilt += ch;
+        continue;
+      }
       if (!inBacktick && ch === '$') {
-        inMath = !inMath;
+        if (!inMath) {
+          if (line[i + 1] === '$') {
+            inMath = true;
+            mathDelimLen = 2;
+            rebuilt += '$$';
+            i += 1;
+            continue;
+          }
+          inMath = true;
+          mathDelimLen = 1;
+        } else if (mathDelimLen === 2 && line[i + 1] === '$') {
+          inMath = false;
+          rebuilt += '$$';
+          i += 1;
+          continue;
+        } else if (mathDelimLen === 1) {
+          inMath = false;
+        }
         rebuilt += ch;
         continue;
       }

@@ -1,14 +1,5 @@
-{"source_id":"开环增益_1_3","source":"开环增益","target_id":"闭环特征方程_1_3","target":"闭环特征方程","relation_type":"contrasts_with","strength":0.95,"description":"开环中 K 只缩放输出，闭环中 K 进入特征方程并改变极点。"}
-{"source_id":"闭环特征方程_1_3","source":"闭环特征方程","target_id":"极点迁移_1_3","target":"极点迁移","relation_type":"causes","strength":0.98,"description":"K 进入特征方程系数，使闭环极点随参数连续变化。"}
-{"source_id":"极点迁移_1_3","source":"极点迁移","target_id":"实极点_1_3","target":"实极点","relation_type":"has_stage","strength":0.9,"description":"0<K<4 时两个负实极点沿实轴相向移动。"}
-{"source_id":"极点迁移_1_3","source":"极点迁移","target_id":"重实极点_1_3","target":"重实极点","relation_type":"has_stage","strength":0.95,"description":"K=4 时两个极点在 s=-2 会合。"}
-{"source_id":"极点迁移_1_3","source":"极点迁移","target_id":"共轭复极点_1_3","target":"共轭复极点","relation_type":"has_stage","strength":0.95,"description":"K>4 时极点成为共轭复数，实部固定为 -2。"}
-{"source_id":"实极点_1_3","source":"实极点","target_id":"参数连续性_1_3","target":"参数变化连续性","relation_type":"exemplifies","strength":0.8,"description":"两个负实极点沿实轴连续滑行。"}
-{"source_id":"重实极点_1_3","source":"重实极点","target_id":"临界阻尼_1_3","target":"临界阻尼","relation_type":"equivalent_to","strength":0.98,"description":"本例的重实极点对应临界阻尼状态。"}
-{"source_id":"共轭复极点_1_3","source":"共轭复极点","target_id":"衰减振荡_1_3","target":"衰减振荡","relation_type":"produces","strength":0.98,"description":"共轭复极点产生指数包络内的衰减振荡。"}
-{"source_id":"极点迁移_1_3","source":"极点迁移","target_id":"根轨迹雏形_1_3","target":"根轨迹雏形","relation_type":"visualized_by","strength":0.98,"description":"把参数扫描下的全部极点位置连成曲线即可得到根轨迹雏形。"}
-{"source_id":"根轨迹雏形_1_3","source":"根轨迹雏形","target_id":"参数连续性_1_3","target":"参数变化连续性","relation_type":"demonstrates","strength":0.9,"description":"根轨迹的连续曲线直观展示极点迁移没有跳跃。"}
-{"source_id":"临界阻尼_1_3","source":"临界阻尼","target_id":"衰减振荡_1_3","target":"衰减振荡","relation_type":"precedes","strength":0.85,"description":"K 越过 4 后，响应由临界阻尼连续进入衰减振荡区。"}
-{"source_id":"极点_1_2","source":"极点","target_id":"极点迁移_1_3","target":"极点迁移","relation_type":"extends","strength":0.9,"description":"1-2 建立静态极点与行为的联系，1-3 引入参数并考察极点迁移。"}
-{"source_id":"复平面_1_2","source":"复平面","target_id":"根轨迹雏形_1_3","target":"根轨迹雏形","relation_type":"provides_context","strength":0.85,"description":"复平面为根轨迹路径及虚轴位置提供坐标背景。"}
-{"source_id":"闭环控制_1_1","source":"闭环控制","target_id":"闭环特征方程_1_3","target":"闭环特征方程","relation_type":"provides_foundation","strength":0.9,"description":"已有反馈结构知识是推导闭环特征方程的基础。"}
+{"source": "反馈控制系统五大职能元件", "target": "物理系统功能方框图抽象绘制", "description": "明确五类职能元件的信号分工后，按单向信号因果关系将物理装置抽象为功能方框图", "source_id": "KP-009", "target_id": "KP-012", "relation_type": "enables"}
+{"source": "反馈控制系统五大职能元件", "target": "传感器精度与非共位安装制约", "description": "确定测量变送元件处于主反馈支路后，进一步揭示其偏差封顶与非共位安装制约", "source_id": "KP-009", "target_id": "KP-010", "relation_type": "precedes"}
+{"source": "反馈控制系统五大职能元件", "target": "机电一体化控制系统协同架构", "description": "五大信号职能落地到机械本体、传感检测、功率驱动与嵌入式算法构成机电一体化协同架构", "source_id": "KP-009", "target_id": "KP-011", "relation_type": "enables"}
+{"source": "早期自动装置与经典控制创立", "target": "钱学森工程控制论与现代演进", "description": "经典控制体系成熟后，钱学森《工程控制论》将其升华为工程科学方法论并开启现代演进", "source_id": "KP-020", "target_id": "KP-021", "relation_type": "precedes"}
+{"source": "钱学森工程控制论与现代演进", "target": "绿色可持续控制与安全优先伦理", "description": "工程控制论服务国家重大装备需求，延伸为绿色可持续与故障安全优先的工程师伦理规范", "source_id": "KP-021", "target_id": "KP-022", "relation_type": "informs"}

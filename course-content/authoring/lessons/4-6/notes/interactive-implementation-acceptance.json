@@ -1,65 +1,53 @@
 {
   "acceptance_version": 1,
   "lesson_id": "4-6",
+  "route_segment": "unit-4-6-fixed-structure-boundary-structural-encoding",
+  "preset_key": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
   "status": "accepted",
-  "accepted_at": "2026-04-24T15:36:37+08:00",
-  "review_mode": "main_agent_fallback",
-  "implementation_contract_source": "src/lib/unit-4-6-course.ts",
+  "accepted_at": "2026-12-19T15:03:00+08:00",
   "reviewed_runtime_artifacts": [
     "course-content/runtime/lessons/4-6/interactive-manifest.json",
+    "course-content/runtime/lessons/4-6/interactive-handout.json",
     "course-content/runtime/lessons/4-6/review/review-report.md",
     "course-content/runtime/lessons/4-6/review/interactive-page-check.json"
   ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/4-6/design/4-6-interactive-contract.yaml",
   "checks": {
     "inline_ai_visibility": {
       "status": "pass",
-      "step_ids": [],
+      "step_ids": [
+        "step-01", "step-02", "step-03", "step-04", "step-05", "step-06",
+        "step-07", "step-08", "step-09", "step-10", "step-11", "step-12", "step-13"
+      ],
       "evidence": [
-        "src/features/interactive/unit-4-6-fixed-structure-boundary-structural-encoding/student-page.tsx updates global hidden page context only",
-        "src/features/interactive/unit-4-6-fixed-structure-boundary-structural-encoding/step-panels.tsx contains no inline AI entry"
+        "全 13 幕接入 Classroom 2.0 统一 AI 上下文（unit-4-6-ai-contexts.ts），deliveryMode 全部为 hidden_page_context；step-03/06/12 开启 anti_spoiler 防剧透，标题/节拍/抽屉/任务/AI 快捷问题全中性，KP-181 已移至 step-07。"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [
+        "step-01", "step-02", "step-04", "step-05", "step-07", "step-08", "step-09", "step-10", "step-11", "step-13"
+      ],
+      "evidence": [
+        "step-02 使用 declarative roadmap；step-05 仅挂载 4-6-fig-01；step-07/10 使用原生 payload: { text, left, right, verdict }（并同步修复 DualCompareStageLayout 兼容旧版 payload.columns）；step-08 挂载真实 bode_nyquist_lab（Ld=k/[s(0.2s+1)]，4 拍 k=1.0/2.5/5.0/8.0）；step-09 仅挂载 4-6-fig-02-ai-compliance-and-counterexamples；step-11 10 行 Octave 脚本实跑 EXIT 0；step-13 使用 s13-info infograph/quadrants（中心圆「约束综合」居中）。",
+        "全部 6 项已批准 PNG/PDF（含 4-6-fig-02-textbook 备选印刷件）SHA-256 保持未变；10 张旧 PNG 与 4 项旧音视频已在 4-6-media.md 中隔离。"
       ]
     },
     "content_source_completeness": {
       "status": "pass",
       "step_ids": [
-        "step-01",
-        "step-02",
-        "step-03",
-        "step-04",
-        "step-05",
-        "step-06",
-        "step-07",
-        "step-08",
-        "step-09",
-        "step-10",
-        "step-11"
+        "step-01", "step-02", "step-03", "step-04", "step-05", "step-06",
+        "step-07", "step-08", "step-09", "step-10", "step-11", "step-12", "step-13"
       ],
       "evidence": [
-        "implementation-mapping.md maps every manifest step to runtime modules and shared renderers",
-        "src/lib/unit-4-6-course.ts keeps local step/page contracts aligned to interactive-contract.yaml",
-        "course-content/runtime/lessons/4-6/interactive-manifest.json carries step-01 table 1, step-04/05 symbol tables, step-06 structure codebook preview, and step-11 info graph"
-      ]
-    },
-    "static_media_downgrade": {
-      "status": "pass",
-      "step_ids": [],
-      "evidence": [
-        "4-6 contract uses image-panel, formula-card, native-table, step-reveal, activity cards, and quiz group; no parameter-linked simulation is declared",
-        "runtime media paths remain under /course-runtime/lessons/4-6/media"
+        "4-6-handout.md（13 个严格单调 step-sync、无 KP-/ext-4-6 泄露）、4-6-boppps.md、4-6-interactive-page.md、4-6-interactive-contract.yaml（13 幕/5400s/23 模块/7 题 bias=0/0/abs_hits=[]）、4 双卡 KP-179/180/181/183 与 kg-v2026.json 同步修正（h=τ/T 统一、Z-N 缩放不可达 45° 说明、BadSeed 有限窗与三点邻域、TypeII h=16 反例）、unit-4-6-course.ts（保留全部旧版导出）。",
+        "Astra R3 PASS_WITH_NOTES（0/0/0）与 Kimi R3 PASS_WITH_NOTES（0/0/2，签收前已补齐两处证据/文字细节）；浏览器 E2E R1+R2 全通过（final_step_41.png + final_step_47.png，0 console/pageerror/HTTP>=400）；typecheck PASS（web 3119 + worker 505）；Vitest 4/4（6/6）+ unit-4-6 3/3（7/7）全通过。"
       ]
     }
   },
-  "independent_review_rounds": [
-    {
-      "round": 1,
-      "scope": "manifest-to-code mapping",
-      "result": "pass"
-    },
-    {
-      "round": 2,
-      "scope": "student visible page and gate review",
-      "result": "pass"
-    }
-  ],
-  "issues": []
+  "notes": [
+    "2026 版 13 幕理论讲授课《4-6 约束多目标权衡、期望特性综合、数值寻优热启动与 AI 合规复核》已完成实施、双审 3 轮收敛（0 P0 / 0 P1）、浏览器实机 E2E 复验与 Stage F 归档。",
+    "保留原图哈希注记：4-6-fig-01(a) P1~P4 为离散候选集非支配解，(c) 四位小数终点实算 σ%=20.0030% 略超限（签收采用 P4），BadSeed 30s 有限窗 J=4890.60 且有局部下降方向（由稳定约束拦截），均已在 4-6-media.md、讲义图注与 step-05 抽屉注明。"
+  ]
 }

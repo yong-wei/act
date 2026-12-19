@@ -1,0 +1,2466 @@
+{
+  "contract_version": 2,
+  "lesson_id": "3-10",
+  "course_title": "3-10 综合实验：闭环频域指标、三频段塑造与三域映射收束",
+  "course_route_segment": "unit-3-10-three-domain-synthesis-and-co2",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo"
+  },
+  "media_policy": {
+    "runtime_media_base": "/course-runtime/lessons/3-10/media"
+  },
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
+  "required_step_fields": [
+    "stage_layout",
+    "beats",
+    "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "title": "场景导入：把时域、复域与频域拧成一股绳",
+      "subtitle": "围绕四个工程综合问题进入第三单元收束实验（统一三阶航向标杆）",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 180,
+      "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：三域综合实验主线",
+          "cue": "聚焦三行管线：闭环频域指标 → 三频段与弹性模态 → CO2 参数盒扰动",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：四个贯穿工程综合的核心追问",
+          "cue": "带着闭环频窗、经验桥复核、弹性模态避险与摄动首败问题进入本课",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "本综合实验沿用哪一标杆对象？",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "统一三阶航向通道",
+            "body": "沿用 L0(s)=14.625/[s(s+2)(s+6)] 作为全单元贯通标杆，把闭环频域指标、三频段塑造、高频弹性模态反例与考核 4 参数盒扰动串成一条证据链。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "说明 3-10 是第三单元收束实验，重点在于打通三域互译并验证高频模态与参数摄动边界。"
+        ],
+        "board_cues": [
+          "闭环 Mr/ωb → 三频段与 S/T → 弹性模态 → CO2 参数摄动"
+        ],
+        "timing_hint": "3 分钟",
+        "misconception_watch": [
+          "把经验换算式误当严格等式；只看四角点忽略连续边界。"
+        ]
+      },
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s01-hero",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "3-10 综合实验主线：闭环频域指标 → 三频段与弹性模态 → CO2 摄动与三域收束",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r1",
+                  "header": "闭环指标与桥梁",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "谐振峰与带宽",
+                      "sub": "M(0) · Mr · ωb"
+                    },
+                    {
+                      "label": "二阶闭式关系",
+                      "sub": "严格解析对应"
+                    },
+                    {
+                      "label": "高阶经验换算",
+                      "sub": "初设后必复核"
+                    }
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "header": "三频段与弹性模态",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "S+T≡1 复恒等式",
+                      "sub": "频段分离与水床"
+                    },
+                    {
+                      "label": "低中高三频段",
+                      "sub": "稳准与抑噪分工"
+                    },
+                    {
+                      "label": "弹性模态陷阱",
+                      "sub": "防范高频失稳"
+                    }
+                  ]
+                },
+                {
+                  "id": "r3",
+                  "header": "CO2 摄动与留痕",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "四角点复算",
+                      "sub": "g,q ∈ [0.8, 1.2]"
+                    },
+                    {
+                      "label": "同向漂移路径",
+                      "sub": "识别首败指标"
+                    },
+                    {
+                      "label": "三域互译收束",
+                      "sub": "衔接第 4 单元"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s01-bridge",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "围绕四个工程核心问题展开本讲综合实验：",
+            "items": [
+              {
+                "id": "q1",
+                "tag": "闭环频窗",
+                "title": "1. 指令与测量噪声各占哪段频谱？",
+                "text": "用闭环谐振峰值与 -3 dB 带宽度量跟踪复现与抑噪能力。"
+              },
+              {
+                "id": "q2",
+                "tag": "经验边界",
+                "title": "2. 高阶经验公式算完就能直接定型吗？",
+                "text": "经验式仅作初设翻译，定参后仍需回到完整模型核算。"
+              },
+              {
+                "id": "q3",
+                "tag": "弹性模态",
+                "title": "3. 带宽无限往右推会出现什么后果？",
+                "text": "轻阻尼高频结构模态可能让真实临界增益骤降。"
+              },
+              {
+                "id": "q4",
+                "tag": "参数摄动",
+                "title": "4. 参数同时漂移时哪项指标最先失格？",
+                "text": "考核 4 轻量留痕将核验稳定裕度与动态指标的失效次序。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "明确本综合实验四个核心问题与三域联动主线。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-01",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "pipeline 三行两拍高亮准确，无剧透数值与禁词"
+      ]
+    },
+    "step-02": {
+      "title": "实验目标、四阶段路线图与 4-1 衔接",
+      "subtitle": "明确闭环频域指标、三频段塑造、五阶弹性模态与考核 4 轻量留痕目标",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 180,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四阶段实验路线图",
+          "cue": "从闭环频域指标走向五阶模态实测与考核 4 三要素留痕",
+          "visible_module_ids": [
+            "s02-map",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-map"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：三域联动与 4-1 设计衔接",
+          "cue": "区分经验估算与完整模型复核，做好单元 3 到单元 4 的交接",
+          "visible_module_ids": [
+            "s02-map",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-goals"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "经验换算与完整模型复核边界",
+        "sections": [
+          {
+            "id": "s02-b",
+            "title": "经验桥梁不可替代完整核算",
+            "body": "本课建立的二阶闭式与高阶经验式用于初拟目标相角裕度与截止频率；无论何种对象，参数定型后仍需回到完整高阶模型检验稳定性与动态品质。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调本课既收束第三单元，也为第四单元设计任务表达提供三域同源指纹。"
+        ],
+        "board_cues": [
+          "指标桥梁 → 三频段塑造 → 弹性模态实测 → CO2 留痕（接 4-1）"
+        ],
+        "timing_hint": "3 分钟",
+        "misconception_watch": [
+          "忽视高频未建模弹性模态与连续参数盒边界。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s02-map",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "3-10 综合实验四阶段路线图",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 闭环指标桥梁",
+                  "name": "Mr · ωb 与经验式",
+                  "sub": "初设后必回完整模型",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 三频段与 S/T",
+                  "name": "复恒等式与水床",
+                  "sub": "稳准与抑噪分工",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 弹性模态实测",
+                  "name": "五阶实时实验台",
+                  "sub": "识别高频失稳界",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. CO2 轻量留痕",
+                  "name": "考核 4 接 4-1",
+                  "sub": "2+6+2 分钟三要素",
+                  "group": 1,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "理论桥梁纪律",
+                  "desc": "初设估算 · 完整复核",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "鲁棒边界纪律",
+                  "desc": "含模态 · 查参数盒",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "工程范式升级：单域读图经验估算 vs 三域同源互证+高频模态与摄动核验",
+              "beforeLabel": "单域近似估算",
+              "afterLabel": "三域闭环实证"
+            }
+          }
+        },
+        {
+          "id": "s02-goals",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "本实验四项核心达成目标：",
+            "items": [
+              {
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "区分二阶闭式与高阶经验换算边界",
+                "text": "理解经验式为何仅适合初拟目标 γ 与 ωc。"
+              },
+              {
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "掌握开环低中高三频段与 S/T 约束",
+                "text": "明晰复恒等式与控制量高频噪声放大机理。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "剖析五阶弹性模态失稳诱因",
+                "text": "掌握 ωc≤(1/5~1/3)ω_res 筛选准则及完整复核。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "完成考核 4 CO2 参数盒轻量留痕",
+                "text": "辨识同向漂移最先失效指标并归纳机制归因。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "明确四阶段目标与模型复核边界。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-02",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "roadmap 四柱三视口 0/0/0"
+      ]
+    },
+    "step-03": {
+      "title": "先修前测：二阶谐振与复数恒等式辨析",
+      "subtitle": "匿名两题诊断基础认知（作答期锁定讲义抽屉防剧透）",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 360,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：作答前测题 1",
+          "cue": "核对标准二阶系统出现正频率谐振峰的阻尼比条件",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "card-pre-3-10-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：作答前测题 2",
+          "cue": "辨析复数恒等式 S(jω)+T(jω)≡1 与模长求和的关系",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "card-pre-3-10-2"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "前测作答须知（中性提示）",
+        "sections": [
+          {
+            "id": "s03-lock",
+            "title": "先独立完成两题",
+            "body": "本题组考查复数相加与标准二阶频率响应基本特征，请在草稿纸上写下判断依据后独立提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "前测阶段不提示后续标杆数值 2.2793 或 1.1399。"
+        ],
+        "board_cues": [
+          "题 1：谐振峰阈值 ζ=? ｜ 题 2：|a+b|=1 是否推出 |a|+|b|=1？"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误将复数和恒等式写成模值之和等于 1。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s03-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "先修基线双题诊断",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成 2 道先修诊断题并提交。",
+        "activity_cards": [
+          {
+            "id": "card-pre-3-10-1",
+            "title": "前测 1：二阶闭环谐振峰出现条件",
+            "prompt": "对于标准单位负反馈二阶系统 Φ(s)=ωn²/(s²+2ζωn·s+ωn²)（ζ>0），在什么阻尼比范围内其正频率幅频曲线会凸起超过零频值 M(0)=1？",
+            "options": [
+              {
+                "label": "当 ζ 处于 0 与 1/√2 之间时出现正频谐振峰",
+                "value": "A",
+                "misconception_tag": ""
+              },
+              {
+                "label": "当 ζ 大于 1 处于过阻尼区时出现尖锐谐振峰",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "当 ζ 严格等于 1 时在自然频率 ωn 处突起峰值",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "当 ζ 大于 1/√2 时幅频曲线先抬高再单调下降",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "求导可知仅当 0<ζ<1/√2≈0.7071 时存在正频率谐振峰 Mr=1/(2ζ√(1-ζ²))>1；ζ≥1/√2 时幅频从零频一路单调衰减，Mr=1。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "card-pre-3-10-2",
+            "title": "前测 2：灵敏度与补灵敏度关系辨析",
+            "prompt": "已知单位负反馈回路满足 S(jω)+T(jω)=1（复数平面矢量相加）。针对某一给定角频率 ω0，关于模值 |S(jω0)| 与 |T(jω0)| 的说法哪项成立？",
+            "options": [
+              {
+                "label": "受相位差影响，两模值之和可大于 1（满足三角不等式）",
+                "value": "A",
+                "misconception_tag": ""
+              },
+              {
+                "label": "两模值之和等于 1，压低其中一项另一项即线性升至 1",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "两模值乘积等于 1，任一通道幅值趋零则另一项发散无穷",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "两模值差值固定为零，低频和高频段保持相等幅值响应",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "S+T=1 是复数矢量相加，由三角不等式 |S|+|T|≥|S+T|=1；在相位差显著的截止频率附近，两模值之和可明显大于 1。",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "anti_spoiler": true,
+        "tools": [
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "前测防剧透锁定生效，两题选项去偏无禁词"
+      ]
+    },
+    "step-04": {
+      "title": "核心公式推导：闭环指标、经验桥与 S/T 约束",
+      "subtitle": "串联谐振峰、-3 dB 带宽、高阶经验式与五阶弹性模态特征方程",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：闭环谐振峰与 -3 dB 带宽定义",
+          "cue": "明确 Mr 与 ωb 定义及与信号频谱窗口的匹配要求",
+          "visible_module_ids": [
+            "s04-eq",
+            "s04-note"
+          ],
+          "focus_module_ids": [
+            "eq-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：高阶经验换算桥梁（35°≤γ≤90°）",
+          "cue": "仅用于初设目标翻译，定参后必回完整高阶模型核算",
+          "visible_module_ids": [
+            "s04-eq",
+            "s04-note"
+          ],
+          "focus_module_ids": [
+            "eq-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：S/T 复恒等式与弹性模态筛选准则",
+          "cue": "CSN 通道防高频噪声放大，ωc≤(1/5~1/3)ω_res",
+          "visible_module_ids": [
+            "s04-eq",
+            "s04-note"
+          ],
+          "focus_module_ids": [
+            "eq-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "经验系数 K0 定义",
+        "sections": [
+          {
+            "id": "s04-k0",
+            "title": "辅助估算多项式",
+            "body": "K0 = 2 + 1.5(Mr-1) + 2.5(Mr-1)²。常用推荐 γ∈[45°,60°] 对应经验 Mr≈1.155–1.414，但不构成数学等式或严格保守包络。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐拍点亮三个精简公式行，强调经验公式只是桥梁而非等式。"
+        ],
+        "board_cues": [
+          "Mr, ωb(-3dB) ｜ Mr≈1/sinγ, ts≈K0π/ωc ｜ S+T≡1 & ωc≤(1/5~1/3)ω_res"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "把经验公式算出的 ts 当作真实调节时间。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-eq",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "闭环频域指标、高阶经验式与弹性模态约束",
+            "formula": "$$P_0(s)=\\frac{1}{s(1+0.5s)(1+s/6)},\\quad L_0(s)=\\frac{14.625}{s(s+2)(s+6)}$$",
+            "formulaLines": [
+              {
+                "id": "eq-1",
+                "label": "① 闭环指标与二阶闭式",
+                "note": "Mr=max|Φ(jω)|（无峰时取 M(0)）；ζ≤1/√2 时 Mr=1/[2ζ√(1-ζ²)]",
+                "tokens": [
+                  {
+                    "id": "eq1-a",
+                    "latex": "M_r=\\max|\\Phi(j\\omega)|",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq1-b",
+                    "latex": "|\\Phi(j\\omega_b)|=0.707M(0)",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-2",
+                "label": "② 高阶经验换算桥梁",
+                "note": "ωb/ωn 取决于 ζ；经验式适用 35°≤γ≤90°，定参后必回完整模型复核",
+                "tokens": [
+                  {
+                    "id": "eq2-a",
+                    "latex": "M_r\\approx\\frac{1}{\\sin\\gamma}",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq2-b",
+                    "latex": "t_s\\approx\\frac{K_0\\pi}{\\omega_c}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-3",
+                "label": "③ 灵敏度与弹性模态准则",
+                "note": "复恒等式不等于模值和为 1；筛选后仍需五阶完整复核",
+                "tokens": [
+                  {
+                    "id": "eq3-a",
+                    "latex": "S(j\\omega)+T(j\\omega)\\equiv 1",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq3-b",
+                    "latex": "\\omega_c\\le(\\tfrac{1}{5}\\sim\\tfrac{1}{3})\\omega_{\\mathrm{res}}",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "先用闭环指标和经验式初拟目标，再以三频段原则和完整高阶模型核验弹性模态。"
+          }
+        },
+        {
+          "id": "s04-note",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "公式速记要点：",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "闭环定义",
+                "title": "区分开环 ωc 与闭环 ωb",
+                "text": "ωc 为开环 0 dB 穿越频率，ωb 为闭环 -3 dB 带宽。"
+              },
+              {
+                "id": "n2",
+                "tag": "噪声路径",
+                "title": "U 通道含 -C(s)S(s)N(s)",
+                "text": "高频控制器增益过大仍会把测量噪声放大注入执行器。"
+              },
+              {
+                "id": "n3",
+                "tag": "弹性模态",
+                "title": "Gf(s)=16/(s²+0.8s+16)",
+                "text": "模态固有频率 4 rad/s，实际谐振峰位于 3.9598 rad/s。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随三拍高亮梳理闭环指标、经验桥与弹性模态约束。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三行精简公式 KaTeX 零报错零裁切零重叠"
+      ]
+    },
+    "step-05": {
+      "title": "图 3-10-1 精读：闭环指标、三频段与水床效应",
+      "subtitle": "在单一标杆上贯通闭环信号频窗、开环低中高三频段及 S/T 频段分离",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 闭环 Mr、ωb 与信号频窗",
+          "cue": "三阶标杆 Mr=1.1399 (ωr=1.0398)、ωb=1.8661，略低于匹配二阶",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-notes"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 开环低中高三频段塑造",
+          "cue": "低频高增益抗扰、中频 -20 dB/dec 保裕度、高频陡降抑噪",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-notes"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) S/T 频段分离与水床效应",
+          "cue": "在 ωc=1.0603 处实测 |S0|+|T0|≈2.2793，印证非模值相加等于 1",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-notes"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "并非所有系统都会出现水床凸起",
+        "sections": [
+          {
+            "id": "s05-w",
+            "title": "相对阶与水床效应",
+            "body": "常规相对阶 n-m≥2 的回路压低某段 |S| 必导致他处 |S|>1；但一阶积分回路 L(s)=1/s（相对阶为 1）全频保持 |S(jω)|<1，且须区分 |S|>1 与 |S|+|T|>1。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "本幕仅展示图 3-10-1，不提前暴露图 3-10-2 弹性模态临界增益与 CO2 首败数据。"
+        ],
+        "board_cues": [
+          "低频|L|≫1(|S|≪1) ｜ 中频-20dB/dec ｜ 高频|L|≪1(|T|≪1) ｜ |S|+|T|≈2.28"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "误把中频 -20 dB/dec 斜率当作稳定充分条件。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-10-fig-01-closed-loop-specs-and-three-bands.webp",
+            "badge": "三频段与 S/T",
+            "caption": "图 3-10-1：（a）闭环指标 Mr、ωb 与频窗；（b）开环三频段划分；（c）S/T 分离与水床效应"
+          }
+        },
+        {
+          "id": "s05-notes",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "三幅子图关键指纹：",
+            "items": [
+              {
+                "id": "f1",
+                "tag": "子图 (a)",
+                "title": "闭环谐振峰与 -3 dB 带宽",
+                "text": "M(0)=1，Mr=1.1399 (+1.14 dB)，ωb=1.8661 rad/s。"
+              },
+              {
+                "id": "f2",
+                "tag": "子图 (b)",
+                "title": "低中高三频段分工",
+                "text": "中频段 -20 dB/dec 有利裕度，但单凭局部斜率不构成充分保证。"
+              },
+              {
+                "id": "f3",
+                "tag": "子图 (c)",
+                "title": "S/T 分离与水床抬升",
+                "text": "在 ωc 处 |S0|+|T0|≈2.2793，区分复数恒等式与模值求和。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 3-10-1 读出闭环指标、三频段职责与水床特征。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "图 3-10-1 完整加载且不泄露图 3-10-2 后续答案"
+      ]
+    },
+    "step-06": {
+      "title": "随堂预测：弹性模态失稳机理",
+      "subtitle": "在揭晓五阶实验台与图 3-10-2 前独立投票（作答期锁定抽屉）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：独立审题与投票",
+          "cue": "聚焦正实数增益 K* 对开环幅值与相角的不同影响",
+          "visible_module_ids": [
+            "s06-quiz"
+          ],
+          "focus_module_ids": [
+            "card-qk1-3-10-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：闭票后进入实验台验证",
+          "cue": "带着预测结果进入五阶实时频域实验台核验临界穿越频点",
+          "visible_module_ids": [
+            "s06-quiz"
+          ],
+          "focus_module_ids": [
+            "card-qk1-3-10-1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "随堂预测提示（中性提示）",
+        "sections": [
+          {
+            "id": "s06-lock",
+            "title": "先区分幅值放大与相角改变",
+            "body": "对开环通道乘以正实数比例增益 K*>0 时，Bode 幅频曲线与相频曲线分别发生什么变化？请据此预判失稳机制。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "切忌提前说出 K*_crit=33.2588 与 ω=2.6476 rad/s，留待实验台与图 3-10-2 揭晓。"
+        ],
+        "board_cues": [
+          "正增益 K* 改变相角否？单一频点 >0 dB 即充分失稳否？"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误把 |Lf(j4)|>0 dB 当作唯一或充分失稳判据。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "弹性模态失稳机理预测",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "预测五阶含弹性模态回路随 K* 增大发生失稳的频域机理。",
+        "activity_cards": [
+          {
+            "id": "card-qk1-3-10-1",
+            "title": "随堂预测：正比例增益推高引发失稳的机理",
+            "prompt": "在含弹性模态五阶开环 Lf(s)=16K*/[s(s+2)(s+6)(s²+0.8s+16)] 中逐渐增大正实数比例增益 K*。以下哪项频域机理解释最为准确？",
+            "options": [
+              {
+                "label": "正增益不断追加额外相角滞后，最终拖垮低频段稳态跟踪",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "模态频率处开环幅值过零分贝时，五阶闭环就失去稳定性",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "正增益不改相角，在负一百八十度频点推高幅值越界失稳",
+                "value": "C",
+                "misconception_tag": ""
+              },
+              {
+                "label": "附加弹性模态会抬高高频幅值，但并不降低临界稳定增益",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "正实数增益 K* 不改变相角，但等比例抬升幅值曲线；当相角已在 ω=2.6476 rad/s 跌至 -180° 后，K* 越过临界值 33.2588 即让幅值升过 0 dB 包围临界点引发失稳。",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "anti_spoiler": true,
+        "tools": [
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "随堂预测防剧透锁定且选项长度均衡"
+      ]
+    },
+    "step-07": {
+      "title": "数据对比：经验公式估算 vs 三阶真实指纹",
+      "subtitle": "核对高阶经验桥梁误差，总结时域、复域与频域三类表征方法选型分工",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：经验估算偏差（Mr/σ%/ts）",
+          "cue": "标杆 γ=52.05° 代入经验式得 Mr≈1.268、σ%≈26.73%、ts≈7.65 s，远高于真值",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-table"
+          ],
+          "focus_module_ids": [
+            "s07-compare"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：三域同源指纹互证",
+          "cue": "根轨迹 (-6.5, -0.75±j1.299)、频域 (ωc=1.0603, γ=52.05°) 与时域 (15.81%, 3.684 s) 一一对齐",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-table"
+          ],
+          "focus_module_ids": [
+            "s07-table"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：三大方法固有局限互补",
+          "cue": "定参后必回时域核对瞬态，纯滞后与开环不稳定优先频域判稳",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-table"
+          ],
+          "focus_module_ids": [
+            "s07-table"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "表 3-10-2 / 3-10-3 核心数据",
+        "sections": [
+          {
+            "id": "s07-t",
+            "title": "经验桥梁 vs 完整模型",
+            "body": "标杆 K*=14.625：经验式估算 Mr≈1.268、σ%≈26.73%、ts≈7.65 s；真实三阶闭环为 Mr=1.1399、σ%=15.81%、ts(±5%)=3.684 s。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调三域联动窗口用于建立直觉，定量结论仍须依托独立计算。"
+        ],
+        "board_cues": [
+          "经验 Mr=1.268 vs 真 1.140 ｜ σ%=26.7% vs 15.8% ｜ ts=7.65 vs 3.68 s"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "迷信经验式把初设值直接当作最终交付指标。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-compare",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "同一三阶标杆 L0(s)=14.625/[s(s+2)(s+6)]（γ=52.05°, ωc=1.0603 rad/s）：",
+            "left": {
+              "id": "compare-left",
+              "badge": "经验初设桥梁",
+              "title": "高阶经验公式估算值",
+              "points": [
+                "谐振峰值 Mr ≈ 1/sin(52.05°) ≈ 1.268",
+                "超调量估算 σ% ≈ 26.73%",
+                "调节时间估算 ts ≈ K0·π/ωc ≈ 7.65 s",
+                "定位：把时域目标初步翻译为 γ 与 ωc"
+              ]
+            },
+            "right": {
+              "id": "compare-right",
+              "badge": "完整模型真值",
+              "title": "三阶闭环实测指纹",
+              "points": [
+                "谐振峰值 Mr = 1.1399（ωr = 1.0398 rad/s）",
+                "超调量真值 σ% = 15.81%（tp = 2.589 s）",
+                "±5% 调节时间 ts = 3.684 s（闭环带宽 ωb = 1.8661）",
+                "定位：参数定型后的最终验收依据"
+              ]
+            },
+            "verdict": "经验桥梁只用于初设选点，不构成数学等式或严格保守包络；任何控制器定型后均需回到完整模型复核。"
+          }
+        },
+        {
+          "id": "s07-table",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "时域、复域与频域三类表征方法选型分工：",
+            "items": [
+              {
+                "id": "d1",
+                "tag": "时域法",
+                "title": "瞬态指标与稳态误差直接解算",
+                "text": "高阶综合缺乏直指改善方向的系统手段。"
+              },
+              {
+                "id": "d2",
+                "tag": "复域根轨迹",
+                "title": "单/双参数极点迁移直观追踪",
+                "text": "处理纯滞后超越函数与频域噪声建模较繁琐。"
+              },
+              {
+                "id": "d3",
+                "tag": "频域法",
+                "title": "实验辨识、纯滞后与不稳定判稳",
+                "text": "瞬态指标须经桥梁换算并最终回时域核对。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对比经验式偏差并归纳三域方法分工。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "dual-compare 数值与讲义表 3-10-3 逐位一致"
+      ]
+    },
+    "step-08": {
+      "title": "五阶含弹性模态实时频域实验台（5 拍实测）",
+      "subtitle": "扫动 Lf(s)=16K*/[s(s+2)(s+6)(s²+0.8s+16)] 增益 K*，实测高频模态失稳界 33.26",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 720,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：K*=10.0（低带宽裕度充裕）",
+          "cue": "K*=10.0：ωc=0.798 rad/s，PM=58.28°，GM=+10.44 dB，稳妥收敛",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 10.0
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：K*=14.625（标称三倍频内）",
+          "cue": "K*=14.625：ωc=1.131 rad/s < 1.333，PM=46.32°，GM=+7.14 dB，安全稳定",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 14.625
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：K*=24.0（越过三倍频准则）",
+          "cue": "K*=24.0：ωc=1.775 rad/s，PM 降至 25.62°，GM 收缩至 +2.83 dB，强振荡",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 24.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：K*=30.0（逼近临界，|Lf(j4)|>0 仍稳）",
+          "cue": "K*=30.0：首交点 ωc=2.244（另有 3.407/4.132），PM=11.92°，GM=+0.90 dB，Re=-0.200 仍稳",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 30.0
+          }
+        },
+        {
+          "id": "b5",
+          "label": "第 5 拍：K*=36.0（五阶失稳发散！）",
+          "cue": "K*=36.0：超过 K*_crit=33.26，GM=-0.69 dB，出现右半共轭极点 +0.129±j2.680",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g5"
+          ],
+          "plot_state": {
+            "gain": 36.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何简化三阶允许 K*<96 而五阶骤降至 33.26？",
+        "sections": [
+          {
+            "id": "s08-tip",
+            "title": "弹性模态提前耗尽相角余量",
+            "body": "忽略高频弹性模态时三阶临界增益为 96；并入 Gf(s)=16/(s²+0.8s+16) 后，开环相角在 ω=2.6476 rad/s 即先期跌至 -180°，正增益 K* 推过 33.2588 便使幅值升过 0 dB 诱发失稳。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "重点停在 K*=30 与 K*=36 两拍对照，证明单一模态点 |Lf(j4)|>0 dB 不是充分失稳判据。"
+        ],
+        "board_cues": [
+          "K*=14.625(稳, GM+7.1dB) → 30(稳, GM+0.9dB) → 33.26(临界) → 36(发散, +0.129±j2.68)"
+        ],
+        "timing_hint": "12 分钟",
+        "misconception_watch": [
+          "忽略未建模高频弹性模态，误以为 K*=36 远离三阶临界 96 非常安全。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "五阶含弹性模态通道 · 频域与阶跃实时实验台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "plantNumerator": [
+              16
+            ],
+            "plantDenominator": [
+              1,
+              8.8,
+              34.4,
+              137.6,
+              192,
+              0
+            ],
+            "gainRange": [
+              5,
+              40,
+              0.5
+            ],
+            "initialParams": {
+              "gain": 14.625
+            },
+            "settlingBandRatio": 0.05,
+            "timeHorizonSec": 12,
+            "showControls": true,
+            "submitLabel": "提交五阶弹性模态观测记录"
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "依次切换五个增益 K*，记录穿越频率、幅值裕度与闭环极点实部变化：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. K*=10.0（充裕）",
+                "text": "ωc=0.798，PM=58.28°，GM=+10.44 dB。"
+              },
+              {
+                "id": "g2",
+                "title": "2. K*=14.625（标称）",
+                "text": "ωc=1.131，PM=46.32°，GM=+7.14 dB。"
+              },
+              {
+                "id": "g3",
+                "title": "3. K*=24.0（越界预警）",
+                "text": "ωc=1.775，PM=25.62°，GM=+2.83 dB。"
+              },
+              {
+                "id": "g4",
+                "title": "4. K*=30.0（薄裕仍稳）",
+                "text": "首交点 PM=11.92°，GM=+0.90 dB，Re=-0.200（3 个 0 dB 交点）。"
+              },
+              {
+                "id": "g5",
+                "title": "5. K*=36.0（发散失稳）",
+                "text": "GM=-0.69 dB，极点 +0.129±j2.680。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动 K* 观察五阶含弹性模态系统的临界越界行为。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "gain",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "workspace",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "analyze_step_response",
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "五阶弹性模态五拍精确传递，gainRange 为三元组"
+      ]
+    },
+    "step-09": {
+      "title": "图 3-10-2 揭晓：弹性模态失稳与 CO2 四角点时序",
+      "subtitle": "对照弹性模态反例、CO2 四角点阶跃包络及同向漂移指标越界顺序",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) K*=14.625 vs 36 弹性失稳",
+          "cue": "去模态 36 平稳收敛，含模态 36 在 ω=2.6476 rad/s 越过 0 dB 发散",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) CO2 四角点参数摄动包络",
+          "cue": "仅 (1.2,1.2) 四项全越界；边界扫描 (1.1745,1.2) ts=5.2162 s 大于角点 5.2110 s",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) 同向漂移四指标首败顺序",
+          "cue": "σ% 在 δ=+9.06% 首破 20% → ts +13.56% → Mr +15.95% → γ +16.83%",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "四角点核查为何不等同严格极值证明？",
+        "sections": [
+          {
+            "id": "s09-b",
+            "title": "上边界扫描反例",
+            "body": "沿 q=1.2 上边界扫描可见 ts(1.1745, 1.2)≈5.2162 s 略大于最劣角点 (1.2,1.2) 的 5.2110 s，提示连续参数盒需结合边界扫描核验。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调先越界的是动态超调 σ%（此时裕度仍有 48.13°），说明“稳定≠品质达标”。"
+        ],
+        "board_cues": [
+          "首败顺序：σ%(+9.06%) → ts(+13.56%) → Mr(+15.95%) → γ(+16.83%)"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为只要四角点合格就严格证明参数盒内处处合格。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-10-fig-02-three-domain-and-co2-perturbation.webp",
+            "badge": "失稳与 CO2 揭晓",
+            "caption": "图 3-10-2：（a）弹性模态失稳反例；（b）CO2 四角点阶跃包络；（c）同向摄动越界时序"
+          }
+        },
+        {
+          "id": "s09-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "图 3-10-2 三项核心结论：",
+            "items": [
+              {
+                "id": "e1",
+                "tag": "子图 (a)",
+                "title": "弹性模态临界骤降至 33.2588",
+                "text": "K*=36 在 ω=2.6476 rad/s 越过 0 dB（+0.6879 dB）剧烈发散。"
+              },
+              {
+                "id": "e2",
+                "tag": "子图 (b)",
+                "title": "CO2 四角点与上边界极值",
+                "text": "(1.2,1.2) 四项越界；(1.1745,1.2) 实测 ts=5.2162 s 超过角点。"
+              },
+              {
+                "id": "e3",
+                "tag": "子图 (c)",
+                "title": "超调 σ% 在 δ=+9.06% 最先失效",
+                "text": "此时 γ=48.13° 仍高于 45°，说明动态品质早于稳定裕度失格。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 3-10-2 核对弹性失稳频点与 CO2 首败时序。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "图 3-10-2 清晰渲染且数值与 Octave 一致"
+      ]
+    },
+    "step-10": {
+      "title": "考核 4 当堂轻量留痕（2+6+2 分钟三要素工作流）",
+      "subtitle": "教师控节奏单页留痕：角点指标表、首败判定与机制归因一句总结",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 600,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：说明（2 min）——核对三要素模板",
+          "cue": "明确不叠加弹性模态，固定 C0=1.21875，变动 g,q ∈ [0.8,1.2]",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-flow"
+          ],
+          "focus_module_ids": [
+            "t1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：独立留痕（6 min）——填写角点表与首败判定",
+          "cue": "记录五组工况五项指标与 σ%(+9.06%)→ts→Mr→γ 失效次序",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-flow"
+          ],
+          "focus_module_ids": [
+            "t2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：提交收口（2 min）——机制归因一句总结",
+          "cue": "说明 g=q=1+δ 下 K* 不变但 Kv 升高且极点 -2/q 右移压窄裕度",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-flow"
+          ],
+          "focus_module_ids": [
+            "t3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "考核 4 时间切分说明（10 分钟）",
+        "sections": [
+          {
+            "id": "s10-note",
+            "title": "2 min 说明 + 6 min 留痕 + 2 min 提交",
+            "body": "本环节由教师按 2+6+2 分钟节奏引导完成单页轻量留痕，不虚构内置强制硬件锁；无需撰写额外长篇实验报告。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "严守时间窗口：2 min 说明 + 6 min 独立留痕 + 2 min 提交收口，共 10 分钟。"
+        ],
+        "board_cues": [
+          "① 五组角点表 ｜ ② δ=+9.06% σ% 首败次序 ｜ ③ Kv↑ 与 -2/q 右移"
+        ],
+        "timing_hint": "10 分钟（2+6+2）",
+        "misconception_watch": [
+          "将弹性模态与 CO2 独立摄动模型混淆叠加。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-10-fig-02-three-domain-and-co2-perturbation.webp",
+            "badge": "考核 4 轻量留痕",
+            "caption": "参考图 3-10-2(b)(c) 核对五组角点指标与同向首败次序"
+          }
+        },
+        {
+          "id": "s10-flow",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "考核 4 当堂轻量留痕三要素（本幕 10 分钟 = 2+6+2）：",
+            "items": [
+              {
+                "id": "t1",
+                "tag": "要素 1",
+                "title": "角点指标复算表（说明 2 min）",
+                "text": "标称及四角点的 (ωc, γ, Mr, σ%, ts) 记录表（不含弹性模态）。"
+              },
+              {
+                "id": "t2",
+                "tag": "要素 2",
+                "title": "最先失效指标判定（留痕 6 min）",
+                "text": "写明 g=q=1+δ 下 σ% 在 +9.06% 首破 20% 及四指标顺序。"
+              },
+              {
+                "id": "t3",
+                "tag": "要素 3",
+                "title": "机制归因一句总结（提交 2 min）",
+                "text": "K* 不变但 Kv 升高且极点 -2/q 右移，压窄裕度与等效阻尼。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "在 2+6+2 分钟窗口内完成考核 4 单页三要素留痕。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "考核 4 统一为 2+6+2=10 分钟教师控节奏单页工作流"
+      ]
+    },
+    "step-11": {
+      "title": "软件实操预览：MATLAB / Octave 双兼容 10 行核心脚本",
+      "subtitle": "一键复算标称三域指标、五阶弹性模态最右极点与 CO2 首败阈值",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：第 1–3 行——环境兼容与标称 L0",
+          "cue": "OCTAVE_VERSION 按需加载 control 包并提取标称 ωc 与 γ",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：第 4–6 行——闭环 Mr、ωr 与 -3 dB ωb",
+          "cue": "用 fminbnd 与 fzero 求解闭环幅频峰值与 -3 dB 带宽",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：第 7–10 行——弹性模态与首败搜索",
+          "cue": "打印 K*=14.625/30/36 最右极点实部与 CO2 超调 20% 临界增量",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "跨平台脚本兼容性说明",
+        "sections": [
+          {
+            "id": "s11-why",
+            "title": "MATLAB 与 GNU Octave 通用语法",
+            "body": "采用 exist('OCTAVE_VERSION', 'builtin') 条件加载 control 包，使用标准 fprintf 与 end 闭合，已在 GNU Octave 实跑通过（退出码 0）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "说明本脚本同时作为讲义附录核心复算参考，覆盖标称、弹性模态与 CO2 首败三类数值。"
+        ],
+        "board_cues": [
+          "wc=1.0603 · PM=52.05° · Mr=1.1399 · wb=1.8661 · firstFail=9.06%"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "在 MATLAB 中误直接执行 pkg load control。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end\ns = tf('s'); L0 = 14.625 / (s * (s + 2) * (s + 6));\n[~, pm, ~, wc] = margin(L0);\nmagT = @(w) abs(14.625 ./ (14.625 - 8*w.^2 + 1j*w.*(12 - w.^2)));\nwr = fminbnd(@(w) -magT(w), 0.5, 1.5); Mr = magT(wr);\nwb = fzero(@(w) magT(w) - 1/sqrt(2), [1.0, 2.5]);\nGf = 16 / (s^2 + 0.8*s + 16);\nfor K = [14.625, 30, 36]; fprintf('K*=%.3f maxRe=%+.4f\\n', K, max(real(pole(feedback((K/14.625)*L0*Gf, 1))))); end\nt = (0:0.001:8)'; d_os = fzero(@(d) (max(step(feedback(14.625/(s*(s+2/(1+d))*(s+6)), 1), t))-1)*100 - 20, [0.05, 0.15]);\nfprintf('wc=%.4f PM=%.2f Mr=%.4f wb=%.4f firstFail=%.2f%%\\n', wc, pm, Mr, wb, d_os*100);",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "兼容建模",
+                "title": "1. 第 1–3 行：环境判断与标称开环裕度",
+                "text": "读取 L0(s) 的截止频率 ωc 与相角裕度 PM。"
+              },
+              {
+                "id": "c2",
+                "tag": "闭环求解",
+                "title": "2. 第 4–6 行：闭环谐振峰与带宽计算",
+                "text": "fminbnd 搜极大值 Mr，fzero 搜 -3 dB 带宽 ωb。"
+              },
+              {
+                "id": "c3",
+                "tag": "越界检验",
+                "title": "3. 第 7–10 行：弹性模态极点与首败阈值",
+                "text": "打印 K*=14.625/30/36 最右极点与 δ=+9.06%。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s11-out",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "GNU Octave 实测终端输出：",
+            "items": [
+              {
+                "id": "o1",
+                "tag": "输出",
+                "title": "K*=14.625(-0.5094) / 30(-0.1999) / 36(+0.1290) | wc=1.0603 PM=52.05 Mr=1.1399 wb=1.8661 firstFail=9.06%",
+                "text": "与讲义正文、表 3-10-3/3-10-4 及图 3-10-1/3-10-2 逐位一致。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐段阅读 10 行双兼容脚本并核对输出指纹。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "10 行双兼容核心脚本 GNU Octave 实跑 exit 0"
+      ]
+    },
+    "step-12": {
+      "title": "随堂后测：全新参数独立迁移验收（3 题）",
+      "subtitle": "3 题全新显式参数化模型（作答期锁定讲义抽屉）",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 540,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：后测 1——标准二阶 ζ=0.6, ωn=2 闭式指标",
+          "cue": "按二阶闭式关系核算谐振峰 Mr、带宽 ωb 与相角裕度 γ",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "card-post-3-10-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：后测 2——新弹性模态 ωf=6 rad/s 界限",
+          "cue": "核算三倍频筛选范围与完整五阶临界增益 K*_crit",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "card-post-3-10-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：后测 3——新摄动模型与边界检查判别",
+          "cue": "识别同向漂移首败指标并判断四角点检查的局限",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "card-post-3-10-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答须知（中性提示）",
+        "sections": [
+          {
+            "id": "s12-lock",
+            "title": "三道独立迁移新工况",
+            "body": "本题组均采用新参数对象，请在草稿纸上写出闭式公式或判断依据后再提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后重点讲解 Q2 临界 54.38 与 Q3 上边界不可忽略原则。"
+        ],
+        "board_cues": [
+          "Q1: Mr=1.0417, ωb=2.30, γ=59.2° ｜ Q2: Kcrit=54.38 ｜ Q3: σ% 首破 20% 且 PM 仍>45°"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误把四角点合格等价于参数盒内严格处处合格。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "独立迁移后测（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成 3 道全新参数工况验收题。",
+        "activity_cards": [
+          {
+            "id": "card-post-3-10-1",
+            "title": "后测 1：标准二阶 ζ=0.6, ωn=2 rad/s 闭环指标",
+            "prompt": "标准二阶系统 Φ(s)=4/(s²+2.4s+4)（即 ζ=0.6, ωn=2 rad/s）的谐振峰值 Mr、-3 dB 带宽 ωb 与相角裕度 γ 分别为？",
+            "options": [
+              {
+                "label": "Mr=1.0000，ωb=1.74 rad/s，γ=69.9°",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "Mr=1.0417，ωb=2.30 rad/s，γ=59.2°",
+                "value": "B",
+                "misconception_tag": ""
+              },
+              {
+                "label": "Mr=1.1547，ωb=2.54 rad/s，γ=51.8°",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "Mr=1.2680，ωb=3.10 rad/s，γ=45.6°",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "代入二阶闭式关系得 Mr=1/(2×0.6×0.8)=1.0417、ωb=2×√(0.28+√(0.28²+1))=2.2965 rad/s、γ=59.19°。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "card-post-3-10-2",
+            "title": "后测 2：新弹性模态 ωf=6 rad/s 稳定性检验",
+            "prompt": "五阶含新弹性模态开环 Lf2(s)=36K*/[s(s+2)(s+6)(s²+1.2s+36)]（ωf=6, ζf=0.1, ω_res=5.94 rad/s），以下判断准确的是？",
+            "options": [
+              {
+                "label": "忽略高频模态算出 K*<96，因此 K*=65 在五阶下也保持收敛稳定",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "五阶临界增益降至 54.38，取 K*=45 仍稳而 K*=55 越界发散",
+                "value": "B",
+                "misconception_tag": ""
+              },
+              {
+                "label": "当 ωc 不高于 5.94 rad/s 时，五阶闭环极点留在左半平面稳定",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "三倍频筛选推荐上限为 3.96 rad/s，因该值等于三分之二倍 ω_res",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "三倍频筛选范围为 ωc≤(1/5~1/3)×5.94≈1.19–1.98 rad/s；五阶临界增益实测为 54.38（ωcg=2.98 rad/s），故 K*=45（maxRe=-0.197）仍稳，而 K*=55（maxRe=+0.013）失稳。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "card-post-3-10-3",
+            "title": "后测 3：新摄动模型与参数盒检查原则",
+            "prompt": "对新对象 P(s;g,q)=g/[s(1+0.5qs)(1+s/5)] 配 C0=1.0（g=q=1+δ, δ∈[0,0.20]），若要求 σ%≤20% 且 γ≥45°。结合实测趋势哪项判断合理？",
+            "options": [
+              {
+                "label": "参数盒四个角点满足指标门槛时，即证明盒内连续区域不存在越界风险",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "当 δ 增至 0.20 时相角裕度最先跌破 45° 而超调仍在 15% 内",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "至δ=0.20时超调20.8%越界，相角裕度47.5°尚守门槛",
+                "value": "C",
+                "misconception_tag": ""
+              },
+              {
+                "label": "同向增大 g 与 q 使速度增益不变，故瞬态超调随 δ 保持不变",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "δ 由 0 增至 0.20 时，超调从 12.12% 攀升至 20.76% 越过 20% 红线，而相角裕度从 55.64° 降至 47.48° 仍大于 45°；且工程上四角点核查不等同连续参数盒上的严格极值证明。",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "anti_spoiler": true,
+        "tools": [
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三道后测题均为全新显式模型且通过 Octave 复算与去偏校验"
+      ]
+    },
+    "step-13": {
+      "title": "总结回顾：四象限全景图与 4-1 设计篇衔接",
+      "subtitle": "收束第三单元三域分析框架，完成课后随堂核对并衔接 4-1",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
+      "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四象限工程收束全景图",
+          "cue": "串联闭环指标、三频段塑造、弹性模态防线与 CO2 首败次序",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-cards"
+          ],
+          "focus_module_ids": [
+            "s13-info"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：验收自查清单与 4-1 预告",
+          "cue": "提示完成讲义末尾的课后随堂核对题，正式衔接第 4 单元设计篇",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-cards"
+          ],
+          "focus_module_ids": [
+            "s13-cards"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "课后巩固与 4-1 衔接",
+        "sections": [
+          {
+            "id": "s13-sum",
+            "title": "收束单元 3，迈入单元 4",
+            "body": "请在电子讲义末尾完成课后随堂核对题；下一课 4-1 将把本单元沉淀的三域证据改写为工程设计任务表达。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "祝贺学生走完第三单元全部十讲，预告第四单元控制器设计与优化主线。"
+        ],
+        "board_cues": [
+          "经验桥必复核 ｜ 低中高三频段 ｜ 弹性模态留裕度 ｜ σ% 最先越界"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "遗漏课后自测与 4-1 衔接。"
+        ]
+      },
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s13-info",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "3-10 综合实验四象限全景总结",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "3-10",
+              "hubBottom": "三域收束",
+              "quadrants": [
+                {
+                  "title": "1. 闭环指标与桥梁",
+                  "formula": "Mr · ωb (-3dB)",
+                  "desc": "经验估算后必完整复核",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 三频段与 S/T",
+                  "formula": "S+T ≡ 1 (复)",
+                  "desc": "稳准 · 裕度 · 高频抑噪",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 弹性模态防线",
+                  "formula": "K*_crit = 33.26",
+                  "desc": "ωc≤(1/5~1/3)ω_res",
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. CO2 与 4-1 衔接",
+                  "formula": "σ% (+9.06%) 首败",
+                  "desc": "正式进入第 4 单元设计",
+                  "tone": "violet"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s13-cards",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "nextLessonHint": "下一课 4-1：正式进入控制综合与设计任务表达，请先完成讲义末尾的课后随堂核对题。",
+            "items": [
+              {
+                "id": "k1",
+                "tag": "清单 1",
+                "title": "闭环指标与经验桥梁",
+                "text": "能说出 Mr/ωb 含义及经验式与三阶真值的差异。"
+              },
+              {
+                "id": "k2",
+                "tag": "清单 2",
+                "title": "低中高三频段塑造",
+                "text": "能结合 S/T 复恒等式解释水床抬升与噪声放大。"
+              },
+              {
+                "id": "k3",
+                "tag": "清单 3",
+                "title": "弹性模态临界越界",
+                "text": "能解释为何 K*=36 在 ω=2.65 rad/s 而非 4 rad/s 失稳。"
+              },
+              {
+                "id": "k4",
+                "tag": "清单 4",
+                "title": "考核 4 轻量留痕",
+                "text": "已备好五组角点表、首败次序与机制归因一句总结。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "summary",
+        "student_task": "复核四象限总结图与验收清单，准备衔接 4-1。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-3-10-three-domain-synthesis-and-co2-v1",
+        "page_type": "summary",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "summarize_takeaways",
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-10-three-domain-synthesis-and-co2/student/demo?step=step-13",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "infograph 四象限无缺字回退符号，无禁词"
+      ]
+    }
+  }
+}

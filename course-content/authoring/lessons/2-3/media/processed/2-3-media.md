@@ -1,29 +1,18 @@
-# 2-3-intro-video.mp4
+# 2-3-fig-01-first-order-isomorphism.webp
 
-- 仓库通道里，云台摄像机稳稳跟踪慢速红色小车，却不去追警示灯频闪和叉车掠过的快变化，直观展示了系统会保留慢变化、压低快变化。
+- 一阶标准系统 $\Phi(s)=\frac{1}{Ts+1}$（$T=1.0\,\text{s}$）单位阶跃与单位脉冲响应、原点切线斜率 $1/T$ 交点与 $3T(\pm 5\%)/4T(\pm 2\%)$ 误差带，以及单位斜坡积分同构响应与恒定稳态位置落后 $e_{\mathrm{ss}}=T$。
+- 本地 2026 真源配图：`media/processed/2-3-fig-01-first-order-isomorphism.webp`
 
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=6d9f8cb8c6e4ee7857550460bb01c055&v=1775460404102&puid=26652392&enc=3f91186e51b5ec58dbb942232fa5b570&wps=dab62bb18827b96e4ebf52a46fdd65b1d70d687fb84ea7b5
+# 2-3-fig-02-second-order-zeta.webp
 
-本地成品已发布：`media/processed/2-3-intro-video.mp4`（闲聊自控 Remotion 导入片，2026-08-17）。
+- 标准无零点二阶闭环系统 $\Phi(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}$（$\omega_n=2.0\,\text{rad/s}$）随阻尼比 $\zeta$ 变化在复平面上的四类阻尼区极点分布（$\cos\beta=\zeta$、$\omega_d=\omega_n\sqrt{1-\zeta^2}$），以及对应阶跃响应族与 $\zeta=0.25$ 下的 $t_d,t_r,t_p,\sigma\%,t_s$ 五大动态指标标尺。
+- 本地 2026 真源配图：`media/processed/2-3-fig-02-second-order-zeta.webp`
 
-# 2-3-audio.m4a
+# 2-3-fig-03-fopdt-and-damping.webp
 
-- 控制系统挑频率
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=21b1011b30082527ea0d1d7066b81a09&v=1775460429723&puid=26652392&enc=8f6089af97956e40a08d58526c36b088&wps=dab62bb18827b96e057d496737c98663d70d687fb84ea7b5
-
-# 2-3-slides.pdf
-
-- 频域生存指南：看透系统的“挑剔”本质
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=bb75ddc3e4cb29cd662db208f8891f4f&v=1775460446973&puid=26652392&enc=e03cf45b5c060b35bd1c27f03669a0b1&wps=dab62bb18827b96e36de44617c28dcb6d70d687fb84ea7b5
-
-# 2-3-course.mp4
-
-- 解码频率响应：系统如何响应节奏
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=55c9be627065106f3c688383fbe16ae9&v=1775460465998&puid=26652392&enc=9fa81b58fb162fd6731bb2741ce30d29&wps=dab62bb18827b96e36fbe35f1b2e3ca9d70d687fb84ea7b5
+- 拐点最大斜率切线法提取 FOPDT 三参数模型（$K=1.5, \tau=0.66\,\text{s}, T=3.92\,\text{s}$）；以及在同等闭环特征多项式（$\zeta_{\mathrm{eq}}=0.70, \omega_n=2.0$）下串联 PD 控制（闭环零点抬高超调至 $9.53\%$、单位斜坡偏差 $0.25$ 不变）与测速局部负反馈（无零点超调 $4.60\%$、斜坡偏差扩大至 $0.70$）的双域对照。
+- 本地 2026 真源配图：`media/processed/2-3-fig-03-fopdt-and-damping.webp`
 
 # 2-3-handout.md
 
-该资料是一份关于**控制系统频率特性分析**的教学讲义，重点探讨了系统如何响应不同频率的**正弦输入信号**。通过对比**低频指令**的高保真跟踪与**高频扰动**的有效抑制，文中详细阐释了**幅值衰减**与**相位滞后**的物理意义。内容涵盖了从**一阶惯性环节**到**二阶振荡环节**的数学推导，并利用数学公式定义了**频率特性函数** $G(j\omega)$。此外，文档还提供了丰富的 **MATLAB/Octave 仿真代码**与波形图，直观展示了方波的**谐波分解**以及典型环节的 **Bode 图**特征。这份资源旨在帮助学习者掌握如何通过**频率响应**来评估并设计线性系统的动态性能。
+- 2026 版《2-3 典型输入、一阶 3T 与二阶欠阻尼阶跃响应》正式讲义（273 行），涵盖典型测试外作用与五项阶跃指标、一阶 $3T/4T$ 与微积分同构律、二阶极点几何与欠阻尼公式推演、黑箱阶跃辨识及 PD 与测速反馈结构取舍对照。

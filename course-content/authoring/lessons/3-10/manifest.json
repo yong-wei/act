@@ -1,0 +1,42 @@
+{
+  "lesson_id": "3-10",
+  "title": "综合实验：闭环频域指标、三频段塑造与三域映射收束",
+  "unit_type": "一体化实验",
+  "hours": 2,
+  "knowledge_type": "P+C+M",
+  "graph_version": "2026",
+  "focus_node_ids": [
+    "KP-145",
+    "KP-146",
+    "KP-147",
+    "KP-148",
+    "KP-149",
+    "KP-150"
+  ],
+  "reuse_node_ids": [
+    "KP-079",
+    "KP-141",
+    "KP-142",
+    "KP-143"
+  ],
+  "entry_nodes": [
+    "KP-145",
+    "KP-146"
+  ],
+  "summary_nodes": [
+    "KP-148",
+    "KP-150"
+  ],
+  "card_order": [
+    "KP-145",
+    "KP-146",
+    "KP-147",
+    "KP-148",
+    "KP-149",
+    "KP-150"
+  ],
+  "preceding_lesson": "3-9",
+  "following_lesson": "4-1",
+  "refinement_units": [],
+  "ideological_point": "坚持用完整模型验证经验桥梁、用高频模态与参数盒摄动核验安全边界，养成三域互译互证的工程综合素养。"
+}

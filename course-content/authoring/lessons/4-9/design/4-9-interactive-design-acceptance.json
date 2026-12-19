@@ -1,0 +1,41 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "4-9",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T16:43:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/4-9/design/4-9-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/4-9/design/4-9-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/4-9/design/4-9-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/4-9/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28d60-f490-7ed0-9ec6-5c504c7f0c45",
+      "rounds": 3,
+      "verdict": "PASS_WITH_DEFERRED_PLATFORM_NOTE",
+      "summary": "R1 (0/3/4) -> R2 (0/2/1) -> R3 (0/1/1, 0 P0). All 4-9 content, step-08 parameter.set submission (incl. server manifest scoring), Nyquist fix, identity alias, quiz options, and step-04 5-constraint + ITAE/Ju/+30% drift notes closed. Remaining Astra R3 P1-01 is a shared classroom-runtime platform behavior (student-stage.tsx:491-492 checks only current step reveal state when viewing previously revealed pre-test), recorded as platform-level DEFER."
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_7db72249-4100-41e6-b4b1-59936e651be6",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R1 (0/1/5) -> R2 PASS_WITH_NOTES (0/0/1). step-06 handout spoiler P1 and quiz wording P2 closed; Astra R1 independently executed full 703->577->576->88 grid and both Octave scripts (EXIT 0); KG KP-152/157/273/183 enhancement notes deferred to upstream kg-v2026.json."
+    }
+  ],
+  "issues": []
+}

@@ -1,0 +1,37 @@
+{
+  "lesson_id": "6-1",
+  "title": "6-1 课程知识图谱全局收束、跨域机理贯通与闭卷综合自诊",
+  "layer": "层6",
+  "unit_type": "理论",
+  "hours": 2,
+  "knowledge_type": "C+M",
+  "graph_version": "2026",
+  "focus_node_ids": [],
+  "reuse_node_ids": [
+    "KP-214",
+    "KP-222",
+    "KP-229",
+    "KP-287",
+    "KP-289"
+  ],
+  "entry_nodes": [
+    "KP-214",
+    "KP-222",
+    "KP-229"
+  ],
+  "summary_nodes": [
+    "KP-287",
+    "KP-289"
+  ],
+  "card_order": [
+    "KP-214",
+    "KP-222",
+    "KP-229",
+    "KP-287",
+    "KP-289"
+  ],
+  "preceding_lesson": "5-4",
+  "following_lesson": null,
+  "refinement_units": [],
+  "ideological_point": "在没有辅助工具与 AI 协同的独立检验中，严守物理前提、口径边界与安全底线，才是工程师真正带得走的能力。"
+}

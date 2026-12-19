@@ -1,0 +1,84 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-10",
+  "route_segment": "unit-3-10-three-domain-synthesis-and-co2",
+  "preset_key": "unit-3-10-three-domain-synthesis-and-co2-v1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T11:42:00+08:00",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/3-10/interactive-manifest.json",
+    "course-content/runtime/lessons/3-10/interactive-handout.json",
+    "course-content/runtime/lessons/3-10/review/review-report.md",
+    "course-content/runtime/lessons/3-10/review/interactive-page-check.json"
+  ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/3-10/design/3-10-interactive-contract.yaml",
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "全 13 幕接入全新 2026 Classroom 2.0 统一 AI 上下文（unit-3-10-ai-contexts.ts + course-ai-contexts.ts），deliveryMode 全部为 hidden_page_context，per-step tools 与契约同步，step-03/06/12 开启防剧透锁定且隐藏系统提示已移除临界增益/首败阈值/阻尼阈值。"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-13"
+      ],
+      "evidence": [
+        "step-08 挂载 bode_nyquist_lab（五阶含弹性模态 Lf(s)=16K*/[s(s+2)(s+6)(s²+0.8s+16)]，三元组 gainRange: [5, 40, 0.5]，5 拍 K*=10/14.625/24/30/36，已注明 K*=30 存在 3 个 0 dB 交点），通过真实 buildControlStageLabRequest() 校验；K*=36 不稳定态无 NaN/崩溃。",
+        "step-05 仅展示 3-10-fig-01；3-10-fig-02 严格归位于 step-09；step-01/02/13 使用原生矢量 diagram（step-02 三视口 0/0/0）；step-04 含二阶闭式与 Mr 退化口径（0 报错/0 裁切/0 重叠）；step-11 双兼容 10 行脚本 Octave 实跑 EXIT 0（标称极点 -0.5094）；4 份已批准成品图 SHA-256 未变。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "3-10-handout.md（13 个 <!-- step-sync: step-XX --> 精确绑定、图 3-10-2 位于 step-09、qc-3-10-bands-and-flex 绑定 step-13 且去偏）、3-10-boppps.md、3-10-interactive-page.md、3-10-interactive-contract.yaml、manifest.json、sequence.json、graph/nodes.jsonl & relations.jsonl（KP-145..150 新建且 KP-148 已绑定已导出 KP-091，KP-146/148 补齐限定词并同步 authoring/runtime 卡片）、新路由 12 处接入与单测跨层一致。",
+        "Astra R2 PASS_WITH_NOTES（0 P0 / 0 P1 / 0 阻断 P2）与 Kimi R2 PASS（0 P0 / 0 P1 / 0 P2）；浏览器全 13 幕 E2E 及 R2 定向复验核心项全 PASS（final_step_65.png、final_step_100.png 核验通过，0 console/pageerror/HTTP>=400）。"
+      ]
+    }
+  },
+  "notes": [
+    "2026 版 13 幕全新综合实验课《3-10 综合实验：闭环频域指标、三频段塑造与三域映射收束》已完成实施、双模型两轮收敛审校、浏览器实机验收与 Stage F 归档。",
+    "已知共享模板既有展示差异（非 3-10 数据缺口）：step-08 实时控件 K*=36 显示 -0.70 dB 系底层网格采样近似（契约与 Octave 为 -0.69 dB）；stage-layouts.tsx 的 code-walkthrough-stage 仅渲染 s11-code 不渲染独立 s11-out 模块（manifest 已含 K*=14.625(-0.5094)）。"
+  ]
+}

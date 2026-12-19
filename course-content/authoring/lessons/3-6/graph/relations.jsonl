@@ -1,11 +1,20 @@
-{"source_id":"主导极点_3_4c4c6bbd","source_name":"主导极点","target_id":"时域指标到目标极点区域_3_36001","target_name":"时域指标到目标极点区域","relation":"leads_to","strength":0.95,"description":"3-6 先把时域指标翻译成目标主导极点区域，再进入具体校正设计。","run_id":"3-6"}
-{"source_id":"时域指标到目标极点区域_3_36001","source_name":"时域指标到目标极点区域","target_id":"目标驱动PD校正_3_36002","target_name":"目标驱动PD校正","relation":"leads_to","strength":0.97,"description":"PD 设计必须先建立目标区域，再通过零点位置和增益让根轨迹进入该区域。","run_id":"3-6"}
-{"source_id":"零点引入与根轨迹重排_3_35001","source_name":"零点引入与根轨迹重排","target_id":"目标驱动PD校正_3_36002","target_name":"目标驱动PD校正","relation":"contains","strength":0.9,"description":"PD 时域设计建立在“零点能改写根轨迹骨架”这一机理上。","run_id":"3-6"}
-{"source_id":"时域指标到目标极点区域_3_36001","source_name":"时域指标到目标极点区域","target_id":"目标驱动测速反馈校正_3_36003","target_name":"目标驱动测速反馈校正","relation":"leads_to","strength":0.93,"description":"测速反馈虽然不显式增零点，但同样要围绕时域指标建立设计目标。","run_id":"3-6"}
-{"source_id":"PD与测速反馈的等效阻尼对比_3_35003","source_name":"PD与测速反馈的等效阻尼对比","target_id":"目标驱动测速反馈校正_3_36003","target_name":"目标驱动测速反馈校正","relation":"leads_to","strength":0.96,"description":"上一课给出的结构差异在 3-6 中被推进为不同的设计抓手。","run_id":"3-6"}
-{"source_id":"目标驱动PD校正_3_36002","source_name":"目标驱动PD校正","target_id":"目标驱动测速反馈校正_3_36003","target_name":"目标驱动测速反馈校正","relation":"related","strength":0.84,"description":"两者都服务时域目标，但前者抓零点位置，后者抓闭环分母系数。","run_id":"3-6"}
-{"source_id":"PD与超前的频域整形差异_3_35004","source_name":"PD与超前的频域整形差异","target_id":"目标驱动超前校正_3_36004","target_name":"目标驱动超前校正","relation":"leads_to","strength":0.95,"description":"3-6 把上一课的频域整形差异推进为真正的超前设计步骤。","run_id":"3-6"}
-{"source_id":"相角裕度_5_5a74b451","source_name":"相角裕度","target_id":"目标驱动超前校正_3_36004","target_name":"目标驱动超前校正","relation":"prerequisite","strength":0.97,"description":"频域目标驱动设计必须先会把目标相角裕度翻译成补角任务。","run_id":"3-6"}
-{"source_id":"带宽_5_6730fda4","source_name":"带宽","target_id":"目标驱动超前校正_3_36004","target_name":"目标驱动超前校正","relation":"prerequisite","strength":0.94,"description":"超前校正需要同时控制新截止频率和补角分布。","run_id":"3-6"}
-{"source_id":"目标驱动超前校正_3_36004","source_name":"目标驱动超前校正","target_id":"右半平面零点可行性边界_3_36005","target_name":"右半平面零点可行性边界","relation":"leads_to","strength":0.9,"description":"当学生掌握了左半平面零点下的目标驱动设计后，才更容易理解右半平面零点为什么要求先审查可行性。","run_id":"3-6"}
-{"source_id":"非最小相与右半平面零点_3_35005","source_name":"非最小相与右半平面零点","target_id":"右半平面零点可行性边界_3_36005","target_name":"右半平面零点可行性边界","relation":"leads_to","strength":0.97,"description":"3-6 把上一课的非最小相风险压缩成“目标是否仍然可行”的边界判断。","run_id":"3-6"}
+{"source_id": "KP-093", "source_name": "误差定义辨析与开环系统型别划分", "target_id": "KP-130", "target_name": "开环概略奈氏曲线起止象限与交点", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-126", "source_name": "比例与积分环节奈氏图与Bode图", "target_id": "KP-130", "target_name": "开环概略奈氏曲线起止象限与交点", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-128", "source_name": "微分环节与互倒环节Bode镜像对称", "target_id": "KP-130", "target_name": "开环概略奈氏曲线起止象限与交点", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-129", "source_name": "二阶振荡与二阶微分频率特性谐振峰", "target_id": "KP-130", "target_name": "开环概略奈氏曲线起止象限与交点", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-023", "source_name": "复变量有理分式零极点与欧拉公式", "target_id": "KP-137", "target_name": "复变辐角原理与奈奎斯特围线映射", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-130", "source_name": "开环概略奈氏曲线起止象限与交点", "target_id": "KP-137", "target_name": "复变辐角原理与奈奎斯特围线映射", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-085", "source_name": "劳斯稳定判据与劳斯表构建", "target_id": "KP-138", "target_name": "开环无虚轴极点的常规奈氏判据", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-137", "source_name": "复变辐角原理与奈奎斯特围线映射", "target_id": "KP-138", "target_name": "开环无虚轴极点的常规奈氏判据", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-138", "source_name": "开环无虚轴极点的常规奈氏判据", "target_id": "KP-139", "target_name": "含虚轴极点补弧与正负穿越奈氏判据", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-131", "source_name": "开环对数幅频渐近线分段叠加绘制", "target_id": "KP-140", "target_name": "对数频率稳定判据与频域条件稳定", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-139", "source_name": "含虚轴极点补弧与正负穿越奈氏判据", "target_id": "KP-140", "target_name": "对数频率稳定判据与频域条件稳定", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-130", "source_name": "开环概略奈氏曲线起止象限与交点", "target_id": "KP-141", "target_name": "截止频率ωc与相角裕度γ计算", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-131", "source_name": "开环对数幅频渐近线分段叠加绘制", "target_id": "KP-141", "target_name": "截止频率ωc与相角裕度γ计算", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-130", "source_name": "开环概略奈氏曲线起止象限与交点", "target_id": "KP-142", "target_name": "穿越频率ωg与幅值裕度h计算", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-131", "source_name": "开环对数幅频渐近线分段叠加绘制", "target_id": "KP-142", "target_name": "穿越频率ωg与幅值裕度h计算", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-140", "source_name": "对数频率稳定判据与频域条件稳定", "target_id": "KP-143", "target_name": "相角与幅值双裕度联合判稳规范", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-141", "source_name": "截止频率ωc与相角裕度γ计算", "target_id": "KP-143", "target_name": "相角与幅值双裕度联合判稳规范", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-142", "source_name": "穿越频率ωg与幅值裕度h计算", "target_id": "KP-143", "target_name": "相角与幅值双裕度联合判稳规范", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-135", "source_name": "纯延迟环节常模值线性相移特性", "target_id": "KP-144", "target_name": "纯滞后系统频域判稳与临界最大时滞", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}
+{"source_id": "KP-141", "source_name": "截止频率ωc与相角裕度γ计算", "target_id": "KP-144", "target_name": "纯滞后系统频域判稳与临界最大时滞", "relation": "prerequisite", "strength": 0.9, "run_id": "3-6"}

@@ -1,25 +1,24 @@
 {
   "contract_version": 2,
   "lesson_id": "4-2",
-  "course_title": "4-2：控制器选型原理：不同控制结构为何适合不同任务",
+  "course_title": "4-2 灵敏度守恒极限、水床效应与频域回路成形设计",
   "course_route_segment": "unit-4-2-controller-selection-first-start",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/4-2/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,59 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "控制器选型与整定任务的导入场景",
-      "boppps_stage": "B",
+      "title": "守恒极限入口：拿掉限幅后性能自由吗？",
+      "subtitle": "从灵敏度恒等式、水床积分到卡尔曼圆盘，建立线性反馈的频域物理边界",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 180,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：三段主线",
+          "cue": "聚焦三步管线：恒等分离 → 水床与夹逼 → 回路成形与圆盘",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：核心追问",
+          "cue": "思考即使去掉执行器幅值限制，抗扰与抑噪为何仍受约束",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何 4-1 之后要讲灵敏度守恒极限？",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "硬件边界之外还有数学守恒律",
+            "body": "4-1 讨论了执行器物理限幅对截止频率的硬封顶；本讲进一步指出，即使理想线性无限制通道，也会受 S+T≡1 与 Bode 水床积分约束。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "衔接 4-1 物理限幅，引出纯线性回路的三大守恒与边界：S+T≡1、水床积分与 Ms 圆盘。"
+        ],
+        "board_cues": [
+          "S+T≡1 ｜ 水床面积守恒 ｜ Ms 与圆盘禁区"
+        ],
+        "timing_hint": "3 分钟",
+        "misconception_watch": [
+          "误以为只要提高放大器上限就能把所有频段灵敏度同时压低。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,83 +94,111 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "s01-hero",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "从任务卡矛盾走向单结构候选的选型决策树",
+          "title": "灵敏度守恒极限与回路成形主线",
           "payload": {
-            "diagramRef": "4-2-controller-selection-decision-tree"
+            "caption": "4-2 知识主线：四灵敏度频段分离 → Bode 水床与零极点夹逼 → 回路成形与返回差圆盘",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r1",
+                  "header": "恒等分离",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "四灵敏度矩阵",
+                      "sub": "S / T / PS / CS"
+                    },
+                    {
+                      "label": "复恒等式",
+                      "sub": "S(jω)+T(jω)≡1"
+                    },
+                    {
+                      "label": "高低频分工",
+                      "sub": "抗扰与抑噪错开"
+                    }
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "header": "水床与夹逼",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "水床积分",
+                      "sub": "线性轴 ln|S| 守恒"
+                    },
+                    {
+                      "label": "零极点夹逼",
+                      "sub": "Ms≥(p+z)/|p-z|"
+                    },
+                    {
+                      "label": "圆盘禁区",
+                      "sub": "半径 r = 1/Ms"
+                    }
+                  ]
+                },
+                {
+                  "id": "r3",
+                  "header": "成形与破缺",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "回路成形",
+                      "sub": "包络与四函数校核"
+                    },
+                    {
+                      "label": "全状态圆盘",
+                      "sub": "LQR 守住 |1+L|≥1"
+                    },
+                    {
+                      "label": "观测器警示",
+                      "sub": "LQG 裕度可退化"
+                    }
+                  ]
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-01-hook",
+          "id": "s01-bridge",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心追问",
           "payload": {
-            "headline": "控制器选型与整定任务的导入场景",
-            "subtext": "建立控制器结构选型原理与首轮整定方法：对照 P/PI/PD/PID、超前/滞后及 ZN/频域/IMC 整定步骤。",
+            "summary": "带着两个工程追问进入本讲：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "看矛盾不看名称",
-                "text": "决定选用 PI、超前还是滞后的不是结构复杂度，而是病灶处于低频还是中频。"
+                "id": "q1",
+                "tag": "追问一",
+                "title": "低频压低误差后代价去哪了",
+                "text": "压低低频扰动放大率时，中高频段灵敏度曲线会怎样变化？"
               },
               {
-                "id": "pt-2",
-                "title": "解析起跑再验证",
-                "text": "套用频域/SIMC/Z-N 公式算出初值后，第一时间核查超调、储备与峰控 u_max。"
+                "id": "q2",
+                "tag": "追问二",
+                "title": "双侧带宽窗何时彻底闭合",
+                "text": "对象同时含不稳定极点与右半零点时，为何会存在无法靠调参跨越的下界？"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《4-2：控制器选型原理：不同控制结构为何适合不…》的直观物理印象。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：控制器选型与整定任务的导入场景"
-        },
-        {
-          "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 控制器选型与整定任务的导入场景 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击工具栏「导入视频」播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "控制器选型与整定任务的导入场景",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "控制器选型与整定任务的导入场景"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "浏览三段主线并思考两个核心追问。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -130,50 +206,86 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "用场景问题引出结构选型和单结构整定。",
-        "allowed_scope": [
-          "控制器选型与整定任务的导入场景"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-01"
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-01",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "4-2-intro-video.mp4",
-        "caption": "建立控制器结构选型原理与首轮整定方法：对照 P/PI/PD/PID、超前/滞后…"
-      }
+        "导入无后续预测答案泄露"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "本次课程目标",
-      "boppps_stage": "O",
+      "title": "学习目标与四阶段路线",
+      "subtitle": "明确恒等分离、水床积分、Ms 兜底与 Loop Shaping 四项核心产出",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 180,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四阶段学习路径",
+          "cue": "逐阶浏览恒等分离、水床夹逼、Ms 圆盘与回路成形",
+          "visible_module_ids": [
+            "s02-map",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-map"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：边界声明",
+          "cue": "本讲聚焦给定反馈律的频域极限与校核，黎卡提方程留待高阶拓展专题",
+          "visible_module_ids": [
+            "s02-map",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-goals"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "本讲与前后课次的衔接",
+        "sections": [
+          {
+            "id": "s02-link",
+            "title": "先修与拓展边界",
+            "body": "复用 3-5/3-6 的扰动噪声冲突、纯滞后与双裕度基线，衔接 4-3 结构选型与高阶拓展专题（黎卡提方程与最优调节器）。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "向学生强调 4-2 只关注给定反馈律下的频域形状与极限，不提前讲黎卡提方程求解。"
+        ],
+        "board_cues": [
+          "四灵敏度 → 水床积分 → Ms 兜底 → 回路成形/圆盘"
+        ],
+        "timing_hint": "3 分钟",
+        "misconception_watch": [
+          "混淆 Loop Shaping 目标包络与后续串联校正器解析综合。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -186,76 +298,111 @@
       },
       "modules": [
         {
-          "id": "step-02-roadmap",
+          "id": "s02-map",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "例题 4-2-2 频域超前整定对照：先定 ωc 与 γ 再核算时域品质",
+          "title": "4-2 四阶段路线图",
           "payload": {
-            "diagramRef": "4-2-example-2-lead-quad"
+            "caption": "从频段矛盾到鲁棒圆盘的四阶递进路径",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 恒等分离",
+                  "name": "S + T ≡ 1",
+                  "sub": "低频抗扰高频抑噪",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 水床夹逼",
+                  "name": "∫ln|S|dω",
+                  "sub": "积分守恒与下界",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 圆盘兜底",
+                  "name": "r = 1/Ms",
+                  "sub": "换算 γ 与 h_up",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 成形破缺",
+                  "name": "成形/LQG",
+                  "sub": "包络与圆盘对照",
+                  "group": 1,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "守恒律约束",
+                  "desc": "分频段 · 算面积",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "鲁棒几何界",
+                  "desc": "避禁区 · 防噪声",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "视角升级：从 4-1 硬件幅值限幅，走向纯线性反馈守恒与频域鲁棒边界",
+              "beforeLabel": "执行器物理限幅",
+              "afterLabel": "灵敏度守恒成形"
+            }
           }
         },
         {
-          "id": "step-02-goals",
+          "id": "s02-goals",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心学习目标",
           "payload": {
-            "summary": "建立控制器结构选型原理与首轮整定方法：对照 P/PI/PD/PID、超前/滞后及 ZN/频域/IMC 整定步骤。",
+            "summary": "学完本讲应能独立做到：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "熟记四支路决策树",
-                "text": "低频静差→PI/滞后，中频补相→PD/超前，双缺口→PID/超前-滞后，可测外扰→前馈旁路。"
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "分离频段职责",
+                "text": "写出四灵敏度矩阵并解释 S+T≡1 的抗扰与抑噪分工。"
               },
               {
-                "id": "pt-2",
-                "title": "识别单结构天花板",
-                "text": "在客船五方案大考中实证单回路串联为什么必然在稳态抑扰、控制峰或调节时间上露短板。"
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "定量解读水床",
+                "text": "按线性角频率轴解释自然对数积分守恒与 RHP 极点代价。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "换算圆盘兜底",
+                "text": "用内插下界识别无解架构，并由 Ms 读出 γ 与 h_up 底线。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "联合校核回路",
+                "text": "按三频段包络验收 Loop Shaping 并识别 LQG 圆盘破缺。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "目标 1",
-          "cue": "核心机理：本次课程目标"
-        },
-        {
-          "id": "b2",
-          "label": "目标 2",
-          "cue": "工程判据：呈现结构候选、参数初算和复核证据目标。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "本次课程目标",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "本次课程目标"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "浏览四项学习目标与本讲边界。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -263,46 +410,95 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "呈现结构候选、参数初算和复核证据目标。",
-        "allowed_scope": [
-          "本次课程目标"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-02"
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-02",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-roadmap",
-        "step-02-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "三视口零溢出零裁切零重叠"
+      ]
     },
     "step-03": {
-      "id": "step-03",
-      "title": "前置基础快测",
-      "boppps_stage": "P2",
+      "title": "先修基线测试（3 题）",
+      "subtitle": "复核扰动与噪声冲突、纯滞后判稳及双裕度联合判稳基线",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：前测 1——扰动与噪声",
+          "cue": "检查 3-5 扰动抑制与测量噪声传递冲突",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：前测 2——纯滞后",
+          "cue": "检查 3-6 纯滞后环节对相位与截止频率的约束",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：前测 3——双裕度",
+          "cue": "检查 3-6 相角裕度与幅值裕度联合读取规范",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "先修诊断作答须知",
+        "sections": [
+          {
+            "id": "s03-tip",
+            "title": "独立完成诊断",
+            "body": "作答期间已锁定其余正文，请结合开环频域曲线上的读图规则与扰动、噪声传递定义独立判断后再提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "教师手动放行前测，根据错误集中项决定第 4–5 幕讲解节奏。"
+        ],
+        "board_cues": [
+          "低频看扰动 ｜ 高频看噪声 ｜ 双裕度同时读"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误把纯滞后当成同时抬高幅值与相角的环节。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -315,2005 +511,446 @@
       },
       "modules": [
         {
-          "id": "step-03-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "围绕《前置基础快测》完成实时课堂判断并核对解析。"
-          }
-        },
-        {
-          "id": "step-03-poll",
+          "id": "s03-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "前置基础快测",
-          "payload": {}
+          "title": "先修基线 3 题快测",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《前置基础快测》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "前置基础快测",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "前置基础快测"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "quiz_group",
-        "student_task": "完成《前置基础快测》课堂实时作答。",
+        "student_task": "独立完成 3 道先修单选题并提交。",
         "activity_cards": [
           {
-            "id": "pre-q1",
-            "prompt": "Bode 图中相角裕度由哪两个量决定？",
-            "response_kind": "choice.single",
+            "id": "pre-1",
+            "title": "前测 1：高频增益与噪声传递冲突",
+            "prompt": "单自由度单位负反馈回路中，若在高频段盲目增大开环增益幅值，最突出的副作用是？",
             "options": [
               {
+                "label": "测量噪声与未建模动态更易传入系统输出",
                 "value": "A",
-                "label": "截止频率处相位与 -180° 的距离"
+                "misconception_tag": ""
               },
               {
+                "label": "稳态阶跃误差随高频增益升高而持续加大",
                 "value": "B",
-                "label": "低频增益和高频斜率"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "输入端低频负载扰动将被成倍放大至输出端",
                 "value": "C",
-                "label": "稳态误差和峰值时间"
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "反馈回路结构将直接退化为纯开环通道",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "explanation": "高频增大 |L| 会令 |T|=|L/(1+L)| 趋近 1，把高频测量噪声直接放进输出并降低抗摄动能力。",
+            "response_kind": "choice.single"
           },
           {
-            "id": "pre-q2",
-            "prompt": "增大低频开环增益主要能带来哪组收益？",
-            "response_kind": "choice.single",
+            "id": "pre-2",
+            "title": "前测 2：纯滞后环节的频域相位特征",
+            "prompt": "被控对象串联纯滞后环节 e^(-τs) 后，从频域稳定性角度判断正确的表述是？",
             "options": [
               {
+                "label": "幅频曲线按角频率线性抬高而相位基本不变",
                 "value": "A",
-                "label": "减小稳态误差并增强低频抑扰能力"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "高频附加负相角随频率线性变负压低上限",
                 "value": "B",
-                "label": "提高相角裕度并自动抑噪"
+                "misconception_tag": ""
               },
               {
+                "label": "滞后时间 τ 增大时开环截止频率上限可同步拓宽",
                 "value": "C",
-                "label": "降低舵机低频输出增益"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "检查频域读图和反馈前馈边界基础。",
-        "allowed_scope": [
-          "前置基础快测"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-03"
-      },
-      "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-03-scenario",
-        "step-03-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-04": {
-      "id": "step-04",
-      "title": "单结构整定的四类复核量",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-04-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "例题 4-2-1 频域 PI 整定对照：低频消差与中频裕度协同检验",
-          "payload": {
-            "diagramRef": "4-2-example-1-pi-quad"
-          }
-        },
-        {
-          "id": "step-04-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "单结构整定的四类复核量",
-          "payload": {
-            "summary": "判断单结构整定是否达标须同步核对低频精度、穿越频率、相角裕度与高频噪声代价。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "低频查稳态",
-                "text": "低频增益或积分型别不足导致阶跃/斜坡静差偏大时优先补强低频。"
+                "misconception_tag": "concept_mismatch"
               },
               {
-                "id": "pt-2",
-                "title": "中频查快稳",
-                "text": "用 ωc 与 γ 同时把关响应速度与阻尼储备。"
-              },
-              {
-                "id": "pt-3",
-                "title": "高频防过激",
-                "text": "检验高频增益与控制量峰值 u_max，防止执行器饱和或传感放大。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《单结构整定的四类复核量》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "单结构整定的四类复核量",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "单结构整定的四类复核量"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《单结构整定的四类复核量》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "low-frequency-check",
-            "prompt": "低频误差大但动态尚可时优先看哪类复核量？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "低频增益"
-              },
-              {
-                "value": "B",
-                "label": "高频噪声"
-              },
-              {
-                "value": "C",
-                "label": "只看峰值时间"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "建立单结构整定的四类复核量。",
-        "allowed_scope": [
-          "单结构整定的四类复核量"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-04"
-      },
-      "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-svg",
-        "step-04-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-05": {
-      "id": "step-05",
-      "title": "典型控制结构的频域特性矩阵",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-05-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "六类典型反馈校正结构自身频域特性矩阵实测 (C(jω))",
-          "payload": {
-            "diagramRef": "4-2-controller-frequency-characteristics"
-          }
-        },
-        {
-          "id": "step-05-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "典型控制结构的频域分工特征",
-          "payload": {
-            "summary": "对照左图六个控制器自身幅频与相频特征，掌握低/中/高频补偿边界。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "PI 与滞后",
-                "text": "专攻低频增型消差或大幅抬高静态增益，同时尽力压缩中频滞后角。"
-              },
-              {
-                "id": "pt-2",
-                "title": "PD 与超前",
-                "text": "在穿越频率带给出 +30°~+60° 正相位，须控制高频放大上限或滤波极点。"
-              },
-              {
-                "id": "pt-3",
-                "title": "联合与前馈",
-                "text": "双频带不达标选用 PID/超前-滞后；可测外扰与参考走向前馈旁路。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《典型控制结构的频域特性矩阵》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "典型控制结构的频域特性矩阵",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "典型控制结构的频域特性矩阵"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成《典型控制结构的频域特性矩阵》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "low-frequency-structure",
-            "prompt": "低频误差与缓变外扰问题优先考虑以下哪种单结构组合？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "PI 或一级滞后网络"
-              },
-              {
-                "value": "B",
-                "label": "单纯加大微分常数 Td"
-              },
-              {
-                "value": "C",
-                "label": "仅靠强超前并提高高频增益"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "mid-frequency-structure",
-            "prompt": "相角裕度不足且阶跃超调偏大时，优先检查以下哪种中频补相结构？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "带滤波 PD 或一级超前网络"
-              },
-              {
-                "value": "B",
-                "label": "纯积分 1/s（不带零点）"
-              },
-              {
-                "value": "C",
-                "label": "只靠一级滞后降低截止频率"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "channel-compensation-structure",
-            "prompt": "已知参考或扰动通道可测、模型较清楚时，哪类补偿可作为候选？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "前馈"
-              },
-              {
-                "value": "B",
-                "label": "只加比例增益"
-              },
-              {
-                "value": "C",
-                "label": "取消反馈"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "按频域作用点组织控制结构工具箱。",
-        "allowed_scope": [
-          "典型控制结构的频域特性矩阵"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-05"
-      },
-      "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-svg",
-        "step-05-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-06": {
-      "id": "step-06",
-      "title": "控制器结构选型决策树",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-06-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "结构选型决策树：任务矛盾、候选结构与复核量串联",
-          "payload": {
-            "diagramRef": "4-2-controller-selection-decision-tree"
-          }
-        },
-        {
-          "id": "step-06-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "控制器结构选型决策树",
-          "payload": {
-            "summary": "把任务证据映射到结构候选和复核量。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "逐分支对齐痛点",
-                "text": "带着 4-1 任务卡最紧矛盾进入四选一决策支路，先框定候选结构范围。"
-              },
-              {
-                "id": "pt-2",
-                "title": "带着代价栏出门",
-                "text": "每条支路必须绑定副作用检查项（如微分噪声、积分相位损与滞后慢极点）。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：控制器结构选型决策树"
-        },
-        {
-          "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：把任务证据映射到结构候选和复核量。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《控制器结构选型决策树》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "控制器结构选型决策树",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "控制器结构选型决策树"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把任务证据映射到结构候选和复核量。",
-        "allowed_scope": [
-          "控制器结构选型决策树"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-06"
-      },
-      "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-svg",
-        "step-06-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-07": {
-      "id": "step-07",
-      "title": "经验整定与临界比例整定步骤",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-07-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "例题 4-2-4 Z-N 临界比例整定前后对照（Ku=8.0, Pu=4.0s）",
-          "payload": {
-            "diagramRef": "4-2-example-4-zn-quad"
-          }
-        },
-        {
-          "id": "step-07-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "经验整定与临界比例整定步骤",
-          "payload": {
-            "summary": "说明临界比例法中 Ku 和 Pu 的来源。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "获取临界尺度 Ku/Pu",
-                "text": "在纯比例下渐增增益至刚出现等幅持续振荡，记录临界增益 Ku 与周期 Pu。"
-              },
-              {
-                "id": "pt-2",
-                "title": "回调 Kp 保工程余量",
-                "text": "Z-N 典型超调接近 60%（如例题 4-2-4 达 59.2%），工程起步宜将 Kp 降至 70%~85%。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：经验整定与临界比例整定步骤"
-        },
-        {
-          "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：说明临界比例法中 Ku 和 Pu 的来源。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《经验整定与临界比例整定步骤》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "经验整定与临界比例整定步骤",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "经验整定与临界比例整定步骤"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "说明临界比例法中 Ku 和 Pu 的来源。",
-        "allowed_scope": [
-          "经验整定与临界比例整定步骤"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-07"
-      },
-      "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-08": {
-      "id": "step-08",
-      "title": "频域 PI 与滞后整定步骤",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
-      "layout": {
-        "template": "formula-assembly-theater",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-formula",
-          "region": "stage",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "title": "频域 PI 与滞后整定步骤",
-          "payload": {
-            "insight": "先让零点远离 ωc 下潜 5~10 倍再按幅值条件定 Kp，使低频精调与中频裕度互不拆台。",
-            "formulaLines": [
-              {
-                "id": "fl-1",
-                "label": "第 1 步 · 下潜零点选频",
-                "note": "令滞后/PI 零点远离期望穿越频率 ωc",
-                "tokens": [
-                  {
-                    "id": "tk-1",
-                    "latex": "\\omega_z = \\frac{\\omega_c}{5} \\sim \\frac{\\omega_c}{10}",
-                    "colorRole": "known",
-                    "emphasis": "normal"
-                  }
-                ]
-              },
-              {
-                "id": "fl-2",
-                "label": "第 2 步 · 确定积分常数",
-                "note": "由零点位置直接求取 PI 积分时间常数 Ti",
-                "tokens": [
-                  {
-                    "id": "tk-2",
-                    "latex": "T_i = \\frac{1}{\\omega_z},\\qquad K_i = \\frac{K_p}{T_i}",
-                    "colorRole": "transform",
-                    "emphasis": "normal"
-                  }
-                ]
-              },
-              {
-                "id": "fl-3",
-                "label": "第 3 步 · 穿越点幅值解 Kp",
-                "note": "使开环精确穿 0 dB：|C_PI(jωc)G(jωc)|=1",
-                "tokens": [
-                  {
-                    "id": "tk-3",
-                    "latex": "K_p = \\frac{1}{|G(j\\omega_c)|\\sqrt{1 + 1/(\\omega_c T_i)^2}}",
-                    "colorRole": "target",
-                    "emphasis": "normal"
-                  }
-                ]
-              },
-              {
-                "id": "fl-4",
-                "label": "第 4 步 · 滞后静态倍数 β",
-                "note": "零点取 ωz=ωc/10 处，由稳态误差需求定 β",
-                "tokens": [
-                  {
-                    "id": "tk-4",
-                    "latex": "\\beta \\approx \\frac{e_{ss}}{e_{ss}^\\star},\\qquad T = \\frac{10}{\\omega_c}",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "公式步 1",
-          "formulaLineIds": [
-            "fl-1"
-          ],
-          "formulaActiveLineId": "fl-1",
-          "cue": "频域 PI 与滞后整定步骤"
-        },
-        {
-          "id": "b2",
-          "label": "公式步 2",
-          "formulaLineIds": [
-            "fl-1",
-            "fl-2"
-          ],
-          "formulaActiveLineId": "fl-2",
-          "cue": "频域 PI 与滞后整定步骤"
-        },
-        {
-          "id": "b3",
-          "label": "公式步 3",
-          "formulaLineIds": [
-            "fl-1",
-            "fl-2",
-            "fl-3"
-          ],
-          "formulaActiveLineId": "fl-3",
-          "cue": "频域 PI 与滞后整定步骤"
-        },
-        {
-          "id": "b4",
-          "label": "公式步 4",
-          "formulaLineIds": [
-            "fl-1",
-            "fl-2",
-            "fl-3",
-            "fl-4"
-          ],
-          "formulaActiveLineId": "fl-4",
-          "cue": "频域 PI 与滞后整定步骤"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "逐行拆解《频域 PI 与滞后整定步骤》公式的物理含义与代数变形逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "频域 PI 与滞后整定步骤",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "频域 PI 与滞后整定步骤"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "为例题 4-2-1 和例题 4-2-3 建立参数来源。",
-        "allowed_scope": [
-          "频域 PI 与滞后整定步骤"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-formula"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "频域 PD、超前与超前-滞后整定步骤",
-      "boppps_stage": "P2",
-      "stage_layout": "formula-assembly-theater",
-      "layout": {
-        "template": "formula-assembly-theater",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09-formula",
-          "region": "stage",
-          "kind": "content.formula",
-          "must_be_visible": true,
-          "title": "频域 PD、超前与超前-滞后整定步骤",
-          "payload": {
-            "insight": "以最大超前角中心频率对准目标 ωc* 补相，同时预留 5°~12° 余量抵消增益左/右微移。",
-            "formulaLines": [
-              {
-                "id": "fl-1",
-                "label": "第 1 步 · 所需相角增量",
-                "note": "在目标 ωc* 处计算距期望 PM* 的相位缺口与余量",
-                "tokens": [
-                  {
-                    "id": "tk-1",
-                    "latex": "\\phi_{\\max} = -180^\\circ + PM^\\star - \\angle G(j\\omega_c) + (5^\\circ\\sim 12^\\circ)",
-                    "colorRole": "known",
-                    "emphasis": "normal"
-                  }
-                ]
-              },
-              {
-                "id": "fl-2",
-                "label": "第 2 步 · 确定极零比 α",
-                "note": "α 越小补角越强但高频噪声放大 1/α 越明显",
-                "tokens": [
-                  {
-                    "id": "tk-2",
-                    "latex": "\\alpha = \\frac{1 - \\sin\\phi_{\\max}}{1 + \\sin\\phi_{\\max}}",
-                    "colorRole": "transform",
-                    "emphasis": "normal"
-                  }
-                ]
-              },
-              {
-                "id": "fl-3",
-                "label": "第 3 步 · 时间常数对准 ωc",
-                "note": "保证中心频率恰落在几何均值 √(1/(αT²))=ωc",
-                "tokens": [
-                  {
-                    "id": "tk-3",
-                    "latex": "T = \\frac{1}{\\omega_c\\sqrt{\\alpha}},\\qquad C_{\\text{lead}}(s)=K_c\\frac{Ts+1}{\\alpha Ts+1}",
-                    "colorRole": "target",
-                    "emphasis": "normal"
-                  }
-                ]
-              },
-              {
-                "id": "fl-4",
-                "label": "第 4 步 · 幅值穿 0 dB 定 Kc",
-                "note": "补齐中心处 √α 倍衰减使 |L(jωc)|=1",
-                "tokens": [
-                  {
-                    "id": "tk-4",
-                    "latex": "K_c = \\frac{\\sqrt{\\alpha}}{|G(j\\omega_c)|}",
-                    "colorRole": "result",
-                    "emphasis": "highlight"
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "公式步 1",
-          "formulaLineIds": [
-            "fl-1"
-          ],
-          "formulaActiveLineId": "fl-1",
-          "cue": "频域 PD、超前与超前-滞后整定步骤"
-        },
-        {
-          "id": "b2",
-          "label": "公式步 2",
-          "formulaLineIds": [
-            "fl-1",
-            "fl-2"
-          ],
-          "formulaActiveLineId": "fl-2",
-          "cue": "频域 PD、超前与超前-滞后整定步骤"
-        },
-        {
-          "id": "b3",
-          "label": "公式步 3",
-          "formulaLineIds": [
-            "fl-1",
-            "fl-2",
-            "fl-3"
-          ],
-          "formulaActiveLineId": "fl-3",
-          "cue": "频域 PD、超前与超前-滞后整定步骤"
-        },
-        {
-          "id": "b4",
-          "label": "公式步 4",
-          "formulaLineIds": [
-            "fl-1",
-            "fl-2",
-            "fl-3",
-            "fl-4"
-          ],
-          "formulaActiveLineId": "fl-4",
-          "cue": "频域 PD、超前与超前-滞后整定步骤"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "逐行拆解《频域 PD、超前与超前-滞后整定步骤》公式的物理含义与代数变形逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "频域 PD、超前与超前-滞后整定步骤",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "频域 PD、超前与超前-滞后整定步骤"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "为例题 4-2-2 建立超前参数来源。",
-        "allowed_scope": [
-          "频域 PD、超前与超前-滞后整定步骤"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 formula-assembly-theater 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-formula"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-10": {
-      "id": "step-10",
-      "title": "模型匹配、IMC/SIMC 与前馈整定步骤",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "围绕《模型匹配、IMC/SIMC 与前馈整定步骤》完成实时课堂判断并核对解析。"
-          }
-        },
-        {
-          "id": "step-10-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "模型匹配、IMC/SIMC 与前馈整定步骤",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《模型匹配、IMC/SIMC 与前馈整定步骤》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "模型匹配、IMC/SIMC 与前馈整定步骤",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "模型匹配、IMC/SIMC 与前馈整定步骤"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《模型匹配、IMC/SIMC 与前馈整定步骤》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "lambda-tradeoff",
-            "prompt": "IMC/SIMC 中 lambda 变大时，响应速度和鲁棒性通常如何变化？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "响应变快但鲁棒性下降"
-              },
-              {
-                "value": "B",
-                "label": "响应变慢但鲁棒性增强"
-              },
-              {
-                "value": "C",
-                "label": "二者都不变"
+                "label": "纯滞后可借增大比例增益直接抵消",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
               }
             ],
             "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "说明模型匹配、IMC/SIMC 和前馈的适用前提。",
-        "allowed_scope": [
-          "模型匹配、IMC/SIMC 与前馈整定步骤"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-scenario",
-        "step-10-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-11": {
-      "id": "step-11",
-      "title": "例题 4-2-1 频域 PI 参数整定与无静差验证",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
+            "explanation": "纯滞后环节幅值恒为 1，但附加相位 −ωτ(rad) 随频率线性变负，压缩允许截止频率上限。",
+            "response_kind": "choice.single"
+          },
           {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-11-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "例题 4-2-1：频域 PI 整定交互验证台（归一化模型 1/[s(1.2s+1)]）",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "compensator_design_lab",
-            "title": "例题 4-2-1：频域 PI 整定交互验证台（归一化模型 1/[s(1.2s+1)]）",
-            "initialParams": {
-              "kp": 1.8,
-              "ki": 0.5,
-              "kd": 0.0
-            },
-            "controllerKind": "pid"
-          }
-        },
-        {
-          "id": "step-11-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "调节 $K_p$ 与 $K_i$（保持 $K_d=0$），对照 Bode 相角裕度 $\\gamma$ 与阶跃无静差收敛！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "归一化实验尺度",
-                "text": "本台使用 1/[s(1.2s+1)] 短窗检验“下潜零点+加积分消差”，与讲义一阶例题 4-2-1 机理相同。"
-              },
-              {
-                "id": "g2",
-                "title": "兼顾相角裕度",
-                "text": "只加 Ki 却放低 ωz 过近 ωc 会剧烈压缩裕度，配合调节 Kp 与 Ki 平衡无静差与阻尼。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "cue": "调节 $K_p$ 与 $K_i$（保持 $K_d=0$），对照 Bode 相角裕度 $\\gamma$ 与阶跃无静差收敛！",
-          "plot_state": {
-            "kp": 1.8,
-            "ki": 0.5,
-            "kd": 0.0
-          }
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《例题 4-2-1：频域 PI 整定实时验证台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "例题 4-2-1 频域 PI 参数计算",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "例题 4-2-1 频域 PI 参数计算"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "调节 $K_p$ 与 $K_i$（保持 $K_d=0$），对照 Bode 相角裕度 $\\gamma$ 与阶跃无静差收敛！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用例题 4-2-1 复核 PI 参数链。",
-        "allowed_scope": [
-          "例题 4-2-1 频域 PI 参数计算"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-11"
-      },
-      "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-lab",
-        "step-11-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-12": {
-      "id": "step-12",
-      "title": "例题 4-2-2 频域超前参数计算与补相验证",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-12-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "例题 4-2-2：频域超前校正中频补相实验台（归一化模型 1/[s(1.2s+1)]）",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "compensator_design_lab",
-            "title": "例题 4-2-2：频域超前校正中频补相实验台（归一化模型 1/[s(1.2s+1)]）",
-            "initialParams": {
-              "gain": 2.8,
-              "tau": 0.6,
-              "alpha": 0.25
-            },
-            "controllerKind": "lead"
-          }
-        },
-        {
-          "id": "step-12-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "调节 $K, \\tau, \\alpha$，观察最大超前角精准对准穿越频率带来的阻尼与速度双赢！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "归一化实验尺度",
-                "text": "本台使用 1/[s(1.2s+1)]（默认 K=2.8, τ=0.6, α=0.25）展示超前补角，与例题 4-2-2 1.183/[s(1.072s+1)] 各自独立。"
-              },
-              {
-                "id": "g2",
-                "title": "极零比权衡噪声",
-                "text": "α 从 0.80 缩到 0.25 将 PM 从 35.4° 拉至 57.4°、Mp 压低逾半；过小 α 会放大高频噪。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "cue": "调节 $K, \\tau, \\alpha$，观察最大超前角精准对准穿越频率带来的阻尼与速度双赢！",
-          "plot_state": {
-            "gain": 2.8,
-            "tau": 0.6,
-            "alpha": 0.25
-          }
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《例题 4-2-2：频域超前校正参数整定验证台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "例题 4-2-2 频域超前参数计算",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "例题 4-2-2 频域超前参数计算"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "调节 $K, \\tau, \\alpha$，观察最大超前角精准对准穿越频率带来的阻尼与速度双赢！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用例题 4-2-2 复核超前参数链。",
-        "allowed_scope": [
-          "例题 4-2-2 频域超前参数计算"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-12-lab",
-        "step-12-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-13": {
-      "id": "step-13",
-      "title": "例题 4-2-3 滞后校正参数计算",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "例题 4-2-3 一级滞后校正对 0 型对象静差与真实 ωc 的实证",
-          "payload": {
-            "diagramRef": "4-2-example-3-lag-quad"
-          }
-        },
-        {
-          "id": "step-13-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "例题 4-2-3 滞后校正参数计算",
-          "payload": {
-            "summary": "用例题 4-2-3 复核滞后参数链。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "切勿误判 0 型 ωc",
-                "text": "例题 4-2-3 G3=9/(s+1) 真实 0 dB 穿越点在 √(81-1)=8.94 rad/s，而非极点 1 rad/s。"
-              },
-              {
-                "id": "pt-2",
-                "title": "零点远退左侧",
-                "text": "把滞后零点设在 ωc/10=0.89 rad/s，将静差从 0.10 压低到 0.0426 的同时保留 γ=96.0°。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：例题 4-2-3 滞后校正参数计算"
-        },
-        {
-          "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：用例题 4-2-3 复核滞后参数链。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《例题 4-2-3 滞后校正参数计算》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "例题 4-2-3 滞后校正参数计算",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "例题 4-2-3 滞后校正参数计算"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用例题 4-2-3 复核滞后参数链。",
-        "allowed_scope": [
-          "例题 4-2-3 滞后校正参数计算"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-svg",
-        "step-13-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-14": {
-      "id": "step-14",
-      "title": "例题 4-2-4：Z-N 法 PID 参数计算与平顺化",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
-      "layout": {
-        "template": "compute-lab-stage",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14-lab",
-          "region": "stage",
-          "kind": "compute.panel",
-          "must_be_visible": true,
-          "title": "例题 4-2-4：Z-N 风格 PID 参数整定与增益回调实测台（演示模型 1/[s(1.2s+1)]）",
-          "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "compensator_design_lab",
-            "title": "例题 4-2-4：Z-N 风格 PID 参数整定与增益回调实测台（演示模型 1/[s(1.2s+1)]）",
-            "initialParams": {
-              "kp": 3.2,
-              "ki": 0.6,
-              "kd": 1.0
-            },
-            "controllerKind": "pid"
-          }
-        },
-        {
-          "id": "step-14-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "体验 ZN 初值偏冲后，通过适当增大 $K_d$、微调 $K_p/K_i$ 把超调压入客船舒适区！",
-            "items": [
-              {
-                "id": "g1",
-                "title": "先激进再平顺回调",
-                "text": "默认较激进 PID (kp=3.2, ki=0.6, kd=1.0) PM=47.6°, Mp=27.7%；演示对象为 1/[s(1.2s+1)]。"
-              },
-              {
-                "id": "g2",
-                "title": "增 Kd/降 Kp 增储备",
-                "text": "把 kp 回调至 2.4、ki 降至 0.4 后 PM 跃升至 54.7°、Mp 降至 21.9%，复现 Z-N 收口手法。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "cue": "体验 ZN 初值偏冲后，通过适当增大 $K_d$、微调 $K_p/K_i$ 把超调压入客船舒适区！",
-          "plot_state": {
-            "kp": 3.2,
-            "ki": 0.6,
-            "kd": 1.0
-          }
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《例题 4-2-4：PID 参数整定与回拉平滑实测台》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "例题 4-2-4 Ziegler-Nichols PID 参数计算",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "例题 4-2-4 Ziegler-Nichols PID 参数计算"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "体验 ZN 初值偏冲后，通过适当增大 $K_d$、微调 $K_p/K_i$ 把超调压入客船舒适区！",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用例题 4-2-4 复核 ZN PID 参数链。",
-        "allowed_scope": [
-          "例题 4-2-4 Ziegler-Nichols PID 参数计算"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-14"
-      },
-      "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-14-lab",
-        "step-14-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "按 Ziegler-Nichols 整定公式逐步计算 $K_p, T_i, T_d$"
-    },
-    "step-15": {
-      "id": "step-15",
-      "title": "扰动前馈例题的补偿计算",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-15-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "例题 4-2-5 扰动前馈前后阶跃外扰输出对比 (y_d: 0.200 → 0.040)",
-          "payload": {
-            "diagramRef": "4-2-example-5-feedforward"
-          }
-        },
-        {
-          "id": "step-15-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "例题 4-2-5：扰动前馈通道计算与保守折扣",
-          "payload": {
-            "summary": "在反馈旁路中提前抵消可测外扰主干，工程试凑常先打 50%–80% 折扣防模型失配。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "理想全抵消条件",
-                "text": "令分子 Gd + G·Fd* = 0，代回 G=1/(s+1), Gd=0.4/(s+1) 得 Fd*=-0.4。"
-              },
-              {
-                "id": "pt-2",
-                "title": "80% 工程保守前馈",
-                "text": "取 Fd=-0.32 时外扰峰值立即从 0.200 下降 80% 至 0.040，特征根 s+2 保持不变。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《扰动前馈例题的补偿计算》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "扰动前馈例题的补偿计算",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "扰动前馈例题的补偿计算"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《扰动前馈例题的补偿计算》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "feedforward-value",
-            "prompt": "本例理论扰动前馈值是多少？",
-            "response_kind": "choice.single",
+            "id": "pre-3",
+            "title": "前测 3：双裕度联合判稳规范",
+            "prompt": "关于开环 Bode 图中相角裕度 γ 与上幅值裕度 h_up 的工程判稳口径，准确的是？",
             "options": [
               {
+                "label": "幅值裕度合格时可忽略相角裕度检查",
                 "value": "A",
-                "label": "-0.4"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "相角裕度为正时说明幅值裕度充裕",
                 "value": "B",
-                "label": "0.4"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "需联合检查两项裕度，多交越取最严值",
                 "value": "C",
-                "label": "-4"
+                "misconception_tag": ""
+              },
+              {
+                "label": "相角裕度须在负实轴相位穿越点处直接读取数值",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
               }
             ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            "reference_answer": "C",
+            "explanation": "单一裕度不足以刻画距 (−1, j0) 的最短距离，须联合检查 γ 与 h_up，多交越时取最严处。",
+            "response_kind": "choice.single"
           }
         ]
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透锁生效，选项双口径无偏置"
+      ]
+    },
+    "step-04": {
+      "title": "四灵敏度恒等式与三大守恒律预览",
+      "subtitle": "建立 Gang of Four 映射，预览本讲三条结构性核心公式（不含具体算例答案）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：S + T ≡ 1 恒等分离",
+          "cue": "同一频率抗扰 |S|≪1 与抑噪 |T|≪1 无法兼得，须分频段配置",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：Bode 灵敏度积分",
+          "cue": "在线性 ω 轴对自然对数 ln|S| 积分，右半极点带来净恶化 +π∑Re(pᵢ)",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：Ms 双裕度兜底",
+          "cue": "用最大灵敏度峰值 Ms 同时给出 γ 与 h_up 的几何下界",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-hint"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "Gang of Four 四通道含义",
+        "sections": [
+          {
+            "id": "s04-g4",
+            "title": "三路输入与两路输出",
+            "body": "Y = TR + PSD − TN，U = CSR − TD − CSN；工程设计需联合校核 S、T、PS、CS 四个传递通道。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐拍点亮三条核心守恒公式，提醒学生仅预览结构形式，不提前透露第 6 幕观测器算例结论。"
+        ],
+        "board_cues": [
+          "S+T≡1 ｜ ∫ln|S|dω=π∑Re(pᵢ) ｜ γ≥2arcsin(1/2Ms)"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "将 Bode 积分的横轴误记为 lg(ω) 或纵轴误记为 dB。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "三条贯穿本讲的核心守恒与几何界",
+            "formula": "$$S(s)=\\frac{1}{1+L(s)},\\quad T(s)=\\frac{L(s)}{1+L(s)}$$",
+            "formulaLines": [
+              {
+                "id": "f1",
+                "label": "① 恒等分离",
+                "note": "同一频率处抗扰与抑噪不可兼得，须分频段配置",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "S(j\\omega)+T(j\\omega)\\equiv 1",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2",
+                    "latex": "PS=\\frac{P}{1+L},\\; CS=\\frac{C}{1+L}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "label": "② 水床积分",
+                "note": "闭环内部稳定且相对阶 n−m≥2 时，在线性 ω 轴对自然对数求积分",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "\\int_0^{\\infty}\\ln|S(j\\omega)|\\,d\\omega",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "=\\pi\\sum_{\\mathrm{Re}(p_i)>0}\\mathrm{Re}(p_i)\\ge 0",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 双裕度界",
+                "note": "由临界点圆盘半径 1/Ms 同时给相角与上幅值裕度兜底",
+                "tokens": [
+                  {
+                    "id": "t5",
+                    "latex": "\\gamma\\ge 2\\arcsin\\frac{1}{2M_s}",
+                    "colorRole": "target"
+                  },
+                  {
+                    "id": "t6",
+                    "latex": "h_{\\mathrm{up}}\\ge \\frac{M_s}{M_s-1}",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "本节仅预览三条结构性守恒关系，观测器反馈下的具体算例演化将在随堂预测与实验台中揭晓。"
+          }
+        },
+        {
+          "id": "s04-hint",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "公式成立的两项关键前提：",
+            "items": [
+              {
+                "id": "h1",
+                "tag": "相对阶前提",
+                "title": "n − m ≥ 2 且闭环内部稳定",
+                "text": "Bode 水床积分在开环严格真有理且相对阶不低于 2 时成立。"
+              },
+              {
+                "id": "h2",
+                "tag": "坐标约定",
+                "title": "自然对数与线性角频率轴",
+                "text": "严禁在常规 dB–lg(ω) 图上直接目测正负面积抵消。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "按拍理解三条结构守恒式及适用前提。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用例题 4-2-5 说明扰动前馈对消和工程折减。",
-        "allowed_scope": [
-          "扰动前馈例题的补偿计算"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "view_count",
+          "sync_status"
         ]
       },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-15"
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-04",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-15-svg",
-        "step-15-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "仅结构预览且无第 6 幕剧透"
+      ]
     },
-    "step-16": {
-      "id": "step-16",
-      "title": "客船航向控制对象与候选参数初算",
-      "boppps_stage": "P2",
+    "step-05": {
+      "title": "图 4-2-1 精读：水床积分、夹逼与圆盘",
+      "subtitle": "对照三幅核心图，定量检验 A/B 标杆水床面积、倒立摆冲突区与 1/Ms 禁区圆",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 600,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 水床面积守恒",
+          "cue": "模型 A 净面积 0，模型 B（含 p=1）正面积膨胀至 +3.464，净恶化 +π",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 带宽夹逼冲突",
+          "cue": "倒立摆车位反馈 p=2.68, z=2.09 下 2p=5.36 > z/2=1.045，Ms≥8.085",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (c) Nyquist 圆盘禁区",
+          "cue": "圆心 (−1, j0)、半径 1/Ms=0.625；标杆最短距离 0.6345（Ms=1.576≤1.6）",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何模型 A/B 的积分能精确到 1e-14？",
+        "sections": [
+          {
+            "id": "s05-int",
+            "title": "变量代换消除无穷远截断",
+            "body": "将 [0, ∞) 拆为 [0, 1]（用 ω）与 [1, ∞)（令 u=1/ω），在有限区间 [0, 1] 上用自适应积分即可消除无穷远截断误差。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐子图讲解：A/B 对照突出右半极点的刚性代价，倒立摆案例突出必须改传感器架构消 RHP 零点。"
+        ],
+        "board_cues": [
+          "LA: −1.792+1.792=0 ｜ LB: −0.322+3.464=π ｜ 倒立摆 Ms≥8.08"
+        ],
+        "timing_hint": "10 分钟",
+        "misconception_watch": [
+          "误把 Ms≥8.08 理解为所有频率 |S| 都超过 8。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -2326,76 +963,53 @@
       },
       "modules": [
         {
-          "id": "step-16-svg",
+          "id": "s05-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "客船五套候选单结构控制器开环 Bode 幅相特征对比",
           "payload": {
-            "diagramRef": "4-2-ship-candidates-bode"
+            "imageSrc": "4-2-fig-01-waterbed-and-bandwidth-squeeze.webp",
+            "badge": "图 4-2-1 精读",
+            "caption": "图 4-2-1：（a）线性角频率轴水床积分对比；（b）RHP 零极点双侧带宽夹逼；（c）临界点 1/Ms 鲁棒圆盘禁区"
           }
         },
         {
-          "id": "step-16-cards",
+          "id": "s05-list",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "客船航向控制对象与候选参数初算",
           "payload": {
-            "summary": "固定客船对象、基准证据和候选参数来源。",
+            "summary": "三幅子图关键实算证据：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "同一艘基准船",
-                "text": "延续 Gh(s)=0.01715/[s(s+0.1)(s+2.14375)]，基线 C0=2.25 仅得 γ=37.4°, Mp=32.0%。"
+                "id": "p1",
+                "title": "(a) 二阶标杆积分",
+                "text": "稳定 LA 净面积为 0；含 p=1 的 LB 负面积仅 −0.3224，正面积 +3.4640，净增 +π。"
               },
               {
-                "id": "pt-2",
-                "title": "Bode 读出频段分工",
-                "text": "左图可见 Clead 把 ωc 扩至 0.130、γ=63.0°；滞后 Clag 保带宽却让 γ 降到 33.9°。"
+                "id": "p2",
+                "title": "(b) 倒立摆夹逼",
+                "text": "经验界 z/2=1.045 与 2p=5.36 无交集，内插下界 Ms≥8.0847。"
+              },
+              {
+                "id": "p3",
+                "title": "(c) 禁区圆盘几何",
+                "text": "标杆 L 距 (−1, j0) 最短距离 d_min=0.6345，对应 Ms=1.5760≤1.6。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：客船航向控制对象与候选参数初算"
-        },
-        {
-          "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：固定客船对象、基准证据和候选参数来源。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《客船航向控制对象与候选参数初算》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "客船航向控制对象与候选参数初算",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "客船航向控制对象与候选参数初算"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "依次精读三幅子图并核对数值表 4-2-1。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -2403,304 +1017,85 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "固定客船对象、基准证据和候选参数来源。",
-        "allowed_scope": [
-          "客船航向控制对象与候选参数初算"
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
+        "anti_spoiler": true
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-16"
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-05",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-16 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-16 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-16-svg",
-        "step-16-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "仅加载 4-2-fig-01，不泄露 4-2-fig-02 与第 6 幕答案"
+      ]
     },
-    "step-17": {
-      "id": "step-17",
-      "title": "客船候选结构的 Bode 与时域复核",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-17-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "客船五方案实时阶跃跟踪与舵机前扰动闭环对比",
-          "payload": {
-            "diagramRef": "4-2-ship-candidates-step-dist"
-          }
-        },
-        {
-          "id": "step-17-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "客船候选结构的 Bode 与时域复核",
-          "payload": {
-            "summary": "用客船候选结构复核单结构首轮判断。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "跟踪 vs 抑扰分离",
-                "text": "超前方案阶跃达标 (Mp=4.76%, ts=41.1s)，却留着 0.635 常值舵前外扰偏航。"
-              },
-              {
-                "id": "pt-2",
-                "title": "峰值代价暴露",
-                "text": "超前把峰值控制量推高到 u_max=4.52，而超前-滞后又因慢极零点把 ts 留在 83.0s。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：客船候选结构的 Bode 与时域复核"
-        },
-        {
-          "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：用客船候选结构复核单结构首轮判断。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《客船候选结构的 Bode 与时域复核》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "客船候选结构的 Bode 与时域复核",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "客船候选结构的 Bode 与时域复核"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用客船候选结构复核单结构首轮判断。",
-        "allowed_scope": [
-          "客船候选结构的 Bode 与时域复核"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-17"
-      },
-      "acceptance_checks": [
-        "step-17 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-17 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-17-svg",
-        "step-17-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-18": {
-      "id": "step-18",
-      "title": "分层练习与单结构起步卡工作区",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-18-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "客船五方案首轮整定指标与短板瓶颈决策汇总",
-          "payload": {
-            "diagramRef": "4-2-ship-candidates-summary"
-          }
-        },
-        {
-          "id": "step-18-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "分层练习与单结构起步卡工作区",
-          "payload": {
-            "summary": "把例题和客船案例迁移为单结构首轮起步卡。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "单结构上限清晰",
-                "text": "没有哪一套单回路串联结构能在 Mp≤15%、ts≤45s、低舵峰与抑风浪四项全优。"
-              },
-              {
-                "id": "pt-2",
-                "title": "自然导流 4-3",
-                "text": "必须引入扰动前馈、给定滤波与抗积分饱和，走向 4-3 经典复合控制架构。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：分层练习与单结构起步卡工作区"
-        },
-        {
-          "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：把例题和客船案例迁移为单结构首轮起步卡。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《分层练习与单结构起步卡工作区》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "分层练习与单结构起步卡工作区",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "分层练习与单结构起步卡工作区"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把例题和客船案例迁移为单结构首轮起步卡。",
-        "allowed_scope": [
-          "分层练习与单结构起步卡工作区"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-18"
-      },
-      "acceptance_checks": [
-        "step-18 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-18 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-18-svg",
-        "step-18-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
-    },
-    "step-19": {
-      "id": "step-19",
-      "title": "后测：结构选型与整定复核判断",
-      "boppps_stage": "P3",
+    "step-06": {
+      "title": "随堂预测：观测器反馈能继承圆盘吗？",
+      "subtitle": "在揭晓曲线与实时实验前，先对增益下跌 k=0.52 下的闭环稳定性进行投票预测",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：提出预测场景",
+          "cue": "已知全状态反馈满足 k∈(1/2, ∞)，改为含观测器输出反馈",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "pred-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：锁定并收集投票",
+          "cue": "停顿等待全班投票，暂不公布曲线与极点计算结果",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "pred-1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "思考提示（不含答案）",
+        "sections": [
+          {
+            "id": "s06-tip",
+            "title": "分离原理保证了什么，没保证什么？",
+            "body": "分离原理仅保证了标称闭环极点由控制器与观测器各自决定，并未直接约束开环 Nyquist 曲线与单位圆盘的距离。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调分离原理只管标称极点位置，引导学生思考观测器滞后对频域路径的影响。"
+        ],
+        "board_cues": [
+          "标称极点相同 ≠ 鲁棒圆盘相同"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误认为只要标称闭环极点相同，鲁棒稳定裕度就必然等价。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -2713,154 +1108,1245 @@
       },
       "modules": [
         {
-          "id": "step-19-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "围绕《后测：结构选型与整定复核判断》完成实时课堂判断并核对解析。"
-          }
-        },
-        {
-          "id": "step-19-poll",
+          "id": "s06-vote",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "后测：结构选型与整定复核判断",
-          "payload": {}
+          "title": "投票预测：加装状态观测器后的增益下跌",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测：结构选型与整定复核判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "后测：结构选型与整定复核判断",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "后测：结构选型与整定复核判断"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成《后测：结构选型与整定复核判断》课堂实时作答。",
+        "interaction_kind": "single_choice",
+        "student_task": "根据分离原理与频域直觉投票预测，第 8–10 幕揭晓实测结果。",
         "activity_cards": [
           {
-            "id": "post-q1",
-            "prompt": "稳态误差大、动态基本可接受时，首轮更接近哪类结构和整定入口？",
-            "response_kind": "choice.single",
+            "id": "pred-1",
+            "title": "随堂预测：观测器反馈面对增益下跌的表现",
+            "prompt": "保持标称闭环极点稳定，但把全状态反馈替换为含状态观测器的输出反馈。仅凭当前条件，关于 k=0.52 时的鲁棒保证判断准确的是？",
             "options": [
               {
+                "label": "因标称闭环极点不变，减益稳定界仍与全状态反馈一致且不变",
                 "value": "A",
-                "label": "滞后或 PI，按低频误差倍数、零点、幅值条件或 IMC/SIMC 初算"
+                "misconception_tag": "concept_mismatch"
               },
               {
+                "label": "观测器相位滞后可致轨迹侵入单位圆盘，减益下可能失稳",
                 "value": "B",
-                "label": "强超前，先提高高频增益"
+                "misconception_tag": ""
               },
               {
+                "label": "加入观测器等效提升高频抑噪，低频减益裕度将自动翻倍",
                 "value": "C",
-                "label": "直接取消反馈"
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "系统在正增益摄动下会退化为无超调纯一阶响应",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
               }
             ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "post-q2",
-            "prompt": "完整的频域超前校正计算流程应当依次包含哪些核心环节？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "所需补相角及余量 → 求 α、T、Kc → 核查高频增益与峰值控制量"
-              },
-              {
-                "value": "B",
-                "label": "只任意猜 α=0.1 后不再核对穿越频率与舵峰"
-              },
-              {
-                "value": "C",
-                "label": "只算直流增益倍增比 β 即可"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            "reference_answer": "B",
+            "explanation": "将在第 8–10 幕揭晓：H=3 观测器使 Nyquist 轨迹扎入单位圆（Ms=1.5119），减益门槛收紧至 k>5/9，k=0.52 时闭环极点升至 +0.0785 失稳。",
+            "response_kind": "choice.single"
           }
         ]
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透锁生效，选项无偏置"
+      ]
+    },
+    "step-07": {
+      "title": "双栏对比：经验带宽夹逼 vs 最大灵敏度兜底界",
+      "subtitle": "区分经验估算尺度与内插下界，掌握 Ms=1.6 与 Ms=2.0 的双裕度门槛",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：经验界与内插下界",
+          "cue": "2p 与 z/2 是经验尺度，Ms≥(p+z)/|p−z| 刻画不可靠调参跨越的下界",
+          "visible_module_ids": [
+            "s07-cmp"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：Ms 圆盘与双裕度",
+          "cue": "Ms=1.6 对应 γ≥36.42° / h_up≥2.67；Ms=2.0 对应 γ≥28.96° / h_up≥2.00",
+          "visible_module_ids": [
+            "s07-cmp"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：工程门槛判读",
+          "cue": "Ms≤Ms,max 是上限约束，实测 Ms<1.4 代表鲁棒余量更充裕",
+          "visible_module_ids": [
+            "s07-cmp"
+          ],
+          "focus_module_ids": [
+            "verdict"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何工业常写 Ms ≤ 1.4~2.0？",
+        "sections": [
+          {
+            "id": "s07-ms",
+            "title": "上限门槛而非下限门槛",
+            "body": "1.4~2.0 是允许峰值上限的常用选取范围。若实测 Ms<1.4，说明曲线离临界点更远、鲁棒余量更充裕。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调 Ms 越接近 1 越稳健；多次穿越负实轴或单位圆时须核查最严交越点。"
+        ],
+        "board_cues": [
+          "Ms=1.6: γ≥36.42°, h≥2.67 ｜ Ms=2.0: γ≥28.96°, h≥2.00"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误将 Ms<1.4 判断为不合格。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "带宽夹逼界与最大灵敏度圆盘的双口径对照：",
+            "left": {
+              "id": "left",
+              "badge": "带宽边界",
+              "title": "RHP 极点与零点夹逼",
+              "points": [
+                "不稳定极点经验下界 ωc ≳ 2p（随允许 Ms 变动）",
+                "RHP 零点与纯滞后经验上界 ωc ≲ z/2 与 1/τ",
+                "内插下界 Ms ≥ (p+z)/|p−z| 逼近时需改测量架构"
+              ]
+            },
+            "right": {
+              "id": "right",
+              "badge": "圆盘禁区",
+              "title": "表 4-2-2 双裕度保底对照",
+              "points": [
+                "Ms = 1.6（r = 0.625）：γ ≥ 36.42°，h_up ≥ 2.67",
+                "Ms = 2.0（r = 0.500）：γ ≥ 28.96°，h_up ≥ 2.00",
+                "多次穿越单位圆或负实轴时须检查最严交越点"
+              ]
+            },
+            "verdict": "工程门槛 Ms ≤ 1.4~2.0 属上限约束；实测 Ms < 1.4 表明距 (−1, j0) 临界点更远、鲁棒安全余量更充裕。"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对比双栏边界口径，并完成双裕度心算换算。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "检查结构作用点、整定步骤和多指标复核。",
-        "allowed_scope": [
-          "后测：结构选型与整定复核判断"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-19"
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-07",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-19 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-19 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-19-scenario",
-        "step-19-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "不含 4-2-fig-02 与 LQG 最终数值"
+      ]
     },
-    "step-20": {
-      "id": "step-20",
-      "title": "总结：频域证据到首轮候选结构",
-      "boppps_stage": "S",
+    "step-08": {
+      "title": "标量 LQG 增益摄动实时探索（5 拍）",
+      "subtitle": "拖动倍乘增益 k∈[0.40, 1.40]，实测观测器回路 L=9/[(s−1)(s+5)] 的临界点包围演化",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 660,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：k=0.52（失稳破缺）",
+          "cue": "闭环发散（maxRe=+0.0785），落在全状态 LQR 理论减益区间内却失稳",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 0.52
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：k=0.60（勉强稳住）",
+          "cue": "刚跨过门限 k>5/9，γ=17.18°，直流处 Ms 飙升至 12.50",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 0.6
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：k=0.80（过渡偏紧）",
+          "cue": "ωc=0.997 rad/s，γ=33.64°，Ms=2.27 仍超过 2.0 门槛",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 0.8
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：k=1.00（标称工况）",
+          "cue": "标称极点 −2, −2，ωc=1.414 rad/s，γ=38.94°，Ms=1.512",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 1.0
+          }
+        },
+        {
+          "id": "b5",
+          "label": "第 5 拍：k=1.30（增益上浮）",
+          "cue": "ωc=1.939 rad/s，γ=41.52°，Ms=1.513 依然平稳",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g5"
+          ],
+          "plot_state": {
+            "gain": 1.3
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何阶跃终值不是 1.0？",
+        "sections": [
+          {
+            "id": "s08-dc",
+            "title": "纯调节模型无前置预滤波",
+            "body": "L(s)=9k/[(s−1)(s+5)] 为含不稳定极点的纯调节回路，闭环直流增益 T(0)=9k/(9k−5)（如 k=1 时为 2.25），本实验关注稳定性与 (−1, j0) 包围距离。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "带着学生对照第 6 幕投票结果，亲手把 k 从 0.52 拉到 1.00 观察 Nyquist 轨迹跨越 (−1, j0) 与相角裕度恢复。"
+        ],
+        "board_cues": [
+          "k>5/9≈0.556 ｜ k=0.52 失稳 ｜ k=0.60 γ=17.18° ｜ k=1.00 γ=38.94°"
+        ],
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "误把调节回路直流终值 2.25 当作数值计算错误。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "标量 LQG（H=3）增益摄动 Bode / Nyquist 实时实验台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "plantNumerator": [
+              9
+            ],
+            "plantDenominator": [
+              1,
+              4,
+              -5
+            ],
+            "gainRange": [
+              0.4,
+              1.4,
+              0.02
+            ],
+            "timeHorizonSec": 12,
+            "initialParams": {
+              "gain": 0.52
+            },
+            "showControls": true,
+            "submitLabel": "提交 LQG 增益摄动探索快照"
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "依次切换五个倍乘增益工况，观察稳定状态与裕度演化：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. k = 0.52",
+                "text": "失稳（maxRe=+0.0785），击穿 LQR 减益印象。"
+              },
+              {
+                "id": "g2",
+                "title": "2. k = 0.60",
+                "text": "刚过临界 5/9，γ=17.18°，Ms=12.50。"
+              },
+              {
+                "id": "g3",
+                "title": "3. k = 0.80",
+                "text": "ωc=0.997，γ=33.64°，Ms=2.27 偏紧。"
+              },
+              {
+                "id": "g4",
+                "title": "4. k = 1.00",
+                "text": "标称工况，ωc=1.414，γ=38.94°，Ms=1.512。"
+              },
+              {
+                "id": "g5",
+                "title": "5. k = 1.30",
+                "text": "ωc=1.939，γ=41.52°，Ms=1.513。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "拖动增益滑块对比五个工况下的临界点包围关系与相位裕度。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "gain",
+          "phaseMarginDeg",
+          "closedLoopStable",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "五拍参数均经真实内核验证无 NaN"
+      ]
+    },
+    "step-09": {
+      "title": "图 4-2-2 揭晓：回路成形与四灵敏度",
+      "subtitle": "对照三阶航向标杆 L=14.625/[s(s+2)(s+6)] 检验包络约束与 Gang of Four 联合指标",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) 三频段包络",
+          "cue": "低频 |L(0.1)|=21.71 dB > 20 dB，高频 |L(10)|=−38.20 dB < −33.98 dB",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：中频穿越与启发式斜率",
+          "cue": "ωc=1.0603 rad/s，局部斜率 −24.99 dB/dec，γ=52.05°、h_up=6.564",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (b) 四灵敏度联合校核",
+          "cue": "ω=1.6742 处 Ms=1.5760≤1.6 且 |CS|=1.9207 见顶，高频 |T|=0.0124",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何穿越斜率 −24.99 dB/dec 仍算合格？",
+        "sections": [
+          {
+            "id": "s09-slope",
+            "title": "斜率是启发式，裕度与 Ms 才是验收准绳",
+            "body": "约 −20 dB/dec 仅用于初塑轮廓，只要相角曲线、γ、h_up、Ms 与四灵敏度全谱达标即可通过验收。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "对照表 4-2-3 四个特征频点带学生读出 S、T、PS、CS 各自的工程含义。"
+        ],
+        "board_cues": [
+          "0.1: |L|=21.71 dB ｜ ωc=1.0603: γ=52.05° ｜ Ms=1.576≤1.6"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误把 −20 dB/dec 当作卡死局部斜率数值的机械指标。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-2-fig-02-loop-shaping-and-kalman-disk.webp",
+            "badge": "图 4-2-2 揭晓",
+            "caption": "图 4-2-2：（a）三频段包络约束；（b）Gang of Four 联合校核；（c）卡尔曼返回差圆盘破缺与恢复"
+          }
+        },
+        {
+          "id": "s09-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "三阶航向标杆四项验收实算：",
+            "items": [
+              {
+                "id": "e1",
+                "title": "低/高频上下界包络",
+                "text": "|L(0.1)|=21.71 dB > 20 dB；|L(10)|=−38.20 dB < −33.98 dB，达标。"
+              },
+              {
+                "id": "e2",
+                "title": "中频穿越与双裕度",
+                "text": "ωc=1.0603 rad/s，局部斜率 −24.99 dB/dec，γ=52.05°、h_up=6.564。"
+              },
+              {
+                "id": "e3",
+                "title": "Gang of Four 峰值",
+                "text": "ω=1.6742 处 Ms=1.5760≤1.6 且 |CS|=1.9207；高频 |T(10)|=0.0124。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合子图 (a)(b) 核对表 4-2-3 四个特征频点指标。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "挂载 4-2-fig-02 成品 PNG"
+      ]
+    },
+    "step-10": {
+      "title": "卡尔曼圆盘破缺与恢复代价",
+      "subtitle": "揭晓第 6 幕投票：对比全状态 LQR、观测器 LQG（H=3）与高增益恢复（H=30）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：全状态 LQR 退避单位圆",
+          "cue": "L=3/(s−1) 满足 |1+L|≥1，Ms=1，γ=70.53°，k=0.52 时极点 −0.56 稳定",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "k1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：LQG（H=3）圆盘破缺",
+          "cue": "L=9/[(s−1)(s+5)] 扎入单位圆（Ms=1.512, γ=38.94°），k=0.52 极点 +0.0785 失稳",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "k2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：LTR（H=30）恢复与噪声代价",
+          "cue": "Ms 回落至 1.078、γ=64.42°，但高频 |CS(j100)| 由 0.0900 升至 0.8643",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "k3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "高增益观测器恢复有何适用边界？",
+        "sections": [
+          {
+            "id": "s10-ltr",
+            "title": "不可盲目推广至非最小相位高阶对象",
+            "body": "LTR 在此最小相位标量例中趋近 LQR 回路，但代价是高频噪声放大近 10 倍，且不能无条件推广至非最小相位或高阶系统。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "点明图 4-2-2(c) 中紫色临界点 −1/k=−1.923：H=3 红线未包围该点即失稳。"
+        ],
+        "board_cues": [
+          "LQR: Ms=1 ｜ H=3: Ms=1.512 (k=0.52失稳) ｜ H=30: |CS|×9.6"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为把观测器增益调高没有代价。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "4-2-fig-02-loop-shaping-and-kalman-disk.webp",
+            "badge": "图 4-2-2(c) 破缺对照",
+            "caption": "关注子图 (c)：−1/k = −1.923 临界点相对 LQR（绿）、H=3（红）与 H=30（蓝）轨迹的包围关系"
+          }
+        },
+        {
+          "id": "s10-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "同一对象（A=B=C=1, K=3）三种架构对照：",
+            "items": [
+              {
+                "id": "k1",
+                "title": "全状态 LQR",
+                "text": "Ms=1，γ=70.53°，k>1/3 稳定；k=0.52 极点 −0.56。"
+              },
+              {
+                "id": "k2",
+                "title": "LQG（H=3）",
+                "text": "Ms=1.5119，γ=38.94°，k>5/9；k=0.52 极点 +0.0785（失稳）。"
+              },
+              {
+                "id": "k3",
+                "title": "LTR（H=30）",
+                "text": "Ms=1.0779，γ=64.42°，但 |CS(j100)| 从 0.0900 升至 0.8643。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对照子图 (c) 复核破缺机理与恢复代价。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "完整揭晓第 6 幕投票并交代噪声代价"
+      ]
+    },
+    "step-11": {
+      "title": "软件实操预览：MATLAB/GNU Octave 双兼容 10 行核心脚本",
+      "subtitle": "复算水床积分、Loop Shaping 裕度与 LQR/LQG 摄动极点",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：第 1–4 行——高精度水床积分",
+          "cue": "自动兼容 Octave 包，分拆 [0, 1] 与 u=1/ω 积分消除无穷远截断",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：第 5–7 行——Loop Shaping 裕度",
+          "cue": "定义三阶航向标杆并调用 margin(L) 读出 wc 与双裕度",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ],
+          "code_highlight_lines": [
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：第 8–10 行——k=0.52 极点对比",
+          "cue": "同口径输出 LQR、LQG(H=3) 与 LTR(H=30) 最右闭环极点实部",
+          "visible_module_ids": [
+            "s11-code",
+            "s11-out"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ],
+          "code_highlight_lines": [
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "本地如何一键复现？",
+        "sections": [
+          {
+            "id": "s11-run",
+            "title": "运行环境与输出文件",
+            "body": "运行 media/raw/generate_2026_figures.m 即可在终端打印核验结果并导出 3 份 CSV 至 generated-data/。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调 integral(...) 在 MATLAB 与 GNU Octave 下兼容，鼓励课后改 H=6 自行验算后测第 3 题。"
+        ],
+        "board_cues": [
+          "1–4 行：积分 ｜ 5–7 行：裕度 ｜ 8–10 行：摄动极点"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "忽视 Octave 运行时需先加载 control 包。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "language": "MATLAB",
+            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end\ns = tf('s');\nlnSA_w = @(w) 0.5 .* log((w.^4 + 10*w.^2 + 9) ./ (w.^4 - 6*w.^2 + 121));\nlnSA_u = @(u) 0.5 .* log1p((16*u.^2 - 112*u.^4) ./ (1 - 6*u.^2 + 121*u.^4)) ./ (u.^2 + (u == 0));\nint_A = integral(lnSA_w, 0, 1, 'AbsTol', 1e-14) + integral(lnSA_u, 1e-12, 1, 'AbsTol', 1e-14) + 8e-12;\nL = 14.625 / (s * (s + 2) * (s + 6));\n[gm, pm, wg, wc] = margin(L);\nL_lqr = 3/(s-1); L_lqg = 9/((s-1)*(s+5)); L_ltr = 90/((s-1)*(s+32)); k = 0.52;\nfprintf('intA=%.2e, wc=%.4f, pm=%.2f deg, gm=%.4f\\n', int_A, wc, pm, gm);\nfprintf('k=0.52 maxRe: LQR=%.4f, LQG=%.6f, LTR30=%.6f\\n', max(real(pole(feedback(k*L_lqr,1)))), max(real(pole(feedback(k*L_lqg,1)))), max(real(pole(feedback(k*L_ltr,1)))));",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "积分建模",
+                "title": "1. 第 1–4 行：环境判断与水床积分函数",
+                "text": "条件加载 control 包并构造分段积分匿名函数。"
+              },
+              {
+                "id": "c2",
+                "tag": "裕度读取",
+                "title": "2. 第 5–7 行：水床积分与标杆裕度",
+                "text": "完成高精度积分并调用 margin(L) 读出 wc 与双裕度。"
+              },
+              {
+                "id": "c3",
+                "tag": "极点对比",
+                "title": "3. 第 8–10 行：k=0.52 三架构极点打印",
+                "text": "同口径输出 LQR、LQG(H=3) 与 LTR(H=30) 最右极点实部。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s11-out",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "GNU Octave 实测终端输出：",
+            "items": [
+              {
+                "id": "o1",
+                "tag": "输出",
+                "title": "intA≈0.00e+00 wc=1.0603 pm=52.05 deg gm=6.5641 | k=0.52 maxRe: LQR=-0.5600 LQG=0.078461 LTR30=-0.485007",
+                "text": "与讲义表 4-2-1、表 4-2-3 及图 4-2-2 逐项一致。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "按三拍精读核心复算逻辑并核对实跑数值。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "10 行脚本经 Octave 实跑 EXIT 0 且行号 1-4/5-7/8-10 一致"
+      ]
+    },
+    "step-12": {
+      "title": "随堂后测：新工况独立迁移验收（3 题）",
+      "subtitle": "综合检验内插定理下界、Ms 双裕度换算与新参数 H=6 观测器减益门槛",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 480,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：后测 1——内插下界",
+          "cue": "p=2, z=3 对象的带宽夹逼与 Ms 下界",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：后测 2——Ms 双裕度",
+          "cue": "由 Ms=1.50 反推保底最小相角与上幅值裕度",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：后测 3——H=6 减益",
+          "cue": "计算新观测器增益 H=6 下稳定门限与 k=0.40/0.52 表现",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答须知（中性提示）",
+        "sections": [
+          {
+            "id": "s12-ref",
+            "title": "独立完成新工况计算",
+            "body": "本题组三道题采用新参数条件，请在草稿纸上写出对应公式与判据后再提交。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "教师放行后测并留出 8 分钟演算时间，收卷后按错误率针对性讲评。"
+        ],
+        "board_cues": [
+          "(2+3)/|2-3|=5 ｜ 2arcsin(1/3)=38.94° ｜ 18k>8 → k>4/9"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "后测第 3 题容易错把标量对象减益门限写成 1/2 而未解特征方程。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "title": "独立迁移后测（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "独立完成 3 道计算与辨析单选题并提交。",
+        "activity_cards": [
+          {
+            "id": "post-1",
+            "title": "后测 1：新对象 p=2, z=3 内插下界",
+            "prompt": "某单输入对象含一个右半平面极点 p=2 与一个右半平面零点 z=3，按内插定理判断合理的是？",
+            "options": [
+              {
+                "label": "经验窗上下界无交集，稳定线性控制 Ms ≥ 5.0",
+                "value": "A",
+                "misconception_tag": ""
+              },
+              {
+                "label": "因 z>p 零点位于极点右侧，可将峰值轻松压至 1.2 以下",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "提升十倍比例增益可将峰值压至二以下",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "内插下界结果为 Ms ≥ 1.0，未呈现明显的扰动放大代价",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "A",
+            "explanation": "2p=4.0 > z/2=1.5 无交集，且 Ms ≥ (2+3)/|2−3| = 5.0，须调整测量架构。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-2",
+            "title": "后测 2：Ms=1.50 对应双裕度底线",
+            "prompt": "已知某标称内部稳定闭环系统满足最大灵敏度峰值 Ms=1.50，其保底最小相角裕度与上幅值裕度为？",
+            "options": [
+              {
+                "label": "保底相角裕度 60.00°，上幅值裕度 1.50",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "保底相角裕度约 38.94°，上幅值裕度约 3.00",
+                "value": "B",
+                "misconception_tag": ""
+              },
+              {
+                "label": "保底相角裕度约 28.96°，上幅值裕度约 2.00（偏紧）",
+                "value": "C",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "保底相角裕度约 41.85°，上幅值裕度约 3.50",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "γ ≥ 2arcsin(1/(2×1.5)) = 2arcsin(1/3) = 38.9424°；h_up ≥ 1.5/(1.5−1) = 3.00。",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-3",
+            "title": "后测 3：新观测器增益 H=6 减益边界",
+            "prompt": "沿用标量对象 A=B=C=1 与 K=3，若将观测器增益调至 H=6 得 L(s)=18/[(s−1)(s+8)]，下列判别准确的是？",
+            "options": [
+              {
+                "label": "稳定下界为 k>1/3，在 k=0.40 与 k=0.52 下稳定",
+                "value": "A",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "稳定下界为 k>5/9，在 k=0.52 下仍出现发散极点",
+                "value": "B",
+                "misconception_tag": "concept_mismatch"
+              },
+              {
+                "label": "稳定下界为 k>4/9，k=0.52 稳定而 k=0.40 失稳",
+                "value": "C",
+                "misconception_tag": ""
+              },
+              {
+                "label": "稳定下界为 k>1/2，在 k=0.52 时处于临界振荡",
+                "value": "D",
+                "misconception_tag": "concept_mismatch"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "特征方程 s²+7s+(18k−8)=0 要求 k>8/18=4/9≈0.4444；故 k=0.52 稳定（maxRe=−0.2000）而 k=0.40 失稳（+0.1125）。",
+            "response_kind": "choice.single"
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "manual_release",
+        "open_browse": "locked_until_release",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "after_poll_close"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "answers",
+          "correctCount",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_histogram",
+          "correct_rate",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "三道新工况题无绝对词、无长度偏置、防剧透锁定"
+      ]
+    },
+    "step-13": {
+      "title": "总结回顾：四象限全景图与 4-3 衔接",
+      "subtitle": "汇总四大核心约束规律，衔接 4-3 结构选型与讲义随堂核对题",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 360,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四象限知识全景",
+          "cue": "收束恒等分离、水床守恒、Ms 几何界与 LQR/LQG 破缺",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-info"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：验收清单与 4-3 预告",
+          "cue": "提示完成讲义末尾课后随堂核对题，并衔接 4-3 控制结构选型",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-take"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "课后核对与下讲衔接",
+        "sections": [
+          {
+            "id": "s13-n",
+            "title": "走向结构选型与串联校正",
+            "body": "带着本讲的四灵敏度验收口径与 Ms 门槛，下一课 4-3 将系统展开控制器结构选型与补偿方案对比。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用四象限收束守恒思想：工程上没有免费性能，先守边界、诚实交代频段代价。"
+        ],
+        "board_cues": [
+          "S+T≡1 ｜ 水床守恒 ｜ Ms 兜底 ｜ 圆盘警示"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "遗漏高频噪声代价或误将 LQR 裕度推广给任意 LQG 回路。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2873,86 +2359,88 @@
       },
       "modules": [
         {
-          "id": "step-20-infograph",
+          "id": "s13-info",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "单元 4-2 全景知识总览：选型决策树与单结构整定",
+          "title": "4-2 四象限知识总览",
           "payload": {
-            "diagramRef": "4-2-interactive-overview"
+            "caption": "4-2 灵敏度守恒极限与频域回路成形四象限速查",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "4-2",
+              "hubBottom": "守恒极限",
+              "quadrants": [
+                {
+                  "title": "1. 恒等约束",
+                  "formula": "S + T ≡ 1",
+                  "desc": "低频抗扰高频抑噪",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 水床积分",
+                  "formula": "∫ln|S|dω",
+                  "desc": "RHP极点净增+π∑Re",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 圆盘兜底",
+                  "formula": "r = 1/Ms",
+                  "desc": "Ms≤1.6 保底36.4°",
+                  "tone": "violet"
+                },
+                {
+                  "title": "4. 成形破缺",
+                  "formula": "Loop/LQG",
+                  "desc": "H=3破缺防噪声代价",
+                  "tone": "stable"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-20-takeaways",
+          "id": "s13-take",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 4-3《经典复合控制的初始方案落地》：用扰动前馈、二自由度给定滤波与抗积分饱和补齐单结构缺口！",
+            "nextLessonHint": "下一讲 4-3：控制结构选型与补偿方案对比。请先完成讲义末尾的课后随堂核对题。",
             "items": [
               {
-                "id": "pt-1",
-                "title": "按矛盾选对结构",
-                "text": "先定低频/中频/双频段矛盾，拒绝“不管三七二十一先加 PID”的惯性思维。"
+                "id": "t1",
+                "title": "恒等分离纪律",
+                "text": "同一频率处抗扰与抑噪不可兼得，须高低频段分工。"
               },
               {
-                "id": "pt-2",
-                "title": "算准可控初值",
-                "text": "用频域 PI/超前/滞后、SIMC 与 Z-N+滤波回调快速得到可控初试参数。"
+                "id": "t2",
+                "title": "水床面积守恒",
+                "text": "必须在线性角频率轴对自然对数灵敏度求面积。"
               },
               {
-                "id": "pt-3",
-                "title": "带短板卡入 4-3",
-                "text": "认清超前高舵峰 (u=4.52) 与单环抑扰不足，带着多目标缺口走进经典复合设计。"
+                "id": "t3",
+                "title": "圆盘几何兜底",
+                "text": "Ms 峰值直接限定 γ 与 h_up 保底边界，小于 1.4 更充裕。"
+              },
+              {
+                "id": "t4",
+                "title": "观测器鲁棒警示",
+                "text": "全状态圆盘保证不自动延至输出反馈，高增益恢复抬升噪声。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 4-3《经典复合控制的初始方案落地》：用扰动前馈、二自由度给定滤波与抗积分饱和补齐单结构缺口！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "总结：频域证据到首轮候选结构",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "总结：频域证据到首轮候选结构"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "复盘四象限验收产出并完成讲义末尾课后随堂核对题。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
         "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
@@ -2960,40 +2448,31 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "收束频域证据到首轮候选结构的判断链。",
-        "allowed_scope": [
-          "总结：频域证据到首轮候选结构"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-4-2-controller-selection-first-start-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "summarize_takeaways",
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-20"
+        "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-20 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-20 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-20-infograph",
-        "step-20-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "四象限总结图渲染洁净，无内部标识"
+      ]
     }
   }
 }

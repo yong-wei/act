@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { InteractiveHandoutReader } from '@/features/interactive/handout-reader/interactive-handout-reader';
+import { resolveServerHandoutPageProps } from '@/lib/interactive-handout/handout-page-security';
 import {
   loadInteractiveHandoutBookIndex,
   loadInteractiveHandoutDocument,
@@ -43,14 +44,23 @@ export default async function InteractiveHandoutDetailPage(props: {
     notFound();
   }
 
+  const security = await resolveServerHandoutPageProps({
+    lessonId,
+    doc,
+    sessionId: readSingleParam(search.sessionId),
+  });
+
   return (
     <InteractiveHandoutReader
-      document={doc}
+      document={security.document}
       bookIndex={bookIndex}
       initialStepId={readSingleParam(search.step)}
       returnTo={sanitizeSafeInternalReturn(readSingleParam(search.returnTo))}
       pathId={readSingleParam(search.pathId)}
       nodeId={readSingleParam(search.nodeId)}
+      sessionId={security.sessionId}
+      antiSpoiler={security.antiSpoiler}
+      deepDiveLocked={security.deepDiveLocked}
     />
   );
 }

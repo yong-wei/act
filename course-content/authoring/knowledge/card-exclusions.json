@@ -482,10 +482,6 @@
       "reason": "已由 act:card:ctkg_v3e-canonical-3311578f3f7796d3b9ff0830 替代；保留语义节点，旧独立卡退役。"
     },
     {
-      "node_id": "临界阻尼_1_3",
-      "reason": "已由 act:card:ctkg_v3e-canonical-6bb580c242f908566ab53b18 替代；保留语义节点，旧独立卡退役。"
-    },
-    {
       "node_id": "自然频率_10_51a8b7d0",
       "reason": "已由 act:card:ctkg_v3e-canonical-7ee407860ee485f1e1b1f3d1 替代；保留语义节点，旧独立卡退役。"
     },

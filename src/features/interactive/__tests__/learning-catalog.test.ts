@@ -7,6 +7,7 @@ import { FEATURED_LESSONS, INTERACTIVE_COURSE_MODULES, PREMIUM_LESSONS } from '.
 import { UNIT_2_2_TIME_DOMAIN_RESPONSE_PRESET } from '@/features/teacher/preset-lessons/presets/unit-2-2-time-domain-response';
 import { UNIT_2_3_FREQUENCY_RESPONSE_BODE_INTRO_PRESET } from '@/features/teacher/preset-lessons/presets/unit-2-3-frequency-response-bode-intro';
 import { UNIT_2_4_NYQUIST_MARGIN_ENTRY_PRESET } from '@/features/teacher/preset-lessons/presets/unit-2-4-nyquist-margin-entry';
+import { UNIT_2_5_BODE_IDENTIFICATION_AND_MARGIN_PRESET } from '@/features/teacher/preset-lessons/presets/unit-2-5-bode-identification-and-margin';
 import { UNIT_3_1_PURE_POLE_STABILITY_AND_DYNAMICS_PRESET } from '@/features/teacher/preset-lessons/presets/unit-3-1-pure-pole-stability-and-dynamics';
 
 const repoRoot = process.cwd();
@@ -23,13 +24,14 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
     ]);
   });
 
-  it('exposes module 1 through module 5 on the interactive course hub', () => {
+  it('exposes module 1 through module 6 on the interactive course hub', () => {
     expect(INTERACTIVE_COURSE_MODULES.map((module) => module.id)).toEqual([
       'module-1',
       'module-2',
       'module-3',
       'module-4',
       'module-5',
+      'module-6',
     ]);
   });
 
@@ -54,16 +56,6 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
       {
         id: 'unit-1-3-parameter-pole-migration',
         unitLabel: '1-3',
-        legacySourceLabel: null,
-      },
-      {
-        id: 'unit-1-4-time-frequency-views',
-        unitLabel: '1-4',
-        legacySourceLabel: null,
-      },
-      {
-        id: 'unit-1-5-three-domain-gain-sweep',
-        unitLabel: '1-5',
         legacySourceLabel: null,
       },
     ]);
@@ -102,7 +94,7 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
     expect(catalogHrefs).toEqual([]);
   });
 
-  it('exposes unit 2-1, unit 2-2, unit 2-3, and unit 2-4 in module 2', () => {
+  it('exposes unit 2-1 through unit 2-5 in module 2', () => {
     const module2 = INTERACTIVE_COURSE_MODULES.find((module) => module.id === 'module-2');
 
     expect(module2?.lessons.map((lesson) => ({
@@ -128,6 +120,11 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
       {
         id: 'unit-2-4-nyquist-margin-entry',
         unitLabel: '2-4',
+        legacySourceLabel: null,
+      },
+      {
+        id: 'unit-2-5-bode-identification-and-margin',
+        unitLabel: '2-5',
         legacySourceLabel: null,
       },
     ]);
@@ -186,6 +183,11 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
         unitLabel: '3-9',
         legacySourceLabel: null,
       },
+      {
+        id: 'unit-3-10-three-domain-synthesis-and-co2',
+        unitLabel: '3-10',
+        legacySourceLabel: null,
+      },
     ]);
   });
 
@@ -238,6 +240,16 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
         unitLabel: '4-7',
         legacySourceLabel: null,
       },
+      {
+        id: 'unit-4-8-car-lab-residual-and-ai-diagnosis',
+        unitLabel: '4-8',
+        legacySourceLabel: null,
+      },
+      {
+        id: 'unit-4-9-multiobjective-optimization-and-safety',
+        unitLabel: '4-9',
+        legacySourceLabel: null,
+      },
     ]);
   });
 
@@ -282,6 +294,22 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
     ]);
   });
 
+  it('exposes unit 6-1 in module 6', () => {
+    const module6 = INTERACTIVE_COURSE_MODULES.find((module) => module.id === 'module-6');
+
+    expect(module6?.lessons.map((lesson) => ({
+      id: lesson.id,
+      unitLabel: lesson.unitLabel,
+      legacySourceLabel: lesson.legacySourceLabel ?? null,
+    }))).toEqual([
+      {
+        id: 'unit-6-1-course-kg-capstone-and-self-check',
+        unitLabel: '6-1',
+        legacySourceLabel: null,
+      },
+    ]);
+  });
+
   it('uses 90-minute durations for 2-2, 2-3, 2-4, and 3-1 in module cards and presets', () => {
     const module2 = INTERACTIVE_COURSE_MODULES.find((module) => module.id === 'module-2');
     const module3 = INTERACTIVE_COURSE_MODULES.find((module) => module.id === 'module-3');
@@ -291,11 +319,13 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
     expect(module2Lessons.get('unit-2-2-time-domain-response')).toBe('90 分钟');
     expect(module2Lessons.get('unit-2-3-frequency-response-bode-intro')).toBe('90 分钟');
     expect(module2Lessons.get('unit-2-4-nyquist-margin-entry')).toBe('90 分钟');
+    expect(module2Lessons.get('unit-2-5-bode-identification-and-margin')).toBe('90 分钟');
     expect(module3Lessons.get('unit-3-1-pure-pole-stability-and-dynamics')).toBe('90 分钟');
 
     expect(UNIT_2_2_TIME_DOMAIN_RESPONSE_PRESET.totalDuration).toBe(90);
     expect(UNIT_2_3_FREQUENCY_RESPONSE_BODE_INTRO_PRESET.totalDuration).toBe(90);
     expect(UNIT_2_4_NYQUIST_MARGIN_ENTRY_PRESET.totalDuration).toBe(90);
+    expect(UNIT_2_5_BODE_IDENTIFICATION_AND_MARGIN_PRESET.totalDuration).toBe(90);
     expect(UNIT_3_1_PURE_POLE_STABILITY_AND_DYNAMICS_PRESET.totalDuration).toBe(90);
   });
 });

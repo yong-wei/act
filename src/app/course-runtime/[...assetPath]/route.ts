@@ -31,7 +31,11 @@ function isPrivateRuntimeGovernancePath(relativePath: string) {
   const normalizedPath = relativePath.replace(/\\/g, '/').toLowerCase();
   const textbookAssetPath =
     /^resources\/textbooks\/[a-z0-9][a-z0-9-]{0,95}\/assets\/[^/]+\/[^/]+$/u;
+  const lessonMediaAssetPath = /^lessons\/[^/]+\/media\/.+$/u;
   const lessonMediaIndexPath = /^lessons\/[^/]+\/media\/[^/]+-media\.md$/u;
+  const privateLessonArtifact =
+    normalizedPath.startsWith('lessons/')
+    && (!lessonMediaAssetPath.test(normalizedPath) || lessonMediaIndexPath.test(normalizedPath));
   return normalizedPath === 'resource-governance'
     || normalizedPath.startsWith('resource-governance/')
     || normalizedPath === 'resources/textbooks-v2'
@@ -40,7 +44,7 @@ function isPrivateRuntimeGovernancePath(relativePath: string) {
     || normalizedPath.startsWith('resources/textbook-retrieval/')
     || normalizedPath === 'resources/textbook-hybrid-retrieval'
     || normalizedPath.startsWith('resources/textbook-hybrid-retrieval/')
-    || lessonMediaIndexPath.test(normalizedPath)
+    || privateLessonArtifact
     || (
       (
         normalizedPath === 'resources/textbooks'

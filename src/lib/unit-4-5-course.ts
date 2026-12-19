@@ -20,6 +20,8 @@ export type UNIT_4_5PageType =
   | 'display'
   | 'summary'
   | 'quiz_group'
+  | 'single_choice'
+  | 'parameter_slider'
   | 'activity_card_set'
   | 'teacher_reveal_only';
 
@@ -111,10 +113,10 @@ export const UNIT_4_5_STUDENT_ITEM_ID = 'student:unit45:state';
 export const UNIT_4_5_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_4_5_STUDENT_STATE_KEY = 'course';
 export const UNIT_4_5_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_4_5_COURSE_TITLE = '4-5：约束下的优化设计实践：参数约束翻译与带约束参数优化';
-export const UNIT_4_5_COURSE_SUBTITLE = 'Constraint-Aware Parameter Optimization';
+export const UNIT_4_5_COURSE_TITLE = '4-5：鲁棒控制基石与工程虚实校核：不确定性建模、卡里托诺夫定理、内模整定与 QFT 模板';
+export const UNIT_4_5_COURSE_SUBTITLE = 'Robust Control Foundations, Kharitonov, IMC PID & QFT Templates';
 export const UNIT_4_5_COURSE_DESCRIPTION =
-  '围绕无约束候选越界、课程目标、硬约束翻译、罚函数、求解链、权重重排、结构分化与总结信息图，把 4-4 的候选族推进成固定结构下可交付的可接受解。';
+  '掌握乘性不确定性权函数包络、卡里托诺夫四顶点判据、IMC 单参数 λ 鲁棒 PID、小增益圆盘与 QFT 不确定模板及双实体虚实残差归因。';
 
 export const UNIT_4_5_STAGE_LABEL: Record<UNIT_4_5StageCode, string> = {
   B: 'B · 导入',
@@ -183,270 +185,6 @@ function contract(
   };
 }
 
-export const UNIT_4_5_PAGE_CONTRACTS: Record<string, UNIT_4_5PageContract> = {
-  'step-01': contract(
-    'failure_evidence_hero_board',
-    [
-      { id: 'evidence', width: 'half', order: 1 },
-      { id: 'figure', width: 'half', order: 2 },
-    ],
-    'none',
-    '固定“更优不等于可交付”的入口。',
-    preview('step-01'),
-    { teacherInsightWidgets: ['view_count', 'sync_status'] },
-  ),
-  'step-02': contract(
-    'objective_chain_board',
-    [
-      { id: 'header', width: 'full', order: 1 },
-      { id: 'goals', width: 'full', order: 2 },
-      { id: 'bridge', width: 'full', order: 3 },
-    ],
-    'none',
-    '独立呈现本课布鲁姆能力目标。',
-    preview('step-02'),
-  ),
-  'step-03': contract(
-    'dual_table_evidence_board',
-    [
-      { id: 'intro', width: 'full', order: 1 },
-      { id: 'gain', width: 'half', order: 2 },
-      { id: 'boundary', width: 'half', order: 3 },
-      { id: 'summary', width: 'full', order: 4 },
-    ],
-    'none',
-    '把收益列与工程复核重新对齐到讲义第三章。',
-    preview('step-03'),
-    {
-      teacherInsightWidgets: ['view_count', 'sync_status'],
-      misconceptionTags: ['free_gain_equals_delivery'],
-    },
-  ),
-  'step-04': contract(
-    'constraint_statement_board',
-    [
-      { id: 'formula', width: 'full', order: 1 },
-      { id: 'table', width: 'full', order: 2 },
-      { id: 'summary', width: 'full', order: 3 },
-      { id: 'interaction', width: 'full', order: 4 },
-    ],
-    'activity_card_set',
-    '把三条硬边界升格为交付裁决语言。',
-    preview('step-04'),
-    {
-      teacherControls: {
-        releaseActivity: 'teacher_toggle',
-        openBrowse: 'page_load_open',
-        teacherStepReveal: 'not_applicable',
-        revealReferenceAnswer: 'teacher_toggle',
-      },
-      teacherInsightWidgets: ['card_completion_rate', 'error_bucket_distribution'],
-      telemetrySummaryFields: ['cardSubmitted', 'timeOnStep'],
-      misconceptionTags: ['range_as_constraint', 'phase_margin_as_sufficient'],
-    },
-  ),
-  'step-05': contract(
-    'constraint_role_split_board',
-    [
-      { id: 'top', width: 'full', order: 1 },
-      { id: 'table', width: 'full', order: 2 },
-      { id: 'interaction', width: 'full', order: 3 },
-    ],
-    'activity_card_set',
-    '清楚区分结构可解释与结果可交付。',
-    preview('step-05'),
-    {
-      teacherControls: {
-        releaseActivity: 'teacher_toggle',
-        openBrowse: 'page_load_open',
-        teacherStepReveal: 'not_applicable',
-        revealReferenceAnswer: 'teacher_toggle',
-      },
-      teacherInsightWidgets: ['card_completion_rate', 'response_bucket_distribution'],
-      telemetrySummaryFields: ['cardSubmitted', 'timeOnStep'],
-      misconceptionTags: ['range_equals_delivery', 'constraint_role_confusion'],
-    },
-  ),
-  'step-06': contract(
-    'formula_reveal_board',
-    [
-      { id: 'formula', width: 'full', order: 1 },
-      { id: 'explain', width: 'full', order: 2 },
-      { id: 'summary', width: 'full', order: 3 },
-    ],
-    'teacher_reveal_only',
-    '固定三条公式与“偏好没变，规则变了”。',
-    preview('step-06'),
-    {
-      teacherControls: {
-        releaseActivity: 'not_applicable',
-        openBrowse: 'not_applicable',
-        teacherStepReveal: 'teacher_only',
-        revealReferenceAnswer: 'not_applicable',
-      },
-      teacherInsightWidgets: ['step_reveal_progress'],
-      telemetrySummaryFields: ['stepRevealCount', 'timeOnStep'],
-      misconceptionTags: ['penalty_as_new_preference'],
-    },
-  ),
-  'step-07': contract(
-    'solver_chain_board',
-    [
-      { id: 'table', width: 'full', order: 1 },
-      { id: 'chain', width: 'full', order: 2 },
-      { id: 'summary', width: 'full', order: 3 },
-      { id: 'interaction', width: 'full', order: 4 },
-    ],
-    'teacher_reveal_only',
-    '把表 5 和六步求解链补足到可独立理解。',
-    preview('step-07'),
-    {
-      teacherControls: {
-        releaseActivity: 'teacher_toggle',
-        openBrowse: 'not_applicable',
-        teacherStepReveal: 'teacher_only',
-        revealReferenceAnswer: 'teacher_toggle',
-      },
-      teacherInsightWidgets: ['step_reveal_progress', 'card_completion_rate'],
-      telemetrySummaryFields: ['stepRevealCount', 'cardSubmitted', 'timeOnStep'],
-      misconceptionTags: ['solver_as_magic'],
-    },
-  ),
-  'step-08': contract(
-    'same_weight_compare_board',
-    [
-      { id: 'controllers', width: 'full', order: 1 },
-      { id: 'evidence', width: 'full', order: 2 },
-      { id: 'summary', width: 'full', order: 3 },
-      { id: 'interaction', width: 'full', order: 4 },
-    ],
-    'teacher_reveal_only',
-    '承载讲义6.3，解释可行域迁移。',
-    preview('step-08'),
-    {
-      teacherControls: {
-        releaseActivity: 'teacher_toggle',
-        openBrowse: 'not_applicable',
-        teacherStepReveal: 'teacher_only',
-        revealReferenceAnswer: 'teacher_toggle',
-      },
-      teacherInsightWidgets: ['step_reveal_progress', 'card_completion_rate'],
-      telemetrySummaryFields: ['stepRevealCount', 'cardSubmitted', 'timeOnStep'],
-      misconceptionTags: ['weight_changed', 'best_point_static'],
-    },
-  ),
-  'step-09': contract(
-    'weight_tradeoff_board',
-    [
-      { id: 'weights', width: 'full', order: 1 },
-      { id: 'table', width: 'full', order: 2 },
-      { id: 'figure', width: 'full', order: 3 },
-      { id: 'summary', width: 'full', order: 4 },
-    ],
-    'teacher_reveal_only',
-    '承载讲义6.4的权重重排证据。',
-    preview('step-09'),
-    {
-      teacherControls: {
-        releaseActivity: 'not_applicable',
-        openBrowse: 'not_applicable',
-        teacherStepReveal: 'teacher_only',
-        revealReferenceAnswer: 'not_applicable',
-      },
-      teacherInsightWidgets: ['step_reveal_progress'],
-      telemetrySummaryFields: ['stepRevealCount', 'timeOnStep'],
-      misconceptionTags: ['weight_means_anything_goes'],
-    },
-  ),
-  'step-10': contract(
-    'structure_compare_board',
-    [
-      { id: 'controllers', width: 'full', order: 1 },
-      { id: 'table', width: 'full', order: 2 },
-      { id: 'figure', width: 'full', order: 3 },
-      { id: 'summary', width: 'full', order: 4 },
-    ],
-    'teacher_reveal_only',
-    '承载讲义6.5的结构差异，不提前展开4-6。',
-    preview('step-10'),
-    {
-      teacherControls: {
-        releaseActivity: 'not_applicable',
-        openBrowse: 'page_load_open',
-        teacherStepReveal: 'teacher_only',
-        revealReferenceAnswer: 'not_applicable',
-      },
-      teacherInsightWidgets: ['view_count', 'time_distribution'],
-      misconceptionTags: ['pid_is_always_better'],
-    },
-  ),
-  'step-11': contract(
-    'closure_acceptance_board',
-    [
-      { id: 'table', width: 'full', order: 1 },
-      { id: 'criteria', width: 'full', order: 2 },
-      { id: 'summary', width: 'full', order: 3 },
-    ],
-    'teacher_reveal_only',
-    '合并讲义6.6、6.7与第七章收束。',
-    preview('step-11'),
-    {
-      teacherControls: {
-        releaseActivity: 'not_applicable',
-        openBrowse: 'page_load_open',
-        teacherStepReveal: 'teacher_only',
-        revealReferenceAnswer: 'not_applicable',
-      },
-      teacherInsightWidgets: ['view_count', 'time_distribution'],
-      telemetrySummaryFields: ['stepRevealCount', 'timeOnStep'],
-      misconceptionTags: ['acceptable_equals_final'],
-    },
-  ),
-  'step-12': contract(
-    'posttest_board',
-    [
-      { id: 'intro', width: 'full', order: 1 },
-      { id: 'quiz', width: 'full', order: 2 },
-      { id: 'review', width: 'full', order: 3 },
-    ],
-    'quiz_group',
-    '独立后测，不再混入总结。',
-    preview('step-12'),
-    {
-      teacherControls: {
-        releaseActivity: 'teacher_toggle',
-        openBrowse: 'page_load_open',
-        teacherStepReveal: 'not_applicable',
-        revealReferenceAnswer: 'teacher_toggle',
-      },
-      teacherInsightWidgets: ['completion_rate', 'top_misconceptions'],
-      telemetrySummaryFields: ['cardSubmitted', 'timeOnStep', 'errorBucket'],
-      misconceptionTags: ['penalty_as_answer', 'range_equals_constraint', 'acceptable_equals_final'],
-    },
-  ),
-  'step-13': contract(
-    'summary_exit_board',
-    [
-      { id: 'summary', width: 'full', order: 1 },
-      { id: 'infographic', width: 'full', order: 2 },
-      { id: 'next-step', width: 'full', order: 3 },
-    ],
-    'none',
-    '用总结页与信息图收束本课。',
-    preview('step-13'),
-    {
-      teacherControls: {
-        releaseActivity: 'not_applicable',
-        openBrowse: 'page_load_open',
-        teacherStepReveal: 'not_applicable',
-        revealReferenceAnswer: 'not_applicable',
-      },
-    },
-  ),
-};
-
-// review_lesson_content.py 的静态提取器目前只支持字面量对象，不会执行 contract()/preview()。
-// 这里提供一份与运行时契约等值的静态导出，专供严格审查读取。
 export const UNIT_4_5_PAGE_CONTRACTS_REVIEW: Record<string, UNIT_4_5PageContract> = {
   'step-01': {
     layout: {
@@ -739,28 +477,60 @@ export const UNIT_4_5_PAGE_CONTRACTS_REVIEW: Record<string, UNIT_4_5PageContract
   },
 };
 
+const UNIT_4_5_VIEW_CONTROLS: UNIT_4_5PageContract['teacherControls'] = {
+  releaseActivity: 'not_applicable',
+  openBrowse: 'page_load_open',
+  teacherStepReveal: 'teacher_only',
+  revealReferenceAnswer: 'not_applicable',
+};
+
+const UNIT_4_5_QUIZ_CONTROLS: UNIT_4_5PageContract['teacherControls'] = {
+  releaseActivity: 'teacher_toggle',
+  openBrowse: 'page_load_open',
+  teacherStepReveal: 'teacher_only',
+  revealReferenceAnswer: 'teacher_toggle',
+};
+
+export const UNIT_4_5_PAGE_CONTRACTS: Record<string, UNIT_4_5PageContract> = {
+  'step-01': contract('hero-media-bridge', [{ id: 'stage', width: 'full', order: 1 }], 'none', '', preview('step-01'), { teacherControls: UNIT_4_5_VIEW_CONTROLS, teacherInsightWidgets: ['view_count', 'sync_status'], telemetrySummaryFields: ['viewed', 'timeOnStep'] }),
+  'step-02': contract('split-visual-explain', [{ id: 'stage', width: 'full', order: 1 }], 'none', '', preview('step-02'), { teacherControls: UNIT_4_5_VIEW_CONTROLS, teacherInsightWidgets: ['view_count', 'sync_status'], telemetrySummaryFields: ['viewed', 'timeOnStep'] }),
+  'step-03': contract('live-poll-arena', [{ id: 'stage', width: 'full', order: 1 }], 'quiz_group', '', preview('step-03'), { teacherControls: UNIT_4_5_QUIZ_CONTROLS, teacherInsightWidgets: ['poll_bar_chart', 'misconception_cluster', 'sync_status'], telemetrySummaryFields: ['optionDistribution', 'correctRate', 'misconceptionCounts'] }),
+  'step-04': contract('formula-assembly-theater', [{ id: 'stage', width: 'full', order: 1 }], 'none', '', preview('step-04'), { teacherControls: UNIT_4_5_VIEW_CONTROLS, teacherInsightWidgets: ['view_count', 'sync_status'], telemetrySummaryFields: ['viewed', 'timeOnStep'] }),
+  'step-05': contract('split-visual-explain', [{ id: 'stage', width: 'full', order: 1 }], 'none', '', preview('step-05'), { teacherControls: UNIT_4_5_VIEW_CONTROLS, teacherInsightWidgets: ['view_count', 'sync_status'], telemetrySummaryFields: ['viewed', 'timeOnStep'] }),
+  'step-06': contract('live-poll-arena', [{ id: 'stage', width: 'full', order: 1 }], 'single_choice', '', preview('step-06'), { teacherControls: UNIT_4_5_QUIZ_CONTROLS, teacherInsightWidgets: ['poll_bar_chart', 'misconception_cluster', 'sync_status'], telemetrySummaryFields: ['optionDistribution', 'correctRate', 'misconceptionCounts'] }),
+  'step-07': contract('dual-compare-stage', [{ id: 'stage', width: 'full', order: 1 }], 'none', '', preview('step-07'), { teacherControls: UNIT_4_5_VIEW_CONTROLS, teacherInsightWidgets: ['view_count', 'sync_status'], telemetrySummaryFields: ['viewed', 'timeOnStep'] }),
+  'step-08': contract('compute-lab-stage', [{ id: 'stage', width: 'full', order: 1 }], 'parameter_slider', '', preview('step-08'), { teacherControls: UNIT_4_5_VIEW_CONTROLS, teacherInsightWidgets: ['param_heatmap', 'sync_status'], telemetrySummaryFields: ['gain', 'phaseMarginDeg', 'overshootPct', 'timeOnStep'] }),
+  'step-09': contract('split-visual-explain', [{ id: 'stage', width: 'full', order: 1 }], 'none', '', preview('step-09'), { teacherControls: UNIT_4_5_VIEW_CONTROLS, teacherInsightWidgets: ['view_count', 'sync_status'], telemetrySummaryFields: ['viewed', 'timeOnStep'] }),
+  'step-10': contract('dual-compare-stage', [{ id: 'stage', width: 'full', order: 1 }], 'none', '', preview('step-10'), { teacherControls: UNIT_4_5_VIEW_CONTROLS, teacherInsightWidgets: ['view_count', 'sync_status'], telemetrySummaryFields: ['viewed', 'timeOnStep'] }),
+  'step-11': contract('code-walkthrough-stage', [{ id: 'stage', width: 'full', order: 1 }], 'none', '', preview('step-11'), { teacherControls: UNIT_4_5_VIEW_CONTROLS, teacherInsightWidgets: ['view_count', 'sync_status'], telemetrySummaryFields: ['viewed', 'timeOnStep'] }),
+  'step-12': contract('live-poll-arena', [{ id: 'stage', width: 'full', order: 1 }], 'quiz_group', '', preview('step-12'), { teacherControls: UNIT_4_5_QUIZ_CONTROLS, teacherInsightWidgets: ['poll_bar_chart', 'misconception_cluster', 'sync_status'], telemetrySummaryFields: ['optionDistribution', 'correctRate', 'misconceptionCounts'] }),
+  'step-13': contract('summary-infograph-hub', [{ id: 'stage', width: 'full', order: 1 }], 'none', '', preview('step-13'), { teacherControls: UNIT_4_5_VIEW_CONTROLS, teacherInsightWidgets: ['view_count', 'sync_status'], telemetrySummaryFields: ['viewed', 'timeOnStep'] }),
+};
+
 const UNIT_4_5_INTERACTIVE_PAGE_TYPES = new Set<UNIT_4_5PageType>([
   'quiz_group',
+  'single_choice',
+  'parameter_slider',
   'activity_card_set',
   'teacher_reveal_only',
 ]);
-const UNIT_4_5_PER_CARD_QUIZ_STEPS = new Set(['step-12']);
-const UNIT_4_5_PER_CARD_TEXT_STEPS = new Set(['step-04', 'step-05', 'step-07', 'step-08']);
+const UNIT_4_5_PER_CARD_QUIZ_STEPS = new Set(['step-03', 'step-06', 'step-12']);
+const UNIT_4_5_PER_CARD_TEXT_STEPS = new Set<string>();
 
 export const UNIT_4_5_LESSON_STEPS: readonly UNIT_4_5StepDefinition[] = [
-  { id: 'step-01', stage: 'B', title: '无约束候选越界：时间指标更好，为什么仍不可交付', hint: '用对象、候选和失败图同屏固定“更优不等于可交付”。', duration: '8 min', pageType: 'display' },
-  { id: 'step-02', stage: 'O', title: '本次课程目标：完成这轮实践后应能做到什么', hint: '独立呈现本课布鲁姆能力目标。', duration: '5 min', pageType: 'display' },
-  { id: 'step-03', stage: 'P1', title: '自由目标收益与工程复核：更优为什么还不等于可用', hint: '把收益表与工程复核表重新对齐到讲义顺序。', duration: '9 min', pageType: 'display' },
-  { id: 'step-04', stage: 'P2', title: '三条硬约束第一次被显性提出', hint: '把三条硬边界写成交付裁决语言。', duration: '8 min', pageType: 'activity_card_set' },
-  { id: 'step-05', stage: 'P2', title: '参数范围与硬约束分别在回答什么', hint: '分开“结构可解释”和“结果可交付”两层职责。', duration: '8 min', pageType: 'activity_card_set' },
-  { id: 'step-06', stage: 'P2', title: '罚函数把边界写进模型', hint: '固定 J_free、J_con、P(theta) 与“偏好没变，规则变了”。', duration: '8 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-07', stage: 'P2', title: '求解输入与六步求解链：求解器究竟在消费什么', hint: '修正表5和六步链的公式、细节与顺序。', duration: '10 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-08', stage: 'P2', title: '同一权重下，为什么会分出两组最优', hint: '承载讲义 6.3，解释可行域迁移。', duration: '8 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-09', stage: 'P2', title: '权重影响：可行域不变时，收益会怎样被重新分配', hint: '承载讲义 6.4 的权重扫掠页。', duration: '7 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-10', stage: 'P2', title: '同一主案例下：优化 PID 和优化超前结构为什么会分化', hint: '承载讲义 6.5 的结构差异页。', duration: '7 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-11', stage: 'P2', title: '三方案闭环比较：当前结果为何可接受但不是终局', hint: '把表9、可接受标准与余量告警收束到同一页。', duration: '8 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-12', stage: 'P3', title: '后测：边界、求解与解释是否已经成链', hint: '后测与总结彻底分离。', duration: '6 min', pageType: 'quiz_group' },
-  { id: 'step-13', stage: 'S', title: '总结：把越界证据、约束翻译与结构边界连成一条链', hint: '用信息图与下一课去向收束本课。', duration: '6 min', pageType: 'summary' },
+  { id: 'step-01', stage: 'B', title: '名义模型失灵：为什么桌面满分却上船/上车振荡？', hint: '从乘性不确定性、区间族稳定性检验、IMC 整定到 QFT 模板与虚实残差归因。', duration: '5 min', pageType: 'display' },
+  { id: 'step-02', stage: 'O', title: '学习目标与课堂路线图', hint: '四阶段递进路径与两大科学纪律。', duration: '4 min', pageType: 'display' },
+  { id: 'step-03', stage: 'P1', title: '随堂前测：直觉基线诊断（3 题）', hint: '开放式摸底不确定性包络、区间稳定与内模结构。', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: '三条鲁棒基石方程逐行装配', hint: '乘性权函数包络、卡里托诺夫四顶点与小增益鲁棒稳定判据。', duration: '7 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '图 4-5-1 揭晓：乘性包络与卡里托诺夫四顶点', hint: '核验 Wm(s) 上确界 0.9091 与 K3 右半平面极点。', duration: '9 min', pageType: 'display' },
+  { id: 'step-06', stage: 'P2', title: '课堂快投：为什么仅查中心点会漏判失稳？', hint: '在区间族中识别 K3 失稳的代数机理。', duration: '6 min', pageType: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: '内模原理与单参数 λ 鲁棒 PID 整定', hint: '对照 λ=0.25/0.50/1.00 三组参数与小增益范数。', duration: '9 min', pageType: 'display' },
+  { id: 'step-08', stage: 'P2', title: 'QFT 标称对象增益折衷实时探索（4 拍）', hint: '对比 CB=0.5 与 CA=1.0 及更高增益的裕度变化。', duration: '9 min', pageType: 'parameter_slider' },
+  { id: 'step-09', stage: 'P2', title: '图 4-5-2 揭晓：小增益圆盘与 QFT 模板', hint: '对照圆盘避开临界点、离散漏判与两步解耦达标。', duration: '9 min', pageType: 'display' },
+  { id: 'step-10', stage: 'P2', title: '双实体（船舶/Car Lab）虚实残差归因', hint: '区分模型间验证偏差与仿真—实测虚实残差。', duration: '7 min', pageType: 'display' },
+  { id: 'step-11', stage: 'P2', title: 'GNU Octave 独立复算工作坊（10 行脚本）', hint: '复算 Wm 上确界、K3 极点、小增益范数与 QFT 全局 Ms。', duration: '6 min', pageType: 'display' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：新工况独立迁移验收（3 题）', hint: '检验新区间族、IMC λ 参数与前置预滤波器职责。', duration: '8 min', pageType: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '单元总结与 4-6 结构编码衔接', hint: '四大鲁棒支柱收束全课并衔接后续课程。', duration: '5 min', pageType: 'summary' },
 ] as const;
 
 function fallbackManifestStep(step: UNIT_4_5StepDefinition): InteractiveRuntimeStepManifest {
@@ -870,18 +640,15 @@ export function createEmptyUNIT_4_5StudentState(studentName: string): UNIT_4_5St
 export const UNIT_4_5_PREMIUM_LESSON_CARD = {
   id: 'unit-4-5-constraint-aware-parameter-optimization',
   title: UNIT_4_5_COURSE_TITLE,
-  description: '精品互动课：把越界证据、权重重排、结构差异和总结信息图接成一条完整课堂链。',
+  description: '精品互动课：掌握乘性包络、卡里托诺夫四顶点、IMC 单参数 PID、小增益/QFT 模板与双实体虚实残差归因。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_4_5_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_4_5_MEDIA_BY_STEP_ID: Record<string, string> = {
-  'step-01': '/course-runtime/lessons/4-5/media/4-5-ship-heading-unconstrained-failure-compare.png',
-  'step-08': '/course-runtime/lessons/4-5/media/4-5-ship-heading-same-weight-constraint-compare.png',
-  'step-09': '/course-runtime/lessons/4-5/media/4-5-weight-sweep-constrained-summary.png',
-  'step-10': '/course-runtime/lessons/4-5/media/4-5-ship-heading-pid-vs-leadlag-compare.png',
-  'step-13': '/course-runtime/lessons/4-5/media/4-5-info.png',
+  'step-05': '/course-runtime/lessons/4-5/media/4-5-fig-01-uncertainty-and-kharitonov.webp',
+  'step-09': '/course-runtime/lessons/4-5/media/4-5-fig-02-small-gain-and-qft-templates.webp',
 };
 
 export function getUNIT_4_5MediaSrc(stepId: string) {

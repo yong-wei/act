@@ -21,8 +21,48 @@ export interface ClassroomHandoutCompanionProps {
   fallbackDrawer?: StageHandoutDrawerManifest;
   sessionId?: string;
   antiSpoiler?: boolean;
+  lockToCurrentStep?: boolean;
+  deepDiveLocked?: boolean;
+  unlockedDeepDives?: Record<string, string>;
   isDrawer?: boolean;
   onExpandToFullModal?: () => void;
+}
+
+export function selectCompanionHandoutSections({
+  interactiveHandout,
+  currentStepId,
+  mappedSection,
+  followStep,
+  isDrawer,
+  antiSpoiler,
+  lockToCurrentStep,
+}: {
+  interactiveHandout: InteractiveHandoutDocument | null | undefined;
+  currentStepId: string;
+  mappedSection: InteractiveHandoutDocument['sections'][number] | null;
+  followStep: boolean;
+  isDrawer: boolean;
+  antiSpoiler: boolean;
+  lockToCurrentStep?: boolean;
+}) {
+  if (!interactiveHandout) return [];
+  const effectiveLockToStep = lockToCurrentStep ?? antiSpoiler;
+  if (effectiveLockToStep) {
+    const syncedSections = interactiveHandout.sections.filter((s) =>
+      s.stepIds?.includes(currentStepId),
+    );
+    if (syncedSections.length > 0) return syncedSections;
+    return mappedSection ? [mappedSection] : [];
+  }
+  if (isDrawer) return interactiveHandout.sections;
+  if (followStep) {
+    const syncedSections = interactiveHandout.sections.filter((s) =>
+      s.stepIds?.includes(currentStepId),
+    );
+    if (syncedSections.length > 0) return syncedSections;
+    if (mappedSection) return [mappedSection];
+  }
+  return interactiveHandout.sections;
 }
 
 export function ClassroomHandoutCompanion({
@@ -34,6 +74,9 @@ export function ClassroomHandoutCompanion({
   fallbackDrawer,
   sessionId,
   antiSpoiler = false,
+  lockToCurrentStep,
+  deepDiveLocked = false,
+  unlockedDeepDives,
   isDrawer = false,
   onExpandToFullModal,
 }: ClassroomHandoutCompanionProps) {
@@ -46,6 +89,13 @@ export function ClassroomHandoutCompanion({
   >({});
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
+  const effectiveUnlockedDeepDives = unlockedDeepDives ?? {};
+  const visibleFallbackSections = useMemo(() => {
+    if (!fallbackDrawer?.sections.length) return [];
+    if (!antiSpoiler && !deepDiveLocked) return fallbackDrawer.sections;
+    return fallbackDrawer.sections.filter((sec) => !/解答|答案|参考|自测|冲突|矛盾|极性|代价|前测/.test(sec.title));
+  }, [antiSpoiler, deepDiveLocked, fallbackDrawer]);
+
   const mappedSection = useMemo(() => {
     if (!interactiveHandout) return null;
     const hit = interactiveHandout.stepMap[currentStepId];
@@ -55,24 +105,30 @@ export function ClassroomHandoutCompanion({
     return interactiveHandout.sections[0] ?? null;
   }, [currentStepId, interactiveHandout]);
 
-  const sectionsToDisplay = useMemo(() => {
-    if (!interactiveHandout) return [];
-    if (isDrawer) return interactiveHandout.sections;
-    if (followStep && mappedSection) {
-      return [mappedSection];
-    }
-    return interactiveHandout.sections;
-  }, [followStep, interactiveHandout, isDrawer, mappedSection]);
+  const effectiveLockToStep = lockToCurrentStep ?? antiSpoiler;
+  const sectionsToDisplay = useMemo(
+    () =>
+      selectCompanionHandoutSections({
+        interactiveHandout,
+        currentStepId,
+        mappedSection,
+        followStep,
+        isDrawer,
+        antiSpoiler,
+        lockToCurrentStep: effectiveLockToStep,
+      }),
+    [antiSpoiler, currentStepId, effectiveLockToStep, followStep, interactiveHandout, isDrawer, mappedSection],
+  );
 
   useEffect(() => {
-    if (!isDrawer || !followStep || !mappedSection) return;
+    if (!isDrawer || effectiveLockToStep || !followStep || !mappedSection) return;
     const target = scrollContainerRef.current?.querySelector(
       `[data-companion-anchor="${mappedSection.anchorId}"]`,
     );
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }, [followStep, isDrawer, mappedSection]);
+  }, [effectiveLockToStep, followStep, isDrawer, mappedSection]);
 
   const [returnHref, setReturnHref] = useState(
     sessionId && sessionId !== 'demo'
@@ -89,7 +145,7 @@ export function ClassroomHandoutCompanion({
 
   const fullBookHref = `/interactive-learning/handouts/${lessonId}?step=${encodeURIComponent(
     currentStepId,
-  )}&returnTo=${encodeURIComponent(returnHref)}`;
+  )}${sessionId && sessionId !== 'demo' ? `&sessionId=${encodeURIComponent(sessionId)}` : ''}&returnTo=${encodeURIComponent(returnHref)}`;
 
   if (!interactiveHandout) {
     // Graceful legacy fallback if structured handout JSON wasn't supplied
@@ -99,23 +155,25 @@ export function ClassroomHandoutCompanion({
           <span className="text-xs font-bold" style={{ color: 'var(--stage-accent)' }}>
             {stepTitle}
           </span>
-          <Link
-            href={fullBookHref}
-            data-testid="handout-fullscreen-link"
-            className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold"
-            style={{ borderColor: 'var(--stage-border)', color: 'var(--stage-accent)' }}
-          >
-            <Maximize2 className="h-3.5 w-3.5" />
-            全屏电子书
-          </Link>
+          {!effectiveLockToStep && (
+            <Link
+              href={fullBookHref}
+              data-testid="handout-fullscreen-link"
+              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold"
+              style={{ borderColor: 'var(--stage-border)', color: 'var(--stage-accent)' }}
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+              全屏电子书
+            </Link>
+          )}
         </div>
 
-        {!fallbackDrawer || fallbackDrawer.sections.length === 0 ? (
+        {visibleFallbackSections.length === 0 ? (
           <p className="text-sm" style={{ color: 'var(--stage-ink-muted)' }}>
             本幕核心内容已呈现在主舞台上，可点击上方进入完整互动电子书。
           </p>
         ) : (
-          fallbackDrawer.sections.map((sec) => (
+          visibleFallbackSections.map((sec) => (
             <div
               key={sec.id}
               className="space-y-2 rounded-xl border p-3.5"
@@ -145,19 +203,34 @@ export function ClassroomHandoutCompanion({
         }}
       >
         <div className="flex items-center gap-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setFollowStep((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-bold transition-colors"
-            style={{
-              backgroundColor: followStep ? 'var(--stage-accent-soft)' : 'transparent',
-              borderColor: followStep ? 'var(--stage-accent-border)' : 'var(--stage-border)',
-              color: followStep ? 'var(--stage-accent)' : 'var(--stage-ink-muted)',
-            }}
-          >
-            <Link2 className="h-3 w-3" />
-            {followStep ? '跟随当前幕' : '显示整讲'}
-          </button>
+          {effectiveLockToStep ? (
+            <span
+              data-testid="handout-antispoiler-lock"
+              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-bold"
+              style={{
+                backgroundColor: 'var(--stage-accent-soft)',
+                borderColor: 'var(--stage-accent-border)',
+                color: 'var(--stage-accent)',
+              }}
+            >
+              <Link2 className="h-3 w-3" />
+              测验防剧透 · 仅显示当前幕
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setFollowStep((v) => !v)}
+              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-bold transition-colors"
+              style={{
+                backgroundColor: followStep ? 'var(--stage-accent-soft)' : 'transparent',
+                borderColor: followStep ? 'var(--stage-accent-border)' : 'var(--stage-border)',
+                color: followStep ? 'var(--stage-accent)' : 'var(--stage-ink-muted)',
+              }}
+            >
+              <Link2 className="h-3 w-3" />
+              {followStep ? '跟随当前幕' : '显示整讲'}
+            </button>
+          )}
           {interactiveHandout.edition === 'interactive' && (
             <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-500">
               <Sparkles className="h-3 w-3" />
@@ -178,15 +251,17 @@ export function ClassroomHandoutCompanion({
               侧抽屉速览
             </button>
           )}
-          <Link
-            href={fullBookHref}
-            data-testid="handout-fullscreen-link"
-            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-white"
-            style={{ backgroundColor: 'var(--stage-accent)' }}
-          >
-            <Maximize2 className="h-3 w-3" />
-            全屏电子书精读
-          </Link>
+          {!effectiveLockToStep && (
+            <Link
+              href={fullBookHref}
+              data-testid="handout-fullscreen-link"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-white"
+              style={{ backgroundColor: 'var(--stage-accent)' }}
+            >
+              <Maximize2 className="h-3 w-3" />
+              全屏电子书精读
+            </Link>
+          )}
         </div>
       </div>
 
@@ -218,15 +293,24 @@ export function ClassroomHandoutCompanion({
                 )}
               </div>
 
-              {sec.blocks.map((block) => (
+              {sec.blocks.map((rawBlock) => {
+                const unlockedMd = rawBlock.type === 'deepdive' ? effectiveUnlockedDeepDives[rawBlock.blockKey] : undefined;
+                const block =
+                  rawBlock.type === 'deepdive' && unlockedMd !== undefined
+                    ? { ...rawBlock, markdown: unlockedMd }
+                    : rawBlock;
+                return (
                 <HandoutBlockHydrator
                   key={block.id}
                   block={block}
                   widgetOverrides={widgetOverrides}
                   antiSpoiler={antiSpoiler}
+                  deepDiveLocked={deepDiveLocked}
                   compact={!isDrawer}
                   onJumpToAnchor={(anchorId) => {
-                    setFollowStep(false);
+                    if (!effectiveLockToStep) {
+                      setFollowStep(false);
+                    }
                     setTimeout(() => {
                       const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
                         ? CSS.escape(anchorId)
@@ -253,7 +337,8 @@ export function ClassroomHandoutCompanion({
                     });
                   }}
                 />
-              ))}
+                );
+              })}
             </section>
           );
         })}

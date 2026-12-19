@@ -162,6 +162,7 @@ export const STANDARD_MODULE_ENFORCED_LESSON_IDS = [
   '3-7',
   '3-8',
   '3-9',
+  '3-10',
   '4-1',
   '4-2',
   '4-3',
@@ -680,6 +681,12 @@ function evaluateRuntimeModule({
         'feasible_region_challenge',
         'three_domain_ship',
         'curve_hotspot_quiz',
+        'pole_zero_explorer',
+        'bode_nyquist_lab',
+        'routh_stability_lab',
+        'root_locus_lab',
+        'compensator_design_lab',
+        'ship_cruise_static_lab',
       ]);
       const scene = module.payload.scene ?? module.payload.labMode ?? module.payload.lab_mode ?? module.payload.preset;
       if (typeof scene !== 'string' || !validScenes.has(scene.trim())) {

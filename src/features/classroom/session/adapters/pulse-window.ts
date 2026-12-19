@@ -6,6 +6,7 @@ export type ClassroomPulseKind = 'understood' | 'confused';
 interface MemoryPulseEntry {
   kind: ClassroomPulseKind;
   at: number;
+  stepId?: string;
 }
 
 const MEMORY_KEY = Symbol.for('act.classroom-pulse-memory');
@@ -20,8 +21,17 @@ function getMemoryStore(): Map<string, Map<string, MemoryPulseEntry>> {
   return globalStore[MEMORY_KEY];
 }
 
-function pulseRedisKey(sessionId: string): string {
-  return `classroom:pulse:${sessionId}`;
+function normalizeStepId(stepId?: string | null): string | undefined {
+  const trimmed = stepId?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : undefined;
+}
+
+function pulseRedisKey(sessionId: string, stepId?: string): string {
+  return stepId ? `classroom:pulse:${sessionId}:step:${stepId}` : `classroom:pulse:${sessionId}`;
+}
+
+function pulseMemoryKey(sessionId: string, stepId?: string): string {
+  return stepId ? `${sessionId}::${stepId}` : sessionId;
 }
 
 export function teacherTelemetryChannel(sessionId: string): string {
@@ -30,22 +40,29 @@ export function teacherTelemetryChannel(sessionId: string): string {
 
 /**
  * Record an ephemeral 1-tap understanding / confusion pulse in a sliding window.
- * Strictly writes ONLY to Redis (or ephemeral in-memory fallback when Redis is
- * unavailable); NEVER persists to PostgreSQL StudentStepResponse or InteractionLog.
+ * Scoped by sessionId + stepId when provided. Strictly writes ONLY to Redis (or
+ * ephemeral in-memory fallback when Redis is unavailable); NEVER persists to
+ * PostgreSQL StudentStepResponse, InteractionLog, or LearningFact.
  */
 export async function recordClassroomPulse(input: {
   sessionId: string;
   userId: string;
   kind: ClassroomPulseKind;
+  stepId?: string | null;
   nowMs?: number;
 }): Promise<ClassroomConfusionPulseSummary> {
   const now = input.nowMs ?? Date.now();
+  const normalizedStepId = normalizeStepId(input.stepId);
   const redis = redisClient.getClient();
-  const key = pulseRedisKey(input.sessionId);
+  const key = pulseRedisKey(input.sessionId, normalizedStepId);
 
   if (redis && redis.status === 'ready') {
     try {
-      await redis.hset(key, input.userId, JSON.stringify({ kind: input.kind, at: now }));
+      await redis.hset(
+        key,
+        input.userId,
+        JSON.stringify({ kind: input.kind, at: now, ...(normalizedStepId ? { stepId: normalizedStepId } : {}) }),
+      );
       await redis.expire(key, 180);
       await redis.publish(teacherTelemetryChannel(input.sessionId), String(now)).catch(() => undefined);
     } catch {
@@ -54,14 +71,19 @@ export async function recordClassroomPulse(input: {
   }
 
   const store = getMemoryStore();
-  let bucket = store.get(input.sessionId);
+  const memKey = pulseMemoryKey(input.sessionId, normalizedStepId);
+  let bucket = store.get(memKey);
   if (!bucket) {
     bucket = new Map();
-    store.set(input.sessionId, bucket);
+    store.set(memKey, bucket);
   }
-  bucket.set(input.userId, { kind: input.kind, at: now });
+  bucket.set(input.userId, {
+    kind: input.kind,
+    at: now,
+    ...(normalizedStepId ? { stepId: normalizedStepId } : {}),
+  });
 
-  return readClassroomPulseSummary(input.sessionId, 60, now);
+  return readClassroomPulseSummary(input.sessionId, 60, now, normalizedStepId);
 }
 
 /**
@@ -71,11 +93,13 @@ export async function readClassroomPulseSummary(
   sessionId: string,
   windowSec = 60,
   nowMs?: number,
+  stepId?: string | null,
 ): Promise<ClassroomConfusionPulseSummary> {
   const now = nowMs ?? Date.now();
+  const normalizedStepId = normalizeStepId(stepId);
   const cutoff = now - windowSec * 1000;
   const redis = redisClient.getClient();
-  const key = pulseRedisKey(sessionId);
+  const key = pulseRedisKey(sessionId, normalizedStepId);
 
   let entries: MemoryPulseEntry[] = [];
   let loadedFromRedis = false;
@@ -108,7 +132,7 @@ export async function readClassroomPulseSummary(
   }
 
   if (!loadedFromRedis) {
-    const bucket = getMemoryStore().get(sessionId);
+    const bucket = getMemoryStore().get(pulseMemoryKey(sessionId, normalizedStepId));
     if (bucket) {
       for (const [uid, entry] of bucket.entries()) {
         if (entry.at >= cutoff) {
@@ -127,11 +151,16 @@ export async function readClassroomPulseSummary(
     else understoodCount += 1;
   }
   const total = understoodCount + confusedCount;
+  const confusedRatio = total > 0 ? Number((confusedCount / total).toFixed(3)) : 0;
+  const suggestSlowDown = total >= 5 && confusedCount * 10 >= total * 3;
   return {
     windowSec,
+    ...(normalizedStepId ? { stepId: normalizedStepId } : {}),
     understoodCount,
     confusedCount,
-    confusedRatio: total > 0 ? Number((confusedCount / total).toFixed(3)) : 0,
+    totalCount: total,
+    confusedRatio,
+    suggestSlowDown,
     updatedAt: now,
   };
 }

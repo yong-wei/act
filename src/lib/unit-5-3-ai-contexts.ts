@@ -11,10 +11,11 @@ export const UNIT_5_3_COURSE_META = {
   courseId: UNIT_5_3_LESSON_KEY,
   courseTitle: UNIT_5_3_COURSE_TITLE,
   courseDescription: UNIT_5_3_COURSE_DESCRIPTION,
-  keyConcepts: ['MASS 协同链路', '控制责任边界', '上游信息质量', '执行约束反馈', '避碰转弯半径'],
+  keyConcepts: ['MPC 进入条件', '双限幅抗饱和', 'MASS 分层链路', '物理安全屏障', '五维安全选型'],
 } as const;
 
 function pageTypeFor(stepId: string) {
+  if (stepId === 'step-11') return 'practice';
   const pageType = UNIT_5_3_LESSON_STEPS.find((step) => step.id === stepId)?.pageType ?? 'display';
   if (pageType === 'quiz_group' || pageType === 'single_choice') return 'quiz';
   if (pageType === 'summary') return 'summary';

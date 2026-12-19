@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as QRCode from 'qrcode/lib/browser';
 import {
+  ArrowLeft,
   BarChart3,
   BookOpen,
   ChevronLeft,
@@ -45,9 +46,14 @@ import { ClassroomHandoutDrawer, ClassroomStageViewport } from './stage-viewport
 import {
   anonymizeTelemetryForProjection,
   createBroadcastChannelName,
+  isCardReleased,
+  isCardRevealed,
   normalizeTeacherSyncPayload,
+  persistTeacherSyncMutation,
   STAGE_CANVAS_HEIGHT,
   STAGE_CANVAS_WIDTH,
+  toggleStepReleaseInSync,
+  toggleStepRevealInSync,
   type ClassroomBroadcastMessage,
   type ClassroomOverlayMode,
   type ClassroomStageSyncPayload,
@@ -97,9 +103,12 @@ export function ClassroomTeacherStage({
       revealedStepIds: [],
       stepRevealProgress: {},
       openBrowse: false,
-      updatedAt: Date.now(),
+      updatedAt: 0,
     },
   );
+  const syncRef = useRef(sync);
+  syncRef.current = sync;
+  const commitQueueRef = useRef<Promise<void>>(Promise.resolve());
   const [telemetry, setTelemetry] = useState<ClassroomTelemetrySnapshot | null>(null);
   const [joinCode, setJoinCode] = useState('');
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -111,8 +120,10 @@ export function ClassroomTeacherStage({
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [drawingStroke, setDrawingStroke] = useState<Stroke | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [endDialogOpen, setEndDialogOpen] = useState(false);
+  const [endError, setEndError] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
-  const [pickedBanner, setPickedBanner] = useState<string | null>(null);
+  const isDemo = sessionId === 'demo';
 
   const stepIndex = Math.max(
     0,
@@ -122,8 +133,13 @@ export function ClassroomTeacherStage({
   const beatIndex = clampBeatIndex(currentStep, sync.activeBeatIndex);
   const totalBeats = getStepBeatCount(currentStep);
 
-  const isReleased = sync.releasedStepIds.includes(currentStep.id);
-  const isRevealed = sync.revealedStepIds.includes(currentStep.id);
+  const stepCards = currentStep.interactionSpec.activityCards ?? [];
+  const isReleased =
+    sync.releasedStepIds.includes(currentStep.id)
+    || (stepCards.length > 0 && stepCards.every((c) => isCardReleased(sync, currentStep.id, c.id)));
+  const isRevealed =
+    sync.revealedStepIds.includes(currentStep.id)
+    || (stepCards.length > 0 && stepCards.every((c) => isCardRevealed(sync, currentStep.id, c.id)));
   const safeTelemetry = useMemo(
     () => (telemetry ? anonymizeTelemetryForProjection(telemetry) : null),
     [telemetry],
@@ -132,34 +148,46 @@ export function ClassroomTeacherStage({
   // Persist teacher sync to server + mirror to same-machine presenter console via BroadcastChannel
   const commitSync = useCallback(
     (updater: (prev: ClassroomStageSyncPayload) => ClassroomStageSyncPayload, broadcast = true) => {
-      setSync((prev) => {
-        const next = { ...updater(prev), updatedAt: Date.now() };
+      const prevAuthoritative = syncRef.current;
+      const optimisticNext = {
+        ...updater(prevAuthoritative),
+        updatedAt: Math.max(Date.now(), prevAuthoritative.updatedAt + 1),
+      };
+      syncRef.current = optimisticNext;
+      setSync(optimisticNext);
+
+      const postBroadcast = (payload: ClassroomStageSyncPayload) => {
         if (broadcast && channelRef.current) {
-          const msg: ClassroomBroadcastMessage = {
+          channelRef.current.postMessage({
             type: 'sync-state',
             sessionId,
             sender: 'stage',
             sentAt: Date.now(),
-            payload: next,
-          };
-          channelRef.current.postMessage(msg);
+            payload,
+          } satisfies ClassroomBroadcastMessage);
         }
-        if (sessionId !== 'demo') {
-          void fetch(`/api/session/${sessionId}/state`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              itemId: 'teacher:course-sync',
-              stateKey: 'teacher-sync',
-              lessonKey: manifest.lessonId,
-              data: next,
-            }),
-          }).catch(() => undefined);
-        }
-        return next;
-      });
+      };
+      postBroadcast(optimisticNext);
+
+      if (sessionId !== 'demo') {
+        commitQueueRef.current = commitQueueRef.current.then(() =>
+          persistTeacherSyncMutation({
+            sessionId,
+            lessonId: manifest.lessonId,
+            firstStepId,
+            prevAuthoritative,
+            optimisticNext,
+            updater,
+            applyResolved: (resolved) => {
+              syncRef.current = resolved;
+              setSync(resolved);
+              postBroadcast(resolved);
+            },
+          }),
+        );
+      }
     },
-    [manifest.lessonId, sessionId],
+    [firstStepId, manifest.lessonId, sessionId],
   );
 
   // Clear temporary SVG annotations & live lab summary whenever switching steps
@@ -196,6 +224,9 @@ export function ClassroomTeacherStage({
     return () => window.clearInterval(id);
   }, [sync.countdownEndsAt]);
 
+  const activeStepIdRef = useRef(currentStep.id);
+  activeStepIdRef.current = currentStep.id;
+
   // Initial load of session metadata, latest teacher sync, and telemetry (SSE with HTTP fallback)
   useEffect(() => {
     if (sessionId === 'demo') return undefined;
@@ -205,12 +236,14 @@ export function ClassroomTeacherStage({
 
     const fetchTelemetry = async () => {
       try {
-        const res = await fetch(`/api/session/${sessionId}/telemetry`, { cache: 'no-store' });
+        const res = await fetch(
+          `/api/session/${sessionId}/telemetry?scope=projection&stepId=${encodeURIComponent(activeStepIdRef.current)}`,
+          { cache: 'no-store' },
+        );
         if (res.ok && !closed) {
           const json = (await res.json()) as { telemetry?: ClassroomTelemetrySnapshot };
           if (json.telemetry) {
             setTelemetry(json.telemetry);
-            if (json.telemetry.joinCode) setJoinCode(json.telemetry.joinCode);
           }
         }
       } catch {
@@ -220,7 +253,7 @@ export function ClassroomTeacherStage({
 
     const loadInitial = async () => {
       try {
-        const stateRes = await fetch(`/api/session/${sessionId}/state?scope=teacher-view`, { cache: 'no-store' });
+        const stateRes = await fetch(`/api/session/${sessionId}/state?scope=projection`, { cache: 'no-store' });
         if (stateRes.ok && !closed) {
           const json = (await stateRes.json()) as {
             session?: { joinCode?: string };
@@ -228,7 +261,12 @@ export function ClassroomTeacherStage({
           };
           if (json.session?.joinCode) setJoinCode(json.session.joinCode);
           if (json.teacherSync?.data) {
-            setSync(normalizeTeacherSyncPayload(json.teacherSync.data, firstStepId));
+            const remote = normalizeTeacherSyncPayload(json.teacherSync.data, firstStepId);
+            setSync((prev) => {
+              const next = remote.updatedAt > prev.updatedAt ? remote : prev;
+              syncRef.current = next;
+              return next;
+            });
           }
         }
       } catch {
@@ -239,13 +277,12 @@ export function ClassroomTeacherStage({
     void loadInitial();
 
     if (typeof EventSource !== 'undefined') {
-      eventSource = new EventSource(`/api/session/${sessionId}/stream?scope=teacher`);
+      eventSource = new EventSource(`/api/session/${sessionId}/stream?scope=projection`);
       eventSource.onmessage = (ev) => {
         try {
           const parsed = JSON.parse(ev.data) as { type?: string; data?: ClassroomTelemetrySnapshot };
           if (parsed.type === 'telemetry' && parsed.data && !closed) {
             setTelemetry(parsed.data);
-            if (parsed.data.joinCode) setJoinCode(parsed.data.joinCode);
           }
         } catch {
           // Ignore malformed frame
@@ -265,12 +302,16 @@ export function ClassroomTeacherStage({
     // Also poll server sync lightly so iPad remote-control console changes reach the stage
     const remoteSyncTimer = window.setInterval(async () => {
       try {
-        const res = await fetch(`/api/session/${sessionId}/state?scope=self`, { cache: 'no-store' });
+        const res = await fetch(`/api/session/${sessionId}/state?scope=projection`, { cache: 'no-store' });
         if (!res.ok || closed) return;
         const json = (await res.json()) as { teacherSync?: { data?: unknown } };
         if (json.teacherSync?.data) {
           const remote = normalizeTeacherSyncPayload(json.teacherSync.data, firstStepId);
-          setSync((prev) => (remote.updatedAt > prev.updatedAt ? remote : prev));
+          setSync((prev) => {
+            const next = remote.updatedAt > prev.updatedAt ? remote : prev;
+            syncRef.current = next;
+            return next;
+          });
         }
       } catch {
         // Ignore
@@ -310,7 +351,14 @@ export function ClassroomTeacherStage({
       }
 
       if (msg.type === 'sync-state' && msg.payload) {
-        setSync((prev) => ({ ...prev, ...msg.payload }));
+        setSync((prev) => {
+          const incomingUpdatedAt =
+            typeof msg.payload?.updatedAt === 'number' ? msg.payload.updatedAt : prev.updatedAt;
+          if (incomingUpdatedAt < prev.updatedAt) return prev;
+          const merged = { ...prev, ...msg.payload };
+          syncRef.current = merged;
+          return merged;
+        });
         return;
       }
 
@@ -329,13 +377,10 @@ export function ClassroomTeacherStage({
       if (msg.type === 'toggle-release') {
         commitSync(
           (prev) => {
-            const exists = prev.releasedStepIds.includes(prev.activeStepId);
-            return {
-              ...prev,
-              releasedStepIds: exists
-                ? prev.releasedStepIds.filter((id) => id !== prev.activeStepId)
-                : [...prev.releasedStepIds, prev.activeStepId],
-            };
+            const stepCardIds = (
+              manifest.steps.find((s) => s.id === prev.activeStepId)?.interactionSpec.activityCards ?? []
+            ).map((c) => c.id);
+            return toggleStepReleaseInSync(prev, prev.activeStepId, stepCardIds);
           },
           false,
         );
@@ -345,13 +390,10 @@ export function ClassroomTeacherStage({
       if (msg.type === 'toggle-reveal') {
         commitSync(
           (prev) => {
-            const exists = prev.revealedStepIds.includes(prev.activeStepId);
-            return {
-              ...prev,
-              revealedStepIds: exists
-                ? prev.revealedStepIds.filter((id) => id !== prev.activeStepId)
-                : [...prev.revealedStepIds, prev.activeStepId],
-            };
+            const stepCardIds = (
+              manifest.steps.find((s) => s.id === prev.activeStepId)?.interactionSpec.activityCards ?? []
+            ).map((c) => c.id);
+            return toggleStepRevealInSync(prev, prev.activeStepId, stepCardIds);
           },
           false,
         );
@@ -380,12 +422,6 @@ export function ClassroomTeacherStage({
         return;
       }
 
-      if (msg.type === 'trigger-picker' && msg.payload?.pickedStudentName) {
-        setPickedBanner(msg.payload.pickedStudentName);
-        window.setTimeout(() => setPickedBanner(null), 6000);
-        return;
-      }
-
       if (msg.type === 'clear-annotations') {
         setStrokes([]);
       }
@@ -395,14 +431,22 @@ export function ClassroomTeacherStage({
       ch.close();
       channelRef.current = null;
     };
-  }, [commitSync, sessionId]);
+  }, [commitSync, manifest.steps, sessionId]);
 
-  // Generate QR code when overlay is opened
+  // Generate QR code when overlay is opened (works in both live and demo modes)
   useEffect(() => {
-    if (!joinCode || typeof window === 'undefined') return;
-    const url = buildClassroomJoinUrl(joinCode, window.location.origin);
-    void QRCode.toDataURL(url, { width: 320, margin: 2 }).then(setQrDataUrl).catch(() => undefined);
-  }, [joinCode]);
+    if (typeof window === 'undefined') return;
+    const url = isDemo
+      ? `${window.location.origin}/interactive-learning/courses/${routeSegment}/student/demo`
+      : joinCode
+        ? buildClassroomJoinUrl(joinCode, window.location.origin)
+        : '';
+    if (!url) {
+      setQrDataUrl(null);
+      return;
+    }
+    void QRCode.toDataURL(url, { width: 960, margin: 2 }).then(setQrDataUrl).catch(() => setQrDataUrl(null));
+  }, [isDemo, joinCode, routeSegment]);
 
   const handleNext = useCallback(() => {
     const next = advanceClickerPosition(manifest, stepIndex, beatIndex);
@@ -425,28 +469,14 @@ export function ClassroomTeacherStage({
   }, [beatIndex, commitSync, manifest, stepIndex]);
 
   const toggleRelease = useCallback(() => {
-    commitSync((prev) => {
-      const exists = prev.releasedStepIds.includes(currentStep.id);
-      return {
-        ...prev,
-        releasedStepIds: exists
-          ? prev.releasedStepIds.filter((id) => id !== currentStep.id)
-          : [...prev.releasedStepIds, currentStep.id],
-      };
-    });
-  }, [commitSync, currentStep.id]);
+    const stepCardIds = (currentStep.interactionSpec.activityCards ?? []).map((c) => c.id);
+    commitSync((prev) => toggleStepReleaseInSync(prev, currentStep.id, stepCardIds));
+  }, [commitSync, currentStep.id, currentStep.interactionSpec.activityCards]);
 
   const toggleReveal = useCallback(() => {
-    commitSync((prev) => {
-      const exists = prev.revealedStepIds.includes(currentStep.id);
-      return {
-        ...prev,
-        revealedStepIds: exists
-          ? prev.revealedStepIds.filter((id) => id !== currentStep.id)
-          : [...prev.revealedStepIds, currentStep.id],
-      };
-    });
-  }, [commitSync, currentStep.id]);
+    const stepCardIds = (currentStep.interactionSpec.activityCards ?? []).map((c) => c.id);
+    commitSync((prev) => toggleStepRevealInSync(prev, currentStep.id, stepCardIds));
+  }, [commitSync, currentStep.id, currentStep.interactionSpec.activityCards]);
 
   const toggleOverlay = useCallback(
     (target: ClassroomOverlayMode) => {
@@ -485,20 +515,39 @@ export function ClassroomTeacherStage({
     window.open(url, `classroom-console-${sessionId}`, 'width=1360,height=860,noopener');
   }, [routeSegment, sessionId]);
 
+  const handleBackToCourse = useCallback(async () => {
+    if (typeof document !== 'undefined' && document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => undefined);
+    }
+    router.push(`/interactive-learning/courses/${routeSegment}`);
+  }, [routeSegment, router]);
+
   const handleEndSession = useCallback(async () => {
-    if (sessionId === 'demo' || finishing) return;
+    if (finishing) return;
+    setEndError(null);
+    if (isDemo) {
+      await handleBackToCourse();
+      return;
+    }
     setFinishing(true);
     try {
-      await fetch(`/api/session/${sessionId}`, {
+      const res = await fetch(`/api/session/${sessionId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'FINISHED' }),
       });
-      router.push(`/interactive-learning/courses/${routeSegment}`);
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
+        setEndError(errBody?.error || '结束课程失败，请检查网络或权限后重试。');
+        return;
+      }
+      await handleBackToCourse();
+    } catch {
+      setEndError('结束课程请求异常，请重试。');
     } finally {
       setFinishing(false);
     }
-  }, [finishing, routeSegment, router, sessionId]);
+  }, [finishing, handleBackToCourse, isDemo, sessionId]);
 
   // Keyboard & Clicker shortcuts
   useEffect(() => {
@@ -542,6 +591,7 @@ export function ClassroomTeacherStage({
       } else if (event.key === 'Escape') {
         setGridOpen(false);
         setHandoutOpen(false);
+        setEndDialogOpen(false);
         if (sync.activeOverlay !== 'none') toggleOverlay('none');
       }
     };
@@ -618,6 +668,97 @@ export function ClassroomTeacherStage({
         className="fixed inset-0 z-40 flex h-screen w-screen flex-col overflow-hidden"
         style={{ backgroundColor: 'var(--stage-letterbox)' }}
       >
+        {/* Minimal Slim Teacher Header (Back on Top-Left, QR & End Course on Top-Right) */}
+        <header
+          className={`no-print flex h-11 shrink-0 items-center justify-between border-b px-4 transition-opacity duration-200 ${
+            isFullscreen
+              ? `fixed inset-x-4 top-2.5 z-40 rounded-2xl border shadow-xl backdrop-blur-md ${
+                  chromeVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none hover:opacity-100'
+                }`
+              : ''
+          }`}
+          style={{
+            backgroundColor: isFullscreen
+              ? 'color-mix(in srgb, var(--stage-surface) 92%, transparent)'
+              : 'var(--stage-surface)',
+            borderColor: 'var(--stage-border)',
+            color: 'var(--stage-ink)',
+          }}
+        >
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => void handleBackToCourse()}
+              data-testid="teacher-back-btn"
+              aria-label="返回课程首页"
+              title="返回课程首页"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold sm:text-sm"
+              style={{
+                borderColor: 'var(--stage-border)',
+                backgroundColor: 'var(--stage-bg)',
+                color: 'var(--stage-ink-strong)',
+              }}
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>返回</span>
+            </button>
+            <span
+              className="shrink-0 rounded-full px-3 py-0.5 text-xs font-bold sm:text-sm"
+              style={{
+                backgroundColor: isDemo ? 'var(--stage-amber-soft)' : 'var(--stage-accent-soft)',
+                color: isDemo ? 'var(--stage-amber)' : 'var(--stage-accent)',
+              }}
+            >
+              {isDemo ? '教师演示' : '教师主屏'}
+            </span>
+            <span className="truncate text-sm font-bold sm:text-[15px]">{manifest.courseTitle}</span>
+            <span className="hidden font-mono text-sm sm:inline" style={{ color: 'var(--stage-ink-muted)' }}>
+              {stepIndex + 1} / {manifest.steps.length}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => toggleOverlay('qr')}
+              data-testid="teacher-top-qr-btn"
+              aria-label="唤出加入课堂二维码"
+              title={
+                !isDemo && joinCode
+                  ? `随时唤出课堂加入二维码 (Q) · 口令 ${joinCode}`
+                  : '随时唤出课堂加入二维码 (Q)'
+              }
+              className="inline-flex shrink-0 items-center justify-center rounded-lg border p-1.5"
+              style={{
+                borderColor: 'var(--stage-accent-border)',
+                backgroundColor: sync.activeOverlay === 'qr' ? 'var(--stage-accent)' : 'var(--stage-accent-soft)',
+                color: sync.activeOverlay === 'qr' ? '#fff' : 'var(--stage-accent)',
+              }}
+            >
+              <QrCode className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEndError(null);
+                setEndDialogOpen(true);
+              }}
+              data-testid="teacher-top-end-btn"
+              aria-label="结束课程"
+              title={isDemo ? '结束演示预览并返回课程页' : '结束本堂课（学生自动转入课后复盘态）'}
+              className="inline-flex shrink-0 items-center justify-center rounded-lg border p-1.5"
+              style={{
+                borderColor: 'var(--stage-unstable)',
+                backgroundColor: 'var(--stage-unstable-soft)',
+                color: 'var(--stage-unstable)',
+              }}
+            >
+              <Power className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+
         {/* Pure 16:9 Stage Canvas */}
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <ClassroomStageViewport
@@ -637,6 +778,12 @@ export function ClassroomTeacherStage({
               isActivityReleased={isReleased}
               isAnswerRevealed={isRevealed}
               telemetry={safeTelemetry}
+              activityState={{
+                selectedValues: {},
+                submitted: false,
+                releasedCardIds: sync.releasedCardIds,
+                revealedCardIds: sync.revealedCardIds,
+              }}
               onOpenHandout={() => setHandoutOpen(true)}
               onLiveLabStateChange={setLiveLabSummary}
             />
@@ -646,7 +793,7 @@ export function ClassroomTeacherStage({
           {countdownSec !== null && countdownSec > 0 && (
             <div
               data-testid="teacher-countdown-pill"
-              className="absolute right-8 top-6 z-30 flex items-center gap-2 rounded-2xl border px-5 py-2.5 font-mono text-2xl font-black shadow-xl"
+              className={`absolute right-8 ${isFullscreen ? 'top-16' : 'top-4'} z-30 flex items-center gap-2 rounded-2xl border px-5 py-2.5 font-mono text-2xl font-black shadow-xl`}
               style={{
                 backgroundColor: countdownSec <= 10 ? 'var(--stage-unstable)' : 'var(--stage-surface)',
                 borderColor: 'var(--stage-border-strong)',
@@ -659,20 +806,6 @@ export function ClassroomTeacherStage({
             </div>
           )}
 
-          {/* Random Picker Spotlight Toast */}
-          {pickedBanner && (
-            <div
-              className="absolute left-1/2 top-8 z-30 -translate-x-1/2 rounded-2xl border px-8 py-4 text-2xl font-black shadow-2xl"
-              style={{
-                backgroundColor: 'var(--stage-accent)',
-                borderColor: '#fff',
-                color: '#fff',
-              }}
-            >
-              随机邀请作答：{pickedBanner}
-            </div>
-          )}
-
           {/* Anonymized Live Telemetry Projection Overlay (Shortcut: P) */}
           {sync.activeOverlay === 'stats' && (
             <div
@@ -681,12 +814,12 @@ export function ClassroomTeacherStage({
               style={{ backgroundColor: 'rgba(2, 6, 23, 0.72)', backdropFilter: 'blur(8px)' }}
             >
               <div
-                className="classroom-stage-surface flex w-full max-w-4xl flex-col gap-6 rounded-3xl p-8"
+                className="classroom-stage-surface flex max-h-[86vh] w-full max-w-4xl flex-col gap-5 overflow-y-auto rounded-3xl p-8"
               >
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold tracking-wider uppercase" style={{ color: 'var(--stage-accent)' }}>
-                      全班实时匿名统计（保护学生隐私 · 不显示实名）
+                      全班实时匿名统计（保护学生隐私 · 不显示实名 · 不展示不足 5 人局部样本）
                     </span>
                     <h2 className="mt-1 text-2xl font-bold">{currentStep.title}</h2>
                   </div>
@@ -710,18 +843,115 @@ export function ClassroomTeacherStage({
                   <div className="rounded-2xl p-4" style={{ backgroundColor: 'var(--stage-stable-soft)' }}>
                     <div className="text-xs font-semibold" style={{ color: 'var(--stage-stable)' }}>近 1 分钟听懂</div>
                     <div className="mt-1 font-mono text-4xl font-black" style={{ color: 'var(--stage-stable)' }}>
-                      {safeTelemetry?.pulse.understoodCount ?? 0}
+                      {safeTelemetry?.pulse.sampleSuppressed ? '<5' : safeTelemetry?.pulse.understoodCount ?? 0}
                     </div>
                   </div>
                   <div className="rounded-2xl p-4" style={{ backgroundColor: 'var(--stage-amber-soft)' }}>
                     <div className="text-xs font-semibold" style={{ color: 'var(--stage-amber)' }}>近 1 分钟有疑问</div>
                     <div className="mt-1 font-mono text-4xl font-black" style={{ color: 'var(--stage-amber)' }}>
-                      {safeTelemetry?.pulse.confusedCount ?? 0}
+                      {safeTelemetry?.pulse.sampleSuppressed ? '<5' : safeTelemetry?.pulse.confusedCount ?? 0}
                     </div>
                   </div>
                 </div>
 
-                {safeTelemetry && safeTelemetry.optionBuckets.length > 0 ? (
+                {safeTelemetry?.shipCruiseSummary ? (
+                  safeTelemetry.shipCruiseSummary.suppressed ? (
+                    <p className="rounded-2xl border border-dashed px-5 py-4 text-center text-base font-semibold" style={{ borderColor: 'var(--stage-amber-border)', color: 'var(--stage-amber)' }}>
+                      实验方案有效提交样本不足 5 人，暂不展示班级分布
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-5">
+                      <div className="space-y-2.5">
+                        <div className="text-sm font-bold" style={{ color: 'var(--stage-ink-muted)' }}>控制模式选择分布</div>
+                        {safeTelemetry.shipCruiseSummary.controlModeBuckets.map((bucket) => (
+                          <div key={bucket.value} className="space-y-1">
+                            <div className="flex justify-between text-sm font-bold">
+                              <span>{bucket.label}</span>
+                              <span className="font-mono">{bucket.count} 人 ({bucket.percentage}%)</span>
+                            </div>
+                            <div className="h-3.5 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--stage-surface-muted)' }}>
+                              <div className="h-full rounded-full" style={{ width: `${bucket.percentage}%`, backgroundColor: 'var(--stage-accent)' }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="space-y-2.5">
+                        <div className="text-sm font-bold" style={{ color: 'var(--stage-ink-muted)' }}>
+                          反馈增益区间（不含无反馈模式）与目标达成率
+                        </div>
+                        {safeTelemetry.shipCruiseSummary.gainBandSuppressed ? (
+                          <p
+                            data-testid="ship-cruise-gain-band-suppressed"
+                            className="rounded-xl p-3 text-sm font-semibold"
+                            style={{ backgroundColor: 'var(--stage-surface-elevated)', color: 'var(--stage-ink-muted)' }}
+                          >
+                            含反馈模式的有效提交样本不足 5 人，暂不展示增益区间分布
+                          </p>
+                        ) : (
+                          safeTelemetry.shipCruiseSummary.gainBandBuckets.map((bucket) => (
+                            <div key={bucket.value} className="space-y-1">
+                              <div className="flex justify-between text-sm font-bold">
+                                <span>{bucket.label}</span>
+                                <span className="font-mono">{bucket.count} 人 ({bucket.percentage}%)</span>
+                              </div>
+                              <div className="h-3.5 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--stage-surface-muted)' }}>
+                                <div className="h-full rounded-full" style={{ width: `${bucket.percentage}%`, backgroundColor: 'var(--stage-amber)' }} />
+                              </div>
+                            </div>
+                          ))
+                        )}
+                        <div className="grid grid-cols-2 gap-2 pt-2 text-xs font-bold">
+                          <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
+                            抗逆风达标 {safeTelemetry.shipCruiseSummary.windSatisfiedRate}%
+                          </div>
+                          <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
+                            噪声约束达标 {safeTelemetry.shipCruiseSummary.noiseSatisfiedRate}%
+                          </div>
+                          <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
+                            识别单K冲突 {safeTelemetry.shipCruiseSummary.conflictRecognizedRate}%
+                          </div>
+                          <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--stage-stable-soft)', color: 'var(--stage-stable)' }}>
+                            有效工程改进 {safeTelemetry.shipCruiseSummary.validFixRate}%
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                ) : safeTelemetry?.optionBucketsByCard && Object.keys(safeTelemetry.optionBucketsByCard).length > 0 ? (
+                  <div className="space-y-5">
+                    {Object.values(safeTelemetry.optionBucketsByCard).map((cardSummary, cIdx) => (
+                      <div key={cardSummary.cardId} className="space-y-2.5">
+                        <div className="text-sm font-bold" style={{ color: 'var(--stage-ink-muted)' }}>
+                          {cardSummary.cardTitle ?? `题 ${cIdx + 1}`}
+                        </div>
+                        {cardSummary.suppressed ? (
+                          <div className="rounded-xl border border-dashed px-4 py-2.5 text-sm font-semibold" style={{ borderColor: 'var(--stage-amber-border)', color: 'var(--stage-amber)' }}>
+                            本题样本不足 5 人，暂不展示分布
+                          </div>
+                        ) : (
+                          cardSummary.buckets.map((bucket) => (
+                            <div key={bucket.value} className="space-y-1">
+                              <div className="flex justify-between text-base font-bold">
+                                <span>{bucket.label}</span>
+                                <span className="font-mono">{bucket.count} 人 ({bucket.percentage}%)</span>
+                              </div>
+                              <div className="h-4 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--stage-surface-muted)' }}>
+                                <div
+                                  className="h-full rounded-full transition-all duration-500"
+                                  style={{ width: `${bucket.percentage}%`, backgroundColor: 'var(--stage-accent)' }}
+                                />
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : safeTelemetry?.optionBucketsSuppressed ? (
+                  <p className="rounded-2xl border border-dashed px-5 py-4 text-center text-base font-semibold" style={{ borderColor: 'var(--stage-amber-border)', color: 'var(--stage-amber)' }}>
+                    样本不足 5 人，暂不展示选项分布
+                  </p>
+                ) : safeTelemetry && safeTelemetry.optionBuckets.length > 0 ? (
                   <div className="space-y-3">
                     {safeTelemetry.optionBuckets.map((bucket) => (
                       <div key={bucket.value} className="space-y-1">
@@ -743,7 +973,7 @@ export function ClassroomTeacherStage({
                   </div>
                 ) : (
                   <p className="py-4 text-center text-base" style={{ color: 'var(--stage-ink-muted)' }}>
-                    当前幕暂无选择题分布，实验参数散点与热区已直接叠加在主舞台画布中。
+                    当前幕暂无选择题分布，实验参数与课堂进展请见主舞台与教师控制台。
                   </p>
                 )}
               </div>
@@ -754,33 +984,51 @@ export function ClassroomTeacherStage({
           {sync.activeOverlay === 'qr' && (
             <div
               data-testid="teacher-qr-overlay"
-              className="absolute inset-0 z-30 flex items-center justify-center p-10"
-              style={{ backgroundColor: 'rgba(2, 6, 23, 0.78)', backdropFilter: 'blur(8px)' }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+              style={{ backgroundColor: 'rgba(2, 6, 23, 0.86)', backdropFilter: 'blur(8px)' }}
               onClick={() => toggleOverlay('none')}
             >
               <div
-                className="classroom-stage-surface flex flex-col items-center gap-5 rounded-3xl p-10 text-center"
+                className="classroom-stage-surface flex max-h-[94vh] max-w-[94vw] flex-col items-center gap-6 rounded-3xl p-6 text-center shadow-2xl sm:p-8 lg:flex-row lg:gap-10 lg:text-left"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="text-sm font-bold tracking-widest uppercase" style={{ color: 'var(--stage-accent)' }}>
-                  扫码或输入口令加入本堂课
-                </div>
                 {qrDataUrl && (
-                  <div className="rounded-2xl bg-white p-4">
-                    <img src={qrDataUrl} alt="课堂二维码" className="h-64 w-64" />
+                  <div className="shrink-0 rounded-3xl bg-white p-4 shadow-xl sm:p-6">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={qrDataUrl}
+                      alt="课堂二维码"
+                      className="h-[min(56vh,80vw)] w-[min(56vh,80vw)] object-contain lg:h-[min(72vh,56vw,720px)] lg:w-[min(72vh,56vw,720px)]"
+                    />
                   </div>
                 )}
-                <div className="font-mono text-6xl font-black tracking-[0.22em]" style={{ color: 'var(--stage-accent)' }}>
-                  {joinCode || '------'}
+                <div className="flex max-w-sm flex-col items-center gap-5 lg:items-start">
+                  <div className="text-base font-bold tracking-widest uppercase sm:text-lg" style={{ color: 'var(--stage-accent)' }}>
+                    {isDemo ? '演示模式 · 扫码体验学生端' : '扫码或输入口令加入 / 重连本堂课'}
+                  </div>
+                  {!isDemo ? (
+                    <div className="space-y-2">
+                      <div className="text-xs font-semibold tracking-wider uppercase" style={{ color: 'var(--stage-ink-muted)' }}>
+                        6 位课堂加入口令
+                      </div>
+                      <div className="font-mono text-6xl font-black tracking-[0.22em] whitespace-nowrap xl:text-7xl" style={{ color: 'var(--stage-accent)' }}>
+                        {joinCode || '------'}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-sm leading-relaxed sm:text-base" style={{ color: 'var(--stage-ink-muted)' }}>
+                      当前处于演示模式；正式从课程首页启动实时课堂后，此处将显示专属 6 位加入口令便于学生掉线后扫码重连。
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => toggleOverlay('none')}
+                    className="rounded-xl border px-6 py-2.5 text-sm font-bold sm:text-base"
+                    style={{ borderColor: 'var(--stage-border)' }}
+                  >
+                    关闭浮层 (Esc)
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => toggleOverlay('none')}
-                  className="rounded-xl border px-5 py-2 text-sm font-semibold"
-                  style={{ borderColor: 'var(--stage-border)' }}
-                >
-                  关闭浮层 (Esc)
-                </button>
               </div>
             </div>
           )}
@@ -976,22 +1224,23 @@ export function ClassroomTeacherStage({
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
 
-          {sessionId !== 'demo' && (
-            <button
-              type="button"
-              disabled={finishing}
-              onClick={() => void handleEndSession()}
-              className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold"
-              style={{
-                backgroundColor: 'var(--stage-unstable-soft)',
-                color: 'var(--stage-unstable)',
-              }}
-              title="结束本堂课（学生自动转入课后复盘态）"
-            >
-              <Power className="h-3.5 w-3.5" />
-              结课
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={finishing}
+            onClick={() => {
+              setEndError(null);
+              setEndDialogOpen(true);
+            }}
+            className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold"
+            style={{
+              backgroundColor: 'var(--stage-unstable-soft)',
+              color: 'var(--stage-unstable)',
+            }}
+            title={isDemo ? '结束演示并返回课程页' : '结束本堂课（学生自动转入课后复盘态）'}
+          >
+            <Power className="h-3.5 w-3.5" />
+            结课
+          </button>
         </footer>
 
         {/* Step Grid Drawer (Shortcut: G) */}
@@ -1048,6 +1297,71 @@ export function ClassroomTeacherStage({
           stepTitle={currentStep.title}
           handout={currentStep.handoutDrawer}
         />
+
+        {/* End Course Confirmation Modal */}
+        {endDialogOpen && (
+          <div
+            data-testid="teacher-end-confirm-dialog"
+            className="fixed inset-0 z-50 flex items-center justify-center p-6"
+            style={{ backgroundColor: 'rgba(2, 6, 23, 0.72)', backdropFilter: 'blur(6px)' }}
+            onClick={() => setEndDialogOpen(false)}
+          >
+            <div
+              className="classroom-stage-surface flex w-full max-w-md flex-col gap-4 rounded-3xl p-7 shadow-2xl"
+              style={{ color: 'var(--stage-ink)' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
+                  {isDemo ? '结束演示预览？' : '结束本堂互动课程？'}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setEndDialogOpen(false)}
+                  aria-label="取消结束课程"
+                  className="rounded-lg p-1"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
+                {isDemo
+                  ? `当前演播处于第 ${stepIndex + 1} / ${manifest.steps.length} 幕。确认结束将退出演示并返回《${manifest.courseTitle}》课程首页。`
+                  : `当前处于第 ${stepIndex + 1} / ${manifest.steps.length} 幕。点击确认结课后，所有在线学生端将自动切换为只读课后复盘模式，并保留全部作答记录与参考解析。`}
+              </p>
+              {endError && (
+                <div
+                  role="alert"
+                  className="rounded-xl px-3.5 py-2 text-xs font-semibold"
+                  style={{ backgroundColor: 'var(--stage-unstable-soft)', color: 'var(--stage-unstable)' }}
+                >
+                  {endError}
+                </div>
+              )}
+              <div className="flex items-center justify-end gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setEndDialogOpen(false)}
+                  className="rounded-xl border px-4 py-2 text-sm font-semibold"
+                  style={{ borderColor: 'var(--stage-border)' }}
+                >
+                  继续授课
+                </button>
+                <button
+                  type="button"
+                  disabled={finishing}
+                  onClick={() => void handleEndSession()}
+                  data-testid="teacher-confirm-end-btn"
+                  className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold text-white disabled:opacity-45"
+                  style={{ backgroundColor: 'var(--stage-unstable)' }}
+                >
+                  <Power className="h-4 w-4" />
+                  {finishing ? '正在结课…' : '确认结束课程'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </ClassroomMotionRoot>
   );

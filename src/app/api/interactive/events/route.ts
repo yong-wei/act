@@ -70,6 +70,16 @@ import { createPrismaSubmissionEvidenceRuntime } from '@/features/classroom/sess
 import { teacherTelemetryChannel } from '@/features/classroom/session/adapters/pulse-window';
 import { redisClient } from '@/lib/redis-client';
 import { materializePersistedEvidenceById } from '@/lib/data-governance/session-fact-replay';
+import { readLatestTeacherSync } from '@/features/classroom/session/adapters/prisma-state-runtime';
+import {
+  isCardReleased,
+  normalizeTeacherSyncPayload,
+} from '@/features/interactive/classroom-runtime/types';
+import {
+  loadSessionBoundManifest,
+  type SessionBoundManifestResult,
+} from '@/lib/session-bound-manifest';
+import { evaluateAndApplyServerManifestScoring } from '@/lib/server-manifest-scoring';
 
 export const dynamic = 'force-dynamic';
 
@@ -404,6 +414,27 @@ function resolveCanonicalSubmissionCardId(payload: Record<string, unknown>): str
     ?? 'step';
 }
 
+function stripUntrustedClientScoringFields(data: Record<string, unknown>): Record<string, unknown> {
+  const {
+    score: _s,
+    isCorrect: _ic,
+    correctCount: _cc,
+    objectiveTotal: _ot,
+    questionSummaries: _qs,
+    responseSummaries: _rs,
+    referenceAnswer: _ra,
+    shipCruiseEvaluationsByCard: _sc,
+    serverScored: _ss,
+    boundManifestHash: _bh,
+    misconceptionTag: _mt,
+    misconceptionTags: _mts,
+    evidenceQuality: _eq,
+    evidenceQualityReason: _eqr,
+    ...clean
+  } = data;
+  return clean;
+}
+
 function resolveClassifiedSubmissionStepId(item: NormalizedInteractionEvent): string | null {
   return item.event.stepId ?? readPayloadString(readRecord(item.event.data), 'stepId');
 }
@@ -566,21 +597,95 @@ async function acceptClassifiedSubmissions(
   acceptedCount: number;
   postSessionReviewCount: number;
   duplicateCount: number;
+  degradedCount: number;
 }> {
   const receipts: Array<{ item: NormalizedInteractionEvent; receipt: ClassroomSubmissionEvidenceReceipt }> = [];
   const acceptedInputs: Array<{ input: ClassifiedSubmissionWriteInput; receipt: ClassroomSubmissionEvidenceReceipt }> = [];
   let acceptedCount = 0;
   let postSessionReviewCount = 0;
   let duplicateCount = 0;
+  let degradedCount = 0;
+  const boundManifestCache = new Map<string, SessionBoundManifestResult>();
+  const teacherSyncCache = new Map<string, Awaited<ReturnType<typeof readLatestTeacherSync>> | null>();
 
   for (const item of events) {
-    const input = buildClassifiedSubmissionInput(item, userId, serverRecordedAt);
+    let scoredItem = item;
+    if (item.sessionId) {
+      const eventDataObj = readRecord(item.event.data);
+      const isManifestEnvelope = eventDataObj.responseKind === 'manifest_step_response';
+      const hasBoundSessionLookup = typeof prisma.classSession?.findUnique === 'function';
+
+      if (hasBoundSessionLookup || isManifestEnvelope) {
+        let bound = boundManifestCache.get(item.sessionId);
+        if (!bound) {
+          bound = await loadSessionBoundManifest(item.sessionId, null, { strictBinding: true });
+          boundManifestCache.set(item.sessionId, bound);
+        }
+        if (bound.manifestHashMismatch || bound.strictBindingFailed || !bound.manifest) {
+          logDegradedEvent(userId, item.event, 'manifest_binding_invalid');
+          degradedCount += 1;
+          continue;
+        }
+        const stepId = resolveClassifiedSubmissionStepId(item);
+        const stepManifest = stepId
+          ? bound.manifest.steps.find((candidate) => candidate.id === stepId)
+          : undefined;
+        if (!stepManifest || !stepManifest.interactionSpec.activityCards?.length) {
+          logDegradedEvent(userId, item.event, 'unknown_or_non_interactive_step');
+          degradedCount += 1;
+          continue;
+        }
+
+        let authorizedCardIds: Set<string> | null = null;
+        if (bound.sessionStatus !== 'FINISHED' && typeof prisma.studentState?.findFirst === 'function') {
+          let syncRow = teacherSyncCache.get(item.sessionId);
+          if (syncRow === undefined) {
+            syncRow = await readLatestTeacherSync(item.sessionId);
+            teacherSyncCache.set(item.sessionId, syncRow);
+          }
+          const firstStepId = bound.manifest.steps[0]?.id ?? 'step-01';
+          const teacherSync = normalizeTeacherSyncPayload(syncRow?.data, firstStepId);
+          const stepCards = stepManifest.interactionSpec.activityCards;
+          const stepCardIds = stepCards.map((c) => c.id);
+          authorizedCardIds = new Set(
+            stepCards
+              .filter((c) => isCardReleased(teacherSync, stepManifest.id, c.id, stepCardIds))
+              .map((c) => c.id),
+          );
+        }
+
+        const report = await evaluateAndApplyServerManifestScoring(
+          eventDataObj,
+          stepManifest,
+          bound.boundManifestHash ?? bound.manifestHash,
+          { authorizedCardIds },
+        );
+        if (report.validCardIds.length === 0) {
+          logDegradedEvent(
+            userId,
+            item.event,
+            report.unreleasedCardIds.length > 0 ? 'card_not_released' : 'invalid_manifest_answer',
+          );
+          degradedCount += 1;
+          continue;
+        }
+        scoredItem = {
+          ...item,
+          event: {
+            ...item.event,
+            data: report.payload,
+          },
+        };
+      }
+    }
+
+    const input = buildClassifiedSubmissionInput(scoredItem, userId, serverRecordedAt);
     if (!input) {
       duplicateCount += 1;
       continue;
     }
     const receipt = await acceptClassroomSubmissionEvidence(submissionEvidenceRuntime, input);
-    receipts.push({ item, receipt });
+    receipts.push({ item: scoredItem, receipt });
     if (receipt.status === 'ACCEPTED') {
       acceptedCount += 1;
       acceptedInputs.push({ input, receipt });
@@ -607,7 +712,7 @@ async function acceptClassifiedSubmissions(
     }
   }
 
-  return { receipts, acceptedInputs, acceptedCount, postSessionReviewCount, duplicateCount };
+  return { receipts, acceptedInputs, acceptedCount, postSessionReviewCount, duplicateCount, degradedCount };
 }
 
 async function persistControlWorkbenchTaskEvidenceRows(
@@ -1059,12 +1164,17 @@ export async function POST(request: NextRequest) {
         logDegradedEvent(session.user.id, item.event, 'forged_path_launch_context');
         continue;
       }
+      const cleanEventData = stripUntrustedClientScoringFields(bound.eventData);
+      const finalEventData = withSubmissionEvidenceQuality(
+        cleanEventData,
+        resolveCanonicalEventType(item.event.type, cleanEventData),
+      );
       sanitizedLegacyEvents.push({
         ...item,
         resourceId: bound.resourceId,
         event: {
           ...item.event,
-          data: bound.eventData,
+          data: finalEventData,
         },
       });
       interactionLogEvents.push({
@@ -1080,7 +1190,7 @@ export async function POST(request: NextRequest) {
         clientEventId: item.clientEventId,
         learningContext: item.learningContext,
         invalidContextReason: item.invalidContextReason,
-        eventData: bound.eventData,
+        eventData: finalEventData,
         clientEventAt: toDateTime(item.event.clientEventAt ?? item.event.timestamp),
       });
     }
@@ -1120,11 +1230,25 @@ export async function POST(request: NextRequest) {
       })),
     );
     const retrySourceLinkedEvents = attachSourceLogIds(
-      enrichedValidEvents.filter((item) =>
-        Boolean(item.clientEventId && persistedClientEventIds.has(item.clientEventId))
-        // 已由写入器事务持久化的分类提交不再重复构建响应行
-        && !isClassifiedSubmissionEvent(item, session.user.id)
-      ),
+      enrichedValidEvents
+        .filter((item) =>
+          Boolean(item.clientEventId && persistedClientEventIds.has(item.clientEventId))
+          // 已由写入器事务持久化的分类提交不再重复构建响应行
+          && !isClassifiedSubmissionEvent(item, session.user.id)
+        )
+        .map((item) => {
+          const clean = stripUntrustedClientScoringFields(readRecord(item.event.data));
+          return {
+            ...item,
+            event: {
+              ...item.event,
+              data: withSubmissionEvidenceQuality(
+                clean,
+                resolveCanonicalEventType(item.event.type, clean),
+              ),
+            },
+          };
+        }),
       existingLogs
         .filter((log): log is typeof log & { id: string } => typeof log.id === 'string')
         .map((log) => ({
@@ -1316,7 +1440,7 @@ export async function POST(request: NextRequest) {
       success: true,
       count: dedupedLegacyEvents.length + submissionOutcome.acceptedCount
         + submissionOutcome.postSessionReviewCount + submissionOutcome.duplicateCount,
-      degraded: degradedEvents.length + degradedSubmissionEvents + ingestDegraded,
+      degraded: degradedEvents.length + degradedSubmissionEvents + submissionOutcome.degradedCount + ingestDegraded,
       duplicates: duplicateEvents + submissionOutcome.duplicateCount,
       submissionDuplicates: submissionOutcome.duplicateCount,
       postSessionReviewSubmissions: submissionOutcome.postSessionReviewCount,

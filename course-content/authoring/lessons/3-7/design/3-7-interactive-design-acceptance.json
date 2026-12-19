@@ -1,0 +1,41 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-7",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T10:06:00+08:00",
+  "review_mode": "subagent",
+  "source_files": {
+    "interactive_page": "course-content/authoring/lessons/3-7/design/3-7-interactive-page.md",
+    "interactive_contract": "course-content/authoring/lessons/3-7/design/3-7-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/3-7/design/3-7-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/3-7/sequence.json"
+  },
+  "checks": {
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
+  },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28bf4-831f-76b0-88ab-15f8ef0fab32",
+      "rounds": 3,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R3 终轮复审 0 P0 / 0 P1 / 1 P2（step-10 抽屉/卡片/板书 2+6+2 时间措辞已在归档前同步收尾）。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_eda9c0de-a8a1-4048-a52f-ab2127f0bba8",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R2 增量复审 0 P0 / 0 P1 / 1 P2（step-10 时间口径已在 R3 前修复闭环）。"
+    }
+  ],
+  "issues": []
+}

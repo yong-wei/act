@@ -131,7 +131,7 @@ export const UNIT_5_2_STAGE_MAP: Record<UNIT_5_2StageCode, BopppsStage> = {
 };
 
 function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_5_2PageType {
-  if (interactionKind === 'none') return stepId === 'step-18' ? 'summary' : 'display';
+  if (interactionKind === 'none') return stepId === 'step-13' ? 'summary' : 'display';
   if (
     interactionKind === 'quiz_group' ||
     interactionKind === 'activity_card_set' ||
@@ -144,40 +144,24 @@ function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_
   return 'display';
 }
 
-const STEP_SOURCE = [
-  ['step-01', 'B', '非线性边界现象与三种观察工具', '建立非线性边界下三种观察工具的分工。', 'none'],
-  ['step-02', 'O', '本次课程目标', '只呈现本次课程能力目标。', 'none'],
-  ['step-03', 'P1', '前置基础快测', '检查状态变量、正弦信号和低通滤波三个基础概念。', 'quiz_group'],
-  ['step-04', 'P2', '工作点附近的局部线性化', '固定工作点、小扰动和局部模型边界。', 'activity_card_set'],
-  ['step-05', 'P2', '动态系统线性化与局部结论', '把动态线性化与局部结论边界绑定。', 'single_choice'],
-  ['step-06', 'P2', '相平面中的状态轨迹与周期行为', '用三类二阶模型说明相平面轨迹由状态方程和初始点决定。', 'parameter_slider'],
-  ['step-07', 'P2', '描述函数的基波近似', '让学生直接观察继电输出谐波、低通滤波与基波近似的关系。', 'single_choice'],
-  ['step-08', 'P2', '饱和、死区与死区饱和的描述函数', '将无记忆非线性输入输出形态、参数和描述函数公式绑定。', 'activity_card_set'],
-  ['step-09', 'P2', '继电、滞环继电与间隙的描述函数', '将继电类和路径相关非线性的形态、参数范围和相位来源绑定。', 'activity_card_set'],
-  ['step-10', 'P2', '负倒描述函数与候选自振条件', '固定负倒描述函数交点只是候选自振条件。', 'single_choice'],
-  ['step-11', 'P2', '微小扰动法判断稳定自振点', '通过交点拖动直接区分稳定与非稳定自振点。', 'activity_card_set'],
-  ['step-12', 'P2', '常见负倒曲线与参数影响', '结合负倒曲线族与参数敏感规律，理解各非线性参数如何移动自振交点。', 'activity_card_set'],
-  ['step-13', 'P2', '理想继电闭环的自振计算', '完整显影继电闭环自振频率和振幅计算。', 'teacher_reveal_only'],
-  ['step-14', 'P2', '饱和环节中线性增益改变自振条件', '通过 K=4 与 K=9 对比说明自振由线性部分和非线性部分共同决定。', 'teacher_reveal_only'],
-  ['step-15', 'P2', '舵机执行器结构中的死区与饱和', '把舵机执行器结构和死区饱和来源绑定。', 'single_choice'],
-  ['step-16', 'P2', '舵机自振风险与整改方向', '把舵机自振风险放回具体运行场景、仿真和整改方向中。', 'activity_card_set'],
-  ['step-17', 'P3', '后测：非线性边界判断链', '用三题检查本课核心判断链是否形成。', 'quiz_group'],
-  ['step-18', 'S', '总结：三种入口与工程验证边界', '用信息图和三种入口边界完成收束。', 'none'],
+export const UNIT_5_2_LESSON_STEPS: readonly UNIT_5_2StepDefinition[] = [
+  { id: 'step-01', stage: 'B', title: '局部线性化的边界与非线性分析入口导入', hint: '死区拐点不可微、大信号跨切换面时，我们用哪三条工具链分析非线性？', duration: '6 min', pageType: 'display' },
+  { id: 'step-02', stage: 'O', title: '学习目标与四阶段课堂路线图', hint: '相平面几何 → 描述函数交点 → 圆/波波夫判据 → 切换仿真核验', duration: '4 min', pageType: 'display' },
+  { id: 'step-03', stage: 'P1', title: '随堂前测：相平面与描述函数预备自检（3 题）', hint: '匿名作答，检验相平面基础、描述函数条件与二阶奇点特征', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: '描述函数定义与滞环负倒轨迹公式装配', hint: '建立一次谐波复增益与第三象限动态临界射线 −1/N(A)', duration: '7 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '图 5-2-1 精读：六类孤立奇点与开关倾转消振', hint: '相平面几何全景与引入误差微分 e+0.35ė 压缩极限环近 9 倍', duration: '9 min', pageType: 'display' },
+  { id: 'step-06', stage: 'P2', title: '课堂快投：描述函数交点稳定性判定', hint: '匿名判断振幅增大时 −1/N(A) 穿出 G(jω) 包围区的物理含义', duration: '5 min', pageType: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: '图 5-2-2 揭晓：交点预测与亚步过零核验', hint: '对照交点 (0.54213, 4.04332) 与精细过零仿真 (0.53512, 4.07355)', duration: '7 min', pageType: 'display' },
+  { id: 'step-08', stage: 'P2', title: '三阶对象 G4(s)=28k/[(s+1)(s+2)(s+3)] 稳定边界扫频', hint: '直击扇区线性上限 k_Hurwitz=60/28=2.1429，体会波波夫覆盖 84% 的含金量', duration: '9 min', pageType: 'parameter_slider' },
+  { id: 'step-09', stage: 'P2', title: '图 5-2-3 精读：圆判据、波波夫与切换控制', hint: '严格区分复平面与修正坐标轴，对比时间最优抛物线与误差门控变阻尼', duration: '9 min', pageType: 'display' },
+  { id: 'step-10', stage: 'P2', title: '表 5-2-1 双栏对账：近似预测 vs 严格判据与核验', hint: '在统一算例上并排比对描述函数精度、步长收敛与严格充分条件', duration: '7 min', pageType: 'display' },
+  { id: 'step-11', stage: 'P2', title: 'GNU Octave 交点与波波夫余量复算工作坊', hint: '实跑严格 10 行脚本复现 DF 交点、波波夫最小净余量与圆盘边界', duration: '8 min', pageType: 'display' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：描述函数与严格判据复盘（3 题）', hint: '匿名作答，独立检验 −1/N(A) 象限、波波夫坐标轴与误差门控变阻尼', duration: '8 min', pageType: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '单元总结与 5-3 深远海自主控制迁移衔接', hint: '收束最小非线性分析工具箱，迈向 MASS 分层链路与 MPC/RL 进入条件', duration: '5 min', pageType: 'summary' },
 ] as const;
 
-export const UNIT_5_2_LESSON_STEPS: readonly UNIT_5_2StepDefinition[] = STEP_SOURCE.map(
-  ([id, stage, title, hint, interactionKind]) => ({
-    id,
-    stage,
-    title,
-    hint,
-    duration: '5 min',
-    pageType: pageTypeFromInteraction(id, interactionKind),
-  }),
-) as readonly UNIT_5_2StepDefinition[];
-
 export const UNIT_5_2_AI_PAGE_GOALS: Record<string, string> = Object.fromEntries(
-  STEP_SOURCE.map(([id, , , hint]) => [id, hint]),
+  UNIT_5_2_LESSON_STEPS.map((step) => [step.id, step.hint]),
 ) as Record<string, string>;
 
 function normalizeUNIT_5_2InteractionKind(kind: string): UNIT_5_2PageContract['interactionKind'] {

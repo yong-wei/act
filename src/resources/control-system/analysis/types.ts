@@ -7,7 +7,59 @@ export type AnalysisOutputKind =
   | 'phase'
   | 'nyquist'
   | 'bode'
-  | 'control_signal';
+  | 'control_signal'
+  | 'static_ship_cruise';
+
+export type StaticShipCruiseMode =
+  | 'open_loop_fixed'
+  | 'prop_negative'
+  | 'ff_disturbance'
+  | 'target_ff_plus_fb'
+  | 'dist_ff_plus_fb';
+
+export interface StaticShipCruiseRequest {
+  mode: StaticShipCruiseMode;
+  targetSpeedKnots?: number;
+  nominalCoeffA?: number;
+  actualCoeffA?: number;
+  windDisturbanceD?: number;
+  measuredDisturbanceDHat?: number;
+  feedbackGainK?: number;
+  noiseStepDn?: number;
+  constantBiasN?: number;
+  windDropLimit?: number;
+  noiseDuLimit?: number;
+}
+
+export interface StaticShipComparisonEntry {
+  mode: StaticShipCruiseMode;
+  calmSteadySpeed: number;
+  windSteadySpeed: number;
+  actualSteadySpeed: number;
+  windExtraDrop: number;
+  noiseAbsDeltaU: number;
+}
+
+export interface StaticShipCruiseResult {
+  mode: StaticShipCruiseMode;
+  baseFeedforwardU0: number;
+  calmSteadySpeed: number;
+  windSteadySpeed: number;
+  actualSteadySpeed: number;
+  steadyControlU: number;
+  windExtraDrop: number;
+  totalTargetError: number;
+  noiseInstantDeltaU: number;
+  noiseAbsDeltaU: number;
+  biasSteadySpeed?: number | null;
+  windConstraintMet: boolean;
+  noiseConstraintMet: boolean;
+  bothConstraintsMet: boolean;
+  singleKConflictExists: boolean;
+  minKForWind?: number | null;
+  maxKForNoise?: number | null;
+  comparisonBars: StaticShipComparisonEntry[];
+}
 
 export type AdvancedControllerSpec =
   | {
@@ -140,6 +192,7 @@ export interface ControlAnalysisRequest {
   advancedController?: AdvancedControllerSpec;
   perturbationScenarios?: PerturbationScenarioSpec[];
   evaluateArenaMetrics?: boolean;
+  staticShipCruise?: StaticShipCruiseRequest;
 }
 
 export interface ControlMetrics {
@@ -440,6 +493,7 @@ export interface ControlAnalysisResult {
   teachingAnnotations?: TeachingTimeAnnotations;
   controlSignal?: CurvePoint[];
   solvedControllerParams?: Record<string, number>;
+  staticShipCruise?: StaticShipCruiseResult;
   isFallback?: boolean;
   fallbackMessage?: string;
   source?: 'fallback' | 'runtime';

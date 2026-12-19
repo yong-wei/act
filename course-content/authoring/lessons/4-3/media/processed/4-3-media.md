@@ -1,30 +1,22 @@
-# 4-3-intro-video.mp4
+# 4-3 处理后媒体索引与溯源声明（2026 版）
 
-- 用导入情境呈现“单结构候选为什么还不足以成为工程可运行方案”。
-- 引出反馈主结构、参考前馈、扰动前馈、给定滤波和执行器保护的通道分工。
+## 1. 2026 版正式挂载图像（SHA-256 已核验）
 
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=9751bd3139e1a1b6f1eef8de5d40c843&v=1776647180094&puid=26652392&enc=855d2cc15c628c558903cf868554d3b7&wps=91af2b6160facc15b17df270ff1589b4d70d687fb84ea7b5
+| 文件名 | SHA-256 | 挂载幕次 | 溯源说明 |
+| --- | --- | --- | --- |
+| `4-3-fig-01-feedforward-and-mismatch.webp` | `4f8d83c2114fcf343b249ace03b80c6436a3002676496ef3610ea9e7327ba9fe` | `step-05` | 由 `raw/generate_4_3_figures.py` 生成；数值经 `raw/generate_2026_figures.m` 独立 Octave 复算校核 |
+| `4-3-fig-02-local-feedback-desensitization.webp` | `e89b7c914f748bf9526d56358918e3e7bddeebc2bc9c20894d6d0d1c06cac3f3` | `step-09`、`step-10` | 由 `raw/generate_4_3_figures.py` 生成；数值经 `raw/generate_2026_figures.m` 独立 Octave 复算校核 |
 
-本地成品已发布：`media/processed/4-3-intro-video.mp4`（闲聊自控 Remotion 导入片，2026-08-17）。
+配套印刷矢量 PDF（位于 `../published/`）：
+- `4-3-fig-01-feedforward-and-mismatch.pdf`：`9f4e917e185b3eeb4ae1ed42acb1f31993bec8987b9ca22a0d73d5e1551330d2`
+- `4-3-fig-02-local-feedback-desensitization.pdf`：`de941a9feb5fa33cee20fc2fb83e59a82b82645b033ef3dab2ea0cf2bed468d3`
 
-# 4-3-slides.pdf
+## 2. 独立核验 CSV（部分覆盖声明）
 
-- 从单结构候选缺口、经典复合控制边界、前馈与反馈分工到实现层保护，梳理初始方案落地的完整判断链。
+- `raw/generated-data/verify_4_3_feedforward.csv` 与 `raw/generated-data/verify_4_3_local_fb.csv` 由 `raw/generate_2026_figures.m` 在 GNU Octave 下生成，**未**覆写上述 4 份已批准成品图。
 
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=1a50c1d16508fe1d4bc869b994589a83&v=1778247057721&puid=26652392&enc=fe77e29436a61cc6ec116437cb53bdcb&wps=6a291f36b1cba27b2b731952e704302ed70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=1387471109&timestamp=1778247057721&signature=77afcca82d268cb20dabf5943bd31af3
+## 3. 历史隔离资产（2026 版不再挂载）
 
-# 4-3-course.mp4
-
-- 把反馈主结构推进为包含参考前馈、扰动前馈、给定滤波、限幅、斜率限制和抗积分饱和的首版复合方案。
-
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=2613b2f360c95d3501065357cca826a8&v=1778247138667&puid=26652392&enc=bd75d4cd3bdbe8c3aea21aead2e6f1f8&wps=1ef3af8688b92be1e824be80abf413fcd70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=-1348535049&timestamp=1778247138667&signature=b9e4155df762423d1c99b6435a84a767
-
-# 4-3-audio.m4a
-
-- 围绕经典复合控制边界、前馈保守落地、给定滤波代价和抗积分饱和复核，回顾本讲的关键工程判断。
-
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=72807c2c1b065890244844904f59977b&v=1778247109245&puid=26652392&enc=ec5ab716dea783993945fa56526a9515&wps=1ef3af8688b92be1a25acef36274821bd70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=-339115587&timestamp=1778247109245&signature=6d90dc2d2d6878d0ba559907212c4e85
-
-# 4-3-handout.md
-
-这份讲义围绕“单结构候选缺口 -> 经典复合控制边界 -> 前馈与反馈分工 -> 实现层保护 -> 客船首轮记录”展开，说明怎样把已有反馈主结构推进为包含参考前馈、扰动前馈、给定滤波、执行器限幅、舵速限制和抗积分饱和的工程可运行初始方案。内容重点处理 Bode 主环路无法单独覆盖的前馈抵消、给定冲击、控制量贴边和积分饱和问题。
+以下文件为早期“初始方案落地实践”版本历史产物，保留以备追溯，2026 版互动课与讲义均不引用：
+- 19 张旧 PNG：`4-3-antiwindup-comparison.png`、`4-3-antiwindup-implementation-structure.png`、`4-3-classic-compound-control-structure.png`、`4-3-cover-comic.png`、`4-3-disturbance-feedforward-comparison.png`、`4-3-disturbance-feedforward-structure.png`、`4-3-heading-case-quad.png`、`4-3-info.png`、`4-3-lag-lead-compound-quad.png`、`4-3-pi-lead-compound-quad.png`、`4-3-pid-compound-quad.png`、`4-3-reference-feedforward-comparison.png`、`4-3-reference-feedforward-structure.png`、`4-3-roll-boundary-compare.png`、`4-3-roll-damping-bode-cropped.png`、`4-3-roll-disturbance-bode.png`、`4-3-roll-fin-compensation-structure.png`、`4-3-setpoint-filter-comparison.png`、`4-3-setpoint-filter-structure.png`
+- 4 项旧音视频与课件：`4-3-audio.m4a`、`4-3-course.mp4`、`4-3-intro-video.mp4`、`4-3-slides.pdf`

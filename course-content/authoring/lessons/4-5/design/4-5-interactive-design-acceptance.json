@@ -1,69 +1,40 @@
 {
-  "acceptance_version": "1.0",
+  "acceptance_version": 1,
   "lesson_id": "4-5",
   "status": "accepted",
-  "accepted_at": "2026-04-22T15:31:24+08:00",
+  "accepted_at": "2026-12-19T14:24:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/4-5/design/4-5-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/4-5/design/4-5-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/4-5/design/4-5-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/4-5/design/4-5-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/4-5/sequence.json"
   },
   "checks": {
-    "evidence_complete": true,
-    "contract_alignment": true,
-    "student_self_contained": true,
-    "no_prose_pollution": true
+    "evidence_complete": "pass",
+    "contract_alignment": "pass",
+    "student_self_contained": "pass",
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
-  "review_records": [
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
     {
-      "step_id": "step-01",
-      "reviewer_agent": "019db402-3d7a-7a70-b13c-ecdf2b0e29f4",
-      "final_result": "pass_after_revision"
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28ced-52b1-78e2-b3a4-62c31529e457",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R1 CHANGES_REQUESTED (0 P0 / 2 P1 / 3 P2) → R2 PASS_WITH_NOTES (0 P0 / 0 P1 / 0 P2)；6 项整改全部闭环，4-5-fig-02(c) 保留原图哈希并附媒体索引/讲义/抽屉三处边界说明（非阻断注记）。"
     },
     {
-      "step_id": "step-02",
-      "reviewer_agent": "019db402-4005-7911-9e3e-63a71c09aa66",
-      "final_result": "pass_after_revision"
-    },
-    {
-      "step_id": "step-03",
-      "reviewer_agent": "019db402-4318-70c0-9ee7-609b11e03b5d",
-      "final_result": "pass_after_revision"
-    },
-    {
-      "step_id": "step-04",
-      "reviewer_agent": "019db402-44b8-7900-a352-a95f99a692ea",
-      "final_result": "pass_after_revision"
-    },
-    {
-      "step_id": "step-05",
-      "reviewer_agent": "019db402-487b-7663-bbf8-1a8814192d37",
-      "final_result": "pass_after_revision"
-    },
-    {
-      "step_id": "step-06",
-      "reviewer_agent": "019db402-3d7a-7a70-b13c-ecdf2b0e29f4",
-      "final_result": "pass_after_revision"
-    },
-    {
-      "step_id": "step-07",
-      "reviewer_agent": "019db402-4005-7911-9e3e-63a71c09aa66",
-      "final_result": "pass_after_revision"
-    },
-    {
-      "step_id": "step-08",
-      "reviewer_agent": "019db402-4318-70c0-9ee7-609b11e03b5d",
-      "final_result": "pass_after_revision"
-    },
-    {
-      "step_id": "step-09",
-      "reviewer_agent": "019db402-44b8-7900-a352-a95f99a692ea",
-      "final_result": "pass_after_revision"
-    },
-    {
-      "step_id": "step-10",
-      "reviewer_agent": "019db402-487b-7663-bbf8-1a8814192d37",
-      "final_result": "pass_after_revision"
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_436f4cf3-1b3d-4c10-b76b-89967bb644b0",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R1 CHANGES_REQUESTED (0 P0 / 2 P1 / 0 P2) → R2 CHANGES_REQUESTED (0 P0 / 1 P1 / 0 P2) → R3 PASS (0 P0 / 0 P1 / 0 P2)；已同步修正 kg-v2026.json:11195 KP-277 有限维定义并全仓扫清正向残留。"
     }
   ],
   "issues": []

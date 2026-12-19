@@ -1,0 +1,66 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Helvetica Neue}
+\setCJKmainfont{Hiragino Sans GB}
+\usetikzlibrary{arrows.meta,positioning}
+
+\begin{document}
+\begin{tikzpicture}[auto]
+  \tikzset{
+    block/.style={rectangle, draw={rgb,255:red,74;green,144;blue,217}, fill=none, line width=1.2pt,
+      minimum height=0.90cm, minimum width=2.0cm, inner sep=5pt, font=\normalsize\bfseries, align=center},
+    ffblock/.style={rectangle, draw={rgb,255:red,92;green,184;blue,92}, fill=none, line width=1.2pt,
+      minimum height=0.90cm, minimum width=2.4cm, inner sep=5pt, font=\normalsize\bfseries, align=center},
+    sum/.style={circle, draw={rgb,255:red,92;green,184;blue,92}, fill=none, line width=1.2pt,
+      minimum size=0.40cm, inner sep=0pt,
+      path picture={
+        \draw[line width=0.8pt] (path picture bounding box.south west) -- (path picture bounding box.north east);
+        \draw[line width=0.8pt] (path picture bounding box.north west) -- (path picture bounding box.south east);
+      }},
+    tap/.style={circle, draw={rgb,255:red,240;green,173;blue,78}, fill=none, line width=1.2pt,
+      minimum size=5pt, inner sep=0pt},
+    signal/.style={-{Latex}, draw={rgb,255:red,51;green,51;blue,51}, line width=1.2pt},
+    dist/.style={-{Latex}, draw={rgb,255:red,217;green,83;blue,79}, line width=1.2pt},
+    feedback/.style={draw={rgb,255:red,51;green,51;blue,51}, line width=1.2pt},
+    siglabel/.style={font=\small, fill=none, inner sep=2pt},
+    negsign/.style={font=\small, fill=none, inner sep=2pt}
+  }
+
+  \node (r) at (0,0) {};
+  \node[tap] (tap_r) at (1.2,0) {};
+  \node[sum] (sum_e) at (2.4,0) {};
+  \node[block, minimum width=2.1cm] (fb_ctrl) at (4.5,0) {负反馈调节};
+  \node[sum] (sum_u) at (6.9,0) {};
+  \node[block, minimum width=3.2cm] (plant) at (10.5,0) {推进机构与船体\\[-1pt]\small（被控对象）};
+  \node[tap] (tap_y) at (12.9,0) {};
+  \node (y) at (14.4,0) {};
+
+  \node[ffblock, minimum width=2.3cm] (ff_r) at (4.3,1.75) {目标前馈\\[-1pt]\small（基础指令）};
+  \node[ffblock, minimum width=2.5cm] (ff_d) at (8.8,1.75) {可测扰动补偿};
+  \node[tap] (tap_d) at (10.5,3.0) {};
+  \node[align=center, siglabel] (d) at (12.8,3.0) {可测扰动 $d(t)$};
+
+  \node[block, minimum width=2.0cm] (sensor) at (8.1,-2.1) {测速仪};
+  \node[sum] (sum_n) at (5.4,-2.1) {};
+  \node[align=center, siglabel] (n) at (5.4,-3.3) {测量噪声 $n(t)$};
+
+  \draw[signal] (r) -- node[siglabel, above=3pt] {$r(t)$} (tap_r) -- node[negsign, above=2pt, very near end] {$+$} (sum_e);
+  \draw[signal] (tap_r) |- (ff_r.west);
+  \draw[signal] (ff_r.east) -| node[negsign, left=2pt, very near end] {$+$} (sum_u.125);
+
+  \draw[signal] (sum_e) -- node[siglabel, above=3pt] {$e(t)$} (fb_ctrl);
+  \draw[signal] (fb_ctrl) -- node[negsign, above=2pt, very near end] {$+$} (sum_u);
+  \draw[signal] (sum_u) -- node[siglabel, above=3pt, pos=0.58] {$u(t)$} (plant);
+  \draw[signal] (plant) -- (tap_y) -- node[siglabel, above=3pt] {$y(t)$} (y);
+
+  \draw[dist] (d.west) -- (tap_d) -- (plant.north);
+  \draw[dist] (tap_d) -| (ff_d.north);
+  \draw[dist] (ff_d.south) |- (7.25,0.72) -- (sum_u.65) node[negsign, right=2pt, very near end] {$+$};
+
+  \draw[feedback] (tap_y) |- (sensor.east);
+  \draw[signal] (sensor.west) -- (sum_n.east);
+  \draw[dist] (n.north) -- node[negsign, right=2pt, very near end] {$+$} (sum_n.south);
+  \draw[signal] (sum_n.west) -| node[siglabel, above=3pt, pos=0.25] {$y_m(t)$} node[negsign, left=2pt, very near end] {$-$} (sum_e.south);
+\end{tikzpicture}
+\end{document}

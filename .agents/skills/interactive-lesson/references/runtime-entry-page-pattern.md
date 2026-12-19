@@ -2,15 +2,16 @@
 
 ## 适用范围
 
-当互动课程需要实现或改造课程入口页，尤其是包含“课前预习台”、运行态媒体接入、讲义阅读/下载入口时，统一以 `2-1` 当前实现为默认基线。
+Classroom 2.0 课程入口统一使用共享 `UnifiedCourseEntry`。当传统或拓展课程需要实现或改造包含“课前预习台”、运行态媒体接入、讲义阅读/下载入口的课程入口页时，统一沿用共享入口壳组件基线。
 
 默认参考实现：
 
-- `src/features/interactive/unit-2-1-modeling-language/entry-page.tsx`
+- `src/features/interactive/classroom-runtime/unified-course-entry.tsx`（Classroom 2.0 入口）
+- `src/features/interactive/shared/course-entry-shell.tsx`（共享入口壳）
 - `src/features/interactive/shared/lesson-entry-media-hub.tsx`
 - `src/features/interactive/shared/lesson-entry-runtime-sections.tsx`
 - `src/lib/course-runtime.ts`
-- `course-content/runtime/lessons/2-1/media/2-1-media.md`
+- `course-content/runtime/lessons/<lesson>/media/<lesson>-media.md`
 
 ## 页面骨架
 
@@ -77,7 +78,7 @@
 
 ### 音频特例
 
-`2-1` 当前已经把音频卡片固定成播客口径。后续若课程也采用“播客型音频卡”，遵守下面规则：
+若课程采用“播客型音频卡”，遵守下面规则：
 
 - 卡片标题固定为课程化标题，例如 `《闲聊自控》播客`
 - 说明文案按运行态标题动态拼接：

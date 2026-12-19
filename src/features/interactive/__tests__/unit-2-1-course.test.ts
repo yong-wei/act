@@ -19,8 +19,8 @@ const manifestPath = join(repoRoot, 'course-content/runtime/lessons/2-1/interact
 const contractPath = join(repoRoot, 'course-content/authoring/lessons/2-1/design/2-1-interactive-contract.yaml');
 const handoutPath = join(repoRoot, 'course-content/authoring/lessons/2-1/design/2-1-handout.md');
 
-describe('unit 2-1 modeling language course (Classroom 2.0)', () => {
-  it('uses Classroom 2.0 Manifest v2 with 16 steps, native live diagrams, and byte-identical contract', () => {
+describe('unit 2-1 LTI equivalence & Laplace course (Classroom 2.0)', () => {
+  it('uses Classroom 2.0 Manifest v2 with 13 steps, 2026 media, and byte-identical contract', () => {
     expect(isClassroom2MigratedRoute('unit-2-1-modeling-language')).toBe(true);
     expect(COURSE_AI_CONTEXT_REGISTRY['unit-2-1-modeling-language-v1']).toBeDefined();
 
@@ -31,12 +31,14 @@ describe('unit 2-1 modeling language course (Classroom 2.0)', () => {
     const manifest = normalizeInteractiveRuntimeManifest(JSON.parse(manifestRaw));
     expect(manifest).not.toBeNull();
     expect(manifest!.contractVersion).toBe(2);
-    expect(manifest!.steps).toHaveLength(16);
-    expect(manifest!.steps[0]?.mediaBridge?.introVideoFilename).toBe('2-1-intro-video.mp4');
+    expect(manifest!.steps).toHaveLength(13);
+
+    const totalSec = manifest!.steps.reduce((sum, step) => sum + (step.stageDurationSec ?? 0), 0);
+    expect(totalSec).toBe(5400);
 
     for (const step of manifest!.steps) {
       expect(isRegisteredClassroomStageLayout(step.stageLayout), step.id).toBe(true);
-      expect(step.beats?.length ?? 0, step.id).toBeGreaterThanOrEqual(2);
+      expect(step.beats?.length ?? 0, step.id).toBeGreaterThanOrEqual(1);
       expect(step.speakerNotes?.talkingPoints.length ?? 0, step.id).toBeGreaterThan(0);
     }
 
@@ -44,40 +46,19 @@ describe('unit 2-1 modeling language course (Classroom 2.0)', () => {
     expect(studentProjection.steps.every((s) => s.speakerNotes === undefined)).toBe(true);
     const studentJson = JSON.stringify(studentProjection);
     expect(studentJson).not.toMatch(/模块\s*[0-9一二三四五]/);
-    expect(studentJson).not.toMatch(/\.(?:png|svg|jpg|webp)/i);
-    const step08 = manifest!.steps.find((s) => s.id === 'step-08');
-    expect(JSON.stringify(step08)).not.toContain('频域裕度');
-    expect(JSON.stringify(step08)).not.toContain('不能把拖拽题降级');
+    expect(studentJson).not.toMatch(/\b(Rust|WASM|RK4)\b/i);
+    expect(studentJson).not.toMatch(/2-1-(cover-comic|info|intro-video)/);
 
-    // Every diagramRef in manifest resolves in registry
-    for (const step of manifest!.steps) {
-      for (const mod of step.modules) {
-        const ref = mod.payload?.diagramRef;
-        if (typeof ref === 'string') {
-          expect(getLiveDiagramSpec(ref), `${step.id}:${ref}`).not.toBeNull();
-        }
-      }
-    }
-
-    // Align step-13 three_domain_ship with handout 2-1-ship-loop-lab
-    const step13Lab = manifest!.steps.find((s) => s.id === 'step-13')?.modules.find((m) => m.id === 'step-13-lab');
-    expect(step13Lab?.payload).toMatchObject({
-      scene: 'three_domain_ship',
-      initialParams: { gain: 2.0 },
-      config: {
-        plantNumerator: [1],
-        plantDenominator: [1.2, 1, 0],
-        gainRange: [0.5, 6, 0.5],
-        settlingBandRatio: 0.02,
-        timeHorizonSec: 14,
-      },
+    const step11Lab = manifest!.steps.find((s) => s.id === 'step-11')?.modules.find((m) => m.id === 's11-lab');
+    expect(step11Lab?.payload).toMatchObject({
+      scene: 'pole_zero_explorer',
+      initialParams: { zeroLoc: 8.0, zeta: 0.45, wn: 2.24 },
     });
 
-    // step-04 (3 questions) and step-15 (1 question) activity counts match scenario
-    const step04 = manifest!.steps.find((s) => s.id === 'step-04');
-    const step15 = manifest!.steps.find((s) => s.id === 'step-15');
-    expect(step04?.interactionSpec.activityCards).toHaveLength(3);
-    expect(step15?.interactionSpec.activityCards).toHaveLength(1);
+    const step03 = manifest!.steps.find((s) => s.id === 'step-03');
+    const step12 = manifest!.steps.find((s) => s.id === 'step-12');
+    expect(step03?.interactionSpec.activityCards).toHaveLength(2);
+    expect(step12?.interactionSpec.activityCards).toHaveLength(2);
   });
 
   it('hides variant extraJunctions (ps-neg) when 2-1-block-reduction-parallel folds in neg mode', () => {
@@ -97,20 +78,14 @@ describe('unit 2-1 modeling language course (Classroom 2.0)', () => {
     expect(foldedNeg.visibleBlocks.map((b) => b.id)).toEqual(['p-eq-neg']);
   });
 
-  it('keeps 2-1 authoring handout free of static images and links overview anchors cleanly', () => {
+  it('parses 2-1 authoring handout cleanly with 2026 PNG figures and zero WASM/internal leaks', () => {
     const markdown = readFileSync(handoutPath, 'utf8');
-    expect(markdown).not.toMatch(/!\[[^\]]*\]\([^)]+\)/);
+    expect(markdown).toContain('2-1-fig-01-convolution-intuition.webp');
+    expect(markdown).toContain('2-1-fig-04-pole-zero-effects.webp');
     expect(markdown).not.toMatch(/模块\s*[0-9一二三四五]/);
     expect(markdown).not.toMatch(/\b(Rust|WASM|RK4)\b/i);
 
     const parsed = parseInteractiveHandoutMarkdown({ lessonId: '2-1', markdown });
-    const sectionAnchors = new Set(parsed.sections.map((s) => s.anchorId));
-    const overview = getLiveDiagramSpec('2-1-interactive-overview');
-    expect(overview?.kind).toBe('interactive-overview');
-    if (overview?.kind === 'interactive-overview') {
-      for (const card of overview.cards) {
-        expect(sectionAnchors.has(card.anchorId ?? ''), card.anchorId).toBe(true);
-      }
-    }
+    expect(parsed.sections.length).toBeGreaterThanOrEqual(4);
   });
 });

@@ -414,6 +414,131 @@ describe('classroom session application service', () => {
     expect(JSON.stringify(result.teacherStates)).not.toContain('teacher-1');
   });
 
+  it('rejects stale teacher-sync writes with conflict and preserves newer server state (P1-02-B)', async () => {
+    const upsertStudentState = vi.fn();
+    const runtime = {
+      loadUser: vi.fn().mockResolvedValue({ id: 'teacher-1', role: 'TEACHER', profile: null }),
+      loadSessionAccess: vi.fn().mockResolvedValue({ teacherId: 'teacher-1', classId: 'class-1', status: 'ACTIVE' }),
+      loadTeacherViewSession: vi.fn(),
+      listCourseStates: vi.fn(),
+      listTeacherStates: vi.fn(),
+      loadSelfState: vi.fn(),
+      loadLatestTeacherSync: vi.fn(),
+      loadAuthoritativeTeacherSync: vi.fn().mockResolvedValue({
+        itemId: 'teacher:course-sync',
+        stateKey: 'teacher-sync',
+        lessonKey: '1-1',
+        submittedAt: new Date('2026-12-17T08:00:00Z'),
+        data: { activeStepId: 'step-12', releasedStepIds: ['step-12'], updatedAt: 1500 },
+      }),
+      upsertStudentState,
+      buildIdentity: vi.fn(),
+      logState: vi.fn(),
+    };
+
+    await expect(writeClassroomSessionState(runtime, {
+      actor: { id: 'teacher-1', role: 'TEACHER', profile: null },
+      sessionId: 'session-1',
+      body: {
+        itemId: 'teacher:course-sync',
+        stateKey: 'teacher-sync',
+        lessonKey: '1-1',
+        expectedUpdatedAt: 1000,
+        data: { activeStepId: 'step-01', releasedStepIds: [], updatedAt: 1600 },
+      },
+    })).rejects.toMatchObject({
+      code: 'conflict',
+      payload: expect.objectContaining({ serverUpdatedAt: 1500 }),
+    });
+    expect(upsertStudentState).not.toHaveBeenCalled();
+
+    await expect(writeClassroomSessionState(runtime, {
+      actor: { id: 'teacher-1', role: 'TEACHER', profile: null },
+      sessionId: 'session-1',
+      body: {
+        itemId: 'teacher:course-sync',
+        stateKey: 'teacher-sync',
+        lessonKey: '1-1',
+        data: { activeStepId: 'step-01', releasedStepIds: [], updatedAt: 1400 },
+      },
+    })).rejects.toMatchObject({ code: 'conflict' });
+    expect(upsertStudentState).not.toHaveBeenCalled();
+
+    upsertStudentState.mockResolvedValue({ id: 'sync-saved' });
+    await expect(writeClassroomSessionState(runtime, {
+      actor: { id: 'teacher-1', role: 'TEACHER', profile: null },
+      sessionId: 'session-1',
+      body: {
+        itemId: 'teacher:course-sync',
+        stateKey: 'teacher-sync',
+        lessonKey: '1-1',
+        expectedUpdatedAt: 1500,
+        data: { activeStepId: 'step-12', releasedStepIds: ['step-12'], countdownEndsAt: 2000, updatedAt: 1600 },
+      },
+    })).resolves.toEqual({ id: 'sync-saved' });
+    expect(upsertStudentState).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses atomic teacher-sync CAS writer when runtime supplies upsertTeacherSyncAtomic', async () => {
+    const upsertStudentState = vi.fn();
+    const upsertTeacherSyncAtomic = vi.fn()
+      .mockResolvedValueOnce({
+        status: 'conflict',
+        serverUpdatedAt: 1500,
+        teacherSync: {
+          itemId: 'teacher:course-sync',
+          stateKey: 'teacher-sync',
+          lessonKey: '1-1',
+          submittedAt: new Date('2026-12-17T08:00:00Z'),
+          data: { activeStepId: 'step-12', releasedStepIds: ['step-12'], updatedAt: 1500 },
+        },
+      })
+      .mockResolvedValueOnce({ status: 'ok', state: { id: 'atomic-saved' } });
+
+    const runtime = {
+      loadUser: vi.fn().mockResolvedValue({ id: 'teacher-1', role: 'TEACHER', profile: null }),
+      loadSessionAccess: vi.fn().mockResolvedValue({ teacherId: 'teacher-1', classId: 'class-1', status: 'ACTIVE' }),
+      loadTeacherViewSession: vi.fn(),
+      listCourseStates: vi.fn(),
+      listTeacherStates: vi.fn(),
+      loadSelfState: vi.fn(),
+      loadLatestTeacherSync: vi.fn(),
+      upsertTeacherSyncAtomic,
+      upsertStudentState,
+      buildIdentity: vi.fn(),
+      logState: vi.fn(),
+    };
+
+    await expect(writeClassroomSessionState(runtime, {
+      actor: { id: 'teacher-1', role: 'TEACHER', profile: null },
+      sessionId: 'session-1',
+      body: {
+        itemId: 'teacher:course-sync',
+        stateKey: 'teacher-sync',
+        lessonKey: '1-1',
+        expectedUpdatedAt: 1000,
+        data: { activeStepId: 'step-01', updatedAt: 1600 },
+      },
+    })).rejects.toMatchObject({
+      code: 'conflict',
+      payload: expect.objectContaining({ serverUpdatedAt: 1500 }),
+    });
+    expect(upsertStudentState).not.toHaveBeenCalled();
+
+    await expect(writeClassroomSessionState(runtime, {
+      actor: { id: 'teacher-1', role: 'TEACHER', profile: null },
+      sessionId: 'session-1',
+      body: {
+        itemId: 'teacher:course-sync',
+        stateKey: 'teacher-sync',
+        lessonKey: '1-1',
+        expectedUpdatedAt: 1500,
+        data: { activeStepId: 'step-12', updatedAt: 1600 },
+      },
+    })).resolves.toEqual({ id: 'atomic-saved' });
+    expect(upsertStudentState).not.toHaveBeenCalled();
+  });
+
   it('keeps application modules free of Prisma, Next, Redis, and React', () => {
     const applicationDir = join(process.cwd(), 'src/features/classroom/session/application');
     for (const file of ['create.ts', 'join.ts', 'lifecycle.ts', 'state.ts', 'stream-policy.ts']) {

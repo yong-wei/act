@@ -14,7 +14,14 @@ export type UNIT_4_7TeacherControlMode =
   | 'page_load_open'
   | 'teacher_toggle'
   | 'teacher_only';
-export type UNIT_4_7PageType = 'display' | 'summary' | 'quiz_group' | 'activity_card_set' | 'teacher_reveal_only';
+export type UNIT_4_7PageType =
+  | 'display'
+  | 'summary'
+  | 'quiz_group'
+  | 'activity_card_set'
+  | 'teacher_reveal_only'
+  | 'single_choice'
+  | 'parameter_slider';
 
 export interface UNIT_4_7PageRegionContract {
   id: string;
@@ -27,7 +34,13 @@ export interface UNIT_4_7PageContract {
     template: string;
     regions: UNIT_4_7PageRegionContract[];
   };
-  interactionKind: 'none' | 'quiz_group' | 'activity_card_set' | 'teacher_reveal_only';
+  interactionKind:
+    | 'none'
+    | 'quiz_group'
+    | 'activity_card_set'
+    | 'teacher_reveal_only'
+    | 'single_choice'
+    | 'parameter_slider';
   teacherControls: {
     releaseActivity: UNIT_4_7TeacherControlMode;
     openBrowse: UNIT_4_7TeacherControlMode;
@@ -97,10 +110,10 @@ export const UNIT_4_7_STUDENT_ITEM_ID = 'student:unit47:state';
 export const UNIT_4_7_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_4_7_STUDENT_STATE_KEY = 'course';
 export const UNIT_4_7_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_4_7_COURSE_TITLE = '4-7：高保真辨识、设计验证与扰动边界';
-export const UNIT_4_7_COURSE_SUBTITLE = 'Destroyer Hifi Design Closure';
+export const UNIT_4_7_COURSE_TITLE = '4-7：一体化实践：邮轮航向与 Car Lab 平衡内环无工具手写初设与考核 5';
+export const UNIT_4_7_COURSE_SUBTITLE = 'Assessment 5: Hand-Calc Closure & AI Audit';
 export const UNIT_4_7_COURSE_DESCRIPTION =
-  '围绕高保真航向任务、分段辨识、传统设计、优化解码、跨模型验证、扰动噪声边界和前沿方法入口，完成固定低阶结构的工程设计闭环。';
+  '考核 5 一体化综合实践：完成大型邮轮航向与 Car Lab 平衡内环无工具手写初设、超星提交锁定与教师步进放行、解析基准复核及 CO3/CO4 独立评价。';
 
 export const UNIT_4_7_STAGE_LABEL: Record<UNIT_4_7StageCode, string> = {
   B: 'B · 导入',
@@ -125,37 +138,81 @@ function preview(stepId: string) {
 }
 
 export const UNIT_4_7_LESSON_STEPS: readonly UNIT_4_7StepDefinition[] = [
-  { id: 'step-01', stage: 'B', title: '从固定结构设计到高保真任务边界', hint: '从已有固定结构设计链提出高保真任务边界问题。', duration: '5 min', pageType: 'display' },
-  { id: 'step-02', stage: 'P1', title: '前测', hint: '回顾一阶惯性、积分关系、频域裕度和目标约束罚项区分。', duration: '7 min', pageType: 'quiz_group' },
-  { id: 'step-03', stage: 'P2', title: '真实航迹任务与分段辨识模型结构', hint: '组合真实航迹任务、舵机/船体/扰动辨识与最终名义模型。', duration: '10 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-04', stage: 'P2', title: '指标到代价函数：航迹、舵角和裕度怎样进入同一个判断', hint: '把真实指标翻译成目标、约束、罚项和诊断量。', duration: '8 min', pageType: 'activity_card_set' },
-  { id: 'step-05', stage: 'P2', title: '传统设计诊断四联图：为什么结构定型为 $PI+\\text{超前}$', hint: '用时域、根轨迹、Bode 与 Nyquist 证据完成结构选择。', duration: '8 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-06', stage: 'P2', title: '传统控制器参数计算与名义验证：控制值怎样落成可复核公式', hint: '给出传统控制器公式、校正四联图和跨模型验证。', duration: '9 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-07', stage: 'P2', title: '优化设计编码与解码：搜索结果怎样回到确定控制值', hint: '展示结构编码、搜索参数、收敛曲线、控制器符号含义和参数表。', duration: '8 min', pageType: 'activity_card_set' },
-  { id: 'step-08', stage: 'P2', title: '跨模型验证：名义模型上最好是否能转成高保真可用', hint: '比较传统、辨识模型优化和高保真模型优化的任务结果。', duration: '8 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-09', stage: 'P2', title: '扰动边界：为什么中等扰动需要重新搜索抗扰控制器', hint: '分级扰动强度，比较名义、优化与抗扰控制器。', duration: '7 min', pageType: 'activity_card_set' },
-  { id: 'step-10', stage: 'P2', title: '航向传感器噪声：噪声只进入测量通道时怎样抗噪', hint: '固定测量方程，比较无抗噪和有抗噪控制方案。', duration: '7 min', pageType: 'activity_card_set' },
-  { id: 'step-11', stage: 'P3', title: '后测：参数来源、结构选择和边界判断是否已经成链', hint: '独立检查参数来源、结构选择、跨模型验证和扰动边界。', duration: '6 min', pageType: 'quiz_group' },
-  { id: 'step-12', stage: 'S', title: '总结：传统控制结构的局限与前沿方法入口', hint: '收束固定低阶结构边界，连接鲁棒控制、扰动观测、增益调度、MPC 与学习型策略。', duration: '7 min', pageType: 'summary' },
+  { id: 'step-01', stage: 'B', title: '考核 5 双阶段闭环：无工具手写初设与解锁协同', hint: '独立纸笔初设 → 超星拍照锁定/纸质核验 → 教师步进放行后协同裁决', duration: '6 min', pageType: 'display' },
+  { id: 'step-02', stage: 'O', title: '学习目标与课堂路线图', hint: '四步走完考场纪律、手写初设、解析核对与 AI 反例裁决', duration: '4 min', pageType: 'display' },
+  { id: 'step-03', stage: 'P1', title: '随堂前测：考前规则与概念自检（3 题）', hint: '匿名作答，确认锁定纪律、动力学差异与开/闭环极点概念', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: '图 4-7-1 揭晓：时钟闸门、三对象模型与空白拆解卡', hint: '锁前对齐双平台时钟规则、三对象固有维度与待填写任务卡（零答案）', duration: '6 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '阶段一独立手写初设：分支 A 与 B 锁前题设对照', hint: '8 min 无工具纸笔初设 + 3 min 超星拍照锁定/纸质核验（零剧透）', duration: '12 min', pageType: 'display' },
+  { id: 'step-06', stage: 'P2', title: '课堂快投：邮轮固定交越频率下的校正方向评估', hint: '匿名投票判断在 ωc\'=0.50 rad/s、γ≥50° 约束下的串联校正选项', duration: '5 min', pageType: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: '解锁后三条核心手算结构式装配与自核对账', hint: '教师放行后对照本人手写稿：邮轮纯比例验算、可行超前 C_A 与 Car Lab 极点配置', duration: '7 min', pageType: 'display' },
+  { id: 'step-08', stage: 'P2', title: '邮轮纯比例增益折衷实时探索（4 拍）', hint: '在 G_cruise(s)=0.4k/[s(4s+1)] 上实测拉高交越频率付出的裕度与超调代价', duration: '9 min', pageType: 'parameter_slider' },
+  { id: 'step-09', stage: 'P2', title: '图 4-7-2 揭晓：手算基准与 AI 协同微调对照', hint: '直观对照分支 A 超前方案、分支 B 稳定域及 (14, 5.8) 候选微调轨迹', duration: '8 min', pageType: 'display' },
+  { id: 'step-10', stage: 'P2', title: 'CO3 与 CO4 双维度独立计分对照', hint: '双栏对齐表 4-7-2：独立设计与权衡 vs 人机分工与反例裁决', duration: '7 min', pageType: 'display' },
+  { id: 'step-11', stage: 'P2', title: 'GNU Octave 独立复算工作坊', hint: '10 行脚本一键复算邮轮基准、Car Lab 极零点与低带宽反例', duration: '7 min', pageType: 'display' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：双对象核心边界复盘（3 题）', hint: '匿名作答，独立检验邮轮比例验算、小车参数判稳与双激励通道对比', duration: '8 min', pageType: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '单元总结与 5-1 非线性边界衔接', hint: '第四单元线性综合收官，迈向饱和、死区、齿隙与抗积分饱和', duration: '5 min', pageType: 'summary' },
 ] as const;
 
 export const UNIT_4_7_AI_PAGE_GOALS: Record<string, string> = {
-  'step-01': '从固定结构设计的已有知识提出高保真任务边界问题。',
-  'step-02': '回顾一阶惯性、积分关系、频域裕度和约束罚项区分。',
-  'step-03': '把真实航迹任务、分段辨识、最终名义模型和扰动边界放在同一证据链。',
-  'step-04': '把真实任务指标翻译为可计算目标与硬边界。',
-  'step-05': '从诊断四联图推导传统控制结构选择。',
-  'step-06': '让传统控制器从参数计算落成可复核公式并接受跨模型验证。',
-  'step-07': '把优化搜索落回可解释结构和确定控制值。',
-  'step-08': '用航向和航迹两类证据审查跨模型可交付性。',
-  'step-09': '分级讨论扰动，并说明为什么抗扰优化需要重新搜索。',
-  'step-10': '把航向传感器噪声限定在测量通道，并解释抗噪控制。',
-  'step-11': '检查参数来源、结构选择、跨模型验证和边界判断。',
-  'step-12': '收束传统控制结构局限，并给出前沿方法入口。',
+  'step-01': '说明无工具手写初设、超星拍照锁定与教师步进放行三段流程。',
+  'step-02': '明确四阶段路径与 CO3/CO4 双维度独立计分目标。',
+  'step-03': '自检提交解锁规则、动力学差异与开闭环极点概念；闭票前防剧透。',
+  'step-04': '对齐双平台时钟规则、三对象固有特征与锁前空白拆解卡；锁前零剧透。',
+  'step-05': '对照双对象锁前题设与硬约束，完成 8 min 纸笔初设与超星拍照锁定；锁前零剧透。',
+  'step-06': '引导结合固定交越频率约束独立评估校正方向；闭票前防剧透。',
+  'step-07': '教师放行后逐拍讲解邮轮纯比例验算、可行超前与 Car Lab 极点配置公式并对照手写稿。',
+  'step-08': '引导验证拉高比例增益无法同时满足 ωc=0.50 与 γ≥50°。',
+  'step-09': '对比手算基准与 AI 微调候选 (14, 5.8) 的待复核风险。',
+  'step-10': '对齐表 4-7-2 的双维度计分标准与四项留痕核查。',
+  'step-11': '讲解 10 行核心复算脚本与双对象终端对账。',
+  'step-12': '引导独立完成三道双对象边界复盘题；闭票前严防剧透。',
+  'step-13': '收束第四单元线性综合闭环并衔接 5-1 非线性边界。',
+};
+
+const UNIT_4_7_LAYOUT_MAP: Record<string, string> = {
+  'step-01': 'hero-media-bridge',
+  'step-02': 'split-visual-explain',
+  'step-03': 'live-poll-arena',
+  'step-04': 'split-visual-explain',
+  'step-05': 'dual-compare-stage',
+  'step-06': 'live-poll-arena',
+  'step-07': 'formula-assembly-theater',
+  'step-08': 'compute-lab-stage',
+  'step-09': 'split-visual-explain',
+  'step-10': 'dual-compare-stage',
+  'step-11': 'code-walkthrough-stage',
+  'step-12': 'live-poll-arena',
+  'step-13': 'summary-infograph-hub',
+};
+
+const UNIT_4_7_WIDGETS_MAP: Record<string, string[]> = {
+  'step-03': ['accuracy_bar', 'option_distribution', 'sync_status'],
+  'step-06': ['option_distribution', 'sync_status'],
+  'step-08': ['param_heatmap', 'sync_status'],
+  'step-12': ['accuracy_bar', 'option_distribution', 'sync_status'],
+};
+
+const UNIT_4_7_TELEMETRY_MAP: Record<string, string[]> = {
+  'step-03': ['answerDistribution', 'accuracy', 'timeOnStep'],
+  'step-06': ['optionDistribution', 'accuracy', 'timeOnStep'],
+  'step-08': ['gain', 'phaseMarginDeg', 'overshootPct', 'timeOnStep'],
+  'step-12': ['answerDistribution', 'accuracy', 'timeOnStep'],
+};
+
+const UNIT_4_7_MISCONCEPTION_MAP: Record<string, string[]> = {
+  'step-03': ['bypass_lock_gate', 'misread_open_loop_poles', 'open_vs_closed_poles'],
+  'step-06': ['lag_at_fixed_wc'],
+  'step-12': ['prop_gain_fixes_pm', 'confuse_2p_stability', 'mix_tr_and_ic_zeros'],
 };
 
 function normalizeUNIT_4_7InteractionKind(kind: string): UNIT_4_7PageContract['interactionKind'] {
-  if (kind === 'quiz_group' || kind === 'activity_card_set' || kind === 'teacher_reveal_only') {
+  if (
+    kind === 'quiz_group' ||
+    kind === 'activity_card_set' ||
+    kind === 'teacher_reveal_only' ||
+    kind === 'single_choice' ||
+    kind === 'parameter_slider'
+  ) {
     return kind;
   }
   return 'none';
@@ -188,8 +245,8 @@ function fallbackManifestStep(step: UNIT_4_7StepDefinition): InteractiveRuntimeS
     id: step.id,
     title: step.title,
     layout: {
-      template: 'stacked_regions',
-      regions: [{ id: 'main', width: 'full', order: 1 }],
+      template: UNIT_4_7_LAYOUT_MAP[step.id] ?? 'split-visual-explain',
+      regions: [{ id: 'stage', width: 'full', order: 1 }],
     },
     modules: [],
     contentBlocks: {},
@@ -198,16 +255,19 @@ function fallbackManifestStep(step: UNIT_4_7StepDefinition): InteractiveRuntimeS
       interactionKind: step.pageType === 'display' || step.pageType === 'summary' ? 'none' : step.pageType,
     },
     teacherControls: {
-      releaseActivity: step.pageType === 'activity_card_set' || step.pageType === 'quiz_group'
+      releaseActivity: step.pageType === 'activity_card_set' || step.pageType === 'quiz_group' || step.pageType === 'single_choice'
         ? 'teacher_toggle'
         : 'not_applicable',
-      openBrowse: 'not_applicable',
-      teacherStepReveal: step.pageType === 'teacher_reveal_only' ? 'teacher_toggle' : 'not_applicable',
-      revealReferenceAnswer: step.pageType === 'quiz_group' ? 'teacher_toggle' : 'not_applicable',
+      openBrowse: 'teacher_toggle',
+      teacherStepReveal: 'teacher_only',
+      revealReferenceAnswer: step.pageType === 'quiz_group' || step.pageType === 'single_choice' ? 'teacher_toggle' : 'not_applicable',
     },
     studentAccess: {},
-    teacherInsightSpec: { widgets: [] },
-    telemetrySpec: { summaryFields: [], misconceptionTags: [] },
+    teacherInsightSpec: { widgets: UNIT_4_7_WIDGETS_MAP[step.id] ?? ['sync_status'] },
+    telemetrySpec: {
+      summaryFields: UNIT_4_7_TELEMETRY_MAP[step.id] ?? ['timeOnStep'],
+      misconceptionTags: UNIT_4_7_MISCONCEPTION_MAP[step.id] ?? [],
+    },
     aiContextSpec: {
       pageGoal: UNIT_4_7_AI_PAGE_GOALS[step.id] ?? step.hint,
       deliveryMode: 'hidden_page_context',
@@ -265,7 +325,13 @@ export function getUNIT_4_7PageContract(stepId: string) {
 }
 
 export function isUNIT_4_7InteractivePageType(pageType: UNIT_4_7PageType) {
-  return pageType === 'activity_card_set' || pageType === 'teacher_reveal_only' || pageType === 'quiz_group';
+  return (
+    pageType === 'activity_card_set' ||
+    pageType === 'teacher_reveal_only' ||
+    pageType === 'quiz_group' ||
+    pageType === 'single_choice' ||
+    pageType === 'parameter_slider'
+  );
 }
 
 export function isUNIT_4_7StepReleasedByDefault(stepId: string) {
@@ -289,7 +355,7 @@ export function createEmptyUNIT_4_7StudentState(studentName: string): UNIT_4_7St
 export const UNIT_4_7_PREMIUM_LESSON_CARD = {
   id: UNIT_4_7_RESOURCE_KEY,
   title: UNIT_4_7_COURSE_TITLE,
-  description: '精品互动课：把高保真辨识、传统设计、优化解码、跨模型验证和扰动噪声边界接成完整工程设计闭环。',
+  description: '精品互动课：围绕考核 5 完成邮轮航向与 Car Lab 平衡内环无工具手写初设、超星锁定与教师步进放行及 CO3/CO4 独立评价。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_4_7_ROUTE_SEGMENT}`,
   badge: '精品课程',

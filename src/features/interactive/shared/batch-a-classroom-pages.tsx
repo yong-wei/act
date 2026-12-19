@@ -11,7 +11,9 @@ import { CourseBundleDriftState } from '@/features/lesson-engine/course-bundle-d
 import { getRenderAuthSession } from '@/lib/render-auth-session';
 import { buildLoginRedirectForPath } from '@/lib/auth-redirect';
 import { loadLessonRuntimeEntry, loadSessionBoundLessonRuntime, type RuntimeLessonEntryBundle } from '@/lib/course-bundle';
+import { buildLessonHandoutPdfApiPath } from '@/lib/handout-pdf';
 import { loadInteractiveHandoutDocument } from '@/lib/interactive-handout/loader';
+import { stripLockedHandoutAnswers } from '@/lib/interactive-handout/sanitize-student-handout';
 import type { InteractiveHandoutDocument } from '@/lib/interactive-handout/types';
 import { stripTeacherOnlyManifestFields } from '@/lib/interactive-lesson-manifest';
 import {
@@ -72,8 +74,7 @@ async function loadLessonPage<K extends keyof BatchAPages>(
 ): Promise<BatchAPages[K]> {
   if (
     isClassroom2MigratedRoute(routeSegment) &&
-    routeSegment !== 'unit-1-1-see-the-full-picture' &&
-    routeSegment !== 'unit-2-2-time-domain-response'
+    routeSegment !== 'unit-1-1-see-the-full-picture'
   ) {
     const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
     const mapped: BatchAPages = {
@@ -219,6 +220,17 @@ const BATCH_A_LESSONS: Record<string, BatchALessonConfig> = {
       }),
     ),
   },
+  'unit-2-5-bode-identification-and-margin': {
+    canonicalId: '2-5',
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Classroom2CourseEntryPage,
+        StudentPage: mod.Classroom2CourseStudentPage as StudentPage,
+        TeacherPage: mod.Classroom2CourseTeacherPage as TeacherPage,
+      };
+    },
+  },
   'unit-3-1-pure-pole-stability-and-dynamics': {
     canonicalId: '3-1',
     loadPages: pages(
@@ -336,6 +348,17 @@ const BATCH_A_LESSONS: Record<string, BatchALessonConfig> = {
       }),
     ),
   },
+  'unit-3-10-three-domain-synthesis-and-co2': {
+    canonicalId: '3-10',
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Classroom2CourseEntryPage,
+        StudentPage: mod.Classroom2CourseStudentPage as StudentPage,
+        TeacherPage: mod.Classroom2CourseTeacherPage as TeacherPage,
+      };
+    },
+  },
 };
 
 const BATCH_B_LESSONS: Record<string, BatchALessonConfig> = {
@@ -430,57 +453,71 @@ const BATCH_B_LESSONS: Record<string, BatchALessonConfig> = {
       }),
     ),
   },
+  'unit-4-8-car-lab-residual-and-ai-diagnosis': {
+    canonicalId: '4-8',
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Classroom2CourseEntryPage,
+        StudentPage: mod.Classroom2CourseStudentPage as StudentPage,
+        TeacherPage: mod.Classroom2CourseTeacherPage as TeacherPage,
+      };
+    },
+  },
+  'unit-4-9-multiobjective-optimization-and-safety': {
+    canonicalId: '4-9',
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Classroom2CourseEntryPage,
+        StudentPage: mod.Classroom2CourseStudentPage as StudentPage,
+        TeacherPage: mod.Classroom2CourseTeacherPage as TeacherPage,
+      };
+    },
+  },
   'unit-5-1-linear-backbone-boundaries': {
     canonicalId: '5-1',
-    loadPages: pages(
-      () => Promise.all([
-        import('@/features/interactive/unit-5-1-linear-backbone-boundaries/entry-page'),
-        import('@/features/interactive/unit-5-1-linear-backbone-boundaries/student-page'),
-        import('@/features/interactive/unit-5-1-linear-backbone-boundaries/teacher-page'),
-      ]),
-      (entry, student, teacher) => ({
-        EntryPage: entry.UNIT_5_1CourseEntryPage, StudentPage: student.UNIT_5_1StudentPage, TeacherPage: teacher.UNIT_5_1TeacherPage,
-      }),
-    ),
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Classroom2CourseEntryPage,
+        StudentPage: mod.Classroom2CourseStudentPage as StudentPage,
+        TeacherPage: mod.Classroom2CourseTeacherPage as TeacherPage,
+      };
+    },
   },
   'unit-5-2-nonlinear-analysis-entry': {
     canonicalId: '5-2',
-    loadPages: pages(
-      () => Promise.all([
-        import('@/features/interactive/unit-5-2-nonlinear-analysis-entry/entry-page'),
-        import('@/features/interactive/unit-5-2-nonlinear-analysis-entry/student-page'),
-        import('@/features/interactive/unit-5-2-nonlinear-analysis-entry/teacher-page'),
-      ]),
-      (entry, student, teacher) => ({
-        EntryPage: entry.UNIT_5_2CourseEntryPage, StudentPage: student.UNIT_5_2StudentPage, TeacherPage: teacher.UNIT_5_2TeacherPage,
-      }),
-    ),
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Classroom2CourseEntryPage,
+        StudentPage: mod.Classroom2CourseStudentPage as StudentPage,
+        TeacherPage: mod.Classroom2CourseTeacherPage as TeacherPage,
+      };
+    },
   },
   'unit-5-3-mass-coordination-chain': {
     canonicalId: '5-3',
-    loadPages: pages(
-      () => Promise.all([
-        import('@/features/interactive/unit-5-3-mass-coordination-chain/entry-page'),
-        import('@/features/interactive/unit-5-3-mass-coordination-chain/student-page'),
-        import('@/features/interactive/unit-5-3-mass-coordination-chain/teacher-page'),
-      ]),
-      (entry, student, teacher) => ({
-        EntryPage: entry.UNIT_5_3CourseEntryPage, StudentPage: student.UNIT_5_3StudentPage, TeacherPage: teacher.UNIT_5_3TeacherPage,
-      }),
-    ),
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Classroom2CourseEntryPage,
+        StudentPage: mod.Classroom2CourseStudentPage as StudentPage,
+        TeacherPage: mod.Classroom2CourseTeacherPage as TeacherPage,
+      };
+    },
   },
   'unit-5-4-data-driven-mpc-transition': {
     canonicalId: '5-4',
-    loadPages: pages(
-      () => Promise.all([
-        import('@/features/interactive/unit-5-4-data-driven-mpc-transition/entry-page'),
-        import('@/features/interactive/unit-5-4-data-driven-mpc-transition/student-page'),
-        import('@/features/interactive/unit-5-4-data-driven-mpc-transition/teacher-page'),
-      ]),
-      (entry, student, teacher) => ({
-        EntryPage: entry.UNIT_5_4CourseEntryPage, StudentPage: student.UNIT_5_4StudentPage, TeacherPage: teacher.UNIT_5_4TeacherPage,
-      }),
-    ),
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Classroom2CourseEntryPage,
+        StudentPage: mod.Classroom2CourseStudentPage as StudentPage,
+        TeacherPage: mod.Classroom2CourseTeacherPage as TeacherPage,
+      };
+    },
   },
   'unit-5-5-policy-learning-entry-risk': {
     canonicalId: '5-5',
@@ -507,6 +544,17 @@ const BATCH_B_LESSONS: Record<string, BatchALessonConfig> = {
         EntryPage: entry.UNIT_5_6CourseEntryPage, StudentPage: student.UNIT_5_6StudentPage, TeacherPage: teacher.UNIT_5_6TeacherPage,
       }),
     ),
+  },
+  'unit-6-1-course-kg-capstone-and-self-check': {
+    canonicalId: '6-1',
+    loadPages: async () => {
+      const mod = await import('@/features/interactive/classroom-runtime/pilot-pages');
+      return {
+        EntryPage: mod.Classroom2CourseEntryPage,
+        StudentPage: mod.Classroom2CourseStudentPage as StudentPage,
+        TeacherPage: mod.Classroom2CourseTeacherPage as TeacherPage,
+      };
+    },
   },
   'cruise-comfort-boppps': {
     canonicalId: 'cruise-comfort-boppps',
@@ -542,7 +590,14 @@ export async function renderBatchAEntry(routeSegment: string) {
   const session = await getRenderAuthSession();
   const lessonRuntime = await loadLessonRuntimeEntry(lesson.canonicalId);
   const EntryPage = await loadLessonPage(routeSegment, lesson.config, 'EntryPage');
-  return <EntryPage initialRole={session?.user?.role} lessonRuntime={lessonRuntime} />;
+  const isTeacher = isTeacherOrAdminRole(session?.user?.role);
+  const safeRuntime = !isTeacher && lessonRuntime.interactiveManifest
+    ? {
+        ...lessonRuntime,
+        interactiveManifest: stripTeacherOnlyManifestFields(lessonRuntime.interactiveManifest),
+      }
+    : lessonRuntime;
+  return <EntryPage initialRole={session?.user?.role} lessonRuntime={safeRuntime} />;
 }
 
 export async function renderBatchAStudent(input: {
@@ -595,6 +650,17 @@ export async function renderBatchAStudent(input: {
           return <StudentClassroomAdmission sessionId={input.sessionId} entryHref={entryHref}
             retryAfterMs={admission.retryAfterMs} />;
         }
+        if (isClassroom2Pilot) {
+          const replay = await readPilotStudentReplayContext(
+            input.sessionId,
+            session.user.id,
+            initialSessionStatus,
+          );
+          if (replay) {
+            initialSessionStatus = replay.status;
+            initialSubmittedAnswers = replay.submittedAnswers;
+          }
+        }
       }
     } else if (isClassroom2Pilot) {
       const replay = await readPilotStudentReplayContext(input.sessionId, session.user.id);
@@ -630,18 +696,27 @@ export async function renderBatchAStudent(input: {
     redirect(runtimeResult.redirectHref);
   }
   const StudentPage = await loadLessonPage(input.routeSegment, lesson.config, 'StudentPage');
+  const answersUnlockedForStudent = input.sessionId === 'demo' || initialSessionStatus === 'FINISHED';
   const projectedRuntime: RuntimeLessonEntryBundle = isClassroom2Pilot && runtimeResult.lessonRuntime.interactiveManifest
     ? {
       ...runtimeResult.lessonRuntime,
+      handoutPath: answersUnlockedForStudent ? runtimeResult.lessonRuntime.handoutPath : '',
+      handoutPdfPath:
+        answersUnlockedForStudent && runtimeResult.lessonRuntime.handoutPdfPath
+          ? buildLessonHandoutPdfApiPath(lesson.canonicalId, input.sessionId)
+          : null,
       interactiveManifest: stripTeacherOnlyManifestFields(runtimeResult.lessonRuntime.interactiveManifest, {
-        preserveReferenceAnswers: input.sessionId === 'demo' || initialSessionStatus === 'FINISHED',
+        preserveReferenceAnswers: answersUnlockedForStudent,
       }),
     }
     : runtimeResult.lessonRuntime;
 
-  const interactiveHandout = isClassroom2Pilot
+  const rawHandout = isClassroom2Pilot
     ? await loadInteractiveHandoutDocument(lesson.canonicalId)
     : null;
+  const interactiveHandout = stripLockedHandoutAnswers(rawHandout, {
+    preserveAnswers: input.sessionId === 'demo' || initialSessionStatus === 'FINISHED',
+  });
 
   return (
     <StudentPage
@@ -728,8 +803,16 @@ export async function renderBatchADemo(routeSegment: string) {
   if (!lesson?.config.demo) return null;
   const lessonRuntime = await loadLessonRuntimeEntry(lesson.canonicalId);
   const StudentPage = await loadLessonPage(routeSegment, lesson.config, 'StudentPage');
-  const interactiveHandout = isClassroom2MigratedRoute(routeSegment)
+  const rawHandout = isClassroom2MigratedRoute(routeSegment)
     ? await loadInteractiveHandoutDocument(lesson.canonicalId)
     : null;
-  return <StudentPage sessionId="demo" lessonRuntime={lessonRuntime} interactiveHandout={interactiveHandout} />;
+  const safeDemoRuntime = lessonRuntime.interactiveManifest
+    ? {
+        ...lessonRuntime,
+        interactiveManifest: stripTeacherOnlyManifestFields(lessonRuntime.interactiveManifest, {
+          preserveReferenceAnswers: true,
+        }),
+      }
+    : lessonRuntime;
+  return <StudentPage sessionId="demo" lessonRuntime={safeDemoRuntime} interactiveHandout={rawHandout} />;
 }

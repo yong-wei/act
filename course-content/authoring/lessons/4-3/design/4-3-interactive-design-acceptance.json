@@ -1,32 +1,41 @@
 {
-  "acceptance_version": 2,
+  "acceptance_version": 1,
   "lesson_id": "4-3",
   "status": "accepted",
-  "accepted_at": "2026-05-08T13:54:50Z",
+  "accepted_at": "2026-12-19T13:20:00+08:00",
   "review_mode": "subagent",
-  "subagent_review": {
-    "agent_id": "019e07d5-4165-7a03-9f10-2ef11aad7992",
-    "verdict": "pass",
-    "final_findings": [],
-    "closed_findings": [
-      "sequence.json knowledge-card group assignments were narrowed to match interactive-page.md step targets exactly"
-    ]
-  },
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/4-3/design/4-3-interactive-page.md",
     "interactive_contract": "course-content/authoring/lessons/4-3/design/4-3-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/4-3/design/4-3-handout.md",
     "sequence": "course-content/authoring/knowledge/cards/lessons/4-3/sequence.json"
   },
   "checks": {
-    "human_readable_page_approved_by_user": "pass",
+    "evidence_complete": "pass",
     "contract_alignment": "pass",
-    "sequence_alignment": "pass",
     "student_self_contained": "pass",
-    "step_14_disturbance_feedforward_controls": "pass",
-    "step_15_reference_feedforward_controls": "pass",
-    "step_16_setpoint_filter_split": "pass",
-    "step_17_antiwindup_full_compound_context": "pass",
-    "posttest_summary_separated": "pass"
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28caa-3652-76b0-adaa-77a58338d81c",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R2 限域复审 0 P0 / 0 P1；R1 全部 4 P1 + 5 P2 闭环，唯一遗漏的 step-09 教师讲稿 P2-05 已于签收前修复为“谐振频段附近的灵敏度放大（ω=3 rad/s 采样值为 2.8480）”并重导出核验。"
+    },
+    {
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_d5889d89-a44f-47e7-8d81-c40ecf691c58",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R2 限域复审 0 P0 / 0 P1；R1 全部 1 P1 + 3 P2 闭环，唯一剩余的 step-09 教师提示 P2-05 已于签收前同步修正并重导出 runtime。"
+    }
+  ],
   "issues": []
 }

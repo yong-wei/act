@@ -1,0 +1,2478 @@
+{
+  "contract_version": 2,
+  "lesson_id": "2-5",
+  "course_title": "2-5：典型环节 Bode 骨架、反识别与基础裕度识读",
+  "course_route_segment": "unit-2-5-bode-identification-and-margin",
+  "preview_mode": {
+    "default_entry": "student_demo",
+    "student_demo_base_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo"
+  },
+  "media_policy": {
+    "runtime_media_base": "/course-runtime/lessons/2-5/media"
+  },
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
+  "required_step_fields": [
+    "stage_layout",
+    "beats",
+    "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
+    "interaction_spec",
+    "teacher_controls",
+    "telemetry_spec",
+    "teacher_insight_spec",
+    "ai_context_spec",
+    "preview_contract",
+    "acceptance_checks"
+  ],
+  "steps": {
+    "step-01": {
+      "title": "场景导入：用对数分贝坐标破局多环节极坐标困境",
+      "subtitle": "把跨数量级动态压缩进一张画布，让串联环节矢量连乘瞬间退化为直线加减",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 300,
+      "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：极坐标跨数量级与连乘困境",
+          "cue": "聚焦左图：多环节串联使极坐标低频飞出图纸、高频缩挤原点且复数矢量连乘难以手算",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：Bode 分贝坐标与反识别三大追问",
+          "cue": "聚焦右卡：对数横轴与 20lg|G(jω)| 如何化乘为加？只看幅频能反推唯一模型吗？",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "2-4 到 2-5 物理衔接",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "为何从极坐标走向对数坐标",
+            "body": "控制回路串联机械、电气与控制器环节时幅度常跨越数个数量级，20lg|G(jω)| 把积变为和，让典型骨架拼接与逆向反识别成为现实。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "从 2-4 手绘极坐标的算术痛苦切入：串联四五个环节在复平面根本没法手算相乘，引发工程上对对数坐标与分贝纵轴的迫切需求。"
+        ],
+        "board_cues": [
+          "复平面矢量连乘难 → lgω 横轴 + 20lg|G(jω)| 纵轴 = 折线线性相加"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误把对数坐标当成仅换画纸格式，忽视其把串联乘积转化为代数相加并支持斜率累加的结构威力。"
+        ]
+      },
+      "layout": {
+        "template": "hero-media-bridge",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s01-hero",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "从极坐标连乘困局到 Bode 对数可加体系的工程演进",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "row-polar",
+                  "header": "极坐标困境",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "多环节串联",
+                      "sub": "∏Gᵢ(jω)"
+                    },
+                    {
+                      "label": "跨数个数量级",
+                      "sub": "复乘与矢量连加难"
+                    },
+                    {
+                      "label": "低频出界高频挤原点",
+                      "sub": "手绘反演受阻"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-bode",
+                  "header": "对数分贝破局",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "横轴取对数",
+                      "sub": "lgω (dec)"
+                    },
+                    {
+                      "label": "纵轴取分贝",
+                      "sub": "L=20lg|G| 相加"
+                    },
+                    {
+                      "label": "相频直接叠加",
+                      "sub": "φ(ω)=∑φᵢ(ω)"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-id",
+                  "header": "骨架与四步反演",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "六类典型骨架",
+                      "sub": "一阶误差/二阶峰"
+                    },
+                    {
+                      "label": "五步渐近拼合",
+                      "sub": "margin 读裕度"
+                    },
+                    {
+                      "label": "四步实测反识别",
+                      "sub": "联合相频判最小相位"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s01-bridge",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "围绕多环节频域建模与考核要求展开本讲三大追问：",
+            "items": [
+              {
+                "id": "q1",
+                "tag": "坐标变换",
+                "title": "1. 怎样用一张图同时压缩动态范围并化乘为加？",
+                "text": "横轴取 lgω（dec），纵轴取 L(ω)=20lg|G(jω)|（dB）与相角，Nichols 图再叠加闭环等 M/N 轮廓。"
+              },
+              {
+                "id": "q2",
+                "tag": "同幅陷井",
+                "title": "2. 两条幅频曲线丝毫不差，系统就唯一确定吗？",
+                "text": "把左半零点镜像替换为右半平面零点，或串联纯延迟 e^(-τs)，都保持完全相同的幅频曲线，必须联合相频才能辨清。"
+              },
+              {
+                "id": "q3",
+                "tag": "考核边界",
+                "title": "3. 课堂与课外怎样训练频域手算与工程反演力？",
+                "text": "堂内考核 2 禁软件手写绘制与反演，课外 2h 实测数据集交叉校准时域/频域低阶模型。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "把握对数分贝体系解决多环节极坐标叠加困难的核心动机。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "intro",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-01",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "pipeline 矢量图 2 拍聚焦完整，文字零裁切"
+      ]
+    },
+    "step-02": {
+      "title": "课程目标与第二单元收束能力边界",
+      "subtitle": "首拍总览四阶能力路线，次拍聚焦 Bode 骨架、最小相位辨析与 3-6 边界",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：Bode/Nichols 坐标与六类骨架",
+          "cue": "聚焦左半目标组：掌握对数分贝相加律、Nichols 等轮廓及六类典型环节指纹",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-roadmap",
+            "g1",
+            "g2"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：渐近叠加、反识别与考核边界",
+          "cue": "聚焦右半目标组：精通五步画法、最小相位与幅相积分辨析、四步反演及考核 2 边界",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-roadmap",
+            "g3",
+            "g4"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "2-5 知识边界与 3-6 衔接界定",
+        "sections": [
+          {
+            "id": "s02-bound",
+            "title": "2-5 与 3-6 能力分工",
+            "body": "2-5 聚焦 Bode/Nichols 图形骨架、基础穿越余量读图与实测反识别；完整 Nyquist 稳定判据、虚轴补弧与多穿越裕度严谨证明将于 3-6 展开。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "向学生明确：第二单元末尾安排考核 2（无软件工具手写+拍照），因此平日必须练熟纸笔渐近作图与反演。"
+        ],
+        "board_cues": [
+          "2-5：骨架手绘 + 最小相位 + 实测反演 + margin 读图 ｜ 3-6：完整 Nyquist 判稳机理"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "误在 2-5 用对数规则直接替第三单元完整 Nyquist 判稳下充要结论。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s02-roadmap",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "2-5 四阶递进学习路线图（严格按 kg-v2026 先修序）",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 对数基准",
+                  "name": "Bode & Nichols",
+                  "sub": "分贝加减 · 等 M/N",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 典型指纹",
+                  "name": "六类与镜像",
+                  "sub": "-3.01dB · 谐振峰 · 延迟",
+                  "group": 0,
+                  "tone": "violet"
+                },
+                {
+                  "title": "3. 叠加实验",
+                  "name": "五步与裕度",
+                  "sub": "尾一化 · 最小相位",
+                  "group": 1,
+                  "tone": "amber"
+                },
+                {
+                  "title": "4. 工程反演",
+                  "name": "四步反识别",
+                  "sub": "相频校验 · 考核 2",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "手绘内功",
+                  "desc": "无工具画折线与反推",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "模型严谨",
+                  "desc": "相频校核防RHP与延迟",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "频域演进对比：极坐标手算困局 vs Bode 对数叠加 + 反识别",
+              "beforeLabel": "极坐标连乘",
+              "afterLabel": "Bode 折线可加"
+            }
+          }
+        },
+        {
+          "id": "s02-goals",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "学完本讲后应达成的四项核心能力（全列聚焦）：",
+            "items": [
+              {
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "坐标体系与闭环轮廓",
+                "text": "理解 Bode 分贝可加性与 Nichols 等 M/等 N 读取闭环谐振峰与带宽机制。"
+              },
+              {
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "六类典型骨架与镜像",
+                "text": "熟记积分/微分、一阶 -3.01dB 镜像、二阶谐振条件及纯延迟 0dB/线性滞后。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "渐近线与最小相位辨析",
+                "text": "按五步绘出复合开环折线，分辨同幅频下的非最小相位陷阱及中频经验边界。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "四步反识别与考核规范",
+                "text": "由实测幅频加相频校核反演传函模型，胜任手写考核 2 与 2h 实测对照。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "对照路线图明确本讲能力目标与手写考核定位。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "objective",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-02",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "roadmap 0..1 分组无左右裁切，4 条目标全部呈现"
+      ]
+    },
+    "step-03": {
+      "title": "先修基线唤醒（P1 前测）",
+      "subtitle": "双题匿名单选回顾 2-4 频率特性成立条件、常用对数标尺与极坐标典型形状",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜2-4 频率特性成立条件回顾",
+          "cue": "第 1 题：独立核查 2-4 正弦输入响应成立的条件及实虚频与几何对称关系",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜常用对数换算与极坐标环节唤醒",
+          "cue": "第 2 题：独立热身常见倍数 20lg|G| 分贝数与 2-4 一阶极坐标特征",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "前测仅查 2-4 先修（不含新课结论）",
+        "sections": [
+          {
+            "id": "s03-tip",
+            "title": "先修核查提醒",
+            "body": "本环节只检测 2-4 已学过的正弦稳态前提及基本对数运算换算，请独立作答。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "30 秒快测唤醒 2-4 底线，确保学生明白若幅值差 10 倍在 dB 坐标上就是 ±20dB。"
+        ],
+        "board_cues": [
+          "2-4 先修回顾：Re(pᵢ)<0 前提 ｜ 10 倍=20dB，0.1 倍=-20dB"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "把幅值 10 倍错记成 10 dB 而非 20 dB。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s03-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请独立作答两道 2-4 先修热身题：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "前测 1｜先修基线",
+                "text": "回顾 2-4 正弦稳态物理前提及复平面幅相特性对称特征。"
+              },
+              {
+                "id": "q2",
+                "label": "前测 2｜分贝标尺",
+                "text": "唤醒常用倍数对应的 20lg|G| 分贝读数与极坐标基础几何。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s03-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名作答两道热身题，唤醒 2-4 先修知识。",
+        "activity_cards": [
+          {
+            "id": "card-pre-2-5-1",
+            "title": "前测 1｜2-4 频率特性前提与极坐标对称回顾",
+            "prompt": "根据 2-4 所学，关于最小实现实系数传函 G(s) 的频率特性与极坐标曲线说法正确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "2-4 已证：内部渐近稳定确保正弦稳态存在，实系数保证 U 偶 V 奇、正负频分支关于实轴镜面对称。",
+            "options": [
+              {
+                "value": "A",
+                "label": "即使存在右半平面极点，只要能代出 G(jω) 数值即对应真实稳态正弦波",
+                "misconception_tag": "ignores_stability_premise"
+              },
+              {
+                "value": "B",
+                "label": "极点严格左移保证正弦稳态，正负频支关于实轴对称",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "实系数传递函数的虚频特性 V(ω) 随频率呈偶对称，而实频特性 U(ω) 呈奇对称",
+                "misconception_tag": "swapped_even_odd"
+              },
+              {
+                "value": "D",
+                "label": "一阶惯性环节 K/(Ts+1) 随着 ω 增大将在第二象限画出一个穿过左半轴的半圆",
+                "misconception_tag": "wrong_quadrant"
+              }
+            ]
+          },
+          {
+            "id": "card-pre-2-5-2",
+            "title": "前测 2｜常用对数幅值 20lg|G| 热身换算",
+            "prompt": "在分贝定义为 L = 20lg(|G|)（以 10 为底常用对数）的前提下，关于典型增益倍数的正确对应是？",
+            "response_kind": "choice.single",
+            "reference_answer": "A",
+            "explanation": "20lg(1)=0 dB，20lg(10)=20 dB，20lg(0.1)=-20 dB，20lg(2)≈6.02 dB。",
+            "options": [
+              {
+                "value": "A",
+                "label": "|G|=1 对应 0 dB；10 对应 20 dB；0.1 对应 -20 dB",
+                "misconception_tag": null
+              },
+              {
+                "value": "B",
+                "label": "因为分贝以 10 为倍率基数，所以 |G|=10 对应 10 dB 而 |G|=100 才对应 20 dB",
+                "misconception_tag": "used_10lg_instead_20lg"
+              },
+              {
+                "value": "C",
+                "label": "当增益放大倍数减小为 |G|=0.5 时，其分贝值直接降为负数中的 -10 dB 左右",
+                "misconception_tag": "wrong_half_db"
+              },
+              {
+                "value": "D",
+                "label": "任何大于零的纯比例增益在分贝坐标下均恒等于 0 dB 水平参考基线高度",
+                "misconception_tag": "all_gains_zero_db"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "question_distribution"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透生效，正确项 strictly non-longest 且无绝对词"
+      ]
+    },
+    "step-04": {
+      "title": "Bode 分贝坐标、Nichols 等轮廓与二阶谐振推导",
+      "subtitle": "三行核心公式打通串联可加性、等 M/等 N 闭环读图及二阶正频谐振存在条件",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：Bode 串联乘积变对数相加",
+          "cue": "聚焦第 1 式：L(ω)=20lg|G| 将多环节增益乘积转为纵坐标相加，相角直接累加",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "kp124"
+          ],
+          "formula_active_line_id": "eq-1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：Nichols 图等 M/等 N 读闭环指标",
+          "cue": "聚焦第 2 式：单条 (φ,L) 曲线叠加单位负反馈 T(s) 等 M/N 轮廓读取 Mr 与 ω_bw",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "kp125"
+          ],
+          "formula_active_line_id": "eq-2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：二阶谐振频率 ωr 与峰值 Mr",
+          "cue": "聚焦第 3 式：对频率比 u² 求驻点 u_r²=1-2ζ²>0，严格给出 0<ζ<√2/2 充要条件",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "kp129"
+          ],
+          "formula_active_line_id": "eq-3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "对数坐标、Nichols 与谐振推导重点提示",
+        "sections": [
+          {
+            "id": "s04-math",
+            "title": "为何带宽不总是只读 -3.01 dB 绝对线？",
+            "body": "闭环带宽定义是 |T(jω)| 从直流值 |T(j0)| 下降到 |T(j0)|/√2；仅当 |T(j0)|=1（如含积分环节的单位负反馈系统）时，才恰好对应 -3.01 dB 等 M 轮廓线交点。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "第 1 拍讲清 10 倍频程 dec 与倍频程 octave 的横轴尺度感。",
+          "第 2 拍讲清 Nichols 是极坐标对数版，把闭环 T(s)=G/(1+G) 映射为等 M/N 网格。",
+          "第 3 拍点透 √2/2≈0.7071 恰好把有无谐振峰切开。"
+        ],
+        "board_cues": [
+          "L=∑20lg|Gᵢ| ｜ Nichols: 等 M切线=Mr ｜ 0<ζ<√2/2 ⇒ ωr=ωn√(1-2ζ²)"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误把闭环谐振峰出现条件写成 0<ζ<1（实际 0.707~1 之间阻尼已欠阻尼但幅频单调递减无正频峰）。"
+        ]
+      },
+      "layout": {
+        "template": "formula-assembly-theater",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "对数可加律、Nichols 闭环映射与二阶正频谐振条件",
+            "formula": "$$L(\\omega)=\\sum_{i=1}^k 20\\lg|G_i(j\\omega)|, \\quad \\omega_r=\\omega_n\\sqrt{1-2\\zeta^2}, \\quad M_r=\\frac{1}{2\\zeta\\sqrt{1-\\zeta^2}}$$",
+            "formulaLines": [
+              {
+                "id": "eq-1",
+                "label": "① Bode 串联相加",
+                "note": "对数横轴 lgω，幅值乘法变分贝相加",
+                "tokens": [
+                  {
+                    "id": "eq1-lhs",
+                    "latex": "L(\\omega)=20\\lg|G(j\\omega)|",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq1-sum",
+                    "latex": "=\\sum_{i=1}^{k}L_i(\\omega),",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq1-phi",
+                    "latex": "\\varphi(\\omega)=\\sum_{i=1}^{k}\\varphi_i(\\omega)",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-2",
+                "label": "② Nichols 与闭环带宽",
+                "note": "由闭环直流基准 |T(j0)| 下降 √2 倍定带宽",
+                "tokens": [
+                  {
+                    "id": "eq2-cl",
+                    "latex": "T(s)=\\frac{G(s)}{1+G(s)},",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq2-bw",
+                    "latex": "|T(j\\omega_{\\mathrm{bw}})|=\\frac{|T(j0)|}{\\sqrt{2}}",
+                    "colorRole": "target"
+                  },
+                  {
+                    "id": "eq2-3db",
+                    "latex": "\\xrightarrow{|T(j0)|=1}\\;-3.01\\,\\mathrm{dB}",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-3",
+                "label": "③ 二阶谐振极值条件",
+                "note": "仅当 0 < ζ < √2/2 时正频率轴存在谐振峰",
+                "tokens": [
+                  {
+                    "id": "eq3-ur",
+                    "latex": "u_r^2=1-2\\zeta^2>0",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq3-zeta",
+                    "latex": "\\iff 0<\\zeta<\\frac{\\sqrt{2}}{2},",
+                    "colorRole": "target"
+                  },
+                  {
+                    "id": "eq3-mr",
+                    "latex": "M_r=\\frac{1}{2\\zeta\\sqrt{1-\\zeta^2}}",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "对数化把连乘变为纵坐标叠加，二阶谐振条件 0<ζ<√2/2 则从频域定量呼应了时域阻尼基准。"
+          }
+        },
+        {
+          "id": "s04-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "items": [
+              {
+                "id": "kp124",
+                "tag": "KP-124",
+                "title": "1. 对数频率轴 dec 与分贝纵轴",
+                "text": "每十倍频记 1 dec，20lg(|G|) 单位 dB，多环节幅频相频各自直接做纵坐标代数加减。"
+              },
+              {
+                "id": "kp125",
+                "tag": "KP-125",
+                "title": "2. Nichols 图直接读 Mr 与带宽",
+                "text": "相切最高等 M 轮廓即闭环 Mr，与 |T(j0)|/√2 对应等 M 线交点给出闭环带宽 ω_bw。"
+              },
+              {
+                "id": "kp129",
+                "tag": "KP-129",
+                "title": "3. 0<ζ<√2/2 正频率谐振窗口",
+                "text": "当 ζ≥√2/2≈0.7071 时谐振极大退化至 ω=0，幅频曲线从直流单调下滑。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "跟随三拍把握 Bode 相加、Nichols 轮廓与 0<ζ<√2/2 谐振界。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-04",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "3 个公式 token 拍次逐行高亮，无重叠溢出"
+      ]
+    },
+    "step-05": {
+      "title": "六类典型环节 Bode 骨架与互倒环节镜像律",
+      "subtitle": "对照图 2-5-1 完整掌握比例、积分/微分、一阶/二阶校准点与纯延迟恒幅滞后特征",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：比例/积分与一阶惯性/微分镜像",
+          "cue": "聚焦图 (a)：1/s 过 (1,0dB) 斜率 -20；惯性 1/(Ts+1) 在 ωc=1/T 处修正 -3.01dB/-45°，微分精确对称",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：倍频/十倍频误差与二阶谐振谷",
+          "cue": "聚焦图 (b)：一阶在 0.5/2ωc 差 -0.97dB、十倍频程差 -0.043dB；二阶 L(ωn)=-20lg(2ζ) 且与二阶微分互倒对称",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：纯延迟 0dB 恒幅与线性无界滞后",
+          "cue": "聚焦图 (c)：e^(-τs) 幅频恒 0dB 不改高度，但相角 φ=-ωτ(rad) 在 lgω 轴呈悬崖式陡降",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "表 2-5-1 六类典型环节速查精度提醒",
+        "sections": [
+          {
+            "id": "s05-acc",
+            "title": "手算误差修正口诀与镜像法则",
+            "body": "一阶转折点修正 -3.01 dB，一倍频程 -0.97 dB（约 -1 dB），十倍频程 -0.043 dB；代数互倒环节幅频关于 0dB、相频关于 0° 严格镜像对称。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调 e^{-τs} 在 Bode 幅频上看不出任何转折和斜率改变（永远 0 dB），所有的杀伤力全隐藏在相频曲线悬崖跌落中。"
+        ],
+        "board_cues": [
+          "一阶 ωc=1/T: -3.01dB, -45° ｜ 十倍频程: -0.043dB ｜ e^{-τs}: 0dB & φ=-57.3°ωτ"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "混淆一阶误差刻度：把转折点 (-3.01 dB) 与倍频程 (-0.97 dB) 及十倍频程 (-0.043 dB) 张冠李戴。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s05-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "2-5-fig-01-typical-bode-mirror.webp",
+            "badge": "六类环节 Bode 指纹",
+            "caption": "图 2-5-1 (a) 比例积分与一阶互倒镜像；(b) 二阶振荡与二阶微分；(c) 纯延迟 0dB 与悬崖滞后"
+          }
+        },
+        {
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "构成一切控制开环模型的六类频域标准积木：",
+            "items": [
+              {
+                "id": "e1",
+                "tag": "直尺与一阶",
+                "title": "1. 比例/积分与一阶惯性/微分镜像",
+                "text": "K 恒为 20lgK；1/sⁿ 过 (1,0dB) 斜率 -20ν dB/dec；1/(Ts+1) 在 1/T 折为 -20，与 Ts+1 关于 0dB/0° 严格镜像。"
+              },
+              {
+                "id": "e2",
+                "tag": "校准与二阶",
+                "title": "2. 一阶误差标尺与二阶谐振谷",
+                "text": "一阶 ωc 修正 -3.01dB/-45°（倍频 -0.97dB、十倍频 -0.043dB）；二阶 ωn 跃变 -40 且 L(ωn)=-20lg(2ζ)。"
+              },
+              {
+                "id": "e3",
+                "tag": "纯延迟特征",
+                "title": "3. 纯延迟 e^(-τs) 恒 0 dB 线性滞后",
+                "text": "|e^(-jωτ)|≡1 不改任何串联幅频形状；相角 -ωτ rad 在对数频率轴高频区陡峭下坠破界。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "结合图 2-5-1 熟记一阶精准修正值、互倒镜像及纯延迟无界滞后。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-05",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "2-5-fig-01 加载清晰，三拍列表无遗漏或遮挡"
+      ]
+    },
+    "step-06": {
+      "title": "随堂快检 1：一阶误差、互倒镜像与二阶谐振峰判断",
+      "subtitle": "同步校核一阶典型环节转折修正数值、镜像律、二阶正频谐振条件及纯延迟幅频性质",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "快检 1｜典型环节校准与谐振辨析",
+          "cue": "独立核对一阶环节转折点与十倍频程精确修正、互倒镜像对称性及二阶存在正频谐振的阻尼边界",
+          "visible_module_ids": [
+            "s06-prompt",
+            "s06-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "答题前核查原则（不含数值结论）",
+        "sections": [
+          {
+            "id": "s06-check",
+            "title": "三项核查自问",
+            "body": "1）区分转折点、倍频程、十倍频程各自误差刻度；2）检查求倒数后 dB 与角度符号变换；3）核对正频谐振对极值位置 u_r^2>0 的阻尼范围限制。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "重点抓出错选 A（混淆 -1dB 与 -3.01dB）和错选 B（把 0<ζ<1 混成谐振条件，忽略 ζ=0.8>0.707）。"
+        ],
+        "board_cues": [
+          "辨析重点：1/(0.2s+1) ωc=5 ｜ ζ=0.8 > √2/2 ｜ e^{-0.1s} 改不改 dB?"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误选 B 以为 ζ=0.8 只要小于 1 就有谐振峰，或误选 D 以为纯延迟使幅频整体平移。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s06-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请对一阶环节 G₁(s)=1/(0.2s+1) 与二阶环节 G₂(s)=1/[(s/10)²+2ζ(s/10)+1] 进行独立辨析：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "快检 1｜数值与判据校准",
+                "text": "检验一阶精准误差、倒数对称关系、二阶谐振条件及纯延迟影响。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s06-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "single_choice"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "single_choice",
+        "student_task": "独立判断后提交选项，等待教师揭晓讲评。",
+        "activity_cards": [
+          {
+            "id": "card-qk1-2-5-1",
+            "title": "随堂校准｜典型环节 Bode 误差与二阶谐振条件",
+            "prompt": "考察一阶惯性 G₁(s)=1/(0.2s+1) 与二阶振荡 G₂(s)=1/[(s/10)²+2ζ(s/10)+1]，关于 Bode 特性准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "ωc=1/0.2=5 处修正 -3.01dB、-45°（倒数 0.2s+1 对称反号）；十倍频程处仅 -0.043dB；仅当 0<ζ<√2/2≈0.707 时存在正频谐振峰（ζ=0.8 无峰）；纯延迟模恒为 0dB。",
+            "options": [
+              {
+                "value": "A",
+                "label": "一阶惯性在转折频率 ωc=5 rad/s 处精确幅值修正为 -1 dB，且在十倍频程 ω=50 rad/s 处误差扩大至 -3.01 dB",
+                "misconception_tag": "swapped_error_scales"
+              },
+              {
+                "value": "B",
+                "label": "若二阶环节阻尼比取 ζ=0.8，在角频率 ωr≈6 rad/s 附近仍会出现高出零频基准的明显谐振峰",
+                "misconception_tag": "assumed_zeta_lt_1_resonates"
+              },
+              {
+                "value": "C",
+                "label": "G₁ 在 ωc=5 处为 -3.01 dB、-45°（0.2s+1 对称反号），G₂ 当 0<ζ<√2/2 出现正频谐振峰",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "在二阶环节前串联纯延迟环节 e^(-0.1s) 会使其对数幅频曲线在全频段内整体向下平行移动 20 dB",
+                "misconception_tag": "delay_attenuates_magnitude"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-06",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透生效，正确项 strictly non-longest 且无绝对词"
+      ]
+    },
+    "step-07": {
+      "title": "开环渐近线五步叠加画法与扫频 margin 入口",
+      "subtitle": "对照图 2-5-2(a) 掌握尾一标准型锚点、逐折点跳变叠加与 0 dB/-180° 裕度读图入口",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：尾一化提取 (K, ν) 与低频延长线锚点",
+          "cue": "聚焦图 (a)：必须先把常数项归 +1 提取 K=10, ν=1；低频延长线过 (1,20dB) 与 ω₀=K^(1/ν)=10",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：转折频率升序累加与精确修正",
+          "cue": "聚焦中段五段斜率：0.5(-20) → 2(-40) → 10(-20) → 20(-40) → -60 dB/dec，转折点按 ∓3.01dB 修正",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：正弦扫频稳态前提与 margin 裕度入口",
+          "cue": "聚焦图中绿色标注：0 dB 穿越读相角裕度 40.9°、-180° 穿越读幅值裕度 19.3 dB；完整判稳机理留待 3-6",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "五步作图高频易错清单",
+        "sections": [
+          {
+            "id": "s07-tip",
+            "title": "低频基准线与非自稳扫频注意",
+            "body": "1）ω=1 处读取的是低频渐近延长线高度 20lgK（切勿读转折弯曲后的实际曲线）；2）若对象含积分或右半极点无法自稳正弦稳态，须借闭环间接扫频辨识，不可直接做开环正弦稳态实测。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调‘化尾一标准型’是第一步铁律——若不把分母 (s+2) 变成 2(0.5s+1)，开环增益 K 就全算错！"
+        ],
+        "board_cues": [
+          "1.尾一求(K,ν) → 2.转折升序 → 3.低频延长线(1,20lgK) → 4.±20/±40累加 → 5.修正&margin"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "忘记化尾一直接读取 s 最高次/常数混算，或把低频延长线与受转折影响的实测高度混淆。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s07-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "2-5-fig-02-bode-asymptote-minphase.webp",
+            "badge": "五步法与 margin 读图",
+            "caption": "图 2-5-2 (a) 五环节开环渐近折线叠加与 margin 基础穿越裕度标注；(b) 同幅频非最小相位相角分裂"
+          }
+        },
+        {
+          "id": "s07-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "复合开环 Bode 规范作图与实验读图三要点：",
+            "items": [
+              {
+                "id": "f1",
+                "tag": "尾一锚点",
+                "title": "1. 化尾一提取 (K, ν) 与低频延长线",
+                "text": "常数项全归 +1 后定 (K, ν)；ν≥1 时低频延长线过 (ω=1, 20lgK) 及 ω₀=K^(1/ν)，斜率 -20ν dB/dec。"
+              },
+              {
+                "id": "f2",
+                "tag": "斜率跳变",
+                "title": "2. 升序排转折频率并累加修正",
+                "text": "向右跨过 1/(Ts+1) 减 20、τs+1 加 20、二阶振荡减 40 dB/dec，转折附近按需叠加精准修正并画相频。"
+              },
+              {
+                "id": "f3",
+                "tag": "扫频裕度",
+                "title": "3. 稳定扫频实测与 margin 裕度读图",
+                "text": "margin(G) 在 0 dB 穿越测距 -180° 安全差、在 -180° 穿越测距 0 dB 余量；严谨判稳证明归 3-6。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "按五步法演练典型复合开环渐近线画法，识别 0dB 与 -180° 穿越安全余量。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-07",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "2-5-fig-02 加载清晰，五步法与 margin 要点完整"
+      ]
+    },
+    "step-08": {
+      "title": "Bode 交互实验台：调参 (K, T) 与穿越裕度实测联动",
+      "subtitle": "在三阶开环对象 G(s)=K/[s(Ts+1)(0.25s+1)] 上实证增益平移与转折前移对 γ、K_g 及闭环阶跃的影响",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：基准设定 K=1.2, T=1.0",
+          "cue": "基准工况：0 dB 穿越裕度 γ=36.3°，K_g=12.40 dB，闭环阶跃超调 σ%=33.9%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 1.2,
+            "T": 1.0
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：倍增增益 K=2.5, T=1.0",
+          "cue": "提高 K 整体抬高 L(ω)：0 dB 穿越右移进陡区，γ 缩减至 16.8°、K_g 跌至 6.02 dB，超调升至 62.0%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 2.5,
+            "T": 1.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：延长惯性 T=2.0, K=1.2",
+          "cue": "增大 T 使 1/T=0.5 左移：中频相角滞后更早到来，γ 降至 26.0°，闭环超调升至 47.5%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 1.2,
+            "T": 2.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：高增益极限对比 K=4.0, T=1.0",
+          "cue": "K 增至 4.0 逼近 -180° 危险边界：γ 仅剩 5.2°、K_g 仅剩 1.94 dB，阶跃剧烈振荡至 82.5%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 4.0,
+            "T": 1.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "Bode 实验台读图观察要点",
+        "sections": [
+          {
+            "id": "s08-tip",
+            "title": "抬高增益与前移转折为何都在“吃掉”裕度？",
+            "body": "增大 K 把整条幅频折线向上平移、相频不变，从而把 0 dB 穿越频率往滞后更深的高频推；增大 T 让 -20→-40 转折频率 1/T 向左提前，使相角过早下跌，两者均会压缩相角与幅值安全余量。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "本台锁定 Bode 视图并显式打开 γ 与 K_g 读数，让学生用眼睛直接‘摸到’Bode 折线移动如何决定闭环超调与稳定储备。"
+        ],
+        "board_cues": [
+          "K↑ ⇒ L(ω)整体上移、wc 右移、γ↓ ｜ T↑ ⇒ 1/T 左移、相角早滞、γ↓"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误以为增大开环增益 K 会改变相频曲线形状（实际 K 只平行上下移动对数幅频 L(ω)，不改变相角 φ(ω)！）。"
+        ]
+      },
+      "layout": {
+        "template": "compute-lab-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s08-lab",
+          "region": "stage",
+          "kind": "compute.panel",
+          "must_be_visible": true,
+          "title": "实测 Bode 对数幅相特性与穿越裕度 (γ, K_g) 联动实验台",
+          "payload": {
+            "capabilityRef": "control-stage-lab",
+            "scene": "bode_nyquist_lab",
+            "lockFreqView": "bode",
+            "hideMargins": false,
+            "gainRange": [
+              0.3,
+              8.0,
+              0.1
+            ],
+            "initialParams": {
+              "gain": 1.2,
+              "T": 1.0
+            },
+            "intuitiveLabels": false,
+            "showControls": true
+          }
+        },
+        {
+          "id": "s08-guide",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "mission": "切换四组预设或自由拖动 K∈[0.3,8.0]、T∈[0.3,2.5] 滑块，重点对比 Bode 图穿越位置与右侧裕度卡片：",
+            "items": [
+              {
+                "id": "g1",
+                "title": "1. 基准工况 K=1.2, T=1.0",
+                "text": "留有 γ=36.3° 与 K_g=12.40 dB 储备，阶跃超调平稳。"
+              },
+              {
+                "id": "g2",
+                "title": "2. 倍增增益 K=2.5, T=1.0",
+                "text": "L(ω) 整体抬高约 +6.4 dB 而 φ(ω) 不变，γ 骤降至 16.8°。"
+              },
+              {
+                "id": "g3",
+                "title": "3. 延长惯性 T=2.0, K=1.2",
+                "text": "转折点 1/T 从 1 左移至 0.5 rad/s，更早跌向 -180° 使 γ 跌至 26.0°。"
+              },
+              {
+                "id": "g4",
+                "title": "4. 临界预警 K=4.0, T=1.0",
+                "text": "0 dB 穿越点紧逼 -180° 线，γ 缩至 5.2°、超调高达 82.5%。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "parameter_slider",
+        "student_task": "调整 K 与 T 实时观察 Bode 曲线平移/转折偏移与相角裕度 γ、幅值裕度 Kg 的定量联动。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "gain",
+          "T",
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "param_heatmap",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "simulation",
+        "tools": [
+          "analyze_curve",
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-08",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "bode_nyquist_lab 锁定 Bode 视图且正确显示 γ 与 Kg，参数联动不闪烁"
+      ]
+    },
+    "step-09": {
+      "title": "深度辨析：最小相位分裂与 Bode 幅相积分定理边界",
+      "subtitle": "对照图 2-5-2(b) 揭示“同幅频不同相”真相，厘清 -20 dB/dec 中频经验原则的适用边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "左栏：同幅频下最小相位 vs 右半零点/纯延迟",
+          "cue": "聚焦左卡：|1-j0.5ω|≡|1+j0.5ω| 且 |e^(-j0.3ω)|≡1，三者幅频丝毫不差但相频分裂巨大",
+          "visible_module_ids": [
+            "s09-compare",
+            "s09-fig"
+          ],
+          "focus_module_ids": [
+            "compare-left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "右栏：Bode 幅相积分与 -20 dB/dec 准则边界",
+          "cue": "聚焦右卡：在宽频段稳态斜率下 -20dB/dec 约对应 -90°；但中频经验原则既非充要稳定条件也非无边界",
+          "visible_module_ids": [
+            "s09-compare",
+            "s09-fig"
+          ],
+          "focus_module_ids": [
+            "compare-right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "双栏贯通：为什么单凭幅频绝不能拍板交付",
+          "cue": "对照底部图 2-5-2(b) 与 verdict：务必结合相频实测再辨析模型结构并回到 3-6 完整校核",
+          "visible_module_ids": [
+            "s09-compare",
+            "s09-fig"
+          ],
+          "focus_module_ids": [
+            "s09-compare",
+            "s09-fig"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "最小相位与中频准则常见误区警示",
+        "sections": [
+          {
+            "id": "s09-warn",
+            "title": "不可把最小相位净滞后最小泛化出错",
+            "body": "最小相位系统要求无 RHP 零极点与纯延迟；仅在同幅频且同零频基准的稳定系统类别中净相角滞后最小；若含右半平面极点还会伴随不稳定性，切勿混为一谈。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调“同幅频三胞胎”例子是必考工程直觉，让学生永远牢记：看到纯幅频不能断言系统相角！"
+        ],
+        "board_cues": [
+          "同 |G(jω)|：G_min vs G_RHPz(-180°) vs e^(-τs)(-ωτ) ｜ -20dB/dec ≠ 稳定充分必要条件"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "将‘0dB 穿越区斜率 -20 dB/dec’神化为闭环稳定的充分必要准则，忽视非最小相位或带宽过窄情形。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s09-compare",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "左栏破除“只看幅频即可代表全系统”迷信，右栏收严 Bode 幅相积分定理与中频斜率经验准则的边界。",
+            "left": {
+              "id": "compare-left",
+              "title": "最小相位与同幅频分裂反例",
+              "badge": "同幅不同相",
+              "points": [
+                "无 RHP 零极点且无纯延迟的正增益有理系统为最小相位，连续展开净滞后最小",
+                "G_min、G_RHPz(1-0.5s) 与 e^(-0.3s)G_min 拥有毫厘不差的相同幅频曲线",
+                "右半零点渐近多出 -180°、纯延迟呈无界跌落；单凭幅频无法分辨二者"
+              ]
+            },
+            "right": {
+              "id": "compare-right",
+              "title": "Bode 幅相积分与中频斜率边界",
+              "badge": "经验非铁律",
+              "points": [
+                "积分定理揭示稳定最小相位 ω₀ 相角近似随足够宽邻域对数斜率加权决定",
+                "中频宽带 -20 dB/dec 经验对应约 -90°，有助于在穿越处保留相角余量",
+                "严谨底线：中频 -20 dB/dec 既非稳定充分条件也非必要条件，须 3-6 完整校核"
+              ]
+            },
+            "verdict": "未作最小相位判定与相频交叉校核之前，绝不单靠对数幅频折线反演交付控制模型。"
+          }
+        },
+        {
+          "id": "s09-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "2-5-fig-02-bode-asymptote-minphase.webp",
+            "badge": "同幅频相角分裂实证",
+            "caption": "图 2-5-2(b) 三者相同幅频下的相频急剧分裂对比"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "辨明非最小相位分裂机制及中频准则的适用边界条件。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-09",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "dual-compare-stage 左/右卡片与底图清晰无遮挡"
+      ]
+    },
+    "step-10": {
+      "title": "实测 Bode 四步反识别与 Nichols 等轮廓读图",
+      "subtitle": "对照图 2-5-3 演示从离散频响折线定 ν、求 K、扣其余贡献反算 ζ 并用相频交叉校验模型",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：低频斜率定 ν 与延长线求 K",
+          "cue": "聚焦图 (a)：低频 -20 dB/dec 定 ν=1（由闭环间接换算得开环数据），延长线过 (1,13.98dB) 定 K≈5",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "d1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：扣其余因子贡献后反求 ζ",
+          "cue": "聚焦图 (a) 二阶谐振凸起：扣除 K/ωn^ν 与一阶贡献后再用 ΔL=-20lg(2ζ)=+6.02 得 ζ=0.25",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "d2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：相频交叉校验与 Nichols 读 Mr/ωbw",
+          "cue": "聚焦图 (a) 相频与图 (b) 等 M/N 轮廓：若实测相频系统滞后须排查纯延迟/RHP；Nichols 直接读 Mr 与 ω_bw",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "d3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "反求阻尼比 ζ 与含积分对象扫频要点",
+        "sections": [
+          {
+            "id": "s10-zeta",
+            "title": "为何反求 ζ 前必须扣除其他环节幅值？",
+            "body": "公式 ΔL(ωn)=-20lg(2ζ) 是孤立规范二阶因子的相对交点偏差；直接拿图上复合总高度代入会差出 20lg(K/ωn^ν) 的严重偏差。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "点醒图 2-5-3(a) 在 ωn=4 rad/s 处折线总高 20lg(5/4)=1.94 dB，叠加孤立二阶凸起 +6.02 dB 得 7.96 dB，这是典型考试大题原型！"
+        ],
+        "board_cues": [
+          "1.斜率定ν → 2.L_ext(1)求K → 3.折线找因子&扣项求ζ → 4.必须验相频"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "忘记扣除 K/ωn^ν 贡献，直接拿图上 8.17 dB 当 ΔL 去算 ζ。"
+        ]
+      },
+      "layout": {
+        "template": "split-visual-explain",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "2-5-fig-03-bode-id-nichols.webp",
+            "badge": "实测反识别与 Nichols",
+            "caption": "图 2-5-3 (a) 渐近折线反推传递函数与相频检验；(b) Nichols 等 M/等 N 轮廓读闭环 Mr 与 ω_bw"
+          }
+        },
+        {
+          "id": "s10-list",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "summary": "从实测频响数据逆向重建可信传函的三道硬工序：",
+            "items": [
+              {
+                "id": "d1",
+                "tag": "步 1-2",
+                "title": "1. 低频斜率定 ν 与延长线求 K",
+                "text": "拟合低频直线斜率 -20ν；读取 ω=1 处延长线高度 L_ext(1)=20lgK 解出 K（图中 13.98 dB → K≈5）。"
+              },
+              {
+                "id": "d2",
+                "tag": "步 3-4",
+                "title": "2. 折线辨识阶次并扣项反求 ζ",
+                "text": "依斜率跃变 ±20/±40 填入因子；先扣除 K/ωn^ν 等其余项幅频，再由孤立 ΔL=-20lg(2ζ) 解 ζ=0.25。"
+              },
+              {
+                "id": "d3",
+                "tag": "交叉核验",
+                "title": "3. 叠绘相频验真与 Nichols 闭环读数",
+                "text": "实测相频若系统滞后则立即按非最小相位/延迟排查；Nichols 图切最高 M 圆读 Mr、-3dB 交点读带宽。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "掌握四步反识别中的扣项算 ζ 方法与相频交叉检验规范。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "2-5-fig-03 加载清晰，三拍列表对齐四步法与 Nichols 轮廓"
+      ]
+    },
+    "step-11": {
+      "title": "工具箱互验、考核 2 与课外 2h 实测边界",
+      "subtitle": "11 行 MATLAB/Octave 兼容脚本核验穿越裕度与闭环带宽，明确无软件手写考核要求",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：建模并运行 margin() 求穿越裕度",
+          "cue": "聚焦第 1–4 行：构建图 2-5-2(a) 复合开环模型并调用 margin()，实算 ωc=2.8601、PM=40.85°、GM=19.34 dB",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：bode() 提取 Nichols 闭环 Mr 与带宽",
+          "cue": "聚焦第 5–8 行：构建图 2-5-3(b) 闭环 T_cl 并调用 squeeze(mag_T)，实算 Mr=3.94 dB(ωr=0.908)、bw=1.450 rad/s",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n2"
+          ],
+          "code_highlight_lines": [
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：明确考核 2 禁软件与 2h 实测对照",
+          "cue": "聚焦第 9–11 行与右卡 3：考核 2 严禁 AI/计算软件辅助；课外 2h 对照邮轮/驱逐舰/Car Lab 时频低阶模型",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n3"
+          ],
+          "code_highlight_lines": [
+            9,
+            10,
+            11
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "margin() 与 bode() 双兼容写法及考核边界",
+        "sections": [
+          {
+            "id": "s11-doc",
+            "title": "为何同时强调先手绘再软件验算？",
+            "body": "软件 margin(G) 与 squeeze(bode(T,w)) 应在 MATLAB 与 Octave 同跑验证，但考场限时考核 2 要求无任何软件工具独立手绘渐近折线并反推模型，平时须养成先纸笔、后代码核对的习惯。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "11 行脚本全部在 GNU Octave 11.1 + control 4.2.1 与 MATLAB 通用（统一用 fprintf 与 squeeze）。",
+          "再次重申单元 2 考核 2（10%）是无工具纸笔手写拍照，课外 2h 完成三平台实测数据交叉辨识。"
+        ],
+        "board_cues": [
+          "margin(): PM=40.85°, GM=19.34dB ｜ bode(T_cl): Mr=3.94dB, bw=1.450 ｜ 考核 2 禁软件"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "用 printf() 而非双兼容 fprintf()，或忽略 margin() 中 Gm 需换算 20*log10(Gm) 才得 dB。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "title": "Bode 穿越裕度与 Nichols 闭环带宽验证脚本（MATLAB/Octave）",
+          "payload": {
+            "language": "MATLAB",
+            "source": "G_c = tf([5, 10], conv([1,0], conv([2,1], conv([0.1,1], [0.05,1]))));\n[Gm, Pm, Wcg, Wcp] = margin(G_c);\nfprintf('wc=%.4f PM=%.2f deg, wg=%.4f GM=%.2f dB\\n', ...\n  Wcp, Pm, Wcg, 20*log10(Gm));\n% 实算: wc=2.8601 PM=40.85 deg, wg=12.4615 GM=19.34 dB\nG_n = tf(1.15, conv([1,0], conv([1,1], [0.25,1])));\nw = logspace(-1.2, 1.6, 400); T_cl = feedback(G_n, 1);\n[mag_T, ~] = bode(T_cl, w); m = squeeze(mag_T);\n[Mr, im] = max(m); ib = find(m <= 1/sqrt(2), 1, 'first');\nfprintf('Mr=%.2fdB wr=%.3f bw=%.3f\\n', 20*log10(Mr), w(im), w(ib));\n% 实算: Mr=3.94dB wr=0.908 bw=1.450 rad/s",
+            "items": [
+              {
+                "id": "n1",
+                "tag": "裕度核验",
+                "title": "1. margin() 求 0dB / -180° 穿越余量",
+                "text": "输入复合开环模型，注意将线性 Gm 转化为 20*log10(Gm) 得 19.34 dB。"
+              },
+              {
+                "id": "n2",
+                "tag": "带宽核验",
+                "title": "2. bode(T_cl) 验证 Nichols Mr 与 ω_bw",
+                "text": "对闭环反馈系统求 squeeze(mag_T)，定位峰值 3.94 dB 与 -3.01 dB 带宽 1.450。"
+              },
+              {
+                "id": "n3",
+                "tag": "双轨边界",
+                "title": "3. 考核 2（禁软件）与 2h 实测对照",
+                "text": "随堂考核 2 纯纸笔手写拍照，课外 2h 用三平台数据核对时频参数并查纯延迟。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "逐拍阅读 11 行双兼容核验代码并牢记考核 2 与课外实测能力分工。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "view_count",
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "practice",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "11 行代码行宽短且在本地 Octave 11.1 实跑 exit=0"
+      ]
+    },
+    "step-12": {
+      "title": "后测综合验收：渐近线作图、最小相位与反识别",
+      "subtitle": "三道后测综合检验尾一化基准线定位、额外滞后结构诊断与实测折线反推传递函数能力",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 660,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜尾一基准线与各段斜率",
+          "cue": "第 1 题：独立化为尾一标准型后提取增益及积分重数并判别各段斜率跃变",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜同幅频相角差异与准则边界",
+          "cue": "第 2 题：独立诊断高于理想预测的额外持续相角跌落成因及中频准则适用边界",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "题 3｜幅频折线与相频校验反演",
+          "cue": "第 3 题：独立根据分段斜率折线、低频截距及补测高频相角趋势还原候选结构",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测答题核查原则（不含题解数值）",
+        "sections": [
+          {
+            "id": "s12-guide",
+            "title": "后测三项独立核对线索",
+            "body": "1）把 (s+a) 类因子的常数项化 1 再读增益与转折点；2）结合跨过 -180° 后是否无界持续下跌判断额外动态属性；3）先由折线还原有理分式再根据高频补测决定是否串联修正因子。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "三题全面对应考核 2 常见手写考点与最小相位严谨思辨。"
+        ],
+        "board_cues": [
+          "题1: (s+2)=2(0.5s+1) ｜ 题2: 额外持续滞后辨析 ｜ 题3: 折线+相频反演"
+        ],
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "漏掉把 (s+2) 提公因式 2；或未理解反演中 +20/-20 斜率跃变与纯延迟线性相移结合。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s12-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请依次独立完成三道后测综合诊断题（教师揭晓后统一讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "题 1｜尾一化渐近作图",
+                "text": "检验开环传递函数化为尾一标准型后对低频基准、延长线高度与分段斜率的把控。"
+              },
+              {
+                "id": "q2",
+                "label": "题 2｜幅相结构诊断",
+                "text": "检验面对实测额外相角跌落时能否打破唯幅频直觉并辨别经验斜率边界。"
+              },
+              {
+                "id": "q3",
+                "label": "题 3｜频响模型反演",
+                "text": "检验由分段对数幅频折线并联合高频补测相频趋势反推候选传递函数。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s12-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "依次完成 3 题后测并等待教师揭晓讲评。",
+        "activity_cards": [
+          {
+            "id": "card-post-2-5-1",
+            "title": "题 1｜尾一标准型与开环渐近折线斜率定位",
+            "prompt": "已知开环传函 G(s)=[20(0.2s+1)]/[s²(s+2)(0.05s+1)]，严格按尾一标准型与渐近法则判断准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "(s+2)=2(0.5s+1)，故 K=20/2=10，ν=2；低频延长线过 (1,20dB) 斜率 -40，转折点为 2、5、20，斜率依次为 -40→-60→-40→-60。",
+            "options": [
+              {
+                "value": "A",
+                "label": "无需改写分母可直接读取开环增益 K=20，低频渐近线斜率为 -40 dB/dec，在 ω=1 处低频延长线高度为 26.02 dB",
+                "misconception_tag": "forgot_time_constant_normalization"
+              },
+              {
+                "value": "B",
+                "label": "尾一型 K=10、ν=2，低频过 (1,20 dB) 斜率 -40，各段 -40→-60→-40→-60 dB/dec",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "由于低频延长线高度由分子常数项主导决定，故其延长线与 0 dB 轴的交点横坐标位于 ω₀=10 rad/s 处",
+                "misconception_tag": "wrong_omega0_power"
+              },
+              {
+                "value": "D",
+                "label": "当 ω=1 位于最小转折频率 2 rad/s 左侧时，精密对数幅频曲线在该处的实际高度严格等于低频基准延长线高度",
+                "misconception_tag": "ignores_corner_bending"
+              }
+            ]
+          },
+          {
+            "id": "card-post-2-5-2",
+            "title": "题 2｜同幅频相角差异与经验准则适用界定",
+            "prompt": "用最小相位公式推算 ωc=4 rad/s 处预测相角为 -118°，但实测该处相角已达 -195° 且随 ω 增大继续加速下破 -360°，最合理的判断是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "在幅频不变前提下，实测相角比最小相位最小滞后多出随 ω 线性持续放大且跌破 -360° 的无界滞后，指向纯延迟 e^(-τs)（有限个右半镜像零点至多各额外滞后 180°，无法解释线性无界下跌），同时反驳了把经验斜率当充分条件的误区。",
+            "options": [
+              {
+                "value": "A",
+                "label": "按幅频曲线与相频一一对应关系，该实测对象仍属于标准最小相位有理系统，只是高频段增益读取存在十倍误判",
+                "misconception_tag": "forces_min_phase_assumption"
+              },
+              {
+                "value": "B",
+                "label": "只要中频段斜率约为 -20 dB/dec，按经验法则相角不会穿过 -180°，只可能是传感器测量通道正负极接反所致",
+                "misconception_tag": "treats_empirical_slope_as_law"
+              },
+              {
+                "value": "C",
+                "label": "无界线性滞后指向纯延迟 e^(-τs) 等因素，须结合有限频带与相频实测再辨析（非右半零点有限滞后）",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "若把交叉区附近的中频段渐近线人为压陡至 -40 dB/dec，就能立即把实测额外相角滞后补偿回 -90° 安全区内",
+                "misconception_tag": "steeper_slope_worsens_lag"
+              }
+            ]
+          },
+          {
+            "id": "card-post-2-5-3",
+            "title": "题 3｜对数幅频折线并相频补测模型反演",
+            "prompt": "低频 (<2) 斜率 -20 且延长线过 (1,20 dB)；折线在 ω=2 折为 -40、ω=10 折为 -20、ω=50 折为 -40（无尖峰）；高频相角多出 -ωτ 线性滞后，对应候选结构是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "斜率 -20 与 L_ext(1)=20dB 定 K=10, ν=1；转折 ω=2(惯性 0.5s+1)、ω=10(微分 0.1s+1)、ω=50(惯性 0.02s+1)，线性额外滞后对应串联 e^(-τs)。",
+            "options": [
+              {
+                "value": "A",
+                "label": "G(s) = [10(0.1s+1)]/[s(0.5s+1)(0.02s+1)]（不含任何纯延迟因子且低频开环增益为 10）",
+                "misconception_tag": "missing_pure_delay"
+              },
+              {
+                "value": "B",
+                "label": "G(s) = [10(0.5s+1)]/[s(0.1s+1)(0.02s+1)]e^(-τs)（将 ω=2 与 ω=10 两处转折频率对调）",
+                "misconception_tag": "swapped_pole_zero_corners"
+              },
+              {
+                "value": "C",
+                "label": "G(s) = [10(0.1s+1)]/[s(0.5s+1)(0.02s+1)]e^(-τs)",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "G(s) = [20(0.1s+1)]/[s²(0.5s+1)(0.02s+1)]e^(-τs)（含二重积分与增益 K=20 之复合模型）",
+                "misconception_tag": "wrong_nu_and_K"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "question_distribution",
+          "top_error_question"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-12",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透生效，3 节拍对应 3 题且正确项均非最长、无绝对词"
+      ]
+    },
+    "step-13": {
+      "title": "本讲总结、第二单元收束与 3-1 劳斯判据预告",
+      "subtitle": "汇总 Bode 骨架、最小相位辩证、四步反识别与考核要求，迈向第三单元结构机理分析",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
+      "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四象限全景知识收束",
+          "cue": "聚焦左图：统览 Bode/Nichols 坐标、六类典型骨架、五步叠加与四步反识别及最小相位边界",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-fig"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "带走清单与 3-1 劳斯判据预告",
+          "cue": "聚焦右卡与下单元预告：备战考核 2 与 2h 实测，引出第三单元 3-1 闭环极点模态与有限阶劳斯表",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-summary"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "2-5 收束与第三单元 3-1 衔接指引",
+        "sections": [
+          {
+            "id": "s13-bridge",
+            "title": "第二单元到第三单元逻辑跃迁",
+            "body": "第二单元完成了时域与频域响应及建模工具箱准备；一旦闭环隐藏右半不稳定特征根，稳态指标与正弦稳态前提皆失效，故 3-1 从纯代数系数劳斯表直接判别高阶稳定边界开篇。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "提醒学生按时准备纸笔手写考核 2，并带着‘怎么不解高阶特征方程就一眼看穿右半根’的好奇心进入第三单元 3-1。"
+        ],
+        "board_cues": [
+          "Bode 骨架 + 最小相位 + 四步反识别 + 考核 2 → 第三单元 3-1 有限阶劳斯判据"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "以为完成模型绘制就自然保证闭环稳定，忽略 3-1/3-6 稳定判据的核心使命。"
+        ]
+      },
+      "layout": {
+        "template": "summary-infograph-hub",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s13-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "caption": "2-5 Bode 骨架、反识别与基础裕度识读全景总结图",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "2-5",
+              "hubBottom": "频域骨架",
+              "quadrants": [
+                {
+                  "title": "1. 对数坐标破局",
+                  "formula": "L = ∑20lg|Gᵢ|",
+                  "desc": "lgω 横轴 · Nichols 读 Mr/ωbw",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 典型骨架与镜像",
+                  "formula": "-3.01dB / 0dB镜像",
+                  "desc": "一阶误差 · 0<ζ<0.707 · 纯延迟",
+                  "tone": "violet"
+                },
+                {
+                  "title": "3. 五步与四步反演",
+                  "formula": "(1,20lgK) & 扣项ζ",
+                  "desc": "尾一化作图 · margin 读穿越余量",
+                  "tone": "amber"
+                },
+                {
+                  "title": "4. 最小相位与边界",
+                  "formula": "同幅不同相",
+                  "desc": "相频校验 · 中频非充要 · 考核2",
+                  "tone": "stable"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "s13-summary",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "nextLessonHint": "第二单元收束，下一讲进入 3-1《闭环极点模态与有限阶劳斯判据（含纯时延边界）》：不动高阶特征方程直接判稳与划定参数域。",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "坐标体系",
+                "title": "1. Bode 与 Nichols 将连乘化为加减并连结闭环",
+                "text": "L(ω)=20lg|G| 支持纵坐标折线叠加，Nichols 等 M/N 直接读取闭环谐振峰与带宽。"
+              },
+              {
+                "id": "c2",
+                "tag": "典型指纹",
+                "title": "2. 一阶校准点、镜像对称与二阶谐振窗口",
+                "text": "记准 -3.01/-0.97/-0.043 dB、互倒对称律、0<ζ<√2/2 正频峰及纯延迟 0 dB 恒幅滞后。"
+              },
+              {
+                "id": "c3",
+                "tag": "严谨辨析",
+                "title": "3. 绝不脱离相频曲线盲猜最小相位",
+                "text": "同幅频下 RHP 零点与纯延迟相频剧裂；中频 -20 dB/dec 仅带边界经验而非稳定铁律。"
+              },
+              {
+                "id": "c4",
+                "tag": "考练规范",
+                "title": "4. 四步反演闭环与考核 2 / 2h 实践",
+                "text": "扣其余贡献求 ζ 并用相频交叉校验；坚持先无软件纸笔手写，再对照三平台实测验证。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "整合第二单元频域方法，做好考核 2 准备并预习 3-1 有限阶劳斯判据。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "page_load_open",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "viewed",
+          "timeOnStep"
+        ],
+        "result_policy": "view_only"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "session_finalize_ready"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-2-5-bode-identification-and-margin-v1",
+        "page_type": "summary",
+        "tools": [
+          "summarize_takeaways",
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-2-5-bode-identification-and-margin/student/demo?step=step-13",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "4 个象限标题完整无截断，带走清单与 3-1 预告对齐"
+      ]
+    }
+  }
+}

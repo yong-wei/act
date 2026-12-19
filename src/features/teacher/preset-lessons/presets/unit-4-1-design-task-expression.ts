@@ -12,9 +12,9 @@ import {
 export const UNIT_4_1_DESIGN_TASK_EXPRESSION_PRESET: PresetLessonConfig = {
   key: UNIT_4_1_PRESET_KEY,
   title: UNIT_4_1_COURSE_TITLE,
-  description: '围绕指标角色、工程约束、可行域分层和双案例联读，把分析证据收束成任务表达卡的精品互动课堂。',
+  description: '建立硬约束/软目标/观察指标契约，掌握误差积分准则、物理限幅平方封顶与二自由度前置预滤波裁决。',
   totalDuration: 90,
-  tags: ['精品课程', '模块4入口', '任务表达', '设计约束', '可行域'],
+  tags: ['精品课程', '模块4入口', '积分准则', '物理限幅', '二自由度'],
   items: UNIT_4_1_LESSON_STEPS.map((step, index) => ({
     stage: UNIT_4_1_STAGE_MAP[step.stage],
     order: index + 1,

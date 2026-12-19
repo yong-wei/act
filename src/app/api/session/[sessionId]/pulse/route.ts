@@ -14,6 +14,7 @@ import {
   recordClassroomPulse,
   type ClassroomPulseKind,
 } from '@/features/classroom/session/adapters/pulse-window';
+import { readLatestTeacherSync } from '@/features/classroom/session/adapters/prisma-state-runtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +29,7 @@ export async function POST(
       return classroomAuthenticationResponse(auth?.error);
     }
 
-    const body = (await request.json().catch(() => ({}))) as { kind?: string };
+    const body = (await request.json().catch(() => ({}))) as { kind?: string; stepId?: string };
     const kind: ClassroomPulseKind | null =
       body.kind === 'confused' ? 'confused' : body.kind === 'understood' ? 'understood' : null;
     if (!kind) {
@@ -37,7 +38,7 @@ export async function POST(
 
     const classSession = await prisma.classSession.findUnique({
       where: { id: sessionId },
-      select: { id: true, status: true, teacherId: true, classId: true },
+      select: { id: true, status: true, teacherId: true, classId: true, currentItemId: true },
     });
     if (!classSession) {
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
@@ -59,10 +60,26 @@ export async function POST(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
+    const teacherSync = await readLatestTeacherSync(sessionId);
+    const syncData = teacherSync?.data && typeof teacherSync.data === 'object' && !Array.isArray(teacherSync.data)
+      ? (teacherSync.data as Record<string, unknown>)
+      : {};
+    const authoritativeStepId =
+      (typeof syncData.activeStepId === 'string' && syncData.activeStepId.trim())
+      || (typeof syncData.currentStepId === 'string' && syncData.currentStepId.trim())
+      || classSession.currentItemId
+      || null;
+    const requestedStepId = typeof body.stepId === 'string' && body.stepId.trim() ? body.stepId.trim() : null;
+    const stepId =
+      syncData.openBrowse === true && requestedStepId
+        ? requestedStepId
+        : authoritativeStepId ?? requestedStepId;
+
     const summary = await recordClassroomPulse({
       sessionId,
       userId: auth.user.id,
       kind,
+      stepId,
     });
     return NextResponse.json({ ok: true, pulse: summary });
   } catch (error) {
@@ -73,7 +90,7 @@ export async function POST(
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   props: { params: Promise<{ sessionId: string }> },
 ) {
   const { sessionId } = await props.params;
@@ -85,7 +102,27 @@ export async function GET(
     if (!isClassroomTeacherOrAdmin(auth.user.role)) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
-    const summary = await readClassroomPulseSummary(sessionId, 60);
+    const { searchParams } = new URL(request.url);
+    const rawStepId = searchParams.get('stepId')?.trim() || null;
+    const [classSession, teacherSync] = await Promise.all([
+      prisma.classSession.findUnique({
+        where: { id: sessionId },
+        select: { currentItemId: true },
+      }),
+      readLatestTeacherSync(sessionId),
+    ]);
+    const syncData = teacherSync?.data && typeof teacherSync.data === 'object' && !Array.isArray(teacherSync.data)
+      ? (teacherSync.data as Record<string, unknown>)
+      : {};
+    const authoritativeStepId =
+      (typeof syncData.activeStepId === 'string' && syncData.activeStepId.trim())
+      || (typeof syncData.currentStepId === 'string' && syncData.currentStepId.trim())
+      || classSession?.currentItemId
+      || null;
+    const resolvedStepId = syncData.openBrowse === true && rawStepId
+      ? rawStepId
+      : authoritativeStepId;
+    const summary = await readClassroomPulseSummary(sessionId, 60, undefined, resolvedStepId);
     return NextResponse.json({ pulse: summary });
   } catch (error) {
     rethrowIfNextDynamicError(error);

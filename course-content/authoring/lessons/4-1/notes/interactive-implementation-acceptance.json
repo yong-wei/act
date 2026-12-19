@@ -1,0 +1,83 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "4-1",
+  "route_segment": "unit-4-1-design-task-expression",
+  "preset_key": "unit-4-1-design-task-expression-v1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T12:20:00+08:00",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/4-1/interactive-manifest.json",
+    "course-content/runtime/lessons/4-1/interactive-handout.json",
+    "course-content/runtime/lessons/4-1/review/review-report.md",
+    "course-content/runtime/lessons/4-1/review/interactive-page-check.json"
+  ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/4-1/design/4-1-interactive-contract.yaml",
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "全 13 幕接入 Classroom 2.0 统一 AI 上下文（unit-4-1-ai-contexts.ts + course-ai-contexts.ts），补齐缺失的 step-13，deliveryMode 全部为 hidden_page_context，per-step tools 与契约同步，step-03/06/12 开启 anti_spoiler 防剧透锁定且隐藏系统提示不含答案数值。"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-13"
+      ],
+      "evidence": [
+        "step-08 挂载 feasible_region_challenge（初始参数对齐第 1 拍 ζ=0.50, ωn=2.0，5 拍依次呈现 1 越界 + 4 入域），通过真实 buildControlStageLabRequest() 与浏览器 E2E 校验。",
+        "step-05 仅展示 4-1-fig-01；4-1-fig-02 严格归位于 step-09/10；step-01/02/13 使用标准 diagramSpec 原生矢量图（step-02 三视口 0/0/0）；step-04 精简公式剧场无剧透（0 报错/0 裁切/0 重叠）；step-11 MATLAB/GNU Octave 双兼容 10 行脚本实跑 EXIT 0；4 份已批准成品图 SHA-256 未变，11 张旧 PNG 与 4 项旧音视频已隔离。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "4-1-handout.md（13 个 <!-- step-sync: step-XX --> 精确归属、step-04 含三组核心公式导览、step-05 含图 4-1-1、step-08/12 锚点位于第四/五节标题正上方、qc-4-1-criteria-cap-2dof 归属 step-13 且无偏唯一）、4-1-boppps.md、4-1-interactive-page.md、4-1-interactive-contract.yaml、manifest.json（7 新建 + 7 复用对齐）、sequence.json、graph（7 节点 13 关系）、unit-4-1-course.ts（保留全部遗留导出、新增 single_choice、同步 UNIT_4_1_PAGE_CONTRACTS 与 dynamic readingOrder）及单测跨层一致。",
+        "Astra R2 PASS_WITH_NOTES（0 P0 / 0 P1）与 Kimi R3 PASS（0 P0 / 0 P1 / 0 P2）；浏览器全 13 幕 E2E 及 R2 定向复验全部 7 项 PASS（final_step_55.png、final_step_69.png 核验通过，0 console/pageerror/HTTP>=400）。"
+      ]
+    }
+  },
+  "notes": [
+    "2026 版 13 幕理论讲授课《4-1 工程设计任务与约束表达：积分准则、物理限幅与二自由度架构》已完成实施、双模型三轮收敛审校、浏览器实机验收与 Stage F 归档。"
+  ]
+}

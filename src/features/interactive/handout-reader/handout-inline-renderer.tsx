@@ -31,51 +31,221 @@ function renderInlineKatex(latex: string, displayMode: boolean): React.ReactNode
   return <span className="font-mono text-[0.95em]">{latex}</span>;
 }
 
-function MathOnlyText({ text }: { text: string }) {
-  const mathSplitRe = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/gu;
-  const parts = text.split(mathSplitRe);
+type InlineToken =
+  | { kind: 'displayMath'; latex: string }
+  | { kind: 'inlineMath'; latex: string }
+  | { kind: 'code'; code: string }
+  | { kind: 'br' }
+  | { kind: 'bold'; inner: string }
+  | { kind: 'italic'; inner: string }
+  | { kind: 'link'; label: string; href: string }
+  | { kind: 'text'; text: string };
 
-  return (
-    <>
-      {parts.map((part, idx) => {
-        if (!part) return null;
-        if (part.startsWith('$$') && part.endsWith('$$') && part.length > 4) {
-          return (
-            <span key={idx} className="handout-display-math my-4 block w-full overflow-x-auto py-1">
-              {renderInlineKatex(part.slice(2, -2).trim(), true)}
-            </span>
-          );
+function findClosingDelimiterOutsideMathAndCode(
+  input: string,
+  from: number,
+  delim: '**' | '*',
+): number {
+  let i = from;
+  while (i < input.length) {
+    const ch = input[i];
+    if (ch === '\n') return -1;
+    if (ch === '\\' && i + 1 < input.length) {
+      i += 2;
+      continue;
+    }
+    if (ch === '`') {
+      const endCode = input.indexOf('`', i + 1);
+      if (endCode !== -1 && !input.slice(i + 1, endCode).includes('\n')) {
+        i = endCode + 1;
+        continue;
+      }
+    }
+    if (ch === '$') {
+      if (input[i + 1] === '$') {
+        const endDisp = input.indexOf('$$', i + 2);
+        if (endDisp !== -1) {
+          i = endDisp + 2;
+          continue;
         }
-        if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
-          return (
-            <span key={idx} className="mx-0.5 inline-block align-baseline">
-              {renderInlineKatex(part.slice(1, -1), false)}
-            </span>
-          );
+      } else {
+        let j = i + 1;
+        while (j < input.length && input[j] !== '\n') {
+          if (input[j] === '\\' && j + 1 < input.length) {
+            j += 2;
+            continue;
+          }
+          if (input[j] === '$') break;
+          j += 1;
         }
-        return <React.Fragment key={idx}>{part}</React.Fragment>;
-      })}
-    </>
-  );
+        if (j < input.length && input[j] === '$') {
+          i = j + 1;
+          continue;
+        }
+      }
+    }
+    if (delim === '**') {
+      if (input[i] === '*' && input[i + 1] === '*') {
+        return i;
+      }
+    } else if (input[i] === '*' && input[i + 1] !== '*' && input[i - 1] !== '*') {
+      return i;
+    }
+    i += 1;
+  }
+  return -1;
+}
+
+function tokenizePlainMathMarkdown(text: string): InlineToken[] {
+  const tokens: InlineToken[] = [];
+  let i = 0;
+  let textStart = 0;
+
+  const flushText = (end: number) => {
+    if (end > textStart) {
+      tokens.push({ kind: 'text', text: text.slice(textStart, end) });
+    }
+  };
+
+  while (i < text.length) {
+    if (text.startsWith('<!--', i)) {
+      const endComment = text.indexOf('-->', i + 4);
+      if (endComment !== -1) {
+        flushText(i);
+        i = endComment + 3;
+        textStart = i;
+        continue;
+      }
+    }
+
+    if (text[i] === '<') {
+      const brMatch = /^<br\s*\/?>/iu.exec(text.slice(i, i + 12));
+      if (brMatch) {
+        flushText(i);
+        tokens.push({ kind: 'br' });
+        i += brMatch[0].length;
+        textStart = i;
+        continue;
+      }
+    }
+
+    if (text[i] === '\\' && i + 1 < text.length && '$*|`[]'.includes(text[i + 1]!)) {
+      flushText(i);
+      tokens.push({ kind: 'text', text: text[i + 1]! });
+      i += 2;
+      textStart = i;
+      continue;
+    }
+
+    if (text[i] === '$' && text[i + 1] === '$') {
+      const endDisp = text.indexOf('$$', i + 2);
+      if (endDisp !== -1 && endDisp > i + 2) {
+        flushText(i);
+        tokens.push({ kind: 'displayMath', latex: text.slice(i + 2, endDisp).trim() });
+        i = endDisp + 2;
+        textStart = i;
+        continue;
+      }
+    }
+
+    if (text[i] === '$') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== '\n') {
+        if (text[j] === '\\' && j + 1 < text.length) {
+          j += 2;
+          continue;
+        }
+        if (text[j] === '$') break;
+        j += 1;
+      }
+      if (j < text.length && text[j] === '$' && j > i + 1) {
+        flushText(i);
+        tokens.push({ kind: 'inlineMath', latex: text.slice(i + 1, j) });
+        i = j + 1;
+        textStart = i;
+        continue;
+      }
+    }
+
+    if (text[i] === '`') {
+      const endCode = text.indexOf('`', i + 1);
+      if (endCode !== -1 && endCode > i + 1 && !text.slice(i + 1, endCode).includes('\n')) {
+        flushText(i);
+        tokens.push({ kind: 'code', code: text.slice(i + 1, endCode) });
+        i = endCode + 1;
+        textStart = i;
+        continue;
+      }
+    }
+
+    if (text[i] === '*' && text[i + 1] === '*') {
+      const closeIdx = findClosingDelimiterOutsideMathAndCode(text, i + 2, '**');
+      if (closeIdx !== -1 && closeIdx > i + 2) {
+        flushText(i);
+        tokens.push({ kind: 'bold', inner: text.slice(i + 2, closeIdx) });
+        i = closeIdx + 2;
+        textStart = i;
+        continue;
+      }
+    }
+
+    if (text[i] === '*' && text[i + 1] !== '*' && text[i + 1] && !/\s/u.test(text[i + 1]!)) {
+      const closeIdx = findClosingDelimiterOutsideMathAndCode(text, i + 1, '*');
+      if (closeIdx !== -1 && closeIdx > i + 1 && !/\s/u.test(text[closeIdx - 1]!)) {
+        flushText(i);
+        tokens.push({ kind: 'italic', inner: text.slice(i + 1, closeIdx) });
+        i = closeIdx + 1;
+        textStart = i;
+        continue;
+      }
+    }
+
+    if (text[i] === '[') {
+      const linkMatch = /^\[([^\]\n]+)\]\(([^)\n]+)\)/u.exec(text.slice(i));
+      if (linkMatch) {
+        flushText(i);
+        tokens.push({ kind: 'link', label: linkMatch[1]!, href: linkMatch[2]! });
+        i += linkMatch[0].length;
+        textStart = i;
+        continue;
+      }
+    }
+
+    i += 1;
+  }
+
+  flushText(text.length);
+  return tokens;
 }
 
 /**
- * Renders basic markdown formatting (**bold**, *italic*, `code`, [link](href)) + $...$ / $$...$$ KaTeX
- * cleanly inside a text chunk, supporting nested math inside **bold** or *italic* spans.
+ * Renders markdown formatting (**bold**, *italic*, `code`, [link](href), `<br>`), strips stray HTML comments,
+ * and renders `$...$` / `$$...$$` KaTeX with math-aware delimiter scanning so `**$K^*$**` and `*表（$y_0$）*` parse cleanly.
  */
 export function PlainMathMarkdownText({ text }: { text: string }) {
-  // Outside-in match so `**软弹簧区（$0 < K < 4$）**` is parsed as one bold node containing math
-  const tokenRe = /(\$\$[\s\S]+?\$\$|`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\([^)\n]+\)|\*[^*\n$]+\*)/gu;
-  const parts = text.split(tokenRe);
+  const tokens = tokenizePlainMathMarkdown(text);
 
   return (
     <>
-      {parts.map((part, idx) => {
-        if (!part) return null;
-        if (part.startsWith('$$') && part.endsWith('$$') && part.length > 4) {
-          return <MathOnlyText key={idx} text={part} />;
+      {tokens.map((tok, idx) => {
+        if (tok.kind === 'displayMath') {
+          return (
+            <span key={idx} className="handout-display-math my-4 block w-full overflow-x-auto py-1">
+              {renderInlineKatex(tok.latex, true)}
+            </span>
+          );
         }
-        if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+        if (tok.kind === 'inlineMath') {
+          return (
+            <span key={idx} className="mx-0.5 inline-block align-baseline">
+              {renderInlineKatex(tok.latex, false)}
+            </span>
+          );
+        }
+        if (tok.kind === 'br') {
+          return <br key={idx} />;
+        }
+        if (tok.kind === 'code') {
           return (
             <code
               key={idx}
@@ -85,38 +255,41 @@ export function PlainMathMarkdownText({ text }: { text: string }) {
                 color: 'var(--handout-ink-strong, var(--stage-ink-strong))',
               }}
             >
-              {part.slice(1, -1)}
+              {tok.code}
             </code>
           );
         }
-        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        if (tok.kind === 'bold') {
           return (
-            <strong key={idx} className="font-semibold" style={{ color: 'var(--handout-ink-strong, var(--stage-ink-strong))' }}>
-              <MathOnlyText text={part.slice(2, -2)} />
+            <strong
+              key={idx}
+              className="font-semibold"
+              style={{ color: 'var(--handout-ink-strong, var(--stage-ink-strong))' }}
+            >
+              <PlainMathMarkdownText text={tok.inner} />
             </strong>
           );
         }
-        if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+        if (tok.kind === 'italic') {
           return (
             <em key={idx} className="italic">
-              <MathOnlyText text={part.slice(1, -1)} />
+              <PlainMathMarkdownText text={tok.inner} />
             </em>
           );
         }
-        const linkMatch = /^\[([^\]\n]+)\]\(([^)\n]+)\)$/u.exec(part);
-        if (linkMatch) {
+        if (tok.kind === 'link') {
           return (
             <a
               key={idx}
-              href={linkMatch[2]}
+              href={tok.href}
               className="underline decoration-dotted underline-offset-4 transition-opacity hover:opacity-80"
               style={{ color: 'var(--handout-accent, var(--stage-accent, #0284c7))' }}
             >
-              <MathOnlyText text={linkMatch[1]} />
+              <PlainMathMarkdownText text={tok.label} />
             </a>
           );
         }
-        return <MathOnlyText key={idx} text={part} />;
+        return <React.Fragment key={idx}>{tok.text}</React.Fragment>;
       })}
     </>
   );

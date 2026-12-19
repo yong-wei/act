@@ -14,7 +14,14 @@ export type UNIT_5_1TeacherControlMode =
   | 'page_load_open'
   | 'teacher_toggle'
   | 'teacher_only';
-export type UNIT_5_1PageType = 'display' | 'summary' | 'quiz_group' | 'activity_card_set' | 'curve_compare_panel';
+export type UNIT_5_1PageType =
+  | 'display'
+  | 'summary'
+  | 'quiz_group'
+  | 'activity_card_set'
+  | 'curve_compare_panel'
+  | 'single_choice'
+  | 'parameter_slider';
 
 export interface UNIT_5_1PageRegionContract {
   id: string;
@@ -27,7 +34,7 @@ export interface UNIT_5_1PageContract {
     template: string;
     regions: UNIT_5_1PageRegionContract[];
   };
-  interactionKind: 'none' | 'quiz_group' | 'activity_card_set' | 'curve_compare_panel';
+  interactionKind: 'none' | 'quiz_group' | 'activity_card_set' | 'curve_compare_panel' | 'single_choice' | 'parameter_slider';
   teacherControls: {
     releaseActivity: UNIT_5_1TeacherControlMode;
     openBrowse: UNIT_5_1TeacherControlMode;
@@ -123,41 +130,39 @@ export const UNIT_5_1_STAGE_MAP: Record<UNIT_5_1StageCode, BopppsStage> = {
 };
 
 export const UNIT_5_1_LESSON_STEPS: readonly UNIT_5_1StepDefinition[] = [
-  { id: 'step-01', stage: 'B', title: '舵机大角度响应中的线性边界显现', hint: '从舵机大角度响应读出线性预测和真实边界的分离。', duration: '4 min', pageType: 'display' },
-  { id: 'step-02', stage: 'O', title: '本次课程目标', hint: '明确识别线性主干边界、解释失真证据并说明方法迁移理由。', duration: '4 min', pageType: 'display' },
-  { id: 'step-03', stage: 'P1', title: '前测：线性模型的预备判断', hint: '检查比例叠加、工作点、小扰动和边界触碰的预备判断。', duration: '6 min', pageType: 'quiz_group' },
-  { id: 'step-04', stage: 'P2', title: '线性主干依赖的五个默认条件', hint: '把线性模型的有效性落到五个可核对默认条件。', duration: '6 min', pageType: 'activity_card_set' },
-  { id: 'step-05', stage: 'P2', title: '典型非线性环节的假设破坏类型', hint: '区分饱和、死区、滞回、切换、速率限制和模型失配破坏的假设。', duration: '6 min', pageType: 'activity_card_set' },
-  { id: 'step-06', stage: 'P2', title: '合理局部线性化：平滑非线性的小扰动模型', hint: '用平滑非线性例子说明合理局部线性化。', duration: '7 min', pageType: 'curve_compare_panel' },
-  { id: 'step-07', stage: 'P2', title: '继电器切换的伪线性化失真', hint: '用继电器例子说明不连续环节不能强行普通线性化。', duration: '7 min', pageType: 'curve_compare_panel' },
-  { id: 'step-08', stage: 'P2', title: '饱和执行器：大指令下前段响应变慢', hint: '比较忽略饱和的预测与触边后的真实响应。', duration: '7 min', pageType: 'curve_compare_panel' },
-  { id: 'step-09', stage: 'P2', title: '死区执行机构：小误差附近连续修正失效', hint: '识别死区吞掉小信号修正时的线性预测失真。', duration: '7 min', pageType: 'curve_compare_panel' },
-  { id: 'step-10', stage: 'P2', title: '滞环继电器：阈值附近的切换和周期摆动', hint: '识别滞环记忆导致的切换和周期摆动。', duration: '7 min', pageType: 'curve_compare_panel' },
-  { id: 'step-11', stage: 'P2', title: '速率限制舵机：快速指令下动作被拖慢', hint: '比较理想执行器和速率受限执行器的初段差异。', duration: '7 min', pageType: 'curve_compare_panel' },
-  { id: 'step-12', stage: 'P2', title: '边界识别五步与方法迁移前说明', hint: '把证据、假设破坏、线性内处理和迁移理由写成边界说明。', duration: '8 min', pageType: 'activity_card_set' },
-  { id: 'step-13', stage: 'P3', title: '后测：边界类型、线性化与风险说明', hint: '独立判断边界类型、局部线性化条件和风险说明。', duration: '8 min', pageType: 'quiz_group' },
-  { id: 'step-14', stage: 'S', title: '总结：局部有效、全局失真与方法去向', hint: '收束局部有效、全局失真和方法迁移的判断链。', duration: '6 min', pageType: 'summary' },
+  { id: 'step-01', stage: 'B', title: '舵机大角度与 Car Lab 物理硬边界导入', hint: '从理想线性定常假设迈向真实的饱和、死区、滞后与失配边界', duration: '6 min', pageType: 'display' },
+  { id: 'step-02', stage: 'O', title: '学习目标与四阶段课堂路线图', hint: '本质特征 → 五类非线性 → 积分饱和 → 双防线抗饱和', duration: '4 min', pageType: 'display' },
+  { id: 'step-03', stage: 'P1', title: '随堂前测：非线性本质与静态特性自检（3 题）', hint: '匿名作答，检验叠加失效、饱和幅值比与死区小信号影响', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: '饱和、死区与双防线抗饱和公式装配', hint: '建立分段映射与积分器保护的精确数学表达', duration: '7 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '图 5-1-1 精读：四类典型硬非线性全景', hint: '对照饱和、死区、齿隙迟滞与三类继电开关的静态/动态特征', duration: '9 min', pageType: 'display' },
+  { id: 'step-06', stage: 'P2', title: '课堂快投：Clamping 误差反向时的积分决策', hint: '匿名判断已触正饱和但误差刚转负值时，积分器是否应继续停积', duration: '5 min', pageType: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: '图 5-1-2 精读：条件稳定饱和失稳与低速爬行', hint: '验证小阶跃收敛 vs 大阶跃发散（−55.37）与静摩擦“停顿—蹿动”', duration: '7 min', pageType: 'display' },
+  { id: 'step-08', stage: 'P2', title: '积分对象 G(s)=k/[s(2s+1)] 线性增益扫频实验', hint: '在进入饱和算例前，先摸清线性基线随增益增大发生的裕度收窄与超调飙升', duration: '9 min', pageType: 'parameter_slider' },
+  { id: 'step-09', stage: 'P2', title: '图 5-1-3 揭晓：积分饱和与双防线对比', hint: '解剖无保护 Imax=3.10 / 超调 85.29% 与 Clamping / 回算泄放效果', duration: '9 min', pageType: 'display' },
+  { id: 'step-10', stage: 'P2', title: '表 5-1-1 双栏对账：Clamping vs 差值回算选型防线', hint: '在统一算例 G(s)=1/[s(2s+1)], |u|≤1.0, r=3.0 下固化工程选型口径', duration: '7 min', pageType: 'display' },
+  { id: 'step-11', stage: 'P2', title: 'GNU Octave 积分饱和与抗饱和复算工作坊', hint: '实跑 10 行脚本一键复现表 5-1-1 全部 5 组定量指标', duration: '8 min', pageType: 'display' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：线性边界与抗饱和复盘（3 题）', hint: '匿名作答，独立检验条件稳定失稳、齿隙滞后与纯 PI 回算边界', duration: '8 min', pageType: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '单元总结与 5-2 非线性定量分析衔接', hint: '收束定性边界与抗饱和双防线，迈向相平面、描述函数与绝对稳定性', duration: '5 min', pageType: 'summary' },
 ] as const;
 
 export const UNIT_5_1_AI_PAGE_GOALS: Record<string, string> = {
-  'step-01': '从舵机大角度响应场景进入线性主干边界识别。',
-  'step-02': '呈现 5-1 的五项目标。',
-  'step-03': '检查线性模型使用前的预备判断。',
-  'step-04': '把线性主干的默认条件转化为可检查假设。',
-  'step-05': '识别典型非线性边界环节及其假设破坏类型。',
-  'step-06': '用平滑非线性例子说明合理局部线性化。',
-  'step-07': '用继电器例子说明伪线性化的失真。',
-  'step-08': '比较饱和执行器下线性预测与实际响应差异。',
-  'step-09': '比较死区执行机构下小信号线性预测与实际响应差异。',
-  'step-10': '比较滞环继电器下平滑预测与实际切换响应。',
-  'step-11': '比较速率限制舵机下线性预测与实际初段响应。',
-  'step-12': '把边界识别五步转化为可提交说明。',
-  'step-13': '用三道题检查 5-1 目标达成。',
-  'step-14': '总结线性主干边界识别并展示个人或班级表现统计。',
+  'step-01': '中性引入 Car Lab ±50°/±12V/PWM 死区与实船 ±35° 满舵物理边界；闭票前不泄露定量算例。',
+  'step-02': '明确非线性边界与抗饱和四阶段路线及学习目标；闭票前保持中性。',
+  'step-03': '自检叠加失效与极限环、饱和降增益及死区静差概念；闭票前严防剧透。',
+  'step-04': '逐拍装配对称饱和、PWM 死区与差值回算公式；不泄露快投答案。',
+  'step-05': '精读图 5-1-1 辨析无记忆单值与双值记忆型硬非线性。',
+  'step-06': '引导思考已触正饱和但误差转负时的停积/放行判据；闭票前严防剧透。',
+  'step-07': '剖析图 5-1-2 条件稳定大信号失稳与低速静摩擦爬行机理。',
+  'step-08': '引导在 G(s)=k/[s(2s+1)] 上实测增益放大压缩相角裕度规律。',
+  'step-09': '精读图 5-1-3 对比无抗饱和、Clamping 与差值回算 Tt 敏感性。',
+  'step-10': '对照表 5-1-1 固化纯 PI 独立选 Tt>0 等工程防线。',
+  'step-11': '讲解 10 行 Octave 脚本实跑与 100s 全时窗输出对账。',
+  'step-12': '引导独立完成三道复盘单选题；闭票前严防剧透。',
+  'step-13': '收束 5-1 物理边界与双防线，衔接 5-2 定量分析方法。',
 };
 
 function normalizeUNIT_5_1InteractionKind(kind: string): UNIT_5_1PageContract['interactionKind'] {
-  if (kind === 'quiz_group' || kind === 'activity_card_set' || kind === 'curve_compare_panel') {
+  if (kind === 'quiz_group' || kind === 'activity_card_set' || kind === 'curve_compare_panel' || kind === 'single_choice' || kind === 'parameter_slider') {
     return kind;
   }
   return 'none';
@@ -208,7 +213,13 @@ export function getUNIT_5_1Step(stepId: string) {
 }
 
 export function isUNIT_5_1InteractivePageType(pageType: UNIT_5_1PageType) {
-  return pageType === 'activity_card_set' || pageType === 'curve_compare_panel' || pageType === 'quiz_group';
+  return (
+    pageType === 'activity_card_set'
+    || pageType === 'curve_compare_panel'
+    || pageType === 'quiz_group'
+    || pageType === 'single_choice'
+    || pageType === 'parameter_slider'
+  );
 }
 
 export function createEmptyUNIT_5_1StudentState(studentName: string): UNIT_5_1StudentCourseState {

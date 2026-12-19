@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import * as QRCode from 'qrcode/lib/browser';
 import {
   AlertCircle,
+  ArrowLeft,
   BarChart3,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +14,7 @@ import {
   EyeOff,
   Flame,
   Moon,
+  Power,
   QrCode,
   Send,
   Shuffle,
@@ -39,7 +42,14 @@ import { ClassroomStageRenderer } from './stage-layouts';
 import { ClassroomStageViewport } from './stage-viewport';
 import {
   createBroadcastChannelName,
+  isCardReleased,
+  isCardRevealed,
   normalizeTeacherSyncPayload,
+  persistTeacherSyncMutation,
+  toggleCardReleaseInSync,
+  toggleCardRevealInSync,
+  toggleStepReleaseInSync,
+  toggleStepRevealInSync,
   type ClassroomBroadcastMessage,
   type ClassroomOverlayMode,
   type ClassroomStageSyncPayload,
@@ -66,6 +76,8 @@ export function ClassroomPresenterConsole({
   manifest,
   mediaBaseUrl,
 }: ClassroomPresenterConsoleProps) {
+  const router = useRouter();
+  const isDemo = sessionId === 'demo';
   const { updatePageContext, clearDynamicPageContext } = useGlobalAI();
   const channelRef = useRef<BroadcastChannel | null>(null);
   const firstStepId = manifest.steps[0]?.id ?? 'step-01';
@@ -81,11 +93,17 @@ export function ClassroomPresenterConsole({
     openBrowse: false,
     updatedAt: 0,
   }));
+  const syncRef = useRef(sync);
+  syncRef.current = sync;
+  const commitQueueRef = useRef<Promise<void>>(Promise.resolve());
   const [telemetry, setTelemetry] = useState<ClassroomTelemetrySnapshot | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [pickedStudent, setPickedStudent] = useState<string | null>(null);
   const [remoteQrOpen, setRemoteQrOpen] = useState(false);
   const [remoteQrUrl, setRemoteQrUrl] = useState<string | null>(null);
+  const [endDialogOpen, setEndDialogOpen] = useState(false);
+  const [endError, setEndError] = useState<string | null>(null);
+  const [finishing, setFinishing] = useState(false);
 
   const stepIndex = Math.max(0, manifest.steps.findIndex((s) => s.id === sync.activeStepId));
   const currentStep = manifest.steps[stepIndex] ?? manifest.steps[0]!;
@@ -93,8 +111,13 @@ export function ClassroomPresenterConsole({
   const totalBeats = getStepBeatCount(currentStep);
   const nextPreview = resolveNextPreviewTarget(manifest, stepIndex, beatIndex);
 
-  const isReleased = sync.releasedStepIds.includes(currentStep.id);
-  const isRevealed = sync.revealedStepIds.includes(currentStep.id);
+  const stepCards = currentStep.interactionSpec.activityCards ?? [];
+  const isReleased =
+    sync.releasedStepIds.includes(currentStep.id)
+    || (stepCards.length > 0 && stepCards.every((c) => isCardReleased(sync, currentStep.id, c.id)));
+  const isRevealed =
+    sync.revealedStepIds.includes(currentStep.id)
+    || (stepCards.length > 0 && stepCards.every((c) => isCardRevealed(sync, currentStep.id, c.id)));
 
   // Sync presenter console step/beat context to Konling (控灵)
   useEffect(() => {
@@ -124,33 +147,46 @@ export function ClassroomPresenterConsole({
   // Push command both over BroadcastChannel (same-machine instant) and server (cross-device iPad)
   const commitFromConsole = useCallback(
     (updater: (prev: ClassroomStageSyncPayload) => ClassroomStageSyncPayload) => {
-      setSync((prev) => {
-        const next = { ...updater(prev), updatedAt: Date.now() };
+      const prevAuthoritative = syncRef.current;
+      const optimisticNext = {
+        ...updater(prevAuthoritative),
+        updatedAt: Math.max(Date.now(), prevAuthoritative.updatedAt + 1),
+      };
+      syncRef.current = optimisticNext;
+      setSync(optimisticNext);
+
+      const postBroadcast = (payload: ClassroomStageSyncPayload) => {
         if (channelRef.current) {
           channelRef.current.postMessage({
             type: 'sync-state',
             sessionId,
             sender: 'console',
             sentAt: Date.now(),
-            payload: next,
+            payload,
           } satisfies ClassroomBroadcastMessage);
         }
-        if (sessionId !== 'demo') {
-          void fetch(`/api/session/${sessionId}/state`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              itemId: 'teacher:course-sync',
-              stateKey: 'teacher-sync',
-              lessonKey: manifest.lessonId,
-              data: next,
-            }),
-          }).catch(() => undefined);
-        }
-        return next;
-      });
+      };
+      postBroadcast(optimisticNext);
+
+      if (sessionId !== 'demo') {
+        commitQueueRef.current = commitQueueRef.current.then(() =>
+          persistTeacherSyncMutation({
+            sessionId,
+            lessonId: manifest.lessonId,
+            firstStepId,
+            prevAuthoritative,
+            optimisticNext,
+            updater,
+            applyResolved: (resolved) => {
+              syncRef.current = resolved;
+              setSync(resolved);
+              postBroadcast(resolved);
+            },
+          }),
+        );
+      }
     },
-    [manifest.lessonId, sessionId],
+    [firstStepId, manifest.lessonId, sessionId],
   );
 
   // BroadcastChannel listener
@@ -163,7 +199,14 @@ export function ClassroomPresenterConsole({
       const msg = event.data;
       if (!msg || msg.sessionId !== sessionId || msg.sender === 'console') return;
       if (msg.type === 'sync-state' && msg.payload) {
-        setSync((prev) => ({ ...prev, ...msg.payload }));
+        setSync((prev) => {
+          const incomingUpdatedAt =
+            typeof msg.payload?.updatedAt === 'number' ? msg.payload.updatedAt : prev.updatedAt;
+          if (incomingUpdatedAt < prev.updatedAt) return prev;
+          const merged = { ...prev, ...msg.payload };
+          syncRef.current = merged;
+          return merged;
+        });
       }
     };
 
@@ -181,6 +224,9 @@ export function ClassroomPresenterConsole({
     };
   }, [sessionId]);
 
+  const activeStepIdRef = useRef(currentStep.id);
+  activeStepIdRef.current = currentStep.id;
+
   // Subscribe to teacher telemetry SSE + initial state sync from server (enables iPad remote)
   useEffect(() => {
     if (sessionId === 'demo') return undefined;
@@ -190,7 +236,10 @@ export function ClassroomPresenterConsole({
 
     const loadTelemetry = async () => {
       try {
-        const res = await fetch(`/api/session/${sessionId}/telemetry`, { cache: 'no-store' });
+        const res = await fetch(
+          `/api/session/${sessionId}/telemetry?stepId=${encodeURIComponent(activeStepIdRef.current)}`,
+          { cache: 'no-store' },
+        );
         if (res.ok && !closed) {
           const json = (await res.json()) as { telemetry?: ClassroomTelemetrySnapshot };
           if (json.telemetry) setTelemetry(json.telemetry);
@@ -202,12 +251,16 @@ export function ClassroomPresenterConsole({
 
     const loadState = async () => {
       try {
-        const res = await fetch(`/api/session/${sessionId}/state?scope=self`, { cache: 'no-store' });
+        const res = await fetch(`/api/session/${sessionId}/state?scope=projection`, { cache: 'no-store' });
         if (res.ok && !closed) {
           const json = (await res.json()) as { teacherSync?: { data?: unknown } };
           if (json.teacherSync?.data) {
             const serverSync = normalizeTeacherSyncPayload(json.teacherSync.data, firstStepId);
-            setSync((prev) => (serverSync.updatedAt > prev.updatedAt ? serverSync : prev));
+            setSync((prev) => {
+              const next = serverSync.updatedAt > prev.updatedAt ? serverSync : prev;
+              syncRef.current = next;
+              return next;
+            });
           }
         }
       } catch {
@@ -216,6 +269,9 @@ export function ClassroomPresenterConsole({
       await loadTelemetry();
     };
     void loadState();
+    const syncTimer = window.setInterval(() => void loadState(), 2000);
+    const onFocus = () => void loadState();
+    window.addEventListener('focus', onFocus);
 
     if (typeof EventSource !== 'undefined') {
       eventSource = new EventSource(`/api/session/${sessionId}/stream?scope=teacher`);
@@ -243,15 +299,30 @@ export function ClassroomPresenterConsole({
     return () => {
       closed = true;
       eventSource?.close();
+      window.clearInterval(syncTimer);
+      window.removeEventListener('focus', onFocus);
       if (pollTimer) window.clearInterval(pollTimer);
     };
   }, [firstStepId, sessionId]);
+
+  useEffect(() => {
+    if (sessionId === 'demo') return;
+    void fetch(`/api/session/${sessionId}/telemetry?stepId=${encodeURIComponent(currentStep.id)}`, {
+      cache: 'no-store',
+    })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const json = (await res.json()) as { telemetry?: ClassroomTelemetrySnapshot };
+        if (json.telemetry) setTelemetry(json.telemetry);
+      })
+      .catch(() => undefined);
+  }, [currentStep.id, sessionId]);
 
   // Remote-control QR for iPad / phone
   useEffect(() => {
     if (!remoteQrOpen || typeof window === 'undefined') return;
     const url = `${window.location.origin}/interactive-learning/courses/${routeSegment}/teacher/${sessionId}/console`;
-    void QRCode.toDataURL(url, { width: 280, margin: 2 }).then(setRemoteQrUrl).catch(() => undefined);
+    void QRCode.toDataURL(url, { width: 640, margin: 2 }).then(setRemoteQrUrl).catch(() => undefined);
   }, [remoteQrOpen, routeSegment, sessionId]);
 
   const handleNext = () => {
@@ -288,20 +359,54 @@ export function ClassroomPresenterConsole({
       return;
     }
     const chosen = roster[Math.floor(Math.random() * roster.length)]!;
+    // Real-name student selection strictly stays on the private teacher console (never broadcast to projection)
     setPickedStudent(chosen.name);
-    channelRef.current?.postMessage({
-      type: 'trigger-picker',
-      sessionId,
-      sender: 'console',
-      sentAt: Date.now(),
-      payload: { pickedStudentName: chosen.name },
-    } satisfies ClassroomBroadcastMessage);
+  };
+
+  const toggleCardRelease = (cardId: string) => {
+    const stepCardIds = stepCards.map((c) => c.id);
+    commitFromConsole((prev) => toggleCardReleaseInSync(prev, currentStep.id, cardId, stepCardIds));
+  };
+
+  const toggleCardReveal = (cardId: string) => {
+    const stepCardIds = stepCards.map((c) => c.id);
+    commitFromConsole((prev) => toggleCardRevealInSync(prev, currentStep.id, cardId, stepCardIds));
+  };
+
+  const handleEndSessionFromConsole = async () => {
+    if (finishing) return;
+    setEndError(null);
+    if (isDemo) {
+      router.push(`/interactive-learning/courses/${routeSegment}`);
+      return;
+    }
+    setFinishing(true);
+    try {
+      const res = await fetch(`/api/session/${sessionId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'FINISHED' }),
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
+        setEndError(errBody?.error || '结束课程失败，请重试。');
+        return;
+      }
+      router.push(`/interactive-learning/courses/${routeSegment}`);
+    } catch {
+      setEndError('结束课程请求异常，请重试。');
+    } finally {
+      setFinishing(false);
+    }
   };
 
   const confusedCount = telemetry?.pulse.confusedCount ?? 0;
   const understoodCount = telemetry?.pulse.understoodCount ?? 0;
-  const confusedAlert = (telemetry?.pulse.confusedRatio ?? 0) >= 0.3 && confusedCount >= 2;
+  const pulseTotal = telemetry?.pulse.totalCount ?? (confusedCount + understoodCount);
+  const confusedAlert = Boolean(telemetry?.pulse.suggestSlowDown);
   const notes = currentStep.speakerNotes;
+  const misconceptionEntries = Object.entries(telemetry?.misconceptionBucketsByCard ?? {});
+  const shipSummary = telemetry?.shipCruiseSummary;
 
   return (
     <ClassroomMotionRoot>
@@ -320,6 +425,20 @@ export function ClassroomPresenterConsole({
           }}
         >
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.push(`/interactive-learning/courses/${routeSegment}`)}
+              data-testid="console-back-btn"
+              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold"
+              style={{
+                borderColor: 'var(--stage-border)',
+                backgroundColor: 'var(--stage-bg)',
+                color: 'var(--stage-ink-strong)',
+              }}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              返回
+            </button>
             <span
               className="rounded-lg px-2.5 py-1 text-xs font-bold"
               style={{
@@ -335,12 +454,33 @@ export function ClassroomPresenterConsole({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold" style={{ color: 'var(--stage-ink-muted)' }}>
               <Clock className="h-4 w-4" />
               {String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:
               {String(elapsedSec % 60).padStart(2, '0')}
             </span>
+
+            <button
+              type="button"
+              onClick={() =>
+                commitFromConsole((prev) => ({
+                  ...prev,
+                  activeOverlay: prev.activeOverlay === 'qr' ? 'none' : 'qr',
+                }))
+              }
+              data-testid="console-qr-btn"
+              aria-label="唤出加入课堂二维码"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+              style={{
+                borderColor: 'var(--stage-accent-border)',
+                backgroundColor: sync.activeOverlay === 'qr' ? 'var(--stage-accent)' : 'var(--stage-accent-soft)',
+                color: sync.activeOverlay === 'qr' ? '#fff' : 'var(--stage-accent)',
+              }}
+              title="遥控主屏唤出/关闭学生加入课堂二维码"
+            >
+              <QrCode className="h-4 w-4" />
+            </button>
 
             <button
               type="button"
@@ -353,6 +493,25 @@ export function ClassroomPresenterConsole({
             </button>
 
             <ThemeToggle />
+
+            <button
+              type="button"
+              onClick={() => {
+                setEndError(null);
+                setEndDialogOpen(true);
+              }}
+              data-testid="console-end-course-btn"
+              aria-label="结束课程"
+              title="结束本堂课（学生自动转入课后复盘态）"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+              style={{
+                borderColor: 'var(--stage-unstable)',
+                backgroundColor: 'var(--stage-unstable-soft)',
+                color: 'var(--stage-unstable)',
+              }}
+            >
+              <Power className="h-4 w-4" />
+            </button>
           </div>
         </header>
 
@@ -410,12 +569,18 @@ export function ClassroomPresenterConsole({
                       mediaBaseUrl={mediaBaseUrl}
                       isActivityReleased={false}
                       isAnswerRevealed={false}
+                      activityState={{
+                        selectedValues: {},
+                        submitted: false,
+                        releasedCardIds: sync.releasedCardIds,
+                        revealedCardIds: sync.revealedCardIds,
+                      }}
                       thumbnail
                     />
                   </ClassroomStageViewport>
                 ) : (
                   <div className="flex h-full items-center justify-center text-sm" style={{ color: 'var(--stage-ink-muted)' }}>
-                    本讲演播已到达尾声，可在主屏点击「结课」进入复盘态。
+                    本讲演播已到达尾声，可在右上角点击「结束课程」进入复盘态。
                   </div>
                 )}
               </div>
@@ -506,14 +671,10 @@ export function ClassroomPresenterConsole({
               <div className="grid grid-cols-3 gap-2 text-xs font-bold">
                 <button
                   type="button"
-                  onClick={() =>
-                    commitFromConsole((prev) => ({
-                      ...prev,
-                      releasedStepIds: prev.releasedStepIds.includes(currentStep.id)
-                        ? prev.releasedStepIds.filter((id) => id !== currentStep.id)
-                        : [...prev.releasedStepIds, currentStep.id],
-                    }))
-                  }
+                  onClick={() => {
+                    const stepCardIds = stepCards.map((c) => c.id);
+                    commitFromConsole((prev) => toggleStepReleaseInSync(prev, currentStep.id, stepCardIds));
+                  }}
                   className="flex items-center justify-center gap-1 rounded-xl py-2.5"
                   style={{
                     backgroundColor: isReleased ? 'var(--stage-stable)' : 'var(--stage-surface-elevated)',
@@ -521,18 +682,14 @@ export function ClassroomPresenterConsole({
                   }}
                 >
                   <Send className="h-3.5 w-3.5" />
-                  {isReleased ? '已放行' : '发题'}
+                  {isReleased ? '已放行' : stepCards.length > 1 ? '全部发题' : '发题'}
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    commitFromConsole((prev) => ({
-                      ...prev,
-                      revealedStepIds: prev.revealedStepIds.includes(currentStep.id)
-                        ? prev.revealedStepIds.filter((id) => id !== currentStep.id)
-                        : [...prev.revealedStepIds, currentStep.id],
-                    }))
-                  }
+                  onClick={() => {
+                    const stepCardIds = stepCards.map((c) => c.id);
+                    commitFromConsole((prev) => toggleStepRevealInSync(prev, currentStep.id, stepCardIds));
+                  }}
                   className="flex items-center justify-center gap-1 rounded-xl py-2.5"
                   style={{
                     backgroundColor: isRevealed ? 'var(--stage-amber)' : 'var(--stage-surface-elevated)',
@@ -540,7 +697,7 @@ export function ClassroomPresenterConsole({
                   }}
                 >
                   {isRevealed ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                  {isRevealed ? '已揭晓' : '揭晓'}
+                  {isRevealed ? '已揭晓' : stepCards.length > 1 ? '全部揭晓' : '揭晓'}
                 </button>
                 <button
                   type="button"
@@ -589,6 +746,52 @@ export function ClassroomPresenterConsole({
                   黑屏
                 </button>
               </div>
+
+              {stepCards.length > 1 && (
+                <div className="space-y-1.5 border-t pt-2.5" style={{ borderColor: 'var(--stage-border)' }}>
+                  <div className="text-[11px] font-bold" style={{ color: 'var(--stage-ink-muted)' }}>
+                    逐题发题与揭晓控制
+                  </div>
+                  <div className="space-y-1.5">
+                    {stepCards.map((card, idx) => {
+                      const cReleased = isCardReleased(sync, currentStep.id, card.id);
+                      const cRevealed = isCardRevealed(sync, currentStep.id, card.id);
+                      const cCount = telemetry?.submittedCountByCard?.[card.id] ?? 0;
+                      return (
+                        <div key={card.id} className="flex items-center justify-between gap-2 text-xs">
+                          <span className="truncate font-semibold">
+                            题 {idx + 1}（已交 {cCount} 人）
+                          </span>
+                          <div className="flex shrink-0 gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => toggleCardRelease(card.id)}
+                              className="rounded-lg px-2 py-1 font-bold"
+                              style={{
+                                backgroundColor: cReleased ? 'var(--stage-stable)' : 'var(--stage-surface-elevated)',
+                                color: cReleased ? '#fff' : 'var(--stage-ink)',
+                              }}
+                            >
+                              {cReleased ? '已放行' : '发题'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleCardReveal(card.id)}
+                              className="rounded-lg px-2 py-1 font-bold"
+                              style={{
+                                backgroundColor: cRevealed ? 'var(--stage-amber)' : 'var(--stage-surface-elevated)',
+                                color: cRevealed ? '#fff' : 'var(--stage-ink)',
+                              }}
+                            >
+                              {cRevealed ? '已揭晓' : '揭晓'}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </section>
           </div>
 
@@ -605,11 +808,13 @@ export function ClassroomPresenterConsole({
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="inline-flex items-center gap-1.5">
                   <Flame className="h-4 w-4" style={{ color: confusedAlert ? 'var(--stage-unstable)' : 'var(--stage-amber)' }} />
-                  懂惑温度计（近 60 秒）
+                  本幕懂惑温度计（近 60 秒）
                 </span>
-                {confusedAlert && (
-                  <span style={{ color: 'var(--stage-unstable)' }}>建议放慢复讲</span>
-                )}
+                {confusedAlert ? (
+                  <span style={{ color: 'var(--stage-unstable)' }}>建议放慢并改用类比/正反馈反例</span>
+                ) : pulseTotal > 0 && pulseTotal < 5 ? (
+                  <span style={{ color: 'var(--stage-ink-muted)' }}>样本 {pulseTotal}/5</span>
+                ) : null}
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2 text-center">
                 <div className="rounded-xl py-2" style={{ backgroundColor: 'var(--stage-stable-soft)' }}>
@@ -626,6 +831,48 @@ export function ClassroomPresenterConsole({
                 </div>
               </div>
             </section>
+
+            {/* Private Misconception & Ship Cruise Diagnostics */}
+            {(misconceptionEntries.length > 0 || shipSummary) && (
+              <section
+                data-testid="teacher-private-diagnostics"
+                className="classroom-stage-surface flex max-h-56 shrink-0 flex-col gap-2 overflow-y-auto rounded-2xl p-3.5 text-xs"
+              >
+                <div className="font-bold" style={{ color: 'var(--stage-accent)' }}>
+                  教师私密诊断摘要（不投屏）
+                </div>
+                {shipSummary && (
+                  <div className="space-y-1 rounded-xl p-2.5" style={{ backgroundColor: 'var(--stage-surface-elevated)' }}>
+                    <div className="flex justify-between font-bold">
+                      <span>静态实验有效提交</span>
+                      <span className="font-mono">{shipSummary.validLearnerCount} 人</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1 text-[11px]" style={{ color: 'var(--stage-ink-muted)' }}>
+                      <span>抗逆风达标 {shipSummary.windSatisfiedRate}%</span>
+                      <span>噪声约束 {shipSummary.noiseSatisfiedRate}%</span>
+                      <span>识别单K冲突 {shipSummary.conflictRecognizedRate}%</span>
+                      <span>有效改进 {shipSummary.validFixRate}%</span>
+                    </div>
+                  </div>
+                )}
+                {misconceptionEntries.map(([cardId, buckets]) => (
+                  <div key={cardId} className="space-y-1 rounded-xl p-2.5" style={{ backgroundColor: 'var(--stage-amber-soft)' }}>
+                    <div className="font-bold" style={{ color: 'var(--stage-amber)' }}>误区触发（{cardId}）</div>
+                    {buckets.map((b) => (
+                      <div key={b.tag} className="space-y-0.5 text-[11px]">
+                        <div className="flex justify-between font-semibold">
+                          <span>{b.label}</span>
+                          <span className="font-mono">{b.count} 人 ({b.percentage}%)</span>
+                        </div>
+                        {b.remediationHint && (
+                          <div style={{ color: 'var(--stage-ink-muted)' }}>纠偏提示：{b.remediationHint}</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </section>
+            )}
 
             {/* Named Student Roster & Random Picker */}
             <section className="classroom-stage-surface flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl p-4">
@@ -711,23 +958,82 @@ export function ClassroomPresenterConsole({
             onClick={() => setRemoteQrOpen(false)}
           >
             <div
-              className="classroom-stage-surface flex max-w-md flex-col items-center gap-4 rounded-3xl p-7 text-center"
+              className="classroom-stage-surface flex w-full max-w-lg flex-col items-center gap-5 rounded-3xl p-8 text-center shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex w-full items-center justify-between">
-                <h3 className="text-base font-bold">扫码开启平板 / 手机教师遥控</h3>
+                <h3 className="text-lg font-bold">扫码开启平板 / 手机教师遥控</h3>
                 <button type="button" onClick={() => setRemoteQrOpen(false)}>
                   <X className="h-5 w-5" />
                 </button>
               </div>
               {remoteQrUrl && (
-                <div className="rounded-2xl bg-white p-3">
-                  <img src={remoteQrUrl} alt="教师遥控二维码" className="h-56 w-56" />
+                <div className="rounded-3xl bg-white p-4 shadow-md">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={remoteQrUrl} alt="教师遥控二维码" className="h-80 w-80 object-contain sm:h-96 sm:w-96" />
                 </div>
               )}
               <p className="text-xs leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
                 使用已登录教师账号的 iPad 或手机扫码即可远程控制翻拍、查看私密讲稿与实时统计；非教师账号访问将被服务端自动拦截。
               </p>
+            </div>
+          </div>
+        )}
+        {/* Console End Course Confirmation Modal */}
+        {endDialogOpen && (
+          <div
+            data-testid="console-end-confirm-dialog"
+            className="fixed inset-0 z-50 flex items-center justify-center p-6"
+            style={{ backgroundColor: 'rgba(2, 6, 23, 0.72)' }}
+            onClick={() => setEndDialogOpen(false)}
+          >
+            <div
+              className="classroom-stage-surface flex w-full max-w-md flex-col gap-4 rounded-3xl p-7 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
+                  {isDemo ? '结束演示控制台？' : '结束本堂互动课程？'}
+                </h3>
+                <button type="button" onClick={() => setEndDialogOpen(false)} aria-label="取消">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
+                {isDemo
+                  ? `确认结束将退出控制台演示并返回《${manifest.courseTitle}》课程首页。`
+                  : '确认结课后，全班学生端将自动切为只读课后复盘模式，已提交的数据与课堂记录完整保留。'}
+              </p>
+              {endError && (
+                <div
+                  role="alert"
+                  className="rounded-xl px-3.5 py-2 text-xs font-semibold"
+                  style={{ backgroundColor: 'var(--stage-unstable-soft)', color: 'var(--stage-unstable)' }}
+                >
+                  {endError}
+                </div>
+              )}
+              <div className="flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setEndDialogOpen(false)}
+                  className="rounded-xl border px-4 py-2 text-sm font-semibold"
+                  style={{ borderColor: 'var(--stage-border)' }}
+                >
+                  继续授课
+                </button>
+                <button
+                  type="button"
+                  disabled={finishing}
+                  onClick={() => void handleEndSessionFromConsole()}
+                  data-testid="console-confirm-end-btn"
+                  className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold text-white disabled:opacity-45"
+                  style={{ backgroundColor: 'var(--stage-unstable)' }}
+                >
+                  <Power className="h-4 w-4" />
+                  {finishing ? '正在结课…' : '确认结束课程'}
+                </button>
+              </div>
             </div>
           </div>
         )}

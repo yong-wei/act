@@ -2,6 +2,7 @@
 
 import type { RuntimeLessonEntryBundle } from '@/lib/course-bundle';
 import type { InteractiveHandoutDocument } from '@/lib/interactive-handout/types';
+import { stripTeacherOnlyManifestFields } from '@/lib/interactive-lesson-manifest';
 import type { LayeredGraphPayload } from '@/lib/layered-graph/contracts';
 
 import {
@@ -69,13 +70,17 @@ function renderEntry(config: Classroom2CourseMeta, props: Classroom2EntryPagePro
       </div>
     );
   }
+  const safeManifest = stripTeacherOnlyManifestFields(manifest);
   return (
     <UnifiedCourseEntry
       initialRole={props.initialRole}
       routeSegment={config.routeSegment}
       presetKey={config.presetKey}
-      lessonRuntime={props.lessonRuntime}
-      manifest={manifest}
+      lessonRuntime={{
+        ...props.lessonRuntime,
+        interactiveManifest: safeManifest,
+      }}
+      manifest={safeManifest}
       subtitle={config.subtitle}
     />
   );
@@ -90,12 +95,15 @@ function renderStudent(config: Classroom2CourseMeta, props: Classroom2StudentPag
       </div>
     );
   }
+  const safeStudentManifest = stripTeacherOnlyManifestFields(manifest, {
+    preserveReferenceAnswers: props.sessionId === 'demo' || props.initialSessionStatus === 'FINISHED',
+  });
   return (
     <ClassroomStudentStage
       sessionId={props.sessionId}
       routeSegment={config.routeSegment}
-      manifest={manifest}
-      mediaBaseUrl={`/course-runtime/lessons/${manifest.lessonId}/media`}
+      manifest={safeStudentManifest}
+      mediaBaseUrl={`/course-runtime/lessons/${safeStudentManifest.lessonId}/media`}
       initialSessionStatus={props.initialSessionStatus}
       demoStepId={props.demoStepId}
       initialSubmittedAnswers={props.initialSubmittedAnswers}

@@ -1,10 +1,21 @@
 # Step 4：知识图谱节点设计规格
 
-> 目标：从讲义内容中提取新知识节点，调用脚本写入课次分包，并生成配套知识卡片。
+> 目标：以 2026 版知识图谱（`kg-v2026`）为准绳，先校验讲义的概念先后修边界与首次定义，再完成定义双向同步与课次知识卡片归档。
 
 ---
 
-## 脚本位置
+## 2026 版前置约束与双向同步协议（kg-v2026）
+
+- **真源位置**：`course-content/authoring/knowledge-graph-v2026/kg-v2026.json` 与 `lesson-kp-bindings.json`（源自对齐版 Excel），并与 `course-content/authoring/terminology.md` 保持联动。
+- **校验脚本**：`scripts/kg_prereq_guard.py`（相对于技能文件夹 `.agents/skills/lesson/`）：
+  1. `import-xlsx`：导入/刷新对齐版 Excel 为 DAG 与课次绑定 JSON，检查环路与孤立项。
+  2. `brief --lesson <id>`：写讲义大纲前生成本课 Owned KPs、已学先修集与**阻断后修术语表**。
+  3. `audit --lesson <id> --handout <path> [--strict]`：审查讲义是否越界使用未讲授的后修术语。
+  4. `sync-def --kp <name-or-id> --definition <text>`：当讲义推敲出更准确且适合初学者的定义时，将定义回写 `kg-v2026.json`（并同步 `terminology.md`）。
+
+---
+
+## 历史/扩展脚本位置
 
 本技能的脚本位于 `scripts/` 目录（相对于技能文件夹）：
 - `scripts/kg_query.py`：查询现有节点
@@ -25,7 +36,7 @@ data/
   knowledge_graph.json          ← 全局底座，只读，不直接修改
   relations.jsonl               ← 全局底座，只读，不直接修改
   lessons/
-    <lesson_id>/                ← 每课一个独立目录（如 L-2a/）
+    <lesson_id>/                ← 每课一个独立目录（如 <unit>/）
       manifest.json             ← 课次消费清单（平台直接读取）
       nodes.jsonl               ← 本课新增节点（仅新节点，不含已存在节点）
       relations.jsonl           ← 本课新增关系（双写 node_id + name）
@@ -95,7 +106,7 @@ python3 .claude/skills/lesson/scripts/kg_query.py new   # 验证
     "chapter": 3,
     "chapter_name": "时域分析",
     "module": "L",
-    "unit": "L-2a",
+    "unit": "<unit>",
     "definition": "简明定义（1-3句话）",
     "examples": ["工程实例1"],
     "formulas": ["LaTeX公式"],
@@ -148,7 +159,7 @@ python3 .claude/skills/lesson/scripts/kg_query.py new   # 验证
 
 ```json
 {
-  "lesson_id": "L-2a",
+  "lesson_id": "<unit>",
   "title": "单元标题",
   "graph_version": "612+2",
   "focus_node_ids": [
@@ -184,7 +195,7 @@ node_id: 阻尼比_3_b849784e
 name: 阻尼比
 name_en: Damping Ratio
 lesson_units:
-  - L-2a
+  - <unit>
 category: 概念性
 knowledge_type: C
 chapter: 3
@@ -193,7 +204,7 @@ tags:
   - 时域分析
 card_version: 1
 source_docs:
-  - authoring/lessons/legacy/L-2a/design/L-2a-handout.md
+  - authoring/lessons/<unit>/design/<unit>-handout.md
 asset_refs: []
 ---
 ```
@@ -321,18 +332,18 @@ $$<最核心公式>$$
 
 ```json
 {
-  "lesson_id": "L-2a",
+  "lesson_id": "<unit>",
   "groups": [
     {
       "group_name": "引入",
       "step_ids": ["step-01", "step-02"],
-      "node_ids": ["阶跃响应_10_47ad4df2"]
+      "node_ids": ["<node_id_1>"]
     },
     {
       "group_name": "核心概念",
       "step_ids": ["step-05", "step-06", "step-07"],
       "node_ids": [
-        "四种响应家族_3_L2a",
+        "<node_id_2>",
         "阻尼比_3_b849784e",
         "自然频率_10_51a8b7d0"
       ]

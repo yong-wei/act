@@ -1,0 +1,38 @@
+{
+  "lesson_id": "4-8",
+  "title": "4-8 一体化实践：Car Lab 虚实偏差归因与 AI 协同诊断实战",
+  "layer": "层4",
+  "unit_type": "实践",
+  "hours": 2,
+  "knowledge_type": "P+M",
+  "graph_version": "2026",
+  "focus_node_ids": [],
+  "reuse_node_ids": [
+    "KP-141",
+    "KP-144",
+    "KP-090",
+    "KP-183",
+    "KP-272"
+  ],
+  "entry_nodes": [
+    "KP-141",
+    "KP-090"
+  ],
+  "summary_nodes": [
+    "KP-144",
+    "KP-090",
+    "KP-272",
+    "KP-183"
+  ],
+  "card_order": [
+    "KP-141",
+    "KP-144",
+    "KP-090",
+    "KP-183",
+    "KP-272"
+  ],
+  "preceding_lesson": "4-7",
+  "following_lesson": "4-9",
+  "refinement_units": [],
+  "ideological_point": "面对仿真与实测的偏差，严禁盲目加大增益或照抄 AI 建议；先核延时与模型边界，再做有证据的工程诊断。"
+}

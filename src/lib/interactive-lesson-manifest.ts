@@ -68,6 +68,9 @@ export interface InteractiveRuntimeModuleManifest {
 export interface InteractiveRuntimeChoiceOptionManifest {
   value: string;
   label: string;
+  misconceptionTag?: string;
+  misconceptionLabel?: string;
+  remediationHint?: string;
 }
 
 export interface InteractiveRuntimeReferenceMatchManifest {
@@ -80,6 +83,7 @@ export interface InteractiveRuntimeActivityCardManifest {
   title?: string;
   prompt: string;
   referenceAnswer?: string;
+  explanation?: string;
   responseKind: string;
   legacyResponseKind?: string;
   responseCategory?: InteractiveResponseCategory;
@@ -258,8 +262,10 @@ export interface InteractiveRuntimeStepManifest {
   aiContextSpec: {
     pageGoal: string;
     deliveryMode: string;
+    tools?: string[];
     allowedScope?: string[];
     forbiddenScope?: string[];
+    antiSpoiler?: boolean;
   };
   interactiveFigureSpec: Record<string, unknown> & {
     layoutMirror?: string;
@@ -356,9 +362,22 @@ function normalizeChoiceOption(value: unknown): InteractiveRuntimeChoiceOptionMa
     return null;
   }
 
+  const misconceptionTag = [option.misconception_tag, option.misconceptionTag].find(
+    (candidate): candidate is string => typeof candidate === 'string' && candidate.trim().length > 0,
+  )?.trim();
+  const misconceptionLabel = [option.misconception_label, option.misconceptionLabel].find(
+    (candidate): candidate is string => typeof candidate === 'string' && candidate.trim().length > 0,
+  )?.trim();
+  const remediationHint = [option.remediation_hint, option.remediationHint].find(
+    (candidate): candidate is string => typeof candidate === 'string' && candidate.trim().length > 0,
+  )?.trim();
+
   return {
     value: optionValue,
     label: label || optionValue,
+    ...(misconceptionTag ? { misconceptionTag } : {}),
+    ...(misconceptionLabel ? { misconceptionLabel } : {}),
+    ...(remediationHint ? { remediationHint } : {}),
   };
 }
 
@@ -416,11 +435,15 @@ function normalizeReferenceAnswer(value: unknown): string | undefined {
 function normalizeActivityCard(value: unknown): InteractiveRuntimeActivityCardManifest {
   const card = asRecord(value);
   const responseKind = resolveInteractiveResponseKind(String(card.response_kind ?? card.responseKind ?? ''));
+  const explanation = [card.explanation, card.answer_explanation, card.answerExplanation].find(
+    (candidate): candidate is string => typeof candidate === 'string' && candidate.trim().length > 0,
+  )?.trim();
   return {
     id: String(card.id ?? ''),
     title: card.title ? String(card.title) : undefined,
     prompt: String(card.prompt ?? ''),
     referenceAnswer: normalizeReferenceAnswer(card.reference_answer ?? card.referenceAnswer),
+    ...(explanation ? { explanation } : {}),
     responseKind: responseKind.kind,
     legacyResponseKind: responseKind.legacyResponseKind,
     responseCategory: responseKind.category,
@@ -694,8 +717,12 @@ function normalizeStep(stepId: string, value: unknown): InteractiveRuntimeStepMa
     aiContextSpec: {
       pageGoal: String(aiContextSpec.page_goal ?? aiContextSpec.pageGoal ?? ''),
       deliveryMode: String(aiContextSpec.delivery_mode ?? aiContextSpec.deliveryMode ?? ''),
+      ...(Array.isArray(aiContextSpec.tools)
+        ? { tools: asStringArray(aiContextSpec.tools) }
+        : {}),
       allowedScope: asStringArray(aiContextSpec.allowed_scope ?? aiContextSpec.allowedScope),
       forbiddenScope: asStringArray(aiContextSpec.forbidden_scope ?? aiContextSpec.forbiddenScope),
+      ...(Boolean(aiContextSpec.anti_spoiler ?? aiContextSpec.antiSpoiler) ? { antiSpoiler: true } : {}),
     },
     interactiveFigureSpec: {
       ...interactiveFigureSpec,
@@ -768,14 +795,34 @@ export function stripTeacherOnlyManifestFields(
       const nextStep: InteractiveRuntimeStepManifest = {
         ...step,
         speakerNotes: undefined,
+        telemetrySpec: {
+          ...step.telemetrySpec,
+          misconceptionTags: [],
+        },
       };
-      if (!preserveAnswers && step.interactionSpec.activityCards?.length) {
+      if (!preserveAnswers && step.handoutDrawer?.sections?.length) {
+        const hasActivityCards = (step.interactionSpec.activityCards?.length ?? 0) > 0;
+        const safeSections = step.handoutDrawer.sections.filter((sec) => {
+          if (/解答|答案|参考/.test(sec.title)) return false;
+          if ((hasActivityCards || step.aiContextSpec?.antiSpoiler) && /自测|冲突|矛盾|极性|代价|前测/.test(sec.title)) {
+            return false;
+          }
+          return true;
+        });
+        nextStep.handoutDrawer = {
+          ...step.handoutDrawer,
+          sections: safeSections,
+        };
+      }
+      if (step.interactionSpec.activityCards?.length) {
         nextStep.interactionSpec = {
           ...step.interactionSpec,
           activityCards: step.interactionSpec.activityCards.map((card) => ({
             ...card,
-            referenceAnswer: undefined,
-            referenceMatches: undefined,
+            referenceAnswer: preserveAnswers ? card.referenceAnswer : undefined,
+            referenceMatches: preserveAnswers ? card.referenceMatches : undefined,
+            explanation: preserveAnswers ? card.explanation : undefined,
+            options: card.options.map(({ value, label }) => ({ value, label })),
           })),
         };
       }

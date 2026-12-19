@@ -1,104 +1,32 @@
-# 单元 4-2 多模态资源设计与采用清单
+# 4-2 多模态与媒体资产清单（2026 版）
 
-> **当前阶段目标**：围绕新版讲义的“控制器选型与单结构整定”主线组织媒体，覆盖频域特性、选型决策树、分结构整定例题、前馈补偿和客船候选结构比较。
-> **命名前缀**：全部统一使用 `4-2-...`
+- **课次**：`4-2`（`unit-4-2-controller-selection-first-start`）
+- **标题**：`4-2 灵敏度守恒极限、水床效应与频域回路成形设计`
+- **更新口径**：2026 版 Classroom 2.0 课程正式媒体仅采用下列 2 组已批准教学成品图（4 份 PNG/PDF 文件），并隔离全部 18 张历史旧版 PNG 与 4 项旧音视频/课件资产。
 
-## 1. 资源融入评审单
+## 1. 2026 版正式使用成品图（SHA-256 锁定，禁止改写）
 
-| 候选资源路径 | 资源类型 | 计划落点 | 采用方式 | 采用级别 | 边界说明 |
-| --- | --- | --- | --- | --- | --- |
-| `course-content/resource-library/pptx/10.1校正_实现控制的手段/README.md` | `pptx` | 结构工具箱、典型控制结构表 | 改写吸收 | 必融入 | 吸收结构族、适用任务和代价语言，重写为频域特性对照 |
-| `course-content/resource-library/pptx/20宽备窄用_稳定裕度/README.md` | `pptx` | 相角裕度、幅值裕度、客船候选结果解释 | 改写吸收 | 必融入 | 只保留“离风险边界还有多远”的储备语言，不重开裕度专题 |
-| `course-content/resource-library/pptx/21三频段_各司其职/README.md` | `pptx` | 低频/中频/高频职责与选型决策树 | 改写吸收 | 必融入 | 服务结构选择，不回到模块 3 的频域分析教学顺序 |
-| `course-content/resource-library/pptx/22串联校正/README.md` | `pptx` | 超前-滞后整定边界 | 仅作灵感 | 可选融入 | 不展开完整复合方案，只服务“先动态、后低频”的步骤说明 |
-| `course-content/resource-library/pptx/23滞后超前/README.md` | `pptx` | 频域 PI/滞后、超前整定步骤 | 改写吸收 | 必融入 | 用讲义中的公式和例题重写，不沿旧页序搬运 |
-| `course-content/resource-library/ship-control-cases/sections/6.1-船舶航向控制频域校正.md` | `ship-case` | 客船航向控制候选结构整定 | 改写吸收 | 必融入 | 作为工程对象和指标解释来源，参数以本讲义数值图为准 |
-| `course-content/resource-library/ship-control-cases/sections/6.3-船载稳定平台控制系统校正设计.md` | `ship-case` | 中频动态品质对照 | 仅作灵感 | 可选融入 | 不在本课重开第二工程案例，只作为教师讲解的对照语料 |
-| `course-content/resource-library/civics-cases/cases/06-频段强国策应器.md` | `civics` | 课堂收束一句话 | 改写吸收 | 可选融入 | 只服务系统职责分工，不设置独立思政板块 |
+| 资产文件 | 用途 / 落点幕次 | SHA-256 |
+| --- | --- | --- |
+| `media/processed/4-2-fig-01-waterbed-and-bandwidth-squeeze.webp` | `step-05` 精读（线性角频率轴水床积分、RHP 零极点带宽夹逼与 $M_s$ 圆盘禁区） | `21c650044a326ecc926cd56054cb2947003d6a0f4df50da6e467960ad74e5f94` |
+| `media/published/4-2-fig-01-waterbed-and-bandwidth-squeeze.pdf` | 讲义印刷矢量配套版（同 `fig-01`） | `e8d238fb3a4f916d10470fae56e20619def7fba6a5c4f4c05ef6fef0b28c8781` |
+| `media/processed/4-2-fig-02-loop-shaping-and-kalman-disk.webp` | `step-09` / `step-10` 揭晓（Loop Shaping 三频段包络、Gang of Four 四灵敏度校核与卡尔曼圆盘破缺） | `c9609818535adf53aa9b55fc64864480635a2fb9812ef47fee341e47fc7a5b23` |
+| `media/published/4-2-fig-02-loop-shaping-and-kalman-disk.pdf` | 讲义印刷矢量配套版（同 `fig-02`） | `327a112ccc8983638bf50c193e1310cb4e611e8b579d94727fd657cc7205311c` |
 
----
+## 2. 生成与独立核验脚本（部分覆盖说明）
 
-## 2. 本课正式媒体总表
+- **成品出图脚本**：`media/raw/generate_4_2_figures.py`（Python/Matplotlib/SciPy，生成上述已批准成品 PNG/PDF，本轮未重新覆写）。
+- **双兼容独立数值核验脚本**：`media/raw/generate_2026_figures.m`（MATLAB/GNU Octave 双兼容，实跑退出码 0，导出 `verify_4_2_waterbed.csv`、`verify_4_2_loop_shaping.csv`、`verify_4_2_lqg_ltr.csv` 至 `media/raw/generated-data/`，覆盖水床全频积分、倒立摆夹逼下界、`Ms=1.4/1.5/1.6/2.0` 双裕度界、Loop Shaping 四灵敏度、标量 LQR/LQG/LTR `H=3/6/30` 及 `k=0.52..1.30` 五拍扫描与后测算例）。
+- **原生矢量组件**（无外链位图）：
+  - `step-01`：`pipeline` 原生三行管线
+  - `step-02`：`roadmap` 四柱路线图
+  - `step-04`：`content.formula` 精简三行公式剧场（不含 LQG 破缺答案）
+  - `step-07`：`content.rich` 双栏机制对比卡片
+  - `step-08`：`compute.panel` 标量 LQG 增益摄动 Bode/Nyquist 实时实验台
+  - `step-11`：`content.rich` MATLAB/GNU Octave 双兼容 10 行核心复算脚本（3 拍高亮）
+  - `step-13`：`infograph` 四象限总结图
 
-| 编号 | 文件名 | 类型 | 状态 | 引用于 | 用途 |
-| :---: | --- | --- | --- | --- | --- |
-| 1 | `4-2-cover-comic.png` | AI 位图 | 已有 | handout 首页 | 单元导入 |
-| 2 | `4-2-controller-frequency-characteristics.png` | 代码直出图 | 已有 | handout §2 | 六类控制结构的 Bode 特性矩阵 |
-| 3 | `4-2-controller-selection-decision-tree.png` | 信息图 | 已有 | handout §3 | 任务证据到候选结构的选型路径 |
-| 4 | `4-2-example-5-1-correction-quadrants.png` | 代码直出图 | 已有 | handout §5.1 | 频域 PI 校正前后对比 |
-| 5 | `4-2-example-5-2-correction-quadrants.png` | 代码直出图 | 已有 | handout §5.2 | 超前校正前后对比 |
-| 6 | `4-2-example-5-3-correction-quadrants.png` | 代码直出图 | 已有 | handout §5.3 | 滞后校正前后对比 |
-| 7 | `4-2-example-5-4-zn-steps.png` | 代码直出图 | 已有 | handout §5.4 | 临界比例实验过程 |
-| 8 | `4-2-example-5-4-correction-quadrants.png` | 代码直出图 | 已有 | handout §5.4 | Ziegler-Nichols PID 校正前后对比 |
-| 9 | `4-2-example-5-5-feedforward-comparison.png` | 代码直出图 | 已有 | handout §5.5 | 扰动前馈补偿前后对比 |
-| 10 | `4-2-ship-controller-candidates-bode.png` | 代码直出图 | 已有 | handout §6.3 | 客船候选结构开环 Bode 对比 |
-| 11 | `4-2-ship-controller-candidates-step-disturbance.png` | 代码直出图 | 已有 | handout §6.3 | 客船候选结构时域与扰动响应 |
-| 12 | `4-2-ship-controller-candidates-summary.png` | 代码直出图 | 已有 | handout §6.3 | 客船候选结构指标比较 |
-| 13 | `4-2-feedforward-block-diagram.png` | TikZ 线框图 | 已有 | 知识卡/课堂说明 | 前馈与反馈职责边界 |
-| 14 | `4-2-input-feedforward-quad.png` | 代码直出图 | 已有 | 前馈扩展说明 | 按输入补偿前馈 |
-| 15 | `4-2-disturbance-feedforward-quad.png` | 代码直出图 | 已有 | 前馈扩展说明 | 按扰动补偿前馈 |
-| 16 | `4-2-info.png` | 信息图 | 已有 | handout 尾页 | 结构选择与复核收束 |
-| 17 | `4-2-media.md` | 媒体索引 | 已有 | runtime / 课程入口 | 课程级资源链接 |
+## 3. 已隔离的历史旧版资产（2026 版不再挂载，仅留作历史档案）
 
----
-
-## 3. 原始脚本与生成入口
-
-### 3.1 控制结构频域特性与整定例题
-
-- **Octave 数据脚本**：`media/raw/generate_controller_tuning_data.m`
-- **Python 渲染脚本**：`media/raw/render_controller_tuning_figures.py`
-- **数据目录**：`media/raw/generated-data/`
-- **输出范围**：
-  - 控制器频率特性矩阵；
-  - 5 组分结构整定例题；
-  - 客船候选结构 Bode、阶跃/扰动响应与指标汇总；
-  - 例题根轨迹分支数据与审计报告。
-
-### 3.2 前馈面板与线框图
-
-- **Octave 数据脚本**：`media/raw/generate_feedforward_panels_data.m`
-- **TikZ 源文件**：
-  - `media/raw/4-2-feedforward-block-diagram.tex`
-  - `media/raw/4-2-input-feedforward-vs-pd-structure.tex`
-  - `media/raw/4-2-disturbance-feedforward-structure-compare.tex`
-- **用途**：
-  - 讲清参考前馈、扰动前馈和反馈保底的职责边界；
-  - 支撑知识卡片中的“前馈不能替代反馈”结论。
-
-### 3.3 封面与导入视频
-
-- **封面提示词**：`media/raw/4-2-cover-comic-prompt.md`
-- **导入视频提示词**：`media/raw/4-2-intro-video-prompts.md`
-- **导入视频成品**：`media/processed/4-2-intro-video.mp4`（已完成）
-- **用途**：
-  - 统一封面漫画、导入视频和课程入口的叙事口径；
-  - 保持“结构工具箱 + 参数初算 + 多指标复核”的视觉主线。
-
----
-
-## 4. 媒体设计约束
-
-1. 讲义中的响应曲线、Bode 图、根轨迹、参数比较和客船候选结果必须继续采用 `Octave` 导出数据、`Python/matplotlib` 排版的两段式流程。
-2. 根轨迹数据必须来自 `Octave rlocus()`，并通过 `.agents/skills/lesson/scripts/root_locus_branch_match.py` 生成连续分支和审计报告。
-3. 前馈结构图属于线框图，继续保留 TikZ 来源，不用位图截图替代。
-4. 封面漫画和信息图属于保留资产，代码直出脚本不得覆盖。
-5. 课程级媒体索引保持 5 个标准资源入口：`4-2-intro-video.mp4`、`4-2-slides.pdf`、`4-2-course.mp4`、`4-2-audio.m4a`、`handout.md`。
-6. 新增或重绘媒体时，所有最终文件必须保留 `4-2-` 前缀，图题不得手写“图 4-2-x”。
-
----
-
-## 5. 当前建议补做的媒体
-
-现有媒体已经覆盖新版讲义的主要证据链。当前不登记新的正式媒体文件，以免 runtime 审查把增强设想误识别为待生成资产。若后续继续增强，可再单独设计“单结构整定复核表”和“整定方法地图”两类信息图。
-
----
-
-## 6. 课程级资源索引对接
-
-- 统一媒体索引文件：`media/processed/4-2-media.md`
-- 统一讲义下载源：`design/4-2-handout.pdf`
-- runtime 导出后继续沿用：
-  - `handout.md` 在线阅读；
-  - `handout.pdf` 静态下载；
-  - `4-2-media.md` 提供课程级资源名称、说明与链接。
+- **18 张旧 PNG**：`4-2-controller-frequency-characteristics.png`、`4-2-controller-selection-decision-tree.png`、`4-2-cover-comic.png`、`4-2-disturbance-feedforward-quad.png`、`4-2-disturbance-feedforward-structure-compare.png`、`4-2-example-5-1-correction-quadrants.png`、`4-2-example-5-2-correction-quadrants.png`、`4-2-example-5-3-correction-quadrants.png`、`4-2-example-5-4-correction-quadrants.png`、`4-2-example-5-4-zn-steps.png`、`4-2-example-5-5-feedforward-comparison.png`、`4-2-feedforward-block-diagram.png`、`4-2-info.png`、`4-2-input-feedforward-quad.png`、`4-2-input-feedforward-vs-pd-structure.png`、`4-2-ship-controller-candidates-bode.png`、`4-2-ship-controller-candidates-step-disturbance.png`、`4-2-ship-controller-candidates-summary.png`。
+- **4 项旧音视频与课件**：`4-2-audio.m4a`、`4-2-course.mp4`、`4-2-intro-video.mp4`、`4-2-slides.pdf`（原 `generate_controller_tuning_data.m` / `render_controller_tuning_figures.py` / `generate_feedforward_panels_data.m` / `render_feedforward_panels.py` 属旧控制器选型版管线）。

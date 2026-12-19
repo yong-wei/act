@@ -115,7 +115,7 @@ export const UNIT_5_4_TEACHER_STATE_KEY = 'teacher-sync';
 export const UNIT_5_4_COURSE_TITLE = '5-4：从模型驱动到数据驱动';
 export const UNIT_5_4_COURSE_SUBTITLE = 'Data Driven MPC Transition';
 export const UNIT_5_4_COURSE_DESCRIPTION =
-  '围绕模型预测偏差、MPC 约束优化、在线辨识与三路线比较，训练模型、数据、优化和安全保护的证据责任分配。';
+  '围绕双场景五路线同题比较、单变量消融、MPC 信息与实时成本、AI 建议核验及安全降级裁决，训练模型、数据、优化和安全保护的证据责任分配。';
 
 export const UNIT_5_4_STAGE_LABEL: Record<UNIT_5_4StageCode, string> = {
   B: 'B · 导入',
@@ -136,7 +136,7 @@ export const UNIT_5_4_STAGE_MAP: Record<UNIT_5_4StageCode, BopppsStage> = {
 };
 
 function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_5_4PageType {
-  if (interactionKind === 'none') return stepId === 'step-17' ? 'summary' : 'display';
+  if (interactionKind === 'none') return stepId === 'step-13' ? 'summary' : 'display';
   if (
     interactionKind === 'quiz_group' ||
     interactionKind === 'activity_card_set' ||
@@ -152,39 +152,24 @@ function pageTypeFromInteraction(stepId: string, interactionKind: string): UNIT_
   return 'display';
 }
 
-const STEP_SOURCE = [
-  ['step-01', 'B', '模型预测偏离真实对象的导入场景', '从模型预测偏离真实对象的场景进入方法迁移判断。', 'none'],
-  ['step-02', 'O', '本次课程目标', '呈现 5-4 的四项能力目标。', 'none'],
-  ['step-03', 'P1', '前置基础快测', '只检查对象参数、闭环误差和执行限幅基础。', 'quiz_group'],
-  ['step-04', 'P2', '模型驱动控制的可解释关系', '结合一阶通道频域响应图谱，对比名义模型与漂移失配差异并建立可解释关系。', 'quiz_group'],
-  ['step-05', 'P2', '单一模型在复杂链路中的压力', '把复杂链路现象归类为工况漂移、硬约束介入与上游信息波动三种压力来源。', 'single_choice'],
-  ['step-06', 'P2', '名义航向模型预测偏差读图', '在三阶线性替代实验台观察惯性 T 增大导致的相角裕度退化及降增益补偿权衡。', 'parameter_slider'],
-  ['step-07', 'P2', 'MPC 的滚动预测与约束优化结构', '解释 MPC 的模型预测、优化和约束结构。', 'quiz_group'],
-  ['step-08', 'P2', 'MPC 对模型质量和在线计算的依赖', '区分 MPC 的收益和模型/计算依赖。', 'single_choice'],
-  ['step-09', 'P2', '数据驱动控制的信息来源变化', '比较模型驱动与数据驱动的信息来源和责任差异。', 'quiz_group'],
-  ['step-10', 'P2', '在线辨识与数据驱动 MPC 局部责任', '说明在线辨识在数据驱动 MPC 中只承担局部预测模型更新责任。', 'none'],
-  ['step-11', 'P2', '数据驱动进入闭环的四项条件', '检查数据、算力、验证和泛化四项闭环进入条件。', 'single_choice'],
-  ['step-12', 'P2', '复杂航行任务中的数据驱动进入点', '把数据驱动进入点限定为局部责任分配。', 'quiz_group'],
-  ['step-13', 'P2', '长时漂移任务中的三路线设定', '让学生在同一任务条件下比较三条控制路线。', 'single_choice'],
-  ['step-14', 'P2', '三路线仿真结果与指标比较', '让学生同时报告三路线比较中的收益和代价。', 'parameter_slider'],
-  ['step-15', 'P2', '模型数据责任分配与边界情况', '把数据驱动放回模型、优化和安全保护的证据责任链中。', 'quiz_group'],
-  ['step-16', 'P3', '后测：迁移条件与责任判断', '检查迁移条件和责任分配判断是否形成。', 'quiz_group'],
-  ['step-17', 'S', '总结：数据驱动方法的收益与代价', '收束模型、数据、优化和安全保护的责任分配。', 'none'],
+export const UNIT_5_4_LESSON_STEPS: readonly UNIT_5_4StepDefinition[] = [
+  { id: 'step-01', stage: 'B', title: '双场景真实约束冲突与考核 7 导入', hint: '面对双场景真实约束，怎样建立公平且可复核的五路线比较？', duration: '6 min', pageType: 'display' },
+  { id: 'step-02', stage: 'O', title: '考核 7 路线图与学习目标', hint: '双场景锁定 → 同题实算对照 → AI 建议核验 → 安全裁决签署', duration: '4 min', pageType: 'display' },
+  { id: 'step-03', stage: 'P1', title: '随堂前测：多路线比较与安全审计预备自检（3 题）', hint: '匿名作答，检验公平对比原则、消融实验设计与分布外风险意识', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: '双场景物理模型、硬约束与五路线设定装配', hint: '明确 MASS 水道避碰与 Car Lab 倾角模型的约束边界及信息成本差异', duration: '7 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '图 5-4-1 精读：双场景五路线实算对比（不截断）', hint: '直击无保护反例越界现场，并对比三条带保护路线的安全余量与能耗', duration: '9 min', pageType: 'display' },
+  { id: 'step-06', stage: 'P2', title: '课堂快投：AI 精简降级逻辑建议裁决', hint: '匿名判断是否采纳“因本机零降级而删除 MPC 超时/无解备用内环逻辑”的建议', duration: '5 min', pageType: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: '图 5-4-2 揭晓：考核 7 四步安全裁决与 AI 漏洞驳回', hint: '逐项量化驳回三条高危 AI 建议并固化人工接管降级阈值', duration: '7 min', pageType: 'display' },
+  { id: 'step-08', stage: 'P2', title: 'MASS 航向线性基线 G_mass(s)=0.45k/[s(1.5s+1)] 扫频', hint: '在叠加航道硬墙与舵速双限幅前，观察开环增益上升对相角裕度的压缩', duration: '9 min', pageType: 'parameter_slider' },
+  { id: 'step-09', stage: 'P2', title: '表 5-4-1 双栏对账：带保护路线 vs 无保护反例', hint: '在同一六列实算矩阵下并排比较安全余量、能耗与单拍耗时', duration: '9 min', pageType: 'display' },
+  { id: 'step-10', stage: 'P2', title: '四条可复算核心工程认知与边界声明', hint: '梳理抗饱和贡献拆分、MPC 实时预算、OOD 脆弱性与安全优先原则', duration: '7 min', pageType: 'display' },
+  { id: 'step-11', stage: 'P2', title: 'GNU Octave MASS 单变量抗饱和消融复算', hint: '实跑严格 10 行脚本复现 AW=0 撞墙 (−2.22m) 与 AW=1 安全余量 (+2.04m)', duration: '8 min', pageType: 'display' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：约束冲突对比与安全裁决复盘（3 题）', hint: '匿名作答，独立检验信息成本差异、护航边界与硬实时看门狗作用', duration: '8 min', pageType: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '单元总结与 6-1 课程知识图谱全局收束衔接', hint: '完成考核 7 安全优先裁决闭环，迈向全课综合收束与闭卷自诊', duration: '5 min', pageType: 'summary' },
 ] as const;
 
-export const UNIT_5_4_LESSON_STEPS: readonly UNIT_5_4StepDefinition[] = STEP_SOURCE.map(
-  ([id, stage, title, hint, interactionKind]) => ({
-    id,
-    stage,
-    title,
-    hint,
-    duration: '6 min',
-    pageType: pageTypeFromInteraction(id, interactionKind),
-  }),
-) as readonly UNIT_5_4StepDefinition[];
-
 export const UNIT_5_4_AI_PAGE_GOALS: Record<string, string> = Object.fromEntries(
-  STEP_SOURCE.map(([id, , , hint]) => [id, hint]),
+  UNIT_5_4_LESSON_STEPS.map((step) => [step.id, step.hint]),
 ) as Record<string, string>;
 
 function normalizeUNIT_5_4InteractionKind(kind: string): InteractiveInteractionKind {
@@ -265,7 +250,7 @@ export function createEmptyUNIT_5_4StudentState(studentName: string): UNIT_5_4St
 export const UNIT_5_4_PREMIUM_LESSON_CARD = {
   id: UNIT_5_4_RESOURCE_KEY,
   title: UNIT_5_4_COURSE_TITLE,
-  description: '精品互动课：从模型预测偏差进入数据驱动 MPC 的收益、条件、代价和责任分配判断。',
+  description: '精品互动课：围绕双场景五路线同题比较、单变量消融、MPC 信息与实时成本、AI 建议核验及安全降级裁决。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_5_4_ROUTE_SEGMENT}`,
   badge: '精品课程',

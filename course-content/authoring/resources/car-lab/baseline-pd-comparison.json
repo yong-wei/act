@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "carlab-baseline-comparison.v1",
+  "datasetId": "carlab-balance-telemetry-v1",
+  "modelVersion": "planar-diff-wheel-torque-v0.1",
+  "parameterProvenance": "calibrated_motion_20261203",
+  "firmwareBaseline": "fw-control-lab",
+  "uprightBalanceBiasDeg": -2.012,
+  "telemetrySummary": {
+    "sampleCount": 150,
+    "durationS": 31.372,
+    "medianDtS": 0.211,
+    "meanMeasuredAngleDeg": -1.5108,
+    "impliedBalanceBiasOffsetDeg": 0.5012,
+    "angleRmsRelativeToNominalBiasDeg": 2.9161,
+    "maxAbsAngleRelativeToNominalBiasDeg": 12.3927,
+    "pwmDeadzoneSampleSharePct": 5.33
+  },
+  "controlLawResidualSummary": {
+    "note": "采用简化无积分静态 PD 与近似速度环目标对照每帧实测倾角、轮速与平均 PWM 指令的指令偏差（区别于真实固件 10 ms 积分器、姿态滤波及差速转向）。该 RMS 偏差反映了简化模型与真实多环固件运行帧之间的候选差距来源（包括 211 ms BLE 降采样间隔内积分器状态不可观测、转向差速分量、机械零偏漂移及外部扰动等，当前单切片未独立量化各项分别贡献）。",
+    "evaluatedFrames": 149,
+    "pwmRmsResidualPct": 9.5658,
+    "firstTenFrames": [
+      {
+        "sampleIdx": 1,
+        "timeS": 0.208,
+        "measuredAngleDeg": 0.2159,
+        "measuredWheelRadS": 0,
+        "measuredPwmPct": 4,
+        "nominalPdModelPwmPct": 9.73,
+        "pwmResidualPct": -5.73
+      },
+      {
+        "sampleIdx": 2,
+        "timeS": 0.415,
+        "measuredAngleDeg": 0.1993,
+        "measuredWheelRadS": -0.616,
+        "measuredPwmPct": 3,
+        "nominalPdModelPwmPct": 9.04,
+        "pwmResidualPct": -6.04
+      },
+      {
+        "sampleIdx": 3,
+        "timeS": 0.625,
+        "measuredAngleDeg": 0.3071,
+        "measuredWheelRadS": 0,
+        "measuredPwmPct": 4,
+        "nominalPdModelPwmPct": 9.97,
+        "pwmResidualPct": -5.97
+      },
+      {
+        "sampleIdx": 4,
+        "timeS": 0.834,
+        "measuredAngleDeg": 0.2669,
+        "measuredWheelRadS": 0.154,
+        "measuredPwmPct": 4,
+        "nominalPdModelPwmPct": 9.98,
+        "pwmResidualPct": -5.98
+      },
+      {
+        "sampleIdx": 5,
+        "timeS": 1.043,
+        "measuredAngleDeg": 2.1731,
+        "measuredWheelRadS": 0.308,
+        "measuredPwmPct": 15.5,
+        "nominalPdModelPwmPct": 16.12,
+        "pwmResidualPct": -0.62
+      },
+      {
+        "sampleIdx": 6,
+        "timeS": 1.253,
+        "measuredAngleDeg": -0.4815,
+        "measuredWheelRadS": 0.308,
+        "measuredPwmPct": 5,
+        "nominalPdModelPwmPct": 7.51,
+        "pwmResidualPct": -2.51
+      },
+      {
+        "sampleIdx": 7,
+        "timeS": 1.463,
+        "measuredAngleDeg": 0.093,
+        "measuredWheelRadS": 0.924,
+        "measuredPwmPct": 8.5,
+        "nominalPdModelPwmPct": 10.28,
+        "pwmResidualPct": -1.78
+      },
+      {
+        "sampleIdx": 8,
+        "timeS": 1.674,
+        "measuredAngleDeg": -0.3103,
+        "measuredWheelRadS": 0.462,
+        "measuredPwmPct": 6.5,
+        "nominalPdModelPwmPct": 8.49,
+        "pwmResidualPct": -1.99
+      },
+      {
+        "sampleIdx": 9,
+        "timeS": 1.883,
+        "measuredAngleDeg": 0.3298,
+        "measuredWheelRadS": 0.154,
+        "measuredPwmPct": 9.5,
+        "nominalPdModelPwmPct": 10.26,
+        "pwmResidualPct": -0.76
+      },
+      {
+        "sampleIdx": 10,
+        "timeS": 2.093,
+        "measuredAngleDeg": -0.3797,
+        "measuredWheelRadS": 0.616,
+        "measuredPwmPct": 8,
+        "nominalPdModelPwmPct": 8.38,
+        "pwmResidualPct": -0.38
+      }
+    ]
+  },
+  "nominalClosedLoopSimulation": {
+    "note": "在相同初始相对偏角下运行简化双环数字仿真（约 31.370 s，对齐 31.372 s 实测时长，步长 5 ms、10 ms/50 ms 控制更新、无外扰与测量噪声），验证闭环在 0.03 s 进入并持续保持在 ±1° 误差带内（非严格零稳态偏置证明）；与实车 2.9161° RMS 波动包络对照，供单元 4 虚实差异归因讨论使用。",
+    "targetTelemetryDurationS": 31.372,
+    "simulatedDurationS": 31.37,
+    "initialTiltRelativeDeg": 1.9288,
+    "finalTiltRelativeDeg": 0.0171,
+    "finalWheelRadS": -0.1103,
+    "closedLoopAngleRmsDeg": 0.2176,
+    "maxAbsAngleDeg": 1.9327,
+    "last3sRelativeAngleRangeDeg": [
+      -0.5261,
+      0.5407
+    ],
+    "last3sMaxAbsRelativeAngleDeg": 0.5407,
+    "settlingTime1DegS": 0.03,
+    "deadzoneSharePct": 94.04,
+    "fellOver": false
+  }
+}

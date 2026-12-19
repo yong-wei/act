@@ -12,9 +12,9 @@ import {
 export const UNIT_3_4_ROOT_LOCUS_READING_VALIDATION_PRESET: PresetLessonConfig = {
   key: UNIT_3_4_PRESET_KEY,
   title: UNIT_3_4_COURSE_TITLE,
-  description: '围绕关键节点读图、参数窗口判断、增益换算与三域验证的精品互动课堂。',
+  description: '围绕闭环特征根灵敏度、附加零极点轨迹整形、PD 与测速负反馈分化、等阻尼定参、条件稳定区间与船舶阻尼分析的精品互动课堂。',
   totalDuration: 90,
-  tags: ['精品课程', '根轨迹', '关键节点', '稳定窗口', '增益换算', '三域验证'],
+  tags: ['精品课程', '根轨迹', '根灵敏度', '轨迹整形', '等阻尼线', '条件稳定', '近原点偶极子'],
   items: UNIT_3_4_LESSON_STEPS.map((step, index) => ({
     stage: UNIT_3_4_STAGE_MAP[step.stage],
     order: index + 1,

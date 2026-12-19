@@ -10,7 +10,11 @@ import {
   escapeTableMathPipesForGfm,
   normalizeDisplayMathBlocks,
 } from '../../src/lib/interactive-handout/math-normalization';
-import { stripInteractiveDirectivesForPrint } from '../../src/lib/interactive-handout/parser';
+import {
+  formatTextbookSectionHeader,
+  preprocessHandoutForPdf,
+  stripInteractiveDirectivesForPrint,
+} from '../../src/lib/interactive-handout/parser';
 import { HANDOUT_LESSON_META } from '../../src/lib/interactive-handout/volumes';
 import { renderLessonLiveDiagramsToVectorPdf } from './render-live-diagrams-for-pdf';
 
@@ -75,6 +79,47 @@ function extractTitle(markdown: string, fallback: string): string {
   return fallback;
 }
 
+const BOLD_TABLE_CAPTION_RE = /^\*\*表\s*(?:\d+(?:-\d+)*|[A-Za-z]?\d+)\s*[：:.．、—–-]?\s*(.+?)\*\*\s*$/u;
+
+function normalizeTableCaptionsForLatexExporter(markdown: string): string {
+  const lines = markdown.split(/\r?\n/u);
+  let inCode = false;
+  let activeFence = '';
+  let tableSeq = 0;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = lines[i]!.trim();
+    const fenceMatch = /^(`{3,}|~{3,})/u.exec(trimmed);
+    if (inCode) {
+      if (fenceMatch && fenceMatch[1]![0] === activeFence && trimmed === fenceMatch[1]) {
+        inCode = false;
+        activeFence = '';
+      }
+      continue;
+    }
+    if (fenceMatch) {
+      inCode = true;
+      activeFence = fenceMatch[1]![0]!;
+      continue;
+    }
+
+    const match = BOLD_TABLE_CAPTION_RE.exec(trimmed);
+    if (!match) continue;
+
+    let nextIdx = i + 1;
+    while (nextIdx < lines.length && lines[nextIdx]!.trim() === '') {
+      nextIdx += 1;
+    }
+    const nextTrimmed = nextIdx < lines.length ? lines[nextIdx]!.trim() : '';
+    if (nextTrimmed.startsWith('|') || nextTrimmed.startsWith('<!-- pdf-table-cols:')) {
+      tableSeq += 1;
+      lines[i] = `表 ${tableSeq}. ${match[1]!.trim()}`;
+    }
+  }
+
+  return lines.join('\n');
+}
+
 async function pdfHasLessonEquationNumber(pdfPath: string, lessonId: string): Promise<boolean> {
   try {
     const buf = await fs.readFile(pdfPath);
@@ -122,10 +167,11 @@ async function writePublicationStyleFile(
 
   const logoLeftRel = path.relative(designDir, HEADER_LOGO_LEFT_ABS).split(path.sep).join('/');
   const logoRightRel = path.basename(tempLogoPdf);
+  const sectionHeader = formatTextbookSectionHeader(lessonId);
   let tpl = await fs.readFile(STYLE_TEMPLATE, 'utf8');
   tpl = tpl
     .replaceAll('__HEADER_LEFT__', '自动控制原理')
-    .replaceAll('__HEADER_RIGHT__', `单元 ${lessonId} 讲义`)
+    .replaceAll('__HEADER_RIGHT__', sectionHeader)
     .replaceAll('__PDF_TITLE__', pdfTitle)
     .replaceAll('__LESSON_ID__', lessonId)
     .replaceAll('__HEADER_LOGO_LEFT__', logoLeftRel)
@@ -157,7 +203,7 @@ async function buildLessonPdf(
     browser: diagramBrowser,
   });
 
-  const title = extractTitle(rawMarkdown, `${lessonId} 讲义`);
+  const sectionHeader = formatTextbookSectionHeader(lessonId);
   const pythonBin = await resolvePythonWithPillow();
 
   if (isInteractive) {
@@ -168,7 +214,9 @@ async function buildLessonPdf(
       lessonId,
       forLatexPdf: true,
     });
-    await fs.writeFile(tempMdPath, `${latexMd}\n`, 'utf8');
+    const title = extractTitle(latexMd, sectionHeader);
+    const exporterMd = normalizeTableCaptionsForLatexExporter(latexMd);
+    await fs.writeFile(tempMdPath, `${exporterMd}\n`, 'utf8');
     const tempLogoPdf = await writePublicationStyleFile(pythonBin, designDir, tempStylePath, lessonId, title);
     try {
       await execFileAsync(
@@ -177,7 +225,7 @@ async function buildLessonPdf(
           EXPORT_SCRIPT,
           '--skip-course-summary-assets',
           '--header-right',
-          `单元 ${lessonId} 讲义`,
+          sectionHeader,
           '--pdf-title',
           title,
           tempMdPath,
@@ -195,7 +243,11 @@ async function buildLessonPdf(
     const tempMdPath = path.join(designDir, `${lessonId}-handout-pdf-temp.md`);
     const tempPdfPath = path.join(designDir, `${lessonId}-handout-pdf-temp.pdf`);
     const tempStylePath = path.join(designDir, `${lessonId}-handout-pdf-temp-pdf-style.tex`);
-    const normalizedCompat = normalizeDisplayMathBlocks(escapeTableMathPipesForGfm(rawMarkdown));
+    const preprocessedCompat = preprocessHandoutForPdf(rawMarkdown);
+    const title = extractTitle(preprocessedCompat, sectionHeader);
+    const normalizedCompat = normalizeTableCaptionsForLatexExporter(
+      normalizeDisplayMathBlocks(escapeTableMathPipesForGfm(preprocessedCompat)),
+    );
     await fs.writeFile(tempMdPath, `${normalizedCompat}\n`, 'utf8');
     const tempLogoPdf = await writePublicationStyleFile(pythonBin, designDir, tempStylePath, lessonId, title);
     try {
@@ -204,7 +256,7 @@ async function buildLessonPdf(
         [
           EXPORT_SCRIPT,
           '--header-right',
-          `单元 ${lessonId} 讲义`,
+          sectionHeader,
           '--pdf-title',
           title,
           tempMdPath,

@@ -20,13 +20,23 @@ beforeAll(async () => {
 });
 
 describe('unit 2-1 entry media runtime', () => {
-  it('parses the runtime media index into typed resources', () => {
-    const markdown = readFileSync(
-      join(repoRoot, 'course-content/runtime/lessons/2-1/media/2-1-media.md'),
-      'utf8',
-    );
+  it('parses sample runtime media index markdown into typed resources', () => {
+    const sampleMarkdown = [
+      '# 2-1-intro-video.mp4',
+      '- 自动送餐车导入视频',
+      'https://example.com/intro.mp4',
+      '# 2-1-audio.m4a',
+      '- 课程音频讲解',
+      'https://example.com/audio.m4a',
+      '# 2-1-slides.pdf',
+      '- 演示课件',
+      'https://example.com/slides.pdf',
+      '# 2-1-course.mp4',
+      '- 完整课程录像',
+      'https://example.com/course.mp4',
+    ].join('\n\n');
 
-    const resources = parseRuntimeLessonMediaIndex(markdown);
+    const resources = parseRuntimeLessonMediaIndex(sampleMarkdown);
 
     expect(resources.map((item) => item.filename)).toEqual([
       '2-1-intro-video.mp4',
@@ -39,23 +49,21 @@ describe('unit 2-1 entry media runtime', () => {
       accessMode: 'dialog',
       embedMode: 'iframe',
       status: 'ready',
-      title: '自动送餐车突然偏离白线，带出“先把真实对象翻译成统一分析对象”',
-      url: 'https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=6f944597c1bc96903ae733fdba8be76c&v=1775441123459&puid=26652392&enc=93c945dddf969644aad33c03d7c1ef34&wps=c5d9d56b07c2b278fdf1054ddaf0a3bcd70d687fb84ea7b5',
+      title: '自动送餐车导入视频',
     });
     expect(resources[1]).toMatchObject({
       kind: 'audio',
       accessMode: 'dialog',
       embedMode: 'iframe',
       status: 'ready',
-      title: '梅森公式与传函',
-      url: 'https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=e79ae1ee62f81b213a8fa0d291748503&v=1775441168379&puid=26652392&enc=b4b169b719e768ffc75eba66f266d50e&wps=c5d9d56b07c2b278227a6249c6130b34d70d687fb84ea7b5',
+      title: '课程音频讲解',
     });
     expect(resources[2]).toMatchObject({
       kind: 'slides',
       accessMode: 'new_tab',
       embedMode: 'none',
       status: 'ready',
-      title: '控制理论生存指南：传递函数与终极梅森法则',
+      title: '演示课件',
     });
   });
 
@@ -67,8 +75,8 @@ describe('unit 2-1 entry media runtime', () => {
 
     const document = parseRuntimeLessonMediaDocument(markdown);
 
-    expect(document.handoutSummary).toContain('控制系统建模');
-    expect(document.handoutSummary).toContain('梅森增益公式');
+    expect(document.handoutSummary).toContain('2-1 LTI 模型等价基础、拉氏变换与传递函数');
+    expect(document.handoutSummary).toContain('零初始条件卷积积分');
   });
 
   it('discovers runtime lesson catalog entries from lesson directories', async () => {
@@ -77,13 +85,8 @@ describe('unit 2-1 entry media runtime', () => {
     const unit21 = entries.find((entry) => entry.lesson.lesson_id === '2-1');
 
     expect(entries.length).toBeGreaterThanOrEqual(29);
-    expect(lessonIds).toEqual(expect.arrayContaining(['1-1', '1-2', '2-1', '4-7']));
-    expect(unit21?.mediaResources).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        filename: '2-1-slides.pdf',
-        kind: 'slides',
-      }),
-    ]));
+    expect(lessonIds).toEqual(expect.arrayContaining(['1-1', '1-2', '1-3', '2-1', '4-7']));
+    expect(unit21?.lesson.title).toContain('LTI 模型等价基础');
   });
 
   it('keeps blank media slots as pending resources instead of dropping them', () => {

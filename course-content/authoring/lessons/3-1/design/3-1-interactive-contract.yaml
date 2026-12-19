@@ -1,25 +1,24 @@
 {
   "contract_version": 2,
   "lesson_id": "3-1",
-  "course_title": "3-1：纯极点视角下的稳定、模态与双域近似——为什么高阶系统仍能用低阶模型理解",
+  "course_title": "3-1：有限阶劳斯—赫尔维茨稳定判据与参数稳定域",
   "course_route_segment": "unit-3-1-pure-pole-stability-and-dynamics",
   "preview_mode": {
     "default_entry": "student_demo",
     "student_demo_base_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/3-1/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,59 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "回到路径：迈向第三卷极点语言",
-      "boppps_stage": "B",
+      "title": "场景导入：高阶方程求根困局与有限阶代数判稳",
+      "subtitle": "绕开高阶特征方程手工求根困局，直接凭系数判定全部极点位置与安全参数边界",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 300,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：高阶特征方程求根困局",
+          "cue": "聚焦左图第 1 行：三阶五阶回路含待定参数 (K,T)，手工因式分解求根几乎不可行",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：代数判稳到参数可行域主线",
+          "cue": "聚焦右卡：有限阶边界怎么守？全零行算什么？怎么用坐标左移筛出快衰减区域？",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "从第二单元到第三单元 3-1 的工程衔接",
+        "sections": [
+          {
+            "id": "s01-intro",
+            "title": "为何先守住稳定底线",
+            "body": "一旦闭环多出一颗右半开平面不稳定极点，响应按指数爆炸发散，闭环增益与正弦稳态前提全部失效，故结构机理层首讲即从代数判稳入手。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "衔接 2-4 正弦稳态前提：高阶闭环常含待定控制器参数，工程上绝不能每改一次 K 就重解五次方程，必须依靠劳斯—赫尔维茨代数递推一举判稳并圈定可行参数域。"
+        ],
+        "board_cues": [
+          "高阶/含参方程求根难 → 系数同号必要 → 劳斯递推充要 → 参数域 + 移轴储备"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误把三阶以上系数全正无缺项当成充分稳定条件。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,125 +94,110 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "s01-hero",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "课程情境导入矢量图",
           "payload": {
+            "caption": "从高阶方程求根困境迈向有限阶劳斯代数判稳与参数域",
             "diagramSpec": {
-              "kind": "splane-map",
-              "title": "高阶系统主导极点与快衰减附加极点分布图",
-              "subtitle": "附加极点离虚轴越远（≥5倍主导实部），快模态越快消失，越适合降阶近似",
-              "mode": "splane",
-              "regions": [
+              "kind": "pipeline",
+              "rows": [
                 {
-                  "x": 60,
-                  "y": 92,
-                  "w": 260,
-                  "h": 350,
-                  "label": "远极点快衰减区 (可近似忽略)",
+                  "id": "row-problem",
+                  "header": "高阶求根困局",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "三阶及以上回路",
+                      "sub": "D(s)=0 含 (K,T)"
+                    },
+                    {
+                      "label": "右半开平面根",
+                      "sub": "指数爆炸失稳"
+                    },
+                    {
+                      "label": "手工求根受阻",
+                      "sub": "缺参数域全局图"
+                    }
+                  ]
+                },
+                {
+                  "id": "row-routh",
+                  "header": "有限阶代数建表",
                   "tone": "accent",
-                  "focusBeat": 0
+                  "nodes": [
+                    {
+                      "label": "系数同号必要",
+                      "sub": "aᵢ>0 无缺项"
+                    },
+                    {
+                      "label": "劳斯奇偶递推",
+                      "sub": "首列变号计 RHP 根"
+                    },
+                    {
+                      "label": "两类特殊行修复",
+                      "sub": "ε→0⁺ 与 A(s)=0"
+                    }
+                  ]
                 },
                 {
-                  "x": 320,
-                  "y": 92,
-                  "w": 260,
-                  "h": 350,
-                  "label": "近虚轴主导极点区 (决定主动态)",
+                  "id": "row-region",
+                  "header": "参数域与相对储备",
                   "tone": "stable",
-                  "focusBeat": 1
+                  "nodes": [
+                    {
+                      "label": "分段参数边界",
+                      "sub": "T≤2 vs T>2"
+                    },
+                    {
+                      "label": "虚轴左移 s=z-σ",
+                      "sub": "Re(pᵢ)<-σ 检验"
+                    },
+                    {
+                      "label": "严守纯时延禁区",
+                      "sub": "超越方程另转 3-6"
+                    }
+                  ]
                 }
-              ],
-              "markers": [
-                {
-                  "kind": "pole",
-                  "re": -1.0,
-                  "im": 1.8,
-                  "label": "主导极点 p₁,₂",
-                  "tone": "stable"
-                },
-                {
-                  "kind": "pole",
-                  "re": -1.0,
-                  "im": -1.8,
-                  "tone": "stable"
-                },
-                {
-                  "kind": "pole",
-                  "re": -5.2,
-                  "im": 0,
-                  "label": "远极点 p₃",
-                  "tone": "accent"
-                }
-              ],
-              "footerNote": "先守稳定底线（全部极点在左半平面），再按实部距离与带宽侵入度做双域近似！"
+              ]
             }
           }
         },
         {
-          "id": "step-01-hook",
+          "id": "s01-bridge",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心追问",
           "payload": {
-            "headline": "标定 3-1 在第三卷中的位置：从第二卷标准一/二阶尺子迈向高阶纯极点模态语言。",
-            "subtext": "先守住左半平面渐近稳定底线，再用留数权重与频域带宽双重尺度检验低阶近似何时可靠、何时失效。",
+            "summary": "围绕代数判稳合法性与工程边界展开本讲三大追问：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "复平面定稳态生死",
-                "text": "全部闭环极点严格落入左半平面是讨论动态品质的前提；虚轴重根与右半平面极点必然发散。"
+                "id": "q1",
+                "tag": "充要分界",
+                "title": "1. 特征方程全正无缺项就能稳吗？",
+                "text": "一、二阶确实充要；三阶起仅属必要条件，必须靠赫尔维茨/劳斯表捕捉隐蔽的右半平面共轭根。"
               },
               {
-                "id": "pt-2",
-                "title": "双域尺子验近似",
-                "text": "附加实极点能否忽略，既要看时域实部距离（如 ≥5 倍主导实部），也要防它侵入闭环主带宽。"
+                "id": "q2",
+                "tag": "适用底线",
+                "title": "2. 含纯延迟环节能套用劳斯表吗？",
+                "text": "劳斯判据严格限定有限阶有理多项式，含 e^(-τs) 超越方程及 Padé 近似均有严密误判边界。"
+              },
+              {
+                "id": "q3",
+                "tag": "相对储备",
+                "title": "3. 既已左半稳定为何还要向左移轴？",
+                "text": "通过 s=z-σ 把检验准线左推到 Re(s)=-σ，不移动物理极点却能筛出更快的指数衰减储备。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察极点分布地图",
-          "cue": "先浏览左侧复平面极点分布图，直观区分近虚轴主导对与远实极点快模态。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦本讲核心追问",
-          "cue": "带着核心问题入场：拥有同一对主导极点的三阶系统，为什么加进不同实极点后响应会完全分家？"
-        },
-        {
-          "id": "b3",
-          "label": "串起三段论证路线",
-          "cue": "按「稳态底线 → 模态分化 → 双域近似核验 → 卷积琴弦观」推进全课。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 回到路径：从第二卷 的低阶直觉走向第三卷 的极点语言 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击左上或右上角“导入视频”播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "标定 3-1 在第三卷中的起点位置，把第二卷的一/二阶指标尺度升级为高阶极点与模态语言。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "回到路径：从第二卷的低阶直觉走向第三卷的极点语言",
-            "body": "标定 3-1 在第三卷中的起点位置，把第二卷的一/二阶指标尺度升级为高阶极点与模态语言。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "把握有限阶劳斯判稳解决高阶含参系统稳定性与可行域划定的工程动机。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -178,195 +211,89 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "先标定 3-1 在第三卷 中的位置，明确本课是从低阶直觉走向极点语言的入口。",
-        "allowed_scope": [
-          "回到路径：从第二卷 的低阶直觉走向第三卷 的极点语言"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "intro",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-01"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-01",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "3-1-intro-video.mp4",
-        "caption": "从纯极点出发打通高阶系统稳定底线、模态叠加与主导极点双域近似，看清高阶系统为何…"
-      },
-      "subtitle": "从第二卷的低阶直觉升级到高阶系统的极点模态语言"
+        "pipeline 矢量图 2 拍聚焦完整，零越界后修术语"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "情境引入：同主导极点响应仍分家",
-      "boppps_stage": "B",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-02-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。"
-          }
-        },
-        {
-          "id": "step-02-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "情境引入：同主导极点，为什么响应仍会分家",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
+      "title": "课程目标与 3-1 / 3-6 / 3-7 衔接边界",
+      "subtitle": "首拍总览四阶能力路线，次拍聚焦特殊行修复、双参数稳定域及单元分工边界",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
+      "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
+          "label": "第 1 拍：稳定充要、必要筛选与建表闸门",
+          "cue": "聚焦左半目标组：立稳 LTI 充要/必要条件、三/四阶口诀与有限阶纯延迟边界",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-roadmap",
+            "g1",
+            "g2"
+          ]
         },
         {
           "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
+          "label": "第 2 拍：特例修复、双参数稳定域与移轴检验",
+          "cue": "聚焦右半目标组：ε/A(s) 特例处理、分段参数区间与 s=z-σ 移轴，后续大算表归 3-7",
+          "visible_module_ids": [
+            "s02-roadmap",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-roadmap",
+            "g3",
+            "g4"
+          ]
         }
       ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《情境引入：同主导极点，为什么响应仍会分家》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
       "handout_drawer": {
-        "summary": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。",
-        "estimated_minutes": 5,
+        "title": "3-1 与 3-6 / 3-7 课程分工边界",
         "sections": [
           {
-            "id": "h-summary",
-            "title": "情境引入：同主导极点，为什么响应仍会分家",
-            "body": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。"
+            "id": "s02-bound",
+            "title": "为何本讲严守有限阶而把纯时延留待 3-6？",
+            "body": "3-1 集中讲透有限阶多项式的代数判稳机理、两类特殊行与典型双参数分析；含纯时延对象的严格频域稳定判据于 3-6 展开，而大算表强化训练与随堂手写考核 3 集中安排在 3-7 一体化课堂。"
           }
         ]
       },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成情境判断：思考同一对主导极点 -0.8 ± j1.6 下，附加极点距离不同为何改变全响应。",
-        "activity_cards": [
-          {
-            "id": "step-02:response",
-            "prompt": "两个单位增益三阶系统拥有完全相同的主导复极点 -0.8 ± j1.6，仅第三个实极点分别位于 -5 (GA) 与 -1.4 (GB)。关于它们的阶跃响应差异，哪一项判断最准确？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "GA (-5) 距主导实部逾 6 倍、快模态迅速衰减，近似主导二阶响应；GB (-1.4) 慢且留数大，彻底压低超调并拖慢上升"
-              },
-              {
-                "value": "B",
-                "label": "只要包含同一对主导复极点，GA 与 GB 的超调量和峰值时间就必定完全相等"
-              },
-              {
-                "value": "C",
-                "label": "附加极点越远离虚轴，它对阶跃起步阶段的影响反而越大"
-              },
-              {
-                "value": "D",
-                "label": "GB 因为第三个实极点在 -1.4，所以闭环已经进入右半平面发散失稳"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
+      "speaker_notes": {
+        "talking_points": [
+          "向学生明确本讲聚焦有限阶劳斯—赫尔维茨体系与双参数案例，绝不提前偷渡 3-2 轨迹法或 3-6 频域判据证明。"
+        ],
+        "board_cues": [
+          "3-1：有限阶判稳 + 特例 + 参数域 + s=z-σ ｜ 3-6：时延频域判稳 ｜ 3-7：实操考核 3"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "把一阶近似替代纯延迟当成精确稳态边界。"
         ]
       },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "先用三模型冲突压实主问题，再进入主导模态和附加模态的比较。",
-        "allowed_scope": [
-          "情境引入：同主导极点，为什么响应仍会分家"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-02"
-      },
-      "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-scenario",
-        "step-02-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "为何主导极点相同，系统的瞬态响应却可能截然不同？"
-    },
-    "step-03": {
-      "id": "step-03",
-      "title": "学习目标与边界：本课负责什么",
-      "boppps_stage": "O",
-      "stage_layout": "split-visual-explain",
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -379,132 +306,104 @@
       },
       "modules": [
         {
-          "id": "step-03-roadmap",
+          "id": "s02-roadmap",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
           "payload": {
+            "caption": "3-1 四阶递进学习路线图（严格按 kg-v2026 先修序）",
             "diagramSpec": {
               "kind": "roadmap",
               "stages": [
                 {
-                  "title": "底线",
-                  "name": "稳定性前提",
-                  "sub": "全在左半平面",
-                  "group": 0,
-                  "tone": "unstable"
-                },
-                {
-                  "title": "机理",
-                  "name": "极点与模态",
-                  "sub": "重根与共轭项",
+                  "title": "1. 稳定底线",
+                  "name": "充要与必要条件",
+                  "sub": "Re(p)<0 · 系数全正",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "title": "时域",
-                  "name": "主导极点筛选",
-                  "sub": "实部 ≥5 倍准则",
-                  "group": 1,
-                  "tone": "stable"
+                  "title": "2. 代数表格",
+                  "name": "赫尔维茨与劳斯",
+                  "sub": "奇偶递推 · 有限阶门",
+                  "group": 0,
+                  "tone": "violet"
                 },
                 {
-                  "title": "频域",
-                  "name": "带宽侵入核验",
-                  "sub": "Bode 高频核查",
+                  "title": "3. 特例修复",
+                  "name": "首列零与全零行",
+                  "sub": "ε→0⁺ · 偶次 A(s)",
                   "group": 1,
                   "tone": "amber"
                 },
                 {
-                  "title": "综合",
-                  "name": "卷积与双域表",
-                  "sub": "输入激发不改极点",
-                  "group": 2,
-                  "tone": "violet"
+                  "title": "4. 域与储备",
+                  "name": "双参数与移轴",
+                  "sub": "T分叉 · s=z-σ",
+                  "group": 1,
+                  "tone": "stable"
                 }
               ],
               "pillars": [
                 {
-                  "label": "先守稳定底线",
-                  "desc": "不稳定系统绝不谈降阶",
+                  "label": "有限阶闸门",
+                  "desc": "纯延迟超越方程严禁直套",
                   "group": 0,
-                  "tone": "unstable"
+                  "tone": "accent"
                 },
                 {
-                  "label": "时域初筛主导",
-                  "desc": "看实部距离与留数权重",
+                  "label": "可行域思维",
+                  "desc": "联立首列不等式 + 移轴检验",
                   "group": 1,
                   "tone": "stable"
-                },
-                {
-                  "label": "频域最终验真",
-                  "desc": "核查附加极点是否侵入带宽",
-                  "group": 2,
-                  "tone": "amber"
                 }
               ],
-              "bottomTitle": "高阶降阶铁律：先判全稳，再看主导实部比例，最后用 Bode 带宽核验双域自洽",
-              "beforeLabel": "只看单个实部武断近似",
-              "afterLabel": "时频双域严谨降阶"
+              "bottomTitle": "高阶含参系统判稳路径：手工解方程 vs 劳斯表 + 移轴检验",
+              "beforeLabel": "试凑高阶分解",
+              "afterLabel": "系数直推参数域"
             }
           }
         },
         {
-          "id": "step-03-goals",
+          "id": "s02-goals",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心学习目标",
           "payload": {
-            "summary": "聚焦复平面稳定底线、纯极点模态与双域降阶判定；零点与劳斯表留待后续课次。",
+            "summary": "学完本讲后应达成的四项核心判稳能力：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "纯极点稳定性与模态",
-                "text": "把复平面极点位置（LHP / 虚轴 / RHP、重根）直接翻译为时域 e^{σt}、t^k e^{σt} 与衰减振荡基函数。"
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "稳定充要与必要条件筛查",
+                "text": "辨清左半开平面充要条件与临界重根界线，用首项化正与全正无缺项必要条件秒排雷。"
               },
               {
-                "id": "pt-2",
-                "title": "主导极点双域边界",
-                "text": "建立“先看 LHP、再验时域留数/实部比、再复核 Bode -3.01 dB 带宽与相移”的严谨降阶判据，暂不提前展开闭环零点与劳斯表构造。"
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "赫尔维茨与劳斯表规范构造",
+                "text": "掌握三/四阶判稳口诀与通用劳斯递推（含正数约简），严守纯延迟超越方程禁区。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "两类特殊情形准确判定",
+                "text": "用 ε→0⁺ 计数首列零元右半根，用偶次 A(s)=0 求解对称根并分辨纯虚根振荡频率。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "参数稳定域与虚轴左移储备",
+                "text": "推演 (K,T) 分段临界界限，利用 s=z-σ 在不改极点前提下检验衰减速率储备。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "把握本课四段路线",
-          "cue": "串起「稳定底线 → 极点生模态 → 双域近似核验 → 卷积结构观」四步主线。"
-        },
-        {
-          "id": "b2",
-          "label": "守住纯极点聚焦边界",
-          "cue": "本课专门讲透无零点纯极点规律；高阶参数求根困境将在 3-2 劳斯判据、零点改变权重将在 3-5 深入。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把稳定底线、模态语言、时域筛选和频域复核串成一条本课主线。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "学习目标与课堂边界：本课负责什么，不负责什么",
-            "body": "把稳定底线、模态语言、时域筛选和频域复核串成一条本课主线。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "明确有限阶劳斯判稳学习阶梯及与 3-6 / 3-7 的分工。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -518,49 +417,307 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把稳定底线、模态语言、时域筛选和频域复核串成一条本课主线。",
-        "allowed_scope": [
-          "学习目标与课堂边界：本课负责什么，不负责什么"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "objective",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-03"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-02",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
+        "roadmap 0..1 分组清晰，4 条目标无遗漏"
+      ]
+    },
+    "step-03": {
+      "title": "先修基线唤醒（P1 前测）",
+      "subtitle": "双题匿名单选回顾第二单元极点时间模态性质及实系数多项式乘积结构",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜极点位置与自由运动响应关系",
+          "cue": "第 1 题：独立回顾特征根在复平面不同区域的自由响应行为并提交",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜左半根因式与多项式展开检查",
+          "cue": "第 2 题：独立完成给定极点多项式展开并核对各项系数符号",
+          "visible_module_ids": [
+            "s03-prompt",
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        }
       ],
-      "evidence_sequence": [
-        "step-03-roadmap",
-        "step-03-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
+      "handout_drawer": {
+        "title": "前测作答须知（不含新课结论）",
+        "sections": [
+          {
+            "id": "s03-tip",
+            "title": "先修基线作答说明",
+            "body": "本环节检验第二单元极点与多项式基础，作答提交并等待教师统一揭晓前讲义保持锁定，请独立推演选择。"
+          }
+        ]
       },
-      "subtitle": "聚焦稳定性底线、极点模态与主导近似的适用条件"
+      "speaker_notes": {
+        "talking_points": [
+          "快速检查学生是否已理解最小实现虚轴重根含 t*cos 增长项而发散，以及已知左半实/复因式 (s+2)(s²+2s+5) 展开呈正系数的代数基线。"
+        ],
+        "board_cues": [
+          "先修检查：重极点模态 t^k e^(σt) ｜ (s+2)(s²+2s+5)=s³+4s²+9s+10"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误以为只要全部极点落在虚轴上就都归于临界稳定，忽略最小实现虚轴重极点产生的 t 倍增长项。"
+        ]
+      },
+      "layout": {
+        "template": "live-poll-arena",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s03-prompt",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "请独立完成两道第二单元极点与多项式代数先修热身题（揭晓后讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "前测 1｜特征根与响应",
+                "text": "匿名作答第 1 题：判断最小实现 LTI 系统特征根位置对应的自由响应特性。"
+              },
+              {
+                "id": "q2",
+                "label": "前测 2｜多项式因式展开",
+                "text": "匿名作答第 2 题：完成已知左半极点多项式因式乘积展开与系数正负检查。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s03-quiz",
+          "region": "stage",
+          "kind": "activity.panel",
+          "must_be_visible": true,
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "quiz_group",
+        "student_task": "匿名作答两道先修热身题，唤醒部分分式模态与多项式系数概念。",
+        "activity_cards": [
+          {
+            "id": "card-pre-3-1-1",
+            "title": "前测 1｜固有特征根位置与自由运动响应对应",
+            "prompt": "考察不含隐匿模态的最小实现 LTI 系统在零输入初始状态激发下的自由响应，说法准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "最小实现（或含非平凡 Jordan 块）下虚轴重根含 t^k 幂次增长项会无界发散；虚轴单极点且其余在左半时仅对应有界等幅运动。",
+            "options": [
+              {
+                "value": "A",
+                "label": "即使复平面左半边某特征根带有较小虚部，自由响应也会在非零初始状态下随时间指数发散",
+                "misconception_tag": "oscillatory_confused_with_unstable"
+              },
+              {
+                "value": "B",
+                "label": "若仅在虚轴上出现单对极点 ±jω0 而其余都在左半平面，初始响应会在有限时间内单调衰减回零",
+                "misconception_tag": "marginal_confused_with_asymptotic"
+              },
+              {
+                "value": "C",
+                "label": "最小实现下虚轴二重极点含 t 因子项会随时间发散",
+                "misconception_tag": null
+              },
+              {
+                "value": "D",
+                "label": "若某系统阶跃输入下不发散，换用幅值加倍的同一输入波形仍可能因线性度改变而突然发散",
+                "misconception_tag": "confused_linear_with_nonlinear"
+              }
+            ]
+          },
+          {
+            "id": "card-pre-3-1-2",
+            "title": "前测 2｜已知左半根多项式因式展开与系数关系",
+            "prompt": "某最小实现闭环系统极点为 -2 与 -1±j2，对应的首一化特征方程为 (s+2)(s²+2s+5)=0，关于其展开式与系数说法准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "左半实因子 (s+2) 与左半复因子 (s²+2s+5) 相乘展开为 s³+4s²+9s+10=0，正实系数相乘自然给出全正系数。",
+            "options": [
+              {
+                "value": "A",
+                "label": "展开后一次项系数仅由极点虚部角频率平方决定，因而与左半平面负实部的绝对大小毫无数学关联",
+                "misconception_tag": "swapped_real_and_imag_part"
+              },
+              {
+                "value": "B",
+                "label": "展开为 s³+4s²+9s+10=0，实部全负使各项系数严格为正",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "尽管全部闭环特征根都落在复平面左半开区域，展开后的一次项系数或常数项仍可能因为共轭而呈负数",
+                "misconception_tag": "ignored_positive_factor_product"
+              },
+              {
+                "value": "D",
+                "label": "展开后的多项式常常缺失二次项 s² 并导致常数项化为零，使系统失去原本的唯一静态平衡工作点",
+                "misconception_tag": "ignores_missing_term_marginal"
+              }
+            ]
+          }
+        ]
+      },
+      "teacher_controls": {
+        "release_activity": "teacher_toggle",
+        "open_browse": "teacher_only",
+        "teacher_step_reveal": "teacher_direct",
+        "reveal_reference_answer": "teacher_toggle"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
+        ],
+        "result_policy": "record_submission"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "question_distribution"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-03",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "防剧透生效，正确项严格非最长且无绝对词"
+      ]
     },
     "step-04": {
-      "id": "step-04",
-      "title": "课前诊断：稳定、主导与可忽略",
-      "boppps_stage": "P1",
-      "stage_layout": "live-poll-arena",
+      "title": "LTI 稳定充要条件、三阶口诀与劳斯递推式",
+      "subtitle": "三行核心代数公式打通左半极点充要条件、赫尔维茨内积大于外积口诀与劳斯表交错消元",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：LTI 大范围渐近稳定充要条件",
+          "cue": "聚焦第 1 式：最小实现下全部闭环极点 Re(p_i)<0 与初值无关，虚轴单极点仅为临界稳定",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "kp082"
+          ],
+          "formula_active_line_id": "eq-1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：系数全正必要条件与三阶/四阶口诀",
+          "cue": "聚焦第 2 式：a₀>0 时全正为一二阶充要，三阶须满足内积大于外积 a₁a₂ > a₀a₃",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "kp084"
+          ],
+          "formula_active_line_id": "eq-2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：劳斯交错递推与赫尔维茨主子式等价",
+          "cue": "聚焦第 3 式：首行取 a₀,a₂,a₄… 与次行 a₁,a₃,a₅… 消元得 c_{3,1}=(a₁a₂-a₀a₃)/a₁=Δ₂/Δ₁",
+          "visible_module_ids": [
+            "s04-formula",
+            "s04-list"
+          ],
+          "focus_module_ids": [
+            "s04-formula",
+            "kp085"
+          ],
+          "formula_active_line_id": "eq-3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "充要边界与 Liénard–Chipart 减半提示",
+        "sections": [
+          {
+            "id": "s04-math",
+            "title": "为何高阶不再手算高维行列式？",
+            "body": "Liénard–Chipart 定理表明全正时只需奇或偶主子式为正，而劳斯逐行消元等价于高斯上三角化，把 O(n!) 行列式降至快捷的四则递推。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "第 1 拍重申非最小实现下还须注意内部极点（参考 2-1 不稳对消禁区），且强调 LTI 渐近稳定即大范围全局稳定。",
+          "第 2 拍现场验算 s³+s²+2s+24=0：1·2 = 2 < 1·24 = 24，三阶口诀一秒揭穿右半根。",
+          "第 3 拍指出未缩放时劳斯首列恰好等于 Δ₁, Δ₂/Δ₁, Δ₃/Δ₂…。"
+        ],
+        "board_cues": [
+          "Re(p_i)<0 充要 ｜ a₁a₂>a₀a₃ (三阶) ｜ c_{3,1}=(a₁a₂-a₀a₃)/a₁ = Δ₂/Δ₁"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "误把三阶以上的‘系数全正’当成充要条件，或忘记标准化首项 a₀>0。"
+        ]
+      },
       "layout": {
-        "template": "live-poll-arena",
+        "template": "formula-assembly-theater",
         "regions": [
           {
             "id": "stage",
@@ -571,138 +728,221 @@
       },
       "modules": [
         {
-          "id": "step-04-scenario",
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
+          "must_be_visible": true,
+          "payload": {
+            "title": "线性系统稳定充要条件、三阶判稳口诀与劳斯递推机理",
+            "formula": "$$\\mathrm{Re}(p_i)<0,\\quad a_1a_2>a_0a_3,\\quad c_{3,1}=\\frac{a_1a_2-a_0a_3}{a_1}=\\frac{\\Delta_2}{\\Delta_1}$$",
+            "formulaLines": [
+              {
+                "id": "eq-1",
+                "label": "① 充要与模态衰减",
+                "note": "全部闭环特征根位于左半开平面（与初值无关）",
+                "tokens": [
+                  {
+                    "id": "eq1-d",
+                    "latex": "D(s)=a_0\\prod_{i=1}^n(s-p_i)=0,",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq1-cond",
+                    "latex": "\\mathrm{Re}(p_i)<0\\;(\\forall i)",
+                    "colorRole": "target"
+                  },
+                  {
+                    "id": "eq1-mode",
+                    "latex": "\\iff t^k e^{\\sigma_i t}\\cos(\\omega_i t+\\theta)\\to 0",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-2",
+                "label": "② 必要条件与三阶口诀",
+                "note": "系数全正为必要条件，三阶起增验内积大于外积",
+                "tokens": [
+                  {
+                    "id": "eq2-pos",
+                    "latex": "a_0,\\dots,a_n>0\\;(\\text{必要}),",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq2-3rd",
+                    "latex": "\\Delta_2=a_1a_2-a_0a_3>0\\;(\\text{与全正联立为三阶充要})",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq2-4th",
+                    "latex": "\\text{四阶: }a_1a_2a_3>a_0a_3^2+a_1^2a_4",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "eq-3",
+                "label": "③ 劳斯消元与主子式",
+                "note": "劳斯递推与赫尔维茨顺序主子式比值严格同构",
+                "tokens": [
+                  {
+                    "id": "eq3-rec",
+                    "latex": "c_{3,1}=\\frac{a_1a_2-a_0a_3}{a_1},",
+                    "colorRole": "transform"
+                  },
+                  {
+                    "id": "eq3-equiv",
+                    "latex": "c_{k,1}=\\frac{\\Delta_{k-1}}{\\Delta_{k-2}}\\;(\\text{未正缩放}),",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "eq3-sign",
+                    "latex": "\\#\\text{变号}=\\#\\text{RHP根}",
+                    "colorRole": "result"
+                  }
+                ]
+              }
+            ],
+            "insight": "正实系数无缺项只是一道必要筛选门槛；三阶以上必须依靠劳斯/赫尔维茨内外交错消元判定右半根。"
+          }
+        },
+        {
+          "id": "s04-list",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "完成课前诊断判断，预先暴露「虚轴重极点误判」与「只看调节时间就敢降阶」两类高频误区。"
+            "items": [
+              {
+                "id": "kp082",
+                "tag": "KP-082",
+                "title": "1. 左半开平面充要与虚轴界线",
+                "text": "虚轴不重合单根仅为临界稳定；最小实现（或非平凡 Jordan 块）虚轴重根含幂次增长必发散；LTI 稳定属全局性质。"
+              },
+              {
+                "id": "kp084",
+                "tag": "KP-083/084",
+                "title": "2. 系数同号与三/四阶口诀",
+                "text": "一、二阶全正即充要；三阶校验 a₁a₂>a₀a₃，一秒识别 s³+s²+2s+24=0 失稳反例。"
+              },
+              {
+                "id": "kp085",
+                "tag": "KP-085",
+                "title": "3. 交错递推压降行列式阶次",
+                "text": "劳斯递推每行用上一行首元做负二阶式消元，任意整行可正数约简不改变号。"
+              }
+            ]
           }
-        },
-        {
-          "id": "step-04-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "前测：稳定、主导极点与“可忽略”直觉判断",
-          "payload": {}
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《前测：稳定、主导极点与“可忽略”直觉判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "通过课前诊断单选排查对左半平面稳定性与低阶近似前提的直觉误区。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "课前诊断：稳定、主导与可忽略",
-            "body": "用关键诊断题提前排查「忽视右半平面极点」与「唯调节时间论降阶」的高频误区。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成课前诊断单选，检验对左半平面稳定性与主导近似前提的直觉判断。",
-        "activity_cards": [
-          {
-            "id": "step-04:response",
-            "prompt": "下列关于高阶线性系统闭环极点与低阶近似前提的说法，哪一项是正确的？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "必须先确认全部闭环极点严格在左半平面（LHP），若存在右半平面极点或虚轴重极点则必然发散，严禁套用二阶主导近似"
-              },
-              {
-                "value": "B",
-                "label": "只要有一对靠左的主导复极点在 LHP，即便另外还有一个极点落在正实轴 +0.2 处，也能做二阶近似"
-              },
-              {
-                "value": "C",
-                "label": "只要附加极点 -p 的调节时间 ts 碰巧接近参考模型，就一定可以用二阶模型替代原系统"
-              },
-              {
-                "value": "D",
-                "label": "如果把阶跃输入换成斜坡或脉冲输入，闭环传函分母的极点坐标本身会跟着改变"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
+        "interaction_kind": "none",
+        "student_task": "跟随三拍推演建立充要条件、系数同号与劳斯递推同构关系。",
+        "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
         "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "通过课前诊断单选题排查「忽视右半平面或虚轴重极点」与「唯调节时间论降阶」的高频误区。",
-        "allowed_scope": [
-          "前测：稳定、主导极点与“可忽略”直觉判断"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-04"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-04",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-scenario",
-        "step-04-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "检验对稳定性、主导极点及高阶项忽略条件的直觉判断"
+        "3 条 formulaLines 三拍高亮正确，KaTeX 渲染零溢出"
+      ]
     },
     "step-05": {
-      "id": "step-05",
-      "title": "稳定底线：先回答“能不能谈近似”",
-      "boppps_stage": "P2",
+      "title": "劳斯表建表法则、正数约简与纯延迟有限阶禁区",
+      "subtitle": "对照图 3-1-1(b) 掌握 n+1 行建表规范，严守“仅限有限阶多项式”合法性硬闸门",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：奇偶排前两行与负二阶递推",
+          "cue": "聚焦规则 1：s^n 行放 a₀,a₂,a₄…，s^(n-1) 行放 a₁,a₃,a₅…；同行可乘正数约简不改符号",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "r1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：首列变号次数精确计右半极点数",
+          "cue": "聚焦规则 2：常规表共 n+1 行，首列全大于零才渐近稳定；变号次数直接等于右半平面极点个数",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "r2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：纯延迟超越禁区与 Padé 误判陷阱",
+          "cue": "聚焦图 (b) 黄区：含 e^(-τs) 含无穷多特征根禁直套劳斯表，Padé 近似亦非真实延迟准确边界",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "r3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "劳斯建表防错口诀与超越方程禁区",
+        "sections": [
+          {
+            "id": "s05-warn",
+            "title": "为何可用正数约简但不能乘以负数？",
+            "body": "乘除正数保持该行与后续递推符号完全不变；乘除负数会翻转整行正负并改变后续首列除法计算的符号格局，严禁对单行乘除负数；纯延迟 1+K e^(-τs)/(s+1)=0 含无穷多特征根，超出多项式有限阶前提。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "结合图 3-1-1(b) 点透：τ=0.4s 时真实延迟临界增益 K=4.59，但 [1/1] Padé 近似在 K=6.0 才失稳，黄区内的点拿近似算稳定、实机已爆！"
+        ],
+        "board_cues": [
+          "前两行奇偶排列 → 同行只许乘正数 → 首列变号计 RHP 根 ｜ e^(-τs) 禁直套普通劳斯"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "以为 Padé [1/1] 或泰勒截断后用劳斯表算出的 K 范围就是真实带延迟系统稳定域。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -715,70 +955,50 @@
       },
       "modules": [
         {
-          "id": "step-05-svg",
+          "id": "s05-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "复平面生死分界：LHP / 虚轴单重与重根 / RHP 交互对照",
           "payload": {
-            "diagramRef": "3-1-stability-half-plane"
+            "imageSrc": "3-1-fig-01-routh-region-and-boundary.webp",
+            "badge": "参数稳定域与超越禁区",
+            "caption": "图 3-1-1 (a) 双参数分段稳定域边界；(b) 纯延迟超越边界与 Padé 有理近似误判黄区对照"
           }
         },
         {
-          "id": "step-05-cards",
+          "id": "s05-list",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "稳定底线：先回答“能不能谈近似”",
           "payload": {
-            "summary": "讨论一切动态品质与降阶近似之前，必须先确认所有闭环极点严格落在左半平面。",
+            "summary": "通用劳斯建表操作程序与不可逾越的合法性闸门：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "左半平面 vs 右半平面",
-                "text": "全部 Re(p_i) < 0 时自由模态全呈指数衰减（渐近稳定）；任一极点进入 Re(p_i) > 0 即产生 e^{σt} 发散模态。"
+                "id": "r1",
+                "tag": "排表与约简",
+                "title": "1. 奇偶两行排布与正数整行化简",
+                "text": "a₀>0 后按奇偶位排 sⁿ、sⁿ⁻¹ 两行，右侧补 0；新行计算前可用正实数约简整行免除大分数。"
               },
               {
-                "id": "pt-2",
-                "title": "虚轴上的临界与失稳陷阱",
-                "text": "单重 ±jω 或原点 s=0 呈现等幅持续振荡（自由意义临界）；一旦出现二重及以上（如 ±jω 二重或 1/s²），产生 t·sin(ωt) 或 t 线性发散！"
+                "id": "r2",
+                "tag": "首列读稳",
+                "title": "2. 首列全正才稳，变号数计 RHP 极点",
+                "text": "共 n+1 行首列全部严格大于零方为渐近稳定；首列正负号每反转一次对应一个右半开平面根。"
+              },
+              {
+                "id": "r3",
+                "tag": "有限阶底线",
+                "title": "3. 严禁直套含 e^(-τs) 的超越方程",
+                "text": "含纯延迟系统有无穷多闭环极点；强用 Padé 近似算表仅反映有限阶近似模型界限，绝非真实时延判稳。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "划定三条复平面生死线",
-          "cue": "在左侧图中切换四个极点按钮，亲眼对照 LHP 衰减、虚轴等幅、重根增幅与 RHP 指数爆炸。"
-        },
-        {
-          "id": "b2",
-          "label": "确立先判稳后近似原则",
-          "cue": "凡存在虚轴重根或 RHP 极点的对象直接判定发散失稳，不得强行套用超调或带宽近似公式。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《稳定底线：先回答“能不能谈近似”》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "先判断系统能否收敛，后面的近似和证据链才有前提。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "稳定底线：先回答“能不能谈近似”",
-            "body": "先判断系统能否收敛，后面的近似和证据链才有前提。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "结合图 3-1-1(b) 掌握劳斯建表规则并立牢有限阶与纯延迟合法性分界。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -792,46 +1012,73 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "先判断系统能否收敛，后面的近似和证据链才有前提。",
-        "allowed_scope": [
-          "稳定底线：先回答“能不能谈近似”"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-05"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-05",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-svg",
-        "step-05-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "3-1-fig-01 加载清晰，三拍重点对齐有限阶前提"
+      ]
     },
     "step-06": {
-      "id": "step-06",
-      "title": "从极点到模态：极点写进时域响应",
-      "boppps_stage": "P2",
+      "title": "随堂快检 1：识别有限阶前提与系数必要条件",
+      "subtitle": "同步校核“能否形式建表（有限阶）”、“能否秒排渐近稳定（必要条件）”与纯延迟界限",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "快检 1｜有限阶适用边界与必要条件辨析",
+          "cue": "独立审题并判断所给方程的建表可行性与稳定性边界后提交",
+          "visible_module_ids": [
+            "s06-prompt",
+            "s06-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "随堂快检作答须知（不含题解提示）",
+        "sections": [
+          {
+            "id": "s06-check",
+            "title": "作答流程提示",
+            "body": "本环节为匿名随堂快检，提交前讲义保持锁定；请独立辨析方程类型后提交，待教师统一揭晓讲评。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "重点纠偏三类错觉：其一误以为 s⁴+s³+s²+s+1 系数全正即无需列表；其二误把 s²+9=0 缺项当成指数发散（应为临界稳定）；其三把一阶 Padé 界限当成真实超越系统精确稳定边界。"
+        ],
+        "board_cues": [
+          "Ⅰ: 正系数仍须列表 ｜ Ⅱ: 缺项仅非渐近稳定(±j3临界) ｜ Ⅲ: s+2+Ke^(-0.5s)=0 禁直套普通劳斯表"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误选 A 以为系数全正无缺项即充要，或误选 B 把缺项一概等同于发散，或误选 D 把 Padé 近似边界当真实精确界。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -844,140 +1091,175 @@
       },
       "modules": [
         {
-          "id": "step-06-scenario",
+          "id": "s06-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。"
+            "text": "请独立审读以下三个典型闭环特征方程并提交你的判断（揭晓后讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "快检 1｜独立判别",
+                "text": "匿名完成四选一判别并提交，等待教师揭晓正确结论与解析。"
+              }
+            ]
           }
         },
         {
-          "id": "step-06-poll",
+          "id": "s06-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "从极点到模态：极点为什么会直接写进响应",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "single_choice"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《从极点到模态：极点为什么会直接写进响应》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "从极点到模态：极点为什么会直接写进响应",
-            "body": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "single_choice",
-        "student_task": "完成极点到模态反演关系判断：识别主导衰减包络由谁掌控。",
+        "student_task": "独立判断后提交选项，等待教师揭晓讲评。",
         "activity_cards": [
           {
-            "id": "step-06:response",
-            "prompt": "在系统所有极点都在左半平面的前提下，某对共轭闭环复极点 p_{1,2} = -σ ± jω_d（σ > 0）在部分分式逆变换后生成的模态与几何控制规律是什么？",
+            "id": "card-qk1-3-1-1",
+            "title": "随堂快检｜有限阶前提、缺项特性与延迟边界辨析",
+            "prompt": "考察方程Ⅰ s⁴+s³+s²+s+1=0、方程Ⅱ s²+9=0 与方程Ⅲ s+2+K e^(-0.5s)=0，关于劳斯判据适用与必要条件判断准确的是？",
             "response_kind": "choice.single",
+            "reference_answer": "C",
+            "explanation": "Ⅰ 虽系数全正无缺项但属高阶系统，仍需列表（且实际在第三行首列遇零并含右半根）；Ⅱ 缺一次项破坏渐近稳定但为 ±j3 临界稳定而非发散；Ⅲ 含纯延迟超越项禁套普通劳斯表，一阶 Padé 近似边界不等于真实系统精确界。",
             "options": [
               {
                 "value": "A",
-                "label": "生成衰减振荡模态 e^{-σt}sin(ω_d t + ψ)：实部绝对值 σ 决定包络衰减快慢，虚部 ω_d 决定振荡角频率"
+                "label": "方程Ⅰ 系数严格全正且无任何缺项，因此无须继续列写劳斯表即可确定全部特征根严格位于左半平面",
+                "misconception_tag": "assumed_positivity_sufficient"
               },
               {
                 "value": "B",
-                "label": "生成纯单调衰减指数 e^{-ω_d t}，实部 σ 只影响稳态终值大小"
+                "label": "方程Ⅱ 缺少一次项 s¹ 说明系统不仅不满足渐近稳定必要条件，且时间响应在零输入下按指数发散",
+                "misconception_tag": "equated_missing_term_to_divergence"
               },
               {
                 "value": "C",
-                "label": "只要虚部 ω_d > 0 就会造成时间因子 t 线性放大导致输出发散"
+                "label": "Ⅰ 虽系数全正仍需列劳斯表验算；Ⅲ 含纯延迟禁套普通劳斯表",
+                "misconception_tag": null
               },
               {
                 "value": "D",
-                "label": "共轭复极点只影响高频噪声，在阶跃响应中不出现任何正弦或余弦项"
+                "label": "对超越方程Ⅲ 引入一阶 Padé 有理近似后建立的劳斯稳定上界，可作为原延迟系统准确的判稳依据",
+                "misconception_tag": "pade_treated_as_exact"
               }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            ]
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
+        "open_browse": "teacher_only",
         "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
         ],
         "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "option_distribution",
+          "reveal_correction_rate"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把部分分式、脉冲响应和模态含义连成一条可解释的因果链。",
-        "allowed_scope": [
-          "从极点到模态：极点为什么会直接写进响应"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-06"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-06",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-scenario",
-        "step-06-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "解析每个极点如何直接生成对应的指数或衰减振荡模态"
+        "防剧透生效，正确项 strictly non-longest 且无绝对词"
+      ]
     },
     "step-07": {
-      "id": "step-07",
-      "title": "三类极点与重根：响应形态分化",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
+      "title": "深度对比：首列独零 (ε→0⁺) 与全零行辅助方程 A(s)=0",
+      "subtitle": "对照辨析两类递推中断特殊情形的根源结构、处理算法、复核边界及对称实根陷阱",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "左栏：首列为零且余项非零（ε→0⁺ 与 (s+a) 互校）",
+          "cue": "聚焦左卡：首列零必不稳定！用 ε→0⁺ 代换续表读变号计 RHP 根，(s+a) 若再生退化须换 a 值",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "compare-left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "右栏：全零行与偶次辅助方程 A(s)=0",
+          "cue": "聚焦右卡：先提 s^ν 零根再取上行建 A(s) 求导 dA/ds 续表，必须解 A(s)=0 辨别 ±jω vs ±σ",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "compare-right"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "双栏贯通：特例处理后仍须独立复核虚轴重根",
+          "cue": "对照底部图与结论：全零行未必等于临界振荡，如 D(s)=(s+2)(s²-1) 解出的 ±1 属指数发散！",
+          "visible_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ],
+          "focus_module_ids": [
+            "s07-compare",
+            "s07-fig"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "特殊行易错警示：别把对称实根 ±σ 当纯虚根",
+        "sections": [
+          {
+            "id": "s07-tip",
+            "title": "全零行出现的三种对称根族",
+            "body": "特征根关于复平面原点对称（±jω、±σ 或四角对称 ±α±jβ）均会触发全零行。务必实际解出偶次辅助方程 A(s)=0 的根，只有确定为非零纯虚根 ±jω 且无右半根、无虚轴重根时，才是临界稳定。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调两条常见大坑：第一，首列出现 0（即使 ε 代换后）绝不代表还能稳定，它仅用于数清右半根个数；第二，全零行构造的 A(s)=s²-1=0 解出 ±1 而不是 ±j1！"
+        ],
+        "board_cues": [
+          "首列独零：ε→0⁺ (+,+,-,+) 变号2次 ｜ 全零行：dA/ds 替行且需解 A(s)=0 辨 ±jω 与 ±σ"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "见到全零行就以为必然存在纯虚根临界振荡，或乘 (s+a) 后以为绝对不会再出现零元退化。"
+        ]
+      },
       "layout": {
-        "template": "split-visual-explain",
+        "template": "dual-compare-stage",
         "regions": [
           {
             "id": "stage",
@@ -988,70 +1270,51 @@
       },
       "modules": [
         {
-          "id": "step-07-svg",
+          "id": "s07-compare",
           "region": "stage",
-          "kind": "content.figure",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "实极点、共轭复极点与二重实极点模态波形谱",
           "payload": {
-            "diagramRef": "3-1-poles-and-modes"
+            "text": "左栏攻克首列独零（计数右半根），右栏攻克全零行（分解原点对称根因子），双轨处理严谨不混淆。",
+            "left": {
+              "id": "compare-left",
+              "title": "特例 1｜某行首列为 0（其余非零）",
+              "badge": "KP-086 · 非渐近稳定",
+              "points": [
+                "发生场景：首列落 0 既见于缺项（如 s³-3s+2=0），也见于全正方程（如 s⁴+s³+s²+s+1=0 第三行 [0,1]）",
+                "ε→0⁺ 代换：以正无穷小 ε 暂代该 0 续表得 [1, ε, -3-2/ε, 2]，符号 (+,+,-,+) 变号 2 次",
+                "替代 (s+a) 法：D(s)(s+a) 不改 RHP 根数，但若偶然选取的 a 仍遇退化须换值或切回 ε 法"
+              ]
+            },
+            "right": {
+              "id": "compare-right",
+              "title": "特例 2｜某行元素全部为 0",
+              "badge": "KP-087 · 辅助方程 A(s)",
+              "points": [
+                "结构根源：必存在原点对称根（纯虚 ±jω、对称实根 ±σ 或四角对称共轭复根）",
+                "替代续表：先提 s^ν 原点根，对全零行上一行构偶次 A(s)，以 dA/ds 系数替代全零行续表",
+                "必须解 A(s)=0：区分 (s+2)(s²-1) 的 ±1（正实根发散）与虚轴 ±jω（且最小实现/非半单重虚根发散）"
+              ]
+            },
+            "verdict": "两类特殊行处理后即使局部全正，仍需独立核查 A(s)=0 的全部根属性，绝不盲目定为稳定或临界振荡。"
           }
         },
         {
-          "id": "step-07-cards",
+          "id": "s07-fig",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.figure",
           "must_be_visible": true,
-          "title": "三类极点与重根：响应形态为什么不止一种",
           "payload": {
-            "summary": "三类极点位置各生其对应的时间波形基函数：衰减指数、衰减振荡与带 t 因子的重根爬坡曲线。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "互异实极点 vs 共轭复极点",
-                "text": "负实极点 p=-σ 生成单调 e^{-σt}（-3 比 -1 收敛快 3 倍）；共轭复极点带来摆动包络 e^{-σt}cos(ω_d t)。"
-              },
-              {
-                "id": "pt-2",
-                "title": "二重负实极点 4/(s+2)² 的规律",
-                "text": "含 m 重极点会衍生多项式乘积项 t^{k}e^{-σt}；但零初值单位阶跃响应 y_1(t)=1-e^{-2t}(1+2t) 导数恒正，依然保持零超调！"
-              }
-            ]
+            "imageSrc": "3-1-fig-01-routh-region-and-boundary.webp",
+            "badge": "临界与参数边界机理",
+            "caption": "图 3-1-1 展示临界辅助方程对应虚轴根穿越边界与纯延迟超越对象不可直接套用普通劳斯表"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "辨识三大基本模态波形",
-          "cue": "点击图上筛选按钮，对比负实极点（e^{-t}, e^{-3t}）与共轭极点（e^{-0.5t}cos(2.5t)）的包络分化。"
-        },
-        {
-          "id": "b2",
-          "label": "掌握重根 t·e^{-σt} 特征",
-          "cue": "理解左半平面重实极点既保留时间幂次抬升（先冲后落至 0）又保证指数稳定归零，在阶跃响应中不生超调。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《三类极点与重根：响应形态为什么不止一种》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "区分极点类型与重根效应，避免把不同形态混成一句经验话。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "三类极点与重根：响应形态为什么不止一种",
-            "body": "区分极点类型与重根效应，避免把不同形态混成一句经验话。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "清晰分辨 ε→0⁺ 代换与偶次辅助方程 A(s)=0 的适用场景及对称实根陷阱。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -1065,47 +1328,125 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "区分极点类型与重根效应，避免把不同形态混成一句经验话。",
-        "allowed_scope": [
-          "三类极点与重根：响应形态为什么不止一种"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-07"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-07",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "比较实极点、共轭复极点与重根在时域中的不同波形"
+        "dual-compare-stage 左右栏对比清晰，底部图清晰"
+      ]
     },
     "step-08": {
-      "id": "step-08",
-      "title": "最小例题：三模型主导模态近似",
-      "boppps_stage": "P2",
+      "title": "劳斯参数交互实验台：双参数 (K, T) 相变实证",
+      "subtitle": "在三阶超前随动回路 G(s)=K(s+1)/[s(Ts+1)(2s+1)] 上实证 T≤2 恒稳与 T>2 临界失稳边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
       "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：小惯性 T=1.5, K=4.0 (T≤2 恒稳区)",
+          "cue": "T=1.5≤2 时 Δ₂=3.5+0.5K 恒正，K=4.0 甚至更大仍稳定衰减收敛，不存在有限振荡上界",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 4.0,
+            "T": 1.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：大惯性 T=4.0, K=1.5 (Kc=3 安全区内)",
+          "cue": "T=4.0>2 使边界收窄为 K<3.0；当前 K=1.5<3 闭环全部极点仍在左半平面收敛",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 1.5,
+            "T": 4.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：临界振荡 T=4.0, K=3.0 (虚轴根 ±j0.7071)",
+          "cue": "推至 K=Kc=3.0 时 s¹ 行为全零，辅助方程 6s²+3=0 出纯虚根 ±j0.7071，阶跃等幅持续振荡",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 3.0,
+            "T": 4.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：失稳越界 T=4.0, K=5.0 (2 个右半平面根)",
+          "cue": "越过 K=3 到达 K=5.0：劳斯首列两次变号，一对共轭极点穿过虚轴进入右半开平面指数发散",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 5.0,
+            "T": 4.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何 T 越过 2.0 会让增益上限突然封顶？",
+        "sections": [
+          {
+            "id": "s08-tip",
+            "title": "双参数符号切换点的物理直观",
+            "body": "闭环特征多项式内积减外积项为 Δ₂=(T+2)+(2-T)K。当 0<T<2 时 (2-T)>0 使增大 K 提高 Δ₂；当 T=2 时 Δ₂=4 恒定与 K 无关，两者均对任意 K>0 渐近稳定；一旦 T>2，(2-T)<0 导致增大 K 持续削弱 Δ₂ 直至 0，从而切出临界增益上限 Kc=(T+2)/(T-2)。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "让学生亲手先在 T=1.5 把增益拉高感受恒稳，再将 T 拉至 4.0 亲历 K=3.0 临界等幅正弦振荡（ωc=√2/2≈0.7071 rad/s）和 K=5.0 发散。"
+        ],
+        "board_cues": [
+          "G(s)=K(s+1)/[s(Ts+1)(2s+1)] ｜ T≤2: 任意 K>0 稳 ｜ T=4: Kc=3.0, ωc=0.7071 rad/s"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "以为任意系统只要不断拧大增益 K 最终都必定会失稳，忽略本例 T≤2 时因超前零点存在而恒正。"
+        ]
+      },
       "layout": {
         "template": "compute-lab-stage",
         "regions": [
@@ -1118,135 +1459,171 @@
       },
       "modules": [
         {
-          "id": "step-08-lab",
+          "id": "s08-lab",
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "主导二阶原型极点 ↔ 模态波形实时对照台",
+          "title": "标杆双参数回路 (K, T) 劳斯稳定边界与等幅振荡交互实验台",
           "payload": {
             "capabilityRef": "control-stage-lab",
-            "scene": "second_order_spectrum",
-            "title": "主导二阶原型极点 ↔ 模态波形实时对照台",
+            "scene": "routh_stability_lab",
+            "plantTemplate": "routh_param_t_lead",
+            "hideMargins": true,
+            "gainRange": [
+              0.5,
+              8.0,
+              0.1
+            ],
             "initialParams": {
-              "zeta": 0.45,
-              "wn": 1.79
-            }
+              "gain": 4.0,
+              "T": 1.5
+            },
+            "intuitiveLabels": false,
+            "showControls": true
           }
         },
         {
-          "id": "step-08-guide",
+          "id": "s08-guide",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "实验观察任务",
           "payload": {
-            "mission": "保持参考主导原型参数 ζ=0.45, ωn=1.79（对应极点 -0.806±j1.599，紧贴例题 -0.80±j1.60），拖动左图 × 极点观察实部 σ 如何主导全局衰减包络！",
+            "mission": "依次切换四组预设或调节 K∈[0.5,8.0]、T∈[0.8,5.0]，观察极点实部跨越虚轴与阶跃相变：",
             "items": [
               {
                 "id": "g1",
-                "title": "近虚轴极点主导全局",
-                "text": "在默认参数下测得 Mp≈20.5%、tp≈1.97 s、ts(2%)≈4.66 s；靠右的主导对决定长拖尾，左移增大 ζ 可把超调压至 4% 左右。"
+                "title": "1. T=1.5, K=4.0 (无上界稳定)",
+                "text": "当 T≤2 时 Δ₂>0 恒成立，调大 K 极点始终居于虚轴左侧。"
               },
               {
                 "id": "g2",
-                "title": "径向倍频全时间减半",
-                "text": "保持 ζ=0.45 将 ωn 调至 3.58（实部与虚部同倍远离虚轴），超调维持约 20.5%，峰值与调节时间同步缩短一半！"
+                "title": "2. T=4.0, K=1.5 (收窄安全区)",
+                "text": "越过阈值 T=2 后上限封顶为 Kc=3.0，K=1.5 仍安全收敛。"
+              },
+              {
+                "id": "g3",
+                "title": "3. T=4.0, K=3.0 (临界全零行)",
+                "text": "恰达临界上限 Kc=3.0，s¹ 全零产生 ±j0.7071 虚轴极点与等幅振荡。"
+              },
+              {
+                "id": "g4",
+                "title": "4. T=4.0, K=5.0 (两根越界发散)",
+                "text": "首列出现负数且变号 2 次，复极点进入右半平面使响应指数飞升。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "基准主导原型观察",
-          "cue": "从默认 ζ=0.45, ωn=1.79（紧贴 -0.8±j1.6）起步，确认主导极点的超调约 20.5%、ts(2%)≈4.66 s。",
-          "plotState": {
-            "zeta": 0.45,
-            "wn": 1.79
-          }
-        },
-        {
-          "id": "b2",
-          "label": "调节极点坐标验证",
-          "cue": "拖动左图 × 极点或阻尼/ωn 滑块，体会实部管收稳速度、虚部管峰值时刻的几何映射。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《主导二阶极点与快衰减模态实时对比实验》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "在二阶主导原型实验台（ζ=0.45, ωn=1.79 紧贴 -0.8±j1.6）上观察主导复极点如何主宰超调与衰减速度。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "最小例题：三模型主导模态近似",
-            "body": "在二阶主导原型实验台（ζ=0.45, ωn=1.79 紧贴 -0.8±j1.6）上观察主导复极点如何主宰超调与衰减速度。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "parameter_slider",
-        "student_task": "从主导原型 ζ=0.45, ωn=1.79 起步拖动极点或滑块，验证主导极点实部与自然频率对步态波形的控制规律。",
+        "student_task": "调节 K 与 T 验证 T≤2 与 T>2 两区间下极点穿越虚轴及临界等幅振荡规律。",
         "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
         "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
+          "gain",
+          "T",
           "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "param_heatmap",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "完整比较三模型的时域证据，并用逐步显影讲清主导模态近似为何有时可靠。",
-        "allowed_scope": [
-          "最小例题：三模型时域对照与主导模态近似"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "simulation",
+        "tools": [
+          "analyze_stability",
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-08"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-08",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-lab",
-        "step-08-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "对照原高阶系统与主导极点近似模型的时域误差边界"
+        "routh_stability_lab routh_param_t_lead 四拍状态为 stable/stable/marginal/unstable 且 hideMargins 生效"
+      ]
     },
     "step-09": {
-      "id": "step-09",
-      "title": "时域筛选：更靠左为什么只是第一轮判断",
-      "boppps_stage": "P2",
+      "title": "双参数 (K, T) 分段稳定域推导与临界边界剖析",
+      "subtitle": "对照图 3-1-1(a) 完整写全 D(s)=2Ts³+(T+2)s²+(1+K)s+K=0 劳斯不等式并求交集",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：列写三阶参数劳斯不等式组",
+          "cue": "聚焦条件 1：2T>0, T+2>0, K>0 得第一象限基础，关键检验项为 Δ₂=T+2+(2-T)K>0",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "p1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：按系数 (2-T) 正负分叉划定稳定域",
+          "cue": "聚焦图 (a)：0<T≤2 时恒正故对任意 K>0 稳；T>2 时系数反号收窄出上限 Kc=(T+2)/(T-2)",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "p2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：静态零根底界 K=0 与动态虚根顶界 ωc",
+          "cue": "K=0 对应 s=0 临界静界；K=Kc 触发 s¹ 全零行，偶次 A(s)=(T+2)s²+Kc=0 解出 ωc=1/√(T-2)",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "p3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "求参数边界最容易犯的两个错误",
+        "sections": [
+          {
+            "id": "s09-err",
+            "title": "分母/乘子符号切换不可不经分类直接移项",
+            "body": "对不等式 T+2+(2-T)K > 0 移项除 (T-2) 时，若不判断 T-2>0 还是 T-2<0 就直接写 K<(T+2)/(T-2)，就会把 T=1 代入得出荒谬的 K<-3！多参数不等式必须按乘子正负分情况讨论交集。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "紧扣刚才实验台看到的现象做严格代数证明：T=4 时 Kc=6/2=3，ωc=1/√2≈0.7071 rad/s，第三极点为 -(T+2)/(2T)=-0.75。"
+        ],
+        "board_cues": [
+          "Δ₂=T+2+(2-T)K>0 ｜ 0<T≤2: ∀K>0 ｜ T>2: 0<K<(T+2)/(T-2), ωc=1/√(T-2)"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "不等式两侧同除以未定号表达式 (T-2) 时未做分类讨论，导致丢掉 0<T≤2 整片全稳区间。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
@@ -1259,70 +1636,50 @@
       },
       "modules": [
         {
-          "id": "step-09-svg",
+          "id": "s09-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "固定主导极点 (-0.8±j1.6) 下的 GA (-5) 与 GB (-1.4) 极点与阶跃对照",
           "payload": {
-            "diagramRef": "3-1-dominant-pole-step"
+            "imageSrc": "3-1-fig-01-routh-region-and-boundary.webp",
+            "badge": "分段稳定域与禁区",
+            "caption": "图 3-1-1 (a) (T,K) 平面上 K=0 静界、T=2 竖直分界与 Kc=(T+2)/(T-2) 双曲线临界边界"
           }
         },
         {
-          "id": "step-09-cards",
+          "id": "s09-list",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "时域筛选：更靠左为什么只是第一轮判断",
           "payload": {
-            "summary": "固定主导对比较 GA (-5) 与 GB (-1.4)：实部距离 ≥5 倍是必要第一轮筛选，还必须结合留数权重 O(ωn²/a²)。",
+            "summary": "多参数劳斯边界推演与物理辨识三步规范：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "GA (-5)：距离 6.25× 权重仅 -0.158",
-                "text": "时间常数 0.2 s 极短且部分分式留数 R_{-5}=-0.1584 微弱，Mp=19.28%（基准 20.79%）、tp=2.191 s，保留了主导波形骨架。"
+                "id": "p1",
+                "tag": "分类移项",
+                "title": "1. 紧盯参数乘子 (2-T) 符号切换",
+                "text": "Δ₂=T+2+(2-T)K>0，绝不未经分类直接除以 (T-2)；按 T≤2 与 T>2 分支作图求交集。"
               },
               {
-                "id": "pt-2",
-                "title": "GB (-1.4)：距离 1.75× 留数飙至 -1.096",
-                "text": "附加实模态反超主导余弦项，生硬将超调压低至 7.04%、峰值推迟到 2.829 s，绝不能再当成二阶系统理解！"
+                "id": "p2",
+                "tag": "两类临界",
+                "title": "2. 区分静态 K=0 边界与动态顶界 Kc",
+                "text": "下界 K=0 出现原点实根 s=0；上界 K=Kc=(T+2)/(T-2) 引发 s¹ 行全零即一对共轭纯虚根。"
+              },
+              {
+                "id": "p3",
+                "tag": "虚根验算",
+                "title": "3. 辅助方程求一般振荡频率表达式",
+                "text": "A(s)=(T+2)s²+(T+2)/(T-2)=0 直接给出 ωc=1/√(T-2)，T=4 时恰得 √2/2≈0.7071 rad/s。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "对照左图极点实部距离",
-          "cue": "在左侧极点图中比较 -5（远极点）与 -1.4（紧贴主导实部 -0.8）的相对空间跨度。"
-        },
-        {
-          "id": "b2",
-          "label": "用留数判据补强经验法则",
-          "cue": "结合部分分式留数 |R_{-a}|=O(ωn²/a²) 与右图波形，看清 GA 近似成立而 GB 彻底改写起步响应的原因。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《时域筛选：更靠左为什么只是第一轮判断》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把经验句退回到筛选层，补上权重、重根与可视证据。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "时域筛选：更靠左为什么只是第一轮判断",
-            "body": "把经验句退回到筛选层，补上权重、重根与可视证据。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "掌握按参数乘子正负分类求解多参数稳定域的方法并能写出临界辅助方程。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -1336,48 +1693,99 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把经验句退回到筛选层，补上权重、重根与可视证据。",
-        "allowed_scope": [
-          "时域筛选：更靠左为什么只是第一轮判断"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-09"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-09",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-svg",
-        "step-09-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "3-1-fig-01 清晰无遮挡，三拍解析全面"
+      ]
     },
     "step-10": {
-      "id": "step-10",
-      "title": "转向频域：时域相近为什么还不够",
-      "boppps_stage": "P2",
-      "stage_layout": "live-poll-arena",
+      "title": "虚轴左移变换 s=z-σ 检验相对稳定度储备",
+      "subtitle": "对照图 3-1-2 明确仅移检验准线不移物理极点，量化筛选满足 Re(pᵢ)<-σ 的快衰减模态",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 360,
+      "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：平移标尺而不改变任何物理极点",
+          "cue": "聚焦图 (a)：s=z-σ (即 z=s+σ) 只把判稳基准线左移到 Re(s)=-σ，系统原极点位置纹丝不动",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "s1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：F(z)=0 全正 ⇔ 全部 Re(pᵢ)<-σ",
+          "cue": "聚焦图 (b) 系统 A vs B：A(-0.3±j1.98) 过 σ=0.2 但失 σ=1.0；B(-1.3±j1.52) 通过 σ=1.0",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "s2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：Ce^(-σt) 衰减速率保证与等号边界",
+          "cue": "严格全正保证存在常数 C 使 |y(t)-y∞|≤Ce^(-σt)；若 Re(pᵢ)=-σ 则 F(z) 将出全零边界行",
+          "visible_module_ids": [
+            "s10-fig",
+            "s10-list"
+          ],
+          "focus_module_ids": [
+            "s3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "为何移轴检验仅保证指数速率量级而不必处处压在纯 e^(-σt) 下方？",
+        "sections": [
+          {
+            "id": "s10-env",
+            "title": "暂态包络常数 C>0 的精确含义",
+            "body": "由于共轭复极点与多模态叠加系数，初期某小段时间内 |y(t)-y∞| 可能比不带常数的 e^(-σt) 略高；移轴全正真正担保的是存在有限正常数 C 使全过程衰减速率快于参考指数包络 Ce^(-σt)。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "点破学生最高频误解：做 s=z-σ 变换绝没有对物理系统加控制器或移动极点！它好比把及格线从 0 分线提高到 -σ 分线来验货。"
+        ],
+        "board_cues": [
+          "s=z-σ ⇒ F(z)=D(z-σ)=0 ｜ 严格全正 ⇔ ∀i, Re(pᵢ)<-σ ｜ |y-y∞|≤Ce^(-σt)"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误以为 s=z-σ 变换把真实系统的极点实际往左移动了 σ。"
+        ]
+      },
       "layout": {
-        "template": "live-poll-arena",
+        "template": "split-visual-explain",
         "regions": [
           {
             "id": "stage",
@@ -1388,139 +1796,171 @@
       },
       "modules": [
         {
-          "id": "step-10-scenario",
+          "id": "s10-fig",
+          "region": "stage",
+          "kind": "content.figure",
+          "must_be_visible": true,
+          "payload": {
+            "imageSrc": "3-1-fig-02-shifted-axis-relative-stability.webp",
+            "badge": "虚轴左移与衰减包络",
+            "caption": "图 3-1-2 (a) s=z-σ 收紧判稳准线；(b) 系统 A(-0.3±j1.98) 与 B(-1.3±j1.52) 暂态偏差衰减对照"
+          }
+        },
+        {
+          "id": "s10-list",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。"
+            "summary": "理解与应用虚轴左移变换检验的三项关键概念：",
+            "items": [
+              {
+                "id": "s1",
+                "tag": "物理实质",
+                "title": "1. 仅收紧标尺，绝不改动原系统物理极点",
+                "text": "s=z-σ（即 z=s+σ）属于变量替换：把检验线推至 Re(s)=-σ，系统原闭环极点毫无变动。"
+              },
+              {
+                "id": "s2",
+                "tag": "严格充要",
+                "title": "2. F(z) 首列全正 ⇔ 全部实部严格小于 -σ",
+                "text": "如系统 B 展开 z²+0.6z+2.4 全正通过 σ=1.0；若恰有极点落于 -σ 上则 F(z) 现全零行。"
+              },
+              {
+                "id": "s3",
+                "tag": "衰减储备",
+                "title": "3. 保障不慢于 Ce^(-σt) 的渐近衰减速度",
+                "text": "通过检验表明系统暂态衰减速率比 e^(-σt) 更快（留出远离虚轴的安全储备，防震荡久拖）。"
+              }
+            ]
           }
-        },
-        {
-          "id": "step-10-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "转向频域：时域相近为什么还不够",
-          "payload": {}
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《转向频域：时域相近为什么还不够》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "转向频域：时域相近为什么还不够",
-            "body": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成双域对比判断：识别为什么只瞄一眼调节时间 ts 容易被 GB 误导。",
-        "activity_cards": [
-          {
-            "id": "step-10:response",
-            "prompt": "在三模型例题中，GB (-1.4) 的精确 ts(2%)=4.828 s 与主导基准 G_ref 的 ts(2%)=4.669 s 相差仅约 0.16 s，为什么我们仍坚决拒绝把 GB 简约为二阶模型？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "ts 偶然接近掩盖了过程变形：GB 的上升时间(+55%)与超调(20.8%→7.0%)大变，且转折 1.4 rad/s 落入基准带宽 2.38 rad/s 内使带宽跌落 26%"
-              },
-              {
-                "value": "B",
-                "label": "因为 GB 含有复数极点所以不能做任何时域分析"
-              },
-              {
-                "value": "C",
-                "label": "因为 GB 在稳态阶跃下出现了 30% 的静态跟踪误差"
-              },
-              {
-                "value": "D",
-                "label": "只要附加极点在实轴上，无论多远都不能忽略"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
+        "interaction_kind": "none",
+        "student_task": "结合图 3-1-2 辨清移轴检验物理实质及严式边界条件。",
+        "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
         "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
           "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "从“像不像”推进到“为什么像/为什么不像”，为 Bode 对照搭桥。",
-        "allowed_scope": [
-          "转向频域：时域相近为什么还不够"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "theory",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-10"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-10",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-scenario",
-        "step-10-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "3-1-fig-02 加载清晰，系统 A/B 实部与边界解释严谨"
+      ]
     },
     "step-11": {
-      "id": "step-11",
-      "title": "Bode 对照：附加极点何时侵入主要带宽",
-      "boppps_stage": "P2",
-      "stage_layout": "compute-lab-stage",
+      "title": "工具箱互验：临界根、移轴实部与 Padé 陷阱验证",
+      "subtitle": "11 行 MATLAB/Octave 双兼容脚本复算标杆临界根、移轴多项式与纯延迟近似误差",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：验算标杆临界点 T=4, Kc=3 特征根与 polyval 残差",
+          "cue": "聚焦第 1–5 行：roots(D_crit) 与 polyval(D_crit, r) 验得根为 -0.7500 与 ±j0.7071（残差 ~1e-15）",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：复核系统 A/B 移轴 σ=1.0 z 根符号",
+          "cue": "聚焦第 6–7 行：系统 A 在 z 平面出现 max Re(z)=+0.70（未过）；系统 B 保持 -0.30（通过）",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n2"
+          ],
+          "code_highlight_lines": [
+            6,
+            7
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：实证 τ=0.4s Padé [1/1] 近似误判与残差核验",
+          "cue": "聚焦第 8–11 行：真实临界 K_exact=4.587，K=5.5 已失稳但 Padé [1/1] 仍给出 maxRe=-0.250！",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "n3"
+          ],
+          "code_highlight_lines": [
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "数值互验语法与 3-7 实操考核分工",
+        "sections": [
+          {
+            "id": "s11-doc",
+            "title": "为何本讲仅做轻代码互校、把大算表与延迟实战留待 3-7？",
+            "body": "roots() 与 fprintf() 在 GNU Octave 与 MATLAB 原生兼容无需工具箱。按大纲减载节奏，3-1 聚焦概念机理与双参数建模，高阶手算表大训练、限时考核 3 与纯时延对比实战集中于 3-7 完成。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "11 行代码完全原生 MATLAB/Octave 兼容，不依赖控制工具箱，直接在命令行实跑 exit=0。",
+          "用第 9–11 行让全班一眼看见：真实 K_exact=4.587 < K=5.5 已经爆炸，一阶 Padé 却还算出来特征根实部 -0.250 < 0！"
+        ],
+        "board_cues": [
+          "Kc=3.0: ±0.7071i, -0.75 ｜ Shift A=+0.70, B=-0.30 ｜ K=5.5>4.587 却 Pade1 maxRe=-0.250"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "用向量相加时忘记降幂对齐（需补零 [0, -1, 5] 才能与 conv([1,1],[1,5]) 相加）。"
+        ]
+      },
       "layout": {
-        "template": "compute-lab-stage",
+        "template": "code-walkthrough-stage",
         "regions": [
           {
             "id": "stage",
@@ -1531,85 +1971,45 @@
       },
       "modules": [
         {
-          "id": "step-11-lab",
+          "id": "s11-code",
           "region": "stage",
-          "kind": "compute.panel",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "附加极点侵入工作频带的 Bode 相频侵蚀实时台",
+          "title": "劳斯临界特征根、移轴实部与 Padé 陷阱验证脚本（MATLAB/Octave）",
           "payload": {
-            "capabilityRef": "control-stage-lab",
-            "scene": "bode_nyquist_lab",
-            "title": "附加极点侵入主带宽的 Bode 实时核验",
-            "initialParams": {
-              "gain": 1.6,
-              "T": 0.8
-            }
-          }
-        },
-        {
-          "id": "step-11-guide",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "实验观察任务",
-          "payload": {
-            "mission": "保持增益 K=1.6 或逐步调大惯性时间常数 T，让附加转折频率 1/T 从高频端向左逼近穿越频率 ωc，观察中频相位滞后与相角裕度 γ 如何被侵蚀！",
+            "language": "MATLAB",
+            "source": "T = 4; Kc = (T + 2) / (T - 2);\nD_crit = [2*T, T + 2, 1 + Kc, Kc];\nr = roots(D_crit); [~, o] = sort(real(r)); r = r(o);\nfprintf('Kc=%.1f poles: %.4f%+.4fi, %.4f%+.4fi, %.4f (max|D|=%.1e)\\n', Kc, ...\n  real(r(3)), imag(r(3)), real(r(2)), imag(r(2)), real(r(1)), max(abs(polyval(D_crit, r))));\nrA = roots([1, -1.4, 4.4]); rB = roots([1, 0.6, 2.4]);\nfprintf('Shift sigma=1 max Re(z): A=%+.2f, B=%+.2f\\n', max(real(rA)), max(real(rB)));\nw_c = fzero(@(w) atan(w) + 0.4*w - pi, [1, 7]);\nD_p1 = conv([1, 1], [1, 5]) + 5.5 * [0, -1, 5]; r_p1 = roots(D_p1);\nfprintf('tau=0.4 K_exact=%.3f, K=5.5 Pade[1/1] maxRe=%+.3f (res=%.1e)\\n', ...\n  sqrt(1+w_c^2), max(real(r_p1)), max(abs(polyval(D_p1, r_p1))));",
             "items": [
               {
-                "id": "g1",
-                "title": "T 小 (1/T 远大于 ωc)",
-                "text": "附加转折频率远在主带宽之外，0 dB 附近斜率维持、相角裕度 γ 仅受轻度拖累。"
+                "id": "n1",
+                "tag": "临界根与残差",
+                "title": "1. 验证 T=4, Kc=3.0 虚轴极点及多项式残差",
+                "text": "roots(D_crit) 得 ±j0.7071 与 -0.7500，polyval(D_crit, r) 残差达机器精度 ~1e-15。"
               },
               {
-                "id": "g2",
-                "title": "T 大 (1/T 跌入工作频带)",
-                "text": "时间常数 T 增大即极点 -1/T 右移逼近虚轴，Bode 相频提前大幅下沉，低阶近似立即失效！"
+                "id": "n2",
+                "tag": "移轴比对",
+                "title": "2. 复核移轴 σ=1.0 根实部符号",
+                "text": "系统 A 在 z 域右移入 +0.70（不达标），系统 B 为 -0.30（严格快于 Ce^(-t)）。"
+              },
+              {
+                "id": "n3",
+                "tag": "超越陷阱",
+                "title": "3. 量化 Padé [1/1] 虚假稳定区与残差复核",
+                "text": "对齐幂次 [0,-1,5] 算得 K=5.5 时 [1/1] 仍报 -0.250 稳，而真实延迟于 4.587 已失稳。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察初始频域响应",
-          "cue": "从默认 K=1.6, T=0.8 起步，观察当前 ωc 与相角裕度 γ 处于频带哪一侧。",
-          "plotState": {
-            "gain": 1.6,
-            "T": 0.8
-          }
-        },
-        {
-          "id": "b2",
-          "label": "拖大 T 感受带宽入侵",
-          "cue": "增大时间常数 T 使附加极点 -1/T 向右靠拢虚轴，看它如何吞噬相位裕度并拉低闭环阶跃稳定性。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场拖动《附加极点侵入主带宽的 Bode 实时核验》滑块演示实时响应变化，引导学生总结定量规律。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "Bode 对照：附加极点何时侵入主要带宽",
-            "body": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "parameter_slider",
-        "student_task": "拉大时间常数 $T$ 使附加极点 $-1/T$ 向右靠近主导频带，观察相位滞后与相角裕度 $\\gamma$ 如何被严重侵蚀！",
+        "interaction_kind": "none",
+        "student_task": "逐拍运行并读懂 11 行无工具箱依赖的数值互校脚本。",
         "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
+        "release_activity": "not_applicable",
         "open_browse": "page_load_open",
         "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "not_applicable"
@@ -1619,306 +2019,97 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "view_count",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "区分固有频率、转折频率和主要带宽，并把它们拉回近似判断。",
-        "allowed_scope": [
-          "Bode 对照：附加极点何时侵入主要带宽"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "practice",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-11"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-11",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-lab",
-        "step-11-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "11 行代码行宽清晰并在本地 Octave 11.1 实跑 exit=0"
+      ]
     },
     "step-12": {
-      "id": "step-12",
-      "title": "双域判断表：自判、核验与闭环",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-12-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "双域核验图：GA (-5) 与 GB (-1.4) 相对主导二阶模型的 Bode 幅相对比",
-          "payload": {
-            "diagramRef": "3-1-bode-model-reduction"
-          }
-        },
-        {
-          "id": "step-12-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "双域判断表：先自判，再问 AI，再回到图上核验",
-          "payload": {
-            "summary": "完成时域实部比筛选后，必须在 Bode 幅相图上核验附加极点 1/T 是否远离参考带宽 ωb 及通带相位裕度。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "带宽缩水对照：4.55% vs 25.98%",
-                "text": "G_ref 带宽 ωb=2.377 rad/s；GA (-5) 仅小幅降为 2.269 rad/s（-4.55%），而 GB (-1.4) 因 1.4 < 2.38 跌落至 1.760 rad/s（-25.98%）。"
-              },
-              {
-                "id": "pt-2",
-                "title": "莫忘高频附加相移",
-                "text": "即便 GA 带宽接近基准，附加极点 -5 在参考带宽 2.377 rad/s 处仍添约 25.4°（在 GA 自身 ωb=2.269 rad/s 处约 24.4°）相移，若关心开环稳定裕度仍不可草率略去！"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "先读对数幅频带宽塌缩",
-          "cue": "对比左图 -3.01 dB 频宽：看 GB 的拐点 1.4 rad/s 怎样把通带硬生生削窄四分之一以上。"
-        },
-        {
-          "id": "b2",
-          "label": "补查相频与自判闭环",
-          "cue": "对照右图额外滞后（参考 ωb=2.377 处约 25.4°、GA 自身 ωb=2.269 处约 24.4°），完成双域近似自判。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《双域判断表：先自判，再问 AI，再回到图上核验》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "双域判断表：先自判，再问 AI，再回到图上核验",
-            "body": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "坚持先自判再问 AI，让 AI 只核对证据链，而不是代替判断。",
-        "allowed_scope": [
-          "双域判断表：先自判，再问 AI，再回到图上核验"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-12"
-      },
-      "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-12-svg",
-        "step-12-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "建立“先自判、再借工具、最后回图核验”的分析流程"
-    },
-    "step-13": {
-      "id": "step-13",
-      "title": "卷积与模态叠加：输入不改极点",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-13-svg",
-          "region": "stage",
-          "kind": "content.figure",
-          "must_be_visible": true,
-          "title": "卷积积分视角：单位脉冲 h(τ) 积分生成阶跃 y(t) —— 输入不改系统极点",
-          "payload": {
-            "diagramRef": "3-1-convolution-step-impulse"
-          }
-        },
-        {
-          "id": "step-13-cards",
-          "region": "stage",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "卷积与模态叠加：输入激发模态，但不改写极点结构",
-          "payload": {
-            "summary": "传函极点好比乐器的共鸣琴弦只取决于结构本身；不同输入信号通过卷积激发固有模态权重并叠加受迫项，绝不改变极点位置。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "脉冲响应是固有模态合集",
-                "text": "G_ref 的单位脉冲响应 h(t)=2e^{-0.8t}sin(1.6t) 完全由极点 -0.8±j1.6 决定；单位阶跃 y(t) 就是 h(τ) 在 [0, t] 的净积分面积。"
-              },
-              {
-                "id": "pt-2",
-                "title": "输入只做拨弦权重分配",
-                "text": "把阶跃换成脉冲或斜坡，只会改变部分分式中的输入极点受迫项及原有模态的留数大小，绝不会让分母特征根 D(s)=0 发生偏移！"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察卷积面积映射高度",
-          "cue": "在左侧图上左右移动光标，核验任意时刻阶跃高度 y(t) 均等于脉冲波形下方的净积分面积 ∫h(τ)dτ。"
-        },
-        {
-          "id": "b2",
-          "label": "固化结构与激励分离观",
-          "cue": "彻底澄清「换输入是否会改极点」的常见误解：极点是固有物理结构，输入只是拨弦的手。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《卷积与模态叠加：输入激发模态，但不改写极点结构》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "卷积与模态叠加：输入激发模态，但不改写极点结构",
-            "body": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "none",
-        "activity_cards": []
-      },
-      "teacher_controls": {
-        "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "not_applicable"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep"
-        ],
-        "result_policy": "no_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "把卷积放回“输入如何激发已有模态”的解释框架，而非改变系统结构。",
-        "allowed_scope": [
-          "卷积与模态叠加：输入激发模态，但不改写极点结构"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-svg",
-        "step-13-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "理解外部输入只激发模态权重，绝不改变系统固有极点"
-    },
-    "step-14": {
-      "id": "step-14",
-      "title": "当堂后测：发散、近似与机理解释",
-      "boppps_stage": "P3",
+      "title": "后测综合验收：特殊行、参数边界与虚轴左移",
+      "subtitle": "三道后测综合检验劳斯全零/首零特殊行诊断、双参数边界与频率推演及移轴物理等价性",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 660,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "题 1｜劳斯表特殊行独立诊断",
+          "cue": "第 1 题：独立审题判断含零元特征方程的稳定性诊断与处理方式",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "题 2｜双参数稳定域与临界特性计算",
+          "cue": "第 2 题：独立推演三阶含参回路稳定域边界并完成提交",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "题 3｜相对稳定度与坐标移轴检验",
+          "cue": "第 3 题：独立判断移轴检验条件下极点与暂态响应的关系",
+          "visible_module_ids": [
+            "s12-prompt",
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "q3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答纪律提示（不含解题方法）",
+        "sections": [
+          {
+            "id": "s12-guide",
+            "title": "后测独立作答说明",
+            "body": "本环节依次检验劳斯特殊行诊断、双参数稳定域与相对稳定度掌握情况。请独立演算三道题目并提交，教师揭晓后再对照讲义各节详解复盘。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "三题精准回扣本讲三大易错核心点，揭示讲评后提示后续 3-7 综合算表训练节奏。"
+        ],
+        "board_cues": [
+          "题1: 特殊行辨根型 ｜ 题2: 分支求边界 ｜ 题3: σ=1.5 移轴检验"
+        ],
+        "timing_hint": "11 分钟",
+        "misconception_watch": [
+          "混淆对称实根与临界纯虚根，或未经分类直接除参数项，或误以为 s=z-σ 物理移动了极点。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -1931,138 +2122,230 @@
       },
       "modules": [
         {
-          "id": "step-14-scenario",
+          "id": "s12-prompt",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "作答引导",
           "payload": {
-            "text": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。"
+            "text": "请依次独立完成三道后测综合检验题并提交（教师揭晓后统一讲评）：",
+            "items": [
+              {
+                "id": "q1",
+                "label": "题 1｜特殊行综合诊断",
+                "text": "匿名作答第 1 题：独立辨析首列独零与全零行特征方程判定结论。"
+              },
+              {
+                "id": "q2",
+                "label": "题 2｜双参数边界分析",
+                "text": "匿名作答第 2 题：独立求取三阶双参数回路稳定区间与临界参数。"
+              },
+              {
+                "id": "q3",
+                "label": "题 3｜相对稳定度检验",
+                "text": "匿名作答第 3 题：独立完成 σ=1.5 相对稳定度等价判定并提交。"
+              }
+            ]
           }
         },
         {
-          "id": "step-14-poll",
+          "id": "s12-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "后测：会不会发散、能不能近似、为什么能解释",
-          "payload": {}
+          "payload": {
+            "interaction_kind": "quiz_group"
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测：会不会发散、能不能近似、为什么能解释》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "后测：会不会发散、能不能近似、为什么能解释",
-            "body": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成当堂后测：综合检验稳定性底线、二重实极点阶跃性质与双域近似核心逻辑。",
+        "interaction_kind": "quiz_group",
+        "student_task": "依次完成 3 题后测并等待教师揭晓讲评。",
         "activity_cards": [
           {
-            "id": "step-14:response",
-            "prompt": "针对高阶纯极点系统的稳态与近似分析，以下四条结论中完全准确的是哪一项？",
+            "id": "card-post-3-1-1",
+            "title": "题 1｜劳斯表首列独零与全零行综合诊断",
+            "prompt": "考察两类遇零情形（方程Ⅰ：s⁴+s³+s²+s+1=0 第三行首列零；方程Ⅱ：(s+3)(s²-4)=0 触发全零行），关于诊断结论准确的是？",
             "response_kind": "choice.single",
+            "reference_answer": "D",
+            "explanation": "方程Ⅰ 虽系数全正无缺项但第三行首列为 0（[0,1]），用 ε→0⁺ 可计出 2 个右半极点 0.3090±j0.9511；方程Ⅱ 触发全零行对应 A(s)=s²-4=0，解出对称实根 ±2（发散而非虚轴振荡），且 (s+a) 法并不保证对任意 a 都无新退化。",
             "options": [
               {
                 "value": "A",
-                "label": "虚轴重极点（如 1/s²）必发散；左半平面二重负实极点 4/(s+2)² 阶跃仍单调无超调；主极点近似需实部远距与未侵入主带宽双重保证"
+                "label": "Ⅰ 因原多项式四个系数全正且无缺项故虽首列落零仍属渐近稳定，Ⅱ 触发全零行则对应 ±2 rad/s 临界等幅正弦振荡",
+                "misconception_tag": "assumed_positivity_and_jw_blindly"
               },
               {
                 "value": "B",
-                "label": "凡是重极点——哪怕全部在负实轴 s = -2 上——都会因为携带因子 t 而导致系统发散失稳"
+                "label": "Ⅰ 在首列遇零时应当立即取上一行构造偶次辅助方程并求导替代续表，而 Ⅱ 因缺项只能乘以 (s+a) 因子后统计变号",
+                "misconception_tag": "confused_first_col_zero_with_all_zero"
               },
               {
                 "value": "C",
-                "label": "主导极点近似是否可行只需看稳态误差是否为零，无需关注附加极点对 -3 dB 带宽或相频的影响"
+                "label": "只要将 Ⅰ 的原多项式乘以单个稳定左半因子 (s+2) 构造五阶增广劳斯表，新表就能消除所有退化并直接认定系统稳定",
+                "misconception_tag": "assumed_s_plus_a_always_works"
               },
               {
                 "value": "D",
-                "label": "把单位脉冲输入改为单位阶跃输入后，系统固有极点的实部会被向原点拉近一半"
+                "label": "Ⅰ 用 ε→0⁺ 计数右半根，Ⅱ 由 A(s)=s²-4=0 解出实根 ±2 判定发散",
+                "misconception_tag": null
               }
-            ],
+            ]
+          },
+          {
+            "id": "card-post-3-1-2",
+            "title": "题 2｜双参数 (K, T) 回路稳定区间与临界频率推演",
+            "prompt": "已知单位负反馈开环 G(s)=K(s+1)/[s(Ts+1)(2s+1)] (K>0, T>0)，关于其闭环渐近稳定区域及临界特征准确的是？",
+            "response_kind": "choice.single",
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "explanation": "D(s)=2Ts³+(T+2)s²+(1+K)s+K=0 得 Δ₂=T+2+(2-T)K>0：当 0<T≤2 时恒正故对任意 K>0 稳定；T=4>2 时得 0<K<(4+2)/(4-2)=3，临界 6s²+3=0 解出 ωc=1/√2≈0.7071。",
+            "options": [
+              {
+                "value": "A",
+                "label": "0<T≤2 对一切 K>0 稳定；T=4 时需 0<K<3，K=3 时临界振荡 ωc=√2/2 rad/s",
+                "misconception_tag": null
+              },
+              {
+                "value": "B",
+                "label": "对所有正值时间常数 T>0，只因分母含三阶积分惯性组合，增大增益 K 总会在有限边界 K=(T+2)/(T-2) 处失稳",
+                "misconception_tag": "ignored_T_le_2_branch"
+              },
+              {
+                "value": "C",
+                "label": "把参数不等式 T+2+(2-T)K>0 两端同除以 (T-2) 化简后，即可得出无论 T 取 1 还是 4 均需 K<(T+2)/(T-2)",
+                "misconception_tag": "divided_without_sign_split"
+              },
+              {
+                "value": "D",
+                "label": "当取 T=4 且增益 K=3 时，特征方程 s² 行退化触发全零行并给出纯虚轴极点 ±j√2 rad/s 与静态零点边界",
+                "misconception_tag": "wrong_auxiliary_frequency"
+              }
+            ]
+          },
+          {
+            "id": "card-post-3-1-3",
+            "title": "题 3｜虚轴左移变换 s=z-1.5 的等价判定与物理实质",
+            "prompt": "为检验某三阶最小实现系统极点实部是否全部严格小于 -1.5，工程师实施平移 s=z-1.5 得 F(z)=0 并列劳斯表，判断准确的是？",
+            "response_kind": "choice.single",
+            "reference_answer": "B",
+            "explanation": "s=z-1.5 不移动物理极点；当原系统存在非实共轭极点恰落于 Re(s)=-1.5 垂线上时，对应 z 域纯虚对称根会触发 F(z) 全零行（若为单实极点落于 -1.5 则在 z 域化为原点根 z=0，提取后不必现全零行；此外对称实根等其他原点对称根同样可能触发全零行，需解 A(s)=0 辨型）；首列全正仅保证存在常数 C 使偏差衰减快于 Ce^(-1.5t)。",
+            "options": [
+              {
+                "value": "A",
+                "label": "只要新方程 F(z)=0 首列元素严格全正，就说明本次变量替换已把原系统物理极点沿着负实轴实际向左推进了 1.5 个单位",
+                "misconception_tag": "thought_shift_moves_physical_poles"
+              },
+              {
+                "value": "B",
+                "label": "不改物理极点；若共轭复极点落于 Re(s)=-1.5 垂线上，F(z) 将现全零行",
+                "misconception_tag": null
+              },
+              {
+                "value": "C",
+                "label": "即便仅在过渡过程初期出现极短时段偏差略高于纯指数线 e^(-1.5t)，也足以否定全部特征根满足 Re(pᵢ)<-1.5",
+                "misconception_tag": "ignored_envelope_constant_C"
+              },
+              {
+                "value": "D",
+                "label": "若 F(z)=0 展开后出现负系数且首列变号但原 s 域闭环已知渐近稳定，仍可忽略 z 域变号而直接认定通过检验",
+                "misconception_tag": "ignored_z_domain_sign_change"
+              }
+            ]
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
+        "open_browse": "teacher_only",
         "teacher_step_reveal": "teacher_direct",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "selectedOption",
+          "resultState",
+          "timeOnStep"
         ],
         "result_policy": "record_submission"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "question_distribution",
+          "top_error_question"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "综合检查稳定底线、主导极点近似和卷积/模态语言是否真的连成一条链。",
-        "allowed_scope": [
-          "后测：会不会发散、能不能近似、为什么能解释"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "anti_spoiler": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "quiz",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-14"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-12",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-14-scenario",
-        "step-14-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      },
-      "subtitle": "检验稳定性判断、主导极点近似与模态解释的掌握度"
+        "防剧透生效，3 节拍自动切题且全部选项去偏与无绝对词"
+      ]
     },
-    "step-15": {
-      "id": "step-15",
-      "title": "总结与去向：守底线、谈模态",
-      "boppps_stage": "S",
+    "step-13": {
+      "title": "本讲总结与 3-2 极点轨迹 / 3-7 实操预告",
+      "subtitle": "四象限汇总有限阶代数判稳、特例修复、双参数域与移轴储备，迈向闭环极点轨迹绘制",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "四象限全景知识收束",
+          "cue": "聚焦左图：统览充要与必要门、劳斯建表与有限阶禁区、特殊行修复及双参数/移轴检验",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-fig"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "带走清单与 3-2 / 3-7 后续预告",
+          "cue": "聚焦右卡与下讲预告：引出 3-2 连续调 K 时闭环极点在 s 平面的迁移轨迹，衔接 3-7 实操",
+          "visible_module_ids": [
+            "s13-fig",
+            "s13-summary"
+          ],
+          "focus_module_ids": [
+            "s13-summary"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "3-1 收束与 3-2 / 3-7 逻辑跃迁",
+        "sections": [
+          {
+            "id": "s13-bridge",
+            "title": "为何学会了参数稳定域还要学 3-2 闭环极点迁移画法？",
+            "body": "劳斯表能精准划出“哪些参数值稳、多快衰减过 -σ 线”，却尚未呈现“当 K 从 0 到 +∞ 连续旋转时，每颗极点究竟走过怎样一条几何路径”。下一讲 3-2 将打开这张极点轨迹地图；而大规模手算表及考核 3 则于 3-7 展开。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "带着“K 连续变化时每颗极点往哪儿走？”的好奇心进入 3-2，同时提醒提前预习 3-7 限时无工具算表。"
+        ],
+        "board_cues": [
+          "有限阶闸门 + 劳斯递推 + 特例 A(s)/ε + (K,T) 边界 + s=z-σ → 3-2 闭环极点几何轨迹"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "遗忘纯延迟超越对象严禁直接套用普通劳斯表。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2075,90 +2358,85 @@
       },
       "modules": [
         {
-          "id": "step-15-infograph",
+          "id": "s13-fig",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "单元 3-1 全景交互知识总览",
           "payload": {
-            "diagramRef": "3-1-interactive-overview"
+            "caption": "3-1 有限阶劳斯—赫尔维茨稳定判据与参数稳定域全景总结图",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "3-1",
+              "hubBottom": "劳斯判稳",
+              "quadrants": [
+                {
+                  "title": "1. 充要与必要底线",
+                  "formula": "Re(pᵢ)<0 / a₁a₂>a₀a₃",
+                  "desc": "左半开域 · 一二阶充要 · 高阶反例",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 建表与有限阶门",
+                  "formula": "奇偶排表 & 正约简",
+                  "desc": "变号计 RHP · e^(-τs) 超越禁区",
+                  "tone": "violet"
+                },
+                {
+                  "title": "3. 两类特殊行修复",
+                  "formula": "ε→0⁺ 与 A(s)=0",
+                  "desc": "首列独零非稳 · 实解分辨 ±jω/±σ",
+                  "tone": "amber"
+                },
+                {
+                  "title": "4. 参数域与移轴线",
+                  "formula": "Kc=(T+2)/(T-2) | z=s+σ",
+                  "desc": "分叉求交 · 不改物理极点检衰减率",
+                  "tone": "stable"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-15-takeaways",
+          "id": "s13-summary",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 3-2｜劳斯判据：高阶含参多项式难以直接求根时，如何仅凭一张代数系数表锁定稳定参数可行域？",
+            "nextLessonHint": "下一讲进入 3-2：探讨当增益 K 从 0 变向 +∞ 时，每一颗闭环极点沿何种几何轨迹在复平面上迁徙，并与 3-7 实操及考核 3 衔接。",
             "items": [
               {
-                "id": "tk-1",
-                "title": "先守 LHP 稳定生死线",
-                "text": "所有极点严格 Re<0 才有近似意义；RHP 极点与虚轴重根直接发散失稳。"
+                "id": "c1",
+                "tag": "充要与口诀",
+                "title": "1. 左半开平面充要条件与三阶内积大于外积",
+                "text": "a₀>0 各项全正为一二阶充要与高阶必要，三阶起增验 a₁a₂>a₀a₃，非半单虚轴重根发散。"
               },
               {
-                "id": "tk-2",
-                "title": "极点直接生成三类模态",
-                "text": "实极点出 e^{-σt}、共轭对出衰减振荡、重实极点出 t^k e^{-σt}（二阶零初值仍零超调）。"
+                "id": "c2",
+                "tag": "合法性闸门",
+                "title": "2. 奇偶递推约简，严禁直套纯延迟超越方程",
+                "text": "常规表正数约简不改号、变号计 RHP 根；含 e^(-τs) 含无穷多根须绕开普通劳斯表。"
               },
               {
-                "id": "tk-3",
-                "title": "留数二次压制主导过滤",
-                "text": "远实极点时间常数缩小的同时，部分分式权重 R_{-a}=O(ωn²/a²) 按平方律骤降。"
+                "id": "c3",
+                "tag": "特例修复",
+                "title": "3. 首列独零靠 ε→0⁺，全零行实解 A(s)=0",
+                "text": "先提 s^ν 零根，再构偶次辅助方程求对称根并严防把 ±σ 对称实根误判为振荡频率。"
               },
               {
-                "id": "tk-4",
-                "title": "时域 + Bode 带宽双域把关",
-                "text": "实部距离 ≥5× 且 |p_附加| ≫ ωb、相移容许才可降阶，GB (-1.4) 跌入带宽即失效。"
-              },
-              {
-                "id": "tk-5",
-                "title": "卷积琴弦结构不变观",
-                "text": "极点属系统结构固有，输入波形仅重分配既有模态激发权重与受迫稳态项。"
+                "id": "c4",
+                "tag": "参数与储备",
+                "title": "4. 分类求双参数稳定域，移轴不改物理极点",
+                "text": "紧扣 T=2 符号分支划全稳与有界区；s=z-σ 移准线检验不慢于 Ce^(-σt) 的衰减储备。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 3-2｜劳斯判据：高阶含参多项式难以直接求根时，如何仅凭一张代数系数表锁定稳定参数可行域？"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "用五条主线收束 3-1 纯极点稳定与双域近似全课，并将问题衔接至 3-2 劳斯判据与参数可行域。",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-summary",
-            "title": "总结与去向：先守底线，再谈模态，再谈后续方法",
-            "body": "用五条主线收束 3-1 纯极点稳定与双域近似全课，并将问题衔接至 3-2 劳斯判据与参数可行域。"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "整合有限阶代数判稳全部工具，预习下一讲闭环极点迁移轨迹。",
         "activity_cards": []
       },
       "teacher_controls": {
@@ -2172,41 +2450,29 @@
           "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "view_only"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "session_finalize_ready"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "把 3-1 的判断链收束为出口句，并把视角推进到 3-2 的稳定边界可视化。",
-        "allowed_scope": [
-          "总结与去向：先守底线，再谈模态，再谈后续方法"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-3-1-pure-pole-stability-and-dynamics-v1",
+        "page_type": "summary",
+        "tools": [
+          "summarize_takeaways",
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-15"
+        "demo_path": "/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-15-infograph",
-        "step-15-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "subtitle": "收束稳定性与极点模态基础，衔接劳斯判据与根轨迹"
+        "4 个象限标题与公式清晰无截断，带走清单无越级术语"
+      ]
     }
   }
 }

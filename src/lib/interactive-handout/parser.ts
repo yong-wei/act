@@ -5,9 +5,11 @@ import {
   normalizeDisplayMathBlocks,
   normalizeRawLatexCompatForHtml,
   numberDisplayEquationsInMarkdown,
+  parsePipeTableAlignments,
   parsePipeTableRow,
   splitPipeOutsideMath,
 } from './math-normalization';
+import { isAnswerBearingDeepDiveBlock } from './sanitize-student-handout';
 import type {
   HandoutStepSyncRef,
   HandoutSymbolItem,
@@ -28,6 +30,328 @@ export interface ParseInteractiveHandoutInput {
 const STEP_SYNC_COMMENT_RE = /<!--\s*step-sync:\s*([^>]+?)\s*-->/gu;
 const EDITION_COMMENT_RE = /<!--\s*handout-edition:\s*(interactive|compat)\s*-->/u;
 const SUBTITLE_COMMENT_RE = /<!--\s*handout-subtitle:\s*([^>]+?)\s*-->/u;
+const PDF_TABLE_COLS_COMMENT_RE = /^\s*<!--\s*pdf-table-cols:\s*([0-9.,\s]+)\s*-->\s*$/iu;
+const PDF_EXCLUDE_START_RE = /^\s*<!--\s*pdf-exclude-start\s*-->\s*$/iu;
+const PDF_EXCLUDE_END_RE = /^\s*<!--\s*pdf-exclude-end\s*-->\s*$/iu;
+const PDF_EXCLUDE_LINE_RE = /^\s*<!--\s*pdf-exclude-line\s*-->\s*$/iu;
+const PDF_REPLACE_LINE_RE = /^\s*<!--\s*pdf-replace:\s*(.*?)\s*-->\s*$/iu;
+const PDF_ONLY_START_RE = /^\s*<!--\s*pdf-only-start\s*-->\s*$/iu;
+const PDF_ONLY_END_RE = /^\s*<!--\s*pdf-only-end\s*-->\s*$/iu;
+const PDF_ONLY_LINE_RE = /^\s*<!--\s*pdf-only:\s*(.*?)\s*-->\s*$/iu;
+const LIVE_DIAGRAM_COMMENT_RE = /^\s*<!--\s*LIVE_DIAGRAM:/u;
+
+export function formatTextbookSectionHeader(lessonId: string): string {
+  if (lessonId.startsWith('ext-')) {
+    return `拓展专题 ${lessonId}`;
+  }
+  const [chapter] = lessonId.split('-');
+  return `第 ${chapter} 章 · 第 ${lessonId} 节`;
+}
+
+/**
+ * Prepare dual-projection authoring Markdown for interactive Web HTML parsing:
+ * strips pdf-* control comments while preserving original content lines, and drops pdf-only blocks.
+ */
+export function preprocessHandoutForWeb(markdown: string): string {
+  const lines = markdown.split(/\r?\n/u);
+  const out: string[] = [];
+  let inCode = false;
+  let activeFence = '';
+  let inPdfOnly = false;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const fenceMatch = /^(`{3,}|~{3,})/u.exec(trimmed);
+    if (fenceMatch && !inPdfOnly) {
+      if (!inCode) {
+        inCode = true;
+        activeFence = fenceMatch[1]![0]!;
+      } else if (fenceMatch[1]![0] === activeFence) {
+        inCode = false;
+        activeFence = '';
+      }
+      out.push(line);
+      continue;
+    }
+    if (inCode) {
+      out.push(line);
+      continue;
+    }
+
+    if (PDF_ONLY_START_RE.test(line)) {
+      inPdfOnly = true;
+      continue;
+    }
+    if (PDF_ONLY_END_RE.test(line)) {
+      inPdfOnly = false;
+      continue;
+    }
+    if (inPdfOnly) {
+      continue;
+    }
+    if (
+      PDF_EXCLUDE_START_RE.test(line) ||
+      PDF_EXCLUDE_END_RE.test(line) ||
+      PDF_EXCLUDE_LINE_RE.test(line) ||
+      PDF_REPLACE_LINE_RE.test(line) ||
+      PDF_ONLY_LINE_RE.test(line)
+    ) {
+      continue;
+    }
+    out.push(line);
+  }
+
+  return out.join('\n');
+}
+
+/**
+ * Prepare dual-projection authoring Markdown for static print / XeLaTeX PDF export:
+ * drops pdf-exclude blocks/lines, applies pdf-replace overrides, and expands pdf-only blocks.
+ */
+export function preprocessHandoutForPdf(markdown: string): string {
+  const lines = markdown.split(/\r?\n/u);
+  const out: string[] = [];
+  let inCode = false;
+  let activeFence = '';
+  let inPdfExclude = false;
+  let inPdfOnly = false;
+  let pendingExcludeLine = false;
+  let pendingReplaceLine: string | null = null;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+
+    if (!inPdfExclude) {
+      const fenceMatch = /^(`{3,}|~{3,})/u.exec(trimmed);
+      if (fenceMatch) {
+        if (!inCode) {
+          inCode = true;
+          activeFence = fenceMatch[1]![0]!;
+        } else if (fenceMatch[1]![0] === activeFence) {
+          inCode = false;
+          activeFence = '';
+        }
+        out.push(line);
+        continue;
+      }
+    }
+    if (inCode) {
+      out.push(line);
+      continue;
+    }
+
+    if (PDF_EXCLUDE_START_RE.test(line)) {
+      inPdfExclude = true;
+      pendingExcludeLine = false;
+      pendingReplaceLine = null;
+      continue;
+    }
+    if (PDF_EXCLUDE_END_RE.test(line)) {
+      inPdfExclude = false;
+      continue;
+    }
+    if (inPdfExclude) {
+      continue;
+    }
+
+    if (PDF_ONLY_START_RE.test(line)) {
+      inPdfOnly = true;
+      continue;
+    }
+    if (PDF_ONLY_END_RE.test(line)) {
+      inPdfOnly = false;
+      continue;
+    }
+
+    const pdfOnlyMatch = PDF_ONLY_LINE_RE.exec(line);
+    if (pdfOnlyMatch) {
+      out.push(pdfOnlyMatch[1]!);
+      continue;
+    }
+    if (PDF_EXCLUDE_LINE_RE.test(line)) {
+      pendingExcludeLine = true;
+      pendingReplaceLine = null;
+      continue;
+    }
+    const replaceMatch = PDF_REPLACE_LINE_RE.exec(line);
+    if (replaceMatch) {
+      pendingReplaceLine = replaceMatch[1]!;
+      pendingExcludeLine = false;
+      continue;
+    }
+
+    if (!inPdfOnly && (pendingExcludeLine || pendingReplaceLine !== null)) {
+      if (!trimmed || trimmed.startsWith('<!--')) {
+        out.push(line);
+        continue;
+      }
+      if (pendingExcludeLine) {
+        pendingExcludeLine = false;
+        continue;
+      }
+      const replacement = pendingReplaceLine!;
+      pendingReplaceLine = null;
+      out.push(replacement);
+      continue;
+    }
+
+    out.push(line);
+  }
+
+  return out.join('\n');
+}
+
+function normalizeTextbookProseSegment(text: string): string {
+  return text
+    .replace(/本微课/gu, '本专题')
+    .replace(/(?:高阶线上|课外|线上|高阶|拓展)微课/gu, '延伸专题')
+    .replace(/本课题/gu, '本节')
+    .replace(/本课(?!程|题)/gu, '本节')
+    .replace(/本讲(?!义)/gu, '本节')
+    .replace(/下一讲/gu, '下一节')
+    .replace(/上一讲/gu, '上一节')
+    .replace(/前([两三四五六])讲/gu, '前$1节')
+    .replace(/下一课题/gu, '下一节')
+    .replace(/上一课题/gu, '上一节')
+    .replace(/下一课(?!程)/gu, '下一节')
+    .replace(/上一课(?!程)/gu, '上一节')
+    .replace(/一体化课堂/gu, '综合节')
+    .replace(/课堂四频段/gu, '四频段')
+    .replace(/课堂复算验证/gu, '数值复算验证')
+    .replace(/课堂标称模型/gu, '理论标称模型')
+    .replace(/课堂采用/gu, '本节采用')
+    .replace(/课堂思辨/gu, '综合思辨')
+    .replace(/课堂检查/gu, '要点自检')
+    .replace(/课堂辨析/gu, '工程辨析')
+    .replace(/课堂三阶/gu, '三阶');
+}
+
+function normalizeTextbookProseForPrint(markdown: string): string {
+  const out: string[] = [];
+  let i = 0;
+  const len = markdown.length;
+  let proseStart = 0;
+
+  const flushProse = (end: number) => {
+    if (end > proseStart) {
+      out.push(normalizeTextbookProseSegment(markdown.slice(proseStart, end)));
+    }
+  };
+
+  while (i < len) {
+    // Fenced code blocks ``` or ~~~
+    if (i === 0 || markdown[i - 1] === '\n') {
+      const fenceMatch = /^[ \t]*(`{3,}|~{3,})/u.exec(markdown.slice(i, i + 16));
+      if (fenceMatch) {
+        flushProse(i);
+        const fence = fenceMatch[1]![0]!;
+        const afterOpen = markdown.indexOf('\n', i);
+        let closeEnd = len;
+        if (afterOpen !== -1) {
+          const closeRe = new RegExp(`^[ \\t]*${fence}{3,}[ \\t]*$`, 'mu');
+          const rest = markdown.slice(afterOpen + 1);
+          const cm = closeRe.exec(rest);
+          if (cm) {
+            closeEnd = afterOpen + 1 + cm.index + cm[0].length;
+          }
+        }
+        out.push(markdown.slice(i, closeEnd));
+        i = closeEnd;
+        proseStart = i;
+        continue;
+      }
+    }
+
+    // Inline code `...`
+    if (markdown[i] === '`') {
+      let ticks = 1;
+      while (markdown[i + ticks] === '`') ticks += 1;
+      const closing = '`'.repeat(ticks);
+      const end = markdown.indexOf(closing, i + ticks);
+      if (end !== -1) {
+        flushProse(i);
+        out.push(markdown.slice(i, end + ticks));
+        i = end + ticks;
+        proseStart = i;
+        continue;
+      }
+    }
+
+    // HTML comment <!-- ... -->
+    if (markdown.startsWith('<!--', i)) {
+      const end = markdown.indexOf('-->', i + 4);
+      if (end !== -1) {
+        flushProse(i);
+        out.push(markdown.slice(i, end + 3));
+        i = end + 3;
+        proseStart = i;
+        continue;
+      }
+    }
+
+    // Markdown image/link target URL ](...)
+    if (markdown[i] === ']' && markdown[i + 1] === '(') {
+      const end = markdown.indexOf(')', i + 2);
+      if (end !== -1) {
+        flushProse(i);
+        out.push(markdown.slice(i, end + 1));
+        i = end + 1;
+        proseStart = i;
+        continue;
+      }
+    }
+
+    // Display math $$...$$
+    if (markdown[i] === '$' && markdown[i + 1] === '$') {
+      let j = i + 2;
+      while (j < len) {
+        if (markdown[j] === '\\' && j + 1 < len) {
+          j += 2;
+          continue;
+        }
+        if (markdown[j] === '$' && markdown[j + 1] === '$') {
+          j += 2;
+          break;
+        }
+        j += 1;
+      }
+      flushProse(i);
+      out.push(markdown.slice(i, j));
+      i = j;
+      proseStart = i;
+      continue;
+    }
+
+    // Inline math $...$
+    if (markdown[i] === '$') {
+      let j = i + 1;
+      let closed = false;
+      while (j < len && markdown[j] !== '\n') {
+        if (markdown[j] === '\\' && j + 1 < len) {
+          j += 2;
+          continue;
+        }
+        if (markdown[j] === '$') {
+          closed = true;
+          break;
+        }
+        j += 1;
+      }
+      if (closed && j > i + 1) {
+        flushProse(i);
+        out.push(markdown.slice(i, j + 1));
+        i = j + 1;
+        proseStart = i;
+        continue;
+      }
+    }
+
+    i += 1;
+  }
+
+  flushProse(len);
+  return out.join('');
+}
 const PANDOC_IMAGE_ATTR_RE = /(!\[[^\]]*\]\([^)]+\))\{[^}\n]+\}/gu;
 const CENTER_CAPTION_HTML_RE = /^<p\s+align=["']center["']>\s*(?:<strong>)?([^<\n]+?)(?:<\/strong>)?\s*<\/p>\s*$/gmu;
 const FENCE_OPEN_RE = /^:::(lab|compare-loop|derivation|deepdive|quickcheck|callout|symbols|diagram)\s*(?:\{(.*)\})?\s*$/u;
@@ -211,9 +535,156 @@ function parseTableRow(line: string): string[] {
   return parsePipeTableRow(line);
 }
 
-function isTableSeparatorLine(line: string): boolean {
+export function isTableSeparatorLine(line: string): boolean {
   const trimmed = line.trim();
   return /^\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?$/u.test(trimmed);
+}
+
+export function isPipeTableStartAt(lines: readonly string[], index: number): boolean {
+  if (index < 0 || index + 1 >= lines.length) return false;
+  const header = lines[index]?.trim() ?? '';
+  const separator = lines[index + 1] ?? '';
+  return header.includes('|') && isTableSeparatorLine(separator);
+}
+
+export function parsePdfTableColsComment(line: string): number[] | undefined {
+  const match = PDF_TABLE_COLS_COMMENT_RE.exec(line);
+  if (!match?.[1]) return undefined;
+  const values = match[1]
+    .split(/[,\s]+/u)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => Number(part))
+    .filter((num) => Number.isFinite(num));
+  if (values.length === 0 || values.some((num) => num <= 0)) return undefined;
+  return values;
+}
+
+export function extractStandaloneTableCaption(rawLine: string): string | null {
+  const trimmed = rawLine.trim();
+  if (!trimmed || trimmed.includes('\n') || trimmed.length > 500) return null;
+  if (/[：:]$/u.test(trimmed)) return null;
+
+  const pandocMatch = /^Table:\s*(.+)$/iu.exec(trimmed);
+  if (pandocMatch?.[1]?.trim()) {
+    return pandocMatch[1].trim().replace(/[。.]$/u, '').trim() || null;
+  }
+
+  let unwrapped = trimmed;
+  let wasStyled = false;
+  if (
+    unwrapped.startsWith('**') &&
+    unwrapped.endsWith('**') &&
+    unwrapped.length > 4 &&
+    !unwrapped.slice(2, -2).includes('**')
+  ) {
+    unwrapped = unwrapped.slice(2, -2).trim();
+    wasStyled = true;
+  } else if (
+    unwrapped.startsWith('*') &&
+    !unwrapped.startsWith('**') &&
+    unwrapped.endsWith('*') &&
+    !unwrapped.endsWith('**') &&
+    unwrapped.length > 2
+  ) {
+    unwrapped = unwrapped.slice(1, -1).trim();
+    wasStyled = true;
+  } else {
+    const boldPrefix = /^\*\*(表\s*(?:ext-)?[0-9０-９]+(?:-[0-9０-９]+)*)\*\*[\s\u3000]+(.+)$/u.exec(unwrapped);
+    if (boldPrefix) {
+      unwrapped = `${boldPrefix[1]!.trim()} ${boldPrefix[2]!.trim()}`;
+      wasStyled = true;
+    }
+  }
+
+  const m = /^(表\s*(?:ext-)?[0-9０-９]+(?:-[0-9０-９]+)*)(?:([.．、])[\s\u3000]*|[\s\u3000]+)(.+)$/u.exec(unwrapped);
+  if (!m) return null;
+
+  const label = m[1]!.replace(/\s+/gu, ' ').trim();
+  const punct = m[2] ?? '';
+  const title = m[3]!.trim();
+  if (!title) return null;
+
+  if (!wasStyled && !punct) {
+    if (!/-/.test(label)) return null;
+    if (/^(?:汇总|给出|展示|显示|列出|说明|揭示|反映|对比了|记录了|体现了)/u.test(title)) {
+      return null;
+    }
+  }
+
+  const cleanTitle = title.replace(/[。.]$/u, '').trim();
+  if (!cleanTitle) return null;
+  return punct ? `${label}${punct} ${cleanTitle}` : `${label} ${cleanTitle}`;
+}
+
+function isStandaloneLineBoundary(lines: readonly string[], index: number): boolean {
+  const nextIndex = index + 1;
+  if (nextIndex >= lines.length) return true;
+  const nextTrim = lines[nextIndex]?.trim() ?? '';
+  if (!nextTrim) return true;
+  return (
+    nextTrim.startsWith('#') ||
+    nextTrim.startsWith('```') ||
+    nextTrim.startsWith(':::') ||
+    nextTrim.startsWith('$$') ||
+    nextTrim.startsWith('>') ||
+    nextTrim.startsWith('<!--') ||
+    /^(-{3,}|\*{3,}|_{3,})$/u.test(nextTrim) ||
+    /^!\[([^\]]*)\]\(([^)]+)\)\s*$/u.test(nextTrim) ||
+    isPipeTableStartAt(lines, nextIndex)
+  );
+}
+
+function findBelowTableCaption(
+  lines: readonly string[],
+  startIndex: number,
+): { caption: string; nextIndex: number } | null {
+  let look = startIndex;
+  while (look < lines.length) {
+    const t = lines[look]?.trim() ?? '';
+    if (!t) {
+      look += 1;
+      continue;
+    }
+    if (t.startsWith('<!--')) {
+      if (
+        /^\s*<!--\s*step-sync:/u.test(t) ||
+        EDITION_COMMENT_RE.test(t) ||
+        SUBTITLE_COMMENT_RE.test(t) ||
+        LIVE_DIAGRAM_COMMENT_RE.test(t)
+      ) {
+        return null;
+      }
+      if (t.includes('-->')) {
+        look += 1;
+        continue;
+      }
+      while (look < lines.length && !(lines[look]?.includes('-->') ?? false)) {
+        look += 1;
+      }
+      look += 1;
+      continue;
+    }
+    break;
+  }
+  if (look >= lines.length) return null;
+  const belowCap = extractStandaloneTableCaption(lines[look]!);
+  if (!belowCap) return null;
+  if (!isStandaloneLineBoundary(lines, look)) return null;
+  return { caption: belowCap, nextIndex: look + 1 };
+}
+
+function normalizeTableRowCells(row: string[], expectedCols: number): string[] {
+  if (row.length === expectedCols) return row;
+  if (row.length < expectedCols) {
+    const padded = [...row];
+    while (padded.length < expectedCols) padded.push('');
+    return padded;
+  }
+  if (row.slice(expectedCols).every((cell) => cell === '')) {
+    return row.slice(0, expectedCols);
+  }
+  return row;
 }
 
 function latexMathToReadableUnicode(expr: string): string {
@@ -260,13 +731,20 @@ function stripMarkdownForSearch(text: string): string {
     .replace(STEP_SYNC_COMMENT_RE, '')
     .replace(EDITION_COMMENT_RE, '')
     .replace(SUBTITLE_COMMENT_RE, '')
+    .replace(/<!--[\s\S]*?-->/gu, ' ')
+    .replace(/<br\s*\/?>/giu, ' ')
     .replace(/```[\s\S]*?```/gu, ' ')
     .replace(/`([^`]+)`/gu, '$1')
+    .replace(/^\s*[-*_]{3,}\s*$/gmu, ' ')
+    .replace(/^\s*\|?[\s:|-]+\|[\s:|-]*$/gmu, ' ')
+    .replace(/^\s*[-*+]\s+/gmu, ' ')
+    .replace(/^\s*>+\s?/gmu, ' ')
     .replace(/\$\$[\s\S]*?\$\$/gu, ' ')
     .replace(/\$([^$\n]+)\$/gu, (_match, expr: string) => latexMathToReadableUnicode(expr))
     .replace(/!\[([^\]]*)\]\([^)]+\)/gu, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1')
-    .replace(/[#>*_~|-]+/gu, ' ')
+    .replace(/-{2,}/gu, ' ')
+    .replace(/[#*_~|]+/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim();
 }
@@ -505,12 +983,13 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
   const { lessonId, stepMetadata, normalizeMediaHref = defaultNormalizeHandoutMediaHref } = input;
   const lessonMeta = getHandoutLessonMeta(lessonId);
   const volumeMeta = lessonMeta ? getHandoutVolumeMeta(lessonMeta.volumeId) : null;
+  const webMarkdown = preprocessHandoutForWeb(input.markdown);
 
-  const editionMatch = EDITION_COMMENT_RE.exec(input.markdown);
+  const editionMatch = EDITION_COMMENT_RE.exec(webMarkdown);
   const hasInteractiveDirective =
     editionMatch !== null ||
-    /\{\{(tip|param)\|/u.test(input.markdown) ||
-    /^:::(lab|compare-loop|derivation|deepdive|quickcheck|callout|symbols)/mu.test(input.markdown);
+    /\{\{(tip|param)\|/u.test(webMarkdown) ||
+    /^:::(lab|compare-loop|derivation|deepdive|quickcheck|callout|symbols)/mu.test(webMarkdown);
   const edition: InteractiveHandoutEdition =
     editionMatch?.[1] === 'compat'
       ? 'compat'
@@ -518,8 +997,8 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
         ? 'interactive'
         : 'compat';
 
-  const subtitleMatch = SUBTITLE_COMMENT_RE.exec(input.markdown);
-  const cleanedMarkdown = cleanCompatHandoutMarkdown(input.markdown, lessonId);
+  const subtitleMatch = SUBTITLE_COMMENT_RE.exec(webMarkdown);
+  const cleanedMarkdown = cleanCompatHandoutMarkdown(webMarkdown, lessonId);
   const lines = cleanedMarkdown.split(/\r?\n/u);
 
   let documentTitle = lessonMeta?.defaultTitle ?? `单元 ${lessonId}`;
@@ -531,6 +1010,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
   const sections: InteractiveHandoutSection[] = [];
   let currentSection: InteractiveHandoutSection | null = null;
   const introParagraphs: string[] = [];
+  let pendingTableCols: number[] | undefined;
 
   const ensureCurrentSection = (): InteractiveHandoutSection => {
     if (currentSection) return currentSection;
@@ -584,8 +1064,16 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
       continue;
     }
 
+    const pdfColsMatch = parsePdfTableColsComment(line);
+    if (pdfColsMatch) {
+      pendingTableCols = pdfColsMatch;
+      i += 1;
+      continue;
+    }
+
     const syncMatch = /^\s*<!--\s*step-sync:\s*([^>]+?)\s*-->\s*$/u.exec(line);
     if (syncMatch) {
+      pendingTableCols = undefined;
       currentStepIds = syncMatch[1]
         .split(/[\s,]+/u)
         .map((s) => s.trim())
@@ -602,9 +1090,26 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
       continue;
     }
 
+    // Skip any other single-line or multi-line HTML comments so they never leak into paragraphs
+    if (trimmed.startsWith('<!--')) {
+      if (trimmed.includes('-->')) {
+        i += 1;
+        continue;
+      }
+      i += 1;
+      while (i < lines.length && !lines[i].includes('-->')) {
+        i += 1;
+      }
+      if (i < lines.length) {
+        i += 1;
+      }
+      continue;
+    }
+
     // Fenced interactive directive block :::kind{...}
     const fenceOpen = FENCE_OPEN_RE.exec(trimmed);
     if (fenceOpen) {
+      pendingTableCols = undefined;
       const kind = fenceOpen[1];
       const attrs = parseDirectiveAttributes(fenceOpen[2] ?? '');
       const bodyLines: string[] = [];
@@ -628,6 +1133,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
     // H1 document title
     const h1Match = /^#\s+(.+)$/u.exec(trimmed);
     if (h1Match) {
+      pendingTableCols = undefined;
       documentTitle = h1Match[1].trim();
       i += 1;
       continue;
@@ -636,6 +1142,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
     // H2 / H3 sections synchronized with handoutHeadingIdByLine anchor numbering
     const h23Match = /^(#{2,3})\s+(.+)$/u.exec(trimmed);
     if (h23Match) {
+      pendingTableCols = undefined;
       const level = h23Match[1].length as 2 | 3;
       const title = h23Match[2].trim();
       sectionOrder += 1;
@@ -667,6 +1174,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
     // H4 minor subheading
     const h4Match = /^####\s+(.+)$/u.exec(trimmed);
     if (h4Match) {
+      pendingTableCols = undefined;
       blockCounter += 1;
       pushBlock({
         id: `${lessonId}-blk-${blockCounter}`,
@@ -681,6 +1189,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
 
     // Horizontal rule
     if (/^(-{3,}|\*{3,}|_{3,})$/u.test(trimmed)) {
+      pendingTableCols = undefined;
       blockCounter += 1;
       pushBlock({
         id: `${lessonId}-blk-${blockCounter}`,
@@ -693,6 +1202,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
 
     // Code fence ```
     if (trimmed.startsWith('```')) {
+      pendingTableCols = undefined;
       const lang = trimmed.slice(3).trim() || 'text';
       const codeLines: string[] = [];
       i += 1;
@@ -716,6 +1226,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
 
     // Display math block $$ ... $$
     if (trimmed.startsWith('$$')) {
+      pendingTableCols = undefined;
       const mathLines = [line];
       const closedOnSameLine = trimmed.length > 2 && trimmed.endsWith('$$');
       i += 1;
@@ -742,6 +1253,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
     // Image ![alt](src) + optional *caption* line next
     const imgMatch = /^!\[([^\]]*)\]\(([^)]+)\)\s*$/u.exec(trimmed);
     if (imgMatch) {
+      pendingTableCols = undefined;
       const alt = imgMatch[1].trim();
       const src = normalizeMediaHref(imgMatch[2].trim(), lessonId);
       let caption: string | undefined;
@@ -767,20 +1279,55 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
     }
 
     // Markdown table
-    if (trimmed.includes('|') && i + 1 < lines.length && isTableSeparatorLine(lines[i + 1])) {
+    if (isPipeTableStartAt(lines, i)) {
       const headers = parseTableRow(trimmed);
+      const alignments = parsePipeTableAlignments(lines[i + 1]!, headers.length);
       i += 2;
       const rows: string[][] = [];
-      while (i < lines.length && lines[i].trim().includes('|') && lines[i].trim().length > 0) {
-        rows.push(parseTableRow(lines[i]));
+      while (i < lines.length) {
+        const rowTrim = lines[i].trim();
+        if (!rowTrim) break;
+        if (rowTrim.startsWith('<!--') && rowTrim.includes('-->')) {
+          i += 1;
+          continue;
+        }
+        if (!rowTrim.includes('|')) break;
+        rows.push(normalizeTableRowCells(parseTableRow(lines[i]!), headers.length));
         i += 1;
       }
+
+      const colWidths =
+        pendingTableCols && pendingTableCols.length === headers.length ? pendingTableCols : undefined;
+      pendingTableCols = undefined;
+
+      let caption: string | undefined;
+      if (currentSection && currentSection.blocks.length > 0) {
+        const lastBlk = currentSection.blocks[currentSection.blocks.length - 1]!;
+        if (lastBlk.type === 'paragraph' && !lastBlk.markdown.includes('\n')) {
+          const aboveCap = extractStandaloneTableCaption(lastBlk.markdown);
+          if (aboveCap) {
+            currentSection.blocks.pop();
+            caption = aboveCap;
+          }
+        }
+      }
+      if (!caption) {
+        const belowMatch = findBelowTableCaption(lines, i);
+        if (belowMatch) {
+          caption = belowMatch.caption;
+          i = belowMatch.nextIndex;
+        }
+      }
+
       blockCounter += 1;
       pushBlock({
         id: `${lessonId}-blk-${blockCounter}`,
         type: 'table',
         headers,
         rows,
+        ...(alignments.some((a) => a !== 'left') ? { alignments } : {}),
+        ...(colWidths ? { colWidths } : {}),
+        ...(caption ? { caption } : {}),
         stepIds: [...currentStepIds],
       });
       continue;
@@ -788,6 +1335,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
 
     // Blockquote
     if (trimmed.startsWith('>')) {
+      pendingTableCols = undefined;
       const quoteLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('>')) {
         quoteLines.push(lines[i].trim().replace(/^>\s?/u, ''));
@@ -806,6 +1354,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
     // Unordered / Ordered list
     const listMatch = /^([-*+]|\d+\.)\s+(.+)$/u.exec(trimmed);
     if (listMatch) {
+      pendingTableCols = undefined;
       const ordered = /\d+\./u.test(listMatch[1]);
       const startNum = ordered ? Number.parseInt(listMatch[1], 10) : 1;
       const items: string[] = [];
@@ -844,7 +1393,8 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
         nextTrim.startsWith('<!--') ||
         /^([-*+]|\d+\.)\s+/u.test(nextTrim) ||
         /^(-{3,}|\*{3,}|_{3,})$/u.test(nextTrim) ||
-        /^!\[([^\]]*)\]\(([^)]+)\)\s*$/u.test(nextTrim)
+        /^!\[([^\]]*)\]\(([^)]+)\)\s*$/u.test(nextTrim) ||
+        isPipeTableStartAt(lines, i)
       ) {
         break;
       }
@@ -852,6 +1402,11 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
       i += 1;
     }
     const paraText = paraLines.join('\n').trim();
+    if (!paraText.includes('\n') && !extractStandaloneTableCaption(paraText)) {
+      pendingTableCols = undefined;
+    } else if (paraText.includes('\n')) {
+      pendingTableCols = undefined;
+    }
     if (!currentSection && introParagraphs.length < 3) {
       introParagraphs.push(stripMarkdownForSearch(paraText));
     }
@@ -877,7 +1432,7 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
     return numbered.markdown;
   };
 
-  const tipCount = tokenizeInteractiveInline(input.markdown).filter((seg) => seg.kind === 'tip').length;
+  const tipCount = tokenizeInteractiveInline(webMarkdown).filter((seg) => seg.kind === 'tip').length;
 
   let totalChars = 0;
   for (const section of sections) {
@@ -914,8 +1469,28 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
       } else if (blk.type === 'callout') {
         blk.markdown = assignBlockNumbers(blk.markdown);
         parts.push(blk.title, stripMarkdownForSearch(blk.markdown));
+      } else if (blk.type === 'table') {
+        const tableSearchText = [blk.caption, ...blk.headers, ...blk.rows.flat()]
+          .filter((s): s is string => Boolean(s))
+          .map(stripMarkdownForSearch)
+          .filter(Boolean)
+          .join(' ');
+        if (tableSearchText) {
+          parts.push(tableSearchText);
+        }
       } else if (blk.type === 'symbols') {
         symbols.push(...blk.items);
+        const symSearchText = [
+          blk.title,
+          ...blk.items.flatMap((it) => [it.symbol, it.meaning]),
+        ]
+          .filter(Boolean)
+          .map(stripMarkdownForSearch)
+          .filter(Boolean)
+          .join(' ');
+        if (symSearchText) {
+          parts.push(symSearchText);
+        }
       }
     }
     section.plainText = parts.filter(Boolean).join(' ');
@@ -963,16 +1538,146 @@ export function parseInteractiveHandoutMarkdown(input: ParseInteractiveHandoutIn
   };
 }
 
+function normalizePrintTablesAndComments(markdown: string, forLatexPdf: boolean): string {
+  const lines = markdown.split(/\r?\n/u);
+  const out: string[] = [];
+  let inCode = false;
+  let pendingColsLine: string | null = null;
+  let i = 0;
+
+  const ensureBlankLine = () => {
+    if (out.length > 0 && out[out.length - 1]!.trim() !== '') {
+      out.push('');
+    }
+  };
+
+  const flushPendingCols = () => {
+    if (forLatexPdf && pendingColsLine) {
+      out.push(pendingColsLine);
+    }
+    pendingColsLine = null;
+  };
+
+  const popTrailingStandaloneCaption = (): string | null => {
+    let idx = out.length - 1;
+    while (idx >= 0 && out[idx]!.trim() === '') idx -= 1;
+    if (idx < 0) return null;
+    const candidate = out[idx]!;
+    const cap = extractStandaloneTableCaption(candidate);
+    if (!cap) return null;
+    out.splice(idx);
+    while (out.length > 0 && out[out.length - 1]!.trim() === '') out.pop();
+    return cap;
+  };
+
+  while (i < lines.length) {
+    const line = lines[i]!;
+    const trimmed = line.trim();
+
+    if (/^\s*(```|~~~)/u.test(trimmed)) {
+      flushPendingCols();
+      inCode = !inCode;
+      out.push(line);
+      i += 1;
+      continue;
+    }
+    if (inCode) {
+      out.push(line);
+      i += 1;
+      continue;
+    }
+
+    if (PDF_TABLE_COLS_COMMENT_RE.test(line)) {
+      pendingColsLine = forLatexPdf ? trimmed : null;
+      i += 1;
+      continue;
+    }
+
+    if (trimmed.startsWith('<!--') && !LIVE_DIAGRAM_COMMENT_RE.test(trimmed)) {
+      if (!forLatexPdf) {
+        if (trimmed.includes('-->')) {
+          i += 1;
+          continue;
+        }
+        i += 1;
+        while (i < lines.length && !lines[i]!.includes('-->')) {
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        continue;
+      }
+      flushPendingCols();
+      out.push(line);
+      i += 1;
+      continue;
+    }
+
+    if (isPipeTableStartAt(lines, i)) {
+      const tableLines: string[] = [line, lines[i + 1]!];
+      i += 2;
+      while (i < lines.length) {
+        const rowTrim = lines[i]!.trim();
+        if (!rowTrim) break;
+        if (rowTrim.startsWith('<!--') && rowTrim.includes('-->')) {
+          if (forLatexPdf) tableLines.push(lines[i]!);
+          i += 1;
+          continue;
+        }
+        if (!rowTrim.includes('|')) break;
+        tableLines.push(lines[i]!);
+        i += 1;
+      }
+
+      let caption = popTrailingStandaloneCaption();
+      if (!caption) {
+        const belowMatch = findBelowTableCaption(lines, i);
+        if (belowMatch) {
+          caption = belowMatch.caption;
+          i = belowMatch.nextIndex;
+        }
+      }
+
+      ensureBlankLine();
+      if (caption) {
+        if (forLatexPdf && pendingColsLine) {
+          out.push(pendingColsLine);
+        }
+        out.push(`**${caption}**`, '');
+      } else if (forLatexPdf && pendingColsLine) {
+        out.push(pendingColsLine);
+      }
+      pendingColsLine = null;
+      out.push(...tableLines, '');
+      continue;
+    }
+
+    if (!trimmed) {
+      out.push('');
+      i += 1;
+      continue;
+    }
+
+    if (!extractStandaloneTableCaption(line)) {
+      flushPendingCols();
+    }
+    out.push(line);
+    i += 1;
+  }
+
+  flushPendingCols();
+  return out.join('\n').replace(/\n{3,}/gu, '\n\n').trim();
+}
+
 /**
  * Strip interactive-only handout directives cleanly for static Markdown/A4 Print/PDF export
  * without losing footnotes, derivations, display-equation structure, or figure clarity.
  */
 export function stripInteractiveDirectivesForPrint(
   markdown: string,
-  options?: { lessonId?: string; forLatexPdf?: boolean },
+  options?: { lessonId?: string; forLatexPdf?: boolean; stripAnswers?: boolean },
 ): string {
   const footnotes: Array<{ index: number; term: string; body: string }> = [];
-  let cleaned = markdown
+  let cleaned = preprocessHandoutForPdf(markdown)
     .replace(EDITION_COMMENT_RE, '')
     .replace(SUBTITLE_COMMENT_RE, '')
     .replace(STEP_SYNC_COMMENT_RE, '');
@@ -1029,7 +1734,11 @@ export function stripInteractiveDirectivesForPrint(
       }
     } else if (block.type === 'deepdive') {
       outLines.push('', `#### 拓展推导：${block.title}`, '');
-      outLines.push(block.markdown, '');
+      if (options?.stripAnswers && isAnswerBearingDeepDiveBlock(block)) {
+        outLines.push('> *课堂防剧透保护中：习题参考解答将在教师揭晓或结课后开放打印。*', '');
+      } else {
+        outLines.push(block.markdown, '');
+      }
     } else if (block.type === 'callout') {
       outLines.push('', `> **${block.title}**`, '');
       for (const l of block.markdown.split('\n')) {
@@ -1070,21 +1779,35 @@ export function stripInteractiveDirectivesForPrint(
         }
       }
     } else if (block.type === 'quickcheck') {
-      outLines.push('', `**随堂自测：${block.prompt}**`, '');
+      const cleanPrompt = block.prompt.replace(/^（课后选做巩固，不占课堂学时）\s*/u, '').trim();
+      outLines.push('', `**概念自测：${cleanPrompt}**`, '');
       block.options.forEach((opt) => {
         outLines.push(`- **${opt.value}.** ${opt.label}`);
       });
-      if (block.referenceAnswer) {
+      if (block.referenceAnswer && !options?.stripAnswers) {
         outLines.push('', `*参考答案：${block.referenceAnswer}${block.explanation ? ` —— ${block.explanation}` : ''}*`);
       }
       outLines.push('');
     } else if (block.type === 'symbols') {
-      outLines.push('', `### ${block.title}`, '', '| 符号 | 含义 | 单位 |', '|---|---|---|');
+      const hasUnits = block.items.some((item) => {
+        const u = item.unit?.trim();
+        return Boolean(u && u !== '-' && u !== '—');
+      });
+      if (hasUnits) {
+        outLines.push('', `### ${block.title}`, '', '| 符号 | 含义 | 单位 |', '|---|---|---|');
+      } else {
+        outLines.push('', `### ${block.title}`, '', '| 符号 | 含义 |', '|---|---|');
+      }
       block.items.forEach((item) => {
         const sym = ensureWrappedLatex(item.symbol);
         const meaning = escapeTableMathPipesForGfm(item.meaning);
-        const unit = item.unit && item.unit !== '-' ? ensureWrappedLatex(item.unit) : '—';
-        outLines.push(`| ${sym} | ${meaning} | ${unit} |`);
+        if (hasUnits) {
+          const u = item.unit?.trim();
+          const unit = u && u !== '-' && u !== '—' ? ensureWrappedLatex(u) : '—';
+          outLines.push(`| ${sym} | ${meaning} | ${unit} |`);
+        } else {
+          outLines.push(`| ${sym} | ${meaning} |`);
+        }
       });
       outLines.push('');
     }
@@ -1102,10 +1825,12 @@ export function stripInteractiveDirectivesForPrint(
   if (!options?.forLatexPdf) {
     result = normalizeRawLatexCompatForHtml(result, options?.lessonId);
   }
+  result = normalizePrintTablesAndComments(result, Boolean(options?.forLatexPdf));
   result = escapeTableMathPipesForGfm(result);
   result = normalizeDisplayMathBlocks(result);
   if (!options?.forLatexPdf && options?.lessonId) {
     result = numberDisplayEquationsInMarkdown(result, options.lessonId).markdown;
   }
+  result = normalizeTextbookProseForPrint(result);
   return result.trim();
 }

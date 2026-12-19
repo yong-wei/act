@@ -15,7 +15,14 @@ export type UNIT_4_6TeacherControlMode =
   | 'teacher_toggle'
   | 'teacher_direct'
   | 'teacher_only';
-export type UNIT_4_6PageType = 'display' | 'summary' | 'quiz_group' | 'activity_card_set' | 'teacher_reveal_only';
+export type UNIT_4_6PageType =
+  | 'display'
+  | 'summary'
+  | 'quiz_group'
+  | 'single_choice'
+  | 'activity_card_set'
+  | 'teacher_reveal_only'
+  | 'parameter_slider';
 
 export interface UNIT_4_6PageRegionContract {
   id: string;
@@ -28,7 +35,13 @@ export interface UNIT_4_6PageContract {
     template: string;
     regions: UNIT_4_6PageRegionContract[];
   };
-  interactionKind: 'none' | 'quiz_group' | 'activity_card_set' | 'teacher_reveal_only';
+  interactionKind:
+    | 'none'
+    | 'quiz_group'
+    | 'single_choice'
+    | 'activity_card_set'
+    | 'teacher_reveal_only'
+    | 'parameter_slider';
   teacherControls: {
     releaseActivity: UNIT_4_6TeacherControlMode;
     openBrowse: UNIT_4_6TeacherControlMode;
@@ -94,10 +107,10 @@ export const UNIT_4_6_STUDENT_ITEM_ID = 'student:unit46:state';
 export const UNIT_4_6_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_4_6_STUDENT_STATE_KEY = 'course';
 export const UNIT_4_6_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_4_6_COURSE_TITLE = '4-6：场景迁移与方案比较：固定结构优化边界与结构编码入口';
-export const UNIT_4_6_COURSE_SUBTITLE = 'Structural Encoding Boundary';
+export const UNIT_4_6_COURSE_TITLE = '4-6：约束多目标权衡、期望特性综合、数值寻优热启动与 AI 合规复核';
+export const UNIT_4_6_COURSE_SUBTITLE = 'Pareto, Desired Bode, Warm Start & AI Compliance';
 export const UNIT_4_6_COURSE_DESCRIPTION =
-  '围绕驱逐舰任务迁移、固定结构失配、专用代价函数、统一结构编码、四类方案比较和专项验证，把固定结构优化边界推进到结构编码入口。';
+  '掌握硬约束多目标 Pareto 前沿、典型 I/II 型期望特性综合、可行热启动数值寻优与 AI 辅助设计四道工程合规复核闸门。';
 
 export const UNIT_4_6_STAGE_LABEL: Record<UNIT_4_6StageCode, string> = {
   B: 'B · 导入',
@@ -122,31 +135,35 @@ function preview(stepId: string) {
 }
 
 export const UNIT_4_6_LESSON_STEPS: readonly UNIT_4_6StepDefinition[] = [
-  { id: 'step-01', stage: 'B', title: '从场景配置对比到迁移问题：为什么这次不能只说“再调一调参数”', hint: '用表 1、旧解回收和失配图钉住问题写法失效。', duration: '8 min', pageType: 'display' },
-  { id: 'step-02', stage: 'O', title: '本次课程目标：完成这轮迁移判断后应能做到什么', hint: '独立呈现本课布鲁姆能力目标。', duration: '5 min', pageType: 'display' },
-  { id: 'step-03', stage: 'P1', title: '迁移场景任务重排：客船与驱逐舰到底换了什么', hint: '固定对象、参考、筛选线与优先判断的重排。', duration: '8 min', pageType: 'activity_card_set' },
-  { id: 'step-04', stage: 'P2', title: '固定结构迁移后的失配信号：拖尾、航迹偏离与职责过载如何同时出现', hint: '失配图与三类信号共同说明旧问题写法失效。', duration: '10 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-05', stage: 'P2', title: '驱逐舰专用代价函数：为什么比较对象必须重写', hint: '把五项比较对象及其职责拆开写清。', duration: '9 min', pageType: 'activity_card_set' },
-  { id: 'step-06', stage: 'P2', title: '何时把结构选择正式抬成问题本身', hint: '判断结构搜索是在什么条件下才成为合理入口。', duration: '8 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-07', stage: 'P2', title: '五类结构的统一编码：先判结构，再解释参数', hint: '承载六维编码、五类结构卡与两组解码示例。', duration: '12 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-08', stage: 'P2', title: '四类方案比较矩阵：先问目标是否对题，再问结构是否够用', hint: '把目标错位和结构边界拆成两道判断。', duration: '10 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-09', stage: 'P2', title: '结构搜索证据与专项验证：总代价更低为什么仍不自动等于可交付', hint: '把专项验证的真正结论固定为边界判断。', duration: '10 min', pageType: 'teacher_reveal_only' },
-  { id: 'step-10', stage: 'P3', title: '后测：目标错位、结构边界与统一编码是否已经连成链', hint: '后测与总结彻底分离。', duration: '5 min', pageType: 'quiz_group' },
-  { id: 'step-11', stage: 'S', title: '总结：从任务重排到结构编码入口的完整判断链', hint: '收束本课并移交 4-7。', duration: '5 min', pageType: 'summary' },
+  { id: 'step-01', stage: 'B', title: '两难权衡与合规防线：为什么误差小仍可能失格？', hint: '从硬约束 Pareto 权衡、期望对数特性、可行热启动到智能工具合规复核。', duration: '6 min', pageType: 'display' },
+  { id: 'step-02', stage: 'O', title: '学习目标与课堂路线图', hint: '四步贯通硬约束权衡、期望特性、热启动寻优与合规四闸门。', duration: '4 min', pageType: 'display' },
+  { id: 'step-03', stage: 'P1', title: '随堂前测：前置直觉诊断（3 题）', hint: '诊断理想微分、执行器变化率与内部稳定直觉。', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: '三条核心结构式逐行装配', hint: '光滑参考变化率、典型 II 型公式与归一化双目标代价。', duration: '7 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '图 4-6-1 揭晓：Pareto 前沿、期望 Bode 与热启动', hint: '对照越界淘汰解 E_viol、期望曲线与可行收敛轨迹。', duration: '9 min', pageType: 'display' },
+  { id: 'step-06', stage: 'P2', title: '课堂快投：Z-N 经典初值的热启动评估', hint: '结合六项硬约束评估临界比例度公式初值的适用性。', duration: '5 min', pageType: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: 'Pareto 候选集与典型 I/II 型选型边界', hint: '双栏对照表 4-6-1 数据与典型原型工程约束。', duration: '8 min', pageType: 'display' },
+  { id: 'step-08', stage: 'P2', title: '典型 I 型开环增益折衷实时探索（4 拍）', hint: '在 Ld(s)=k/[s(0.2s+1)] 上对比 KT=0.20~1.60。', duration: '9 min', pageType: 'parameter_slider' },
+  { id: 'step-09', stage: 'P2', title: '图 4-6-2 揭晓：AI 四道合规闸门与两项反例', hint: '拦截非正则 PD 高频放大与 RHP 极点对消陷阱。', duration: '9 min', pageType: 'display' },
+  { id: 'step-10', stage: 'P2', title: '五要素提示模板与闸门处分标准', hint: '对齐结构化输入契约与表 4-6-2 输出复核准则。', duration: '7 min', pageType: 'display' },
+  { id: 'step-11', stage: 'P2', title: 'GNU Octave 核心复算工作坊', hint: '10 行脚本复算 P4 指标、典型 I 型与两项违规反例。', duration: '7 min', pageType: 'display' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：新工况迁移与合规判断（3 题）', hint: '检验典型 II 型 h 边界、正则抑噪与内部稳定判别。', duration: '8 min', pageType: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '单元总结与 4-7 衔接', hint: '四大工程支柱收束全课并衔接后续验证闭环。', duration: '5 min', pageType: 'summary' },
 ] as const;
 
 export const UNIT_4_6_AI_PAGE_GOALS: Record<string, string> = {
-  'step-01': '用表 1、旧解回收和新证据钉住“问题写法失效”的入口。',
-  'step-02': '独立呈现本课布鲁姆能力目标。',
-  'step-03': '把对象、任务和筛选线的重排写实。',
-  'step-04': '把三类失配信号落成可读可见的证据链。',
-  'step-05': '把五项比较对象写成清楚的职责表。',
-  'step-06': '把结构搜索引入条件钉成显性判断链。',
-  'step-07': '把统一编码稳定落成“结构优先”的解码链。',
-  'step-08': '把目标错位和结构边界拆成两道判断。',
-  'step-09': '把专项验证的真正结论固定为边界判断。',
-  'step-10': '检查学生是否已把目标、结构与编码连成链。',
-  'step-11': '收束本课并移交 4-7。',
+  'step-01': '从误差最小化与物理代价冲突切入，引出约束筛选与合规复核主线。',
+  'step-02': '明确四项学习目标与两大工程纪律。',
+  'step-03': '摸底理想微分、执行器变化率与内部稳定直觉；闭票前防剧透。',
+  'step-04': '逐拍讲解光滑参考变化率、典型 II 型公式与归一化代价。',
+  'step-05': '对照 E_viol 淘汰、典型 I/II 型 Bode 与 SLSQP 热启动收敛。',
+  'step-06': '结合六项硬约束评估临界比例度公式初值；闭票前防剧透。',
+  'step-07': '对比表 4-6-1 候选集与典型 I/II 型工程门槛及预滤波斜坡代价。',
+  'step-08': '引导对比 KT=0.20/0.50/1.00/1.60 的相角裕度与超调量。',
+  'step-09': '核验非正则 PD 高频放大与 RHP 极点对消 PS 发散。',
+  'step-10': '对齐结构化五要素输入模板与表 4-6-2 四道输出处分标准。',
+  'step-11': '讲解 10 行独立复算脚本与终端指标核对。',
+  'step-12': '引导完成典型 II 型 h 边界、非正则抑噪与禁消律判断；闭票前防剧透。',
+  'step-13': '收束四大支柱并衔接驱逐舰高保真验证与扰动边界闭环。',
 };
 
 function pageContractFromManifestStep(step: InteractiveRuntimeStepManifest): UNIT_4_6PageContract {
@@ -169,13 +186,50 @@ function pageContractFromManifestStep(step: InteractiveRuntimeStepManifest): UNI
   };
 }
 
+const UNIT_4_6_LAYOUT_TEMPLATE_BY_STEP: Record<string, string> = {
+  'step-01': 'hero-media-bridge',
+  'step-02': 'split-visual-explain',
+  'step-03': 'live-poll-arena',
+  'step-04': 'formula-assembly-theater',
+  'step-05': 'split-visual-explain',
+  'step-06': 'live-poll-arena',
+  'step-07': 'dual-compare-stage',
+  'step-08': 'compute-lab-stage',
+  'step-09': 'split-visual-explain',
+  'step-10': 'dual-compare-stage',
+  'step-11': 'code-walkthrough-stage',
+  'step-12': 'live-poll-arena',
+  'step-13': 'summary-infograph-hub',
+};
+
+const UNIT_4_6_WIDGETS_BY_STEP: Record<string, string[]> = {
+  'step-03': ['accuracy_bar', 'option_distribution', 'sync_status'],
+  'step-06': ['option_distribution', 'sync_status'],
+  'step-08': ['param_heatmap', 'sync_status'],
+  'step-12': ['accuracy_bar', 'option_distribution', 'sync_status'],
+};
+
+const UNIT_4_6_TELEMETRY_BY_STEP: Record<string, string[]> = {
+  'step-03': ['answerDistribution', 'accuracy', 'timeOnStep'],
+  'step-06': ['optionDistribution', 'accuracy', 'timeOnStep'],
+  'step-08': ['gain', 'phaseMarginDeg', 'overshootPct', 'timeOnStep'],
+  'step-12': ['answerDistribution', 'accuracy', 'timeOnStep'],
+};
+
+const UNIT_4_6_MISCONCEPTIONS_BY_STEP: Record<string, string[]> = {
+  'step-03': ['ideal_deriv_jump', 'ignore_rate_limit', 'reduced_tf_illusion'],
+  'step-06': ['stable_equals_feasible'],
+  'step-12': ['type2_h_bound_error', 'improper_pd_pass', 'rhp_cancel_accept'],
+};
+
 function fallbackManifestStep(step: UNIT_4_6StepDefinition): InteractiveRuntimeStepManifest {
+  const isQuiz = step.pageType === 'quiz_group' || step.pageType === 'single_choice';
   return {
     id: step.id,
     title: step.title,
     layout: {
-      template: 'stacked_regions',
-      regions: [{ id: 'main', width: 'full', order: 1 }],
+      template: UNIT_4_6_LAYOUT_TEMPLATE_BY_STEP[step.id] ?? 'split-visual-explain',
+      regions: [{ id: 'stage', width: 'full', order: 1 }],
     },
     modules: [],
     contentBlocks: {},
@@ -184,16 +238,17 @@ function fallbackManifestStep(step: UNIT_4_6StepDefinition): InteractiveRuntimeS
       interactionKind: step.pageType === 'display' || step.pageType === 'summary' ? 'none' : step.pageType,
     },
     teacherControls: {
-      releaseActivity: step.pageType === 'activity_card_set' || step.pageType === 'quiz_group'
-        ? 'teacher_toggle'
-        : 'not_applicable',
-      openBrowse: 'not_applicable',
-      teacherStepReveal: step.pageType === 'teacher_reveal_only' ? 'teacher_direct' : 'not_applicable',
-      revealReferenceAnswer: step.pageType === 'quiz_group' ? 'teacher_toggle' : 'not_applicable',
+      releaseActivity: isQuiz ? 'teacher_toggle' : 'not_applicable',
+      openBrowse: 'page_load_open',
+      teacherStepReveal: 'teacher_only',
+      revealReferenceAnswer: isQuiz ? 'teacher_toggle' : 'not_applicable',
     },
     studentAccess: {},
-    teacherInsightSpec: { widgets: [] },
-    telemetrySpec: { summaryFields: [], misconceptionTags: [] },
+    teacherInsightSpec: { widgets: UNIT_4_6_WIDGETS_BY_STEP[step.id] ?? ['sync_status'] },
+    telemetrySpec: {
+      summaryFields: UNIT_4_6_TELEMETRY_BY_STEP[step.id] ?? ['timeOnStep'],
+      misconceptionTags: UNIT_4_6_MISCONCEPTIONS_BY_STEP[step.id] ?? [],
+    },
     aiContextSpec: {
       pageGoal: UNIT_4_6_AI_PAGE_GOALS[step.id] ?? step.hint,
       deliveryMode: 'hidden_page_context',
@@ -251,7 +306,13 @@ export function getUNIT_4_6PageContract(stepId: string) {
 }
 
 export function isUNIT_4_6InteractivePageType(pageType: UNIT_4_6PageType) {
-  return pageType === 'activity_card_set' || pageType === 'teacher_reveal_only' || pageType === 'quiz_group';
+  return (
+    pageType === 'activity_card_set' ||
+    pageType === 'teacher_reveal_only' ||
+    pageType === 'quiz_group' ||
+    pageType === 'single_choice' ||
+    pageType === 'parameter_slider'
+  );
 }
 
 export function isUNIT_4_6StepReleasedByDefault(stepId: string) {
@@ -275,7 +336,8 @@ export function createEmptyUNIT_4_6StudentState(studentName: string): UNIT_4_6St
 export const UNIT_4_6_PREMIUM_LESSON_CARD = {
   id: UNIT_4_6_RESOURCE_KEY,
   title: UNIT_4_6_COURSE_TITLE,
-  description: '精品互动课：把任务迁移、固定结构失配、目标重写和统一结构编码接成一条结构边界判断链。',
+  description:
+    '精品互动课：掌握硬约束 Pareto 前沿、典型 I/II 型期望特性、SLSQP 可行热启动与 AI 四道合规复核闸门。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_4_6_ROUTE_SEGMENT}`,
   badge: '精品课程',

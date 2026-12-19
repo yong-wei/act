@@ -3,186 +3,237 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { buildControlStageLabRequest } from '@/features/interactive/classroom-runtime/control-stage-lab';
 import { isClassroom2MigratedRoute } from '@/features/interactive/classroom-runtime/course-catalog';
+import { extractLabConfig } from '@/features/interactive/classroom-runtime/stage-layouts';
+import {
+  hasUnrevealedFutureQuizStep,
+  isQuizSpoilerProtectedStep,
+  resolveRevealedCardIdsForStep,
+} from '@/features/interactive/classroom-runtime/student-stage';
+import type { ClassroomStageSyncPayload } from '@/features/interactive/classroom-runtime/types';
+import { selectCompanionHandoutSections } from '@/features/interactive/handout-reader/classroom-handout-companion';
 import { computeAnalysisServer } from '@/lib/control-engine/server';
 import { COURSE_AI_CONTEXT_REGISTRY } from '@/lib/course-ai-contexts';
-import { getLiveDiagramSpec } from '@/lib/interactive-handout/diagrams';
 import { parseInteractiveHandoutMarkdown } from '@/lib/interactive-handout/parser';
+import { resolveInteractiveLessonIdentity } from '@/lib/interactive-lesson-identity';
 import {
   isRegisteredClassroomStageLayout,
   normalizeInteractiveRuntimeManifest,
   stripTeacherOnlyManifestFields,
 } from '@/lib/interactive-lesson-manifest';
-import { UNIT_5_4_AI_PAGE_GOALS, UNIT_5_4_LESSON_STEPS } from '@/lib/unit-5-4-course';
+import { UNIT_5_4_COURSE_META, getUnit54StepAIContext } from '@/lib/unit-5-4-ai-contexts';
+import {
+  UNIT_5_4_LESSON_STEPS,
+  getUNIT_5_4Step,
+  isUNIT_5_4InteractivePageType,
+} from '@/lib/unit-5-4-course';
 
 const manifestPath = join(process.cwd(), 'course-content/runtime/lessons/5-4/interactive-manifest.json');
 const contractPath = join(process.cwd(), 'course-content/authoring/lessons/5-4/design/5-4-interactive-contract.yaml');
 const handoutPath = join(process.cwd(), 'course-content/authoring/lessons/5-4/design/5-4-handout.md');
 
-describe('unit 5-4 interactive course (Classroom 2.0)', () => {
-  it('uses Classroom 2.0 Manifest v2 with 17 steps, 7 registered live diagrams, verified WASM curves, and clean student projection', async () => {
+describe('unit 5-4 interactive course (Classroom 2.0, 2026 / quiz 7)', () => {
+  it('uses Classroom 2.0 Manifest v2 with 13 steps, 5400s, verified WASM MASS curves, anti-spoiler lock, aliases, and 8-node KG', async () => {
     expect(isClassroom2MigratedRoute('unit-5-4-data-driven-mpc-transition')).toBe(true);
     expect(COURSE_AI_CONTEXT_REGISTRY['unit-5-4-data-driven-mpc-transition-v1']).toBeDefined();
+    expect(UNIT_5_4_LESSON_STEPS).toHaveLength(13);
+    expect(getUNIT_5_4Step('step-01').id).toBe('step-01');
+    expect(isUNIT_5_4InteractivePageType('parameter_slider')).toBe(true);
+
+    // Planned v2026 aliases resolve cleanly to canonical 5-4
+    expect(resolveInteractiveLessonIdentity('5-4-v2026')).toMatchObject({
+      status: 'resolved',
+      record: { canonicalId: '5-4' },
+    });
+    expect(resolveInteractiveLessonIdentity('unit-5-4-conflict-decision-quiz7-2026')).toMatchObject({
+      status: 'resolved',
+      record: { canonicalId: '5-4' },
+    });
 
     const rawManifest = readFileSync(manifestPath, 'utf8');
     const rawContract = readFileSync(contractPath, 'utf8');
     const rawHandout = readFileSync(handoutPath, 'utf8');
     expect(rawManifest).toBe(rawContract);
 
+    const rawContractJson = JSON.parse(rawContract) as { steps: Record<string, { ai_context_spec: { page_type: string } }> };
     const manifest = normalizeInteractiveRuntimeManifest(JSON.parse(rawManifest));
     expect(manifest).not.toBeNull();
     expect(manifest!.contractVersion).toBe(2);
-    expect(manifest!.steps).toHaveLength(17);
-    expect(manifest!.steps[0]?.stageLayout).toBe('hero-media-bridge');
-    expect(manifest!.steps[0]?.mediaBridge?.introVideoFilename).toBe('5-4-intro-video.mp4');
-    expect(manifest!.steps[2]?.bopppsStage).toBe('P1');
+    expect(manifest!.steps).toHaveLength(13);
+    expect(manifest!.steps.reduce((a, s) => a + (s.stageDurationSec ?? 0), 0)).toBe(5400);
+    expect(manifest!.steps.every((s) => s.teacherControls.openBrowse === 'teacher_toggle')).toBe(true);
 
-    const mountedDiagramRefs = new Set<string>();
-    for (const [idx, step] of manifest!.steps.entries()) {
+    for (const step of manifest!.steps) {
       expect(isRegisteredClassroomStageLayout(step.stageLayout), step.id).toBe(true);
       expect(step.beats?.length ?? 0, step.id).toBeGreaterThanOrEqual(2);
-      expect(step.speakerNotes?.talkingPoints.length ?? 0, step.id).toBeGreaterThan(0);
-
-      const courseStep = UNIT_5_4_LESSON_STEPS[idx];
-      expect(courseStep?.id, step.id).toBe(step.id);
-      if (step.interactionSpec.interactionKind === 'none') {
-        expect(['display', 'summary']).toContain(courseStep?.pageType);
-      } else {
-        expect(courseStep?.pageType, step.id).toBe(step.interactionSpec.interactionKind);
-      }
-      expect(step.aiContextSpec.pageGoal, step.id).toBe(UNIT_5_4_AI_PAGE_GOALS[step.id]);
-
-      if (step.stageLayout === 'split-visual-explain') {
-        expect(step.layout.regions.map((r) => r.id)).toEqual(['split-visual', 'split-explain']);
-      }
-
-      for (const mod of step.modules) {
-        const ref = mod.payload?.diagramRef;
-        if (typeof ref === 'string') {
-          expect(getLiveDiagramSpec(ref), `${step.id} missing diagramRef ${ref}`).not.toBeNull();
-          mountedDiagramRefs.add(ref);
-        }
-      }
+      const aiCtx = getUnit54StepAIContext(step.id);
+      expect(aiCtx?.pageType, step.id).toBe(rawContractJson.steps[step.id]!.ai_context_spec.page_type);
     }
 
-    const allHandoutRefs = [
-      '5-4-mpc-roadmap',
-      '5-4-model-mismatch-prediction',
-      '5-4-mpc-principle-block',
-      '5-4-data-driven-mpc-block',
-      '5-4-model-parameter-drift',
-      '5-4-mpc-drift-comparison',
-      '5-4-interactive-overview',
-    ] as const;
+    // Approved figures
+    expect(manifest!.steps.find((s) => s.id === 'step-05')!.modules.find((m) => m.kind === 'content.figure')?.payload?.imageSrc).toBe('5-4-fig-01-mass-conflict-comparison.webp');
+    expect(manifest!.steps.find((s) => s.id === 'step-07')!.modules.find((m) => m.kind === 'content.figure')?.payload?.imageSrc).toBe('5-4-fig-02-route-tradeoff-and-safety-gate.webp');
 
-    for (const ref of allHandoutRefs) {
-      expect(getLiveDiagramSpec(ref), ref).not.toBeNull();
-      expect(rawHandout).toContain(`ref="${ref}"`);
-      expect(mountedDiagramRefs.has(ref), `${ref} must be mounted in manifest`).toBe(true);
-    }
-
-    for (const blkId of ['5-4-mpc-principle-block', '5-4-data-driven-mpc-block'] as const) {
-      const blk = getLiveDiagramSpec(blkId);
-      expect(blk?.kind, blkId).toBe('block-diagram');
-      if (blk?.kind === 'block-diagram') {
-        const blockIds = new Set(blk.blocks.map((b) => b.id));
-        const edgeIds = new Set(blk.edges.map((e) => e.id));
-        const juncIds = new Set(blk.junctions.map((j) => j.id));
-        for (const j of blk.junctions) {
-          for (const s of j.signs ?? []) expect(['+', '-']).toContain(s.sign);
-        }
-        expect(blk.reductionSteps?.length ?? 0).toBeGreaterThanOrEqual(2);
-        for (const rs of blk.reductionSteps ?? []) {
-          for (const id of rs.hiddenBlockIds ?? []) expect(blockIds.has(id)).toBe(true);
-          for (const id of rs.hiddenEdgeIds ?? []) expect(edgeIds.has(id)).toBe(true);
-          for (const id of rs.hiddenJunctionIds ?? []) expect(juncIds.has(id)).toBe(true);
-        }
-      }
-    }
-
-    const misPlot = getLiveDiagramSpec('5-4-model-mismatch-prediction');
-    expect(misPlot?.kind).toBe('live-plot');
-    const seenKeys = new Map<string, string>();
-    if (misPlot?.kind === 'live-plot') {
-      for (const panel of misPlot.panels ?? []) {
-        for (const curve of panel.curves) {
-          const serialized = JSON.stringify(curve.request);
-          if (seenKeys.has(curve.requestKey)) {
-            expect(seenKeys.get(curve.requestKey), curve.requestKey).toBe(serialized);
-          } else {
-            seenKeys.set(curve.requestKey, serialized);
-          }
-          const analysis = await computeAnalysisServer(curve.request);
-          if (panel.kind === 'bode-mag') {
-            const mags = (analysis.result.magnitude?.points ?? []).map((p) => p.y);
-            expect(mags.length).toBeGreaterThan(40);
-            expect(Math.max(...mags), `${curve.id}`).toBeLessThanOrEqual(panel.yRange[1] + 1e-6);
-            expect(Math.min(...mags), `${curve.id}`).toBeGreaterThanOrEqual(panel.yRange[0] - 1e-6);
-          } else if (panel.kind === 'bode-phase') {
-            const phs = (analysis.result.phase?.points ?? []).map((p) => p.y);
-            expect(phs.length).toBeGreaterThan(40);
-            expect(Math.max(...phs), `${curve.id}`).toBeLessThanOrEqual(panel.yRange[1] + 1e-6);
-            expect(Math.min(...phs), `${curve.id}`).toBeGreaterThanOrEqual(panel.yRange[0] - 1e-6);
-          }
-        }
-      }
-    }
-    expect(seenKeys.size).toBe(3);
-
+    // Handout & banned terms
     const parsedHandout = parseInteractiveHandoutMarkdown({ lessonId: '5-4', markdown: rawHandout });
-    const parsedAnchorIds = new Set(parsedHandout.sections.map((s) => s.anchorId));
-    const overview = getLiveDiagramSpec('5-4-interactive-overview');
-    expect(overview?.kind).toBe('interactive-overview');
-    if (overview?.kind === 'interactive-overview') {
-      expect(overview.cards).toHaveLength(4);
-      for (const card of overview.cards) {
-        expect(parsedAnchorIds.has(card.anchorId!), `Missing anchorId ${card.anchorId}`).toBe(true);
-      }
-    }
+    expect(Object.keys(parsedHandout.stepMap)).toHaveLength(13);
+    expect(rawHandout).not.toMatch(/KP-\d+|rk4|Rust|WASM/i);
 
-    const allCards = manifest!.steps.flatMap((s) => s.interactionSpec.activityCards ?? []);
-    for (const id of [
-      'model-evidence',
-      'pressure-match',
-      'mpc-elements',
-      'condition-gaps',
-      'route-match',
-      'simulation-validation',
-      'closed-loop-evidence',
-    ] as const) {
-      expect(allCards.find((c) => c.id === id)?.referenceAnswer, id).toBe('A');
-    }
+    // Real WASM verification & submit config extracted directly from manifest s08-lab
+    const step08 = manifest!.steps.find((s) => s.id === 'step-08')!;
+    const labMod = step08.modules.find((m) => m.id === 's08-lab')!;
+    const labCfg = extractLabConfig(labMod);
+    expect(labCfg.allowSubmit).toBe(true);
+    expect(labCfg.plantTemplate).toBeUndefined();
+    expect(labCfg.initialParams?.T).toBe(1.5);
+    expect(step08.teacherControls.releaseActivity).toBe('teacher_toggle');
+    expect(step08.interactionSpec.activityCards).toHaveLength(1);
+    expect(step08.interactionSpec.activityCards?.[0]).toMatchObject({
+      id: 'lab-5-4-mass-margin',
+      responseKind: 'parameter.set',
+    });
+    const codeMod = manifest!.steps.find((s) => s.id === 'step-11')!.modules.find((m) => m.id === 's11-code')!;
+    expect(codeMod.payload?.language).toBe('Octave');
+    expect(String(codeMod.payload?.source).split('\n')).toHaveLength(10);
 
-    expect(rawHandout).not.toMatch(/!\[[^\]]*\]\([^)]+\)/);
-    for (const forbidden of ['模块', 'Rust', 'WASM', 'RK4']) {
-      expect(rawHandout).not.toContain(forbidden);
-    }
-    for (const forbidden of [
-      '模块',
-      'Rust',
-      'WASM',
-      'RK4',
-      '核心视角',
-      '工程落地',
-      '左上角',
-      'First',
-      'Second',
-      '"plotState"',
-      '.png',
-      '.svg',
-      '…',
+    for (const b of [
+      { k: 0.5, wc: 0.2142, pm: 72.19 },
+      { k: 1.0, wc: 0.3887, pm: 59.75 },
+      { k: 2.0, wc: 0.6462, pm: 45.89 },
+      { k: 4.0, wc: 0.9991, pm: 33.71 },
     ]) {
-      expect(rawManifest).not.toContain(forbidden);
+      const req = buildControlStageLabRequest(
+        labCfg.scene,
+        { K: 1, gain: b.k, T: 1.5, kp: 1, ki: 0, kd: 0, zeta: 0.7, wn: 1 },
+        undefined,
+        {
+          plantNumerator: labCfg.plantNumerator,
+          plantDenominator: labCfg.plantDenominator,
+          gainRange: labCfg.gainRange,
+          timeHorizonSec: labCfg.timeHorizonSec,
+        },
+      );
+      const res = await computeAnalysisServer(req);
+      expect(res.result.metrics.closedLoopStable, `k=${b.k}`).toBe(true);
+      expect(res.result.metrics.gainCrossoverRadPerSec, `k=${b.k} wc`).toBeCloseTo(b.wc, 2);
+      expect(res.result.metrics.phaseMarginDeg, `k=${b.k} pm`).toBeCloseTo(b.pm, 0);
     }
 
-    const studentProjection = stripTeacherOnlyManifestFields(manifest!);
-    expect(studentProjection.steps.every((s) => s.speakerNotes === undefined)).toBe(true);
-    const studentJson = JSON.stringify(studentProjection);
-    expect(studentJson).not.toContain('referenceAnswer');
-    expect(studentJson).not.toContain('reference_answer');
-    expect(studentJson).not.toContain('"explanation"');
-    for (const forbidden of ['模块', 'Rust', 'WASM', 'RK4', '核心视角', '工程落地', '左上角', 'First', 'Second', '.png', '.svg']) {
-      expect(studentJson).not.toContain(forbidden);
+    // Anti-spoiler check across step-01..06 & step-12 real handout projection, stage meta, and modules payload
+    const preRe = /17\.22|12\.96|-50\.52|\+52\.30|19\.40|统一锁定对象方程|保持相同稳定增益|固定控制器增益与结构/;
+    const midRe = /表 5-4-2|连续饱和超 \$?8|连续触发降级超 \$?3|19\.40|定时看门狗|切回限幅稳态航向 PD 备用律|逐项定量驳回证据/;
+    const postRe = /升至五度以上|非形式化安全认证|报警请操作员接管/;
+    const runtimeHandout = JSON.parse(readFileSync(join(process.cwd(), 'course-content/runtime/lessons/5-4/interactive-handout.json'), 'utf8'));
+    for (const sid of ['step-01', 'step-02', 'step-03', 'step-04', 'step-05', 'step-06', 'step-12']) {
+      const st = manifest!.steps.find((s) => s.id === sid)!;
+      const locked = isQuizSpoilerProtectedStep(st);
+      expect(locked, `${sid} antiSpoiler lock`).toBe(true);
+      const sections = selectCompanionHandoutSections({
+        interactiveHandout: runtimeHandout,
+        currentStepId: sid,
+        mappedSection: null,
+        followStep: false,
+        isDrawer: true,
+        antiSpoiler: locked,
+        lockToCurrentStep: locked,
+      });
+      const re = sid === 'step-12' ? postRe : (sid === 'step-04' || sid === 'step-05' || sid === 'step-06') ? midRe : preRe;
+      expect(JSON.stringify(sections), `${sid} handout leaks answer`).not.toMatch(re);
+      expect(JSON.stringify(sections), `${sid} handout forbidden token`).not.toMatch(/KP-\d+|Rust|WASM|rk4/i);
+      const stageSurface = JSON.stringify({
+        title: st.title,
+        subtitle: st.subtitle,
+        beats: st.beats?.map((b) => ({ label: b.label, cue: b.cue })),
+        handoutDrawer: st.handoutDrawer,
+        ...(sid === 'step-01' || sid === 'step-02' || sid === 'step-04' || sid === 'step-05'
+          ? { modules: st.modules.map((m) => m.payload) }
+          : {}),
+      });
+      expect(stageSurface, `${sid} stage surface leaks answer`).not.toMatch(re);
     }
+    expect(JSON.stringify(UNIT_5_4_COURSE_META.keyConcepts)).not.toMatch(midRe);
+
+    const sp = JSON.stringify(stripTeacherOnlyManifestFields(manifest!));
+    expect(sp).not.toContain('referenceAnswer');
+    expect(sp).not.toContain('reference_answer');
+    expect(sp).not.toContain('"explanation"');
+    expect(sp).not.toMatch(/KP-\d+|Rust|WASM|rk4/i);
+
+    // State-transition regression: revealing step-03 must NOT unlock step-06 / step-12 handout sections
+    const preRevealSync: ClassroomStageSyncPayload = {
+      activeStepId: 'step-03',
+      activeBeatIndex: 0,
+      activeOverlay: 'none',
+      countdownEndsAt: null,
+      releasedStepIds: ['step-03'],
+      revealedStepIds: ['step-03'],
+      releasedCardIds: ['pre-1', 'pre-2', 'pre-3'],
+      revealedCardIds: ['pre-1', 'pre-2', 'pre-3'],
+      stepRevealProgress: {},
+      openBrowse: false,
+      updatedAt: 1,
+    };
+    const step03 = manifest!.steps.find((s) => s.id === 'step-03')!;
+    const step03Cards = step03.interactionSpec.activityCards?.map((c) => c.id) ?? [];
+    expect(
+      resolveRevealedCardIdsForStep({
+        isDemo: false,
+        demoSelfCheckedForStep: false,
+        submittedCardsForStep: undefined,
+        stepId: 'step-03',
+        stepCardIds: step03Cards,
+        teacherSync: preRevealSync,
+      }),
+    ).toHaveLength(3);
+    const futureLockedAtStep03 = hasUnrevealedFutureQuizStep({
+      steps: manifest!.steps,
+      currentStepId: 'step-03',
+      isDemo: false,
+      demoSelfChecked: {},
+      submittedCardsByStep: {},
+      teacherSync: preRevealSync,
+    });
+    expect(futureLockedAtStep03).toBe(true);
+    const step03AfterRevealSections = selectCompanionHandoutSections({
+      interactiveHandout: runtimeHandout,
+      currentStepId: 'step-03',
+      mappedSection: null,
+      followStep: false,
+      isDrawer: true,
+      antiSpoiler: futureLockedAtStep03,
+      lockToCurrentStep: futureLockedAtStep03,
+    });
+    expect(step03AfterRevealSections).toHaveLength(1);
+    const step03AfterRevealText = JSON.stringify(step03AfterRevealSections);
+    expect(step03AfterRevealText).not.toMatch(/19\.40|表 5-4-2|保留硬件看门狗/);
+
+    const allRevealedSync: ClassroomStageSyncPayload = {
+      ...preRevealSync,
+      activeStepId: 'step-12',
+      releasedStepIds: ['step-03', 'step-06', 'step-12'],
+      revealedStepIds: ['step-03', 'step-06', 'step-12'],
+      revealedCardIds: ['pre-1', 'pre-2', 'pre-3', 'vote-5-4-ai', 'post-1', 'post-2', 'post-3'],
+    };
+    expect(
+      hasUnrevealedFutureQuizStep({
+        steps: manifest!.steps,
+        currentStepId: 'step-12',
+        isDemo: false,
+        demoSelfChecked: {},
+        submittedCardsByStep: {},
+        teacherSync: allRevealedSync,
+      }),
+    ).toBe(false);
+    expect(
+      hasUnrevealedFutureQuizStep({
+        steps: manifest!.steps,
+        currentStepId: 'step-13',
+        isDemo: false,
+        demoSelfChecked: {},
+        submittedCardsByStep: {},
+        teacherSync: preRevealSync,
+      }),
+    ).toBe(false);
   }, 30000);
 });

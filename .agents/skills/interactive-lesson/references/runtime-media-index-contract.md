@@ -18,15 +18,15 @@
 默认采用“按资源分节”的 Markdown 结构：
 
 ```md
-# 2-1-intro-video.mp4
+# <lesson>-intro-video.mp4
 
-- 自动送餐车突然偏离白线，工程师用统一分析对象解释偏差来源。
+- 用一句话描述本课导入视频展现的核心工程冲突。
 
-# 2-1-audio.m4a
+# <lesson>-audio.m4a
 
-# 2-1-slides.pdf
+# <lesson>-slides.pdf
 
-# 2-1-course.mp4
+# <lesson>-course.mp4
 
 # <lesson>-handout.md
 ```

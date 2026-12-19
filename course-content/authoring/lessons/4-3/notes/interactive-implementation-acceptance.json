@@ -1,41 +1,45 @@
 {
   "acceptance_version": 1,
   "lesson_id": "4-3",
+  "route_segment": "unit-4-3-initial-scheme-practice-first-validation",
+  "preset_key": "unit-4-3-initial-scheme-practice-first-validation-v1",
   "status": "accepted",
-  "accepted_at": "2026-05-08T22:40:00+08:00",
-  "review_mode": "pending_subagent_review_after_implementation",
-  "implementation_contract_source": "src/lib/unit-4-3-course.ts",
+  "accepted_at": "2026-12-19T13:20:00+08:00",
   "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/4-3/interactive-manifest.json",
+    "course-content/runtime/lessons/4-3/interactive-handout.json",
     "course-content/runtime/lessons/4-3/review/review-report.md",
     "course-content/runtime/lessons/4-3/review/interactive-page-check.json"
   ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/4-3/design/4-3-interactive-contract.yaml",
   "checks": {
     "inline_ai_visibility": {
       "status": "pass",
-      "step_ids": [],
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
       "evidence": [
-        "学生页只通过 useGlobalAI().updatePageContext 接入隐藏式页面上下文，正文不提供页内 AI 卡片、复制提示词或旧 /ai 跳转。"
-      ]
-    },
-    "content_source_completeness": {
-      "status": "pass",
-      "step_ids": [],
-      "evidence": [
-        "19 个步骤的题面、表格、公式、显影文本、图后解释与作答题面均来自 interactive-contract.yaml 的 content_blocks 与 interaction_spec。"
+        "全 13 幕接入 Classroom 2.0 统一 AI 上下文（unit-4-3-ai-contexts.ts + course-ai-contexts.ts），deliveryMode 全部为 hidden_page_context，per-step pageType 与 tools 均与原始契约逐幕一致，step-03/06/12 开启防剧透锁定，学生可见文案无内部 ID 与未来/实现术语。"
       ]
     },
     "static_media_downgrade": {
       "status": "pass",
-      "step_ids": [],
-      "evidence": [
-        "step-14、step-15、step-16 与 step-17 已落为 runtime 数据驱动的原生曲线联动面板：同页展示反馈主结构、复合环节公式、航向响应、舵角响应和参数控件。",
-        "四个参数面板直接消费 course-content/runtime/lessons/4-3/media/generated-data/4-3-compound-control-case-data.json，不回读 authoring 媒体路径。"
-      ]
-    },
-    "teacher_activity_prompt_visibility": {
-      "status": "pass",
       "step_ids": [
-        "step-03",
+        "step-01",
+        "step-02",
         "step-04",
         "step-05",
         "step-07",
@@ -43,18 +47,38 @@
         "step-09",
         "step-10",
         "step-11",
-        "step-12",
-        "step-13",
-        "step-14",
-        "step-15",
-        "step-16",
-        "step-17",
-        "step-18"
+        "step-13"
       ],
       "evidence": [
-        "教师端继续使用 createManifestTeacherActivityRegistry，汇总区显示 activity_cards[].prompt 和选项，并通过查看细节展示学生明细。"
+        "step-08 挂载 bode_nyquist_lab（G=4/[s(0.2s+1)]，4 拍 k=0.50/1.00/1.50/2.25 全数落入 .slice(0,4) 指南卡），经真实 buildControlStageLabRequest + computeAnalysisServer 与浏览器 E2E 校验无 NaN。",
+        "step-05 仅展示 4-3-fig-01；4-3-fig-02 严格归位于 step-09/10；step-04 公式剧场 3 拍逐行高亮无剧透；step-11 10 行 Octave 脚本实跑 EXIT 0 且代码高亮生效；step-13 中心圆「架构选型」居中不超边；4 份已批准成品图 SHA-256 未变，19 张旧 PNG 与 4 项旧音视频已隔离。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "4-3-handout.md（13 个 step-sync 精确归属、fig-01 在 step-05、fig-02 在 step-09、qc-4-3-ff-mismatch-localfb 在 step-13 且无偏无绝对词）、4-3-boppps.md、4-3-interactive-page.md、4-3-interactive-contract.yaml（13 幕/5400s/22 模块/7 题 bias=0/0/abs_hits=[]）、manifest.json（4 新建 KP-175..178 + 5 复用 KP-007/097/098/099/154）、sequence.json（KP-176/177 从 step-05、KP-178 从 step-07、KP-175 从 step-09）、graph（4 节点 7 关系，KP-177 统一 1-Gr(s)G(s) 与 category: 程序性，KP-178 统一 g>2 与首周期 60°<θ<300°）、unit-4-3-course.ts（保留全部 37 项旧版导出）与单测跨层一致。",
+        "Astra R2 PASS_WITH_NOTES（0 P0 / 0 P1）与 Kimi R2 PASS_WITH_NOTES（0 P0 / 0 P1）；唯一遗漏的 step-09 教师讲稿 P2-05 已于签收前同步修正；浏览器全 13 幕 E2E 7/7 通过（final_step_43.png 核验通过，0 console/pageerror/HTTP>=400）。"
       ]
     }
   },
-  "issues": []
+  "notes": [
+    "2026 版 13 幕理论讲授课《4-3 控制架构选型：前馈复合控制、模型失配边界与局部反馈去敏》已完成实施、双模型两轮收敛审校、浏览器实机验收与 Stage F 归档。",
+    "数值口径备注：step-08 连续解析超调在 k=1.5/2.25 处为 19.96%/28.32%，与实时浏览器内核读数 19.91%/28.23% 存在 0.05/0.09 个百分点的采样口径差异，保留作跨内核备注。"
+  ]
 }

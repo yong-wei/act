@@ -21,6 +21,8 @@ export type UNIT_3_4PageType =
   | 'hotspot_labeling'
   | 'activity_cards'
   | 'worked_example_workspace'
+  | 'parameter_slider'
+  | 'single_choice'
   | 'triple_match'
   | 'binary_choice';
 
@@ -113,10 +115,10 @@ export const UNIT_3_4_STUDENT_ITEM_ID = 'student:unit34:state';
 export const UNIT_3_4_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_3_4_STUDENT_STATE_KEY = 'course';
 export const UNIT_3_4_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_3_4_COURSE_TITLE = '3-4：根轨迹读图与对象化验证——把法则真正用到主图、参数窗口与工程后果上';
-export const UNIT_3_4_COURSE_SUBTITLE = 'Root Locus Reading Validation';
+export const UNIT_3_4_COURSE_TITLE = '3-4：附加零极点轨迹整形、等阻尼定参与条件稳定边界';
+export const UNIT_3_4_COURSE_SUBTITLE = 'Root Locus Pole-Zero Shaping & Equal-Damping';
 export const UNIT_3_4_COURSE_DESCRIPTION =
-  '围绕关键节点读图、参数窗口判断、根轨迹增益换算、对象化三域验证与广义根轨迹改写，把 3-3 的根轨迹法则压成真正可执行的工程判断动作链。';
+  '围绕闭环根灵敏度与重根脆弱性、附加零极点拉推规律、误差 PD 与测速负反馈分化、Car Lab 镇定机理、等阻尼定参、条件稳定及近原点偶极子与海洋阻尼实战，构建完整的根轨迹工程整形决策链。';
 
 export const UNIT_3_4_STAGE_LABEL: Record<UNIT_3_4StageCode, string> = {
   B: 'B · 导入',
@@ -136,515 +138,190 @@ export const UNIT_3_4_STAGE_MAP: Record<UNIT_3_4StageCode, BopppsStage> = {
   S: 'SUMMARY',
 };
 
-export const UNIT_3_4_PAGE_CONTRACTS: Record<string, UNIT_3_4PageContract> = {
-  'step-01': {
-    layout: {
-      template: 'map_hero_slide',
-      regions: [
-        { id: 'header', width: 'full', order: 1 },
-        { id: 'lead', width: 'full', order: 2 },
-        { id: 'summary', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count', 'sync_status'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    teacherControls: {
-      releaseActivity: 'not_applicable',
-      openBrowse: 'not_applicable',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'not_applicable',
-      instructorDemoTools: ['highlight_path_node'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-01',
-  },
-  'step-02': {
-    layout: {
-      template: 'goal_chain_slide',
-      regions: [
-        { id: 'question', width: 'full', order: 1 },
-        { id: 'outputs', width: 'full', order: 2 },
-        { id: 'summary', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    teacherControls: {
-      releaseActivity: 'not_applicable',
-      openBrowse: 'not_applicable',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'not_applicable',
-      instructorDemoTools: ['highlight_output_chain'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-02',
-  },
-  'step-03': {
-    layout: {
-      template: 'version_overview_quiz',
-      regions: [
-        { id: 'object', width: 'full', order: 1 },
-        { id: 'versions', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'timeOnStep'],
-    misconceptionTags: ['stable_means_usable', 'ignore_object_formula', 'no_version_context'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['show_option_distribution'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-03',
-  },
-  'step-04': {
-    layout: {
-      template: 'workflow_sort_board',
-      regions: [
-        { id: 'workflow', width: 'full', order: 1 },
-        { id: 'interaction', width: 'full', order: 2 },
-        { id: 'feedback', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'sequence_sort',
-    teacherInsightWidgets: ['sort_success_rate'],
-    telemetrySummaryFields: ['attemptCount', 'resultState'],
-    misconceptionTags: ['judge_before_read', 'skip_keynodes'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['show_sort_heatmap'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-04',
-  },
-  'step-05': {
-    layout: {
-      template: 'evidence_reading_board',
-      regions: [
-        { id: 'evidence', width: 'full', order: 1 },
-        { id: 'interaction', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'hotspot_labeling',
-    teacherInsightWidgets: ['hotspot_accuracy', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket'],
-    misconceptionTags: ['separation_equals_boundary', 'cannot_locate_B', 'node_name_only'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['highlight_key_nodes'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-05',
-  },
-  'step-06': {
-    layout: {
-      template: 'record_workspace',
-      regions: [
-        { id: 'record', width: 'full', order: 1 },
-        { id: 'interaction', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'activity_cards',
-    teacherInsightWidgets: ['error_bucket_distribution', 'card_completion_rate'],
-    telemetrySummaryFields: ['cardSubmitted', 'errorBucket', 'timeOnStep'],
-    misconceptionTags: ['position_without_consequence', 'adjective_only'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['show_submission_examples'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-06',
-  },
-  'step-07': {
-    layout: {
-      template: 'comparison_judgement_board',
-      regions: [
-        { id: 'definition', width: 'full', order: 1 },
-        { id: 'table', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'activity_cards',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['cardSubmitted', 'resultState', 'errorBucket'],
-    misconceptionTags: ['stable_equals_acceptable', 'no_cost_language'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['show_window_confusions'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-07',
-  },
-  'step-08': {
-    layout: {
-      template: 'worked_example_reveal',
-      regions: [
-        { id: 'principle', width: 'full', order: 1 },
-        { id: 'problem', width: 'full', order: 2 },
-        { id: 'activity', width: 'full', order: 3 },
-        { id: 'reference', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'worked_example_workspace',
-    teacherInsightWidgets: ['step_reveal_progress', 'card_completion_rate'],
-    telemetrySummaryFields: ['stepRevealCount', 'cardSubmitted', 'timeOnStep'],
-    misconceptionTags: ['copy_result_only', 'k_equals_K'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'teacher_toggle',
-      teacherStepReveal: 'teacher_toggle',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['advance_derivation'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-08',
-  },
-  'step-09': {
-    layout: {
-      template: 'evidence_matrix_slide',
-      regions: [
-        { id: 'roles', width: 'full', order: 1 },
-        { id: 'matrix', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'triple_match',
-    teacherInsightWidgets: ['match_success_rate'],
-    telemetrySummaryFields: ['attemptCount', 'resultState'],
-    misconceptionTags: ['new_course_branch', 'no_domain_role'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['show_role_mapping'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-09',
-  },
-  'step-10': {
-    layout: {
-      template: 'comparison_panel_with_toggle',
-      regions: [
-        { id: 'figure', width: 'full', order: 1 },
-        { id: 'analysis', width: 'full', order: 2 },
-        { id: 'activity', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'activity_cards',
-    teacherInsightWidgets: ['error_bucket_distribution', 'card_completion_rate'],
-    telemetrySummaryFields: ['cardSubmitted', 'timeOnStep'],
-    misconceptionTags: ['B_is_best_without_cost', 'graph_only_no_explanation'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['toggle_time_domain_focus'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-10',
-  },
-  'step-11': {
-    layout: {
-      template: 'table_figure_workspace',
-      regions: [
-        { id: 'table', width: 'full', order: 1 },
-        { id: 'figure', width: 'full', order: 2 },
-        { id: 'activity', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'activity_cards',
-    teacherInsightWidgets: ['error_bucket_distribution'],
-    telemetrySummaryFields: ['cardSubmitted', 'timeOnStep'],
-    misconceptionTags: ['faster_only_no_cost', 'frequency_cost_omitted'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['show_frequency_readings'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-11',
-  },
-  'step-12': {
-    layout: {
-      template: 'dual_evidence_compare_workspace',
-      regions: [
-        { id: 'track-b', width: 'full', order: 1 },
-        { id: 'track-c', width: 'full', order: 2 },
-        { id: 'activity', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'activity_cards',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['cardSubmitted', 'resultState'],
-    misconceptionTags: ['track_gain_without_cost', 'window_misjudge'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['toggle_dual_evidence'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-12',
-  },
-  'step-13': {
-    layout: {
-      template: 'worked_example_reveal',
-      regions: [
-        { id: 'principle', width: 'full', order: 1 },
-        { id: 'problem', width: 'full', order: 2 },
-        { id: 'activity', width: 'full', order: 3 },
-        { id: 'reference', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'worked_example_workspace',
-    teacherInsightWidgets: ['step_reveal_progress', 'card_completion_rate'],
-    telemetrySummaryFields: ['stepRevealCount', 'cardSubmitted'],
-    misconceptionTags: ['a_equals_gain', 'no_rewrite_needed', 'wrong_locus_type'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'teacher_toggle',
-      teacherStepReveal: 'teacher_toggle',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['advance_derivation'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-13',
-  },
-  'step-14': {
-    layout: {
-      template: 'parameter_window_compare_board',
-      regions: [
-        { id: 'figure', width: 'full', order: 1 },
-        { id: 'table', width: 'full', order: 2 },
-        { id: 'activity', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'activity_cards',
-    teacherInsightWidgets: ['question_distribution', 'error_bucket_distribution'],
-    telemetrySummaryFields: ['cardSubmitted', 'resultState'],
-    misconceptionTags: ['bigger_a_is_better', 'no_window_language'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['compare_parameter_windows'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-14',
-  },
-  'step-15': {
-    layout: {
-      template: 'posttest_board',
-      regions: [
-        { id: 'title', width: 'full', order: 1 },
-        { id: 'questions', width: 'full', order: 2 },
-        { id: 'feedback', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'accuracy_summary', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'timeOnStep'],
-    misconceptionTags: ['stable_is_enough', 'k_not_converted', 'a_as_gain'],
-    teacherControls: {
-      releaseActivity: 'teacher_toggle',
-      openBrowse: 'page_load_open',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'teacher_toggle',
-      instructorDemoTools: ['show_posttest_gaps'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-15',
-  },
-  'step-16': {
-    layout: {
-      template: 'summary_exit_board',
-      regions: [
-        { id: 'takeaways', width: 'full', order: 1 },
-        { id: 'final', width: 'full', order: 2 },
-        { id: 'boundary', width: 'full', order: 3 },
-        { id: 'next', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    teacherControls: {
-      releaseActivity: 'not_applicable',
-      openBrowse: 'not_applicable',
-      teacherStepReveal: 'not_applicable',
-      revealReferenceAnswer: 'not_applicable',
-      instructorDemoTools: ['highlight_next_unit'],
-    },
-    aiDeliveryMode: 'hidden_page_context',
-    previewDemoPath: '/interactive-learning/courses/unit-3-4-root-locus-reading-validation/student/demo?step=step-16',
-  },
-};
-
 export const UNIT_3_4_INTERACTIVE_PAGE_TYPES = new Set<UNIT_3_4PageType>([
   'quiz_group',
   'sequence_sort',
   'hotspot_labeling',
   'activity_cards',
   'worked_example_workspace',
+  'parameter_slider',
+  'single_choice',
   'triple_match',
   'binary_choice',
 ]);
 
-export const UNIT_3_4_LESSON_STEPS: UNIT_3_4StepDefinition[] = [
+interface Unit34InternalStepConfig extends UNIT_3_4StepDefinition {
+  stageLayout: string;
+  widgets: string[];
+}
+
+const UNIT_3_4_INTERNAL_STEPS: readonly Unit34InternalStepConfig[] = [
   {
     id: 'step-01',
     stage: 'B',
-    title: '回到地图：从 `3-3` 法则走向 `3-4` 判断',
-    hint: '先标定本课在模块 3 里的位置，不重讲法则证明，只负责按图判断。',
-    duration: '4 min',
+    title: '场景导入：同极点为何分化出不同波形与右半极点镇定之问',
+    hint: '建立“敏感度预警—轨迹整形—拓扑对照—边界定参”的整体思考脉络。',
+    duration: '5 分钟',
     pageType: 'display',
+    stageLayout: 'hero-media-bridge',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-02',
     stage: 'O',
-    title: '问题提出与三张记录表：稳定之后还要回答什么',
-    hint: '把关键节点、参数窗口、三域验证与广义参数记录成完整判断链。',
-    duration: '4 min',
+    title: '课程目标与 3-4 / 3-5 / 3-8–3-9 衔接边界',
+    hint: '明确本讲四项核心目标与 3-5 / 3-8 / 3-9 课程衔接边界。',
+    duration: '4 分钟',
     pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-03',
     stage: 'P1',
-    title: '固定对象与三个版本：先暴露“稳定=可用”的第一误判',
-    hint: '对象、版本和误判要同页出现，不能先把证据链抽空。',
-    duration: '6 min',
+    title: '先修基线唤醒（P1 前测）',
+    hint: '匿名作答两道先修热身题，激活根轨迹渐近线计算与闭环零点特性认知。',
+    duration: '5 分钟',
     pageType: 'quiz_group',
+    stageLayout: 'live-poll-arena',
+    widgets: ['question_distribution'],
   },
   {
     id: 'step-04',
     stage: 'P2',
-    title: '固定读图顺序：先骨架，再关键节点，再窗口，再后果',
-    hint: '先定住读图动作链，后续版本判断才不会串层。',
-    duration: '6 min',
-    pageType: 'sequence_sort',
+    title: '闭环特征根灵敏度与重根分离点分数幂脆弱性',
+    hint: '掌握单重根灵敏度定义、重根分数幂分裂定律及远离分离点选点原则。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'formula-assembly-theater',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-05',
     stage: 'P2',
-    title: '关键节点证据板：分离点、虚轴交点与参考工作点 `B`',
-    hint: '关键节点必须回到主图证据和工程问题，不只是会背名称。',
-    duration: '7 min',
-    pageType: 'hotspot_labeling',
+    title: '附加开环零点左拉与极点右推规律及物理极限',
+    hint: '结合图 3-4-1(b) 掌握附加零极点拉推规律与两项工程适用前提。',
+    duration: '9 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-06',
     stage: 'P2',
-    title: '关键节点读图记录：把主图证据写成一句工程判断',
-    hint: '关键节点、版本位置和工程后果要写成完整句，而不是碎片词。',
-    duration: '7 min',
-    pageType: 'activity_cards',
+    title: '随堂快检 1：特征根灵敏度与零极点整形边界',
+    hint: '独立求解二重分离点微扰位移并判断轨迹整形物理边界后提交。',
+    duration: '5 分钟',
+    pageType: 'single_choice',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
   {
     id: 'step-07',
     stage: 'P2',
-    title: '稳定窗口与可接受窗口：`A/B/C` 各自处在哪一侧',
-    hint: '稳定窗口不等于可接受窗口，必须保留代价语言。',
-    duration: '7 min',
-    pageType: 'activity_cards',
+    title: '深度对照：误差 PD vs 测速局部负反馈 & Car Lab 内环镇定',
+    hint: '对比掌握 PD 与测速负反馈结构差异及负反馈镇定不稳定对象的物理实质。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'dual-compare-stage',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-08',
     stage: 'P2',
-    title: '增益换算链：从图上的 `k` 落回工程参数 `K`',
-    hint: '题面常显、步骤显影，先完成 k 到 K 的完整换算链。',
-    duration: '8 min',
-    pageType: 'worked_example_workspace',
+    title: '开环零点与增益联动实时实验台：左拉轨迹与阶跃权衡',
+    hint: '联动调节开环零点 z 与增益 K，观察轨迹左拉弯折与阶跃超调/整定时间权衡。',
+    duration: '8 分钟',
+    pageType: 'parameter_slider',
+    stageLayout: 'compute-lab-stage',
+    widgets: ['param_heatmap', 'sync_status'],
   },
   {
     id: 'step-09',
     stage: 'P2',
-    title: '为什么必须三域互证：主图、时域、频域先并排对齐',
-    hint: '先认清三域各回答什么，再进入局部验证。',
-    duration: '6 min',
-    pageType: 'triple_match',
+    title: '等阻尼射线定参与多次穿虚轴条件稳定风险',
+    hint: '掌握等阻尼线交点定参步骤，识别条件稳定开区间与限幅降增益失稳风险。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-10',
     stage: 'P2',
-    title: '时域验证：版本 `B` 为什么能够作为参考工作点',
-    hint: '图后继续读近似说明与局限，不把时域图当作单独结论。',
-    duration: '7 min',
-    pageType: 'activity_cards',
+    title: '近原点偶极子慢尾机理与船舶/稳定平台阻尼实战',
+    hint: '识别近原点偶极子慢尾特征，掌握船舶/平台加超前零点的定量增稳方法。',
+    duration: '6 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-11',
     stage: 'P2',
-    title: '频域代价：版本 `C` 为什么不能只看跟踪收益',
-    hint: '按 4.5 的频域比较表和 Bode 对照，把收益与代价同时写出来。',
-    duration: '7 min',
-    pageType: 'activity_cards',
+    title: '软件实操预览：MATLAB 与 GNU Octave 双兼容校核脚本',
+    hint: '逐拍理解 10 行双兼容脚本逻辑并在本地复现三类核心核验。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'code-walkthrough-stage',
+    widgets: ['view_count', 'sync_status'],
   },
   {
     id: 'step-12',
-    stage: 'P2',
-    title: '斜坡响应与航迹对照：连续跟踪中的收益与代价',
-    hint: '按 4.6 同时保留 B/C 两张图，把连续跟踪中的收益和风险写成完整句。',
-    duration: '7 min',
-    pageType: 'activity_cards',
+    stage: 'P3',
+    title: '后测综合验收：拓扑差异、等阻尼定参与双侧工程边界',
+    hint: '依次独立完成 3 道后测验收题并等待教师揭晓讲评。',
+    duration: '11 分钟',
+    pageType: 'quiz_group',
+    stageLayout: 'live-poll-arena',
+    widgets: ['question_distribution', 'top_error_question'],
   },
   {
     id: 'step-13',
-    stage: 'P2',
-    title: '广义根轨迹与等效改写：局部反馈系数 `a` 为什么不是“再调一次 `K`”',
-    hint: '对象先改写，再继续用根轨迹条件；本页必须保留完整显影链。',
-    duration: '6 min',
-    pageType: 'worked_example_workspace',
-  },
-  {
-    id: 'step-14',
-    stage: 'P2',
-    title: '非增益参数窗口记录：`a` 从 `0` 到 `1` 怎样改写主导极点',
-    hint: '要同时写出比较基线、窗口建议与边界提醒。',
-    duration: '7 min',
-    pageType: 'activity_cards',
-  },
-  {
-    id: 'step-15',
-    stage: 'P3',
-    title: '后测：读图、换算、三域与广义参数是否已经成链',
-    hint: '后测只检查是否形成完整判断链，不混入新的设计任务。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-16',
     stage: 'S',
-    title: '收束与去向：沿既有结构分析的能力与边界',
-    hint: '把本课能力边界收束到 3-5 的结构改变入口。',
-    duration: '4 min',
+    title: '本讲总结与 3-5 抗扰权衡 / 3-8–3-9 实战衔接预告',
+    hint: '整合掌握灵敏度、零极点整形、等阻尼定参与双侧边界，衔接 3-5 与 3-8/3-9。',
+    duration: '5 分钟',
     pageType: 'summary',
+    stageLayout: 'summary-infograph-hub',
+    widgets: ['session_finalize_ready'],
   },
-] as const;
+];
+
+export const UNIT_3_4_LESSON_STEPS: UNIT_3_4StepDefinition[] = UNIT_3_4_INTERNAL_STEPS.map(
+  ({ stageLayout: _stageLayout, widgets: _widgets, ...step }) => step,
+);
+
+export const UNIT_3_4_PAGE_CONTRACTS: Record<string, UNIT_3_4PageContract> = Object.fromEntries(
+  UNIT_3_4_INTERNAL_STEPS.map((step) => {
+    const isQuiz = step.pageType === 'quiz_group' || step.pageType === 'single_choice';
+    return [
+      step.id,
+      {
+        layout: {
+          template: step.stageLayout,
+          regions: [{ id: 'stage', width: 'full' as const, order: 1 }],
+        },
+        interactionKind: step.pageType === 'display' || step.pageType === 'summary' ? 'none' : step.pageType,
+        teacherInsightWidgets: [...step.widgets],
+        telemetrySummaryFields: isQuiz
+          ? ['selectedOption', 'resultState', 'timeOnStep']
+          : step.id === 'step-08'
+            ? ['gain', 'z', 'timeOnStep']
+            : ['viewed', 'timeOnStep'],
+        teacherControls: {
+          releaseActivity: isQuiz ? 'teacher_toggle' : 'not_applicable',
+          openBrowse: isQuiz ? 'teacher_only' : 'page_load_open',
+          teacherStepReveal: isQuiz ? 'not_applicable' : 'teacher_only',
+          revealReferenceAnswer: isQuiz ? 'teacher_toggle' : 'not_applicable',
+          instructorDemoTools: [],
+        },
+        aiDeliveryMode: 'hidden_page_context',
+        previewDemoPath: `/interactive-learning/courses/${UNIT_3_4_ROUTE_SEGMENT}/student/demo?step=${step.id}`,
+      },
+    ];
+  }),
+);
 
 export function getUNIT_3_4Step(stepId: string) {
   return UNIT_3_4_LESSON_STEPS.find((step) => step.id === stepId) ?? UNIT_3_4_LESSON_STEPS[0];
@@ -673,20 +350,19 @@ export function createEmptyUNIT_3_4StudentState(studentName: string): UNIT_3_4St
 }
 
 export const UNIT_3_4_PREMIUM_LESSON_CARD = {
-  id: 'unit-3-4-root-locus-reading-validation',
+  id: UNIT_3_4_ROUTE_SEGMENT,
   title: UNIT_3_4_COURSE_TITLE,
-  description: '精品互动课：关键节点、参数窗口、增益换算、三域互证与广义根轨迹。',
+  description: UNIT_3_4_COURSE_DESCRIPTION,
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_3_4_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_3_4_MEDIA_BY_STEP_ID: Record<string, string> = {
-  'step-10': '/course-runtime/lessons/3-4/media/3-4-step-compare.png',
-  'step-11': '/course-runtime/lessons/3-4/media/3-4-bode-compare.png',
-  'step-13': '/course-runtime/lessons/3-4/media/3-4-local-feedback-block.png',
-  'step-14': '/course-runtime/lessons/3-4/media/3-4-generalized-root-locus.png',
-  'step-16': '/course-runtime/lessons/3-4/media/3-4-info.png',
+  'step-05': '/course-runtime/lessons/3-4/media/3-4-fig-01-pd-tach-carl-sensitivity.webp',
+  'step-07': '/course-runtime/lessons/3-4/media/3-4-fig-01-pd-tach-carl-sensitivity.webp',
+  'step-09': '/course-runtime/lessons/3-4/media/3-4-fig-02-conditional-dipole-marine.webp',
+  'step-10': '/course-runtime/lessons/3-4/media/3-4-fig-02-conditional-dipole-marine.webp',
 };
 
 export function getUNIT_3_4MediaSrc(stepId: string) {

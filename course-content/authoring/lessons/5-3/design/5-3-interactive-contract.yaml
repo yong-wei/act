@@ -8,18 +8,17 @@
     "student_demo_base_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo"
   },
   "media_policy": {
-    "stage_diagrams": "native_svg_only",
-    "compute_backend": "rust_wasm_control_engine"
+    "runtime_media_base": "/course-runtime/lessons/5-3/media"
   },
-  "telemetry_strategy": "lightweight_high_value",
-  "teacher_insight_strategy": "step_level_aggregation_only",
+  "telemetry_strategy": "classroom_stage_v2_aggregated",
+  "teacher_insight_strategy": "dual_screen_coalesced_sse",
   "required_step_fields": [
-    "layout",
     "stage_layout",
-    "modules",
     "beats",
-    "speaker_notes",
     "handout_drawer",
+    "speaker_notes",
+    "layout",
+    "modules",
     "interaction_spec",
     "teacher_controls",
     "telemetry_spec",
@@ -30,10 +29,59 @@
   ],
   "steps": {
     "step-01": {
-      "id": "step-01",
-      "title": "复杂自主系统链路中的控制位置",
-      "boppps_stage": "B",
+      "title": "深远海装备复合挑战与路线迁移导入",
+      "subtitle": "多变量强耦合、硬边界频繁激活与建模高昂并存时，如何理性选型控制路线？",
+      "boppps_stage": "Bridge-in",
+      "stage_duration_sec": 360,
       "stage_layout": "hero-media-bridge",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：从单回路限幅到深远海复合挑战",
+          "cue": "多输入多输出强耦合 ｜ 大纯滞后 ｜ 安全边界频繁激活",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-hero"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：本课三类路线与分层定位",
+          "cue": "经典鲁棒+抗饱和 ｜ 硬约束 MPC ｜ 弱模型数据驱动/RL + 安全屏障",
+          "visible_module_ids": [
+            "s01-hero",
+            "s01-bridge"
+          ],
+          "focus_module_ids": [
+            "s01-bridge"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "5-3 导入背景",
+        "sections": [
+          {
+            "id": "s01-bg",
+            "title": "深远海自主控制边界",
+            "body": "前两课梳理了单回路执行器约束与非线性分析入口；本课面向半潜 DP 平台与海上自主水面船舶（MASS），划定三类控制路线的工程进入条件。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "先提出“为什么不直接把经典 PID 换成 RL”这一反直觉工程问题，为后文进入条件与安全兜底埋伏笔。"
+        ],
+        "board_cues": [
+          "强耦合 ｜ 硬走廊 ｜ 建模代价 ｜ 安全屏障"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "误以为算法越前沿就能无条件取代确定性内环。"
+        ]
+      },
       "layout": {
         "template": "hero-media-bridge",
         "regions": [
@@ -46,268 +94,406 @@
       },
       "modules": [
         {
-          "id": "step-01-hero-svg",
+          "id": "s01-hero",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "MASS 自主链路学习路线图",
+          "title": "深远海装备的三重控制路线选择",
           "payload": {
-            "diagramRef": "5-3-mass-roadmap"
+            "caption": "从经典单回路走向多变量硬约束与分层自主系统",
+            "diagramSpec": {
+              "kind": "pipeline",
+              "rows": [
+                {
+                  "id": "r1",
+                  "header": "确定性基座",
+                  "tone": "accent",
+                  "nodes": [
+                    {
+                      "label": "经典鲁棒",
+                      "sub": "微秒级解析"
+                    },
+                    {
+                      "label": "抗饱和保护",
+                      "sub": "双限幅泄放"
+                    },
+                    {
+                      "label": "稳定裕度",
+                      "sub": "可证明可验"
+                    }
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "header": "多变量协同",
+                  "tone": "amber",
+                  "nodes": [
+                    {
+                      "label": "耦合模型",
+                      "sub": "交叉通道"
+                    },
+                    {
+                      "label": "协同避限",
+                      "sub": "在线优化"
+                    },
+                    {
+                      "label": "降级预案",
+                      "sub": "超时切内环"
+                    }
+                  ]
+                },
+                {
+                  "id": "r3",
+                  "header": "自主分层",
+                  "tone": "stable",
+                  "nodes": [
+                    {
+                      "label": "感知规划",
+                      "sub": "决策与策略"
+                    },
+                    {
+                      "label": "安全屏障",
+                      "sub": "越界拦截"
+                    },
+                    {
+                      "label": "执行内环",
+                      "sub": "确定性抗饱和"
+                    }
+                  ]
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-01-hook",
+          "id": "s01-bridge",
           "region": "stage",
           "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心追问",
           "payload": {
-            "headline": "复杂自主系统链路中的控制位置",
-            "subtext": "将单回路控制放进智能自主船舶（MASS）“感知—估计—规划—控制—执行—监督”全链路，学会定位跨层偏差传播与责任边界。",
+            "summary": "进入正式分析前先思考两个工程问题：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "核心机理",
-                "text": "复杂自主系统链路中的控制位置"
+                "id": "q1",
+                "tag": "问题 1",
+                "title": "何时需要走出独立单回路？",
+                "text": "当通道间耦合推力突破安全走廊且执行器频繁触限时，单一回路如何协同避限？"
               },
               {
-                "id": "pt-2",
-                "title": "工程判据",
-                "text": "建立复杂自主系统中的控制位置与责任链问题。"
+                "id": "q2",
+                "tag": "问题 2",
+                "title": "前沿策略为何仍离不开内环？",
+                "text": "在海事安全关键场景下，谁来承担微秒级确定性执行与分布外异常兜底？"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "观察情境图示",
-          "cue": "先浏览左侧动态图解，建立对《5-3：从单回路控制到复杂自主系统链路》的直观物理印象。"
-        },
-        {
-          "id": "b2",
-          "label": "聚焦核心追问",
-          "cue": "带着核心追问进入课堂：复杂自主系统链路中的控制位置"
-        },
-        {
-          "id": "b3",
-          "label": "展开本讲线索",
-          "cue": "明确本讲核心探究脉络，逐幕打通理论推导与实时仿真验证。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "以 复杂自主系统链路中的控制位置 切入本讲核心工程问题，激发学生探究兴趣。",
-          "可按需点击顶部控制栏“导入视频”播放 3 分钟情景短片。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "复杂自主系统链路中的控制位置",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "复杂自主系统链路中的控制位置"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "梳理深远海复合挑战与三类控制路线定位。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "建立复杂自主系统中的控制位置与责任链问题。",
-        "allowed_scope": [
-          "复杂自主系统链路中的控制位置"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "sync_status"
         ]
       },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-01"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-01",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-01 采用已注册 16:9 版式 hero-media-bridge 且无滚动溢出",
-        "step-01 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-01-hero-svg",
-        "step-01-hook"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      },
-      "media_bridge": {
-        "intro_video_filename": "5-3-intro-video.mp4",
-        "caption": "将单回路控制放进智能自主船舶（MASS）“感知—估计—规划—控制—执行—监督”全链路责任诊断框架。"
-      }
+        "中性无剧透导入"
+      ]
     },
     "step-02": {
-      "id": "step-02",
-      "title": "本次课程目标",
-      "boppps_stage": "O",
+      "title": "学习目标与四阶段课堂路线图",
+      "subtitle": "进入条件 → 船舶双限幅抗饱和 → MASS 分层链路 → 五维安全选型",
+      "boppps_stage": "Objective",
+      "stage_duration_sec": 240,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：四阶段推进路线",
+          "cue": "路线边界 → 船舶抗饱和 → 分层链路 → 五维选型",
+          "visible_module_ids": [
+            "s02-road",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-road"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：四项学习目标",
+          "cue": "掌握 MPC/RL 进入条件、双限幅回算、IMO MASS 范围与安全屏障",
+          "visible_module_ids": [
+            "s02-road",
+            "s02-goals"
+          ],
+          "focus_module_ids": [
+            "s02-goals"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "路线图说明",
+        "sections": [
+          {
+            "id": "s02-l",
+            "title": "教学边界",
+            "body": "本课定位为概览与路线迁移，聚焦工程进入条件、航向双限幅基准案例与安全分层架构，闭票前不展示定量结论。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调本课区分通用 USV/AUV 三层框架与 IMO 严格定义的水面自主船舶 MASS。"
+        ],
+        "board_cues": [
+          "进入条件 ｜ 双限幅抗饱和 ｜ MASS 四层 ｜ 五维对照"
+        ],
+        "timing_hint": "4 分钟",
+        "misconception_watch": [
+          "把水下 AUV 误划入 IMO 定义的 MASS 范围。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "split-visual",
-            "width": "60%",
+            "id": "stage",
+            "width": "full",
             "order": 1
-          },
-          {
-            "id": "split-explain",
-            "width": "40%",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-02-roadmap",
-          "region": "split-visual",
+          "id": "s02-road",
+          "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "本讲演进路线图",
           "payload": {
-            "diagramRef": "5-3-mass-roadmap"
+            "caption": "5-3 深远海控制路线迁移四阶段路线",
+            "diagramSpec": {
+              "kind": "roadmap",
+              "stages": [
+                {
+                  "title": "1. 进入条件",
+                  "name": "路线比较",
+                  "sub": "约束与建模代价",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 船舶案例",
+                  "name": "双限幅抗饱和",
+                  "sub": "幅值/速率硬约束",
+                  "group": 0,
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. 分层架构",
+                  "name": "MASS 链路",
+                  "sub": "四层协同与闸门",
+                  "group": 1,
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 安全选型",
+                  "name": "五维标尺",
+                  "sub": "算力验证与 OOD",
+                  "group": 1,
+                  "tone": "violet"
+                }
+              ],
+              "pillars": [
+                {
+                  "label": "理性迁移",
+                  "desc": "按约束与成本选路",
+                  "group": 0,
+                  "tone": "accent"
+                },
+                {
+                  "label": "安全底线",
+                  "desc": "确定性内环兜底",
+                  "group": 1,
+                  "tone": "stable"
+                }
+              ],
+              "bottomTitle": "能力目标：形成“进入条件—双限幅抗饱和—MASS 分层—安全选型”闭环",
+              "beforeLabel": "盲目堆叠算法",
+              "afterLabel": "安全优先选型"
+            }
           }
         },
         {
-          "id": "step-02-goals",
-          "region": "split-explain",
-          "kind": "content.cardSet",
+          "id": "s02-goals",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "核心学习目标",
           "payload": {
-            "summary": "将单回路控制放进智能自主船舶（MASS）“感知—决策—规划—控制—执行”全链路，学会定位跨层偏差传播与责任边界。",
+            "summary": "学完本课，你应能够：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "核心机理",
-                "text": "本次课程目标"
+                "id": "g1",
+                "tag": "目标 1",
+                "title": "界定 MPC 与数据驱动/RL 进入条件",
+                "text": "依据耦合硬约束强度、建模代价与沙盒条件理性选型。"
               },
               {
-                "id": "pt-2",
-                "title": "工程判据",
-                "text": "只呈现本次课程能力目标。"
+                "id": "g2",
+                "tag": "目标 2",
+                "title": "分析船舶双限幅抗饱和效应",
+                "text": "解释舵角与转舵速率双重硬约束下的积分泄放机理。"
+              },
+              {
+                "id": "g3",
+                "tag": "目标 3",
+                "title": "辨识 MASS 四层分层链路边界",
+                "text": "区分 USV/AUV 与 IMO MASS，明确安全闸门兜底职责。"
+              },
+              {
+                "id": "g4",
+                "tag": "目标 4",
+                "title": "执行五维工程安全性对照",
+                "text": "从进入条件、信息、算力、验证代价与风险评估三类路线。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "目标 1",
-          "cue": "核心机理：本次课程目标"
-        },
-        {
-          "id": "b2",
-          "label": "目标 2",
-          "cue": "工程判据：只呈现本次课程能力目标。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "向全班清晰传达本讲知识脉络与可检验能力目标。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "本次课程目标",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "本次课程目标"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "明确四阶段学习路线与目标。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "只呈现本次课程能力目标。",
-        "allowed_scope": [
-          "本次课程目标"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "sync_status"
         ]
       },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-02"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-02",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-02 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-02 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-02-roadmap",
-        "step-02-goals"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "declarative roadmap 四阶段图，零剧透"
+      ]
     },
     "step-03": {
-      "id": "step-03",
-      "title": "前置基础快测",
-      "boppps_stage": "P1",
+      "title": "随堂前测：控制路线迁移预备自检（3 题）",
+      "subtitle": "匿名作答，检验 MPC 适用前提、RL 误区与自主系统分层职责",
+      "boppps_stage": "Pre-assessment",
+      "stage_duration_sec": 360,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：前测 1——强耦合系统的路线选择",
+          "cue": "思考多变量耦合与不等式硬边界如何同时处理",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：前测 2——低阶机理清晰对象选型",
+          "cue": "比较解析确定性、验证代价与黑箱训练开销",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：前测 3——海事自主范畴区分",
+          "cue": "回想 IMO 水面自主船舶标准面向哪类航行器",
+          "visible_module_ids": [
+            "s03-quiz"
+          ],
+          "focus_module_ids": [
+            "pre-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "前测作答提示",
+        "sections": [
+          {
+            "id": "s03-t",
+            "title": "中性说明",
+            "body": "闭票前不揭示参考答案及后文定量对比结果。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "观察学生是否误信 RL 可无条件替代经典 PID 或忽略在线 QP 求解超时降级。"
+        ],
+        "board_cues": [
+          "匿名自检 ｜ 闭票前不泄题"
+        ],
+        "timing_hint": "6 分钟",
+        "misconception_watch": [
+          "混淆通用 USV/AUV 框架与 IMO MASS 专用定义。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -320,1361 +506,902 @@
       },
       "modules": [
         {
-          "id": "step-03-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "围绕《前置基础快测》完成实时课堂判断并核对解析。"
-          }
-        },
-        {
-          "id": "step-03-poll",
+          "id": "s03-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "前置基础快测",
-          "payload": {}
+          "title": "自主控制迁移基础自检（3 题）",
+          "payload": {
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
+          }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《前置基础快测》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "前置基础快测",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "前置基础快测"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "quiz_group",
-        "student_task": "完成《前置基础快测》课堂实时作答。",
+        "student_task": "匿名完成三道课前自检题。",
         "activity_cards": [
           {
-            "id": "closed-loop-error",
-            "prompt": "闭环控制中 e(t)=r(t)-y(t) 的含义是什么？",
-            "response_kind": "choice.single",
+            "id": "pre-1",
+            "prompt": "当动力定位系统存在显著通道耦合且推力与安全走廊硬约束频繁激活时，工程上优先迁向哪类控制机制？",
             "options": [
               {
                 "value": "A",
-                "label": "参考输入与输出反馈之间的误差"
+                "label": "离线查表的固定前馈补偿且不建状态约束"
               },
               {
                 "value": "B",
-                "label": "规划层给出的完整任务路径"
+                "label": "滚动求解带显式约束优化的模型预测控制"
               },
               {
                 "value": "C",
-                "label": "执行器的最大舵角"
+                "label": "单纯提高各通道比例增益以缩短响应延迟"
+              },
+              {
+                "value": "D",
+                "label": "采用单通道静态解耦并另设事后越界记录"
               }
             ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            "reference_answer": "B",
+            "explanation": "多变量强耦合且硬约束频繁激活时，MPC 在每拍基于预测模型滚动求解带显式约束的二次规划，可提前反向预抵消耦合偏移。",
+            "misconception_tag": "mpc_entry_condition",
+            "response_kind": "choice.single"
           },
           {
-            "id": "feedback-quality",
-            "prompt": "反馈量若带有噪声或延迟，控制器接收到的误差就可能偏离真实状态。",
-            "response_kind": "choice.single",
+            "id": "pre-2",
+            "prompt": "面对船舶标准一阶航向这类机理清晰且低阶的受控对象，工程选型应优先考虑哪类控制路线？",
             "options": [
               {
                 "value": "A",
-                "label": "正确"
+                "label": "放弃传递函数直接部署深度强化学习网络"
               },
               {
                 "value": "B",
-                "label": "错误"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "actuator-limit",
-            "prompt": "执行器幅值上限的直接含义是什么？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "控制指令超过边界时，实际执行量会被截断"
-              },
-              {
-                "value": "B",
-                "label": "规划路径一定最短"
+                "label": "改用高维在线数据回归取代机理模型控制"
               },
               {
                 "value": "C",
-                "label": "传感器不会产生延迟"
+                "label": "采用经裕度核算的经典鲁棒与抗饱和控制"
+              },
+              {
+                "value": "D",
+                "label": "略过频域裕度核算改用黑箱端到端直驱"
+              }
+            ],
+            "reference_answer": "C",
+            "explanation": "低阶机理清晰对象用经典与鲁棒控制配合抗饱和保护，具有可证明稳定裕度、微秒级确定性与极低验证代价。",
+            "misconception_tag": "rl_overuse_low_order",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "pre-3",
+            "prompt": "依据国际海事组织（IMO）定义，海上自主水面船舶（MASS）的适用边界对应以下哪一项描述？",
+            "options": [
+              {
+                "value": "A",
+                "label": "专指执行水上航行任务的自主水面船舶"
+              },
+              {
+                "value": "B",
+                "label": "涵盖深海无人潜器与海底管道作业机器人"
+              },
+              {
+                "value": "C",
+                "label": "泛指工厂地面导引车与高空无人航空器"
+              },
+              {
+                "value": "D",
+                "label": "特指近岸有线拖曳且无自主能力的驳船"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
+            "explanation": "USV 与 AUV 可共享感知-制导-控制三层协同原理，但 IMO 定义的 MASS 严格面向水上航行船舶任务体系，不含水下 AUV。",
+            "misconception_tag": "mass_scope_boundary",
+            "response_kind": "choice.single"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "answerDistribution",
+          "accuracy",
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "mpc_entry_condition",
+          "rl_overuse_low_order",
+          "mass_scope_boundary"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "本页考察闭环误差、反馈质量和执行器限幅三类基础知识，只诊断闭环误差、反馈质量和执行约束基础。",
-        "allowed_scope": [
-          "前置基础快测"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "accuracy_bar",
+          "option_distribution",
+          "sync_status"
         ]
       },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-03"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-03",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-03 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-03 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-03-scenario",
-        "step-03-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "三题中性防剧透、宽度零偏置"
+      ]
     },
     "step-04": {
-      "id": "step-04",
-      "title": "MASS 协同链路与责任流",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
+      "title": "半潜 DP 平台耦合状态模型与硬走廊约束",
+      "subtitle": "比较独立双通道 PI 基线超限与多变量硬约束 MPC 滚动协调",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "formula-assembly-theater",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：离散耦合状态方程 (5-3-1)",
+          "cue": "Ts=0.4s，交叉耦合系数 0.42 / 0.38 使纵向加力推偏横荡",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f1"
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：执行器与立管硬安全走廊",
+          "cue": "|u1|,|u2| ≤ 0.85 且横荡位置 |x2(k)| ≤ 0.12（防立管扯断）",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f2"
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：独立 PI 超限 vs 硬约束 MPC",
+          "cue": "PI 峰值 |x2|=0.1714>0.12；MPC (Np=10) 压至 0.0877≤0.12",
+          "visible_module_ids": [
+            "s04-formula"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ],
+          "formula_line_ids": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "formula_active_line_id": "f3"
+        }
+      ],
+      "handout_drawer": {
+        "title": "MPC 两项工程代价",
+        "sections": [
+          {
+            "id": "s04-c",
+            "title": "模型依赖与在线 QP 算力",
+            "body": "MPC 需要明确状态预测模型与全状态可观信息，并把微秒级解析计算转化为毫秒级在线 QP 求解，须配置超时/无解切回内环降级预案。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "点出 PI 在 14 s 的纵荡末值为 1.004（继续运行收敛至 1.000），却在过渡过程击穿立管走廊 0.1714>0.12，凸显过程硬约束的价值。"
+        ],
+        "board_cues": [
+          "PI: 0.1714>0.12 ｜ MPC(Np=10): 0.0877≤0.12"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "只盯有限时刻末值而忽视瞬态硬安全边界。"
+        ]
+      },
       "layout": {
-        "template": "split-visual-explain",
+        "template": "formula-assembly-theater",
         "regions": [
           {
-            "id": "split-visual",
-            "width": "60%",
+            "id": "stage",
+            "width": "full",
             "order": 1
-          },
-          {
-            "id": "split-explain",
-            "width": "40%",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-04-svg",
-          "region": "split-visual",
-          "kind": "content.figure",
+          "id": "s04-formula",
+          "region": "stage",
+          "kind": "content.formula",
           "must_be_visible": true,
-          "title": "MASS 五级协同链路与安全监督护栏",
           "payload": {
-            "diagramRef": "5-3-mass-coordination-chain"
-          }
-        },
-        {
-          "id": "step-04-cards",
-          "region": "split-explain",
-          "kind": "content.cardSet",
-          "must_be_visible": true,
-          "title": "MASS 协同链路与责任流",
-          "payload": {
-            "summary": "MASS 协同链路串联“感知→估计→规划→控制执行→安全监督”，任一环节异常均会向下传播或迫使上位降级。",
-            "items": [
+            "title": "半潜钻井平台 DP 耦合状态模型与硬约束对比",
+            "formula": "$$\\mathbf{x}(k+1)=\\begin{bmatrix}0.92&0\\\\0&0.94\\end{bmatrix}\\mathbf{x}(k)+0.4\\begin{bmatrix}1.0&0.42\\\\0.38&1.0\\end{bmatrix}\\mathbf{u}(k)$$",
+            "formulaLines": [
               {
-                "id": "pt-1",
-                "title": "上游感知与估计",
-                "text": "传感器捕获观测并融合本船及目标船状态，任何丢帧或滞后都会先污染反馈误差。"
+                "id": "f1",
+                "label": "① 耦合方程",
+                "note": "采样周期 Ts=0.4s，纵向推力经 0.38 耦合项驱动横荡偏移",
+                "tokens": [
+                  {
+                    "id": "t1",
+                    "latex": "\\mathbf{x}(k+1)=\\begin{bmatrix}0.92&0\\\\0&0.94\\end{bmatrix}\\mathbf{x}(k)",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t2",
+                    "latex": "+0.4\\begin{bmatrix}1.0&0.42\\\\0.38&1.0\\end{bmatrix}\\mathbf{u}(k)",
+                    "colorRole": "transform"
+                  }
+                ]
               },
               {
-                "id": "pt-2",
-                "title": "规划意图与可行域回流",
-                "text": "规划参考必须尊重 R_min 与执行器能力边界，安全监督负责置信度越界时的降级与接管。"
+                "id": "f2",
+                "label": "② 硬约束集",
+                "note": "推力器幅值限幅叠加立管防扯断安全走廊（Np=10 步即 4.0s）",
+                "tokens": [
+                  {
+                    "id": "t3",
+                    "latex": "|u_1|,|u_2|\\le 0.85",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t4",
+                    "latex": "|x_2(k)|\\le 0.12",
+                    "colorRole": "result"
+                  }
+                ]
+              },
+              {
+                "id": "f3",
+                "label": "③ 峰值对照",
+                "note": "独立双 PI（Kp=1.6, Ki=0.35）越限 0.1714；MPC 预抵消压至 0.0877",
+                "tokens": [
+                  {
+                    "id": "t5",
+                    "latex": "\\text{PI: }0.1714>0.12",
+                    "colorRole": "known"
+                  },
+                  {
+                    "id": "t6",
+                    "latex": "\\text{MPC: }0.0877\\le 0.12",
+                    "colorRole": "result"
+                  }
+                ]
               }
-            ]
+            ],
+            "insight": "MPC 将物理与安全边界显式写入每拍优化问题，但代价是模型依赖与毫秒级 QP 超时降级设计。"
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "核心机理",
-          "cue": "核心机理：MASS 协同链路与责任流"
-        },
-        {
-          "id": "b2",
-          "label": "工程判据",
-          "cue": "工程判据：建立感知到监督的基本信息流。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "结合左侧矢量图解与右侧聚光要点，讲清《MASS 协同链路与责任流》的核心逻辑。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "MASS 协同链路与责任流",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "MASS 协同链路与责任流"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "跟推 DP 耦合方程并对照 PI 与 MPC 过渡阶段安全峰值。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "建立感知到监督的基本信息流。",
-        "allowed_scope": [
-          "MASS 协同链路与责任流"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "sync_status"
         ]
       },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-04"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-04",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-04 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-04 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-04-svg",
-        "step-04-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "三拍公式齐全，不含快投剧透"
+      ]
     },
     "step-05": {
-      "id": "step-05",
-      "title": "单回路控制在自主系统链路中的位置",
-      "boppps_stage": "P2",
+      "title": "图 5-3-1 精读：DP 避限对比与控制路线进入条件地图",
+      "subtitle": "划分经典鲁棒、硬约束 MPC 与弱模型数据驱动/RL 的合法分区",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：子图 (a) DP 耦合避限波形",
+          "cue": "独立 PI 峰值 0.1714 越出 ±0.12 走廊；MPC 预抵消稳守 0.0877",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (b) 左下经典区与误区警示",
+          "cue": "低阶机理清晰对象首选经典鲁棒；盲目上 RL 增成本失裕度",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (b) RL/数据驱动合法进入区",
+          "cue": "高维难建模 + 高保真数字孪生沙盒 + 物理安全屏障兜底",
+          "visible_module_ids": [
+            "s05-fig",
+            "s05-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "破除替代误区",
+        "sections": [
+          {
+            "id": "s05-l",
+            "title": "三条正当条件缺一不可",
+            "body": "仅当同时满足高维非结构化难建模、低试错成本交互/高保真数字孪生以及安全屏障兜底时，RL 与数据驱动才具备迁移价值。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "引导学生对照地图象限逐一指认：Nomoto 在左下蓝区，半潜 DP 在上方 MPC 区，多船博弈避碰才靠近右上黄区。"
+        ],
+        "board_cues": [
+          "蓝区: 经典 ｜ 橙区: MPC ｜ 黄区: RL+安全屏障"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "忽略“高保真沙盒”和“安全屏障”两个前提。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "split-visual",
-            "width": "60%",
+            "id": "stage",
+            "width": "full",
             "order": 1
-          },
-          {
-            "id": "split-explain",
-            "width": "40%",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-05-svg",
-          "region": "split-visual",
+          "id": "s05-fig",
+          "region": "stage",
           "kind": "content.figure",
-          "title": "单回路控制接口方框图",
           "must_be_visible": true,
           "payload": {
-            "diagramRef": "5-3-control-position-in-chain"
+            "imageSrc": "5-3-fig-01-mpc-and-rl-entry-map.webp",
+            "badge": "图 5-3-1 精读",
+            "caption": "图 5-3-1：（a）DP 平台耦合避限对比（0.1714 vs 0.0877）；（b）建模代价与硬约束耦合度决策地图"
           }
         },
         {
-          "id": "step-05-cards",
-          "region": "split-explain",
-          "kind": "content.cardSet",
-          "title": "单回路控制在自主系统链路中的位置",
+          "id": "s05-list",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "控制层通过 e=r-y_m 与 Alloc 接入自主链路，既要完成局部稳态跟踪，也不能越权替代感知融合与避碰裁决。",
+            "summary": "两幅子图核心要点：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "控制层三大职责",
-                "text": "实现参考跟踪、风浪流局部抗扰 d(t)，并在幅值与变化率限界内分配执行指令。"
+                "id": "e1",
+                "tag": "(a)",
+                "title": "强耦合避限实证",
+                "text": "PI 末值 1.004 但过程越界；MPC 提前反向配力，末值 0.998 且严守走廊。"
               },
               {
-                "id": "pt-2",
-                "title": "明确能力边界",
-                "text": "遮挡补全、目标船轨迹预测与海事规则裁决均属上游，不可靠单回路硬抗。"
+                "id": "e2",
+                "tag": "(b) 左下/右下",
+                "title": "清晰对象拒斥盲目替代",
+                "text": "Nomoto 航向与常规电机微秒解析透明，右下灰虚线区为高成本反例。"
+              },
+              {
+                "id": "e3",
+                "tag": "(b) 右上",
+                "title": "RL/数据驱动三大前提",
+                "text": "高维难建模、高保真数字孪生样本、配套物理安全屏障兜底。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《单回路控制在自主系统链路中的位置》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "单回路控制在自主系统链路中的位置",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "单回路控制在自主系统链路中的位置"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成《单回路控制在自主系统链路中的位置》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "control-duty",
-            "prompt": "规划层给出期望航迹后，控制层最直接承担什么任务？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "把参考转化为可反馈、可约束的运动指令"
-              },
-              {
-                "value": "B",
-                "label": "保证感知信息完整"
-              },
-              {
-                "value": "C",
-                "label": "直接裁决自动化等级"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "control-boundary",
-            "prompt": "控制层能独自保证感知信息完整和规划目标合理。",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "正确"
-              },
-              {
-                "value": "B",
-                "label": "错误"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
+        "interaction_kind": "none",
+        "student_task": "精读图 5-3-1 标定经典、MPC 与 RL 各自进入条件。",
+        "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "固定控制层在自主系统链路中的输入、输出和责任边界。",
-        "allowed_scope": [
-          "单回路控制在自主系统链路中的位置"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "sync_status"
         ]
       },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-05"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-05",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-05 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-05 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-05-svg",
-        "step-05-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "仅挂载 5-3-fig-01，零剧透后续 2.1"
+      ]
     },
     "step-06": {
-      "id": "step-06",
-      "title": "上游信息质量与反馈可信度",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
+      "title": "课堂快投：船舶大角转向双限幅后果预判",
+      "subtitle": "匿名预测 ±35° / ±5°/s 舵机双限幅下无抗饱和 PID 的响应特征",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 300,
+      "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：呈现 45° 大转向双限幅工况",
+          "cue": "G_ship=0.18/[s(8s+1)] 遇 ±35° 舵角与 ±5°/s 速率硬约束",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-5-3-aw"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：匿名快投闭票",
+          "cue": "闭票后再揭晓图 5-3-2 与表 5-3-1 量化波形对照",
+          "visible_module_ids": [
+            "s06-vote"
+          ],
+          "focus_module_ids": [
+            "vote-5-3-aw"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "快投提示",
+        "sections": [
+          {
+            "id": "s06-v",
+            "title": "中性说明",
+            "body": "思考舵机被幅值与速率同时钳位期间，未经保护的积分器状态会如何演化。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "用投票激活学生对“双限幅积分卷绕”的直觉预判，闭票前切勿透露 116.59% 或 29.08%。"
+        ],
+        "board_cues": [
+          "双限幅无保护 ｜ 积分状态演变"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "误以为只要线性开环相角裕度接近 60°，大转向就自然无严重过冲。"
+        ]
+      },
       "layout": {
-        "template": "split-visual-explain",
+        "template": "live-poll-arena",
         "regions": [
           {
-            "id": "split-visual",
-            "width": "60%",
+            "id": "stage",
+            "width": "full",
             "order": 1
-          },
-          {
-            "id": "split-explain",
-            "width": "40%",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-06-svg",
-          "region": "split-visual",
-          "kind": "content.figure",
-          "title": "一阶滤波 Bode 幅相权衡",
+          "id": "s06-vote",
+          "region": "stage",
+          "kind": "activity.panel",
           "must_be_visible": true,
+          "title": "双限幅无抗饱和后果预判",
           "payload": {
-            "diagramRef": "5-3-sensor-noise-filter-chain"
-          }
-        },
-        {
-          "id": "step-06-delay",
-          "region": "split-visual",
-          "kind": "content.figure",
-          "title": "2.8 s 航向延迟误差传导",
-          "must_be_visible": true,
-          "payload": {
-            "diagramRef": "5-3-sensor-delay-heading-track"
-          }
-        },
-        {
-          "id": "step-06-cards",
-          "region": "split-explain",
-          "kind": "content.cardSet",
-          "title": "上游信息质量与反馈可信度",
-          "must_be_visible": true,
-          "payload": {
-            "summary": "上游噪声透传会令舵机高频毛刺振荡，强滤波或 2.8 s 融合延迟则向闭环注入滞后并扩大航迹偏摆（max|ψ_meas-ψ|≈9.62°）。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "高频毛刺 vs 滤波滞后",
-                "text": "τ_f=4.0 s 虽把 20 rad/s 噪声压低 -38.1 dB，但中低频相角拖滞会直接削弱稳定裕度。"
-              },
-              {
-                "id": "pt-2",
-                "title": "延迟排查优先序",
-                "text": "测量延迟引发大摆动时应先查融合时间戳同步与观测补偿，切忌盲目调高比例增益。"
-              }
-            ]
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《上游信息质量与反馈可信度》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "上游信息质量与反馈可信度",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "上游信息质量与反馈可信度"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成《上游信息质量与反馈可信度》课堂实时作答。",
+        "interaction_kind": "single_choice",
+        "student_task": "匿名预判船舶双限幅下常规无抗饱和 PID 的典型闭环后果。",
         "activity_cards": [
           {
-            "id": "noise-diagnosis",
-            "prompt": "日志显示控制输出频繁小幅抖动，同时反馈测量含高频噪声，优先检查对象是什么？",
-            "response_kind": "choice.single",
+            "id": "vote-5-3-aw",
+            "prompt": "船舶执行 45° 大角转向并触发 ±35° 舵角与 ±5°/s 转舵速率双限幅时，若保留积分却无抗饱和保护，最可能出现什么后果？",
             "options": [
               {
                 "value": "A",
-                "label": "传感器健康、量测滤波和采样同步"
+                "label": "积分持续累积引发大幅过冲与持续退饱和振荡"
               },
               {
                 "value": "B",
-                "label": "自动化等级"
+                "label": "积分状态停滞使转向变慢且保留小幅稳态差"
               },
               {
                 "value": "C",
-                "label": "只提高控制增益"
+                "label": "转舵速率钳位滤除海浪扰动且抑制航向波动"
+              },
+              {
+                "value": "D",
+                "label": "幅值饱和将等效增大相角裕度并压低过渡峰值"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "delay-diagnosis",
-            "prompt": "同一控制器在测量延迟存在时避障后留下更大横向偏差，首要证据指向什么？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "反馈状态的时间滞后"
-              },
-              {
-                "value": "B",
-                "label": "障碍物半径为零"
-              },
-              {
-                "value": "C",
-                "label": "控制器已经失效"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            "explanation": "在满舵和限速滞后期间，误差长期保持正值令积分器持续狂飙累加；越过目标角后受限速拖累难以迅速泄放多余积分，导致大幅过冲与持续往复振荡。",
+            "misconception_tag": "dual_limit_windup_intuition",
+            "response_kind": "choice.single"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "optionDistribution",
+          "accuracy",
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "dual_limit_windup_intuition"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "结合滤波幅相曲线与延迟传导图谱判断反馈状态是否可信。",
-        "allowed_scope": [
-          "上游信息质量与反馈可信度"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "option_distribution",
+          "sync_status"
         ]
       },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-06"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-06",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-06 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-06 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-06-svg",
-        "step-06-delay",
-        "step-06-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "快投聚焦 2.1 双限幅，零剧透宽度零偏置"
+      ]
     },
     "step-07": {
-      "id": "step-07",
-      "title": "规划参考可实现性",
-      "boppps_stage": "P2",
+      "title": "图 5-3-2 揭晓：船舶自动舵双限幅抗饱和对照",
+      "subtitle": "Nomoto 模型线性裕度核算（59.87°）与双限幅泄放（116.59% → 29.08%）",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：线性辨识与扰动静差核算",
+          "cue": "PD 留存 −1.25° 静差；滤波 PID 消静差且 ωc=0.2582, γ=59.87°",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "f1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：子图 (a) 航向响应对比",
+          "cue": "无保护 OS=116.59%, ψ(80)=71.10° ｜ 回算 OS=29.08%, ψ(80)=45.42°",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "f2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：子图 (b) 双限幅实际舵角",
+          "cue": "|δ|≤35° 与 |δ̇|≤5°/s 同时生效，Tt≈7.45s 实时泄放多余积分",
+          "visible_module_ids": [
+            "s07-fig",
+            "s07-list"
+          ],
+          "focus_module_ids": [
+            "f3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "表 5-3-1 参数明细",
+        "sections": [
+          {
+            "id": "s07-b",
+            "title": "回算抗饱和 PID",
+            "body": "Kp=2.4, Ki=0.18, Kd=10.0, τd=0.5s, Tt=√(Ti·Td)≈7.45s；d_wave=3.0+2.5sin(0.35t) deg；闭环极点 −1.7237, −0.2121, −0.0946±j0.1149。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "揭晓 45° 大转向中看似“足够稳”的 59.87° 线性裕度，在无保护双限幅下竟然飙至 116.59% 超调！"
+        ],
+        "board_cues": [
+          "No-AW: 116.59% / 71.10° ｜ BackCalc: 29.08% / 45.42°"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "误以为只做舵角幅值限幅就够，忽略转舵速率限幅也会加剧退饱和滞后。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "split-visual",
-            "width": "60%",
+            "id": "stage",
+            "width": "full",
             "order": 1
-          },
-          {
-            "id": "split-explain",
-            "width": "40%",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-07-svg",
-          "region": "split-visual",
+          "id": "s07-fig",
+          "region": "stage",
           "kind": "content.figure",
-          "title": "三类规划参考舵角对比",
           "must_be_visible": true,
           "payload": {
-            "diagramRef": "5-3-planning-path-control-comparison"
+            "imageSrc": "5-3-fig-02-ship-heading-antiwindup.webp",
+            "badge": "图 5-3-2 揭晓",
+            "caption": "图 5-3-2：（a）无抗饱和 116.59% 剧震 vs 回算 29.08% 平稳回稳；（b）±35° 与 ±5°/s 双限幅舵角"
           }
         },
         {
-          "id": "step-07-cards",
-          "region": "split-explain",
-          "kind": "content.cardSet",
-          "title": "规划参考可实现性",
+          "id": "s07-list",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "几何最短折线与高频锯齿重规划会在时间域制造航向阶跃和频繁符号翻转，诱发舵角反复撞向 ±30° 饱和上限。",
+            "summary": "表 5-3-1 闭环量化复核：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "规划看空间，控制看导数",
-                "text": "航迹尖点在控制端等价于无穷大角速度需求；频繁往复重规划会耗尽舵速余量。"
+                "id": "f1",
+                "tag": "线性基线",
+                "title": "静差消除与四极点全稳",
+                "text": "PD 存 1.25° 静差；滤波 PID 达 ωc=0.2582 rad/s, γ=59.87°。"
               },
               {
-                "id": "pt-2",
-                "title": "平滑可行参考原则",
-                "text": "提前将 R >= R_min 与连续曲率写入规划优化，才能让底层舵角维持温和可控区间。"
+                "id": "f2",
+                "tag": "无抗饱和",
+                "title": "OS=116.59%, ψ(80)=71.10°",
+                "text": "积分卷绕叠加限速滞后，80s 仍陷入大幅往复振荡。"
+              },
+              {
+                "id": "f3",
+                "tag": "回算保护",
+                "title": "OS=29.08%, ψ(80)=45.42°",
+                "text": "按 (δ_act−u_cmd)/7.45 实时回算泄放，顶浪迅速锚定目标带。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《规划参考可实现性》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "规划参考可实现性",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "规划参考可实现性"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《规划参考可实现性》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "zigzag-saturation",
-            "prompt": "三类路径中哪一类最容易造成舵角在正负最大值之间频繁切换？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "频繁重规划路径"
-              },
-              {
-                "value": "B",
-                "label": "平滑可行路径"
-              },
-              {
-                "value": "C",
-                "label": "静止障碍物本身"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
+        "interaction_kind": "none",
+        "student_task": "对照图 5-3-2 与表 5-3-1 记录双限幅抗饱和收益。",
+        "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "规划层面对任务空间，控制层拿到的是参考航迹、航向或速度剖面；本页把几何路径、航向参考、控制输出和实际舵角连成证据链。",
-        "allowed_scope": [
-          "规划参考可实现性"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-07"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-07",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-07 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-07 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-07-svg",
-        "step-07-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "仅挂载 5-3-fig-02，数值与表 5-3-1 一致"
+      ]
     },
     "step-08": {
-      "id": "step-08",
-      "title": "执行约束与可实现反馈",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "split-visual",
-            "width": "60%",
-            "order": 1
-          },
-          {
-            "id": "split-explain",
-            "width": "40%",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-08-svg",
-          "region": "split-visual",
-          "kind": "content.figure",
-          "title": "执行双约束级联传导机制",
-          "must_be_visible": true,
-          "payload": {
-            "diagramRef": "5-3-actuator-limits-response-track"
-          }
-        },
-        {
-          "id": "step-08-cards",
-          "region": "split-explain",
-          "kind": "content.cardSet",
-          "title": "执行约束与可实现反馈",
-          "must_be_visible": true,
-          "payload": {
-            "summary": "舵角幅值 ±16° 削顶与 5°/s 舵速斜坡限制不是后处理装饰，而是决定 72° 阶跃时相位滞后与最终几何航迹的硬约束。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "双约束硬不等式",
-                "text": "本节通用阶跃演示采用 |u| <= 16°、|du/dt| <= 5°/s 展示斜坡延迟；后文狭水道避碰定量算例则采用实船约束 18° 与 12°/s。"
-              },
-              {
-                "id": "pt-2",
-                "title": "硬可行域上行回流",
-                "text": "执行约束改变真实轨迹并迫使控制器加入抗饱和，同时作为硬包络约束上游规划。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《执行约束与可实现反馈》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "执行约束与可实现反馈",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "执行约束与可实现反馈"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成《执行约束与可实现反馈》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "saturation-evidence",
-            "prompt": "若日志中实际舵角长时间贴着上限，最直接的证据类型是什么？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "执行器幅值约束触边"
-              },
-              {
-                "value": "B",
-                "label": "自动化等级提高"
-              },
-              {
-                "value": "C",
-                "label": "目标船完全消失"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "constraint-motion",
-            "prompt": "执行约束只是控制信号显示前的后处理，不会影响真实运动路径。",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "正确"
-              },
-              {
-                "value": "B",
-                "label": "错误"
-              }
-            ],
-            "reference_answer": "B",
-            "submit_scope": "per_step"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "说明执行约束会改变真实运动并反馈给规划与控制。",
-        "allowed_scope": [
-          "执行约束与可实现反馈"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-08"
-      },
-      "acceptance_checks": [
-        "step-08 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-08 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-08-svg",
-        "step-08-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-09": {
-      "id": "step-09",
-      "title": "链路责任诊断顺序",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "split-visual",
-            "width": "60%",
-            "order": 1
-          },
-          {
-            "id": "split-explain",
-            "width": "40%",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-09-svg",
-          "region": "split-visual",
-          "kind": "content.figure",
-          "title": "六层协同标准诊断顺序",
-          "must_be_visible": true,
-          "payload": {
-            "diagramRef": "5-3-diagnostic-sequence"
-          }
-        },
-        {
-          "id": "step-09-cards",
-          "region": "split-explain",
-          "kind": "content.cardSet",
-          "title": "链路责任诊断顺序",
-          "must_be_visible": true,
-          "payload": {
-            "summary": "表 5-3-2 确立“信息（感知→估计）→意图（规划）→落地（控制→执行）→护栏（监督）”逐层排查次序，禁止跨越上游先乱改 PID。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "上游失真不可在下层硬修",
-                "text": "传感丢帧、估计滞后或规划曲率超限时，任何控制调参都无法在物理边界外还原目标路径。"
-              },
-              {
-                "id": "pt-2",
-                "title": "各层可测证据锚点",
-                "text": "逐核丢帧标志位、延迟偏差、R 与 R_min 比值、相角裕度及舵机触边持续时长。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《链路责任诊断顺序》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "链路责任诊断顺序",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "链路责任诊断顺序"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《链路责任诊断顺序》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "diagnostic-order-sort",
-            "prompt": "面对包含目标船丢帧、估计滞后、规划急转、舵角饱和、轨迹偏移与风险超限的运行日志，最合理的逐层排查顺序是哪一项？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "目标船丢帧(感知) → 估计滞后(估计) → 规划急转(规划) → 舵角饱和/轨迹偏移(执行控制) → 风险超限(监督)"
-              },
-              {
-                "value": "B",
-                "label": "风险超限(监督) → 舵角饱和(执行) → 规划急转(规划) → 估计滞后(估计) → 目标船丢帧(感知)"
-              },
-              {
-                "value": "C",
-                "label": "轨迹偏移(结果) → 舵角饱和(执行) → 目标船丢帧(感知) → 估计滞后(估计)"
-              },
-              {
-                "value": "D",
-                "label": "跳过上游信息与规划核查，先将航向控制器比例增益翻倍再观察"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step",
-            "explanation": "应严格沿着“信息（感知→估计）→意图（规划）→落地（控制→执行）→护栏（监督）”因果链逐层排查，先排除传感器丢帧与估计滞后，再核查规划曲率与控制执行约束。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "建立从信息到监督的链路诊断顺序。",
-        "allowed_scope": [
-          "链路责任诊断顺序"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-09"
-      },
-      "acceptance_checks": [
-        "step-09 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-09 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-09-svg",
-        "step-09-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-10": {
-      "id": "step-10",
-      "title": "自主避碰中的偏差传播场景",
-      "boppps_stage": "P2",
-      "stage_layout": "split-visual-explain",
-      "layout": {
-        "template": "split-visual-explain",
-        "regions": [
-          {
-            "id": "split-visual",
-            "width": "60%",
-            "order": 1
-          },
-          {
-            "id": "split-explain",
-            "width": "40%",
-            "order": 2
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-10-svg",
-          "region": "split-visual",
-          "kind": "content.figure",
-          "title": "狭水道避碰运动学可行域",
-          "must_be_visible": true,
-          "payload": {
-            "diagramRef": "5-3-autonomous-avoidance-scene"
-          }
-        },
-        {
-          "id": "step-10-cmp",
-          "region": "split-visual",
-          "kind": "content.figure",
-          "title": "三种规划半径仿真对照",
-          "must_be_visible": true,
-          "payload": {
-            "diagramRef": "5-3-turning-radius-saturation-comparison"
-          }
-        },
-        {
-          "id": "step-10-cards",
-          "region": "split-explain",
-          "kind": "content.cardSet",
-          "title": "自主避碰中的偏差传播场景",
-          "must_be_visible": true,
-          "payload": {
-            "summary": "狭水道避碰中 R_min≈104.64 m；R=35 m (18.32 m) 直接碰撞，R=65 m (27.55 m) 破净空，R=140 m (39.61 m) 受舵速滞后仍微侵 41 m 安全区。",
-            "items": [
-              {
-                "id": "pt-1",
-                "title": "静态 R_min 只是稳态底线",
-                "text": "R=35/65 m 名义舵角达 44.17°/27.61°，均越过 ±18° 饱和限位并偏离规划参考。"
-              },
-              {
-                "id": "pt-2",
-                "title": "必须吸收舵速动态提前量",
-                "text": "R=140 m 仅需 13.65° 舵角未饱和，但 12°/s 舵速爬升仍侵净空 1.39 m，应预留更大提前距。"
-              }
-            ]
-          }
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《自主避碰中的偏差传播场景》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "自主避碰中的偏差传播场景",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "自主避碰中的偏差传播场景"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "quiz_group",
-        "student_task": "完成《自主避碰中的偏差传播场景》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "occlusion-layer",
-            "prompt": "目标船被短时遮挡后，估计层保持上一速度值，这条证据首先进入哪个诊断层？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "感知层和估计层"
-              },
-              {
-                "value": "B",
-                "label": "执行层"
-              },
-              {
-                "value": "C",
-                "label": "自动化等级"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          },
-          {
-            "id": "path-gap-checks",
-            "prompt": "自主避碰仿真中实际航迹明显偏离规划参考路径时，应沿着链路同步核查哪一组完整证据？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "同步核查感知/估计滞后、规划转弯半径可行域、控制器裕度及执行器幅值/速率限幅"
-              },
-              {
-                "value": "B",
-                "label": "只微调航向控制器 PID 参数，默认上游传感器与执行舵机绝对理想"
-              },
-              {
-                "value": "C",
-                "label": "只检查障碍物半径读数，忽略舵角饱和与舵速爬升滞后"
-              },
-              {
-                "value": "D",
-                "label": "只提高界面航向显示刷新频率，无需把 R_min 写回规划层"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step",
-            "explanation": "实际避碰航迹偏离规划参考往往同时受上游估计滞后、规划超出 R_min 可行域以及舵角/舵速限幅影响，必须分段同步核查。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "一艘自主水面船在狭窄航道保持计划航线，并遇到横穿目标船，需要完成安全避让；本页把避碰偏差分解为信息、参考、控制和执行证据。",
-        "allowed_scope": [
-          "自主避碰中的偏差传播场景"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-10"
-      },
-      "acceptance_checks": [
-        "step-10 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-10 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-10-svg",
-        "step-10-cmp",
-        "step-10-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-11": {
-      "id": "step-11",
-      "title": "避碰转弯半径与舵角可行域分析",
-      "boppps_stage": "P2",
+      "title": "船舶 Nomoto 航向 G_ship(s)=0.18k/[s(8s+1)] 增益扫频",
+      "subtitle": "在引入双限幅之前，观察线性开环增益上升如何逐步压缩相角裕度",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
       "stage_layout": "compute-lab-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：k=0.50（宽裕慢转）",
+          "cue": "ωc=0.0767 rad/s，γ=58.46°，线性阶跃超调约 10.1%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g1"
+          ],
+          "plot_state": {
+            "gain": 0.5
+          }
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：k=1.00（标准野本）",
+          "cue": "ωc=0.1265 rad/s，γ=44.66°，线性阶跃超调约 23.7%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g2"
+          ],
+          "plot_state": {
+            "gain": 1.0
+          }
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：k=2.00（裕度收窄）",
+          "cue": "ωc=0.1946 rad/s，γ=32.72°，线性阶跃超调约 38.0%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g3"
+          ],
+          "plot_state": {
+            "gain": 2.0
+          }
+        },
+        {
+          "id": "b4",
+          "label": "第 4 拍：k=4.00（强激进）",
+          "cue": "ωc=0.2873 rad/s，γ=23.52°，线性阶跃超调约 51.2%",
+          "visible_module_ids": [
+            "s08-lab",
+            "s08-guide"
+          ],
+          "focus_module_ids": [
+            "g4"
+          ],
+          "plot_state": {
+            "gain": 4.0
+          }
+        }
+      ],
+      "handout_drawer": {
+        "title": "线性基线与双限幅衔接",
+        "sections": [
+          {
+            "id": "s08-q",
+            "title": "为何仍需抗饱和内环？",
+            "body": "即使线性模型无有限增益上限，增大增益也会快速压缩相角裕度；叠加舵机 ±35° / ±5°/s 硬约束后更易触发退饱和振荡。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "引导学生记录四档增益下的 ωc 与 γ 塌缩规律，并体会后续引入双限幅与抗饱和的必要性。"
+        ],
+        "board_cues": [
+          "k=0.5→4.0 ｜ γ: 58.46° → 23.52°"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "把线性扫频误当成已经包含 ±35° 舵机限幅的非线性闭环仿真。"
+        ]
+      },
       "layout": {
         "template": "compute-lab-stage",
         "regions": [
@@ -1687,292 +1414,642 @@
       },
       "modules": [
         {
-          "id": "step-11-lab",
+          "id": "s08-lab",
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "二阶线性参考闭环响应与极点区域验算台",
+          "title": "Nomoto 航向线性增益扫频台",
           "payload": {
             "capabilityRef": "control-stage-lab",
-            "scene": "feasible_region_challenge",
-            "title": "二阶线性参考闭环响应与极点区域验算台",
+            "scene": "bode_nyquist_lab",
+            "plantNumerator": [
+              0.18
+            ],
+            "plantDenominator": [
+              8,
+              1,
+              0
+            ],
+            "gainRange": [
+              0.5,
+              4.0,
+              0.5
+            ],
+            "timeHorizonSec": 80,
             "initialParams": {
-              "zeta": 0.7,
-              "wn": 3.0
-            }
+              "gain": 1.0,
+              "T": 8.0
+            },
+            "showControls": true,
+            "allowSubmit": true,
+            "submitLabel": "提交 Nomoto 裕度快照"
           }
         },
         {
-          "id": "step-11-guide",
+          "id": "s08-guide",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "实验观察任务",
           "payload": {
-            "mission": "调节 ζ 与 ωn 比较 s 平面极点区域判定与时域包络指标（注意此线性演示不含舵角饱和与障碍物几何约束）。",
+            "mission": "依次切换四档增益，记录相角裕度由 58.46° 收窄至 23.52° 并提交快照：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "核心机理",
-                "text": "避碰转弯半径与舵角可行域分析"
+                "id": "g1",
+                "title": "1. k = 0.50（宽裕）",
+                "text": "ωc=0.0767 rad/s，γ=58.46°。"
               },
               {
-                "id": "pt-2",
-                "title": "工程判据",
-                "text": "通过二阶极点区域与阶跃响应边界验算台比较动态节拍，并区分线性极点筛选与避碰物理约束边界。"
+                "id": "g2",
+                "title": "2. k = 1.00（标准）",
+                "text": "ωc=0.1265 rad/s，γ=44.66°。"
+              },
+              {
+                "id": "g3",
+                "title": "3. k = 2.00（收窄）",
+                "text": "ωc=0.1946 rad/s，γ=32.72°。"
+              },
+              {
+                "id": "g4",
+                "title": "4. k = 4.00（激进）",
+                "text": "ωc=0.2873 rad/s，γ=23.52°。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "初始工况观察",
-          "cue": "观察纯线性二阶模型在不同 (ζ, ωn) 下的极点位置与 220 点阶跃指标差异，区分极点区与避碰物理限幅。",
-          "plot_state": {
-            "zeta": 0.7,
-            "wn": 3.0
-          }
-        },
-        {
-          "id": "b2",
-          "label": "调节参数验证",
-          "cue": "观察曲线、极点或频域裕度的实时联动，验证核心控制规律！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "现场调节《二阶线性参考闭环响应与极点区域验算台》参数对比极点扇形区与时域 ts 差异，强调其不能替代第 5 节避碰约束验证。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "避碰转弯半径与舵角可行域分析",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "避碰转弯半径与舵角可行域分析"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "parameter_slider",
-        "student_task": "调节 ζ 与 ωn 对比二阶线性极点区域判定与 2% 调节时间指标，注意线性极点筛查不能代替物理避碰半径验算。",
-        "activity_cards": []
+        "student_task": "拖动增益滑块观察 G_ship(s)=0.18k/[s(8s+1)] 相角裕度变化并提交快照。",
+        "activity_cards": [
+          {
+            "id": "lab-5-3-nomoto-margin",
+            "response_kind": "parameter.set",
+            "prompt": "拖动增益滑块记录 G_ship(s)=0.18k/[s(8s+1)] 在不同增益下的线性开环裕度快照。"
+          }
+        ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
+          "gain",
+          "phaseMarginDeg",
+          "overshootPct",
           "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "param_heatmap",
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "通过二阶极点区域与阶跃响应边界验算台比较动态节拍，并区分线性极点筛选与避碰物理约束边界。",
-        "allowed_scope": [
-          "避碰转弯半径与舵角可行域分析"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-11"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-08",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-11 采用已注册 16:9 版式 compute-lab-stage 且无滚动溢出",
-        "step-11 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-11-lab",
-        "step-11-guide"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "allowSubmit+parameter.set完整，initialParams.T=8.0"
+      ]
     },
-    "step-12": {
-      "id": "step-12",
-      "title": "MASS 自动化等级与责任边界",
-      "boppps_stage": "P2",
+    "step-09": {
+      "title": "图 5-3-3 精读：MASS 四层协同架构与安全兜底闸门",
+      "subtitle": "明确 USV/AUV 通用框架与 IMO 水面自主船舶（MASS）边界",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 540,
       "stage_layout": "split-visual-explain",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：感知估计与上层规划层",
+          "cue": "雷达/AIS/惯导估计扰动上界；COLREGs 生成航路与 MPC/RL 决策",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：物理安全屏障与兜底闸门",
+          "cue": "实时检测 OOD 异常、硬边界越界与裕度红线，越界立即切回内环",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：高频确定性伺服内环",
+          "cue": "经裕度核算与抗饱和加固的内环作为已验证海况下的执行基石",
+          "visible_module_ids": [
+            "s09-fig",
+            "s09-list"
+          ],
+          "focus_module_ids": [
+            "e3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "海事术语边界",
+        "sections": [
+          {
+            "id": "s09-ax",
+            "title": "USV/AUV vs IMO MASS",
+            "body": "USV 与 AUV 共享感知-制导-控制三层协同原理，但国际海事组织（IMO）定义的 MASS 严格面向水上航行船舶任务体系，不应将水下 AUV 误划入 MASS。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "强调 Safety Guard 是上层规划（含 RL/MPC）与底层物理执行之间的硬隔离阀门。"
+        ],
+        "board_cues": [
+          "感知估计 → 规划(COLREGs) → 安全闸门 → 确定性内环"
+        ],
+        "timing_hint": "9 分钟",
+        "misconception_watch": [
+          "误以为上层规划直接驱动舵机即可省去底层确定性伺服。"
+        ]
+      },
       "layout": {
         "template": "split-visual-explain",
         "regions": [
           {
-            "id": "split-visual",
-            "width": "60%",
+            "id": "stage",
+            "width": "full",
             "order": 1
-          },
-          {
-            "id": "split-explain",
-            "width": "40%",
-            "order": 2
           }
         ]
       },
       "modules": [
         {
-          "id": "step-12-svg",
-          "region": "split-visual",
+          "id": "s09-fig",
+          "region": "stage",
           "kind": "content.figure",
-          "title": "IMO 四类 MASS 等级边界",
           "must_be_visible": true,
           "payload": {
-            "diagramRef": "5-3-automation-levels"
+            "imageSrc": "5-3-fig-03-mass-architecture-and-safety.webp",
+            "badge": "图 5-3-3 精读",
+            "caption": "图 5-3-3：（a）MASS 四层协同与安全兜底闸门架构；（b）三类控制路线五维工程对照矩阵"
           }
         },
         {
-          "id": "step-12-cards",
-          "region": "split-explain",
-          "kind": "content.cardSet",
-          "title": "MASS 自动化等级与责任边界",
+          "id": "s09-list",
+          "region": "stage",
+          "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "IMO 四级 MASS 划分反映船上/岸基人员位置与接管权责演变，但任何自动化等级都不能免除感知、规划、控制与执行的链路排查。",
+            "summary": "MASS 四层职责与边界：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "权责随自主等级上移",
-                "text": "随着无人化程度升高，监管重心逐步转向岸船通信链路、置信度监测与安全降级接管。"
+                "id": "e1",
+                "tag": "1–2 层",
+                "title": "感知估计与规划层",
+                "text": "融合雷达/AIS/惯导估计外扰上界，按 COLREGs 调用 MPC 或合规 RL 策略。"
               },
               {
-                "id": "pt-2",
-                "title": "技术诊断归回六层链路",
-                "text": "即使进入完全自主 Degree 4，航迹异常仍须依据六层实测证据定位病灶并设立护栏。"
+                "id": "e2",
+                "tag": "第 3 层",
+                "title": "安全屏障兜底闸门",
+                "text": "监测 OOD 异常、硬约束突破与裕度红线，越界时屏蔽上层输出降级接管。"
+              },
+              {
+                "id": "e3",
+                "tag": "第 4 层",
+                "title": "高频确定性执行内环",
+                "text": "抗饱和加固舵机/主机伺服以高采样率镇定，承担物理执行基石职责。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《MASS 自动化等级与责任边界》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "MASS 自动化等级与责任边界",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "MASS 自动化等级与责任边界"
-          }
-        ]
-      },
       "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《MASS 自动化等级与责任边界》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "degree-vs-chain",
-            "prompt": "自动化等级能否替代感知、估计、规划、控制、执行和监督链路证据诊断？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "不能，等级描述运行形态，技术判断仍要回到链路证据"
-              },
-              {
-                "value": "B",
-                "label": "能，等级越高就不需要链路诊断"
-              },
-              {
-                "value": "C",
-                "label": "能，等级已经给出控制器参数"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
-          }
-        ]
+        "interaction_kind": "none",
+        "student_task": "精读 MASS 四层链路与 IMO 适用范围边界。",
+        "activity_cards": []
       },
       "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "自动化等级描述运行形态和责任主体差异，但技术诊断仍需回到链路证据；本页区分自动化等级、责任主体和技术链路证据。",
-        "allowed_scope": [
-          "MASS 自动化等级与责任边界"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-12"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-09",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-12 采用已注册 16:9 版式 split-visual-explain 且无滚动溢出",
-        "step-12 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-12-svg",
-        "step-12-cards"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "仅挂载 5-3-fig-03"
+      ]
     },
-    "step-13": {
-      "id": "step-13",
-      "title": "链路阅读的最小方法",
-      "boppps_stage": "P2",
+    "step-10": {
+      "title": "表 5-3-2 双栏对账：经典鲁棒/MPC 与数据驱动/RL 五维选型",
+      "subtitle": "按进入条件、信息需求、算力确定性、验证代价与主要风险综合裁决",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 420,
+      "stage_layout": "dual-compare-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：左栏确定性与硬约束路线",
+          "cue": "经典鲁棒微秒解析 ｜ MPC 毫秒在线 QP 须配超时降级预案",
+          "visible_module_ids": [
+            "s10-cmp"
+          ],
+          "focus_module_ids": [
+            "left"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：右栏数据驱动/RL 与安全底线",
+          "cue": "依赖高保真沙盒与安全屏障，严防 OOD 失稳与黑箱越界",
+          "visible_module_ids": [
+            "s10-cmp"
+          ],
+          "focus_module_ids": [
+            "right"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "安全关键选型铁律",
+        "sections": [
+          {
+            "id": "s10-s",
+            "title": "禁止跳步替代",
+            "body": "严禁以缺乏实验依据的“RL 可跳过建模与安全验证”替代物理底层伺服与安全屏障。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐项核对五维指标，帮助学生建立下节课“同题竞技”的评价坐标系。"
+        ],
+        "board_cues": [
+          "确定性 ｜ 验证代价 ｜ OOD 风险 ｜ 安全兜底"
+        ],
+        "timing_hint": "7 分钟",
+        "misconception_watch": [
+          "只比较单次仿真超调而忽视验证代价与 OOD 泛化风险。"
+        ]
+      },
+      "layout": {
+        "template": "dual-compare-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s10-cmp",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "text": "双栏对照表 5-3-2：模型机理路线（经典鲁棒 / MPC）与弱模型数据驱动 / RL 五维标尺。",
+            "left": {
+              "title": "经典鲁棒 + 抗饱和 ｜ 硬约束 MPC",
+              "badge": "机理与优化",
+              "summary": "具备解析裕度或显式不等式约束保障",
+              "points": [
+                "进入条件：低阶清晰用经典；强耦合硬约束激活迁向 MPC",
+                "信息需求：名义框图/不确定界 ｜ 耦合状态模型与全状态",
+                "算力确定性：微秒级解析运算 ｜ 毫秒级 QP（配超时降级）",
+                "验证代价：低（裕度+水床） ｜ 高（失配降级测试矩阵）"
+              ],
+              "metric": "主要风险：经典抑耦合偏弱 ｜ MPC 严重失配或无解"
+            },
+            "right": {
+              "title": "弱模型数据驱动 / RL + 安全屏障",
+              "badge": "学习与兜底",
+              "summary": "面向高维难建模且具备高保真数字孪生场景",
+              "points": [
+                "进入条件：高维非结构化难建模且低试错成本沙盒完备",
+                "信息需求：海量合规交互样本与完备奖励/安全评价体系",
+                "算力确定性：推理较快但离线训练极重，依赖安全滤波器算力",
+                "验证代价：极高（须覆盖全域场景及 OOD 泛化抗扰测试）"
+              ],
+              "metric": "主要风险：OOD 失稳、黑箱难解释、缺安全屏障致直接越界"
+            },
+            "verdict": "选型准则：先用经典鲁棒兜底，强耦合硬约束用 MPC 协调，确需 RL 则外挂安全屏障与人工接管降级。"
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "完成表 5-3-2 五维安全选型双栏对账。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "theory",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-10",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "使用原生 left/right/verdict，覆盖五维"
+      ]
+    },
+    "step-11": {
+      "title": "GNU Octave 船舶双限幅抗饱和复算工作坊",
+      "subtitle": "实跑严格 10 行脚本复核线性 PID 裕度与 116.59% → 29.08% 量化对照",
+      "boppps_stage": "Participatory",
+      "stage_duration_sec": 480,
+      "stage_layout": "code-walkthrough-stage",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：线性滤波 PID 裕度核算",
+          "cue": "第 1–5 行实跑 Linear PID: wc=0.2582 rad/s, PM=59.87 deg",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "c1"
+          ],
+          "code_highlight_lines": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：双限幅与回算循环",
+          "cue": "第 6–8 行施加 ±35° / ±5°/s 约束并切换 aw=0 与 aw=1",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "c2"
+          ],
+          "code_highlight_lines": [
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：对照表 5-3-1 输出",
+          "cue": "aw=0: 116.59%, 71.10° ｜ aw=1: 29.08%, 45.42°",
+          "visible_module_ids": [
+            "s11-code"
+          ],
+          "focus_module_ids": [
+            "c3"
+          ],
+          "code_highlight_lines": [
+            9,
+            10
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "完整附录脚本",
+        "sections": [
+          {
+            "id": "s11-f",
+            "title": "lab_5_3_ship_heading_antiwindup.m",
+            "body": "讲义附录提供结构化函数版完整复算脚本，可直接验证表 5-3-1 的超调、末态航向及最大舵角指标。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "逐行拆解 aw 开关如何把 (d-uc)/Tt 回算项接入积分更新，直观呈现一行代码带来的 87 个百分点超调降幅。"
+        ],
+        "board_cues": [
+          "wc=0.2582, PM=59.87° ｜ 116.59%→29.08%"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "提醒速率限幅后必须再次施加幅值限幅，确保舵角不越出 ±35°。"
+        ]
+      },
+      "layout": {
+        "template": "code-walkthrough-stage",
+        "regions": [
+          {
+            "id": "stage",
+            "width": "full",
+            "order": 1
+          }
+        ]
+      },
+      "modules": [
+        {
+          "id": "s11-code",
+          "region": "stage",
+          "kind": "content.rich",
+          "must_be_visible": true,
+          "payload": {
+            "language": "Octave",
+            "source": "dt=0.05; n=1601; t=(0:n-1)*dt; Kp=2.4; Ki=0.18; Kd=10; td=0.5; Tt=sqrt(Kd/Ki);\nnumL=conv([11.2,2.49,0.18],0.18); denL=conv([0.5,1,0],[8,1,0]);\nwc=fzero(@(w) abs(polyval(numL,1i*w)/polyval(denL,1i*w))-1,[0.05,5]);\npm=180+rad2deg(angle(polyval(numL,1i*wc)/polyval(denL,1i*wc)));\nfprintf('Linear PID: wc=%.4f rad/s, PM=%.2f deg\\n',wc,pm);\nfor aw=[0,1]\n  psi=0; r=0; xd=0; I=0; d=0; ps=zeros(n,1); ds=zeros(n,1);\n  for k=1:n, dw=3+2.5*sin(0.35*t(k)); ps(k)=psi; ds(k)=d; e=45-psi; dr=(psi-xd)/td; uc=Kp*e+I-Kd*dr; ut=max(-35,min(35,uc)); rt=max(-5,min(5,(ut-d)/dt)); dn=max(-35,min(35,d+dt*rt)); I=I+dt*(Ki*e+aw*(d-uc)/Tt); xd=xd+dt*dr; r1=r+0.5*dt*(0.18*(d+dw)-r)/8; r=r+dt*(0.18*(d+dw)-r1)/8; psi=psi+dt*r1; d=dn; end\n  fprintf('aw=%d: OS=%.2f%%, psi(80)=%.2f deg, max|delta|=%.2f deg\\n',aw,(max(ps)/45-1)*100,ps(end),max(abs(ds)));\nend",
+            "items": [
+              {
+                "id": "c1",
+                "tag": "裕度",
+                "title": "1. 第 1–5 行：线性 PID 裕度",
+                "text": "实跑输出 Linear PID: wc=0.2582 rad/s, PM=59.87 deg。"
+              },
+              {
+                "id": "c2",
+                "tag": "双限幅",
+                "title": "2. 第 6–8 行：舵机限幅与回算",
+                "text": "同一步长内叠加幅值 ±35°、速率 ±5°/s 及常值+周期波浪扰动。"
+              },
+              {
+                "id": "c3",
+                "tag": "复核",
+                "title": "3. 第 9–10 行：表 5-3-1 输出",
+                "text": "aw=0: 116.59%/71.10°；aw=1: 29.08%/45.42°；max|δ|=35.00°。"
+              }
+            ]
+          }
+        }
+      ],
+      "content_blocks": {},
+      "interaction_spec": {
+        "interaction_kind": "none",
+        "student_task": "运行 10 行 Octave 脚本复核线性 PID 裕度与双限幅抗饱和结果（8 min）。",
+        "activity_cards": []
+      },
+      "teacher_controls": {
+        "release_activity": "not_applicable",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
+        "reveal_reference_answer": "not_applicable"
+      },
+      "telemetry_spec": {
+        "summary_fields": [
+          "timeOnStep"
+        ],
+        "result_policy": "record_interaction"
+      },
+      "teacher_insight_spec": {
+        "widgets": [
+          "sync_status"
+        ]
+      },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "practice",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept",
+          "provide_guidance"
+        ]
+      },
+      "preview_contract": {
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-11",
+        "supports_guest_demo": true
+      },
+      "acceptance_checks": [
+        "严格 10 行，EXIT 0"
+      ]
+    },
+    "step-12": {
+      "title": "随堂后测：进入条件、双限幅与安全分层复盘（3 题）",
+      "subtitle": "匿名作答，独立检验 MPC 代价、回算抗饱和机理与 OOD 安全兜底",
+      "boppps_stage": "Post-assessment",
+      "stage_duration_sec": 480,
       "stage_layout": "live-poll-arena",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：后测 1——MPC 在线优化代价",
+          "cue": "思考除状态模型依赖外，在线滚动 QP 还需配套何种机制",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-1"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：后测 2——双限幅回算抗饱和",
+          "cue": "回顾实际舵角与指令之差经时间常数 Tt 回馈到哪一环节",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-2"
+          ]
+        },
+        {
+          "id": "b3",
+          "label": "第 3 拍：后测 3——RL 安全屏障触发",
+          "cue": "判断监测到分布外异常或越界风险时系统的安全响应动作",
+          "visible_module_ids": [
+            "s12-quiz"
+          ],
+          "focus_module_ids": [
+            "post-3"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "后测作答提示",
+        "sections": [
+          {
+            "id": "s12-c",
+            "title": "中性说明",
+            "body": "独立完成三道单选题后再结合本讲对照表复盘。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "闭票后重点串讲“超时切内环”与“OOD 切内环/人工接管”的共同安全工程思想。"
+        ],
+        "board_cues": [
+          "QP 降级 ｜ 差值回算 ｜ 安全闸门"
+        ],
+        "timing_hint": "8 分钟",
+        "misconception_watch": [
+          "把上层智能策略误当成无需降级预案的单点可靠源。"
+        ]
+      },
       "layout": {
         "template": "live-poll-arena",
         "regions": [
@@ -1985,303 +2062,200 @@
       },
       "modules": [
         {
-          "id": "step-13-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
-          "payload": {
-            "text": "围绕《链路阅读的最小方法》完成实时课堂判断并核对解析。"
-          }
-        },
-        {
-          "id": "step-13-poll",
+          "id": "s12-quiz",
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "链路阅读的最小方法",
-          "payload": {}
-        }
-      ],
-      "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《链路阅读的最小方法》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "链路阅读的最小方法",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "链路阅读的最小方法"
-          }
-        ]
-      },
-      "interaction_spec": {
-        "interaction_kind": "single_choice",
-        "student_task": "完成《链路阅读的最小方法》课堂实时作答。",
-        "activity_cards": [
-          {
-            "id": "minimal-method-match",
-            "prompt": "在用“五问阅读法”定位复杂自主系统日志时，下面哪一项故障证据与链路层级的对应完全准确？",
-            "response_kind": "choice.single",
-            "options": [
-              {
-                "value": "A",
-                "label": "状态跳变→估计层｜频繁重规划→规划层｜舵角贴边→执行层｜裕度不足→控制层｜远程接管→监督层"
-              },
-              {
-                "value": "B",
-                "label": "状态跳变→执行层｜频繁重规划→控制层｜舵角贴边→估计层｜裕度不足→监督层｜远程接管→规划层"
-              },
-              {
-                "value": "C",
-                "label": "状态跳变→规划层｜频繁重规划→监督层｜舵角贴边→控制层｜裕度不足→估计层｜远程接管→执行层"
-              },
-              {
-                "value": "D",
-                "label": "五类异常证据均由底层控制器比例增益不足引起"
-              }
-            ],
-            "reference_answer": "A",
-            "submit_scope": "per_step",
-            "explanation": "状态跳变属估计融合异常，频繁重规划属规划生成问题，舵角贴边触达执行器硬限幅，裕度不足体现控制律稳定边界，远程接管属于安全监督护栏。"
-          }
-        ]
-      },
-      "teacher_controls": {
-        "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
-        "reveal_reference_answer": "teacher_toggle"
-      },
-      "telemetry_spec": {
-        "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
-        ],
-        "result_policy": "record_submission"
-      },
-      "teacher_insight_spec": {
-        "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "用五问路径阅读新的复杂自主系统日志。",
-        "allowed_scope": [
-          "链路阅读的最小方法"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
-        ]
-      },
-      "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-13"
-      },
-      "acceptance_checks": [
-        "step-13 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-13 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-13-scenario",
-        "step-13-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
-    },
-    "step-14": {
-      "id": "step-14",
-      "title": "后测：链路诊断与可行性判断",
-      "boppps_stage": "P3",
-      "stage_layout": "live-poll-arena",
-      "layout": {
-        "template": "live-poll-arena",
-        "regions": [
-          {
-            "id": "stage",
-            "width": "full",
-            "order": 1
-          }
-        ]
-      },
-      "modules": [
-        {
-          "id": "step-14-scenario",
-          "region": "stage",
-          "kind": "content.rich",
-          "must_be_visible": true,
-          "title": "作答引导",
+          "title": "随堂后测（3 题）",
           "payload": {
-            "text": "围绕《后测：链路诊断与可行性判断》完成实时课堂判断并核对解析。"
+            "mode": "anonymous_poll",
+            "antiSpoilerLock": true
           }
-        },
-        {
-          "id": "step-14-poll",
-          "region": "stage",
-          "kind": "activity.panel",
-          "must_be_visible": true,
-          "title": "后测：链路诊断与可行性判断",
-          "payload": {}
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "实时作答判断",
-          "cue": "独立完成大屏与右侧伴随栏的选择题提交，检验关键概念理解。"
-        },
-        {
-          "id": "b2",
-          "label": "揭晓并复盘",
-          "cue": "查看全班选项分布与参考答案，重点澄清易错选项背后的物理机制。"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "按 R 键发题收集《后测：链路诊断与可行性判断》全班作答分布，再按 A 键揭晓参考答案并针对性讲评。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "后测：链路诊断与可行性判断",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "后测：链路诊断与可行性判断"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "quiz_group",
-        "student_task": "完成《后测：链路诊断与可行性判断》课堂实时作答。",
+        "student_task": "匿名完成三道复盘单选题。",
         "activity_cards": [
           {
-            "id": "posttest-order",
-            "prompt": "日志显示目标船短时遮挡、估计环节保持上一速度值、规划层给出急转参考、舵角达到 18° 上限。正确的逐级诊断顺序是什么？",
-            "response_kind": "choice.single",
+            "id": "post-1",
+            "prompt": "将经典解耦升级为多变量硬约束 MPC 时，除了明确的状态预测模型外，工程上还须配置哪项算力保障？",
             "options": [
               {
                 "value": "A",
-                "label": "感知 → 估计 → 规划 → 执行（由信息源头逐级向下游定位责任）"
+                "label": "求解超时或无解时切回可靠内环的降级预案"
               },
               {
                 "value": "B",
-                "label": "执行 → 规划 → 估计 → 感知（先放宽舵角限位再排查丢帧）"
+                "label": "提高单步求解迭代上限并保留原约束框架"
               },
               {
                 "value": "C",
-                "label": "规划 → 感知 → 执行 → 估计（先重算航线再查看传感器遮挡）"
+                "label": "延长控制周期计算预算以覆盖常见海况波动"
               },
               {
                 "value": "D",
-                "label": "控制增益翻倍 → 执行 → 感知 → 规划"
+                "label": "沿用上一拍控制输出并继续等待下次重算"
               }
             ],
             "reference_answer": "A",
-            "submit_scope": "per_step",
-            "explanation": "必须按“感知遮挡→估计保持旧值→规划参考急转→执行触边 18°”的因果顺序逐级定位（控制律校验合并在执行核查前，严禁先翻倍比例增益），并将物理可行域回流规划层。"
+            "explanation": "MPC 把微秒级解析计算转化为毫秒级在线 QP，遇到模型失配、极端干扰或求解超时时，必须有切回可靠内环的降级预案。",
+            "misconception_tag": "mpc_fallback_missing",
+            "response_kind": "choice.single"
           },
           {
-            "id": "posttest-feasible-reference",
-            "prompt": "若规划半径对应名义舵角超过执行器上限，最合理的链路结论是什么？",
-            "response_kind": "choice.single",
+            "id": "post-2",
+            "prompt": "在船舶液压舵机双限幅回算抗饱和结构中，差值信号 (δ_act − u_cmd) / Tt 应当实时送入哪个环节？",
             "options": [
               {
                 "value": "A",
-                "label": "规划参考没有吸收控制与执行约束"
+                "label": "直接叠加至海浪扰动估计器以抵消周期流漂移"
               },
               {
                 "value": "B",
-                "label": "自动化等级太低"
+                "label": "前馈接入期望航向输入端以放大转向阶跃幅值"
               },
               {
                 "value": "C",
-                "label": "只需要提高控制增益"
+                "label": "反馈送入积分环节输入端以实时泄放多余积分"
+              },
+              {
+                "value": "D",
+                "label": "替代微分滤波通道以消除高频传感器测量噪声"
               }
             ],
-            "reference_answer": "A",
-            "submit_scope": "per_step"
+            "reference_answer": "C",
+            "explanation": "回算抗饱和将执行器受幅/限速双约束后的真实输出与指令差值按 1/Tt 反馈给积分器，在饱和期间及时泄放多余积分能量。",
+            "misconception_tag": "backcalc_injection_point",
+            "response_kind": "choice.single"
+          },
+          {
+            "id": "post-3",
+            "prompt": "在 MASS 四层协同架构中，当物理安全屏障监测到上层规划或 RL 策略出现 OOD 异常时应执行什么动作？",
+            "options": [
+              {
+                "value": "A",
+                "label": "提高上层策略推理频率并暂时放大舵角幅值限幅"
+              },
+              {
+                "value": "B",
+                "label": "屏蔽上层输出并切回可靠内环或人工接管降级"
+              },
+              {
+                "value": "C",
+                "label": "暂停底层舵机伺服响应等待云端完成在线重训练"
+              },
+              {
+                "value": "D",
+                "label": "保持上层策略输出不变并仅记录日志待事后"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "安全闸门一旦检测到分布外异常、硬约束越界或安全裕度跌破红线，会立即屏蔽上层输出并切回高频确定性内环或人工接管降级。",
+            "misconception_tag": "safety_guard_ood_action",
+            "response_kind": "choice.single"
           }
         ]
       },
       "teacher_controls": {
         "release_activity": "teacher_toggle",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "teacher_toggle"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
-          "timeOnStep",
-          "selectedOptions"
+          "answerDistribution",
+          "accuracy",
+          "timeOnStep"
         ],
-        "result_policy": "record_submission"
+        "result_policy": "record_submission",
+        "misconception_tags": [
+          "mpc_fallback_missing",
+          "backcalc_injection_point",
+          "safety_guard_ood_action"
+        ]
       },
       "teacher_insight_spec": {
         "widgets": [
-          "option_distribution"
-        ],
-        "aggregation": "step_level"
-      },
-      "ai_context_spec": {
-        "page_goal": "检查链路诊断、可实现性判断和责任边界意识。",
-        "allowed_scope": [
-          "后测：链路诊断与可行性判断"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+          "accuracy_bar",
+          "option_distribution",
+          "sync_status"
         ]
       },
+      "ai_context_spec": {
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "quiz",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "provide_guidance"
+        ],
+        "anti_spoiler": true
+      },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-14"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-12",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-14 采用已注册 16:9 版式 live-poll-arena 且无滚动溢出",
-        "step-14 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-14-scenario",
-        "step-14-poll"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": true,
-        "browse_required": false
-      }
+        "三题中性防剧透、宽度零偏置"
+      ]
     },
-    "step-15": {
-      "id": "step-15",
-      "title": "总结：MASS 链路责任边界",
-      "boppps_stage": "S",
+    "step-13": {
+      "title": "单元总结与 5-4 约束冲突同题竞技衔接",
+      "subtitle": "收束进入条件、双限幅抗饱和与 MASS 分层架构，迈向考核 7 实践",
+      "boppps_stage": "Summary",
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
+      "beats": [
+        {
+          "id": "b1",
+          "label": "第 1 拍：5-3 四象限总览",
+          "cue": "DP 避限 · 双限幅抗饱和 · MASS 分层 · 五维安全选型",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-info"
+          ]
+        },
+        {
+          "id": "b2",
+          "label": "第 2 拍：衔接 5-4 同题竞技与考核 7",
+          "cue": "在统一初态、干扰与硬限幅下比拼三类路线并裁决 AI 风险建议",
+          "visible_module_ids": [
+            "s13-info",
+            "s13-take"
+          ],
+          "focus_module_ids": [
+            "s13-take"
+          ]
+        }
+      ],
+      "handout_drawer": {
+        "title": "下一课预告",
+        "sections": [
+          {
+            "id": "s13-n",
+            "title": "5-4 同题竞技与考核 7",
+            "body": "下一课将在 MASS 狭窄水道避碰与 Car Lab 倾倒红线等复合冲突工况下，对经典鲁棒、MPC 与 RL 同题实算并完成安全优先终局裁决。"
+          }
+        ]
+      },
+      "speaker_notes": {
+        "talking_points": [
+          "收束核心工程观：先进算法不是替代安全验证的理由，确定性内环与物理安全屏障是底线。"
+        ],
+        "board_cues": [
+          "MPC 预抵消 ｜ 116.59%→29.08% ｜ MASS 四层 ｜ 下一站 5-4"
+        ],
+        "timing_hint": "5 分钟",
+        "misconception_watch": [
+          "提醒参考附录脚本可一键复核全部表 5-3-1 数据。"
+        ]
+      },
       "layout": {
         "template": "summary-infograph-hub",
         "regions": [
@@ -2294,122 +2268,115 @@
       },
       "modules": [
         {
-          "id": "step-15-infograph",
+          "id": "s13-info",
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "全课原生矢量知识总览",
+          "title": "5-3 四象限总览",
           "payload": {
-            "diagramRef": "5-3-interactive-overview"
+            "caption": "5-3 深远海控制路线迁移四象限",
+            "diagramSpec": {
+              "kind": "infograph",
+              "hubTop": "5-3",
+              "hubBottom": "路线迁移",
+              "quadrants": [
+                {
+                  "title": "1. DP 硬约束",
+                  "formula": "0.1714 → 0.0877",
+                  "desc": "强耦合迁移 MPC",
+                  "tone": "accent"
+                },
+                {
+                  "title": "2. 双限幅保护",
+                  "formula": "116.59% → 29.08%",
+                  "desc": "回算 Tt≈7.45s",
+                  "tone": "amber"
+                },
+                {
+                  "title": "3. MASS 分层",
+                  "formula": "MASS 四层示例",
+                  "desc": "OOD 安全闸门兜底",
+                  "tone": "stable"
+                },
+                {
+                  "title": "4. 五维选型",
+                  "formula": "确定性 · 验证",
+                  "desc": "衔接 5-4 同题竞技",
+                  "tone": "violet"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "step-15-takeaways",
+          "id": "s13-take",
           "region": "stage",
-          "kind": "content.cardSet",
+          "kind": "content.rich",
           "must_be_visible": true,
-          "title": "本讲核心带走清单",
           "payload": {
-            "nextLessonHint": "下一讲 5-4《从模型驱动到数据驱动》：当海况与船体老化导致名义模型持续漂移时，引入 MPC 与数据驱动辨识！",
+            "summary": "带走三条深远海自主控制原则：",
             "items": [
               {
-                "id": "pt-1",
-                "title": "核心机理",
-                "text": "总结：MASS 链路责任边界"
+                "id": "t1",
+                "tag": "原则 1",
+                "title": "按约束与成本选路",
+                "text": "低阶清晰优先经典鲁棒，强耦合硬边界再上 MPC 或合规 RL。"
               },
               {
-                "id": "pt-2",
-                "title": "工程判据",
-                "text": "收束 MASS 链路责任边界，并展示个人与班级表现统计。"
+                "id": "t2",
+                "tag": "原则 2",
+                "title": "双限幅必配抗饱和",
+                "text": "线性裕度接近 60° 仍可能因幅/速双限幅触发大幅积分卷绕。"
+              },
+              {
+                "id": "t3",
+                "tag": "原则 3",
+                "title": "安全屏障与内环兜底",
+                "text": "遇超时无解或 OOD 异常立即屏蔽上层输出，切回确定性内环。"
               }
             ]
           }
         }
       ],
       "content_blocks": {},
-      "beats": [
-        {
-          "id": "b1",
-          "label": "一图总览全课",
-          "cue": "回顾左侧四象限知识总览，将本讲公式、图形与工程方法串成体系。"
-        },
-        {
-          "id": "b2",
-          "label": "收束带走清单",
-          "cue": "对照右侧核心带走清单，完成本讲知识体系闭环。"
-        },
-        {
-          "id": "b3",
-          "label": "下讲衔接预告",
-          "cue": "下一讲 5-4《从模型驱动到数据驱动》：当海况与船体老化导致名义模型持续漂移时，引入 MPC 与数据驱动辨识！"
-        }
-      ],
-      "speaker_notes": {
-        "duration_sec": 240,
-        "talking_points": [
-          "用 1 分钟带领全班复盘四象限核心图谱，强调本讲能力边界与下讲衔接。"
-        ]
-      },
-      "handout_drawer": {
-        "summary": "总结：MASS 链路责任边界",
-        "estimated_minutes": 5,
-        "sections": [
-          {
-            "id": "h-main",
-            "title": "本幕讲义摘要",
-            "body": "总结：MASS 链路责任边界"
-          }
-        ]
-      },
       "interaction_spec": {
         "interaction_kind": "none",
+        "student_task": "复盘四象限总览，衔接 5-4 同题竞技与考核 7。",
         "activity_cards": []
       },
       "teacher_controls": {
         "release_activity": "not_applicable",
-        "open_browse": "page_load_open",
-        "teacher_step_reveal": "teacher_direct",
+        "open_browse": "teacher_toggle",
+        "teacher_step_reveal": "teacher_only",
         "reveal_reference_answer": "not_applicable"
       },
       "telemetry_spec": {
         "summary_fields": [
-          "viewed",
           "timeOnStep"
         ],
-        "result_policy": "no_submission"
+        "result_policy": "record_interaction"
       },
       "teacher_insight_spec": {
         "widgets": [
-          "view_count"
-        ],
-        "aggregation": "step_level"
+          "sync_status"
+        ]
       },
       "ai_context_spec": {
-        "page_goal": "收束 MASS 链路责任边界，并展示个人与班级表现统计。",
-        "allowed_scope": [
-          "总结：MASS 链路责任边界"
-        ],
-        "forbidden_scope": [
-          "不要泄露尚未揭晓的参考答案"
+        "enabled": true,
+        "course_id": "unit-5-3-mass-coordination-chain-v1",
+        "page_type": "summary",
+        "delivery_mode": "hidden_page_context",
+        "tools": [
+          "explain_concept"
         ]
       },
       "preview_contract": {
-        "route_kind": "student_demo",
-        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-15"
+        "demo_path": "/interactive-learning/courses/unit-5-3-mass-coordination-chain/student/demo?step=step-13",
+        "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "step-15 采用已注册 16:9 版式 summary-infograph-hub 且无滚动溢出",
-        "step-15 全部图示采用原生 SVG / 实时仿真，无静态图片"
-      ],
-      "evidence_sequence": [
-        "step-15-infograph",
-        "step-15-takeaways"
-      ],
-      "student_access": {
-        "default_visibility": "visible",
-        "release_required": false,
-        "browse_required": false
-      }
+        "hubBottom≤4汉字"
+      ]
     }
   }
 }

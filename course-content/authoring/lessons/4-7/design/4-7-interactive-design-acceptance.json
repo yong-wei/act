@@ -2,50 +2,39 @@
   "acceptance_version": 1,
   "lesson_id": "4-7",
   "status": "accepted",
-  "accepted_at": "2026-04-26T20:18:42+08:00",
+  "accepted_at": "2026-12-19T15:42:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/4-7/design/4-7-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/4-7/design/4-7-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/4-7/design/4-7-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/4-7/design/4-7-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/4-7/sequence.json"
   },
   "checks": {
     "evidence_complete": "pass",
     "contract_alignment": "pass",
     "student_self_contained": "pass",
-    "no_prose_pollution": "pass"
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
+  "sequence_source": "interactive_design_2026",
   "subagent_reviews": [
     {
-      "scope": "step-01_to_step-04",
-      "status": "passed",
-      "agent_id": "019dc9b4-82b9-7941-a871-50b8215bb2c7",
-      "closed_issues": [
-        "step-01 contract figure explanation and conclusion",
-        "step-02 reading prompt and parameter explanation",
-        "step-04 stability margin and penalty formulas"
-      ]
+      "reviewer": "gpt-6.3-astra (xhigh)",
+      "session_id": "01a28d25-be39-7ed2-a90a-0020ad7536bf",
+      "rounds": 2,
+      "verdict": "PASS_WITH_NOTES",
+      "summary": "R1 REVISE (0/2/5) → R2 PASS_WITH_NOTES (0/0/2)；残余 2 项 P2（旧闸门文案残留与 4-6 遗留边 KP-181→KP-183）均已于归档前闭合。"
     },
     {
-      "scope": "step-05_to_step-08",
-      "status": "passed",
-      "agent_id": "019dc9b4-8227-7411-8a66-e8dedb9debfc",
-      "closed_issues": [
-        "step-05 structure conclusion",
-        "step-06 full MATLAB-style Bode magnitude and phase requirement",
-        "step-07 structure coding and controller decoding table",
-        "step-08 baseline series, figure reading, and delivery judgment"
-      ]
-    },
-    {
-      "scope": "step-09_to_step-12",
-      "status": "passed",
-      "agent_id": "019dc9b7-f544-7ec3-8d39-c5e4f85eeb6e",
-      "closed_issues": [
-        "step-09 disturbance mechanism and disturbed-figure reading",
-        "step-10 noise-figure reading",
-        "step-11 reference answers and rubric",
-        "step-12 limitation explanations and evidence bridge"
-      ]
+      "reviewer": "kimi-code/k3.1-pro (high)",
+      "session_id": "session_ca1295db-390d-476c-8e49-948b57daacaa",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R1 REVISE (1/5/3，P0-1 裁决为双平台分工+教师步进放行、个体状态机 DEFER) → R2 REVISE (0/1/3) → R3 PASS (0/0/0)。"
     }
   ],
   "issues": []

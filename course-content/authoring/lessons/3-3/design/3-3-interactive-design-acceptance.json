@@ -2,17 +2,44 @@
   "acceptance_version": 1,
   "lesson_id": "3-3",
   "status": "accepted",
-  "accepted_at": "2026-04-20T11:34:09+08:00",
+  "accepted_at": "2026-12-19T07:24:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/3-3/design/3-3-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/3-3/design/3-3-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/3-3/design/3-3-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/3-3/design/3-3-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/3-3/sequence.json"
   },
   "checks": {
     "evidence_complete": "pass",
     "contract_alignment": "pass",
     "student_self_contained": "pass",
-    "no_prose_pollution": "pass"
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "codex-astra-6.3-xhigh",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R3 定向复核 PASS（0 P0 / 0 P1 / 0 未闭合），验证四阶标杆留数与反例 1/2 机理（1.0733、0.5590→0.1034、5/√116≈0.4642、-101/116≈-0.8707）、step-12 Q2 板书对齐、AI 与节拍防剧透及 pole_zero_explorer 4 组 WASM 指标。"
+    },
+    {
+      "reviewer": "kimi-k3.1-pro-high",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R3 裁决 PASS（0 P0 / 0 实质 P1），确认媒体说明五曲线与 z=-3 解析对照一致性、历史根轨迹资产隔离、anti-spoiler 闭包及 step-11 双静增益脚本互校。"
+    },
+    {
+      "reviewer": "browser-e2e-flash",
+      "rounds": 2,
+      "verdict": "PASS",
+      "summary": "http://127.0.0.1:3001 入口页与 /student/demo 全 13 幕实机验收 PASS，修复并复检 step-02 roadmap SVG（clippedCount=0, overlapCount=0），step-08 4 预设实时刷新无裕度提示，step-13 四象限无裁切，0 errors。"
+    }
+  ],
   "issues": []
 }

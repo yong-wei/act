@@ -1,0 +1,56 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "2-2",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T01:10:00+08:00",
+  "review_mode": "subagent",
+  "implementation_contract_source": "course-content/runtime/lessons/2-2/interactive-manifest.json",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/2-2/interactive-manifest.json",
+    "course-content/runtime/lessons/2-2/review/review-report.md",
+    "course-content/runtime/lessons/2-2/review/interactive-page-check.json",
+    "course-content/runtime/lessons/2-2/interactive-handout.json"
+  ],
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [],
+      "evidence": [
+        "Synced from 2-2-interactive-design-acceptance.json: Astra R3 (0/0/0) and Kimi R3 (0/0/0) passed."
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": ["step-01", "step-02", "step-03", "step-04", "step-05", "step-06", "step-07", "step-08", "step-09", "step-10", "step-11", "step-12", "step-13"],
+      "evidence": [
+        "13 steps, 5400s, 24 modules, 7 activity cards; authoring contract and runtime manifest are byte-identical.",
+        "Browser E2E check recorded as pass in 2-2-interactive-design-acceptance.json."
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [],
+      "evidence": [
+        "Verified via 2-2-interactive-design-acceptance.json (R3 PASS 0/0/0)."
+      ]
+    }
+  },
+  "independent_review_rounds": [
+    {
+      "round": 1,
+      "scope": "Astra R1+R2+R3 (01a28a1e-32d8-7592-9437-7a7203a916cb)",
+      "result": "PASS",
+      "evidence": "R1 (0/4/9) -> R2 (0/1/3) -> R3 PASS (0/0/0)."
+    },
+    {
+      "round": 2,
+      "scope": "Kimi R1+R2+R3 (session_6a29123a-aaa9-4501-b645-7740e8b91a12)",
+      "result": "PASS",
+      "evidence": "R1 (0/5/3) -> R2 (0/1/4) -> R3 PASS (0/0/0)."
+    }
+  ],
+  "deferred_notes": [
+    "review_lesson_content.py still holds a legacy page_contracts_const entry for 2-2 while runtime reads the v2 interactive-manifest.json directly; mtime-based stale_review warning reflects unchanged-byte skips on export."
+  ],
+  "issues": []
+}

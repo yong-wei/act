@@ -1,0 +1,2 @@
+{"source_id": "KP-141", "source_name": "截止频率ωc与相角裕度γ计算", "target_id": "KP-144", "target_name": "纯滞后系统频域判稳与临界最大时滞", "relation": "prerequisite", "strength": 0.9, "run_id": "4-8"}
+{"source_id": "KP-144", "source_name": "纯滞后系统频域判稳与临界最大时滞", "target_id": "KP-272", "target_name": "不稳定极点与非最小相位零点带宽边界", "relation": "prerequisite", "strength": 0.9, "run_id": "4-8"}

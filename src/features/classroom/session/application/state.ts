@@ -38,6 +38,10 @@ export interface ClassroomTeacherViewSession extends ClassroomSessionAccessRecor
   } | null;
 }
 
+export type TeacherSyncAtomicResult =
+  | { status: 'ok'; state: unknown }
+  | { status: 'conflict'; serverUpdatedAt: number; teacherSync: ClassroomStateRow | null };
+
 export interface ClassroomStateRuntime {
   loadUser(id: string): Promise<{
     id: string;
@@ -50,6 +54,18 @@ export interface ClassroomStateRuntime {
   listTeacherStates(sessionId: string): Promise<ClassroomStateRow[]>;
   loadSelfState(sessionId: string, userId: string): Promise<ClassroomStateRow | null>;
   loadLatestTeacherSync(sessionId: string): Promise<ClassroomStateRow | null>;
+  loadAuthoritativeTeacherSync?: (sessionId: string) => Promise<ClassroomStateRow | null>;
+  upsertTeacherSyncAtomic?: (input: {
+    sessionId: string;
+    userId: string;
+    stateKey: string;
+    lessonKey: string | null;
+    itemId: string | null | undefined;
+    data: unknown;
+    lastClientEventAt: Date | null;
+    expectedUpdatedAt: number | null;
+    incomingUpdatedAt: number | null;
+  }) => Promise<TeacherSyncAtomicResult>;
   upsertStudentState(input: {
     sessionId: string;
     userId: string;
@@ -139,6 +155,14 @@ function appendLifecycleEvent(data: unknown, event: unknown | null): unknown {
     ...(data as Record<string, unknown>),
     classroomEvent: event,
   };
+}
+
+function readSyncUpdatedAt(data: unknown): number | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return null;
+  }
+  const updatedAt = (data as Record<string, unknown>).updatedAt;
+  return typeof updatedAt === 'number' && Number.isFinite(updatedAt) ? updatedAt : null;
 }
 
 export function toStudentTeacherSyncRecord(state: ClassroomStateRow) {
@@ -236,23 +260,81 @@ export async function writeClassroomSessionState(
   if (isTeacherSyncWrite && !isClassroomTeacherOrAdmin(user.role)) {
     throw new ClassroomSessionError('forbidden', 'Forbidden');
   }
+  let studentState: unknown;
+  const serializedData = appendLifecycleEvent(data, lifecycleEvent);
+
   if (isTeacherSyncWrite) {
     denyIfUnauthorized(authorizeClassroomSessionAccess({
       session: sessionRecord,
       actor: accessUser,
       operation: 'manage',
     }));
+
+    if (stateKey === 'teacher-sync') {
+      const incomingUpdatedAt = readSyncUpdatedAt(data);
+      const expectedUpdatedAt =
+        typeof body.expectedUpdatedAt === 'number' && Number.isFinite(body.expectedUpdatedAt)
+          ? body.expectedUpdatedAt
+          : null;
+
+      if (runtime.upsertTeacherSyncAtomic) {
+        const atomic = await runtime.upsertTeacherSyncAtomic({
+          sessionId: input.sessionId,
+          userId: user.id,
+          stateKey,
+          lessonKey: lessonKey || null,
+          itemId,
+          data: serializedData,
+          lastClientEventAt,
+          expectedUpdatedAt,
+          incomingUpdatedAt,
+        });
+        if (atomic.status === 'conflict') {
+          throw new ClassroomSessionError(
+            'conflict',
+            'Teacher sync state is stale; refresh and retry',
+            {
+              serverUpdatedAt: atomic.serverUpdatedAt,
+              teacherSync: atomic.teacherSync ? toStudentTeacherSyncRecord(atomic.teacherSync) : null,
+            },
+          );
+        }
+        studentState = atomic.state;
+      } else {
+        const existing = await (runtime.loadAuthoritativeTeacherSync ?? runtime.loadLatestTeacherSync)(input.sessionId);
+        const existingUpdatedAt = readSyncUpdatedAt(existing?.data);
+
+        if (
+          existingUpdatedAt !== null
+          && (
+            (expectedUpdatedAt !== null && existingUpdatedAt > expectedUpdatedAt)
+            || (incomingUpdatedAt !== null && incomingUpdatedAt < existingUpdatedAt)
+          )
+        ) {
+          throw new ClassroomSessionError(
+            'conflict',
+            'Teacher sync state is stale; refresh and retry',
+            {
+              serverUpdatedAt: existingUpdatedAt,
+              teacherSync: existing ? toStudentTeacherSyncRecord(existing) : null,
+            },
+          );
+        }
+      }
+    }
   }
 
-  const studentState = await runtime.upsertStudentState({
-    sessionId: input.sessionId,
-    userId: user.id,
-    stateKey,
-    lessonKey: lessonKey || null,
-    itemId,
-    data: appendLifecycleEvent(data, lifecycleEvent),
-    lastClientEventAt,
-  });
+  if (studentState === undefined) {
+    studentState = await runtime.upsertStudentState({
+      sessionId: input.sessionId,
+      userId: user.id,
+      stateKey,
+      lessonKey: lessonKey || null,
+      itemId,
+      data: serializedData,
+      lastClientEventAt,
+    });
+  }
 
   if (itemId === 'student:presence' || itemId === 'teacher:course-sync' || lifecycleEvent) {
     runtime.logState({
@@ -275,10 +357,32 @@ export async function readClassroomSessionState(
   const teacherStateKey = 'teacher-sync';
   const evidenceWriteback = buildClassroomEvidenceWriteback();
 
-  if (scope === 'teacher-view' || scope == null) {
+  if (scope === 'teacher-view' || scope === 'projection' || scope == null) {
     if (!isClassroomTeacherOrAdmin(input.actor.role)) {
       throw new ClassroomSessionError('forbidden', 'Forbidden');
     }
+  }
+
+  if (scope === 'projection') {
+    const sessionRecord = await runtime.loadTeacherViewSession(input.sessionId);
+    if (!sessionRecord) throw new ClassroomSessionError('not-found', 'Session not found');
+    denyIfUnauthorized(authorizeClassroomSessionAccess({
+      session: sessionRecord,
+      actor: input.actor,
+      operation: 'manage',
+    }));
+    const teacherSync = await runtime.loadLatestTeacherSync(input.sessionId);
+    return {
+      projectionOnly: true,
+      session: {
+        id: sessionRecord.id,
+        status: sessionRecord.status ?? null,
+        joinCode: sessionRecord.joinCode ?? null,
+        currentItemId: sessionRecord.currentItemId ?? null,
+        currentStage: sessionRecord.currentStage ?? null,
+      },
+      teacherSync,
+    };
   }
 
   if (scope === 'teacher-view') {

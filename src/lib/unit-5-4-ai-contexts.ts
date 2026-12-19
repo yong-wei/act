@@ -11,10 +11,11 @@ export const UNIT_5_4_COURSE_META = {
   courseId: UNIT_5_4_LESSON_KEY,
   courseTitle: UNIT_5_4_COURSE_TITLE,
   courseDescription: UNIT_5_4_COURSE_DESCRIPTION,
-  keyConcepts: ['模型预测偏差', 'MPC 约束优化', '数据驱动控制', '在线辨识', '模型数据责任分配'],
+  keyConcepts: ['对称同题比较', '单变量消融', '实时预算与降级', '分布外脆弱性', '安全优先裁决'],
 } as const;
 
 function pageTypeFor(stepId: string) {
+  if (stepId === 'step-11') return 'practice';
   const pageType = UNIT_5_4_LESSON_STEPS.find((step) => step.id === stepId)?.pageType ?? 'display';
   if (pageType === 'quiz_group' || pageType === 'single_choice') return 'quiz';
   if (pageType === 'summary') return 'summary';

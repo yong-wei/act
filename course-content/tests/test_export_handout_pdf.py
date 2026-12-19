@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+import re
 from types import SimpleNamespace
 import os
 
@@ -347,6 +348,10 @@ def test_tikz_rewrite_embeds_source_without_resizebox_and_normalizes_font_size(t
     assert r'font=\footnotesize' not in fragment
     assert r'font=\scriptsize' not in fragment
     assert r'font=\bfseries' in fragment
+    assert (
+        exporter.normalize_tikzpicture_for_pdf(r'\tikzset{block/.style={inner sep=5pt, font=\normalsize\bfseries}}')
+        == r'\tikzset{block/.style={inner sep=5pt, font=\bfseries}}'
+    )
 
 
 def test_rewrite_image_includes_prefers_same_stem_vector_pdf(tmp_path):
@@ -424,3 +429,117 @@ def test_bode_analysis_figures_keep_full_width_as_two_panel_figures():
 
     assert r'width=0.6\textwidth' not in rewritten
     assert r'width=0.8\linewidth' in rewritten
+
+
+def test_rewrite_longtable_preambles_handles_wrapped_caption_and_ltcaptype_wrapper():
+    tex = r"""表 1. 远洋船舶定速巡航方案对照 \{cols=0.16, 0.09, 0.10, 0.10, 0.10,
+0.13, 0.32\}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+A & B & C & D & E & F & G \\
+\endhead
+1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+\end{longtable}
+}
+"""
+
+    rewritten = exporter.rewrite_longtable_preambles(tex)
+
+    assert r'{\def\LTcaptype{none}' not in rewritten
+    assert '\n}\n' not in rewritten
+    assert r'\caption{远洋船舶定速巡航方案对照}\label{tbl:auto-1}\\' in rewritten
+    assert r'\real{0.1600}' in rewritten
+    assert r'\real{0.3200}' in rewritten
+
+
+def _estimate_tex_table_height(tex_spec_and_body: str, column_count: int) -> int:
+    ratios = [float(m) for m in re.findall(r'\\real\{([0-9.]+)\}', tex_spec_and_body)[:column_count]]
+    W_total = max(40.0, 84.0 - 2.6 * (column_count - 1))
+    rows = exporter.extract_longtable_rows(tex_spec_and_body.splitlines(), column_count)
+    total = 0
+    for row in rows:
+        rh = 1
+        for c, cell in enumerate(row):
+            w, _ = exporter.estimate_latex_cell_visual_width(cell)
+            cap = max(1.0, W_total * ratios[c])
+            lines_c = 1 if w <= cap else -(-int(w * 1.08) // int(cap) if cap >= 1 else int(w))
+            if lines_c > rh:
+                rh = lines_c
+        total += rh
+    return total
+
+
+def test_optimize_longtable_ratios_minimizes_height_for_2col_symbols():
+    tex = r"""{\def\LTcaptype{none}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+符号
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+含义
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\(r(t),\ y(t),\ y_m(t)\) & 过程信号：参考输入（期望航速，单位：节）、实际输出（实际航速，单位：节）、测量输出（仪表读数，单位：节） \\
+\(e(t),\ u(t)\) & 过程信号：偏差信号 \(e(t)=r(t)-y_m(t)\)（单位：节）、控制量（推进指令，单位：指令单位） \\
+\(d(t),\ n(t)\) & 干扰信号：推进侧等效扰动（单位：指令单位）、测量噪声（单位：节） \\
+\(a,\ K\) & 算式参数：静态推进效果系数（单位：节/指令单位）、反馈增益（比例调节力度，单位：指令单位/节） \\
+\end{longtable}
+}
+"""
+    rewritten = exporter.rewrite_longtable_preambles(tex)
+    ratios = [float(x) for x in re.findall(r'\\real\{([0-9.]+)\}', rewritten)]
+    assert len(ratios) == 2
+    assert ratios[0] <= 0.25 and ratios[1] >= 0.75
+    assert _estimate_tex_table_height(rewritten, 2) < _estimate_tex_table_height(tex, 2)
+
+
+def test_optimize_longtable_ratios_minimizes_height_for_6col_comparison():
+    tex = r"""表 1. 远洋船舶定速巡航方案对照
+
+{\def\LTcaptype{none}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+控制方案
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+静水 (\(a=2\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+逆风 (\(d=-1\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+满载 (\(a=1.8\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+噪声 \(\vert\Delta u\vert\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+核心特点与适用边界
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\textbf{固定开环}（\(u=5\)） & \(10.000\) & \(8.000\)（掉 \(2.0\)） & \(9.000\)（掉 \(1.0\)） & \(0.0\) & 无输出回传，不放大噪声；对未知扰动与系数变化无抵抗力 \\
+\textbf{纯比例负反馈}（\(u=9.5e\)） & \(9.500\) & \(9.400\)（掉 \(0.1\)） & \(9.448\) & \(1.9\)（减推） & 利用输出回传，显著抗扰与抗系数变化；有限增益留残差且放大噪声 \\
+\textbf{目标前馈＋负反馈}（\(u=5+9.5e\)） & \(10.000\) & \(9.900\)（掉 \(0.1\)） & \(9.945\) & \(1.9\)（减推） & 静水无残差，负反馈兜底抗未知扰动与系数变化；仍须权衡噪声与延迟 \\
+\end{longtable}
+}
+"""
+    rewritten = exporter.rewrite_longtable_preambles(tex)
+    ratios = [float(x) for x in re.findall(r'\\real\{([0-9.]+)\}', rewritten)]
+    assert len(ratios) == 6
+    assert ratios[5] >= 0.30
+    assert _estimate_tex_table_height(rewritten, 6) < _estimate_tex_table_height(tex, 6)

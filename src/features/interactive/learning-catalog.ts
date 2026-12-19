@@ -19,6 +19,7 @@ import { UNIT_2_1_PREMIUM_LESSON_CARD } from '@/lib/unit-2-1-course';
 import { UNIT_2_2_PREMIUM_LESSON_CARD } from '@/lib/unit-2-2-course';
 import { UNIT_2_3_PREMIUM_LESSON_CARD } from '@/lib/unit-2-3-course';
 import { UNIT_2_4_PREMIUM_LESSON_CARD } from '@/lib/unit-2-4-course';
+import { UNIT_2_5_PREMIUM_LESSON_CARD } from '@/lib/unit-2-5-course';
 import { UNIT_3_1_PREMIUM_LESSON_CARD } from '@/lib/unit-3-1-course';
 import { UNIT_3_2_PREMIUM_LESSON_CARD } from '@/lib/unit-3-2-course';
 import { UNIT_3_3_PREMIUM_LESSON_CARD } from '@/lib/unit-3-3-course';
@@ -28,24 +29,28 @@ import { UNIT_3_6_PREMIUM_LESSON_CARD } from '@/lib/unit-3-6-course';
 import { UNIT_3_7_PREMIUM_LESSON_CARD } from '@/lib/unit-3-7-course';
 import { UNIT_3_8_PREMIUM_LESSON_CARD } from '@/lib/unit-3-8-course';
 import { UNIT_3_9_PREMIUM_LESSON_CARD } from '@/lib/unit-3-9-course';
+import { UNIT_3_10_PREMIUM_LESSON_CARD } from '@/lib/unit-3-10-course';
 import { UNIT_4_1_PREMIUM_LESSON_CARD } from '@/lib/unit-4-1-course';
 import { UNIT_4_2_PREMIUM_LESSON_CARD } from '@/lib/unit-4-2-course';
 import { UNIT_4_3_PREMIUM_LESSON_CARD } from '@/lib/unit-4-3-course';
 import { UNIT_4_4_PREMIUM_LESSON_CARD } from '@/lib/unit-4-4-course';
 import { UNIT_4_6_PREMIUM_LESSON_CARD } from '@/lib/unit-4-6-course';
 import { UNIT_4_7_PREMIUM_LESSON_CARD } from '@/lib/unit-4-7-course';
+import { UNIT_4_8_PREMIUM_LESSON_CARD } from '@/lib/unit-4-8-course';
+import { UNIT_4_9_PREMIUM_LESSON_CARD } from '@/lib/unit-4-9-course';
 import { UNIT_5_1_PREMIUM_LESSON_CARD } from '@/lib/unit-5-1-course';
 import { UNIT_5_2_PREMIUM_LESSON_CARD } from '@/lib/unit-5-2-course';
 import { UNIT_5_3_PREMIUM_LESSON_CARD } from '@/lib/unit-5-3-course';
 import { UNIT_5_4_PREMIUM_LESSON_CARD } from '@/lib/unit-5-4-course';
 import { UNIT_5_5_PREMIUM_LESSON_CARD } from '@/lib/unit-5-5-course';
 import { UNIT_5_6_PREMIUM_LESSON_CARD } from '@/lib/unit-5-6-course';
+import { UNIT_6_1_PREMIUM_LESSON_CARD } from '@/lib/unit-6-1-course';
 
 const UNIT_4_5_PREMIUM_LESSON_CARD = {
   id: 'unit-4-5-constraint-aware-parameter-optimization',
-  title: '4-5：约束下的优化设计实践：参数约束翻译与带约束参数优化',
+  title: '4-5：鲁棒控制基石与工程虚实校核：不确定性建模、卡里托诺夫定理、内模整定与 QFT 模板',
   description:
-    '精品互动课：把越界证据、硬约束翻译、罚函数与带约束三方案比较连成一条可交付判断链。',
+    '精品互动课：掌握乘性包络、卡里托诺夫四顶点、IMC 单参数 PID、小增益/QFT 模板与双实体虚实残差归因。',
   duration: '90 分钟',
   href: '/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization',
   badge: '精品课程',
@@ -170,6 +175,7 @@ export const FEATURED_LESSONS = [
   UNIT_2_2_PREMIUM_LESSON_CARD,
   UNIT_2_3_PREMIUM_LESSON_CARD,
   UNIT_2_4_PREMIUM_LESSON_CARD,
+  UNIT_2_5_PREMIUM_LESSON_CARD,
   UNIT_3_1_PREMIUM_LESSON_CARD,
   UNIT_3_2_PREMIUM_LESSON_CARD,
   UNIT_3_3_PREMIUM_LESSON_CARD,
@@ -179,6 +185,7 @@ export const FEATURED_LESSONS = [
   UNIT_3_7_PREMIUM_LESSON_CARD,
   UNIT_3_8_PREMIUM_LESSON_CARD,
   UNIT_3_9_PREMIUM_LESSON_CARD,
+  UNIT_3_10_PREMIUM_LESSON_CARD,
   UNIT_4_1_PREMIUM_LESSON_CARD,
   UNIT_4_2_PREMIUM_LESSON_CARD,
   UNIT_4_3_PREMIUM_LESSON_CARD,
@@ -186,12 +193,15 @@ export const FEATURED_LESSONS = [
   UNIT_4_5_PREMIUM_LESSON_CARD,
   UNIT_4_6_PREMIUM_LESSON_CARD,
   UNIT_4_7_PREMIUM_LESSON_CARD,
+  UNIT_4_8_PREMIUM_LESSON_CARD,
+  UNIT_4_9_PREMIUM_LESSON_CARD,
   UNIT_5_1_PREMIUM_LESSON_CARD,
   UNIT_5_2_PREMIUM_LESSON_CARD,
   UNIT_5_3_PREMIUM_LESSON_CARD,
   UNIT_5_4_PREMIUM_LESSON_CARD,
   UNIT_5_5_PREMIUM_LESSON_CARD,
   UNIT_5_6_PREMIUM_LESSON_CARD,
+  UNIT_6_1_PREMIUM_LESSON_CARD,
   {
     id: 'cruise-comfort-boppps',
     title: '柔性之海：豪华邮轮舒适度控制',
@@ -213,6 +223,7 @@ export const LEGACY_LESSONS = FEATURED_LESSONS.filter(
     lesson.id !== 'unit-2-2-time-domain-response' &&
     lesson.id !== 'unit-2-3-frequency-response-bode-intro' &&
     lesson.id !== 'unit-2-4-nyquist-margin-entry' &&
+    lesson.id !== 'unit-2-5-bode-identification-and-margin' &&
     lesson.id !== 'unit-3-1-pure-pole-stability-and-dynamics' &&
     lesson.id !== 'unit-3-2-routh-stability-boundary' &&
     lesson.id !== 'unit-3-3-root-locus-rules' &&
@@ -222,6 +233,7 @@ export const LEGACY_LESSONS = FEATURED_LESSONS.filter(
     lesson.id !== 'unit-3-7-steady-error-low-frequency-compensation' &&
     lesson.id !== 'unit-3-8-frequency-domain-translation-judgment' &&
     lesson.id !== 'unit-3-9-cross-domain-mapping-lab' &&
+    lesson.id !== 'unit-3-10-three-domain-synthesis-and-co2' &&
     lesson.id !== 'unit-4-1-design-task-expression' &&
     lesson.id !== 'unit-4-2-controller-selection-first-start' &&
     lesson.id !== 'unit-4-3-initial-scheme-practice-first-validation' &&
@@ -229,12 +241,15 @@ export const LEGACY_LESSONS = FEATURED_LESSONS.filter(
     lesson.id !== 'unit-4-5-constraint-aware-parameter-optimization' &&
     lesson.id !== 'unit-4-6-fixed-structure-boundary-structural-encoding' &&
     lesson.id !== 'unit-4-7-destroyer-hifi-design-closure' &&
+    lesson.id !== 'unit-4-8-car-lab-residual-and-ai-diagnosis' &&
+    lesson.id !== 'unit-4-9-multiobjective-optimization-and-safety' &&
     lesson.id !== 'unit-5-1-linear-backbone-boundaries' &&
     lesson.id !== 'unit-5-2-nonlinear-analysis-entry' &&
     lesson.id !== 'unit-5-3-mass-coordination-chain' &&
     lesson.id !== 'unit-5-4-data-driven-mpc-transition' &&
     lesson.id !== 'unit-5-5-policy-learning-entry-risk' &&
-    lesson.id !== 'unit-5-6-method-comparison-cold-chain'
+    lesson.id !== 'unit-5-6-method-comparison-cold-chain' &&
+    lesson.id !== 'unit-6-1-course-kg-capstone-and-self-check'
 );
 
 export const CHAPTER_LESSONS = LEGACY_LESSONS;
@@ -305,33 +320,32 @@ export const INTERACTIVE_COURSE_MODULES: InteractiveCourseHubModule[] = [
   {
     id: 'module-1',
     title: '模块1',
-    description: '模块1当前开放 1-1 至 1-5，依次建立控制全景、对象建模、参数迁移、双域联读与三域增益扫描视角。',
+    description: '模块1（第一单元）包含 1-1 至 1-3 共三讲，依次建立负反馈调节机理、稳快准与三域联动直觉，以及系统组成、多维分类与工程安全伦理。',
     chipLabel: '已开放单元',
     lessons: [
       createModuleLesson('unit-1-1-see-the-full-picture', '1-1'),
       createModuleLesson('unit-1-2-modeling-from-object-to-system', '1-2'),
       createModuleLesson('unit-1-3-parameter-pole-migration', '1-3'),
-      createModuleLesson('unit-1-4-time-frequency-views', '1-4'),
-      createModuleLesson('unit-1-5-three-domain-gain-sweep', '1-5'),
     ],
   },
   {
     id: 'module-2',
     title: '模块2',
-    description: '模块2当前开放 2-1、2-2、2-3、2-4 四个新主线单元，分别承接统一对象语言、时域响应基础、频域对象入口与 Nyquist/频域指标入口。',
+    description: '模块2（第二单元）已完整开放 2-1 至 2-5 五讲，全面完成 2026 新大纲对齐（传函与状态空间、典型动态环节与结构图等效、一二阶时域基准、频率特性时频因果与极坐标基础、典型环节 Bode 骨架与实测反识别）。',
     chipLabel: '已开放单元',
     lessons: [
       createModuleLesson('unit-2-1-modeling-language', '2-1'),
       createModuleLesson('unit-2-2-time-domain-response', '2-2'),
       createModuleLesson('unit-2-3-frequency-response-bode-intro', '2-3'),
       createModuleLesson('unit-2-4-nyquist-margin-entry', '2-4'),
+      createModuleLesson('unit-2-5-bode-identification-and-margin', '2-5'),
     ],
   },
   {
     id: 'module-3',
     title: '模块3',
     description:
-      '模块3当前开放 3-1、3-2、3-3、3-4、3-5、3-6、3-7、3-8、3-9 九个新主线单元，先用纯极点语言压实稳定底线，再推进到劳斯边界、根轨迹法则、读图验证、零点机理、目标驱动设计、稳态误差与低频补偿入口，把结构变化与稳态改善统一收成判断地图，最后在 3-9 做模块出口综合映射。',
+      '模块3当前开放 3-1 至 3-10 十个新主线单元，先用纯极点语言压实稳定底线，再推进到劳斯边界、根轨迹法则、读图验证、零点机理、双裕度判稳、高阶稳定域、反例校验、Car Lab 平衡内环挑战，最后在 3-10 完成三频段塑造、弹性模态权衡与 CO2 参数盒扰动收束。',
     chipLabel: '结构机理主线',
     lessons: [
       createModuleLesson('unit-3-1-pure-pole-stability-and-dynamics', '3-1'),
@@ -343,6 +357,7 @@ export const INTERACTIVE_COURSE_MODULES: InteractiveCourseHubModule[] = [
       createModuleLesson('unit-3-7-steady-error-low-frequency-compensation', '3-7'),
       createModuleLesson('unit-3-8-frequency-domain-translation-judgment', '3-8'),
       createModuleLesson('unit-3-9-cross-domain-mapping-lab', '3-9'),
+      createModuleLesson('unit-3-10-three-domain-synthesis-and-co2', '3-10'),
     ],
   },
   {
@@ -359,6 +374,8 @@ export const INTERACTIVE_COURSE_MODULES: InteractiveCourseHubModule[] = [
       createModuleLesson('unit-4-5-constraint-aware-parameter-optimization', '4-5'),
       createModuleLesson('unit-4-6-fixed-structure-boundary-structural-encoding', '4-6'),
       createModuleLesson('unit-4-7-destroyer-hifi-design-closure', '4-7'),
+      createModuleLesson('unit-4-8-car-lab-residual-and-ai-diagnosis', '4-8'),
+      createModuleLesson('unit-4-9-multiobjective-optimization-and-safety', '4-9'),
     ],
   },
   {
@@ -374,6 +391,16 @@ export const INTERACTIVE_COURSE_MODULES: InteractiveCourseHubModule[] = [
       createModuleLesson('unit-5-4-data-driven-mpc-transition', '5-4'),
       createModuleLesson('unit-5-5-policy-learning-entry-risk', '5-5'),
       createModuleLesson('unit-5-6-method-comparison-cold-chain', '5-6'),
+    ],
+  },
+  {
+    id: 'module-6',
+    title: '模块6',
+    description:
+      '模块6 开放 6-1 全课知识图谱收束、闭卷自诊与拓展导航单元，完成经典控制主干五扇枢纽门串联、十大止损自检清单与期末总复习路线衔接。',
+    chipLabel: '全局收束与自诊',
+    lessons: [
+      createModuleLesson('unit-6-1-course-kg-capstone-and-self-check', '6-1'),
     ],
   },
 ] as const;

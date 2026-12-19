@@ -2,17 +2,44 @@
   "acceptance_version": 1,
   "lesson_id": "3-2",
   "status": "accepted",
-  "accepted_at": "2026-04-19T22:56:25+08:00",
-  "review_mode": "main_agent_fallback",
+  "accepted_at": "2026-12-19T06:36:00+08:00",
+  "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/3-2/design/3-2-interactive-page.md",
-    "interactive_contract": "course-content/authoring/lessons/3-2/design/3-2-interactive-contract.yaml"
+    "interactive_contract": "course-content/authoring/lessons/3-2/design/3-2-interactive-contract.yaml",
+    "handout": "course-content/authoring/lessons/3-2/design/3-2-handout.md",
+    "sequence": "course-content/authoring/knowledge/cards/lessons/3-2/sequence.json"
   },
   "checks": {
     "evidence_complete": "pass",
     "contract_alignment": "pass",
     "student_self_contained": "pass",
-    "no_prose_pollution": "pass"
+    "no_prose_pollution": "pass",
+    "sequence_finalized": "pass",
+    "standard_module_contract": "pass",
+    "runtime_audit": "pass",
+    "browser_e2e": "pass"
   },
+  "sequence_source": "interactive_design_2026",
+  "subagent_reviews": [
+    {
+      "reviewer": "codex-astra-6.3-xhigh",
+      "rounds": 3,
+      "verdict": "PASS",
+      "summary": "R3 定向复核 PASS（0 P0 / 0 P1 / 0 未闭合阻断项），验证 4 阶标杆数学、K*=2.60 单调无超调、root_locus_lab 真实 gain 遥测别名、6 题选项长度梯度与防剧透锁定。"
+    },
+    {
+      "reviewer": "kimi-k3.1-pro-high",
+      "rounds": 2,
+      "verdict": "PASS",
+      "summary": "R2 增量复核 PASS（0 P0 / 0 新 P1），R2 唯一 P2 措辞残留（极点之和守恒与根模之积关系）已在 R3 同步清除并复测通过。"
+    },
+    {
+      "reviewer": "browser-e2e-flash",
+      "rounds": 1,
+      "verdict": "PASS",
+      "summary": "http://127.0.0.1:3001 入口页与 /student/demo 全 13 幕逐拍实机通过，step-08 root_locus_lab 画出 4 支分支且零裕度提示，step-13 四象限无裁切（0 console/page/HTTP errors）。"
+    }
+  ],
   "issues": []
 }

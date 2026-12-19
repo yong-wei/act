@@ -27,8 +27,8 @@ const BATCH_B_SEGMENTS = [
 describe('batch-B shared classroom shell', () => {
   it('covers the closed canonical denominator and does not take Batch A', () => {
     expect(BATCH_B_CANONICAL_IDS).toEqual([
-      '4-1', '4-2', '4-3', '4-4', '4-5', '4-6', '4-7',
-      '5-1', '5-2', '5-3', '5-4', '5-5', '5-6',
+      '4-1', '4-2', '4-3', '4-4', '4-5', '4-6', '4-7', '4-8', '4-9',
+      '5-1', '5-2', '5-3', '5-4', '5-5', '5-6', '6-1',
       'cruise-comfort-boppps',
     ]);
     expect(resolveBatchBLesson('unit-4-1-design-task-expression')?.canonicalId).toBe('4-1');

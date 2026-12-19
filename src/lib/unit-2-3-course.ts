@@ -47,6 +47,7 @@ export type Unit23WorkspaceKind =
   | 'skeleton-builder'
   | 'worked-example'
   | 'multi-tone-compare'
+  | 'second-order-spectrum'
   | 'none';
 
 export interface UNIT_2_3StepDefinition {
@@ -109,10 +110,10 @@ export const UNIT_2_3_STUDENT_ITEM_ID = 'student:unit23:state';
 export const UNIT_2_3_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_2_3_STUDENT_STATE_KEY = 'course';
 export const UNIT_2_3_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_2_3_COURSE_TITLE = '2-3：频率响应基础与 Bode 图初步——从时域现象到频域图形入口';
-export const UNIT_2_3_COURSE_SUBTITLE = 'Frequency Response & Bode Intro';
+export const UNIT_2_3_COURSE_TITLE = '2-3：典型输入、一阶 3T 与二阶欠阻尼阶跃响应';
+export const UNIT_2_3_COURSE_SUBTITLE = 'Time-Domain Benchmark & Second-Order Response';
 export const UNIT_2_3_COURSE_DESCRIPTION =
-  '围绕频率分量思想、正弦稳态响应、G(jω)、幅频/相频语言与 Bode 首轮骨架，完成从时域现象到频域图形对象的第一轮切换。';
+  '围绕四类典型测试输入与五大阶跃动态指标、一阶 3T/4T 及微积分同构律、二阶极点几何（cosβ=ζ）与欠阻尼定量计算、黑箱 FOPDT/二阶反推与 PD/测速负反馈结构对照开展教学。';
 
 export const UNIT_2_3_STAGE_LABEL: Record<UNIT_2_3StageCode, string> = {
   B: 'B · 导入',
@@ -132,259 +133,150 @@ export const UNIT_2_3_STAGE_MAP: Record<UNIT_2_3StageCode, BopppsStage> = {
   S: 'SUMMARY',
 };
 
-export const UNIT_2_3_PAGE_CONTRACTS: Record<string, UNIT_2_3PageContract> = {
-  'step-01': {
-    layout: {
-      template: 'map_hero_slide',
-      regions: [
-        { id: 'header', width: 'full', order: 1 },
-        { id: 'lead', width: 'full', order: 2 },
-        { id: 'summary', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count', 'sync_status'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep', 'teacherFollowSync'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-01',
+const STEP_SOURCE: ReadonlyArray<{
+  id: string;
+  stage: UNIT_2_3StageCode;
+  title: string;
+  hint: string;
+  duration: string;
+  pageType: UNIT_2_3PageType;
+  stageLayout: string;
+  widgets: string[];
+  workspaceKind?: Unit23WorkspaceKind;
+}> = [
+  {
+    id: 'step-01',
+    stage: 'B',
+    title: '回到时间轴——从传递函数走向动态标尺',
+    hint: '将 2-1/2-2 所得传递函数参数翻译为时间轴上的快慢、平稳与稳态精度。',
+    duration: '5 分钟',
+    pageType: 'display',
+    stageLayout: 'hero-media-bridge',
+    widgets: ['view_count', 'sync_status'],
+    workspaceKind: 'second-order-spectrum',
   },
-  'step-02': {
-    layout: {
-      template: 'binary_choice_illustration',
-      regions: [
-        { id: 'media', width: 'full', order: 1 },
-        { id: 'questions', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'binary_choice',
-    teacherInsightWidgets: ['option_distribution', 'misconception_rate'],
-    telemetrySummaryFields: ['selectedOption', 'resultState', 'teacherRevealSeen'],
-    misconceptionTags: ['same_sensitivity_for_all_frequencies'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-02',
+  {
+    id: 'step-02',
+    stage: 'O',
+    title: '本讲学习目标：时域标尺、一二阶规律与结构取舍',
+    hint: '明确四大核心能力目标与后续单元边界分工。',
+    duration: '4 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-03': {
-    layout: {
-      template: 'goal_chain_slide',
-      regions: [
-        { id: 'goals', width: 'full', order: 1 },
-        { id: 'chain', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['view_count'],
-    telemetrySummaryFields: ['viewed', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-03',
+  {
+    id: 'step-03',
+    stage: 'P1',
+    title: '前测直觉诊断：一二阶环节特征参数回顾',
+    hint: '调取 2-2 已学一阶惯性与二阶振荡环节概念独立自检。',
+    duration: '5 分钟',
+    pageType: 'quiz_group',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
-  'step-04': {
-    layout: {
-      template: 'question_stack',
-      regions: [
-        { id: 'question-stack', width: 'full', order: 1 },
-        { id: 'submit-bar', width: 'full', order: 2 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'top_misconceptions'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'errorBucket'],
-    misconceptionTags: [
-      'same_response_to_low_and_high_frequency',
-      'same_frequency_same_amplitude',
-      'waveform_smoothing_confusion',
-    ],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-04',
+  {
+    id: 'step-04',
+    stage: 'P2',
+    title: '典型测试信号与一阶 3T/4T 及微积分同构律',
+    hint: '选定单位阶跃基准，揭开一阶系统切线 1/T、63.2% 与斜坡偏差 T 的对称美。',
+    duration: '8 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-05': {
-    layout: {
-      template: 'table_plus_prompt',
-      regions: [
-        { id: 'table', width: 'full', order: 1 },
-        { id: 'prompt', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'short_response',
-    teacherInsightWidgets: ['response_word_cloud', 'common_reason_tags'],
-    telemetrySummaryFields: ['responseSubmitted', 'responseLength', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-05',
+  {
+    id: 'step-05',
+    stage: 'P2',
+    title: '随堂快检 1：一阶系统时间尺度与斜坡跟踪偏差',
+    hint: '针对船用温控水槽 Φ(s)=1/(4s+1) 定量核对两类误差带与斜坡稳态精度。',
+    duration: '5 分钟',
+    pageType: 'single_choice',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
-  'step-06': {
-    layout: {
-      template: 'media_plus_reconstruction_lab',
-      regions: [
-        { id: 'media', width: 'full', order: 1 },
-        { id: 'logic', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'parameter_slider',
-    teacherInsightWidgets: ['parameter_distribution', 'final_shape_tags'],
-    telemetrySummaryFields: ['sliderChanged', 'stateSnapshot', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-06',
+  {
+    id: 'step-06',
+    stage: 'P2',
+    title: '五大动态指标定义、二阶四类阻尼区与设计基准地位',
+    hint: '打通复平面极点几何位置（cosβ=ζ）与阶跃曲线五大首次到达标尺。',
+    duration: '9 分钟',
+    pageType: 'display',
+    stageLayout: 'split-visual-explain',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-07': {
-    layout: {
-      template: 'formula_walkthrough_with_check',
-      regions: [
-        { id: 'formula-card', width: 'full', order: 1 },
-        { id: 'explain-strip', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'reason_check',
-    teacherInsightWidgets: ['confusion_matrix', 'correction_rate'],
-    telemetrySummaryFields: ['selectionState', 'resultState', 'teacherRevealSeen'],
-    misconceptionTags: ['frequency_changes_with_output', 'amplitude_phase_not_distinguished'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-07',
+  {
+    id: 'step-07',
+    stage: 'P2',
+    title: '二阶极点与动态指标实时交互实验台',
+    hint: '直接拖拽 s 平面极点或滑块调节 (ζ, ω_n)，亲历曲线从振荡过冲跨向单调迟缓。',
+    duration: '8 分钟',
+    pageType: 'parameter_slider',
+    stageLayout: 'compute-lab-stage',
+    widgets: ['view_count', 'sync_status'],
+    workspaceKind: 'second-order-spectrum',
   },
-  'step-08': {
-    layout: {
-      template: 'dual_wave_inspector',
-      regions: [
-        { id: 'media', width: 'full', order: 1 },
-        { id: 'meaning-table', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'tab_switch',
-    teacherInsightWidgets: ['tab_heatmap'],
-    telemetrySummaryFields: ['tabVisited', 'viewDuration'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-08',
+  {
+    id: 'step-08',
+    stage: 'P2',
+    title: '欠阻尼定量指标公式推导、斜坡偏差与非零初值',
+    hint: '揭秘 ω_n 相消使 σ% 唯受 ζ 支配，统一 ±5% / ±2% 近似与斜坡矛盾。',
+    duration: '9 分钟',
+    pageType: 'display',
+    stageLayout: 'formula-assembly-theater',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-09': {
-    layout: {
-      template: 'formula_table_match',
-      regions: [
-        { id: 'formula-strip', width: 'full', order: 1 },
-        { id: 'definition-matrix', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'triple_match',
-    teacherInsightWidgets: ['common_mismatch_pairs', 'completion_rate'],
-    telemetrySummaryFields: ['matchAttempted', 'matchCorrected', 'timeOnStep'],
-    misconceptionTags: ['frequency_vs_amplitude_vs_phase_confusion'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-09',
+  {
+    id: 'step-09',
+    stage: 'P2',
+    title: '随堂快检 2：无零点欠阻尼二阶系统定量计算',
+    hint: '对闭环 Φ(s)=16/(s²+4s+16) 手算 (ζ, ω_n)、峰值时间、超调量与 ±5% 调节时间。',
+    duration: '5 分钟',
+    pageType: 'single_choice',
+    stageLayout: 'live-poll-arena',
+    widgets: ['option_distribution', 'reveal_correction_rate'],
   },
-  'step-10': {
-    layout: {
-      template: 'concept_bridge_card',
-      regions: [
-        { id: 'formula', width: 'full', order: 1 },
-        { id: 'bridge', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'single_choice',
-    teacherInsightWidgets: ['misconception_rate'],
-    telemetrySummaryFields: ['selectedOption', 'resultState'],
-    misconceptionTags: ['abandon_laplace_method'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-10',
+  {
+    id: 'step-10',
+    stage: 'P2',
+    title: '黑箱阶跃辨识与 PD / 测速负反馈结构对照',
+    hint: '对照 FOPDT 拐点切线、二阶振荡反推，以及相同特征根下的闭环零点与斜坡博弈。',
+    duration: '9 分钟',
+    pageType: 'display',
+    stageLayout: 'dual-compare-stage',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-11': {
-    layout: {
-      template: 'axis_compare_slide',
-      regions: [
-        { id: 'media', width: 'full', order: 1 },
-        { id: 'reasons', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'highlight_toggle',
-    teacherInsightWidgets: ['reason_focus_heatmap'],
-    telemetrySummaryFields: ['toggleVisited', 'timeOnStep'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-11',
+  {
+    id: 'step-11',
+    stage: 'P2',
+    title: '工具箱验证：PD 闭环零点效应与测速反馈对比脚本',
+    hint: '一行行跑通串联 PD 与测速内环拼装、阶跃超调实测及单位斜坡稳态偏差核验。',
+    duration: '7 分钟',
+    pageType: 'display',
+    stageLayout: 'code-walkthrough-stage',
+    widgets: ['view_count', 'sync_status'],
   },
-  'step-12': {
-    layout: {
-      template: 'card_sort_with_reference',
-      regions: [
-        { id: 'reference', width: 'full', order: 1 },
-        { id: 'cards', width: 'full', order: 2 },
-        { id: 'interaction', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'card_sort',
-    teacherInsightWidgets: ['common_sort_errors'],
-    telemetrySummaryFields: ['sortAttempted', 'sortCorrected', 'timeOnStep'],
-    misconceptionTags: ['typical_element_first_judgment_confusion'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-12',
+  {
+    id: 'step-12',
+    stage: 'P3',
+    title: '后测综合验收：同构规律、二阶非零初态与阻尼取舍',
+    hint: '三道后测检验一阶/二阶动态基准、非零初值/过阻尼境界及黑箱辨识与 PD/测速结构。',
+    duration: '11 分钟',
+    pageType: 'quiz_group',
+    stageLayout: 'live-poll-arena',
+    widgets: ['question_distribution', 'top_error_question'],
   },
-  'step-13': {
-    layout: {
-      template: 'sketch_workflow_workspace',
-      regions: [
-        { id: 'workflow', width: 'full', order: 1 },
-        { id: 'media', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'workspace_builder',
-    teacherInsightWidgets: ['missing_break_frequency_rate', 'slope_error_rate'],
-    telemetrySummaryFields: ['checkpointSaved', 'errorBucket', 'teacherRevealSeen'],
-    misconceptionTags: ['missing_break_frequency', 'wrong_slope_direction'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-13',
+  {
+    id: 'step-13',
+    stage: 'S',
+    title: '本讲知识总结与下一讲频率特性预告',
+    hint: '收敛时域基准度量衡，跨越时频因果桥进入 2-4 频率响应与渐近稳定前提。',
+    duration: '5 分钟',
+    pageType: 'summary',
+    stageLayout: 'summary-infograph-hub',
+    widgets: ['session_finalize_ready'],
   },
-  'step-14': {
-    layout: {
-      template: 'worked_example_workspace',
-      regions: [
-        { id: 'problem', width: 'full', order: 1 },
-        { id: 'method', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-        { id: 'result', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'worked_example_workspace',
-    teacherInsightWidgets: ['stuck_step_distribution'],
-    telemetrySummaryFields: ['stepCompletion', 'errorBucket', 'timeOnStep'],
-    misconceptionTags: ['modulus_phase_calculation_confusion'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-14',
-  },
-  'step-15': {
-    layout: {
-      template: 'compare_then_ai',
-      regions: [
-        { id: 'problem', width: 'full', order: 1 },
-        { id: 'method', width: 'full', order: 2 },
-        { id: 'workspace', width: 'full', order: 3 },
-        { id: 'ai-panel', width: 'full', order: 4 },
-      ],
-    },
-    interactionKind: 'ai_compare_workspace',
-    teacherInsightWidgets: ['ai_usage_rate', 'common_reason_gaps'],
-    telemetrySummaryFields: ['workspaceSubmitted', 'aiCheckRequested', 'revisionCount'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-15',
-  },
-  'step-16': {
-    layout: {
-      template: 'post_quiz_stack',
-      regions: [
-        { id: 'question-stack', width: 'full', order: 1 },
-        { id: 'explain-box', width: 'full', order: 2 },
-        { id: 'submit-bar', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'quiz_group',
-    teacherInsightWidgets: ['question_distribution', 'concept_transfer_rate'],
-    telemetrySummaryFields: ['attemptCount', 'resultState', 'explainQualityTag'],
-    misconceptionTags: ['post_assessment_transfer_gap'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-16',
-  },
-  'step-17': {
-    layout: {
-      template: 'summary_infographic',
-      regions: [
-        { id: 'summary', width: 'full', order: 1 },
-        { id: 'bridge', width: 'full', order: 2 },
-        { id: 'resources', width: 'full', order: 3 },
-      ],
-    },
-    interactionKind: 'none',
-    teacherInsightWidgets: ['resource_click_rate'],
-    telemetrySummaryFields: ['viewed', 'resourceClicked'],
-    previewDemoPath: '/interactive-learning/courses/unit-2-3-frequency-response-bode-intro/student/demo?step=step-17',
-  },
-};
+];
 
 export const UNIT_2_3_INTERACTIVE_PAGE_TYPES = new Set<UNIT_2_3PageType>([
   'binary_choice',
@@ -402,150 +294,37 @@ export const UNIT_2_3_INTERACTIVE_PAGE_TYPES = new Set<UNIT_2_3PageType>([
   'ai_compare_workspace',
 ]);
 
-export const UNIT_2_3_LESSON_STEPS: UNIT_2_3StepDefinition[] = [
-  {
-    id: 'step-01',
-    stage: 'B',
-    title: '回到地图——从时域对象走向频域对象',
-    hint: '把 2-2 的时间响应语言推进到 2-3 的频率对象语言。',
-    duration: '3 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-02',
-    stage: 'B',
-    title: '情境引入——系统为什么会挑节奏',
-    hint: '先建立“系统会区分低频命令和高频扰动”的直觉。',
-    duration: '4 min',
-    pageType: 'binary_choice',
-  },
-  {
-    id: 'step-03',
-    stage: 'O',
-    title: '学习目标——这节课要建立哪套频域语言',
-    hint: '明确频率分量、正弦稳态响应和 Bode 首轮骨架三件事。',
-    duration: '3 min',
-    pageType: 'display',
-  },
-  {
-    id: 'step-04',
-    stage: 'P1',
-    title: '前测——低频、高频与正弦输入判断',
-    hint: '用三题暴露“同频不等于同幅、滤高频会更平滑”等起点误区。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-05',
-    stage: 'P2',
-    title: '从时域问题走向频域问题',
-    hint: '完成观察视角切换：时域看整体，频域看规则。',
-    duration: '5 min',
-    pageType: 'short_response',
-  },
-  {
-    id: 'step-06',
-    stage: 'P2',
-    title: '方波、频率分量与重构直觉',
-    hint: '用谐波个数与高频衰减双滑块理解“分量分别响应，再叠加重构”。',
-    duration: '8 min',
-    pageType: 'parameter_slider',
-    workspaceKind: 'reconstruction-lab',
-  },
-  {
-    id: 'step-07',
-    stage: 'P2',
-    title: '正弦输入为什么会导向同频输出',
-    hint: '抓住“频率不变，幅值改变，相位改变”这三条结论。',
-    duration: '6 min',
-    pageType: 'reason_check',
-  },
-  {
-    id: 'step-08',
-    stage: 'P2',
-    title: '幅值变化与相位变化的物理意义',
-    hint: '把波形差异翻译成“放大/衰减、提前/滞后”的工程语言。',
-    duration: '5 min',
-    pageType: 'tab_switch',
-    workspaceKind: 'wave-inspector',
-  },
-  {
-    id: 'step-09',
-    stage: 'P2',
-    title: '频率特性：G(jω)、幅频与相频',
-    hint: '把对象、数学定义与回答问题三件事一一对应起来。',
-    duration: '6 min',
-    pageType: 'triple_match',
-  },
-  {
-    id: 'step-10',
-    stage: 'P2',
-    title: '为什么可以令 s=jω',
-    hint: '说明这不是抛弃拉氏方法，而是沿虚轴观察正弦稳态。',
-    duration: '4 min',
-    pageType: 'single_choice',
-  },
-  {
-    id: 'step-11',
-    stage: 'P2',
-    title: '为什么要画 Bode 图',
-    hint: '线性坐标、对数坐标和分贝表达各自解决不同可读性问题。',
-    duration: '6 min',
-    pageType: 'highlight_toggle',
-  },
-  {
-    id: 'step-12',
-    stage: 'P2',
-    title: '典型环节 Bode 第一判断',
-    hint: '先认对象，再按“易通过/易抑制/相位滞后”做第一轮分类。',
-    duration: '7 min',
-    pageType: 'card_sort',
-    workspaceKind: 'bode-card-sort',
-  },
-  {
-    id: 'step-13',
-    stage: 'P2',
-    title: '基础手绘骨架：标准型、转折频率与趋势',
-    hint: '四步法只做第一轮骨架：写标准型、列转折点、判低频、画趋势。',
-    duration: '8 min',
-    pageType: 'workspace_builder',
-    workspaceKind: 'skeleton-builder',
-  },
-  {
-    id: 'step-14',
-    stage: 'P2',
-    title: '例题一——单一正弦输入下的稳态输出',
-    hint: '顺着题面、模值、相位、最终表达式四步链完成例题。',
-    duration: '8 min',
-    pageType: 'worked_example_workspace',
-    workspaceKind: 'worked-example',
-  },
-  {
-    id: 'step-15',
-    stage: 'P2',
-    title: '例题二——多频输入的重塑过程与 AI 对照',
-    hint: '先独立写出分量处理顺序，再用页内 AI 核对推理链。',
-    duration: '9 min',
-    pageType: 'ai_compare_workspace',
-    workspaceKind: 'multi-tone-compare',
-  },
-  {
-    id: 'step-16',
-    stage: 'P3',
-    title: '后测——对象会读，更要会画',
-    hint: '检验你是否既会读频域对象，也会解释骨架趋势和工程含义。',
-    duration: '6 min',
-    pageType: 'quiz_group',
-  },
-  {
-    id: 'step-17',
-    stage: 'S',
-    title: '总结与后续预告——走向 Nyquist 与频域指标',
-    hint: '用五条结论收束本课，并把视角推进到 2-4 的判稳与指标。',
-    duration: '4 min',
-    pageType: 'summary',
-  },
-] as const;
+export const UNIT_2_3_PAGE_CONTRACTS: Record<string, UNIT_2_3PageContract> = Object.fromEntries(
+  STEP_SOURCE.map((step) => [
+    step.id,
+    {
+      layout: {
+        template: step.stageLayout,
+        regions: [{ id: 'stage', width: 'full' as const, order: 1 }],
+      },
+      interactionKind: UNIT_2_3_INTERACTIVE_PAGE_TYPES.has(step.pageType)
+        ? (step.pageType as Exclude<UNIT_2_3PageType, 'display' | 'summary'>)
+        : 'none',
+      teacherInsightWidgets: step.widgets,
+      telemetrySummaryFields: step.pageType === 'parameter_slider'
+        ? ['dampingRatio', 'naturalFreq', 'timeOnStep']
+        : UNIT_2_3_INTERACTIVE_PAGE_TYPES.has(step.pageType)
+          ? ['selectedOption', 'resultState', 'timeOnStep']
+          : ['viewed', 'timeOnStep'],
+      previewDemoPath: `/interactive-learning/courses/${UNIT_2_3_ROUTE_SEGMENT}/student/demo?step=${step.id}`,
+    },
+  ]),
+);
+
+export const UNIT_2_3_LESSON_STEPS: UNIT_2_3StepDefinition[] = STEP_SOURCE.map((step) => ({
+  id: step.id,
+  stage: step.stage,
+  title: step.title,
+  hint: step.hint,
+  duration: step.duration,
+  pageType: step.pageType,
+  ...(step.workspaceKind ? { workspaceKind: step.workspaceKind } : {}),
+}));
 
 export function getUNIT_2_3Step(stepId: string) {
   return UNIT_2_3_LESSON_STEPS.find((step) => step.id === stepId) ?? UNIT_2_3_LESSON_STEPS[0];
@@ -574,23 +353,18 @@ export function createEmptyUNIT_2_3StudentState(studentName: string): UNIT_2_3St
 }
 
 export const UNIT_2_3_PREMIUM_LESSON_CARD = {
-  id: 'unit-2-3-frequency-response-bode-intro',
+  id: UNIT_2_3_ROUTE_SEGMENT,
   title: UNIT_2_3_COURSE_TITLE,
-  description: '精品互动课：把时域现象翻译成频率响应、幅相语言与 Bode 首轮骨架。',
+  description: UNIT_2_3_COURSE_DESCRIPTION,
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_2_3_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_2_3_MEDIA_BY_STEP_ID: Record<string, string> = {
-  'step-02': '/course-runtime/lessons/2-3/media/2-3-fr-01-command-vs-disturbance.svg',
-  'step-06': '/course-runtime/lessons/2-3/media/2-3-fr-02-square-wave-harmonics.svg',
-  'step-08': '/course-runtime/lessons/2-3/media/2-3-fr-03-sine-in-sine-out.svg',
-  'step-11': '/course-runtime/lessons/2-3/media/2-3-fr-04-linear-vs-log-frequency.svg',
-  'step-12': '/course-runtime/lessons/2-3/media/2-3-fr-05-bode-axes-and-typical-cards.svg',
-  'step-13': '/course-runtime/lessons/2-3/media/2-3-fr-06-bode-skeleton-workflow.svg',
-  'step-15': '/course-runtime/lessons/2-3/media/2-3-fr-02-square-wave-harmonics.svg',
-  'step-17': '/course-runtime/lessons/2-3/media/2-3-info.png',
+  'step-04': '/course-runtime/lessons/2-3/media/2-3-fig-01-first-order-isomorphism.webp',
+  'step-06': '/course-runtime/lessons/2-3/media/2-3-fig-02-second-order-zeta.webp',
+  'step-10': '/course-runtime/lessons/2-3/media/2-3-fig-03-fopdt-and-damping.webp',
 };
 
 export function getUNIT_2_3MediaSrc(stepId: string) {

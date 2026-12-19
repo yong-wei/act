@@ -12,9 +12,9 @@ import {
 export const UNIT_3_3_ROOT_LOCUS_RULES_PRESET: PresetLessonConfig = {
   key: UNIT_3_3_PRESET_KEY,
   title: UNIT_3_3_COURSE_TITLE,
-  description: '围绕根轨迹条件入口、完整法则、广义根轨迹与动态翻译的精品互动课堂。',
+  description: '围绕附加实极点迟滞、左右半闭环零点效应、偶极子红线、尾一保静增益降阶三步闭环与三大反例的精品互动课堂。',
   totalDuration: 90,
-  tags: ['精品课程', '根轨迹', '广义根轨迹', '相角条件', '幅值条件'],
+  tags: ['精品课程', '闭环零点', '非最小相位', '主导极点', '偶极子', '可行域映射'],
   items: UNIT_3_3_LESSON_STEPS.map((step, index) => ({
     stage: UNIT_3_3_STAGE_MAP[step.stage],
     order: index + 1,

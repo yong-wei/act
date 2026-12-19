@@ -1,0 +1,84 @@
+{
+  "acceptance_version": 1,
+  "lesson_id": "3-5",
+  "route_segment": "unit-3-5-zero-dynamic-improvement",
+  "preset_key": "unit-3-5-zero-dynamic-improvement-v1",
+  "status": "accepted",
+  "accepted_at": "2026-12-19T09:05:00+08:00",
+  "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/3-5/interactive-manifest.json",
+    "course-content/runtime/lessons/3-5/interactive-handout.json",
+    "course-content/runtime/lessons/3-5/review/review-report.md",
+    "course-content/runtime/lessons/3-5/review/interactive-page-check.json"
+  ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/3-5/design/3-5-interactive-contract.yaml",
+  "checks": {
+    "inline_ai_visibility": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "全 13 幕接入 Classroom 2.0 统一 AI 问答与上下文注入（unit-3-5-ai-contexts.ts + konling-context.ts），测验幕 step-03/06/12 开启 anti_spoiler 防剧透与讲义锁定，teacherStepReveal 统一为 not_applicable。",
+        "共享讲义解析器 src/lib/interactive-handout/parser.ts 修复 stripMarkdownForSearch 吞负号问题并将行首列表/分隔线剥离移至数学定界符展开前，全 38 课 plainText 均正确保留负号并供伴随讲义 AI 使用。"
+      ]
+    },
+    "static_media_downgrade": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-13"
+      ],
+      "evidence": [
+        "step-08 挂载 ship_cruise_static_lab（WASM 实算），4 拍模式/增益 K 指标与 Rust 内核精确一致。",
+        "step-01/02/13 使用原生矢量 diagram（step-13 第三象限改用 E'/D=-G2/(1+L) 消除 Φ 回退字形），step-04 使用 3 行公式剧场（含 1.2 误差坐标与型别 ν），step-11 使用 10 行 MATLAB/Octave 双兼容脚本；两幅核心配图均补齐 generate_2026_figures.m 与 render_2026_figures.py 完整复现链。"
+      ]
+    },
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
+      "evidence": [
+        "3-5-handout.md、3-5-boppps.md、3-5-interactive-page.md（含 ### 1.2 映射）、3-5-interactive-contract.yaml、KP-090..KP-099 知识卡、graph/nodes.jsonl、unit-3-5-course.ts 与 unit-3-5-ai-contexts.ts 跨层同步，保留全部 40 个遗留导出及 getUNIT_3_5StepQuickQuestions 别名。",
+        "Astra R2 PASS（0 P0 / 0 实质 P1）与 Kimi R3 PASS（0 P0 / 0 实质 P1）；浏览器 E2E 全 13 幕及 R2 4 幕复检 PASS（final_step_82.png 审查确认零裁切零重叠零回退字形）。"
+      ]
+    }
+  },
+  "notes": [
+    "2026 版 13 幕《3-5：灵敏度函数 S/T 约束、系统型别与稳态精度综合分析》已完成实施、双模型复审、浏览器实机验收与 Stage F 归档。"
+  ]
+}

@@ -1,66 +1,84 @@
 {
   "acceptance_version": 1,
   "lesson_id": "4-4",
+  "route_segment": "unit-4-4-fixed-structure-optimization-modeling",
+  "preset_key": "unit-4-4-fixed-structure-optimization-modeling-v1",
   "status": "accepted",
-  "accepted_at": "2026-04-22T10:55:26+08:00",
-  "review_mode": "subagent+code-review",
-  "implementation_contract_source": "src/lib/unit-4-4-course.ts",
+  "accepted_at": "2026-12-19T14:03:00+08:00",
   "reviewed_runtime_artifacts": [
+    "course-content/runtime/lessons/4-4/interactive-manifest.json",
+    "course-content/runtime/lessons/4-4/interactive-handout.json",
     "course-content/runtime/lessons/4-4/review/review-report.md",
     "course-content/runtime/lessons/4-4/review/interactive-page-check.json"
   ],
+  "contract_version": 2,
+  "implementation_contract_source": "course-content/authoring/lessons/4-4/design/4-4-interactive-contract.yaml",
   "checks": {
     "inline_ai_visibility": {
-      "status": "pass",
-      "step_ids": [],
-      "evidence": [
-        "student-page.tsx 继续通过 useGlobalAI().updatePageContext 配合 getUnit44StepAIContext(step.id) 注入隐藏式页面上下文，step-13 的 AI context 也已同步标记为 quiz，没有引入页内 AI 卡片或旧 /ai 跳转。",
-        "teacher-page.tsx 仍只保留课堂推进、作答释放、答案揭示与知识抽屉，没有新增可见 AI 面板。"
-      ]
-    },
-    "contract_alignment_repairs": {
       "status": "pass",
       "step_ids": [
         "step-01",
         "step-02",
         "step-03",
+        "step-04",
         "step-05",
+        "step-06",
         "step-07",
+        "step-08",
+        "step-09",
         "step-10",
         "step-11",
+        "step-12",
         "step-13"
       ],
       "evidence": [
-        "step-01 已收束为纯问题引入页，只呈现对象、多目标拉扯、课程路径与“缺的是统一比较语言”，不再提前给出课程目标。",
-        "step-02 已独立呈现“完成本次课程后，学习者能够：”及 7 条课程目标，没有提前放入数据表、图片或前测。",
-        "step-03 已改为“四组经典试凑结果”通栏表 + 正式媒体图 + 读图口令/图后结论 + 页尾前测，前测不再提前。",
-        "step-05 已改为四类指标含义卡、J_free 通栏公式、合并后的“归一化来源与每一项正在回答的问题”通栏表，以及讲义 5.3 权重说明。",
-        "step-07 已补页面标题，左侧使用 GradientDescentNativeFigure 原生绘图，右侧改为“当前位置与代价函数值的逐步显影”。",
-        "step-10 顶部先给二目标公式，随后左侧使用 ParetoFrontNativeFigure，右侧统计面板与其共享同一组前沿点数据，页面说明改成“拖动曲线上的候选点”。",
-        "step-11 已改为参数表在上、典型点响应图通栏在下，并继续保留图后解释与工程意义卡。",
-        "step-13 已改为三题选择题后测；unit-4-4-course.ts 中 step-13 的 pageType 与 interactionKind 均为 quiz_group，isUNIT_4_4PerCardQuizStep(step-13)=true，isUNIT_4_4PerCardTextStep(step-13)=false。"
+        "全 13 幕接入 Classroom 2.0 统一 AI 上下文（unit-4-4-ai-contexts.ts + course-ai-contexts.ts），deliveryMode 全部为 hidden_page_context，per-step pageType（step-03/06/12=quiz，step-08/11=practice，其余=theory）与 tools 逐幕对齐，step-03/06/12 开启 anti_spoiler 防剧透锁定，讲义附录已清理全部 KP- 编号。"
       ]
     },
     "static_media_downgrade": {
       "status": "pass",
       "step_ids": [
+        "step-01",
+        "step-02",
+        "step-04",
+        "step-05",
         "step-07",
+        "step-08",
+        "step-09",
         "step-10",
-        "step-11"
+        "step-11",
+        "step-13"
       ],
       "evidence": [
-        "step-07 与 step-10 不再依赖静态截图或假交互，native-figures.tsx 已提供 GradientDescentNativeFigure 与 ParetoFrontNativeFigure 两个原生绘图组件。",
-        "step-10 右侧统计面板与左侧 Pareto 曲线共同读取 figure-data.ts 的同一组前沿点真值；step-11 的参数表直接复用 UNIT_4_4_STEP11_PARETO_ROWS，和前沿图数据保持一致。",
-        "step-panels.tsx 的 RUNTIME_MEDIA_ROOT 与 unit-4-4-course.ts 的 getUNIT_4_4MediaSrc 均只指向 /course-runtime/lessons/4-4/media/...，没有回读 authoring 媒体路径。"
+        "step-08 挂载 bode_nyquist_lab（G0=10k/[s(0.5s+1)]，4 拍 k=0.35/0.55/1.00/1.80 全数落入 .slice(0,4) 指南卡），经真实 buildControlStageLabRequest + computeAnalysisServer 与浏览器 E2E 校验无 NaN。",
+        "step-02 使用 split-visual-explain + declarative roadmap 四阶段图；step-05 仅展示 4-4-fig-01；step-09 仅展示 4-4-fig-02；step-04 公式剧场 3 拍逐行高亮无剧透；step-11 10 行 Octave 脚本实跑 EXIT 0 且代码高亮生效；step-13 中心圆「串联整定」居中不超边；13 张旧 PNG 与 4 项旧音视频已隔离，processed/published 各份成品图 SHA-256 未变。"
       ]
     },
-    "browser_page_walkthrough": {
-      "status": "not_rechecked",
-      "step_ids": [],
+    "content_source_completeness": {
+      "status": "pass",
+      "step_ids": [
+        "step-01",
+        "step-02",
+        "step-03",
+        "step-04",
+        "step-05",
+        "step-06",
+        "step-07",
+        "step-08",
+        "step-09",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13"
+      ],
       "evidence": [
-        "本次刷新未重跑浏览器逐页走查；当前结论仅依据 step-panels.tsx、native-figures.tsx、unit-4-4-course.ts、unit-4-4-ai-contexts.ts 与 runtime/review 产物复核。"
+        "4-4-handout.md（13 个 step-sync 精确归属、fig-01 在 step-05、fig-02 在 step-09、qc-4-4-series-pid-selection 在 step-13 且无偏无绝对词、附录无 KP- 残留）、4-4-boppps.md、4-4-interactive-page.md、4-4-interactive-contract.yaml（13 幕/5400s/23 模块/7 题 bias=0/0/abs_hits=[]）、manifest.json（17 新建 KP-158..174 + 14 复用）、sequence.json（拓扑序 step-04/05/07/09/10/13）、graph（17 节点 41 关系）、verify_4_4_*.csv（非适用列置 NaN，补算真实 os_pct/gm_db）、unit-4-4-course.ts（保留全部 49/49 项旧版导出）与单测跨层一致。",
+        "Astra R2 PASS_WITH_NOTES（0 P0 / 0 P1）与 Kimi R2 PASS_WITH_NOTES（0 P0 / 0 P1），两处签收前 P2 已同步修正；浏览器 E2E R1+R2 全部通过（final_step_68.png 核验通过，0 console/HTTP>=400）。"
       ]
     }
   },
-  "issues": []
+  "notes": [
+    "2026 版 13 幕理论讲授课《4-4 经典控制器设计与整定：串联网络、根轨迹配置、实用 PID 与选型矩阵》已完成实施、双模型两轮收敛审校、浏览器实机验收与 Stage F 归档。",
+    "数值口径备注：step-08 实时仿真超调读数（37.02%/48.61%/58.68%）与连续解析式（37.03%/48.64%/58.80%）相差 ≤0.12 个百分点，属采样口径差异，已在 step-08 抽屉说明；4-4-fig-02 PDF 在 processed/ 与 published/ 保留原件未覆写，两者 SHA-256 均已登记。"
+  ]
 }

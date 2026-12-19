@@ -28,7 +28,7 @@
 
 课程目录里的 `step-panels.tsx` 若仍存在，只能是薄适配器：读取 manifest、合并共享 registries、注入会话状态和极少量课程窄适配器。若某个页面必须依赖课程特殊能力，应新增窄适配器模块或活动类型；不要把整门课重新做成私有 `switch (step.id)`。
 
-共享 renderer 中禁止写课程 id、step id 或 module id 特判。标题、选项、参考答案、图片路径、表格行列、显影文本、路径项等必须来自 manifest payload；缺字段时应显示可诊断问题或回退作者态补 payload，不能在共享层写 `4-6`、`4-3` 映射。
+共享 renderer 中禁止写课程 id、step id 或 module id 特判。标题、选项、参考答案、图片路径、表格行列、显影文本、路径项等必须来自 manifest payload；缺字段时应显示可诊断问题或回退作者态补 payload，不能在共享层按具体课次编号编写映射。
 
 活动模块归属 activity runtime，不归 content runtime。`activity-card`、`activity-card-set`、`single-choice-card`、`quiz-card`、`quiz-group` 等模块不得在 `content-renderers.tsx` 中渲染题面列表；它们只作为 layout 中的活动锚点和 `interaction_spec` 的结构提示，由 `activity-renderers.tsx` 渲染学生作答、教师控制与结果汇总。
 
@@ -134,11 +134,11 @@ manifest-first 课程必须让脚本可明确审计，而不是只靠人工浏�
 默认测试组合：
 
 - `src/features/interactive/__tests__/interactive-manifest-runtime.test.tsx`
-- 对应课程测试，例如 `src/features/interactive/__tests__/unit-4-6-course.test.ts`、`src/features/interactive/__tests__/unit-4-3-course.test.ts`
+- 对应课次测试，例如 `src/features/interactive/__tests__/unit-<lesson>-*.test.ts`
 - `npm run test:unit -- src/features/interactive/__tests__/interactive-module-taxonomy.test.ts src/features/interactive/__tests__/interactive-module-registry-gate.test.ts`
 - `python3 course-content/scripts/review_lesson_content.py --lesson <lesson> --skip-export --strict-implementation-contract`
 - manifest-first 模块消费审计运行 `python3 .agents/skills/interactive-design/scripts/audit_interactive_manifest.py --lesson <lesson>`；该脚本归属 `interactive-design` 技能目录，不能迁入全局 `scripts/tests/` 作为技能私有规则的存放点。
-- 浏览器至少验证 4-6 回归与被迁移课程关键页面，确认无 `data-manifest-render-error`、无 `data-manifest-missing-field`、无重复题面，教师控制和学生提交仍可用。
+- 浏览器至少验证目标课次及既有代表课关键页面回归，确认无 `data-manifest-render-error`、无 `data-manifest-missing-field`、无重复题面，教师控制和学生提交仍可用。
 
 ## 七、正反例
 

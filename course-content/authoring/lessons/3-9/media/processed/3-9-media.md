@@ -1,29 +1,11 @@
-# 3-9-intro-video.mp4
+# 3-9 processed 媒体登记（2026 版）
 
-- 用导入情境聚焦“在同一艘远洋船的航向控制数字孪生实验中，基准、积分、零点线补强和教师演示滞后四个版本依次切换”。
+> 说明：本目录保留 2026 版已批准两幅矢量/位图成品，旧版 8 张 PNG 与 4 项音视频/课件已隔离归档，不进入 2026 版互动课 runtime manifest 与学生端视图。
 
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=a6d4c6700950c5d47e277ff3d9d3a177&v=1775885707196&puid=26652392&enc=5a6480937e6aad1e6f2d4a907dbf0f3e&wps=f99f9e7e0081c083f2ce288493154facd70d687fb84ea7b5
+## 现行采用
+- `3-9-fig-01-four-version-blind.webp`（图 3-9-1 观察版：`step-05` 投票前使用，无 `σ%`/`ts`/`max|u|`/`35.5%` 剧透标注）
+- `3-9-fig-01-four-version-comparison.webp` / `.pdf`（图 3-9-1 完整标注版：`step-07` 揭晓使用；当前核验脚本部分覆盖 (a)(b) 曲线，未覆写哈希）
+- `3-9-fig-02-car-lab-stabilization-challenge.webp` / `.pdf`（图 3-9-2：Car Lab 内环挑战与 RHP 零点对照；当前核验脚本部分覆盖 (b)(c) 曲线，未覆写哈希）
 
-本地成品已发布：`media/processed/3-9-intro-video.mp4`（闲聊自控 Remotion 导入片，2026-08-17）。
-
-# 3-9-audio.m4a
-
-- 自控快准稳博弈
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=f374675a9ecbd7f00db933f3107a5a39&v=1775885749907&puid=26652392&enc=42d54371d0a8f9e484553e94134c1091&wps=f99f9e7e0081c0834a418bb071cfb6a4d70d687fb84ea7b5
-
-# 3-9-slides.pdf
-
-- 控制系统改装指南：从结构变化到任务标签
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=8c592da419dda46150188d9ae545c320&v=1775885767334&puid=26652392&enc=845db58fbd2705de0efe70de91434e34&wps=f99f9e7e0081c08317f652bd2bb30bdcd70d687fb84ea7b5
-
-# 3-9-course.mp4
-
-- 系统校正：深入理解稳定性与动态性能
-
-https://pan-yz.cldisk.com/preview/objectshowpreview.html?objectid=56ea1825141258a76243402f750f69e7&v=1775885809413&puid=26652392&enc=b9c6bffdd3e0bfb2b01460e68045b641&wps=a546555994ad839fd318527f680ad569d70d687fb84ea7b5
-
-# 3-9-handout.md
-
-本讲义重点探讨了**控制系统设计**中稳定、动态与稳态性能的综合映射关系。文中通过一个具体的**船舶控制模型**，详细对比了不同**校正控制器**对系统响应的影响，包括基准版、零点补偿、积分校正及滞后对照等多种方案。利用**时域响应曲线**、**根轨迹图**以及**波特图**等可视化工具，定量分析了超调量、调节时间和相角裕度等核心指标。最终，这些素材旨在指导学生掌握如何通过调整**传递函数**的参数，在复杂任务中实现系统性能的精确平衡。
+## 历史隔离（留存不引用）
+- `3-9-cover-comic.png`、`3-9-info.png`、`3-9-baseline-quad.png`、`3-9-zero-line-quad.png`、`3-9-integral-weak-quad.png`、`3-9-integral-strong-quad.png`、`3-9-integral-corrected-quad.png`、`3-9-lag-quad.png`、`3-9-intro-video.mp4`、`3-9-audio.m4a`、`3-9-slides.pdf`、`3-9-course.mp4`。
