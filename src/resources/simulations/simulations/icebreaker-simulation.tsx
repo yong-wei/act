@@ -36,6 +36,7 @@ import {
   shouldShowOnboardingTour,
 } from '../components/simulation-onboarding-tour';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
+import { useFastComputeMode } from './use-fast-compute-mode';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
 import { SimulationTopBar, simulationUi } from '../components/simulation-ui';
 import { icebreakerCourseExperiment as iceExperiment, icebreakerTraceSamples } from '../experiments/icebreaker-experiment';
@@ -504,6 +505,12 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
   const [resetCount, setResetCount] = useState(0);
   const [viewResetCount, setViewResetCount] = useState(0);
   const [speedScale, setSpeedScale] = useState(8);
+  const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
+    running: Boolean(session.course?.running),
+    activeSeq: session.activeSeq,
+    speedScale,
+    notifyFeedback: session.notifyFeedback,
+  });
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const sceneTheme = useSimulationSceneTheme();
 
@@ -617,6 +624,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
       });
       bindingRef.current = linkage.bindingPatch;
       iceCoverageRef.current = linkage.iceCoverage ?? 0;
+      if (course.running) recordSimProgress(timestamp, next.timeS);
     }
     if (next && (timestamp - lastHudRef.current >= 125 || next.paused || !course.running)) {
       setFrame(next);
@@ -628,7 +636,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
       setTrail((previous) => [...previous.slice(-600), point]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(loop);
-  }, [syncLivePose]);
+  }, [syncLivePose, recordSimProgress]);
 
   useEffect(() => { speedScaleRef.current = speedScale; }, [speedScale]);
   useEffect(() => {
@@ -660,7 +668,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
     <SceneEnvironmentProvider><SceneSoundscapeProvider><TeachingAnnotationsProvider><SceneQualityProvider>
       <div className={simulationUi.root} data-sim-ui>
         <SceneQualityAttributes />
-        <MarineCanvas preloadShipId="icebreaker" shadows={{ type: THREE.PCFShadowMap }} idle={!running} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
+        <MarineCanvas preloadShipId="icebreaker" shadows={{ type: THREE.PCFShadowMap }} idle={!running || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
           <Scene position={position} heading={heading} targetHeading={frame?.input.targetHeadingDeg ?? 0}
             azimuth1={frame?.truth.actuator_states.azimuth_angles_rad[0] ?? 0}
             azimuth2={frame?.truth.actuator_states.azimuth_angles_rad[1] ?? 0}
@@ -696,7 +704,9 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
         <CameraViewSwitcher currentMode={cameraMode} onModeChange={setCameraMode}
           onViewReset={() => setViewResetCount((value) => value + 1)} views={CAMERA_SHOT_VIEWS}
           gridEnabled={showGrid} onToggleGrid={() => setShowGrid((value) => !value)} speedScale={speedScale}
-          onSpeedChange={setSpeedScale} maxSpeedScale={8} className={simulationUi.cameraSwitcherPosition} />
+          onSpeedChange={setSpeedScale} maxSpeedScale={8} actualSpeedScale={actualSpeedScale}
+          fastComputeMode={fastComputeMode} onToggleFastCompute={toggleFastComputeMode}
+          className={simulationUi.cameraSwitcherPosition} />
         <SimulationTopBar title="雪龙2号吊舱与冰区控制" subtitle="双吊舱约束 · 六自由度冰接触 · 本人局部模型"
           badge={icebreakerXuelongProfile.name} />
         <SimulationOnboardingBridge

@@ -19,6 +19,7 @@ import type { BindingTelemetrySource } from '../components/semantic-bindings-rig
 import { RightClickFreeModeBridge } from '../components/camera-controller';
 import { SCENE_CAMERA_SHOTS, StayPutCameraController, getStepDirectorScript, getVesselHullCollider, IDLE_DIRECTOR_VISUAL_STATE, type DirectorVisualState } from '../scene/camera';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
+import { useFastComputeMode } from './use-fast-compute-mode';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
 import {
   ONBOARDING_STORAGE_KEY,
@@ -720,6 +721,12 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
   const [showGrid, setShowGrid] = useState(true);
   const [showWellheadEnvelope, setShowWellheadEnvelope] = useState(true);
   const [speedScale, setSpeedScale] = useState(8);
+  const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
+    running: Boolean(session.course?.running),
+    activeSeq: session.activeSeq,
+    speedScale,
+    notifyFeedback: session.notifyFeedback,
+  });
   const [resetCount, setResetCount] = useState(0);
   const [viewResetCount, setViewResetCount] = useState(0);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
@@ -862,6 +869,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     }
     if (actual) {
       projectFrame(actual, course.running);
+      if (course.running) recordSimProgress(timestamp, actual.timeS);
     }
     if (actual && (timestamp - lastHudUpdateRef.current >= 125 || actual.paused || !course.running)) {
       setFrame(actual);
@@ -873,7 +881,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
       setTrajectory((previous) => [...previous.slice(-600), point]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(simulate);
-  }, [projectFrame]);
+  }, [projectFrame, recordSimProgress]);
 
   useEffect(() => { speedScaleRef.current = speedScale; }, [speedScale]);
   useEffect(() => {
@@ -903,7 +911,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
       {/* 3D 场景 */}
-      <MarineCanvas preloadShipId="drilling-rig" shadows={{ type: THREE.PCFShadowMap }} idle={!isRunning} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
+      <MarineCanvas preloadShipId="drilling-rig" shadows={{ type: THREE.PCFShadowMap }} idle={!isRunning || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
         <DrillingCanvasContent
           activeSeq={session.activeSeq}
           cameraMode={cameraMode}
@@ -941,6 +949,9 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
         speedScale={speedScale}
         onSpeedChange={setSpeedScale}
         maxSpeedScale={8}
+        actualSpeedScale={actualSpeedScale}
+        fastComputeMode={fastComputeMode}
+        onToggleFastCompute={toggleFastComputeMode}
         className={simulationUi.cameraSwitcherPosition}
       />
 

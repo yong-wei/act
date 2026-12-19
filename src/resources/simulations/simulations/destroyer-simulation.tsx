@@ -90,6 +90,7 @@ import {
 import { resolveShipLocalWorldPoint } from '../scene/camera';
 import { platformHeadingToSceneRad } from '../scene/heading';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
+import { useFastComputeMode } from './use-fast-compute-mode';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
 import { SimulationAssessmentPanel, SimulationTopBar, simulationUi } from '../components/simulation-ui';
 import { useSimulationSceneTheme, simulationScenePalette, type SimulationSceneTheme } from '../components/simulation-theme';
@@ -618,6 +619,12 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   const [viewResetCount, setViewResetCount] = useState(0);
   const [showGrid, setShowGrid] = useState(true);
   const [speedScale, setSpeedScale] = useState(8);
+  const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
+    running: Boolean(session.course?.running),
+    activeSeq: session.step.seq,
+    speedScale,
+    notifyFeedback: session.notifyFeedback,
+  });
   const [resetCount, setResetCount] = useState(0);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const sceneTheme = useSimulationSceneTheme();
@@ -814,6 +821,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
         finishedRef.current = true;
         simRef.current.advancing = false;
       }
+      if (course.running) recordSimProgress(timestamp, frame.timeS);
     }
 
     if (frame && (timestamp - lastHudUpdateRef.current >= 125 || frame.paused || !course.running)) {
@@ -824,7 +832,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     if (course.running) {
       animationRef.current = requestAnimationFrame(simulationStep);
     }
-  }, [hudFromFrame]);
+  }, [hudFromFrame, recordSimProgress]);
 
   useEffect(() => {
     speedScaleRef.current = speedScale;
@@ -884,7 +892,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
             <SceneQualityProvider>
               <div className={simulationUi.root} data-sim-ui>
                 <SceneQualityAttributes />
-                <MarineCanvas preloadShipId="destroyer" shadows={{ type: THREE.PCFShadowMap }} idle={!courseRunning} renderKey={`${activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
+                <MarineCanvas preloadShipId="destroyer" shadows={{ type: THREE.PCFShadowMap }} idle={!courseRunning || fastComputeMode} renderKey={`${activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
                   <DestroyerCanvasContent
                     simRef={simRef}
                     simTimeRef={simTimeRef}
@@ -963,6 +971,9 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
                   speedScale={speedScale}
                   onSpeedChange={setSpeedScale}
                   maxSpeedScale={8}
+                  actualSpeedScale={actualSpeedScale}
+                  fastComputeMode={fastComputeMode}
+                  onToggleFastCompute={toggleFastComputeMode}
                   className={simulationUi.cameraSwitcherPosition}
                 />
 

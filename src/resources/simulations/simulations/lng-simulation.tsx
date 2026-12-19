@@ -44,6 +44,7 @@ import {
   shouldShowOnboardingTour,
 } from '../components/simulation-onboarding-tour';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
+import { useFastComputeMode } from './use-fast-compute-mode';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
 import { SimulationTopBar, SimulationAssessmentPanel, simulationUi } from '../components/simulation-ui';
 import {
@@ -684,13 +685,14 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
   const [cameraMode, setCameraMode] = useState('chase');
   const [showGrid, setShowGrid] = useState(true);
   const [speedScale, setSpeedScale] = useState(8);
-  const [fastComputeMode, setFastComputeMode] = useState(false);
-  const [actualSpeedScale, setActualSpeedScale] = useState<number | null>(null);
-  const speedSampleWindowRef = useRef<{ wallMs: number; simTimeS: number } | null>(null);
-  const lowSpeedStreakRef = useRef(0);
-  const fastHintShownStepsRef = useRef(new Set<number>());
-  const fastComputeModeRef = useRef(fastComputeMode);
-  fastComputeModeRef.current = fastComputeMode;
+  const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
+    running: Boolean(session.course?.running),
+    activeSeq: session.activeSeq,
+    speedScale,
+    notifyFeedback: session.notifyFeedback,
+  });
+  const recordSimProgressRef = useRef(recordSimProgress);
+  recordSimProgressRef.current = recordSimProgress;
   const [resetCount, setResetCount] = useState(0);
   const [viewResetCount, setViewResetCount] = useState(0);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
@@ -827,36 +829,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
             : linkage.berthRing!,
         );
       }
-      if (course.running) {
-        const win = speedSampleWindowRef.current;
-        if (!win) {
-          speedSampleWindowRef.current = { wallMs: timestamp, simTimeS: frame.timeS };
-        } else {
-          const wallElapsedS = (timestamp - win.wallMs) / 1000;
-          if (wallElapsedS >= 1.0) {
-            const simElapsedS = Math.max(0, frame.timeS - win.simTimeS);
-            const measuredScale = simElapsedS / wallElapsedS;
-            speedSampleWindowRef.current = { wallMs: timestamp, simTimeS: frame.timeS };
-            setActualSpeedScale(measuredScale);
-            if (measuredScale < Math.min(1, speedScaleRef.current * 0.25)) {
-              lowSpeedStreakRef.current += 1;
-              if (
-                lowSpeedStreakRef.current >= 3
-                && !fastComputeModeRef.current
-                && !fastHintShownStepsRef.current.has(current.activeSeq)
-              ) {
-                fastHintShownStepsRef.current.add(current.activeSeq);
-                current.notifyFeedback?.(
-                  '当前浏览器 3D 渲染较慢，可点击底部工具栏「极速计算」降低 3D 帧率以显著提升仿真速度。',
-                  'info',
-                );
-              }
-            } else {
-              lowSpeedStreakRef.current = 0;
-            }
-          }
-        }
-      }
+      if (course.running) recordSimProgressRef.current(timestamp, frame.timeS);
     }
     if (frame && (timestamp - lastHudUpdateRef.current >= 125 || frame.paused || !course.running)) {
       lastHudUpdateRef.current = timestamp;
@@ -874,12 +847,9 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
   useEffect(() => {
     if (session.course?.running) {
       clockRef.current.reset(); batchCarryRef.current = 0; lastTimeRef.current = performance.now();
-      speedSampleWindowRef.current = null; lowSpeedStreakRef.current = 0;
       animationRef.current = requestAnimationFrame(simulationStep);
     } else {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
-      speedSampleWindowRef.current = null; lowSpeedStreakRef.current = 0;
-      setActualSpeedScale(null);
       const frame = sessionRef.current.course?.read();
       if (frame) {
         syncLivePoseRef.current(frame);
@@ -902,7 +872,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
     <SceneQualityProvider>
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
-      <MarineCanvas preloadShipId="lng-carrier" shadows={{ type: THREE.PCFShadowMap }} idle={!Boolean(session.course?.running) || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
+      <MarineCanvas preloadShipId="lng-carrier" shadows={{ type: THREE.PCFShadowMap }} idle={!session.course?.running || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
         <Scene
           state={state}
           activeSeq={session.activeSeq}
@@ -975,7 +945,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
         maxSpeedScale={8}
         actualSpeedScale={actualSpeedScale}
         fastComputeMode={fastComputeMode}
-        onToggleFastCompute={() => setFastComputeMode((prev) => !prev)}
+        onToggleFastCompute={toggleFastComputeMode}
         className={simulationUi.cameraSwitcherPosition}
       />
 

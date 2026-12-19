@@ -5,6 +5,7 @@ import { computeVirtualSimulationStep } from '../physics/simulation-engine-facad
 import type { VesselSessionConfiguration, VesselSessionFrame, VesselSessionInput } from '@/lib/control-engine/vessel-session';
 import { destroyerCourseCommands, type DestroyerCourseStep } from './destroyer-course';
 import { vesselComparisonFactors,type VesselComparisonFactors } from './comparison-factors';
+import { formatStudentModelOperatingLabel } from './student-model-presentation';
 
 export type IdentificationChannel = 'rudder-to-yaw' | 'rudder-servo' | 'azimuth-to-yaw' | 'azimuth-servo'
   | 'shaft-to-speed' | 'shaft-reference-to-speed' | 'fin-to-roll' | 'winch-speed-to-sway' | 'winch-reference-to-sway';
@@ -257,18 +258,25 @@ export function identifyVesselStudentModel(run: VesselRunEvidence, channel: Iden
     'azimuth-to-yaw':'双吊舱等效偏转—转艏速率','azimuth-servo':'双吊舱等效偏转伺服',
     'shaft-to-speed': '实际轴速—航速', 'shaft-reference-to-speed': '轴速参考—航速', 'fin-to-roll':'差动鳍角—横摇',
     'winch-speed-to-sway': '实际绞车速度—横移速度', 'winch-reference-to-sway': '绞车指令—横移速度' };
-  return { id: crypto.randomUUID(), scopeKey: run.scopeKey, label: `${labels[channel]} · 第${run.stepSequence}步`, channel,
+  const operatingPoint = { inputOrigin, outputOrigin, speedMps: run.configuration.initialWaterSpeedMps ?? 0,
+    ...(channel.startsWith('winch-') ? {dredgerMode: run.trace.find((point) => point.timeS >= startS)?.dredger?.mode ?? '',
+      dredgerSoil: run.configuration.dredger?.soil ?? ''} : {}),
+    loadingRatio: run.configuration.loadingRatio ?? 0, courseVersion: run.courseVersion,
+    ...(run.configuration.ice ? {iceThicknessM:run.configuration.ice.thicknessM,
+      iceStrengthPa:run.configuration.ice.flexuralStrengthPa} : {}),
+    ...(channel === 'fin-to-roll' ? {rollInertiaKgM2:Number(run.parameters?.rollInertiaKgM2)} : {}) };
+  const label = formatStudentModelOperatingLabel({
+    id: '',
+    label: `${labels[channel]} · 第${run.stepSequence}步`,
+    channel,
+    payload: { experimentKey: run.courseKey, operatingPoint },
+  });
+  return { id: crypto.randomUUID(), scopeKey: run.scopeKey, label, channel,
     createdAtMs: Date.now(), serverId: null, contentHash: null,
     payload: { experimentKey: run.courseKey, lineageKey: `${channel}@${run.configuration.initialWaterSpeedMps ?? 0}`,
       structure: result.structure, ioContract: { inputChannel: window.signals.input, outputChannel: window.signals.output,
         inputUnit: window.signals.inputUnit, outputUnit: window.signals.outputUnit },
-      operatingPoint: { inputOrigin, outputOrigin, speedMps: run.configuration.initialWaterSpeedMps ?? 0,
-        ...(channel.startsWith('winch-') ? {dredgerMode: run.trace.find((point) => point.timeS >= startS)?.dredger?.mode ?? '',
-          dredgerSoil: run.configuration.dredger?.soil ?? ''} : {}),
-        loadingRatio: run.configuration.loadingRatio ?? 0, courseVersion: run.courseVersion,
-        ...(run.configuration.ice ? {iceThicknessM:run.configuration.ice.thicknessM,
-          iceStrengthPa:run.configuration.ice.flexuralStrengthPa} : {}),
-        ...(channel === 'fin-to-roll' ? {rollInertiaKgM2:Number(run.parameters?.rollInertiaKgM2)} : {}) },
+      operatingPoint,
       identification: { algorithm: `student-model-${kind}`, settings: { startS, endS,
         ...(result.metrics?.fit_percent != null ? {trainingFitPercent:result.metrics.fit_percent} : {}) }, identifiedOk: true,
         residualRms: result.metrics?.rmse ?? undefined, failureReason: null },

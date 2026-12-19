@@ -326,7 +326,7 @@ export function SimToggleRow({
   return (
     <div className={cn('flex min-w-0 items-center justify-between gap-3', className)}>
       <div className="min-w-0">
-        <Label {...(htmlFor ? { htmlFor } : {})} className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-platform-fg-primary">
+        <Label {...(htmlFor ? { htmlFor } : {})} className={cn('flex min-w-0 items-center gap-1.5 text-xs font-medium text-platform-fg-primary', htmlFor && 'cursor-pointer select-none')}>
           {Icon ? <Icon className="h-3.5 w-3.5 shrink-0 text-platform-action-primary" aria-hidden="true" /> : null}
           <span className="truncate">{label}</span>
         </Label>

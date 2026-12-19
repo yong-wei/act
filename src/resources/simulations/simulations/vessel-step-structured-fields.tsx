@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, CheckCircle2, ClipboardCheck, Crosshair, Link2, Lock, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { readRunEvidence, type VesselRunSummary } from '@/features/simulations/local-evidence-store';
@@ -207,20 +207,45 @@ function PickSlotButton({ active, activeLabel, idleLabel, onClick }: { active: b
 }
 
 export function StepPredictionStage({
-  spec, stepSeq, stepTitle, vesselTitle, readings, samples, runs, locked, originId, studentModel = null, onChange,
+  spec, stepSeq, stepTitle, vesselTitle, readings, samples, runs, locked, originId, studentModel = null, onChange, onChangeBatch,
 }: {
   spec: StepPredictionSpec; stepSeq: number; stepTitle: string; vesselTitle?: string;
   readings: VesselReadings; samples: VesselSample[]; runs: VesselRunSummary[];
-  locked: boolean; originId?: string; studentModel?: FrozenVesselStudentModel | null; onChange: (key: string, value: string) => void;
+  locked: boolean; originId?: string; studentModel?: FrozenVesselStudentModel | null;
+  onChange: (key: string, value: string) => void;
+  onChangeBatch?: (patch: Record<string, string>) => void;
 }) {
+  const instanceKey = `${originId ?? ''}:${stepSeq}:${spec.sketch?.plotId ?? ''}`;
+  const activeInstanceKeyRef = useRef(instanceKey);
+  activeInstanceKeyRef.current = instanceKey;
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+  const readingsRef = useRef(readings);
+  readingsRef.current = readings;
   const matchedRuns = useMemo(() => runs.filter((run) => run.stepSequence === stepSeq), [runs, stepSeq]);
   const showOverlay = locked || samples.length > 0 || matchedRuns.length > 0;
   const actualSeries = useMemo(() => (showOverlay && spec.sketch?.overlayExtractor ? spec.sketch.overlayExtractor(samples, runs) : undefined),
     [showOverlay, spec.sketch, samples, runs]);
-  const updateField = (patch: Partial<Record<string, string>>) => {
-    const next: VesselReadings = { ...readings };
-    for (const [k, v] of Object.entries(patch)) if (typeof v === 'string') { next[k] = v; onChange(k, v); }
-    if (spec.kind !== 'text' || spec.sketch) onChange('prediction', buildPredictionSummary(spec, next));
+  const updateField = (patch: Partial<Record<string, string>>, expectedKey = instanceKey, expectedSpec = spec) => {
+    if (!mountedRef.current || activeInstanceKeyRef.current !== expectedKey) return;
+    const cleanPatch: Record<string, string> = {};
+    for (const [k, v] of Object.entries(patch)) if (typeof v === 'string') cleanPatch[k] = v;
+    const next: VesselReadings = { ...readingsRef.current, ...cleanPatch };
+    readingsRef.current = next;
+    if (expectedSpec.kind !== 'text' || expectedSpec.sketch) {
+      cleanPatch.prediction = buildPredictionSummary(expectedSpec, next);
+      next.prediction = cleanPatch.prediction;
+    }
+    if (onChangeBatch) {
+      onChangeBatch(cleanPatch);
+      return;
+    }
+    for (const [k, v] of Object.entries(cleanPatch)) onChange(k, v);
   };
   const rankItems = useMemo(() => spec.rankItems ?? [], [spec.rankItems]);
   const currentRank = useMemo(() => {
@@ -252,11 +277,14 @@ export function StepPredictionStage({
             const active = readings.predictionChoice === opt.value;
             return (
               <button key={opt.value} type="button" disabled={locked} aria-pressed={active} onClick={() => updateField({ predictionChoice: opt.value })}
-                className={cn('w-full rounded-md border px-2.5 py-2 text-left transition disabled:cursor-not-allowed disabled:opacity-65',
-                  active ? 'border-platform-action-primary bg-platform-action-primary/15 text-platform-fg-primary'
+                className={cn('flex w-full items-start gap-2 rounded-md border px-2.5 py-2 text-left transition disabled:cursor-not-allowed disabled:opacity-65',
+                  active ? 'border-platform-action-primary bg-platform-action-primary/15 text-platform-fg-primary ring-1 ring-platform-action-primary/40'
                     : 'border-platform-fg-primary/15 bg-platform-canvas/40 text-platform-fg-secondary hover:border-platform-action-primary/45')}>
-                <span className="block font-medium text-platform-fg-primary">{opt.label}</span>
-                {locked && active && opt.detail ? <span className="mt-0.5 block text-[11px] leading-4 text-platform-fg-secondary">{opt.detail}</span> : null}
+                <Check className={cn('mt-0.5 h-3.5 w-3.5 shrink-0', active ? 'text-platform-action-primary opacity-100' : 'opacity-20')} aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-platform-fg-primary">{opt.label}</span>
+                  {locked && active && opt.detail ? <span className="mt-0.5 block text-[11px] leading-4 text-platform-fg-secondary">{opt.detail}</span> : null}
+                </span>
               </button>
             );
           })}
@@ -334,13 +362,13 @@ export function StepPredictionStage({
             vesselTitle, promptFocus: spec.sketch.promptFocus, originId,
           }}
           value={readings.sketchImage} studentModel={studentModel} disabled={locked} actualSeries={actualSeries}
-          onChange={(dataUrl) => updateField({ sketchImage: dataUrl, sketchKind: '', sketchBlank: '', sketchEvaluation: '', sketchReviewProfile: '' })}
+          onChange={(dataUrl) => updateField({ sketchImage: dataUrl, sketchKind: '', sketchBlank: '', sketchEvaluation: '', sketchReviewProfile: '' }, instanceKey, spec)}
           onRecognized={(verdict) => updateField({
             sketchKind: verdict.sketchKind,
             sketchBlank: verdict.sketchBlank ? '1' : '0',
             sketchEvaluation: verdict.sketchEvaluation,
             sketchReviewProfile: spec.sketch?.reviewProfile ?? '',
-          })}
+          }, instanceKey, spec)}
         />
       ) : null}
     </section>
