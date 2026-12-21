@@ -1,12 +1,26 @@
-# 3-1-fig-01-routh-region-and-boundary.webp
+# 3-1-intro-video.mp4
 
-- 分段参数稳定域与纯延迟超越对象禁区对照图：(a) 标杆三阶回路 $G(s)=K(s+1)/[s(Ts+1)(2s+1)]$ 在 $(T,K)$ 平面上当 $T\le 2$ 全正增益稳定、当 $T>2$ 收窄出 $K_c=(T+2)/(T-2)$ 临界振荡边界；(b) 纯延迟 $e^{-\tau s}$ 精确超越界限与 Padé [1/1]、[2/2] 有理近似误判陷阱区对比。
-- 本地 2026 真源配图：`media/processed/3-1-fig-01-routh-region-and-boundary.webp`
+- 课前情景导学短片（工程问题破冰导入）
 
-# 3-1-fig-02-shifted-axis-relative-stability.webp
+# 3-1-course.mp4
 
-- 虚轴左移相对稳定检验与暂态衰减对比图：(a) $s=z-\sigma$ 移轴准线 $\mathrm{Re}(s)=-\sigma$ 仅收紧检测门槛、不改变物理极点；(b) 系统 A（$-0.3\pm j1.98$）与系统 B（$-1.3\pm j1.52$）阶跃暂态偏差 $|y(t)-y_\infty|$ 与衰减参考线 $e^{-0.2t},e^{-1.0t}$ 实证对比。
-- 本地 2026 真源配图：`media/processed/3-1-fig-02-shifted-axis-relative-stability.webp`
+- 图解板书串讲微课（体系复盘与公式梳理）
+
+# 3-1-audio.m4a
+
+- 《闲聊自控》双人伴读播客（洛嘉 × 思稳）
+
+# 3-1-slides.pdf
+
+- 图解课件讲义（PDF）
+
+# 3-1-info.webp
+
+- 一页知识总结信息图
+
+# 3-1-cover-comic.webp
+
+- 情景导入四格漫画
 
 # 3-1-handout.md
 

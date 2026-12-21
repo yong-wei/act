@@ -1,25 +1,26 @@
 # 1-2-intro-video.mp4
 
-
-- 闲聊自控 Remotion 导入片已发布到 `media/processed/1-2-intro-video.mp4`（2026-08-17）。
-
-# 1-2-audio.m4a
-
-- 极点看透系统脾气
-
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=3eb96eeee12e1ae1915b75653a652e87&v=1781514734134&puid=26652392&enc=f0c8074750b99c43646d45780bd2af8f&wps=5ac53e58754b3f593ec0a24d04147f09d70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=276690349&timestamp=1781514734134&signature=d62168dc43a9c711e46cac83e8603147
-
-# 1-2-slides.pdf
-
-- 自动控制原理：从模型到行为地图
-
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=a1bc9655f359f59001a770ee575cfd00&v=1781514708361&puid=26652392&enc=352f00e0aaefbae92a7a63d08b93cbdd&wps=5ac53e58754b3f59b95a50cef91e4bead70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=-154888388&timestamp=1781514708362&signature=14b728ed7c40ab941fcd76399826fea3
+- 数字人叙事导学主片（单元连续工程故事与物理直觉导入）
 
 # 1-2-course.mp4
 
-- 从模型到行为地图：自动控制理论
+- 图解板书串讲微课（体系复盘与公式梳理）
 
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=df4fe30d9de41b561cf982cd6f628aac&v=1781514689371&puid=26652392&enc=3fd5ef31f71c78b8ef8a0911e727c76f&wps=04882e9ff8826be5b6d16d9c5344058fd70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=-1446584633&timestamp=1781514689371&signature=e85923429ae3848a62d9f32a33e072b1
+# 1-2-audio.m4a
+
+- 《闲聊自控》双人伴读播客（洛嘉 × 思稳）
+
+# 1-2-slides.pdf
+
+- 图解课件讲义（PDF）
+
+# 1-2-info.webp
+
+- 一页知识总结信息图
+
+# 1-2-cover-comic.webp
+
+- 情景导入四格漫画
 
 # 1-2-handout.md
 

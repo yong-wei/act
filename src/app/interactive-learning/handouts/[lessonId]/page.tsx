@@ -61,6 +61,7 @@ export default async function InteractiveHandoutDetailPage(props: {
       sessionId={security.sessionId}
       antiSpoiler={security.antiSpoiler}
       deepDiveLocked={security.deepDiveLocked}
+      initialCompanion={readSingleParam(search.companion)}
     />
   );
 }

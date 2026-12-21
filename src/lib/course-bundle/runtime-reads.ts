@@ -339,7 +339,7 @@ export async function projectRuntimeMediaResources(
   // only consulted when it still is the captured release.
   const activeUsable = !binding
     || (activeRelease !== null && activeRelease.releaseId === binding.runtimeReleaseId);
-  return resources.map((resource) => {
+  return Promise.all(resources.map(async (resource) => {
     const runtimePath = `${runtimeLessonPath}/media/${resource.filename}`;
     // Media-index URLs are source evidence, not a client delivery fallback.
     // In particular, an external index may contain a time-limited URL that
@@ -360,7 +360,18 @@ export async function projectRuntimeMediaResources(
         ...(activeObject ? { objectKey: activeObject.objectKey, sizeBytes: activeObject.sizeBytes } : {}),
       };
     }
-    const releaseObject = activeRelease && findRuntimeMediaReleaseObject(activeRelease, runtimePath);
+    if (!activeRelease) {
+      const localCandidate = tryResolveRuntimeContentPath(runtimePath);
+      if (localCandidate && await fileExists(localCandidate.absolutePath)) {
+        return {
+          ...resource,
+          url: `/api/course-runtime/assets/${runtimePath}`,
+          status: 'ready' as const,
+        };
+      }
+      return { ...resource, url: null, status: 'pending' as const };
+    }
+    const releaseObject = findRuntimeMediaReleaseObject(activeRelease, runtimePath);
     if (!releaseObject) return { ...resource, url: null, status: 'pending' as const };
     return {
       ...resource,
@@ -370,7 +381,7 @@ export async function projectRuntimeMediaResources(
       sizeBytes: releaseObject.sizeBytes,
       status: 'ready' as const,
     };
-  });
+  }));
 }
 
 async function loadFrontContentForNode(

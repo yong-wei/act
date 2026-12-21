@@ -1,26 +1,26 @@
 # 5-2-intro-video.mp4
 
-- 上一课的边界现象卡停在分析台中央，三张工具卡依次滑入，局部线性化、相平面和描述函数分别点亮并汇入最小分析入口对照表。
-
-本地成品已发布：`media/processed/5-2-intro-video.mp4`（闲聊自控 Remotion 导入片，2026-08-17）。
-
-# 5-2-slides.pdf
-
-- 驯服非线性巨兽：基于相平面和描述函数的实战解析
-
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=fe7df2feb372c91c3dcc67190dd77372&v=1777527690393&puid=26652392&enc=94de2126f5ca82586098621eaaab87d0&wps=7b3bb16c9c42b809668269688532f71dd70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=-210286437&timestamp=1777527690393&signature=daa39292be1688beceb052a690b931da
+- 课前情景导学短片（工程问题破冰导入）
 
 # 5-2-course.mp4
 
-- 非线性控制系统生存指南
-
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=bf3546e87a1245b8d998e18445fdb3d4&v=1777527670904&puid=26652392&enc=958ae81c1a9432fe06353af5e0f1f6df&wps=7b3bb16c9c42b8098f94d2bceb038d7bd70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=-1793665562&timestamp=1777527670904&signature=7b6eb8f29ba14f0a44b19675dd0107ca
+- 图解板书串讲微课（体系复盘与公式梳理）
 
 # 5-2-audio.m4a
 
-- 用描述函数判定极限环
+- 《闲聊自控》双人伴读播客（洛嘉 × 思稳）
 
-https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html?objectid=54ab7049783df98432285f755d954cc3&v=1777527750736&puid=26652392&enc=91d74e4135efd6a65ef3e59e001af0d6&wps=e2e98bc21e77c9f033dce3ddd9f802f9d70d687fb84ea7b5&appid=1D734FA7-035A-4DEC-AA1C-DD63331D9267&nonce=1735546249&timestamp=1777527750736&signature=11e6f17666012c37dec787af6d6dfe68
+# 5-2-slides.pdf
+
+- 图解课件讲义（PDF）
+
+# 5-2-info.webp
+
+- 一页知识总结信息图
+
+# 5-2-cover-comic.webp
+
+- 情景导入四格漫画
 
 # 5-2-handout.md
 

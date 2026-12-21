@@ -34,8 +34,10 @@ import type {
 import type { ControlStageLabLiveSummary } from '../classroom-runtime/control-stage-lab';
 import { HandoutBlockHydrator } from './handout-block-hydrator';
 import { PlainMathMarkdownText } from './handout-inline-renderer';
+import { HandoutMultimodalBar } from './handout-multimodal-bar';
 import { HandoutNotesPanel } from './handout-notes-panel';
 import { HandoutSearchModal } from './handout-search-modal';
+import { PURE_ONLINE_EXT_PARENT_MAP } from '../shared/lesson-multimodal-catalog';
 import { JourneyCompanionBar } from '@/features/learning-path-v2/components/journey-companion-bar';
 import {
   emitHandoutLearningEvent,
@@ -57,6 +59,7 @@ export interface InteractiveHandoutReaderProps {
   sessionId?: string;
   antiSpoiler?: boolean;
   deepDiveLocked?: boolean;
+  initialCompanion?: string;
 }
 
 const THEME_TOKENS: Record<
@@ -199,6 +202,7 @@ export function InteractiveHandoutReader({
   sessionId,
   antiSpoiler = false,
   deepDiveLocked = false,
+  initialCompanion,
 }: InteractiveHandoutReaderProps) {
   const { status: sessionStatus, data: sessionData } = useSession();
   const isAuthenticated = sessionStatus === 'authenticated' && Boolean(sessionData?.user);
@@ -915,14 +919,25 @@ export function InteractiveHandoutReader({
               </>
             )}
 
-            <Link
-              href={`/interactive-learning/courses/${doc.routeSegment}/student/demo`}
-              className="hidden items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white lg:inline-flex"
-              style={{ backgroundColor: 'var(--handout-accent)' }}
-            >
-              <MonitorPlay className="h-3.5 w-3.5" />
-              互动课堂
-            </Link>
+            {PURE_ONLINE_EXT_PARENT_MAP[doc.lessonId] ? (
+              <Link
+                href={`/interactive-learning/courses/${PURE_ONLINE_EXT_PARENT_MAP[doc.lessonId]!.parentRouteSegment}`}
+                className="hidden items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white lg:inline-flex"
+                style={{ backgroundColor: 'var(--handout-accent)' }}
+              >
+                <MonitorPlay className="h-3.5 w-3.5" />
+                {PURE_ONLINE_EXT_PARENT_MAP[doc.lessonId]!.parentLabel}
+              </Link>
+            ) : (
+              <Link
+                href={`/interactive-learning/courses/${doc.routeSegment}/student/demo`}
+                className="hidden items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white lg:inline-flex"
+                style={{ backgroundColor: 'var(--handout-accent)' }}
+              >
+                <MonitorPlay className="h-3.5 w-3.5" />
+                互动课堂
+              </Link>
+            )}
 
             <button
               type="button"
@@ -1014,7 +1029,7 @@ export function InteractiveHandoutReader({
 
             <div className="border-t pt-4" style={{ borderColor: 'var(--handout-border)' }}>
               <div className="mb-2 text-[11px] font-bold tracking-wider uppercase" style={{ color: 'var(--handout-ink-muted)' }}>
-                全书 5 卷 31 讲
+                全书 6 卷 38 讲（含拓展）
               </div>
               <div className="space-y-3">
                 {bookIndex.volumes.map((vol) => (
@@ -1116,6 +1131,13 @@ export function InteractiveHandoutReader({
                 </p>
               )}
             </header>
+
+            <HandoutMultimodalBar
+              lessonId={doc.lessonId}
+              lessonTitle={doc.title}
+              lockedForQuiz={Boolean((antiSpoiler || deepDiveLocked) && !liveExercisesUnlocked)}
+              initialCompanion={initialCompanion}
+            />
 
             <div className="space-y-10">
               {doc.sections.map((section) => {

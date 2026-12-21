@@ -1,11 +1,14 @@
-import { readFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { extname, join, posix } from 'node:path';
+import { Readable } from 'node:stream';
 
 import { NextResponse } from 'next/server';
 
 import { RUNTIME_BLOB_HELPER_NAME } from '@/lib/runtime-content-path';
 import { publicTeachingMediaUrlForPath } from '@/lib/public-teaching-media';
 import { publicImageDeliveryRedirect } from '@/lib/public-image-delivery';
+import { resolveBoundMediaByteRange } from '@/lib/runtime-bound-object-read';
 
 const RUNTIME_ROOT = join(/*turbopackIgnore: true*/ process.cwd(), 'course-content', 'runtime');
 
@@ -21,6 +24,8 @@ const CONTENT_TYPES: Record<string, string> = {
   '.mp3': 'audio/mpeg',
   '.m4a': 'audio/mp4',
   '.wav': 'audio/wav',
+  '.srt': 'text/plain; charset=utf-8',
+  '.vtt': 'text/vtt; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
@@ -84,12 +89,36 @@ export async function GET(request: Request, props: { params: Promise<{ assetPath
   if (publicUrl) return publicImageDeliveryRedirect(request, publicUrl);
 
   try {
-    const buffer = await readFile(/*turbopackIgnore: true*/ absolutePath);
-    return new NextResponse(buffer, {
-      headers: {
-        'Content-Type': CONTENT_TYPES[extname(absolutePath).toLowerCase()] ?? 'application/octet-stream',
-        'Cache-Control': 'public, max-age=3600',
-      },
+    const info = await stat(/*turbopackIgnore: true*/ absolutePath);
+    if (!info.isFile()) {
+      return NextResponse.json({ error: 'Asset not found' }, { status: 404 });
+    }
+    const size = info.size;
+    const range = resolveBoundMediaByteRange(request.headers.get('Range'), size);
+    const headers: Record<string, string> = {
+      'Content-Type': CONTENT_TYPES[extname(absolutePath).toLowerCase()] ?? 'application/octet-stream',
+      'Cache-Control': 'public, max-age=3600',
+      'Accept-Ranges': 'bytes',
+    };
+    if (range.kind === 'unsatisfiable') {
+      return new NextResponse(null, {
+        status: 416,
+        headers: { ...headers, 'Content-Range': `bytes */${size}` },
+      });
+    }
+    const start = range.kind === 'partial' ? range.start : 0;
+    const end = range.kind === 'partial' ? range.end : Math.max(size - 1, 0);
+    if (range.kind === 'partial') {
+      headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+    }
+    headers['Content-Length'] = String(size === 0 ? 0 : end - start + 1);
+    const stream = createReadStream(
+      /*turbopackIgnore: true*/ absolutePath,
+      size === 0 ? undefined : { start, end },
+    );
+    return new NextResponse(Readable.toWeb(stream) as ReadableStream, {
+      status: range.kind === 'partial' ? 206 : 200,
+      headers,
     });
   } catch {
     return NextResponse.json({ error: 'Asset not found' }, { status: 404 });

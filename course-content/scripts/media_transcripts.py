@@ -127,20 +127,24 @@ def build_from_asr_batch(unit: str, kind: str, media_path: Path, batch: Path, se
     segments = read_json(batch / segments_dir / f'{unit}.json')
     if not transcript:
         return None
+    actual_sha256 = sha256_file(media_path)
+    source_sha256 = transcript.get('sourceSha256')
+    if source_sha256 and source_sha256 != actual_sha256:
+        return None
     return {
         'contract': CONTRACT,
         'unit': unit,
         'mediaId': f'{unit}-{kind}',
         'kind': 'audio' if kind == 'audio' else 'video',
         'runtimePath': f'lessons/{unit}/media/{media_path.name}',
-        'sha256': sha256_file(media_path),
+        'sha256': actual_sha256,
         'durationSeconds': ffprobe_duration(media_path),
         'language': 'zh-CN',
         'processorIdentity': transcript.get('processorIdentity') or processor,
         'source': {
             'kind': 'asr-batch',
             'ref': str((batch / 'transcripts' / f'{unit}.json').relative_to(REPO)),
-            'sourceSha256': transcript.get('sourceSha256'),
+            'sourceSha256': source_sha256,
         },
         'hotwords': transcript.get('hotwords', []),
         'text': transcript.get('text', ''),
@@ -208,6 +212,10 @@ def export_media_transcripts(lesson_id: str, output_dir: Path | None = None) -> 
             continue
         payload = builder(media_path)
         if payload is None:
+            if target.exists():
+                existing = read_json(target) or {}
+                if existing.get('sha256') and existing.get('sha256') != sha256_file(media_path):
+                    target.unlink()
             continue
         if write_if_changed(target, payload):
             written.append(target.name)

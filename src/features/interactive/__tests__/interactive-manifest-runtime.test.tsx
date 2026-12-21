@@ -115,7 +115,7 @@ describe('interactive runtime manifest', () => {
     expect(html).not.toContain('先判断再查看显影');
   });
 
-  it('ships the reviewed 4-3 runtime with an interactive manifest path and loads the manifest into the runtime bundle', async () => {
+  it('ships the reviewed 4-3 runtime with an interactive manifest path and loads the Classroom 2.0 v2 manifest', async () => {
     const lessonJson = JSON.parse(
       readFileSync(join(repoRoot, 'course-content/runtime/lessons/4-3/lesson.json'), 'utf8'),
     ) as {
@@ -128,10 +128,11 @@ describe('interactive runtime manifest', () => {
 
     expect(runtime.interactiveManifest).toBeDefined();
     expect(runtime.interactiveManifest?.lessonId).toBe('4-3');
-    expect(runtime.interactiveManifest?.steps).toHaveLength(19);
+    expect(runtime.interactiveManifest?.contractVersion).toBe(2);
+    expect(runtime.interactiveManifest?.steps).toHaveLength(13);
     expect(runtime.interactiveManifest?.steps[0]?.modules.map((module) => module.kind)).toEqual([
       'content.figure',
-      'content.cardSet',
+      'content.rich',
     ]);
   });
 
@@ -511,30 +512,28 @@ describe('interactive runtime manifest', () => {
     expect(html).toContain('感知层');
   });
 
-  it('loads the reviewed 4-6 runtime manifest including teacher_reveal_only steps', async () => {
+  it('loads the reviewed 4-6 Classroom 2.0 v2 runtime manifest with standard interaction kinds', async () => {
     const runtime = await loadLessonRuntimeEntry('4-6');
 
     expect(runtime.interactiveManifest?.lessonId).toBe('4-6');
-    expect(runtime.interactiveManifest?.steps).toHaveLength(11);
-    expect(runtime.interactiveManifest?.steps.map((step) => step.interactionSpec.interactionKind)).toContain(
-      'teacher_reveal_only',
-    );
+    expect(runtime.interactiveManifest?.contractVersion).toBe(2);
+    expect(runtime.interactiveManifest?.steps).toHaveLength(13);
+    expect(
+      new Set(runtime.interactiveManifest?.steps.map((step) => step.interactionSpec.interactionKind)),
+    ).toEqual(new Set(['none', 'quiz_group', 'single_choice', 'parameter_slider']));
   });
 
-  it('renders the revised 4-6 content payload from the manifest', async () => {
+  it('renders the revised 4-6 v2 content payload from the manifest', async () => {
     const runtime = await loadLessonRuntimeEntry('4-6');
     const manifest = runtime.interactiveManifest!;
     const moduleRegistry = {
-      'content.formula': ({ step, module }: { step: InteractiveRuntimeStepManifest; module: { id: string } }) =>
-        createElement('div', null, module.id, JSON.stringify(step.contentBlocks)),
-      'content.cardSet': ({ step, module }: { step: InteractiveRuntimeStepManifest; module: { id: string } }) =>
-        createElement('div', null, module.id, JSON.stringify(step.contentBlocks)),
-      'content.table': ({ step, module }: { step: InteractiveRuntimeStepManifest; module: { id: string } }) =>
-        createElement('div', null, module.id, JSON.stringify(step.contentBlocks)),
-      'content.figure': ({ step, module }: { step: InteractiveRuntimeStepManifest; module: { id: string } }) =>
-        createElement('div', null, module.id, JSON.stringify(step.contentBlocks)),
-      'content.reveal': ({ step, module }: { step: InteractiveRuntimeStepManifest; module: { id: string } }) =>
-        createElement('div', null, module.id, JSON.stringify(step.contentBlocks)),
+      ...createManifestContentModuleRegistry({
+        revealProgress: 0,
+        allowInlineReveal: false,
+      }),
+      'content.figure': ({ module }: { module: { id: string; payload: Record<string, unknown> } }) =>
+        createElement('div', null, module.id, JSON.stringify(module.payload)),
+      'compute.panel': ({ module }: { module: { id: string } }) => createElement('div', null, module.id),
     };
 
     const renderStep = (stepId: string) => {
@@ -545,19 +544,55 @@ describe('interactive runtime manifest', () => {
           manifest,
           step: step!,
           moduleRegistry,
-          extra: undefined,
+          extra: {
+            revealProgress: 0,
+            allowInlineReveal: false,
+          },
         }),
       );
     };
 
-    expect(renderStep('step-01')).toContain('多段快速机动');
-    expect(renderStep('step-04')).toContain('legacy-symbol-table');
-    expect(renderStep('step-05')).toContain('船是否真正走到位');
-    expect(renderStep('step-06')).toContain('解码例');
-    expect(renderStep('step-11')).toContain('4-6-info.png');
+    const step01Html = renderStep('step-01');
+    const step04Html = renderStep('step-04');
+    const step05Html = renderStep('step-05');
+    const step13Html = renderStep('step-13');
+
+    for (const html of [step01Html, step04Html, step05Html, step13Html]) {
+      expect(html).not.toContain('data-manifest-render-error');
+    }
+    expect(step01Html).toContain('两难权衡与合规防线');
+    expect(step04Html).toContain('约束综合与优化热启动三条核心式');
+    expect(step05Html).toContain('4-6-fig-01-pareto-desired-bode-and-opt.webp');
+    expect(step13Html).toContain('单元总结与 4-7 衔接');
   });
 
   it('renders visible errors for required modules without a renderer instead of silently dropping them', async () => {
+    const fixtureManifest = normalizeInteractiveRuntimeManifest({
+      lesson_id: 'missing-renderer-fixture',
+      steps: {
+        'step-01': {
+          title: '缺失渲染器测试页',
+          layout: { template: 'stacked_regions', regions: [{ id: 'stage', width: 'full', order: 1 }] },
+          modules: [
+            { id: 'plant-card', kind: 'content.figure', region: 'stage', must_be_visible: true, payload: {} },
+          ],
+          content_blocks: {},
+          interaction_spec: { interaction_kind: 'none' },
+        },
+      },
+    })!;
+    const fixtureHtml = renderToStaticMarkup(
+      renderInteractiveManifestStep({
+        manifest: fixtureManifest,
+        step: fixtureManifest.steps[0]!,
+        moduleRegistry: {},
+        extra: undefined,
+      }),
+    );
+
+    expect(fixtureHtml).toContain('data-manifest-render-error="step-01:plant-card"');
+    expect(fixtureHtml).toContain('缺少模块 renderer');
+
     const runtime = await loadLessonRuntimeEntry('4-6');
     const step = runtime.interactiveManifest?.steps[0];
     expect(step).toBeDefined();
@@ -571,7 +606,7 @@ describe('interactive runtime manifest', () => {
       }),
     );
 
-    expect(html).toContain('data-manifest-render-error="step-01:plant-card"');
+    expect(html).toContain('data-manifest-render-error="step-01:s01-hero"');
     expect(html).toContain('缺少模块 renderer');
   });
 
@@ -962,16 +997,37 @@ describe('interactive runtime manifest', () => {
     expect(html).not.toContain('data-manifest-render-error');
   });
 
-  it('renders 5-4 step-08 case text inline formulas through KaTeX', async () => {
-    const runtime = await loadLessonRuntimeEntry('5-4');
-    const manifest = runtime.interactiveManifest!;
-    const step = manifest.steps.find((item) => item.id === 'step-08');
-    expect(step).toBeDefined();
+  it('renders case text inline formulas through KaTeX', () => {
+    const manifest = normalizeInteractiveRuntimeManifest({
+      lesson_id: 'case-inline-math-fixture',
+      steps: {
+        'step-08': {
+          title: '案例行内公式渲染测试',
+          layout: { template: 'stacked_regions', regions: [{ id: 'stage', width: 'full', order: 1 }] },
+          modules: [
+            {
+              id: 'case-summary',
+              kind: 'content.rich',
+              region: 'stage',
+              required: true,
+              payload: { title: '案例摘要', block_key: 'case_note' },
+            },
+          ],
+          content_blocks: {
+            case_note: {
+              text: '名义模型响应偏快，但调节时间约 $20\\ \\mathrm{s}$、超调角 $18^\\circ$ 且舵角需满足 $|\\delta|\\le 12^\\circ$。',
+            },
+          },
+          interaction_spec: { interaction_kind: 'none' },
+        },
+      },
+    })!;
+    const step = manifest.steps[0]!;
 
     const html = renderToStaticMarkup(
       renderInteractiveManifestStep({
         manifest,
-        step: step!,
+        step,
         moduleRegistry: createManifestContentModuleRegistry({
           revealProgress: 0,
           allowInlineReveal: false,
@@ -1685,82 +1741,119 @@ describe('interactive runtime manifest', () => {
     expect(html).not.toContain('参考解释');
   });
 
-  it('maps 4-7 task and identification manifest content without title-only shells or duplicate activity prompts', async () => {
+  it('maps 4-7 v2 static and quiz manifest content without render errors or duplicate activity prompts', async () => {
     const runtime = await loadLessonRuntimeEntry('4-7');
     const manifest = runtime.interactiveManifest!;
-    const step = manifest.steps.find((item) => item.id === 'step-03');
-    expect(step).toBeDefined();
-    const formulaModules = step!.modules.filter((module) => module.kind === 'content.formula');
-    const formulaAt = (moduleId: string) => {
-      const index = formulaModules.findIndex((module) => module.id === moduleId);
-      const formulas = step!.contentBlocks.key_formulas;
-      return Array.isArray(formulas) ? String(formulas[index] ?? '') : '';
-    };
+    const step03 = manifest.steps.find((item) => item.id === 'step-03');
+    const step04 = manifest.steps.find((item) => item.id === 'step-04');
+    const step07 = manifest.steps.find((item) => item.id === 'step-07');
+    expect(step03).toBeDefined();
+    expect(step04).toBeDefined();
+    expect(step07).toBeDefined();
 
-    const html = renderToStaticMarkup(
+    const moduleRegistry = {
+      ...createManifestContentModuleRegistry({
+        revealProgress: 0,
+        allowInlineReveal: false,
+      }),
+      'content.figure': ({ module }: { module: { id: string; payload: Record<string, unknown> } }) =>
+        createElement('div', null, module.id, JSON.stringify(module.payload)),
+    };
+    const renderStatic = (step: InteractiveRuntimeStepManifest) => renderToStaticMarkup(
       renderInteractiveManifestStep({
         manifest,
-        step: step!,
-        moduleRegistry: {
-          'content.table': ({ step: currentStep }) => createElement('div', null, JSON.stringify(currentStep.contentBlocks.route_task_table)),
-          'content.formula': ({ module }) => createElement('div', null, module.id, formulaAt(module.id)),
-          'content.cardSet': ({ step: currentStep }) => createElement('div', null, String(currentStep.contentBlocks.conclusion ?? '')),
-          'content.figure': ({ step: currentStep }) => createElement('div', null, JSON.stringify(currentStep.contentBlocks.media), String(currentStep.contentBlocks.figure_explanation ?? '')),
-          'content.reveal': ({ step: currentStep }) => createElement('div', null, JSON.stringify(currentStep.contentBlocks.reveal_layers)),
+        step,
+        moduleRegistry,
+        extra: {
+          revealProgress: 0,
+          allowInlineReveal: false,
         },
-        extra: undefined,
       }),
     );
 
-    expect(html).not.toContain('data-manifest-render-error');
-    expect(html).toContain('15.0');
-    expect(html).toContain('29.2');
-    expect(html).toContain('结构图把舵令');
-    expect(html).not.toContain('本页作答');
-    expect(html).not.toContain('为什么方波航向图必须同时显示给定航向和实际航向？');
-    expect(html).not.toContain('扰动为什么要放在舵机之后、船体之前');
+    const step03Html = renderStatic(step03!);
+    const step04Html = renderStatic(step04!);
+    const step07Html = renderStatic(step07!);
+    const quizPrompt = step03!.interactionSpec.activityCards?.[0]?.prompt ?? '';
+
+    expect(step03Html).not.toContain('data-manifest-render-error');
+    expect(quizPrompt).toContain('网络中断');
+    expect(step03Html).not.toContain(quizPrompt);
+    expect(step04Html).not.toContain('data-manifest-render-error');
+    expect(step04Html).toContain('4-7-fig-01-assessment5-gate-and-arch.webp');
+    expect(step07Html).not.toContain('data-manifest-render-error');
+    expect(step07Html).toContain('分支 A / B 解锁后手算基准方程');
   });
 
-  it('renders 4-7 formula text in table headers, formula cards, and activity prompts through the shared rich text helpers', async () => {
-    const runtime = await loadLessonRuntimeEntry('4-7');
-    const manifest = runtime.interactiveManifest!;
-    const step06 = manifest.steps.find((item) => item.id === 'step-06');
-    const step07 = manifest.steps.find((item) => item.id === 'step-07');
-    const step10 = manifest.steps.find((item) => item.id === 'step-10');
-    expect(step06?.contentBlocks.key_formulas).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining('C_{trad}(s)'),
-      ]),
+  it('renders formula text in table headers, formula cards, and activity prompts through the shared rich text helpers', () => {
+    const manifest = normalizeInteractiveRuntimeManifest({
+      lesson_id: 'formula-rich-text-fixture',
+      steps: {
+        'step-07': {
+          title: '公式富文本渲染测试',
+          layout: { template: 'stacked_regions', regions: [{ id: 'stage', width: 'full', order: 1 }] },
+          modules: [
+            {
+              id: 'controller-formula',
+              kind: 'content.formula',
+              region: 'stage',
+              required: true,
+              payload: { title: '控制器对比式', formula: 'C_{trad}(s)=k_p+\\frac{k_i}{s}' },
+            },
+            {
+              id: 'controller-table',
+              kind: 'content.table',
+              region: 'stage',
+              required: true,
+              payload: {
+                title: '控制器参数表',
+                block_key: 'controller_table',
+              },
+            },
+          ],
+          content_blocks: {
+            controller_table: {
+              columns: ['控制器', '$k_p$', '$\\beta$'],
+              rows: [['$C_4$', '1.2', '0.5']],
+            },
+          },
+          interaction_spec: {
+            interaction_kind: 'activity_card_set',
+            activity_cards: [
+              {
+                id: 'formula-prompt-card',
+                prompt: '解释 $C_3$ 与 $\\tau_m$ 的权衡。',
+                response_kind: 'text.short',
+                options: [],
+                reference_answer: '增大 $\\tau_m$ 会降低带宽。',
+                submit_scope: 'per_card',
+              },
+            ],
+          },
+        },
+      },
+    })!;
+    const step = manifest.steps[0]!;
+    const contentHtml = renderToStaticMarkup(
+      renderInteractiveManifestStep({
+        manifest,
+        step,
+        moduleRegistry: createManifestContentModuleRegistry({
+          revealProgress: 0,
+          allowInlineReveal: false,
+        }),
+        extra: {
+          revealProgress: 0,
+          allowInlineReveal: false,
+        },
+      }),
     );
-    const step07ModuleIds = step07?.modules.map((module) => module.id) ?? [];
-    const step10ModuleIds = step10?.modules.map((module) => module.id) ?? [];
-    expect(step07ModuleIds.indexOf('optimization-controller-symbols')).toBeGreaterThan(-1);
-    expect(step07ModuleIds.indexOf('optimization-controller-symbols')).toBeLessThan(
-      step07ModuleIds.indexOf('controller-table'),
-    );
-    expect(step10ModuleIds.indexOf('noise-controller-symbols')).toBeGreaterThan(-1);
-    expect(step10ModuleIds.indexOf('noise-controller-symbols')).toBeLessThan(
-      step10ModuleIds.indexOf('noise-controller-table'),
-    );
-    expect(step07?.contentBlocks.controller_symbol_notes).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining('$C_4$'),
-        expect.stringContaining('$k_p,k_i,k_d$'),
-      ]),
-    );
-    expect(step10?.contentBlocks.controller_symbol_notes).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining('$C_4$'),
-        expect.stringContaining('$\\tau_m$'),
-      ]),
-    );
-    expect(step07?.contentBlocks.controller_table).toMatchObject({
-      columns: expect.arrayContaining([
-        '$k_p$',
-        expect.stringMatching(/beta/),
-      ]),
-    });
-    expect(step07?.interactionSpec.activityCards?.[0]?.prompt).toContain('$C_3$');
+
+    expect(contentHtml).not.toContain('data-manifest-render-error');
+    expect(contentHtml).toContain('katex');
+    expect(contentHtml).toContain('C_{trad}(s)');
+    expect(contentHtml).not.toContain('$k_p$');
+    expect(contentHtml).not.toContain('$\\beta$');
 
     const contentSource = readFileSync(
       join(repoRoot, 'src/features/interactive/shared/manifest-runtime/content-renderers.tsx'),
@@ -1778,20 +1871,52 @@ describe('interactive runtime manifest', () => {
     expect(activitySource).toContain('renderActivityInlineContent(card.referenceAnswer)');
   });
 
-  it('renders 4-7 summary limitation objects as concrete text instead of object strings', async () => {
-    const runtime = await loadLessonRuntimeEntry('4-7');
-    const manifest = runtime.interactiveManifest!;
-    const step = manifest.steps.find((item) => item.id === 'step-12');
-    expect(step).toBeDefined();
-
-    expect(step?.contentBlocks.limitations).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          name: '固定低阶传递函数',
-          explanation: expect.stringContaining('不能完整表达横荡'),
+  it('renders summary limitation objects as concrete text instead of object strings', () => {
+    const manifest = normalizeInteractiveRuntimeManifest({
+      lesson_id: 'limitations-object-fixture',
+      steps: {
+        'step-12': {
+          title: '模型局限性对象渲染测试',
+          layout: { template: 'stacked_regions', regions: [{ id: 'stage', width: 'full', order: 1 }] },
+          modules: [
+            {
+              id: 'limitations-card',
+              kind: 'content.cardSet',
+              region: 'stage',
+              required: true,
+              payload: { title: '模型局限性', block_key: 'limitations' },
+            },
+          ],
+          content_blocks: {
+            limitations: [
+              {
+                name: '固定低阶传递函数',
+                explanation: '不能完整表达横荡耦合与大舵角饱和效应。',
+              },
+            ],
+          },
+          interaction_spec: { interaction_kind: 'none' },
+        },
+      },
+    })!;
+    const html = renderToStaticMarkup(
+      renderInteractiveManifestStep({
+        manifest,
+        step: manifest.steps[0]!,
+        moduleRegistry: createManifestContentModuleRegistry({
+          revealProgress: 0,
+          allowInlineReveal: false,
         }),
-      ]),
+        extra: {
+          revealProgress: 0,
+          allowInlineReveal: false,
+        },
+      }),
     );
+
+    expect(html).toContain('固定低阶传递函数');
+    expect(html).toContain('不能完整表达横荡');
+    expect(html).not.toContain('[object Object]');
 
     const contentSource = readFileSync(
       join(repoRoot, 'src/features/interactive/shared/manifest-runtime/content-renderers.tsx'),
@@ -1803,14 +1928,26 @@ describe('interactive runtime manifest', () => {
   });
 
   it('keeps multiple modules in the same manifest region in module order', async () => {
-    const runtime = await loadLessonRuntimeEntry('4-6');
-    const step = runtime.interactiveManifest?.steps[0];
-    expect(step).toBeDefined();
-
-    const html = renderToStaticMarkup(
+    const fixtureManifest = normalizeInteractiveRuntimeManifest({
+      lesson_id: 'region-order-fixture',
+      steps: {
+        'step-01': {
+          title: '同区域模块顺序测试',
+          layout: { template: 'stacked_regions', regions: [{ id: 'stage', width: 'full', order: 1 }] },
+          modules: [
+            { id: 'plant-card', kind: 'formula-card', region: 'stage', required: true, payload: {} },
+            { id: 'recovered-solution-card', kind: 'summary-card', region: 'stage', required: true, payload: {} },
+            { id: 'problem-focus', kind: 'image-panel', region: 'stage', required: true, payload: {} },
+          ],
+          content_blocks: {},
+          interaction_spec: { interaction_kind: 'none' },
+        },
+      },
+    })!;
+    const fixtureHtml = renderToStaticMarkup(
       renderInteractiveManifestStep({
-        manifest: runtime.interactiveManifest!,
-        step: step!,
+        manifest: fixtureManifest,
+        step: fixtureManifest.steps[0]!,
         moduleRegistry: {
           'formula-card': ({ module }) => createElement('div', null, module.id),
           'summary-card': ({ module }) => createElement('div', null, module.id),
@@ -1820,8 +1957,25 @@ describe('interactive runtime manifest', () => {
       }),
     );
 
-    expect(html.indexOf('plant-card')).toBeLessThan(html.indexOf('recovered-solution-card'));
-    expect(html.indexOf('recovered-solution-card')).toBeLessThan(html.indexOf('problem-focus'));
+    expect(fixtureHtml.indexOf('plant-card')).toBeLessThan(fixtureHtml.indexOf('recovered-solution-card'));
+    expect(fixtureHtml.indexOf('recovered-solution-card')).toBeLessThan(fixtureHtml.indexOf('problem-focus'));
+
+    const runtime = await loadLessonRuntimeEntry('4-6');
+    const step = runtime.interactiveManifest?.steps[0];
+    expect(step).toBeDefined();
+    const html = renderToStaticMarkup(
+      renderInteractiveManifestStep({
+        manifest: runtime.interactiveManifest!,
+        step: step!,
+        moduleRegistry: {
+          'content.figure': ({ module }) => createElement('div', null, module.id),
+          'content.rich': ({ module }) => createElement('div', null, module.id),
+        },
+        extra: undefined,
+      }),
+    );
+
+    expect(html.indexOf('s01-hero')).toBeLessThan(html.indexOf('s01-bridge'));
   });
 
   it('normalizes module payload titles and activity card reference answers from manifest payload', () => {
@@ -2552,30 +2706,29 @@ describe('interactive runtime manifest', () => {
   it('drives 4-3 choice and quiz activity options from manifest instead of course-local constants', async () => {
     const runtime = await loadLessonRuntimeEntry('4-3');
     const manifest = runtime.interactiveManifest!;
-    const gapChoice = manifest.steps
-      .find((step) => step.id === 'step-04')
+    const predChoice = manifest.steps
+      .find((step) => step.id === 'step-06')
       ?.interactionSpec.activityCards?.[0];
     const postQuizCards = manifest.steps
-      .find((step) => step.id === 'step-18')
+      .find((step) => step.id === 'step-12')
       ?.interactionSpec.activityCards ?? [];
 
-    expect(gapChoice?.responseKind).toBe('choice.single');
-    expect(gapChoice?.legacyResponseKind).toBeUndefined();
-    expect(gapChoice?.options.map((option) => option.label)).toEqual([
-      '滞后',
-      '超前或超前-滞后',
-      '单独前馈',
+    expect(predChoice?.id).toBe('pred-1');
+    expect(predChoice?.responseKind).toBe('choice.single');
+    expect(predChoice?.legacyResponseKind).toBeUndefined();
+    expect(predChoice?.options.map((option) => option.label)).toEqual([
+      '原点积分极点保留不变，阶跃无静差特征不变',
+      '原点极点移入左半平面，从而令局部通道降型',
+      '分母产生一对原点二重极点并令型别升至二型',
+      '直流增益提升至无穷大并放大低频参数漂移',
     ]);
-    expect(gapChoice?.referenceAnswer).toContain('超前或超前-滞后');
+    expect(predChoice?.referenceAnswer).toBe('B');
 
     expect(postQuizCards).toHaveLength(3);
-    expect(postQuizCards.map((card) => card.responseKind)).toEqual(['choice.single', 'choice.multi', 'text.short']);
+    expect(postQuizCards.map((card) => card.id)).toEqual(['post-1', 'post-2', 'post-3']);
+    expect(postQuizCards.map((card) => card.responseKind)).toEqual(['choice.single', 'choice.single', 'choice.single']);
     expect(postQuizCards.map((card) => card.legacyResponseKind)).toEqual([undefined, undefined, undefined]);
-    expect(postQuizCards.map((card) => card.referenceAnswer)).toEqual([
-      '提前补偿可测扰动。',
-      '四项都可能被漏掉。',
-      '示例：调节时间已接近目标，但舵角贴边时间偏长，下一轮优先调整前馈强度或抗饱和时间常数。',
-    ]);
+    expect(postQuizCards.map((card) => card.referenceAnswer)).toEqual(['B', 'C', 'A']);
 
     const source = readFileSync(
       join(repoRoot, 'src/features/interactive/unit-4-3-initial-scheme-practice-first-validation/step-panels.tsx'),
@@ -2586,17 +2739,16 @@ describe('interactive runtime manifest', () => {
     expect(source).not.toContain('SINGLE_CHOICE_OPTIONS');
   });
 
-  it('covers reusable 4-3 static and path module kinds while leaving activity kinds to the activity registry', async () => {
+  it('covers reusable 4-3 v2 static and compute module kinds while leaving activity kinds to the activity registry', async () => {
     const runtime = await loadLessonRuntimeEntry('4-3');
     const moduleKinds = new Set(runtime.interactiveManifest!.steps.flatMap((step) => step.modules.map((module) => module.kind)));
     const sharedKinds = [
       'compute.panel',
-      'content.cardSet',
       'content.figure',
       'content.formula',
-      'content.reveal',
-      'content.table',
+      'content.rich',
     ];
+    const compatSharedKinds = ['content.cardSet', 'content.reveal', 'content.table'];
     const activityModuleKinds = ['activity.panel'];
 
     for (const kind of sharedKinds) {
@@ -2611,7 +2763,7 @@ describe('interactive runtime manifest', () => {
       'utf8',
     );
 
-    for (const kind of sharedKinds) {
+    for (const kind of [...sharedKinds, ...compatSharedKinds]) {
       expect(source, kind).toContain(`'${kind}':`);
     }
     for (const kind of activityModuleKinds) {
@@ -2620,23 +2772,21 @@ describe('interactive runtime manifest', () => {
     expect(source).not.toContain('unit-4-3');
   });
 
-  it('ships the reviewed 4-4 runtime manifest and covers its reusable module kinds in the shared content registry', async () => {
+  it('ships the reviewed 4-4 v2 runtime manifest and covers its reusable module kinds in the shared content registry', async () => {
     const runtime = await loadLessonRuntimeEntry('4-4');
     const manifest = runtime.interactiveManifest!;
     const moduleKinds = new Set(manifest.steps.flatMap((step) => step.modules.map((module) => module.kind)));
     const sharedKinds = [
-      'analytics.summary',
-      'content.cardSet',
+      'compute.panel',
       'content.figure',
       'content.formula',
-      'content.reveal',
       'content.rich',
-      'content.stageMap',
-      'content.table',
     ];
     const activityModuleKinds = ['activity.panel'];
 
     expect(runtime.lesson.interactive_manifest_path).toBe('/course-runtime/lessons/4-4/interactive-manifest.json');
+    expect(manifest.contractVersion).toBe(2);
+    expect(manifest.steps).toHaveLength(13);
     for (const kind of sharedKinds) {
       expect(moduleKinds.has(kind), kind).toBe(true);
     }
@@ -2647,8 +2797,8 @@ describe('interactive runtime manifest', () => {
     const moduleRegistry = Object.fromEntries(
       [...sharedKinds, ...activityModuleKinds].map((kind) => [
         kind,
-        ({ step, module }: { step: InteractiveRuntimeStepManifest; module: { id: string; kind: string } }) =>
-          createElement('div', null, module.kind, module.id, JSON.stringify(step.contentBlocks)),
+        ({ module }: { module: { id: string; kind: string; payload: Record<string, unknown> } }) =>
+          createElement('div', null, module.kind, module.id, JSON.stringify(module.payload)),
       ]),
     );
     const html = manifest.steps
@@ -2676,14 +2826,13 @@ describe('interactive runtime manifest', () => {
       expect(source, kind).not.toContain(`'${kind}':`);
     }
     expect(html).not.toContain('data-manifest-render-error');
-    expect(html).toContain('当前已经同时出现的四类愿望');
-    expect(html).toContain('主案例的 Pareto front');
+    expect(html).toContain('经典控制器破局');
+    expect(html).toContain('三大串联校正网络标准化传函');
   });
 
-  it('ships the reviewed 4-5 runtime manifest with complete content payload for constrained optimization steps', async () => {
+  it('ships the reviewed 4-5 v2 runtime manifest with complete module payloads and activity layering', async () => {
     const runtime = await loadLessonRuntimeEntry('4-5');
     const manifest = runtime.interactiveManifest!;
-    const requiredSteps = ['step-04', 'step-05', 'step-06', 'step-07', 'step-11', 'step-12'];
     const sharedKinds = [
       'formula-card',
       'native-table',
@@ -2692,11 +2841,14 @@ describe('interactive runtime manifest', () => {
     const activityModuleKinds = ['activity-card', 'quiz-card'];
 
     expect(runtime.lesson.interactive_manifest_path).toBe('/course-runtime/lessons/4-5/interactive-manifest.json');
+    expect(manifest.contractVersion).toBe(2);
+    expect(manifest.steps).toHaveLength(13);
 
-    for (const stepId of requiredSteps) {
-      const step = manifest.steps.find((item) => item.id === stepId);
-      expect(step, stepId).toBeDefined();
-      expect(Object.keys(step?.contentBlocks ?? {}).length, stepId).toBeGreaterThan(0);
+    for (const step of manifest.steps) {
+      expect(step.modules.length, step.id).toBeGreaterThan(0);
+      for (const mod of step.modules) {
+        expect(Object.keys(mod.payload ?? {}).length, `${step.id}:${mod.id}`).toBeGreaterThan(0);
+      }
     }
 
     const source = readFileSync(
@@ -2710,11 +2862,9 @@ describe('interactive runtime manifest', () => {
       expect(source, kind).not.toContain(`'${kind}':`);
     }
 
-    expect(manifest.steps.find((step) => step.id === 'step-04')?.contentBlocks.constraint_formula).toBeDefined();
-    expect(manifest.steps.find((step) => step.id === 'step-07')?.contentBlocks.solver_input_table).toBeDefined();
+    expect(manifest.steps.find((step) => step.id === 'step-04')?.modules.find((mod) => mod.id === 's04-formula')?.payload.title).toBe('鲁棒稳定分析三条核心结构式');
     const posttestStep = manifest.steps.find((step) => step.id === 'step-12');
-    expect(posttestStep?.contentBlocks.posttest_note).toBeDefined();
     expect(posttestStep?.contentBlocks.posttest_q3).toBeUndefined();
-    expect(posttestStep?.interactionSpec.activityCards?.find((card) => card.id === 'posttest-q3')).toBeDefined();
+    expect(posttestStep?.interactionSpec.activityCards?.map((card) => card.id)).toEqual(['post-1', 'post-2', 'post-3']);
   });
 });

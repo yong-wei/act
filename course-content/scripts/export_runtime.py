@@ -536,6 +536,8 @@ def copy_media_assets(source_dir: Path, destination_dir: Path) -> list[str]:
         '.m4a',
         '.wav',
         '.pdf',
+        '.srt',
+        '.vtt',
     }
 
     for asset in sorted(source_dir.iterdir()):
@@ -607,6 +609,8 @@ def generate_runtime_media(lesson_id: str) -> None:
         '.m4a',
         '.wav',
         '.pdf',
+        '.srt',
+        '.vtt',
     }
 
     for asset in sorted(raw_dir.iterdir()):

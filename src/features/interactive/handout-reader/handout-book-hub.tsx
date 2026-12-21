@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import type { InteractiveHandoutBookIndex } from '@/lib/interactive-handout/types';
+import { isPureOnlineExtLesson } from '../shared/lesson-multimodal-catalog';
 import { PlainMathMarkdownText } from './handout-inline-renderer';
 import { HandoutSearchModal } from './handout-search-modal';
 import { readLocalRecentHandout, type HandoutProgressSnapshot } from './handout-telemetry';
@@ -104,11 +105,11 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="mb-2 text-xs font-medium uppercase tracking-[0.22em] text-primary">
-              五卷三十一讲 · 一源双投影交互教材
+              六卷三十八讲 · 一源双投影交互教材
             </p>
             <h1 className="text-3xl font-bold text-foreground">自动控制原理互动讲义</h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-subtle">
-              与 31 讲互动课堂同源同步，支持沉浸式全屏精读、行内细节微浮窗、正文直驱 Rust/WASM 实验台及全书关键词毫秒定位。
+              覆盖 32 讲核心互动课与 6 讲高阶纯线上专题，支持沉浸式全屏精读、双人伴读播客、图解微课与实时仿真实验台。
             </p>
           </div>
 
@@ -189,7 +190,7 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
                 : 'border-border/70 text-subtle hover:text-foreground'
             }`}
           >
-            全部五卷 ({bookIndex.totalLessons})
+            全部卷册 ({bookIndex.totalLessons})
           </button>
           {bookIndex.volumes.map((v) => (
             <button
@@ -275,13 +276,23 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
                           <BookOpen className="h-3.5 w-3.5" />
                           全屏精读
                         </Link>
-                        <Link
-                          href={`/interactive-learning/courses/${lesson.routeSegment}/student/demo`}
-                          className="inline-flex items-center justify-center gap-1 rounded-xl border border-border/70 px-3 py-2 text-xs font-semibold text-foreground transition hover:border-primary/50"
-                        >
-                          <MonitorPlay className="h-3.5 w-3.5" />
-                          互动课堂
-                        </Link>
+                        {isPureOnlineExtLesson(lesson.lessonId) ? (
+                          <Link
+                            href={`/interactive-learning/handouts/${lesson.lessonId}?companion=video`}
+                            className="inline-flex items-center justify-center gap-1 rounded-xl border border-border/70 px-3 py-2 text-xs font-semibold text-foreground transition hover:border-primary/50"
+                          >
+                            <MonitorPlay className="h-3.5 w-3.5" />
+                            微课伴学
+                          </Link>
+                        ) : (
+                          <Link
+                            href={`/interactive-learning/courses/${lesson.routeSegment}/student/demo`}
+                            className="inline-flex items-center justify-center gap-1 rounded-xl border border-border/70 px-3 py-2 text-xs font-semibold text-foreground transition hover:border-primary/50"
+                          >
+                            <MonitorPlay className="h-3.5 w-3.5" />
+                            互动课堂
+                          </Link>
+                        )}
                       </div>
                     </div>
                   </div>

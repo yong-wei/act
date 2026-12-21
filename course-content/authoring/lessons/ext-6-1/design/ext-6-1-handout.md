@@ -5,6 +5,15 @@
 
 要从内部机理彻底看穿动态系统并开展多变量综合设计，就必须把视角由外部特征方程扩展至系统内部状态。本高阶拓展专题立足收官阶段，严格围绕“状态变量与标准型描述 $\to$ 能控能观与卡尔曼结构分解 $\to$ 平衡态与李雅普诺夫稳定性 $\to$ 状态反馈极点配置、积分跟踪与 MIMO 解耦 $\to$ 龙伯格全维/降维观测分离原理与 LQR/航天综合实战”展开严格阐述。
 
+:::symbols{title="本专题现代状态空间核心符号速查"}
+$\mathbf{A},\ \mathbf{B},\ \mathbf{C},\ \mathbf{D}$ | 状态空间系统矩阵、输入矩阵、输出矩阵与直接传递矩阵 | -
+$\boldsymbol{\Phi}(t)=e^{\mathbf{A}t}$ | 连续系统状态转移矩阵（离散系统为 $\mathbf{G}=e^{\mathbf{A}T}$） | -
+$\mathcal{Q}_c,\ \mathcal{Q}_o$ | 卡尔曼能控判别矩阵 $[\mathbf{B},\mathbf{A}\mathbf{B},\dots]$ 与能观判别矩阵 $[\mathbf{C};\mathbf{C}\mathbf{A};\dots]$ | -
+$\mathbf{K},\ N_r$ | 状态反馈增益行向量（$\mathbf{u}=N_r r-\mathbf{K}\mathbf{x}$）与名义参考前馈缩放增益 | -
+$\mathbf{L},\ \mathbf{e}$ | 龙伯格状态观测器校正增益矩阵与估计误差 $\mathbf{e}=\mathbf{x}-\hat{\mathbf{x}}$ | -
+$\mathbf{Q},\ \mathbf{R},\ \mathbf{P}$ | 二次型性能权阵（$\mathbf{Q}\succeq 0, \mathbf{R}\succ 0$）与代数黎卡提（ARE）正定解矩阵 | -
+:::
+
 ---
 
 ## 一、状态空间表述、标准型变换与系统全响应
@@ -35,7 +44,7 @@
 $$
 \mathbf{A}=\mathrm{diag}(-1,-2,+1),\qquad \mathbf{B}=\begin{bmatrix}1\\1\\0\end{bmatrix},\qquad \mathbf{C}=\begin{bmatrix}1 & 0 & 1\end{bmatrix},\qquad D=0
 $$
-尽管其传函 $G(s)=\mathbf{C}(s\mathbf{I}-\mathbf{A})^{-1}\mathbf{B}=\frac{1}{s+1}$ 表面仅为平稳的一阶惯性环节，实则因第三状态 $x_3$（特征根 $+1$）不可控、第二状态 $x_2$（特征根 $-2$）不可观，只要初始时刻 $x_3(0)=0.04\neq 0$，实际输出 $y(t)=x_1(t)+x_3(t)$ 便会随 $0.04e^t$ 迅速失控发散！同时需注意：多维结构拆分允许某些不可控或不可观子空间为零维。
+尽管其传函 $G(s)=\mathbf{C}(s\mathbf{I}-\mathbf{A})^{-1}\mathbf{B}=\frac{1}{s+1}$ 表面仅为平稳的一阶惯性环节，实则因第三状态 $x_3$（特征根 $+1$）{{tip|隐藏发散模态 vs 麦克米伦阶次|SISO 下传递函数降阶等价于存在不可控或不可观的隐藏模态（本例 $+1$ 极点一旦有初值扰动就从内部失控）；但 MIMO 矩阵各元素单独看似约分时，整体最小实现（麦克米伦阶次）仍可能保持满阶！}}不可控、第二状态 $x_2$（特征根 $-2$）不可观，只要初始时刻 $x_3(0)=0.04\neq 0$，实际输出 $y(t)=x_1(t)+x_3(t)$ 便会随 $0.04e^t$ 迅速失控发散！同时需注意：多维结构拆分允许某些不可控或不可观子空间为零维。
 
 ---
 
@@ -59,7 +68,7 @@ $$
 
 > **标准定义（卡尔曼四子空间分解与最小实现定理）**：非奇异变换可将任意 LTI 状态空间规范分解为能控能观、能控不能观、不能控能观、不能控不能观四个子系统：传递函数矩阵 $\mathbf{G}(s)$ 唯独表征能控且能观子系统；状态实现 $(\mathbf{A},\mathbf{B},\mathbf{C})$ 为阶次最低的最小实现 $\Leftrightarrow$ 系统既完全能控又完全能观（SISO 下等价于无零极点对消）。
 
-务必严密校准离散采样条件的多变量适用边界（图 ext-6-1-1(b)）：零阶保持离散化总有 $\mathbf{G}=e^{\mathbf{A}T}$ 恒可逆，因此 ZOH 离散下能控与可达完全等价；而频域相角条件 $\mathrm{Im}(\lambda_i-\lambda_j)\neq 2k\pi/T$ 在严格单输入/单输出或简单块结构下成立，**对一般多输入多输出（MIMO）系统仅作避让参考条件而非不可违背之必要条件**！对无阻尼振子 $\mathbf{A}=\begin{bmatrix}0&1\\-1&0\end{bmatrix}\;(\omega_n=1)$：
+务必严密校准离散采样条件的多变量适用边界（图 ext-6-1-1(b)）：零阶保持离散化总有 $\mathbf{G}=e^{\mathbf{A}T}$ 恒可逆，因此 ZOH 离散下能控与可达完全等价；而{{tip|采样失秩的 SISO 与 MIMO 分界|同一无阻尼振子在 $T=\pi$ 时仅单输入 SISO 退化降秩至 $1$ 而双通道 MIMO 仍满秩 $2$；但到 $T=2\pi$ 时 $\mathbf{H}=\mathbf{0}$，二者能控秩同时跌至 $0$，切不可把 $T=\pi$ 的经验外推成“MIMO 永不失秩”。}}频域相角条件 $\mathrm{Im}(\lambda_i-\lambda_j)\neq 2k\pi/T$ 在严格单输入/单输出或简单块结构下成立，**对一般多输入多输出（MIMO）系统仅作避让参考条件而非不可违背之必要条件**！对无阻尼振子 $\mathbf{A}=\begin{bmatrix}0&1\\-1&0\end{bmatrix}\;(\omega_n=1)$：
 - **在 $T=\pi$ 处**，单输入 SISO（$\mathbf{B}=[0,1]^\top,\mathbf{C}=[1,0]$）离散秩由 $2$ 跌为 $1$ 丧失能控能观性；但改用双通道 MIMO（$\mathbf{B}=\mathbf{C}=\mathbf{I}_2$）时 $\det\mathbf{H}=4\neq 0$，仍然满秩 $2$！
 - **但在 $T=2\pi$ 处**，$\mathbf{H}=\mathbf{0}$，此时无论是 SISO 还是上述 MIMO，$\mathrm{rank}(\mathcal{Q}_c^d)$ 与 $\mathrm{rank}(\mathbf{H})$ **均跌至 $0$**（不可误称 MIMO 恒满秩；此时归零的是能控秩，实测 SISO 与 MIMO 的能观秩分别仍为 $1$ 和 $2$）。工程上裁决离散能控性必须直接检验离散秩阵 $\mathcal{Q}_c^d$ 或离散 PBH 矩阵！
 
@@ -75,9 +84,9 @@ $$
 
 > **标准定义（平衡态与李雅普诺夫渐近及全局稳定）**：满足 $\mathbf{f}(\mathbf{x}_e,t)=\mathbf{0}$ 的 $\mathbf{x}_e$ 为平衡态：初态受小扰动后轨线始终留在 $\varepsilon$ 球内为李雅普诺夫意义下稳定（含临界等幅振荡），进而随 $t\to\infty$ 收敛回 $\mathbf{x}_e$ 为渐近稳定，吸引域扩展至全状态空间为大范围（全局）渐近稳定；LTI 内部渐近稳定必保证外部 BIBO 稳定。
 
-> **标准定义（状态反馈与输出反馈对能控零极点影响）**：线性状态反馈 $\mathbf{u}=\mathbf{v}-\mathbf{K}\mathbf{x}$ 不改变单输入单输出系统的有限零点且严格保持系统状态能控性不变，但可能因新闭环极点与开环零点重合对消而改变（破坏）能观性；输出至状态输入反馈 $\mathbf{u}=\mathbf{v}-\mathbf{H}\mathbf{y}$ 同时保持能控与能观性不变，但一般无法任意配置全部极点。
+> **标准定义（状态反馈与输出反馈对能控零极点影响）**：线性状态反馈 $\mathbf{u}=\mathbf{v}-\mathbf{K}\mathbf{x}$ 不改变单输入单输出系统的有限零点且严格保持系统状态能控性不变，但可能因新闭环极点与开环零点重合对消而改变（破坏）能观性；在 $\mathbf{D}=\mathbf{0}$（或更一般地 $\mathbf{I}+\mathbf{H}\mathbf{D}$ 可逆、输出反馈回路适定）的条件下，输出至状态输入反馈 $\mathbf{u}=\mathbf{v}-\mathbf{H}\mathbf{y}$ 同时保持能控与能观性不变，但一般无法任意配置全部极点。
 
-> **标准定义（李雅普诺夫第一法（间接法）与边界）**：李雅普诺夫第一法在非线性平衡点求雅可比矩阵 $\mathbf{A}=\partial\mathbf{f}/\partial\mathbf{x}$：若 $\mathbf{A}$ 全部特征值实部严格小于零则原非线性系统局部渐近稳定；若至少有一个特征值实部大于零则不稳定；若存在零实部特征值（且无正实部）则属临界情形，第一法失效而须求助第二法。
+> **标准定义（李雅普诺夫第一法（间接法）与边界）**：李雅普诺夫第一法在非线性平衡点求雅可比矩阵 $\mathbf{A}=\partial\mathbf{f}/\partial\mathbf{x}$：若 $\mathbf{A}$ 全部特征值实部严格小于零则原非线性系统局部渐近稳定；若至少有一个特征值实部大于零则不稳定；若存在{{tip|临界零实部失效边界|如线性化得到纯虚根 $\pm j\omega$（无正实部根）时，原非线性系统的稳定完全由被略去的高阶非线性项决定，第一法失去判别力，必须转用李雅普诺夫第二法构造能量函数。}}零实部特征值（且无正实部）则属临界情形，第一法失效而须求助第二法。
 
 > **标准定义（二次型正定性与李雅普诺夫第二法定理）**：实对称二次型 $V(\mathbf{x})=\mathbf{x}^\top\mathbf{P}\mathbf{x}$ 正定当且仅当 $\mathbf{P}$ 的各阶顺序主子式全大于零（西尔维斯特判据）；李雅普诺夫第二法（直接法）：若存在径向无界正定标量函数 $V(\mathbf{x})$，其沿系统轨线全导数 $\dot{V}(\mathbf{x})$ 负定（或负半定且除原点外任何完整轨线上 $\dot{V}(\mathbf{x})$ 不恒为零），则原点全局渐近稳定。
 
@@ -109,7 +118,7 @@ $$
 
 > **标准定义（状态反馈跟踪误差积分增广无静差设计）**：为克服前馈增益 $N_r$ 对对象参数摄动和常值负载外扰脆弱的缺陷，根据内模原理增设输出跟踪误差积分状态 $\dot{x}_I=r-y$ 构成 $n+1$ 维增广状态空间，当 $(\mathbf{A},\mathbf{B})$ 能控且 $\mathbf{G}(0)$ 非奇异（无原点零点）时一次性配置 $n+1$ 个极点实现鲁棒无静差跟踪。
 
-必须标明 $N_r$ 与积分增广的严格边界条件：$N_r=-1/[\mathbf{C}(\mathbf{A}-\mathbf{B}\mathbf{K})^{-1}\mathbf{B}]$ 仅对 SISO、$\mathbf{D}=\mathbf{0}$、闭环渐近稳定且名义直流增益非零成立；一旦模型增益发生摄动，名义 $N_r$ 立即失效。以统一二阶基准 $\mathbf{A}=\begin{bmatrix}0&1\\-2&-3\end{bmatrix},\;\mathbf{B}=\begin{bmatrix}0\\1\end{bmatrix},\;\mathbf{C}=[1,0]$（配置极点 $\{-2,-3\}$ 得 $\mathbf{K}=[4,2]$，名义 $N_r=6.0$）实算对比（图 ext-6-1-2(a)）：当输入矩阵摄动为 $1.2\mathbf{B}$ 而保持 $N_r=6$ 不变时，纯前馈稳态输出偏离至 **$y_\infty=1.05882$**（重整定才得 $N_r=5.66667$）；而引入积分增广 $\mathbf{K}_a=[24,6,-24]$（名义极点 $\{-2,-3,-4\}$）在 $(\mathbf{A},\mathbf{B})$ 能控、原对象无原点零点且摄动后闭环仍渐近稳定（极点移至 $\{-5.652,-2.548,-2\}$ 均在 LHP）前提下，仍精确保持 **$y_\infty=1.00000$** 无静差！
+必须标明 $N_r$ 与积分增广的严格边界条件：{{tip|前馈 $N_r$ 为何遇摄动即破功|$N_r$ 本质上是名义直流增益的开环倒数，不具备误差累积纠偏能力；只要执行器或对象增益漂移 $20\%$，稳态输出立刻偏离目标 $5.88\%$，而内模积分器却能稳守无静差。}}$N_r=-1/[\mathbf{C}(\mathbf{A}-\mathbf{B}\mathbf{K})^{-1}\mathbf{B}]$ 仅对 SISO、$\mathbf{D}=\mathbf{0}$、闭环渐近稳定且名义直流增益非零成立；一旦模型增益发生摄动，名义 $N_r$ 立即失效。以统一二阶基准 $\mathbf{A}=\begin{bmatrix}0&1\\-2&-3\end{bmatrix},\;\mathbf{B}=\begin{bmatrix}0\\1\end{bmatrix},\;\mathbf{C}=[1,0]$（配置极点 $\{-2,-3\}$ 得 $\mathbf{K}=[4,2]$，名义 $N_r=6.0$）实算对比（图 ext-6-1-2(a)）：当输入矩阵摄动为 $1.2\mathbf{B}$ 而保持 $N_r=6$ 不变时，纯前馈稳态输出偏离至 **$y_\infty=1.05882$**（重整定才得 $N_r=5.66667$）；而引入积分增广 $\mathbf{K}_a=[24,6,-24]$（名义极点 $\{-2,-3,-4\}$）在 $(\mathbf{A},\mathbf{B})$ 能控、原对象无原点零点且摄动后闭环仍渐近稳定（极点移至 $\{-5.652,-2.548,-2\}$ 均在 LHP）前提下，仍精确保持 **$y_\infty=1.00000$** 无静差！
 
 ---
 
@@ -123,11 +132,18 @@ $$
 
 > **标准定义（观测状态反馈分离原理与等效补偿器）**：分离特性定理证明：以观测器估计状态 $\hat{\mathbf{x}}$ 代替真实状态实施反馈 $\mathbf{u}=\mathbf{v}-\mathbf{K}\hat{\mathbf{x}}$ 时，$2n$ 阶组合闭环系统特征多项式严格分裂为 $\det(s\mathbf{I}-\mathbf{A}+\mathbf{B}\mathbf{K})\det(s\mathbf{I}-\mathbf{A}+\mathbf{L}\mathbf{C})$，故状态反馈阵 $\mathbf{K}$ 与观测器阵 $\mathbf{L}$ 可互不干扰独立设计，整体对外等效为 $n$ 阶动态输出反馈补偿器。
 
+:::derivation{id="ext-6-1-sep-deriv" title="块上三角变换四步证明：全维龙伯格观测器与状态反馈分离原理"}
+step: 第 1 步 · 引入估计误差坐标 | \mathbf{e} = \mathbf{x} - \hat{\mathbf{x}} \implies \hat{\mathbf{x}} = \mathbf{x} - \mathbf{e} | 实施可逆坐标变换 $[\mathbf{x};\hat{\mathbf{x}}]\mapsto[\mathbf{x};\mathbf{e}]$，不改变系统特征值
+step: 第 2 步 · 消元得到误差自治方程 | \dot{\mathbf{e}} = (\mathbf{A} - \mathbf{L}\mathbf{C})\mathbf{e} | 控制输入 $\mathbf{B}\mathbf{u}$ 精确对消，误差衰减动力学完全独立于状态反馈阵 $\mathbf{K}$
+step: 第 3 步 · 写出 2n 维块上三角增广阵 | \begin{bmatrix}\dot{\mathbf{x}}\\\dot{\mathbf{e}}\end{bmatrix} = \begin{bmatrix}\mathbf{A}-\mathbf{B}\mathbf{K} & \mathbf{B}\mathbf{K}\\\mathbf{0} & \mathbf{A}-\mathbf{L}\mathbf{C}\end{bmatrix}\begin{bmatrix}\mathbf{x}\\\mathbf{e}\end{bmatrix} | 左下角零块揭示单向耦合：误差虽扰动状态，但绝不改变组合特征方程
+step: 第 4 步 · 分离闭环特征多项式 | \det(s\mathbf{I}-\mathbf{A}_{\mathrm{aug}}) = \det(s\mathbf{I}-\mathbf{A}+\mathbf{B}\mathbf{K})\det(s\mathbf{I}-\mathbf{A}+\mathbf{L}\mathbf{C}) | 控制器增益 $\mathbf{K}$ 与观测器增益 $\mathbf{L}$ 可彻底解耦独立配置
+:::
+
 在工程与手算验证中，务必严格区分**全维观测分离（组合系统 $2n$ 阶）**与**降维观测分离（组合系统 $2n-m$ 阶）**的特征多项式（图 ext-6-1-2(b)）：沿用上述二阶基准及控制器极点 $\{-2,-3\}$：
 - **全维观测器**（$2n=4$ 阶）：取 $\mathbf{L}=[14,28]^\top$ 配置观测极点 $\{-8,-9\}$，组合闭环严格给出 $4$ 个特征根 $\{-2,-3,-8,-9\}$；
 - **降维观测器**（$2n-m=3$ 阶）：仅估计未测速度 $x_2$（设 $e_z=x_2-\hat{x}_2,\; l_r=5,\; F_r=-8$），由控制律 $u=-4x_1-2(x_2-e_z)$ 代入得严格组合矩阵 $\begin{bmatrix}0&1&0\\-6&-5&+2\\0&0&-8\end{bmatrix}$，精确分解为 $3$ 个特征根 $\{-2,-3,-8\}$（切忌在第二行误按表观状态方程多加 $l_r$ 而算偏根位置！）。
 
-图 ext-6-1-2(c) 同时验证了 $\mathbf{Q}=\rho\mathbf{C}^\top\mathbf{C},\; R=1$ 下 SRL 方程 $s^4-5s^2+4+\rho=0$ 与 ARE 的等价性：在 $\rho\in\{0.1,1.0,2.25,10.0\}$ 全测点特征多项式系数最大偏差（Python 与 Octave 有序实 Schur）仅 $4.44\times 10^{-16}\sim 5.77\times 10^{-15}<10^{-13}$；并注意在重根临界 $\rho=2.25$ 处重根 $-1.581$ 本身存在平方根量级（依赖具体求根器，实算约 $6.47\times 10^{-9}$）数值敏感度，故严格检验一致性应比对多项式系数而非直接逐根相减。
+图 ext-6-1-2(c) 同时验证了 $\mathbf{Q}=\rho\mathbf{C}^\top\mathbf{C},\; R=1$ 下 SRL 方程 $s^4-5s^2+4+\rho=0$ 与 ARE 的等价性：在 $\rho\in\{0.1,1.0,2.25,10.0\}$ 全测点特征多项式系数最大偏差（Python 与 Octave 有序实 Schur）仅 $4.44\times 10^{-16}\sim 5.77\times 10^{-15}<10^{-13}$；并注意在{{tip|重根数值敏感度为何比系数|在 $\rho=2.25$ 处出现二重特征根，机器误差 $\epsilon$ 对二重根位置的扰动量级放大至 $\sqrt{\epsilon}\approx 10^{-8}$；因此验证 SRL 与 ARE 等价性时应比较多项式系数而非直接逐根相减。}}重根临界 $\rho=2.25$ 处重根 $-1.581$ 本身存在平方根量级（依赖具体求根器，实算约 $6.47\times 10^{-9}$）数值敏感度，故严格检验一致性应比对多项式系数而非直接逐根相减。
 
 ![前馈摄动vs积分、全维与降维观测分离原理及SRL与ARE一致性](../media/processed/ext-6-1-fig-02-pole-placement-observer-integral.webp)
 
@@ -138,6 +154,17 @@ $$
 > **标准定义（飞行器俯仰与卫星姿态多回路设计案例）**：融合飞行器速率陀螺增阻尼内环加俯仰角 PI 保持外环的分步根轨迹设计，以及航天器刚体姿态系统在喷气推力器开关相平面抛物线制动、全状态 LQR 能量最优调节与大角度逆系统伪线性化控制间的多方案综合对比。
 
 1. **飞行器俯仰双回路分步根轨迹基准（图 ext-6-1-3(a1)(a2)）**：设俯仰速率传函 $\frac{q(s)}{\delta(s)}=\frac{b}{s+a},\;\dot{\theta}=q$（取 $a=b=1$），速率内环 $k_q=2$ 配合俯仰外环 PI（$K_p=2$）得特征方程 $s^3+3s^2+2s+K_i=0$。由劳斯表首列及常数项正定要求可得完整稳定区间为 $0 < K_i < (1+2)\cdot 2 = 6$：从随 $K_i$ 变化的根轨迹可见，$K_i=1$ 时三极点全在左半平面平稳收敛；$K_i=6$ 时共轭分支精准穿越虚轴于 $\{-3,\pm j\sqrt{2}\}$ 出现等幅持续振荡；$K_i=7$ 时跨入右半平面发散失稳（$K_i\le 0$ 亦存在零根或正实根失稳）。
+
+<!-- pdf-exclude-start -->
+在下方根轨迹实验台中载入飞行器俯仰双回路等效开环传函 $L(s)=\frac{K_i}{s^3+3s^2+2s}$，拖动外环积分增益 $K_i$ 核验虚轴穿越点 $\pm j\sqrt{2}$ 与劳斯边界 $K_i=6$：{{param|ext-6-1-pitch-rl-lab|gain=1|稳健收敛（Ki=1, PM=53.4°, GM=15.6 dB）}}、{{param|ext-6-1-pitch-rl-lab|gain=3|裕度收缩（Ki=3, PM=20.0°, GM=6.0 dB）}}、{{param|ext-6-1-pitch-rl-lab|gain=6|临界穿越（Ki=6, 极点落于 ±j√2）}}、{{param|ext-6-1-pitch-rl-lab|gain=7|越界失稳（Ki=7, 实部 +0.0434 > 0）}}。
+
+:::lab{id="ext-6-1-pitch-rl-lab" scene="root_locus_lab" title="飞行器俯仰双回路根轨迹边界实验台（特征式 s³+3s²+2s+Ki=0）" caption="调节外环积分增益 Ki（0.5～8），观察两支主导共轭根轨迹如何从实轴分离并在 Ki=6 处精准穿过虚轴 ±j√2 进入右半平面" plantNum="1" plantDen="1,3,2,0" params="gain=1" gainRange="0.5,8,0.5" timeHorizon="20"}
+preset: 稳健收敛 | gain=1 | 三极点全在左半平面，PM=53.41°，GM=15.56 dB
+preset: 裕度逼近警戒 | gain=3 | 主导极点最大实部 −0.1642，PM 缩至 20.04°
+preset: 临界等幅振荡 | gain=6 | 共轭分支精准压在 ±j√2 虚轴上，PM=0°
+preset: 右半发散失稳 | gain=7 | 主导实部 +0.0434 > 0，闭环指数发散
+:::
+<!-- pdf-exclude-end -->
 2. **重力梯度非线性卫星姿态统一同口径对比（图 ext-6-1-3(b)）**：严格区分无非线性扰动的双积分基准模型 $J\ddot{\theta}=u$ 与含重力梯度非线性恢复力矩之大角度模型 $J\ddot{\theta}+k_g\sin(2\theta)=u$（固定参数 $J=10,\; k_g=1.0$，初态 $(\theta_0,\omega_0)=(0.8\,\text{rad},0)$，统一硬力矩限幅 $\lvert u\rvert\le 0.8$，调节带 $\pm 0.02\,\text{rad}$，统一观测窗 $[0,15]\,\text{s}$）。因存在非线性项 $k_g\sin(2\theta)$，纯双积分抛物线开关律 $\theta+\frac{J}{2U_{\max}}\omega\lvert\omega\rvert=0$ 此刻仅作参考开关律而不再严格时间最优：实算中为抑制终端高频颤振，在接近平衡小邻域（$\lvert s\rvert<0.005$ 且 $\lvert\theta\rvert<0.015,\;\lvert\omega\rvert<0.02$，首次切换约 $10.1\,\text{s}$）接入局部连续反馈 $u=k_g\sin(2\theta)-6\theta-12\omega$（若全程满幅开关，在 $[0,15]\,\text{s}$ 上必有 $J_u=9.6$ 与燃料代理 $12$）；同时逆系统方案在发生硬限幅饱和（$\lvert u\rvert=0.8$）阶段无法精确对消 $k_g\sin(2\theta)$，而 LQR 双能耗指标最低亦仅限本次三方案同口径 benchmark 比较（均按零阶保持 $3000$ 步完整求和积分）：结果见表 ext-6-1-1。
 
 | 卫星姿态控制方案（统一 $\lvert u\rvert\le 0.8$） | 收敛带调节时间 $t_s$ | 二次控制努力 $J_u=\int_0^{15} u^2\,\mathrm{d}t$ | 燃料代理消耗 $\int_0^{15}\lvert u\rvert\,\mathrm{d}t$ | 工程机理特点 |
@@ -160,7 +187,47 @@ $$
 
 ---
 
-## 附录：Octave 状态空间分解、分离极点、SRL/ARE 与卫星验证脚本
+:::quickcheck {id="qc-ext-6-1-hidden-sampling" title="专题自测 1：隐藏不稳定模态与离散采样失秩边界"}
+prompt: 关于三维系统 $\mathbf{A}=\mathrm{diag}(-1,-2,+1),\;\mathbf{B}=[1,1,0]^\top,\;\mathbf{C}=[1,0,1]$ 以及无阻尼振子 $\mathbf{A}=[0,1;-1,0]$ 的 ZOH 离散化，下列论断完全严谨的是（ ）。
+option: A | 三维系统存在不可控但可观的 $+1$ 隐藏发散模态（$x_3(0)=0.04$ 即诱发 $0.04e^t$ 发散）；无阻尼振子在 $T=\pi$ 时仅 SISO 失秩至 $1$，而在 $T=2\pi$ 时 $\mathbf{H}=\mathbf{0}$ 使 SISO 与 MIMO 能控秩皆归零
+option: B | 三维系统传函为 $G(s)=\frac{1}{s+1}$，因此对任意初值都绝对稳定；MIMO 采样后永不丧失能控性
+option: C | 在 $T=2\pi$ 时，SISO 与 MIMO 的能观秩也会同时归零
+option: D | 任意非奇异相似变换都会改变系统的特征值与能控性
+answer: A
+explanation: 传递函数只反映能控且能观子系统，外部降阶无法掩盖内部不稳定隐藏模态；同时对无阻尼振子，$T=\pi$ 与 $T=2\pi$ 展示了频域相角条件在 SISO 与 MIMO 下的精细差异（$T=2\pi$ 时归零的是能控秩，SISO 与 MIMO 能观秩分别仍为 $1$ 与 $2$）。
+:::
+
+:::quickcheck {id="qc-ext-6-1-nr-integral" title="专题自测 2：参考前馈 $N_r$ 摄动脆弱性与内模积分增广"}
+prompt: 在统一二阶基准上配置极点 $\{-2,-3\}$（名义 $N_r=6.0$）。当输入矩阵发生 $+20\%$ 摄动（$\mathbf{B}\mapsto 1.2\mathbf{B}$）并保持原增益不变时，纯前馈 $N_r$ 与积分增广（$\mathbf{K}_a=[24,6,-24]$）的阶跃稳态输出分别为（ ）。
+option: A | 两者均保持精确 $y_\infty=1.00000$
+option: B | 纯前馈稳态误差为零，而积分增广反而会产生 $+20\%$ 稳态静差
+option: C | 纯前馈偏离至 $y_\infty=1.05882$，而积分增广只要在摄动后闭环仍渐近稳定且无原点零点就仍精确守住 $y_\infty=1.00000$
+option: D | 不管系统是否含原点零点或是否闭环稳定，积分增广都必然实现零静差
+answer: C
+explanation: $N_r$ 仅针对名义模型精确抵消直流增益，模型摄动即失去无静差性；积分增广遵循内模原理，但同样以 $(\mathbf{A},\mathbf{B})$ 能控、无原点零点且摄动后闭环仍渐近稳定为严格前提。
+:::
+
+:::quickcheck {id="qc-ext-6-1-separation-srl" title="专题自测 3：全维/降维分离维数与 SRL/ARE 校验口径"}
+prompt: 对上述二阶基准（状态维数 $n=2$，标量输出维数 $m=1$），分别配全维龙伯格观测器与降维观测器，并检验 SRL 与 ARE 等价性。下列说法完全正确的是（ ）。
+option: A | 全维与降维组合闭环都具有 $4$ 个特征极点，且检验 $\rho=2.25$ 处一致性必须逐根直接相减
+option: B | 状态反馈增益 $\mathbf{K}$ 会直接移动全维观测器误差阵 $\mathbf{A}-\mathbf{L}\mathbf{C}$ 的极点位置
+option: C | 卫星姿态三方案对比中，LQR 在不考虑任何能耗差异时调节时间也最快
+option: D | 全维组合闭环为 $2n=4$ 阶（$\{-2,-3,-8,-9\}$），降维组合闭环为 $2n-m=3$ 阶（$\{-2,-3,-8\}$）；在重根临界 $\rho=2.25$ 处应比对特征多项式系数而非直接逐根相减
+answer: D
+explanation: 块上三角分离原理保证 $\mathbf{K}$ 与 $\mathbf{L}$ 特征根互不干扰，全维与降维组合阶次分别为 $2n$ 与 $2n-m$；重根处求根存在平方根量级敏感度，故比对特征多项式系数最稳健。另外表 ext-6-1-1 中调节最快的是逆系统伪线性化（$8.98\,\text{s}$），LQR 则是双能耗指标最低。
+:::
+
+---
+
+## 本专题要点小结
+
+1. **核心结论**：状态空间法将外部输入输出描述拓展为内部四矩阵模型，通过能控/能观分解、李雅普诺夫判稳、分离原理与 LQR/ARE 构成现代多变量分析与综合主干。
+2. **成立条件**：极点任意配置需 $(\mathbf{A},\mathbf{B})$ 完全能控，观测器极点任意配置需 $(\mathbf{A},\mathbf{C})$ 完全能观；LQR 唯一正定解需 $(\mathbf{A},\mathbf{Q}^{1/2})$ 能观；输出反馈保不变性需回路适定。
+3. **易错边界**：传递函数零极点相消不能掩盖内部不稳定隐藏模态；采样失秩频率条件在 MIMO 下仅作参考；前馈 $N_r$ 对模型摄动敏感，重根处数值检验应比对特征多项式系数。
+4. **工程意义**：为航天姿态、多轴耦合与有约束最优控制提供从内部状态观测到能量最优调节的完整工具链。
+
+<!-- pdf-replace: ## 附录：Octave 状态空间分解、分离极点、SRL/ARE 与卫星验证脚本 -->
+:::deepdive {id="dd-ext-6-1-octave" title="验证脚本：Octave 状态空间分解、分离极点、SRL/ARE 与卫星基准" summary="展开获取完整脚本 lab_ext_6_1_state_space.m，复现卡尔曼秩、采样失秩、全/降维分离特征根、ARE 有序实 Schur 与卫星三方案双能耗指标。"}
 
 完整自包含脚本 `lab_ext_6_1_state_space.m` 如下，全部基于基础线性代数运算完成，无需额外工具箱即可复核卡尔曼秩、采样失秩（$T=\pi$ vs $2\pi$）、全/降维分离极点、SRL 与哈密顿阵有序实 Schur 分解求解 ARE（$\max<10^{-13}$）以及卫星三方案全区间 ZOH 双能耗指标：
 
@@ -228,3 +295,5 @@ for mode = {'bangbang_local', 'lqr', 'inv'}
   fprintf('SAT %-14s: ts=%.2fs, Ju=%.3f, fuel=%.3f\n', mode{1}, t_set, dt*sum(u_h.^2), dt*sum(abs(u_h)));
 end
 ```
+<!-- pdf-exclude-line -->
+:::

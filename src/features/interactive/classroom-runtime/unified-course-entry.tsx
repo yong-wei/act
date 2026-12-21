@@ -3,18 +3,23 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
+  ExternalLink,
+  FileText,
   Film,
   Headphones,
+  Image as ImageIcon,
   Loader2,
   LogIn,
+  Maximize2,
   Play,
   Presentation,
   Route,
   Sparkles,
+  X,
 } from 'lucide-react';
 
 import { useGlobalAI } from '@/components/providers/global-ai-provider';
@@ -35,6 +40,13 @@ import {
   NativeStageDiagram,
   resolveNativeDiagramId,
 } from './native-stage-diagrams';
+import { createNativeMediaCoordinator } from '../shared/lesson-entry-media-hub';
+import {
+  parseLessonMediaDeepLink,
+  type LessonMediaDeepLink,
+} from '../shared/lesson-media-deep-link';
+import { resolveLessonMultimodalAssets } from '../shared/lesson-multimodal-catalog';
+import { useResourceInteractionTracking } from '../hooks/useResourceInteractionTracking';
 
 export interface UnifiedCourseEntryProps {
   initialRole?: string | null;
@@ -56,7 +68,7 @@ function normalizeRole(raw?: string | null): 'TEACHER' | 'ADMIN' | 'STUDENT' | n
 /**
  * Classroom 2.0 Streamlined Role-Focused Course Entry Page.
  * Clean single-screen role Hero (Teacher launch vs Student 6-digit join + Demo preview)
- * followed by a compact 3-Tab preview hub (3-min intro & handout / 13-step route / podcast & assets).
+ * followed by a 3-Tab multimodal preview hub (differentiated intro film / route / podcast, board video, slides PDF & visuals).
  */
 export function UnifiedCourseEntry({
   initialRole,
@@ -70,6 +82,32 @@ export function UnifiedCourseEntry({
   const { data: session } = useSession();
   const { updatePageContext, clearDynamicPageContext } = useGlobalAI();
   const teacherLauncher = useTeacherClassroomLauncher();
+  const mediaCoordinator = useMemo(() => createNativeMediaCoordinator(), []);
+  const [deepLink, setDeepLink] = useState<LessonMediaDeepLink | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setDeepLink(parseLessonMediaDeepLink(new URLSearchParams(window.location.search)));
+    }
+  }, []);
+
+  const introVideoRef = useRef<HTMLVideoElement | null>(null);
+  const courseVideoRef = useRef<HTMLVideoElement | null>(null);
+  const podcastAudioRef = useRef<HTMLAudioElement | null>(null);
+  const emittedThresholdsRef = useRef<Record<string, Set<number>>>({});
+  const completedMediaRef = useRef<Set<string>>(new Set());
+
+  const resourceTracker = useResourceInteractionTracking({
+    resourceKey: `lesson-entry:${manifest.lessonId}:hub`,
+    lessonKey: manifest.lessonId,
+    surface: 'lesson_entry',
+    pageType: 'resource',
+    targetType: 'lesson_entry',
+    targetId: manifest.lessonId,
+    targetLabel: manifest.courseTitle,
+    moduleId: manifest.lessonId,
+    provider: 'unified-course-entry',
+  });
 
   useEffect(() => {
     updatePageContext?.(buildClassroomEntryKonlingContext(manifest, subtitle));
@@ -87,27 +125,129 @@ export function UnifiedCourseEntry({
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'preview' | 'route' | 'media'>('preview');
+  const [mediaViewMode, setMediaViewMode] = useState<'infograph' | 'diagram'>('infograph');
+  const [lightboxImage, setLightboxImage] = useState<{ src: string; title: string; subtitle: string } | null>(null);
+  const [podcastRate, setPodcastRate] = useState<1 | 1.25 | 1.5>(1);
 
-  const mediaBase = `/course-runtime/lessons/${manifest.lessonId}/media`;
-  const introVideoFilename = manifest.steps[0]?.mediaBridge?.introVideoFilename ?? null;
-  const introVideoUrl = introVideoFilename ? `${mediaBase}/${introVideoFilename}` : null;
-  const step0DiagramMod = manifest.steps[0]?.modules.find((m) =>
-    Boolean(m.payload?.diagramId || m.payload?.diagramRef || isNativeDiagramSpec(m.payload?.diagramSpec)),
+  const multimodal = useMemo(
+    () =>
+      resolveLessonMultimodalAssets({
+        lessonId: manifest.lessonId,
+        mediaResources: lessonRuntime.mediaResources,
+        manifestIntroVideoFilename: manifest.steps[0]?.mediaBridge?.introVideoFilename ?? null,
+      }),
+    [lessonRuntime.mediaResources, manifest.lessonId, manifest.steps],
   );
-  const step0DiagramId =
-    (typeof step0DiagramMod?.payload?.diagramId === 'string'
-      ? resolveNativeDiagramId(step0DiagramMod.payload.diagramId, manifest.lessonId, manifest.steps[0]?.id)
-      : null)
-    ?? resolveNativeDiagramId(manifest.steps[0]?.mediaBridge?.fallbackComicSrc, manifest.lessonId, manifest.steps[0]?.id);
-  const step0DiagramRef =
-    step0DiagramMod && typeof step0DiagramMod.payload?.diagramRef === 'string'
-      ? step0DiagramMod.payload.diagramRef
-      : null;
-  const step0DiagramSpec =
-    step0DiagramMod && isNativeDiagramSpec(step0DiagramMod.payload?.diagramSpec)
-      ? step0DiagramMod.payload.diagramSpec
-      : null;
-  const infographUrl = manifest.lessonId === '1-1' ? null : `${mediaBase}/${manifest.lessonId}-info.png`;
+
+  const introVideoUrl = multimodal.introVideoUrl;
+  const infographUrl = multimodal.infographUrl;
+  const coverComicUrl = multimodal.coverComicUrl;
+
+  useEffect(() => {
+    if (!deepLink?.mediaId) return;
+    if (deepLink.mediaId === `${manifest.lessonId}-intro-video` && introVideoUrl) {
+      setActiveTab('preview');
+    } else if (
+      deepLink.mediaId === `${manifest.lessonId}-audio`
+      || deepLink.mediaId === `${manifest.lessonId}-course`
+      || deepLink.mediaId === `${manifest.lessonId}-slides`
+    ) {
+      setActiveTab('media');
+    }
+  }, [deepLink, introVideoUrl, manifest.lessonId]);
+
+  useEffect(() => {
+    if (podcastAudioRef.current) {
+      podcastAudioRef.current.playbackRate = podcastRate;
+    }
+  }, [podcastRate, activeTab]);
+
+  useEffect(() => {
+    const cleanups: Array<() => void> = [];
+    for (const el of [introVideoRef.current, courseVideoRef.current, podcastAudioRef.current]) {
+      if (el) cleanups.push(mediaCoordinator.register(el));
+    }
+    return () => {
+      for (const fn of cleanups) fn();
+    };
+  }, [activeTab, introVideoUrl, mediaCoordinator]);
+
+  useEffect(() => {
+    if (!deepLink?.mediaId || deepLink.seconds === null || deepLink.seconds <= 0) return;
+    let targetEl: HTMLMediaElement | null = null;
+    if (deepLink.mediaId === `${manifest.lessonId}-intro-video` && activeTab === 'preview') {
+      targetEl = introVideoRef.current;
+    } else if (deepLink.mediaId === `${manifest.lessonId}-course` && activeTab === 'media') {
+      targetEl = courseVideoRef.current;
+    } else if (deepLink.mediaId === `${manifest.lessonId}-audio` && activeTab === 'media') {
+      targetEl = podcastAudioRef.current;
+    }
+    if (!targetEl) return;
+    const el = targetEl;
+    const seekSec = deepLink.seconds;
+    const applySeek = () => {
+      const duration = Number.isFinite(el.duration) ? el.duration : null;
+      const safeTarget = duration !== null ? Math.min(seekSec, Math.max(0, duration - 1)) : seekSec;
+      try {
+        el.currentTime = safeTarget;
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } catch {
+        // Retry once metadata loads.
+      }
+    };
+    if (el.readyState >= 1) {
+      applySeek();
+      return;
+    }
+    el.addEventListener('loadedmetadata', applySeek, { once: true });
+    if (el.preload === 'none') el.load();
+    return () => el.removeEventListener('loadedmetadata', applySeek);
+  }, [activeTab, deepLink, manifest.lessonId]);
+
+  const handleTrackedPlay = (el: HTMLMediaElement | null, mediaId: string, kind: 'video' | 'audio', label: string) => {
+    if (el) mediaCoordinator.play(el);
+    resourceTracker.trackResourcePlay({
+      resourceKey: `lesson-entry:${manifest.lessonId}:${mediaId}`,
+      targetType: kind,
+      targetId: mediaId,
+      targetLabel: label,
+    });
+  };
+
+  const handleTrackedTimeUpdate = (el: HTMLMediaElement | null, mediaId: string, kind: 'video' | 'audio', label: string) => {
+    if (!el || !Number.isFinite(el.duration) || el.duration <= 0) return;
+    const pct = Math.min(100, Math.round((el.currentTime / el.duration) * 100));
+    const durationMs = Math.round(el.currentTime * 1000);
+    if (!emittedThresholdsRef.current[mediaId]) {
+      emittedThresholdsRef.current[mediaId] = new Set();
+    }
+    for (const threshold of [25, 50, 75, 90]) {
+      if (pct >= threshold && !emittedThresholdsRef.current[mediaId]!.has(threshold)) {
+        emittedThresholdsRef.current[mediaId]!.add(threshold);
+        resourceTracker.trackResourceProgress({
+          resourceKey: `lesson-entry:${manifest.lessonId}:${mediaId}`,
+          targetType: kind,
+          targetId: mediaId,
+          targetLabel: label,
+          progressPercent: threshold,
+          durationMs,
+        });
+      }
+    }
+    if (!completedMediaRef.current.has(mediaId) && pct >= 90 && el.currentTime >= 30) {
+      completedMediaRef.current.add(mediaId);
+      resourceTracker.trackResourceComplete({
+        resourceKey: `lesson-entry:${manifest.lessonId}:${mediaId}`,
+        targetType: kind,
+        targetId: mediaId,
+        targetLabel: label,
+        durationMs,
+        progressPercent: 100,
+        completionMode: 'playback',
+      });
+    }
+  };
+
   const summaryInfographMod = (() => {
     const lastStep = manifest.steps[manifest.steps.length - 1];
     return lastStep?.modules.find((m) =>
@@ -126,11 +266,8 @@ export function UnifiedCourseEntry({
     (typeof summaryInfographMod?.payload?.diagramId === 'string'
       ? resolveNativeDiagramId(summaryInfographMod.payload.diagramId, manifest.lessonId, 'step-13')
       : null)
-    ?? resolveNativeDiagramId(
-      manifest.lessonId === '1-1' ? undefined : `${manifest.lessonId}-info.png`,
-      manifest.lessonId,
-      'step-13',
-    );
+    ?? resolveNativeDiagramId(`${manifest.lessonId}-info.png`, manifest.lessonId, 'step-13');
+  const hasNativeSummaryDiagram = Boolean(summaryInfographSpec || summaryInfographRef || nativeInfographId);
   const demoHref = `/interactive-learning/courses/${routeSegment}/student/demo`;
 
   const handleTeacherLaunch = async (launchElement: HTMLElement) => {
@@ -466,13 +603,13 @@ export function UnifiedCourseEntry({
           </div>
         </section>
 
-        {/* Compact 3-Tab Preview Hub */}
+        {/* 3-Tab Multimodal Preview Hub */}
         <section className="classroom-stage-surface overflow-hidden rounded-3xl">
-          <div className="flex border-b px-4" style={{ borderColor: 'var(--stage-border)' }}>
+          <div className="flex flex-wrap border-b px-4" style={{ borderColor: 'var(--stage-border)' }}>
             {[
-              { id: 'preview' as const, label: '3 分钟微预习', icon: Film },
+              { id: 'preview' as const, label: multimodal.introTabLabel, icon: Film },
               { id: 'route' as const, label: `全课演进路线 (${manifest.steps.length} 幕)`, icon: Route },
-              { id: 'media' as const, label: '知识信息图与资料', icon: Headphones },
+              { id: 'media' as const, label: '播客·板书微课与图解资料', icon: Headphones },
             ].map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -480,6 +617,7 @@ export function UnifiedCourseEntry({
                 <button
                   key={tab.id}
                   type="button"
+                  data-testid={`course-entry-tab-${tab.id}`}
                   onClick={() => setActiveTab(tab.id)}
                   className="inline-flex items-center gap-2 border-b-2 px-5 py-4 text-sm font-bold transition-colors"
                   style={{
@@ -500,47 +638,118 @@ export function UnifiedCourseEntry({
                 <div className="overflow-hidden rounded-2xl border md:col-span-7" style={{ borderColor: 'var(--stage-border)', backgroundColor: 'var(--stage-bg)' }}>
                   {introVideoUrl ? (
                     <video
+                      ref={introVideoRef}
                       src={introVideoUrl}
+                      poster={coverComicUrl}
                       controls
                       playsInline
                       preload="metadata"
+                      onPlay={() =>
+                        handleTrackedPlay(
+                          introVideoRef.current,
+                          `${manifest.lessonId}-intro-video`,
+                          'video',
+                          multimodal.introTabLabel,
+                        )
+                      }
+                      onTimeUpdate={() =>
+                        handleTrackedTimeUpdate(
+                          introVideoRef.current,
+                          `${manifest.lessonId}-intro-video`,
+                          'video',
+                          multimodal.introTabLabel,
+                        )
+                      }
                       className="aspect-video w-full bg-slate-950 object-contain"
-                    />
-                  ) : (step0DiagramId || step0DiagramRef || step0DiagramSpec) ? (
-                    <ClassroomMotionRoot>
-                      <div className="aspect-video w-full p-2">
-                        <NativeStageDiagram
-                          diagramId={step0DiagramId}
-                          diagramRef={step0DiagramRef}
-                          spec={step0DiagramSpec}
-                          beatIndex={0}
+                    >
+                      {multimodal.introCaptionsVttUrl && (
+                        <track
+                          kind="captions"
+                          src={multimodal.introCaptionsVttUrl}
+                          srcLang="zh-CN"
+                          label="中文字幕"
+                          default
                         />
-                      </div>
-                    </ClassroomMotionRoot>
+                      )}
+                    </video>
                   ) : (
-                    <div className="flex aspect-video items-center justify-center p-6 text-sm" style={{ color: 'var(--stage-ink-muted)' }}>
-                      {manifest.steps[0]?.title}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxImage({
+                          src: coverComicUrl,
+                          title: `${manifest.courseTitle} · 情景导入漫画`,
+                          subtitle: '通过情景导入漫画先看清核心工程冲突，再切换图解板书串讲微课或直接进入第 1 幕。',
+                        })
+                      }
+                      className="group relative block aspect-video w-full overflow-hidden bg-slate-950 text-left"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverComicUrl}
+                        alt={`${manifest.courseTitle} 情景导入漫画`}
+                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                      <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-lg bg-slate-900/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
+                        <Maximize2 className="h-3.5 w-3.5" />
+                        点击放大漫画
+                      </span>
+                    </button>
                   )}
                 </div>
                 <div className="flex flex-col justify-between gap-4 md:col-span-5">
-                  <div className="space-y-2.5">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase" style={{ color: 'var(--stage-amber)' }}>
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold" style={{ color: 'var(--stage-amber)' }}>
                       <BookOpen className="h-4 w-4" />
-                      课前 3 分钟导学要点
+                      <span>{multimodal.introBadgeLabel}</span>
+                      {multimodal.introDurationLabel && (
+                        <span
+                          className="rounded-full px-2 py-0.5 font-mono text-[11px]"
+                          style={{ backgroundColor: 'var(--stage-amber-soft)', color: 'var(--stage-amber)' }}
+                        >
+                          {multimodal.introDurationLabel}
+                        </span>
+                      )}
                     </div>
                     <h3 className="text-lg font-bold">{manifest.steps[0]?.title}</h3>
                     <p className="text-sm leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
-                      {manifest.steps[0]?.handoutDrawer?.summary ?? '先通过课程情景图示建立物理直觉，再带着核心问题进入课堂互动探究。'}
+                      {multimodal.introStorySummary
+                        ?? manifest.steps[0]?.handoutDrawer?.summary
+                        ?? '先通过课程情景建立物理直觉，再带着核心问题进入课堂互动探究。'}
+                    </p>
+                    <p
+                      className="rounded-xl border px-3 py-2 text-xs leading-relaxed"
+                      style={{
+                        borderColor: 'var(--stage-border)',
+                        backgroundColor: 'var(--stage-bg)',
+                        color: 'var(--stage-ink-muted)',
+                      }}
+                    >
+                      {multimodal.introTier === 'digital-human-film'
+                        ? '分工提示：本片以连续工程故事线与数字人出镜建立物理直觉；如需公式板书与体系复盘，请切换至右侧「播客·板书微课与图解资料」。'
+                        : multimodal.introTier === 'comic-and-course'
+                          ? '本课无独立叙事短片，建议先看左侧情景导入漫画，再点击下方按钮观看「图解板书串讲微课」建立完整主线。'
+                          : '分工提示：本短片用于课前破冰提问；完整板书串讲微课与《闲聊自控》播客位于右侧「播客·板书微课与图解资料」。'}
                     </p>
                   </div>
-                  <Link
-                    href={demoHref}
-                    className="inline-flex w-fit items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white"
-                    style={{ backgroundColor: 'var(--stage-accent)' }}
-                  >
-                    直接进入第 1 幕预览 →
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Link
+                      href={demoHref}
+                      className="inline-flex w-fit items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white"
+                      style={{ backgroundColor: 'var(--stage-accent)' }}
+                    >
+                      直接进入第 1 幕预览 →
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('media')}
+                      className="inline-flex w-fit items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold"
+                      style={{ borderColor: 'var(--stage-border)', color: 'var(--stage-ink)' }}
+                    >
+                      <Headphones className="h-3.5 w-3.5" />
+                      {multimodal.introTier === 'comic-and-course' ? '观看图解板书串讲' : '查看播客与板书微课'}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -571,37 +780,305 @@ export function UnifiedCourseEntry({
             )}
 
             {activeTab === 'media' && (
-              <div className="flex flex-col items-center gap-4 pb-6">
-                {summaryInfographSpec || summaryInfographRef || nativeInfographId ? (
-                  <ClassroomMotionRoot>
-                    <div className="h-[480px] w-full max-w-4xl overflow-hidden rounded-2xl border p-2" style={{ borderColor: 'var(--stage-border)' }}>
-                      <NativeStageDiagram
-                        diagramId={nativeInfographId}
-                        diagramRef={summaryInfographRef}
-                        spec={summaryInfographSpec}
-                        beatIndex={0}
-                      />
+              <div className="space-y-6">
+                {/* Row 1: Podcast + Course Walkthrough Video */}
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                  {/* Podcast */}
+                  <div
+                    className="flex flex-col justify-between gap-4 rounded-2xl border p-5 lg:col-span-5"
+                    style={{ borderColor: 'var(--stage-border)', backgroundColor: 'var(--stage-bg)' }}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold"
+                          style={{ backgroundColor: 'var(--stage-accent-soft)', color: 'var(--stage-accent)' }}
+                        >
+                          <Headphones className="h-3.5 w-3.5" />
+                          《闲聊自控》伴读播客
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {([1, 1.25, 1.5] as const).map((rate) => (
+                            <button
+                              key={rate}
+                              type="button"
+                              onClick={() => setPodcastRate(rate)}
+                              className="rounded-md px-1.5 py-0.5 text-[11px] font-bold"
+                              style={{
+                                backgroundColor: podcastRate === rate ? 'var(--stage-accent)' : 'transparent',
+                                color: podcastRate === rate ? '#ffffff' : 'var(--stage-ink-muted)',
+                              }}
+                            >
+                              {rate}x
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <h3 className="text-base font-bold">洛嘉 × 思稳 双人对话拆解</h3>
+                      <p className="text-xs leading-relaxed" style={{ color: 'var(--stage-ink-muted)' }}>
+                        适合碎片时间先听直觉，再对照互动讲义中的公式与例题查漏补缺。
+                      </p>
                     </div>
-                  </ClassroomMotionRoot>
-                ) : infographUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={infographUrl}
-                    alt={`${manifest.courseTitle} 知识信息图`}
-                    className="max-h-[480px] rounded-2xl border object-contain"
-                    style={{ borderColor: 'var(--stage-border)' }}
-                  />
-                ) : null}
-                <p className="text-base" style={{ color: 'var(--stage-ink-muted)' }}>
-                  {manifest.lessonId === '1-1'
-                    ? '本课完整深读讲义、符号速查与分层练习均内嵌于课堂每一幕右上角的「深读讲义」抽屉中。'
-                    : '本课完整深读讲义、符号词典与 MATLAB 代码附录均内嵌于课堂每一幕右上角的「深读讲义」抽屉中。'}
-                </p>
+                    <audio
+                      ref={podcastAudioRef}
+                      controls
+                      preload="none"
+                      src={multimodal.podcastAudioUrl}
+                      onPlay={() =>
+                        handleTrackedPlay(
+                          podcastAudioRef.current,
+                          `${manifest.lessonId}-audio`,
+                          'audio',
+                          '《闲聊自控》双人伴读播客',
+                        )
+                      }
+                      onTimeUpdate={() =>
+                        handleTrackedTimeUpdate(
+                          podcastAudioRef.current,
+                          `${manifest.lessonId}-audio`,
+                          'audio',
+                          '《闲聊自控》双人伴读播客',
+                        )
+                      }
+                      className="w-full"
+                    />
+                    <div className="flex items-center justify-between gap-2 border-t pt-3" style={{ borderColor: 'var(--stage-border)' }}>
+                      <span className="text-xs font-semibold" style={{ color: 'var(--stage-ink-muted)' }}>
+                        配套图解课件讲义（PDF 版）
+                      </span>
+                      <a
+                        href={multimodal.slidesPdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid="course-entry-slides-pdf-link"
+                        className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors"
+                        style={{ borderColor: 'var(--stage-border-strong)', color: 'var(--stage-ink)' }}
+                      >
+                        <FileText className="h-3.5 w-3.5" />
+                        打开课件 PDF
+                        <ExternalLink className="h-3 w-3 opacity-70" />
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Course Walkthrough Video */}
+                  <div
+                    className="space-y-3 rounded-2xl border p-5 lg:col-span-7"
+                    style={{ borderColor: 'var(--stage-border)', backgroundColor: 'var(--stage-bg)' }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold"
+                        style={{ backgroundColor: 'var(--stage-amber-soft)', color: 'var(--stage-amber)' }}
+                      >
+                        <Presentation className="h-3.5 w-3.5" />
+                        图解板书串讲微课 · 体系梳理
+                      </span>
+                      <span className="text-xs" style={{ color: 'var(--stage-ink-subtle)' }}>
+                        侧重定义边界与公式脉络复盘
+                      </span>
+                    </div>
+                    <video
+                      ref={courseVideoRef}
+                      src={multimodal.courseVideoUrl}
+                      poster={infographUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      onPlay={() =>
+                        handleTrackedPlay(
+                          courseVideoRef.current,
+                          `${manifest.lessonId}-course`,
+                          'video',
+                          '图解板书串讲微课',
+                        )
+                      }
+                      onTimeUpdate={() =>
+                        handleTrackedTimeUpdate(
+                          courseVideoRef.current,
+                          `${manifest.lessonId}-course`,
+                          'video',
+                          '图解板书串讲微课',
+                        )
+                      }
+                      className="aspect-video w-full rounded-xl bg-slate-950 object-contain"
+                    />
+                  </div>
+                </div>
+
+                {/* Row 2: Visual Memory Pair (Cover Comic + 1-Page Infograph + Optional Native Vector Diagram) */}
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <div
+                    className="space-y-3 rounded-2xl border p-4"
+                    style={{ borderColor: 'var(--stage-border)', backgroundColor: 'var(--stage-bg)' }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                        <ImageIcon className="h-4 w-4" style={{ color: 'var(--stage-accent)' }} />
+                        情景导入四格漫画
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightboxImage({
+                            src: coverComicUrl,
+                            title: `${manifest.courseTitle} · 情景导入四格漫画`,
+                            subtitle: '课前快速抓住工程矛盾与角色冲突，激发探究动机。',
+                          })
+                        }
+                        className="inline-flex items-center gap-1 text-xs font-semibold"
+                        style={{ color: 'var(--stage-accent)' }}
+                      >
+                        <Maximize2 className="h-3.5 w-3.5" />
+                        放大查看
+                      </button>
+                    </div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverComicUrl}
+                      alt={`${manifest.courseTitle} 情景导入漫画`}
+                      onClick={() =>
+                        setLightboxImage({
+                          src: coverComicUrl,
+                          title: `${manifest.courseTitle} · 情景导入四格漫画`,
+                          subtitle: '课前快速抓住工程矛盾与角色冲突，激发探究动机。',
+                        })
+                      }
+                      className="h-64 w-full cursor-zoom-in rounded-xl border bg-slate-950/5 object-contain"
+                      style={{ borderColor: 'var(--stage-border)' }}
+                    />
+                  </div>
+
+                  <div
+                    className="space-y-3 rounded-2xl border p-4"
+                    style={{ borderColor: 'var(--stage-border)', backgroundColor: 'var(--stage-bg)' }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                        <Sparkles className="h-4 w-4" style={{ color: 'var(--stage-amber)' }} />
+                        一页知识总结信息图
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {hasNativeSummaryDiagram && (
+                          <div className="inline-flex rounded-lg border p-0.5 text-[11px]" style={{ borderColor: 'var(--stage-border)' }}>
+                            <button
+                              type="button"
+                              onClick={() => setMediaViewMode('infograph')}
+                              className="rounded px-2 py-0.5 font-bold"
+                              style={{
+                                backgroundColor: mediaViewMode === 'infograph' ? 'var(--stage-accent)' : 'transparent',
+                                color: mediaViewMode === 'infograph' ? '#ffffff' : 'var(--stage-ink-muted)',
+                              }}
+                            >
+                              信息图
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setMediaViewMode('diagram')}
+                              className="rounded px-2 py-0.5 font-bold"
+                              style={{
+                                backgroundColor: mediaViewMode === 'diagram' ? 'var(--stage-accent)' : 'transparent',
+                                color: mediaViewMode === 'diagram' ? '#ffffff' : 'var(--stage-ink-muted)',
+                              }}
+                            >
+                              矢量总结
+                            </button>
+                          </div>
+                        )}
+                        {mediaViewMode === 'infograph' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLightboxImage({
+                                src: infographUrl,
+                                title: `${manifest.courseTitle} · 一页知识总结信息图`,
+                                subtitle: '一页式串联核心概念、公式与适用边界，适合课后速览与考前复盘。',
+                              })
+                            }
+                            className="inline-flex items-center gap-1 text-xs font-semibold"
+                            style={{ color: 'var(--stage-accent)' }}
+                          >
+                            <Maximize2 className="h-3.5 w-3.5" />
+                            放大查看
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {mediaViewMode === 'diagram' && hasNativeSummaryDiagram ? (
+                      <ClassroomMotionRoot>
+                        <div className="h-64 w-full overflow-hidden rounded-xl border p-2" style={{ borderColor: 'var(--stage-border)' }}>
+                          <NativeStageDiagram
+                            diagramId={nativeInfographId}
+                            diagramRef={summaryInfographRef}
+                            spec={summaryInfographSpec}
+                            beatIndex={0}
+                          />
+                        </div>
+                      </ClassroomMotionRoot>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={infographUrl}
+                        alt={`${manifest.courseTitle} 一页知识信息图`}
+                        onClick={() =>
+                          setLightboxImage({
+                            src: infographUrl,
+                            title: `${manifest.courseTitle} · 一页知识总结信息图`,
+                            subtitle: '一页式串联核心概念、公式与适用边界，适合课后速览与考前复盘。',
+                          })
+                        }
+                        className="h-64 w-full cursor-zoom-in rounded-xl border bg-slate-950/5 object-contain"
+                        style={{ borderColor: 'var(--stage-border)' }}
+                      />
+                    )}
+                  </div>
+                </div>
               </div>
             )}
           </div>
         </section>
       </main>
+      {lightboxImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxImage.title}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+          onClick={() => setLightboxImage(null)}
+        >
+          <div
+            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border shadow-2xl"
+            style={{ backgroundColor: 'var(--stage-surface)', borderColor: 'var(--stage-border)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b px-5 py-4" style={{ borderColor: 'var(--stage-border)' }}>
+              <div>
+                <h3 className="text-base font-bold">{lightboxImage.title}</h3>
+                <p className="mt-0.5 text-xs" style={{ color: 'var(--stage-ink-muted)' }}>
+                  {lightboxImage.subtitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="关闭大图预览"
+                onClick={() => setLightboxImage(null)}
+                className="rounded-xl border p-1.5"
+                style={{ borderColor: 'var(--stage-border)' }}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="overflow-auto p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={lightboxImage.src}
+                alt={lightboxImage.title}
+                className="mx-auto max-h-[75vh] w-auto rounded-2xl object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
       {teacherLauncher.dialog}
     </div>
   );
