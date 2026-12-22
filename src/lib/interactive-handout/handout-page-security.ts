@@ -13,6 +13,7 @@ import {
   type FullHandoutSecurityResult,
 } from '@/lib/interactive-handout/sanitize-student-handout';
 import type { InteractiveHandoutDocument } from '@/lib/interactive-handout/types';
+import { HANDOUT_LESSON_META } from '@/lib/interactive-handout/volumes';
 import { readActiveRuntimeReleaseManifest } from '@/lib/runtime-active-release';
 import { prisma } from '@/lib/prisma';
 import { loadSessionBoundManifest } from '@/lib/session-bound-manifest';
@@ -34,6 +35,9 @@ export interface ServerHandoutAccessResult {
 const INTERNAL_EXPORT_SECRET = randomBytes(32);
 const INTERNAL_TOKEN_TTL_MS = 120_000;
 const ISSUED_INTERNAL_TOKENS = new Map<string, number>();
+const PURE_ONLINE_EXT_LESSON_IDS = new Set(
+  HANDOUT_LESSON_META.filter((item) => item.volumeId === 'vol-ext').map((item) => item.lessonId),
+);
 
 function pruneExpiredInternalTokens(nowMs: number) {
   for (const [nonce, exp] of ISSUED_INTERNAL_TOKENS.entries()) {
@@ -219,6 +223,16 @@ export async function resolveServerHandoutAccess(input: {
       actorRole: role,
       sessionId: requestedSessionId,
       hasExplicitSession: Boolean(requestedSessionId),
+      exercisesUnlocked: true,
+    };
+  }
+
+  // Pure online extension handouts have no classroom session manifest or live quiz gate.
+  if (!requestedSessionId && PURE_ONLINE_EXT_LESSON_IDS.has(input.lessonId)) {
+    return {
+      allowed: true,
+      actorRole: role,
+      hasExplicitSession: false,
       exercisesUnlocked: true,
     };
   }

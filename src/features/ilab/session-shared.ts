@@ -239,23 +239,26 @@ export async function uploadWithAutoRefresh<TRun>(input: {
     }
     const nextIssuedAtMs = lastRefreshStartedAtMs;
     const nextTimingExpiresAtMs = currentExpiresAt ? currentExpiresAt.getTime() : null;
-    const draftObj = currentStepDrafts && typeof currentStepDrafts === 'object' && !Array.isArray(currentStepDrafts)
-      ? currentStepDrafts as Record<string, unknown>
-      : null;
-    const existingCourseState = draftObj?.courseState && typeof draftObj.courseState === 'object' && !Array.isArray(draftObj.courseState)
-      ? draftObj.courseState as Record<string, unknown>
-      : {};
-    const nextDrafts = {
-      ...(draftObj ?? {}),
-      courseState: {
-        ...existingCourseState,
-        tokenIssuedAtMs: nextIssuedAtMs,
-        tokenTimingExpiresAtMs: nextTimingExpiresAtMs,
-      },
-    };
-    await prisma.ilabExperimentRun.updateMany({
-      where: { originId: run.originId },
-      data: { stepDrafts: nextDrafts as Prisma.InputJsonValue },
+    const nextDrafts = await withIlabRunLock(run.originId, async (latest, tx) => {
+      const draftObj = latest.stepDrafts && typeof latest.stepDrafts === 'object' && !Array.isArray(latest.stepDrafts)
+        ? latest.stepDrafts as Record<string, unknown>
+        : null;
+      const existingCourseState = draftObj?.courseState && typeof draftObj.courseState === 'object' && !Array.isArray(draftObj.courseState)
+        ? draftObj.courseState as Record<string, unknown>
+        : {};
+      const mergedDrafts = {
+        ...(draftObj ?? {}),
+        courseState: {
+          ...existingCourseState,
+          tokenIssuedAtMs: nextIssuedAtMs,
+          tokenTimingExpiresAtMs: nextTimingExpiresAtMs,
+        },
+      };
+      await tx.ilabExperimentRun.update({
+        where: { id: latest.id },
+        data: { stepDrafts: mergedDrafts as Prisma.InputJsonValue },
+      });
+      return mergedDrafts;
     });
     currentStepDrafts = nextDrafts;
     refreshedGrant = { ...activeGrant, upstreamCreatedAtMs: nextIssuedAtMs };
@@ -344,33 +347,37 @@ export async function uploadWithAutoRefresh<TRun>(input: {
           });
           for (const row of rows) {
             const rowIssuedAtMs = resolvePersistedIssuedAt(row.stepDrafts, row.tokenExpiresAt);
-            const draftObj = row.stepDrafts && typeof row.stepDrafts === 'object' && !Array.isArray(row.stepDrafts)
-              ? row.stepDrafts as Record<string, unknown>
-              : null;
-            const existingCourseState = draftObj?.courseState && typeof draftObj.courseState === 'object' && !Array.isArray(draftObj.courseState)
-              ? draftObj.courseState as Record<string, unknown>
-              : {};
-            const nextDrafts = rowIssuedAtMs !== null
-              ? {
-                  ...(draftObj ?? {}),
-                  courseState: {
-                    ...existingCourseState,
-                    tokenIssuedAtMs: rowIssuedAtMs,
-                    tokenTimingExpiresAtMs,
-                  },
-                }
-              : undefined;
-            if (nextDrafts && row.originId === run.originId) {
-              currentStepDrafts = nextDrafts;
-            }
-            await prisma.ilabExperimentRun.update({
-              where: { id: row.id },
-              data: {
-                accessToken: refreshed.accessToken,
-                tokenExpiresAt: expiresAt,
-                ...(nextDrafts ? { stepDrafts: nextDrafts as Prisma.InputJsonValue } : {}),
-              },
+            const savedDrafts = await withIlabRunLock(row.originId, async (latest, tx) => {
+              const latestIssuedAtMs = resolvePersistedIssuedAt(latest.stepDrafts, latest.tokenExpiresAt) ?? rowIssuedAtMs;
+              const draftObj = latest.stepDrafts && typeof latest.stepDrafts === 'object' && !Array.isArray(latest.stepDrafts)
+                ? latest.stepDrafts as Record<string, unknown>
+                : null;
+              const existingCourseState = draftObj?.courseState && typeof draftObj.courseState === 'object' && !Array.isArray(draftObj.courseState)
+                ? draftObj.courseState as Record<string, unknown>
+                : {};
+              const nextDrafts = latestIssuedAtMs !== null
+                ? {
+                    ...(draftObj ?? {}),
+                    courseState: {
+                      ...existingCourseState,
+                      tokenIssuedAtMs: latestIssuedAtMs,
+                      tokenTimingExpiresAtMs,
+                    },
+                  }
+                : undefined;
+              await tx.ilabExperimentRun.update({
+                where: { id: latest.id },
+                data: {
+                  accessToken: refreshed.accessToken,
+                  tokenExpiresAt: expiresAt,
+                  ...(nextDrafts ? { stepDrafts: nextDrafts as Prisma.InputJsonValue } : {}),
+                },
+              });
+              return nextDrafts;
             });
+            if (savedDrafts && row.originId === run.originId) {
+              currentStepDrafts = savedDrafts;
+            }
           }
         } else {
           await prisma.ilabExperimentRun.updateMany({
@@ -419,8 +426,13 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   }
 
   const scoreAlreadySent = !input.forceReupload && (run.uploadStatus === 'score-uploaded' || run.uploadStatus === 'uploaded');
+  const preservingUploadedOnOverwrite = Boolean(input.allowOverwriteUploaded && run.uploadStatus === 'uploaded');
   let scoreCode = 0;
-  const buildUploadResult = () => ({ code: scoreCode, ...(input.uploadResultMeta ?? {}) }) as Prisma.InputJsonValue;
+  const buildUploadResult = (extra?: Record<string, unknown>) => ({
+    code: scoreCode,
+    ...(input.uploadResultMeta ?? {}),
+    ...(extra ?? {}),
+  }) as Prisma.InputJsonValue;
   if (!scoreAlreadySent) {
     upload = input.prepareScoreUpload?.(currentExpiresAt, refreshedGrant) ?? upload;
     let scoreResult: IlabRemoteResult = await uploadIlabScore({
@@ -481,8 +493,12 @@ export async function uploadWithAutoRefresh<TRun>(input: {
         endTimeMs: BigInt(upload.endTime),
         timeUsedSeconds: upload.timeUsed,
         reportHtml,
-        uploadStatus: 'score-uploaded',
-        uploadResult: buildUploadResult(),
+        uploadStatus: preservingUploadedOnOverwrite ? 'uploaded' : 'score-uploaded',
+        uploadResult: buildUploadResult(
+          preservingUploadedOnOverwrite && !input.skipReportAttachment
+            ? { finalizedSyncPending: true, finalizedTargetScore: upload.score }
+            : undefined,
+        ),
       },
     });
   }
@@ -558,14 +574,24 @@ export async function uploadWithAutoRefresh<TRun>(input: {
       });
       return { saved: saved as unknown as TRun, refreshedGrant };
     }
-    await prisma.ilabExperimentRun.updateMany({
-      where: { originId: run.originId, uploadStatus: { not: 'uploaded' } },
-      data: {
-        reportHtml,
-        uploadStatus: 'score-uploaded',
-        attachmentResult: reportResult.body as Prisma.InputJsonValue,
-      },
-    });
+    if (preservingUploadedOnOverwrite) {
+      await prisma.ilabExperimentRun.updateMany({
+        where: { originId: run.originId },
+        data: {
+          reportHtml,
+          attachmentResult: reportResult.body as Prisma.InputJsonValue,
+        },
+      });
+    } else {
+      await prisma.ilabExperimentRun.updateMany({
+        where: { originId: run.originId, uploadStatus: { not: 'uploaded' } },
+        data: {
+          reportHtml,
+          uploadStatus: 'score-uploaded',
+          attachmentResult: reportResult.body as Prisma.InputJsonValue,
+        },
+      });
+    }
     throw new IlabUploadRejected(canRenewIlabUpload(reportResult, true)
       ? `成绩已回传，附件尚未回传。${ILAB_REOPEN_MESSAGE}`
       : reportResult.message || `实验报告回传失败（code ${reportResult.code}）。成绩已回传，可再次提交以重试报告。`, refreshedGrant);

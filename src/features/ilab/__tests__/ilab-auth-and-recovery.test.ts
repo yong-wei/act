@@ -1830,5 +1830,147 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
       score: finalScore,
       uploadResult: expect.objectContaining({ finalizedSyncPending: true, finalizedTargetScore: finalScore }),
     });
+
+    // 4. Kimi Round 1 P2 regression: 终审成绩覆盖成功、报告附件覆盖失败时，必须保留 uploaded 与 finalizedSyncPending。
+    let scoreHits = 0;
+    vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL) => {
+      const target = String(url);
+      if (target.includes('data_upload')) {
+        scoreHits += 1;
+        return Response.json({ code: 0 });
+      }
+      if (target.includes('attachment_upload')) {
+        return Response.json({ code: 500, msg: 'attachment failed' });
+      }
+      return Response.json({ code: 0 });
+    }));
+    const partialOverwriteFail = await uploadCourseReportToIlab({
+      reportId: repId, actorUserId: 'u-fin', allowTeacherFinalize: true,
+    });
+    expect(scoreHits).toBe(1);
+    expect(partialOverwriteFail.uploaded).toBe(false);
+    expect(state.ilabRuns.get('run-fin-1')).toMatchObject({
+      status: 1,
+      uploadStatus: 'uploaded',
+      score: finalScore,
+      uploadResult: expect.objectContaining({ finalizedSyncPending: true, finalizedTargetScore: finalScore }),
+    });
+
+    // 5. Codex Round 1 P2 regression: rescueFailedCourseIlabUploads 不得把当前唯一待补传的终审记录误判为 skipped-superseded。
+    const { rescueFailedCourseIlabUploads } = await import('../adapters/ilab-course-upload');
+    const rescueDryRun = await rescueFailedCourseIlabUploads({ dryRun: true });
+    const selfItem = rescueDryRun.items.find((item) => item.reportId === repId);
+    expect(selfItem).toMatchObject({
+      originId: 'dds_fin_1',
+      supersededByUploadedRun: false,
+      action: 'would-rescue',
+    });
+  });
+
+  it('preserves concurrently saved step drafts when code=8 fallback activates refresh floor (Codex Round 1 P1)', async () => {
+    const now = Date.now();
+    const run = {
+      id: 'run-r1-concurrent',
+      userId: 'u-r1',
+      appId: '110382',
+      ilabUsername: 'stu_r1',
+      displayName: '并发测试同学',
+      vesselId: 'destroyer-055',
+      experimentVersion: 'v1',
+      originId: 'dds_r1_concurrent',
+      accessToken: 'tok-r1-old',
+      tokenExpiresAt: new Date(now + 10 * 60_000),
+      startTimeMs: BigInt(now - 600_000),
+      endTimeMs: null,
+      timeUsedSeconds: null,
+      score: null,
+      status: 2,
+      uploadStatus: 'pending',
+      reportId: null,
+      reportHtml: null,
+      stepDrafts: {
+        'step-01': { savedAt: now - 300_000 },
+        courseState: { tokenIssuedAtMs: now - 10 * 60_000, tokenTimingExpiresAtMs: now + 10 * 60_000 },
+      },
+      uploadResult: null,
+      attachmentResult: null,
+      createdAt: new Date(now - 600_000),
+      updatedAt: new Date(now - 10_000),
+    };
+    state.ilabRuns.set(run.id, run);
+    state.accounts.set('ilab-x:110382:stu_r1', {
+      id: 'acc-r1',
+      userId: 'u-r1',
+      provider: 'ilab-x',
+      providerAccountId: '110382:stu_r1',
+      access_token: 'tok-r1-orig',
+    });
+
+    const { safeUploadWithAutoRefresh } = await import('../session-shared');
+    let scoreCalls = 0;
+    const result = await safeUploadWithAutoRefresh({
+      run: run as never,
+      config: { appId: '110382', secret: 'sec', baseUrl: 'https://ilab.example', devBypass: false },
+      upload: {
+        originId: run.originId,
+        username: run.ilabUsername,
+        title: 't',
+        status: 1,
+        score: 90,
+        startTime: now - 600_000,
+        endTime: now - 1000,
+        timeUsed: 599,
+        appid: 110382,
+        steps: [{ seq: 1, title: 's1', startTime: now - 600_000, endTime: now - 1000, timeUsed: 599, expectTime: 180, maxScore: 5, score: 5, repeatCount: 1, evaluation: 'ok', scoringModel: 'm', remarks: '' }],
+      },
+      prepareScoreUpload: (_expiresAt, grant) => {
+        const floor = grant?.upstreamCreatedAtMs ?? now - 600_000;
+        return {
+          originId: run.originId,
+          username: run.ilabUsername,
+          title: 't',
+          status: 1,
+          score: 90,
+          startTime: floor,
+          endTime: floor + 60_000,
+          timeUsed: 60,
+          appid: 110382,
+          steps: [{ seq: 1, title: 's1', startTime: floor, endTime: floor + 60_000, timeUsed: 60, expectTime: 180, maxScore: 5, score: 5, repeatCount: 1, evaluation: 'ok', scoringModel: 'm', remarks: '' }],
+        };
+      },
+      reportFilename: 'r.html',
+      reportTitle: 'r',
+      reportHtml: '<html></html>',
+      refreshFetcher: vi.fn(async () => Response.json({
+        code: 0,
+        access_token: 'tok-r1-refreshed',
+        expires_time: now + 7200_000,
+        un: 'stu_r1',
+      })) as typeof fetch,
+      scoreFetcher: vi.fn(async () => {
+        scoreCalls += 1;
+        if (scoreCalls === 1) {
+          // 模拟首次 score 请求期间并发写入了 step-02 草稿，并触发 code=2 续期
+          const latest = state.ilabRuns.get(run.id)!;
+          latest.stepDrafts = {
+            ...(latest.stepDrafts as Record<string, unknown>),
+            'step-02': { savedAt: now - 1000 },
+          };
+          return Response.json({ code: 2, msg: 'access_token超时' });
+        }
+        if (scoreCalls === 2) {
+          return Response.json({ code: 8, msg: '非法实验开始时间' });
+        }
+        return Response.json({ code: 0 });
+      }) as typeof fetch,
+      reportFetcher: vi.fn(async () => Response.json({ code: 0 })) as typeof fetch,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(scoreCalls).toBe(3);
+    const savedDrafts = state.ilabRuns.get(run.id)?.stepDrafts as Record<string, unknown>;
+    expect(savedDrafts).toHaveProperty('step-01');
+    expect(savedDrafts).toHaveProperty('step-02');
+    expect((savedDrafts.courseState as Record<string, unknown>).tokenIssuedAtMs).toBeGreaterThanOrEqual(now - 5000);
   });
 });

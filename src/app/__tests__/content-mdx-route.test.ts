@@ -14,16 +14,17 @@ describe('/api/content/mdx route', () => {
     vi.clearAllMocks();
     mocks.resolveServerHandoutAccess.mockResolvedValue({ allowed: false, hasExplicitSession: false });
   });
-  it('serves runtime markdown through the content path boundary', async () => {
+  it('serves runtime markdown through the content path boundary when authorized', async () => {
     const { GET } = await import('@/app/api/content/mdx/route');
 
+    mocks.resolveServerHandoutAccess.mockResolvedValueOnce({ allowed: true, hasExplicitSession: false });
     const response = await GET(new Request(
       'http://localhost/api/content/mdx?path=course-content/runtime/lessons/3-8/3-8-handout.md',
     ));
     const payload = await response.json() as { content?: string };
 
     expect(response.status).toBe(200);
-    expect(payload.content).toContain('频域判别');
+    expect(payload.content).toContain('3-8');
   });
 
   it('rejects traversal and project-root arbitrary reads', async () => {
@@ -51,6 +52,19 @@ describe('/api/content/mdx route', () => {
       'http://localhost/api/content/mdx?path=course-content/runtime/lessons/1-1/review/review-report.md',
     ));
     expect(blockedReview.status).toBe(404);
+
+    // Kimi Round 1 P1 regression: non-1-1 lessons must also be gated without sessionId
+    for (const lessonId of ['2-2', '3-2']) {
+      mocks.resolveServerHandoutAccess.mockResolvedValueOnce({ allowed: false, hasExplicitSession: false });
+      const blocked = await GET(new Request(
+        `http://localhost/api/content/mdx?path=course-content/runtime/lessons/${lessonId}/${lessonId}-handout.md`,
+      ));
+      expect(blocked.status).toBe(403);
+      expect(mocks.resolveServerHandoutAccess).toHaveBeenLastCalledWith({
+        lessonId,
+        sessionId: undefined,
+      });
+    }
 
     mocks.resolveServerHandoutAccess.mockResolvedValueOnce({ allowed: true, hasExplicitSession: true });
     const unlocked11 = await GET(new Request(

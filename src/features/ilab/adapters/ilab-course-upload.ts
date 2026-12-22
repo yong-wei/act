@@ -1105,9 +1105,16 @@ export async function rescueFailedCourseIlabUploads(options?: {
     },
     select: { appId: true, ilabUsername: true, vesselId: true, originId: true },
   });
-  const completedKeys = new Set(
-    allCompletedRuns.map((row) => `${row.appId}:${row.ilabUsername}:${row.vesselId}`),
-  );
+  const completedOriginIdsByKey = new Map<string, Set<string>>();
+  for (const row of allCompletedRuns) {
+    const key = `${row.appId}:${row.ilabUsername}:${row.vesselId}`;
+    let origins = completedOriginIdsByKey.get(key);
+    if (!origins) {
+      origins = new Set<string>();
+      completedOriginIdsByKey.set(key, origins);
+    }
+    origins.add(row.originId);
+  }
 
   const items: RescueCourseIlabUploadItem[] = [];
   let rescued = 0;
@@ -1139,7 +1146,10 @@ export async function rescueFailedCourseIlabUploads(options?: {
     if (run.status === 1 && run.uploadStatus === 'uploaded' && !pendingFinalizedSync) continue;
 
     const hadPartialUpload = Boolean(parseStepDrafts(run.stepDrafts).courseState?.lastPartialUpload);
-    const supersededByUploadedRun = completedKeys.has(`${run.appId}:${run.ilabUsername}:${run.vesselId}`);
+    const completedOrigins = completedOriginIdsByKey.get(`${run.appId}:${run.ilabUsername}:${run.vesselId}`);
+    const supersededByUploadedRun = Boolean(
+      completedOrigins && [...completedOrigins].some((originId) => originId !== run.originId),
+    );
 
     if (supersededByUploadedRun && !hadPartialUpload && !includeSuperseded) {
       skippedSuperseded += 1;
@@ -1192,7 +1202,13 @@ export async function rescueFailedCourseIlabUploads(options?: {
 
     if (outcome.uploaded) {
       rescued += 1;
-      completedKeys.add(`${run.appId}:${run.ilabUsername}:${run.vesselId}`);
+      const key = `${run.appId}:${run.ilabUsername}:${run.vesselId}`;
+      let origins = completedOriginIdsByKey.get(key);
+      if (!origins) {
+        origins = new Set<string>();
+        completedOriginIdsByKey.set(key, origins);
+      }
+      origins.add(run.originId);
       items.push({
         reportId: report.id,
         originId: run.originId,

@@ -11,7 +11,6 @@ export const dynamic = 'force-dynamic';
 
 const PRIVATE_MDX_PATH_RE = /^(?:resource-governance(?:\/|$)|lessons\/[^/]+\/(?:review|media)\/)/u;
 const LESSON_MDX_PATH_RE = /^lessons\/([^/]+)\//u;
-const PROTECTED_MDX_LESSON_IDS = new Set(['1-1']);
 
 export async function GET(request: Request) {
   try {
@@ -38,7 +37,7 @@ export async function GET(request: Request) {
     }
 
     const lessonMatch = normalizedRuntime.match(LESSON_MDX_PATH_RE);
-    if (lessonMatch?.[1] && (PROTECTED_MDX_LESSON_IDS.has(lessonMatch[1]) || Boolean(sessionId))) {
+    if (lessonMatch?.[1]) {
       const access = await resolveServerHandoutAccess({
         lessonId: lessonMatch[1],
         sessionId,
