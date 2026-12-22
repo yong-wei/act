@@ -18,7 +18,7 @@ import {
 } from './student-analysis';
 import { ModelComparisonCurve } from './model-comparison-curve';
 import { MeasurementWindow } from './measurement-window';
-import { studentModelFormula } from './student-model-presentation';
+import { formatStudentModelOperatingLabel, formatStudentModelOptionLabels, studentModelFormula } from './student-model-presentation';
 import { DestroyerRunEvaluation } from './destroyer-run-evaluation';
 import { LngLiquidSpectrum } from './lng-liquid-spectrum';
 import { CruiseRollSpectrum } from './cruise-roll-spectrum';
@@ -56,6 +56,7 @@ function ReadOnlyModelsSummary({ models }: { models: FrozenVesselStudentModel[] 
   if (!models.length) return <p className="text-xs text-platform-fg-secondary">本轮次暂未冻结学生辨识模型。</p>;
   const { activeModels, archivedModels } = partitionFrozenModels(models);
   const shownModels = activeModels.length > 0 ? activeModels : [];
+  const shownLabels = formatStudentModelOptionLabels(shownModels);
   return (
     <div className="space-y-1.5" data-readonly-models-summary>
       <p className="text-xs font-medium text-platform-fg-primary">
@@ -66,10 +67,10 @@ function ReadOnlyModelsSummary({ models }: { models: FrozenVesselStudentModel[] 
           暂无最新有效模型，请检查窗口并重新辨识冻结；旧版或异常模型已自动折叠归档。
         </p>
       ) : (
-        shownModels.map((model, index) => (
+        shownModels.map((model) => (
           <div key={model.id} className="sim-hud-tile p-2 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-medium text-platform-fg-primary">{model.label} · 最新有效（第{index + 1}组）</span>
+              <span className="font-medium text-platform-fg-primary">{shownLabels.get(model.id) ?? model.label}（最新有效）</span>
               <span className="font-mono text-[11px] text-platform-fg-secondary">残差 {model.payload.identification.residualRms?.toPrecision(3) ?? '—'} {model.payload.ioContract.outputUnit}</span>
             </div>
             <p className="mt-0.5 break-words text-[11px] text-platform-fg-secondary">{studentModelFormula(model.payload.structure, model.payload.ioContract)}</p>
@@ -85,7 +86,7 @@ function ReadOnlyModelsSummary({ models }: { models: FrozenVesselStudentModel[] 
             {archivedModels.map(({ model, reasonLabel }) => (
               <div key={model.id} className="sim-hud-tile p-2 text-xs opacity-75">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-platform-fg-secondary">{model.label}</span>
+                  <span className="font-medium text-platform-fg-secondary">{formatStudentModelOperatingLabel(model)}</span>
                   <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-800 dark:text-amber-200">{reasonLabel}</span>
                 </div>
                 <p className="mt-0.5 break-words text-[11px] text-platform-fg-muted">{studentModelFormula(model.payload.structure, model.payload.ioContract)}</p>
@@ -158,6 +159,8 @@ function ScalarVesselModelWorkbench({
   const comparisons = useMemo(() => loadedComparisons.filter((c) => c.scopeKey === scopeKey), [loadedComparisons, scopeKey]);
 
   const [snap, setSnap] = useState<ScalarWorkbenchSnapshot>(() => initialSnap ?? defaultScalarSnapshot(fallbackChannel, policy.defaultKind, defaultMode));
+  const snapRef = useRef(snap);
+  snapRef.current = snap;
   const { runId, modelId, actuatorId, channel, kind, freeDecayRunId, freeDecayStartS, freeDecayEndS, startS, endS, mode, message, analyzedConditionKey, userModifiedCondition } = snap;
   const [freeDecayPreviewRun, setFreeDecayPreviewRun] = useState<VesselRunEvidence | null>(null);
   const [busy, setBusy] = useState(false);
@@ -207,6 +210,8 @@ function ScalarVesselModelWorkbench({
   const isJointChannel = modeChannel === 'shaft-reference-to-speed' || modeChannel === 'winch-reference-to-sway';
   const actuatorModels = useMemo(() => (policy.cascadeActuator
     ? models.filter((m) => m.channel === policy.cascadeActuator!.channel) : []), [models, policy.cascadeActuator]);
+  const selectableModelLabels = useMemo(() => formatStudentModelOptionLabels(selectableModels), [selectableModels]);
+  const actuatorModelLabels = useMemo(() => formatStudentModelOptionLabels(actuatorModels), [actuatorModels]);
   const effectiveActuatorId = actuatorModels.some((m) => m.id === actuatorId) ? actuatorId : '';
   const showCascadeActuator = Boolean(policy.cascadeActuator && !isJointChannel && effectiveMode !== 'hull_model' && !effectiveModel?.channel.endsWith('-servo'));
   const selectedComparison = comparisons.filter((c) => c.runId === runId && c.modelId === effectiveModelId
@@ -260,9 +265,17 @@ function ScalarVesselModelWorkbench({
   useEffect(() => {
     const stepChanged = lastModeStepRef.current !== policy.stepSequence;
     lastModeStepRef.current = policy.stepSequence;
-    if ((!allowedModes.includes(mode) && allowedModes.length > 0) || stepChanged)
-      setSnap((p) => (p.mode === preferredDefaultMode ? p : { ...p, mode: preferredDefaultMode }));
-  }, [allowedModes, mode, policy.stepSequence, preferredDefaultMode]);
+    if ((!allowedModes.includes(mode) && allowedModes.length > 0) || stepChanged) {
+      setSnap((p) => {
+        const nextWin = preferredDefaultMode === 'independent_closed_loop' && selectedRun && !p.userModifiedCondition && !p.analyzedConditionKey
+          ? defaultWindowForRun(selectedRun, 'independent_closed_loop')
+          : null;
+        return p.mode === preferredDefaultMode && (!nextWin || (p.startS === nextWin.startS && p.endS === nextWin.endS))
+          ? p
+          : { ...p, mode: preferredDefaultMode, ...(nextWin ?? {}) };
+      });
+    }
+  }, [allowedModes, mode, policy.stepSequence, preferredDefaultMode, selectedRun]);
   useEffect(() => {
     const stepChanged = lastRunStepRef.current !== policy.stepSequence;
     const preferredSeq = preferredRunSequenceForStep(resolvedCourseKey, policy.stepSequence);
@@ -272,16 +285,21 @@ function ScalarVesselModelWorkbench({
     const shouldAutoSwitchToPreferred = Boolean(
       !userModifiedCondition && preferredRuns.length > 0 && (!currentRun || currentRun.stepSequence !== preferredSeq),
     );
-    if (!stepChanged && !shouldAutoSwitchToPreferred && runId && (eligibleRuns.length === 0 || currentRun)) return;
+    const needsClosedLoopZeroStart = Boolean(
+      !userModifiedCondition && !analyzedConditionKey && effectiveMode === 'independent_closed_loop' && currentRun && startS > 1e-7,
+    );
+    if (!stepChanged && !shouldAutoSwitchToPreferred && !needsClosedLoopZeroStart && runId && (eligibleRuns.length === 0 || currentRun)) return;
     lastRunStepRef.current = policy.stepSequence;
     const preferred = resolvedCourseKey === 'cruise' && policy.stepSequence === 15
       ? preferredRuns.filter((run) => run.stoppedAtMs !== null && run.courseSettings?.notchEnabled === false).at(-1)
       : undefined;
-    const chosen = preferred ?? preferredRuns.at(-1) ?? localRuns.at(-1) ?? eligibleRuns[0];
+    const chosen = (!shouldAutoSwitchToPreferred && currentRun)
+      ? currentRun
+      : (preferred ?? preferredRuns.at(-1) ?? localRuns.at(-1) ?? eligibleRuns[0]);
     const nextRunId = chosen?.id ?? '';
-    const win = chosen ? defaultWindowForRun(chosen) : null;
+    const win = chosen ? defaultWindowForRun(chosen, effectiveMode) : null;
     setSnap((p) => (p.runId === nextRunId && (!win || (p.startS === win.startS && p.endS === win.endS)) ? p : { ...p, runId: nextRunId, ...(win ?? {}) }));
-  }, [runId, eligibleRuns, policy.stepSequence, resolvedCourseKey, userModifiedCondition]);
+  }, [runId, eligibleRuns, policy.stepSequence, resolvedCourseKey, userModifiedCondition, analyzedConditionKey, effectiveMode, startS]);
   useEffect(() => {
     if (!policy.showValidate || policy.showIdentify || effectiveModelId || !activeModels.length) return;
     const activeScoped = activeModels.filter((m) => m.channel !== 'dp-low-frequency' && allowedChannels.includes(m.channel));
@@ -353,27 +371,43 @@ function ScalarVesselModelWorkbench({
 
   async function analyze(operation: 'identify' | 'compare') {
     if (busy) return;
+    const cur = snapRef.current;
+    const curRunId = cur.runId;
+    const curStartS = cur.startS;
+    const curEndS = cur.endS;
+    const curFreeDecayRunId = cur.freeDecayRunId;
+    const curFreeDecayStartS = cur.freeDecayStartS;
+    const curFreeDecayEndS = cur.freeDecayEndS;
+    const curChannel = allowedChannels.includes(cur.channel) ? cur.channel : fallbackChannel;
+    const curKind = policy.allowedKinds.includes(cur.kind) ? cur.kind : policy.defaultKind;
+    const curModel = selectableModels.find((m) => m.id === cur.modelId);
+    const curModeChannel = curModel && curModel.channel !== 'dp-low-frequency' ? curModel.channel : curChannel;
+    const curAllowedModes = policy.allowedModesForChannel(curModeChannel);
+    const curMode = curAllowedModes.includes(cur.mode) ? cur.mode : preferredDefaultMode;
+    const curIsJointChannel = curModeChannel === 'shaft-reference-to-speed' || curModeChannel === 'winch-reference-to-sway';
+    const curActuatorId = actuatorModels.some((m) => m.id === cur.actuatorId) ? cur.actuatorId : '';
+    const curShowCascadeActuator = Boolean(policy.cascadeActuator && !curIsJointChannel && curMode !== 'hull_model' && !curModel?.channel.endsWith('-servo'));
     setBusy(true); setSnap((p) => ({ ...p, message: '' }));
     try {
-      const run = await readRunEvidence(runId);
+      const run = await readRunEvidence(curRunId);
       if (!run || run.scopeKey !== scopeKey) throw new Error('请先完成并保存一次运行。');
-      if (!Number.isFinite(startS) || !Number.isFinite(endS) || endS <= startS) {
+      if (!Number.isFinite(curStartS) || !Number.isFinite(curEndS) || curEndS <= curStartS) {
         throw new Error('分析窗口起点与终点设置无效，请确保终点大于起点。');
       }
-      let targetModelId = effectiveModel?.id ?? '';
+      let targetModelId = curModel?.id ?? '';
       let nextMsg = '已保存独立对照。运行记录与模型版本均已保留。';
       let nextTone: 'success' | 'warning' | 'danger' = 'success';
       if (operation === 'identify') {
-        if (policy.requireFreeDecayRun && !freeDecayRunId) {
+        if (policy.requireFreeDecayRun && !curFreeDecayRunId) {
           throw new Error('请先在第 2 步完成自由衰减运行，并选择该记录后联合冻结鳍控制效能模型。');
         }
-        if (policy.requireFreeDecayRun && (!Number.isFinite(freeDecayStartS) || !Number.isFinite(freeDecayEndS) || freeDecayEndS <= freeDecayStartS)) {
+        if (policy.requireFreeDecayRun && (!Number.isFinite(curFreeDecayStartS) || !Number.isFinite(curFreeDecayEndS) || curFreeDecayEndS <= curFreeDecayStartS)) {
           throw new Error('第 2 步自由衰减分析窗口无效，请确保终点大于起点。');
         }
-        const freeDecay = effectiveChannel === 'fin-to-roll' && policy.showFreeDecaySelector && freeDecayRunId
-          ? await readRunEvidence(freeDecayRunId) : undefined;
-        const model = identifyVesselStudentModel(run, effectiveChannel, effectiveKind, startS, endS,
-          freeDecay ? { run: freeDecay, startS: freeDecayStartS, endS: freeDecayEndS } : undefined);
+        const freeDecay = curChannel === 'fin-to-roll' && policy.showFreeDecaySelector && curFreeDecayRunId
+          ? await readRunEvidence(curFreeDecayRunId) : undefined;
+        const model = identifyVesselStudentModel(run, curChannel, curKind, curStartS, curEndS,
+          freeDecay ? { run: freeDecay, startS: curFreeDecayStartS, endS: curFreeDecayEndS } : undefined);
         await saveFrozenStudentModel(model);
         targetModelId = model.id;
         const modelWarning = validateIdentifiedModelForCourse(resolvedCourseKey, policy.stepSequence, model);
@@ -386,14 +420,14 @@ function ScalarVesselModelWorkbench({
           onNotify?.(nextMsg, 'success');
         }
       } else {
-        if (!effectiveModel) throw new Error('请选择已冻结的本人模型。');
-        const actuator = showCascadeActuator ? models.find((m) => m.id === effectiveActuatorId) : undefined;
-        await saveModelComparison(compareVesselStudentModel(run, effectiveModel, effectiveMode, startS, endS, actuator));
+        if (!curModel) throw new Error('请选择已冻结的本人模型。');
+        const actuator = curShowCascadeActuator ? models.find((m) => m.id === curActuatorId) : undefined;
+        await saveModelComparison(compareVesselStudentModel(run, curModel, curMode, curStartS, curEndS, actuator));
         onNotify?.(nextMsg, 'success');
       }
       setFeedbackTone(nextTone);
       const committed = commitScalarAnalysisSnapshot(cacheKey, {
-        ...snap, runId, modelId: targetModelId, channel: effectiveChannel, kind: effectiveKind, mode: effectiveMode, message: nextMsg,
+        ...cur, runId: curRunId, modelId: targetModelId, channel: curChannel, kind: curKind, mode: curMode, message: nextMsg,
       }, policy.showValidate);
       setSnap(committed);
       await reload();
@@ -447,7 +481,7 @@ function ScalarVesselModelWorkbench({
               <select className="sim-hud-input" aria-label="分析运行记录" value={runId} onChange={(event) => {
                 const nextId = event.target.value;
                 const chosen = runs.find((item) => item.id === nextId);
-                modifyCondition({ runId: nextId, ...(chosen ? defaultWindowForRun(chosen) : {}) });
+                modifyCondition({ runId: nextId, ...(chosen ? defaultWindowForRun(chosen, effectiveMode) : {}) });
               }}>
                 <option value="">选择运行</option>
                 {eligibleRuns.map((run) => (
@@ -570,7 +604,7 @@ function ScalarVesselModelWorkbench({
                     else setSnap((p) => ({ ...p, modelId: e.target.value }));
                   }}>
                     <option value="">选择模型</option>
-                    {selectableModels.map((model, index) => <option key={model.id} value={model.id}>{model.label} · 版本{index + 1}</option>)}
+                    {selectableModels.map((model) => <option key={model.id} value={model.id}>{selectableModelLabels.get(model.id) ?? formatStudentModelOperatingLabel(model)}</option>)}
                   </select>
                 </SimField>
                 {showEmptyModelHint ? <p className="text-xs leading-5 text-platform-fg-secondary" data-empty-model-hint>{policy.emptyModelHint}</p> : null}
@@ -625,7 +659,7 @@ function ScalarVesselModelWorkbench({
                       <select className="sim-hud-input" aria-label={policy.cascadeActuator.label} value={effectiveActuatorId}
                         onChange={(e) => modifyCondition({ actuatorId: e.target.value }, false)}>
                         <option value="">{policy.cascadeActuator.placeholder}</option>
-                        {actuatorModels.map((model, index) => <option key={model.id} value={model.id}>{model.label} · 版本{index + 1}</option>)}
+                        {actuatorModels.map((model) => <option key={model.id} value={model.id}>{actuatorModelLabels.get(model.id) ?? formatStudentModelOperatingLabel(model)}</option>)}
                       </select>
                     </SimField>
                     {actuatorModels.length === 0 ? <p className="text-xs leading-5 text-platform-fg-secondary" data-empty-actuator-hint>{policy.cascadeActuator.emptyHint}</p> : null}

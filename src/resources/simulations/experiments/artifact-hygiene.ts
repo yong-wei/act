@@ -19,16 +19,23 @@ export interface PartitionedComparisons {
 }
 
 /**
- * 判断学生辨识的船体模型是否明显参数异常（例如旧版弧度/角度混用导致的 |K| > 5）。
+ * 判断学生辨识的船体或航速模型是否明显参数异常（例如旧版弧度/角度混用导致的 |K| > 5，或功率饱和导致航速模型非正增益 K ≤ 0）。
  */
 export function isAbnormalStudentModel(model: FrozenVesselStudentModel): boolean {
-  if (model.channel !== 'rudder-to-yaw') return false;
   const structure = model.payload.structure;
-  if (structure.kind === 'nomoto1') {
-    return !Number.isFinite(structure.k) || Math.abs(structure.k) > 5 || !Number.isFinite(structure.t_s) || structure.t_s <= 0;
+  if (model.channel === 'rudder-to-yaw') {
+    if (structure.kind === 'nomoto1') {
+      return !Number.isFinite(structure.k) || Math.abs(structure.k) > 5 || !Number.isFinite(structure.t_s) || structure.t_s <= 0;
+    }
+    if (structure.kind === 'nomoto2') {
+      return !Number.isFinite(structure.k) || Math.abs(structure.k) > 5;
+    }
+    return false;
   }
-  if (structure.kind === 'nomoto2') {
-    return !Number.isFinite(structure.k) || Math.abs(structure.k) > 5;
+  if (model.channel === 'shaft-reference-to-speed' || model.channel === 'shaft-to-speed') {
+    if (structure.kind === 'fopdt') {
+      return !Number.isFinite(structure.k) || structure.k <= 0 || !Number.isFinite(structure.t_s) || structure.t_s <= 0;
+    }
   }
   return false;
 }
@@ -75,7 +82,23 @@ export function partitionFrozenModels(models: readonly FrozenVesselStudentModel[
     if (activeIds.has(model.id)) {
       activeModels.push(model);
     } else if (abnormalIds.has(model.id)) {
-      archivedModels.push({ model, reason: 'abnormal', reasonLabel: '历史异常版本（已自动隐藏）' });
+      const structure = model.payload.structure;
+      const isSpeedChannel = model.channel === 'shaft-reference-to-speed' || model.channel === 'shaft-to-speed';
+      const isNegativeSpeedGain = isSpeedChannel
+        && structure.kind === 'fopdt'
+        && (!Number.isFinite(structure.k) || structure.k <= 0);
+      const isInvalidSpeedTimeConstant = isSpeedChannel
+        && structure.kind === 'fopdt'
+        && (!Number.isFinite(structure.t_s) || structure.t_s <= 0);
+      archivedModels.push({
+        model,
+        reason: 'abnormal',
+        reasonLabel: isNegativeSpeedGain
+          ? '功率饱和或非线性致非正增益（已自动隔离）'
+          : isInvalidSpeedTimeConstant
+            ? '时间常数非正或异常（已自动隔离）'
+            : '历史异常版本（已自动隐藏）',
+      });
     } else {
       archivedModels.push({ model, reason: 'superseded', reasonLabel: '已被新版本替代' });
     }

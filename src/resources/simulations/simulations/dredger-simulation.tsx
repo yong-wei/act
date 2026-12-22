@@ -31,6 +31,7 @@ import {
   shouldShowOnboardingTour,
 } from '../components/simulation-onboarding-tour';
 import {CameraViewSwitcher} from '../components/camera-view-switcher';
+import { useFastComputeMode } from './use-fast-compute-mode';
 import {ModelLoadingPlaceholder} from '../components/model-loading-placeholder';
 import {SimulationTopBar, simulationUi} from '../components/simulation-ui';
 import {dredgerCourseExperiment as dredgerExperiment, dredgerTraceSamples, DREDGER_MODE_LABELS} from '../experiments/dredger-experiment';
@@ -485,6 +486,12 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
   const [cameraMode, setCameraMode] = useState('chase');
   const [showGrid, setShowGrid] = useState(true);
   const [speedScale, setSpeedScale] = useState(8);
+  const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
+    running: Boolean(session.course?.running),
+    activeSeq: session.activeSeq,
+    speedScale,
+    notifyFeedback: session.notifyFeedback,
+  });
   const [resetCount, setResetCount] = useState(0);
   const [viewResetCount, setViewResetCount] = useState(0);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
@@ -582,6 +589,7 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
     }
     if (next) {
       projectFrame(next);
+      if (course.running) recordSimProgress(timestamp, next.timeS);
     }
     if (next && (timestamp - lastHudRef.current >= 125 || next.paused || !course.running)) {
       setFrame(next);
@@ -593,7 +601,7 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
       setTrajectory((previous) => [...previous.slice(-600), point]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(loop);
-  }, [projectFrame]);
+  }, [projectFrame, recordSimProgress]);
   useEffect(() => { speedScaleRef.current = speedScale; }, [speedScale]);
   useEffect(() => {
     if (session.course?.running) {
@@ -620,7 +628,7 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
       {/* 3D 场景 */}
-      <MarineCanvas preloadShipId="dredger" shadows={{ type: THREE.PCFShadowMap }} idle={!isRunning} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
+      <MarineCanvas preloadShipId="dredger" shadows={{ type: THREE.PCFShadowMap }} idle={!isRunning || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
         <DredgerCanvasContent
           controlsRef={controlsRef}
           poseRef={poseRef}
@@ -652,6 +660,9 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
         speedScale={speedScale}
         onSpeedChange={setSpeedScale}
         maxSpeedScale={8}
+        actualSpeedScale={actualSpeedScale}
+        fastComputeMode={fastComputeMode}
+        onToggleFastCompute={toggleFastComputeMode}
         className={simulationUi.cameraSwitcherPosition}
       />
 

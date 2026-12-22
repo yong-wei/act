@@ -1,8 +1,9 @@
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
-import type { ContainerCourseSettings } from './container-course';
+import { isUsableContainerSpeedModel, type ContainerCourseSettings } from './container-course';
 import { CONTAINER_STEP_SPECS_EARLY, type ContainerStepWorkbenchSpec } from './container-step-specs-early';
 import { CONTAINER_STEP_SPECS_LATE } from './container-step-specs-late';
 import type { FrozenVesselStudentModel } from './student-analysis';
+import { formatStudentModelOperatingLabel } from './student-model-presentation';
 
 export type StepWorkbenchSpec = ContainerStepWorkbenchSpec;
 export type { ContainerStepWorkbenchSpec };
@@ -37,11 +38,12 @@ export function collectDistinctContainerOpModels(models: FrozenVesselStudentMode
 }
 
 export function missingContainerModelSteps(models: FrozenVesselStudentModel[]): string[] {
-  const has3 = models.some((m) => Math.abs(Number(m.payload.operatingPoint.loadingRatio) - 0.6) < 0.08 && Math.abs(Number(m.payload.operatingPoint.speedMps) - 8) < 1.2);
-  const has5 = models.some((m) => Math.abs(Number(m.payload.operatingPoint.loadingRatio) - 0.2) < 0.08)
-    && models.some((m) => Math.abs(Number(m.payload.operatingPoint.loadingRatio) - 0.9) < 0.08);
-  const has6 = models.some((m) => Math.abs(Number(m.payload.operatingPoint.speedMps) - 6) < 1.2)
-    && models.some((m) => Math.abs(Number(m.payload.operatingPoint.speedMps) - 10) < 1.2);
+  const positive = models.filter(isUsableContainerSpeedModel);
+  const has3 = positive.some((m) => Math.abs(Number(m.payload.operatingPoint.loadingRatio) - 0.6) < 0.08 && Math.abs(Number(m.payload.operatingPoint.speedMps) - 8) < 1.2);
+  const has5 = positive.some((m) => Math.abs(Number(m.payload.operatingPoint.loadingRatio) - 0.2) < 0.08)
+    && positive.some((m) => Math.abs(Number(m.payload.operatingPoint.loadingRatio) - 0.9) < 0.08);
+  const has6 = positive.some((m) => Math.abs(Number(m.payload.operatingPoint.speedMps) - 6) < 1.2)
+    && positive.some((m) => Math.abs(Number(m.payload.operatingPoint.speedMps) - 10) < 1.2);
   return [...(!has3 ? ['第 3 步（0.6 装载 8 m/s）'] : []), ...(!has5 ? ['第 5 步（0.2/0.9 装载）'] : []), ...(!has6 ? ['第 6 步（6/10 m/s 航速）'] : [])];
 }
 
@@ -51,7 +53,8 @@ export function hasValidContainerModelBank(
 ): modelIds is [string, string, string] {
   if (!Array.isArray(modelIds) || modelIds.length !== 3 || new Set(modelIds).size !== 3) return false;
   const resolved = modelIds.map((id) => models.find((m) => m.id === id));
-  return resolved.every(Boolean) && new Set(resolved.map((m) => containerModelOpKey(m!))).size === 3;
+  return resolved.every((m) => Boolean(m && isUsableContainerSpeedModel(m)))
+    && new Set(resolved.map((m) => containerModelOpKey(m!))).size === 3;
 }
 
 export function completeContainerBankForPrimary(
@@ -59,15 +62,16 @@ export function completeContainerBankForPrimary(
   distinct: FrozenVesselStudentModel[],
   primaryId: string,
 ): [string, string, string] | null {
-  const primary = models.find((m) => m.id === primaryId);
+  const validDistinct = distinct.filter(isUsableContainerSpeedModel);
+  const primary = models.find((m) => m.id === primaryId && isUsableContainerSpeedModel(m));
   if (!primary) return null;
-  const others = distinct.filter((m) => m.id !== primary.id && containerModelOpKey(m) !== containerModelOpKey(primary));
+  const others = validDistinct.filter((m) => m.id !== primary.id && containerModelOpKey(m) !== containerModelOpKey(primary));
   return others.length >= 2 ? [others[0].id, primary.id, others[others.length - 1].id] : null;
 }
 
 export function formatContainerModelTag(model: FrozenVesselStudentModel | undefined): string {
   if (!model) return '未选择';
-  return `${model.label} · 装载 ${Number(model.payload.operatingPoint.loadingRatio ?? 0).toFixed(2)} · ${Number(model.payload.operatingPoint.speedMps ?? 0).toFixed(1)} m/s`;
+  return formatStudentModelOperatingLabel(model);
 }
 
 export function diffContainerSchemeDimensions(

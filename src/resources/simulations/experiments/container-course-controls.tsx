@@ -14,10 +14,11 @@ import { ContainerVoyageTradeoff } from './container-voyage-tradeoff';
 import { CONTAINER_COURSE_STEPS, CONTAINER_STEP12_PLANS, isUsableContainerSpeedModel, validateContainerCourseSettings, type ContainerCourseSettings } from './container-course';
 import {
   collectDistinctContainerOpModels, completeContainerBankForPrimary, CONTAINER_SCHEME_DIFF_FIELDS,
-  diffContainerSchemeDimensions, formatContainerModelTag, hasValidContainerModelBank,
+  CONTAINER_STEP_SPECS, diffContainerSchemeDimensions, formatContainerModelTag, hasValidContainerModelBank,
   missingContainerModelSteps, resolveContainerPriorStepSettings,
 } from './container-step-specs';
 import type { FrozenVesselStudentModel } from './student-analysis';
+import { formatStudentModelOptionLabels } from './student-model-presentation';
 
 function BaselineReadOnlyDetails({ summary, settings, models, includeVoyage = false, defaultOpen = false }: {
   summary: string; settings: ContainerCourseSettings; models: FrozenVesselStudentModel[]; includeVoyage?: boolean; defaultOpen?: boolean;
@@ -74,6 +75,7 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
 
   const allModels = course?.models;
   const models = useMemo(() => (allModels ?? []).filter(isUsableContainerSpeedModel), [allModels]);
+  const modelOptionLabels = useMemo(() => formatStudentModelOptionLabels(models), [models]);
   const hasInvalidSelection = settings?.modelIds.some((id) => allModels?.some((model) =>
     model.id === id && !isUsableContainerSpeedModel(model))) ?? false;
   const distinctOpModels = useMemo(() => collectDistinctContainerOpModels(models), [models]);
@@ -128,7 +130,7 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
     ? liveFrame.truth.actuator_states.motor_torques_nm.reduce((sum, t, i) => sum + t * (liveFrame.truth.actuator_states.propeller_shaft_speed_rad_s[i] ?? 0), 0)
     : 0;
   const update = (patch: Partial<ContainerCourseSettings>) => course.setSettings((prev) => ({ ...prev, ...patch }));
-  const modelWarning = hasInvalidSelection ? '上次保存的三点表含非正增益模型。可采用本人已冻结的正增益方案；缺少工作点时，请返回辨识步骤重跑有调速余量的阶跃，再用同一套方案完成本步对照。' : null;
+  const modelWarning = hasInvalidSelection ? '上次保存的三点表含非正增益或非正时间常数模型。可采用本人已冻结的有效正增益方案；缺少工作点时，请返回辨识步骤重跑有调速余量的阶跃，再用同一套方案完成本步对照。' : null;
   const repairedBank = hasInvalidSelection
     ? resolveContainerPriorStepSettings(seq, settings, completedRuns, models, distinctOpModels)
     : null;
@@ -148,7 +150,14 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
   };
 
   const renderToggle = (id: string, label: string, key: 'schedulingEnabled' | 'bumpless' | 'antiWindup' | 'meanWaveResistanceEnabled') => (
-    <SimToggleRow key={id} label={label} htmlFor={id} control={<SimSwitchInput id={id} checked={Boolean(settings[key])} disabled={locked} onChange={() => update({ [key]: !settings[key] })} />} />
+    <div key={id} className="space-y-1">
+      <SimToggleRow label={label} htmlFor={id} control={<SimSwitchInput id={id} checked={Boolean(settings[key])} disabled={locked} onChange={() => update({ [key]: !settings[key] })} />} />
+      {locked && selectLockedReason ? (
+        <p className="text-[11px] leading-4 text-amber-700 dark:text-amber-300" data-toggle-locked-reason={key}>
+          {selectLockedReason}
+        </p>
+      ) : null}
+    </div>
   );
 
   const renderThreePointSchedule = (withTable = false) => (
@@ -163,7 +172,7 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
             if (index === 1) course.setDesignModelId(event.target.value);
           }}>
             <option value="">选择本人冻结模型</option>
-            {models.map((m, at) => <option key={m.id} value={m.id}>{formatContainerModelTag(m)} · 版本{at + 1}</option>)}
+            {models.map((m) => <option key={m.id} value={m.id}>{modelOptionLabels.get(m.id) ?? formatContainerModelTag(m)}</option>)}
           </select>
         </SimField>
       ))}
@@ -204,6 +213,17 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
   const aux0 = models.find((m) => m.id === settings.modelIds[0]);
   const aux2 = models.find((m) => m.id === settings.modelIds[2]);
   const settingsError = validateContainerCourseSettings(settings);
+  const predictionKind = CONTAINER_STEP_SPECS[seq]?.predictionSpec?.kind;
+  const missingPrediction = step.requiredArtifacts.includes('prediction')
+    && !session.readings?.prediction?.trim()
+    && !course.running
+    && !course.completed
+    && timeS === 0;
+  const missingPredictionMessage = predictionKind === 'ranking'
+    ? '尚未完成上方的「运行前预测」：请调整排序，或直接点击「确认以上排序作为预估」采用当前顺序，再点击「开始」。'
+    : predictionKind === 'choice'
+      ? '尚未选择上方的「运行前预测」：请先选中预估结论，再点击「开始」。'
+      : '尚未完成上方的「运行前预测」：请先在上方填写或提交预估，再点击「开始」。';
   const primaryDisabledReason = !course.ready
     ? course.recoveryFailed
       ? '实验进度恢复失败，请刷新页面或前往登录页重新登录后重试。'
@@ -252,6 +272,11 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
               setResetting(true);
               void course.reset().finally(() => setResetting(false));
             }} />
+          {missingPrediction ? (
+            <SimNotice tone="warning" data-missing-prediction-hint>
+              {missingPredictionMessage}
+            </SimNotice>
+          ) : null}
           {isResettingWait ? (
             <SimNotice tone="accent" data-resetting-hint>
               正在重置并重建仿真初态，请稍候完成后再切换装载率或点击「开始」…
@@ -343,7 +368,7 @@ export function ContainerCourseControls({ session, timeS }: { session: VesselExp
                 course.setDesignModelId(primaryId);
               }}>
                 <option value="">选择本人冻结主模型</option>
-                {models.map((m, idx) => <option key={m.id} value={m.id}>{formatContainerModelTag(m)} · 版本{idx + 1}</option>)}
+                {models.map((m) => <option key={m.id} value={m.id}>{modelOptionLabels.get(m.id) ?? formatContainerModelTag(m)}</option>)}
               </select>
             </SimField>
             {aux0 && aux2 ? <p className="rounded-md border border-platform-fg-primary/10 bg-platform-canvas/40 px-2 py-1 text-[11px] text-platform-fg-secondary">已自动配齐辅助工作点：{formatContainerModelTag(aux0)} ｜ {formatContainerModelTag(aux2)}</p> : null}

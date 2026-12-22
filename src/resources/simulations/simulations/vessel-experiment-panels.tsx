@@ -1806,6 +1806,7 @@ export function VesselExperimentDocks<Settings extends object>({
                 }
                 prediction={session.step.predictionSpec ? (
                   <StepPredictionStage
+                    key={`pred-stage-${session.originId ?? ''}-${session.step.seq}`}
                     spec={session.step.predictionSpec}
                     stepSeq={session.step.seq}
                     stepTitle={session.step.title}
@@ -1817,6 +1818,7 @@ export function VesselExperimentDocks<Settings extends object>({
                     originId={session.originId}
                     studentModel={latestModel}
                     onChange={session.setReading}
+                    onChangeBatch={session.setReadingBatch}
                   />
                 ) : undefined}
                 controls={controls}

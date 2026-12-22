@@ -50,6 +50,7 @@ import {
   shouldShowOnboardingTour,
 } from '../components/simulation-onboarding-tour';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
+import { useFastComputeMode } from './use-fast-compute-mode';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
 import { SimulationTopBar, SimulationAssessmentPanel, simulationUi } from '../components/simulation-ui';
 import { useSimulationSceneTheme, simulationScenePalette, type SimulationSceneTheme } from '../components/simulation-theme';
@@ -697,6 +698,14 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
   const [cameraMode, setCameraMode] = useState('chase');
   const [showGrid, setShowGrid] = useState(true);
   const [speedScale, setSpeedScale] = useState(8);
+  const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
+    running: Boolean(session.course?.running),
+    activeSeq: session.activeSeq,
+    speedScale,
+    notifyFeedback: session.notifyFeedback,
+  });
+  const recordSimProgressRef = useRef(recordSimProgress);
+  recordSimProgressRef.current = recordSimProgress;
   const [resetCount, setResetCount] = useState(0);
   const [viewResetCount, setViewResetCount] = useState(0);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
@@ -817,6 +826,7 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
         loadingRatio,
         advancing: course.running,
       }).bindingPatch;
+      if (course.running) recordSimProgressRef.current(timestamp, frame.timeS);
     }
     if (frame && (timestamp - lastHudUpdateRef.current >= 125 || frame.paused || !course.running)) {
       const next = containerStateFromFrame(frame, course.running, course.completed);
@@ -876,7 +886,7 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
     <SceneQualityProvider>
     <div className={simulationUi.root} data-sim-ui>
       <SceneQualityAttributes />
-      <MarineCanvas preloadShipId="container" shadows={{ type: THREE.PCFShadowMap }} idle={!Boolean(session.course?.running)} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
+      <MarineCanvas preloadShipId="container" shadows={{ type: THREE.PCFShadowMap }} idle={!session.course?.running || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
         <Scene
           state={simState}
           activeSeq={session.activeSeq}
@@ -945,6 +955,9 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
         speedScale={speedScale}
         onSpeedChange={setSpeedScale}
         maxSpeedScale={8}
+        actualSpeedScale={actualSpeedScale}
+        fastComputeMode={fastComputeMode}
+        onToggleFastCompute={toggleFastComputeMode}
         className={simulationUi.cameraSwitcherPosition}
       />
 

@@ -99,25 +99,40 @@ export function detectComparisonAnomalies({
   const len = Math.min(timeS.length, actual.length, predicted.length);
   if (len < 4) return anomalies;
 
-  // 1. Fault inflection around t = 180s.
+  const normalizedChannel = (comparison.outputChannel ?? '').toLowerCase();
+  const normalizedUnit = unit.toLowerCase();
+  const isAngleActuatorChannel =
+    normalizedChannel !== 'speedlog'
+    && normalizedChannel !== 'dredgerswayspeed'
+    && !normalizedUnit.includes('m/s')
+    && !normalizedUnit.includes('r/min')
+    && !normalizedUnit.includes('rpm');
+
+  // 1. Fault inflection localized around t = 180s (skip non-angle steady nonlinear drift).
   let preSq = 0;
   let preCount = 0;
   let postMaxRes = 0;
   let postPeakTime: number | null = null;
+  let near180MaxRes = 0;
   for (let i = 0; i < len; i += 1) {
     const r = diagnostics.residuals[i];
     if (typeof r !== 'number') continue;
     if (timeS[i] < 180) {
       preSq += r * r;
       preCount += 1;
-    } else if (r >= postMaxRes) {
-      postMaxRes = r;
-      postPeakTime = timeS[i];
+    } else {
+      if (timeS[i] <= 260 && r >= near180MaxRes) near180MaxRes = r;
+      if (r >= postMaxRes) {
+        postMaxRes = r;
+        postPeakTime = timeS[i];
+      }
     }
   }
   const preRms = preCount > 0 ? Math.sqrt(preSq / preCount) : 0;
   if (
+    isAngleActuatorChannel &&
     postPeakTime !== null &&
+    near180MaxRes > diagnostics.thresholds.pointThreshold &&
     postMaxRes > diagnostics.thresholds.pointThreshold &&
     (preCount === 0 || postMaxRes >= Math.max(preRms * 1.8, diagnostics.thresholds.rmseThreshold * 1.5))
   ) {
@@ -135,14 +150,6 @@ export function detectComparisonAnomalies({
 
   // 2. Actuator saturation clipping in measured input or factorFlags.
   // 24.5° 阈值仅适用于舵角/鳍角/吊舱偏转角，不能用于单位为 r/min 或 m/s 的航速/轴速通道。
-  const normalizedChannel = (comparison.outputChannel ?? '').toLowerCase();
-  const normalizedUnit = unit.toLowerCase();
-  const isAngleActuatorChannel =
-    normalizedChannel !== 'speedlog'
-    && normalizedChannel !== 'dredgerswayspeed'
-    && !normalizedUnit.includes('m/s')
-    && !normalizedUnit.includes('r/min')
-    && !normalizedUnit.includes('rpm');
   const inputArr = comparison.measuredInput ?? [];
   let satTime: number | null = null;
   let satPeak = 0;

@@ -74,7 +74,10 @@ export function measurementSpecForChannel(channel: IdentificationChannel): { sig
   return { signal: 'YawRate', unit: '°/s' };
 }
 
-export function defaultWindowForRun(run: VesselRunSummary): { startS: number; endS: number } {
+export function defaultWindowForRun(run: VesselRunSummary, mode?: ComparisonModeValue): { startS: number; endS: number } {
+  if (mode === 'independent_closed_loop') {
+    return { startS: 0, endS: run.lastTimeS };
+  }
   if (run.configuration.vessel === 'icebreaker-xuelong2' && run.stepSequence === 3) {
     return { startS: 0, endS: Math.min(120, run.lastTimeS) };
   }
