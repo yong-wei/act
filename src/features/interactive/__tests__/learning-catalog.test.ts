@@ -1,9 +1,15 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { FEATURED_LESSONS, INTERACTIVE_COURSE_MODULES, PREMIUM_LESSONS } from '../learning-catalog';
+import {
+  FEATURED_LESSONS,
+  INTERACTIVE_COURSE_MODULES,
+  PREMIUM_LESSONS,
+  SYLLABUS_2026_PRACTICE_UNITS,
+} from '../learning-catalog';
+import { HANDOUT_LESSON_META, stripLessonUnitPrefix } from '@/lib/interactive-handout/volumes';
 import { UNIT_2_2_TIME_DOMAIN_RESPONSE_PRESET } from '@/features/teacher/preset-lessons/presets/unit-2-2-time-domain-response';
 import { UNIT_2_3_FREQUENCY_RESPONSE_BODE_INTRO_PRESET } from '@/features/teacher/preset-lessons/presets/unit-2-3-frequency-response-bode-intro';
 import { UNIT_2_4_NYQUIST_MARGIN_ENTRY_PRESET } from '@/features/teacher/preset-lessons/presets/unit-2-4-nyquist-margin-entry';
@@ -13,15 +19,8 @@ import { UNIT_3_1_PURE_POLE_STABILITY_AND_DYNAMICS_PRESET } from '@/features/tea
 const repoRoot = process.cwd();
 
 describe('INTERACTIVE_COURSE_MODULES', () => {
-  it('keeps the current module 1 mainline and cruise comfort in the premium section', () => {
-    expect(PREMIUM_LESSONS.map((lesson) => lesson.id)).toEqual([
-      'unit-1-1-see-the-full-picture',
-      'unit-1-2-modeling-from-object-to-system',
-      'unit-1-3-parameter-pole-migration',
-      'unit-1-4-time-frequency-views',
-      'unit-1-5-three-domain-gain-sweep',
-      'cruise-comfort-boppps',
-    ]);
+  it('no longer separates lessons into a standalone premium section', () => {
+    expect(PREMIUM_LESSONS).toEqual([]);
   });
 
   it('exposes module 1 through module 6 on the interactive course hub', () => {
@@ -253,7 +252,7 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
     ]);
   });
 
-  it('exposes units 5-1 through 5-6 in module 5', () => {
+  it('exposes units 5-1 through 5-4 in module 5 (2026 syllabus)', () => {
     const module5 = INTERACTIVE_COURSE_MODULES.find((module) => module.id === 'module-5');
 
     expect(module5?.lessons.map((lesson) => ({
@@ -279,16 +278,6 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
       {
         id: 'unit-5-4-data-driven-mpc-transition',
         unitLabel: '5-4',
-        legacySourceLabel: null,
-      },
-      {
-        id: 'unit-5-5-policy-learning-entry-risk',
-        unitLabel: '5-5',
-        legacySourceLabel: null,
-      },
-      {
-        id: 'unit-5-6-method-comparison-cold-chain',
-        unitLabel: '5-6',
         legacySourceLabel: null,
       },
     ]);
@@ -327,5 +316,43 @@ describe('INTERACTIVE_COURSE_MODULES', () => {
     expect(UNIT_2_4_NYQUIST_MARGIN_ENTRY_PRESET.totalDuration).toBe(90);
     expect(UNIT_2_5_BODE_IDENTIFICATION_AND_MARGIN_PRESET.totalDuration).toBe(90);
     expect(UNIT_3_1_PURE_POLE_STABILITY_AND_DYNAMICS_PRESET.totalDuration).toBe(90);
+  });
+
+  it('assigns exactly the 8 2026 syllabus integrated-practice lessons as 实践课 and the other 24 as 理论课', () => {
+    const allLessons = INTERACTIVE_COURSE_MODULES.flatMap((module) => module.lessons);
+    const practiceUnits = allLessons
+      .filter((lesson) => lesson.courseKind === '实践课')
+      .map((lesson) => lesson.unitLabel);
+    const theoryUnits = allLessons
+      .filter((lesson) => lesson.courseKind === '理论课')
+      .map((lesson) => lesson.unitLabel);
+
+    expect(practiceUnits).toEqual(['3-7', '3-8', '3-9', '3-10', '4-7', '4-8', '4-9', '5-4']);
+    expect(practiceUnits.length).toBe(SYLLABUS_2026_PRACTICE_UNITS.size);
+    expect(theoryUnits.length).toBe(24);
+  });
+
+  it('strips unit-number prefixes from all interactive course cards and handout catalog/index titles', () => {
+    const leadingUnitRe = /^(?:单元\s*)?(?:ext-\d+-\d+|\d+-\d+)(?:\s*[：:|｜·]\s*|\s+)/iu;
+    const allCourseLessons = INTERACTIVE_COURSE_MODULES.flatMap((module) => module.lessons);
+
+    expect(allCourseLessons.filter((lesson) => leadingUnitRe.test(lesson.title))).toEqual([]);
+
+    for (const meta of HANDOUT_LESSON_META) {
+      const stripped = stripLessonUnitPrefix(meta.defaultTitle, meta.lessonId);
+      expect(stripped.length).toBeGreaterThan(0);
+      expect(leadingUnitRe.test(stripped)).toBe(false);
+    }
+
+    const indexPath = join(repoRoot, 'course-content/runtime/handout-book-index.json');
+    const bookIndex = JSON.parse(readFileSync(indexPath, 'utf8')) as {
+      lessons: Array<{ lessonId: string; title: string }>;
+    };
+    expect(bookIndex.lessons.length).toBe(38);
+    for (const item of bookIndex.lessons) {
+      const stripped = stripLessonUnitPrefix(item.title, item.lessonId);
+      expect(stripped.length).toBeGreaterThan(0);
+      expect(leadingUnitRe.test(stripped)).toBe(false);
+    }
   });
 });

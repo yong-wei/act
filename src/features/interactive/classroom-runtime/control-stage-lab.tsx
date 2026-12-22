@@ -2336,7 +2336,7 @@ export function ControlStageLab({
             <>
               <label className="flex min-w-[175px] flex-1 items-center gap-2 text-[19px] font-bold">
                 <span className="shrink-0">K={effectiveGain.toFixed(1)}</span>
-                <input type="range" data-testid="slider-gain" min={0.5} max={8.0} step={0.1} value={effectiveGain} onChange={(e) => setGain(Number(e.target.value))} className="flex-1 accent-sky-600" />
+                <input type="range" data-testid="slider-gain" min={0.5} max={Math.min(12.0, Math.max(8.0, config.gainRange?.[1] ?? 8.0))} step={0.1} value={effectiveGain} onChange={(e) => setGain(Number(e.target.value))} className="flex-1 accent-sky-600" />
               </label>
               <label className="flex min-w-[175px] flex-1 items-center gap-2 text-[19px] font-bold">
                 <span className="shrink-0">τ={tau.toFixed(2)}</span>
@@ -2353,7 +2353,7 @@ export function ControlStageLab({
             <>
               <label className="flex min-w-[175px] flex-1 items-center gap-2 text-[19px] font-bold">
                 <span className="shrink-0">K={effectiveGain.toFixed(1)}</span>
-                <input type="range" data-testid="slider-gain" min={0.5} max={10.0} step={0.2} value={effectiveGain} onChange={(e) => setGain(Number(e.target.value))} className="flex-1 accent-sky-600" />
+                <input type="range" data-testid="slider-gain" min={0.5} max={Math.min(12.0, Math.max(10.0, config.gainRange?.[1] ?? 10.0))} step={0.2} value={effectiveGain} onChange={(e) => setGain(Number(e.target.value))} className="flex-1 accent-sky-600" />
               </label>
               <label className="flex min-w-[175px] flex-1 items-center gap-2 text-[19px] font-bold">
                 <span className="shrink-0">τ={tau.toFixed(1)}</span>

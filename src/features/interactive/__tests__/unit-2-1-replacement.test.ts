@@ -23,25 +23,8 @@ describe('2-1 mainline replacement', () => {
     expect(COURSE_AI_CONTEXT_REGISTRY['lsum-design-feasible-domain-v1']).toBeUndefined();
   });
 
-  it('exposes the current premium lessons and removes retired module 1 entries', () => {
-    const lessonIds = PREMIUM_LESSONS.map((lesson) => String(lesson.id));
-    expect(lessonIds).toEqual([
-      'unit-1-1-see-the-full-picture',
-      'unit-1-2-modeling-from-object-to-system',
-      'unit-1-3-parameter-pole-migration',
-      'unit-1-4-time-frequency-views',
-      'unit-1-5-three-domain-gain-sweep',
-      'cruise-comfort-boppps',
-    ]);
-    expect(lessonIds).not.toContain('unit-2-1-modeling-language');
-    expect(lessonIds).not.toContain('unit-2-2-time-domain-response');
-    expect(lessonIds).not.toContain('unit-1-1-laplace-transfer-function');
-    expect(lessonIds).not.toContain('unit-1-2-block-diagram-simplification');
-    expect(lessonIds).not.toContain('l2a-time-domain-fasttrack');
-    expect(lessonIds).not.toContain('l2b-root-locus-fasttrack');
-    expect(lessonIds).not.toContain('l2c-frequency-bode-fasttrack');
-    expect(lessonIds).not.toContain('l2d-three-domain-linkage-practice');
-    expect(lessonIds).not.toContain('lsum-design-feasible-domain');
+  it('retires the standalone premium section in favor of the unified module catalog', () => {
+    expect(PREMIUM_LESSONS).toEqual([]);
   });
 
   it('keeps only current mainline presets and removes retired module 1 presets', () => {

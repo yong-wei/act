@@ -1,0 +1,2616 @@
+{
+  "version": "2026-12-02",
+  "totalLessons": 31,
+  "notes": "与本仓库 2026-11-28/29 出版级 31 讲讲义严格对齐；每讲 3 题课前客观自测（2 单选 + 1 判断）、富文本提示框 ACT 跳转链接与超星知识点关键词提示。",
+  "lessons": [
+    {
+      "lessonId": "1-1",
+      "module": "模块1 导论串讲",
+      "title": "1-1 看见整门课：从反馈思想到控制全景",
+      "notebookName": "单元1.1",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/1-1",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-1-1-see-the-full-picture",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "1-1 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "下列工程或生活场景中，哪一种构成了严格意义上的「闭环反馈控制」？",
+          "options": [
+            {
+              "key": "A",
+              "text": "老式洗衣机按设定好的 12 分钟定时器进水、洗涤并排水，过程不检测水质与泡沫残留"
+            },
+            {
+              "key": "B",
+              "text": "舵手根据电罗经实时读出的当前航向角，计算它与目标航向的偏差后再决定下一刻打多少舵角"
+            },
+            {
+              "key": "C",
+              "text": "烤箱按固定电压持续通电 15 分钟，中途既不测温也不调节加热功率"
+            },
+            {
+              "key": "D",
+              "text": "照相快门按预先算好的 1/250 s 固定时长开启并闭合"
+            }
+          ],
+          "answer": "B",
+          "explanation": "闭环控制的核心标志是「持续测量实际输出并与期望目标作比较，再用偏差去修正控制作用」。定时洗衣、固定时长通电和固定快门均不回采输出偏差，属于开环预设动作。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "对船舶模型 G(s)=1/[s(s+2)] 构成单位负反馈，若把比例增益从 K = 2（超调 4.32%、5% 调节时间 2.07 s）继续拧大到 K = 5，哪组判断符合三域联动的真实物理结果？",
+          "options": [
+            {
+              "key": "A",
+              "text": "闭环极点继续左移，超调量降到 0%，系统既更快又更稳"
+            },
+            {
+              "key": "B",
+              "text": "闭环极点实部仍锁在 -1、虚部由 1 增至 2，超调跃升至约 20.79%，且 ±5% 调节时间反增到约 2.35 s，环路相位裕度从 65.5° 跌到 47.4°"
+            },
+            {
+              "key": "C",
+              "text": "闭环极点直接越过虚轴进入右半平面，输出发散失稳"
+            },
+            {
+              "key": "D",
+              "text": "只有开环增益上移，闭环极点位置保持在 -1±j1 完全不变"
+            }
+          ],
+          "answer": "B",
+          "explanation": "在本例 K ≥ 1 区间内，特征方程 s^2 + 2s + K = 0 的两根实部恒被 s 一次项系数 2 锁死在 -1。拧大 K 只能增大虚部 ωd = √(K-1) 与超调，无法推深衰减指数，因此超调从 4.32% 飙升至 20.79%，± 5% 调节时间从 2.07 s 拖慢至 2.35 s，同时相位裕度由 65.53° 降至 47.39°。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "引入负反馈并一味增大比例控制增益，总能使闭环系统既响应更快又更稳定，永远不会导致系统振荡或失稳。",
+          "answer": "错误",
+          "explanation": "负反馈在加快响应与减小稳态误差的同时，若比例增益过大且存在惯性或滞后，闭环极点会向虚轴甚至右半平面迁移，引发剧烈超调、振荡甚至失稳。"
+        }
+      ],
+      "extensionPrompt": "结合船舶自动舵举例说明：开环控制与闭环负反馈在面对风浪扰动时表现有何本质差异？",
+      "keywordHints": [
+        "反馈",
+        "开环控制",
+        "闭环控制",
+        "误差",
+        "传递函数",
+        "极点",
+        "时域响应",
+        "性能指标"
+      ]
+    },
+    {
+      "lessonId": "1-2",
+      "module": "模块1 导论串讲",
+      "title": "1-2 建模：从真实对象到可分析的系统",
+      "notebookName": "单元1-2",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/1-2",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-1-2-modeling-from-object-to-system",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "1-2 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "对同一艘处于零初始条件、满足线性定常假设的船舶模型，把舵角输入从「阶跃信号」换成「正弦波信号」后，它的传递函数 G(s) = Θ(s)/U(s) 会发生什么变化？",
+          "options": [
+            {
+              "key": "A",
+              "text": "G(s) 分子会多出正弦信号的频率项 ω"
+            },
+            {
+              "key": "B",
+              "text": "G(s) 保持不变，因为它仅由系统自身结构与物理参数在零初始条件下决定，与外加输入形式无关"
+            },
+            {
+              "key": "C",
+              "text": "G(s) 的分母次数会翻倍"
+            },
+            {
+              "key": "D",
+              "text": "只有输入幅值为 1 时 G(s) 才存在"
+            }
+          ],
+          "answer": "B",
+          "explanation": "传递函数定义在零初始条件下输出拉氏变换与输入拉氏变换的比值，分子分母多项式仅反映系统内部惯性、阻尼和刚度结构，与具体激励波形及幅值无关。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "在常见二阶主导模态假设下，若实船航向阶跃试验呈现「一边慢慢振荡一边收敛，两次波峰间隔很宽，但整体要拖延很久才彻底落进误差带」，它的主导闭环极点大致落在复平面的哪个位置？",
+          "options": [
+            {
+              "key": "A",
+              "text": "实部 σ < 0 且 |σ| 较大，虚部 ω = 0"
+            },
+            {
+              "key": "B",
+              "text": "实部 σ < 0 且靠近虚轴（|σ| 较小），同时存在非零但数值较小的虚部 ω"
+            },
+            {
+              "key": "C",
+              "text": "实部 σ > 0，且虚部 |ω| 极大"
+            },
+            {
+              "key": "D",
+              "text": "极点刚好落在原点 s = 0"
+            }
+          ],
+          "answer": "B",
+          "explanation": "在二阶主导模态假设下，「收敛但拖尾很长」意味着主导极点位于左半平面且实部 |σ| 较小、紧邻虚轴；「稀疏振荡、峰距宽」则说明虚部 |ω| 非零但数值不高，因此主导极点在左半平面贴近实轴又靠近虚轴处。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "只要系统满足线性定常假设并处于零初始条件，同一物理对象的传递函数就只由其内部结构与参数决定，不会因为把阶跃输入换成正弦输入而改变。",
+          "answer": "正确",
+          "explanation": "传递函数定义为零初始条件下输出与输入拉氏变换之比，分子分母多项式完全由系统内部动力学参数决定，与外加激励信号波形无关。"
+        }
+      ],
+      "extensionPrompt": "说明为什么传递函数仅适用于线性定常零初始条件系统，以及极点实部与虚部如何直接决定波形特征？",
+      "keywordHints": [
+        "建模",
+        "机理建模",
+        "数据驱动建模",
+        "微分方程",
+        "拉氏变换",
+        "传递函数",
+        "方框图",
+        "信号流图"
+      ]
+    },
+    {
+      "lessonId": "1-3",
+      "module": "模块1 导论串讲",
+      "title": "1-3 参数变化与极点迁移：根轨迹的第一眼",
+      "notebookName": "单元1-3",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/1-3",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-1-3-parameter-pole-migration",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "1-3 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "对对象 Gp(s) = 1/[s(s+6)] 构成单位负反馈比例控制，两支闭环极点沿实轴相向移动后的会合点位置 s 与对应临界增益 K 分别是多少？",
+          "options": [
+            {
+              "key": "A",
+              "text": "s = -2，K = 4"
+            },
+            {
+              "key": "B",
+              "text": "s = -3，K = 9"
+            },
+            {
+              "key": "C",
+              "text": "s = -3，K = 6"
+            },
+            {
+              "key": "D",
+              "text": "s = -6，K = 36"
+            }
+          ],
+          "answer": "B",
+          "explanation": "闭环特征方程为 s² + 6s + K = 0，闭环极点 s₁,₂ = -3 ± √(9 - K)。当 9 - K = 0 时根号内归零，两极点在开环极点 0 和 -6 的正中点 s = -3 会合，对应增益 K = 9。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "对理想二阶比例系统 Φ(s) = K / (s² + 4s + K)，若增益 K 从 16 一路继续拧大到 64，闭环极点与响应最核心的变化是什么？",
+          "options": [
+            {
+              "key": "A",
+              "text": "实部继续大幅左移，指数衰减越来越快"
+            },
+            {
+              "key": "B",
+              "text": "极点沿实轴再次分开，恢复单调收敛"
+            },
+            {
+              "key": "C",
+              "text": "实部恒定在 -2 不变，虚部增大导致振荡角频率升高、超调增大、首峰提前"
+            },
+            {
+              "key": "D",
+              "text": "极点向右跨越虚轴并立刻发散"
+            }
+          ],
+          "answer": "C",
+          "explanation": "K > 4 后极点始终为 -2 ± j√(K-4)。比例控制未向 s 一次项注入额外阻尼，极点实部恒为 σ = -2 s⁻¹（指数衰减率 |σ| = 2 s⁻¹ 不再提高）。从 K=16 增至 64 时，虚部由 3.46 升至 7.75 rad/s，首峰从 0.91 s 提前至 0.41 s，超调由 16.3% 升至 44.4%；而实际调节时间仍须按误差带具体判定。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "对于带有舵机惯性滞后的三阶及以上船舶航向闭环系统，只要持续拧大比例增益 K，闭环极点最终也会像理想二阶系统那样永远停留在左半平面。",
+          "answer": "错误",
+          "explanation": "二阶纯积分对象在左半平面随 K 增大只提高振荡频率；而一旦计入舵机惯性形成三阶系统，其中两支极点将在有限临界增益处穿过虚轴进入右半平面导致失稳。"
+        }
+      ],
+      "extensionPrompt": "结合三阶带舵机惯性模型解释：为什么在船舶自动舵上单纯拧大比例增益 K 最终会从平稳走向发散？",
+      "keywordHints": [
+        "开环增益",
+        "闭环特征方程",
+        "极点迁移",
+        "实极点",
+        "重实极点",
+        "共轭复极点",
+        "根轨迹雏形",
+        "参数连续性"
+      ]
+    },
+    {
+      "lessonId": "1-4",
+      "module": "模块1 导论串讲",
+      "title": "1-4 时域与频域：同一个系统的两种观察视角",
+      "notebookName": "单元1-4",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/1-4",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-1-4-time-frequency-views",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "1-4 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "若风浪力矩直接作用在船体转艏力矩端（扰动记为 D(s)），而你手中只有指令闭环传递函数 T(s)=Y(s)/R(s) 与环路开环传递函数 L(s)=K G0(s) 的 Bode 图，下列判断哪一项最严谨？",
+          "options": [
+            {
+              "key": "A",
+              "text": "只要 |T(jω)| 在高频段降得很低，就一定证明从任意作用点进入的海浪扰动都已被彻底抑制"
+            },
+            {
+              "key": "B",
+              "text": "不能跳过物理通道直接断言；要定量评估该海浪扰动下的航向摆幅，必须先建立从扰动输入 D(s) 到航向输出 Y(s) 的专用传递函数 Td(s)=Y(s)/D(s)"
+            },
+            {
+              "key": "C",
+              "text": "T(s) 与 Td(s) 只是同一条曲线的纵坐标平移"
+            },
+            {
+              "key": "D",
+              "text": "只要把 L(s) 幅频曲线整体画到 0 dB 以下，指令跟随与抗扰就同时完美实现"
+            }
+          ],
+          "answer": "B",
+          "explanation": "不同输入点对应的传递函数必须分别推导；它们通常共享同一个闭环特征分母，但分子及符号取决于输入位置（例如测量噪声通道与指令通道幅频相同而符号相反，力矩扰动通道则分子特性不同），不能未经推导直接替代。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "在同一套 G0(s)=1/[s(s+4)]、K=8 的单位负反馈控制系统中，测得环路开环 L(s)=8G0(s) 的 0 dB 增益穿越频率约为 1.82 rad/s，而闭环指令传递 T(s)=8/(s²+4s+8) 的 -3 dB 带宽约为 2.83 rad/s。下列理解正确的是？",
+          "options": [
+            {
+              "key": "A",
+              "text": "二者是同一个频率的不同叫法，只是四舍五入造成了数字差异"
+            },
+            {
+              "key": "B",
+              "text": "二者分别定义在开环环路传递 L(s)（|L(jωc)|=1）与闭环指令传递 T(s)（|T(jωb)|/T(0)=1/√2）两条不同通道上，大小关联但定义与数值均不相等"
+            },
+            {
+              "key": "C",
+              "text": "闭环带宽永远严格小于开环穿越频率"
+            },
+            {
+              "key": "D",
+              "text": "当 K 增大时，开环相频曲线也会整体往上抬高"
+            }
+          ],
+          "answer": "B",
+          "explanation": "增益穿越频率由环路开环幅值等于 1（0 dB）定义，直接关乎稳定裕度计算；闭环带宽则定义在指令闭环传函下降到 -3 dB 处，反映快速指令跟随能力。至于常数增益 K，只会垂直平移对数幅频曲线，不会移动开环相频曲线。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "只要某闭环系统的指令传递函数 T(s)=Y(s)/R(s) 的频带宽度足够窄，就一定证明来自执行器前端或船体受力端的风浪扰动都能自动被抑制到零。",
+          "answer": "错误",
+          "explanation": "指令传递函数 T(s) 与扰动传递函数 Td(s)=Y(s)/D(s) 虽共享闭环特征分母，但分子结构与符号由输入接入点决定，必须按物理通道分别建立传函评估抗扰性能。"
+        }
+      ],
+      "extensionPrompt": "为什么评估风浪抗扰性能时不能只看指令闭环传递函数 T(s)，而必须重新建立扰动通道传函 Td(s)？",
+      "keywordHints": [
+        "时域频域通道区分",
+        "闭环带宽与环路穿越频率",
+        "Bode与Nyquist同源表征",
+        "多表征一致性读图"
+      ]
+    },
+    {
+      "lessonId": "1-5",
+      "module": "模块1 导论串讲",
+      "title": "1-5 三域联动：一个增益如何改变稳定性",
+      "notebookName": "单元1-5",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/1-5",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-1-5-three-domain-gain-sweep",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "1-5 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "对本讲三阶系统，以下哪一项能够准确且完备地标志系统恰好处于「临界稳定」红线（K = 42）？",
+          "options": [
+            {
+              "key": "A",
+              "text": "只要看到 24 秒窗口里还在左右摆动，就能判定已经临界不衰减"
+            },
+            {
+              "key": "B",
+              "text": "复平面有一对极点精确落在虚轴（其余极点在左半平面）、时域出现不衰减等幅振荡且环路相位裕度与增益裕度同时归零"
+            },
+            {
+              "key": "C",
+              "text": "只要上升时间比 K=3 时更快，就说明正在临界稳定"
+            },
+            {
+              "key": "D",
+              "text": "只要有一个极点仍在实轴 -7 处，系统就一定不会振荡发散"
+            }
+          ],
+          "answer": "B",
+          "explanation": "临界稳定必须由同一个闭环特征方程在三域同时兑现。例如 K=36 时实部为 -0.056，虽在短时间窗内看似摇摆剧烈，实则仍会衰减收敛；而 K=42 即使还有一个极点在 -7 处，虚轴极点 ±j√6 仍会主导产生持续等幅振荡，此时稳定裕度恰好同步归零。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "当比例增益 K 从 3 增至 12 时，10%–90% 上升时间从 2.83 s 缩短到 0.94 s、环路穿越频率 ωc 从 0.454 升至 1.234 rad/s，但 5% 调节时间反而从 7.38 s 延长至 8.05 s。最根本的原因是？",
+          "options": [
+            {
+              "key": "A",
+              "text": "仿真步长不够小，导致 K=12 出现数值伪影"
+            },
+            {
+              "key": "B",
+              "text": "上升时间与开环穿越频率主要刻画初期响应敏捷度与环路带宽尺度，而调节时间受闭环主导极点实部与超调衰减包络支配；K 增大同时把主导极点推近虚轴（实部由 -0.452 缩为 -0.324），延缓了振幅衰进 ±5% 误差带的速度"
+            },
+            {
+              "key": "C",
+              "text": "增益穿越频率 ωc 就是闭环能稳定收敛的速度上限"
+            },
+            {
+              "key": "D",
+              "text": "只要有开环极点 -6 在左侧，调节时间就一定随 K 单调缩短"
+            }
+          ],
+          "answer": "B",
+          "explanation": "起步快（rise time 短）和环路速度尺度大（ωc 高）都不等于包络衰减快。主导极点实部从 -0.452 右移到 -0.324，且超调从 7.05% 跳升到 45.59%，使得振荡需要更多时间才能衰减回目标值 ±5% 带内。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "对线性闭环系统进行增益扫描时，若在某一临界增益处复平面上恰好有一对共轭极点落在虚轴上，则对应时域响应必然呈等幅持续振荡，且环路稳定裕度同步归零。",
+          "answer": "正确",
+          "explanation": "时域响应、复平面极点与频域稳定裕度均由同一个闭环特征方程决定，三域在临界增益红线处同步呈现等幅振荡、虚轴极点及零相位/幅值裕度。"
+        }
+      ],
+      "extensionPrompt": "选取任意一组临界增益前后（如 K=12、K=36、K=42），梳理其在复平面、时域曲线和 Bode 图上的同步证据。",
+      "keywordHints": [
+        "三域证据链",
+        "增益扫描稳定区间",
+        "临界增益与虚轴极点",
+        "速度指标分辨"
+      ]
+    },
+    {
+      "lessonId": "2-1",
+      "module": "模块2 建模与基础响应",
+      "title": "2-1 建模与变换语言——从真实对象到统一分析对象",
+      "notebookName": "单元2-1",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/2-1",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-2-1-modeling-language",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "2-1 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "一阶对象 Ty'(t) + y(t) = Ku(t) 在初始输出 y(0^-) = 2、阶跃输入 u(t) = 1(t) 下测得全响应的象函数 Y(s)。若直接把此时求得的比值 Y(s)/U(s) 当作系统传递函数，问题在哪里？",
+          "options": [
+            {
+              "key": "A",
+              "text": "会同时改变传递函数的分母极点位置"
+            },
+            {
+              "key": "B",
+              "text": "把初始储能带来的零输入响应混进了固有传递特性里，所得比值会随输入幅值和初值而变，不再是系统固有的模型"
+            },
+            {
+              "key": "C",
+              "text": "因为拉氏变换不能处理非零初值方程"
+            },
+            {
+              "key": "D",
+              "text": "此时必须放弃传递函数，改回欧拉数值积分"
+            }
+          ],
+          "answer": "B",
+          "explanation": "非零初值只会作为附加激励留在分子响应里（分母特征多项式 (Ts+1) 不变），但它会让总输出依赖 y(0^-) 与具体 u(t) 的比例。工程上应按线性叠加拆分：零初值比值才是固有传递函数 G(s)，历史初值贡献由零输入项单独核算。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "用梅森公式求多回路信号流图的总传递函数时，哪类拓扑前提使前向通路 Pk 的余子式 Δk 有可能不等于 1？",
+          "options": [
+            {
+              "key": "A",
+              "text": "只要系统存在负反馈就一定有 Δk ≠ 1"
+            },
+            {
+              "key": "B",
+              "text": "图中至少存在一条与前向通路 Pk 没有任何公共节点的闭合回路"
+            },
+            {
+              "key": "C",
+              "text": "前向通路长度超过 3 条支路"
+            },
+            {
+              "key": "D",
+              "text": "系统分母阶次高于分子阶次"
+            }
+          ],
+          "answer": "B",
+          "explanation": "余子式 Δk 是删除所有接触前向通路 Pk 的节点与支路后剩余子图的特征式。若不存在不接触 Pk 的回路，Δk 必为 1；只有存在至少一条与 Pk 无公共节点的闭合回路时，Δk 才可能不等于 1（若两条与 Pk 不接触的旁支回路互不接触且满足 L_b = -L_a，乘积项仍会令 Δ_k = 1 - L_a² ≠ 1；仅当多条彼此接触且均不接触 Pk 的旁支回路一次项反号相消时，余子式才可能回到 1）。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "利用拉普拉斯变换求解线性微分方程构造系统传递函数时，可以保留任意非零初始状态 y(0⁻) 并直接把它混进输出与输入拉氏变换的比值中。",
+          "answer": "错误",
+          "explanation": "传递函数严格要求零初始条件；若存在非零初值，总响应叠加了自由初值响应项，直接作比会把特定初始条件混入系统固有模型中。"
+        }
+      ],
+      "extensionPrompt": "总结方框图等价变换与信号流图梅森公式各自适用的系统拓扑场景，并说明“零初值”为何不可或缺。",
+      "keywordHints": [
+        "拉氏变换工程动机",
+        "船舶航向控制对象",
+        "零初值传递函数",
+        "传递函数",
+        "典型环节对象库",
+        "结构图",
+        "闭环传递函数",
+        "信号流图"
+      ]
+    },
+    {
+      "lessonId": "2-2",
+      "module": "模块2 建模与基础响应",
+      "title": "2-2 时域响应基础——从响应曲线到动态性能指标",
+      "notebookName": "单元2-2",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/2-2",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-2-2-time-domain-response",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "2-2 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "两艘船在相同 σ 实部约束或相同自然频率尺度下调试自动舵，甲方案按工程黄金阻尼取 ζ = 0.707（超调约 4.3%），乙方案取临界阻尼 ζ = 1.0（零超调）。以下工程判断最贴切的是？",
+          "options": [
+            {
+              "key": "A",
+              "text": "因为 ζ = 0.707 总是有超调，任何场景都应无条件选用 ζ = 1.0"
+            },
+            {
+              "key": "B",
+              "text": "若允许 4% 左右微幅超调，ζ = 0.707 通常带来更敏捷的起步（tr 更短）且仍几乎无持续摇晃；只有在靠泊防碰等绝不容许过冲的场景才优先选择 ζ ≥ 1"
+            },
+            {
+              "key": "C",
+              "text": "ζ = 1.0 的系统一定比 ζ = 0.707 先冲过终值线"
+            },
+            {
+              "key": "D",
+              "text": "只要增大自然频率 ωn，无需增大 ζ 也能按比例压低超调百分比 Mp"
+            }
+          ],
+          "answer": "B",
+          "explanation": "标准二阶系统超调量 Mp 只由阻尼比 ζ 单独决定，与 ωn 无关（D 错）；ζ = 1.0 单调上升永不越过终值线（C 错）。工程上允许微超调时常首选 ζ ≈ 0.707 兼顾迅速与平稳，严禁过冲碰撞时才选择 ζ ≥ 1。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "对标准无零点二阶系统 Φ(s) = ωn²/(s² + 2ζωn s + ωn²)，若保持 ζ = 0.5 不变，只将自然频率 ωn 从 2 rad/s 提高到 4 rad/s，单位阶跃响应的动态指标变化为？",
+          "options": [
+            {
+              "key": "A",
+              "text": "Mp 减半，tr、tp、ts 不变"
+            },
+            {
+              "key": "B",
+              "text": "tr、tp、ts 均缩短为原来的 1/2，超调百分比 Mp 保持不变"
+            },
+            {
+              "key": "C",
+              "text": "tr 减半，Mp 增大一倍"
+            },
+            {
+              "key": "D",
+              "text": "四个指标全部保持不变"
+            }
+          ],
+          "answer": "B",
+          "explanation": "ωn 翻倍等同于将时间轴尺度压缩一倍（t 换为 2t），因此所有时间类指标 tr、tp、ts 一律缩为原来的 1/2；而超调量 Mp = exp(-πζ/√(1-ζ²)) 仅是 ζ 的函数，保持约 16.30% 不变。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "对标准无零点二阶欠阻尼系统，保持自然频率 ωn 不变而适当增大阻尼比 ζ（例如从 0.3 增至 0.707），能够显著降低单位阶跃超调量 Mp 并抑制振荡。",
+          "answer": "正确",
+          "explanation": "无零点二阶系统的超调量 Mp 只由阻尼比 ζ 单调决定（ζ 越大 Mp 越小），在工程上 ζ ≈ 0.707 常作为兼顾快速性与低超调的基准设计点。"
+        }
+      ],
+      "extensionPrompt": "当调节时间 ts 与超调量 Mp 同时受限时，如何在 s 平面上勾画出符合要求的主导极点可行域？",
+      "keywordHints": [
+        "时间常数",
+        "二阶系统标准型",
+        "无阻尼自然频率",
+        "阻尼振荡频率",
+        "动态性能指标",
+        "上升时间",
+        "峰值时间",
+        "超调量"
+      ]
+    },
+    {
+      "lessonId": "2-3",
+      "module": "模块2 建模与基础响应",
+      "title": "2-3 频率响应基础与 Bode 图初步——从时域现象到频域图形入口",
+      "notebookName": "单元2-3",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/2-3",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-2-3-frequency-response-bode-intro",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "2-3 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "稳定线性定常系统 G(s) 在正弦信号 r(t)=3sin(5t) 长期激励下进入稳态，关于稳态输出 css(t)，下列判断正确的是？",
+          "options": [
+            {
+              "key": "A",
+              "text": "输出频率会随着 K 或 T 变大而发生偏移"
+            },
+            {
+              "key": "B",
+              "text": "输出仍保持角频率 ω=5 rad/s，振幅变为 3|G(j5)|，相角平移 ∠ G(j5)"
+            },
+            {
+              "key": "C",
+              "text": "若某高频处 |G(jω)|<1，系统就会产生正相位超前以补偿滞后"
+            },
+            {
+              "key": "D",
+              "text": "只有 ω=1 rad/s 时才能代入 s=jω"
+            }
+          ],
+          "answer": "B",
+          "explanation": "线性定常系统对纯正弦输入的稳态响应严格保频，所有改变仅体现为幅值乘以 |G(jω)| 与相角平移 ∠ G(jω)；一阶/纯极点惯性环节在高频虽被衰减，相位反而更滞后（趋近 -90° 或更负）。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "对于固定结构的三阶环路 G(s) = (K)/(s(s+1)(0.25s+1))，若仅将开环比例增益 K 从 1 提高到 2，其开环 Bode 图发生的变化是？",
+          "options": [
+            {
+              "key": "A",
+              "text": "幅频曲线 L(ω) 整体上移 2 dB，相频曲线上移 2°"
+            },
+            {
+              "key": "B",
+              "text": "幅频曲线 L(ω) 整体垂直上移约 6.02 dB，各转折频率与相频曲线 φ(ω) 保持不变"
+            },
+            {
+              "key": "C",
+              "text": "第一转折频率从 1 rad/s 变为 2 rad/s"
+            },
+            {
+              "key": "D",
+              "text": "高频渐近斜率从 -60 dB/dec 变成 -40 dB/dec"
+            }
+          ],
+          "answer": "B",
+          "explanation": "L(ω)=20lg(2|G0(jω)|) = 20lg|G0(jω)| + 20lg 2 ≈ L0(ω) + 6.02 dB；由于 K>0 为正实常数，转折时间常数、高频斜率与 ∠ G(jω) 均不随 K 改变。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "稳定线性定常系统在单一频率的正弦信号激励下达到稳态时，其稳态输出仍为同频率正弦信号，只是幅值与相位分别按频率特性 |G(jω)| 与 ∠G(jω) 发生变化。",
+          "answer": "正确",
+          "explanation": "正弦稳态响应只与激励同频，系统不产生新频率成分，复频率特性 G(jω) 直接刻画各频率正弦输入的稳态放大倍数与相移。"
+        }
+      ],
+      "extensionPrompt": "在开环 Bode 图中仅把比例增益 K 放大 2 倍，幅频曲线和相频曲线分别会发生什么平移或保持不变？",
+      "keywordHints": [
+        "频率分量重构",
+        "正弦稳态响应",
+        "频率特性",
+        "幅频特性",
+        "相频特性",
+        "对数频率坐标",
+        "对数频率特性曲线",
+        "伯德图"
+      ]
+    },
+    {
+      "lessonId": "2-4",
+      "module": "模块2 建模与基础响应",
+      "title": "2-4 Nyquist图与频域指标入口——把 Bode 图收束为轨迹、裕度与反向识别",
+      "notebookName": "单元2-4",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/2-4",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-2-4-nyquist-margin-entry",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "2-4 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "对于严格真分式无零点对象 G(s)=(1)/((s+1)(0.5s+1)(0.2s+1))（三个左半平面实极点），当 ω 从 0⁺ 扫向 +∞ 时，其正频率 Nyquist 轨迹的终点逼近哪一个象限与轴向？",
+          "options": [
+            {
+              "key": "A",
+              "text": "在第一象限切于正实轴进入原点"
+            },
+            {
+              "key": "B",
+              "text": "从正实轴 (1,0) 出发，累计滞后 -270°，依次穿过第四、第三象限后进入第二象限切于正虚轴回到原点"
+            },
+            {
+              "key": "C",
+              "text": "始终停在第四象限，总转角不超过 -90°"
+            },
+            {
+              "key": "D",
+              "text": "沿负虚轴从无穷远处下降，最终停在 (-1, j0)"
+            }
+          ],
+          "answer": "B",
+          "explanation": "系统在 ω=0 处 G(j0)=1；含三个一阶实极点时 φ(ω)=-arctanω-arctan(0.5ω)-arctan(0.2ω)，从 0° 单调减至 -270°，即轨迹按顺时针穿过第四、第三象限，随后进入第二象限并从第二象限切于正虚轴趋近原点。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "对于相角随频率升高单调减小的典型三阶 I 型开环系统 G(s)=(K)/(s(0.5s+1)(0.2s+1))，若已知其正频率 Nyquist 轨迹与负实轴交于 (-0.40, 0)，则其增益裕度 Kg 为多少？",
+          "options": [
+            {
+              "key": "A",
+              "text": "Kg = 0.40（即 -7.96 dB），无法再提高增益"
+            },
+            {
+              "key": "B",
+              "text": "Kg = 2.50（即 +7.96 dB），意味着开环比例增益还可再放大 2.50 倍才撞上 (-1,j0)"
+            },
+            {
+              "key": "C",
+              "text": "相位裕度必然小于 0°"
+            },
+            {
+              "key": "D",
+              "text": "此时 ωc 一定等于 2.50 rad/s"
+            }
+          ],
+          "answer": "B",
+          "explanation": "根据定义 Kg = 1/|G(jωg)| = 1/0.40 = 2.50（折合 20lg 2.50 ≈ 7.96 dB）；交点在 (-1,j0) 右侧说明增益仍有 2.50 倍空间（A 倒置了分子分母，C 混淆交点方向，D 把增益裕度当成截止频率）。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "对于相角单调减小的最小相位开环系统，只要正频率 Nyquist 轨迹与负实轴的交点位于 (-1, j0) 点右侧（即更靠近原点），就说明增大增益也不可能造成闭环失稳。",
+          "answer": "错误",
+          "explanation": "负实轴交点比 (-1, j0) 更靠近原点仅表示当前增益下具有大于 1 的增益裕度（尚未包围 -1 点）；但若继续把增益放大到越过 1/|G(jωg)|，轨迹就会扩大并包围 (-1, j0) 点从而失稳。"
+        }
+      ],
+      "extensionPrompt": "如何在极坐标 Nyquist 图上直接读取相角裕度 γ 与幅值裕度 Kg，并判断对 (-1, j0) 点的安全距离？",
+      "keywordHints": [
+        "频率特性",
+        "伯德图",
+        "开环幅相特性曲线",
+        "截止频率",
+        "穿越频率",
+        "相角裕度",
+        "幅值裕度",
+        "带宽频率"
+      ]
+    },
+    {
+      "lessonId": "3-1",
+      "module": "模块3 结构机理",
+      "title": "3-1 纯极点视角下的稳定、模态与双域近似——为什么高阶系统仍能用低阶模型理解",
+      "notebookName": "单元3-1",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/3-1",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-3-1-pure-pole-stability-and-dynamics",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "3-1 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "考察一个无零点线性系统的闭环极点配置，下列哪一项**一定**会导致系统发散失稳（对有界初始条件或阶跃出现无界增长）？",
+          "options": [
+            {
+              "key": "A",
+              "text": "有一对实部为 -0.2 的共轭复极点 -0.2 ± j3"
+            },
+            {
+              "key": "B",
+              "text": "在负实轴 s=-3 处有一对二重实极点"
+            },
+            {
+              "key": "C",
+              "text": "在虚轴上出现二重共轭纯虚极点 ± j2（或二重原点极点 s=0,0）"
+            },
+            {
+              "key": "D",
+              "text": "左半平面有一个实极点 s=-10 与一对复极点 -1 ± j2"
+            }
+          ],
+          "answer": "C",
+          "explanation": "虚轴上的二重及更高重极点会在时域响应中生成 tcos(2t) 或线性增长项 t，随 t→∞ 幅值无界发散；而 A、B、D 所有极点均严格在左半平面（-σ<0），二重负实极点 t e^(-3t) 仍指数收敛至零。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "在保持主导极点 -0.8± j1.6 不变的三阶单位增益系统对照实验里，GB(s)=(4.48)/((s+1.4)(s^2+1.6s+3.2)) 与参考系统 Gref 的精确 ts(2%) 相差无几（4.83 s vs 4.67 s），但为何工程师依然拒绝把它简约为二阶模型？",
+          "options": [
+            {
+              "key": "A",
+              "text": "因为它出现正实部右半平面极点导致发散"
+            },
+            {
+              "key": "B",
+              "text": "它的附加极点 -1.4 在时域仅比主导实部靠左 1.75 倍、把超调从 20.8% 压低至 7.0%，在频域更以转折频率 1.4 rad/s 落入参考带宽 2.38 rad/s 内，带宽大幅跌落约 26%"
+            },
+            {
+              "key": "C",
+              "text": "因为任意三阶系统都不可能与二阶近似"
+            },
+            {
+              "key": "D",
+              "text": "因为输入换成阶跃后系统的固有极点位置发生了右移"
+            }
+          ],
+          "answer": "B",
+          "explanation": "ts(2%) 偶然接近不能掩盖上升过程与超调量已被大幅改写，更关键的是 ω=1.4 < ωb=2.377 rad/s 直接压缩闭环有效工作频宽（-25.98%）；实部都在左半平面无发散（A 错），输入不改变极点（D 错）。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "若高阶闭环系统某组复极点比其它极点更靠近虚轴且附近没有非常接近的闭环零点，这组极点往往会主导系统阶跃响应的总体形态。",
+          "answer": "正确",
+          "explanation": "实部最靠近虚轴（衰减最慢）且未被附近闭环零点构成偶极子大幅抵消留数的极点被称为主导极点，常可用其近似高阶系统的主要动态特性。"
+        }
+      ],
+      "extensionPrompt": "举例说明什么是“闭环偶极子”，以及为什么它允许我们在高阶系统中实施合理的二阶降阶近似？",
+      "keywordHints": [
+        "闭环特征方程",
+        "稳定性",
+        "闭环极点",
+        "闭环主导极点"
+      ]
+    },
+    {
+      "lessonId": "3-2",
+      "module": "模块3 结构机理",
+      "title": "3-2 劳斯判据：从高阶系统稳定判定到参数可行域",
+      "notebookName": "单元3-2",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/3-2",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-3-2-routh-stability-boundary",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "3-2 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "检验某四阶系统特征方程时，s^1 整行全部为零，用上一行辅助方程 A(s)=s^2+4 求导替换后完成劳斯表，发现第一列全部严格大于零。该系统的稳定性结论应当是？",
+          "options": [
+            {
+              "key": "A",
+              "text": "第一列全正故所有闭环极点均在开左半平面，系统一定渐近稳定"
+            },
+            {
+              "key": "B",
+              "text": "只要存在全零行就必定有至少一个右半平面极点导致发散"
+            },
+            {
+              "key": "C",
+              "text": "右半平面极点数为零，但辅助方程 A(s)=s^2+4=0 直接揭示系统拥有虚轴共轭极点 ± j2，属于临界稳定（不渐近收敛）"
+            },
+            {
+              "key": "D",
+              "text": "遇到全零行时可以直接在原全零行首位补正数 ε 继续算而不构造辅助方程"
+            }
+          ],
+          "answer": "C",
+          "explanation": "全零行说明特征多项式存在辅助方程因子 A(s)=s^2+4，从而必有一对共轭纯虚根 s=± j2 落在虚轴上；即使替换为 A'(s) 后第一列无变号仅证明无右半平面根，系统仍不能达到开左半平面的渐近稳定（D 混淆了单首位为 0 与全零行的做法）。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "为用劳斯表直接求出确保三阶特征方程全部闭环极点位于 Re(s) < -2 左侧的允许增益区间，最标准的代数变换步骤是？",
+          "options": [
+            {
+              "key": "A",
+              "text": "令 s = z + 2 代入原方程，再要求关于 z 的新表第一列全正"
+            },
+            {
+              "key": "B",
+              "text": "令 s = z - 2 代入原方程（或等价 z = s + 2），再要求关于 z 的新劳斯表第一列严格全正"
+            },
+            {
+              "key": "C",
+              "text": "把原方程常数项直接乘以 2 后按原表计算"
+            },
+            {
+              "key": "D",
+              "text": "只检查原方程一次项系数是否大于 2"
+            }
+          ],
+          "answer": "B",
+          "explanation": "当 Re(s) < -2 时，令 z = s + 2 即 s = z - 2，此时 Re(z) = Re(s) + 2 < 0；对 D̃(z)=D(z-2) 运用普通劳斯判据求第一列全正，即直接筛选出全部极点满足 Re(s) < -2 的参数区（若错用 s=z+2，新半平面 Re(z)<0 实际对应 Re(s)<2，会把部分右半平面极点误判为通过，A 错）。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "只要用劳斯判据判定特征方程所有闭环根都在左半平面，就能保证闭环系统具备充足的超调抑制能力和很短的调节时间。",
+          "answer": "错误",
+          "explanation": "劳斯判据仅回答闭环系统是否绝对稳定及根在右半平面的个数，不能直接给出超调量或调节时间等动态性能指标（除非配合坐标平移测试收敛速度裕度）。"
+        }
+      ],
+      "extensionPrompt": "遇到劳斯表第一列出现零元或出现全零行这两种特殊情况时，各自对应的特征根分布物理含义是什么？",
+      "keywordHints": [
+        "劳斯判据",
+        "劳斯表特殊情况",
+        "辅助方程",
+        "稳定可行域",
+        "变量平移判稳"
+      ]
+    },
+    {
+      "lessonId": "3-3",
+      "module": "模块3 结构机理",
+      "title": "3-3 根轨迹机制与完整法则——为什么参数变化会推动闭环极点迁移",
+      "notebookName": "单元3-3",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/3-3",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-3-3-root-locus-rules",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "3-3 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "对于开环传递函数 G(s)H(s)=(K(s+6))/(s(s+2)(s+4))（K>0），下列关于其正实轴以外走向与实轴区段的结论正确的是？",
+          "options": [
+            {
+              "key": "A",
+              "text": "因共有 3 个极点，故一定存在 3 条倾角为 ± 60°, 180° 的无穷远渐近线"
+            },
+            {
+              "key": "B",
+              "text": "有限极零点差 n-m=2，两条无穷远渐近线倾角为 ± 90°、交实轴于 σa = (0-2-4-(-6))/(2) = 0，且实轴根轨迹区段为 (-6,-4) 与 (-2,0)"
+            },
+            {
+              "key": "C",
+              "text": "实轴区段包含 (-∞,-6) 和 (0,+∞)"
+            },
+            {
+              "key": "D",
+              "text": "只要引入左半平面零点，渐近线交点 σa 就必定更加靠右而非靠左"
+            }
+          ],
+          "answer": "B",
+          "explanation": "n=3, m=1 ⇒ n-m=2，渐近线仅有两条 ± 90°，重心 σa=(0-2-4+6)/2=0。原系统无零点时重心为 -2：若添加左零点 -6，重心移到 0（向右）；若改加靠近原点的左零点 -0.1，则重心变为 (-6 - (-0.1))/2 = -2.95（向左），故 D 不恒成立。由实轴奇偶法则，(-2,0) 右侧 1 个极点、(-6,-4) 右侧 3 个点，B 正确。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "在应用根轨迹第 9 条「根之和原则 Σ(i=1..n) s_i(K*) = Σ(i=1..n) p_i」做自洽校核时，这一守恒定律**必定失效**（极点之和会随 K* 变化）的是哪类系统？",
+          "options": [
+            {
+              "key": "A",
+              "text": "三极点无零点的 I 型系统（n-m=3）"
+            },
+            {
+              "key": "B",
+              "text": "存在一对共轭复极点与一个实极点、无有限零点的三阶系统（n-m=3）"
+            },
+            {
+              "key": "C",
+              "text": "仅比极点少 1 个有限零点的最小相位系统（例如二阶加一零点 n=2, m=1 ⇒ n-m=1）"
+            },
+            {
+              "key": "D",
+              "text": "四个左半平面极点加一个远左零点的四阶系统（n-m=3）"
+            }
+          ],
+          "answer": "C",
+          "explanation": "特征多项式展开为 s^n + a_(n-1)s^(n-1) + … + K*(s^m + b_(m-1)s^(m-1) + …)=0；当 n-m ≥ 2 时 K* 不进入 s^(n-1) 系数，根之和恒为 -a_(n-1)；当 n-m=1 时根之和为 -(a_(n-1)+K*) 必然随 K* 变化（至于 n=m 情况还须计入最高次项系数 1+K*，根之和为 -(a_(n-1)+K*b_(n-1))/(1+K*)，是否变化须视 a_(n-1) 与 b_(n-1) 而定）。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "在常规 180° 根轨迹图中，实轴上某一点右侧若包含奇数个开环实零点与实极点之和，则该实轴区间必定属于系统根轨迹的一部分。",
+          "answer": "正确",
+          "explanation": "由相角条件推导可知，实轴上开环共轭复零极点相角互消，仅右侧实零极点贡献 180°，故右侧实零极点总数为奇数时必满足相角条件。"
+        }
+      ],
+      "extensionPrompt": "按照七步标准化读图流程，快速定性勾画三阶 I 型系统根轨迹的大致形状与关键转向节点。",
+      "keywordHints": [
+        "根轨迹",
+        "相角条件",
+        "幅值条件",
+        "根轨迹完整法则",
+        "关键节点读图"
+      ]
+    },
+    {
+      "lessonId": "3-4",
+      "module": "模块3 结构机理",
+      "title": "3-4 根轨迹读图与对象化验证——把法则真正用到主图、参数窗口与工程后果上",
+      "notebookName": "单元3-4",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/3-4",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-3-4-root-locus-reading-validation",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "3-4 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "对船舶航向系统 G(s)=(0.01715K)/(s(s+0.1)(s+2.14375))，若你在根轨迹主图上挑中参考点 k=0.01040，且已知虚轴临界值为 kcr≈ 0.4810，下列判断哪一项完全正确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "应直接把增益 0.01040 写回船舶控制器，否则增益扩大约 58 倍就会在虚轴附近剧烈振荡"
+            },
+            {
+              "key": "B",
+              "text": "实际控制器应写入 K=k/0.01715≈ 0.6064；该点虽远不及临界点 Kcr≈ 28.05 高，却兼顾了阻尼与稳定裕量"
+            },
+            {
+              "key": "C",
+              "text": "只要 0 < K < 28.05，任意一点都同样适合作为工程可接受工作点，无需再看时域或频域指标"
+            },
+            {
+              "key": "D",
+              "text": "分离点仅随 K 增大而向左滑动，版本 A 与版本 B 的闭环主导极点实部比绝对不变"
+            }
+          ],
+          "answer": "B",
+          "explanation": "根轨迹图的横轴为实部、纵轴为虚部，曲线上各工作点标注的增益参数默认采用首一分子分母下的等效增益 k，与控制器实际增益相差对象分子常数 0.01715，换算得 K≈ 0.6064。稳定窗口 (0, 28.05) 内包含迟缓的 A、均衡的 B 与高危振荡的 C，必须结合三域指标划定可接受窗口。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "把含局部负反馈 a>0 的特征方程 s^3+(2.24375+3.43a)s^2+(0.214375+0.343a)s+0.0104=0 改写成 B(s)+aA(s)=0 并绘制广义根轨迹时，随 a 从 0 增至 +∞，各根轨迹分支的起点和有限终点分别对应什么？",
+          "options": [
+            {
+              "key": "A",
+              "text": "起点是原开环对象的极点 0, -0.1, -2.14375；没有有限终点"
+            },
+            {
+              "key": "B",
+              "text": "起点是未加局部反馈时的闭环特征根（即 B(s)=0 的 3 个根）；有限终点是 A(s)=3.43s(s+0.1)=0 的根 0 与 -0.1"
+            },
+            {
+              "key": "C",
+              "text": "起点是 A(s)=0 的根；有限终点是 B(s)=0 的三个根"
+            },
+            {
+              "key": "D",
+              "text": "因同时出现了 s^2 与 s 两项里的 a，普通根轨迹相角法则完全失效"
+            }
+          ],
+          "answer": "B",
+          "explanation": "把方程写成 1+a(A(s))/(B(s))=0 后，a 处于常规增益的位置。a→ 0 时特征根退化为 B(s)=0 的 3 个原闭环极点（起点）；a→ +∞ 时有限极点必趋向 A(s)=0 的根（终点 0 与 -0.1），剩下一支沿负实轴趋向无穷远。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "读画并应用根轨迹进行工程选参时，应当重点同时校核满足稳定性的参数窗口以及满足阻尼/超调要求的性能窗口，而不能只看其中一点。",
+          "answer": "正确",
+          "explanation": "真实控制系统既需远离虚轴保证稳定边界，又需保证主导极点落在期望阻尼比扇区与实部衰减边界内，因此必须联合读取双层参数窗口。"
+        }
+      ],
+      "extensionPrompt": "对比根轨迹上的“稳定性参数窗口”与“性能参数窗口”，解释工程选参为何往往取其交集中的稳健区间。",
+      "keywordHints": [
+        "关键节点读图",
+        "参数窗口判断",
+        "根轨迹增益换算",
+        "对象化三域验证"
+      ]
+    },
+    {
+      "lessonId": "3-5",
+      "module": "模块3 结构机理",
+      "title": "3-5 零点引入与动态改善——为什么改变结构后，轨迹和响应会一起变",
+      "notebookName": "单元3-5",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/3-5",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-3-5-zero-dynamic-improvement",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "3-5 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "对对象 G_p(s)=(4)/(s(s+0.8)) 分别施加前向理想 PD（K_d=0.3）与局部测速反馈（K_t=0.3），已知两种设计得到的闭环特征多项式均为 s^2+2s+4。下列判断最准确的是哪一项？",
+          "options": [
+            {
+              "key": "A",
+              "text": "既然两者的闭环极点同为 -1± j√(3)，它们的单位阶跃超调量和调节时间必然完全相等"
+            },
+            {
+              "key": "B",
+              "text": "测速反馈仅仅更改了等效极点与闭环分母阻尼项而不产生闭环有限零点，因此其阶跃超调（约 16.3%）比带前向零点的 PD（约 20.55%）更克制"
+            },
+            {
+              "key": "C",
+              "text": "PD 的闭环响应之所以比测速反馈快，完全是因为 PD 把闭环自然频率提高了一倍"
+            },
+            {
+              "key": "D",
+              "text": "相比测速反馈，理想 PD 在高频段对噪声具有天然更强的衰减作用"
+            }
+          ],
+          "answer": "B",
+          "explanation": "两种方案虽具有完全相同的闭环极点 -1± j1.732（相同 ζ=0.5、ωn=2），但 PD 会在闭环传函分子上留下前向零点 (1+0.3s)，相当于给纯二阶阶跃叠加上一个正比于输出斜率的前馈导数项，从而加快上升的同时把超调抬高到 20.55%；且理想 PD 在高频按 +20 dB/dec 放大而非衰减噪声。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "将最小相位系统的开环左零点 s+z (z>0) 镜像翻转成右半零点 z-s（保持极点与直流增益不变），下列对频域和时域影响的描述哪一项正确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "开环幅频曲线 | L(jω)| 与原系统完全相同，但在任意给定角频率 ω 处，相频反而额外滞后 2arctan(ω/z)，从而严重压缩高带宽下的相角裕度并引发阶跃逆响应"
+            },
+            {
+              "key": "B",
+              "text": "右半零点会把开环高频斜率压低为 -60 dB/dec，但依然提供和左半零点一样的相位超前补角"
+            },
+            {
+              "key": "C",
+              "text": "只需继续大幅提高比例增益 K，就可以在保证闭环稳定的前提下把逆响应彻底消除"
+            },
+            {
+              "key": "D",
+              "text": "只要闭环极点仍在左半平面，右半开环零点就不会对阶跃启动方向造成影响"
+            }
+          ],
+          "answer": "A",
+          "explanation": "因子 (z-jω)/(z+jω) 的模恒等于 1，幅角却是 -2arctan(ω/z)。因此幅频形状一点没变，穿越频率接近或超过 z 时却要承受高达 90°~180° 的额外相位滞后；且根轨迹上实轴奇偶规则反转、分支向 +z 弯折，强增 K 只会同步恶化逆响应深度与失稳风险。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "在前向通道引入负实半平面的开环零点（左半零点）形成 PD 或超前校正，等价于向系统提供正相角贡献，通常会将根轨迹向右拉向虚轴导致更易发散。",
+          "answer": "错误",
+          "explanation": "左半零点在高频/穿越频率附近提供正相角（相角超前），使根轨迹总体向左半平面弯曲，从而增大阻尼、缩短调节时间并提升稳定裕度。"
+        }
+      ],
+      "extensionPrompt": "对比左半平面零点与右半平面零点（非最小相位）对系统相角贡献和阶跃响应初始方向的影响。",
+      "keywordHints": [
+        "零点引入与根轨迹重排",
+        "左半平面零点的动态改善机理",
+        "PD与测速反馈的等效阻尼对比",
+        "PD与超前的频域整形差异",
+        "非最小相与右半平面零点"
+      ]
+    },
+    {
+      "lessonId": "3-6",
+      "module": "模块3 结构机理",
+      "title": "3-6 零点作用与动态改善实验——从性能目标到校正设计",
+      "notebookName": "单元3-6",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/3-6",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-3-6-zero-design-workshop",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "3-6 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "面对基准对象 G_p(s)=(4)/(s(s+0.8)) 与时域目标 M_p≤ 20%、ts(2%)≤ 4 s，为什么单独调整比例增益 K 永远无法达标，而任务 A 的 PD 与任务 B 的测速反馈都能达标？",
+          "options": [
+            {
+              "key": "A",
+              "text": "因为纯比例控制下闭环共轭复极点的实部永远锁定在 -0.4，无法跨越指标所要求的 Re(s)≤ -1 边界；PD 通过引入前向零点将根轨迹向左拉弯，测速反馈则利用 K_t 把等效开环极点向左搬移"
+            },
+            {
+              "key": "B",
+              "text": "因为纯比例无法改变系统的开环直流增益"
+            },
+            {
+              "key": "C",
+              "text": "因为测速反馈引入了一个比 PD 更靠近虚轴的前向闭环零点"
+            },
+            {
+              "key": "D",
+              "text": "因为纯比例在任何 K>0 下都会立刻进入右半平面失稳"
+            }
+          ],
+          "answer": "A",
+          "explanation": "特征方程 s^2+0.8s+4K=0 在复根区实部恒定为 -0.4（故 ts 停在 9~10 s 量级且正增益全稳定）；PD 与测速反馈虽然都能把极点实部推到 -1.1（达标可行域内部），但抓手迥异——前者靠前向零点重塑轨迹，后者靠内环速度反馈直接改写等效开环极点而不增闭环零点。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "当对象意外带有一颗右半平面零点 s=+3.333 时，下列工程决策链哪一项最合理？",
+          "options": [
+            {
+              "key": "A",
+              "text": "先用高增益 PD 把交叉频率推到 5 rad/s 以上，再指望高频能量抵消逆响应"
+            },
+            {
+              "key": "B",
+              "text": "先下调目标交叉频率到明显低于右半零点的安全区间（如 ωc ≤ 约 1.1 rad/s）；若优先抑制逆响应与超调则考虑测速反馈，若需要频域补角同时约束高频则优先选一级超前网络"
+            },
+            {
+              "key": "C",
+              "text": "右半零点只影响稳态误差，对相角裕度和带宽没有任何制约"
+            },
+            {
+              "key": "D",
+              "text": "把右半零点替换为同等频率的高频放大滤波器即可将其直接抵消"
+            }
+          ],
+          "answer": "B",
+          "explanation": "右半平面零点禁止用控制器在右半平面同位置配置不稳定极点去强行对消（隐藏的不稳定极零对消会导致系统内部模态发散），且在交叉频率接近零点处造成巨大额外相位滞后与剧烈逆响应。必须首先下调目标带宽，再按侧重点选用较低带宽的测速反馈或带高频滚降极点的一级超前。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "对本身含有右半平面零点（非最小相位）的被控对象，只要不断增大超前校正带宽就能像最小相位系统那样无限压低超调与调节时间。",
+          "answer": "错误",
+          "explanation": "右半平面零点不仅在物理上带来初始反向响应（下冲），还在相频上附加滞后相角并随带宽升高剧烈恶化稳定裕度，强行冲高带宽极易引爆失稳。"
+        }
+      ],
+      "extensionPrompt": "结合 PD 控制与局部测速反馈两种途径，说明它们在改善阻尼比同时各自对指令跟踪或噪声的不同影响。",
+      "keywordHints": [
+        "时域指标到目标极点区域",
+        "目标驱动PD校正",
+        "目标驱动测速反馈校正",
+        "目标驱动超前校正",
+        "右半平面零点可行性边界"
+      ]
+    },
+    {
+      "lessonId": "3-7",
+      "module": "模块3 结构机理",
+      "title": "3-7 型别、积分环节与稳态改善——PI 与滞后校正的低频补偿机理",
+      "notebookName": "单元3-7",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/3-7",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-3-7-steady-error-low-frequency-compensation",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "3-7 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "对于包含参考输入 R(s) 与中间外加扰动 D(s) 的闭环系统，下列哪一项关于稳态误差分析的说法最准确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "只要先用开环对 R(s) 的型别 v 判定好，就能直接得出任何中间扰动 D(s) 下的稳态误差必然为零"
+            },
+            {
+              "key": "B",
+              "text": "给定通道与扰动通道共享同一个闭环特征分母 1+G_c G_p H，但分子不同；分析多输入稳态误差应先判闭环稳定，再写出各自误差传递函数并用终值定理叠加求解"
+            },
+            {
+              "key": "C",
+              "text": "在开环不稳定系统中，只要直接套用 lim(s→0)sE(s) 就依然能求出物理真实的稳态输出误差"
+            },
+            {
+              "key": "D",
+              "text": "只要把纯比例增益 K 调到足够大，就能把 0 型系统对单位斜坡的稳态误差从无穷大变成有限非零值"
+            }
+          ],
+          "answer": "B",
+          "explanation": "E_r/R 与 E_d/D 共享分母结构，但分子取决于信号入口；扰动之前是否有积分环节决定了它会不会被消除，因此不可盲套给定输入型别表。且终值定理严格前提是系统闭环稳定且约简后 sE(s) 全部极点严格位于左半平面；纯比例只改 K_0 不改型别 v。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "当工程师在原 I 型对象上需要大幅压低斜坡跟踪误差，同时又希望尽可能少改动原有中频穿越频率附近的相位结构时，下列对 PI 与保持原高频增益 Kh 不变的一级滞后网络 Glag(s)=Kh·β(Ts+1)/(β Ts+1) (β>1) 的比较哪一项正确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "PI 通过原点积分把系统升级为 II 型、理论上彻底消除斜坡稳态误差，代价是带来更大的低中频相位滞后并常引入慢极点；保持高频增益不变的一级滞后不改系统型别、把有限斜坡误差压缩 β 倍，通过把零极点远离 ωc 左侧来尽量保护中频相位裕度"
+            },
+            {
+              "key": "B",
+              "text": "一级滞后与超前一样极点在左、零点在右，能够大幅拓宽系统带宽"
+            },
+            {
+              "key": "C",
+              "text": "PI 的型别保持不变，而一级滞后把系统型别升高了 1 型"
+            },
+            {
+              "key": "D",
+              "text": "只要把滞后零点放在交叉频率右侧，就能既赚低频增益又提高相角裕度"
+            }
+          ],
+          "answer": "A",
+          "explanation": "PI 在 s=0 增添积分极点直接升型，消除阶次性误差；滞后将极点放近原点而非原点本身，在维持原高频增益 Kh=K/β 的归一化条件下不改型别而将低频直流增益放大 β 倍，并且必须让转折频率远低于 ωc 才不至于压缩中频相角裕度。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "串联积分环节（如 PI 控制）提高系统型别能够彻底消除阶跃输入下的稳态位置误差，但在参数不当的场合也会因附加滞后相角而增大超调。",
+          "answer": "正确",
+          "explanation": "积分器将低频开环增益抬高至无穷大从而消除了阶跃静差，但它自身自带 -90° 相角滞后，若积分时间常数 Ti 过小，会显著侵蚀中频相角裕度引发振荡超调。"
+        }
+      ],
+      "extensionPrompt": "对比 PI 控制器与一级滞后校正网络在稳态误差消除效果、中频相角侵蚀以及饱和风险方面的差异。",
+      "keywordHints": [
+        "给定-扰动双通道误差分析",
+        "稳态误差双路径判断",
+        "低频补偿稳态改善路径",
+        "终值定理",
+        "系统型别",
+        "静态误差系数",
+        "扰动作用下的稳态误差",
+        "比例-积分控制器"
+      ]
+    },
+    {
+      "lessonId": "3-8",
+      "module": "模块3 结构机理",
+      "title": "3-8 频域判别与跨域综合语言",
+      "notebookName": "单元3-8",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/3-8",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-3-8-frequency-domain-translation-judgment",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "3-8 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "关于一般线性定常系统的 Nyquist 稳定性判据与开环零极点作用，下列判断中完全准确的是哪一项？",
+          "options": [
+            {
+              "key": "A",
+              "text": "沿绕右半平面的顺时针变形 Nyquist 围线取开环曲线对临界点 (-1,j0) 的逆时针净包围圈数为 N（顺时针计负），在不经过 (-1,j0) 时满足 Z=P-N；若开环有 1 个右半平面极点（P=1）且无闭环虚轴极点，当完整像曲线逆时针包住 (-1,j0) 正好 1 圈（N=+1）时，闭环渐近稳定（Z=0）"
+            },
+            {
+              "key": "B",
+              "text": "只要开环曲线没有包围 (-1,j0)，无论开环本身是否含右半平面极点，闭环系统都一定稳定"
+            },
+            {
+              "key": "C",
+              "text": "在相同的频率下，把左半平面零点 1+Ts 换成右半平面零点 1-Ts，会对数幅频特性曲线在转折频率上方下降 20 dB/dec"
+            },
+            {
+              "key": "D",
+              "text": "只要增大纯比例增益 K，任意闭环系统的带宽都会无条件扩大而且相角裕度一定会跟着提高"
+            }
+          ],
+          "answer": "A",
+          "explanation": "顺时针包围右半平面时，辐角原理给出 Z=P-N，其中 N 为完整变形围线经 L(s) 映射后对 (-1,j0) 的逆时针净圈数；当不经过 (-1,j0) 且排除闭环虚轴极点时，P=1 需 N=+1 才满足 Z=0。B 忽略了开环不稳定（P>0）情形；C 错因在于 1-Ts 与 1+Ts 幅频模长完全相同、仅相频反相给出滞后；D 忽略了高阶系统增益升高导致 ωc 右移入深滞后区后相角裕度往往急剧跌落甚至失稳。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "当工程师分析稳定最小相位闭环系统的 Bode 图并针对具体痛点选型时，下列哪一项对应策略最合理？",
+          "options": [
+            {
+              "key": "A",
+              "text": "当系统阶跃已足够快但斜坡误差太大时，优先压高高频段滚降速度即可直接成倍提升速度误差系数 Kv"
+            },
+            {
+              "key": "B",
+              "text": "当对象穿越频率附近相角跌破 -175°（相角裕度接近 5°）且必须拓宽带宽时，宜在中频段引入超前校正，先推远相位穿越点、抬高 ωc 并拉宽 -20 dB/dec 斜率段，同时关注高频增益受限以防放大噪声"
+            },
+            {
+              "key": "C",
+              "text": "若系统谐振峰 Mr 过高（接近 2），说明相角裕度过大、系统过分保守，应当通过附加低通滞后极点进一步减小相角裕度"
+            },
+            {
+              "key": "D",
+              "text": "只要在 Bode 图上看见相位穿越频率 ωg 小于截止频率 ωc（即 ωg < ωc），最小相位系统便必定闭环稳定且裕度充裕"
+            }
+          ],
+          "answer": "B",
+          "explanation": "中频超前网络在不牺牲稳态低频增益的条件下于目标穿越点附近补充正相角、拓宽带宽并抬高相角裕度；A 混用了高频降噪与低频积分/Kv；C 方向搞反（Mr 过高说明 γ 太薄太欠阻尼）；D 正好与稳定条件 ωc < ωg 相反（最小相位负穿越情形 ωg < ωc 时通常已双裕度为负而失稳）。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "在 Bode 三频段分析中，开环对数幅频曲线的中频段斜率（建议以约 -20 dB/dec 穿过 0 dB 线）与穿越频宽主要决定了系统的稳定性与动态响应品质。",
+          "answer": "正确",
+          "explanation": "低频段增益决定稳态精度，中频段穿越斜率与宽度直接支配相角裕度与闭环动态阻尼，高频段快速衰减则负责抑制传感器高频噪声。"
+        }
+      ],
+      "extensionPrompt": "归纳 Bode 图“低频稳态、中频动态、高频抗噪”三频段分工设计法的核心调节策略。",
+      "keywordHints": [
+        "结构变化的频域指纹",
+        "奈奎斯特与Bode统一判稳链",
+        "三频段闭环性能回读",
+        "频域综合判断与工程读回"
+      ]
+    },
+    {
+      "lessonId": "3-9",
+      "module": "模块3 结构机理",
+      "title": "3-9 稳定—动态—稳态综合映射实验",
+      "notebookName": "单元3-9",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/3-9",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-3-9-cross-domain-mapping-lab",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "3-9 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "当船舶航向或随动系统出现「希望斜坡跟踪稳态误差彻底归零，同时又要把原来因强积分导致的 55% 以上大超调压低至 15% 以内」的复合任务要求时，应当首选下列哪条控制架构路线？",
+          "options": [
+            {
+              "key": "A",
+              "text": "仅保留纯滞后网络并反复调大低频分离倍数 β，即可让斜坡误差严格归零"
+            },
+            {
+              "key": "B",
+              "text": "只投入纯超前网络并保持直流增益不变，就能同步把斜坡误差消除为零且压低超调"
+            },
+            {
+              "key": "C",
+              "text": "采用「低频积分 + 中频超前」联合校正：依靠积分将开环型别升一型使斜坡误差渐近归零，同时由中频超前网络补足被积分损耗的相角裕度以压低超调"
+            },
+            {
+              "key": "D",
+              "text": "改用时间常数极长的超弱积分（例如 T_i=2000 s），从而既彻底消除慢极点影响又能瞬间让斜坡跟踪归零"
+            }
+          ],
+          "answer": "C",
+          "explanation": "A 与 B 的直流增益皆有限，无法改变系统型别，I 型系统下的斜坡静差均不可能严格归零；D 的超弱积分会在接近原点处留下一枚极慢闭环实极点，导致有限时间内斜坡残差久消不掉；只有 C 将低频消差（积分）与中频相位抢救（超前）分别交由不同频段解耦协作。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "对比强积分 PI（T_i=40 s）与在其基础上串联中频超前网络得到的联合校正方案，学生观察到一个关键现象：加上超前后相角裕度已恢复到 55.8°、超调也压到 11.9%，但调节时间 ts(2%) 仍明显长于纯超前方案（92.7 s 对 26.9 s）。造成这一现象的最直接结构原因是哪一项？",
+          "options": [
+            {
+              "key": "A",
+              "text": "因为数字计算网格过粗导致的所有数值仿真假象"
+            },
+            {
+              "key": "B",
+              "text": "积分及其配套低频零点在闭环里构成了靠近虚轴原点的慢闭合模态（本例为低频复共轭极点 -0.0334± j0.0072），几乎不激发快速振荡却会拖住响应末段缓缓爬向 1"
+            },
+            {
+              "key": "C",
+              "text": "超前网络在高频段引入的测量噪声放大效应把调节时间缩短了"
+            },
+            {
+              "key": "D",
+              "text": "因为纯超前方案把系统型别升成了 II 型而联合校正降回了 I 型"
+            }
+          ],
+          "answer": "B",
+          "explanation": "联合校正中，超调大幅降至 11.93% 靠的是中频超前补回了相角裕度（γ=55.77°），而未加超前的强积分本身既有慢极点又有巨大超调（56.69%）；但只要在低频零点附近保留积分并形成靠近原点的慢闭合模态（时间常数 τ≈ 1/σ 很大），虽然快速振荡被中频超前抑制，末段接近 1 的慢衰减尾巴仍会把 ts 拉长。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "面对既要求低稳态误差又要求低超调与快速调节的矛盾需求，在超前滞后综合校正中应先保证中频超前相位，再让滞后环节的拐点远离穿越频率。",
+          "answer": "正确",
+          "explanation": "综合校正（PID / 超前-滞后）让超前部分撑起中频相角裕度和带宽，同时把滞后转折频率压在远低于 ωc 的低频段以减少对中频相角的侵蚀。"
+        }
+      ],
+      "extensionPrompt": "在船舶综合校正任务中，超前滞后校正如何在提高低频增益的同时稳住中频相角裕度？",
+      "keywordHints": [
+        "稳定_动态_稳态综合映射框架",
+        "任务标签与机制标签匹配",
+        "积分与滞后的稳态改善分工",
+        "模块4入口的首轮任务判断"
+      ]
+    },
+    {
+      "lessonId": "4-1",
+      "module": "模块4 约束设计",
+      "title": "4-1 设计起点：性能指标体系、工程约束与可行域表达",
+      "notebookName": "单元4-1",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/4-1",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-4-1-design-task-expression",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "4-1 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "关于把分析阶段得到的四联图翻译成设计「任务表达卡」，下列哪一项说法完全准确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "只要把超调小、调节快、带宽大、相角裕度大、误差小全部列作最高硬约束，任务书就算编写完成"
+            },
+            {
+              "key": "B",
+              "text": "因为客船与稳定平台都采用时域响应和 Bode 图分析，所以两者的硬约束排序应当完全相同，都应该先把截止频率提高到最大"
+            },
+            {
+              "key": "C",
+              "text": "在主场景客船控制中「系统已闭环稳定」即可投入实船运行，无需再单独检验是否满足超调和调节时间可行域边界"
+            },
+            {
+              "key": "D",
+              "text": "同一套跨域指标在不同任务背景下角色会重排：客船优先把平顺（低超调与舒适时间）与相位储备写进硬约束而将高带宽视作观察量；稳定平台则保留高响应频带与速度优势为优先前提，再通过合适控制结构把过冲和储备拉回可行边界"
+            }
+          ],
+          "answer": "D",
+          "explanation": "A 与 B 都违背了“先定场景矛盾、再排出硬约束/软目标/观察指标等级”的原则；C 把最低门槛“闭环稳定”误作最终合格线；D 正确反映了同图异读带来的优先级重排。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "在设计筛选漏斗 O⊆S⊆F 中，假设工程师在满足全部硬约束后得到一批候选方案，其中方案 X 刚好擦着所有硬约束上限，而方案 Y 还留有宽裕储备并使软目标更优。下列说法最合理的是？",
+          "options": [
+            {
+              "key": "A",
+              "text": "方案 X 已经落入 F，因此同时自动位于最优域 O 之中"
+            },
+            {
+              "key": "B",
+              "text": "只要系统稳定，该参数就必然属于可行域 F，不存在稳定却不可行的系统"
+            },
+            {
+              "key": "C",
+              "text": "方案 X 与方案 Y 均属于可行域 F（满足全部硬约束），但方案 Y 更有望进入满意域 S；至于谁属于 O，还必须等到明确控制器结构与综合优化目标函数后再做判断"
+            },
+            {
+              "key": "D",
+              "text": "为了直接求出绝对意义上的 O，应当先放弃硬约束边界直接对单一误差面积做无约束极小化"
+            }
+          ],
+          "answer": "C",
+          "explanation": "可行域 F 只保证不破底线；擦边方案往往毫无鲁棒余量而难以令人满意；无约束极小化极易产生超调过大或控制量饱和失稳等破线解，因此必须坚持先 F、再 S、最后有约束地寻 O。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "控制器工程设计时，只要代价函数数值达到全局最小，即便超调或舵角峰值小幅越过了执行器物理硬约束上限，也应当视作最优可行方案。",
+          "answer": "错误",
+          "explanation": "执行器饱和限幅与最小稳定裕度属于绝对不能踩线的「硬约束」（可行域门槛），任何越界方案均不可落地，只能在全部硬约束满足的可行域内再优化软目标。"
+        }
+      ],
+      "extensionPrompt": "区分工程设计中的“硬约束边界”与“软性能目标”，说明两者在筛选候选方案时的优先级关系。",
+      "keywordHints": [
+        "设计任务表达卡",
+        "指标角色重组",
+        "硬约束-软目标-观察指标分类",
+        "可行域-满意域-最优域分层",
+        "跨域联读任务重排"
+      ]
+    },
+    {
+      "lessonId": "4-2",
+      "module": "模块4 约束设计",
+      "title": "4-2 控制器选型与单结构整定：频域证据、方法步骤与客船校正",
+      "notebookName": "单元4-2",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/4-2",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-4-2-controller-selection-first-start",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "4-2 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "某被控对象稳态精度已基本满足要求，但单位阶跃超调达到 38% 且相角裕度不足 34°，同时执行器对高频毛刺敏感。工程师应当采用下列哪项首轮结构与保护措施？",
+          "options": [
+            {
+              "key": "A",
+              "text": "再接入一台时间常数很小的强积分 PI 控制器，依靠提高低频增益直接消除 38% 超调"
+            },
+            {
+              "key": "B",
+              "text": "优先采用带滤波的 PD（或合适极零比的超前网络）在中频补正相角、抬高阻尼，同时严控滤波系数 N（或限制 α 不过小）并检查控制量峰值"
+            },
+            {
+              "key": "C",
+              "text": "在主环路前再叠加一个大倍数滞后网络来把截止频率推到最低"
+            },
+            {
+              "key": "D",
+              "text": "直接撤掉全部反馈主结构，仅靠一阶倒数前馈完成闭环调节"
+            }
+          ],
+          "answer": "B",
+          "explanation": "相角裕度不足、超调偏大是典型中频动态缺口，应采用 PD 或超前补角；同时加微分滤波或限制高频增益以防执行器抖振。A 会额外损失相角加剧超调；C 只会继续压缩中频相角；D 失去反馈闭环稳定性。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "结合第四节客船航向五套方案的同台对照表，关于「为何不能停在单结构首轮结果就宣布定型」的判断，下列哪一项最准确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "因为超前方案已经把超调降到 4.77% 且满足 ts=40.34 s，所以控制量峰值翻倍到 4.52 和抗扰变弱完全不需要理会"
+            },
+            {
+              "key": "B",
+              "text": "因为频域 PI 把斜坡阶次提高了一型，所以即使带宽降到 0.075 rad/s 也必定使阶跃调节时间缩短、扰动峰值减小"
+            },
+            {
+              "key": "C",
+              "text": "这五组首轮整定候选都在某一项上留下短板：超前牺牲了低频抑扰与控制峰值，超前-滞后因慢极零拖尾使 ts 停在 82.66 s，单独 PI 若 ωc 选得过保守还会同时放慢响应与恶化扰动峰——后续仍需结合前馈与通道保护破局"
+            },
+            {
+              "key": "D",
+              "text": "滞后结构虽然把 γ 从 37.43° 降到 33.85°，却能够把客船超调直接压低到 5% 以下"
+            }
+          ],
+          "answer": "C",
+          "explanation": "五套实测证明这五组首轮串联整定参数各有权衡，改善一部分指标时常常伤及控制峰值、抑扰或末端拖尾，因此需要推进到 4-3 复合控制探索解耦改善。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "按照工程单结构选型原则，针对相角裕度偏低且超调过大的对象，优先匹配具有相位超前补偿能力的 PD 或超前校正结构往往比盲目加纯积分器更切中主要矛盾。",
+          "answer": "正确",
+          "explanation": "选型必须先对症下药：稳态已够而阻尼不足时，PD/超前网络可补充相角裕度；单纯加纯积分器只会进一步损失相角并加重超调。"
+        }
+      ],
+      "extensionPrompt": "面对已知超调过高与相角裕度不足的控制痛点，写出你为该船型选择首个候选控制器结构的判断依据。",
+      "keywordHints": [
+        "控制器频域特性矩阵",
+        "结构选型决策树",
+        "频域PI与滞后整定",
+        "频域PD与超前整定",
+        "临界比例PID整定",
+        "IMC_SIMC与模型匹配整定",
+        "反馈保底与前馈补偿边界",
+        "客船候选结构整定比较"
+      ]
+    },
+    {
+      "lessonId": "4-3",
+      "module": "模块4 约束设计",
+      "title": "4-3 经典复合控制的初始方案落地：从单结构候选到工程可运行方案",
+      "notebookName": "单元4-3",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/4-3",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-4-3-initial-scheme-practice-first-validation",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "4-3 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "关于经典复合控制中的「前馈旁路」与「反馈主环路」关系，下列判断哪一项最准确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "加入扰动前馈后必须把主反馈控制器全部拆掉，避免两个通道相互干扰"
+            },
+            {
+              "key": "B",
+              "text": "扰动前馈、参考前馈与给定滤波均不改变反馈特征方程 1+C_b G_u=0 与主环稳定裕度，前馈先抵消主干，反馈兜底模型失配与未测扰动"
+            },
+            {
+              "key": "C",
+              "text": "前馈传函一定不会影响舵机指令幅值，因此前馈增益越高且不含滤波越好"
+            },
+            {
+              "key": "D",
+              "text": "在主回路稳定裕度超过 60° 后，即使舵机频繁顶死限幅也不会引发闭环震荡或饱和过冲"
+            }
+          ],
+          "answer": "B",
+          "explanation": "线性未饱和区里 F_d(s)、F_r(s) 与 Q_f(s) 只改写前向分子与输入通道而不改变反馈特征方程 1+C_b G_u=0（自身极点仍留在总输入-输出传函中）；工程上仍需为前馈配备低通滤波与安全折扣以保护舵机，且执行器一旦饱和，线性稳定裕度立刻失效，必须靠抗饱和回路保护。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "当大转向指令导致正向舵角受限（uraw > umax = uact）且误差 e > 0 仍在持续时，反算抗积分饱和方程 dot x_i = e + (uact - uraw)/Taw（对应积分输出 dot I = K_i e + (uact-uraw)/T_t）如何发挥作用？",
+          "options": [
+            {
+              "key": "A",
+              "text": "由于 uact - uraw < 0，回算负项即时冲抵甚至逆转正向误差累积，把积分状态压在安全范围防止退饱和大幅超调"
+            },
+            {
+              "key": "B",
+              "text": "它强行扩大执行器的物理最大舵角上限，让原本无法输出的舵角硬撑过去"
+            },
+            {
+              "key": "C",
+              "text": "它在全时段都会留下稳态误差，即使退出饱和回到 uact = uraw 也不归零"
+            },
+            {
+              "key": "D",
+              "text": "抗饱和时间常数 T_t（或数值 Taw）选得越小永远绝对越好，绝不会在极限边界附近引起额外抖振"
+            }
+          ],
+          "answer": "A",
+          "explanation": "反算项只看差额 (uact - uraw)：未触发幅值与斜率限制时两者相等、回算自动归零，不破坏任何稳态无静差特性；受限时以时间常数 T_t = Taw/K_i 泄放多余积分。不过过小的回算时间常数会在限幅贴边处带来高频切换抖动，需结合舵速做折中整定。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "在带执行器限幅的经典 PID 闭环中，若大阶跃转向引起舵角持续饱和却未启用抗积分饱和（Anti-windup）保护，积分器状态会持续累加从而导致大幅滞后超调。",
+          "answer": "正确",
+          "explanation": "饱和期间反馈回路实质暂时断开，误差长期不为零会使积分项越积越大（积分饱卷），在系统退饱和后引发剧烈延迟超调，需靠反算或条件积分抑制。"
+        }
+      ],
+      "extensionPrompt": "解释当大角度转向出现舵角饱和时，反算抗积分饱和（Anti-windup）如何防止系统产生巨大超调。",
+      "keywordHints": [
+        "经典复合控制边界",
+        "参考前馈与给定滤波分工",
+        "扰动前馈保守落地",
+        "实现层复合保护",
+        "复合方案首轮记录表"
+      ]
+    },
+    {
+      "lessonId": "4-4",
+      "module": "模块4 约束设计",
+      "title": "4-4 多目标权衡与控制器优化设计",
+      "notebookName": "单元4-4",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/4-4",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-4-4-fixed-structure-optimization-modeling",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "4-4 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "在构建多目标无约束优化问题 min_θ Jfree(θ) 时，关于「参数搜索范围」和「归一化基准」的作用，下列哪一项表述最准确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "参数盒约束 [1,6]×[4,15]×[0.15,0.85] 能自动保证最终闭环超调量与舵角峰值不越界"
+            },
+            {
+              "key": "B",
+              "text": "参数搜索范围仅用于把求解器留在当前控制结构的可解释区间；归一化基准来自任务书期望或首轮基准读数，使不同量纲指标处于同一可比尺度"
+            },
+            {
+              "key": "C",
+              "text": "归一化基准应当反复试算直到选中显得最小的数值，这样就能显著加快收敛"
+            },
+            {
+              "key": "D",
+              "text": "只要增大速度权重，相角裕度在任何情况下都会单调下跌"
+            }
+          ],
+          "answer": "B",
+          "explanation": "盒约束限制的是参数本身的可解释区间，无法等价于控制峰值或超调硬约束（如 A,B,C 三组相角裕度升高到 68°，控制峰值却越过 7.0 上限达 11 左右）；归一化基准则必须锚定任务期望或基线读数才能客观比较。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "关于双目标近似非支配前沿以及横摇抗扰案例的目标改写，下列说法正确的是哪一项？",
+          "options": [
+            {
+              "key": "A",
+              "text": "前沿上的快速端 P1 永远优于节能端 P3，工程上应当无条件只保留 P1"
+            },
+            {
+              "key": "B",
+              "text": "横摇抗扰与航向跟踪任务特征完全相同，应当直接沿用阶跃 ts 与 ITAE 作为优化目标"
+            },
+            {
+              "key": "C",
+              "text": "前沿上的各非支配点互不压倒，选择哪一点取决于工程偏好的动作代价限度；而任务切向持续海浪抗扰时须改用输出均方根、谐振峰与控制均方根等抗扰指标"
+            },
+            {
+              "key": "D",
+              "text": "横摇减摇鳍在无约束下推进到 k=3.5 后，控制力矩峰值同步缩小了一倍以上"
+            }
+          ],
+          "answer": "C",
+          "explanation": "非支配解集的本质是彼此不能在所有目标上同时占优（P1 快但 Eu 达 218.30，P3 慢些却仅耗能 19.19）；横摇持续波浪抑制不能直接照抄阶跃指标，须改用 RMS(φ)、谐振峰与 RMS(u)，且 k 增大会同步推高控制作用幅值。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "多目标工程优化（如同时追求跟踪误差小与控制能耗低）通常能找到单一一组唯一参数，使所有分项指标都比其他任何候选同时更小。",
+          "answer": "错误",
+          "explanation": "快速跟踪与低执行器能耗之间通常存在此消彼长的工程矛盾，实际往往得到一组互不支配的 Pareto 非支配前沿供总师按工况权衡挑选。"
+        }
+      ],
+      "extensionPrompt": "描述在多目标权衡（如响应快与能耗低冲突）下，Pareto 非支配前沿为总师决策提供了什么信息。",
+      "keywordHints": [
+        "经典试凑中的多目标拉扯",
+        "固定结构自由目标项选择",
+        "优化起点与归一化来源",
+        "无约束加权目标表达",
+        "权重偏好与无约束候选解",
+        "展示解与Pareto最小取舍",
+        "任务通道变化下的自由目标改写"
+      ]
+    },
+    {
+      "lessonId": "4-5",
+      "module": "模块4 约束设计",
+      "title": "4-5 约束下的优化设计实践：参数约束翻译与带约束参数优化",
+      "notebookName": "单元4-5",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/4-5",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "4-5 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "在客船带约束优化中，关于「参数取值盒」与「输出硬约束 + 二次罚函数」的分工，下列哪一项判断最准确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "参数盒约束 [1,6]×[4,15]×[0.15,0.85] 与硬约束完全等价，有了参数盒就不需要峰值与裕度检查"
+            },
+            {
+              "key": "B",
+              "text": "二次外罚函数 P(θ) 在不越界时也为较大正数，会严重扭曲可行域内原有的自由目标偏好"
+            },
+            {
+              "key": "C",
+              "text": "参数盒保证候选留在当前结构可解释区间，二次外罚项 P(θ) 引导搜索远离超调、峰值与裕度越界区，最终再通过三条不等式独立核验准入"
+            },
+            {
+              "key": "D",
+              "text": "加入三条硬约束一定会让调节时间和控制能量同时被迫变差，毫无优化余地"
+            }
+          ],
+          "answer": "C",
+          "explanation": "可行域内 v_i=0 从而 P(θ)=0，不会扭曲自由偏好排序；有限罚系数引导搜索向可行域收缩，并需在终末独立核验 v_1=v_2=v_3=0。相对起点，带约束解 B_c 不仅把 ts 缩到 15.4 s，还把控制能量降至 79.767 s。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "在相同的目标函数与三条硬约束下，将三阶客船上的超前切片结构换成本文代表 PID 参数后出现长达数百秒的拖尾，最本质的原因是什么？",
+          "options": [
+            {
+              "key": "A",
+              "text": "PID 的三项参数太少，优化求解器无法运行迭代"
+            },
+            {
+              "key": "B",
+              "text": "客船对象本身已含积分 1/s，该 PID 参数的额外积分支路与大积分时间常数 T_i=137.3 s 形成了贴近虚轴的极慢闭环模态，提示需检查结构匹配性"
+            },
+            {
+              "key": "C",
+              "text": "控制峰值限制得太紧，只要放开控制峰值就能立刻由 200 s 降到 1 s"
+            },
+            {
+              "key": "D",
+              "text": "罚函数公式把 PID 的 ITAE 错误当成了控制峰值来惩罚"
+            }
+          ],
+          "answer": "B",
+          "explanation": "客船对象自带 1/s 已属 I 型系统，额外串联积分支路且取值偏大时容易引入极慢闭环振荡模态，提示应结合对象型别审视控制器结构选择。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "在带约束的参数优化过程中，合理设定参数取值上下盒限并配合输出硬约束惩罚机制，能够避免搜索器跳入非物理极端参数区域。",
+          "answer": "正确",
+          "explanation": "参数盒约束保证物理可实现尺度与搜索收敛性，输出硬约束则把舵角限幅、超调上限及裕度门槛纳入可行域筛查。"
+        }
+      ],
+      "extensionPrompt": "说明参数取值盒约束与输出硬约束罚函数在带约束自动整定中各自防止了哪类异常解？",
+      "keywordHints": [
+        "越界证据记录单",
+        "参数约束翻译表",
+        "罚函数表达表",
+        "求解记录单",
+        "优化前后证据比较表",
+        "剩余风险说明"
+      ]
+    },
+    {
+      "lessonId": "4-6",
+      "module": "模块4 约束设计",
+      "title": "4-6 场景迁移与方案比较：固定结构优化边界与结构编码入口",
+      "notebookName": "单元4-6",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/4-6",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "4-6 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "在六维统一编码中，为什么要先解码首维得到结构编号，并把未使用的连续槽位明确标为“忽略槽位”，而不是直接将全部六个实数解释成同一套高阶多项式系数？",
+          "options": [
+            {
+              "key": "A",
+              "text": "为了让编码向量长度随结构编号动态缩放，降低数组内存占用"
+            },
+            {
+              "key": "B",
+              "text": "先固定结构才能明确其余有效槽位各自的物理量纲、区间与控制职责，避免将多余坐标误解释为物理参数并产生解码歧义"
+            },
+            {
+              "key": "C",
+              "text": "因为超前环节与带微分滤波 PID 在任何参数下都拥有完全相同的分子分母阶次"
+            },
+            {
+              "key": "D",
+              "text": "忽略槽位会在遗传算法后半段自动激活成前馈控制支路"
+            }
+          ],
+          "answer": "B",
+          "explanation": "同一归一化坐标在不同控制结构下对应的物理参数及允许区间完全不同。虽然搜索器仍更新完整六维向量，但先解码结构编号再掩蔽多余槽位，才能保证每个候选解清晰地映射回可解释控制律。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "若驱逐舰上只保留“驱逐舰专用代价 + 变结构搜索”的一组成功方案，却删掉另外三组对比方案，工程评审时会失去哪两层关键因果证据？",
+          "options": [
+            {
+              "key": "A",
+              "text": "无法区分控制器分子与分母多项式阶次，也无法得知离散积分步长"
+            },
+            {
+              "key": "B",
+              "text": "既无法证明失配首先源于旧目标函数错位而非参数没调好，也无法用有限预算重搜数据佐证固定结构在此任务下面临参数相互挤占"
+            },
+            {
+              "key": "C",
+              "text": "只能看出 PSO 与 GA 收敛曲线形态差异，但无法计算控制能量的物理单位"
+            },
+            {
+              "key": "D",
+              "text": "无法算出单位阶跃的稳态终值误差与幅值穿越频率"
+            }
+          ],
+          "answer": "B",
+          "explanation": "“客船代价+变结构”排除“仅靠换结构弥补错目标”的误区，“驱逐舰代价+固定结构”展示在正确目标下原超前结构仍因参数挤占无法同时过线；缺少这两层对照，结构升级便失去因果链支撑。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "当固定某一简单控制器结构无论怎样优化参数都无法同时满足所有工程硬约束时，说明已触及该控制器结构的「性能天花板」，应考虑升级控制器结构。",
+          "answer": "正确",
+          "explanation": "参数优化只能在给定结构的表达空间内挖潜；若结构本身自由度不足以解耦多指标冲突，必须通过增加零极点、前馈或二自由度结构破局。"
+        }
+      ],
+      "extensionPrompt": "当你观察到当前结构已触及性能天花板时，列出可采取的升维重构措施（如加前馈、升级控制结构等）。",
+      "keywordHints": [
+        "迁移场景任务重排",
+        "固定结构迁移失配信号",
+        "驱逐舰专用代价函数改写",
+        "结构搜索引入条件",
+        "统一结构编码与解码",
+        "四类方案比较矩阵",
+        "组合结构专项验证边界判断"
+      ]
+    },
+    {
+      "lessonId": "4-7",
+      "module": "模块4 约束设计",
+      "title": "4-7 综合工程场景对比设计：完整控制器优化设计闭环",
+      "notebookName": "单元4-7",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/4-7",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-4-7-destroyer-hifi-design-closure",
+      "extensionLinks": [
+        {
+          "label": "ACT 综合控制仿真工作台",
+          "url": "https://act.adapt-learn.online/interactive-learning/control-workbench"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "4-7 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "在驱逐舰三段分段辨识中，为什么船体惯性参数辨识必须同时约束艏摇角速度 r(t) 和航向角 ψ(t)，而等效扰动模型 G_d(s) 又为何不能当作完备扰动建模？",
+          "options": [
+            {
+              "key": "A",
+              "text": "因为舵机惯性常数 T_r 远大于船体惯性 T_h，需要积分航向来平滑舵速噪声"
+            },
+            {
+              "key": "B",
+              "text": "因为航向角是 r(t) 的积分、微小的角速度偏置会累积为长期航向误差；而真实风浪同时耦合横荡、航速与局部舵效，甚至产生与正增益一阶拟合相反方向的响应"
+            },
+            {
+              "key": "C",
+              "text": "因为 10° 舵令阶跃必然触发 35° 舵角饱和，只能靠扰动通道去抵消"
+            },
+            {
+              "key": "D",
+              "text": "因为闭环中加入了微分环节，会直接消去船体稳态增益 Kh"
+            }
+          ],
+          "answer": "B",
+          "explanation": "积分环节使角速度通道上的微弱低频失配在数百秒内持续累积；而横向风浪不仅叠加艏摇力矩，还改变横荡速度与舵面有效攻角，非单个正增益舵前惯性框所能完整描述。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "在 44% 中等风浪扰动的连续回转任务里，方案 C_2 在辨识模型上的误差几乎不升高，但在高保真模型上却明显恶化；重搜抗扰方案 C_d 把高保真误差压低约一半，却让最大舵角从 22.97° 升到 31.33°。这给出哪条核心设计判据？",
+          "options": [
+            {
+              "key": "A",
+              "text": "只要辨识模型测试不恶化，就可以跳过高保真验证直接定型"
+            },
+            {
+              "key": "B",
+              "text": "辨识模型的单一等效扰动入口会遮蔽横荡与舵效退化，抗扰改善必须用高保真误差收益去对比舵角与舵变化余量是否仍安全"
+            },
+            {
+              "key": "C",
+              "text": "C_d 的最大舵角 31.33° 已超过 35° 硬限，应当无条件回到无扰动参数"
+            },
+            {
+              "key": "D",
+              "text": "传感器测量干扰与外部风浪力矩本质等价，只需提高测量平滑系数即可消除扰动误差"
+            }
+          ],
+          "answer": "B",
+          "explanation": "31.33°<35° 仍处于安全边界内，说明 C_d 是在更大用舵代价与更高抗扰收益之间做出的可行折中；同时它也提示，若扰动强度按分级继续进入 80% 以上区段，剩余舵角裕度将很快耗尽。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "通过某一段短时辨识模型整定出的高精度控制器，无需再经过高保真六自由度与风浪摄动闭环复验，即可直接认定在真实海况下完全达标。",
+          "answer": "错误",
+          "explanation": "低阶辨识模型存在未建模高频模态与工况依赖误差，必须在含真实执行器、风浪流扰动的高保真模型中完成闭环验收，核验鲁棒性与舵角饱和代价。"
+        }
+      ],
+      "extensionPrompt": "结合驱逐舰分段辨识与高保真风浪验收过程，说明为何必须在高保真非线性仿真中复验最终控制方案。",
+      "keywordHints": [
+        "高保真任务降阶辨识",
+        "分段辨识模型组合",
+        "工程指标代价函数翻译",
+        "传统设计四联图校正",
+        "结构参数联合搜索解码",
+        "跨模型验证比较",
+        "扰动噪声设计边界",
+        "传统控制结构局限"
+      ]
+    },
+    {
+      "lessonId": "5-1",
+      "module": "模块5 前沿拓展",
+      "title": "5-1 线性主干的边界：饱和、死区、滞回、切换与模型失配",
+      "notebookName": "单元5-1",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/5-1",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-5-1-linear-backbone-boundaries",
+      "extensionLinks": [
+        {
+          "label": "ACT 控制竞技场与自适应自测",
+          "url": "https://act.adapt-learn.online/arena"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "5-1 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "某航向舵机在小角度 5° 修正时响应贴合线性二阶预测；将目标突然增至 25° 后，响应前段显著变慢且实际舵角停在最大允许角度处，但最终仍接近目标值。关于此时线性主干的作用，最准确的判断是什么？",
+          "options": [
+            {
+              "key": "A",
+              "text": "说明小角度线性模型完全错误，应彻底废弃原有传递函数与裕度计算"
+            },
+            {
+              "key": "B",
+              "text": "说明线性模型在未触及限幅的小幅工作域内仍有效，大指令触发了幅值饱和边界并使线性预测高估前段动作能力"
+            },
+            {
+              "key": "C",
+              "text": "说明系统产生了无限放大误差的正反馈失稳"
+            },
+            {
+              "key": "D",
+              "text": "只要最终能接近目标值，就无需理会前段变慢或舵机限位"
+            }
+          ],
+          "answer": "B",
+          "explanation": "线性主干在小信号域内依然成立；大指令下舵角被机械限位截断，导致前段实际驱动不足、航向变慢，还会带来调节时间延长或避障距离不足等风险。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "某船舶试验中发现两个现象：①小误差微调阶段控制指令始终落在死区之内，航向长期残留稳态偏差；②试图直接对开关型推力器做导数近似并沿用单回路传递函数设计。这两处诊断分别指向什么边界结论？",
+          "options": [
+            {
+              "key": "A",
+              "text": "均可通过把比例增益提高 10 倍且不修改控制器结构解决"
+            },
+            {
+              "key": "B",
+              "text": "①属于死区破坏小信号灵敏度、高估消差能力；②属于对不连续开关环节伪线性化导致幅值特性彻底反转，两类均应明确记入边界证据并按类型选择改进或引入非线性描述函数工具"
+            },
+            {
+              "key": "C",
+              "text": "①代表系统已触发饱和限幅，②说明传感器存在高频白噪声"
+            },
+            {
+              "key": "D",
+              "text": "只代表数值仿真步长选取过大，换用四阶龙格库塔即可恢复纯线性响应"
+            }
+          ],
+          "answer": "B",
+          "explanation": "死区截断小修正会显著放大稳态残差，可通过死区补偿或调整控制律减轻；而开关环节在零点不可微，需借助描述函数、相平面或分段求解等非线性方法才能刻画其幅值依赖的切换特性。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "只要闭环在名义工作点附近小信号激励下符合线性预期，那么面对大幅阶跃或死区/饱和等强非线性场景时，线性叠加原理也始终严格成立。",
+          "answer": "错误",
+          "explanation": "当出现执行器饱和、死区、滞回或大幅工况切换时，线性叠加原理失效，必须采用时域非线性仿真及专用边界分析工具核查。"
+        }
+      ],
+      "extensionPrompt": "列举 2 种典型执行器非线性（饱和、死区、滞回），说明它们何时导致线性叠加预测明显失准。",
+      "keywordHints": [
+        "线性主干边界识别",
+        "典型非线性边界环节",
+        "局部线性化边界判断",
+        "线性预测失真对比",
+        "方法迁移前边界说明"
+      ]
+    },
+    {
+      "lessonId": "5-2",
+      "module": "模块5 前沿拓展",
+      "title": "5-2 非线性系统的最小分析入口：局部线性化、相平面与描述函数的边界角色",
+      "notebookName": "单元5-2",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/5-2",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-5-2-nonlinear-analysis-entry",
+      "extensionLinks": [
+        {
+          "label": "ACT 控制竞技场与自适应自测",
+          "url": "https://act.adapt-learn.online/arena"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "5-2 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "一套舵机闭环控制系统在零参考输入下出现了持续的等幅周期摆动，系统包含饱和与死区，线性主干具有三阶低通特性。为了快速判断该周期振荡是否与回路增益及执行器阈值交点有关，优先选用哪种最小分析入口？",
+          "options": [
+            {
+              "key": "A",
+              "text": "只在零点求一次局部雅可比斜率即可算出极限环最终幅值"
+            },
+            {
+              "key": "B",
+              "text": "采用描述函数法绘制 G(jω) 与 -1/N(A) 的几何交点预测候选自振频率与幅值，再做微小扰动判稳与时域复核"
+            },
+            {
+              "key": "C",
+              "text": "用一维输入输出曲线直接替代三阶动力学做稳定判定"
+            },
+            {
+              "key": "D",
+              "text": "忽略低通滤波假设，将高次谐波全部叠加进单条传递函数"
+            }
+          ],
+          "answer": "B",
+          "explanation": "局部线性化无法给出远离平衡点的稳定极限环幅值；面对含三阶低通特性与典型非线性的闭环自振问题，描述函数法是频域预判自振交点与整改方向的最小入口。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "某死区饱和舵机闭环负倒曲线 -1/N(A) 在实轴上存在最右拐点 -1.590，当线性通道交叉点位于 -1.667 时出现大小两个交点 A_1≈ 0.938 与 A_2≈ 1.223。下列物理判断哪一项准确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "两个交点必然都是稳定极限环，系统会同时以两种振幅振荡"
+            },
+            {
+              "key": "B",
+              "text": "A_1 对应非稳定近似振幅分界，A_2 对应稳定自振极限环；只有把增益降到使交叉点右移到 -1.590 右侧才能清除该双交点区间，之后仍需时域复核死区静差"
+            },
+            {
+              "key": "C",
+              "text": "描述函数给出精确的真实时域方波高次谐波响应，不需要时域仿真复核"
+            },
+            {
+              "key": "D",
+              "text": "只要降低参考信号速度，非线性闭环就不会经过任何开关边界"
+            }
+          ],
+          "answer": "B",
+          "explanation": "随着振幅 A 增大，-1/N(A) 先从稳定区穿入包围区给出非稳定近似振幅分界 A_1，再穿出包围区给出稳定极限环 A_2；清除交点需使线性交界点右移越过 -1.590，且需以四阶高精度时域仿真核验残差。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "利用描述函数法分析闭环自持振荡时，负倒描述函数曲线 -1/N(A) 与线性通道频率轨迹 G(jω) 的交点可用于判断是否存在极限环及其稳定性。",
+          "answer": "正确",
+          "explanation": "在满足低通滤波假设的前提下，谐波线性化将非线性元件映射为幅值相关的 -1/N(A)，其与线性 Nyquist 曲线交点即预测自振荡频率与振幅。"
+        }
+      ],
+      "extensionPrompt": "说明小信号线性化、相平面法与描述函数法分别最适合诊断哪类非线性控制问题。",
+      "keywordHints": [
+        "非线性边界工具选择",
+        "非线性微分方程的线性化",
+        "局部线性化工作点",
+        "相平面图",
+        "描述函数法",
+        "描述函数适用条件",
+        "负倒描述函数",
+        "自振微小扰动判断"
+      ]
+    },
+    {
+      "lessonId": "5-3",
+      "module": "模块5 前沿拓展",
+      "title": "5-3 从单回路控制到复杂自主系统链路：MASS 的感知—估计—规划—控制协同",
+      "notebookName": "单元5-3",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/5-3",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-5-3-mass-coordination-chain",
+      "extensionLinks": [
+        {
+          "label": "ACT 控制竞技场与自适应自测",
+          "url": "https://act.adapt-learn.online/arena"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "5-3 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "一艘自主试验船在窄水道避碰时实际舵角长时间贴在 ± 18° 上限，航迹偏离规划参考。工程上第一步最合理的排查态度是什么？",
+          "options": [
+            {
+              "key": "A",
+              "text": "立即把航向控制器比例增益翻倍以缩短调节时间"
+            },
+            {
+              "key": "B",
+              "text": "先区分问题究竟出在感知估计失真、规划参考超出转弯半径可行域，还是控制器与执行器约束处理，沿链路分段核验证据"
+            },
+            {
+              "key": "C",
+              "text": "认为只要闭环传递函数在原点附近稳定，船舶就一定能绕开前方障碍物"
+            },
+            {
+              "key": "D",
+              "text": "删去航道规则与安全监督逻辑以减轻计算负担"
+            }
+          ],
+          "answer": "B",
+          "explanation": "在复杂自主链路中，舵角贴边既可能是控制器本身参数过激，也可能是上游规划曲率过急或反馈测量延迟叠加所致，必须沿链路定位责任边界。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "一份海试日志按时间先后记录了以下事实：① 雷达连续丢帧 2 s；② 估计环节沿用冻结速度；③ 规划器生成名义舵角需求 27.61° 的急转路径（船舶当前限幅 18°）；④ 实际舵角触及 18° 上限。按标准排查原则，下列结论哪一项准确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "只须把控制器比例增益调小即可让船舶按 27.61° 舵角转过障碍物"
+            },
+            {
+              "key": "B",
+              "text": "应优先沿“感知丢帧→估计冻结→规划超出执行可行域”逐级排查，并把 δmax=18° 与 Rmin≈ 104.64 m 回流给规划层约束"
+            },
+            {
+              "key": "C",
+              "text": "执行器触边证明传感器绝对可靠，无须核查丢帧与估计延迟"
+            },
+            {
+              "key": "D",
+              "text": "只要处于 IMO 最高级全自主形态，就不需要设置安全监督接管边界"
+            }
+          ],
+          "answer": "B",
+          "explanation": "日志明确显示上游存在感知丢帧与估计滞后，同时规划参考的 27.61° 名义需求已超过 18° 执行边界，必须在上游信息和规划可行域同步整改。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "在 MASS 自主航行「感知—估计—规划—控制」协同链路中，底层控制执行器的舵角与航速约束边界只影响控制层自身，不需要向上回流约束上层路径规划。",
+          "answer": "错误",
+          "explanation": "若上层规划器忽略底层船舶最小转弯半径与舵角限幅，就会发出物理不可实现的急转航迹指令，导致控制层长期饱和并偏离航道。"
+        }
+      ],
+      "extensionPrompt": "站在 MASS 自主航行全局链路视角，解释执行层约束如何向上游规划层传递可实现性边界。",
+      "keywordHints": [
+        "MASS协同链路",
+        "控制在自主系统链路中的位置",
+        "上游信息质量",
+        "规划参考可实现性",
+        "执行约束反馈",
+        "链路责任诊断",
+        "避碰转弯半径可行域",
+        "MASS自动化等级责任边界"
+      ]
+    },
+    {
+      "lessonId": "5-4",
+      "module": "模块5 前沿拓展",
+      "title": "5-4 从模型驱动到数据驱动：MPC、数据驱动控制与模型依赖松动",
+      "notebookName": "单元5-4",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/5-4",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-5-4-data-driven-mpc-transition",
+      "extensionLinks": [
+        {
+          "label": "ACT 控制竞技场与自适应自测",
+          "url": "https://act.adapt-learn.online/arena"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "5-4 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "一阶航向角速度通道 G(s)=K/(Ts+1) 出现增益 K 下降同时时间常数 T 增大的漂移。当利用前 32 s 运行数据重新估计出有效参数后，长时航向预测最大误差从 14.04° 降到 5.48°。关于这一现象，下列判断哪一项最恰当？",
+          "options": [
+            {
+              "key": "A",
+              "text": "参数变化代表物理机理完全失效，后续应完全抛弃一切模型结构"
+            },
+            {
+              "key": "B",
+              "text": "数据修正缓解了参数失配误差，但早段数据并未覆盖后期海流扰动变化，外推至后续时段仍须持续监控与校验"
+            },
+            {
+              "key": "C",
+              "text": "只要早段误差降到 5.48°，就能数学证明 180 s 之后误差必然归零"
+            },
+            {
+              "key": "D",
+              "text": "转向变慢只需取消舵角限幅即可自动恢复到 14.04° 之前的速度"
+            }
+          ],
+          "answer": "B",
+          "explanation": "增益降低与惯性增大让稳态转向幅值变小、响应变慢；早段辨识能追回一部分失配偏差，却不能自动担保未见过的后期扰动和低激励工况同样准确。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "某团队汇报其数据修正模型将最大航向预测误差从 9.6° 降到 4.8°，主张立刻移除所有名义参数限幅边界上线海试。下列技术评判哪一项最合理？",
+          "options": [
+            {
+              "key": "A",
+              "text": "预测误差下降 50% 已足以证明任何未见过水域下闭环一定稳定且不超限"
+            },
+            {
+              "key": "B",
+              "text": "误差下降了 50% 说明参数补足有效，但上线闭环前还须补齐样本边界覆盖、采样周期内实时计算耗时、故障注入验证及模型过期降级保护"
+            },
+            {
+              "key": "C",
+              "text": "误差降幅为 100%，可完全取消舵角与舵速物理约束"
+            },
+            {
+              "key": "D",
+              "text": "只要使用在线最小二乘，就不会出现闭环数据激励不足的问题"
+            }
+          ],
+          "answer": "B",
+          "explanation": "(9.6-4.8)/9.6× 100%=50% 证明预测贴合改善，但开环拟合误差下降不能代替数据覆盖度、算力实时性、约束核验及过期退化保护等闭环证据。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "利用在线运行样本修正模型参数并接入模型预测控制（MPC）后，只要样本窗口的拟合误差下降，就可以取消所有安全限幅边界保护直接上线运行。",
+          "answer": "错误",
+          "explanation": "数据驱动模型受样本覆盖域限制，在未见工况与极端扰动下仍存在外推泛化风险，工程上必须保留硬约束与名义安全边界保护。"
+        }
+      ],
+      "extensionPrompt": "分析数据驱动模型在线更新在应对船体参数时变漂移中的收益，以及未覆盖样本域的外推风险。",
+      "keywordHints": [
+        "模型依赖松动",
+        "MPC再定位",
+        "数据驱动控制",
+        "数据驱动进入条件",
+        "数据覆盖与泛化边界",
+        "在线辨识与模型更新",
+        "模型数据责任分配",
+        "三路线控制比较"
+      ]
+    },
+    {
+      "lessonId": "5-5",
+      "module": "模块5 前沿拓展",
+      "title": "5-5 从显式控制器到策略学习：强化学习的进入条件、收益与风险",
+      "notebookName": "单元5-5",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/5-5",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-5-5-policy-learning-entry-risk",
+      "extensionLinks": [
+        {
+          "label": "ACT 控制竞技场与自适应自测",
+          "url": "https://act.adapt-learn.online/arena"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "5-5 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "当自主航行任务转入高维动态避碰场景、试图采用学习策略 pi_θ(x) 生成部分上层动作时，关于底层反馈控制与执行边界的正确认识是哪一项？",
+          "options": [
+            {
+              "key": "A",
+              "text": "引入学习策略后即可取消舵角限幅、舵速限制与传统自动舵降级通道"
+            },
+            {
+              "key": "B",
+              "text": "学习策略只是把动作形成方式改为样本回报驱动，工程上仍必须显式保留执行器约束、离线与在线验证以及安全监督接管机制"
+            },
+            {
+              "key": "C",
+              "text": "只要模型参数难以提前写清，不需要任何约束检查就能直接让学习器全程直接控舵"
+            },
+            {
+              "key": "D",
+              "text": "强化学习训练过程中的平均得分上升，等价于实船部署时满足所有稳定裕度指标"
+            }
+          ],
+          "answer": "B",
+          "explanation": "显式控制与安全监督边界并未因引入学习策略而消失；策略难解释，反而要求更严格的执行器硬约束、边界压力测试及可靠降级通道。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "某直接控舵 RL 策略在训练后半程累计回报已经很高，但放入独立边缘工况测试后出现 58.04° 超调与 2.90°/s 平均舵速；接入安全外壳保护后虽然未出现剧烈失控，却依然触发了 42 次退化接管并使调节时间延至 295.0 s。最准确的工程诊断是什么？",
+          "options": [
+            {
+              "key": "A",
+              "text": "训练高分已满足部署条件，只要关闭安全外壳即可消除 295.0 s 延迟"
+            },
+            {
+              "key": "B",
+              "text": "训练回报无法代替边界闭环评价；外壳保底不能把底层策略缺陷变成可用方案，应优先转向参数档位调度等可解释受限结构并完善独立验证"
+            },
+            {
+              "key": "C",
+              "text": "安全退化触发 42 次说明执行器物理损坏，须立即调大舵角限幅至 ± 60°"
+            },
+            {
+              "key": "D",
+              "text": "平均舵速越小越代表策略未学习任何东西"
+            }
+          ],
+          "answer": "B",
+          "explanation": "高训练回报只反映策略在训练分布内的得分；直接控舵剧烈超调与高达 42 次外壳退化充分说明底层动作尚不可靠，更稳妥的工程入口是以 RL 调节本任务预设的四档控制器参数（并结合安全验证）。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "将强化学习等策略学习方法引入船舶控制闭环时，即便离线训练回报很高，上线前仍需经过未见边缘工况验证并配备确定性的安全外壳保护。",
+          "answer": "正确",
+          "explanation": "策略网络属于黑盒或弱可解释映射，训练覆盖总有盲区，部署闭环必须依托独立边缘测试及物理安全外壳（Safety Shield）兜底。"
+        }
+      ],
+      "extensionPrompt": "阐述强化学习策略部署在真实物理闭环中时，为何必须设置确定性的安全外壳（Safety Shield）保护层。",
+      "keywordHints": [
+        "显式控制律与学习策略",
+        "策略学习进入条件",
+        "强化学习控制回报",
+        "航向控制RL环境",
+        "策略学习安全外壳",
+        "RL调度PID",
+        "训练覆盖与部署验证",
+        "四路线策略评价"
+      ]
+    },
+    {
+      "lessonId": "5-6",
+      "module": "模块5 前沿拓展",
+      "title": "5-6 方法迁移与前沿比较：经典控制、数据驱动与策略学习的同题比较",
+      "notebookName": "单元5-6",
+      "handoutUrl": "https://act.adapt-learn.online/interactive-learning/handouts/5-6",
+      "courseUrl": "https://act.adapt-learn.online/interactive-learning/courses/unit-5-6-method-comparison-cold-chain",
+      "extensionLinks": [
+        {
+          "label": "ACT 控制竞技场与自适应自测",
+          "url": "https://act.adapt-learn.online/arena"
+        },
+        {
+          "label": "ACT 七船虚拟仿真实验大厅",
+          "url": "https://act.adapt-learn.online/simulations"
+        }
+      ],
+      "quizTitle": "5-6 课前预习自测",
+      "questions": [
+        {
+          "type": "single_choice",
+          "prompt": "一个系统包含快速传感器读数 T_a 和慢速货品核心温度 T_p。若空气读数刚回到 5°C 设定值附近，货品核心热风险是否必然解除？执行器占空比受限为 0 ≤ u(k) ≤ 1 时应当怎样处理候选指令与比较结果？",
+          "options": [
+            {
+              "key": "A",
+              "text": "空气恢复即意味着货品风险解除，直接按候选占空比执行即可"
+            },
+            {
+              "key": "B",
+              "text": "慢状态 T_p 可能仍在上升，候选指令仍必须经过 [0, 1] 硬限幅，无越界后还要比较峰值、恢复时间、能耗与切换次数"
+            },
+            {
+              "key": "C",
+              "text": "只要告警次数为 0，三条路线工程价值完全等价，优先选名称最新的策略学习"
+            }
+          ],
+          "answer": "B",
+          "explanation": "快速测量变量不能代替慢热惯性货品核心温度；任何控制器输出都必须在物理执行区间内限幅，且零越界只是底线，后续还要核对动态峰值、恢复速率、能耗代价与切换频度。"
+        },
+        {
+          "type": "single_choice",
+          "prompt": "在公式 (5-6-1)–(5-6-2) 的二状态模型中，压缩机占空比 u(k) 直接作用在哪个温度状态？专门构造 E3（门封退化 + 读数偏低 + 制冷能力下降）的主要用意是什么？",
+          "options": [
+            {
+              "key": "A",
+              "text": "直接作用在货品核心温度 T_p；E3 用来检验日常稳态精度"
+            },
+            {
+              "key": "B",
+              "text": "直接作用在空气温度 T_a；E3 用来检验脱离训练覆盖范围时的故障耐受与验证压力"
+            },
+            {
+              "key": "C",
+              "text": "直接作用在环境温度 Tamb；E3 用来美化三路线对比曲线颜色"
+            }
+          ],
+          "answer": "B",
+          "explanation": "压缩机制冷项只出现在 T_a(k+1) 方程中，T_p 只能通过 (T_a - T_p)/250 间接降温；E3 从未参与预测器和阈值策略的规则设定，专用于暴露样本外覆盖缺口。"
+        },
+        {
+          "type": "true_false",
+          "prompt": "在经典 PID、数据驱动/MPC 与强化学习策略等不同控制路线的同题比较中，评估应当基于统一的受控物理对象、执行器约束与代表扰动场景给出可复核证据。",
+          "answer": "正确",
+          "explanation": "只有在统一被控对象、相同物理约束与可比代价指标下进行同题定量对比，才能客观辨析各路线的真实收益、额外数据成本与边界风险。"
+        }
+      ],
+      "extensionPrompt": "在同题比较经典 PID、MPC 与策略学习时，工程评审应从哪些维度权衡精度、算力成本与安全性边界？",
+      "keywordHints": [
+        "冷链温控同题任务",
+        "二状态冷链热模型",
+        "经典PID冷链基线",
+        "热负荷预测补偿",
+        "策略监督层调度",
+        "三场景同题比较",
+        "证据要求等级",
+        "方法选择说明卡"
+      ]
+    }
+  ]
+}

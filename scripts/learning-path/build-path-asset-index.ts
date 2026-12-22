@@ -9,8 +9,10 @@ import type {
   PedagogicalBackboneGraph,
   ReferenceAidItem,
 } from '../../src/features/learning-path-v2/types';
+import { HANDOUT_LESSON_META } from '../../src/lib/interactive-handout/volumes';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
+const ACTIVE_HANDOUT_LESSON_IDS = new Set(HANDOUT_LESSON_META.map((item) => item.lessonId));
 const RUNTIME_DIR = path.join(REPO_ROOT, 'course-content/runtime');
 const PBG_PATH = path.join(RUNTIME_DIR, 'learning-path/pedagogical-backbone-graph.v1.json');
 const BINDINGS_PATH = path.join(
@@ -225,7 +227,7 @@ export function compileAndValidatePathAssetIndex(options?: {
 
   for (const dirName of lessonDirs) {
     const handoutPath = path.join(lessonsDir, dirName, 'interactive-handout.json');
-    if (fs.existsSync(handoutPath)) {
+    if (ACTIVE_HANDOUT_LESSON_IDS.has(dirName) && fs.existsSync(handoutPath)) {
       const doc = readJson<RawHandoutDoc>(handoutPath);
       const sectionTotal = Math.max(1, doc.sections.length);
       const perSectionMin = Math.max(
@@ -278,6 +280,12 @@ export function compileAndValidatePathAssetIndex(options?: {
     const coursePath = path.join(lessonsDir, dirName, 'interactive-manifest.json');
     if (fs.existsSync(coursePath)) {
       const manifest = readJson<RawCourseManifest>(coursePath);
+      if (
+        !ACTIVE_HANDOUT_LESSON_IDS.has(dirName) &&
+        !bindings.interactiveCourseOverrides[manifest.course_route_segment]
+      ) {
+        continue;
+      }
       const courseSkillIds = assertValidSkillUnitBindings(
         `course:${manifest.course_route_segment}`,
         bindings.interactiveCourseOverrides[manifest.course_route_segment] ??

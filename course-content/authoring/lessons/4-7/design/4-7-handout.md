@@ -218,4 +218,51 @@ printf('Counterexample (2,1): wc=%.4f rad/s (< 2), PM=%.2f deg\n', wc_ce, pm_ce)
 > **考核复盘自检**：请先独立完成本页三道复盘题目，闭票后再对照课堂基准讲评与双对象约束边界。
 
 <!-- step-sync: step-13 -->
-> **本课收束与衔接**：至此第四单元线性控制器设计与综合闭环完成收官，下一步进入第五单元非线性系统特征分析与工程边界（`饱和、死区、齿隙与抗积分饱和`）。
+> **本课收束与衔接**：至此第四单元线性控制器设计与综合闭环完成收官，下一步进入第五单元非线性系统特征分析与工程边界（饱和、死区、齿隙与抗积分饱和）。
+<!-- interactive-upgrade-2026 -->
+<!-- pdf-exclude-start -->
+---
+
+## 手算初设串联超前实时复核实验台
+
+对比手算给出的超前校正参数与偏弱/过激候选之间的动态与裕度差异，核验频域指标与时域阶跃是否同步达标：{{param|4-7-design-lab|K=6,tau=0.30,alpha=0.30|基准手算初设（K=6, α=0.30）}}、{{param|4-7-design-lab|K=10,tau=0.22,alpha=0.20|激进高增益候选（K=10, α=0.20）}}、{{param|4-7-design-lab|K=3,tau=0.35,alpha=0.60|偏保守慢响应（K=3, α=0.60）}}。
+
+关键概念速查：{{tip|手算初设基准|在依赖计算机自动寻优之前，依据解析公式快速算出具备物理可解释性的可行参数组，作为后续对比优化的底线标尺。}}、{{tip|最大超前角中心对齐|令校正后期望截止频率恰等于超前网络中心频率 1/(τ√α)，以最少的高频放大代价换取最大的正相角补偿。}}、{{tip|执行器裕量校核|完成频域裕度达标后，必须同步回查阶跃瞬间的最大控制输出峰值与速率，确认未触发硬件饱和。}}。
+
+:::lab{id="4-7-design-lab" scene="compensator_design_lab" controllerKind="lead" title="手算初设超前网络实时校验实验台" caption="调节增益 K、时间常数 tau 与分度系数 alpha，对照验证目标相角裕度与闭环阶跃响应。" plantNum="1" plantDen="1,1,0" params="K=6,tau=0.30,alpha=0.30" gainRange="1,20,0.5" timeHorizon="10"}
+preset: 手算初设基准 | K=6,tau=0.30,alpha=0.30 | 居中频率对齐，裕度与超调指标均衡达标
+preset: 激进候选 | K=10,tau=0.22,alpha=0.20 | 起步极快但高频增益升高，需重点防范噪声放大
+preset: 保守候选 | K=3,tau=0.35,alpha=0.60 | 动作柔和、稳态余量充足但调节时间拉长
+:::
+
+:::derivation{id="4-7-lead-design-deriv" title="四步推演：按目标相角裕度反推串联超前网络参数"}
+step: 第 1 步 · 计算缺少的超前补偿角 | \varphi_m = \gamma_{\mathrm{des}} - \gamma_0(\omega_c^*) + \delta_{\mathrm{safety}} | 预留 5°～12° 安全余量以弥补截止频率右移引起的附加滞后
+step: 第 2 步 · 反解分度系数 α | \alpha = \frac{1 - \sin\varphi_m}{1 + \sin\varphi_m} | 确定高频放大倍率 1/α 是否在噪声容忍范围内
+step: 第 3 步 · 按幅值补偿定位新截止频率 | 20\lg\lvert L_0(j\omega_c^{\mathrm{new}})\rvert = -10\lg(1/\alpha) = 10\lg\alpha | 在中心频率处超前网络恰好贡献 +10lg(1/α) dB 抬升
+step: 第 4 步 · 解出时间常数 τ 完成定参 | \tau = \frac{1}{\omega_c^{\mathrm{new}}\sqrt{\alpha}} | 随后通过完整闭环阶跃与执行器峰值仿真核验最终效果
+:::
+
+:::deepdive{id="dd-4-7-safety-angle" title="工程深潜：为何超前设计步骤必须额外预留 5° 至 12° 补偿角" summary="剖析超前网络自身幅值抬升把截止频率向右推高后吞掉相角裕度的现象。"}
+若仅按原未校正截止频率处的角度缺口选取 $\varphi_m$，加入超前网络后因其在中心频率处同时带来 $10\lg(1/\alpha)\,\text{dB}$ 的幅值抬升，实际新截止频率会进一步向右移向对象滞后更严重的区域。因此必须在理论缺口上主动多留 $5^\circ$ 至 $12^\circ$（斜率越陡预留越多）。
+:::
+
+:::quickcheck{id="qc-4-7-alpha-calc" title="定参核验自检 · 中心频率处超前网络的幅值增益"}
+prompt: 对于标准串联超前校正网络 $G_c(s)=\frac{\tau s + 1}{\alpha\tau s + 1}$（$0<\alpha<1$），在其最大超前角频率 $\omega_m = 1/(\tau\sqrt{\alpha})$ 处的对数幅值增益等于多少？
+option: A | $0\ \text{dB}$
+option: B | $+10\lg(1/\alpha)\ \text{dB}$
+option: C | $-20\lg(1/\alpha)\ \text{dB}$
+option: D | $+20\lg(1/\alpha)\ \text{dB}$
+answer: B
+explanation: 代入 $\omega_m=1/(\tau\sqrt{\alpha})$ 得到 $\lvert G_c(j\omega_m)\rvert = 1/\sqrt{\alpha}$，换算成对数分贝为 $+10\lg(1/\alpha)\,\text{dB}$。
+:::
+
+:::quickcheck{id="qc-4-7-verify" title="闭环复核自检 · 校正后仅查相角裕度足够吗？"}
+prompt: 手算完成串联超前网络设计并确认理论相角裕度达到 $50^\circ$ 后，正式定稿前还必须补充哪两项校核？
+option: A | 无需校核，相位达标即保证硬件绝对安全
+option: B | 完整闭环时域阶跃波形（含超调与落稳）与执行器峰值幅值/噪声放大核算
+option: C | 仅需把极点画在纸上目测是否美观
+option: D | 只需删去反馈传感器再跑一次开环
+answer: B
+explanation: 频域单点裕度不能自动排除未建模延迟、高频噪声放大与执行器饱和，必须回到时域完整仿真与硬件物理约束复核。
+:::
+<!-- pdf-exclude-end -->

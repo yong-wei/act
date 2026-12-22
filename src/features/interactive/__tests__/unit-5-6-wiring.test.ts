@@ -34,7 +34,7 @@ describe('unit 5-6 platform wiring', () => {
     expect(quickQuestions[0]?.question).toBe(manifest.steps[10]?.aiContextSpec.pageGoal);
   });
 
-  it('registers the course in the featured catalog, module 5, and classroom route resolver', () => {
+  it('retains the legacy 5-6 course in FEATURED_LESSONS and classroom route resolver while removing it from module 5 catalog', () => {
     const lesson = FEATURED_LESSONS.find((item) => item.id === UNIT_5_6_COURSE_ID);
     const module5 = INTERACTIVE_COURSE_MODULES.find((module) => module.id === 'module-5');
 
@@ -44,10 +44,7 @@ describe('unit 5-6 platform wiring', () => {
       href: `/interactive-learning/courses/${UNIT_5_6_ROUTE_SEGMENT}`,
       badge: '精品课程',
     });
-    expect(module5?.lessons.map((item) => ({ id: item.id, unitLabel: item.unitLabel }))).toContainEqual({
-      id: UNIT_5_6_COURSE_ID,
-      unitLabel: '5-6',
-    });
+    expect(module5?.lessons.some((item) => item.id === UNIT_5_6_COURSE_ID)).toBe(false);
     expect(resolveSessionRouteFromPlanTitle(UNIT_5_6_COURSE_TITLE)).toEqual({
       routeSegment: UNIT_5_6_ROUTE_SEGMENT,
       isPremiumCourse: true,

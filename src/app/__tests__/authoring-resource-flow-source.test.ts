@@ -104,7 +104,7 @@ describe('authoring resource flow source contracts', () => {
   it('keeps interactive course catalog search bound to the q query', () => {
     const source = readSource('src/app/interactive-learning/courses/page.tsx');
 
-    expect(source).toContain('searchParams?: Promise<{ q?: string | string[] }>');
+    expect(source).toContain('searchParams?: Promise<{ q?: string | string[]; module?: string | string[] }>');
     expect(source).toContain('function normalizeSearchQuery');
     expect(source).toContain('Array.isArray(value) ? value[0] : value');
     expect(source).toContain('function moduleMatchesQuery');
@@ -145,7 +145,7 @@ describe('authoring resource flow source contracts', () => {
     expect(graphSource).toContain('data-knowledge-mobile-drawer="view-layout"');
     expect(panelSource).toContain('data-resource-node-action="add-to-course-flow"');
     expect(panelSource).toContain('data-resource-node-action="create-learning-task"');
-    expect(panelSource).toContain('intent=contextual-recommendation');
+    expect(panelSource).toContain('/learning-path?intent=node&nodeId=');
     expect(launcherSource).toContain('try {');
     expect(launcherSource).toContain('课程流启动失败，请检查网络后重试');
   });

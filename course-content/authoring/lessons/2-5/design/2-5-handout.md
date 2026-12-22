@@ -262,3 +262,25 @@ fprintf('Mr=%.2f dB at wr=%.3f; bw=%.3f rad/s\n', 20*log10(Mr), w(idx_mr), w(idx
 ---
 
 *第二单元收束与第三单元预告（3-1）：至此，我们全面完成了时域与频域定量建模及响应工具箱的准备。然而，工程中被控对象或高阶多环组合往往不知不觉隐藏着右半平面不稳定特征根——只要闭环系统进入不稳定区，一切闭环稳态增益与渐近正弦稳态响应前提便瞬间失效（尽管开环或解析频率特性本身仍可作为后续频域判稳的分析工具）。第三单元 3-1 将正式打响“结构机理分析”第一枪，以经典的系数代数表格判据不动一兵一卒直接透视特征根全部实部符号并划出安全参数域！*
+<!-- interactive-upgrade-2026 -->
+<!-- pdf-exclude-start -->
+---
+
+## 波德图骨架与基础裕度实时实验台
+
+切换下方增益档位，在波特图对数坐标下直接读取截止频率 $\omega_c$、低频斜率与相角裕度的同步变化：{{param|2-5-bode-lab|K=1|宽裕度基线（K=1）}}、{{param|2-5-bode-lab|K=4|中频过渡工况（K=4）}}、{{param|2-5-bode-lab|K=8|高增益紧凑裕度（K=8）}}。
+
+关键概念速查：{{tip|最小相位系统|全部开环极点与开环零点均位于左半开平面且不含纯滞后环节的系统，其幅频斜率与相频特性存在唯一一一对应关系。}}、{{tip|截止频率 ωc|开环对数幅频特性曲线恰好穿越 0 dB 线（即幅值等于 1）处对应的角频率。}}、{{tip|相角裕度 γ|在截止频率 ωc 处开环相角距离 -180° 红线的剩余正角度，即 γ=180°+∠L(jωc)。}}。
+
+:::lab{id="2-5-bode-lab" scene="bode_nyquist_lab" title="波德图渐近骨架、截止频率与相角裕度实验台" caption="调节开环增益 K，观察对数幅频曲线整体平移 20lgK dB 时截止频率 ωc 与相角裕度 γ 的变化规律。" plantNum="1" plantDen="1,4,0" params="K=4" gainRange="0.5,12,0.5" timeHorizon="12"}
+preset: 宽裕度 (K=1) | K=1 | 幅频下移，截止频率较低，相角裕度超过 85°
+preset: 基准工况 (K=4) | K=4 | ωc≈0.97 rad/s，相角裕度约 76.4°
+preset: 高增益工况 (K=8) | K=8 | 幅频整体抬高，ωc 右移至高频滞后更重区域
+:::
+
+:::derivation{id="2-5-bode-slope-deriv" title="三步推演：对数坐标如何将串联传递函数化为斜率叠加"}
+step: 第 1 步 · 写成典型环节乘积形式 | L(j\omega) = \frac{K}{(j\omega)^\nu}\prod \frac{j\omega/\omega_z+1}{j\omega/\omega_p+1} | 统一为尾一归一化标准型以直接读取各转折频率
+step: 第 2 步 · 取对数幅值转为加减 | 20\lg\lvert L(j\omega)\rvert = 20\lg K - 20\nu\lg\omega + \sum 20\lg\lvert\cdot\rvert | 每个零点在转折频率后贡献 +20 dB/dec，每个极点贡献 -20 dB/dec
+step: 第 3 步 · 叠加相角读取基础裕度 | \gamma = 180^\circ + \angle L(j\omega_c), \quad h_{\mathrm{dB}} = -20\lg\lvert L(j\omega_g)\rvert | 在截止频率 ωc 读相角裕度，在穿越频率 ωg 读幅值裕度
+:::
+<!-- pdf-exclude-end -->

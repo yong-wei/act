@@ -25,6 +25,7 @@ const ALLOWED_LAB_SCENES = new Set([
   'routh_stability_lab',
   'root_locus_lab',
   'compensator_design_lab',
+  'ship_cruise_static_lab',
 ]);
 
 function stripFencedCodeAndMath(markdown: string): string {
@@ -168,6 +169,33 @@ async function main() {
 
     if (validStepIds.size > 0 && hasStepSyncMarkers && referencedSteps.size === 0) {
       errors.push(`[${lessonId}] Interactive handout must bind at least one stepId`);
+    }
+
+    // Substantive interactive edition quality floor (prevents hollow "全互动精装" badges)
+    const paramMatches = authoringRaw.match(/\{\{param\|/gu) ?? [];
+    let derivationCount = 0;
+    for (const sec of doc.sections) {
+      for (const blk of sec.blocks) {
+        if (blk.type === 'derivation') derivationCount += 1;
+      }
+    }
+    if (doc.stats.labCount < 1) {
+      errors.push(`[${lessonId}] Interactive edition requires at least 1 real-time lab/compare-loop block (got ${doc.stats.labCount})`);
+    }
+    if (paramMatches.length < 2) {
+      errors.push(`[${lessonId}] Interactive edition requires at least 2 inline {{param|...}} triggers (got ${paramMatches.length})`);
+    }
+    if (derivationCount < 1) {
+      errors.push(`[${lessonId}] Interactive edition requires at least 1 :::derivation block (got ${derivationCount})`);
+    }
+    if (doc.stats.tipCount < 3) {
+      errors.push(`[${lessonId}] Interactive edition requires at least 3 inline {{tip|...}} glossary tooltips (got ${doc.stats.tipCount})`);
+    }
+    if (doc.stats.quickCheckCount < 2) {
+      errors.push(`[${lessonId}] Interactive edition requires at least 2 :::quickcheck blocks (got ${doc.stats.quickCheckCount})`);
+    }
+    if (doc.stats.deepDiveCount < 1) {
+      errors.push(`[${lessonId}] Interactive edition requires at least 1 :::deepdive block (got ${doc.stats.deepDiveCount})`);
     }
   }
 

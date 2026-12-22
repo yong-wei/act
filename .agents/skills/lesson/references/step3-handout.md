@@ -456,6 +456,37 @@ python3 .agents/skills/lesson/scripts/render_pdf_review_pages.py \
 
 ---
 
+## 一源双投影交互讲义精装规范（Web 全互动 + PDF 纯净教材）
+
+标记为 `<!-- handout-edition: interactive -->` 的讲义必须同时满足**静态纸质 PDF 纯净可读**与**Web 端实质交互**双重要求，并通过 `npm run handout:compile` 与 `npm run handout:validate` 全量门禁。
+
+### 1. 双投影隔离语法
+
+- 所有仅面向 Web 的实时实验台、参数联动词条、分步交互推导或 Web 补充自测/深潜块，必须使用 `<!-- pdf-exclude-start -->` 与 `<!-- pdf-exclude-end -->` 包裹，确保 XeLaTeX PDF 导出时完整剥离、不影响公式编号与版面。
+- 若需在同一位置为 PDF 保留纯文本替代行，使用 `<!-- pdf-replace: 替代文本 -->`。
+- 即使位于 `pdf-exclude` 区域内，文本也必须遵守教材纯净度门禁：禁止出现考核编号（如考核 1..7）、考场/闭卷、平台名（超星/学习通/ACT/本课程平台）、教师节拍话术（防剧透/教师揭晓）或“本讲/上一讲/下一讲”（统一改称“本节”），禁止为非代码中文词、`1-1` 或 `PID`/`ITAE` 加反引号。
+
+### 2. 核心交互积木 DSL
+
+1. **实时 WASM 实验台**：`:::lab{id="..." scene="..." title="..." caption="..." ...}`（可用场景包括 `ship_cruise_static_lab`、`first_order_anchor`、`second_order_spectrum`、`feasible_region_challenge`、`three_domain_ship`、`pole_zero_explorer`、`bode_nyquist_lab`、`routh_stability_lab`、`root_locus_lab`、`compensator_design_lab`），或开闭环对比台 `:::compare-loop{...}`。
+2. **正文工况一键联动**：`{{param|<widgetId>|K=3|显示标签}}`，点击后直驱对应实验台参数刷新。
+3. **分步公式推演**：`:::derivation{id="..." title="..."}` 内每行格式为 `step: 步骤标题 | LaTeX 公式 | 物理说明`。公式列严禁裸写竖线 `|`（绝对值/范数统一用 `\lvert ... \rvert`、`\lVert ... \rVert`）。
+4. **术语悬浮释义卡**：`{{tip|术语|零基础友好释义}}`。
+5. **随堂自测卡**：`:::quickcheck{id="..." title="..."}` 含 `prompt:`、至少 2 条 `option: A | ...`、`answer:`、`explanation:`。
+6. **算例与边界深潜折叠块**：`:::deepdive{id="..." title="..." summary="..."}`。
+
+### 3. `interactive` 精装版量化准入门槛（由 `validate-interactive-handouts.ts` 强校验）
+
+每篇 `<!-- handout-edition: interactive -->` 讲义必须至少具备：
+- `>= 1` 个实时仿真实验台（`:::lab` 或 `:::compare-loop`）；
+- `>= 2` 处正文 `{{param|...}}` 工况联动词条；
+- `>= 1` 个 `:::derivation` 分步公式推演块；
+- `>= 3` 个 `{{tip|...}}` 核心概念悬浮释义；
+- `>= 2` 道 `:::quickcheck` 随堂自测卡；
+- `>= 1` 个 `:::deepdive` 算例/边界深潜折叠块。
+
+---
+
 ## 推荐自检问题
 
 - 全文是否始终围绕本次课程目标与当前知识对象推进，而不是零散罗列知识点？

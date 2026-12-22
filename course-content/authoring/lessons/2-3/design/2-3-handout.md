@@ -295,3 +295,27 @@ fprintf('t=7s 斜坡偏差: PD=%.4f, 测速=%.4f\n', t(end)-yr_pd(end), t(end)-y
 ---
 
 *下一讲预告（2-4）：既然时间域里把“脉冲、阶跃、斜坡”试遍了，如果给稳定系统喂入连续的正弦波，它会怎样响应？下一讲我们将跨越时频桥梁，打开正弦稳态响应与幅相极坐标分析之门，并辨析为何稳态正弦物理直觉必须牢牢扎根于渐近稳定前提。*
+<!-- interactive-upgrade-2026 -->
+<!-- pdf-exclude-start -->
+---
+
+## 二阶典型响应谱实时实验与指标推演
+
+拖动或切换下方阻尼比与自然频率预设，观察欠阻尼、临界阻尼与过阻尼二阶系统从极点几何位置到阶跃指标的连续演变：{{param|2-3-second-order-lab|zeta=0.35,wn=2|轻阻尼高超调（ζ=0.35, ωn=2）}}、{{param|2-3-second-order-lab|zeta=0.707,wn=2|最佳阻尼基准（ζ=0.707, ωn=2）}}、{{param|2-3-second-order-lab|zeta=1.0,wn=2|临界阻尼无超调（ζ=1.0, ωn=2）}}、{{param|2-3-second-order-lab|zeta=1.4,wn=2|过阻尼慢收敛（ζ=1.4, ωn=2）}}。
+
+关键概念速查：{{tip|阻尼比 ζ|衡量二阶系统振动能量衰减剧烈程度的无量纲参数；0<ζ<1 产生衰减振荡，ζ=1 临界最快无超调，ζ>1 呈双实极点单调响应。}}、{{tip|无阻尼自然频率 ωn|在无阻尼理想状态下系统自由振荡的角频率，复平面上表现为共轭极点到原点的半径长度。}}、{{tip|调节时间 ts|输出首次进入并此后永远留在目标终值 ±2%（或 ±5%）容许误差带内所需的最短时间。}}。
+
+:::lab{id="2-3-second-order-lab" scene="second_order_spectrum" title="标准二阶系统阻尼比与自然频率响应谱实验台" caption="调节阻尼比 ζ 与自然频率 ωn，实时观测复平面极点轨迹、峰值时间 tp、最大超调量 Mp 与调节时间 ts 的联动变化。" params="zeta=0.707,wn=2" timeHorizon="10"}
+preset: 轻阻尼高超调 | zeta=0.35,wn=2 | Mp≈30.9%，往复摆动明显，衰减缓慢
+preset: 工程经典折中 | zeta=0.707,wn=2 | Mp≈4.3%，兼顾起步速度与低超调平稳性
+preset: 临界无超调 | zeta=1.0,wn=2 | 重实极点，完全无超调且单调收稳
+preset: 过阻尼迟缓 | zeta=1.4,wn=2 | 双不等负实极点，靠右慢极点拖长整体调节时间
+:::
+
+:::derivation{id="2-3-overshoot-deriv" title="四步推演：欠阻尼二阶阶跃响应峰值时间与最大超调量公式"}
+step: 第 1 步 · 写出标准欠阻尼单位阶跃响应 | y(t) = 1 - \frac{e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}}\sin(\omega_d t + \beta) | 其中阻尼振荡频率 $\omega_d=\omega_n\sqrt{1-\zeta^2}$，$\cos\beta=\zeta$
+step: 第 2 步 · 对时间求导寻找首个驻点 | \dot y(t) = \frac{\omega_n}{\sqrt{1-\zeta^2}}e^{-\zeta\omega_n t}\sin(\omega_d t) = 0 | 首个正极值出现在 $\omega_d t_p = \pi$ 处
+step: 第 3 步 · 得到峰值时间解析式 | t_p = \frac{\pi}{\omega_n\sqrt{1-\zeta^2}} | 极点虚部 $\omega_d$ 越大，第一个波峰来得越早
+step: 第 4 步 · 代入峰值时间求超调百分比 | M_p = \exp\!\left(-\frac{\pi\zeta}{\sqrt{1-\zeta^2}}\right)\times 100\% | 最大超调量仅由阻尼比 ζ 单独决定，与自然频率 ωn 无关
+:::
+<!-- pdf-exclude-end -->

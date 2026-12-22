@@ -208,7 +208,7 @@ export function LaunchpadPanel({
         <div className="rounded-xl border border-platform-border bg-platform-surface p-4 lg:col-span-2">
           <div className="flex items-center gap-2 text-xs font-medium text-primary">
             <BookOpen className="h-3.5 w-3.5" />
-            跟着卷册学（五卷 31 讲全交互讲义 + 同步实船验证）
+            跟着卷册学（六卷及拓展 38 讲全交互讲义 + 同步实船验证）
           </div>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {catalog.volumes.map((vol) => (

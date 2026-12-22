@@ -122,3 +122,18 @@ export function getHandoutLessonMeta(lessonId: string): HandoutLessonCatalogMeta
 export function getHandoutVolumeMeta(volumeId: string): HandoutBookVolumeEntry | null {
   return HANDOUT_BOOK_VOLUMES.find((v) => v.volumeId === volumeId) ?? null;
 }
+
+export function stripLessonUnitPrefix(title: string, unitOrLessonId?: string): string {
+  const trimmed = title.trim();
+  if (!trimmed) return '';
+
+  if (unitOrLessonId?.trim()) {
+    const escapedId = unitOrLessonId.trim().replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+    const exactPrefixRe = new RegExp(`^(?:单元\\s*)?${escapedId}(?:\\s*[：:|｜·]\\s*|\\s+)`, 'iu');
+    if (exactPrefixRe.test(trimmed)) {
+      return trimmed.replace(exactPrefixRe, '').trim();
+    }
+  }
+
+  return trimmed.replace(/^(?:单元\s*)?(?:ext-\d+-\d+|\d+-\d+)(?:\s*[：:|｜·]\s*|\s+)/iu, '').trim();
+}

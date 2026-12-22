@@ -6,6 +6,7 @@ import {
   buildAndValidatePbg,
   validatePbgInvariants,
 } from '../../../../scripts/learning-path/build-pbg';
+import { HANDOUT_LESSON_META } from '../../../lib/interactive-handout/volumes';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 
@@ -22,37 +23,33 @@ describe('Pedagogical Backbone Graph (PBG v1)', () => {
     expect(pbg.foldingSummary.coreProjectedCoveredCount).toBe(
       pbg.foldingSummary.coreProjectedTotalCount,
     );
-    expect(() => validatePbgInvariants(pbg, 31, 231)).not.toThrow();
+    expect(() => validatePbgInvariants(pbg, 38, 638)).not.toThrow();
   });
 
-  it('synchronizes course-content/syllabus-refactor/blueprint.md with all 31 runtime handout titles', () => {
-    const blueprint = fs.readFileSync(
-      path.join(REPO_ROOT, 'course-content/syllabus-refactor/blueprint.md'),
-      'utf8',
-    );
-    const lessonDirs = fs
-      .readdirSync(path.join(REPO_ROOT, 'course-content/runtime/lessons'))
-      .filter((entry) =>
-        fs.existsSync(
-          path.join(REPO_ROOT, 'course-content/runtime/lessons', entry, 'interactive-handout.json'),
-        ),
-      )
-      .sort();
+  it('synchronizes handout-book-index.json with all 38 active runtime handout titles', () => {
+    const bookIndex = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, 'course-content/runtime/handout-book-index.json'),
+        'utf8',
+      ),
+    ) as { lessons: Array<{ lessonId: string; title: string }> };
+    const indexByLessonId = new Map(bookIndex.lessons.map((item) => [item.lessonId, item.title]));
 
-    expect(lessonDirs).toHaveLength(31);
-    for (const lessonId of lessonDirs) {
+    expect(HANDOUT_LESSON_META).toHaveLength(38);
+    expect(bookIndex.lessons).toHaveLength(38);
+    for (const meta of HANDOUT_LESSON_META) {
       const handout = JSON.parse(
         fs.readFileSync(
-          path.join(REPO_ROOT, 'course-content/runtime/lessons', lessonId, 'interactive-handout.json'),
+          path.join(
+            REPO_ROOT,
+            'course-content/runtime/lessons',
+            meta.lessonId,
+            'interactive-handout.json',
+          ),
           'utf8',
         ),
       ) as { title: string };
-      expect(blueprint).toContain(`\`${lessonId}\``);
-      const normalizedTitle = handout.title.replace(/\|/g, '\\|');
-      expect(
-        blueprint.includes(handout.title) || blueprint.includes(normalizedTitle),
-        `Missing synced handout title for ${lessonId}: ${handout.title}`,
-      ).toBe(true);
+      expect(indexByLessonId.get(meta.lessonId)).toBe(handout.title);
     }
   });
 });

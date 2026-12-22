@@ -30,7 +30,7 @@ export function parseCustomGoalIntentDeterministic(
   else if (/天鲸|挖泥|绞吸|dredger/.test(lowered)) vesselKey = 'dredger';
 
   let volumeId: string | undefined;
-  const volMatch = normalized.match(/卷([一二三四五1-5])/);
+  const volMatch = normalized.match(/卷([一二三四五六1-6])/);
   if (volMatch) {
     const map: Record<string, string> = {
       一: 'vol-1',
@@ -43,6 +43,8 @@ export function parseCustomGoalIntentDeterministic(
       '4': 'vol-4',
       五: 'vol-5',
       '5': 'vol-5',
+      六: 'vol-6',
+      '6': 'vol-6',
     };
     volumeId = map[volMatch[1]];
   }

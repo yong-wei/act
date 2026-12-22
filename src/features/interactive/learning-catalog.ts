@@ -45,6 +45,7 @@ import { UNIT_5_4_PREMIUM_LESSON_CARD } from '@/lib/unit-5-4-course';
 import { UNIT_5_5_PREMIUM_LESSON_CARD } from '@/lib/unit-5-5-course';
 import { UNIT_5_6_PREMIUM_LESSON_CARD } from '@/lib/unit-5-6-course';
 import { UNIT_6_1_PREMIUM_LESSON_CARD } from '@/lib/unit-6-1-course';
+import { stripLessonUnitPrefix } from '@/lib/interactive-handout/volumes';
 
 const UNIT_4_5_PREMIUM_LESSON_CARD = {
   id: 'unit-4-5-constraint-aware-parameter-optimization',
@@ -264,8 +265,28 @@ function getFeaturedLessonById(id: string) {
   return lesson;
 }
 
-function getCourseKind(id: string): InteractiveCourseKind {
-  return id === 'cruise-comfort-boppps' ? '实践课' : '理论课';
+export const SYLLABUS_2026_PRACTICE_UNITS = new Set([
+  '3-7',
+  '3-8',
+  '3-9',
+  '3-10',
+  '4-7',
+  '4-8',
+  '4-9',
+  '5-4',
+]);
+
+function getCourseKind(id: string, unitLabel?: string): InteractiveCourseKind {
+  return id === 'cruise-comfort-boppps' || (unitLabel !== undefined && SYLLABUS_2026_PRACTICE_UNITS.has(unitLabel))
+    ? '实践课'
+    : '理论课';
+}
+
+function stripLegacyPremiumPrefix(description: string): string {
+  return description
+    .replace(/^精品互动实验课[：:]\s*/u, '')
+    .replace(/^精品互动课[：:]\s*/u, '')
+    .trim();
 }
 
 function createCourseHubLesson(
@@ -275,13 +296,13 @@ function createCourseHubLesson(
 ): InteractiveCourseHubLesson {
   return {
     id: lesson.id,
-    title: lesson.title,
-    description: lesson.description,
+    title: stripLessonUnitPrefix(lesson.title, unitLabel),
+    description: stripLegacyPremiumPrefix(lesson.description),
     href: lesson.href,
-    courseKind: getCourseKind(lesson.id),
+    courseKind: getCourseKind(lesson.id, unitLabel),
     runtimeCardMetadata: {
       durationLabel: lesson.duration,
-      statusLabel: lesson.badge,
+      statusLabel: '已开放',
     },
     unitLabel,
     ...(legacySourceLabel ? { legacySourceLabel } : {}),
@@ -294,34 +315,14 @@ function createModuleLesson(id: string, unitLabel: string, legacySourceLabel?: s
   return createCourseHubLesson(lesson, unitLabel, legacySourceLabel);
 }
 
-export const PREMIUM_LESSONS = FEATURED_LESSONS.filter((lesson) =>
-  lesson.id === 'unit-1-1-see-the-full-picture' ||
-  lesson.id === 'unit-1-2-modeling-from-object-to-system' ||
-  lesson.id === 'unit-1-3-parameter-pole-migration' ||
-  lesson.id === 'unit-1-4-time-frequency-views' ||
-  lesson.id === 'unit-1-5-three-domain-gain-sweep' ||
-  lesson.id === 'cruise-comfort-boppps'
-).map((lesson) => createCourseHubLesson(
-  lesson,
-  lesson.id === 'unit-1-1-see-the-full-picture'
-    ? '1-1'
-    : lesson.id === 'unit-1-2-modeling-from-object-to-system'
-      ? '1-2'
-      : lesson.id === 'unit-1-3-parameter-pole-migration'
-        ? '1-3'
-        : lesson.id === 'unit-1-4-time-frequency-views'
-          ? '1-4'
-        : lesson.id === 'unit-1-5-three-domain-gain-sweep'
-          ? '1-5'
-      : '邮轮实践'
-));
+export const PREMIUM_LESSONS: InteractiveCourseHubLesson[] = [];
 
 export const INTERACTIVE_COURSE_MODULES: InteractiveCourseHubModule[] = [
   {
     id: 'module-1',
-    title: '模块1',
-    description: '模块1（第一单元）包含 1-1 至 1-3 共三讲，依次建立负反馈调节机理、稳快准与三域联动直觉，以及系统组成、多维分类与工程安全伦理。',
-    chipLabel: '已开放单元',
+    title: '模块一 · 看见系统',
+    description: '包含 1-1 至 1-3 共三讲，依次建立负反馈调节机理、稳快准与三域联动直觉，以及系统组成、多维分类与工程安全伦理。',
+    chipLabel: '3 讲理论课',
     lessons: [
       createModuleLesson('unit-1-1-see-the-full-picture', '1-1'),
       createModuleLesson('unit-1-2-modeling-from-object-to-system', '1-2'),
@@ -330,9 +331,9 @@ export const INTERACTIVE_COURSE_MODULES: InteractiveCourseHubModule[] = [
   },
   {
     id: 'module-2',
-    title: '模块2',
-    description: '模块2（第二单元）已完整开放 2-1 至 2-5 五讲，全面完成 2026 新大纲对齐（传函与状态空间、典型动态环节与结构图等效、一二阶时域基准、频率特性时频因果与极坐标基础、典型环节 Bode 骨架与实测反识别）。',
-    chipLabel: '已开放单元',
+    title: '模块二 · 数学模型与三域入口',
+    description: '包含 2-1 至 2-5 共五讲，完整建立 LTI 等价建模与拉氏变换、典型环节与结构图等效、一二阶时域基准、频率特性因果与 Bode 反识别基础。',
+    chipLabel: '5 讲理论课',
     lessons: [
       createModuleLesson('unit-2-1-modeling-language', '2-1'),
       createModuleLesson('unit-2-2-time-domain-response', '2-2'),
@@ -343,10 +344,9 @@ export const INTERACTIVE_COURSE_MODULES: InteractiveCourseHubModule[] = [
   },
   {
     id: 'module-3',
-    title: '模块3',
-    description:
-      '模块3当前开放 3-1 至 3-10 十个新主线单元，先用纯极点语言压实稳定底线，再推进到劳斯边界、根轨迹法则、读图验证、零点机理、双裕度判稳、高阶稳定域、反例校验、Car Lab 平衡内环挑战，最后在 3-10 完成三频段塑造、弹性模态权衡与 CO2 参数盒扰动收束。',
-    chipLabel: '结构机理主线',
+    title: '模块三 · 重塑骨架',
+    description: '包含 3-1 至 3-10 共十讲，贯通劳斯稳定判据、根轨迹法则、零极点效应与轨迹整形、灵敏度与稳态误差、奈奎斯特双裕度以及四节三域映射综合实验。',
+    chipLabel: '6 讲理论 · 4 讲实践',
     lessons: [
       createModuleLesson('unit-3-1-pure-pole-stability-and-dynamics', '3-1'),
       createModuleLesson('unit-3-2-routh-stability-boundary', '3-2'),
@@ -362,10 +362,9 @@ export const INTERACTIVE_COURSE_MODULES: InteractiveCourseHubModule[] = [
   },
   {
     id: 'module-4',
-    title: '模块4',
-    description:
-      '模块4 当前开放 4-1、4-2、4-3、4-4、4-5、4-6、4-7 七个新主线单元，先把模块 3 的证据统一改写成任务表达卡，再推进到起步卡、第一版方案、多目标优化建模、约束化参数优化、固定结构边界与结构编码入口，最后在 4-7 完成高保真辨识、设计验证与扰动边界闭环。',
-    chipLabel: '设计入口主线',
+    title: '模块四 · 总师设计',
+    description: '包含 4-1 至 4-9 共九讲，覆盖任务约束表达、灵敏度极限、前馈复合架构、经典控制器整定、鲁棒稳定与不确定性、多目标优化及三节一体化实战。',
+    chipLabel: '6 讲理论 · 3 讲实践',
     lessons: [
       createModuleLesson('unit-4-1-design-task-expression', '4-1'),
       createModuleLesson('unit-4-2-controller-selection-first-start', '4-2'),
@@ -380,25 +379,21 @@ export const INTERACTIVE_COURSE_MODULES: InteractiveCourseHubModule[] = [
   },
   {
     id: 'module-5',
-    title: '模块5',
-    description:
-      '模块5 当前开放 5-1、5-2、5-3、5-4、5-5、5-6 六个新主线单元，从线性主干边界识别推进到非线性最小分析入口、MASS 复杂链路责任诊断、模型驱动到数据驱动迁移、策略学习入口与风险判断，最后进入同题任务下的方法比较。',
-    chipLabel: '非线性与自主系统链路',
+    title: '模块五 · 走出温室',
+    description: '包含 5-1 至 5-4 共四讲，从线性主干非线性边界与抗饱和设计、相平面与描述函数入口推进到 MASS 分层架构及约束冲突安全决策实践。',
+    chipLabel: '3 讲理论 · 1 讲实践',
     lessons: [
       createModuleLesson('unit-5-1-linear-backbone-boundaries', '5-1'),
       createModuleLesson('unit-5-2-nonlinear-analysis-entry', '5-2'),
       createModuleLesson('unit-5-3-mass-coordination-chain', '5-3'),
       createModuleLesson('unit-5-4-data-driven-mpc-transition', '5-4'),
-      createModuleLesson('unit-5-5-policy-learning-entry-risk', '5-5'),
-      createModuleLesson('unit-5-6-method-comparison-cold-chain', '5-6'),
     ],
   },
   {
     id: 'module-6',
-    title: '模块6',
-    description:
-      '模块6 开放 6-1 全课知识图谱收束、闭卷自诊与拓展导航单元，完成经典控制主干五扇枢纽门串联、十大止损自检清单与期末总复习路线衔接。',
-    chipLabel: '全局收束与自诊',
+    title: '模块六 · 课程知识图谱全局收束',
+    description: '包含 6-1 收官单元，串联 289 项课程知识图谱与五扇枢纽门，完成跨域机理贯通、止损自检与期末综合复习衔接。',
+    chipLabel: '1 讲理论课',
     lessons: [
       createModuleLesson('unit-6-1-course-kg-capstone-and-self-check', '6-1'),
     ],

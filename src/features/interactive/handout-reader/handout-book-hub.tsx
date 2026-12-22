@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import type { InteractiveHandoutBookIndex } from '@/lib/interactive-handout/types';
+import { stripLessonUnitPrefix } from '@/lib/interactive-handout/volumes';
 import { isPureOnlineExtLesson } from '../shared/lesson-multimodal-catalog';
 import { PlainMathMarkdownText } from './handout-inline-renderer';
 import { HandoutSearchModal } from './handout-search-modal';
@@ -133,10 +134,15 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
               className="surface-card group flex flex-col justify-between gap-3 p-5 transition hover:border-primary/40"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
-                  <BookOpen className="h-3.5 w-3.5" />
-                  {recentRead ? '继续上次阅读' : '全互动精装推荐试读'}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
+                    <BookOpen className="h-3.5 w-3.5" />
+                    {recentRead ? '继续上次阅读' : '全互动精装推荐试读'}
+                  </span>
+                  <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
+                    单元 {recentLessonMeta.lessonId}
+                  </span>
+                </div>
                 {recentLessonMeta.edition === 'interactive' && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                     <Sparkles className="h-3 w-3" />
@@ -145,7 +151,9 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
                 )}
               </div>
               <div>
-                <h2 className="text-xl font-bold text-foreground">{recentLessonMeta.title}</h2>
+                <h2 className="text-xl font-bold text-foreground">
+                  {stripLessonUnitPrefix(recentLessonMeta.title, recentLessonMeta.lessonId)}
+                </h2>
                 <p className="mt-1.5 line-clamp-2 text-sm text-subtle">
                   <PlainMathMarkdownText text={recentLessonMeta.summary} />
                 </p>
@@ -227,10 +235,10 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
               {vol.items.map((lesson) => {
                 const pct = progressByLesson[lesson.lessonId] ?? 0;
                 return (
-                  <div
+                  <article
                     key={lesson.lessonId}
                     data-testid={`handout-card-${lesson.lessonId}`}
-                    className="surface-card flex flex-col justify-between gap-4 p-5 transition hover:border-primary/40"
+                    className="surface-card group relative flex cursor-pointer flex-col justify-between gap-4 p-5 transition hover:border-primary/40"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2 text-xs">
@@ -247,7 +255,9 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
                         )}
                       </div>
 
-                      <h3 className="text-base font-bold leading-snug text-foreground">{lesson.title}</h3>
+                      <h3 className="text-base font-bold leading-snug text-foreground">
+                        {stripLessonUnitPrefix(lesson.title, lesson.lessonId)}
+                      </h3>
                       <p className="line-clamp-2 text-xs leading-5 text-subtle">
                         <PlainMathMarkdownText text={lesson.summary} />
                       </p>
@@ -271,7 +281,7 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
                       <div className="flex items-center gap-2 border-t border-border/60 pt-3">
                         <Link
                           href={`/interactive-learning/handouts/${lesson.lessonId}`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground transition hover:opacity-90"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground transition after:absolute after:inset-0 after:z-10 after:content-[''] hover:opacity-90"
                         >
                           <BookOpen className="h-3.5 w-3.5" />
                           全屏精读
@@ -279,15 +289,15 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
                         {isPureOnlineExtLesson(lesson.lessonId) ? (
                           <Link
                             href={`/interactive-learning/handouts/${lesson.lessonId}?companion=video`}
-                            className="inline-flex items-center justify-center gap-1 rounded-xl border border-border/70 px-3 py-2 text-xs font-semibold text-foreground transition hover:border-primary/50"
+                            className="relative z-20 inline-flex items-center justify-center gap-1 rounded-xl border border-border/70 px-3 py-2 text-xs font-semibold text-foreground transition hover:border-primary/50"
                           >
                             <MonitorPlay className="h-3.5 w-3.5" />
                             微课伴学
                           </Link>
                         ) : (
                           <Link
-                            href={`/interactive-learning/courses/${lesson.routeSegment}/student/demo`}
-                            className="inline-flex items-center justify-center gap-1 rounded-xl border border-border/70 px-3 py-2 text-xs font-semibold text-foreground transition hover:border-primary/50"
+                            href={`/interactive-learning/courses/${lesson.routeSegment}`}
+                            className="relative z-20 inline-flex items-center justify-center gap-1 rounded-xl border border-border/70 px-3 py-2 text-xs font-semibold text-foreground transition hover:border-primary/50"
                           >
                             <MonitorPlay className="h-3.5 w-3.5" />
                             互动课堂
@@ -295,7 +305,7 @@ export function HandoutBookHub({ bookIndex }: HandoutBookHubProps) {
                         )}
                       </div>
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>

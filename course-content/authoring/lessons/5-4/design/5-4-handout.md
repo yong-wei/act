@@ -234,3 +234,49 @@ for aw = [0, 1]
   fprintf('CAR  AW=%d (%.1fs): signed_peak=%+.2f deg, end=%+.4f deg, fell=%d\n', aw, N_c*Ts_c, peak_th, th, fell);
 end
 ```
+<!-- interactive-upgrade-2026 -->
+<!-- pdf-exclude-start -->
+---
+
+## 约束冲突与安全裁决可行域实验台
+
+在强约束冲突下切换不同阻尼与速度方案，对比越界激进候选与稳健安全候选在可行域边界内的裁决依据：{{param|5-4-decide-lab|zeta=0.40,wn=2.5|激进超调越界（ζ=0.40, ωn=2.5）}}、{{param|5-4-decide-lab|zeta=0.68,wn=2.0|安全达标折中（ζ=0.68, ωn=2.0）}}、{{param|5-4-decide-lab|zeta=0.85,wn=2.6|高阻尼冗余保护（ζ=0.85, ωn=2.6）}}。
+
+关键概念速查：{{tip|单变量消融|比较多种控制策略优劣时每次仅改变一个结构或参数因素，其余对象、扰动与限幅保持完全一致，确保归因结论干净可复现。}}、{{tip|约束冲突降级|当多条性能指标与物理硬限幅无法同时满足时，按人身设备安全 > 硬约束边界 > 稳态精度 > 瞬态速度的优先级主动放宽次要指标。}}、{{tip|安全裁决留痕|在拒绝激进候选并选定保守方案时，完整记录越界证据、替代方案裕度与失效触发后的回退机制。}}。
+
+:::lab{id="5-4-decide-lab" scene="feasible_region_challenge" title="约束冲突下候选路线可行域安全裁决实验台" caption="调节阻尼比 ζ 与自然频率 ωn，核验不同控制路线在超调上限与调节时间边界中的安全合规性。" params="zeta=0.68,wn=2.0" feasibleRegion="10,3.5,0.59,1.2" timeHorizon="8"}
+preset: 激进越界 | zeta=0.40,wn=2.5 | 超调严重突破红线，严禁在安全关键任务中放行
+preset: 合规折中 | zeta=0.68,wn=2.0 | 各项指标落在可行域内部，兼顾效率与安全
+preset: 保守冗余 | zeta=0.85,wn=2.6 | 极低超调与快衰减，预留更宽突发扰动余量
+:::
+
+:::derivation{id="5-4-safety-gate-deriv" title="三步推演：约束冲突下的优先级裁决与降级不等式"}
+step: 第 1 步 · 检验硬约束可行集非空性 | \mathcal{F} = \{u \mid \lvert u\rvert \le u_{\max},\ M_p \le M_{p,\max},\ \gamma \ge \gamma_{\min}\} | 若多条硬约束相互冲突导致可行集为空，必须停止盲目寻优
+step: 第 2 步 · 按安全优先级松弛软目标 | \min \big(J_{\mathrm{perf}} + \rho\cdot\text{viol}_{\mathrm{soft}}\big)\ \text{s.t.}\ u \in \mathcal{U}_{\mathrm{safe}} | 绝不以牺牲安全裕度与物理限位来换取更短的调节时间
+step: 第 3 步 · 固化单变量消融评估口径 | \Delta J = J(\text{scheme B}) - J(\text{baseline})\ \text{under identical plant/disturbance} | 拒绝将多重改动混杂后的偶然改善误归因于单一算法
+:::
+
+:::deepdive{id="dd-5-4-ablation-pitfall" title="工程深潜：为什么多路线对比必须保持同题同限幅口径" summary="剖析跨工况或放宽物理限幅后得出的“新算法全面碾压旧算法”为何属于伪结论。"}
+如果旧基准使用严格舵角限幅 $\pm 15^\circ$ 且带真实测量噪声，而新路线在无噪声、无限幅的理想模型下测试，那么性能改善很可能来自测试条件放宽而非算法本质优越。严谨的工程对比必须锁定同一对象、同一扰动序列、同一限幅与同一评价窗进行单变量消融。
+:::
+
+:::quickcheck{id="qc-5-4-conflict" title="工程裁决自检 · 硬约束冲突时的正确处置顺序"}
+prompt: 当真实船舶或样机出现“速度硬指标”与“执行器幅值/安全裕度硬约束”同时无法满足时，规范的工程决策应首先怎么做？
+option: A | 忽略执行器物理限幅，强行按无限推力计算继续运行
+option: B | 守住安全裕度与物理限幅底线，主动记录冲突证据并按优先级放宽速度等次要指标或切换降级模式
+option: C | 关闭全部监控报警以避免出现红色越界提示
+option: D | 随意将反馈信号符号取反
+answer: B
+explanation: 物理限幅与安全稳定底线不可违背，冲突发生时必须优先保安全并显式记录降级裁决。
+:::
+
+:::quickcheck{id="qc-5-4-ablation" title="实验方法自检 · 单变量消融对比的核心要求"}
+prompt: 评价一项新引入的控制改进是否真正有效时，“单变量消融实验”的核心要求是什么？
+option: A | 同时更换被控对象、参考信号、限幅和控制器四个条件
+option: B | 保持对象、扰动、限幅和评价指标完全一致，仅变更待检验的那一项改进因素
+option: C | 只挑选最有利的一帧数据截图作为结论
+option: D | 取消基线方案直接报告新方案数值
+answer: B
+explanation: 控制变量只变更单一因素，才能排除混淆干扰并建立可信的因果归因结论。
+:::
+<!-- pdf-exclude-end -->

@@ -73,10 +73,24 @@ function mapLabOverrideToBeatPlotState(
     scene === 'root_locus_lab' ||
     scene === 'three_domain_ship' ||
     scene === 'bode_nyquist_lab' ||
-    scene === 'routh_stability_lab';
+    scene === 'routh_stability_lab' ||
+    scene === 'compensator_design_lab';
   const mapped: Record<string, unknown> = { ...p, __seq: override.seq };
   if (usesGain && typeof p.K === 'number' && p.gain === undefined) {
     mapped.gain = p.K;
+  }
+  if (scene === 'ship_cruise_static_lab' && typeof p.mode === 'number') {
+    const modes = ['open_loop_fixed', 'prop_negative', 'ff_disturbance', 'dist_ff_plus_fb', 'target_ff_plus_fb'] as const;
+    const modeKey = modes[Math.max(0, Math.min(modes.length - 1, Math.round(p.mode)))];
+    if (modeKey) mapped.shipMode = modeKey;
+  }
+  if (scene === 'routh_stability_lab' && typeof p.a === 'number' && p.paramA === undefined) {
+    mapped.paramA = p.a;
+  }
+  if (scene === 'compensator_design_lab') {
+    if (typeof p.Kp === 'number' && p.kp === undefined) mapped.kp = p.Kp;
+    if (typeof p.Ki === 'number' && p.ki === undefined) mapped.ki = p.Ki;
+    if (typeof p.Kd === 'number' && p.kd === undefined) mapped.kd = p.Kd;
   }
   return mapped;
 }

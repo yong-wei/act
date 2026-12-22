@@ -54,16 +54,35 @@ describe('lesson-multimodal-catalog', () => {
     expect(assets.introTabLabel).toBe('数字人叙事导学');
     expect(assets.introBadgeLabel).not.toContain('3 分钟');
     expect(assets.introDurationLabel).toBe('04:19');
+    expect(assets.introPosterUrl).toMatch(/1-1-intro-poster\.webp$/);
+    expect(assets.introPosterUrl).not.toMatch(/cover-comic/);
+    expect(assets.coursePosterUrl).toMatch(/1-1-course-poster\.webp$/);
+    expect(assets.coursePosterUrl).not.toMatch(/info\.webp/);
     expect(assets.introCaptionsVttUrl).toBe('/api/course-runtime/captions/1-1/intro-video');
     expect(assets.slidesPdfUrl).toMatch(/1-1-slides\.pdf$/);
     expect(assets.infographUrl).toMatch(/1-1-info\.webp$/);
     expect(assets.coverComicUrl).toMatch(/1-1-cover-comic\.webp$/);
+
+    const lesson13 = resolveLessonMultimodalAssets({ lessonId: '1-3' });
+    expect(lesson13.introDurationLabel).toBe('06:39');
   });
 
-  it('classifies Units 3-5 intro videos as scenario-intro', () => {
-    const assets = resolveLessonMultimodalAssets({ lessonId: '3-2' });
+  it('masks Units 3-5 intro videos by default until remade films are bound', () => {
+    const masked = resolveLessonMultimodalAssets({ lessonId: '3-2' });
+    expect(masked.introTier).toBe('comic-and-course');
+    expect(masked.introVideoUrl).toBeNull();
+    expect(masked.introPosterUrl).toBeNull();
+    expect(masked.coursePosterUrl).toMatch(/3-2-course-poster\.webp$/);
+  });
+
+  it('classifies Units 3-5 intro videos as scenario-intro when explicitly enabled', () => {
+    const assets = resolveLessonMultimodalAssets({
+      lessonId: '3-2',
+      enabledIntroLessonIds: new Set(['3-2']),
+    });
     expect(assets.introTier).toBe('scenario-intro');
     expect(assets.introTabLabel).toBe('课前情景导学');
+    expect(assets.introPosterUrl).toMatch(/3-2-intro-poster\.webp$/);
     expect(assets.introCaptionsVttUrl).toBeNull();
   });
 

@@ -640,7 +640,7 @@ export function UnifiedCourseEntry({
                     <video
                       ref={introVideoRef}
                       src={introVideoUrl}
-                      poster={coverComicUrl}
+                      poster={multimodal.introPosterUrl ?? undefined}
                       controls
                       playsInline
                       preload="metadata"
@@ -881,7 +881,7 @@ export function UnifiedCourseEntry({
                     <video
                       ref={courseVideoRef}
                       src={multimodal.courseVideoUrl}
-                      poster={infographUrl}
+                      poster={multimodal.coursePosterUrl}
                       controls
                       playsInline
                       preload="metadata"

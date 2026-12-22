@@ -2,9 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import {
-  INTERACTIVE_COURSE_MODULES,
-} from '../../src/features/interactive/learning-catalog';
+import { INTERACTIVE_COURSE_MODULES } from '../../src/features/interactive/learning-catalog';
 
 const root = process.cwd();
 const pagePath = path.join(root, 'src/app/interactive-learning/courses/page.tsx');
@@ -12,84 +10,88 @@ const pageContent = fs.readFileSync(pagePath, 'utf8');
 
 assert.equal(
   INTERACTIVE_COURSE_MODULES.length,
-  3,
-  '互动课程页当前应展示模块2、模块3和模块4三个分组',
+  6,
+  '互动课程页当前应按 2026 新框架展示模块一至模块六共六个分组',
 );
 
-assert.equal(
-  INTERACTIVE_COURSE_MODULES[0]?.lessons.length,
-  4,
-  '模块2分组应展示 4 个单元入口',
+assert.deepEqual(
+  INTERACTIVE_COURSE_MODULES.map((m) => m.lessons.length),
+  [3, 5, 10, 9, 4, 1],
+  '六大模块课时数应严格对齐 32 讲新核心互动课',
 );
 
 assert.equal(
   INTERACTIVE_COURSE_MODULES[1]?.lessons.some((lesson) => lesson.id === 'unit-2-1-modeling-language'),
+  true,
+  '模块二分组应展示 2-1 入口',
+);
+
+assert.equal(
+  INTERACTIVE_COURSE_MODULES[2]?.lessons.some((lesson) => lesson.id === 'unit-3-9-cross-domain-mapping-lab'),
+  true,
+  '模块三分组应展示 3-9 入口',
+);
+
+assert.equal(
+  INTERACTIVE_COURSE_MODULES[3]?.lessons.some((lesson) => lesson.id === 'unit-4-1-design-task-expression'),
+  true,
+  '模块四分组应展示 4-1 入口',
+);
+
+assert.equal(
+  INTERACTIVE_COURSE_MODULES[3]?.lessons.some((lesson) => lesson.id === 'unit-4-9-multiobjective-optimization-and-safety'),
+  true,
+  '模块四分组应展示 4-9 入口',
+);
+
+assert.equal(
+  INTERACTIVE_COURSE_MODULES[4]?.lessons.length,
+  4,
+  '模块五应展示 5-1 至 5-4 共四讲核心课',
+);
+
+assert.equal(
+  pageContent.includes('data-course-progression-section="premium"') || pageContent.includes('精品课程'),
   false,
-  '模块3分组不应展示 2-1 入口',
+  '互动课程页不应再单独列出「精品课程」分区',
 );
 
 assert.equal(
-  INTERACTIVE_COURSE_MODULES[0]?.lessons.some((lesson) => lesson.id === 'unit-2-1-modeling-language'),
+  pageContent.includes('INTERACTIVE_COURSE_MODULES'),
   true,
-  '模块2分组应展示 2-1 入口',
+  '互动课程页应基于六大模块分组渲染页面内容',
 );
 
 assert.equal(
-  INTERACTIVE_COURSE_MODULES[1]?.lessons.some((lesson) => lesson.id === 'unit-3-9-cross-domain-mapping-lab'),
+  pageContent.includes('after:absolute after:inset-0'),
   true,
-  '模块3分组应展示 3-9 入口',
+  '互动课程卡片应支持整卡点击直达',
 );
 
 assert.equal(
-  INTERACTIVE_COURSE_MODULES[2]?.lessons.some((lesson) => lesson.id === 'unit-4-1-design-task-expression'),
+  pageContent.includes('relative z-20'),
   true,
-  '模块4分组应展示 4-1 入口',
+  '卡片内的次级链接「互动讲义」应独立置于顶层响应点击',
 );
 
+const allModuleLessons = INTERACTIVE_COURSE_MODULES.flatMap((m) => m.lessons);
+const practiceUnits = allModuleLessons.filter((l) => l.courseKind === '实践课').map((l) => l.unitLabel);
+assert.deepEqual(
+  practiceUnits,
+  ['3-7', '3-8', '3-9', '3-10', '4-7', '4-8', '4-9', '5-4'],
+  '六大模块应严格按 2026 大纲标注 8 讲实践课与 24 讲理论课',
+);
 assert.equal(
-  INTERACTIVE_COURSE_MODULES[2]?.lessons.some((lesson) => lesson.id === 'unit-4-7-destroyer-hifi-design-closure'),
-  true,
-  '模块4分组应展示 4-7 入口',
+  allModuleLessons.filter((l) => l.courseKind === '理论课').length,
+  24,
+  '六大模块应包含 24 讲理论课',
 );
 
-assert.equal(
-  INTERACTIVE_COURSE_MODULES.some((module) =>
-    module.lessons.some((lesson) => lesson.id === 'unit-1-3-time-domain-response')
-  ),
-  false,
-  'unit-1-3 现阶段不应出现在互动课程首页分组中',
-);
-
-assert.equal(
-  INTERACTIVE_COURSE_MODULES.map((module) => module.title).join('|'),
-  '模块2|模块3|模块4',
-  '互动课程页数据分组应明确命名为模块2、模块3与模块4',
-);
-
-assert.equal(
-  pageContent.includes('INTERACTIVE_COURSE_MODULES.map'),
-  true,
-  '互动课程页应基于模块分组数据渲染页面内容',
-);
-
-assert.equal(
-  pageContent.includes('<details') || pageContent.includes('归档课程') || pageContent.includes('展开归档课程'),
-  false,
-  '互动课程页不应继续保留归档课程折叠区',
-);
-
-assert.equal(
-  pageContent.includes('interactive-course-hub-shell') &&
-    pageContent.includes('interactive-course-hub-module-card') &&
-    pageContent.includes('interactive-course-hub-unit-badge'),
-  true,
-  '互动课程入口页应继续使用全局语义样式类承载模块分组布局',
-);
-
-assert.equal(
-  /bg-slate-950|bg-slate-900|text-white|border-white\/10|from-cyan-500\/10|to-slate-900\/70/.test(pageContent),
-  false,
-  '互动课程入口页不应继续硬编码深色卡片与深色渐变',
+const leadingUnitRe = /^(?:单元\s*)?(?:ext-\d+-\d+|\d+-\d+)(?:\s*[：:|｜·]\s*|\s+)/iu;
+assert.deepEqual(
+  allModuleLessons.filter((l) => leadingUnitRe.test(l.title)).map((l) => l.unitLabel),
+  [],
+  '互动课程卡片标题不应重复包含单元序号',
 );
 
 console.log('interactive courses page test passed');

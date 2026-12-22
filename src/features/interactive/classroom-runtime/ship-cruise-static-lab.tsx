@@ -257,9 +257,9 @@ export function ShipCruiseStaticLabPanel({
             className={`${compactMobile ? '' : 'col-span-7'} flex flex-col justify-between rounded-xl border p-3`}
             style={{ backgroundColor: 'var(--stage-bg)', borderColor: 'var(--stage-border)' }}
           >
-            <div className="flex items-center justify-between text-[19px] font-bold" style={{ color: 'var(--stage-ink-strong)' }}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[17px] font-bold leading-snug" style={{ color: 'var(--stage-ink-strong)' }}>
               <span>五方案稳态航速与噪声冲击对照（目标 r = 10.0 节）</span>
-              <span className="text-[19px]" style={{ color: 'var(--stage-ink-muted)' }}>
+              <span className="shrink-0 text-[16px] font-semibold" style={{ color: 'var(--stage-ink-muted)' }}>
                 {MODE_LABELS[state.mode].rule}
               </span>
             </div>

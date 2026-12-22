@@ -1,0 +1,909 @@
+{
+  "updatedAt": "2026-12-06T14:46:00+08:00",
+  "courseUrl": "https://mooc2-ans.chaoxing.com/mooc2-ans/mycourse/tch?courseid=205886948&clazzid=131906076&cpi=10951101",
+  "mediaRootDir": "/Users/YW/Downloads/act-chaoxing-media-202612",
+  "phase1": {
+    "archiveHidden": {
+      "status": "done",
+      "chaptersHidden": 36,
+      "sectionsHidden": 149
+    },
+    "outlineFixes": {
+      "status": "done",
+      "moved2_2": true,
+      "renamed3_1": true,
+      "renamed3_5": true,
+      "needCreate4_7": true
+    },
+    "aiWorkbench": {
+      "status": "done",
+      "assistantConfigured": true,
+      "actAgentsEnabled": 5
+    }
+  },
+  "notebooklm": {
+    "1-1": {
+      "notebookName": "单元1.1",
+      "notebookUrl": "https://notebook.google.com/notebook/a5a4693b-e8a6-4177-bcfa-1cb2cc127823",
+      "sourceFile": "1-1-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "1-1/1-1-audio.m4a (16406674 B)",
+        "1-1/1-1-course.mp4 (44480469 B)",
+        "1-1/1-1-infographic.png (4459884 B)",
+        "1-1/1-1-slides.pdf (21142889 B)"
+      ]
+    },
+    "1-2": {
+      "notebookName": "单元1.2",
+      "notebookUrl": "https://notebook.google.com/notebook/68c3a32c-2d8b-47df-a709-05a8c19ce887",
+      "sourceFile": "1-2-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "1-2/1-2-audio.m4a (16381834 B)",
+        "1-2/1-2-course.mp4 (42643076 B)",
+        "1-2/1-2-infographic.png (4494161 B)",
+        "1-2/1-2-slides.pdf (24183206 B)"
+      ]
+    },
+    "1-3": {
+      "notebookName": "单元1.3",
+      "notebookUrl": "https://notebook.google.com/notebook/7f7d11dd-9620-4349-9bb8-d1a1d23e70ad",
+      "sourceFile": "1-3-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "1-3/1-3-audio.m4a (13431206 B)",
+        "1-3/1-3-course.mp4 (40538548 B)",
+        "1-3/1-3-infographic.png (4174988 B)",
+        "1-3/1-3-slides.pdf (25614772 B)"
+      ]
+    },
+    "1-4": {
+      "notebookName": "单元1.4",
+      "notebookUrl": "https://notebook.google.com/notebook/b57c131f-e803-43d4-abe8-5d849a300227",
+      "sourceFile": "1-4-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "1-4/1-4-audio.m4a (16238819 B)",
+        "1-4/1-4-course.mp4 (8408671 B)",
+        "1-4/1-4-infographic.png (4354514 B)",
+        "1-4/1-4-slides.pdf (17303986 B)"
+      ]
+    },
+    "1-5": {
+      "notebookName": "单元1.5",
+      "notebookUrl": "https://notebook.google.com/notebook/ba15b6cc-5b4e-4173-a549-df85b309f3e9",
+      "sourceFile": "1-5-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "1-5/1-5-audio.m4a (16354946 B)",
+        "1-5/1-5-course.mp4 (28313482 B)",
+        "1-5/1-5-infographic.png (3910652 B)",
+        "1-5/1-5-slides.pdf (22156640 B)"
+      ]
+    },
+    "2-1": {
+      "notebookName": "单元2.1",
+      "notebookUrl": "https://notebook.google.com/notebook/8db5e430-f3b7-41df-9719-66625a145400",
+      "sourceFile": "2-1-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "2-1/2-1-audio.m4a (13162760 B)",
+        "2-1/2-1-course.mp4 (39671307 B)",
+        "2-1/2-1-infographic.png (4419961 B)",
+        "2-1/2-1-slides.pdf (21019707 B)"
+      ]
+    },
+    "2-2": {
+      "notebookName": "单元2.2",
+      "notebookUrl": "https://notebook.google.com/notebook/15a4644e-e710-4829-a0c0-c3db0c547cbc",
+      "sourceFile": "2-2-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "2-2/2-2-audio.m4a (17918339 B)",
+        "2-2/2-2-course.mp4 (33089047 B)",
+        "2-2/2-2-infographic.png (4217604 B)",
+        "2-2/2-2-slides.pdf (19991008 B)"
+      ]
+    },
+    "2-3": {
+      "notebookName": "单元2.3",
+      "notebookUrl": "https://notebook.google.com/notebook/6cd68cc5-4c92-4746-9979-ae29ec88ab1a",
+      "sourceFile": "2-3-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "2-3/2-3-audio.m4a (16134818 B)",
+        "2-3/2-3-course.mp4 (41287733 B)",
+        "2-3/2-3-infographic.png (4693362 B)",
+        "2-3/2-3-slides.pdf (20658174 B)"
+      ]
+    },
+    "2-4": {
+      "notebookName": "单元2.4",
+      "notebookUrl": "https://notebook.google.com/notebook/0f51d4c7-f0d0-414e-81ac-5144c2374ca7",
+      "sourceFile": "2-4-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "notes": "Verified in Wave-5: all 4 fresh items ready (避开系统的自毁按键 22:48, 逃离危险区：Nyquist图... 8:13, Nyquist图与复平面安全边界..., Nyquist图生存指南)",
+      "localFiles": [
+        "2-4/2-4-audio.m4a (16691715 B)",
+        "2-4/2-4-course.mp4 (38342685 B)",
+        "2-4/2-4-infographic.png (4404457 B)",
+        "2-4/2-4-slides.pdf (17532098 B)"
+      ]
+    },
+    "3-1": {
+      "notebookName": "单元3.1",
+      "notebookUrl": "https://notebook.google.com/notebook/4dd51c76-4ef9-4b7a-8370-95c34427d7fc",
+      "sourceFile": "3-1-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "3-1/3-1-audio.m4a (12674996 B)",
+        "3-1/3-1-course.mp4 (5237676 B)",
+        "3-1/3-1-infographic.png (3466061 B)",
+        "3-1/3-1-slides.pdf (13283250 B)"
+      ]
+    },
+    "3-2": {
+      "notebookName": "单元3.2",
+      "notebookUrl": "https://notebook.google.com/notebook/1414b2d4-6bed-4c5b-ac84-1916072328b6",
+      "sourceFile": "3-2-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "3-2/3-2-audio.m4a (19280765 B)",
+        "3-2/3-2-course.mp4 (10226690 B)",
+        "3-2/3-2-infographic.png (3870458 B)",
+        "3-2/3-2-slides.pdf (13769709 B)"
+      ]
+    },
+    "3-3": {
+      "notebookName": "单元3.3",
+      "notebookUrl": "https://notebook.google.com/notebook/a20e7c8f-dcb9-443d-a291-909740f9dc83",
+      "sourceFile": "3-3-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "3-3/3-3-audio.m4a (17752357 B)",
+        "3-3/3-3-course.mp4 (8575010 B)",
+        "3-3/3-3-infographic.png (4393299 B)",
+        "3-3/3-3-slides.pdf (18673676 B)"
+      ]
+    },
+    "3-4": {
+      "notebookName": "单元3.4",
+      "notebookUrl": "https://notebook.google.com/notebook/3e1326fd-00a2-44f2-9c69-2fe636baf2b7",
+      "sourceFile": "3-4-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "3-4/3-4-audio.m4a (14262530 B)",
+        "3-4/3-4-course.mp4 (8554578 B)",
+        "3-4/3-4-infographic.png (4089722 B)",
+        "3-4/3-4-slides.pdf (17858339 B)"
+      ]
+    },
+    "3-5": {
+      "notebookName": "单元3.5",
+      "notebookUrl": "https://notebook.google.com/notebook/b2ef4b44-f1cf-471b-83e8-4fc76aba2420",
+      "sourceFile": "3-5-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "notes": "Verified in Wave-7: video (为什么只调增益救不了... 1:15) & infographic (开环零点与控制系统性能) ready; slideDeck generating; audio queued ('9上午之后')",
+      "localFiles": [
+        "3-5/3-5-audio.m4a (11931034 B)",
+        "3-5/3-5-course.mp4 (8910136 B)",
+        "3-5/3-5-infographic.png (4399420 B)",
+        "3-5/3-5-slides.pdf (19066657 B)"
+      ]
+    },
+    "3-6": {
+      "notebookName": "单元3.6",
+      "notebookUrl": "https://notebook.google.com/notebook/c69cbcb9-329f-43c0-a05f-25f6b2bbbdf2",
+      "sourceFile": "3-6-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "notes": "Verified in Wave-7: infographic (控制系统校正设计全景蓝图) ready; audio/video/slideDeck triggered 立即生成",
+      "localFiles": [
+        "3-6/3-6-audio.m4a (13307365 B)",
+        "3-6/3-6-course.mp4 (9626863 B)",
+        "3-6/3-6-infographic.png (4269870 B)",
+        "3-6/3-6-slides.pdf (13421113 B)"
+      ]
+    },
+    "3-7": {
+      "notebookName": "单元3.7",
+      "notebookUrl": "https://notebook.google.com/notebook/f861b255-358d-4677-88f6-1f3b63acd54e",
+      "sourceFile": "3-7-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "notes": "Verified in Wave-7: infographic (自动控制原理指南) ready; audio/video/slideDeck triggered 立即生成",
+      "localFiles": [
+        "3-7/3-7-audio.m4a (15725866 B)",
+        "3-7/3-7-course.mp4 (8400726 B)",
+        "3-7/3-7-infographic.png (4572165 B)",
+        "3-7/3-7-slides.pdf (17174461 B)"
+      ]
+    },
+    "3-8": {
+      "notebookName": "单元3.8",
+      "notebookUrl": "https://notebook.google.com/notebook/5e65fbcb-59b6-4e29-939a-faaa35719443",
+      "sourceFile": "3-8-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "notes": "Verified in Wave-7: infographic (自动控制原理：三频段综合) ready; audio ('3下午之后') / video ('2下午之后') / slideDeck queued via 稍后生成",
+      "localFiles": [
+        "3-8/3-8-audio.m4a (19469323 B)",
+        "3-8/3-8-course.mp4 (9786636 B)",
+        "3-8/3-8-infographic.png (4339040 B)",
+        "3-8/3-8-slides.pdf (14459377 B)"
+      ]
+    },
+    "3-9": {
+      "notebookName": "单元3.9",
+      "notebookUrl": "https://notebook.google.com/notebook/563e5dcc-9834-4b56-a6a8-458244ec1d65",
+      "sourceFile": "3-9-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "notes": "Verified in Wave-7: infographic triggered 立即生成; audio/video/slideDeck hit '已达到 AI 用量限额。14:38 之后，所有功能都将可用。'",
+      "localFiles": [
+        "3-9/3-9-audio.m4a (10812443 B)",
+        "3-9/3-9-course.mp4 (9884858 B)",
+        "3-9/3-9-infographic.png (4339039 B)",
+        "3-9/3-9-slides.pdf (15288019 B)"
+      ]
+    },
+    "4-1": {
+      "notebookName": "单元4.1",
+      "notebookUrl": "https://notebook.google.com/notebook/aaad8c0d-f5a8-4bb7-b60a-fb842858a2b8",
+      "sourceFile": "4-1-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "notes": "Infographic ready (自动控制工程指标体系); audio/video/slideDeck pending after 14:38",
+      "localFiles": [
+        "4-1/4-1-audio.m4a (13758484 B)",
+        "4-1/4-1-course.mp4 (9106196 B)",
+        "4-1/4-1-infographic.png (4269531 B)",
+        "4-1/4-1-slides.pdf (16767828 B)"
+      ]
+    },
+    "4-2": {
+      "notebookName": "单元4.2",
+      "notebookUrl": "https://notebook.google.com/notebook/f720bafc-0860-4fa6-a823-cac430760f6b",
+      "sourceFile": "4-2-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "notes": "Verified in Wave-7: infographic generated & ready (控制器频域选型整定指南); audio/video/slideDeck pending after 14:38",
+      "localFiles": [
+        "4-2/4-2-audio.m4a (10132223 B)",
+        "4-2/4-2-course.mp4 (8837191 B)",
+        "4-2/4-2-infographic.png (4287709 B)",
+        "4-2/4-2-slides.pdf (14525021 B)"
+      ]
+    },
+    "4-3": {
+      "notebookName": "单元4.3",
+      "notebookUrl": "https://notebook.google.com/notebook/0a71d0aa-a8d5-4f6c-ba58-b81af9ed3286",
+      "sourceFile": "4-3-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "notes": "Verified in Wave-7: infographic generated & ready (经典复合控制架构图解); audio/video/slideDeck pending after 14:38",
+      "localFiles": [
+        "4-3/4-3-audio.m4a (13053680 B)",
+        "4-3/4-3-course.mp4 (10144279 B)",
+        "4-3/4-3-infographic.png (4791175 B)",
+        "4-3/4-3-slides.pdf (14417225 B)"
+      ]
+    },
+    "4-4": {
+      "notebookName": "单元4.4",
+      "notebookUrl": "https://notebook.google.com/notebook/8fff650d-bb66-4c96-9dfc-751f4addc813",
+      "sourceFile": "4-4-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "notes": "Verified in Wave-7: infographic triggered 立即生成; audio/video/slideDeck pending after 14:38",
+      "localFiles": [
+        "4-4/4-4-audio.m4a (10144401 B)",
+        "4-4/4-4-course.mp4 (5558497 B)",
+        "4-4/4-4-infographic.png (4399686 B)",
+        "4-4/4-4-slides.pdf (16339597 B)"
+      ]
+    },
+    "4-5": {
+      "notebookName": "单元4.5",
+      "notebookUrl": "https://notebook.google.com/notebook/b1c90446-f803-40da-bafe-40ea08afd86e",
+      "sourceFile": "4-5-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "4-5/4-5-audio.m4a (11938762 B)",
+        "4-5/4-5-course.mp4 (11697317 B)",
+        "4-5/4-5-infographic.png (4923758 B)",
+        "4-5/4-5-slides.pdf (18400428 B)"
+      ]
+    },
+    "4-6": {
+      "notebookName": "单元4.6",
+      "notebookUrl": "https://notebook.google.com/notebook/84e2ce6e-bbf7-4e85-b879-df83e3702e0c",
+      "sourceFile": "4-6-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "4-6/4-6-audio.m4a (10474178 B)",
+        "4-6/4-6-course.mp4 (8859592 B)",
+        "4-6/4-6-infographic.png (4873540 B)",
+        "4-6/4-6-slides.pdf (22265905 B)"
+      ]
+    },
+    "4-7": {
+      "notebookName": "单元4.7",
+      "notebookUrl": "https://notebook.google.com/notebook/7663f707-92de-4c75-ba46-e0501e40a401",
+      "sourceFile": "4-7-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "4-7/4-7-audio.m4a (11220019 B)",
+        "4-7/4-7-course.mp4 (8684410 B)",
+        "4-7/4-7-infographic.png (4949926 B)",
+        "4-7/4-7-slides.pdf (12131435 B)"
+      ]
+    },
+    "5-1": {
+      "notebookName": "单元5.1",
+      "notebookUrl": "https://notebook.google.com/notebook/e03a6ded-fe36-4db5-b0a7-9f188ec108ad",
+      "sourceFile": "5-1-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "5-1/5-1-audio.m4a (15931522 B)",
+        "5-1/5-1-course.mp4 (9345887 B)",
+        "5-1/5-1-infographic.png (4602356 B)",
+        "5-1/5-1-slides.pdf (14177066 B)"
+      ]
+    },
+    "5-2": {
+      "notebookName": "单元5.2",
+      "notebookUrl": "https://notebook.google.com/notebook/b99432f4-37db-465f-b73e-e10a2646669c",
+      "sourceFile": "5-2-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "5-2/5-2-audio.m4a (12626320 B)",
+        "5-2/5-2-course.mp4 (9946534 B)",
+        "5-2/5-2-infographic.png (4359112 B)",
+        "5-2/5-2-slides.pdf (16260950 B)"
+      ]
+    },
+    "5-3": {
+      "notebookName": "单元5.3",
+      "notebookUrl": "https://notebook.google.com/notebook/789ee0c6-4741-41f5-93bd-101893711fa9",
+      "sourceFile": "5-3-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "5-3/5-3-audio.m4a (18041293 B)",
+        "5-3/5-3-course.mp4 (8015933 B)",
+        "5-3/5-3-infographic.png (4600668 B)",
+        "5-3/5-3-slides.pdf (12790392 B)"
+      ]
+    },
+    "5-4": {
+      "notebookName": "单元5.4",
+      "notebookUrl": "https://notebook.google.com/notebook/b15c4045-31f6-4707-b8af-620a24fd50bd",
+      "sourceFile": "5-4-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "5-4/5-4-audio.m4a (14404201 B)",
+        "5-4/5-4-course.mp4 (5196681 B)",
+        "5-4/5-4-infographic.png (4648117 B)",
+        "5-4/5-4-slides.pdf (19655441 B)"
+      ]
+    },
+    "5-5": {
+      "notebookName": "单元5.5",
+      "notebookUrl": "https://notebook.google.com/notebook/a5c83a3c-c916-4acc-9871-57f871936586",
+      "sourceFile": "5-5-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "5-5/5-5-audio.m4a (14317433 B)",
+        "5-5/5-5-course.mp4 (8375955 B)",
+        "5-5/5-5-infographic.png (4705618 B)",
+        "5-5/5-5-slides.pdf (13724698 B)"
+      ]
+    },
+    "5-6": {
+      "notebookName": "单元5.6",
+      "notebookUrl": "https://notebook.google.com/notebook/d45d9011-56e4-43b2-9331-1c131f3d546f",
+      "sourceFile": "5-6-handout.pdf",
+      "status": "done",
+      "audio": "downloaded",
+      "video": "downloaded",
+      "infographic": "downloaded",
+      "slideDeck": "downloaded",
+      "localFiles": [
+        "5-6/5-6-audio.m4a (10300804 B)",
+        "5-6/5-6-course.mp4 (8183105 B)",
+        "5-6/5-6-infographic.png (4667861 B)",
+        "5-6/5-6-slides.pdf (16083898 B)"
+      ]
+    }
+  },
+  "chaoxingChapters": {
+    "1-1": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-02T23:11:27+08:00",
+      "mediaSync202612": "done"
+    },
+    "1-2": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T00:47:54+08:00",
+      "mediaSync202612": "done"
+    },
+    "1-3": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-05T15:02:11+08:00",
+      "mediaSync202612": "done"
+    },
+    "1-4": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T01:25:27+08:00",
+      "mediaSync202612": "done"
+    },
+    "1-5": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T01:25:27+08:00",
+      "mediaSync202612": "done"
+    },
+    "2-1": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T01:55:24+08:00",
+      "mediaSync202612": "done"
+    },
+    "2-2": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T01:55:24+08:00",
+      "mediaSync202612": "done"
+    },
+    "2-3": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T02:28:10+08:00",
+      "mediaSync202612": "done"
+    },
+    "2-4": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T02:28:10+08:00",
+      "mediaSync202612": "done"
+    },
+    "3-1": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T03:00:12+08:00",
+      "mediaSync202612": "done"
+    },
+    "3-2": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T03:00:12+08:00",
+      "mediaSync202612": "done"
+    },
+    "3-3": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T03:38:17+08:00",
+      "mediaSync202612": "done"
+    },
+    "3-4": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-05T15:02:11+08:00",
+      "mediaSync202612": "done"
+    },
+    "3-5": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T05:02:42+08:00",
+      "mediaSync202612": "done"
+    },
+    "3-6": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T05:02:42+08:00",
+      "notes": "Deleted obsolete 3-6-intro-archive.mp4",
+      "mediaSync202612": "done"
+    },
+    "3-7": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T05:45:40+08:00",
+      "mediaSync202612": "done"
+    },
+    "3-8": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T06:18:30+08:00",
+      "mediaSync202612": "done"
+    },
+    "3-9": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T06:43:28+08:00",
+      "mediaSync202612": "done"
+    },
+    "4-1": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T07:22:48+08:00",
+      "mediaSync202612": "done"
+    },
+    "4-2": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T08:56:25+08:00",
+      "mediaSync202612": "done"
+    },
+    "4-3": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T09:56:40+08:00",
+      "mediaSync202612": "done"
+    },
+    "4-4": {
+      "status": "done",
+      "taskPoints": 4,
+      "verifiedAt": "2026-12-05T15:02:11+08:00",
+      "mediaSync202612": "done"
+    },
+    "4-5": {
+      "status": "done",
+      "taskPoints": 4,
+      "verifiedAt": "2026-12-05T15:02:11+08:00",
+      "mediaSync202612": "done"
+    },
+    "4-6": {
+      "status": "done",
+      "taskPoints": 4,
+      "verifiedAt": "2026-12-05T15:02:11+08:00",
+      "notes": "Deleted 2 broken duplicate {hsize}/9004 cards; kept valid audio, video, quiz",
+      "mediaSync202612": "done"
+    },
+    "4-7": {
+      "status": "done",
+      "taskPoints": 4,
+      "verifiedAt": "2026-12-05T15:02:11+08:00",
+      "notes": "Created new section under 模块4, set 开放, standardized all 3 tabs and quiz 4-7 课前预习自测",
+      "mediaSync202612": "done"
+    },
+    "5-1": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T13:17:50+08:00",
+      "mediaSync202612": "done"
+    },
+    "5-2": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T14:00:18+08:00",
+      "mediaSync202612": "done"
+    },
+    "5-3": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T14:47:38+08:00",
+      "mediaSync202612": "done"
+    },
+    "5-4": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T15:21:00+08:00",
+      "mediaSync202612": "done"
+    },
+    "5-5": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T15:55:02+08:00",
+      "mediaSync202612": "done"
+    },
+    "5-6": {
+      "status": "done",
+      "taskPoints": 5,
+      "verifiedAt": "2026-12-03T16:35:36+08:00",
+      "mediaSync202612": "done"
+    }
+  },
+  "knowledgeGraph": {
+    "status": "done",
+    "verifiedAt": "2026-12-03T22:46:08+08:00",
+    "totalKPs": 510,
+    "taggedKPs": 510,
+    "relationPairs": 876,
+    "buildRatePct": 47.84,
+    "qbankCoveragePct": 29.22,
+    "dashJunkTagsCount": 0,
+    "attrDeficientBelow20PctCount": 0,
+    "completeness80PctCount": 41,
+    "completeness60To76PctCount": 117,
+    "completeness20To40PctCount": 352,
+    "pilotNode": {
+      "name": "根轨迹概念",
+      "completenessCurrentClass": 80,
+      "completenessPriorClass": 100,
+      "note": "All 31 pre-class quizzes (93/93 questions) bind KG nodes; Chaoxing stat2-ans counts issued homework/exams (100% under 2024-2025春自动化), no extra homeworks issued per user decision"
+    },
+    "batchesCompleted": [
+      "KG-0",
+      "KG-1",
+      "KG-2a",
+      "KG-2b-retry",
+      "KG-2c",
+      "KG-3",
+      "KG-4"
+    ]
+  },
+  "taskEngine": {
+    "status": "done",
+    "verifiedAt": "2026-12-05T21:29:00+08:00",
+    "cleanupOldDrafts": "done (34 unused 0-student tasks moved to recycle bin; 0 student records touched)",
+    "totalAtomicNodes": 356,
+    "publishStatus": "saved ready in 教学设计 (保存并返回 only; no class announcement pushed; 学生数=0)",
+    "projects": [
+      {
+        "title": "项目任务 1：看见整门课与三域联动全景（模块 1）",
+        "atomicNodes": 37,
+        "theme": "图谱",
+        "coverFile": "generated-images/chaoxing-task-covers/project-1-cover-upload.jpg",
+        "embeddedAiPracticeUuid": "7de19d73-161f-4805-804a-abddfd8b966b"
+      },
+      {
+        "title": "项目任务 2：船舶物理建模与时域动态映射（模块 2）",
+        "atomicNodes": 70,
+        "theme": "科技",
+        "coverFile": "generated-images/chaoxing-task-covers/project-2-cover-upload.jpg",
+        "embeddedAiPracticeUuid": "113794fa-b233-4803-8a91-b2b26a870a55"
+      },
+      {
+        "title": "项目任务 3：根轨迹与频域结构校正实践（模块 3）",
+        "atomicNodes": 79,
+        "theme": "藏宝图",
+        "coverFile": "generated-images/chaoxing-task-covers/project-3-cover-upload.jpg",
+        "embeddedAiPracticeUuid": "737db74d-b151-49aa-b643-552e3c1692eb"
+      },
+      {
+        "title": "项目任务 4：约束下的控制器多目标优化设计（模块 4）",
+        "atomicNodes": 60,
+        "theme": "长城",
+        "coverFile": "generated-images/chaoxing-task-covers/project-4-cover-upload.jpg",
+        "embeddedAiPracticeUuid": "579e4213-571d-4449-8213-85713ea3902b"
+      },
+      {
+        "title": "项目任务 5：非线性边界与智能自主控制前沿（模块 5）",
+        "atomicNodes": 89,
+        "theme": "航拍鸟瞰森林",
+        "coverFile": "generated-images/chaoxing-task-covers/project-5-cover-upload.jpg",
+        "embeddedAiPracticeUuid": "6cc4339e-f37f-4d88-b26f-1c36714c5eb6"
+      },
+      {
+        "title": "项目任务 6：七船虚拟仿真综合工程闯关（ACT 联动）",
+        "atomicNodes": 21,
+        "theme": "3D小岛",
+        "coverFile": "generated-images/chaoxing-task-covers/project-6-cover-upload.jpg",
+        "embeddedAiPracticeUuid": "a68021f1-7602-4f1b-9e52-909d0634dbe7"
+      }
+    ]
+  },
+  "aiPractice": {
+    "status": "done",
+    "verifiedAt": "2026-12-05T21:29:00+08:00",
+    "publishStatus": "saved ready in 实践库 (no class announcement pushed; 6 old 2026-12 text-only items moved to trash; 12 legacy 2025 items preserved)",
+    "items": [
+      {
+        "uuid": "7de19d73-161f-4805-804a-abddfd8b966b",
+        "title": "AI 实践 1：三域全景概念迁移阶梯（模块 1）",
+        "type": "思维阶梯（主干生长）"
+      },
+      {
+        "uuid": "113794fa-b233-4803-8a91-b2b26a870a55",
+        "title": "AI 实践 2：船舶建模与时频读图闯关（模块 2）",
+        "type": "思维阶梯（阶梯闯关）"
+      },
+      {
+        "uuid": "737db74d-b151-49aa-b643-552e3c1692eb",
+        "title": "AI 实践 3：工程曲线诊断与实验作品复盘（模块 3–4）",
+        "type": "上传作品（作品智能批注开启）"
+      },
+      {
+        "uuid": "579e4213-571d-4449-8213-85713ea3902b",
+        "title": "AI 实践 4：舰船全链路控制系统协同设计链（模块 4–5 贯通）",
+        "type": "任务链（3阶段 + 跨节点记忆）"
+      },
+      {
+        "uuid": "6cc4339e-f37f-4d88-b26f-1c36714c5eb6",
+        "title": "AI 实践 5：控制范式思辩擂台——经典控制 vs MPC vs 强化学习",
+        "type": "思辩擂台"
+      },
+      {
+        "uuid": "a68021f1-7602-4f1b-9e52-909d0634dbe7",
+        "title": "AI 实践 6：深远海舰船驾控元宇宙总师答辩（模块 5 综合）",
+        "type": "情景对话（元宇宙虚拟空间 + 工程师形象）"
+      }
+    ]
+  },
+  "courseGuideSection": {
+    "status": "done",
+    "verifiedAt": "2026-12-04T00:27:42+08:00",
+    "chapterId": "926935998",
+    "taskPoints": 2,
+    "visibility": "开放",
+    "notes": "Updated 1.1 课程导学 with dual-platform guide + blue callout-block 4 _blank links; verified via preview=1"
+  },
+  "notebooklmQuotaResetAt": null,
+  "notebooklmBlockers": {
+    "auditedAt": "2026-12-06T02:24:11+08:00",
+    "status": "resolved_100pct",
+    "verifiedLocalCount": 155,
+    "targetTotalCount": 155,
+    "completeUnits5Of5Count": 31,
+    "explainer16x9Count": 31,
+    "remadeExplainer16x9Count": 23,
+    "brief9x16Count": 31,
+    "newBrief9x16Count": 8,
+    "badCount": 0,
+    "missingCount": 0,
+    "totalSizeBytes": 2737150559,
+    "notes": "全部 31 讲 × 5 类（155/155）已在主机落盘并通过 file + ffprobe 严格校验：31/31 *-course.mp4 为 1280×720 说明视频（含 1-4 及 3-1..5-6 共 23 讲审校制作者备注后重制），31/31 *-brief.mp4 为 720×1280 移动简洁版（含 1-1..1-3, 1-5, 2-1..2-4 共 8 讲新补全）"
+  },
+  "chaoxingMediaUpload": {
+    "status": "done",
+    "verifiedAt": "2026-12-06T10:06:28+08:00",
+    "chaoxingFolders": [
+      "资料 > 2026-12新版NotebookLM多媒体 (含 31 讲 slides-202612.pdf、初轮音视频及 act-chaoxing-16x9-upload-batch1 [11] / batch2 [12])",
+      "资料 > 2026-12新版NotebookLM多媒体 > act-upload-44 (44 files: 3-8..5-5 audios, 1-2..5-6 infographics)"
+    ],
+    "uploadedFileCount": 144,
+    "chapterMediaUnitsSynced": 31,
+    "remade16x9ReplacedCount": 23,
+    "totalUnitTaskPoints31": 151,
+    "batches": [
+      "U1(13)",
+      "U2(13)",
+      "U3(15)",
+      "U3b(17)",
+      "U4a(15)",
+      "act-upload-44(44)",
+      "U-FINAL-4(4)",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "16x9-Batch1(11: 1-4,3-1..3-9,4-1)",
+      "16x9-Batch2(12: 4-2..4-7,5-1..5-6)"
+    ],
+    "notes": "全部 31 讲仅就地替换 NotebookLM 音视频与演示文稿（其中 23 讲原 720×1280 竖屏已全部经 替换→仅替换 更新为 1280×720 横屏 *-course-16x9-202612.mp4），原有 *-intro-video.mp4、93 道绑定知识点课前测验及 ACT 外链高亮块均完整保留"
+  },
+  "aiPracticeEval": {
+    "status": "done",
+    "verifiedAt": "2026-12-06T14:45:01+08:00",
+    "reportFile": "docs/teaching/chaoxing-ai-practice-eval-report.md",
+    "mode": "teacher Preview (isPreview=1) across 3 student capability tiers (A/B/C) + Gemini TTS (gemini-3.8-flash-tts) voice fixtures; 保存 only, zero student push",
+    "resultsBeforeAndAfter": {
+      "aiPractice1": "资源推荐=OFF 消除无关跨学科视频；维度3命名统一为 跨领域迁移表达（权重25%）；防泄题与支架提示稳定",
+      "aiPractice2": "静态题库803题无损坏；通过核心问题约束消除动态生成Q1等价冲突、Q6 航空度乱码与未作答维度评价幻觉（错后多选二次提示缺失字母属平台固定逻辑）",
+      "aiPractice3": "C:30->21 / B:45->70 / A:95->97；批注纠正增大Kp极点右移方向并校准无刻度截图B档评分梯度",
+      "aiPractice4": "环节3记忆输入补选前序学生节点得分，删去固定赞美套话并限定未修补漏洞<=55分；C: 55/7/75(总44)->52/7/55(总36)，A: 92/91/100(总90)->90/88/90(总89)",
+      "aiPractice5": "C:10 / B:54->65 / A:89->91（4轮完整辩论，三档锚点清晰）",
+      "aiPractice6": "评分模式 较为严苛->适中 + 语音同音字容错 + <=180字2轮闭环；严苛1轮(C:0/B:7/A:40) -> 适中2轮(C:21/B:65/A:90)；vr.chaoxing.com .ai-mic-btn + processor.worker.js/IAT可正常初始化（浏览器沙箱禁用page.evaluate故改由转写含谐音口语文本验证闭环）"
+    }
+  }
+}

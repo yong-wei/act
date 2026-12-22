@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { compileAndValidatePathAssetIndex } from '../../../../scripts/learning-path/build-path-asset-index';
 
 describe('Publish-Time Path Asset Index (v2)', () => {
-  it('validates published index covering 231 handout sections, 32 courses, 140 vessel steps, and reference aids', () => {
+  it('validates published index covering 638 handout sections, 33 courses, 140 vessel steps, and reference aids', () => {
     const index = compileAndValidatePathAssetIndex({
       write: false,
       validateOnly: true,
     });
     expect(index.schemaVersion).toBe('path-asset-index.v2');
-    expect(index.stats.handoutSections).toBe(231);
-    expect(index.stats.interactiveCourses).toBe(32);
+    expect(index.stats.handoutSections).toBe(638);
+    expect(index.stats.interactiveCourses).toBe(33);
     expect(index.stats.simulationSteps).toBe(140);
     expect(index.stats.interactiveTools).toBeGreaterThanOrEqual(7);
     expect(index.stats.referenceAidLinks).toBeGreaterThan(200);

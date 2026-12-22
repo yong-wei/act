@@ -258,3 +258,39 @@ option: D | 标准二阶系统在 $\zeta \ge 0.707$ 时闭环幅频仍出现明�
 answer: C
 explanation: A 混淆了复数恒等式与模值求和（标杆在 $\omega_c$ 处实有 $\lvert S\rvert+\lvert T\rvert\approx 2.2793$，且控制量噪声传递 $CSn$ 在高频还受 $C(j\omega)$ 放大）；B 忽略了整体相角累积与增益放大（正增益 $K^*$ 不改相角，但在相角已至 $-180^\circ$ 的 $\omega=2.6476\,\text{rad/s}$ 处，$K^*=36 > K^*_{\mathrm{crit}}=33.2588$ 使幅值升至 $+0.6879\,\text{dB}$ 诱发发散）；C 准确指出了经验式与真实值的边界（标杆 $M_r\approx 1.268$ vs 真值 $1.1399$）；D 说反了，$\zeta \ge 1/\sqrt{2}$ 时二阶闭环幅频单调下降、无正频率谐振峰（$M_r = 1$）。
 :::
+<!-- interactive-upgrade-2026 -->
+<!-- pdf-exclude-start -->
+---
+
+## 三频段塑造与三域映射综合实验台
+
+切换比例增益观察低频精度、中频相角裕度与高频噪声衰减如何通过同一个开环增益相互牵制，并同步联动复平面、时域与频域三张视图：{{param|3-10-synth-lab|K=3|低频适中、中频宽裕（K=3）}}、{{param|3-10-synth-lab|K=12|带宽拓宽、超调抬头（K=12）}}、{{param|3-10-synth-lab|K=30|逼近临界与高频噪声风险（K=30）}}。
+
+关键概念速查：{{tip|闭环谐振峰值 Mr|闭环幅频曲线 |T(jω)| 在全频段内出现的最大幅值峰值，直接映射时域欠阻尼振荡程度与超调量。}}、{{tip|闭环带宽 ωb|闭环幅频曲线首次下降至低于直流值 3 dB 处的角频率，大致决定系统跟踪快速指令的能力与高频噪声放行窗口。}}、{{tip|开环三频段塑造|低频段追求高增益以压低稳态误差与外扰，中频段维持约 -20 dB/dec 斜率与充足相角裕度，高频段快速衰减以抑制噪声与未建模弹性模态。}}。
+
+:::lab{id="3-10-synth-lab" scene="three_domain_ship" title="开环三频段塑造与闭环三域映射综合实验台" caption="调节增益 K（1～48），在同一屏内同步核验极点阻尼、时域 ±5% 落稳时间与开环相位裕度。" plantNum="1" plantDen="1,7,6,0" params="K=3" gainRange="1,48,1" settlingBand="0.05" timeHorizon="50"}
+preset: 宽裕度基线 (K=3) | K=3 | 中频相角裕度 +61.26°，时域平稳收稳
+preset: 均衡提速 (K=12) | K=12 | 闭环带宽增大，超调升至 45.59%，裕度 +27.41°
+preset: 过高增益风险 (K=30) | K=30 | 裕度跌至个位数，高阶弹性模态与噪声敏感度剧增
+:::
+
+:::derivation{id="3-10-band-map-deriv" title="三步推演：三频段指标怎样串联时域与频域定量关系"}
+step: 第 1 步 · 低频段锁定稳态精度 | \omega \ll \omega_c \implies \lvert S(j\omega)\rvert \approx \frac{1}{\lvert L(j\omega)\rvert} | 低频开环增益越高，参考误差与低频风浪扰动衰减越充分
+step: 第 2 步 · 中频段锁定动态阻尼 | \omega \approx \omega_c \implies M_r \approx \frac{1}{2\sin(\gamma/2)} \ (\text{小裕度下}) | 足够的相角裕度 γ 与平坦 -20 dB/dec 过渡带同时压低谐振峰值与超调
+step: 第 3 步 · 高频段守住噪声与弹性边界 | \omega \gg \omega_c \implies \lvert T(j\omega)\rvert \approx \lvert L(j\omega)\rvert | 高频幅值需迅速跌落至远低于 0 dB，防止测量噪声与结构柔性模态被激发
+:::
+
+:::deepdive{id="dd-3-10-elastic-mode" title="工程深潜：为何不能无限抬高带宽去压缩调节时间" summary="分析高频弹性共振峰在带宽右移过程中如何直接击穿幅值裕度。"}
+刚体近似模型往往忽略船体或机械臂在较高频率处的结构弹性模态。只要截止频率 $\omega_c$ 远低于弹性模态频率，高频快速衰减就能将共振峰压在 $0\,\text{dB}$ 以下；一旦为追求更短调节时间盲目拉大增益推高带宽，原本潜伏在高频的尖锐谐振峰就会越过 $0\,\text{dB}$ 线并引发剧烈啸叫或结构疲劳。
+:::
+
+:::quickcheck{id="qc-3-10-three-band" title="三频段综合自检 · 期望开环频域形状"}
+prompt: 为兼顾稳态跟踪精度、良好瞬态阻尼与高频测量噪声抑制，理想的开环对数幅频特性曲线应呈现何种三频段形态？
+option: A | 低频低、中频陡降 -60 dB/dec、高频抬高
+option: B | 低频高增益陡降、中频宽区间近似 -20 dB/dec 穿过 0 dB、高频迅速陡降衰减
+option: C | 全频段保持 0 dB 水平直线以消除相位滞后
+option: D | 仅看低频直流增益，中高频形状与稳定性无关
+answer: B
+explanation: 低频高增益压低稳态误差与外扰，中频 -20 dB/dec 平缓穿越保障相角裕度，高频快速衰减抑制测量噪声与未建模弹性模态。
+:::
+<!-- pdf-exclude-end -->

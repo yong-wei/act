@@ -254,3 +254,39 @@ option: D | 小增益判据对低维实参数盒与复动态圆盘族，同属�
 answer: C
 explanation: A 错误，标杆中心点劳斯裕度 +12.5 看似安全，但 K3 顶点为 -1.0 且含右半平面极点 +0.0372±j2.0560；B 错误，减小 λ 会扩宽闭环带宽并抬升 ||WmT||_∞（如 λ 从 1.00 减至 0.25 时从 0.2962 升至 0.9135）；C 正确，CA=1 在三个离散频点 |S|≤2，但连续扫频于 ω=1.4839 处窜至 Ms=2.3909 越界；D 错误，||WmT||_∞<1 对完整非结构化复圆盘族充要，对低维实参数盒属保守的充分条件。
 :::
+<!-- interactive-upgrade-2026 -->
+<!-- pdf-exclude-start -->
+---
+
+## 不确定性包络与鲁棒稳定实验台
+
+切换不同开环增益档位，体会对象高频模型失配随频率增大而迅速张开时，降低高频闭环增益（收紧截止频率）是守住鲁棒稳定底线的关键：{{param|4-5-rob-lab|K=1.5|高鲁棒稳健（K=1.5）}}、{{param|4-5-rob-lab|K=4|适中折中（K=4）}}、{{param|4-5-rob-lab|K=10|激进逼近失配红线（K=10）}}。
+
+关键概念速查：{{tip|乘性不确定性|用相对误差传递函数 Δ(s) 与上界权函数 Wm(s) 描述实际对象族 G_p(s)=G_0(s)[1+Wm(s)Δ(s)]，刻画高频未建模动态的包络范围。}}、{{tip|小增益鲁棒稳定判据|在标称闭环稳定前提下，对全部不确定性 |Δ(jω)|≤1 保持鲁棒稳定的充要条件是全频段 |Wm(jω)T(jω)|<1。}}、{{tip|卡里托诺夫定理|对于系数在各自闭区间内独立摄动的实系数区间多项式族，只需检验四条特定边界多项式即可判定整族稳定性。}}。
+
+:::lab{id="4-5-rob-lab" scene="bode_nyquist_lab" title="乘性不确定性包络下增益与鲁棒稳定权衡台" caption="调节增益 K，观察截止频率外扩如何令互补灵敏度 T(jω) 在高频失配区维持在 0 dB 以上，增大鲁棒失稳风险。" plantNum="1" plantDen="1,4,0" params="K=4" gainRange="0.5,12,0.5" timeHorizon="12"}
+preset: 保守鲁棒 | K=1.5 | 截止频率较低，高频 T(jω) 迅速滚降以避开失配区
+preset: 折中工况 | K=4 | 标称性能与高频不确定性留量均衡
+preset: 失配高风险 | K=10 | 高频带宽过宽，若存在未建模弹性或滞后极易失稳
+:::
+
+:::derivation{id="4-5-small-gain-deriv" title="三步推演：乘性不确定性下小增益鲁棒稳定条件"}
+step: 第 1 步 · 写出摄动对象闭环特征式 | 1 + L_0(s)\big[1 + W_m(s)\Delta(s)\big] = 0 | 将真实对象相对于标称模型的相对误差单独提取
+step: 第 2 步 · 两侧同除标称回差 1+L0 | 1 + W_m(s)T_0(s)\Delta(s) = 0 | 其中标称互补灵敏度 T0 = L0/(1+L0)
+step: 第 3 步 · 保证全频段不触碰临界点 | \lvert W_m(j\omega)T_0(j\omega)\rvert < 1,\quad \forall\omega \ge 0 | 在高频失配包络 $\lvert W_m\rvert > 1$ 的区域，必须压低 $\lvert T_0\rvert$ 跌至 $1/\lvert W_m\rvert$ 以下
+:::
+
+:::deepdive{id="dd-4-5-imc-tradeoff" title="工程深潜：内模控制单参数 λ 如何直接旋出鲁棒性与速度" summary="掌握用唯一滤波时间常数 λ 统一调节带宽与高频失配安全裕量。"}
+对于稳定对象，内模控制（IMC）将闭环设计压缩为选取一个期望一阶滤波常数 $\lambda$：$\lambda$ 取小则闭环带宽宽、响应极快，但控制动作激进且容易在高频触碰 $\lvert W_m T\rvert=1$ 的鲁棒红线；$\lambda$ 取大则高频衰减陡峭、抗模型摄动极强，代价是响应趋缓。
+:::
+
+:::quickcheck{id="qc-4-5-robust-hf" title="鲁棒稳定自检 · 高频不确定性剧增时的设计对策"}
+prompt: 当某被控对象在高频段 $\omega > 10\,\text{rad/s}$ 的乘性不确定性权函数幅值 $\lvert W_m(j\omega)\rvert$ 超过 $2$ 时，为了满足小增益鲁棒稳定条件，闭环互补灵敏度 $\lvert T_0(j\omega)\rvert$ 在该频段至少应满足什么要求？
+option: A | 大于 2
+option: B | 严格小于 0.5
+option: C | 恒等于 1
+option: D | 与不确定性无关，只需保证低频稳定
+answer: B
+explanation: 小增益判据要求 $\lvert W_m(j\omega)T_0(j\omega)\rvert < 1$，当 $\lvert W_m\rvert > 2$ 时必须有 $\lvert T_0\rvert < 1/2 = 0.5$。
+:::
+<!-- pdf-exclude-end -->

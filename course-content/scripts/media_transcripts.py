@@ -156,7 +156,63 @@ def build_from_asr_batch(unit: str, kind: str, media_path: Path, batch: Path, se
     }
 
 
+def parse_srt_file(path: Path) -> list[dict]:
+    raw = path.read_text('utf-8-sig', errors='replace')
+    blocks = re.split(r'\r?\n\s*\r?\n', raw.strip())
+    ts_re = re.compile(
+        r'(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})'
+    )
+    cues: list[dict] = []
+    for block in blocks:
+        lines = [line.strip() for line in block.splitlines() if line.strip()]
+        if not lines:
+            continue
+        ts_idx = next((idx for idx, line in enumerate(lines) if ts_re.search(line)), -1)
+        if ts_idx == -1:
+            continue
+        m = ts_re.search(lines[ts_idx])
+        assert m is not None
+        start = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3)) + int(m.group(4)) / 1000.0
+        end = int(m.group(5)) * 3600 + int(m.group(6)) * 60 + int(m.group(7)) + int(m.group(8)) / 1000.0
+        text = ' '.join(lines[ts_idx + 1:]).strip()
+        if text:
+            cues.append({'start': round(start, 3), 'end': round(end, 3), 'text': text})
+    return cues
+
+
 def build_from_production_script(unit: str, media_path: Path) -> dict | None:
+    srt_candidates = [
+        media_path.with_suffix('.srt'),
+        COURSE_CONTENT / 'authoring' / 'lessons' / unit / 'media' / 'processed' / f'{unit}-intro-video.srt',
+    ]
+    srt_path = next((cand for cand in srt_candidates if cand.exists()), None)
+    if srt_path is not None:
+        cues = parse_srt_file(srt_path)
+        if cues:
+            duration = ffprobe_duration(media_path)
+            return {
+                'contract': CONTRACT,
+                'unit': unit,
+                'mediaId': f'{unit}-intro-video',
+                'kind': 'video',
+                'runtimePath': f'lessons/{unit}/media/{media_path.name}',
+                'sha256': sha256_file(media_path),
+                'durationSeconds': duration,
+                'language': 'zh-CN',
+                'processorIdentity': 'sibling srt subtitle file',
+                'source': {
+                    'kind': 'srt-subtitle',
+                    'ref': str(srt_path.relative_to(REPO)) if srt_path.is_relative_to(REPO) else str(srt_path),
+                    'cueCount': len(cues),
+                },
+                'text': ''.join(c['text'] for c in cues),
+                'cues': cues,
+                'segments': [
+                    {'startSeconds': c['start'], 'endSeconds': c['end'], 'text': c['text']}
+                    for c in cues
+                ],
+            }
+
     captions_path = VIDEOS_PROJECT / f'lesson-{unit}' / 'assets' / 'audio' / 'captions.generated.ts'
     if not captions_path.exists():
         return None

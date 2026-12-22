@@ -8,6 +8,7 @@ import type {
   PbgVesselStepNode,
   VesselKey,
 } from '../../src/features/learning-path-v2/types';
+import { HANDOUT_LESSON_META } from '../../src/lib/interactive-handout/volumes';
 import {
   ALL_SKILL_UNIT_DEFS,
   CROSS_UNIT_EDGES,
@@ -20,6 +21,7 @@ import {
 } from './pbg-vessel-definitions';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
+const ACTIVE_HANDOUT_LESSON_IDS = new Set(HANDOUT_LESSON_META.map((item) => item.lessonId));
 const RUNTIME_DIR = path.join(REPO_ROOT, 'course-content/runtime');
 const AUTHORING_OUT = path.join(
   REPO_ROOT,
@@ -239,7 +241,11 @@ export function buildAndValidatePbg(options?: { write?: boolean; validateOnly?: 
   const lessonDir = path.join(RUNTIME_DIR, 'lessons');
   const lessonIds = fs
     .readdirSync(lessonDir)
-    .filter((entry) => fs.existsSync(path.join(lessonDir, entry, 'interactive-handout.json')))
+    .filter(
+      (entry) =>
+        ACTIVE_HANDOUT_LESSON_IDS.has(entry) &&
+        fs.existsSync(path.join(lessonDir, entry, 'interactive-handout.json')),
+    )
     .sort();
 
   const anchorsBySkill = new Map<string, string[]>();

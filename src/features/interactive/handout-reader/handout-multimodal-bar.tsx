@@ -83,8 +83,8 @@ export function HandoutMultimodalBar({
     : assets.courseVideoUrl;
 
   const activeVideoPoster = videoMode === 'intro' && assets.introVideoUrl
-    ? assets.coverComicUrl
-    : assets.infographUrl;
+    ? (assets.introPosterUrl ?? undefined)
+    : assets.coursePosterUrl;
 
   return (
     <>

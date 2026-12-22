@@ -203,3 +203,25 @@ explanation: 代入 $s=j\omega$ 并将 $G(j\omega)=\frac{8}{(1+j\omega)^3}=\frac
 ---
 
 *下一讲预告（2-5）：当系统串联环节多达五六个时，极坐标平面上的复数相乘会扭成一团难以手算叠加。下一讲我们将用对数分贝坐标把乘除直接化为纵坐标直线加减，全面掌握对数频率特性骨架、最小相位辨识与从实测幅频曲线反推模型的实战本领。*
+<!-- interactive-upgrade-2026 -->
+<!-- pdf-exclude-start -->
+---
+
+## 正弦稳态频响与极坐标轨迹实时实验
+
+点击工况词条切换增益档位，同时在频率响应幅相曲线与极坐标轨迹上对照输入频率如何影响稳态输出缩放与相位滞后：{{param|2-4-freq-entry-lab|K=1|低增益基准（K=1）}}、{{param|2-4-freq-entry-lab|K=4|中增益扩张（K=4）}}、{{param|2-4-freq-entry-lab|K=8|高增益贴近穿越区（K=8）}}。
+
+关键概念速查：{{tip|渐近稳定前提|仅当线性定常系统全部极点严格位于左半平面、自由瞬态随时间衰减归零后，正弦输入才会留下纯同频稳态余弦响应并可写成 G(jω)。}}、{{tip|幅频与相频特性|同一角频率 ω 下复数 G(jω) 的模值表示输出稳态振幅缩放倍数，辐角表示输出相对于输入的相位超前或滞后角度。}}、{{tip|极坐标图|将 ω 从 0 扫描至 +∞ 时复数 G(jω) 的实部与虚部轨迹直接绘在复平面上形成的幅相曲线，又称奈奎斯特轨迹正频率支。}}。
+
+:::lab{id="2-4-freq-entry-lab" scene="bode_nyquist_lab" title="稳定对象正弦稳态频响与极坐标轨迹联动台" caption="切换增益 K 并切换波特图/极坐标视图，核验增益缩放怎样等比放大极坐标轨迹而不改变各频率点相位角。" plantNum="1" plantDen="1,4,0" params="K=4" gainRange="0.5,12,0.5" showNyquist="true" timeHorizon="12"}
+preset: 低增益 (K=1) | K=1 | 极坐标轨迹紧贴原点，稳态输出缩放保守、裕度宽裕
+preset: 中增益 (K=4) | K=4 | 轨迹等比外扩 4 倍，各频点相角维持完全不变
+preset: 高增益 (K=8) | K=8 | 截止频率显著右移，相位滞后区更接近 -180°
+:::
+
+:::derivation{id="2-4-sinusoid-ss-deriv" title="三步推演：渐近稳定线性系统对正弦激励的稳态响应"}
+step: 第 1 步 · 写出正弦激励的拉氏输出 | Y(s) = G(s)\frac{A\omega}{s^2+\omega^2} | 包含系统固有极点与输入虚轴共轭极点 ±jω 两类模态
+step: 第 2 步 · 部分分式展开并消去瞬态 | y_{\mathrm{ss}}(t) = A\,\lvert G(j\omega)\rvert\sin\!\big(\omega t + \angle G(j\omega)\big) | 渐近稳定令左半平面固有模态随时间衰减为零，仅剩虚轴极点留数项
+step: 第 3 步 · 提取频响定义式 | G(j\omega) = G(s)\big\vert_{s=j\omega} = \operatorname{Re}G(j\omega) + j\operatorname{Im}G(j\omega) | 直接将 s 替换为 jω 即可用复数代数求取稳态幅值比与相角差
+:::
+<!-- pdf-exclude-end -->
