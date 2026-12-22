@@ -67,11 +67,61 @@ export function VesselCourseReportReviewPanel() {
     if (!evidence) return;
     setBusy(true); setMessage('');
     try {
-      await readJson(`/api/ilab/experiment-reports/${evidence.report.id}`,{method:'PATCH',headers:{'content-type':'application/json'},
+      const response = await readJson<{report?:{ilabSync?:{uploaded:boolean;uploadMode:string;message:string}}}>(`/api/ilab/experiment-reports/${evidence.report.id}`,{method:'PATCH',headers:{'content-type':'application/json'},
         body:JSON.stringify({expectedRevision:evidence.report.revision,action,feedback,steps})});
       await openReport(evidence.report.id); await reload();
-      setMessage(action === 'return' ? '报告已退回，原始尝试与教师意见已保留。' : '教师复核状态已保存。');
+      if (action === 'return') {
+        setMessage('报告已退回，原始尝试与教师意见已保留。');
+      } else if (action === 'finalize') {
+        const syncMessage = response.report?.ilabSync?.message;
+        setMessage(syncMessage ? `最终成绩已确认。${syncMessage}` : '最终成绩已确认。');
+      } else {
+        setMessage('教师复核状态已保存。');
+      }
     } catch (error) {setMessage(error instanceof Error ? error.message : '复核保存失败。');}
+    finally {setBusy(false);}
+  }
+
+  function prefillFromProvisional() {
+    if (!evidence) return;
+    const ratioByStatus:Record<string,number> = {
+      submitted:1,
+      scored:1,
+      below_target:0.75,
+      model_mismatch:0.45,
+      invalid_run:0,
+    };
+    const round2 = (value:number) => Math.round(value * 100) / 100;
+    setSteps((previous)=>previous.map((step)=>{
+      const stepAttempts = evidence.attempts.filter((attempt)=>attempt.stepKey.endsWith(`-step-${step.stepSequence}`));
+      const selected = stepAttempts.find((attempt)=>attempt.id === step.attemptId) ?? stepAttempts.at(-1);
+      if (!selected) return step;
+      const ratio = ratioByStatus[selected.status] ?? 0.5;
+      const limits = vesselCourseStepReviewLimits(evidence.report.courseKey, step.stepSequence);
+      const isInvalidRun = selected.status === 'invalid_run';
+      return {
+        ...step,
+        attemptId: step.attemptId || selected.id,
+        prediction: step.prediction ?? round2(limits.prediction * ratio),
+        operation: step.operation ?? (isInvalidRun ? 0 : round2(limits.operation * ratio)),
+        performance: step.performance ?? (isInvalidRun ? 0 : round2(limits.performance * ratio)),
+        interpretation: step.interpretation ?? round2(limits.interpretation * ratio),
+      };
+    }));
+    setMessage('已按客观初评比例预填空白评分项，请逐项核对后保存并确认。');
+  }
+
+  async function syncFinalizedToIlab() {
+    if (!evidence) return;
+    setBusy(true); setMessage('');
+    try {
+      const result = await readJson<{message?:string}>(`/api/ilab/experiment-reports/${evidence.report.id}/ilab-upload`,{
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({}),
+      });
+      setMessage(result.message ?? '已处理实验空间同步请求。');
+    } catch (error) {setMessage(error instanceof Error ? error.message : '同步终审成绩至实验空间失败。');}
     finally {setBusy(false);}
   }
 
@@ -184,9 +234,11 @@ export function VesselCourseReportReviewPanel() {
           <label className="block space-y-1 text-sm">综合评语与证据标注<textarea aria-label="教师综合评语" className={`${inputClass} block w-full`} rows={4} value={feedback} onChange={(event)=>setFeedback(event.target.value)} /></label>
           <div className="flex flex-wrap gap-2">
             {evidence.report.status === 'submitted' ? <Button disabled={busy} onClick={()=>{void review('start');}}>开始复核</Button> : null}
+            {['submitted','pending-review','reviewed'].includes(evidence.report.status) ? <Button variant="outline" disabled={busy} onClick={prefillFromProvisional}>按客观初评预填待评项</Button> : null}
             <Button disabled={busy || !['submitted','pending-review','reviewed'].includes(evidence.report.status)} onClick={()=>{void review('review');}}>保存已评部分</Button>
             <Button variant="outline" disabled={busy || !['submitted','pending-review','reviewed'].includes(evidence.report.status)} onClick={()=>{void review('return');}}>退回修改</Button>
             <Button disabled={busy || evidence.report.status !== 'reviewed'} onClick={()=>{void review('finalize');}}>确认最终成绩</Button>
+            {evidence.report.status === 'finalized' ? <Button variant="outline" disabled={busy} onClick={()=>{void syncFinalizedToIlab();}}>同步终审成绩至实验空间</Button> : null}
           </div>
         </section>
       </article> : <p className="text-sm text-platform-fg-secondary">选择报告以查看原始证据并复核。</p>}

@@ -21,7 +21,11 @@ export async function GET(request:NextRequest) {
     if (classId && !classes.some((item)=>item.id === classId)) throw new IlabServiceError('班级不存在。',404);
     const where:Prisma.VirtualSimulationReportWhereInput = {
       clientRef:{not:null},
-      ...(session.user.role === 'ADMIN' ? {} : {OR:[{classId:{in:classes.map((item)=>item.id)}},{reviewerId:session.user.id}]}),
+      ...(session.user.role === 'ADMIN' ? {} : {OR:[
+        {classId:{in:classes.map((item)=>item.id)}},
+        {reviewerId:session.user.id},
+        {classId:null,user:{accountSource:'ILAB'}},
+      ]}),
       ...(classId ? {classId} : {}),...(status ? {status} : {}),...(courseKey ? {experimentKey:courseKey} : {}),
     };
     const rows = await prisma.virtualSimulationReport.findMany({

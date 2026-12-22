@@ -125,6 +125,9 @@ export function buildIlabUploadBody(input: {
   if (!input.username.trim()) throw new IlabPayloadError('缺少实验空间用户名。');
   if (!input.appId.trim()) throw new IlabPayloadError('缺少实验空间 APPID。');
   const steps = [...input.steps].sort((left, right) => left.seq - right.seq);
+  if (steps.length < 1) {
+    throw new IlabPayloadError('回传实验空间至少需要 1 个有效实验步骤。');
+  }
   if (input.status === 1 && steps.length < 10) {
     throw new IlabPayloadError('已完成实验至少需要 10 个步骤。');
   }
@@ -161,40 +164,30 @@ export function buildIlabUploadBody(input: {
   const nowBoundMs = typeof input.nowMs === 'number' && Number.isFinite(input.nowMs)
     ? Math.floor(input.nowMs)
     : Date.now();
+  const minStepStart = uploadSteps.reduce((min, step) => Math.min(min, step.startTime), uploadSteps[0].startTime);
+  const maxStepEnd = uploadSteps.reduce((max, step) => Math.max(max, step.endTime), uploadSteps[0].endTime);
+  const hasRunStart = typeof input.runStartTimeMs === 'number' && Number.isFinite(input.runStartTimeMs);
+  const runStart = hasRunStart ? Math.floor(input.runStartTimeMs!) : minStepStart;
+  const baseStart = Math.min(runStart, minStepStart);
+  const activeIdleBoundMs = 600 * 1000;
+  const isRecentOperation = input.status === 2
+    && typeof input.nowMs === 'number'
+    && Number.isFinite(input.nowMs)
+    && nowBoundMs - maxStepEnd <= activeIdleBoundMs;
+  const targetEnd = isRecentOperation
+    ? Math.max(maxStepEnd, Math.min(nowBoundMs, baseStart + 7200 * 1000))
+    : maxStepEnd;
+  const rawSpanMs = Math.max(1000, targetEnd - baseStart);
+  const timeUsed = Math.max(1, Math.ceil(rawSpanMs / 1000));
+  const anchoredStart = targetEnd - timeUsed * 1000;
   let startTime: number;
   let endTime: number;
-  let timeUsed: number;
-  if (uploadSteps.length > 0) {
-    const minStepStart = uploadSteps.reduce((min, step) => Math.min(min, step.startTime), uploadSteps[0].startTime);
-    const maxStepEnd = uploadSteps.reduce((max, step) => Math.max(max, step.endTime), uploadSteps[0].endTime);
-    const hasRunStart = typeof input.runStartTimeMs === 'number' && Number.isFinite(input.runStartTimeMs);
-    const runStart = hasRunStart ? Math.floor(input.runStartTimeMs!) : minStepStart;
-    const baseStart = Math.min(runStart, minStepStart);
-    const activeIdleBoundMs = 600 * 1000;
-    const isRecentOperation = input.status === 2
-      && typeof input.nowMs === 'number'
-      && Number.isFinite(input.nowMs)
-      && nowBoundMs - maxStepEnd <= activeIdleBoundMs;
-    const targetEnd = isRecentOperation
-      ? Math.max(maxStepEnd, Math.min(nowBoundMs, baseStart + 7200 * 1000))
-      : maxStepEnd;
-    const rawSpanMs = Math.max(1000, targetEnd - baseStart);
-    timeUsed = Math.max(1, Math.ceil(rawSpanMs / 1000));
-    const anchoredStart = targetEnd - timeUsed * 1000;
-    if (hasRunStart && minStepStart >= runStart && anchoredStart < runStart) {
-      startTime = runStart;
-      endTime = startTime + timeUsed * 1000;
-    } else {
-      endTime = targetEnd;
-      startTime = anchoredStart;
-    }
-  } else {
-    const hasRunStart = typeof input.runStartTimeMs === 'number' && Number.isFinite(input.runStartTimeMs);
-    startTime = hasRunStart
-      ? Math.min(Math.floor(input.runStartTimeMs!), nowBoundMs - 1000)
-      : nowBoundMs - 1000;
-    timeUsed = Math.max(1, Math.min(1800, Math.floor((nowBoundMs - startTime) / 1000)));
+  if (hasRunStart && minStepStart >= runStart && anchoredStart < runStart) {
+    startTime = runStart;
     endTime = startTime + timeUsed * 1000;
+  } else {
+    endTime = targetEnd;
+    startTime = anchoredStart;
   }
 
   for (const step of uploadSteps) {

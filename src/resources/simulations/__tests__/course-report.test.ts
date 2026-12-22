@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildVesselCourseReportHtml, type VesselReportEvidence } from '@/features/simulations/course-report';
+import { buildVesselCourseReportHtml, finalizeVesselReportHtml, type VesselReportEvidence } from '@/features/simulations/course-report';
 import { VESSEL_GUIDE_EDITION } from '@/resources/simulations/experiments/course-catalog';
 
 const payload: VesselReportEvidence['models'][number]['payload'] = {
@@ -125,5 +125,32 @@ describe('本人实验报告的对照来源', () => {
     expect(html).toContain('尚未到达北向800m');
     expect(html).toContain('本次结果不进入能耗排序');
     expect(html).not.toContain('private-run');
+  });
+
+  it('未终审报告展示实验总评成绩，终审后页眉徽章与第 10 节总评分数一致', () => {
+    const initialHtml = buildVesselCourseReportHtml('055型驱逐舰航向控制', {}, evidence, 100);
+    expect(initialHtml).toContain('实验总评成绩 100 / 100 分');
+    expect(initialHtml).toContain('系统已按核验证据生成有效成绩，授课教师可按需复核终审。');
+    expect(initialHtml).not.toContain('待评分项由教师复核确认');
+
+    const finalizedHtml = finalizeVesselReportHtml(initialHtml, {
+      score: 88,
+      reviewerName: '王老师',
+      confirmedAt: new Date('2026-12-22T12:00:00Z'),
+      feedback: '控制设计合理，边界分析清晰。',
+      steps: [{
+        stepSequence: 1,
+        attemptId: 'att-1',
+        prediction: 0.9,
+        operation: 1.2,
+        performance: 0,
+        interpretation: 0.9,
+        feedback: '良好',
+      }],
+    });
+    expect(finalizedHtml).toContain('最终总评成绩 88 / 100 分');
+    expect(finalizedHtml).not.toContain('实验总评成绩 100 / 100 分');
+    expect(finalizedHtml).toContain('学生说明、本人已保存证据与教师确认的最终评价。');
+    expect(finalizedHtml).toContain('最终成绩 88/100分');
   });
 });

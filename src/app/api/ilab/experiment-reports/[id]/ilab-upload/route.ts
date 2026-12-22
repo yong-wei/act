@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 
+import { getServerAuthSession } from '@/lib/auth';
 import { uploadCourseReportToIlab } from '@/features/ilab/adapters/ilab-course-upload';
 import { resolveCurrentActorContext } from '@/features/ilab/adapters/ilab-session-lifecycle';
+import { requireVesselReportAccess } from '@/features/ilab/course-report-review';
 import { applyIlabGrantCookie, readIlabGrantFromRequest } from '@/features/ilab/grant-cookie';
 import { IlabServiceError, toIlabHttpError } from '@/features/ilab/run-lock';
 
@@ -21,11 +23,20 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       ? body.originId.trim()
       : null;
 
+    const session = await getServerAuthSession().catch(() => null);
+    let allowTeacherFinalize = false;
+    if (session?.user?.id && (session.user.role === 'TEACHER' || session.user.role === 'ADMIN')) {
+      allowTeacherFinalize = await requireVesselReportAccess({ id: actor.userId, role: session.user.role }, id, true)
+        .then(() => true)
+        .catch(() => false);
+    }
+
     const outcome = await uploadCourseReportToIlab({
       reportId: id,
       actorUserId: actor.userId,
       originId,
       grant: actor.grant,
+      allowTeacherFinalize,
     });
 
     const response = NextResponse.json({
@@ -36,6 +47,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       score: outcome.score ?? null,
       timeUsedSeconds: outcome.timeUsedSeconds ?? null,
       uploadedStepCount: outcome.uploadedStepCount ?? null,
+      retryAfterMs: outcome.retryAfterMs ?? null,
       message: outcome.message,
     });
 

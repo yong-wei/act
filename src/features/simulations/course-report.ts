@@ -104,7 +104,7 @@ export function buildVesselCourseReportHtml(
   const orderedRuns = evidence ? [...evidence.runs].sort((a,b) => a.stepSequence - b.stepSequence) : [];
   const course = Object.values(VESSEL_COURSES).find((entry) => entry.vessel === orderedRuns[0]?.configuration.vessel);
   const scoreBadge = typeof provisionalScore === 'number' && Number.isFinite(provisionalScore)
-    ? `<span class="meta-pill">系统客观初评 ${Math.round(provisionalScore)} / 100 分</span>`
+    ? `<span class="meta-pill">实验总评成绩 ${Math.round(provisionalScore)} / 100 分</span>`
     : '';
   const guide = course
     ? `<div class="meta-strip"><span>课程版本 ${escapeHtml(VESSEL_COURSE_VERSION)}，指导书版本 ${escapeHtml(VESSEL_GUIDE_EDITION)}。</span><a class="guide-link" href="https://act.adapt-learn.online/supporting/${VESSEL_GUIDE_EDITION}/${course.guideFile}">查看本版实验指导书</a>${scoreBadge}<span class="meta-pill">运行记录 ${orderedRuns.length} 次</span><span class="meta-pill">冻结模型 ${evidence?.models.length ?? 0} 个</span><span class="meta-pill">独立对照 ${evidence?.comparisons.length ?? 0} 组</span></div>`
@@ -194,7 +194,7 @@ export function buildVesselCourseReportHtml(
   }).join('\n') ?? '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}实验报告</title>
     <style>${REPORT_STYLES}</style></head>
-    <body><main class="report-shell"><header class="report-header"><div class="project-badge">面向深远海作业的船舶智能航行与动力定位控制虚拟仿真实验 · 课程实验报告</div><h1>${escapeHtml(title)}实验报告</h1><p class="lead-status">学生说明与本人已保存证据。待评分项由教师复核确认。</p>${guide}</header>${body}
+    <body><main class="report-shell"><header class="report-header"><div class="project-badge">面向深远海作业的船舶智能航行与动力定位控制虚拟仿真实验 · 课程实验报告</div><h1>${escapeHtml(title)}实验报告</h1><p class="lead-status">学生说明与本人已保存证据。系统已按核验证据生成有效成绩，授课教师可按需复核终审。</p>${guide}</header>${body}
     ${evidence ? `<section><h2><span class="sec-index">07</span>本人运行与确定性指标</h2>${runSummaryTable}${runs}</section><section><h2><span class="sec-index">08</span>冻结模型与参数</h2>${models}</section><section><h2><span class="sec-index">09</span>预测、独立验证与曲线</h2>${comparisons}<p class="lead-status">报告曲线为显示摘要，原始20Hz记录、原生传感器序列及物理细步事件窗口随运行证据保存。</p></section>` : ''}</main></body></html>`;
 }
 
@@ -259,6 +259,9 @@ export function finalizeVesselReportHtml(html:string,review:{score:number;review
   const rawTotal = sumPred + sumOp + sumPerf + sumInterp;
   const result = `<section><h2><span class="sec-index">10</span>教师最终评价</h2><div class="final-summary"><div><div style="font-size:12px;opacity:.85">最终总评成绩</div><div class="final-score">${review.score} <span style="font-size:16px;font-weight:500">/ 100 分</span></div></div><div class="final-meta"><div>最终成绩 ${review.score}/100分，确认教师 ${escapeHtml(review.reviewerName)}，确认于 ${escapeHtml(review.confirmedAt.toLocaleString('zh-CN'))}</div><div style="margin-top:4px;opacity:.92">${escapeHtml(review.feedback).replace(/\n/g,'<br>')}</div></div></div><table><thead><tr><th>步骤</th><th class="num">预测</th><th class="num">操作</th><th class="num">性能</th><th class="num">解释</th><th class="num">小计</th><th>教师评语</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>合计</td><td class="num">${number(sumPred,2)}</td><td class="num">${number(sumOp,2)}</td><td class="num">${number(sumPerf,2)}</td><td class="num">${number(sumInterp,2)}</td><td class="num">${number(rawTotal,2)}</td><td>最终取整得分：${review.score} 分</td></tr></tfoot></table></section>`;
   const closingTag = html.includes('</main>') ? '</main>' : '</body>';
-  return html.replace('学生说明与本人已保存证据。待评分项由教师复核确认。','学生说明、本人已保存证据与教师确认的最终评价。')
+  return html
+    .replace('学生说明与本人已保存证据。系统已按核验证据生成有效成绩，授课教师可按需复核终审。','学生说明、本人已保存证据与教师确认的最终评价。')
+    .replace('学生说明与本人已保存证据。待评分项由教师复核确认。','学生说明、本人已保存证据与教师确认的最终评价。')
+    .replace(/<span class="meta-pill">(?:实验总评成绩|系统客观初评) \d+ \/ 100 分<\/span>/,`<span class="meta-pill">最终总评成绩 ${review.score} / 100 分</span>`)
     .replace(closingTag,`${result}${closingTag}`);
 }

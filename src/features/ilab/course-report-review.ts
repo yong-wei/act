@@ -16,7 +16,10 @@ export async function requireVesselReportAccess(actor:VesselReportActor, reportI
   const own = report.userId === actor.id;
   const assignedClass = actor.role === 'TEACHER' && report.classId
     ? await prisma.class.findFirst({where:{id:report.classId,teacherId:actor.id},select:{id:true}}) : null;
-  const canReview = actor.role === 'ADMIN' || actor.role === 'TEACHER' && (Boolean(assignedClass) || report.reviewerId === actor.id);
+  const openIlabStudent = actor.role === 'TEACHER' && !assignedClass && report.reviewerId !== actor.id && report.classId === null
+    ? (await prisma.user.findUnique({where:{id:report.userId},select:{accountSource:true}}))?.accountSource === 'ILAB'
+    : false;
+  const canReview = actor.role === 'ADMIN' || actor.role === 'TEACHER' && (Boolean(assignedClass) || report.reviewerId === actor.id || openIlabStudent);
   if (review ? !canReview || own : !canReview && !own) throw new IlabServiceError('实验报告不存在。',404);
   return report;
 }
@@ -121,13 +124,26 @@ export async function reviewVesselCourseReport(actor:VesselReportActor,reportId:
   },{timeout:15000});
 
   if (outcome.finalizedReportId) {
-    await uploadCourseReportToIlab({
+    const syncOutcome = await uploadCourseReportToIlab({
       reportId: outcome.finalizedReportId,
       actorUserId: outcome.studentUserId,
       allowTeacherFinalize: true,
     }).catch((err: unknown) => {
       console.error('[ilab] 教师终审同步实验空间失败:', err);
+      return {
+        uploaded: false,
+        uploadMode: 'ilab-remote' as const,
+        message: err instanceof Error ? err.message : '实验空间回传暂未成功，可稍后点击重试同步。',
+      };
     });
+    return {
+      ...outcome.view,
+      ilabSync: {
+        uploaded: syncOutcome.uploaded,
+        uploadMode: syncOutcome.uploadMode,
+        message: syncOutcome.message,
+      },
+    };
   }
 
   return outcome.view;

@@ -74,10 +74,13 @@ export async function enqueueCourseVerification(userId: string, input: VesselCou
   }
   if (input.courseVersion !== VESSEL_COURSE_VERSION) throw new IlabServiceError('实验课程版本不匹配。', 409);
   const report = await prisma.virtualSimulationReport.findUnique({ where: { clientRef: input.reportClientRef },
-    select: { id: true, userId: true, clientRef: true, experimentKey: true, experimentVersion: true } });
+    select: { id: true, userId: true, clientRef: true, experimentKey: true, experimentVersion: true, status: true } });
   if (report && report.userId !== userId) throw new IlabServiceError('实验报告不存在。', 404);
   if (report && (report.experimentKey !== input.courseKey || report.experimentVersion !== input.courseVersion)) {
     throw new IlabServiceError('报告已绑定其他实验版本。', 409);
+  }
+  if (report && !['draft', 'revision-requested'].includes(report.status)) {
+    throw new IlabServiceError('报告已提交复核，无需重复提交步骤；如需同步实验空间请点击“重新回传实验空间”。', 409);
   }
   if (!report && attempt.runRefs.length) throw new IlabServiceError('请先保存本轮运行证据。', 409);
   const refs = [...new Set(attempt.runRefs)];
@@ -155,7 +158,8 @@ export async function drainCourseVerification() {
     const result = await saveVesselCourseArtifact(job.ownerUserId, input, payload.pinned);
     // The formal attempt owns the original answers after verification.
     const receiptInput = input.attempt ? { ...input, attempt: { ...input.attempt, answers: {} } } : input;
-    await settle({ status: 'applied', processedAt: new Date(), payload: json({ ...payload, input: receiptInput, result }) });
+    const { error: _previousError, ...cleanPayload } = payload;
+    await settle({ status: 'applied', processedAt: new Date(), payload: json({ ...cleanPayload, input: receiptInput, result }) });
   } catch (error) {
     const retries = payload.retries + 1;
     const permanent = (error instanceof IlabServiceError && error.status < 500) || retries >= 5;

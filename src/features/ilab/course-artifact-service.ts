@@ -64,6 +64,15 @@ export async function saveVesselCourseArtifact(userId: string, input: VesselCour
   pinned?: Readonly<Record<string, string>>) {
   const report = await requireOwnedReport(userId, input);
   const experimentKey = vesselExperimentKey(report);
+  if (input.attempt && !['draft', 'revision-requested'].includes(report.status)) {
+    const existingAttempt = await prisma.stepSubmissionAttempt.findUnique({
+      where: { clientRef: input.attempt.clientRef },
+      select: { id: true },
+    });
+    if (!existingAttempt) {
+      throw new IlabServiceError('报告已提交复核，无需重复提交步骤；如需同步实验空间请点击“重新回传实验空间”。', 409);
+    }
+  }
   const neededRunRefs = input.attempt?.runRefs ?? (input.report?.action === 'submit' ? input.report.runRefs : []);
   if (neededRunRefs.length) {
     const runs = await prisma.simulationRun.findMany({ where: { ownerUserId: userId,
@@ -263,7 +272,9 @@ export async function saveVesselCourseArtifact(userId: string, input: VesselCour
 }
 
 function assertReportEditable(report: VirtualSimulationReport) {
-  if (!['draft','revision-requested'].includes(report.status)) throw new IlabServiceError('报告已提交复核，请读取当前状态。',409);
+  if (!['draft','revision-requested'].includes(report.status)) {
+    throw new IlabServiceError('报告已提交复核，无需重复提交步骤；如需同步实验空间请点击“重新回传实验空间”。',409);
+  }
 }
 
 async function assembleVesselReportEvidence(tx:Prisma.TransactionClient,userId:string,experimentKey:string,

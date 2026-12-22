@@ -106,6 +106,54 @@ const { state, mocks } = vi.hoisted(() => {
       }),
     },
     ilabExperimentRun: {
+      findMany: vi.fn(async ({ where, orderBy, take }: { where?: Record<string, unknown>; orderBy?: Array<Record<string, 'asc' | 'desc'>>; take?: number }) => {
+        let matches = Array.from(hoistedState.ilabRuns.values()).filter((r) => {
+          if (!where) return true;
+          if (where.userId && r.userId !== where.userId) return false;
+          if (where.vesselId && r.vesselId !== where.vesselId) return false;
+          if (where.status !== undefined && r.status !== where.status) return false;
+          const appCond = where.appId as string | { not?: string } | undefined;
+          if (typeof appCond === 'string' && r.appId !== appCond) return false;
+          if (appCond && typeof appCond === 'object' && appCond.not !== undefined && r.appId === appCond.not) return false;
+          if (where.ilabUsername && r.ilabUsername !== where.ilabUsername) return false;
+          if (where.reportId !== undefined && r.reportId !== where.reportId) return false;
+          const accessCond = where.accessToken as { not?: string } | undefined;
+          if (accessCond?.not !== undefined && r.accessToken === accessCond.not) return false;
+          const expiresCond = where.tokenExpiresAt as { gt?: Date } | undefined;
+          if (expiresCond?.gt && (!(r.tokenExpiresAt instanceof Date) || r.tokenExpiresAt.getTime() <= expiresCond.gt.getTime())) return false;
+          const uploadCond = where.uploadStatus as string | { not?: string } | undefined;
+          if (typeof uploadCond === 'string' && r.uploadStatus !== uploadCond) return false;
+          if (uploadCond && typeof uploadCond === 'object' && uploadCond.not && r.uploadStatus === uploadCond.not) return false;
+          if (Array.isArray(where.OR)) {
+            return where.OR.some((clause: Record<string, unknown>) => {
+              const clauseUploadNot = (clause.uploadStatus as { not?: string } | undefined)?.not;
+              if (clauseUploadNot !== undefined && r.uploadStatus === clauseUploadNot) return false;
+              if (clause.originId !== undefined && r.originId === clause.originId) return true;
+              if (clause.accessToken !== undefined && r.accessToken === clause.accessToken) return true;
+              if (clause.reportId === null && (r.reportId === null || r.reportId === undefined)) return true;
+              if (clause.report && typeof clause.report === 'object') {
+                const rep = r.reportId ? hoistedState.reports.get(String(r.reportId)) : null;
+                if (rep && rep.status === (clause.report as { status?: string }).status) return true;
+              }
+              return false;
+            });
+          }
+          return true;
+        });
+        if (Array.isArray(orderBy) && orderBy.length > 0 && matches.length > 1) {
+          matches.sort((a, b) => {
+            for (const rule of orderBy) {
+              const [[key, dir]] = Object.entries(rule);
+              const av = a[key] instanceof Date ? (a[key] as Date).getTime() : Number(a[key] ?? 0);
+              const bv = b[key] instanceof Date ? (b[key] as Date).getTime() : Number(b[key] ?? 0);
+              if (av !== bv) return dir === 'desc' ? bv - av : av - bv;
+            }
+            return 0;
+          });
+        }
+        if (typeof take === 'number') matches = matches.slice(0, take);
+        return matches;
+      }),
       findFirst: vi.fn(async ({ where, orderBy }: { where: Record<string, unknown>; orderBy?: Array<Record<string, 'asc' | 'desc'>> }) => {
         const matches = Array.from(hoistedState.ilabRuns.values()).filter((r) => {
           if (where.userId && r.userId !== where.userId) return false;
@@ -170,9 +218,13 @@ const { state, mocks } = vi.hoisted(() => {
       updateMany: vi.fn(async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
         let count = 0;
         for (const [id, run] of hoistedState.ilabRuns.entries()) {
+          const idIn = (where.id as { in?: string[] } | undefined)?.in;
+          if (idIn && !idIn.includes(String(run.id))) continue;
           if (where.originId && run.originId !== where.originId) continue;
           if (where.appId && run.appId !== where.appId) continue;
           if (where.ilabUsername && run.ilabUsername !== where.ilabUsername) continue;
+          if (where.status !== undefined && run.status !== where.status) continue;
+          if (typeof where.uploadStatus === 'string' && run.uploadStatus !== where.uploadStatus) continue;
           const notIn = (where.uploadStatus as { notIn?: string[] } | undefined)?.notIn;
           if (notIn && notIn.includes(String(run.uploadStatus))) continue;
           const notVal = (where.uploadStatus as { not?: string } | undefined)?.not;
@@ -188,12 +240,24 @@ const { state, mocks } = vi.hoisted(() => {
         if (where.id) return hoistedState.reports.get(where.id) ?? null;
         return null;
       }),
+      findMany: vi.fn(async ({ where }: { where?: Record<string, unknown> }) => {
+        return Array.from(hoistedState.reports.values()).filter((r) => {
+          if (!where) return true;
+          const stIn = (where.status as { in?: string[] } | undefined)?.in;
+          if (stIn && !stIn.includes(String(r.status))) return false;
+          const htmlNot = (where.reportHtml as { not?: string } | undefined)?.not;
+          if (htmlNot !== undefined && r.reportHtml === htmlNot) return false;
+          return true;
+        });
+      }),
       findFirst: vi.fn(async ({ where }: { where: Record<string, unknown> }) => {
-        return Array.from(hoistedState.reports.values()).find((r) => (
-          (!where.userId || r.userId === where.userId)
-          && (!where.experimentKey || r.experimentKey === where.experimentKey)
-          && (!where.clientRef || r.clientRef === where.clientRef)
-        )) ?? null;
+        return Array.from(hoistedState.reports.values()).find((r) => {
+          const stNot = (where.status as { not?: string } | undefined)?.not;
+          return (!where.userId || r.userId === where.userId)
+            && (!where.experimentKey || r.experimentKey === where.experimentKey)
+            && (!where.clientRef || r.clientRef === where.clientRef)
+            && (stNot === undefined || r.status !== stNot);
+        }) ?? null;
       }),
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
         const cur = hoistedState.reports.get(where.id)!;
@@ -252,6 +316,7 @@ import {
   ensureIlabPlatformUser,
 } from '@/features/ilab/adapters/ilab-account-service';
 import {
+  rescueFailedCourseIlabUploads,
   uploadCourseReportToIlab,
   uploadPartialCourseProgressToIlab,
 } from '@/features/ilab/adapters/ilab-course-upload';
@@ -1015,7 +1080,12 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
     };
     state.ilabRuns.set(run.id, run);
     const upload = buildIlabUploadBody({ username, appId, originId: run.originId, childProjectTitle: '邮轮',
-      status: 2, steps: [], ledger: emptyAiLedger(), runStartTimeMs: now - 90_000 });
+      status: 2, runStartTimeMs: now - 90_000, nowMs: now, ledger: emptyAiLedger(),
+      steps: [{
+        seq: 1, title: '[邮轮] 认识吊舱与减摇鳍', startTime: now - 90_000, endTime: now - 30_000,
+        timeUsed: 60, expectTime: 60, earnedPoints: 3, maxPoints: 3, repeatCount: 1,
+        evaluation: '已完成', scoringModel: '预测+仿真采样+因果解释', remarks: '完成第 1 步',
+      }] });
     const scoreFetcher = vi.fn<typeof fetch>()
       .mockImplementationOnce(async () => Response.json({ code: 1, msg: '参数错误：access_token超时' }))
       .mockImplementationOnce(async () => Response.json({ code: 0 }));
@@ -1180,5 +1250,585 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
     expect(tokensUsed).toContain('fresh-db-token-1');
     expect(tokensUsed).toContain('fresh-db-token-2');
     expect(result.refreshedGrant?.accessToken).toBe('fresh-db-token-2');
+  });
+
+  it('does not preempt a valid long-lived token with a newer short-lived cross-vessel token, and persists refresh issuance time', async () => {
+    const now = Date.now();
+    const startMs = now - 3 * 3600_000;
+    const validRunExp = new Date(now + 12 * 3600_000);
+    const shortNewExp = new Date(now + 23 * 3600_000);
+    const shortNewIssued = now - 30_000;
+    state.ilabRuns.set('run-other-short', {
+      id: 'run-other-short',
+      originId: 'vcrz_short_new',
+      userId: 'user-1',
+      appId: 'app-test-1',
+      ilabUsername: 'ilab_u1',
+      displayName: '测试',
+      accessToken: 'short-age-cross-vessel-tok',
+      tokenExpiresAt: shortNewExp,
+      startTimeMs: BigInt(shortNewIssued),
+      status: 2,
+      uploadStatus: 'pending',
+      stepDrafts: { courseState: { tokenIssuedAtMs: shortNewIssued, tokenTimingExpiresAtMs: shortNewExp.getTime() } },
+      aiLedger: emptyAiLedger(),
+      reportHtml: null,
+      updatedAt: new Date(now),
+    });
+    const run = {
+      id: 'run-valid-own',
+      originId: 'dds_valid_own',
+      userId: 'user-1',
+      appId: 'app-test-1',
+      ilabUsername: 'ilab_u1',
+      displayName: '测试',
+      accessToken: 'own-valid-tok',
+      tokenExpiresAt: validRunExp,
+      startTimeMs: BigInt(startMs),
+      status: 2,
+      uploadStatus: 'pending',
+      stepDrafts: { courseState: { tokenIssuedAtMs: startMs - 60_000, tokenTimingExpiresAtMs: validRunExp.getTime() } },
+      aiLedger: emptyAiLedger(),
+      reportHtml: null,
+      updatedAt: new Date(now - 60_000),
+    };
+    state.ilabRuns.set(run.id, run);
+    const upload = buildIlabUploadBody({
+      username: 'ilab_u1', appId: 'app-test-1', originId: run.originId,
+      childProjectTitle: '055驱逐舰', status: 1, runStartTimeMs: startMs, nowMs: now,
+      steps: Array.from({ length: 10 }, (_, idx) => ({
+        seq: idx + 1, title: `步${idx + 1}`, startTime: startMs + idx * 5000,
+        endTime: startMs + idx * 5000 + 4000, timeUsed: 4, expectTime: 60,
+        earnedPoints: 10, maxPoints: 10, repeatCount: 1, evaluation: 'ok', scoringModel: 'm', remarks: 'ok',
+      })),
+      ledger: emptyAiLedger(),
+    });
+    const usedScoreTokens: string[] = [];
+    const scoreFetcher = vi.fn<typeof fetch>(async (url) => {
+      usedScoreTokens.push(new URL(String(url)).searchParams.get('access_token') ?? '');
+      return Response.json({ code: 0 });
+    });
+    const reportFetcher = vi.fn<typeof fetch>(async () => Response.json({ code: 0 }));
+    await uploadWithAutoRefresh({
+      run, config: ilabConfig(), upload, reportFilename: 'r.html', reportTitle: 't', reportHtml: '<p>ok</p>',
+      scoreFetcher, reportFetcher,
+    });
+    expect(usedScoreTokens).toEqual(['own-valid-tok']);
+
+    // 当令牌实际过期触发刷新且上游不返回 create_time 时，保留原上游签发时间以避免误压缩真实历史耗时；
+    // 仅在上游显式返回 code=8（非法实验开始时间）时才回退启用本次刷新时刻作为下界并重排。
+    const originalIssuedAtMs = startMs - 60_000;
+    const expiredTokenAt = new Date(now - 5000);
+    const expiredRun = {
+      ...run,
+      id: 'run-expired',
+      originId: 'dds_exp_1',
+      accessToken: 'expired-tok',
+      tokenExpiresAt: expiredTokenAt,
+      stepDrafts: {
+        courseState: {
+          tokenIssuedAtMs: originalIssuedAtMs,
+          tokenTimingExpiresAtMs: expiredTokenAt.getTime(),
+        },
+      },
+    };
+    state.ilabRuns.set(expiredRun.id, expiredRun);
+    state.ilabRuns.delete('run-valid-own');
+    state.ilabRuns.delete('run-other-short');
+    const refreshedExpMs = now + 2 * 3600_000;
+    const outcome = await uploadWithAutoRefresh({
+      run: expiredRun, config: ilabConfig(), upload: { ...upload, originId: 'dds_exp_1' },
+      reportFilename: 'r.html', reportTitle: 't', reportHtml: '<p>ok</p>',
+      scoreFetcher, reportFetcher,
+      refreshFetcher: vi.fn<typeof fetch>(async () => Response.json({
+        code: 0, access_token: 'brand-new-refreshed', expires_time: refreshedExpMs,
+      })),
+    });
+    const persisted = state.ilabRuns.get('run-expired')?.stepDrafts as {
+      courseState?: { tokenIssuedAtMs?: number; tokenTimingExpiresAtMs?: number };
+    };
+    expect(persisted.courseState?.tokenTimingExpiresAtMs).toBe(refreshedExpMs);
+    expect(persisted.courseState?.tokenIssuedAtMs).toBe(originalIssuedAtMs);
+    expect(outcome.refreshedGrant?.upstreamCreatedAtMs).toBe(originalIssuedAtMs);
+
+    // 若原记录缺少可信签发时间且上游不返回 create_time，续期不伪造刷新时刻。
+    state.ilabRuns.delete('run-expired');
+    const noMetaRun = {
+      ...expiredRun,
+      id: 'run-no-meta',
+      originId: 'dds_no_meta',
+      stepDrafts: {},
+      uploadStatus: 'pending',
+    };
+    state.ilabRuns.set(noMetaRun.id, noMetaRun);
+    const noMetaOutcome = await uploadWithAutoRefresh({
+      run: noMetaRun, config: ilabConfig(), upload: { ...upload, originId: 'dds_no_meta' },
+      reportFilename: 'r.html', reportTitle: 't', reportHtml: '<p>ok</p>',
+      scoreFetcher, reportFetcher,
+      refreshFetcher: vi.fn<typeof fetch>(async () => Response.json({
+        code: 0, access_token: 'brand-new-no-meta-tok', expires_time: refreshedExpMs,
+      })),
+    });
+    expect(noMetaOutcome.refreshedGrant?.upstreamCreatedAtMs).toBeNull();
+    expect(state.ilabRuns.get('run-no-meta')?.stepDrafts).toEqual({});
+
+    // 若上游实测返回 code=8（非法实验开始时间），则自动激活已发生的刷新时刻作为签发下界并重排重试。
+    const code8Run = { ...expiredRun, id: 'run-code8-refresh', originId: 'dds_code8_refresh', uploadStatus: 'pending' };
+    state.ilabRuns.set(code8Run.id, code8Run);
+    const code8Calls: number[] = [];
+    const code8ScoreFetcher = vi.fn<typeof fetch>(async (_url, init) => {
+      const body = JSON.parse(String(init?.body ?? '{}')) as { startTime?: number };
+      code8Calls.push(Number(body.startTime ?? 0));
+      if (code8Calls.length === 1) {
+        return Response.json({ code: 8, msg: '数据错误：非法实验开始时间' });
+      }
+      return Response.json({ code: 0 });
+    });
+    const code8RefreshFetcher = vi.fn<typeof fetch>(async () => Response.json({
+      code: 0, access_token: 'brand-new-code8-tok', expires_time: refreshedExpMs,
+    }));
+    const beforeCode8Refresh = Date.now();
+    const code8Outcome = await uploadWithAutoRefresh({
+      run: code8Run, config: ilabConfig(), upload: { ...upload, originId: 'dds_code8_refresh' },
+      reportFilename: 'r.html', reportTitle: 't', reportHtml: '<p>ok</p>',
+      prepareScoreUpload: (_exp, grant) => (
+        grant?.upstreamCreatedAtMs && grant.upstreamCreatedAtMs > originalIssuedAtMs
+          ? { ...upload, originId: 'dds_code8_refresh', startTime: grant.upstreamCreatedAtMs + 1000 }
+          : { ...upload, originId: 'dds_code8_refresh' }
+      ),
+      scoreFetcher: code8ScoreFetcher,
+      reportFetcher,
+      refreshFetcher: code8RefreshFetcher,
+    });
+    expect(code8RefreshFetcher).toHaveBeenCalledTimes(1);
+    expect(code8Calls[0]).toBe(upload.startTime);
+    expect(code8Calls[1]).toBeGreaterThanOrEqual(beforeCode8Refresh + 1000);
+    expect(code8Outcome.refreshedGrant?.upstreamCreatedAtMs).toBeGreaterThanOrEqual(beforeCode8Refresh);
+  });
+
+  it('skips attachment upload for partial progress and converges code=6 cap reached on status=1 report upload', async () => {
+    const startMs = Date.now() - 180_000;
+    state.ilabRuns.set('run-no-att', {
+      id: 'run-no-att', originId: 'dds_no_att', userId: 'user-1', reportId: null,
+      vesselId: 'destroyer-055', experimentVersion: 'seven-vessel-2026.11.14',
+      appId: 'app-test-1', ilabUsername: 'ilab_u1', displayName: '测试',
+      accessToken: 'valid-token', tokenExpiresAt: new Date(Date.now() + 3600_000),
+      startTimeMs: BigInt(startMs), createdAt: new Date(startMs),
+      status: 2, score: 0, uploadStatus: 'pending',
+      stepDrafts: { activeSeq: 2, bySeq: {}, courseState: { reportClientRef: 'ref-no-att' } },
+      aiLedger: emptyAiLedger(), reportHtml: null, updatedAt: new Date(),
+    });
+    state.attempts.push({
+      id: 'att-no-att-1', userId: 'user-1', experimentKey: 'destroyer:ref-no-att',
+      stepKey: 'destroyer-step-1', attemptSeq: 1, status: 'submitted', selectedFinalAt: null,
+      explanation: 'done', createdAt: new Date(startMs + 30_000), updatedAt: new Date(startMs + 30_000),
+    });
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL) => {
+      calls.push(String(url));
+      return Response.json({ code: 0 });
+    }));
+    const partial = await uploadPartialCourseProgressToIlab({
+      courseKey: 'destroyer', actorUserId: 'user-1', originId: 'dds_no_att', reportClientRef: 'ref-no-att',
+    });
+    expect(partial.uploaded).toBe(true);
+    expect(calls.some((u) => u.includes('data_upload'))).toBe(true);
+    expect(calls.some((u) => u.includes('attachment_upload'))).toBe(false);
+
+    // 正式完成（status=1）遇到实验空间报告数量上限 code=6 时收敛为 uploaded + capReached。
+    const repId = 'rep-cap-1';
+    state.reports.set(repId, {
+      id: repId, userId: 'user-1', clientRef: 'ref-cap-1', experimentKey: 'destroyer',
+      experimentVersion: 'seven-vessel-2026.11.14', title: '055驱逐舰', status: 'submitted',
+      score: 100, reportHtml: '<p>final</p>', rubric: null, updatedAt: new Date(),
+    });
+    state.ilabRuns.set('run-cap-1', {
+      id: 'run-cap-1', originId: 'dds_cap_1', userId: 'user-1', reportId: repId,
+      vesselId: 'destroyer-055', experimentVersion: 'seven-vessel-2026.11.14',
+      appId: 'app-test-1', ilabUsername: 'ilab_u1', displayName: '测试',
+      accessToken: 'valid-token', tokenExpiresAt: new Date(Date.now() + 3600_000),
+      startTimeMs: BigInt(startMs), createdAt: new Date(startMs),
+      status: 2, score: 84, uploadStatus: 'score-uploaded',
+      stepDrafts: { courseState: { reportClientRef: 'ref-cap-1' } },
+      aiLedger: emptyAiLedger(), reportHtml: '<p>old</p>', updatedAt: new Date(),
+    });
+    for (let seq = 1; seq <= 20; seq += 1) {
+      state.attempts.push({
+        id: `att-cap-${seq}`, userId: 'user-1', experimentKey: 'destroyer:ref-cap-1',
+        stepKey: `destroyer-step-${seq}`, attemptSeq: 1, status: 'submitted', selectedFinalAt: null,
+        explanation: 'ok', createdAt: new Date(startMs + seq * 5_000), updatedAt: new Date(startMs + seq * 5_000),
+      });
+    }
+    vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL) => (
+      String(url).includes('attachment_upload')
+        ? Response.json({ code: 6, msg: '非法操作：实验报告数量已达上限（最多10个）' })
+        : Response.json({ code: 0 })
+    )));
+    const capOutcome = await uploadCourseReportToIlab({
+      reportId: repId, actorUserId: 'user-1', originId: 'dds_cap_1',
+    });
+    expect(capOutcome.uploaded).toBe(true);
+    expect(state.ilabRuns.get('run-cap-1')).toMatchObject({
+      status: 1, uploadStatus: 'uploaded', score: 100,
+      attachmentResult: expect.objectContaining({ code: 6, capReached: true }),
+    });
+  });
+
+  it('rescueFailedCourseIlabUploads supports dryRun, skips superseded runs, rescues failed reports, and resets draft failed runs', async () => {
+    const startMs = Date.now() - 3600_000;
+    state.ilabRuns.set('run-already-ok', {
+      id: 'run-already-ok', originId: 'dds_ok', userId: 'u-dup', reportId: 'rep-ok',
+      vesselId: 'destroyer-055', appId: '110382', ilabUsername: 'dup_user', displayName: 'A',
+      accessToken: 'tok-ok', tokenExpiresAt: new Date(Date.now() + 3600_000),
+      startTimeMs: BigInt(startMs), createdAt: new Date(startMs),
+      status: 1, score: 100, uploadStatus: 'uploaded', stepDrafts: {}, aiLedger: emptyAiLedger(), updatedAt: new Date(),
+    });
+    state.reports.set('rep-dup-fail', {
+      id: 'rep-dup-fail', userId: 'u-dup', clientRef: 'ref-dup-fail', experimentKey: 'destroyer',
+      experimentVersion: 'seven-vessel-2026.11.14', title: '055', status: 'submitted',
+      score: 100, reportHtml: '<p>dup</p>', rubric: null, updatedAt: new Date(),
+    });
+    state.ilabRuns.set('run-dup-fail', {
+      id: 'run-dup-fail', originId: 'dds_dup_fail', userId: 'u-dup', reportId: 'rep-dup-fail',
+      vesselId: 'destroyer-055', appId: '110382', ilabUsername: 'dup_user', displayName: 'A',
+      accessToken: 'tok-dup', tokenExpiresAt: new Date(Date.now() + 3600_000),
+      startTimeMs: BigInt(startMs), createdAt: new Date(startMs),
+      status: 2, score: 100, uploadStatus: 'failed', stepDrafts: { courseState: { reportClientRef: 'ref-dup-fail' } },
+      aiLedger: emptyAiLedger(), updatedAt: new Date(),
+    });
+    state.reports.set('rep-rescue', {
+      id: 'rep-rescue', userId: 'u-r', clientRef: 'ref-rescue', experimentKey: 'destroyer',
+      experimentVersion: 'seven-vessel-2026.11.14', title: '055', status: 'submitted',
+      score: 100, reportHtml: '<p>rescue</p>', rubric: null, updatedAt: new Date(),
+    });
+    state.ilabRuns.set('run-rescue', {
+      id: 'run-rescue', originId: 'dds_rescue', userId: 'u-r', reportId: 'rep-rescue',
+      vesselId: 'destroyer-055', appId: '110382', ilabUsername: 'rescue_user', displayName: 'B',
+      accessToken: 'tok-r', tokenExpiresAt: new Date(Date.now() + 3600_000),
+      startTimeMs: BigInt(startMs), createdAt: new Date(startMs),
+      status: 2, score: 100, uploadStatus: 'failed',
+      stepDrafts: { courseState: { reportClientRef: 'ref-rescue', lastPartialUpload: { score: 43 } } },
+      aiLedger: emptyAiLedger(), updatedAt: new Date(),
+    });
+    for (let seq = 1; seq <= 20; seq += 1) {
+      state.attempts.push({
+        id: `att-r-${seq}`, userId: 'u-r', experimentKey: 'destroyer:ref-rescue',
+        stepKey: `destroyer-step-${seq}`, attemptSeq: 1, status: 'submitted', selectedFinalAt: null,
+        explanation: 'ok', createdAt: new Date(startMs + seq * 30_000), updatedAt: new Date(startMs + seq * 30_000),
+      });
+    }
+    state.ilabRuns.set('run-draft-failed', {
+      id: 'run-draft-failed', originId: 'vdrg_draft', userId: 'u-d', reportId: null,
+      vesselId: 'fleet-dredger-tianjing', appId: '110382', ilabUsername: 'draft_user', displayName: 'C',
+      accessToken: 'tok-d', tokenExpiresAt: new Date(Date.now() - 3600_000),
+      startTimeMs: BigInt(startMs), createdAt: new Date(startMs),
+      status: 2, score: 6, uploadStatus: 'failed', stepDrafts: {}, aiLedger: emptyAiLedger(), updatedAt: new Date(),
+    });
+
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ code: 0 })));
+    const dry = await rescueFailedCourseIlabUploads({ dryRun: true });
+    expect(dry.skippedSuperseded).toBe(1);
+    expect(dry.resetDraftFailedRuns).toBe(1);
+    expect(dry.items.find((item) => item.originId === 'dds_rescue')?.action).toBe('would-rescue');
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+
+    const applied = await rescueFailedCourseIlabUploads({ dryRun: false });
+    expect(applied.rescued).toBe(1);
+    expect(applied.skippedSuperseded).toBe(1);
+    expect(applied.resetDraftFailedRuns).toBe(1);
+    expect(state.ilabRuns.get('run-rescue')).toMatchObject({ status: 1, uploadStatus: 'uploaded', score: 100 });
+    expect(state.ilabRuns.get('run-draft-failed')).toMatchObject({ status: 2, uploadStatus: 'pending' });
+  });
+
+  it('refreshes authoritatively on code=8 invalid start time when stored issuance metadata mismatches', async () => {
+    const now = Date.now();
+    const startMs = now - 2 * 3600_000;
+    const mismatchedExp = new Date(now + 12 * 3600_000);
+    const run = {
+      id: 'run-code8-mismatch',
+      originId: 'dds_code8_mismatch',
+      userId: 'user-1',
+      appId: 'app-test-1',
+      ilabUsername: 'ilab_u1',
+      displayName: '测试',
+      accessToken: 'stale-meta-tok',
+      tokenExpiresAt: mismatchedExp,
+      startTimeMs: BigInt(startMs),
+      status: 2,
+      uploadStatus: 'failed',
+      stepDrafts: {
+        courseState: {
+          tokenIssuedAtMs: startMs - 3600_000,
+          tokenTimingExpiresAtMs: mismatchedExp.getTime() - 3600_000,
+        },
+      },
+      aiLedger: emptyAiLedger(),
+      reportHtml: null,
+      updatedAt: new Date(now - 60_000),
+    };
+    state.ilabRuns.set(run.id, run);
+    const baseUpload = buildIlabUploadBody({
+      username: 'ilab_u1', appId: 'app-test-1', originId: run.originId,
+      childProjectTitle: '055驱逐舰', status: 1, runStartTimeMs: startMs, nowMs: now,
+      steps: Array.from({ length: 10 }, (_, idx) => ({
+        seq: idx + 1, title: `步${idx + 1}`, startTime: startMs + idx * 5000,
+        endTime: startMs + idx * 5000 + 4000, timeUsed: 4, expectTime: 60,
+        earnedPoints: 10, maxPoints: 10, repeatCount: 1, evaluation: 'ok', scoringModel: 'm', remarks: 'ok',
+      })),
+      ledger: emptyAiLedger(),
+    });
+    const refreshedIssuedAt = now - 60_000;
+    const refreshedExpiresAt = now + 24 * 3600_000;
+    const scoreCalls: Array<{ token: string; startTime: number }> = [];
+    const scoreFetcher = vi.fn<typeof fetch>(async (url, init) => {
+      const token = new URL(String(url)).searchParams.get('access_token') ?? '';
+      const body = JSON.parse(String(init?.body ?? '{}')) as { startTime?: number };
+      scoreCalls.push({ token, startTime: Number(body.startTime ?? 0) });
+      if (token === 'stale-meta-tok') {
+        return Response.json({ code: 8, msg: '数据错误：非法实验开始时间' });
+      }
+      return Response.json({ code: 0 });
+    });
+    const refreshFetcher = vi.fn<typeof fetch>(async () => Response.json({
+      code: 0,
+      access_token: 'authoritative-refreshed-tok',
+      create_time: refreshedIssuedAt,
+      expires_time: refreshedExpiresAt,
+    }));
+    const reportFetcher = vi.fn<typeof fetch>(async () => Response.json({ code: 0 }));
+
+    await uploadWithAutoRefresh({
+      run,
+      config: ilabConfig(),
+      upload: baseUpload,
+      reportFilename: 'r.html',
+      reportTitle: 't',
+      reportHtml: '<p>ok</p>',
+      forceReupload: true,
+      prepareScoreUpload: (_exp, refreshedGrant) => {
+        if (refreshedGrant?.upstreamCreatedAtMs) {
+          return { ...baseUpload, startTime: refreshedGrant.upstreamCreatedAtMs + 1000 };
+        }
+        return baseUpload;
+      },
+      scoreFetcher,
+      reportFetcher,
+      refreshFetcher,
+    });
+
+    expect(refreshFetcher).toHaveBeenCalledTimes(1);
+    expect(scoreCalls).toEqual([
+      { token: 'stale-meta-tok', startTime: baseUpload.startTime },
+      { token: 'authoritative-refreshed-tok', startTime: refreshedIssuedAt + 1000 },
+    ]);
+    const persisted = state.ilabRuns.get(run.id)?.stepDrafts as {
+      courseState?: { tokenIssuedAtMs?: number; tokenTimingExpiresAtMs?: number };
+    };
+    expect(persisted.courseState?.tokenIssuedAtMs).toBe(refreshedIssuedAt);
+    expect(persisted.courseState?.tokenTimingExpiresAtMs).toBe(refreshedExpiresAt);
+    expect(state.ilabRuns.get(run.id)?.uploadStatus).toBe('uploaded');
+  });
+
+  it('converges status=1 score-uploaded run with prior code=6 cap error when token expired and refresh fails', async () => {
+    const now = Date.now();
+    const startMs = now - 48 * 3600_000;
+    const run = {
+      id: 'run-prior-cap',
+      originId: 'dds_prior_cap',
+      userId: 'user-1',
+      appId: 'app-test-1',
+      ilabUsername: 'ilab_u1',
+      displayName: '测试',
+      accessToken: 'expired-cap-tok',
+      tokenExpiresAt: new Date(now - 24 * 3600_000),
+      startTimeMs: BigInt(startMs),
+      status: 1,
+      score: 100,
+      uploadStatus: 'score-uploaded',
+      uploadResult: { code: 0 },
+      attachmentResult: { code: 6, msg: '非法操作：实验报告数量已达上限（最多10个）', error: '非法操作：实验报告数量已达上限（最多10个）' },
+      stepDrafts: {},
+      aiLedger: emptyAiLedger(),
+      reportHtml: '<p>old</p>',
+      updatedAt: new Date(now - 24 * 3600_000),
+    };
+    state.ilabRuns.set(run.id, run);
+    const upload = buildIlabUploadBody({
+      username: 'ilab_u1', appId: 'app-test-1', originId: run.originId,
+      childProjectTitle: '055驱逐舰', status: 1, runStartTimeMs: startMs, nowMs: now,
+      steps: Array.from({ length: 10 }, (_, idx) => ({
+        seq: idx + 1, title: `步${idx + 1}`, startTime: startMs + idx * 5000,
+        endTime: startMs + idx * 5000 + 4000, timeUsed: 4, expectTime: 60,
+        earnedPoints: 10, maxPoints: 10, repeatCount: 1, evaluation: 'ok', scoringModel: 'm', remarks: 'ok',
+      })),
+      ledger: emptyAiLedger(),
+    });
+    const refreshFetcher = vi.fn<typeof fetch>(async () => Response.json({ code: 2, msg: 'access_token已失效' }));
+    const reportFetcher = vi.fn<typeof fetch>(async () => Response.json({ code: 2, msg: 'access_token超时' }));
+
+    await uploadWithAutoRefresh({
+      run,
+      config: ilabConfig(),
+      upload,
+      reportFilename: 'r.html',
+      reportTitle: 't',
+      reportHtml: '<p>final</p>',
+      refreshFetcher,
+      reportFetcher,
+    });
+
+    expect(state.ilabRuns.get(run.id)).toMatchObject({
+      status: 1,
+      score: 100,
+      uploadStatus: 'uploaded',
+      attachmentResult: {
+        code: 6,
+        msg: '非法操作：实验报告数量已达上限（最多10个）',
+        capReached: true,
+      },
+    });
+  });
+
+  it('blocks zero-step partial uploads locally without calling iLab data_upload', async () => {
+    const startMs = Date.now() - 120_000;
+    state.ilabRuns.set('run-zero-step-partial', {
+      id: 'run-zero-step-partial', originId: 'vlng_zero_step_1', userId: 'user-zero', reportId: null,
+      vesselId: 'fleet-lng-changheng', experimentVersion: 'seven-vessel-2026.11.14',
+      appId: '110382', ilabUsername: 'mj_zero', displayName: '张宇',
+      accessToken: 'valid-token', tokenExpiresAt: new Date(Date.now() + 3600_000),
+      startTimeMs: BigInt(startMs), createdAt: new Date(startMs),
+      status: 2, score: 0, uploadStatus: 'pending',
+      stepDrafts: { activeSeq: 1, bySeq: {}, courseState: { reportClientRef: 'ref-zero-1' } },
+      aiLedger: emptyAiLedger(), reportHtml: null, updatedAt: new Date(),
+    });
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const outcome = await uploadPartialCourseProgressToIlab({
+      courseKey: 'lng', actorUserId: 'user-zero', originId: 'vlng_zero_step_1', reportClientRef: 'ref-zero-1',
+    });
+
+    expect(outcome.uploaded).toBe(false);
+    expect(outcome.uploadedStepCount).toBe(0);
+    expect(outcome.message).toContain('第 1 步');
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('allows optional teacher finalization to overwrite uploaded provisional score, and preserves uploaded status on token expiry', async () => {
+    const startMs = Date.now() - 2 * 3600_000;
+    const finalizedSteps = Array.from({ length: 20 }, (_, idx) => {
+      const limits = vesselCourseStepReviewLimits('destroyer', idx + 1);
+      return {
+        stepSequence: idx + 1,
+        attemptId: `att-fin-${idx + 1}`,
+        prediction: limits.prediction,
+        operation: limits.operation,
+        performance: 0,
+        interpretation: limits.interpretation,
+        feedback: `第 ${idx + 1} 步教师评语`,
+      };
+    });
+    const finalScore = summarizeVesselReview(finalizedSteps).finalScore!;
+    expect(finalScore).toBeLessThan(100);
+
+    for (let seq = 1; seq <= 20; seq += 1) {
+      state.attempts.push({
+        id: `att-fin-${seq}`, userId: 'u-fin', experimentKey: 'destroyer:ref-fin',
+        stepKey: `destroyer-step-${seq}`, attemptSeq: 1, status: 'submitted', selectedFinalAt: null,
+        explanation: '证据完整', createdAt: new Date(startMs + seq * 180_000), updatedAt: new Date(startMs + seq * 180_000),
+      });
+    }
+
+    const repId = 'rep-fin-1';
+    state.reports.set(repId, {
+      id: repId, userId: 'u-fin', clientRef: 'ref-fin', experimentKey: 'destroyer',
+      experimentVersion: 'seven-vessel-2026.11.14', title: '055型驱逐舰航向控制', status: 'submitted',
+      revision: 1, score: 100, reportHtml: '<html><body><span class="meta-pill">实验总评成绩 100 / 100 分</span></body></html>',
+      rubric: null, updatedAt: new Date(),
+    });
+    state.ilabRuns.set('run-fin-1', {
+      id: 'run-fin-1', originId: 'dds_fin_1', userId: 'u-fin', reportId: repId,
+      vesselId: 'destroyer-055', experimentVersion: 'seven-vessel-2026.11.14',
+      appId: '110382', ilabUsername: 'mj_fin', displayName: '李明',
+      accessToken: 'tok-fin-valid', tokenExpiresAt: new Date(Date.now() + 3600_000),
+      startTimeMs: BigInt(startMs), createdAt: new Date(startMs),
+      status: 2, score: 0, uploadStatus: 'pending', uploadResult: null,
+      stepDrafts: { courseState: { reportClientRef: 'ref-fin' } },
+      aiLedger: emptyAiLedger(), reportHtml: null, updatedAt: new Date(),
+    });
+
+    const sentScores: Array<{ originId: string; score: number }> = [];
+    const sentAttachments: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      const target = String(url);
+      if (target.includes('data_upload')) {
+        const body = JSON.parse(String(init?.body ?? '{}')) as { originId: string; score: number };
+        sentScores.push({ originId: body.originId, score: body.score });
+      } else if (target.includes('attachment_upload')) {
+        sentAttachments.push(String(init?.body ?? ''));
+      }
+      return Response.json({ code: 0 });
+    }));
+
+    // 1. 学生第 20 步提交后立即回传初评成绩（教师未终审时即生效）。
+    const provisionalOutcome = await uploadCourseReportToIlab({
+      reportId: repId, actorUserId: 'u-fin', originId: 'dds_fin_1',
+    });
+    expect(provisionalOutcome.uploaded).toBe(true);
+    expect(provisionalOutcome.score).toBe(100);
+    expect(provisionalOutcome.message).toContain('即为最终成绩');
+    expect(state.ilabRuns.get('run-fin-1')).toMatchObject({
+      status: 1, uploadStatus: 'uploaded', score: 100,
+      uploadResult: { code: 0, stage: 'provisional' },
+    });
+
+    // 2. 教师执行终审（分数变更）后覆盖回传至同一 originId。
+    state.reports.set(repId, {
+      ...state.reports.get(repId)!,
+      status: 'finalized',
+      revision: 2,
+      score: finalScore,
+      finalizedAt: new Date(),
+      rubric: { steps: finalizedSteps },
+      reportHtml: `<html><body><span class="meta-pill">最终总评成绩 ${finalScore} / 100 分</span><section>教师最终评价</section></body></html>`,
+    });
+    const finalizedOutcome = await uploadCourseReportToIlab({
+      reportId: repId, actorUserId: 'u-fin', allowTeacherFinalize: true,
+    });
+    expect(finalizedOutcome.uploaded).toBe(true);
+    expect(finalizedOutcome.score).toBe(finalScore);
+    expect(sentScores).toEqual([
+      { originId: 'dds_fin_1', score: 100 },
+      { originId: 'dds_fin_1', score: finalScore },
+    ]);
+    expect(sentAttachments.at(-1)).toContain('教师最终评价');
+    expect(state.ilabRuns.get('run-fin-1')).toMatchObject({
+      status: 1, uploadStatus: 'uploaded', score: finalScore,
+      uploadResult: { code: 0, stage: 'finalized', finalizedReportRevision: 2 },
+    });
+
+    // 3. 若后续终审修订同步时外部 token 彻底失效，不得降级 uploadStatus='uploaded'，应保留原成绩并标记 finalizedSyncPending。
+    state.reports.set(repId, {
+      ...state.reports.get(repId)!,
+      revision: 3,
+      reportHtml: `<html><body><span class="meta-pill">最终总评成绩 ${finalScore} / 100 分</span><section>修订评语</section></body></html>`,
+    });
+    vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL) => (
+      String(url).includes('token/refresh')
+        ? Response.json({ code: 2, msg: 'expired' })
+        : Response.json({ code: 2, msg: 'access_token超时' })
+    )));
+    const failedOverwrite = await uploadCourseReportToIlab({
+      reportId: repId, actorUserId: 'u-fin', allowTeacherFinalize: true,
+    });
+    expect(failedOverwrite.uploaded).toBe(false);
+    expect(failedOverwrite.retryableUpload).toBe(true);
+    expect(failedOverwrite.message).toContain('仍保留此前已回传的有效成绩');
+    expect(state.ilabRuns.get('run-fin-1')).toMatchObject({
+      status: 1,
+      uploadStatus: 'uploaded',
+      score: finalScore,
+      uploadResult: expect.objectContaining({ finalizedSyncPending: true, finalizedTargetScore: finalScore }),
+    });
   });
 });
