@@ -206,6 +206,7 @@ export async function computeArenaVirtualPreviewBrowser(
       persisted: false,
       modelRelation: result.modelRelation,
       teachingSemantics: ARENA_PREVIEW_TEACHING_SEMANTICS,
+      runtimeIdentity: browserSimulationIdentity(),
     });
   } catch (error) {
     throw mapFailure(error);

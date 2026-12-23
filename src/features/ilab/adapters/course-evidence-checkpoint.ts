@@ -1,6 +1,7 @@
 import type { SimulationRun } from '@prisma/client';
 import { writeSimulationTraceChunk } from '@/lib/data-governance/simulation-trace-cas';
 import { CONTROL_ENGINE_BUILD_HASH } from '@/lib/control-engine/identity.generated';
+import { CONTROL_ENGINE_BUILD_HASH as SIMULATION_BUILD_HASH } from '@/lib/control-engine/simulation-identity.generated';
 import type { VesselEvidenceSave } from '../course-evidence-contract';
 import type { StoredChunk } from '../course-evidence-prefix';
 import type { PreparedVesselClose } from '../course-evidence-compute';
@@ -31,7 +32,8 @@ export async function prepareVesselCheckpoint(run: SimulationRun, input: VesselE
   if (preview && (preview.parameterHash !== summary.parameterHash || preview.timeS !== input.endTimeS
     || preview.controllerTicks !== input.controlCount || preview.fineCount !== (input.fineCount ?? 0)
     || (preview.runtimeVersion && preview.runtimeVersion !== run.runtimeVersion
-      && preview.runtimeVersion !== CONTROL_ENGINE_BUILD_HASH))) {
+      && preview.runtimeVersion !== CONTROL_ENGINE_BUILD_HASH
+      && preview.runtimeVersion !== SIMULATION_BUILD_HASH))) {
     throw new IlabServiceError('恢复点摘要与本次运行的版本或采样不一致。', 409);
   }
   let appliedFinalInput = preview?.appliedFinalInput;

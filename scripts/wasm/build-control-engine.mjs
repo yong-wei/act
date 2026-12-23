@@ -407,11 +407,29 @@ function verifySealedIdentity() {
   if (!fileHashesMatch) {
     throw new Error(`无法解析密封身份文件哈希表：${identityGeneratedFile}`);
   }
-  const expectedEntries = [...fileHashesMatch[1].matchAll(/'([^']+)':\s*'([a-f0-9]{64})'/g)];
-  if (!expectedEntries.length) {
-    throw new Error(`密封身份文件哈希表为空：${identityGeneratedFile}`);
+  const rawEntryLines = fileHashesMatch[1]
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const expectedMap = new Map();
+  for (const line of rawEntryLines) {
+    const entryMatch = line.match(/^'([^']+)':\s*'([a-f0-9]{64})',?$/);
+    if (!entryMatch) {
+      throw new Error(`SKIP_WASM_BUILD=1 校验失败：密封身份哈希条目格式无效（${line}）。`);
+    }
+    const [, fileName, expectedHash] = entryMatch;
+    if (expectedMap.has(fileName)) {
+      throw new Error(`SKIP_WASM_BUILD=1 校验失败：密封身份存在重复条目 ${fileName}。`);
+    }
+    expectedMap.set(fileName, expectedHash);
   }
-  for (const [, fileName, expectedHash] of expectedEntries) {
+  const missingIdentityEntries = wasmIdentityFiles.filter((file) => !expectedMap.has(file));
+  if (missingIdentityEntries.length > 0 || expectedMap.size !== wasmIdentityFiles.length) {
+    throw new Error(
+      `SKIP_WASM_BUILD=1 校验失败：密封身份文件集合不完整（missing=${missingIdentityEntries.join(',') || 'none'}, count=${expectedMap.size}）。`,
+    );
+  }
+  for (const [fileName, expectedHash] of expectedMap.entries()) {
     const filePath = path.join(wasmOutDir, fileName);
     if (!existsSync(filePath)) {
       throw new Error(`SKIP_WASM_BUILD=1 但缺少受控 Wasm 产物：${filePath}`);
@@ -464,19 +482,42 @@ function verifySealedIdentity() {
         throw new Error(`SKIP_WASM_BUILD=1 但缺少浏览器船舶参数包：${spec.packFile}`);
       }
     }
+    const allUrlRefs = [...manifestSource.matchAll(/vessel_packs\/([^'",\s]+)/g)].map((m) => m[1]);
     const packEntries = [...manifestSource.matchAll(/vessel_packs\/([^'",\s]+)',\s*import\.meta\.url\),\s*(?:packSha256|dataSha256):\s*"([a-f0-9]{64})",\s*(?:packBytes|dataBytes):\s*(\d+)/g)];
-    if (!packEntries.length) {
-      throw new Error('SKIP_WASM_BUILD=1 校验失败：无法解析 vessel-pack-manifest.generated.ts 摘要。');
+    if (!allUrlRefs.length || packEntries.length !== allUrlRefs.length) {
+      throw new Error(
+        `SKIP_WASM_BUILD=1 校验失败：vessel-pack-manifest.generated.ts 存在缺失或非法摘要条目（refs=${allUrlRefs.length}, valid=${packEntries.length}）。`,
+      );
     }
+    const seenAssetFiles = new Map();
     for (const [, fileName, expectedSha, expectedBytesStr] of packEntries) {
+      const expectedBytes = Number(expectedBytesStr);
+      if (!Number.isSafeInteger(expectedBytes) || expectedBytes <= 0) {
+        throw new Error(`SKIP_WASM_BUILD=1 校验失败：${fileName} 字节长度无效。`);
+      }
+      const prev = seenAssetFiles.get(fileName);
+      if (prev && (prev.sha !== expectedSha || prev.bytes !== expectedBytes)) {
+        throw new Error(`SKIP_WASM_BUILD=1 校验失败：${fileName} 在清单中存在冲突摘要。`);
+      }
+      seenAssetFiles.set(fileName, { sha: expectedSha, bytes: expectedBytes });
       const filePath = path.join(packDir, fileName);
       if (!existsSync(filePath)) {
         throw new Error(`SKIP_WASM_BUILD=1 校验失败：缺少船舶参数包资产 ${fileName}。`);
       }
       const bytes = readFileSync(filePath);
-      const expectedBytes = Number(expectedBytesStr);
       if (bytes.length !== expectedBytes || sha256Buffer(bytes) !== expectedSha) {
         throw new Error(`SKIP_WASM_BUILD=1 校验失败：${fileName} 大小或摘要与清单不一致。`);
+      }
+    }
+    const diskPackFiles = readdirSync(packDir).filter((name) => name.endsWith('.bin')).sort();
+    for (const spec of ACTIVE_BROWSER_VESSEL_SPECS) {
+      if (!seenAssetFiles.has(spec.packFile)) {
+        throw new Error(`SKIP_WASM_BUILD=1 校验失败：清单缺少必备船包 ${spec.packFile}。`);
+      }
+    }
+    for (const diskFile of diskPackFiles) {
+      if (!seenAssetFiles.has(diskFile)) {
+        throw new Error(`SKIP_WASM_BUILD=1 校验失败：磁盘存在未登记的参数包资产 ${diskFile}。`);
       }
     }
   }

@@ -9,6 +9,7 @@ import { closeVesselEvidenceRun, closeDirectVesselEvidenceRun, verifyVesselEvide
 import { vesselEvidenceCloseSchema, type VesselEvidenceClose, type VesselTraceChunk } from '../course-evidence-contract';
 import { describeVesselTraceChunk } from '../course-evidence-prefix';
 import { CONTROL_ENGINE_BUILD_HASH } from '@/lib/control-engine/identity.generated';
+import { CONTROL_ENGINE_BUILD_HASH as SIMULATION_BUILD_HASH } from '@/lib/control-engine/simulation-identity.generated';
 
 vi.mock('@/lib/prisma', () => ({ prisma: { $transaction: vi.fn(), $executeRaw: vi.fn(),
   simulationEvidenceObject: { findMany: vi.fn() }, simulationTrace: { findMany: vi.fn() },
@@ -312,6 +313,19 @@ describe('采样批次与恢复点的原子提交', () => {
     currentRun.runtimeVersion = 'unrecorded-development';
     const preview = { schema: 'act.vessel-checkpoint-preview.v1' as const, recoverable: true as const,
       runtimeVersion: CONTROL_ENGINE_BUILD_HASH, parameterHash: 'parameters', timeS: 2,
+      controllerTicks: 0, fineCount: 0, appliedFinalInput: {}, metrics: {} };
+    await expect(closeVesselEvidenceRun('owner', runRef, { ...input, checkpointPreview: preview }))
+      .resolves.toMatchObject({ nativeCount: 2, evidenceStatus: 'pending' });
+    expect(createServerVesselSessionWithAssets).not.toHaveBeenCalled();
+    await expect(closeVesselEvidenceRun('owner', runRef, { ...input, pendingChunks: [],
+      checkpointPreview: { ...preview, runtimeVersion: 'f'.repeat(64) } }))
+      .rejects.toMatchObject({ status: 409 });
+  });
+
+  it('旧版完整内核运行恢复后，允许由当前仿真包保存检查点并继续拒绝未知哈希', async () => {
+    currentRun.runtimeVersion = 'a'.repeat(64);
+    const preview = { schema: 'act.vessel-checkpoint-preview.v1' as const, recoverable: true as const,
+      runtimeVersion: SIMULATION_BUILD_HASH, parameterHash: 'parameters', timeS: 2,
       controllerTicks: 0, fineCount: 0, appliedFinalInput: {}, metrics: {} };
     await expect(closeVesselEvidenceRun('owner', runRef, { ...input, checkpointPreview: preview }))
       .resolves.toMatchObject({ nativeCount: 2, evidenceStatus: 'pending' });
